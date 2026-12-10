@@ -156,30 +156,33 @@
 
     const totalStat = st.statutes || 6153;
     const totalNorms = st.active_norms || 102333;
-    const verifiedStat = prog.verified_statutes || 21;
-    const provedSec = prog.proved_sections_total || 104;
-    const thmCnt = Number((D.lean && D.lean.public_statements) || prog.lean_public_theorems || 438);
+    const verifiedStat = prog.verified_statutes || 23;
+    const provedSec = prog.proved_sections_total || 110;
+    const thmCnt = Number((D.lean && D.lean.public_statements) || prog.lean_public_theorems || 470);
     const thmFmt = fmtNum(thmCnt, de);
-    const ledgerCnt = st.total_defect_ledger_count || 990;
+    const ledgerCnt = st.total_defect_ledger_count || 0;
+    const dangCnt = st.dangling_total || 519;
+    const dmCnt = st.dm_residues_total || 365;
+    const zombCnt = st.expired_sunsets || 57;
     return {
       kind: "hero",
       kicker: de ? "NORMVM · EMPIRISCHE RECHTSANALYSE (BUNDESRECHT)" : "NORMVM · EMPIRICAL AUDIT & FORMAL VERIFICATION",
       title: de
-        ? `${fmtNum(totalStat, true)} Bundesgesetze analysiert — ${verifiedStat} Kerngesetze formal bewiesen.`
+        ? `${fmtNum(totalStat, true)} Bundesgesetze geprüft — ${verifiedStat} Kerngesetze formal bewiesen.`
         : `${fmtNum(totalStat, false)} Federal Laws Indexed. ${verifiedStat} Core Statutes Verified.`,
       subtitle: de
-        ? `${provedSec} Normen in Lean 4 (${thmFmt} Theoreme, 0 sorry) sowie 16 Landesfeiertagsgesetze verifiziert; ${ledgerCnt} Befunde (519 Verweisfehler, 365 DM-Werte) über ${fmtNum(totalNorms, true)} aktive Normen dokumentiert.`
-        : `${provedSec} federal provisions verified in Lean 4 (${thmFmt} theorems, 0 sorry) plus 16 state holiday acts; ${ledgerCnt} findings (519 broken refs, 365 DM clauses) documented across ${fmtNum(totalNorms, false)} active norms.`,
+        ? `${provedSec} Einzelnormen in Lean 4 (${thmFmt} Theoreme, 0 sorry) sowie 16 Landesfeiertagsgesetze verifiziert; ${fmtNum(ledgerCnt, true)} Befunde (${dangCnt} Verweisfehler, ${dmCnt} DM-Beträge) in ${fmtNum(totalNorms, true)} aktiven Normen dokumentiert.`
+        : `${provedSec} federal provisions verified in Lean 4 (${thmFmt} theorems, 0 sorry) plus 16 state holiday acts; ${fmtNum(ledgerCnt, false)} findings (${dangCnt} broken refs, ${dmCnt} DM clauses) documented across ${fmtNum(totalNorms, false)} active norms.`,
       statBig: `${verifiedStat} / ${fmtNum(totalStat, de)}`,
-      statLabel: de ? `Kerngesetze verifiziert · ${ledgerCnt} dokumentierte Befunde` : `Verified statutes · ${ledgerCnt} cataloged findings`,
+      statLabel: de ? `Kerngesetze verifiziert · ${fmtNum(ledgerCnt, true)} dokumentierte Befunde` : `Verified statutes · ${fmtNum(ledgerCnt, false)} cataloged findings`,
       accent: "#245D44",
-      clause: "QuantLaw/gesetze-im-internet@72ad895b · AGPL-3.0 + Commercial",
+      clause: "QuantLaw/gesetze-im-internet@72ad895b · Apache-2.0",
       quote: de
-        ? `Transparente Trennung zwischen formalisierten Einzelnormen (${verifiedStat} Gesetze), offenen Gesetzen (${fmtNum(totalStat - verifiedStat, true)}) und bewusstem Verzicht auf Ermessensklauseln (28,87 %).`
-        : `Transparent separation between machine-checked core provisions (${verifiedStat} statutes), open backlog (${fmtNum(totalStat - verifiedStat, false)} statutes), and 28.87% abstention on judicial discretion.`,
+        ? `Klare Trennung zwischen formalisierten Kerngesetzen (${verifiedStat} Gesetze), offenen Bundesgesetzen (${fmtNum(totalStat - verifiedStat, true)}) und bewusster Enthaltung bei Ermessensnormen (28,87 %).`
+        : `Clear separation between machine-checked core provisions (${verifiedStat} statutes), open backlog (${fmtNum(totalStat - verifiedStat, false)} statutes), and 28.87% abstention on judicial discretion.`,
       rows: de
-        ? [["BEWIESENER KERN", `${provedSec} Einzelnormen · ${thmFmt} Theoreme · 0 Float`], ["DEFEKTREGISTER", "519 Verweise · 365 DM · 57 Fristen · 8 Fallen"], ["STRUKTURGRENZE", "71,13 % formalisierbar · 28,87 % Ermessen"]]
-        : [["VERIFIED CORE", `${provedSec} clauses · ${thmFmt} theorems · 0 Float`], ["DEFECT LEDGER", "519 broken refs · 365 DM · 57 sunsets · 8 cliffs"], ["STRUCTURAL LIMIT", "71.13% modelable · 28.87% judicial discretion"]],
+        ? [["BEWIESENER KERN", `${provedSec} Einzelnormen · ${thmFmt} Theoreme · 0 Float`], ["DEFEKTREGISTER", `${dangCnt} Verweise · ${dmCnt} DM · ${zombCnt} Fristen · 8 Fallen`], ["STRUKTURGRENZE", "71,13 % formalisierbar · 28,87 % Ermessen"]]
+        : [["VERIFIED CORE", `${provedSec} clauses · ${thmFmt} theorems · 0 Float`], ["DEFECT LEDGER", `${dangCnt} broken refs · ${dmCnt} DM · ${zombCnt} sunsets · 8 cliffs`], ["STRUCTURAL LIMIT", "71.13% modelable · 28.87% judicial discretion"]],
       hashKey: "",
       hashVal: "",
     };

@@ -17,6 +17,10 @@ import NormVM.CorporateDeal2026
 import NormVM.Cluster2Witnesses
 import NormVM.EuDeRegulatory2026
 import NormVM.Cluster3Witnesses
+import NormVM.NormIR
+import NormVM.NormIRGenerated
+import NormVM.StaRUGCramDown2026
+import NormVM.InsolvencyDoctrine2026
 
 open NormVM
 open NormVM.BgbDeadlines
@@ -890,6 +894,428 @@ private def processCluster3EvalTokens (tokens : List String) : Except String Str
       .ok s!"{fmtC3OutPartA out} {fmtC3OutPartB out} {fmtC3OutPartC out} {fmtC3Synth syn}"
   | none => .error "invalid c3 eval input"
 
+private def normIrBool01 (b : Bool) : String :=
+  if b then "1" else "0"
+
+private def padLeftZero (s : String) (width : Nat) : String :=
+  if s.length >= width then s else String.mk (List.replicate (width - s.length) '0') ++ s
+
+private def fmtNormIrYmd (d : NormVM.Kernel.YmdDate) : String :=
+  s!"{padLeftZero (toString d.year) 4}-{padLeftZero (toString d.month) 2}-{padLeftZero (toString d.day) 2}"
+
+private def parseRoundModeNat? : Nat → Option NormVM.Kernel.RoundMode
+  | 0 => some .FloorEuro
+  | 1 => some .Floor100Euro
+  | 2 => some .HalfUpCent
+  | 3 => some .HalfEvenCent
+  | 4 => some .DateClampDown
+  | 5 => some .DateClampUp
+  | 6 => some .DateStrictAbort
+  | _ => none
+
+private def parseEvFactNat? : Nat → Option NormVM.Kernel.EvidentiaryFact
+  | 0 => some .ProvenTrue
+  | 1 => some .ProvenFalse
+  | 2 => some .NonLiquet
+  | _ => none
+
+private def parseFactorPolNat? : Nat → Option NormVM.Kernel.FactorPolarity
+  | 0 => some .ProClaimant
+  | 1 => some .ProDefense
+  | _ => none
+
+private def evalMonotonePolarThreshold
+    (bits : List Bool) (pols : List NormVM.Kernel.FactorPolarity) (thresh : Int) : Bool :=
+  let rec go : List Bool → List NormVM.Kernel.FactorPolarity → Int → Int
+    | b :: bs, p :: ps, acc =>
+        let fav := match p with
+          | .ProClaimant => b
+          | .ProDefense => !b
+        go bs ps (if fav then acc + 1 else acc)
+    | _, _, acc => acc
+  go bits pols 0 >= thresh
+
+private def verifyNormIrV21All : Bool :=
+  let k1 := NormVM.Kernel.detectDateNonAssociativity { year := 2026, month := 1, day := 31 } 1 1 .DateClampDown
+  let k2 := NormVM.Kernel.sgb4Sec23DueDay 2026 5 (0#32) == some { year := 2026, month := 5, day := 27 }
+  let k3 := NormVM.Generated.evalTabStgSampleTaxMilliCent 20 900000 == 589840
+  let k4 := (NormVM.Generated.evalStgb266aCtd false true false == 0) &&
+            (NormVM.Generated.evalStgb266aCtd false false false == 1000000)
+  let k5 := NormVM.Kernel.verifyFarkasCert
+              NormVM.Generated.genInsoFarkasA NormVM.Generated.genInsoFarkasB
+              NormVM.Generated.genInsoFarkasC NormVM.Generated.genInsoFarkasLam
+              NormVM.Generated.genInsoFarkasK NormVM.Generated.genInsoFarkasTau
+  let k6 := NormVM.Kernel.verifyNonVacuitySuite
+              NormVM.Kernel.sample3PremiseRule NormVM.Kernel.sample3PremiseDiffersOnly
+              3 NormVM.Generated.genInsoNonVacuityWitnesses
+  let k7 := NormVM.Kernel.eurCentToDmPfennig ⟨BitVec.ofInt 128 10000⟩ .HalfUpCent == some ⟨BitVec.ofInt 128 19558⟩
+  let k8 := NormVM.Kernel.verifyInversePrecedentCone [3, 5] [[1, 1], [2, -1]] 1
+  let k9 := NormVM.Kernel.lexDominates
+              ⟨0#128, 500000#128, BitVec.ofInt 128 (-100), 9#128⟩
+              ⟨1#128, 0#128, BitVec.ofInt 128 (-999999), 0#128⟩
+  k1 && k2 && k3 && k4 && k5 && k6 && k7 && k8 && k9
+
+private def tokInt? (toks : List String) (i : Nat) : Option Int :=
+  (toks[i]?).bind String.toInt?
+
+private def tokNat? (toks : List String) (i : Nat) : Option Nat :=
+  (toks[i]?).bind String.toNat?
+
+private def processNormIrV21Tokens (tokens : List String) : Except String String :=
+  match tokens[0]? with
+  | some "SCALED" =>
+      if tokens.length != 5 then .error "SCALED expected 5 tokens"
+      else match tokNat? tokens 1, tokInt? tokens 2, tokInt? tokens 3, tokNat? tokens 4 with
+      | some op, some a, some b, some modeNat =>
+          let resOpt : Option Int :=
+            match parseRoundModeNat? modeNat with
+            | none => none
+            | some rm =>
+                match op with
+                | 0 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) b).bind fun sb =>
+                    (sa.checkedAdd sb).map (·.raw.toInt)
+                | 1 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) b).bind fun sb =>
+                    (sa.checkedSub sb).map (·.raw.toInt)
+                | 2 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (sa.checkedMulInt b).map (·.raw.toInt)
+                | 3 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (sa.divRound b rm).map (·.raw.toInt)
+                | 4 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (NormVM.Kernel.eurCentToDmPfennig sa rm).map (·.raw.toInt)
+                | 5 =>
+                    (NormVM.Kernel.ScaledInt.ofInt (denom := 100) a).bind fun sa =>
+                    (NormVM.Kernel.dmPfennigToEurCent sa rm).map (·.raw.toInt)
+                | 6 => some (NormVM.Generated.evalTabStgSampleTaxMilliCent a b)
+                | _ => none
+          match resOpt with
+          | some v => .ok s!"SOME {v}"
+          | none => .ok "NONE"
+      | _, _, _, _ => .error "invalid SCALED operands"
+  | some "DATE" =>
+      if tokens.length != 7 then .error "DATE expected 7 tokens"
+      else match tokNat? tokens 1, tokNat? tokens 2, tokNat? tokens 3,
+                 tokInt? tokens 4, tokInt? tokens 5, tokNat? tokens 6 with
+      | some y, some m, some d, some m1, some m2, some modeNat =>
+          match parseRoundModeNat? modeNat with
+          | none => .ok "NONE 0"
+          | some rm =>
+              let ymd : NormVM.Kernel.YmdDate := { year := y, month := m, day := d }
+              let s1 := match NormVM.Kernel.addMonths3Mode ymd m1 rm with
+                | some x => fmtNormIrYmd x
+                | none => "NONE"
+              let na := normIrBool01 (NormVM.Kernel.detectDateNonAssociativity ymd m1 m2 rm)
+              .ok s!"{s1} {na}"
+      | _, _, _, _, _, _ => .error "invalid DATE operands"
+  | some "SGB4" =>
+      if tokens.length != 4 then .error "SGB4 expected 4 tokens"
+      else match tokNat? tokens 1, tokNat? tokens 2, tokNat? tokens 3 with
+      | some y, some m, some mask =>
+          match NormVM.Kernel.sgb4Sec23DueDay y m (BitVec.ofNat 32 mask) with
+          | some x => .ok (fmtNormIrYmd x)
+          | none => .ok "NONE"
+      | _, _, _ => .error "invalid SGB4 operands"
+  | some "HORTY" =>
+      if tokens.length != 10 then .error "HORTY expected 10 tokens"
+      else match tokInt? tokens 1,
+                 (tokNat? tokens 2).bind parseEvFactNat?,
+                 (tokNat? tokens 3).bind parseEvFactNat?,
+                 (tokNat? tokens 4).bind parseEvFactNat?,
+                 (tokNat? tokens 5).bind parseEvFactNat?,
+                 (tokNat? tokens 6).bind parseFactorPolNat?,
+                 (tokNat? tokens 7).bind parseFactorPolNat?,
+                 (tokNat? tokens 8).bind parseFactorPolNat?,
+                 (tokNat? tokens 9).bind parseFactorPolNat? with
+      | some thresh, some f0, some f1, some f2, some f3,
+        some p0, some p1, some p2, some p3 =>
+          let facts := [f0, f1, f2, f3]
+          let pols := [p0, p1, p2, p3]
+          let code := match NormVM.Kernel.hortyExtremeDecide (evalMonotonePolarThreshold · pols thresh) facts pols with
+            | .AFortioriClaimantWins => "0"
+            | .AFortioriDefenseWins => "1"
+            | .ContestedPenumbra => "2"
+          .ok code
+      | _, _, _, _, _, _, _, _, _ => .error "invalid HORTY operands"
+  | some "CONE" =>
+      if tokens.length != 8 then .error "CONE expected 8 tokens"
+      else match tokInt? tokens 1, tokInt? tokens 2, tokInt? tokens 3,
+                 tokInt? tokens 4, tokInt? tokens 5, tokInt? tokens 6, tokInt? tokens 7 with
+      | some eps, some w0, some w1, some d00, some d01, some d10, some d11 =>
+          .ok (normIrBool01 (NormVM.Kernel.verifyInversePrecedentCone [w0, w1] [[d00, d01], [d10, d11]] eps))
+      | _, _, _, _, _, _, _ => .error "invalid CONE operands"
+  | some "FARKAS" =>
+      if tokens.length != 17 then .error "FARKAS expected 17 tokens"
+      else match tokInt? tokens 1, tokInt? tokens 2, tokInt? tokens 3, tokInt? tokens 4,
+                 tokInt? tokens 5, tokInt? tokens 6, tokInt? tokens 7, tokInt? tokens 8,
+                 tokInt? tokens 9, tokInt? tokens 10, tokInt? tokens 11, tokInt? tokens 12,
+                 tokInt? tokens 13, tokInt? tokens 14, tokInt? tokens 15, tokInt? tokens 16 with
+      | some a00, some a01, some a10, some a11, some a20, some a21,
+        some b0, some b1, some b2, some c0, some c1, some l0, some l1, some l2,
+        some kScale, some tau =>
+          let ok := NormVM.Kernel.verifyFarkasCert
+                      [[a00, a01], [a10, a11], [a20, a21]]
+                      [b0, b1, b2] [c0, c1] [l0, l1, l2] kScale tau
+          .ok (normIrBool01 ok)
+      | _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ => .error "invalid FARKAS operands"
+  | some "CTD" =>
+      if tokens.length != 5 then .error "CTD expected 5 tokens"
+      else match tokNat? tokens 1, tokNat? tokens 2, tokNat? tokens 3, tokInt? tokens 4 with
+      | some p0, some p1, some p2, some sanction =>
+          let chain : NormVM.Kernel.ReparationalChain Unit Unit Unit Int :=
+            .Primary (fun _ _ _ => p0 != 0)
+              (.Primary (fun _ _ _ => p1 != 0)
+                (.Primary (fun _ _ _ => p2 != 0)
+                  (.Terminal (fun _ _ _ => sanction))))
+          .ok (toString (NormVM.Kernel.evalReparationalChain 0 chain () () ()))
+      | _, _, _, _ => .error "invalid CTD operands"
+  | some "LEX" =>
+      if tokens.length != 9 then .error "LEX expected 9 tokens"
+      else match tokInt? tokens 1, tokInt? tokens 2, tokInt? tokens 3, tokInt? tokens 4,
+                 tokInt? tokens 5, tokInt? tokens 6, tokInt? tokens 7, tokInt? tokens 8 with
+      | some ac, some ap, some av, some ar, some bc, some bp, some bv, some br =>
+          let a : NormVM.Kernel.LexLoss :=
+            { crim := BitVec.ofInt 128 ac, pers := BitVec.ofInt 128 ap,
+              negNetValue := BitVec.ofInt 128 av, proc := BitVec.ofInt 128 ar }
+          let b : NormVM.Kernel.LexLoss :=
+            { crim := BitVec.ofInt 128 bc, pers := BitVec.ofInt 128 bp,
+              negNetValue := BitVec.ofInt 128 bv, proc := BitVec.ofInt 128 br }
+          .ok (normIrBool01 (NormVM.Kernel.lexDominates a b))
+      | _, _, _, _, _, _, _, _ => .error "invalid LEX operands"
+  | some "TRITEMP" =>
+      if tokens.length != 9 then .error "TRITEMP expected 9 tokens"
+      else match tokNat? tokens 1, tokNat? tokens 2, tokNat? tokens 3,
+                 tokNat? tokens 4, tokNat? tokens 5, tokInt? tokens 6,
+                 tokInt? tokens 7, tokInt? tokens 8 with
+      | some tFact, some tBgbl, some tEval, some tExit, some retroFrom,
+        some sFact, some sInterim, some sEval =>
+          let coord : NormVM.Kernel.TriTemporalCoord :=
+            { tFact := BitVec.ofNat 64 tFact
+              tBgbl := BitVec.ofNat 64 tBgbl
+              tEval := BitVec.ofNat 64 tEval
+              tOrganExit := BitVec.ofNat 64 tExit }
+          let mit := NormVM.Kernel.lexMitiorEffectiveSanction
+            (BitVec.ofInt 128 sFact) (BitVec.ofInt 128 sInterim) (BitVec.ofInt 128 sEval)
+          let org := normIrBool01 (NormVM.Kernel.isOrganActiveAtFact coord)
+          let rwk := normIrBool01 (NormVM.Kernel.isEchteRueckwirkung coord (BitVec.ofNat 64 retroFrom))
+          .ok s!"{org} {rwk} {mit.toInt}"
+      | _, _, _, _, _, _, _, _ => .error "invalid TRITEMP operands"
+  | some other => .error s!"unknown NormIR v2.1 tag '{other}'"
+  | none => .error "empty line"
+
+private def getSp2Nat (arr : Array String) (i : Nat) : Nat :=
+  (arr[i]!).toNat?.getD 0
+
+private def parseClassRoleNat? : Nat → Option NormVM.StaRUG2026.ClassRole
+  | 0 => some .SeniorBank
+  | 1 => some .TradeCreditors
+  | 2 => some .TaxOfficeAO222
+  | 3 => some .SocialSecuritySGB4_76
+  | 4 => some .EquityHolders
+  | _ => none
+
+private def validClassPlanAt (arr : Array String) (base : Nat) (off : Nat) : Bool :=
+  let i := base + off
+  match off with
+  | 0 => ((arr[i]!).toNat?.bind parseClassRoleNat?).isSome
+  | 1 | 5 | 6 | 7 | 8 | 10 => (arr[i]!).toNat?.isSome
+  | 11 | 12 | 13 | 14 => (parseBool? (arr[i]!)).isSome
+  | _ => (arr[i]!).toInt?.isSome
+
+private def parseClassPlanArr? (arr : Array String) (base : Nat) : Option NormVM.StaRUG2026.ClassPlanState :=
+  if !(List.range 15).all (validClassPlanAt arr base) then
+    none
+  else
+    some
+      { role := ((arr[base]!).toNat?.bind parseClassRoleNat?).getD .SeniorBank
+        rank := getSp2Nat arr (base + 1)
+        claimCents := getC1Int arr (base + 2)
+        liquidationPayoutCents := getC1Int arr (base + 3)
+        planPayoutCents := getC1Int arr (base + 4)
+        yesVotes := getSp2Nat arr (base + 5)
+        totalVotes := getSp2Nat arr (base + 6)
+        yesHeads := getSp2Nat arr (base + 7)
+        totalHeads := getSp2Nat arr (base + 8)
+        newValueContributionCents := getC1Int arr (base + 9)
+        maturityDeferralMonths := getSp2Nat arr (base + 10)
+        isWithheldTrustTax := getC1Bool arr (base + 11)
+        sgb76HardshipAndSafe := getC1Bool arr (base + 12)
+        indispensable5yCovenant := getC1Bool arr (base + 13)
+        sachgerechtEqualRank := getC1Bool arr (base + 14) }
+
+private def validDoc2026At (arr : Array String) (i : Nat) : Bool :=
+  match i with
+  | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 => (arr[i]!).toNat?.isSome
+  | 13 | 14 | 15 | 16 | 17 | 19 | 21 | 24 | 25 => (parseBool? (arr[i]!)).isSome
+  | _ => (arr[i]!).toInt?.isSome
+
+private def validPatch15b8At (arr : Array String) (i : Nat) : Bool :=
+  match i with
+  | 1 | 2 | 3 | 5 | 7 | 9 | 10 | 11 | 12 => (parseBool? (arr[i]!)).isSome
+  | _ => (arr[i]!).toInt?.isSome
+
+private def fmtCramDownResult (r : NormVM.StaRUG2026.CramDownEvalResult) : String :=
+  String.intercalate " "
+    [ normIrBool01 r.approved
+    , normIrBool01 r.unanimous
+    , normIrBool01 r.cramDownApplied
+    , toString r.acceptingGroups
+    , toString r.totalGroups
+    , normIrBool01 r.ao222Ok
+    , normIrBool01 r.sgb76Ok
+    , normIrBool01 r.noWorseOffOk
+    , normIrBool01 r.groupMajorityOk
+    , normIrBool01 r.nonEquityAcceptOk
+    , normIrBool01 r.absolutePriorityOk
+    , toString r.totalLiquidationCents
+    , toString r.totalPlanPayoutCents ]
+
+private def processV21Sprint2Tokens (tokens : List String) : Except String String :=
+  let arr := tokens.toArray
+  match arr[0]? with
+  | some "STARUG" | some "INSO245" =>
+      if arr.size != 76 then .error "STARUG/INSO245 expected 76 tokens"
+      else match parseClassPlanArr? arr 1, parseClassPlanArr? arr 16, parseClassPlanArr? arr 31,
+                 parseClassPlanArr? arr 46, parseClassPlanArr? arr 61 with
+      | some c0, some c1, some c2, some c3, some c4 =>
+          let classes := [c0, c1, c2, c3, c4]
+          let res :=
+            if arr[0]? == some "INSO245" then NormVM.StaRUG2026.evalInso245CramDown classes
+            else NormVM.StaRUG2026.evalStarugCramDown classes
+          .ok (fmtCramDownResult res)
+      | _, _, _, _, _ => .error "invalid STARUG/INSO245 class operands"
+  | some "DOC2026" =>
+      if arr.size != 27 || !(List.range 26).all (fun k => validDoc2026At arr (k + 1)) then
+        .error "DOC2026 invalid tokens"
+      else
+        let inp : NormVM.InsolvencyDoctrine2026.InsoDoctrineInput :=
+          { gapBps := getC1Int arr 1
+            durationDays := getC1Int arr 2
+            aktiva2LowerBps := getC1Int arr 3
+            aktiva2UpperBps := getC1Int arr 4
+            factYear := getSp2Nat arr 5
+            factMonth := getSp2Nat arr 6
+            factDay := getSp2Nat arr 7
+            holidayMask := BitVec.ofNat 32 (getSp2Nat arr 8)
+            tFact := getSp2Nat arr 9
+            tBgbl := getSp2Nat arr 10
+            tEval := getSp2Nat arr 11
+            tOrganExit := getSp2Nat arr 12
+            timely15aFiling := getC1Bool arr 13
+            insolvencyRefusedFault := getC1Bool arr 14
+            sgb4PaidOnTime := getC1Bool arr 15
+            selfDisclosure266a6S1 := getC1Bool arr 16
+            gracePayment266a6S2 := getC1Bool arr 17
+            employeeSvWithheldCents := getC1Int arr 18
+            svPaidAfterTrigger := getC1Bool arr 19
+            taxWithheldCents := getC1Int arr 20
+            taxPaidAfterTrigger := getC1Bool arr 21
+            grossOutflowsCents := getC1Int arr 22
+            estateInflowsCents := getC1Int arr 23
+            includeSocialSecurityIn15b8 := getC1Bool arr 24
+            aoBasisSwapped71 := getC1Bool arr 25
+            criminalSanctionCents := getC1Int arr 26 }
+        let o := NormVM.InsolvencyDoctrine2026.evalInsoDoctrine2026 inp
+        .ok (String.intercalate " "
+          [ toString (NormVM.InsolvencyDoctrine2026.bghz163ZoneCode o.bghz163Zone)
+          , toString o.sgb4DueYmd
+          , normIrBool01 o.sgb4DuePassed
+          , toString (NormVM.InsolvencyDoctrine2026.insoRegimeCode o.regime)
+          , normIrBool01 o.organActiveAtFact
+          , toString o.stgb266aCtdSanctionCents
+          , normIrBool01 o.stgb266aCriminalExposed
+          , normIrBool01 o.tax15b8Shielded
+          , normIrBool01 o.sv15b8Shielded
+          , toString o.ao34_69TaxLiabilityCents
+          , toString o.hammCents
+          , toString o.karlsruheCents
+          , toString o.sv15b4LiabilityCents
+          , toString (NormVM.InsolvencyDoctrine2026.validityCode o.ao191Validity)
+          , normIrBool01 (NormVM.Kernel.isCurrentlyBinding o.ao191Validity)
+          , normIrBool01 o.timelyDoubleBindActive ])
+  | some "BGHZ18" =>
+      if arr.size != 11 then .error "BGHZ18 expected 11 tokens"
+      else if !(List.range 6).all (fun k => (parseBool? (arr[k + 1]!)).isSome) ||
+              !(List.range 4).all (fun k => (arr[k + 7]!).toNat?.isSome) then
+        .error "invalid BGHZ18 operands"
+      else
+        let o := NormVM.InsolvencyDoctrine2026.evalCorporateValidityBghz18
+          { violatesBgb181 := getC1Bool arr 1
+            violatesHgb49_2ProkuraRealEstate := getC1Bool arr 2
+            exceedsGmbhg37_2InternalCap := getC1Bool arr 3
+            ratifiedExPost := getC1Bool arr 4
+            isUmwgMerger := getC1Bool arr 5
+            isSelfDealOrDischarge := getC1Bool arr 6
+            totalYes := getSp2Nat arr 7
+            totalShares := getSp2Nat arr 8
+            conflictedYes := getSp2Nat arr 9
+            conflictedShares := getSp2Nat arr 10 }
+        .ok (String.intercalate " "
+          [ toString (NormVM.InsolvencyDoctrine2026.validityCode o.rawValidity)
+          , toString (NormVM.InsolvencyDoctrine2026.validityCode o.effectiveValidity)
+          , normIrBool01 o.currentlyBinding
+          , normIrBool01 o.ratifiableExTunc
+          , toString o.effYes
+          , toString o.effDenom
+          , normIrBool01 o.majorityOver50
+          , normIrBool01 o.supermajority75 ])
+  | some "ERBSTG28A" =>
+      if arr.size != 7 then .error "ERBSTG28A expected 7 tokens"
+      else if !(List.range 5).all (fun k => (arr[k + 1]!).toInt?.isSome) ||
+              !(parseBool? (arr[6]!)).isSome then
+        .error "invalid ERBSTG28A operands"
+      else
+        let o := NormVM.InsolvencyDoctrine2026.evalErbStg13cVs28a
+          { favoredBusinessCents := getC1Int arr 1
+            nonFavoredInheritedCents := getC1Int arr 2
+            existingPrivateWealthCents := getC1Int arr 3
+            steuerklasse := getC1Int arr 4
+            personalExemptionCents := getC1Int arr 5
+            option20Eligible := getC1Bool arr 6 }
+        .ok (String.intercalate " "
+          [ toString o.unmitigatedTaxCents
+          , toString o.regel13cTaxCents
+          , toString o.option13cTaxCents
+          , toString o.erlass28aPayableCents
+          , toString o.erlass28aRemittedCents
+          , toString o.maxPrivateWealthFor28aDominationCents
+          , toString (NormVM.InsolvencyDoctrine2026.erbstgElectionCode o.optimalElection)
+          , toString o.optimalTaxCents ])
+  | some "PATCH15B8" =>
+      if arr.size != 13 || !(List.range 12).all (fun k => validPatch15b8At arr (k + 1)) then
+        .error "PATCH15B8 invalid tokens"
+      else
+        let o := NormVM.InsolvencyDoctrine2026.evalInso15b8WithPatch
+          { timely15aFiling := getC1Bool arr 1
+            insolvencyRefusedFault := getC1Bool arr 2
+            insolvencyTriggered := getC1Bool arr 3
+            svWithheldCents := getC1Int arr 4
+            paySv := getC1Bool arr 5
+            taxWithheldCents := getC1Int arr 6
+            payTax := getC1Bool arr 7
+            generalOutflowsCents := getC1Int arr 8
+            payGeneral := getC1Bool arr 9
+            selfDisclosure266a6S1 := getC1Bool arr 10
+            gracePayment266a6S2 := getC1Bool arr 11
+            includeSocialSecurityIn15b8 := getC1Bool arr 12 }
+        .ok (String.intercalate " "
+          [ normIrBool01 o.taxShielded
+          , normIrBool01 o.svShielded
+          , toString o.taxLiability15bCents
+          , toString o.svLiability15bCents
+          , toString o.generalLiability15bCents
+          , toString o.totalCivilLiabilityCents
+          , normIrBool01 o.criminal266aExposed
+          , normIrBool01 o.timelyDoubleBindActive
+          , normIrBool01 o.safeTimelyExitExists ])
+  | some other => .error s!"unknown v2.1 Sprint 2 tag '{other}'"
+  | none => .error "empty line"
+
 private partial def batchLoop (handler : List String → Except String String)
     (stdin stdout stderr : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -948,6 +1374,20 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln "C3_VERIFY_FAIL"
       return 1
+  if args.contains "--verify-norm-ir-v21" then
+    if verifyNormIrV21All then
+      IO.println "NORM_IR_V21_VERIFY_PASS"
+      return 0
+    else
+      IO.eprintln "NORM_IR_V21_VERIFY_FAIL"
+      return 1
+  if args.contains "--verify-v21-sprint2" then
+    if NormVM.InsolvencyDoctrine2026.verifyV21Sprint2All then
+      IO.println "V21_SPRINT2_VERIFY_PASS"
+      return 0
+    else
+      IO.eprintln "V21_SPRINT2_VERIFY_FAIL"
+      return 1
   let handler? : Option (List String → Except String String) :=
     if args.contains "--batch-b1-bgb" then
       some processBgbTokens
@@ -973,6 +1413,10 @@ def main (args : List String) : IO UInt32 := do
       some processCluster2EvalTokens
     else if args.contains "--batch-c3-eval" then
       some processCluster3EvalTokens
+    else if args.contains "--batch-norm-ir-v21" then
+      some processNormIrV21Tokens
+    else if args.contains "--batch-v21-sprint2" then
+      some processV21Sprint2Tokens
     else if args.contains "--batch" then
       some processTokens
     else
@@ -986,5 +1430,5 @@ def main (args : List String) : IO UInt32 := do
       stdout.flush
       return 0
   | none =>
-      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3]"
+      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --batch-norm-ir-v21 | --batch-v21-sprint2 | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3 | --verify-norm-ir-v21 | --verify-v21-sprint2]"
       return 1

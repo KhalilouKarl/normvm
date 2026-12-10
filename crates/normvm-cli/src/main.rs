@@ -818,8 +818,535 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let out: PhaseGridResultC3Dto = scan_cluster3_phase_grid(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC3: {e}"))
         }
+        "eval_norm_ir_farkas" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: NormIrFarkasRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid NormIrFarkasRequest: {e}"))?;
+            let rows = dto.a_matrix.len();
+            let cols = dto.c.len();
+            if dto.a_matrix.iter().any(|r| r.len() != cols) {
+                return Ok(serde_json::json!({
+                    "verified": false,
+                    "rows": rows,
+                    "cols": cols
+                }));
+            }
+            let a_flat: Vec<i128> = dto.a_matrix.iter().flatten().map(|&v| v as i128).collect();
+            let b_vec: Vec<i128> = dto.b.iter().map(|&v| v as i128).collect();
+            let c_vec: Vec<i128> = dto.c.iter().map(|&v| v as i128).collect();
+            let lam_vec: Vec<i128> = dto.lam.iter().map(|&v| v as i128).collect();
+            let verified = normvm_core::norm_ir::verify_farkas_cert_flat(
+                rows,
+                cols,
+                &a_flat,
+                &b_vec,
+                &c_vec,
+                &lam_vec,
+                dto.k as i128,
+                dto.tau as i128,
+            );
+            Ok(serde_json::json!({
+                "verified": verified,
+                "rows": rows,
+                "cols": cols
+            }))
+        }
+        "eval_norm_ir_horty_extreme" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: NormIrHortyExtremeRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid NormIrHortyExtremeRequest: {e}"))?;
+            let mut facts = Vec::with_capacity(dto.facts.len());
+            for f in &dto.facts {
+                let parsed = normvm_core::norm_ir::EvidentiaryFact::from_u8(*f)
+                    .ok_or_else(|| format!("invalid EvidentiaryFact code {f}"))?;
+                facts.push(parsed);
+            }
+            let mut pols = Vec::with_capacity(dto.polarities.len());
+            for p in &dto.polarities {
+                let parsed = normvm_core::norm_ir::FactorPolarity::from_u8(*p)
+                    .ok_or_else(|| format!("invalid FactorPolarity code {p}"))?;
+                pols.push(parsed);
+            }
+            let verdict = normvm_core::norm_ir::horty_extreme_decide(
+                |bits| normvm_core::norm_ir::eval_monotone_polar_threshold(bits, &pols, dto.threshold),
+                &facts,
+                &pols,
+            )
+            .ok_or_else(|| "facts/polarities length mismatch or >64".to_string())?;
+            let rosenberg_resolved: Vec<bool> = facts
+                .iter()
+                .zip(pols.iter())
+                .map(|(&f, &p)| normvm_core::norm_ir::rosenberg_resolve(f, p))
+                .collect();
+            let (verdict_str, verdict_code) = match verdict {
+                normvm_core::norm_ir::HortyVerdict::AFortioriClaimantWins => ("A_FORTIORI_CLAIMANT_WINS", 0u8),
+                normvm_core::norm_ir::HortyVerdict::AFortioriDefenseWins => ("A_FORTIORI_DEFENSE_WINS", 1u8),
+                normvm_core::norm_ir::HortyVerdict::ContestedPenumbra => ("CONTESTED_PENUMBRA", 2u8),
+            };
+            Ok(serde_json::json!({
+                "verdict": verdict_str,
+                "verdict_code": verdict_code,
+                "rosenberg_resolved": rosenberg_resolved
+            }))
+        }
+        "eval_norm_ir_date_3mode" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: NormIrDate3ModeRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid NormIrDate3ModeRequest: {e}"))?;
+            let mode = normvm_core::norm_ir::RoundMode::from_u8(dto.round_mode)
+                .ok_or_else(|| format!("invalid round_mode {}", dto.round_mode))?;
+            let d = normvm_core::norm_ir::YmdDate {
+                year: dto.year,
+                month: dto.month,
+                day: dto.day,
+            };
+            let added_1_ymd = normvm_core::norm_ir::add_months_3mode(d, dto.months_1, mode)
+                .map(|x| format!("{:04}-{:02}-{:02}", x.year, x.month, x.day));
+            let non_associative = normvm_core::norm_ir::detect_date_non_associativity(
+                d,
+                dto.months_1,
+                dto.months_2,
+                mode,
+            );
+            let sgb4_sec23_due_ymd = normvm_core::norm_ir::sgb4_sec23_due_day(
+                dto.year,
+                dto.month,
+                dto.holiday_mask,
+            )
+            .map(|x| format!("{:04}-{:02}-{:02}", x.year, x.month, x.day));
+            Ok(serde_json::json!({
+                "added_1_ymd": added_1_ymd,
+                "non_associative": non_associative,
+                "sgb4_sec23_due_ymd": sgb4_sec23_due_ymd
+            }))
+        }
+        "eval_norm_ir_ctd" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: NormIrCtdRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid NormIrCtdRequest: {e}"))?;
+            let effective = normvm_core::norm_ir::eval_reparational_steps(
+                0,
+                &dto.duties_satisfied,
+                dto.terminal_sanction as i128,
+            );
+            Ok(serde_json::json!({
+                "effective_sanction": effective as i64,
+                "extinguished": effective == 0
+            }))
+        }
+        "eval_norm_ir_lex_dominates" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: NormIrLexDominatesRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid NormIrLexDominatesRequest: {e}"))?;
+            let a = normvm_core::norm_ir::LexLoss {
+                crim: dto.a.crim as i128,
+                pers: dto.a.pers as i128,
+                neg_net_value: dto.a.neg_net_value as i128,
+                proc: dto.a.proc as i128,
+            };
+            let b = normvm_core::norm_ir::LexLoss {
+                crim: dto.b.crim as i128,
+                pers: dto.b.pers as i128,
+                neg_net_value: dto.b.neg_net_value as i128,
+                proc: dto.b.proc as i128,
+            };
+            Ok(serde_json::json!({
+                "a_strictly_dominates_b": normvm_core::norm_ir::lex_dominates(a, b)
+            }))
+        }
+        "eval_starug_cramdown_2026" => {
+            use normvm_core::starug_cramdown::{
+                eval_inso245_cramdown, eval_starug_cramdown, verify_cramdown_farkas_robust,
+                ClassPlanState, ClassRole,
+            };
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: StarugCramDownRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid StarugCramDownRequest: {e}"))?;
+            let mut classes = Vec::with_capacity(dto.classes.len());
+            for c in &dto.classes {
+                let role = ClassRole::from_u8(c.role)
+                    .ok_or_else(|| format!("invalid ClassRole code {}", c.role))?;
+                classes.push(ClassPlanState {
+                    role,
+                    rank: c.rank,
+                    claim_cents: c.claim_cents as i128,
+                    liquidation_payout_cents: c.liquidation_payout_cents as i128,
+                    plan_payout_cents: c.plan_payout_cents as i128,
+                    yes_votes: c.yes_votes,
+                    total_votes: c.total_votes,
+                    yes_heads: c.yes_heads,
+                    total_heads: c.total_heads,
+                    new_value_contribution_cents: c.new_value_contribution_cents as i128,
+                    maturity_deferral_months: c.maturity_deferral_months,
+                    is_withheld_trust_tax: c.is_withheld_trust_tax,
+                    sgb76_hardship_and_safe: c.sgb76_hardship_and_safe,
+                    indispensable_5y_covenant: c.indispensable_5y_covenant,
+                    sachgerecht_equal_rank: c.sachgerecht_equal_rank,
+                });
+            }
+            let res = if dto.use_inso245 {
+                eval_inso245_cramdown(&classes)
+            } else {
+                eval_starug_cramdown(&classes)
+            };
+            let farkas_robust_verified = dto.farkas_cert.as_ref().map(|f| {
+                let rows = f.a_matrix.len();
+                let cols = f.c.len();
+                if f.a_matrix.iter().any(|r| r.len() != cols) {
+                    false
+                } else {
+                    let a_flat: Vec<i128> = f.a_matrix.iter().flatten().map(|&v| v as i128).collect();
+                    let b_vec: Vec<i128> = f.b.iter().map(|&v| v as i128).collect();
+                    let c_vec: Vec<i128> = f.c.iter().map(|&v| v as i128).collect();
+                    let lam_vec: Vec<i128> = f.lam.iter().map(|&v| v as i128).collect();
+                    verify_cramdown_farkas_robust(
+                        rows,
+                        cols,
+                        &a_flat,
+                        &b_vec,
+                        &c_vec,
+                        &lam_vec,
+                        f.k as i128,
+                        f.tau as i128,
+                    )
+                }
+            });
+            Ok(serde_json::json!({
+                "mode": if dto.use_inso245 { "inso245" } else { "starug" },
+                "approved": res.approved,
+                "unanimous": res.unanimous,
+                "cram_down_applied": res.cram_down_applied,
+                "accepting_groups": res.accepting_groups,
+                "total_groups": res.total_groups,
+                "ao222_ok": res.ao222_ok,
+                "sgb76_ok": res.sgb76_ok,
+                "no_worse_off_ok": res.no_worse_off_ok,
+                "group_majority_ok": res.group_majority_ok,
+                "non_equity_accept_ok": res.non_equity_accept_ok,
+                "absolute_priority_ok": res.absolute_priority_ok,
+                "total_liquidation_cents": res.total_liquidation_cents as i64,
+                "total_plan_payout_cents": res.total_plan_payout_cents as i64,
+                "farkas_robust_verified": farkas_robust_verified
+            }))
+        }
+        "eval_inso_doctrine_2026" => {
+            use normvm_core::inso_doctrine_2026::{
+                eval_inso_doctrine_2026, validity_code, validity_str, InsoDoctrineInput,
+            };
+            use normvm_core::norm_ir::InstitutionalValidity;
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: InsoDoctrine2026InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid InsoDoctrine2026Input: {e}"))?;
+            let inp = InsoDoctrineInput {
+                gap_bps: dto.gap_bps as i128,
+                duration_days: dto.duration_days as i128,
+                aktiva2_lower_bps: dto.aktiva2_lower_bps as i128,
+                aktiva2_upper_bps: dto.aktiva2_upper_bps as i128,
+                fact_year: dto.fact_year,
+                fact_month: dto.fact_month,
+                fact_day: dto.fact_day,
+                holiday_mask: dto.holiday_mask,
+                t_fact: dto.t_fact,
+                t_bgbl: dto.t_bgbl,
+                t_eval: dto.t_eval,
+                t_organ_exit: dto.t_organ_exit,
+                timely_15a_filing: dto.timely_15a_filing,
+                insolvency_refused_fault: dto.insolvency_refused_fault,
+                sgb4_paid_on_time: dto.sgb4_paid_on_time,
+                self_disclosure_266a6_s1: dto.self_disclosure_266a6_s1,
+                grace_payment_266a6_s2: dto.grace_payment_266a6_s2,
+                employee_sv_withheld_cents: dto.employee_sv_withheld_cents as i128,
+                sv_paid_after_trigger: dto.sv_paid_after_trigger,
+                tax_withheld_cents: dto.tax_withheld_cents as i128,
+                tax_paid_after_trigger: dto.tax_paid_after_trigger,
+                gross_outflows_cents: dto.gross_outflows_cents as i128,
+                estate_inflows_cents: dto.estate_inflows_cents as i128,
+                include_social_security_in_15b8: dto.include_social_security_in_15b8,
+                ao_basis_swapped_71: dto.ao_basis_swapped_71,
+                criminal_sanction_cents: dto.criminal_sanction_cents as i128,
+            };
+            let o = eval_inso_doctrine_2026(&inp);
+            let contest_days = match o.ao191_validity {
+                InstitutionalValidity::RechtswidrigWirksam { contest_days, .. } => contest_days,
+                _ => 0,
+            };
+            Ok(serde_json::json!({
+                "bghz163_zone": o.bghz163_zone.as_str(),
+                "bghz163_zone_code": o.bghz163_zone.code(),
+                "sgb4_due_ymd": o.sgb4_due_ymd,
+                "sgb4_due_passed": o.sgb4_due_passed,
+                "regime": o.regime.as_str(),
+                "regime_code": o.regime.code(),
+                "organ_active_at_fact": o.organ_active_at_fact,
+                "stgb266a_ctd_sanction_cents": o.stgb266a_ctd_sanction_cents as i64,
+                "stgb266a_criminal_exposed": o.stgb266a_criminal_exposed,
+                "tax_15b8_shielded": o.tax_15b8_shielded,
+                "sv_15b8_shielded": o.sv_15b8_shielded,
+                "ao34_69_tax_liability_cents": o.ao34_69_tax_liability_cents as i64,
+                "hamm_cents": o.hamm_cents as i64,
+                "karlsruhe_cents": o.karlsruhe_cents as i64,
+                "sv_15b4_liability_cents": o.sv_15b4_liability_cents as i64,
+                "ao191_validity": validity_str(o.ao191_validity),
+                "ao191_validity_code": validity_code(o.ao191_validity),
+                "ao191_contest_days": contest_days,
+                "ao191_currently_binding": o.ao191_validity.is_currently_binding(),
+                "timely_double_bind_active": o.timely_double_bind_active
+            }))
+        }
+        "eval_corporate_validity_bghz18" => {
+            use normvm_core::inso_doctrine_2026::{
+                eval_corporate_validity_bghz18, validity_code, validity_str,
+                CorporateValidityBghz18Input,
+            };
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: CorporateValidityBghz18InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid CorporateValidityBghz18Input: {e}"))?;
+            let inp = CorporateValidityBghz18Input {
+                violates_bgb_181: dto.violates_bgb_181,
+                violates_hgb_49_2_prokura_real_estate: dto.violates_hgb_49_2_prokura_real_estate,
+                exceeds_gmbhg_37_2_internal_cap: dto.exceeds_gmbhg_37_2_internal_cap,
+                ratified_ex_post: dto.ratified_ex_post,
+                is_umwg_merger: dto.is_umwg_merger,
+                is_self_deal_or_discharge: dto.is_self_deal_or_discharge,
+                total_yes: dto.total_yes,
+                total_shares: dto.total_shares,
+                conflicted_yes: dto.conflicted_yes,
+                conflicted_shares: dto.conflicted_shares,
+            };
+            let o = eval_corporate_validity_bghz18(&inp);
+            Ok(serde_json::json!({
+                "raw_validity": validity_str(o.raw_validity),
+                "raw_validity_code": validity_code(o.raw_validity),
+                "effective_validity": validity_str(o.effective_validity),
+                "effective_validity_code": validity_code(o.effective_validity),
+                "currently_binding": o.currently_binding,
+                "ratifiable_ex_tunc": o.ratifiable_ex_tunc,
+                "eff_yes": o.eff_yes,
+                "eff_denom": o.eff_denom,
+                "majority_over_50": o.majority_over_50,
+                "supermajority_75": o.supermajority_75
+            }))
+        }
+        "eval_erbstg_13c_vs_28a_tradeoff" => {
+            use normvm_core::inso_doctrine_2026::{eval_erbstg_13c_vs_28a, ErbStg13c28aInput};
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: ErbStg13c28aInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid ErbStg13c28aInput: {e}"))?;
+            let inp = ErbStg13c28aInput {
+                favored_business_cents: dto.favored_business_cents as i128,
+                non_favored_inherited_cents: dto.non_favored_inherited_cents as i128,
+                existing_private_wealth_cents: dto.existing_private_wealth_cents as i128,
+                steuerklasse: dto.steuerklasse as i128,
+                personal_exemption_cents: dto.personal_exemption_cents as i128,
+                option_20_eligible: dto.option_20_eligible,
+            };
+            let o = eval_erbstg_13c_vs_28a(&inp);
+            Ok(serde_json::json!({
+                "unmitigated_tax_cents": o.unmitigated_tax_cents as i64,
+                "regel_13c_tax_cents": o.regel_13c_tax_cents as i64,
+                "option_13c_tax_cents": o.option_13c_tax_cents as i64,
+                "erlass_28a_payable_cents": o.erlass_28a_payable_cents as i64,
+                "erlass_28a_remitted_cents": o.erlass_28a_remitted_cents as i64,
+                "max_private_wealth_for_28a_domination_cents": o.max_private_wealth_for_28a_domination_cents as i64,
+                "optimal_election": o.optimal_election.as_str(),
+                "optimal_election_code": o.optimal_election.code(),
+                "optimal_tax_cents": o.optimal_tax_cents as i64
+            }))
+        }
+        "verify_inso_15b8_legislative_patch" => {
+            use normvm_core::inso_doctrine_2026::{eval_inso_15b8_with_patch, Patch15b8Input};
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: Patch15b8InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid Patch15b8Input: {e}"))?;
+            let inp = Patch15b8Input {
+                timely_15a_filing: dto.timely_15a_filing,
+                insolvency_refused_fault: dto.insolvency_refused_fault,
+                insolvency_triggered: dto.insolvency_triggered,
+                sv_withheld_cents: dto.sv_withheld_cents as i128,
+                pay_sv: dto.pay_sv,
+                tax_withheld_cents: dto.tax_withheld_cents as i128,
+                pay_tax: dto.pay_tax,
+                general_outflows_cents: dto.general_outflows_cents as i128,
+                pay_general: dto.pay_general,
+                self_disclosure_266a6_s1: dto.self_disclosure_266a6_s1,
+                grace_payment_266a6_s2: dto.grace_payment_266a6_s2,
+                include_social_security_in_15b8: dto.include_social_security_in_15b8,
+            };
+            let o = eval_inso_15b8_with_patch(&inp);
+            Ok(serde_json::json!({
+                "tax_shielded": o.tax_shielded,
+                "sv_shielded": o.sv_shielded,
+                "tax_liability_15b_cents": o.tax_liability_15b_cents as i64,
+                "sv_liability_15b_cents": o.sv_liability_15b_cents as i64,
+                "general_liability_15b_cents": o.general_liability_15b_cents as i64,
+                "total_civil_liability_cents": o.total_civil_liability_cents as i64,
+                "criminal_266a_exposed": o.criminal_266a_exposed,
+                "timely_double_bind_active": o.timely_double_bind_active,
+                "safe_timely_exit_exists": o.safe_timely_exit_exists
+            }))
+        }
         other => Err(format!("unknown tool '{other}'")),
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrFarkasRequestDto {
+    a_matrix: Vec<Vec<i64>>,
+    b: Vec<i64>,
+    c: Vec<i64>,
+    lam: Vec<i64>,
+    k: i64,
+    tau: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrHortyExtremeRequestDto {
+    threshold: i32,
+    facts: Vec<u8>,
+    polarities: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrDate3ModeRequestDto {
+    year: u32,
+    month: u8,
+    day: u8,
+    months_1: i64,
+    #[serde(default)]
+    months_2: i64,
+    round_mode: u8,
+    #[serde(default)]
+    holiday_mask: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrCtdRequestDto {
+    duties_satisfied: Vec<bool>,
+    terminal_sanction: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrLexLossDto {
+    crim: i64,
+    pers: i64,
+    neg_net_value: i64,
+    proc: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct NormIrLexDominatesRequestDto {
+    a: NormIrLexLossDto,
+    b: NormIrLexLossDto,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct StarugClassPlanStateDto {
+    role: u8,
+    rank: u32,
+    claim_cents: i64,
+    liquidation_payout_cents: i64,
+    plan_payout_cents: i64,
+    yes_votes: u64,
+    total_votes: u64,
+    yes_heads: u64,
+    total_heads: u64,
+    new_value_contribution_cents: i64,
+    maturity_deferral_months: u32,
+    is_withheld_trust_tax: bool,
+    sgb76_hardship_and_safe: bool,
+    indispensable_5y_covenant: bool,
+    sachgerecht_equal_rank: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct StarugCramDownRequestDto {
+    classes: Vec<StarugClassPlanStateDto>,
+    #[serde(default)]
+    use_inso245: bool,
+    #[serde(default)]
+    farkas_cert: Option<NormIrFarkasRequestDto>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct InsoDoctrine2026InputDto {
+    gap_bps: i64,
+    duration_days: i64,
+    aktiva2_lower_bps: i64,
+    aktiva2_upper_bps: i64,
+    fact_year: u32,
+    fact_month: u32,
+    fact_day: u32,
+    holiday_mask: u32,
+    t_fact: u64,
+    t_bgbl: u64,
+    t_eval: u64,
+    t_organ_exit: u64,
+    timely_15a_filing: bool,
+    insolvency_refused_fault: bool,
+    sgb4_paid_on_time: bool,
+    self_disclosure_266a6_s1: bool,
+    grace_payment_266a6_s2: bool,
+    employee_sv_withheld_cents: i64,
+    sv_paid_after_trigger: bool,
+    tax_withheld_cents: i64,
+    tax_paid_after_trigger: bool,
+    gross_outflows_cents: i64,
+    estate_inflows_cents: i64,
+    include_social_security_in_15b8: bool,
+    ao_basis_swapped_71: bool,
+    criminal_sanction_cents: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct CorporateValidityBghz18InputDto {
+    violates_bgb_181: bool,
+    violates_hgb_49_2_prokura_real_estate: bool,
+    exceeds_gmbhg_37_2_internal_cap: bool,
+    ratified_ex_post: bool,
+    is_umwg_merger: bool,
+    is_self_deal_or_discharge: bool,
+    total_yes: u64,
+    total_shares: u64,
+    conflicted_yes: u64,
+    conflicted_shares: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct ErbStg13c28aInputDto {
+    favored_business_cents: i64,
+    non_favored_inherited_cents: i64,
+    existing_private_wealth_cents: i64,
+    steuerklasse: u8,
+    personal_exemption_cents: i64,
+    option_20_eligible: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct Patch15b8InputDto {
+    timely_15a_filing: bool,
+    insolvency_refused_fault: bool,
+    insolvency_triggered: bool,
+    sv_withheld_cents: i64,
+    pay_sv: bool,
+    tax_withheld_cents: i64,
+    pay_tax: bool,
+    general_outflows_cents: i64,
+    pay_general: bool,
+    self_disclosure_266a6_s1: bool,
+    grace_payment_266a6_s2: bool,
+    include_social_security_in_15b8: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -5350,6 +5877,517 @@ fn run_batch_c3_eval() -> Result<(), String> {
     Ok(())
 }
 
+fn run_batch_norm_ir_v21() -> Result<(), String> {
+    use normvm_core::norm_ir::*;
+    use normvm_core::norm_ir_generated::gen_eval_tabstg_sample_tax_milli_cent;
+    use std::io::{BufRead, Write};
+
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    let mut reader = std::io::BufReader::new(stdin.lock());
+    let mut writer = std::io::BufWriter::new(stdout.lock());
+    let mut line = String::new();
+
+    loop {
+        line.clear();
+        let bytes = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if bytes == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let toks: Vec<&str> = trimmed.split_whitespace().collect();
+        let tag = toks[0];
+        let out_line = match tag {
+            "SCALED" => {
+                if toks.len() != 5 {
+                    return Err(format!("SCALED expected 5 tokens, got {}", toks.len()));
+                }
+                let op: u8 = toks[1].parse().map_err(|e| format!("SCALED op: {e}"))?;
+                let a: i128 = toks[2].parse().map_err(|e| format!("SCALED a: {e}"))?;
+                let b: i128 = toks[3].parse().map_err(|e| format!("SCALED b: {e}"))?;
+                let mode_u8: u8 = toks[4].parse().map_err(|e| format!("SCALED mode: {e}"))?;
+                let res: Option<i128> = match RoundMode::from_u8(mode_u8) {
+                    None => None,
+                    Some(rm) => match op {
+                        0 => ScaledInt::<100>::new(a)
+                            .checked_add(ScaledInt::new(b))
+                            .map(|v| v.raw),
+                        1 => ScaledInt::<100>::new(a)
+                            .checked_sub(ScaledInt::new(b))
+                            .map(|v| v.raw),
+                        2 => ScaledInt::<100>::new(a)
+                            .checked_mul_i128(b)
+                            .map(|v| v.raw),
+                        3 => ScaledInt::<100>::new(a).div_round(b, rm).map(|v| v.raw),
+                        4 => eur_cent_to_dm_pfennig(ScaledInt::new(a), rm).map(|v| v.raw),
+                        5 => dm_pfennig_to_eur_cent(ScaledInt::new(a), rm).map(|v| v.raw),
+                        6 => Some(gen_eval_tabstg_sample_tax_milli_cent(a, b)),
+                        _ => None,
+                    },
+                };
+                match res {
+                    Some(v) => format!("SOME {v}"),
+                    None => "NONE".to_string(),
+                }
+            }
+            "DATE" => {
+                if toks.len() != 7 {
+                    return Err(format!("DATE expected 7 tokens, got {}", toks.len()));
+                }
+                let year: u32 = toks[1].parse().map_err(|e| format!("DATE year: {e}"))?;
+                let month: u8 = toks[2].parse().map_err(|e| format!("DATE month: {e}"))?;
+                let day: u8 = toks[3].parse().map_err(|e| format!("DATE day: {e}"))?;
+                let m1: i64 = toks[4].parse().map_err(|e| format!("DATE m1: {e}"))?;
+                let m2: i64 = toks[5].parse().map_err(|e| format!("DATE m2: {e}"))?;
+                let mode_u8: u8 = toks[6].parse().map_err(|e| format!("DATE mode: {e}"))?;
+                match RoundMode::from_u8(mode_u8) {
+                    None => "NONE 0".to_string(),
+                    Some(rm) => {
+                        let d = YmdDate { year, month, day };
+                        let s1 = match add_months_3mode(d, m1, rm) {
+                            Some(x) => format!("{:04}-{:02}-{:02}", x.year, x.month, x.day),
+                            None => "NONE".to_string(),
+                        };
+                        let na = bool_to_01(detect_date_non_associativity(d, m1, m2, rm));
+                        format!("{s1} {na}")
+                    }
+                }
+            }
+            "SGB4" => {
+                if toks.len() != 4 {
+                    return Err(format!("SGB4 expected 4 tokens, got {}", toks.len()));
+                }
+                let year: u32 = toks[1].parse().map_err(|e| format!("SGB4 year: {e}"))?;
+                let month: u8 = toks[2].parse().map_err(|e| format!("SGB4 month: {e}"))?;
+                let mask: u32 = toks[3].parse().map_err(|e| format!("SGB4 mask: {e}"))?;
+                match sgb4_sec23_due_day(year, month, mask) {
+                    Some(x) => format!("{:04}-{:02}-{:02}", x.year, x.month, x.day),
+                    None => "NONE".to_string(),
+                }
+            }
+            "HORTY" => {
+                if toks.len() != 10 {
+                    return Err(format!("HORTY expected 10 tokens, got {}", toks.len()));
+                }
+                let thresh: i32 = toks[1].parse().map_err(|e| format!("HORTY thresh: {e}"))?;
+                let f0 = EvidentiaryFact::from_u8(toks[2].parse().map_err(|e| format!("f0: {e}"))?)
+                    .ok_or("bad f0")?;
+                let f1 = EvidentiaryFact::from_u8(toks[3].parse().map_err(|e| format!("f1: {e}"))?)
+                    .ok_or("bad f1")?;
+                let f2 = EvidentiaryFact::from_u8(toks[4].parse().map_err(|e| format!("f2: {e}"))?)
+                    .ok_or("bad f2")?;
+                let f3 = EvidentiaryFact::from_u8(toks[5].parse().map_err(|e| format!("f3: {e}"))?)
+                    .ok_or("bad f3")?;
+                let p0 = FactorPolarity::from_u8(toks[6].parse().map_err(|e| format!("p0: {e}"))?)
+                    .ok_or("bad p0")?;
+                let p1 = FactorPolarity::from_u8(toks[7].parse().map_err(|e| format!("p1: {e}"))?)
+                    .ok_or("bad p1")?;
+                let p2 = FactorPolarity::from_u8(toks[8].parse().map_err(|e| format!("p2: {e}"))?)
+                    .ok_or("bad p2")?;
+                let p3 = FactorPolarity::from_u8(toks[9].parse().map_err(|e| format!("p3: {e}"))?)
+                    .ok_or("bad p3")?;
+                let facts = [f0, f1, f2, f3];
+                let pols = [p0, p1, p2, p3];
+                let code = match horty_extreme_decide(
+                    |b| eval_monotone_polar_threshold(b, &pols, thresh),
+                    &facts,
+                    &pols,
+                ) {
+                    Some(HortyVerdict::AFortioriClaimantWins) => "0",
+                    Some(HortyVerdict::AFortioriDefenseWins) => "1",
+                    Some(HortyVerdict::ContestedPenumbra) | None => "2",
+                };
+                code.to_string()
+            }
+            "CONE" => {
+                if toks.len() != 8 {
+                    return Err(format!("CONE expected 8 tokens, got {}", toks.len()));
+                }
+                let eps: i128 = toks[1].parse().map_err(|e| format!("CONE eps: {e}"))?;
+                let w0: i128 = toks[2].parse().map_err(|e| format!("CONE w0: {e}"))?;
+                let w1: i128 = toks[3].parse().map_err(|e| format!("CONE w1: {e}"))?;
+                let d00: i128 = toks[4].parse().map_err(|e| format!("CONE d00: {e}"))?;
+                let d01: i128 = toks[5].parse().map_err(|e| format!("CONE d01: {e}"))?;
+                let d10: i128 = toks[6].parse().map_err(|e| format!("CONE d10: {e}"))?;
+                let d11: i128 = toks[7].parse().map_err(|e| format!("CONE d11: {e}"))?;
+                format!(
+                    "{}",
+                    bool_to_01(verify_inverse_precedent_cone(
+                        &[w0, w1],
+                        &[d00, d01, d10, d11],
+                        2,
+                        eps
+                    ))
+                )
+            }
+            "FARKAS" => {
+                if toks.len() != 17 {
+                    return Err(format!("FARKAS expected 17 tokens, got {}", toks.len()));
+                }
+                let mut vals = [0i128; 16];
+                let mut idx = 0;
+                while idx < 16 {
+                    vals[idx] = toks[idx + 1]
+                        .parse()
+                        .map_err(|e| format!("FARKAS[{idx}]: {e}"))?;
+                    idx += 1;
+                }
+                let ok = verify_farkas_cert_flat(
+                    3,
+                    2,
+                    &vals[0..6],
+                    &vals[6..9],
+                    &vals[9..11],
+                    &vals[11..14],
+                    vals[14],
+                    vals[15],
+                );
+                format!("{}", bool_to_01(ok))
+            }
+            "CTD" => {
+                if toks.len() != 5 {
+                    return Err(format!("CTD expected 5 tokens, got {}", toks.len()));
+                }
+                let p0 = toks[1].parse::<u8>().map_err(|e| format!("CTD p0: {e}"))? != 0;
+                let p1 = toks[2].parse::<u8>().map_err(|e| format!("CTD p1: {e}"))? != 0;
+                let p2 = toks[3].parse::<u8>().map_err(|e| format!("CTD p2: {e}"))? != 0;
+                let sanction: i128 = toks[4].parse().map_err(|e| format!("CTD sanction: {e}"))?;
+                format!(
+                    "{}",
+                    eval_reparational_ctd_3step(0, p0, p1, p2, sanction)
+                )
+            }
+            "LEX" => {
+                if toks.len() != 9 {
+                    return Err(format!("LEX expected 9 tokens, got {}", toks.len()));
+                }
+                let mut v = [0i128; 8];
+                let mut i = 0;
+                while i < 8 {
+                    v[i] = toks[i + 1].parse().map_err(|e| format!("LEX[{i}]: {e}"))?;
+                    i += 1;
+                }
+                let a = LexLoss {
+                    crim: v[0],
+                    pers: v[1],
+                    neg_net_value: v[2],
+                    proc: v[3],
+                };
+                let b = LexLoss {
+                    crim: v[4],
+                    pers: v[5],
+                    neg_net_value: v[6],
+                    proc: v[7],
+                };
+                format!("{}", bool_to_01(lex_dominates(a, b)))
+            }
+            "TRITEMP" => {
+                if toks.len() != 9 {
+                    return Err(format!("TRITEMP expected 9 tokens, got {}", toks.len()));
+                }
+                let t_fact: u64 = toks[1].parse().map_err(|e| format!("TRITEMP tFact: {e}"))?;
+                let t_bgbl: u64 = toks[2].parse().map_err(|e| format!("TRITEMP tBgbl: {e}"))?;
+                let t_eval: u64 = toks[3].parse().map_err(|e| format!("TRITEMP tEval: {e}"))?;
+                let t_organ_exit: u64 = toks[4].parse().map_err(|e| format!("TRITEMP tExit: {e}"))?;
+                let retro_from: u64 = toks[5].parse().map_err(|e| format!("TRITEMP retro: {e}"))?;
+                let s_fact: i128 = toks[6].parse().map_err(|e| format!("TRITEMP sFact: {e}"))?;
+                let s_interim: i128 = toks[7].parse().map_err(|e| format!("TRITEMP sInterim: {e}"))?;
+                let s_eval: i128 = toks[8].parse().map_err(|e| format!("TRITEMP sEval: {e}"))?;
+                let coord = TriTemporalCoord {
+                    t_fact,
+                    t_bgbl,
+                    t_eval,
+                    t_organ_exit,
+                };
+                let mit = lex_mitior_effective_sanction(s_fact, s_interim, s_eval);
+                format!(
+                    "{} {} {}",
+                    bool_to_01(coord.is_organ_active_at_fact()),
+                    bool_to_01(coord.is_echte_rueckwirkung(retro_from)),
+                    mit
+                )
+            }
+            other => return Err(format!("unknown NormIR v2.1 tag '{other}'")),
+        };
+        writeln!(writer, "{out_line}").map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn parse_class_plan_at(toks: &[&str], base: usize) -> Result<normvm_core::starug_cramdown::ClassPlanState, String> {
+    use normvm_core::starug_cramdown::{ClassPlanState, ClassRole};
+    let role_u8: u8 = toks[base].parse().map_err(|e| format!("role: {e}"))?;
+    let role = ClassRole::from_u8(role_u8).ok_or_else(|| format!("bad role {role_u8}"))?;
+    let rank: u32 = toks[base + 1].parse().map_err(|e| format!("rank: {e}"))?;
+    let claim_cents: i128 = toks[base + 2].parse().map_err(|e| format!("claim: {e}"))?;
+    let liquidation_payout_cents: i128 = toks[base + 3].parse().map_err(|e| format!("liq: {e}"))?;
+    let plan_payout_cents: i128 = toks[base + 4].parse().map_err(|e| format!("plan: {e}"))?;
+    let yes_votes: u64 = toks[base + 5].parse().map_err(|e| format!("yesV: {e}"))?;
+    let total_votes: u64 = toks[base + 6].parse().map_err(|e| format!("totV: {e}"))?;
+    let yes_heads: u64 = toks[base + 7].parse().map_err(|e| format!("yesH: {e}"))?;
+    let total_heads: u64 = toks[base + 8].parse().map_err(|e| format!("totH: {e}"))?;
+    let new_value_contribution_cents: i128 = toks[base + 9].parse().map_err(|e| format!("newVal: {e}"))?;
+    let maturity_deferral_months: u32 = toks[base + 10].parse().map_err(|e| format!("defM: {e}"))?;
+    let parse_b = |idx: usize| -> Result<bool, String> {
+        let v: u8 = toks[idx].parse().map_err(|e| format!("bool[{idx}]: {e}"))?;
+        match v {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err(format!("bool[{idx}]={v}")),
+        }
+    };
+    Ok(ClassPlanState {
+        role,
+        rank,
+        claim_cents,
+        liquidation_payout_cents,
+        plan_payout_cents,
+        yes_votes,
+        total_votes,
+        yes_heads,
+        total_heads,
+        new_value_contribution_cents,
+        maturity_deferral_months,
+        is_withheld_trust_tax: parse_b(base + 11)?,
+        sgb76_hardship_and_safe: parse_b(base + 12)?,
+        indispensable_5y_covenant: parse_b(base + 13)?,
+        sachgerecht_equal_rank: parse_b(base + 14)?,
+    })
+}
+
+fn run_batch_v21_sprint2() -> Result<(), String> {
+    use normvm_core::inso_doctrine_2026::*;
+    use normvm_core::starug_cramdown::{eval_inso245_cramdown, eval_starug_cramdown};
+    use std::io::{BufRead, Write};
+
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    let mut reader = std::io::BufReader::new(stdin.lock());
+    let mut writer = std::io::BufWriter::new(stdout.lock());
+    let mut line = String::new();
+
+    loop {
+        line.clear();
+        let bytes = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if bytes == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let toks: Vec<&str> = trimmed.split_whitespace().collect();
+        let parse_b = |idx: usize| -> Result<bool, String> {
+            let v: u8 = toks[idx].parse().map_err(|e| format!("bool[{idx}]: {e}"))?;
+            match v {
+                0 => Ok(false),
+                1 => Ok(true),
+                _ => Err(format!("bool[{idx}]={v}")),
+            }
+        };
+        let out_line = match toks[0] {
+            "STARUG" | "INSO245" => {
+                if toks.len() != 76 {
+                    return Err(format!("STARUG/INSO245 expected 76 tokens, got {}", toks.len()));
+                }
+                let classes = [
+                    parse_class_plan_at(&toks, 1)?,
+                    parse_class_plan_at(&toks, 16)?,
+                    parse_class_plan_at(&toks, 31)?,
+                    parse_class_plan_at(&toks, 46)?,
+                    parse_class_plan_at(&toks, 61)?,
+                ];
+                let r = if toks[0] == "INSO245" {
+                    eval_inso245_cramdown(&classes)
+                } else {
+                    eval_starug_cramdown(&classes)
+                };
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    bool_to_01(r.approved),
+                    bool_to_01(r.unanimous),
+                    bool_to_01(r.cram_down_applied),
+                    r.accepting_groups,
+                    r.total_groups,
+                    bool_to_01(r.ao222_ok),
+                    bool_to_01(r.sgb76_ok),
+                    bool_to_01(r.no_worse_off_ok),
+                    bool_to_01(r.group_majority_ok),
+                    bool_to_01(r.non_equity_accept_ok),
+                    bool_to_01(r.absolute_priority_ok),
+                    r.total_liquidation_cents,
+                    r.total_plan_payout_cents
+                )
+            }
+            "DOC2026" => {
+                if toks.len() != 27 {
+                    return Err(format!("DOC2026 expected 27 tokens, got {}", toks.len()));
+                }
+                let inp = InsoDoctrineInput {
+                    gap_bps: toks[1].parse().map_err(|e| format!("gap: {e}"))?,
+                    duration_days: toks[2].parse().map_err(|e| format!("dur: {e}"))?,
+                    aktiva2_lower_bps: toks[3].parse().map_err(|e| format!("aLo: {e}"))?,
+                    aktiva2_upper_bps: toks[4].parse().map_err(|e| format!("aHi: {e}"))?,
+                    fact_year: toks[5].parse().map_err(|e| format!("fY: {e}"))?,
+                    fact_month: toks[6].parse().map_err(|e| format!("fM: {e}"))?,
+                    fact_day: toks[7].parse().map_err(|e| format!("fD: {e}"))?,
+                    holiday_mask: toks[8].parse().map_err(|e| format!("hMask: {e}"))?,
+                    t_fact: toks[9].parse().map_err(|e| format!("tFact: {e}"))?,
+                    t_bgbl: toks[10].parse().map_err(|e| format!("tBgbl: {e}"))?,
+                    t_eval: toks[11].parse().map_err(|e| format!("tEval: {e}"))?,
+                    t_organ_exit: toks[12].parse().map_err(|e| format!("tExit: {e}"))?,
+                    timely_15a_filing: parse_b(13)?,
+                    insolvency_refused_fault: parse_b(14)?,
+                    sgb4_paid_on_time: parse_b(15)?,
+                    self_disclosure_266a6_s1: parse_b(16)?,
+                    grace_payment_266a6_s2: parse_b(17)?,
+                    employee_sv_withheld_cents: toks[18].parse().map_err(|e| format!("sv: {e}"))?,
+                    sv_paid_after_trigger: parse_b(19)?,
+                    tax_withheld_cents: toks[20].parse().map_err(|e| format!("tx: {e}"))?,
+                    tax_paid_after_trigger: parse_b(21)?,
+                    gross_outflows_cents: toks[22].parse().map_err(|e| format!("gross: {e}"))?,
+                    estate_inflows_cents: toks[23].parse().map_err(|e| format!("est: {e}"))?,
+                    include_social_security_in_15b8: parse_b(24)?,
+                    ao_basis_swapped_71: parse_b(25)?,
+                    criminal_sanction_cents: toks[26].parse().map_err(|e| format!("crim: {e}"))?,
+                };
+                let o = eval_inso_doctrine_2026(&inp);
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    o.bghz163_zone.code(),
+                    o.sgb4_due_ymd,
+                    bool_to_01(o.sgb4_due_passed),
+                    o.regime.code(),
+                    bool_to_01(o.organ_active_at_fact),
+                    o.stgb266a_ctd_sanction_cents,
+                    bool_to_01(o.stgb266a_criminal_exposed),
+                    bool_to_01(o.tax_15b8_shielded),
+                    bool_to_01(o.sv_15b8_shielded),
+                    o.ao34_69_tax_liability_cents,
+                    o.hamm_cents,
+                    o.karlsruhe_cents,
+                    o.sv_15b4_liability_cents,
+                    validity_code(o.ao191_validity),
+                    bool_to_01(o.ao191_validity.is_currently_binding()),
+                    bool_to_01(o.timely_double_bind_active)
+                )
+            }
+            "BGHZ18" => {
+                if toks.len() != 11 {
+                    return Err(format!("BGHZ18 expected 11 tokens, got {}", toks.len()));
+                }
+                let inp = CorporateValidityBghz18Input {
+                    violates_bgb_181: parse_b(1)?,
+                    violates_hgb_49_2_prokura_real_estate: parse_b(2)?,
+                    exceeds_gmbhg_37_2_internal_cap: parse_b(3)?,
+                    ratified_ex_post: parse_b(4)?,
+                    is_umwg_merger: parse_b(5)?,
+                    is_self_deal_or_discharge: parse_b(6)?,
+                    total_yes: toks[7].parse().map_err(|e| format!("totY: {e}"))?,
+                    total_shares: toks[8].parse().map_err(|e| format!("totS: {e}"))?,
+                    conflicted_yes: toks[9].parse().map_err(|e| format!("confY: {e}"))?,
+                    conflicted_shares: toks[10].parse().map_err(|e| format!("confS: {e}"))?,
+                };
+                let o = eval_corporate_validity_bghz18(&inp);
+                format!(
+                    "{} {} {} {} {} {} {} {}",
+                    validity_code(o.raw_validity),
+                    validity_code(o.effective_validity),
+                    bool_to_01(o.currently_binding),
+                    bool_to_01(o.ratifiable_ex_tunc),
+                    o.eff_yes,
+                    o.eff_denom,
+                    bool_to_01(o.majority_over_50),
+                    bool_to_01(o.supermajority_75)
+                )
+            }
+            "ERBSTG28A" => {
+                if toks.len() != 7 {
+                    return Err(format!("ERBSTG28A expected 7 tokens, got {}", toks.len()));
+                }
+                let inp = ErbStg13c28aInput {
+                    favored_business_cents: toks[1].parse().map_err(|e| format!("fav: {e}"))?,
+                    non_favored_inherited_cents: toks[2].parse().map_err(|e| format!("nonFav: {e}"))?,
+                    existing_private_wealth_cents: toks[3].parse().map_err(|e| format!("priv: {e}"))?,
+                    steuerklasse: toks[4].parse().map_err(|e| format!("stkl: {e}"))?,
+                    personal_exemption_cents: toks[5].parse().map_err(|e| format!("ex: {e}"))?,
+                    option_20_eligible: parse_b(6)?,
+                };
+                let o = eval_erbstg_13c_vs_28a(&inp);
+                format!(
+                    "{} {} {} {} {} {} {} {}",
+                    o.unmitigated_tax_cents,
+                    o.regel_13c_tax_cents,
+                    o.option_13c_tax_cents,
+                    o.erlass_28a_payable_cents,
+                    o.erlass_28a_remitted_cents,
+                    o.max_private_wealth_for_28a_domination_cents,
+                    o.optimal_election.code(),
+                    o.optimal_tax_cents
+                )
+            }
+            "PATCH15B8" => {
+                if toks.len() != 13 {
+                    return Err(format!("PATCH15B8 expected 13 tokens, got {}", toks.len()));
+                }
+                let inp = Patch15b8Input {
+                    timely_15a_filing: parse_b(1)?,
+                    insolvency_refused_fault: parse_b(2)?,
+                    insolvency_triggered: parse_b(3)?,
+                    sv_withheld_cents: toks[4].parse().map_err(|e| format!("sv: {e}"))?,
+                    pay_sv: parse_b(5)?,
+                    tax_withheld_cents: toks[6].parse().map_err(|e| format!("tx: {e}"))?,
+                    pay_tax: parse_b(7)?,
+                    general_outflows_cents: toks[8].parse().map_err(|e| format!("gen: {e}"))?,
+                    pay_general: parse_b(9)?,
+                    self_disclosure_266a6_s1: parse_b(10)?,
+                    grace_payment_266a6_s2: parse_b(11)?,
+                    include_social_security_in_15b8: parse_b(12)?,
+                };
+                let o = eval_inso_15b8_with_patch(&inp);
+                format!(
+                    "{} {} {} {} {} {} {} {} {}",
+                    bool_to_01(o.tax_shielded),
+                    bool_to_01(o.sv_shielded),
+                    o.tax_liability_15b_cents,
+                    o.sv_liability_15b_cents,
+                    o.general_liability_15b_cents,
+                    o.total_civil_liability_cents,
+                    bool_to_01(o.criminal_266a_exposed),
+                    bool_to_01(o.timely_double_bind_active),
+                    bool_to_01(o.safe_timely_exit_exists)
+                )
+            }
+            other => return Err(format!("unknown v2.1 Sprint 2 tag '{other}'")),
+        };
+        writeln!(writer, "{out_line}").map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
 fn print_usage() {
     eprintln!(
         "Usage:
@@ -5367,6 +6405,8 @@ fn print_usage() {
   normvm-cli --batch-c1-eval
   normvm-cli --batch-c2-eval
   normvm-cli --batch-c3-eval
+  normvm-cli --batch-norm-ir-v21
+  normvm-cli --batch-v21-sprint2
   normvm-cli --json
   normvm-cli --fixtures <path>
   normvm-cli --fixtures-b1 <path>
@@ -5479,6 +6519,18 @@ fn main() {
         }
         "--batch-c3-eval" => {
             if let Err(e) = run_batch_c3_eval() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-norm-ir-v21" => {
+            if let Err(e) = run_batch_norm_ir_v21() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-v21-sprint2" => {
+            if let Err(e) = run_batch_v21_sprint2() {
                 eprintln!("Error: {e}");
                 process::exit(1);
             }

@@ -632,6 +632,7 @@ mod tests {
         let elapsed_ns = t0.elapsed().as_nanos();
         std::hint::black_box(len_acc);
         let avg_ns = elapsed_ns / 10_000;
-        assert!(avg_ns < 50_000, "avg latency {avg_ns} ns exceeded 50 us");
+        let budget_ns = if cfg!(debug_assertions) { 250_000 } else { 50_000 };
+        assert!(avg_ns < budget_ns, "avg latency {avg_ns} ns exceeded {budget_ns} ns");
     }
 }

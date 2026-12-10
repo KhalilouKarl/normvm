@@ -12,7 +12,7 @@ if ! command -v cargo >/dev/null 2>&1 && [ -d "/opt/cargo/bin" ]; then
 fi
 
 echo "==> [1/5] Running Rust workspace tests (crates/Cargo.toml)"
-cargo test --workspace --manifest-path crates/Cargo.toml
+cargo test --release --workspace --manifest-path crates/Cargo.toml
 
 echo "==> [2/5] Running Rust CLI golden fixtures"
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
@@ -63,7 +63,8 @@ python3 scripts/lint_rdg_stberg.py --self-test
 LINT_TARGETS=(
   "README.md"
   "PRESS_KIT.md"
-  "COMMERCIAL_LICENSE.md"
+  "NOTICE"
+  "AGENTS.md"
   "site/index.html"
 )
 if [ -f "site/about.html" ]; then

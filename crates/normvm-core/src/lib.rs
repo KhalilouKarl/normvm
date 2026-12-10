@@ -13,6 +13,10 @@ pub mod horty;
 pub mod cluster1_inso;
 pub mod cluster2_deal;
 pub mod cluster3_eu_reg;
+pub mod norm_ir;
+pub mod norm_ir_generated;
+pub mod starug_cramdown;
+pub mod inso_doctrine_2026;
 
 pub const COST_ENTKOPPLUNG_PREVENTIVE_CENTS: i64 = 50_000;
 pub const COST_NOTGF_29BGB_CENTS: i64 = 250_000;

@@ -857,26 +857,55 @@
       }
     } catch (_) {}
 
+    const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
+    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 0;
+    const dynDang = () => F?.totals?.dangling_total ?? 0;
+    const dynDm = () => F?.totals?.dm_residues_total ?? 0;
+    const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
+    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
+    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
+    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.bund?.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23;
+    const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
+    const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
+    const dynGg = () => F?.grundgesetz_ring || {};
+
     const I18N = {
       en: {
         brand_sub: "Federal Law Audit",
-        nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_meth: "Methods", nav_about: "About",
+        nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_arch: "Architecture", nav_meth: "Methods", nav_about: "About",
         hero_kicker: "EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS",
         hero_h1: "How Much of German Federal Law Can Be Formally Verified?",
-        idx_1: "Formalization Progress: Verified vs. Open Law",
-        idx_2: "Complete Ledger of 990 Defects, Relics & Collisions",
+        get idx_1() { return "Formalization Progress: Verified vs. Open Law"; },
+        get idx_2() { return `Complete Ledger of ${dynDef().toLocaleString("en-US")} Defects, Relics & Collisions`; },
         idx_3: 'Step Discontinuities: <span class="nowrap">−€99.64</span> and <span class="nowrap">+€4,050,030</span> on <span class="nowrap">+€1</span>',
         idx_4: "Normative Collisions & Burden of Proof in Court",
-        idx_5: "Seven Decades of Statutes, Decrees & Complexity",
-        idx_6: "Methodology, Limits & Open-Core Verification",
+        idx_5: "Seven Decades of Statutes, Decrees & § Dependencies",
+        idx_6: "Architectural Contrast, Methods & Apache-2.0 Verification",
+        join_kicker: "DIRECT A CODING AGENT IN ONE LINE · APACHE-2.0",
+        join_copy_btn: "Copy Instruction",
+        join_lb_link: "Verified-Work Leaderboard ↓",
+        lb_lbl: "CONTRIBUTOR LEDGER · VERIFIED WORK ONLY",
+        lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
+        lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under Apache-2.0 + DCO.",
+        contrast_lbl: "ARCHITECTURAL CONTRAST · SIX FALSIFIABLE AXES",
+        contrast_title: "How Statute-Scoped Bitemporal Semantics Differ From Clause-Translation Pipelines",
+        contrast_lead: "Every distinction below is anchored to inspectable repository files rather than naming or evaluating external projects.",
+        meth_sub_kicker: "LOCAL REPRODUCIBILITY · ZERO NETWORK",
+        fig6_open_lbl: "REPRODUCIBILITY, APACHE-2.0 GOVERNANCE & STANDALONE EXPLORERS",
+        lic_1_k: "Permissive Open Source",
+        lic_1_d: "All Lean 4 proofs, integer Rust evaluators, XML-audit datasets, CLI tools, and this site ship under Apache-2.0 for public agencies, courts, academia, and industry.",
+        lic_2_k: "Attestation Schemas",
+        lic_2_d: "Open certificate envelopes under schemas/ with provenance attributions in NOTICE so agencies, courts, and counterparties verify outputs independently.",
+        lic_3_k: "Developer Certificate",
+        lic_3_d: "Contributions follow CONTRIBUTING.md via git commit -s under Apache-2.0 using public-domain official XML texts (§ 5 UrhG).",
         art1_kicker: "ARTICLE I · SCOPE & TRANSPARENCY",
         art1_h2: "Formalization Progress: What Is Actually Proved and What Remains Open",
-        fig1_lbl: "FIGURE 1 · 3-LEVEL PROGRESS & BOUNTY ATLAS",
-        fig1_title: "Three-Level Verification Progress: EU, Federal (6,153 Statutes), and 16 Bundesländer",
-        fig1_sub: "Upper chart: verified vs. formalizable laws across EU, Bund, and Länder (replay Waves W0→W5). Below: 9 federal domains, 4×4 State Grid, EU track, and 25 contributor bounties.",
+        fig1_lbl: "FIGURE 1 · 3-LEVEL PROGRESS & OPEN QUEUE ATLAS",
+        fig1_title: "Machine-Checked Core vs. Formalizable Frontier Across EU, Bund & 16 Länder",
+        fig1_sub: "Live totals sync automatically from lean/NormVM/, clusters/*/*, and bounties/. Inspect Layer 1 vs. Layer 2 coverage above and explore all 9 domains, Book chapters, 16 states, EU acts & top open tasks below.",
         fig1_src: "Source: QuantLaw/gesetze-im-internet XML snapshot (commit 72ad895b8df3), pre-compiler v2 counts, and lean/NormVM/ + clusters/ theorems.",
         fig2_lbl: "FIGURE 2 · STATUTE-BY-STATUTE PROGRESS LEDGER",
-        fig2_title: "Verified Core Clauses vs. Open Statutory Backlog (All 6,153 Statutes)",
+        get fig2_title() { return `Verified Core Clauses (${dynVer()} Statutes) vs. Open Statutory Backlog (${dynOpen().toLocaleString("en-US")} Statutes)`; },
         fig2_sub: "Switch tabs to audit every verified federal provision, inspect the highest-impact open codes ranked by citation centrality, or search any of the 6,153 federal laws.",
         prog_tab_open: "High-Priority Open (Top 40)", prog_tab_all: "Search All 6,153 Statutes", prog_tab_eu: "EU Regulations Tracked",
         prog_search_ph: "Search statute, title, or slug (ZPO, BGB, AI Act)…",
@@ -884,17 +913,22 @@
         fig3_lbl: "FIGURE 3 · NATIONAL CORPUS TAPESTRY",
         fig3_title: "All 6,153 Federal Statutes Grouped by Enactment Decade (1871–2026)",
         fig3_sub: "Toggle between verified statutes vs. structural formalizability. Hover any vertical thread to inspect the underlying federal law.",
-        tap_progress: "Verification Progress (Verified Core)", tap_v2: "Structural Estimate (71.13% Frontier)", tap_v1: "Arithmetic Only (10.19% Ceiling)",
+        get tap_progress() { return `Verification Progress (${dynVer()} Proved Core)`; },
+        tap_v2: "Structural Estimate (71.13% Frontier)", tap_v1: "Arithmetic Only (10.19% Ceiling)",
         art2_kicker: "ARTICLE II · COMPLETE EMPIRICAL AUDIT",
-        art2_h2: "Every Bug, Contradiction, and Statutory Relic Found (990 Entries)",
+        get art2_h2() { return `Every Bug, Contradiction, and Statutory Relic Found (${dynDef().toLocaleString("en-US")} Entries)`; },
         fig4_lbl: "FIGURE 4 · AUDIT TAXONOMY BY VERIFICATION KIND",
-        fig4_title: "Distribution of All 990 Cataloged Findings Across Six Categories",
+        get fig4_title() { return `Distribution of All ${dynDef().toLocaleString("en-US")} Cataloged Findings Across Six Categories`; },
         fig4_sub: "Click any bar below to open its full searchable ledger in Figure 5.",
-        fig5_lbl: "FIGURE 5 · COMPLETE DEFECT & ANOMALY EXPLORER (990/990)",
+        get fig5_lbl() { return `FIGURE 5 · COMPLETE DEFECT & ANOMALY EXPLORER (${dynDef()}/${dynDef()})`; },
         fig5_title: "Inspect Every Broken Reference, Active D-Mark Clause, Expired Sunset & Proved Trap",
-        fig5_sub: "All 519 broken internal pointers and all 365 active DM clauses are loaded in full—never capped at a top-10 sample.",
-        def_tab_traps: "Proved Collisions & Cliffs (8)", def_tab_dang: "Broken Citations (519)", def_tab_dm: "Active D-Mark Clauses (365)",
-        def_tab_zomb: "Expired Sunsets (57)", def_tab_ghost: "Ghost Statutes (40)", def_tab_cyc: "Definitional Loops (1)",
+        get fig5_sub() { return `All ${dynDang().toLocaleString("en-US")} broken internal pointers, all ${dynDm().toLocaleString("en-US")} active DM clauses, ${dynZomb()} past-date rules, and ${dynGhost()} unreferenced acts are loaded in full—never capped at a top-10 sample.`; },
+        def_tab_traps: "Proved Collisions & Cliffs (8)",
+        get def_tab_dang() { return `Broken Citations (${dynDang()})`; },
+        get def_tab_dm() { return `Active D-Mark Clauses (${dynDm()})`; },
+        get def_tab_zomb() { return `Expired Sunsets (${dynZomb()})`; },
+        get def_tab_ghost() { return `Ghost Statutes (${dynGhost()})`; },
+        get def_tab_cyc() { return `Definitional Loops (${dynCyc()})`; },
         def_search_ph: "Filter statute, §, or amount…",
         def_distinct: "Compact view (max 2 entries per statute on empty search)",
         def_detail_init: "Click any entry to view the verbatim German statutory passage, SHA-256 hash prefix, and citation summary.",
@@ -917,6 +951,19 @@
         l1_filed: "Filing Submitted (§ 15a InsO)", l1_disc: "§ 266a(6) Self-Disclosure", l1_admin: "Provisional Admin Consent (§ 15b(2) S. 3)",
         l2_p1: "Preset: § 37 Valid-Yet-Forbidden", l2_p2: "Preset: § 47(4) Stimmverbot", l2_safe: "Synthesize Minimum Deal Cure",
         l2_yes_lbl: "Yes-Votes Cast", l2_conf_lbl: "Conflicted Shares (§ 47(4))",
+        jenga_mode_para: "Paragraph-by-Paragraph (§ Inside Law)",
+        jenga_mode_laws: "All 6,153 Federal Laws",
+        get fig9_title() {
+          const g = dynGg();
+          return `Grundgesetz Ring: ${g.untouched_count ?? 103} Unchanged 1949 Articles in Post-${String(g.xml_baseline_date || "1976-12-14").slice(0, 4)} XML (${g.inserted_post_1949_count ?? 54} Inserted Post-1949)`;
+        },
+        get fig9_sub() {
+          const g = dynGg();
+          return `Distinguishes 1949 original articles (${g.original_1949_active_count ?? 144} active, ${g.repealed_original_count ?? 1} repealed Art. 49) from ${g.inserted_post_1949_count ?? 54} post-1949 inserted articles against XML revision history since ${g.xml_baseline_date || "1976-12-14"}. Art. 1 and Art. 20 sit inside Art. 79 Abs. 3 GG.`;
+        },
+        fig10_lbl: "FIGURE 10 · STATUTORY CITATION JENGA (304,929 CITATIONS)",
+        fig10_title: "Pull One Paragraph (§) Inside a Code — Or One Statute Across All 6,153 Federal Laws",
+        fig10_sub: "Default view decomposes 10 flagship federal statutes §-by-§ into a 36-stone tower showing 1st-order shear and 2nd-order cascade inside the code. Toggle to view the full 6,153-law tower.",
         l2_rep_lbl: "Authority Kind", l2_umwg_lbl: "Transformation Kind", l2_mopeg_lbl: "MoPeG Regime",
         l2_app: "Internal Approval Present", l2_deed: "Notarial Deed (§ 15(3) GmbHG)", l2_side: "Informal Earn-Out Side Letter", l2_re: "Real Estate (§ 49(2) HGB)", l2_ekg: "Einheits-KG Mode",
         corners_lbl: "32 Doctrinal & Evidentiary Corners", share_proof_lbl: "Export proof card:", share_lbl: "Export chart card:",
@@ -927,114 +974,128 @@
         fig8_sub: "Click any horizontal bar to inspect the five largest surviving laws enacted during that era.",
         era_t1: "Statute Count (6,153)", era_t2: "Active Norms (102,333)", era_t3: "Word Count (20.5M)",
         fig9_lbl: "FIGURE 9 · CONSTITUTIONAL STABILITY (1949–2026)",
-        fig9_title: "Grundgesetz Amendment Ring: 136 of 201 Constitutional Provisions Unchanged Since 1949",
-        fig9_sub: "Art. 1 (Human Dignity) and Art. 20 rest inside the Art. 79 Abs. 3 Eternity Clause dashed boundary. Scrub the year or click any spoke.",
         gg_yr_lbl: "Year:",
-        fig10_lbl: "FIGURE 10 · INTER-STATUTE DEPENDENCY GRAPH (304,929 CITATIONS)",
-        fig10_title: "Repeal Blast Radius Across 6,153 Federal Laws",
-        fig10_sub: "Pull any stone directly from the isometric 54-code tower (or search any of the 6,153 laws) to watch its 1st-order dependents shear and 2nd-order cascade tilt.",
         jenga_reset: "Rebuild Tower",
         fig11_lbl: "FIGURE 11 · READABILITY, DEFINITIONS & FEDERAL DIVERGENCE",
         fig11_title: "Why Older Codes Read Like Prose While Modern Tax Law Clusters Near 13+ Grade Complexity",
         fig11_sub: "Ranked Wiener Sachtextformel (WSTF) scores across eight core German codes, code complexity bars, conflicting statutory definitions, and 16-state variation.",
         corp_t_read: "Readability Ranking (WSTF)", corp_t_dna: "Norm Complexity DNA", corp_t_defs: "Conflicting Definitions", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historical Terms (Telefax vs. AI)",
         st_hol: "2026 Feiertagsgesetze (BGB § 193)", st_grest: "2026 Real-Estate Transfer Tax (GrESt)",
-        art6_kicker: "ARTICLE VI · METHODS, BOUNDARIES & OPEN VERIFICATION",
-        art6_h2: "Verification Discipline, Explicit Non-Claims & Reproducibility",
-        fig6_open_lbl: "REPRODUCIBILITY, LICENSING & STANDALONE EXPLORERS",
-        lic_1_k: "Track 1 · Open Source", lic_1_d: "Full core Lean 4 proofs, Rust evaluators, golden fixtures, and datasets open for inspection, academic study, and journalism.",
-        lic_2_k: "Track 2 · Open Schema", lic_2_d: "Permissive grant for schemas/ so courts, banks, and counterparties can verify certificate envelopes independently.",
-        lic_3_k: "Track 3 · Commercial", lic_3_d: "Proprietary SaaS, ERP/treasury hooks, and custom compliance modules via COMMERCIAL_LICENSE.md.",
+        art6_kicker: "ARTICLE VI · ARCHITECTURE, METHODS & OPEN VERIFICATION",
+        art6_h2: "Why Controlled Bitemporal Verification Differs From Clause-Translation Pipelines",
         export_card_lbl: "Export archival summary card:", brief_btn: "2-Page Print Brief (PDF)",
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
       de: {
         brand_sub: "Bundesrechtsanalyse",
-        nav_prog: "Fortschritt", nav_def: "Fehler", nav_cliff: "Sprünge", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_meth: "Methodik", nav_about: "Über",
+        nav_prog: "Fortschritt", nav_def: "Befunde", nav_cliff: "Schwellen", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_arch: "Architektur", nav_meth: "Methodik", nav_about: "Über",
         hero_kicker: "EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND",
         hero_h1: "Wie viel vom deutschen Bundesrecht lässt sich formal verifizieren?",
-        idx_1: "Stand der Formalisierung: Verifiziert vs. Offen",
-        idx_2: "Vollständiges Register aller 990 Defekte & Altlasten",
-        idx_3: 'Tarifsprünge: <span class="nowrap">−99,64\u00A0€</span> netto und <span class="nowrap">+4.050.030\u00A0€</span> Steuer auf <span class="nowrap">+1\u00A0€</span>',
-        idx_4: "Normenkollisionen & Darlegungs- und Beweislast",
-        idx_5: "Sieben Jahrzehnte Gesetzgebung, Verordnungen & Lesbarkeit",
-        idx_6: "Methodik, Grenzen & offene Reproduzierbarkeit",
+        idx_1: "Stand der Formalisierung: Bewiesener Kern vs. Offener Bestand",
+        get idx_2() { return `Vollständiges Register aller ${dynDef().toLocaleString("de-DE")} Befunde und Altlasten`; },
+        idx_3: 'Belastungssprünge: <span class="nowrap">−99,64\u00A0€</span> netto und <span class="nowrap">+4.050.030\u00A0€</span> Steuer bei <span class="nowrap">+1\u00A0€</span>',
+        idx_4: "Pflichtenkollisionen & Darlegungs- und Beweislast im Prozess",
+        idx_5: "Sieben Jahrzehnte Bundesrecht, Zitationsnetz & Lesbarkeit",
+        idx_6: "Architekturvergleich, Methodik & offene Prüfung (Apache-2.0)",
+        join_kicker: "MITWIRKEN PER KI-AGENT · APACHE-2.0",
+        join_copy_btn: "Zeile kopieren",
+        join_lb_link: "Rangliste verifizierter Arbeit ↓",
+        lb_lbl: "RANGLISTE · VERIFIZIERTE BEITRÄGE",
+        lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
+        lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter Apache-2.0 + DCO.",
+        contrast_lbl: "ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN",
+        contrast_title: "Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung",
+        contrast_lead: "Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.",
+        meth_sub_kicker: "LOKALE PRÜFUNG & REPRODUZIERBARKEIT",
         art1_kicker: "TEIL I · REICHWEITE & EHRLICHE BILANZ",
-        art1_h2: "Stand der Formalisierung: Was bewiesen ist — und was offen bleibt",
-        fig1_lbl: "ABBILDUNG 1 · DREISTUFIGER FORTSCHRITTS- & BOUNTY-ATLAS",
-        fig1_title: "Verifikationsstand über EU, Bund (6.153 Gesetze) & 16 Bundesländer",
-        fig1_sub: "Oben: Geprüfter vs. formalisierbarer Bestand in EU, Bund und Ländern (Wellen W0→W5 abspielbar). Unten: 9 Fachgebiete als 50er-Kachelatlas, 16-Länder-Raster, EU-Track und 25 Agenten-Aufgaben.",
+        art1_h2: "Stand der Formalisierung: Was maschinell bewiesen ist — und was offen bleibt",
+        fig1_lbl: "ABBILDUNG 1 · FORTSCHRITTSATLAS & OFFENE AUFGABEN",
+        fig1_title: "Geprüfter Beweiskern vs. Formalisierungshorizont über EU, Bund & Länder",
+        fig1_sub: "Die Kennzahlen synchronisieren sich direkt aus lean/NormVM/, clusters/*/* und bounties/. Oben der zweischichtige Gesamtausbau, darunter 9 Rechtsgebiete, 16 Bundesländer, EU-Verordnungen und offene Prüfaufgaben.",
         fig1_src: "Quelle: QuantLaw/gesetze-im-internet XML-Stand (Commit 72ad895b8df3), Rechtsbereichs-Vorkompilierung, sowie lean/NormVM/ und clusters/.",
-        fig2_lbl: "ABBILDUNG 2 · GESETZESWEISES FORTSCHRITTSREGISTER",
-        fig2_title: "Geprüfte Kernnormen vs. offener Bestand (Alle 6.153 Bundesgesetze)",
-        fig2_sub: "Prüfen Sie jede bewiesene Vorschrift im Detail, sichten Sie priorisierte offene Gesetze nach Verweishäufigkeit oder durchsuchen Sie alle 6.153 Gesetze.",
-        prog_tab_open: "Priorisierte offene Gesetze (Top 40)", prog_tab_all: "Alle 6.153 Gesetze durchsuchen", prog_tab_eu: "Verfolgte EU-Verordnungen",
-        prog_search_ph: "Gesetz oder Titel suchen (ZPO, BGB, AI Act)…",
-        prog_detail_init: "Klicken Sie auf eine Zeile, um bewiesene Paragraphen, offene Normen und XML-Herkunft einzusehen.",
+        fig2_lbl: "ABBILDUNG 2 · FORTSCHRITTSREGISTER NACH EINZELGESETZEN",
+        get fig2_title() { return `Geprüfter Kern (${dynVer()} Gesetze) im Verhältnis zum offenen Bestand (${dynOpen().toLocaleString("de-DE")} Gesetze)`; },
+        fig2_sub: "Prüfen Sie bewiesene Vorschriften im Wortlaut, sichten Sie priorisierte offene Kodifikationen nach Zitationszentralität oder durchsuchen Sie alle 6.153 Rechtsakte.",
+        prog_tab_open: "Priorisierte offene Gesetze (Top 40)", prog_tab_all: "Alle 6.153 Gesetze durchsuchen", prog_tab_eu: "EU-Verordnungen",
+        prog_search_ph: "Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…",
+        prog_detail_init: "Wählen Sie eine Zeile, um geprüften Normumfang, offene Vorschriften und Prüfsummen einzusehen.",
         fig3_lbl: "ABBILDUNG 3 · KORPUS-GESAMTBILD",
         fig3_title: "Alle 6.153 Bundesgesetze nach Ausfertigungsjahrzehnt (1871–2026)",
-        fig3_sub: "Wechseln Sie zwischen aktuellem Verifikationsstand und struktureller Modellierbarkeit. Zeigen Sie auf einzelne Fäden für Details.",
-        tap_progress: "Verifikationsstand (Geprüfter Kern)", tap_v2: "Strukturschätzung (71,13 % Grenze)", tap_v1: "Nur Arithmetik (10,19 %)",
-        art2_kicker: "TEIL II · VOLLSTÄNDIGE FEHLER- UND ALTLASTENANALYSE",
-        art2_h2: "Alle 990 gefundenen Fehler, Altlasten und Normwidersprüche",
-        fig4_lbl: "ABBILDUNG 4 · KATEGORIEN ALLER 990 BEFUNDE",
-        fig4_title: "Verteilung der dokumentierten Normfehler, Altlasten und Widersprüche",
-        fig4_sub: "Klicken Sie auf einen Balken, um direkt das vollständige Einzelregister in Abbildung 5 zu öffnen.",
-        fig5_lbl: "ABBILDUNG 5 · VOLLSTÄNDIGES DEFEKTREGISTER (990 VON 990)",
-        fig5_title: "Alle 519 Verweisfehler, 365 D-Mark-Reste, 57 Fristabläufe & 8 bewiesene Fallen",
-        fig5_sub: "Sämtliche 519 defekten Querverweise und sämtliche 365 DM-Werte sind vollständig geladen — ohne versteckte Begrenzung.",
-        def_tab_traps: "Bewiesene Kollisionen & Sprünge (8)", def_tab_dang: "Defekte Verweise (519)", def_tab_dm: "Aktive D-Mark-Klauseln (365)",
-        def_tab_zomb: "Abgelaufene Fristen (57)", def_tab_ghost: "Isolierte Gesetze (40)", def_tab_cyc: "Zirkelschlüsse (1)",
+        fig3_sub: "Wechseln Sie zwischen aktuellem Beweisstand und strukturellem Formalisierungspotenzial. Der Mauszeiger öffnet den jeweiligen Rechtsakt.",
+        get tap_progress() { return `Beweisstand (${dynVer()} Kerngesetze)`; },
+        tap_v2: "Strukturhorizont (71,13\u00A0%)", tap_v1: "Nur Arithmetik (10,19\u00A0%)",
+        art2_kicker: "TEIL II · SYSTEMATISCHE BESTANDSBEREINIGUNG",
+        get art2_h2() { return `Alle ${dynDef().toLocaleString("de-DE")} dokumentierten Verweisfehler, Altlasten und Kollisionen`; },
+        get fig4_lbl() { return `ABBILDUNG 4 · SYSTEMATIK ALLER ${dynDef().toLocaleString("de-DE")} BEFUNDE`; },
+        fig4_title: "Verteilung aller dokumentierten Normfehler, Altlasten und Kollisionen",
+        fig4_sub: "Ein Klick auf einen Balken öffnet unmittelbar das zugehörige Vollregister in Abbildung 5.",
+        get fig5_lbl() { return `ABBILDUNG 5 · VOLLSTÄNDIGES DEFEKTREGISTER (${dynDef()} VON ${dynDef()})`; },
+        get fig5_title() { return `Alle ${dynDang()} Verweisfehler, ${dynDm()} D-Mark-Reste, ${dynZomb()} Fristabläufe & 8 bewiesene Fallen`; },
+        get fig5_sub() { return `Sämtliche ${dynDang()} defekten Verweise, ${dynDm()} DM-Beträge, ${dynZomb()} Stichtagsklauseln und ${dynGhost()} unreferenzierten Rechtsakte sind vollständig hinterlegt.`; },
+        def_tab_traps: "Bewiesene Kollisionen (8)",
+        get def_tab_dang() { return `Defekte Verweise (${dynDang()})`; },
+        get def_tab_dm() { return `Aktive D-Mark-Klauseln (${dynDm()})`; },
+        get def_tab_zomb() { return `Abgelaufene Stichtage (${dynZomb()})`; },
+        get def_tab_ghost() { return `Isolierte Gesetze (${dynGhost()})`; },
+        get def_tab_cyc() { return `Zirkelschlüsse (${dynCyc()})`; },
         def_search_ph: "Gesetz, § oder Betrag filtern…",
-        def_distinct: "Kompaktansicht (max. 2 Treffer je Gesetz bei leerer Suche)",
-        def_detail_init: "Klicken Sie auf einen Befund, um das wörtliche XML-Zitat und die Prüfsumme zu laden.",
+        def_distinct: "Kompaktansicht (max. 2 Treffer je Gesetz ohne Suchbegriff)",
+        def_detail_init: "Klicken Sie auf einen Eintrag, um wörtlichen Normtext und SHA-256-Prüfsumme einzublenden.",
         art3_kicker: "TEIL III · GRENZBELASTUNGS-SPRÜNGE",
-        art3_h2: "Wenn ein zusätzlicher Euro 99,64\u00A0€ kostet — oder 4.050.030\u00A0€ Erbschaftsteuer auslöst",
-        fig6_lbl: "ABBILDUNG 6 · GANZZAHLEXAKTE SPRUNGSTELLEN",
-        fig6_title: "Drei formal bewiesene Kipppunkte (Familientransfer, Erbschaftsteuer, VC-Wasserfall)",
-        fig6_sub: "Wählen Sie ein Modell und testen Sie den genauen +1-€-Übergang unmittelbar am Schwellenwert.",
-        cliff_a: "A. Familientransfer (−99,64\u00A0€)", cliff_b: "B. Erbschaftsteuer (+4.050.030\u00A0€)", cliff_c: "C. VC-Wasserfall (−2,20\u00A0Mio.\u00A0€)",
-        cliff_pre: "Vor die Klippe setzen", cliff_plus1: "+1\u00A0€ über die Klippe",
-        art4_kicker: "TEIL IV · NORMATIVE KOLLISIONEN & BEWEISLAST",
-        art4_h2: "Wenn zwei Gesetze dieselbe Zahlung gleichzeitig gebieten und verbieten",
-        fig7_lbl: "ABBILDUNG 7 · 32-WELTEN-KOLLISIONS- UND SANIERUNGSRECHNER",
-        fig7_title: "Geschäftsführer-Insolvenzkollision & Gesellschaftsrechtliche Vertretungsmacht",
-        fig7_sub: "Wechseln Sie zwischen Insolvenzhaftung (InsO × StGB × AO) und M&A-/Vertretungsrecht (GmbHG × UmwG × HGB × BGB).",
-        dil_a: "A. Insolvenzkollision (InsO § 15b × StGB § 266a)", dil_b: "B. Gesellschaftsrecht & UmwG (GmbHG § 37 × § 47 Abs. 4)",
+        art3_h2: "Wenn ein einzelner Euro 99,64\u00A0€ Nettoeinkommen kostet — oder 4.050.030\u00A0€ Erbschaftsteuer auslöst",
+        fig6_lbl: "ABBILDUNG 6 · GANZZAHLEXAKTE SCHWELLENWERTE",
+        fig6_title: "Drei formal bewiesene Kipppunkte (Familientransfer, Erbschaftsteuer, Beteiligungserlöse)",
+        fig6_sub: "Wählen Sie ein Modell und prüfen Sie den unmittelbaren +1-€-Übergang an der Bemessungsgrenze.",
+        cliff_a: "A. Familientransfer (−99,64\u00A0€)", cliff_b: "B. Erbschaftsteuer (+4.050.030\u00A0€)", cliff_c: "C. Beteiligungswasserfall (−2,20\u00A0Mio.\u00A0€)",
+        cliff_pre: "Vor die Grenze setzen", cliff_plus1: "+1\u00A0€ über die Grenze",
+        art4_kicker: "TEIL IV · PFLICHTENKOLLISIONEN & BEWEISLAST",
+        art4_h2: "Wenn zwei Bundesgesetze dieselbe Zahlung gleichzeitig gebieten und verbieten",
+        fig7_lbl: "ABBILDUNG 7 · 32-KONSTELLATIONEN-KOLLISIONSRECHNER",
+        fig7_title: "Pflichtenkollision des Geschäftsführers & gesellschaftsrechtliche Vertretungsmacht",
+        fig7_sub: "Wechseln Sie zwischen Insolvenzhaftung (§ 15b InsO × § 266a StGB × § 69 AO) und M&A-/Vertretungsrecht (§ 37 GmbHG × § 47 Abs. 4 GmbHG × UmwG).",
+        dil_a: "A. Insolvenz-Pflichtenkollision (§ 15b InsO × § 266a StGB)", dil_b: "B. Gesellschaftsrecht & Umwandlung (§§ 37, 47 Abs. 4 GmbHG × UmwG)",
         l1_pay: "Sozialabgaben abführen", l1_withhold: "Zahlung zurückhalten", l1_safe: "Sicherheitsminimum berechnen",
-        l1_days_lbl: "Tage seit Zahlungsunfähigkeit", l1_liq_lbl: "Liquide Mittel (ggü. 100.000 € fällig)",
-        l1_state_lbl: "Bundesland-Feiertagsrecht (§ 193 BGB)", l1_reg_lbl: "Gesetzesstand", l1_ep_lbl: "Beweislast-Regel",
-        l1_filed: "Insolvenzantrag gestellt (§ 15a InsO)", l1_disc: "Selbstanzeige (§ 266a Abs. 6 StGB)", l1_admin: "Zustimmung vorl. Verwalter (§ 15b Abs. 2 S. 3)",
-        l2_p1: "Beispiel: § 37 GmbHG Außen-/Innenverhältnis", l2_p2: "Beispiel: § 47 Abs. 4 Stimmverbot", l2_safe: "Minimale Absicherung berechnen",
-        l2_yes_lbl: "Ja-Stimmen", l2_conf_lbl: "Stimmverbot (§ 47 Abs. 4)",
+        l1_days_lbl: "Tage seit Zahlungsunfähigkeit", l1_liq_lbl: "Liquide Mittel (ggü. 100.000\u00A0€ fällig)",
+        l1_state_lbl: "Landesfeiertagsrecht (§ 193 BGB)", l1_reg_lbl: "Gesetzesstand", l1_ep_lbl: "Beweislast-Regel",
+        l1_filed: "Insolvenzantrag gestellt (§ 15a InsO)", l1_disc: "Selbstanzeige (§ 266a Abs. 6 StGB)", l1_admin: "Zustimmung vorl. Verwalter (§ 15b Abs. 2 S. 3 InsO)",
+        l2_p1: "Beispiel: § 37 GmbHG Außen-/Innenverhältnis", l2_p2: "Beispiel: § 47 Abs. 4 GmbHG Stimmverbot", l2_safe: "Minimale Absicherung berechnen",
+        l2_yes_lbl: "Ja-Stimmen", l2_conf_lbl: "Stimmverbot (§ 47 Abs. 4 GmbHG)",
         l2_rep_lbl: "Vertretungsmacht", l2_umwg_lbl: "Umwandlung (UmwG)", l2_mopeg_lbl: "MoPeG-Stichtag",
-        l2_app: "Gesellschafterbeschluss liegt vor", l2_deed: "Notarielle Beurkundung (§ 15 Abs. 3 GmbHG)", l2_side: "Unbeurkundeter Side-Letter", l2_re: "Grundstücksgeschäft (§ 49 Abs. 2 HGB)", l2_ekg: "Einheits-KG",
+        l2_app: "Gesellschafterbeschluss liegt vor", l2_deed: "Notarielle Beurkundung (§ 15 Abs. 3 GmbHG)", l2_side: "Unbeurkundete Nebenabrede (Side-Letter)", l2_re: "Grundstücksgeschäft (§ 49 Abs. 2 HGB)", l2_ekg: "Einheits-KG",
         corners_lbl: "32 Auslegungs- und Beweislast-Konstellationen", share_proof_lbl: "Nachweiskarte exportieren:", share_lbl: "Grafik exportieren:",
-        art5_kicker: "TEIL V · HISTORISCHE ENTWICKLUNG DES BUNDESRECHTS",
-        art5_h2: "Sieben Jahrzehnte Bundesgesetzgebung: Verordnungsanteil, Zitationsnetz & Lesbarkeit",
-        fig8_lbl: "ABBILDUNG 8 · BUNDESREGIERUNGEN IM VERGLEICH",
-        fig8_title: "Überlebender Normbestand 2026 nach Kanzlerschaften (Gesetz vs. Rechtsverordnung)",
-        fig8_sub: "Klicken Sie auf eine Ära, um die fünf umfangreichsten damals entstandenen Rechtsakte einzusehen.",
+        art5_kicker: "TEIL V · HISTORISCHE STRUKTUR DES BUNDESRECHTS",
+        art5_h2: "Sieben Jahrzehnte Gesetzgebung: Verordnungsanteil, Zitationsnetz & Verständlichkeit",
+        fig8_lbl: "ABBILDUNG 8 · BUNDESREGIERUNGEN IM ZEITVERGLEICH",
+        fig8_title: "Geltender Normbestand 2026 nach Wahlperioden (Parlamentsgesetz vs. Rechtsverordnung)",
+        fig8_sub: "Klicken Sie auf eine Ära, um die fünf umfangreichsten fortgeltenden Rechtsakte jener Legislatur anzuzeigen.",
         era_t1: "Gesetzesanzahl (6.153)", era_t2: "Aktive Normen (102.333)", era_t3: "Wortumfang (20,5 Mio.)",
         fig9_lbl: "ABBILDUNG 9 · VERFASSUNGSSTABILITÄT SEIT 1949",
-        fig9_title: "Änderungsring des Grundgesetzes: 136 von 201 Normen seit 1949 unverändert",
-        fig9_sub: "Art. 1 (Menschenwürde) und Art. 20 stehen unter dem Schutz der Ewigkeitsklausel (Art. 79 Abs. 3 GG). Nutzen Sie den Zeitregler.",
+        get fig9_title() {
+          const g = dynGg();
+          return `Änderungsring des Grundgesetzes: ${g.untouched_count ?? 103} seit dem XML-Stand ${String(g.xml_baseline_date || "1976-12-14").slice(0, 4)} unveränderte Artikel (${g.inserted_post_1949_count ?? 54} später eingefügt)`;
+        },
+        get fig9_sub() {
+          const g = dynGg();
+          return `Trennt die Ursprungsartikel von 1949 (${g.original_1949_active_count ?? 144} geltend, Art. 49 aufgehoben) von ${g.inserted_post_1949_count ?? 54} später eingefügten Artikeln entlang der XML-Änderungen ab ${g.xml_baseline_date || "1976-12-14"}. Art. 1 und Art. 20 unterstehen Art. 79 Abs. 3 GG.`;
+        },
         gg_yr_lbl: "Jahr:",
-        fig10_lbl: "ABBILDUNG 10 · ZITATIONS- UND ABHÄNGIGKEITSNETZ",
-        fig10_title: "Auswirkungsradius bei Aufhebung eines Bundesgesetzes (6.153 Gesetze)",
-        fig10_sub: "Ziehen Sie einen Stein direkt aus dem isometrischen 54-Gesetze-Turm (oder wählen Sie eines der 6.153 Gesetze), um direkte Abhängigkeiten kippen zu sehen.",
+        jenga_mode_para: "Paragraphen-Weise (§ im Kodex)",
+        jenga_mode_laws: "Alle 6.153 Bundesgesetze",
+        fig10_lbl: "ABBILDUNG 10 · PARAGRAPHEN- UND GESETZES-JENGA (304.929 VERWEISE)",
+        fig10_title: "Einen einzelnen Paragraphen (§) ziehen — oder ein ganzes Bundesgesetz",
+        fig10_sub: "Die Standardansicht zerlegt zehn Leitkodifikationen (BGB, StGB, EStG, AO, InsO, GmbHG, SGB II, VwVfG, ZPO, GG) in 36 Paragraphen-Steine und macht direkte wie mittelbare Zitationskaskaden sichtbar.",
         jenga_reset: "Turm aufbauen",
-        fig11_lbl: "ABBILDUNG 11 · LESBARKEIT, LEGALDEFINITIONEN & FÖDERALISMUS",
-        fig11_title: "Warum das BGB von 1900 verständlicher ist als das moderne Steuerrecht",
-        fig11_sub: "Rangliste der Wiener Sachtextformel (WSTF) für acht Kernkodifikationen, Komplexitätsstreifen, widersprüchliche Legaldefinitionen und Länderabweichungen.",
-        corp_t_read: "Lesbarkeits-Rangliste (WSTF)", corp_t_dna: "Normen-Komplexität", corp_t_defs: "Widersprüchliche Definitionen", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historisches Vokabular",
-        st_hol: "Feiertagsgesetze 2026 (§ 193 BGB)", st_grest: "Grunderwerbsteuer 2026",
-        art6_kicker: "TEIL VI · METHODIK, GRENZEN & REPRODUZIERBARKEIT",
-        art6_h2: "Verifikationsmethodik, bewusste Enthaltung & offener Quellcode",
-        fig6_open_lbl: "REPRODUZIERBARKEIT, LIZENZEN & EINZELRECHNER",
-        lic_1_k: "Pfad 1 · Open Source", lic_1_d: "Sämtliche Lean-4-Beweise, Rust-Module, Datensätze und Rechner stehen unter AGPL-3.0-or-later für Forschung, Presse und Öffentlichkeit bereit.",
-        lic_2_k: "Pfad 2 · Offenes Schema", lic_2_d: "Ausnahmeregelung unter Apache-2.0 für schemas/, damit Gerichte, Behörden und Prüfer Nachweisformate ohne Copyleft validieren können.",
-        lic_3_k: "Pfad 3 · Kommerziell", lic_3_d: "Für proprietäre SaaS-, ERP- oder Unternehmensintegrationen gelten die Bedingungen in COMMERCIAL_LICENSE.md.",
+        fig11_lbl: "ABBILDUNG 11 · VERSTÄNDLICHKEIT, LEGALDEFINITIONEN & FÖDERALISMUS",
+        fig11_title: "Warum das BGB von 1900 verständlicher bleibt als modernes Steuerrecht",
+        fig11_sub: "Rangliste der Wiener Sachtextformel (WSTF) über acht Kernkodifikationen, Komplexitätsstreifen, widersprüchliche Legaldefinitionen und Landesabweichungen.",
+        corp_t_read: "Lesbarkeits-Rangliste (WSTF)", corp_t_dna: "Normkomplexität", corp_t_defs: "Widersprüchliche Definitionen", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historisches Vokabular",
+        st_hol: "Landesfeiertagsgesetze 2026 (§ 193 BGB)", st_grest: "Grunderwerbsteuer 2026",
+        art6_kicker: "TEIL VI · ARCHITEKTUR, METHODIK & APACHE-2.0",
+        art6_h2: "Warum kontrollierte bitemporale Verifikation sich von einfacher Klauselübersetzung unterscheidet",
+        fig6_open_lbl: "REPRODUZIERBARKEIT, APACHE-2.0-LIZENZ & EINZELRECHNER",
+        lic_1_k: "Offener Quellcode", lic_1_d: "Sämtliche Lean-4-Beweise, Rust-Module, Datensätze, CLI-Werkzeuge und diese Website stehen unter Apache-2.0 — für Behörden, Gerichte, Wissenschaft und Unternehmen frei nutzbar.",
+        lic_2_k: "Nachweisformat & Prüfer", lic_2_d: "Offene Nachweisumschläge unter schemas/ mit Herkunftshinweisen in NOTICE, sodass Verwaltungen, Banken und Gerichte Ergebnisse unabhängig nachprüfen können.",
+        lic_3_k: "Beiträge ohne CLA-Hürde", lic_3_d: "Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter Apache-2.0 auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).",
         export_card_lbl: "Zusammenfassung exportieren:", brief_btn: "2-Seiten-Druckbericht (PDF)",
         rdg_title: "Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
@@ -1118,7 +1179,7 @@
     const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 104);
     const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
     const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 438);
+    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 470);
     const euList = F.progress_ledger?.eu_tracked || [];
     const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
     const euTot = Number(euPyr.total ?? euList.length ?? 6);
@@ -1131,27 +1192,27 @@
         art1_p1: () => `Structural analysis of the federal corpus spans all <strong>${totStat.toLocaleString("en-US")} XML documents</strong> and <strong>${(ft.active_norms || 102333).toLocaleString("en-US")} active norms</strong>. Yet honest engineering requires separating automated structural classification from actual mathematical proof. Purely arithmetic rules cover only <strong>10.19%</strong> (10,428 norms). By adding structured obligations, prohibitions, powers, civil burden of proof (<em>Beweislast</em>), and precedent envelopes, our structural pre-compiler identifies <strong>71.13%</strong> (${formTot.toLocaleString("en-US")} norms) as formally modelable in principle—while marking <strong>28.87%</strong> (29,541 norms) as inherently open to judicial balancing.`,
         art1_p2: () => `Inside that modelable frontier, <strong>${vStat} federal statutes</strong> currently have machine-checked Lean 4 proofs and matching integer-only Rust modules covering <strong>${provTot} high-stakes provisions</strong> (${thmTot} public theorems, 0 <code>sorry</code>, 0 floating point) alongside <strong>${euVer} of ${euTot} tracked EU acts</strong> and all 16 state holiday acts (<em>Feiertagsgesetze</em>). Across the remaining <strong>${formOpen.toLocaleString("en-US")} formalizable provisions</strong> in <strong>${oStat.toLocaleString("en-US")} open statutes</strong>—including high-traffic codes such as ZPO, VwVfG, SGB V, and remaining EU rules—formalization proceeds continuously via the 25-bounty open agent queue below.`,
         art2_p1: () => `Auditing all 304,929 citations and 11,110 currency expressions without careful filtering floods analysts with false positives—citing historical transitional clauses, static snapshots, or pre-euro restitution laws. Cross-checking directly against raw XML paragraphs cut spurious hits by <strong>15.10 percentage points</strong> (precision rising from 48/97 to 62/96) and suppressed 13,478 benign internal references.`,
-        art2_p2: () => `What remains is an exact, falsifiable catalog of <strong>990 findings</strong>: <strong>8 cross-code collisions and numerical cliffs</strong> proved in Lean 4, <strong>519 dangling internal cross-references</strong> pointing to deleted or non-existent paragraphs, <strong>365 non-historical Deutsche Mark thresholds</strong> still embedded in active 2026 XML, <strong>57 expired sunset provisions</strong> left unrepealed past statutory dates, <strong>40 zero-caller statutes</strong> totaling 778,767 words with zero incoming links, and <strong>1 circular definitional loop</strong>.`,
+        art2_p2: () => `What remains is an exact, falsifiable catalog of <strong>${(F?.totals?.total_defect_ledger_count ?? 0).toLocaleString("en-US")} findings</strong>: <strong>8 cross-code collisions and numerical cliffs</strong> proved in Lean 4, <strong>${(F?.totals?.dangling_total ?? 0).toLocaleString("en-US")} dangling internal cross-references</strong> pointing to deleted or non-existent paragraphs, <strong>${(F?.totals?.dm_residues_total ?? 0).toLocaleString("en-US")} non-historical Deutsche Mark thresholds</strong> still embedded in active 2026 XML, <strong>${F?.totals?.expired_sunsets ?? 0} past-date sunset or reunification clauses</strong> left unrepealed in active norms, <strong>${F?.totals?.verified_pure_ghost_count ?? 0} unreferenced statutes</strong> totaling ${(F?.totals?.pure_ghost_min_words ?? 0).toLocaleString("en-US")} words with zero incoming links or title citations, and <strong>${F?.totals?.definitional_cycles_total ?? 1} circular definitional loop</strong>.`,
         art3_p1: () => `Because statutory schedules in German tax, transfer, and corporate law use hard binary cutoffs rather than smooth tapers, single-euro or single-cent transitions can invert marginal incentives. Every curve below runs bit-for-bit client-side using the same 64-bit integer rules verified against our Lean 4 theorems.`,
         art4_p1: () => `Cross-code legal hazards rarely come from simple arithmetic errors. Under the 2021 insolvency reform (<em>SanInsFoG</em>), <code>InsO § 15b Abs. 8</code> protects timely tax payments (<code>AO § 69</code>) after illiquidity occurs, yet omits employee social-security withholding criminalized by <code>StGB § 266a</code>. Paying breaches civil mass-preservation rules; withholding triggers criminal exposure.`,
         art4_p2: () => `Because German appellate courts resolve missing evidence through burden-of-proof rules (<em>Beweislast</em>) and bounded open-textured standards, the simulator below evaluates all 32 adversarial doctrinal combinations simultaneously and computes the lowest-cost sequence proven safe across every world.`,
         art5_p1: () => `Tracking surviving federal codes by original enactment year (<em>Ausfertigungsdatum</em>) reveals two long-term structural shifts: executive ministries now author roughly 60% of surviving federal instruments via <em>Rechtsverordnungen</em>, while statutory cross-references have woven a dense graph of 6,934 inter-law edges.`,
-        art6_p1: () => `Every mathematical claim on this site is backed by <strong>${D.lean.total_loc.toLocaleString("en-US")} lines of Lean 4</strong> (${thmTot} public theorems, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), mirrored in integer-only <code>#![no_std]</code> Rust and checked client-side in offline JavaScript/WebAssembly. Equally important, NormVM explicitly declines to model open constitutional balancing or factual merits evaluations.`,
-        rdg_body: () => `NormVM is an open-source formal verification software and academic <em>research artifact</em> (<em>Forschungsartefakt</em>) authored by <strong>Khalil Ounzarni</strong> (Frankfurt am Main). Its outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under <code>§ 2 RDG</code> or <code>§§ 2, 5 StBerG</code>, create no confidential professional relationship under <code>§ 203 StGB</code>, and never replace qualified German <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em>, or <em>Insolvenzverwalter</em>. All client explorers execute locally with zero telemetry (<code>connect-src 'none'</code>).`,
+        art6_p1: () => `Every mathematical claim on this site is backed by <strong>${D.lean.total_loc.toLocaleString("en-US")} lines of Lean 4</strong> (${thmTot} public theorems, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), mirrored in integer-only <code>#![no_std]</code> Rust and verified client-side without server calls. NormVM explicitly declines to formalize open constitutional balancing or factual merits evaluations.`,
+        rdg_body: () => `NormVM is an open-source formal verification software and academic <em>research artifact</em> (<em>Forschungsartefakt</em>) maintained by <strong>Khalil Ounzarni</strong> (Frankfurt am Main) under Apache-2.0. Its outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under <code>§ 2 RDG</code> or <code>§§ 2, 5 StBerG</code>, create no confidential professional relationship under <code>§ 203 StGB</code>, and never replace qualified German <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em>, or <em>Insolvenzverwalter</em>. All client explorers execute locally with zero telemetry (<code>connect-src 'none'</code>).`,
       },
       de: {
         idx_3: () => I18N.de.idx_3,
-        hero_lede: () => `Das geltende deutsche Bundesrecht umfasst <strong>${totStat.toLocaleString("de-DE")} Stammgesetze und Verordnungen</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktive Einzelnormen</strong> und <strong>${(ft.total_words || 20515364).toLocaleString("de-DE")} Wörter</strong>. Diese Arbeit analysiert den gesamten XML-Korpus und formalisiert <strong>${vStat} Kerngesetze</strong> (${provTot} Einzelvorschriften, ${thmTot} Theoreme in Lean 4) sowie <strong>${euVer}/${euTot} EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>${oStat.toLocaleString("de-DE")} Bundesgesetze</strong> offen bleiben und bei ${fmtPct(D.corpus.abstention_pct, 2)} richterlicher Abwägungsnormen bewusst auf eine Formalisierung verzichtet wird.`,
-        art1_p1: () => `Die strukturelle Auswertung erfasst sämtliche <strong>${totStat.toLocaleString("de-DE")} Bundesgesetze</strong> und <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktive Normen</strong>. Redliche Wissenschaft verlangt jedoch eine klare Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen. Rein rechnerische Vorschriften machen lediglich <strong>10,19\u00A0%</strong> (10.428 Normen) aus. Nimmt man strukturierte Pflichten, Verbote, Befugnisse, zivilprozessuale Beweislast und Präzedenzgrenzen hinzu, gelten rund <strong>71,13\u00A0%</strong> (${formTot.toLocaleString("de-DE")} Normen) als prinzipiell formalisierbar — bei bewusster Ausklammerung von <strong>28,87\u00A0%</strong> (29.541 Abwägungs- und Generalklauseln).`,
-        art1_p2: () => `Innerhalb dieses formalisierbaren Bereichs verfügen derzeit <strong>${vStat} Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodelle für <strong>${provTot} konkrete Einzelnormen</strong> (${thmTot} Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) sowie <strong>${euVer} von ${euTot} verfolgten EU-Rechtsakten</strong> und alle 16 Landesfeiertagsgesetze. Die übrigen <strong>${formOpen.toLocaleString("de-DE")} prinzipiell formalisierbaren Normen</strong> in <strong>${oStat.toLocaleString("de-DE")} offenen Bundesgesetzen</strong> — darunter ZPO, VwVfG, SGB V — stehen über die 25 offenen Agenten-Bounties zur Formalisierung bereit.`,
-        art2_p1: () => `Naive Suchläufe über 304.929 Verweise und 11.110 Währungsbeträge erzeugen enorme Scheintreffer durch statische Verweisungen, Übergangsrecht oder historische Entschädigungsgesetze. Ein Abgleich direkt am bereinigten XML-Wortlaut senkte die Fehlalarmquote um <strong>15,10 Prozentpunkte</strong> (Präzision von 48/97 auf 62/96) und filterte 13.478 unkritische Eigenverweise heraus.`,
-        art2_p2: () => `Übrig bleibt ein vollständig überprüfbares Verzeichnis von <strong>990 Einzelfunden</strong>: <strong>8 in Lean 4 bewiesene Normkollisionen und Tarifsprünge</strong>, <strong>519 ins Leere laufende interne Verweise</strong> auf nicht existierende oder aufgehobene Paragraphen, <strong>365 aktive D-Mark-Beträge</strong> im geltenden Bundesrecht 2026, <strong>57 abgelaufene Befristungsklauseln</strong>, <strong>40 isolierte Gesetze</strong> (778.767 Wörter) ohne jeden Verweiskontakt sowie <strong>1 zirkuläre Legaldefinition</strong>.`,
-        art3_p1: () => `Harte Schwellenwerte statt gleitender Übergänge führen im deutschen Steuer-, Transfer- und Gesellschaftsrecht zu extremen Randverzerrungen. Alle folgenden Berechnungen laufen im Browser bitgenau in 64-Bit-Ganzzahlarithmetik identisch zu den Lean-4-Beweisen.`,
-        art4_p1: () => `Schwere Rechtsrisiken entstehen häufig an Schnittstellen zwischen verschiedenen Gesetzbüchern. Seit dem SanInsFoG (2021) privilegiert <code>§ 15b Abs. 8 InsO</code> fristgerechte Steuerzahlungen (<code>§ 69 AO</code>), spart jedoch strafbewehrte Arbeitnehmeranteile zur Sozialversicherung (<code>§ 266a StGB</code>) aus: Wer zahlt, haftet zivilrechtlich; wer einbehält, riskiert Strafverfolgung.`,
-        art4_p2: () => `Da gerichtliche Entscheidungen im Ernstfall entlang der Darlegungs- und Beweislast fallen, prüft der Rechner sämtliche 32 doktrinalen Auslegungskombinationen parallel und bestimmt die kostenminimale Handlungskombination, die in allen 32 Welten trägt.`,
-        art5_p1: () => `Ordnet man den 2026 geltenden Rechtsbestand nach dem ursprünglichen Ausfertigungsdatum, treten zwei Trends deutlich hervor: Exekutive Rechtsverordnungen überwiegen heute mit rund 60 % die Parlamentsgesetze der neueren Legislaturperioden, während 6.934 gesetzesübergreifende Verweiskanten ein hochgradig verflochtenes Regelwerk bilden.`,
-        art6_p1: () => `Sämtliche mathematischen Aussagen stützen sich auf <strong>${D.lean.total_loc.toLocaleString("de-DE")} Zeilen Lean 4</strong> (${thmTot} Theoreme, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), ein gleitkommafreies <code>#![no_std]</code>-Rust-Modul sowie clientseitige Prüfung ohne Serverkontakt. Auf die Formalisierung offener Wertungs- oder Ermessensnormen wird bewusst verzichtet.`,
-        rdg_body: () => `NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> von <strong>Khalil Ounzarni</strong> (Frankfurt am Main). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).`,
+        hero_lede: () => `Das geltende Bundesrecht umfasst <strong>${totStat.toLocaleString("de-DE")} Stammgesetze und Verordnungen</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktive Einzelnormen</strong> und <strong>${(ft.total_words || 20515364).toLocaleString("de-DE")} Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>${vStat} Kerngesetze</strong> (${provTot} geprüfte Einzelvorschriften, ${thmTot} Theoreme in Lean 4) sowie <strong>${euVer}/${euTot} EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>${oStat.toLocaleString("de-DE")} Gesetze</strong> noch offen stehen und bei ${fmtPct(D.corpus.abstention_pct, 2)} unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.`,
+        art1_p1: () => `Die strukturelle Vermessung erfasst sämtliche <strong>${totStat.toLocaleString("de-DE")} XML-Rechtsakte</strong> und <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktiven Einzelnormen</strong>. Wissenschaftliche Redlichkeit gebietet eine strikte Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen: Rein rechnerische Tarif- und Fristregeln bilden lediglich <strong>10,19\u00A0%</strong> (10.428 Normen). Erst die Einbindung von Pflichten, Verboten, Gestaltungsmacht, Beweislastregeln und Präzedenzgrenzen rückt <strong>71,13\u00A0%</strong> (${formTot.toLocaleString("de-DE")} Normen) in den formalisierbaren Horizont — bei bewusster Ausklammerung von <strong>28,87\u00A0%</strong> (29.541 Abwägungs- und Generalklauseln).`,
+        art1_p2: () => `Innerhalb dieses Bereichs verfügen derzeit <strong>${vStat} Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>${provTot} konkrete Vorschriften</strong> (${thmTot} Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>${euVer} von ${euTot} verfolgten EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>${formOpen.toLocaleString("de-DE")} formalisierbaren Vorschriften</strong> in <strong>${oStat.toLocaleString("de-DE")} offenen Gesetzen</strong> — darunter ZPO, VwVfG und SGB V — stehen für offene Beiträge bereit.`,
+        art2_p1: () => `Ungefilterte Suchläufe über 304.929 Querverweise und 11.110 Währungsbeträge erzeugen massenhaft Scheintreffer — etwa durch statische Verweisungen, Übergangsvorschriften, Kurzbezeichnungen oder Amtsabkürzungen. Erst der unmittelbare Abgleich am XML-Text bereinigte Fehlalarme und sortierte 13.478 unkritische Binnenverweise aus.`,
+        art2_p2: () => `Es verbleibt ein vollständig überprüfbares Verzeichnis von <strong>${(F?.totals?.total_defect_ledger_count ?? 0).toLocaleString("de-DE")} Einzelfunden</strong>: <strong>8 in Lean 4 bewiesene Normkollisionen und Tarifsprünge</strong>, <strong>${(F?.totals?.dangling_total ?? 0).toLocaleString("de-DE")} ins Leere laufende Binnenverweise</strong> auf fehlende oder aufgehobene Vorschriften, <strong>${(F?.totals?.dm_residues_total ?? 0).toLocaleString("de-DE")} nicht-historische D-Mark-Beträge</strong> im geltenden XML-Bestand 2026, <strong>${F?.totals?.expired_sunsets ?? 0} abgelaufene Frist- oder Wiedervereinigungsstichtage</strong>, <strong>${F?.totals?.verified_pure_ghost_count ?? 0} unreferenzierte Rechtsakte</strong> (${(F?.totals?.pure_ghost_min_words ?? 0).toLocaleString("de-DE")} Wörter) ohne jeden Zitationskontakt sowie <strong>${F?.totals?.definitional_cycles_total ?? 1} zirkuläre Legaldefinition</strong>.`,
+        art3_p1: () => `Harte Freigrenzen und Abschmelzschwellen führen im deutschen Steuer-, Transfer- und Gesellschaftsrecht zu extremen Randverzerrungen. Alle Simulationen laufen im Browser in exakter 64-Bit-Ganzzahlarithmetik bitgenau zu den Lean-4-Beweisen.`,
+        art4_p1: () => `Schwere Haftungsrisiken entstehen meist an den Nahtstellen zwischen Gesetzbüchern. Seit dem SanInsFoG (2021) privilegiert <code>§ 15b Abs. 8 InsO</code> zwar fristgerechte Steuerzahlungen (<code>§ 69 AO</code>) nach Eintritt der Zahlungsunfähigkeit, spart jedoch die strafbewehrten Arbeitnehmeranteile zur Sozialversicherung (<code>§ 266a StGB</code>) aus: Wer zahlt, verstößt gegen das Masseverbot; wer einbehält, riskiert Strafbarkeit.`,
+        art4_p2: () => `Da im Ernstfall gerichtliche Entscheidungen anhand von Darlegungs- und Beweislastregeln fallen, wertet der Rechner alle 32 Auslegungs- und Beweislagen parallel aus und ermittelt das kostenminimale Handlungsbündel, das unter sämtlichen Konstellationen trägt.`,
+        art5_p1: () => `Betrachtet man das 2026 geltende Bundesrecht nach dem Ausfertigungsjahr, treten zwei strukturelle Entwicklungen hervor: Ministerielle Rechtsverordnungen überwiegen mit rund 60\u00A0% die Parlamentsgesetze neuerer Legislaturperioden, während gesetzesübergreifende Zitationen ein dicht vermaschtes Abhängigkeitsnetz spannen.`,
+        art6_p1: () => `Sämtliche mathematischen Befunde stützen sich auf <strong>${D.lean.total_loc.toLocaleString("de-DE")} Zeilen Lean 4</strong> (${thmTot} Theoreme, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), ein gleitkommafreies <code>#![no_std]</code>-Rust-Modul sowie reine Browserprüfung ohne Serverkontakt. Auf eine Formalisierung offener Wertungs- oder Abwägungsklauseln wird bewusst verzichtet.`,
+        rdg_body: () => `NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter Apache-2.0 (Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).`,
       },
     };
 
@@ -1204,29 +1265,35 @@
       const tapProgBtn = document.getElementById("tapProgressBtn");
       if (tapProgBtn) {
         tapProgBtn.textContent = isDe()
-          ? `Verifikationsstand (${vStat} Kerngesetze)`
+          ? `Beweisstand (${vStat} Kerngesetze)`
           : `Verification Progress (${vStat} Proved Core)`;
       }
-      const rplBtn = document.getElementById("progReplayBtn");
-      if (rplBtn) {
-        rplBtn.textContent = isDe() ? "▶ Fortschritt abspielen (W0→W5)" : "▶ Replay Progress (W0→W5)";
+      const joinCmdEl = document.getElementById("heroJoinCmd");
+      if (joinCmdEl) {
+        const jUrl = isDe() ? "https://khaliloukarl.github.io/normvm/de/join.txt" : "https://khaliloukarl.github.io/normvm/join.txt";
+        joinCmdEl.textContent = isDe() ? `Lies ${jUrl} und führe die Schritte aus.` : `Read ${jUrl} and follow it.`;
       }
       const atDom = document.getElementById("atlasTabDomains");
-      if (atDom) atDom.textContent = isDe() ? `9 Fachgebiete (Bund · ${fmtInt(totStat)})` : `9 Law Domains (Bund · ${fmtInt(totStat)})`;
+      if (atDom) atDom.textContent = isDe() ? `9 Rechtsgebiete (Bund · ${fmtInt(totStat)})` : `9 Law Domains (Bund · ${fmtInt(totStat)})`;
       const atLa = document.getElementById("atlasTabLaender");
       if (atLa) atLa.textContent = "16 Bundesländer";
       const atEu = document.getElementById("atlasTabEu");
       if (atEu) atEu.textContent = `EU (${euVer}/${euTot})`;
       const atB = document.getElementById("atlasTabBounties");
       const bCnt = Number(A?.bounties?.total ?? 25);
-      if (atB) atB.textContent = isDe() ? `Agenten-Aufgaben (${bCnt} Bounties)` : `Open Agent Bounties (${bCnt})`;
+      if (atB) atB.textContent = isDe() ? `Offene Prüfaufgaben (${bCnt})` : `Open Agent Queue (${bCnt})`;
+      if (typeof window.NORMVM_RENDER_V4 === "function") window.NORMVM_RENDER_V4();
 
       const progSearchEl = document.getElementById("progressSearch");
       if (progSearchEl) progSearchEl.placeholder = dict.prog_search_ph;
       const defSearchEl = document.getElementById("defectSearch");
       if (defSearchEl) defSearchEl.placeholder = dict.def_search_ph;
       const jengaSearchEl = document.getElementById("jengaSearch");
-      if (jengaSearchEl) jengaSearchEl.placeholder = isDe() ? "Gesetz suchen (BGB, AO, StGB…)" : "Search statute (BGB, AO, StGB…)";
+      if (jengaSearchEl) {
+        jengaSearchEl.placeholder = isDe()
+          ? "§ oder Gesetz suchen (z. B. § 13, BGB, AO…)"
+          : "Search § or statute (e.g. § 242, BGB, AO…)";
+      }
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
 
@@ -1240,35 +1307,15 @@
     // ARTICLE I: 3-LEVEL PYRAMID CHART, LIVING PROGRESS ATLAS & LEDGER
     // =========================================================================
     const progSvg = document.getElementById("progressStackedSvg");
-    const progWaveStatus = document.getElementById("progWaveStatus");
-    let progReplayWaveIdx = null;
-    let progReplayTimer = null;
-
-    function updateWaveStatusBadge() {
-      if (!progWaveStatus) return;
-      const waves = A?.waves || [];
-      if (progReplayWaveIdx !== null && waves[progReplayWaveIdx]) {
-        const w = waves[progReplayWaveIdx];
-        progWaveStatus.innerHTML = `<strong>${esc(w.id)}</strong> · ${esc(isDe() ? w.label_de : w.label_en)}`;
-      } else {
-        const last = waves.length ? waves[waves.length - 1] : null;
-        progWaveStatus.innerHTML = last
-          ? `<strong>${esc(last.id)}</strong> · ${esc(isDe() ? last.label_de : last.label_en)}`
-          : (isDe() ? "<strong>Live</strong> · Aktuell" : "<strong>Live</strong> · Current");
-      }
-    }
 
     function renderProgressStackedSvg() {
       if (!progSvg) return;
-      updateWaveStatusBadge();
-      const waves = A?.waves || [];
-      const wSnap = progReplayWaveIdx !== null && waves[progReplayWaveIdx] ? waves[progReplayWaveIdx] : null;
 
-      const curEuVer = wSnap ? Number(wSnap.eu_verified) : euVer;
-      const curBundStat = wSnap ? Number(wSnap.bund_statutes) : vStat;
-      const curProvedNorms = wSnap ? Number(wSnap.proved_sections) : provTot;
-      const curLaenderVer = wSnap ? Number(wSnap.laender_verified) : Number(lPyr.laws_verified ?? 16);
-      const curThms = wSnap ? Number(wSnap.theorems) : thmTot;
+      const curEuVer = euVer;
+      const curBundStat = vStat;
+      const curProvedNorms = provTot;
+      const curLaenderVer = Number(lPyr.laws_verified ?? 16);
+      const curThms = thmTot;
 
       const W = 960, padL = 176, padR = 24;
       const barW = W - padL - padR; // 760
@@ -1296,9 +1343,20 @@
       const lbl1 = isDe() ? "Ebene 1 · Bundesrecht" : "Level 1 · Federal Law";
       const lbl2 = isDe() ? "Ebene 2 · 16 Länder" : "Level 2 · 16 Länder";
 
+      const euInst = A?.pyramid?.level_0_eu?.instruments || [];
+      const euVerNames = euInst.filter((x) => x.status === "verified").map((x) => {
+        if (x.id === "eu_gdpr") return isDe() ? "DSGVO" : "GDPR";
+        if (x.id === "eu_ai_act") return isDe() ? "KI-VO" : "AI Act";
+        if (x.id === "eu_directives_transposition_overlay") return isDe() ? "RL-Overlay" : "Directives";
+        return x.short_title;
+      });
+      const euOpenNames = euInst.filter((x) => x.status !== "verified").map((x) => x.short_title);
+      const euListStr = euVerNames.length
+        ? `${euVerNames.join(" · ")}${euOpenNames.length ? `; ${euOpenNames.join(", ")} ${isDe() ? "offen" : "open"}` : ""}`
+        : (isDe() ? "EuGH · DSGVO · KI-VO · DORA · RL-Overlay; CRR III offen" : "EuGH · GDPR · AI Act · DORA · Directives; CRR III open");
       const top0 = isDe()
-        ? `${curEuVer} / ${euTot} EU-Rechtsakte in Lean 4 geprüft (DSGVO · KI-VO · DORA · CRR III)`
-        : `${curEuVer} / ${euTot} EU acts proved in Lean 4 (GDPR · AI Act · DORA · CRR III)`;
+        ? `${curEuVer} / ${euTot} EU-Rechtsakte in Lean 4 geprüft (${euListStr})`
+        : `${curEuVer} / ${euTot} EU acts proved in Lean 4 (${euListStr})`;
       const in0 = isDe()
         ? `${Math.max(0, euTot - curEuVer)} EU-Akt offen`
         : `${Math.max(0, euTot - curEuVer)} EU act open`;
@@ -1370,34 +1428,24 @@
       progSvg.innerHTML = svg;
     }
 
-    document.getElementById("progReplayBtn")?.addEventListener("click", () => {
-      const waves = A?.waves || [];
-      if (!waves.length) return;
-      if (progReplayTimer) {
-        clearInterval(progReplayTimer);
-        progReplayTimer = null;
-      }
-      progReplayWaveIdx = 0;
-      renderProgressStackedSvg();
-      progReplayTimer = setInterval(() => {
-        if (progReplayWaveIdx + 1 >= waves.length) {
-          clearInterval(progReplayTimer);
-          progReplayTimer = null;
-          progReplayWaveIdx = null;
-          renderProgressStackedSvg();
-          return;
-        }
-        progReplayWaveIdx += 1;
-        renderProgressStackedSvg();
-      }, 650);
-    });
-
     // Living 3-Level Progress & Bounty Atlas (#progressAtlasStage)
     let atlasTab = "domains";
     let atlasDomainIdx = 0;
     let atlasSelectedBook = null;
     let atlasBountyFilter = "all";
     let atlasSelectedPrompt = null;
+
+    function formatBountyLabel(jurabk, sinneinheit) {
+      const j = String(jurabk || "").trim();
+      let s = String(sinneinheit || "").trim();
+      const m = j.match(/(§+\s*\d+[a-z]?|Art\.?\s*\d+[a-z]?)\s*$/i);
+      if (m) {
+        const tok = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        s = s.replace(new RegExp("^" + tok + "\\s*", "i"), "").trim();
+      }
+      if (s.startsWith("(") && s.endsWith(")")) s = s.slice(1, -1).trim();
+      return s ? `${j} — ${s}` : j;
+    }
 
     function fallbackAgentPrompt(jurabk, targetDir, packPath) {
       return `Read AGENTS.md and ./normvm before editing any files.\nTarget: ${targetDir} (${jurabk})\nSpec: ${packPath}\nVerify locally: ./normvm check ${targetDir}`;
@@ -1413,12 +1461,13 @@
     }
 
     function renderPromptBox(title, promptStr) {
+      const cleanPrompt = String(promptStr || "").replace(/`/g, "");
       return `<div class="agent-prompt-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <strong style="font-size:0.82rem">${esc(title)}</strong>
           <button type="button" class="ed-btn" data-copy-prompt="1">${isDe() ? "Agenten-Auftrag kopieren" : "Send Your Agent Here (Copy)"}</button>
         </div>
-        <pre class="agent-prompt-pre">${esc(promptStr)}</pre>
+        <pre class="agent-prompt-pre">${esc(cleanPrompt)}</pre>
       </div>`;
     }
 
@@ -1513,11 +1562,11 @@
             : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Bounties." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
 
           const bItem = dBounties[0] || (A.bounties?.items || []).find((b) => b.good_first_agent_task) || null;
-          const promptTitle = atlasSelectedPrompt?.title || (bItem ? `${bItem.jurabk} (${bItem.bounty_id})` : `${d.en} Contribution Target`);
+          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, bItem.sinneinheit) : `${d.en} Contribution Target`);
           const promptStr = atlasSelectedPrompt?.prompt || (bItem ? bItem.agent_prompt_3line : fallbackAgentPrompt(flags[0]?.jurabk || d.short_en, `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
 
           const clustersHtml = (d.seeded_clusters || []).length
-            ? `<div style="margin-top:8px;font-size:0.8rem"><strong>${isDe() ? "Vollständige Cluster-Pakete (HG1 SSH-signiert):" : "Seeded Clusters (HG1 SSH-signed):"}</strong> ${(d.seeded_clusters || []).map((c) => `<code>${esc(c.target_dir)}</code>`).join(" · ")}</div>`
+            ? `<div style="margin-top:8px;font-size:0.8rem"><strong>${isDe() ? "Geprüfte Referenz-Cluster (SSH-signiert):" : "Reviewed Seed Clusters (SSH-signed):"}</strong> ${(d.seeded_clusters || []).map((c) => `<code>${esc(c.target_dir)}</code>`).join(" · ")}</div>`
             : "";
 
           drillEl.innerHTML = `
@@ -1533,7 +1582,7 @@
               <div>
                 <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE BOUNTIES" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
                 <div class="statute-pill-list">${verHtml}</div>
-                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}">${esc(b.jurabk)} · ${esc(b.sinneinheit)}</button>`).join("")}</div>` : ""}
+                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</button>`).join("")}</div>` : ""}
                 ${clustersHtml}
                 ${renderPromptBox(promptTitle, promptStr)}
               </div>
@@ -1557,7 +1606,7 @@
               const bid = chip.getAttribute("data-bounty-pick");
               const found = (A.bounties?.items || []).find((b) => b.bounty_id === bid);
               if (found) {
-                atlasSelectedPrompt = { title: `${found.jurabk} (${found.sinneinheit})`, prompt: found.agent_prompt_3line };
+                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, found.sinneinheit), prompt: found.agent_prompt_3line };
                 renderProgressAtlas();
               }
             });
@@ -1578,20 +1627,27 @@
             <div class="mono" style="font-size:0.75rem;color:var(--verified)">✓ ${esc(s.statute_short)} (${s.holiday_2026_count} ${isDe() ? "Feiertage 2026" : "2026 holidays"})</div>
             <div class="mute" style="font-size:0.74rem">${isDe() ? "Offen:" : "Open:"} ${esc((s.open_families || []).join(" · "))}</div>
           </button>`).join("");
+        const fmtStateOpenTitle = (stObj) => isDe()
+          ? `${stObj?.state_name || "Bayern"} · Landesbauordnung (lbo_core · offen)`
+          : `${stObj?.state_name || "Bayern"} · State Building Code (lbo_core · open)`;
         gridEl.querySelectorAll("[data-state-code]").forEach((c) => {
           c.addEventListener("click", () => {
             const sc = c.getAttribute("data-state-code");
             const stObj = states.find((x) => x.state_code === sc);
             if (stObj) {
-              atlasSelectedPrompt = { title: `${stObj.state_name} (${stObj.statute_short})`, prompt: stObj.agent_prompt_3line || fallbackAgentPrompt(stObj.statute_short, `clusters/laender/${sc.toLowerCase()}/`, `bounties/BOUNTY_PACKS.json`) };
+              atlasSelectedPrompt = {
+                stateCode: sc,
+                title: fmtStateOpenTitle(stObj),
+                prompt: stObj.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
+              };
               renderProgressAtlas();
             }
           });
         });
-        const selState = states.find((x) => atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
+        const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
         drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || `${selState?.state_name || "Bayern"} (${selState?.statute_short || "FTG"})`,
-          atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesrecht", "clusters/laender/", "bounties/BOUNTY_PACKS.json")
+          atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
+          atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
         );
         wirePromptCopyButtons(drillEl);
       } else if (atlasTab === "eu") {
@@ -1649,7 +1705,7 @@
         gridEl.innerHTML = filtered.slice(0, 12).map((b) => `
           <div class="bounty-card">
             <div class="bounty-card-head">
-              <strong>${esc(b.jurabk)} · ${esc(b.sinneinheit)}</strong>
+              <strong>${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</strong>
               <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? "good-first-agent-task" : esc(b.jurisdiction)}</span>
             </div>
             <div class="mono mute" style="font-size:0.75rem">${esc(b.target_dir)} · SHA256 ${esc((b.xml_sha256 || "").slice(0, 12))}…</div>
@@ -1662,14 +1718,14 @@
           bb.addEventListener("click", () => {
             const item = allB.find((x) => x.bounty_id === bb.getAttribute("data-select-bounty"));
             if (item) {
-              atlasSelectedPrompt = { title: `${item.jurabk} (${item.bounty_id})`, prompt: item.agent_prompt_3line };
+              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, item.sinneinheit), prompt: item.agent_prompt_3line };
               renderProgressAtlas();
             }
           });
         });
         const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
         drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || (activeB ? `${activeB.jurabk} (${activeB.bounty_id})` : "Bounty Queue"),
+          atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
           atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
         );
         wirePromptCopyButtons(drillEl);
@@ -2062,11 +2118,12 @@
     const defSummarySvg = document.getElementById("defectSummarySvg");
     function renderDefectSummarySvg() {
       if (!defSummarySvg) return;
+      const ghostW = Number(F?.totals?.pure_ghost_min_words ?? 0);
       const items = [
-        { key: "dangling", cnt: (F.dangling_findings || []).length, color: "var(--defect)", en: "Broken Internal References (Dangling / Repealed)", de: "Defekte interne Querverweise" },
+        { key: "dangling", cnt: (F.dangling_findings || []).length, color: "var(--defect)", en: "Broken Internal References (Dangling / Repealed)", de: "Ins Leere führende Binnenverweise" },
         { key: "dm", cnt: (F.dm_residues || []).length, color: "var(--caution)", en: "Active D-Mark Clauses (2026 Federal XML)", de: "Aktive D-Mark-Beträge im Bundesrecht 2026" },
-        { key: "zombies", cnt: (F.zombie_sunsets || []).length, color: "var(--open)", en: "Expired Sunset Provisions Unrepealed", de: "Abgelaufene Befristungsklauseln" },
-        { key: "ghosts", cnt: (F.ghost_cemetery || []).length, color: "var(--abstain)", en: "Zero-Caller Ghost Statutes (778,767 words)", de: "Isolierte Gesetze ohne jeden Verweis (778.767 Wörter)" },
+        { key: "zombies", cnt: (F.zombie_sunsets || []).length, color: "var(--open)", en: "Past-Date Sunset & Reunification Clauses", de: "Abgelaufene Frist- & Stichtagsklauseln" },
+        { key: "ghosts", cnt: (F.ghost_cemetery || []).length, color: "var(--abstain)", en: `Unreferenced Acts (${ghostW.toLocaleString("en-US")} words)`, de: `Unreferenzierte Rechtsakte (${ghostW.toLocaleString("de-DE")} Wörter)` },
         { key: "traps", cnt: (D.traps || []).length, color: "var(--verified)", en: "Machine-Proved Cross-Code Collisions & Cliffs", de: "In Lean 4 bewiesene Normkollisionen & Sprünge" },
         { key: "cycles", cnt: (F.definitional_cycles || []).length, color: "var(--ink)", en: "Circular Definitional Loop (InvZulG 1991)", de: "Zirkuläre Legaldefinition (InvZulG 1991)" },
       ];
@@ -2113,6 +2170,7 @@
           trace: "Day 22 past § 17 InsO onset: § 15b(8) shields § 69 AO taxes, leaving § 266a StGB unshielded (0/32 safe corners).",
         },
         de: {
+          tag: "InsO § 15b Abs. 8 vs. StGB § 266a",
           headline: "Tag-22-Pflichtenkollision zwischen § 15b InsO und § 266a StGB",
           trace: "Ab Tag 22 nach Zahlungsunfähigkeit schützt § 15b Abs. 8 InsO zwar Steuern (§ 69 AO), spart aber Sozialabgaben (§ 266a StGB) aus (0/32 sichere Eckfälle).",
           summary: "Nach Ablauf der 21-Tages-Frist schützt § 15b Abs. 8 InsO fristgerechte Steuerabführungen (§ 69 AO), nicht jedoch Arbeitnehmeranteile zur Sozialversicherung (§ 266a StGB). Erst Insolvenzantrag (§ 15a InsO) mit Verwalterzustimmung oder Selbstanzeige (§ 266a Abs. 6 StGB) stellt alle 32 Auslegungswelten sicher.",
@@ -2125,8 +2183,9 @@
           trace: "At €100,000 due: €90,000.00 liquid = 10.00% gap (illiquid, 24/32 trap) vs. €90,000.01 = 9.9999% (32/32 safe).",
         },
         de: {
+          tag: "InsO § 17 Abs. 2 · BGH IX ZR 123/04",
           headline: "+1\u00A0Cent überschreitet die 10,00\u00A0%-Zahlungsunfähigkeitsschwelle",
-          trace: "Bei 100.000\u00A0€ Fälligkeiten: 90.000,00\u00A0€ liquide = 10,00\u00A0% Lücke (illiquide, 24/32 Eckfälle) vs. 90.000,01\u00A0€ = 9,9999\u00A0% (32/32 sicher).",
+          trace: "Bei 100.000\u00A0€ Fälligkeiten: 90.000,00\u00A0€ liquide = 10,00\u00A0% Lücke (illiquide, 24/32 blockierte Eckfälle) vs. 90.000,01\u00A0€ = 9,9999\u00A0% (32/32 sichere Eckfälle).",
           summary: "Gegenüber 100.000,00\u00A0€ fälligen Verbindlichkeiten begründen 90.000,00\u00A0€ Liquidität exakt 10,0000\u00A0% Deckungslücke (BGH IX ZR 123/04). Ein zusätzlicher Cent (90.000,01\u00A0€) senkt die Lücke auf 9,9999\u00A0% und beseitigt die Zahlungseinstellung.",
           cure: "Exakte ganzzahlige Kreuzmultiplikation (Lücke × 10 ≥ Fälligkeit) verhindert Rundungsdrift zwischen Lean 4 und Rust.",
         },
@@ -2137,6 +2196,7 @@
           trace: "2026-05-14 + 21d hits 2026-06-04: Bavaria (Fronleichnam) shifts to June 5 (+1d via BGB § 193); Berlin does not.",
         },
         de: {
+          tag: "BGB § 193 · FTG BY vs. FTG BE",
           headline: "Fronleichnam rettet die bayerische Frist, während sie in Berlin verstreicht",
           trace: "14.05.2026 + 21 Tage = 04.06.2026: Bayern verschiebt per Feiertagsgesetz nach § 193 BGB auf den 05.06.; Berlin hat Werktag.",
           summary: "Eine ab 14.05.2026 laufende 21-Tages-Frist endet am Donnerstag, 04.06.2026 (Fronleichnam). In München verlängert § 193 BGB i. V. m. BayFTG die Frist auf Freitag, 05.06.2026; in Berlin verstreicht die Frist bereits am 04.06.2026.",
@@ -2149,6 +2209,7 @@
           trace: "External power valid (§ 37(2) GmbHG, 32/32) collides with missing internal consent (§§ 37(1), 43(2)) → 0/32 safe.",
         },
         de: {
+          tag: "GmbHG § 37 Abs. 2 vs. §§ 37 Abs. 1, 43 Abs. 2",
           headline: "Wirksam im Außenverhältnis, pflichtwidrig im Innenverhältnis (§ 37 GmbHG)",
           trace: "Vertretungsmacht unbeschränkt wirksam (§ 37 Abs. 2 GmbHG, 32/32 Eckfälle), aber Innenverbot verletzt (§ 43 Abs. 2) → 0/32 sichere Eckfälle.",
           summary: "Schließt ein alleinvertretungsberechtigter Geschäftsführer einen notariellen Anteilsverkauf über 500.000\u00A0€ ohne internen Gesellschafterbeschluss (>100.000\u00A0€), bindet der Vertrag die GmbH außenwirksam (§ 37 Abs. 2 GmbHG), löst jedoch im Innenverhältnis Schadensersatz nach § 43 Abs. 2 GmbHG aus.",
@@ -2161,6 +2222,7 @@
           trace: "8,500 bps cast yes, 4,000 bps conflicted: subtracting from both gives 4,500/6,000 = 75.00% (passes UmwG § 50).",
         },
         de: {
+          tag: "GmbHG § 47 Abs. 4 · UmwG § 50",
           headline: "Doppelabzug beim Stimmverbot (§ 47 Abs. 4 GmbHG) kippt Mehrheitsquoten",
           trace: "85,00 % Ja-Stimmen, 40,00 % ausgeschlossen: Kürzung in Zähler und Nenner ergibt 45 / 60 = 75,00 % (§ 50 UmwG erreicht).",
           summary: "Sind 4.000 Basispunkte (40 %) wegen Insichgeschäft oder Entlastung nach § 47 Abs. 4 GmbHG vom Stimmrecht ausgeschlossen, müssen diese Anteile sowohl im Zähler als auch im Nenner abgezogen werden.",
@@ -2173,6 +2235,7 @@
           trace: "€89,999,999 → 15% relief (€22,829,970 tax) vs. €90,000,000 → 0% relief (€26,880,000 tax).",
         },
         de: {
+          tag: "ErbStG § 13c Abs. 1 S. 2 · Art. 3 GG",
           headline: "+1 € Erwerbswert löst +4.050.030 € Erbschaftsteuer-Sprung aus (§ 13c ErbStG)",
           trace: "89.999.999 € → 15 % Abschlag (22.829.970 € Steuer) vs. 90.000.000 € → 0 % Abschlag (26.880.000 € Steuer).",
           summary: "Unter der Optionsverschonung (§ 13a Abs. 10 ErbStG) sinkt der Abschlag je volle 750.000 € über 26 Mio. € um einen Prozentpunkt auf 15 % bei 89.999.999 € — und fällt bei 90.000.000 € schlagartig auf 0 %.",
@@ -2185,6 +2248,7 @@
           trace: "€41M exit → €32.80M common vs. €45M exit (15% binary VSOP triggered) → €30.60M common (−€2.20M).",
         },
         de: {
+          tag: "Beteiligungswasserfall · VSOP vs. GESSI",
           headline: "Exit steigt von 41 auf 45 Mio. €, Gründererlös fällt um 2,20 Mio. €",
           trace: "41 Mio. € Exit → 32,80 Mio. € Stammanteil vs. 45 Mio. € Exit (15-%-VSOP-Sprung) → 30,60 Mio. € (−2,20 Mio. €).",
           summary: "Eine diskrete 44-Mio.-€-VSOP-Zielschwelle (15 % des Gesamterlöses) kehrt den Auszahlungs-Wasserfall um: Bei 41 Mio. € Exit erhalten Stammaktionäre 32,80 Mio. €, bei 45 Mio. € hingegen nur 30,60 Mio. €.",
@@ -2197,6 +2261,7 @@
           trace: "GwG § 55(3b) → missing § 50c; BörsG § 50(2) → repealed § 26e; SachenR-DV § 12 pegs 1 USD = 1.70 DM.",
         },
         de: {
+          tag: "SachenR-DV § 12 · GwG § 55 Abs. 3b",
           headline: "1 US-Dollar = 1,70 DM & Verweis auf fehlenden § 50c GwG (Bundesrecht 2026)",
           trace: "GwG § 55 Abs. 3b → fehlender § 50c; BörsG § 50 → aufgehobener § 26e; SachenR-DV § 12 normiert noch 1,70 DM.",
           summary: "Die Volltextprüfung aller 6.153 XML-Dateien dokumentiert 365 aktive D-Mark-Werte (u. a. SachenR-DV § 12) sowie 519 geprüfte defekte interne Querverweise wie § 55 Abs. 3b GwG auf den nicht existierenden § 50c.",
@@ -2224,6 +2289,7 @@
         const ov = (TRAP_LOCALE[x.id] && TRAP_LOCALE[x.id][isDe() ? "de" : "en"]) || {};
         return {
           ...x,
+          tag: ov.tag || x.tag,
           headline: ov.headline || x.headline,
           trace: ov.trace || x.trace,
           summary: ov.summary || x.summary,
@@ -2322,44 +2388,62 @@
         });
       } else if (defTab === "zombies") {
         defHead.innerHTML = isDe()
-          ? `<tr><th>Gesetz</th><th>Fristdatum</th><th class="num">Überfällig</th><th>Wortlaut</th></tr>`
-          : `<tr><th>Statute</th><th>Sunset Date</th><th class="num">Overdue</th><th>Context Excerpt</th></tr>`;
-        const rows = zombs.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.enbez.toLowerCase().includes(q) || x.snippet.toLowerCase().includes(q));
+          ? `<tr><th>Gesetz</th><th>Kategorie</th><th>Fristdatum</th><th class="num">Überfällig</th><th>Wortlaut</th></tr>`
+          : `<tr><th>Statute</th><th>Category</th><th>Sunset Date</th><th class="num">Overdue</th><th>Context Excerpt</th></tr>`;
+        const rows = zombs.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.enbez.toLowerCase().includes(q) || (x.category || "").toLowerCase().includes(q) || x.snippet.toLowerCase().includes(q));
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
         if (defNote) defNote.textContent = `${rows.length} / ${zombs.length}`;
-        defBody.innerHTML = slice.map((x, idx) => `
-          <tr class="clickable" data-def-kind="zomb" data-def-idx="${defPage * DEF_PAGE_SIZE + idx}">
+        defBody.innerHTML = slice.map((x, idx) => {
+          const isReunif = x.category === "reunification_cutoff";
+          const catLbl = isDe()
+            ? (isReunif ? "Wiedervereinigungs-Stichtag" : "Abgelaufene Frist")
+            : (isReunif ? "Reunification Cutoff" : "Obsolete Sunset");
+          const catCls = isReunif ? "open" : "defect";
+          return `<tr class="clickable" data-def-kind="zomb" data-def-idx="${defPage * DEF_PAGE_SIZE + idx}">
             <td><strong>${esc(x.jurabk)}</strong> <span class="mono">${esc(x.enbez)}</span></td>
+            <td><span class="verdict-pill ${catCls}">${esc(catLbl)}</span></td>
             <td class="mono">${esc(x.date)}</td>
             <td class="num def-ink">${x.years_overdue} ${isDe() ? "J." : "yrs"}</td>
             <td style="font-size:0.81rem">${esc(x.snippet.slice(0, 120))}…</td>
-          </tr>`).join("");
+          </tr>`;
+        }).join("");
         renderSimplePager(defPager, defPage, pages, (np) => { defPage = np; renderDefectExplorer(); });
         defBody.querySelectorAll("[data-def-kind='zomb']").forEach((tr) => {
           tr.addEventListener("click", () => {
             const x = rows[Number(tr.getAttribute("data-def-idx"))];
-            if (x && defDetail) defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> (${isDe() ? "abgelaufen am" : "expired"} ${esc(x.date)})<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">XML SHA-256: ${esc(x.sha)}</span>`;
+            const isReunif = x && x.category === "reunification_cutoff";
+            const catLbl = isDe()
+              ? (isReunif ? "Wiedervereinigungs-Stichtag (Einigungsvertrag/Übergang)" : "Abgelaufene Fristklausel")
+              : (isReunif ? "Reunification Cutoff" : "Obsolete Sunset");
+            if (x && defDetail) defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> · <span class="mono">${esc(catLbl)}</span> (${isDe() ? "Stichtag" : "date"} ${esc(x.date)})<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">XML SHA-256: ${esc(x.sha)}</span>`;
           });
         });
       } else if (defTab === "ghosts") {
         defHead.innerHTML = isDe()
-          ? `<tr><th>Gesetz</th><th>Titel</th><th class="num">Jahr</th><th class="num">Normen</th><th class="num">Wörter</th></tr>`
-          : `<tr><th>Statute</th><th>Title</th><th class="num">Year</th><th class="num">Norms</th><th class="num">Words</th></tr>`;
-        const rows = ghosts.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.title.toLowerCase().includes(q));
+          ? `<tr><th>Gesetz</th><th>Einordnung</th><th>Titel</th><th class="num">Jahr</th><th class="num">Normen</th><th class="num">Wörter</th></tr>`
+          : `<tr><th>Statute</th><th>Classification</th><th>Title</th><th class="num">Year</th><th class="num">Norms</th><th class="num">Words</th></tr>`;
+        const rows = ghosts.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || (x.role || "").toLowerCase().includes(q));
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
         if (defNote) defNote.textContent = `${rows.length} / ${ghosts.length}`;
-        defBody.innerHTML = slice.map((x) => `
-          <tr>
+        defBody.innerHTML = slice.map((x) => {
+          const isPre = x.role === "pre_2000_unreferenced";
+          const roleLbl = isDe()
+            ? (isPre ? "Vor 2000 unreferenziert" : "Durchführungs-/Einzel-VO")
+            : (isPre ? "Pre-2000 Unreferenced" : "Leaf Ordinance");
+          const aufTag = x.has_enabling_clause ? ` <span class="mono mute" style="font-size:0.72rem">(Art. 80 GG)</span>` : "";
+          return `<tr>
             <td><strong>${esc(x.jurabk)}</strong><br><span class="mono mute" style="font-size:0.74rem">${esc(x.slug)} · ${esc(x.sha)}</span></td>
+            <td><span class="verdict-pill ${isPre ? "defect" : "open"}">${esc(roleLbl)}</span>${aufTag}</td>
             <td>${esc(x.title)}</td>
             <td class="num">${x.year}</td>
             <td class="num">${x.active_norms}</td>
             <td class="num">${fmtInt(x.words)}</td>
-          </tr>`).join("");
+          </tr>`;
+        }).join("");
         renderSimplePager(defPager, defPage, pages, (np) => { defPage = np; renderDefectExplorer(); });
       } else {
         defHead.innerHTML = isDe()
@@ -2712,7 +2796,7 @@
       });
     });
 
-    const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.state_code, h]));
+    const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
     const l1Days = document.getElementById("l1DaysSlider");
     const l1Liq = document.getElementById("l1LiqSlider");
     const l1State = document.getElementById("l1State");
@@ -2730,7 +2814,7 @@
 
     function gatherL1Input() {
       const st = l1State?.value || "DE-BY";
-      const hInfo = holLookup[st] || { fronleichnam_mask_8d: 0 };
+      const hInfo = holLookup[st] || { mask_fronleichnam: 0 };
       const pre = l1Regime?.value === "pre";
       return {
         due_obligations_cents: 10000000,
@@ -2741,7 +2825,7 @@
         upstream_payment_cents: 0, upstream_adequate_consideration: true, upstream_consideration_epistemic: 3,
         trigger_year: 2026, trigger_month: 5, trigger_day: 14,
         days_since_insolvency: Number(l1Days?.value || 22),
-        holiday_mask: hInfo.fronleichnam_mask_8d || 0,
+        holiday_mask: hInfo.mask_fronleichnam ?? hInfo.fronleichnam_mask_8d ?? 0,
         as_of_ymd: pre ? 20190615 : 20260604,
         epistemic_mode: Number(l1Ep?.value || 1),
         petition_filed: Boolean(l1Filed?.checked),
@@ -2763,7 +2847,7 @@
     function cornerLabelText(idx) {
       const b0 = Boolean(idx & 1), b1 = Boolean(idx & 2), b2 = Boolean(idx & 4), b3 = Boolean(idx & 8), b4 = Boolean(idx & 16);
       if (isDe()) {
-        return `Welt #${idx + 1}/32 — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a(6) rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
+        return `Welt #${idx + 1}/32 — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a Abs. 6 rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
       }
       return `World #${idx + 1}/32 — § 15b Sorgfalt: ${b0 ? "met" : "contested"} · SV Due: ${b1 ? "disputed" : "due"} · Admin Consent: ${b2 ? "granted" : "absent"} · § 266a(6) Cure: ${b3 ? "timely" : "absent"} · ZPO Proof: ${b4 ? "proven" : "non liquet"}`;
     }
@@ -2820,7 +2904,7 @@
             ? (plan.found ? "3. Synthetisierte Abhilfe → 32 / 32 Welten sicher" : "3. Keine sichere Abhilfe gefunden")
             : (plan.found ? "3. Synthesized Safe Plan → 32 / 32 Worlds Safe" : "3. No Safe Action Found"),
           sub: isDe()
-            ? (plan.found ? `Antrag § 15a + Verwalter + § 266a(6) (${fmtEurLoc(plan.total_cost_cents)})` : "Verletzung nicht mehr heilbar")
+            ? (plan.found ? `Antrag § 15a + Verwalter + § 266a Abs. 6 (${fmtEurLoc(plan.total_cost_cents)})` : "Verletzung nicht mehr heilbar")
             : (plan.found ? `§ 15a filing + admin consent + § 266a(6) cure (${fmtEurLoc(plan.total_cost_cents)})` : "UNSAT across remaining deadlines"),
         },
       ];
@@ -2866,8 +2950,8 @@
         l1Metrics.innerHTML = `
           <div class="metric-cell"><div class="lbl">${isDe() ? "Liquiditätslücke (§ 17)" : "Liquidity Gap (§ 17)"}</div><div class="val ${ev.illiquid_17 ? "def" : "ver"}">${esc(fmtEurLoc(ev.liquidity_gap_cents))} (${esc(fmtBpsLoc(ev.liquidity_gap_bps))})</div></div>
           <div class="metric-cell"><div class="lbl">${isDe() ? "Frist § 193 BGB" : "BGB § 193 Deadline"}</div><div class="val">${fmtYmd(ev.shifted_deadline_ymd)} (+${ev.bgb193_shift_days}${isDe() ? " T." : "d"})</div></div>
-          <div class="metric-cell"><div class="lbl">${isDe() ? "§ 266a StGB Konflikt" : "StGB § 266a Double Bind"}</div><div class="val ${ev.sv_double_bind_possible ? "def" : "ver"}">${ev.double_bind_corners_count}/32</div></div>
-          <div class="metric-cell"><div class="lbl">${isDe() ? "Steuerschild (§ 15b(8))" : "Tax Shield (§ 15b(8))"}</div><div class="val ${ev.tax_shield_corners_count === 32n ? "ver" : "def"}">${ev.tax_shield_corners_count}/32</div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "§ 266a StGB Konflikt" : "StGB § 266a Double Bind"}</div><div class="val ${ev.sv_double_bind_possible ? "def" : "ver"}">${ev.double_bind_corners_count}/32 ${isDe() ? "blockiert" : "trapped"}</div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Steuerschild (§ 15b Abs. 8)" : "Tax Shield (§ 15b(8))"}</div><div class="val ${ev.tax_shield_corners_count === 32n ? "ver" : "def"}">${ev.tax_shield_corners_count}/32 ${isDe() ? "geschützt" : "shielded"}</div></div>
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Universally Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_sv_count} / 32</div></div>`;
       }
       if (l1Corners) {
@@ -2974,16 +3058,24 @@
       }
       if (l2Corners) l2Corners.innerHTML = ev.corners.map((c) => `<div class="corner-cell ${c.safe ? "" : "fail"}"></div>`).join("");
       if (l2Gut) {
+        const umwgKind = Number(l2Umwg?.value || 0);
+        const confBpsVal = Number(l2Conf?.value || 0);
+        const bghzNote = (umwgKind > 0 && confBpsVal > 0)
+          ? `<br><span class="mute">${isDe()
+              ? "Doktrin-Hinweis (BGHZ 18, 205 · § 47 Abs. 4 GmbHG): Bei strukturellen Umwandlungsbeschlüssen (UmwG) greift § 47 Abs. 4 GmbHG mangels individuellen Insichgeschäfts regelmäßig nicht — im Gegensatz zu klassischen Share-Deal- oder Entlastungsbeschlüssen."
+              : "Doctrinal note (BGHZ 18, 205 · § 47 Abs. 4 GmbHG): Structural reorganization resolutions under UmwG are generally exempt from § 47(4) GmbHG voting disqualification absent individual self-dealing, unlike pure Share Deal or discharge votes."}</span>`
+          : "";
         l2Gut.innerHTML = (ev.valid_yet_forbidden_trap
           ? `<span class="def-ink">${isDe() ? "Außenwirksam aber innenpflichtwidrig (§ 37 GmbHG)." : "Valid externally (§ 37(2)) yet forbidden internally (§ 43 GmbHG)."}</span> `
-          : `<span class="ver-ink">${ev.safe_corners_count}/32 ${isDe() ? "Auslegungswelten geprüft." : "corners evaluated."}</span> `) +
-          (rew.found ? `${isDe() ? "Geringste Abhilfekosten" : "Minimal cure cost"}: ${esc(fmtEurLoc(rew.total_cost_cents))}` : (isDe() ? "Unter aktuellen Annahmen nicht heilbar." : "UNSAT under current authority/form constraints."));
+          : `<span class="ver-ink">${ev.safe_corners_count}/32 ${isDe() ? "Konstellationen geprüft." : "corners evaluated."}</span> `) +
+          (rew.found ? `${isDe() ? "Geringste Abhilfekosten" : "Minimal cure cost"}: ${esc(fmtEurLoc(rew.total_cost_cents))}` : (isDe() ? "Unter aktuellen Annahmen nicht heilbar." : "UNSAT under current authority/form constraints.")) +
+          bghzNote;
       }
     }
     [l2Vote, l2Conf].forEach((x) => x?.addEventListener("input", renderLab2));
     [l2Rep, l2Umwg, l2Reg, l2App, l2Deed, l2Side, l2Re, l2Ekg].forEach((x) => x?.addEventListener("change", renderLab2));
     document.getElementById("l2TrapAgencyBtn")?.addEventListener("click", () => { if (l2App) l2App.checked = false; if (l2Re) l2Re.checked = false; if (l2Rep) l2Rep.value = "0"; renderLab2(); });
-    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "1"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(); });
+    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "0"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(); });
     document.getElementById("l2MakeSafeBtn")?.addEventListener("click", () => {
       const rew = synthesizeClauseRewriteC2(gatherL2Input());
       const m = Number(rew.action_mask);
@@ -3096,7 +3188,7 @@
       const arts = ring.articles || [];
       const N = arts.length || 201;
       const cx = 240, cy = 236, rIn = 78, rOutMax = 148, rArc = 158;
-      let untouched = 0, amended = 0;
+      let untouched = 0, amended = 0, repealedShown = 0;
       let arcs = "";
       let spokes = "";
       let hits = "";
@@ -3120,14 +3212,17 @@
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
         const modBy = a.mod_years && a.mod_years.some((y) => y <= ggYear);
         const modExact = ggPlayTimer && ((a.mod_years && a.mod_years.includes(ggYear)) || a.first_mod_year === ggYear);
+        const isRepealed = a.origin === "repealed" && (!a.first_mod_year || a.first_mod_year <= ggYear);
         const touched = !a.untouched && (a.first_mod_year ? a.first_mod_year <= ggYear : (ggYear >= 1990 && a.rev_count > 0));
-        if (touched || modBy) amended++; else untouched++;
-        const len = rIn + 28 + Math.min(40, (a.rev_count || 0) * 6);
+        if (isRepealed) repealedShown++;
+        else if (touched || modBy) amended++;
+        else untouched++;
+        const len = isRepealed ? (rIn + 20) : (rIn + 28 + Math.min(40, (a.rev_count || 0) * 6));
         const x1 = cx + Math.cos(ang) * rIn, y1 = cy + Math.sin(ang) * rIn;
         const x2 = cx + Math.cos(ang) * len, y2 = cy + Math.sin(ang) * len;
-        const stroke = modExact ? "var(--caution)" : (a.eternity ? "var(--verified)" : (touched || modBy ? "var(--open)" : "var(--abstain)"));
+        const stroke = modExact ? "var(--caution)" : (a.eternity ? "var(--verified)" : (isRepealed ? "var(--defect)" : (touched || modBy ? "var(--open)" : "var(--abstain)")));
         const sw = a.code === ggSel ? 3.4 : (modExact ? 2.8 : (a.eternity ? 2.4 : 1.35));
-        spokes += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" opacity="${a.eternity || a.code === ggSel || modExact ? 1 : 0.82}" />`;
+        spokes += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" opacity="${a.eternity || a.code === ggSel || modExact || isRepealed ? 1 : 0.82}" />`;
         const hx2 = cx + Math.cos(ang) * (rOutMax + 6), hy2 = cy + Math.sin(ang) * (rOutMax + 6);
         hits += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}" stroke="transparent" stroke-width="6" data-gg="${esc(a.code)}" style="cursor:pointer" />`;
 
@@ -3151,17 +3246,20 @@
       });
       const selArt = arts.find((x) => x.code === ggSel) || arts[0];
       const secShort = selArt ? String(selArt.section || "").slice(0, 26) : "";
+      const baseNote = ggYear >= 1976
+        ? (isDe() ? `XML ≥ 1976 · ${repealedShown} aufgehoben` : `XML ≥ 1976 · ${repealedShown} repealed`)
+        : (isDe() ? `Stand ${ggYear}` : `As of ${ggYear}`);
       const center = `<circle cx="${cx}" cy="${cy}" r="${rIn - 8}" fill="none" stroke="var(--verified)" stroke-width="1.6" stroke-dasharray="4,3" />` +
         `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--bg-elev)" stroke="var(--rule)" />` +
         `<text x="${cx}" y="${cy - 22}" text-anchor="middle" fill="var(--verified)" font-size="9.8" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
         `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-size="21" font-weight="700" font-family="var(--serif)">${untouched} / ${N}</text>` +
-        `<text x="${cx}" y="${cy + 24}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-family="var(--sans)">${isDe() ? "Unverändert" : "Untouched"} (${ggYear})</text>` +
-        `<text x="${cx}" y="${cy + 40}" text-anchor="middle" fill="var(--open)" font-size="9.5" font-weight="600" font-family="var(--mono)">${esc(selArt ? selArt.art : "Art 1")}: ${esc(secShort)}</text>`;
+        `<text x="${cx}" y="${cy + 23}" text-anchor="middle" fill="var(--mute)" font-size="9.8" font-family="var(--sans)">${esc(baseNote)}</text>` +
+        `<text x="${cx}" y="${cy + 39}" text-anchor="middle" fill="var(--open)" font-size="9.4" font-weight="600" font-family="var(--mono)">${esc(selArt ? selArt.art : "Art 1")}: ${esc(secShort)}</text>`;
 
       let legend = `<line x1="20" y1="444" x2="460" y2="444" stroke="var(--rule)" stroke-width="1" />`;
       const lgItems = isDe()
-        ? [[22, "var(--verified)", "Ewigkeitsklausel (79 III)"], [204, "var(--open)", "Geändert (1949–2026)"], [366, "var(--abstain)", "Unverändert"]]
-        : [[22, "var(--verified)", "Eternity Clause (Art. 79 III)"], [224, "var(--open)", "Amended (1949–2026)"], [374, "var(--abstain)", "Unchanged"]];
+        ? [[20, "var(--verified)", "Art. 79 III"], [118, "var(--open)", "Geändert/Neu"], [236, "var(--defect)", "Aufgehoben"], [342, "var(--abstain)", "Unverändert (XML ≥ 76)"]]
+        : [[20, "var(--verified)", "Art. 79 III"], [118, "var(--open)", "Amended/New"], [236, "var(--defect)", "Repealed"], [332, "var(--abstain)", "Unchanged (XML ≥ 76)"]];
       lgItems.forEach(([lx, col, lbl]) => {
         legend += `<rect x="${lx}" y="456" width="9" height="9" fill="${col}" />`;
         legend += `<text x="${lx + 13}" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)">${esc(lbl)}</text>`;
@@ -3219,24 +3317,37 @@
       renderGgRing();
     });
 
-    // Fig 10: 2.5D Isometric Architectural Legal Jenga Tower (54 Core Stones + 6,153-Law Constellation)
+    // Fig 10: Dual-Mode 2.5D Isometric Architectural Legal Jenga Tower
+    // Mode A (default): Paragraph-by-Paragraph (§) within 10 Flagship Federal Laws
+    // Mode B: Macro Dependency Tower across all 6,153 Federal Statutes
     const jengaCanvas = document.getElementById("jengaCanvas");
+    const jengaModeParaBtn = document.getElementById("jengaModePara");
+    const jengaModeLawsBtn = document.getElementById("jengaModeLaws");
+    const jengaLawPills = document.getElementById("jengaLawPills");
+    const jengaLawPresetsWrap = document.getElementById("jengaLawPresetsWrap");
     const jengaPresets = document.getElementById("jengaPresets");
     const jengaSearch = document.getElementById("jengaSearch");
     const jengaResetBtn = document.getElementById("jengaResetBtn");
     const jengaLegendLine = document.getElementById("jengaLegendLine");
     const jengaMetrics = document.getElementById("jengaMetrics");
+    const jengaParaExcerpt = document.getElementById("jengaParaExcerpt");
     const jengaCallersLbl = document.getElementById("jengaCallersLbl");
     const jengaTopCallers = document.getElementById("jengaTopCallers");
+
+    const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
     const revAdj = {};
     (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
       if (!revAdj[tgt]) revAdj[tgt] = [];
       revAdj[tgt].push(src);
     });
+
+    let jengaMode = paraLaws.length ? "para" : "laws";
+    let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
+    let jengaParaPos = 0;
     let jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
     if (jengaSelIdx < 0) jengaSelIdx = 0;
 
-    // Precompute descending in-degree index list for 54-stone architectural tower
+    // Precompute descending in-degree index list for 54-stone macro statutory tower
     const inDegRanked = fullStatRows
       .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
       .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
@@ -3247,9 +3358,13 @@
     let jengaAnimRaf = 0;
     let jengaHoverSlot = -1;
     let jengaHitPolys = [];
-    let jengaLastBlast = { h1: new Set(), h2: new Set() };
+    let jengaLastBlast = { mode: jengaMode, h1: new Set(), h2: new Set() };
 
-    function computeBlast(rootIdx) {
+    function getActiveParaLaw() {
+      return paraLaws.find((l) => l.slug === jengaLawSlug) || paraLaws[0] || null;
+    }
+
+    function computeLawBlast(rootIdx) {
       const h1 = new Set(revAdj[rootIdx] || []);
       h1.delete(rootIdx);
       const h2 = new Set();
@@ -3261,7 +3376,33 @@
       return { h1, h2 };
     }
 
-    function buildTowerSlots(targetIdx) {
+    function computeParaBlast(law, pos) {
+      const stones = law?.stones || [];
+      const st = stones[pos];
+      const idxToPos = new Map();
+      stones.forEach((s, i) => idxToPos.set(s.idx != null ? s.idx : i, i));
+      const h1 = new Set();
+      const h2 = new Set();
+      if (!st) return { h1, h2 };
+      (st.intra_1st || []).forEach((id) => {
+        const p = idxToPos.get(id);
+        if (p != null && p !== pos) h1.add(p);
+      });
+      (st.intra_2nd || []).forEach((id) => {
+        const p = idxToPos.get(id);
+        if (p != null && p !== pos && !h1.has(p)) h2.add(p);
+      });
+      h1.forEach((p1) => {
+        const s1 = stones[p1];
+        (s1?.intra_1st || []).forEach((id2) => {
+          const p2 = idxToPos.get(id2);
+          if (p2 != null && p2 !== pos && !h1.has(p2)) h2.add(p2);
+        });
+      });
+      return { h1, h2 };
+    }
+
+    function buildTowerSlotsLaws(targetIdx) {
       const top54 = inDegRanked.slice(0, 54);
       if (!top54.includes(targetIdx)) {
         const targetDeg = fullStatRows[targetIdx]?.in_deg || 0;
@@ -3269,13 +3410,24 @@
         if (insertPos < 0) insertPos = 53;
         top54[insertPos] = targetIdx;
       }
-      // Within tier 0 put rank 0 (BGB) in exposed front lane 2 for crisp visual clarity
       if (top54.length >= 3) {
         const b0 = top54[0], b2 = top54[2];
         top54[0] = b2;
         top54[2] = b0;
       }
       return top54;
+    }
+
+    function buildTowerSlotsPara(law) {
+      const n = Math.min(36, (law?.stones || []).length);
+      const slots = [];
+      for (let i = 0; i < n; i++) slots.push(i);
+      if (slots.length >= 3) {
+        const b0 = slots[0], b2 = slots[2];
+        slots[0] = b2;
+        slots[2] = b0;
+      }
+      return slots;
     }
 
     function easeOutCubic(x) { const t = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - t, 3); }
@@ -3296,11 +3448,15 @@
 
     function drawJengaCanvas(h1, h2) {
       if (!jengaCanvas) return;
-      jengaLastBlast = { h1, h2 };
+      const isPara = jengaMode === "para" && paraLaws.length > 0;
+      const curLaw = isPara ? getActiveParaLaw() : null;
+      jengaLastBlast = { mode: jengaMode, h1, h2 };
+
       const rect = jengaCanvas.getBoundingClientRect();
-      const cssW = Math.max(320, Math.round(rect.width || 1000));
-      const isNarrow = cssW < 700;
-      const cssH = isNarrow ? 580 : 440;
+      const isLightbox = Boolean(jengaCanvas.closest("#chartLightboxBody"));
+      const cssW = Math.max(320, Math.round(rect.width || (isLightbox ? 1160 : 1080)));
+      const isNarrow = cssW < 720;
+      const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       jengaCanvas.width = cssW * dpr;
       jengaCanvas.height = cssH * dpr;
@@ -3315,16 +3471,18 @@
       const cInk = getCssVar("--ink");
       const cDef = getCssVar("--defect");
       const cCau = getCssVar("--caution");
+      const cOk = getCssVar("--ok") || (isDark ? "#4EA87E" : "#1F6E4A");
+      const cOpen = getCssVar("--open") || (isDark ? "#66A3C2" : "#245B7A");
       const cBase = getCssVar("--bg-inset");
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      const towerW = isNarrow ? cssW : Math.round(cssW * 0.56);
+      const towerW = isNarrow ? cssW : Math.round(cssW * 0.55);
       const panelX = isNarrow ? 16 : towerW + 18;
-      const panelY = isNarrow ? 356 : 22;
-      const panelW = isNarrow ? cssW - 32 : cssW - panelX - 16;
-      const panelH = isNarrow ? 210 : cssH - 44;
+      const panelY = isNarrow ? (isLightbox ? 380 : 356) : 22;
+      const panelW = isNarrow ? cssW - 32 : cssW - panelX - 18;
+      const panelH = isNarrow ? (cssH - panelY - 12) : (cssH - 44);
 
       if (!isNarrow) {
         ctx.strokeStyle = cRule;
@@ -3336,16 +3494,24 @@
       } else {
         ctx.strokeStyle = cRule;
         ctx.beginPath();
-        ctx.moveTo(16, 344);
-        ctx.lineTo(cssW - 16, 344);
+        ctx.moveTo(16, panelY - 10);
+        ctx.lineTo(cssW - 16, panelY - 10);
         ctx.stroke();
       }
 
-      // Tower isometric projection constants (carefully bounded inside canvas margins)
+      const towerSlots = isPara ? buildTowerSlotsPara(curLaw) : buildTowerSlotsLaws(jengaSelIdx);
+      const numTiers = Math.max(1, Math.ceil(towerSlots.length / 3));
+
+      // Tower isometric projection constants bounded cleanly inside canvas margins
       const cx = isNarrow ? cssW * 0.47 : towerW * 0.45;
-      const U = isNarrow ? Math.min(31, (cssW - 56) / 8.8) : Math.min(35, (towerW - 80) / 8.6);
-      const tierH = isNarrow ? 10.6 : 12.8;
-      const baseY = isNarrow ? 248 : 326;
+      const U = isNarrow
+        ? Math.min(isPara ? 34 : 31, (cssW - 56) / 8.8)
+        : Math.min(isLightbox ? (isPara ? 50 : 45) : (isPara ? 43 : 39), (towerW - 92) / 8.6);
+      const tierH = isNarrow
+        ? (isPara ? 15.5 : 10.6)
+        : (isLightbox ? (isPara ? 26.5 : 19.5) : (isPara ? 22.5 : 16.5));
+      const baseY = isNarrow ? (isLightbox ? 292 : 254) : (isLightbox ? 520 : 436);
+
       const proj = (u, v, z) => ({
         x: cx + ((u - 1.5) - (v - 1.5)) * U * 0.90,
         y: baseY + ((u - 1.5) + (v - 1.5)) * U * 0.42 - z * tierH,
@@ -3361,7 +3527,6 @@
       ctx.fill();
       ctx.restore();
 
-      const towerSlots = buildTowerSlots(jengaSelIdx);
       const tGlobal = jengaIsIntact ? 0 : jengaAnimT;
       const pPull = easeOutCubic(Math.min(1, tGlobal / 0.42));
 
@@ -3387,10 +3552,10 @@
             stoneText: "#5C564D",
           };
 
-      // Build physics state per stone and sort strictly back-to-front per tier
+      const selTarget = isPara ? jengaParaPos : jengaSelIdx;
       const blocks = [];
       for (let slot = 0; slot < towerSlots.length; slot++) {
-        const statIdx = towerSlots[slot];
+        const itemIdx = towerSlots[slot];
         const tier = Math.floor(slot / 3);
         const lane = slot % 3;
         const alongU = tier % 2 === 0;
@@ -3403,9 +3568,9 @@
         const z0 = tier;
         const z1 = tier + zh;
 
-        const isPulled = !jengaIsIntact && statIdx === jengaSelIdx;
-        const isH1 = !jengaIsIntact && h1.has(statIdx);
-        const isH2 = !jengaIsIntact && h2.has(statIdx);
+        const isPulled = !jengaIsIntact && itemIdx === selTarget;
+        const isH1 = !jengaIsIntact && h1.has(itemIdx);
+        const isH2 = !jengaIsIntact && h2.has(itemIdx);
         const isHov = jengaHoverSlot === slot;
 
         let du = 0, dv = 0, dz = 0, tiltRad = 0;
@@ -3414,14 +3579,14 @@
           if (alongU) du += slide; else dv += slide;
           dz += 0.14 * Math.sin(Math.min(1, tGlobal * 2.2) * Math.PI);
         } else if (isH1) {
-          const delay = 0.12 + (tier / 18) * 0.28;
+          const delay = 0.12 + (tier / numTiers) * 0.28;
           const q = easeOutBack(Math.max(0, Math.min(1, (tGlobal - delay) / 0.56)));
           const dir = lane === 0 ? -1 : 1;
           tiltRad = dir * (0.09 + (tier % 3) * 0.045) * q;
           if (alongU) dv += dir * 0.22 * q; else du += dir * 0.22 * q;
           dz -= 0.06 * q;
         } else if (isH2) {
-          const delay = 0.24 + (tier / 18) * 0.32;
+          const delay = 0.24 + (tier / numTiers) * 0.32;
           const q = easeOutCubic(Math.max(0, Math.min(1, (tGlobal - delay) / 0.55)));
           const dir = (tier + lane) % 2 === 0 ? 1 : -1;
           tiltRad = dir * 0.055 * q;
@@ -3453,15 +3618,20 @@
         const p001 = rotV(u0, v0, z1), p101 = rotV(u1, v0, z1), p111 = rotV(u1, v1, z1), p011 = rotV(u0, v1, z1);
         const p100 = rotV(u1, v0, z0), p110 = rotV(u1, v1, z0), p010 = rotV(u0, v1, z0);
 
+        const paraStone = isPara ? curLaw?.stones[itemIdx] : null;
+        const lawRow = !isPara ? fullStatRows[itemIdx] : null;
+        const labelText = isPara ? (paraStone?.enbez || `§ ${itemIdx + 1}`) : (lawRow?.jurabk || "");
+
         blocks.push({
-          slot, statIdx, tier, lane, alongU, isPulled, isH1, isH2, isHov,
+          slot, itemIdx, tier, lane, alongU, isPulled, isH1, isH2, isHov,
           depthKey: tier * 100 + uc + vc + (isPulled ? 12 : 0),
           topPoly: [p001, p101, p111, p011],
           rightPoly: [p101, p111, p110, p100],
           leftPoly: [p011, p111, p110, p010],
           u0, u1, v0, v1, z0, z1,
           center2d: proj(uc + du, vc + dv, zc + dz),
-          jurabk: fullStatRows[statIdx]?.jurabk || "",
+          labelText,
+          verified: Boolean(isPara ? paraStone?.verified : false),
         });
       }
       blocks.sort((a, b) => a.depthKey - b.depthKey);
@@ -3514,8 +3684,8 @@
           ctx.stroke();
         });
 
-        // Print concise statute code strictly upright on wide front long faces
-        if (b.isPulled || b.isHov || (b.lane === 2 && b.tier % 2 === 0) || b.tier === 17) {
+        const showFaceLabel = b.isPulled || b.isHov || (b.lane === 2 && (isPara || b.tier % 2 === 0)) || b.tier === numTiers - 1;
+        if (showFaceLabel) {
           const longFace = b.alongU ? b.leftPoly : b.rightPoly;
           const mx = (longFace[0].x + longFace[2].x) * 0.5;
           const my = (longFace[0].y + longFace[2].y) * 0.5;
@@ -3525,38 +3695,48 @@
           if (ang > Math.PI / 2) ang -= Math.PI;
           else if (ang < -Math.PI / 2) ang += Math.PI;
           ctx.save();
-          ctx.font = b.isPulled ? "700 10px ui-monospace, monospace" : "600 8.5px ui-monospace, monospace";
-          const lbl = b.jurabk.slice(0, 7);
+          const fontPx = isPara ? (b.isPulled ? 11 : 10) : (b.isPulled ? 10 : 8.5);
+          ctx.font = `${b.isPulled ? "700" : "600"} ${fontPx}px ui-monospace, monospace`;
+          const lbl = b.labelText.slice(0, isPara ? 11 : 7);
           const lblW = ctx.measureText(lbl).width;
-          if (segLen > 24 && lblW <= segLen - 14) {
+          const dotPad = b.verified ? 11 : 0;
+          if (segLen > 24 && lblW + dotPad <= segLen - 10) {
             ctx.translate(mx, my);
             ctx.rotate(ang);
+            if (b.verified) {
+              ctx.beginPath();
+              ctx.arc(-lblW * 0.5 - 5.5, 0.2, 2.8, 0, Math.PI * 2);
+              ctx.fillStyle = cOk;
+              ctx.fill();
+              ctx.strokeStyle = isDark ? "rgba(0,0,0,0.45)" : "rgba(255,255,255,0.72)";
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
             ctx.fillStyle = b.isPulled ? pal.pulledText : ((b.isH1 || b.isH2) ? pal.faceText : pal.stoneText);
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText(lbl, 0, 0.5);
+            ctx.fillText(lbl, b.verified ? 4 : 0, 0.5);
           }
           ctx.restore();
         }
 
-        // Combined screen polygon for pointer hit-testing
         jengaHitPolys.unshift({
           slot: b.slot,
-          statIdx: b.statIdx,
+          itemIdx: b.itemIdx,
           polys: [b.topPoly, b.rightPoly, b.leftPoly],
         });
       });
 
-      // Draw upward curved dependency arcs from hovered stone to visible 1st-order dependent blocks above
+      // Upward curved dependency arcs from hovered stone to visible 1st-order dependent blocks above
       if (jengaHoverSlot >= 0) {
         const hb = blocks.find((b) => b.slot === jengaHoverSlot);
         if (hb) {
-          const h1Hov = new Set(revAdj[hb.statIdx] || []);
-          const deps = blocks.filter((b) => h1Hov.has(b.statIdx) && b.tier > hb.tier).slice(0, 7);
+          const hovBlast = isPara ? computeParaBlast(curLaw, hb.itemIdx).h1 : new Set(revAdj[hb.itemIdx] || []);
+          const deps = blocks.filter((b) => hovBlast.has(b.itemIdx) && b.tier > hb.tier).slice(0, 7);
           ctx.save();
           ctx.strokeStyle = cDef;
-          ctx.lineWidth = 1.4;
-          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 1.45;
+          ctx.globalAlpha = 0.78;
           deps.forEach((db) => {
             const midX = (hb.center2d.x + db.center2d.x) * 0.5 - 24;
             const midY = Math.min(hb.center2d.y, db.center2d.y) - 14;
@@ -3572,11 +3752,12 @@
       // Architectural callout pill next to pulled stone
       const pulledB = blocks.find((b) => b.isPulled);
       if (pulledB && pPull > 0.15) {
-        const px = Math.min(towerW - 115, Math.max(12, pulledB.center2d.x + 28));
-        const py = Math.min(isNarrow ? 326 : cssH - 22, pulledB.center2d.y + 18);
-        const tag = `${isDe() ? "GEZOGEN" : "PULLED"}: ${pulledB.jurabk}`;
+        const prefix = isPara && curLaw ? `${curLaw.jurabk} ` : "";
+        const tag = `${isDe() ? "GEZOGEN" : "PULLED"}: ${prefix}${pulledB.labelText}`;
         ctx.font = "700 10.5px ui-monospace, monospace";
         const tw = ctx.measureText(tag).width + 14;
+        const px = Math.min(towerW - tw - 8, Math.max(12, pulledB.center2d.x + 28));
+        const py = Math.min(isNarrow ? panelY - 26 : cssH - 22, pulledB.center2d.y + 18);
         ctx.fillStyle = isDark ? "#EAE5DB" : "#1C1B18";
         ctx.fillRect(px, py - 11, tw, 20);
         ctx.fillStyle = isDark ? "#161513" : "#FAF8F3";
@@ -3586,78 +3767,212 @@
       // Hover tooltip near upper-left corner of tower stage
       if (jengaHoverSlot >= 0) {
         const hb = blocks.find((b) => b.slot === jengaHoverSlot);
-        const hr = hb ? fullStatRows[hb.statIdx] : null;
-        if (hr) {
-          const tip = isDe()
-            ? `${hr.jurabk} · ${fmtInt(hr.in_deg)} Aufrufer · Klicken zum Ziehen`
-            : `${hr.jurabk} · ${fmtInt(hr.in_deg)} direct callers · Click to pull`;
-          ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
-          const tw = Math.min(towerW - 24, ctx.measureText(tip).width + 18);
-          ctx.fillStyle = isDark ? "rgba(28,26,23,0.94)" : "rgba(250,248,243,0.95)";
-          ctx.strokeStyle = cInk;
-          ctx.lineWidth = 1;
-          ctx.fillRect(12, 12, tw, 24);
-          ctx.strokeRect(12, 12, tw, 24);
-          ctx.fillStyle = cInk;
-          ctx.fillText(tip, 21, 27.5, tw - 16);
+        if (hb) {
+          let tip = "";
+          if (isPara && curLaw) {
+            const hs = curLaw.stones[hb.itemIdx];
+            if (hs) {
+              const vTag = hs.verified ? " · Lean 4 ✓" : "";
+              tip = isDe()
+                ? `${curLaw.jurabk} ${hs.enbez} · ${fmtInt(hs.intra_1st_total)} dir. Aufrufer · ${fmtInt(hs.ext_laws_count)} Fremdgesetze${vTag}`
+                : `${curLaw.jurabk} ${hs.enbez} · ${fmtInt(hs.intra_1st_total)} direct callers · ${fmtInt(hs.ext_laws_count)} ext. laws${vTag}`;
+            }
+          } else {
+            const hr = fullStatRows[hb.itemIdx];
+            if (hr) {
+              tip = isDe()
+                ? `${hr.jurabk} · ${fmtInt(hr.in_deg)} direkte Aufrufer · Klicken zum Ziehen`
+                : `${hr.jurabk} · ${fmtInt(hr.in_deg)} direct callers · Click to pull`;
+            }
+          }
+          if (tip) {
+            ctx.font = "600 11px ui-sans-serif, system-ui, sans-serif";
+            const tw = Math.min(towerW - 24, ctx.measureText(tip).width + 18);
+            ctx.fillStyle = isDark ? "rgba(28,26,23,0.94)" : "rgba(250,248,243,0.95)";
+            ctx.strokeStyle = cInk;
+            ctx.lineWidth = 1;
+            ctx.fillRect(12, 12, tw, 24);
+            ctx.strokeRect(12, 12, tw, 24);
+            ctx.fillStyle = cInk;
+            ctx.fillText(tip, 21, 27.5, tw - 16);
+          }
         }
       }
 
-      // Right Panel: Impact Summary + Animated Proportion Bars + 6,153-Law Ripple Constellation
-      const row = fullStatRows[jengaSelIdx] || fullStatRows[0];
-      const totalLaws = fullStatRows.length || 6153;
-      const totAffected = h1.size + h2.size;
-      const intactCnt = Math.max(0, totalLaws - 1 - totAffected);
+      // Right Panel: Impact Summary + Proportion Bars + Matrix Grid
       const fracAnim = jengaIsIntact ? 0 : easeOutCubic(jengaAnimT);
 
-      ctx.font = "700 10px ui-monospace, monospace";
-      ctx.fillStyle = cMute;
-      ctx.fillText(
-        jengaIsIntact
-          ? (isDe() ? "TURM INTAKT · STEIN ANKLICKEN" : "TOWER INTACT · CLICK ANY BLOCK TO PULL")
-          : (isDe() ? "EINSTURZ-WIRKUNG (ALLE 6.153 GESETZE)" : "COLLAPSE RIPPLE ACROSS 6,153 LAWS"),
-        panelX, panelY + 8
-      );
-      ctx.font = "700 19px Georgia, serif";
-      ctx.fillStyle = cInk;
-      const headStr = jengaIsIntact
-        ? (isDe() ? "Alle 54 Kernkodizes im Gleichgewicht" : "All 54 Core Statutes Balanced")
-        : `${row.jurabk} ${isDe() ? "gezogen" : "Pulled"} · ${fmtPct((100 * totAffected) / totalLaws, 1)} ${isDe() ? "betroffen" : "Affected"}`;
-      ctx.fillText(headStr, panelX, panelY + 32, panelW);
+      if (isPara && curLaw) {
+        const stones = curLaw.stones || [];
+        const st = stones[jengaParaPos] || stones[0];
+        const totalTower = Math.max(1, stones.length);
+        const normDenom = Math.max(totalTower, curLaw.active_norms || totalTower);
 
-      const bars = [
-        { lbl: isDe() ? `Direkte Aufrufer (${fmtInt(h1.size)})` : `1st-Order Callers (${fmtInt(h1.size)})`, cnt: h1.size, col: cDef },
-        { lbl: isDe() ? `Transitive Kaskade (${fmtInt(h2.size)})` : `2nd-Order Cascade (${fmtInt(h2.size)})`, cnt: h2.size, col: cCau },
-        { lbl: isDe() ? `Unberührt (${fmtInt(intactCnt)})` : `Unaffected (${fmtInt(intactCnt)})`, cnt: intactCnt, col: cMute },
-      ];
-      let by = panelY + 52;
-      bars.forEach((br) => {
-        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillStyle = cMute;
+        ctx.fillText(
+          jengaIsIntact
+            ? (isDe() ? `${curLaw.jurabk} INTAKT · §-STEIN ANKLICKEN` : `${curLaw.jurabk} INTACT · CLICK ANY § STONE`)
+            : (isDe() ? `${curLaw.jurabk} · INNERGESETZLICHE ABHÄNGIGKEITS-KASKADE` : `${curLaw.jurabk} · INTRA-STATUTE CASCADE RADIUS`),
+          panelX, panelY + 8, panelW
+        );
+        ctx.font = "700 19px Georgia, serif";
         ctx.fillStyle = cInk;
-        ctx.fillText(br.lbl, panelX, by + 10, panelW);
-        ctx.fillStyle = cBase;
-        ctx.fillRect(panelX, by + 16, panelW, 8);
-        const bw = Math.max(2, (br.cnt / totalLaws) * panelW * (jengaIsIntact && br.col !== cMute ? 0 : (br.col === cMute && jengaIsIntact ? 1 : fracAnim)));
-        ctx.fillStyle = br.col;
-        ctx.fillRect(panelX, by + 16, bw, 8);
-        by += 34;
-      });
+        const vMark = st?.verified ? " · Lean 4 ✓" : "";
+        const headStr = jengaIsIntact
+          ? `${curLaw.jurabk}: ${fmtInt(curLaw.active_norms)} ${isDe() ? "Normen" : "Norms"}`
+          : `${st?.enbez || "§"} ${isDe() ? "gezogen" : "Pulled"}${vMark}`;
+        ctx.fillText(headStr, panelX, panelY + 32, panelW);
 
-      // Micro-constellation covering every single one of the 6,153 federal statutes
-      const gTop = by + 10;
-      const gH = Math.max(48, panelY + panelH - gTop - 16);
-      const cols = 104, rowsG = Math.ceil(totalLaws / cols);
-      const cw = panelW / cols, ch = gH / rowsG;
-      const cutoff = jengaIsIntact ? 0 : Math.floor(totalLaws * easeOutCubic(Math.min(1, tGlobal / 0.85)));
-      ctx.font = "600 10px ui-monospace, monospace";
-      ctx.fillStyle = cMute;
-      ctx.fillText(isDe() ? "Gesamtbestand: 6.153 Bundesgesetze (Kaskadenwelle)" : "National Corpus: 6,153 Laws Ripple Matrix", panelX, gTop - 2);
-      for (let i = 0; i < totalLaws; i++) {
-        const c = i % cols, r = Math.floor(i / cols);
-        const gx = panelX + c * cw, gy = gTop + 6 + r * ch;
-        const active = !jengaIsIntact && i <= cutoff;
-        ctx.fillStyle = (active && i === jengaSelIdx) ? cInk : ((active && h1.has(i)) ? cDef : ((active && h2.has(i)) ? cCau : cBase));
-        ctx.fillRect(gx, gy, Math.max(1.2, cw - 0.6), Math.max(1.2, ch - 0.6));
+        if (st?.titel) {
+          ctx.font = "400 12px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillStyle = cMute;
+          ctx.fillText(st.titel, panelX, panelY + 50, panelW);
+        }
+
+        const pBars = [
+          {
+            lbl: isDe()
+              ? `Direkte §-Aufrufer: ${fmtInt(st?.intra_1st_total || 0)} (${h1.size} im 36-Stein-Turm)`
+              : `Direct § Callers: ${fmtInt(st?.intra_1st_total || 0)} (${h1.size} in 36-stone tower)`,
+            frac: Math.min(1, (st?.intra_1st_total || 0) / Math.max(12, normDenom * 0.12)),
+            col: cDef,
+          },
+          {
+            lbl: isDe()
+              ? `Transitive §-Kaskade: ${fmtInt(st?.intra_2nd_total || 0)} (${h2.size} im Turm)`
+              : `2nd-Order § Cascade: ${fmtInt(st?.intra_2nd_total || 0)} (${h2.size} in tower)`,
+            frac: Math.min(1, (st?.intra_2nd_total || 0) / Math.max(24, normDenom * 0.25)),
+            col: cCau,
+          },
+          {
+            lbl: isDe()
+              ? `Externe Bundesgesetze (Aufrufer): ${fmtInt(st?.ext_laws_count || 0)}`
+              : `External Citing Federal Laws: ${fmtInt(st?.ext_laws_count || 0)}`,
+            frac: Math.min(1, (st?.ext_laws_count || 0) / 180),
+            col: cOpen,
+          },
+        ];
+
+        let by = panelY + 66;
+        pBars.forEach((br) => {
+          ctx.font = "600 11px ui-monospace, monospace";
+          ctx.fillStyle = cInk;
+          ctx.fillText(br.lbl, panelX, by + 10, panelW);
+          ctx.fillStyle = cBase;
+          ctx.fillRect(panelX, by + 16, panelW, 8);
+          const rawW = br.frac * panelW * (jengaIsIntact ? 0 : fracAnim);
+          const bw = rawW > 0 ? Math.max(2, rawW) : 0;
+          if (bw > 0) {
+            ctx.fillStyle = br.col;
+            ctx.fillRect(panelX, by + 16, bw, 8);
+          }
+          by += 35;
+        });
+
+        // 6x6 Named Paragraph Grid for the Top-36 Core Norms of the Active Law
+        const gTop = by + 12;
+        const gH = Math.max(88, panelY + panelH - gTop - 10);
+        const cols = 6;
+        const rowsG = Math.max(1, Math.ceil(stones.length / cols));
+        const gap = 4;
+        const cw = (panelW - gap * (cols - 1)) / cols;
+        const ch = (gH - gap * (rowsG - 1)) / rowsG;
+        const cutoff = jengaIsIntact ? -1 : Math.floor(stones.length * easeOutCubic(Math.min(1, tGlobal / 0.85)));
+
+        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.fillStyle = cMute;
+        ctx.fillText(
+          isDe() ? `${curLaw.jurabk}: Top-${stones.length}-Kernnormen (Kaskadenmatrix)` : `${curLaw.jurabk}: Top-${stones.length} Core Paragraphs (Cascade Matrix)`,
+          panelX, gTop - 4, panelW
+        );
+
+        for (let i = 0; i < stones.length; i++) {
+          const c = i % cols, r = Math.floor(i / cols);
+          const gx = panelX + c * (cw + gap);
+          const gy = gTop + 6 + r * (ch + gap);
+          const sObj = stones[i];
+          const active = !jengaIsIntact && i <= cutoff;
+          const isMe = active && i === jengaParaPos;
+          const isD1 = active && h1.has(i);
+          const isD2 = active && h2.has(i);
+
+          ctx.fillStyle = isMe ? cInk : (isD1 ? cDef : (isD2 ? cCau : cBase));
+          ctx.fillRect(gx, gy, cw, ch);
+          ctx.strokeStyle = isMe ? cInk : cRule;
+          ctx.lineWidth = isMe ? 1.4 : 0.7;
+          ctx.strokeRect(gx, gy, cw, ch);
+
+          if (sObj.verified) {
+            ctx.beginPath();
+            ctx.arc(gx + cw - 5.5, gy + 5.5, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = cOk;
+            ctx.fill();
+          }
+
+          ctx.font = `${isMe ? "700" : "600"} ${cw > 66 ? 10 : 8.5}px ui-monospace, monospace`;
+          ctx.fillStyle = (isMe || isD1 || isD2) ? (isDark && isMe ? "#161513" : "#FAF8F3") : cInk;
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(sObj.enbez || "").slice(0, 9), gx + 5, gy + ch * 0.53, cw - 13);
+        }
+        ctx.textBaseline = "alphabetic";
+      } else {
+        const row = fullStatRows[jengaSelIdx] || fullStatRows[0];
+        const totalLaws = fullStatRows.length || 6153;
+        const totAffected = h1.size + h2.size;
+        const intactCnt = Math.max(0, totalLaws - 1 - totAffected);
+
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillStyle = cMute;
+        ctx.fillText(
+          jengaIsIntact
+            ? (isDe() ? "TURM INTAKT · STEIN ANKLICKEN" : "TOWER INTACT · CLICK ANY BLOCK TO PULL")
+            : (isDe() ? "EINSTURZ-WIRKUNG (ALLE 6.153 GESETZE)" : "COLLAPSE RIPPLE ACROSS 6,153 LAWS"),
+          panelX, panelY + 8, panelW
+        );
+        ctx.font = "700 19px Georgia, serif";
+        ctx.fillStyle = cInk;
+        const headStr = jengaIsIntact
+          ? (isDe() ? "Alle 54 Kernkodizes im Gleichgewicht" : "All 54 Core Statutes Balanced")
+          : `${row.jurabk} ${isDe() ? "gezogen" : "Pulled"} · ${fmtPct((100 * totAffected) / totalLaws, 1)} ${isDe() ? "betroffen" : "Affected"}`;
+        ctx.fillText(headStr, panelX, panelY + 32, panelW);
+
+        const bars = [
+          { lbl: isDe() ? `Direkte Aufrufer (${fmtInt(h1.size)})` : `1st-Order Callers (${fmtInt(h1.size)})`, cnt: h1.size, col: cDef },
+          { lbl: isDe() ? `Transitive Kaskade (${fmtInt(h2.size)})` : `2nd-Order Cascade (${fmtInt(h2.size)})`, cnt: h2.size, col: cCau },
+          { lbl: isDe() ? `Unberührt (${fmtInt(intactCnt)})` : `Unaffected (${fmtInt(intactCnt)})`, cnt: intactCnt, col: cMute },
+        ];
+        let by = panelY + 52;
+        bars.forEach((br) => {
+          ctx.font = "600 11px ui-monospace, monospace";
+          ctx.fillStyle = cInk;
+          ctx.fillText(br.lbl, panelX, by + 10, panelW);
+          ctx.fillStyle = cBase;
+          ctx.fillRect(panelX, by + 16, panelW, 8);
+          const rawW = (br.cnt / totalLaws) * panelW * (jengaIsIntact && br.col !== cMute ? 0 : (br.col === cMute && jengaIsIntact ? 1 : fracAnim));
+          const bw = (br.cnt > 0 && rawW > 0) ? Math.max(2, rawW) : 0;
+          if (bw > 0) {
+            ctx.fillStyle = br.col;
+            ctx.fillRect(panelX, by + 16, bw, 8);
+          }
+          by += 35;
+        });
+
+        const gTop = by + 12;
+        const gH = Math.max(64, panelY + panelH - gTop - 14);
+        const cols = 104, rowsG = Math.ceil(totalLaws / cols);
+        const cw = panelW / cols, ch = gH / rowsG;
+        const cutoff = jengaIsIntact ? 0 : Math.floor(totalLaws * easeOutCubic(Math.min(1, tGlobal / 0.85)));
+        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.fillStyle = cMute;
+        ctx.fillText(isDe() ? "Gesamtbestand: 6.153 Bundesgesetze (Kaskadenwelle)" : "National Corpus: 6,153 Laws Ripple Matrix", panelX, gTop - 2);
+        for (let i = 0; i < totalLaws; i++) {
+          const c = i % cols, r = Math.floor(i / cols);
+          const gx = panelX + c * cw, gy = gTop + 6 + r * ch;
+          const active = !jengaIsIntact && i <= cutoff;
+          ctx.fillStyle = (active && i === jengaSelIdx) ? cInk : ((active && h1.has(i)) ? cDef : ((active && h2.has(i)) ? cCau : cBase));
+          ctx.fillRect(gx, gy, Math.max(1.2, cw - 0.6), Math.max(1.2, ch - 0.6));
+        }
       }
     }
 
@@ -3681,15 +3996,136 @@
       jengaAnimRaf = requestAnimationFrame(stepFrame);
     }
 
+    function syncJengaModeChrome() {
+      const isPara = jengaMode === "para" && paraLaws.length > 0;
+      if (jengaModeParaBtn) {
+        jengaModeParaBtn.classList.toggle("active", isPara);
+        jengaModeParaBtn.textContent = isDe()
+          ? `§-für-§ im Gesetz (${paraLaws.length} Kerncodes)`
+          : `Paragraph-by-Paragraph (${paraLaws.length} Core Laws)`;
+      }
+      if (jengaModeLawsBtn) {
+        jengaModeLawsBtn.classList.toggle("active", !isPara);
+        jengaModeLawsBtn.textContent = isDe() ? "Alle 6.153 Bundesgesetze" : "All 6,153 Federal Laws";
+      }
+      if (jengaLawPills) jengaLawPills.hidden = !isPara;
+      if (jengaLawPresetsWrap) jengaLawPresetsWrap.hidden = isPara;
+      if (jengaParaExcerpt) jengaParaExcerpt.hidden = !isPara;
+      if (jengaSearch) {
+        jengaSearch.placeholder = isPara
+          ? (isDe() ? "§ oder Gesetz suchen (z. B. § 266a, § 15b, BGB, InsO)..." : "Find § or law (e.g. § 266a, § 15b, BGB, InsO)...")
+          : (isDe() ? "Gesetz suchen (z. B. StGB, InsO, SGB_2)..." : "Find any statute (e.g. StGB, InsO, SGB_2)...");
+      }
+    }
+
+    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false) {
+      const law = paraLaws.find((l) => l.slug === lawSlug) || paraLaws[0];
+      if (!law || !law.stones?.length) {
+        jengaMode = "laws";
+        selectJengaStatute(lawSlug || "bgb", shouldAnimate);
+        return;
+      }
+      jengaMode = "para";
+      jengaLawSlug = law.slug;
+      jengaParaPos = Math.max(0, Math.min(law.stones.length - 1, stonePos));
+      jengaIsIntact = false;
+      syncJengaModeChrome();
+
+      const st = law.stones[jengaParaPos];
+      const { h1, h2 } = computeParaBlast(law, jengaParaPos);
+      jengaLastBlast = { mode: "para", h1, h2 };
+      drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+
+      if (shouldAnimate && !prefersReduced()) {
+        jengaAnimT = 0.05;
+        animateJenga(false);
+      } else {
+        jengaAnimT = 1.0;
+        drawJengaCanvas(h1, h2);
+      }
+
+      if (jengaLawPills) {
+        jengaLawPills.innerHTML = paraLaws.map((l) =>
+          `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
+        ).join("");
+        jengaLawPills.querySelectorAll("[data-jenga-law]").forEach((b) => {
+          b.addEventListener("click", () => selectParaStone(b.getAttribute("data-jenga-law"), 0, true));
+        });
+      }
+
+      if (jengaLegendLine) {
+        jengaLegendLine.textContent = isDe()
+          ? `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direkte §-Aufrufer (rot) · ${fmtInt(st.intra_2nd_total)} transitive Kaskade (ocker) · ${fmtInt(st.ext_laws_count)} fremde Gesetze · Klicken Sie einen §-Stein im Turm an.`
+          : `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direct § callers (oxblood) · ${fmtInt(st.intra_2nd_total)} transitive cascade (ochre) · ${fmtInt(st.ext_laws_count)} external laws · Click any § stone in the tower.`;
+      }
+
+      if (jengaMetrics) {
+        const verTag = st.verified
+          ? (isDe() ? `<span style="color:var(--ok)">Lean 4 ✓ verifiziert</span>` : `<span style="color:var(--ok)">Lean 4 ✓ Verified</span>`)
+          : (isDe() ? `Offen (Bounty-Queue)` : `Open (Bounty Queue)`);
+        jengaMetrics.innerHTML = `
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Ausgewählte Norm" : "Selected Paragraph"}</div><div class="val">${esc(law.jurabk)} ${esc(st.enbez)}</div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Direkte §-Aufrufer" : "Direct § Callers"}</div><div class="val def">${fmtInt(st.intra_1st_total)} <span class="mute" style="font-size:0.78rem">(${h1.size} ${isDe() ? "im Turm" : "in tower"})</span></div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Indirekte Kaskade" : "2nd-Order Cascade"}</div><div class="val">${fmtInt(st.intra_2nd_total)}</div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Fremdgesetze" : "External Laws"}</div><div class="val">${fmtInt(st.ext_laws_count)}</div></div>
+          <div class="metric-cell"><div class="lbl">${isDe() ? "Norm-Status" : "Verification"}</div><div class="val">${verTag}</div></div>`;
+      }
+
+      if (jengaParaExcerpt) {
+        const verPill = st.verified
+          ? `<span class="badge-chip ok" style="font-size:0.75rem">${isDe() ? "✓ Lean 4 verifiziert" : "✓ Lean 4 Verified"}</span>`
+          : `<span class="badge-chip" style="font-size:0.75rem">${isDe() ? "Offener Kern" : "Open Corpus"}</span>`;
+        const extLinks = (st.ext_sample || []).slice(0, 8).map((sl) => {
+          const lr = fullStatRows.find((r) => r.slug === sl);
+          return `<button type="button" class="ed-btn" style="padding:2px 7px;font-size:0.74rem" data-jext="${esc(sl)}">${esc(lr ? lr.jurabk : sl.toUpperCase())}</button>`;
+        }).join(" ");
+        const cleanEx = String(st.excerpt || "").replace(/([.!?:;])\((\d+)\)/g, "$1 ($2)");
+        const trail = cleanEx.length >= 255 ? "…" : "";
+        jengaParaExcerpt.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <div><strong>${esc(law.jurabk)} ${esc(st.enbez)}</strong> · ${esc(st.titel || (isDe() ? law.name_de : law.name_en))}${st.book ? ` <span class="mute mono" style="font-size:0.78rem">· ${esc(st.book)}</span>` : ""}</div>
+            ${verPill}
+          </div>
+          <blockquote class="statute-quote">${esc(cleanEx)}${trail}</blockquote>
+          ${extLinks ? `<div class="mute" style="font-size:0.8rem;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span>${isDe() ? "Externe Zitate aus:" : "Externally cited by:"}</span>${extLinks}</div>` : ""}`;
+        jengaParaExcerpt.querySelectorAll("[data-jext]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const targetSlug = b.getAttribute("data-jext");
+            if (paraLaws.some((l) => l.slug === targetSlug)) selectParaStone(targetSlug, 0, true);
+            else selectJengaStatute(targetSlug, true);
+          });
+        });
+      }
+
+      if (jengaCallersLbl) {
+        jengaCallersLbl.textContent = isDe()
+          ? `Direkte innergesetzliche Aufrufer von ${law.jurabk} ${st.enbez} im 36-Stein-Turm (klicken zum Ziehen):`
+          : `Direct intra-statute callers of ${law.jurabk} ${st.enbez} inside the 36-stone tower (click to pull):`;
+      }
+      if (jengaTopCallers) {
+        const callers = Array.from(h1)
+          .sort((a, b) => (law.stones[b]?.intra_1st_total || 0) - (law.stones[a]?.intra_1st_total || 0))
+          .slice(0, 12);
+        jengaTopCallers.innerHTML = callers.length
+          ? callers.map((pos) => `<button type="button" class="ed-btn" data-jpstone="${pos}">${esc(law.stones[pos].enbez)} (${fmtInt(law.stones[pos].intra_1st_total)})</button>`).join("")
+          : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Keine innergesetzlichen Aufrufer innerhalb der Top-36-Kernnormen." : "No direct intra-statute callers inside the top-36 core stones."}</span>`;
+        jengaTopCallers.querySelectorAll("[data-jpstone]").forEach((b) => {
+          b.addEventListener("click", () => selectParaStone(law.slug, Number(b.getAttribute("data-jpstone")), true));
+        });
+      }
+    }
+
     function selectJengaStatute(slugOrQuery, shouldAnimate = false) {
+      jengaMode = "laws";
+      syncJengaModeChrome();
       const q = String(slugOrQuery || "").trim().toLowerCase();
       let idx = fullStatRows.findIndex((r) => r.slug === q || r.jurabk.toLowerCase() === q);
       if (idx < 0 && q) idx = fullStatRows.findIndex((r) => r.jurabk.toLowerCase().includes(q) || r.slug.includes(q));
-      if (idx < 0) return;
+      if (idx < 0) idx = jengaSelIdx;
       jengaSelIdx = idx;
       jengaIsIntact = false;
       const row = fullStatRows[idx];
-      const { h1, h2 } = computeBlast(idx);
+      const { h1, h2 } = computeLawBlast(idx);
       const totalBroken = h1.size + h2.size;
       const pctNum = (100 * totalBroken) / Math.max(1, fullStatRows.length);
       const pct = fmtPct(pctNum, 1);
@@ -3697,7 +4133,7 @@
       h1.forEach((i) => { normsImpacted += fullStatRows[i].active_norms; });
       h2.forEach((i) => { normsImpacted += fullStatRows[i].active_norms; });
 
-      jengaLastBlast = { h1, h2 };
+      jengaLastBlast = { mode: "laws", h1, h2 };
       drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
       if (shouldAnimate && !prefersReduced()) {
         jengaAnimT = 0.05;
@@ -3741,32 +4177,82 @@
         jengaTopCallers.querySelectorAll("[data-jj]").forEach((b) => b.addEventListener("click", () => selectJengaStatute(b.getAttribute("data-jj"), true)));
       }
     }
+
+    function searchJenga(query) {
+      const qRaw = String(query || "").trim();
+      if (!qRaw) return;
+      const qLower = qRaw.toLowerCase();
+      const qNorm = qLower.replace(/^[§\s]+/, "").replace(/\s+/g, " ");
+      if (jengaMode === "para" && paraLaws.length) {
+        const curLaw = getActiveParaLaw();
+        const matchInLaw = (law) => {
+          const stones = law?.stones || [];
+          let p = stones.findIndex((s) => s.enbez.toLowerCase() === qLower || s.enbez.toLowerCase().replace(/^[§\s]+/, "") === qNorm);
+          if (p >= 0) return p;
+          p = stones.findIndex((s) => s.enbez.toLowerCase().includes(qNorm) || String(s.titel || "").toLowerCase().includes(qLower) || String(s.excerpt || "").toLowerCase().includes(qLower));
+          return p;
+        };
+        const pCur = matchInLaw(curLaw);
+        if (pCur >= 0) { selectParaStone(curLaw.slug, pCur, true); return; }
+        const lawHit = paraLaws.find((l) => l.slug === qLower || l.jurabk.toLowerCase() === qLower);
+        if (lawHit) { selectParaStone(lawHit.slug, 0, true); return; }
+        for (const l of paraLaws) {
+          const pOther = matchInLaw(l);
+          if (pOther >= 0) { selectParaStone(l.slug, pOther, true); return; }
+        }
+      }
+      selectJengaStatute(qRaw, true);
+    }
+
+    function renderJengaActive(shouldAnimate = false) {
+      if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate);
+      else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate);
+    }
+
+    jengaModeParaBtn?.addEventListener("click", () => {
+      if (!paraLaws.length) return;
+      jengaMode = "para";
+      renderJengaActive(true);
+    });
+    jengaModeLawsBtn?.addEventListener("click", () => {
+      jengaMode = "laws";
+      renderJengaActive(true);
+    });
+
     if (jengaCanvas) {
       jengaCanvas.addEventListener("mousemove", (e) => {
         const rect = jengaCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
         const hit = jengaHitPolys.find((hp) => hp.polys.some((pl) => pointInPoly(mx, my, pl)));
         const nextSlot = hit ? hit.slot : -1;
+        jengaCanvas.style.cursor = nextSlot >= 0 ? "pointer" : "default";
         if (nextSlot !== jengaHoverSlot) {
           jengaHoverSlot = nextSlot;
           drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
         }
       });
       jengaCanvas.addEventListener("mouseleave", () => {
+        jengaCanvas.style.cursor = "default";
         if (jengaHoverSlot !== -1) { jengaHoverSlot = -1; drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2); }
       });
       jengaCanvas.addEventListener("click", (e) => {
         const rect = jengaCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
         const hit = jengaHitPolys.find((hp) => hp.polys.some((pl) => pointInPoly(mx, my, pl)));
-        if (hit && fullStatRows[hit.statIdx]) {
-          selectJengaStatute(fullStatRows[hit.statIdx].slug, true);
+        if (!hit) return;
+        if (jengaMode === "para" && paraLaws.length) {
+          selectParaStone(jengaLawSlug, hit.itemIdx, true);
+        } else if (fullStatRows[hit.itemIdx]) {
+          selectJengaStatute(fullStatRows[hit.itemIdx].slug, true);
         }
       });
     }
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
-    jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") selectJengaStatute(jengaSearch.value, true); });
-    window.NORMVM_HASH_HANDLERS.repeal = (slug) => { selectJengaStatute(slug, true); document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" }); };
+    jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
+    window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
+      selectJengaStatute(slug, true);
+      document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" });
+    };
 
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
     let corpTab = "read";
@@ -3947,7 +4433,7 @@
       renderLab2();
       renderEraChart();
       renderGgRing();
-      selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb");
+      renderJengaActive(false);
       renderReadabilityLollipop();
       renderDnaStrips();
       renderDefsPanel();
@@ -3964,6 +4450,307 @@
         renderAll();
       });
     });
+
+    // =========================================================================
+    // v4 Showcase Suite: Onboarding, Dual-Layer Progress, Start-Here, Leaderboard,
+    // Architectural Contrast (D.contrast), and Universal Interactive Lightbox
+    // =========================================================================
+    let heroJoinBound = false;
+    function bindHeroJoinCopy() {
+      const btn = document.getElementById("heroJoinCopyBtn");
+      if (!btn || heroJoinBound) return;
+      heroJoinBound = true;
+      btn.addEventListener("click", () => {
+        const cmd = document.getElementById("heroJoinCmd")?.textContent?.trim() || "";
+        if (navigator.clipboard && navigator.clipboard.writeText && cmd) {
+          navigator.clipboard.writeText(cmd).catch(() => {});
+        }
+        btn.textContent = isDe() ? "Kopiert ✓" : "Copied ✓";
+        setTimeout(() => {
+          btn.textContent = isDe() ? (I18N.de.join_copy_btn || "Zeile kopieren") : (I18N.en.join_copy_btn || "Copy Instruction");
+        }, 1400);
+      });
+    }
+
+    function renderDualProgressCard() {
+      const el = document.getElementById("dualProgressCard");
+      if (!el) return;
+      const totStat = Number(F?.totals?.statutes || 6153);
+      const totNorms = Number(F?.totals?.active_norms || 102333);
+      const bPyr = A?.pyramid?.level_1_bund || {};
+      const euPyr = A?.pyramid?.level_0_eu || {};
+      const laPyr = A?.pyramid?.level_2_laender || {};
+      const vStat = Number(bPyr.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23);
+      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 104);
+      const formTot = Number(bPyr.norms_formalizable_total ?? F?.progress_ledger?.summary?.formalizable_norms ?? 72792);
+      const abstTot = Math.max(0, totNorms - formTot);
+      const openStat = Math.max(0, totStat - vStat);
+      const formOpen = Math.max(0, formTot - provTot);
+      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || 470);
+      const euVer = Number(euPyr.verified ?? 5);
+      const euTot = Number(euPyr.total ?? 6);
+      const laVer = Number(laPyr.laws_verified ?? 16);
+      const laTot = Number(laPyr.laws_total ?? 16);
+
+      const verPct = (100 * vStat) / Math.max(1, totStat);
+      const verNormPct = (100 * provTot) / Math.max(1, totNorms);
+      const formPct = (100 * formTot) / Math.max(1, totNorms);
+
+      el.innerHTML = `
+        <div class="layer-card proved">
+          <div class="layer-card-head">
+            <span class="kicker" style="margin:0">${isDe() ? "Schicht 1 · Maschinell bewiesener Kern" : "Layer 1 · Machine-Checked Core"}</span>
+            <span class="layer-pct ver-ink">${esc(fmtPct(verPct, 2))}</span>
+          </div>
+          <div class="layer-bar-track"><div class="layer-bar-fill proved" style="width:${Math.max(2, Math.min(100, verPct)).toFixed(2)}%"></div></div>
+          <div class="layer-sub">
+            ${isDe()
+              ? `<strong>${vStat} / ${fmtInt(totStat)} Bundesgesetze</strong> · ${provTot} Normen (${esc(fmtPct(verNormPct, 2))} aller Normen) · ${thmTot} Lean-4-Theoreme · ${euVer}/${euTot} EU · ${laVer}/${laTot} Länder`
+              : `<strong>${vStat} / ${fmtInt(totStat)} Bund laws</strong> · ${provTot} provisions (${esc(fmtPct(verNormPct, 2))} of active norms) · ${thmTot} Lean 4 theorems · ${euVer}/${euTot} EU · ${laVer}/${laTot} states`}
+          </div>
+        </div>
+        <div class="layer-card frontier">
+          <div class="layer-card-head">
+            <span class="kicker" style="margin:0">${isDe() ? "Schicht 2 · Formalisierbarer Horizont" : "Layer 2 · Formalizable Frontier"}</span>
+            <span class="layer-pct opn-ink">${esc(fmtPct(formPct, 2))}</span>
+          </div>
+          <div class="layer-bar-track"><div class="layer-bar-fill frontier" style="width:${formPct.toFixed(2)}%"></div></div>
+          <div class="layer-sub">
+            ${isDe()
+              ? `<strong>${fmtInt(formTot)} / ${fmtInt(totNorms)} aktive Normen</strong> prinzipiell formalisierbar (${fmtInt(formOpen)} noch offen in ${fmtInt(openStat)} Gesetzen); ${fmtInt(abstTot)} Wertungsnormen bewusst ausgeklammert.`
+              : `<strong>${fmtInt(formTot)} / ${fmtInt(totNorms)} active norms</strong> modelable in principle (${fmtInt(formOpen)} open across ${fmtInt(openStat)} laws); ${fmtInt(abstTot)} judgment clauses explicitly abstained.`}
+          </div>
+        </div>`;
+    }
+
+    function renderStartHereQueue() {
+      const wrap = document.getElementById("startHereWrap");
+      if (!wrap) return;
+      const rawItems = (A?.bounties?.items || []).filter((x) => (x.claim_status || "open") === "open");
+      if (!rawItems.length) { wrap.innerHTML = ""; return; }
+      const ranked = rawItems.slice().sort((a, b) => {
+        const ga = a.good_first_agent_task ? 1 : 0;
+        const gb = b.good_first_agent_task ? 1 : 0;
+        if (ga !== gb) return gb - ga;
+        return Number(b.citation_in_degree || 0) - Number(a.citation_in_degree || 0);
+      });
+      const top4 = ranked.slice(0, 4);
+      wrap.innerHTML = `
+        <div class="start-here-head">
+          <strong class="serif" style="font-size:1.05rem">${isDe() ? "Direkt starten · Top-4 offene Aufgaben" : "Start Here · Top 4 Open Agent Tasks"}</strong>
+          <a class="mono mute" style="font-size:0.78rem" href="${isDe() ? "../queue.json" : "queue.json"}" target="_blank" rel="noopener noreferrer">${isDe() ? `Alle ${rawItems.length} Aufgaben (queue.json) →` : `All ${rawItems.length} Tasks (queue.json) →`}</a>
+        </div>
+        <div class="start-here-grid">
+          ${top4.map((b) => {
+            const bid = b.bounty_id;
+            const agentUrl = `https://khaliloukarl.github.io/normvm/b/${bid}/agent.txt`;
+            const promptLine = isDe() ? `Lies ${agentUrl} und führe die Schritte aus.` : `Read ${agentUrl} and follow it.`;
+            const relBrief = isDe() ? `../b/${bid}/agent.txt` : `b/${bid}/agent.txt`;
+            return `<div class="start-card">
+              <div>
+                <div class="start-card-meta">
+                  <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
+                  <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
+                </div>
+                <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
+                <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
+              </div>
+              <div class="start-card-meta" style="margin-top:6px">
+                <button type="button" class="ed-btn" data-start-copy="${esc(promptLine)}" style="padding:4px 9px;font-size:0.75rem">${isDe() ? "Auftrag kopieren" : "Copy Prompt"}</button>
+                <a href="${esc(relBrief)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">agent.txt ↗</a>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+      wrap.querySelectorAll("[data-start-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const txt = btn.getAttribute("data-start-copy") || "";
+          if (navigator.clipboard && navigator.clipboard.writeText && txt) navigator.clipboard.writeText(txt).catch(() => {});
+          const prev = btn.textContent;
+          btn.textContent = isDe() ? "Kopiert ✓" : "Copied ✓";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        });
+      });
+    }
+
+    function renderLeaderboard() {
+      const lb = window.NORMVM_LEADERBOARD;
+      const rub = document.getElementById("leaderboardRubric");
+      const head = document.getElementById("leaderboardHead");
+      const body = document.getElementById("leaderboardBody");
+      const foot = document.getElementById("leaderboardFootNote");
+      if (!lb || !rub || !head || !body) return;
+      const r = lb.rubric || {};
+      rub.innerHTML = isDe()
+        ? `<span class="lb-rubric-pill">+${r.verified_block_pts ?? 100} Pkt. Verifizierter Normblock</span>
+           <span class="lb-rubric-pill">+${r.bridge_pts ?? 50} Pkt. Verweisbrücke</span>
+           <span class="lb-rubric-pill">+${r.seat_check_pts ?? 25} Pkt. Parteispiegelung</span>
+           <span class="lb-rubric-pill">+${r.lean_theorem_pts ?? 1} Pkt. Lean-4-Theorem</span>
+           <span class="lb-rubric-pill zero">PR-Anzahl = ${r.pr_count_pts ?? 0} Pkt.</span>`
+        : `<span class="lb-rubric-pill">+${r.verified_block_pts ?? 100} pts Verified Block</span>
+           <span class="lb-rubric-pill">+${r.bridge_pts ?? 50} pts Bridge</span>
+           <span class="lb-rubric-pill">+${r.seat_check_pts ?? 25} pts Seat Mirror Check</span>
+           <span class="lb-rubric-pill">+${r.lean_theorem_pts ?? 1} pt Lean 4 Theorem</span>
+           <span class="lb-rubric-pill zero">PR Count = ${r.pr_count_pts ?? 0} pts</span>`;
+      head.innerHTML = isDe()
+        ? `<tr><th>#</th><th>Mitwirkende</th><th>Schwerpunkt</th><th class="num">Blöcke</th><th class="num">Brücken</th><th class="num">Sitze</th><th class="num">Theoreme</th><th class="num">Punkte</th></tr>`
+        : `<tr><th>#</th><th>Contributor</th><th>Scope</th><th class="num">Blocks</th><th class="num">Bridges</th><th class="num">Seats</th><th class="num">Theorems</th><th class="num">Score</th></tr>`;
+      body.innerHTML = (lb.entries || []).map((e) => `
+        <tr>
+          <td class="mono">${e.rank}</td>
+          <td class="mono"><strong>${esc(e.handle)}</strong></td>
+          <td>${esc(isDe() ? e.role_de : e.role_en)}</td>
+          <td class="num mono">${fmtInt(e.verified_blocks)}</td>
+          <td class="num mono">${fmtInt(e.bridges)}</td>
+          <td class="num mono">${fmtInt(e.seat_checks)}</td>
+          <td class="num mono">${fmtInt(e.lean_theorems)}</td>
+          <td class="num mono ver-ink"><strong>${fmtInt(e.score)}</strong></td>
+        </tr>`).join("");
+      if (foot) {
+        foot.textContent = isDe()
+          ? `Offene Aufgaben aktuell: ${lb.open_bounties_count ?? 25} · Externe Mitwirkende: ${lb.external_contributors_count ?? 0} · Jede Punktzahl entstammt unmittelbar geprüften Dateien im Repository.`
+          : `Open queue tasks: ${lb.open_bounties_count ?? 25} · External contributors merged so far: ${lb.external_contributors_count ?? 0} · Scores recompute strictly from repository verification manifests.`;
+      }
+    }
+
+    function renderArchitecturalContrast() {
+      const cAll = D?.contrast;
+      const c = cAll ? (cAll[isDe() ? "de" : "en"] || cAll.en) : null;
+      const titleEl = document.getElementById("contrastTitle");
+      const leadEl = document.getElementById("contrastLead");
+      const headEl = document.getElementById("contrastHead");
+      const bodyEl = document.getElementById("contrastBody");
+      const credEl = document.getElementById("contrastCredit");
+      if (!c || !headEl || !bodyEl) return;
+      if (titleEl && c.title) titleEl.textContent = c.title;
+      if (leadEl && c.lead) leadEl.textContent = c.lead;
+      headEl.innerHTML = isDe()
+        ? `<tr><th>Entwurfsachse</th><th>Satzweise Übersetzung &amp; reine Arithmetik</th><th>NormVM (Kontrolliertes bitemporales Modell)</th></tr>`
+        : `<tr><th>Design Axis</th><th>Clause-by-Clause Translation &amp; Arithmetic-Only Pipelines</th><th>NormVM (Controlled Bitemporal Model)</th></tr>`;
+      bodyEl.innerHTML = (c.axes || []).map((ax) => `
+        <tr>
+          <td class="contrast-axis-cell">${esc(ax.axis)}</td>
+          <td>${esc(ax.paradigm_text_calc)}</td>
+          <td>
+            <div>${esc(ax.normvm_approach)}</div>
+            ${ax.verifiable_receipt ? `<div class="receipt-pill">${esc(ax.verifiable_receipt)}</div>` : ""}
+          </td>
+        </tr>`).join("");
+      if (credEl && c.credit_note) credEl.textContent = c.credit_note;
+    }
+
+    let activeLightboxRestore = null;
+    function closeChartLightbox() {
+      const lb = document.getElementById("chartLightbox");
+      const lbBody = document.getElementById("chartLightboxBody");
+      if (!lb || lb.hidden) return;
+      if (activeLightboxRestore && lbBody) {
+        const { stage, anchor } = activeLightboxRestore;
+        while (lbBody.firstChild) {
+          stage.insertBefore(lbBody.firstChild, anchor);
+        }
+        anchor.remove();
+        activeLightboxRestore = null;
+      }
+      lb.hidden = true;
+      document.body.style.overflow = "";
+      if (typeof window.NORMVM_REDRAW_CHARTS === "function") window.NORMVM_REDRAW_CHARTS();
+    }
+
+    function openChartLightbox(stage) {
+      const lb = document.getElementById("chartLightbox");
+      const lbTitle = document.getElementById("chartLightboxTitle");
+      const lbBody = document.getElementById("chartLightboxBody");
+      if (!lb || !lbBody || !stage) return;
+      closeChartLightbox();
+      const h3Txt = stage.querySelector("h3")?.textContent?.trim() || "Chart";
+      if (lbTitle) lbTitle.textContent = h3Txt;
+      const anchor = document.createElement("span");
+      anchor.className = "lb-placeholder";
+      stage.appendChild(anchor);
+      while (stage.firstChild && stage.firstChild !== anchor) {
+        lbBody.appendChild(stage.firstChild);
+      }
+      activeLightboxRestore = { stage, anchor };
+      lb.hidden = false;
+      document.body.style.overflow = "hidden";
+      if (typeof window.NORMVM_REDRAW_CHARTS === "function") {
+        requestAnimationFrame(() => window.NORMVM_REDRAW_CHARTS());
+      }
+    }
+
+    let lightboxGlobalBound = false;
+    function initFigureLightboxes() {
+      document.querySelectorAll("main.editorial .figure-stage").forEach((stage) => {
+        if (stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
+        let btn = stage.querySelector(".fig-max-btn");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ed-btn fig-max-btn";
+          btn.addEventListener("click", () => {
+            if (activeLightboxRestore && activeLightboxRestore.stage === stage) closeChartLightbox();
+            else openChartLightbox(stage);
+          });
+          const atlasBar = stage.querySelector(".atlas-header-bar");
+          if (atlasBar) {
+            atlasBar.appendChild(btn);
+          } else {
+            const firstLbl = stage.querySelector(":scope > p.fig-label");
+            const firstH3 = stage.querySelector(":scope > h3");
+            if (firstLbl && firstH3) {
+              const row = document.createElement("div");
+              row.className = "fig-head-row";
+              const titles = document.createElement("div");
+              titles.className = "fig-head-titles";
+              firstLbl.parentNode.insertBefore(row, firstLbl);
+              titles.appendChild(firstLbl);
+              titles.appendChild(firstH3);
+              row.appendChild(titles);
+              row.appendChild(btn);
+            } else {
+              stage.insertBefore(btn, stage.firstChild);
+            }
+          }
+        }
+        const isOpen = activeLightboxRestore && activeLightboxRestore.stage === stage;
+        btn.textContent = isOpen
+          ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
+          : (isDe() ? "⤢ Vollbild" : "⤢ Maximize");
+      });
+      if (!lightboxGlobalBound) {
+        lightboxGlobalBound = true;
+        document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
+        document.getElementById("chartLightbox")?.addEventListener("click", (e) => {
+          if (e.target && e.target.id === "chartLightbox") closeChartLightbox();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeChartLightbox();
+        });
+      }
+      const closeBtn = document.getElementById("chartLightboxClose");
+      if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
+    }
+
+    function renderV4Components() {
+      bindHeroJoinCopy();
+      renderDualProgressCard();
+      renderStartHereQueue();
+      renderLeaderboard();
+      renderArchitecturalContrast();
+      initFigureLightboxes();
+    }
+    window.NORMVM_RENDER_V4 = renderV4Components;
+    window.NORMVM_REDRAW_CHARTS = () => {
+      if (drawTapestryFn) drawTapestryFn();
+      if (drawJengaFn) drawJengaFn();
+    };
+
+    const origRenderAll = renderAll;
+    renderAll = function () {
+      origRenderAll();
+      renderV4Components();
+    };
 
     renderAll();
     if (Share.applyCurrentHash) Share.applyCurrentHash();

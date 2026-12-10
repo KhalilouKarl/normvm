@@ -19,3 +19,7 @@ import NormVM.CorporateDeal2026
 import NormVM.Cluster2Witnesses
 import NormVM.EuDeRegulatory2026
 import NormVM.Cluster3Witnesses
+import NormVM.NormIR
+import NormVM.NormIRGenerated
+import NormVM.StaRUGCramDown2026
+import NormVM.InsolvencyDoctrine2026
