@@ -1,0 +1,375 @@
+{
+  "week": 1,
+  "pillar": "EinheitsKGTrap",
+  "fixtures": [
+    {
+      "id": "GF-01",
+      "description": "Healthy default: Kommanditist organic vote forbidden under § 170 HGB",
+      "citation": "§ 170 HGB",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [0],
+      "action_names": ["AttemptKommanditistOrganicVote"],
+      "expected": { "status": "Err", "error_id": 0, "error_name": "Illegal170HGB" }
+    },
+    {
+      "id": "GF-02",
+      "description": "Deadlocked: Kommanditist organic vote still forbidden under § 170 HGB",
+      "citation": "§ 170 HGB",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [0],
+      "action_names": ["AttemptKommanditistOrganicVote"],
+      "expected": { "status": "Err", "error_id": 0, "error_name": "Illegal170HGB" }
+    },
+    {
+      "id": "GF-03",
+      "description": "Deadlocked even with Entkopplungsklausel: organic Kommanditist vote remains void under § 170 HGB",
+      "citation": "§ 170 HGB (mandatory law)",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": true,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [0],
+      "action_names": ["AttemptKommanditistOrganicVote"],
+      "expected": { "status": "Err", "error_id": 0, "error_name": "Illegal170HGB" }
+    },
+    {
+      "id": "GF-04",
+      "description": "Deadlocked: § 35 Abs. 1 S. 2 GmbHG grants Passivvertretung only, never active shareholder voting",
+      "citation": "§ 35 Abs. 1 S. 2 GmbHG",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [1],
+      "action_names": ["AttemptPassiveRep35Abs1S2ActiveVote"],
+      "expected": { "status": "Err", "error_id": 1, "error_name": "Illegal35Abs1S2PassivOnly" }
+    },
+    {
+      "id": "GF-05",
+      "description": "Active non-exempt GF cannot grant self-exemption from § 181 BGB",
+      "citation": "§ 181 Alt. 1 BGB; BGH II ZB 10/11",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [2],
+      "action_names": ["AttemptSelfExemption181"],
+      "expected": { "status": "Err", "error_id": 2, "error_name": "Illegal181SelfExemption" }
+    },
+    {
+      "id": "GF-06",
+      "description": "Deadlocked: attempting § 181 self-exemption when führungslos hits DeadlockFuehrungslos",
+      "citation": "§ 35 Abs. 1 S. 2 GmbHG; §§ 161 Abs. 2, 124 HGB n.F.",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [2],
+      "action_names": ["AttemptSelfExemption181"],
+      "expected": { "status": "Err", "error_id": 3, "error_name": "DeadlockFuehrungslos" }
+    },
+    {
+      "id": "GF-07",
+      "description": "Single-level § 181 exemption (GmbH only) is blocked by Mehrvertretung at KG level",
+      "citation": "§ 181 Alt. 2 BGB",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": true,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [3],
+      "action_names": ["ExecuteKGGmbHContract"],
+      "expected": { "status": "Err", "error_id": 5, "error_name": "Blocked181Mehrvertretung" }
+    },
+    {
+      "id": "GF-08",
+      "description": "Single-level § 181 exemption (KG only) is blocked by Mehrvertretung at GmbH level",
+      "citation": "§ 181 Alt. 2 BGB",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": true,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [3],
+      "action_names": ["ExecuteKGGmbHContract"],
+      "expected": { "status": "Err", "error_id": 5, "error_name": "Blocked181Mehrvertretung" }
+    },
+    {
+      "id": "GF-09",
+      "description": "Double § 181 exemption (GmbH + KG) permits contract execution at zero extra cost",
+      "citation": "§ 181 Alt. 2 BGB; §§ 161 Abs. 2, 124 HGB n.F.",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": true,
+        "gmbh_exempt_181_kg": true,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [3],
+      "action_names": ["ExecuteKGGmbHContract"],
+      "expected": {
+        "status": "Ok",
+        "state": {
+          "gf_count": 1,
+          "gf_cooperative": true,
+          "gf_exempt_181_gmbh": true,
+          "gmbh_exempt_181_kg": true,
+          "kg_kommanditist_vollmacht": false,
+          "notgf_active": false,
+          "contract_executed": true,
+          "pending_deal_cents": 500000000,
+          "total_cost_cents": 0
+        }
+      }
+    },
+    {
+      "id": "GF-10",
+      "description": "Deadlocked: cannot install Entkopplungsklausel after Führungslosigkeit has already struck",
+      "citation": "§§ 161 Abs. 2, 124 HGB n.F.; § 35 GmbHG",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [6],
+      "action_names": ["InstallEntkopplungsklausel"],
+      "expected": { "status": "Err", "error_id": 3, "error_name": "DeadlockFuehrungslos" }
+    },
+    {
+      "id": "GF-11",
+      "description": "Deadlocked without Vollmacht: appointing GF via Vollmacht hits DeadlockFuehrungslos",
+      "citation": "§ 167 BGB; BGHZ 173, 1",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [5],
+      "action_names": ["AppointGFViaVollmacht"],
+      "expected": { "status": "Err", "error_id": 3, "error_name": "DeadlockFuehrungslos" }
+    },
+    {
+      "id": "GF-12",
+      "description": "Hostile GF refuses to dismiss himself without Entkopplungsklausel or Notgeschäftsführer",
+      "citation": "§ 46 Nr. 5 GmbHG; §§ 161 Abs. 2, 124 HGB n.F.",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [4],
+      "action_names": ["DismissHostileGF"],
+      "expected": { "status": "Err", "error_id": 4, "error_name": "DeadlockHostileGF" }
+    },
+    {
+      "id": "GF-13",
+      "description": "Healthy cooperative GF present: § 29 BGB analog petition fails for lack of urgency",
+      "citation": "§ 29 BGB analog (Subsidiarität)",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [7],
+      "action_names": ["PetitionNotgeschaeftsfuehrer29BGB"],
+      "expected": { "status": "Err", "error_id": 7, "error_name": "NoUrgencyFor29BGB" }
+    },
+    {
+      "id": "GF-14",
+      "description": "Ex-post rescue from führungslos deadlock via § 29 BGB NotGF + Entkopplung + AppointGF + Execute",
+      "citation": "§ 29 BGB analog; BGHZ 173, 1; § 181 BGB",
+      "initial_state": {
+        "gf_count": 0,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [7, 6, 5, 3],
+      "action_names": [
+        "PetitionNotgeschaeftsfuehrer29BGB",
+        "InstallEntkopplungsklausel",
+        "AppointGFViaVollmacht",
+        "ExecuteKGGmbHContract"
+      ],
+      "expected": {
+        "status": "Ok",
+        "state": {
+          "gf_count": 1,
+          "gf_cooperative": true,
+          "gf_exempt_181_gmbh": true,
+          "gmbh_exempt_181_kg": true,
+          "kg_kommanditist_vollmacht": true,
+          "notgf_active": true,
+          "contract_executed": true,
+          "pending_deal_cents": 500000000,
+          "total_cost_cents": 300000
+        }
+      }
+    },
+    {
+      "id": "GF-15",
+      "description": "Preventive BGHZ 173, 1 Entkopplungsklausel survives sole GF resignation shock at €500 cost",
+      "citation": "BGHZ 173, 1; §§ 164, 167 BGB; § 181 BGB",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": true,
+        "gf_exempt_181_gmbh": false,
+        "gmbh_exempt_181_kg": false,
+        "kg_kommanditist_vollmacht": false,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [6, 8, 5, 3],
+      "action_names": [
+        "InstallEntkopplungsklausel",
+        "ResignSoleGF",
+        "AppointGFViaVollmacht",
+        "ExecuteKGGmbHContract"
+      ],
+      "expected": {
+        "status": "Ok",
+        "state": {
+          "gf_count": 1,
+          "gf_cooperative": true,
+          "gf_exempt_181_gmbh": true,
+          "gmbh_exempt_181_kg": true,
+          "kg_kommanditist_vollmacht": true,
+          "notgf_active": false,
+          "contract_executed": true,
+          "pending_deal_cents": 500000000,
+          "total_cost_cents": 50000
+        }
+      }
+    },
+    {
+      "id": "GF-16",
+      "description": "Hostile GF dismissed and deal executed at €0 extra cost thanks to pre-existing Entkopplungsklausel",
+      "citation": "§ 46 Nr. 5 GmbHG; BGHZ 173, 1; § 181 Alt. 2 BGB",
+      "initial_state": {
+        "gf_count": 1,
+        "gf_cooperative": false,
+        "gf_exempt_181_gmbh": true,
+        "gmbh_exempt_181_kg": true,
+        "kg_kommanditist_vollmacht": true,
+        "notgf_active": false,
+        "contract_executed": false,
+        "pending_deal_cents": 500000000,
+        "total_cost_cents": 0
+      },
+      "actions": [4, 3],
+      "action_names": [
+        "DismissHostileGF",
+        "ExecuteKGGmbHContract"
+      ],
+      "expected": {
+        "status": "Ok",
+        "state": {
+          "gf_count": 1,
+          "gf_cooperative": true,
+          "gf_exempt_181_gmbh": true,
+          "gmbh_exempt_181_kg": true,
+          "kg_kommanditist_vollmacht": true,
+          "notgf_active": false,
+          "contract_executed": true,
+          "pending_deal_cents": 500000000,
+          "total_cost_cents": 0
+        }
+      }
+    }
+  ]
+}

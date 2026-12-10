@@ -1,0 +1,4955 @@
+use std::env;
+use std::fs;
+use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::process;
+use std::time::Instant;
+
+use normvm_core::deadlines_bgb::{
+    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, BgbInput, BgbOutput, DateYMD,
+};
+use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
+use normvm_core::corp_ebilanz_2026::{
+    eval_corp_ebilanz_2026, CorpEBilanzInput, CorpEBilanzOutput,
+};
+use normvm_core::erbstg_2026::{
+    eval_erbstg_2026, eval_verbund_13b9, scan_erbstg_cliff_2026, ErbStGCliffEvent, ErbStGInput,
+    ErbStGOutput, ErbStGScanPoint, ErbStGSweepField, Verbund13b9Input, Verbund13b9Output,
+    VerbundEntityInput,
+};
+use normvm_core::tax_transfer::{
+    estg_32a_1_2026, estg_32a_5_splitting_2026, evaluate_household_2026, HouseholdInput2026,
+    HouseholdOutput2026,
+};
+use normvm_core::xjustiz_ebnf::{parse_xjustiz_rep_clause, XJustizRepOutput};
+use normvm_core::waterfall_de::{
+    eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
+    GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,
+    WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput, WaterfallInput, WaterfallOutput,
+    WaterfallSeriesInput,
+};
+use normvm_core::deontic::{
+    eval_deontic_query, BurdenBearer, DeonticActionStatus, DeonticQueryInput, DeonticQueryOutput,
+    EpistemicMode, NormRule, RuleLayer,
+};
+use normvm_core::horty::{
+    eval_horty_query, HortyQueryInput, HortyQueryOutput, PrecedentCase,
+};
+use normvm_core::cluster1_inso::{
+    eval_director_insolvency_2026, scan_cluster1_phase_grid, synthesize_survival_plan_c1,
+    DirectorInsolvencyInput, DirectorInsolvencyOutput, PhaseGridCell, PhaseGridRequest,
+    PhaseGridResult, SurvivalPlanOutput,
+};
+use normvm_core::cluster2_deal::{
+    eval_corporate_deal_2026, scan_cluster2_phase_grid, synthesize_clause_rewrite_c2,
+    ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
+    PhaseGridRequestC2, PhaseGridResultC2,
+};
+use normvm_core::{find_min_cost_cure, run_trace, step, Action, EinheitsKGState, MAX_CURE_DEPTH};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct StateDto {
+    gf_count: i64,
+    gf_cooperative: bool,
+    gf_exempt_181_gmbh: bool,
+    gmbh_exempt_181_kg: bool,
+    kg_kommanditist_vollmacht: bool,
+    notgf_active: bool,
+    contract_executed: bool,
+    pending_deal_cents: i64,
+    total_cost_cents: i64,
+}
+
+impl From<EinheitsKGState> for StateDto {
+    fn from(s: EinheitsKGState) -> Self {
+        Self {
+            gf_count: s.gf_count,
+            gf_cooperative: s.gf_cooperative,
+            gf_exempt_181_gmbh: s.gf_exempt_181_gmbh,
+            gmbh_exempt_181_kg: s.gmbh_exempt_181_kg,
+            kg_kommanditist_vollmacht: s.kg_kommanditist_vollmacht,
+            notgf_active: s.notgf_active,
+            contract_executed: s.contract_executed,
+            pending_deal_cents: s.pending_deal_cents,
+            total_cost_cents: s.total_cost_cents,
+        }
+    }
+}
+
+impl From<StateDto> for EinheitsKGState {
+    fn from(d: StateDto) -> Self {
+        Self {
+            gf_count: d.gf_count,
+            gf_cooperative: d.gf_cooperative,
+            gf_exempt_181_gmbh: d.gf_exempt_181_gmbh,
+            gmbh_exempt_181_kg: d.gmbh_exempt_181_kg,
+            kg_kommanditist_vollmacht: d.kg_kommanditist_vollmacht,
+            notgf_active: d.notgf_active,
+            contract_executed: d.contract_executed,
+            pending_deal_cents: d.pending_deal_cents,
+            total_cost_cents: d.total_cost_cents,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureFile {
+    week: u32,
+    pillar: String,
+    fixtures: Vec<Fixture>,
+}
+
+#[derive(Debug, Deserialize)]
+struct Fixture {
+    id: String,
+    description: String,
+    initial_state: StateDto,
+    actions: Vec<u8>,
+    #[serde(default)]
+    action_names: Vec<String>,
+    expected: ExpectedDto,
+}
+
+#[derive(Debug, Deserialize)]
+struct ExpectedDto {
+    status: String,
+    error_id: Option<u8>,
+    error_name: Option<String>,
+    state: Option<StateDto>,
+}
+
+#[derive(Debug, Serialize)]
+struct CureResponse {
+    found: bool,
+    actions: Vec<&'static str>,
+    action_ids: Vec<u8>,
+    final_state: Option<StateDto>,
+}
+
+fn parse_bool_01(tok: &str) -> Result<bool, String> {
+    match tok {
+        "0" => Ok(false),
+        "1" => Ok(true),
+        _ => Err(format!("invalid bool token '{tok}', expected 0 or 1")),
+    }
+}
+
+#[inline]
+fn bool_to_01(b: bool) -> u8 {
+    if b {
+        1
+    } else {
+        0
+    }
+}
+
+fn run_batch() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+
+    let mut line = String::with_capacity(256);
+    let mut actions: Vec<Action> = Vec::with_capacity(16);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+
+        fn next_tok<'a>(
+            it: &mut std::str::SplitAsciiWhitespace<'a>,
+            field: &str,
+            trimmed: &str,
+        ) -> Result<&'a str, String> {
+            it.next()
+                .ok_or_else(|| format!("missing field '{field}' in line: {trimmed}"))
+        }
+
+        let mut it = trimmed.split_ascii_whitespace();
+        let gf_count: i64 = next_tok(&mut it, "gf_count", trimmed)?
+            .parse()
+            .map_err(|e| format!("bad gf_count: {e}"))?;
+        let gf_cooperative = parse_bool_01(next_tok(&mut it, "gf_cooperative", trimmed)?)?;
+        let gf_exempt_181_gmbh = parse_bool_01(next_tok(&mut it, "gf_exempt_181_gmbh", trimmed)?)?;
+        let gmbh_exempt_181_kg = parse_bool_01(next_tok(&mut it, "gmbh_exempt_181_kg", trimmed)?)?;
+        let kg_kommanditist_vollmacht =
+            parse_bool_01(next_tok(&mut it, "kg_kommanditist_vollmacht", trimmed)?)?;
+        let notgf_active = parse_bool_01(next_tok(&mut it, "notgf_active", trimmed)?)?;
+        let contract_executed = parse_bool_01(next_tok(&mut it, "contract_executed", trimmed)?)?;
+        let pending_deal_cents: i64 = next_tok(&mut it, "pending_deal_cents", trimmed)?
+            .parse()
+            .map_err(|e| format!("bad pending_deal_cents: {e}"))?;
+        let total_cost_cents: i64 = next_tok(&mut it, "total_cost_cents", trimmed)?
+            .parse()
+            .map_err(|e| format!("bad total_cost_cents: {e}"))?;
+        let action_len: usize = next_tok(&mut it, "action_len", trimmed)?
+            .parse()
+            .map_err(|e| format!("bad action_len: {e}"))?;
+
+        actions.clear();
+        for idx in 0..action_len {
+            let aid: u8 = next_tok(&mut it, "action_id", trimmed)?
+                .parse()
+                .map_err(|e| format!("bad action_id at index {idx}: {e}"))?;
+            let action = Action::from_id(aid)
+                .ok_or_else(|| format!("unknown action_id {aid} at index {idx}"))?;
+            actions.push(action);
+        }
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let state = EinheitsKGState {
+            gf_count,
+            gf_cooperative,
+            gf_exempt_181_gmbh,
+            gmbh_exempt_181_kg,
+            kg_kommanditist_vollmacht,
+            notgf_active,
+            contract_executed,
+            pending_deal_cents,
+            total_cost_cents,
+        };
+
+        match run_trace(state, &actions) {
+            Ok(out) => {
+                writeln!(
+                    writer,
+                    "OK {} {} {} {} {} {} {} {} {}",
+                    out.gf_count,
+                    bool_to_01(out.gf_cooperative),
+                    bool_to_01(out.gf_exempt_181_gmbh),
+                    bool_to_01(out.gmbh_exempt_181_kg),
+                    bool_to_01(out.kg_kommanditist_vollmacht),
+                    bool_to_01(out.notgf_active),
+                    bool_to_01(out.contract_executed),
+                    out.pending_deal_cents,
+                    out.total_cost_cents,
+                )
+                .map_err(|e| format!("stdout write error: {e}"))?;
+            }
+            Err(err) => {
+                writeln!(writer, "ERR {}", err.id())
+                    .map_err(|e| format!("stdout write error: {e}"))?;
+            }
+        }
+
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_fixtures(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureFile =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    let mut passed = 0usize;
+
+    println!(
+        "Running {} fixtures for Week {} ({})",
+        total, file.week, file.pillar
+    );
+
+    for f in &file.fixtures {
+        let mut actions = Vec::with_capacity(f.actions.len());
+        let mut parse_ok = true;
+        for (idx, &aid) in f.actions.iter().enumerate() {
+            match Action::from_id(aid) {
+                Some(a) => {
+                    if let Some(expected_name) = f.action_names.get(idx) {
+                        if expected_name != a.name() {
+                            eprintln!(
+                                "FAIL {}: action name mismatch at {}: expected {}, got {}",
+                                f.id,
+                                idx,
+                                expected_name,
+                                a.name()
+                            );
+                            parse_ok = false;
+                        }
+                    }
+                    actions.push(a);
+                }
+                None => {
+                    eprintln!("FAIL {}: invalid action id {}", f.id, aid);
+                    parse_ok = false;
+                }
+            }
+        }
+        if !parse_ok {
+            continue;
+        }
+
+        let init: EinheitsKGState = f.initial_state.clone().into();
+        let actual = run_trace(init, &actions);
+
+        let ok = match f.expected.status.as_str() {
+            "Ok" => match (actual, &f.expected.state) {
+                (Ok(got), Some(exp)) => {
+                    let got_dto = StateDto::from(got);
+                    if &got_dto == exp {
+                        true
+                    } else {
+                        eprintln!(
+                            "FAIL {} ({}): state mismatch\n  expected: {:?}\n  got:      {:?}",
+                            f.id, f.description, exp, got_dto
+                        );
+                        false
+                    }
+                }
+                (Ok(_), None) => {
+                    eprintln!("FAIL {}: fixture expected Ok without state", f.id);
+                    false
+                }
+                (Err(err), _) => {
+                    eprintln!(
+                        "FAIL {} ({}): expected Ok, got Err({}: {})",
+                        f.id,
+                        f.description,
+                        err.id(),
+                        err.name()
+                    );
+                    false
+                }
+            },
+            "Err" => match actual {
+                Ok(got) => {
+                    eprintln!(
+                        "FAIL {} ({}): expected Err({:?}), got Ok({:?})",
+                        f.id,
+                        f.description,
+                        f.expected.error_name,
+                        StateDto::from(got)
+                    );
+                    false
+                }
+                Err(err) => {
+                    let id_ok = f.expected.error_id.map_or(true, |eid| eid == err.id());
+                    let name_ok = f
+                        .expected
+                        .error_name
+                        .as_ref()
+                        .map_or(true, |ename| ename == err.name());
+                    if id_ok && name_ok {
+                        true
+                    } else {
+                        eprintln!(
+                            "FAIL {} ({}): error mismatch: expected ({:?}, {:?}), got ({}, {})",
+                            f.id,
+                            f.description,
+                            f.expected.error_id,
+                            f.expected.error_name,
+                            err.id(),
+                            err.name()
+                        );
+                        false
+                    }
+                }
+            },
+            other => {
+                eprintln!("FAIL {}: unknown expected status '{other}'", f.id);
+                false
+            }
+        };
+
+        if ok {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_cure(state_json: &str, max_depth: usize) -> Result<(), String> {
+    let dto: StateDto =
+        serde_json::from_str(state_json).map_err(|e| format!("invalid state JSON: {e}"))?;
+    let state: EinheitsKGState = dto.into();
+
+    let resp = match find_min_cost_cure(state, max_depth) {
+        Some((seq, len, final_state)) => CureResponse {
+            found: true,
+            actions: seq[..len].iter().map(|a| a.name()).collect(),
+            action_ids: seq[..len].iter().map(|a| a.id()).collect(),
+            final_state: Some(final_state.into()),
+        },
+        None => CureResponse {
+            found: false,
+            actions: Vec::new(),
+            action_ids: Vec::new(),
+            final_state: None,
+        },
+    };
+
+    let out = serde_json::to_string(&resp).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{out}");
+    Ok(())
+}
+
+#[derive(Debug, Deserialize)]
+struct JsonToolRequest {
+    tool: String,
+    #[serde(default)]
+    arguments: Value,
+}
+
+fn eval_fixtures_json(path: &str) -> Result<Value, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureFile =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+    let total = file.fixtures.len();
+    let mut passed = 0usize;
+    let mut details = Vec::with_capacity(total);
+
+    for f in &file.fixtures {
+        let mut actions = Vec::with_capacity(f.actions.len());
+        let mut parse_ok = true;
+        for &aid in &f.actions {
+            match Action::from_id(aid) {
+                Some(a) => actions.push(a),
+                None => parse_ok = false,
+            }
+        }
+        let ok = if !parse_ok {
+            false
+        } else {
+            let init: EinheitsKGState = f.initial_state.clone().into();
+            match (f.expected.status.as_str(), run_trace(init, &actions)) {
+                ("Ok", Ok(got)) => f.expected.state.as_ref().map_or(false, |exp| &StateDto::from(got) == exp),
+                ("Err", Err(err)) => {
+                    f.expected.error_id.map_or(true, |eid| eid == err.id())
+                        && f.expected.error_name.as_ref().map_or(true, |n| n == err.name())
+                }
+                _ => false,
+            }
+        };
+        if ok {
+            passed += 1;
+        }
+        details.push(json!({ "id": f.id, "passed": ok }));
+    }
+
+    Ok(json!({
+        "week": file.week,
+        "pillar": file.pillar,
+        "total": total,
+        "passed": passed,
+        "all_passed": passed == total && total > 0,
+        "results": details
+    }))
+}
+
+fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
+    match req.tool.as_str() {
+        "normvm_einheits_kg_step" => {
+            let state_val = req
+                .arguments
+                .get("state")
+                .ok_or_else(|| "missing required argument 'state'".to_string())?;
+            let state_dto: StateDto = serde_json::from_value(state_val.clone())
+                .map_err(|e| format!("invalid 'state': {e}"))?;
+            let action_u64 = req
+                .arguments
+                .get("action_id")
+                .and_then(|v| v.as_u64())
+                .ok_or_else(|| "missing or non-integer 'action_id'".to_string())?;
+            let aid = u8::try_from(action_u64)
+                .ok()
+                .and_then(Action::from_id)
+                .ok_or_else(|| format!("action_id {action_u64} out of range 0..=8"))?;
+            match step(state_dto.into(), aid) {
+                Ok(out) => Ok(json!({
+                    "status": "Ok",
+                    "action": aid.name(),
+                    "action_id": aid.id(),
+                    "state": StateDto::from(out)
+                })),
+                Err(err) => Ok(json!({
+                    "status": "Err",
+                    "action": aid.name(),
+                    "action_id": aid.id(),
+                    "error_id": err.id(),
+                    "error_name": err.name(),
+                    "citation": err.citation()
+                })),
+            }
+        }
+        "normvm_einheits_kg_run_trace" => {
+            let state_val = req
+                .arguments
+                .get("state")
+                .ok_or_else(|| "missing required argument 'state'".to_string())?;
+            let state_dto: StateDto = serde_json::from_value(state_val.clone())
+                .map_err(|e| format!("invalid 'state': {e}"))?;
+            let ids_val = req
+                .arguments
+                .get("action_ids")
+                .and_then(|v| v.as_array())
+                .ok_or_else(|| "missing or invalid 'action_ids' array".to_string())?;
+            let mut actions = Vec::with_capacity(ids_val.len());
+            for (idx, item) in ids_val.iter().enumerate() {
+                let raw = item
+                    .as_u64()
+                    .ok_or_else(|| format!("action_ids[{idx}] is not a valid u8"))?;
+                let act = u8::try_from(raw)
+                    .ok()
+                    .and_then(Action::from_id)
+                    .ok_or_else(|| format!("action_ids[{idx}]={raw} out of range 0..=8"))?;
+                actions.push(act);
+            }
+            match run_trace(state_dto.into(), &actions) {
+                Ok(out) => Ok(json!({
+                    "status": "Ok",
+                    "state": StateDto::from(out)
+                })),
+                Err(err) => Ok(json!({
+                    "status": "Err",
+                    "error_id": err.id(),
+                    "error_name": err.name(),
+                    "citation": err.citation()
+                })),
+            }
+        }
+        "normvm_einheits_kg_find_cure" => {
+            let state_val = req
+                .arguments
+                .get("state")
+                .ok_or_else(|| "missing required argument 'state'".to_string())?;
+            let state_dto: StateDto = serde_json::from_value(state_val.clone())
+                .map_err(|e| format!("invalid 'state': {e}"))?;
+            let max_depth = req
+                .arguments
+                .get("max_depth")
+                .and_then(|v| v.as_u64())
+                .map(|d| d as usize)
+                .unwrap_or(MAX_CURE_DEPTH)
+                .clamp(1, MAX_CURE_DEPTH);
+            let resp = match find_min_cost_cure(state_dto.into(), max_depth) {
+                Some((seq, len, final_state)) => CureResponse {
+                    found: true,
+                    actions: seq[..len].iter().map(|a| a.name()).collect(),
+                    action_ids: seq[..len].iter().map(|a| a.id()).collect(),
+                    final_state: Some(final_state.into()),
+                },
+                None => CureResponse {
+                    found: false,
+                    actions: Vec::new(),
+                    action_ids: Vec::new(),
+                    final_state: None,
+                },
+            };
+            serde_json::to_value(resp).map_err(|e| format!("serialize cure: {e}"))
+        }
+        "normvm_einheits_kg_verify_fixtures" => {
+            let path = req
+                .arguments
+                .get("fixtures_path")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "missing string argument 'fixtures_path'".to_string())?;
+            eval_fixtures_json(path)
+        }
+        "normvm_bgb_deadline" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: BgbInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid BGB input: {e}"))?;
+            let out: BgbOutputDto = eval_bgb_deadline(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize BGB output: {e}"))
+        }
+        "normvm_estg_32a_2026" => {
+            let zve_eur = req
+                .arguments
+                .get("zve_eur")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'zve_eur'".to_string())?;
+            let splitting = match req.arguments.get("splitting").and_then(|v| v.as_bool()) {
+                Some(s) => s,
+                None => req
+                    .arguments
+                    .get("adults")
+                    .and_then(|v| v.as_i64())
+                    .map_or(false, |a| a >= 2),
+            };
+            let annual_est_eur = if splitting {
+                estg_32a_5_splitting_2026(zve_eur)
+            } else {
+                estg_32a_1_2026(zve_eur)
+            };
+            let monthly_est_cents = if annual_est_eur <= 0 {
+                0
+            } else {
+                ((annual_est_eur as i128) * 100 / 12) as i64
+            };
+            Ok(json!({
+                "zve_eur": zve_eur,
+                "splitting": splitting,
+                "annual_est_eur": annual_est_eur,
+                "monthly_est_cents": monthly_est_cents
+            }))
+        }
+        "normvm_bgb_192_month_marker" => {
+            let year = req
+                .arguments
+                .get("year")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'year'".to_string())?;
+            let month = req
+                .arguments
+                .get("month")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'month'".to_string())?;
+            let marker = req
+                .arguments
+                .get("marker")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'marker'".to_string())?;
+            match bgb_192_month_marker(year, month, marker) {
+                Some(d) => Ok(json!({
+                    "valid": true,
+                    "year": d.year,
+                    "month": d.month,
+                    "day": d.day
+                })),
+                None => Ok(json!({ "valid": false })),
+            }
+        }
+        "normvm_bgb_is_valid_date" => {
+            let year = req
+                .arguments
+                .get("year")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'year'".to_string())?;
+            let month = req
+                .arguments
+                .get("month")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'month'".to_string())?;
+            let day = req
+                .arguments
+                .get("day")
+                .and_then(|v| v.as_i64())
+                .ok_or_else(|| "missing or non-integer 'day'".to_string())?;
+            let valid = is_valid_date(DateYMD { year, month, day });
+            Ok(json!({ "valid": valid }))
+        }
+        "normvm_household_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: HouseholdInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid household input: {e}"))?;
+            let out: HouseholdOutputDto = evaluate_household_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize household output: {e}"))
+        }
+        "eval_erbstg_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: ErbStGInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid ErbStG input: {e}"))?;
+            let out: ErbStGOutputDto = eval_erbstg_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize ErbStG output: {e}"))
+        }
+        "eval_verbund_13b9" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: Verbund13b9InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid Verbund13b9 input: {e}"))?;
+            let core_in: Verbund13b9Input = input_dto.try_into()?;
+            let out: Verbund13b9OutputDto = eval_verbund_13b9(core_in).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize Verbund13b9 output: {e}"))
+        }
+        "eval_cliffmap_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: CliffMap2026InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid CliffMap2026 input: {e}"))?;
+            let out: CliffMap2026OutputDto = eval_cliffmap_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize CliffMap2026 output: {e}"))
+        }
+        "scan_erbstg_cliff_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: ErbStGCliffScanInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid ErbStGCliffScan input: {e}"))?;
+            let resp = eval_scan_erbstg_cliff(input_dto)?;
+            serde_json::to_value(resp).map_err(|e| format!("serialize scan output: {e}"))
+        }
+        "eval_corp_ebilanz_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: CorpEBilanzInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid CorpEBilanz input: {e}"))?;
+            let out: CorpEBilanzOutputDto = eval_corp_ebilanz_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize CorpEBilanz output: {e}"))
+        }
+        "parse_xjustiz_rep_clause" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: XJustizRepInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid XJustizRep input: {e}"))?;
+            let out: XJustizRepOutputDto = parse_xjustiz_rep_clause(&input_dto.clause_text).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize XJustizRep output: {e}"))
+        }
+        "eval_waterfall_nash_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: WaterfallInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid WaterfallInput: {e}"))?;
+            let out: WaterfallOutputDto = eval_waterfall_nash_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize Waterfall output: {e}"))
+        }
+        "eval_gmbhg_governance_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: GmbhgGovernanceInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid GmbhgGovernanceInput: {e}"))?;
+            let out: GmbhgGovernanceOutputDto =
+                eval_gmbhg_governance_2026(input_dto.into()).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize GmbhgGovernance output: {e}"))
+        }
+        "scan_waterfall_breakpoints_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: WaterfallBreakpointScanInputDto =
+                serde_json::from_value(input_val.clone())
+                    .map_err(|e| format!("invalid WaterfallBreakpointScanInput: {e}"))?;
+            let out: WaterfallBreakpointScanOutputDto =
+                scan_waterfall_breakpoints_2026(input_dto.into()).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize WaterfallBreakpointScan output: {e}"))
+        }
+        "eval_deontic_ruleset_v2" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: DeonticQueryInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid DeonticQueryInput: {e}"))?;
+            let core_in: DeonticQueryInput = input_dto.into();
+            let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize DeonticQueryOutput: {e}"))
+        }
+        "eval_horty_precedent_v2" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: HortyQueryInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid HortyQueryInput: {e}"))?;
+            let core_in: HortyQueryInput = input_dto.into();
+            let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize HortyQueryOutput: {e}"))
+        }
+        "eval_director_insolvency_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: DirectorInsolvencyInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid DirectorInsolvencyInput: {e}"))?;
+            let out: DirectorInsolvencyOutputDto =
+                eval_director_insolvency_2026(input_dto.into()).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize DirectorInsolvencyOutput: {e}"))
+        }
+        "synthesize_survival_plan_c1" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: DirectorInsolvencyInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid DirectorInsolvencyInput: {e}"))?;
+            let out: SurvivalPlanOutputDto = synthesize_survival_plan_c1(input_dto.into()).into();
+            serde_json::to_value(out)
+                .map_err(|e| format!("serialize SurvivalPlanOutput: {e}"))
+        }
+        "scan_cluster1_phase_grid" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: PhaseGridRequestDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid PhaseGridRequest: {e}"))?;
+            let out: PhaseGridResultDto = scan_cluster1_phase_grid(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResult: {e}"))
+        }
+        "eval_corporate_deal_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
+            let out: CorporateDealOutputDto = eval_corporate_deal_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize CorporateDealOutput: {e}"))
+        }
+        "synthesize_clause_rewrite_c2" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
+            let out: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize ClauseRewriteOutput: {e}"))
+        }
+        "scan_cluster2_phase_grid" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: PhaseGridRequestC2Dto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
+            let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
+        }
+        other => Err(format!("unknown tool '{other}'")),
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct BgbInputDto {
+    start_year: i64,
+    start_month: i64,
+    start_day: i64,
+    add_months: i64,
+    extra_half_month: bool,
+    ext_months: i64,
+    noncontig_months: i64,
+    noncontig_years: i64,
+    frist_kind: i64,
+    act_kind: i64,
+    holiday_mask: i64,
+}
+
+impl From<BgbInputDto> for BgbInput {
+    fn from(d: BgbInputDto) -> Self {
+        Self {
+            start_year: d.start_year,
+            start_month: d.start_month,
+            start_day: d.start_day,
+            add_months: d.add_months,
+            extra_half_month: d.extra_half_month,
+            ext_months: d.ext_months,
+            noncontig_months: d.noncontig_months,
+            noncontig_years: d.noncontig_years,
+            frist_kind: d.frist_kind,
+            act_kind: d.act_kind,
+            holiday_mask: d.holiday_mask,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct BgbOutputDto {
+    base_year: i64,
+    base_month: i64,
+    base_day: i64,
+    ext_year: i64,
+    ext_month: i64,
+    ext_day: i64,
+    final_year: i64,
+    final_month: i64,
+    final_day: i64,
+    noncontig_days: i64,
+}
+
+impl From<BgbOutput> for BgbOutputDto {
+    fn from(o: BgbOutput) -> Self {
+        Self {
+            base_year: o.base_year,
+            base_month: o.base_month,
+            base_day: o.base_day,
+            ext_year: o.ext_year,
+            ext_month: o.ext_month,
+            ext_day: o.ext_day,
+            final_year: o.final_year,
+            final_month: o.final_month,
+            final_day: o.final_day,
+            noncontig_days: o.noncontig_days,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct HouseholdInputDto {
+    monthly_gross_cents: i64,
+    adults: i64,
+    children_0_5: i64,
+    children_6_13: i64,
+    children_14_17: i64,
+    mietenstufe: i64,
+    actual_cold_rent_cents: i64,
+    heating_cents: i64,
+    social_sec_bps: i64,
+    kiz_max_per_child_cents: i64,
+    parent_housing_share_bps: i64,
+    pays_kv: bool,
+    pays_rv: bool,
+    wogg_21_3_abuse_penumbra: i64,
+}
+
+impl From<HouseholdInputDto> for HouseholdInput2026 {
+    fn from(d: HouseholdInputDto) -> Self {
+        Self {
+            monthly_gross_cents: d.monthly_gross_cents,
+            adults: d.adults,
+            children_0_5: d.children_0_5,
+            children_6_13: d.children_6_13,
+            children_14_17: d.children_14_17,
+            mietenstufe: d.mietenstufe,
+            actual_cold_rent_cents: d.actual_cold_rent_cents,
+            heating_cents: d.heating_cents,
+            social_sec_bps: d.social_sec_bps,
+            kiz_max_per_child_cents: d.kiz_max_per_child_cents,
+            parent_housing_share_bps: d.parent_housing_share_bps,
+            pays_kv: d.pays_kv,
+            pays_rv: d.pays_rv,
+            wogg_21_3_abuse_penumbra: d.wogg_21_3_abuse_penumbra,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct HouseholdOutputDto {
+    zve_eur: i64,
+    annual_est_eur: i64,
+    monthly_est_cents: i64,
+    monthly_social_sec_cents: i64,
+    kindergeld_cents: i64,
+    sgb2_freibetrag_cents: i64,
+    sgb2_countable_cents: i64,
+    wogg_eligible_rent_cents: i64,
+    wogg_countable_cents: i64,
+    wogg_low_cents: i64,
+    wogg_high_cents: i64,
+    wogg_cents: i64,
+    kiz_cents: i64,
+    sgb2_cents: i64,
+    net_disposable_cents: i64,
+    kiz_eligible: bool,
+    kiz_low_cents: i64,
+    kiz_high_cents: i64,
+    sgb2_low_cents: i64,
+    sgb2_high_cents: i64,
+    net_low_cents: i64,
+    net_high_cents: i64,
+    kiz_eligible_low: bool,
+    kiz_eligible_high: bool,
+}
+
+impl From<HouseholdOutput2026> for HouseholdOutputDto {
+    fn from(o: HouseholdOutput2026) -> Self {
+        Self {
+            zve_eur: o.zve_eur,
+            annual_est_eur: o.annual_est_eur,
+            monthly_est_cents: o.monthly_est_cents,
+            monthly_social_sec_cents: o.monthly_social_sec_cents,
+            kindergeld_cents: o.kindergeld_cents,
+            sgb2_freibetrag_cents: o.sgb2_freibetrag_cents,
+            sgb2_countable_cents: o.sgb2_countable_cents,
+            wogg_eligible_rent_cents: o.wogg_eligible_rent_cents,
+            wogg_countable_cents: o.wogg_countable_cents,
+            wogg_low_cents: o.wogg_low_cents,
+            wogg_high_cents: o.wogg_high_cents,
+            wogg_cents: o.wogg_cents,
+            kiz_cents: o.kiz_cents,
+            sgb2_cents: o.sgb2_cents,
+            net_disposable_cents: o.net_disposable_cents,
+            kiz_eligible: o.kiz_eligible,
+            kiz_low_cents: o.kiz_low_cents,
+            kiz_high_cents: o.kiz_high_cents,
+            sgb2_low_cents: o.sgb2_low_cents,
+            sgb2_high_cents: o.sgb2_high_cents,
+            net_low_cents: o.net_low_cents,
+            net_high_cents: o.net_high_cents,
+            kiz_eligible_low: o.kiz_eligible_low,
+            kiz_eligible_high: o.kiz_eligible_high,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureB1File {
+    epic: String,
+    #[serde(default)]
+    count: usize,
+    fixtures: Vec<FixtureB1>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureB1 {
+    id: String,
+    domain: String,
+    description: String,
+    input: Value,
+    expected: Value,
+}
+
+fn next_batch_tok<'a>(
+    it: &mut std::str::SplitAsciiWhitespace<'a>,
+    field: &str,
+    trimmed: &str,
+) -> Result<&'a str, String> {
+    it.next()
+        .ok_or_else(|| format!("missing field '{field}' in line: {trimmed}"))
+}
+
+fn parse_i64_tok(
+    it: &mut std::str::SplitAsciiWhitespace<'_>,
+    field: &str,
+    trimmed: &str,
+) -> Result<i64, String> {
+    next_batch_tok(it, field, trimmed)?
+        .parse()
+        .map_err(|e| format!("bad {field}: {e}"))
+}
+
+fn run_batch_b1_bgb() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(256);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = BgbInput {
+            start_year: parse_i64_tok(&mut it, "start_year", trimmed)?,
+            start_month: parse_i64_tok(&mut it, "start_month", trimmed)?,
+            start_day: parse_i64_tok(&mut it, "start_day", trimmed)?,
+            add_months: parse_i64_tok(&mut it, "add_months", trimmed)?,
+            extra_half_month: parse_bool_01(next_batch_tok(&mut it, "extra_half_month", trimmed)?)?,
+            ext_months: parse_i64_tok(&mut it, "ext_months", trimmed)?,
+            noncontig_months: parse_i64_tok(&mut it, "noncontig_months", trimmed)?,
+            noncontig_years: parse_i64_tok(&mut it, "noncontig_years", trimmed)?,
+            frist_kind: parse_i64_tok(&mut it, "frist_kind", trimmed)?,
+            act_kind: parse_i64_tok(&mut it, "act_kind", trimmed)?,
+            holiday_mask: parse_i64_tok(&mut it, "holiday_mask", trimmed)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_bgb_deadline(input);
+        writeln!(
+            writer,
+            "BGB {} {} {} {} {} {} {} {} {} {}",
+            out.base_year,
+            out.base_month,
+            out.base_day,
+            out.ext_year,
+            out.ext_month,
+            out.ext_day,
+            out.final_year,
+            out.final_month,
+            out.final_day,
+            out.noncontig_days
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_batch_b1_tax() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(256);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = HouseholdInput2026 {
+            monthly_gross_cents: parse_i64_tok(&mut it, "monthly_gross_cents", trimmed)?,
+            adults: parse_i64_tok(&mut it, "adults", trimmed)?,
+            children_0_5: parse_i64_tok(&mut it, "children_0_5", trimmed)?,
+            children_6_13: parse_i64_tok(&mut it, "children_6_13", trimmed)?,
+            children_14_17: parse_i64_tok(&mut it, "children_14_17", trimmed)?,
+            mietenstufe: parse_i64_tok(&mut it, "mietenstufe", trimmed)?,
+            actual_cold_rent_cents: parse_i64_tok(&mut it, "actual_cold_rent_cents", trimmed)?,
+            heating_cents: parse_i64_tok(&mut it, "heating_cents", trimmed)?,
+            social_sec_bps: parse_i64_tok(&mut it, "social_sec_bps", trimmed)?,
+            kiz_max_per_child_cents: parse_i64_tok(&mut it, "kiz_max_per_child_cents", trimmed)?,
+            parent_housing_share_bps: parse_i64_tok(&mut it, "parent_housing_share_bps", trimmed)?,
+            pays_kv: parse_bool_01(next_batch_tok(&mut it, "pays_kv", trimmed)?)?,
+            pays_rv: parse_bool_01(next_batch_tok(&mut it, "pays_rv", trimmed)?)?,
+            wogg_21_3_abuse_penumbra: parse_i64_tok(
+                &mut it,
+                "wogg_21_3_abuse_penumbra",
+                trimmed,
+            )?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = evaluate_household_2026(input);
+        writeln!(
+            writer,
+            "TAX {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.zve_eur,
+            out.annual_est_eur,
+            out.monthly_est_cents,
+            out.monthly_social_sec_cents,
+            out.kindergeld_cents,
+            out.sgb2_freibetrag_cents,
+            out.sgb2_countable_cents,
+            out.wogg_eligible_rent_cents,
+            out.wogg_countable_cents,
+            out.wogg_low_cents,
+            out.wogg_high_cents,
+            out.wogg_cents,
+            out.kiz_cents,
+            out.sgb2_cents,
+            out.net_disposable_cents,
+            bool_to_01(out.kiz_eligible),
+            out.kiz_low_cents,
+            out.kiz_high_cents,
+            out.sgb2_low_cents,
+            out.sgb2_high_cents,
+            out.net_low_cents,
+            out.net_high_cents,
+            bool_to_01(out.kiz_eligible_low),
+            bool_to_01(out.kiz_eligible_high),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_fixtures_b1(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureB1File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.count != 0 && file.count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header count {} != actual {}",
+            file.count, total
+        ));
+    }
+    let mut passed = 0usize;
+    println!("Running {} fixtures for {}", total, file.epic);
+
+    for f in &file.fixtures {
+        let ok = match f.domain.as_str() {
+            "bgb_deadlines" => {
+                let inp: BgbInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad BGB input: {e}", f.id))?;
+                let exp: BgbOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad BGB expected: {e}", f.id))?;
+                let got: BgbOutputDto = eval_bgb_deadline(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "tax_transfer_2026" => {
+                let inp: HouseholdInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad TAX input: {e}", f.id))?;
+                let exp: HouseholdOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad TAX expected: {e}", f.id))?;
+                let got: HouseholdOutputDto = evaluate_household_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            other => {
+                eprintln!("FAIL {}: unknown domain '{other}'", f.id);
+                false
+            }
+        };
+
+        if ok {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_json() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let reader = BufReader::new(stdin.lock());
+    let mut writer = BufWriter::new(stdout.lock());
+
+    for raw_line in reader.lines() {
+        let line = raw_line.map_err(|e| format!("stdin read error: {e}"))?;
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let t0 = Instant::now();
+        let resp = match serde_json::from_str::<JsonToolRequest>(trimmed) {
+            Ok(req) => {
+                let tool_name = req.tool.clone();
+                match handle_json_request(req) {
+                    Ok(result) => json!({
+                        "tool": tool_name,
+                        "ok": true,
+                        "elapsed_ns": t0.elapsed().as_nanos() as u64,
+                        "result": result
+                    }),
+                    Err(msg) => json!({
+                        "tool": tool_name,
+                        "ok": false,
+                        "elapsed_ns": t0.elapsed().as_nanos() as u64,
+                        "error": { "message": msg }
+                    }),
+                }
+            }
+            Err(e) => json!({
+                "tool": "",
+                "ok": false,
+                "elapsed_ns": t0.elapsed().as_nanos() as u64,
+                "error": { "message": format!("invalid request JSON: {e}") }
+            }),
+        };
+        let encoded = serde_json::to_string(&resp).map_err(|e| format!("JSON write error: {e}"))?;
+        writeln!(writer, "{encoded}").map_err(|e| format!("stdout write error: {e}"))?;
+        writer.flush().map_err(|e| format!("stdout flush error: {e}"))?;
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct VerbundEntityInputDto {
+    share_bps: i64,
+    gemeiner_wert_cents: i64,
+    vw_1_to_4_non_young_cents: i64,
+    junges_vw_cents: i64,
+    finanzmittel_non_young_cents: i64,
+    junge_fm_cents: i64,
+    altersvorsorge_cents: i64,
+    altersvorsorge_schulden_cents: i64,
+    schulden_cents: i64,
+    schulden_3y_avg_cents: i64,
+}
+
+impl VerbundEntityInputDto {
+    const fn zero() -> Self {
+        Self {
+            share_bps: 0,
+            gemeiner_wert_cents: 0,
+            vw_1_to_4_non_young_cents: 0,
+            junges_vw_cents: 0,
+            finanzmittel_non_young_cents: 0,
+            junge_fm_cents: 0,
+            altersvorsorge_cents: 0,
+            altersvorsorge_schulden_cents: 0,
+            schulden_cents: 0,
+            schulden_3y_avg_cents: 0,
+        }
+    }
+}
+
+impl From<VerbundEntityInputDto> for VerbundEntityInput {
+    fn from(d: VerbundEntityInputDto) -> Self {
+        Self {
+            share_bps: d.share_bps,
+            gemeiner_wert_cents: d.gemeiner_wert_cents,
+            vw_1_to_4_non_young_cents: d.vw_1_to_4_non_young_cents,
+            junges_vw_cents: d.junges_vw_cents,
+            finanzmittel_non_young_cents: d.finanzmittel_non_young_cents,
+            junge_fm_cents: d.junge_fm_cents,
+            altersvorsorge_cents: d.altersvorsorge_cents,
+            altersvorsorge_schulden_cents: d.altersvorsorge_schulden_cents,
+            schulden_cents: d.schulden_cents,
+            schulden_3y_avg_cents: d.schulden_3y_avg_cents,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct Verbund13b9InputDto {
+    entities: Vec<VerbundEntityInputDto>,
+    intercompany_loan_cents: i64,
+    intercompany_common_share_bps: i64,
+}
+
+impl TryFrom<Verbund13b9InputDto> for Verbund13b9Input {
+    type Error = String;
+    fn try_from(d: Verbund13b9InputDto) -> Result<Self, String> {
+        if d.entities.is_empty() || d.entities.len() > 4 {
+            return Err(format!(
+                "Verbund13b9Input.entities must contain 1..=4 items, got {}",
+                d.entities.len()
+            ));
+        }
+        let z = VerbundEntityInput::from(VerbundEntityInputDto::zero());
+        let mut arr = [z; 4];
+        for (i, item) in d.entities.into_iter().enumerate() {
+            arr[i] = item.into();
+        }
+        Ok(Self {
+            entities: arr,
+            intercompany_loan_cents: d.intercompany_loan_cents,
+            intercompany_common_share_bps: d.intercompany_common_share_bps,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct Verbund13b9OutputDto {
+    gemeiner_wert_cents: i64,
+    vw_1_to_4_non_young_cents: i64,
+    junges_vw_cents: i64,
+    finanzmittel_non_young_cents: i64,
+    junge_fm_cents: i64,
+    altersvorsorge_cents: i64,
+    altersvorsorge_schulden_cents: i64,
+    schulden_cents: i64,
+    schulden_3y_avg_cents: i64,
+    eliminated_loan_cents: i64,
+}
+
+impl From<Verbund13b9Output> for Verbund13b9OutputDto {
+    fn from(o: Verbund13b9Output) -> Self {
+        Self {
+            gemeiner_wert_cents: o.gemeiner_wert_cents,
+            vw_1_to_4_non_young_cents: o.vw_1_to_4_non_young_cents,
+            junges_vw_cents: o.junges_vw_cents,
+            finanzmittel_non_young_cents: o.finanzmittel_non_young_cents,
+            junge_fm_cents: o.junge_fm_cents,
+            altersvorsorge_cents: o.altersvorsorge_cents,
+            altersvorsorge_schulden_cents: o.altersvorsorge_schulden_cents,
+            schulden_cents: o.schulden_cents,
+            schulden_3y_avg_cents: o.schulden_3y_avg_cents,
+            eliminated_loan_cents: o.eliminated_loan_cents,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct ErbStGInputDto {
+    gemeiner_wert_cents: i64,
+    vw_1_to_4_non_young_cents: i64,
+    junges_vw_cents: i64,
+    finanzmittel_non_young_cents: i64,
+    junge_fm_cents: i64,
+    altersvorsorge_cents: i64,
+    altersvorsorge_schulden_cents: i64,
+    schulden_cents: i64,
+    schulden_3y_avg_cents: i64,
+    ninety_pct_mode: i64,
+    hauptzweck_kleene: i64,
+    optionsverschonung: bool,
+    vorweg_pct_bps: i64,
+    vorweg_practice_kleene: i64,
+    use_28a_erlass: bool,
+    steuerklasse: i64,
+    personal_exemption_kind: i64,
+    non_business_net_cents: i64,
+    acquirer_existing_non_beg_cents: i64,
+    prior_10y_beg_cents: i64,
+    prior_10y_total_cents: i64,
+    prior_10y_actual_tax_cents: i64,
+    reform_scenario: i64,
+}
+
+impl From<ErbStGInputDto> for ErbStGInput {
+    fn from(d: ErbStGInputDto) -> Self {
+        Self {
+            gemeiner_wert_cents: d.gemeiner_wert_cents,
+            vw_1_to_4_non_young_cents: d.vw_1_to_4_non_young_cents,
+            junges_vw_cents: d.junges_vw_cents,
+            finanzmittel_non_young_cents: d.finanzmittel_non_young_cents,
+            junge_fm_cents: d.junge_fm_cents,
+            altersvorsorge_cents: d.altersvorsorge_cents,
+            altersvorsorge_schulden_cents: d.altersvorsorge_schulden_cents,
+            schulden_cents: d.schulden_cents,
+            schulden_3y_avg_cents: d.schulden_3y_avg_cents,
+            ninety_pct_mode: d.ninety_pct_mode,
+            hauptzweck_kleene: d.hauptzweck_kleene,
+            optionsverschonung: d.optionsverschonung,
+            vorweg_pct_bps: d.vorweg_pct_bps,
+            vorweg_practice_kleene: d.vorweg_practice_kleene,
+            use_28a_erlass: d.use_28a_erlass,
+            steuerklasse: d.steuerklasse,
+            personal_exemption_kind: d.personal_exemption_kind,
+            non_business_net_cents: d.non_business_net_cents,
+            acquirer_existing_non_beg_cents: d.acquirer_existing_non_beg_cents,
+            prior_10y_beg_cents: d.prior_10y_beg_cents,
+            prior_10y_total_cents: d.prior_10y_total_cents,
+            prior_10y_actual_tax_cents: d.prior_10y_actual_tax_cents,
+            reform_scenario: d.reform_scenario,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct ErbStGOutputDto {
+    beguenstigtes_vermoegen_cents: i64,
+    beg_after_vorweg_cents: i64,
+    harmful_vw_cents: i64,
+    verschonung_bps: i64,
+    abzugsbetrag_cents: i64,
+    taxable_beg_cents: i64,
+    taxable_erwerb_cents: i64,
+    tarif_tax_cents: i64,
+    entlastung_19a_cents: i64,
+    erlass_28a_cents: i64,
+    final_tax_cents: i64,
+    tax_low_cents: i64,
+    tax_high_cents: i64,
+    beg_low_cents: i64,
+    beg_high_cents: i64,
+    effective_tax_rate_bps: i64,
+    private_benchmark_tax_cents: i64,
+    tax_privilege_delta_cents: i64,
+    fails_90_test: bool,
+    option_20_ok: bool,
+    penumbra_active: bool,
+    art3_gg_privilege_witness: bool,
+    is_policy_scenario_model: bool,
+}
+
+impl From<ErbStGOutput> for ErbStGOutputDto {
+    fn from(o: ErbStGOutput) -> Self {
+        Self {
+            beguenstigtes_vermoegen_cents: o.beguenstigtes_vermoegen_cents,
+            beg_after_vorweg_cents: o.beg_after_vorweg_cents,
+            harmful_vw_cents: o.harmful_vw_cents,
+            verschonung_bps: o.verschonung_bps,
+            abzugsbetrag_cents: o.abzugsbetrag_cents,
+            taxable_beg_cents: o.taxable_beg_cents,
+            taxable_erwerb_cents: o.taxable_erwerb_cents,
+            tarif_tax_cents: o.tarif_tax_cents,
+            entlastung_19a_cents: o.entlastung_19a_cents,
+            erlass_28a_cents: o.erlass_28a_cents,
+            final_tax_cents: o.final_tax_cents,
+            tax_low_cents: o.tax_low_cents,
+            tax_high_cents: o.tax_high_cents,
+            beg_low_cents: o.beg_low_cents,
+            beg_high_cents: o.beg_high_cents,
+            effective_tax_rate_bps: o.effective_tax_rate_bps,
+            private_benchmark_tax_cents: o.private_benchmark_tax_cents,
+            tax_privilege_delta_cents: o.tax_privilege_delta_cents,
+            fails_90_test: o.fails_90_test,
+            option_20_ok: o.option_20_ok,
+            penumbra_active: o.penumbra_active,
+            art3_gg_privilege_witness: o.art3_gg_privilege_witness,
+            is_policy_scenario_model: o.is_policy_scenario_model,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct CliffMap2026InputDto {
+    household: HouseholdInputDto,
+    single_parent_24b: bool,
+}
+
+impl From<CliffMap2026InputDto> for CliffMap2026Input {
+    fn from(d: CliffMap2026InputDto) -> Self {
+        Self {
+            household: d.household.into(),
+            single_parent_24b: d.single_parent_24b,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct CliffMap2026OutputDto {
+    entlastung_24b_annual_cents: i64,
+    zve_eur: i64,
+    annual_est_eur: i64,
+    monthly_est_cents: i64,
+    solz_threshold_cents: i64,
+    annual_solz_cents: i64,
+    monthly_solz_cents: i64,
+    solz_in_milderungszone: bool,
+    monthly_social_sec_cents: i64,
+    kindergeld_cents: i64,
+    sgb2_freibetrag_cents: i64,
+    sgb2_countable_cents: i64,
+    wogg_eligible_rent_cents: i64,
+    wogg_countable_cents: i64,
+    wogg_low_cents: i64,
+    wogg_high_cents: i64,
+    wogg_cents: i64,
+    kiz_cents: i64,
+    sgb2_cents: i64,
+    net_disposable_cents: i64,
+    kiz_eligible: bool,
+    kiz_low_cents: i64,
+    kiz_high_cents: i64,
+    sgb2_low_cents: i64,
+    sgb2_high_cents: i64,
+    net_low_cents: i64,
+    net_high_cents: i64,
+    kiz_eligible_low: bool,
+    kiz_eligible_high: bool,
+}
+
+impl From<CliffMap2026Output> for CliffMap2026OutputDto {
+    fn from(o: CliffMap2026Output) -> Self {
+        Self {
+            entlastung_24b_annual_cents: o.entlastung_24b_annual_cents,
+            zve_eur: o.zve_eur,
+            annual_est_eur: o.annual_est_eur,
+            monthly_est_cents: o.monthly_est_cents,
+            solz_threshold_cents: o.solz_threshold_cents,
+            annual_solz_cents: o.annual_solz_cents,
+            monthly_solz_cents: o.monthly_solz_cents,
+            solz_in_milderungszone: o.solz_in_milderungszone,
+            monthly_social_sec_cents: o.monthly_social_sec_cents,
+            kindergeld_cents: o.kindergeld_cents,
+            sgb2_freibetrag_cents: o.sgb2_freibetrag_cents,
+            sgb2_countable_cents: o.sgb2_countable_cents,
+            wogg_eligible_rent_cents: o.wogg_eligible_rent_cents,
+            wogg_countable_cents: o.wogg_countable_cents,
+            wogg_low_cents: o.wogg_low_cents,
+            wogg_high_cents: o.wogg_high_cents,
+            wogg_cents: o.wogg_cents,
+            kiz_cents: o.kiz_cents,
+            sgb2_cents: o.sgb2_cents,
+            net_disposable_cents: o.net_disposable_cents,
+            kiz_eligible: o.kiz_eligible,
+            kiz_low_cents: o.kiz_low_cents,
+            kiz_high_cents: o.kiz_high_cents,
+            sgb2_low_cents: o.sgb2_low_cents,
+            sgb2_high_cents: o.sgb2_high_cents,
+            net_low_cents: o.net_low_cents,
+            net_high_cents: o.net_high_cents,
+            kiz_eligible_low: o.kiz_eligible_low,
+            kiz_eligible_high: o.kiz_eligible_high,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct ErbStGCliffScanInputDto {
+    base_input: ErbStGInputDto,
+    sweep_field: String,
+    start_cents: i64,
+    step_cents: i64,
+    steps: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct ErbStGScanPointDto {
+    param_cents: i64,
+    beguenstigtes_vermoegen_cents: i64,
+    verschonung_bps: i64,
+    final_tax_cents: i64,
+    effective_tax_rate_bps: i64,
+    fails_90_test: bool,
+    option_20_ok: bool,
+}
+
+impl From<ErbStGScanPoint> for ErbStGScanPointDto {
+    fn from(p: ErbStGScanPoint) -> Self {
+        Self {
+            param_cents: p.param_cents,
+            beguenstigtes_vermoegen_cents: p.beguenstigtes_vermoegen_cents,
+            verschonung_bps: p.verschonung_bps,
+            final_tax_cents: p.final_tax_cents,
+            effective_tax_rate_bps: p.effective_tax_rate_bps,
+            fails_90_test: p.fails_90_test,
+            option_20_ok: p.option_20_ok,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct ErbStGCliffEventDto {
+    prev_param_cents: i64,
+    param_cents: i64,
+    prev_tax_cents: i64,
+    tax_cents: i64,
+    delta_tax_cents: i64,
+    step_cents: i64,
+    marginal_rate_bps: i64,
+}
+
+impl From<ErbStGCliffEvent> for ErbStGCliffEventDto {
+    fn from(c: ErbStGCliffEvent) -> Self {
+        Self {
+            prev_param_cents: c.prev_param_cents,
+            param_cents: c.param_cents,
+            prev_tax_cents: c.prev_tax_cents,
+            tax_cents: c.tax_cents,
+            delta_tax_cents: c.delta_tax_cents,
+            step_cents: c.step_cents,
+            marginal_rate_bps: c.marginal_rate_bps,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct ErbStGCliffScanResponseDto {
+    sweep_field: String,
+    start_cents: i64,
+    step_cents: i64,
+    point_count: usize,
+    cliff_count: usize,
+    cliffs: Vec<ErbStGCliffEventDto>,
+    points: Vec<ErbStGScanPointDto>,
+}
+
+fn eval_scan_erbstg_cliff(dto: ErbStGCliffScanInputDto) -> Result<ErbStGCliffScanResponseDto, String> {
+    let field = match dto.sweep_field.as_str() {
+        "gemeiner_wert_cents" => ErbStGSweepField::GemeinerWertCents,
+        "finanzmittel_non_young_cents" => ErbStGSweepField::FinanzmittelNonYoungCents,
+        "vw_1_to_4_non_young_cents" => ErbStGSweepField::Vw1To4NonYoungCents,
+        other => return Err(format!("unsupported sweep_field '{other}'")),
+    };
+    if dto.start_cents < 0 {
+        return Err("start_cents must be >= 0".to_string());
+    }
+    if dto.step_cents < 1 {
+        return Err("step_cents must be >= 1".to_string());
+    }
+    if dto.steps < 2 || dto.steps > 1000 {
+        return Err("steps must be in 2..=1000".to_string());
+    }
+
+    let zero_pt = ErbStGScanPoint {
+        param_cents: 0,
+        beguenstigtes_vermoegen_cents: 0,
+        verschonung_bps: 0,
+        final_tax_cents: 0,
+        effective_tax_rate_bps: 0,
+        fails_90_test: false,
+        option_20_ok: false,
+    };
+    let zero_cl = ErbStGCliffEvent {
+        prev_param_cents: 0,
+        param_cents: 0,
+        prev_tax_cents: 0,
+        tax_cents: 0,
+        delta_tax_cents: 0,
+        step_cents: 0,
+        marginal_rate_bps: 0,
+    };
+    let mut pt_buf = vec![zero_pt; dto.steps];
+    let mut cl_buf = vec![zero_cl; dto.steps];
+    let (pt_n, cl_n) = scan_erbstg_cliff_2026(
+        dto.base_input.into(),
+        field,
+        dto.start_cents,
+        dto.step_cents,
+        dto.steps,
+        &mut pt_buf,
+        &mut cl_buf,
+    );
+
+    Ok(ErbStGCliffScanResponseDto {
+        sweep_field: dto.sweep_field,
+        start_cents: dto.start_cents,
+        step_cents: dto.step_cents,
+        point_count: pt_n,
+        cliff_count: cl_n,
+        cliffs: cl_buf[..cl_n].iter().copied().map(Into::into).collect(),
+        points: pt_buf[..pt_n].iter().copied().map(Into::into).collect(),
+    })
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureB2File {
+    #[serde(default)]
+    fixture_count: usize,
+    fixtures: Vec<FixtureB2>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureB2 {
+    id: String,
+    tool: String,
+    description: String,
+    input: Value,
+    expected: Value,
+}
+
+fn run_fixtures_b2(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureB2File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Banger #2", total);
+
+    for f in &file.fixtures {
+        let ok = match f.tool.as_str() {
+            "eval_erbstg_2026" => {
+                let inp: ErbStGInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad ErbStG input: {e}", f.id))?;
+                let exp: ErbStGOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad ErbStG expected: {e}", f.id))?;
+                let got: ErbStGOutputDto = eval_erbstg_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "eval_verbund_13b9" => {
+                let inp: Verbund13b9InputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad Verbund13b9 input: {e}", f.id))?;
+                let exp: Verbund13b9OutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad Verbund13b9 expected: {e}", f.id))?;
+                let core_in: Verbund13b9Input = inp.try_into()?;
+                let got: Verbund13b9OutputDto = eval_verbund_13b9(core_in).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "eval_cliffmap_2026" => {
+                let inp: CliffMap2026InputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad CliffMap2026 input: {e}", f.id))?;
+                let exp: CliffMap2026OutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad CliffMap2026 expected: {e}", f.id))?;
+                let got: CliffMap2026OutputDto = eval_cliffmap_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            other => {
+                eprintln!("FAIL {}: unknown tool '{other}'", f.id);
+                false
+            }
+        };
+
+        if ok {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_batch_b2_erbstg() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(256);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = ErbStGInput {
+            gemeiner_wert_cents: parse_i64_tok(&mut it, "gemeiner_wert_cents", trimmed)?,
+            vw_1_to_4_non_young_cents: parse_i64_tok(&mut it, "vw_1_to_4_non_young_cents", trimmed)?,
+            junges_vw_cents: parse_i64_tok(&mut it, "junges_vw_cents", trimmed)?,
+            finanzmittel_non_young_cents: parse_i64_tok(
+                &mut it,
+                "finanzmittel_non_young_cents",
+                trimmed,
+            )?,
+            junge_fm_cents: parse_i64_tok(&mut it, "junge_fm_cents", trimmed)?,
+            altersvorsorge_cents: parse_i64_tok(&mut it, "altersvorsorge_cents", trimmed)?,
+            altersvorsorge_schulden_cents: parse_i64_tok(
+                &mut it,
+                "altersvorsorge_schulden_cents",
+                trimmed,
+            )?,
+            schulden_cents: parse_i64_tok(&mut it, "schulden_cents", trimmed)?,
+            schulden_3y_avg_cents: parse_i64_tok(&mut it, "schulden_3y_avg_cents", trimmed)?,
+            ninety_pct_mode: parse_i64_tok(&mut it, "ninety_pct_mode", trimmed)?,
+            hauptzweck_kleene: parse_i64_tok(&mut it, "hauptzweck_kleene", trimmed)?,
+            optionsverschonung: parse_bool_01(next_batch_tok(
+                &mut it,
+                "optionsverschonung",
+                trimmed,
+            )?)?,
+            vorweg_pct_bps: parse_i64_tok(&mut it, "vorweg_pct_bps", trimmed)?,
+            vorweg_practice_kleene: parse_i64_tok(&mut it, "vorweg_practice_kleene", trimmed)?,
+            use_28a_erlass: parse_bool_01(next_batch_tok(&mut it, "use_28a_erlass", trimmed)?)?,
+            steuerklasse: parse_i64_tok(&mut it, "steuerklasse", trimmed)?,
+            personal_exemption_kind: parse_i64_tok(&mut it, "personal_exemption_kind", trimmed)?,
+            non_business_net_cents: parse_i64_tok(&mut it, "non_business_net_cents", trimmed)?,
+            acquirer_existing_non_beg_cents: parse_i64_tok(
+                &mut it,
+                "acquirer_existing_non_beg_cents",
+                trimmed,
+            )?,
+            prior_10y_beg_cents: parse_i64_tok(&mut it, "prior_10y_beg_cents", trimmed)?,
+            prior_10y_total_cents: parse_i64_tok(&mut it, "prior_10y_total_cents", trimmed)?,
+            prior_10y_actual_tax_cents: parse_i64_tok(
+                &mut it,
+                "prior_10y_actual_tax_cents",
+                trimmed,
+            )?,
+            reform_scenario: parse_i64_tok(&mut it, "reform_scenario", trimmed)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_erbstg_2026(input);
+        writeln!(
+            writer,
+            "ERBSTG {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.beguenstigtes_vermoegen_cents,
+            out.beg_after_vorweg_cents,
+            out.harmful_vw_cents,
+            out.verschonung_bps,
+            out.abzugsbetrag_cents,
+            out.taxable_beg_cents,
+            out.taxable_erwerb_cents,
+            out.tarif_tax_cents,
+            out.entlastung_19a_cents,
+            out.erlass_28a_cents,
+            out.final_tax_cents,
+            out.tax_low_cents,
+            out.tax_high_cents,
+            out.beg_low_cents,
+            out.beg_high_cents,
+            out.effective_tax_rate_bps,
+            out.private_benchmark_tax_cents,
+            out.tax_privilege_delta_cents,
+            bool_to_01(out.fails_90_test),
+            bool_to_01(out.option_20_ok),
+            bool_to_01(out.penumbra_active),
+            bool_to_01(out.art3_gg_privilege_witness),
+            bool_to_01(out.is_policy_scenario_model),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_batch_b2_cliffmap() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(256);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let household = HouseholdInput2026 {
+            monthly_gross_cents: parse_i64_tok(&mut it, "monthly_gross_cents", trimmed)?,
+            adults: parse_i64_tok(&mut it, "adults", trimmed)?,
+            children_0_5: parse_i64_tok(&mut it, "children_0_5", trimmed)?,
+            children_6_13: parse_i64_tok(&mut it, "children_6_13", trimmed)?,
+            children_14_17: parse_i64_tok(&mut it, "children_14_17", trimmed)?,
+            mietenstufe: parse_i64_tok(&mut it, "mietenstufe", trimmed)?,
+            actual_cold_rent_cents: parse_i64_tok(&mut it, "actual_cold_rent_cents", trimmed)?,
+            heating_cents: parse_i64_tok(&mut it, "heating_cents", trimmed)?,
+            social_sec_bps: parse_i64_tok(&mut it, "social_sec_bps", trimmed)?,
+            kiz_max_per_child_cents: parse_i64_tok(&mut it, "kiz_max_per_child_cents", trimmed)?,
+            parent_housing_share_bps: parse_i64_tok(&mut it, "parent_housing_share_bps", trimmed)?,
+            pays_kv: parse_bool_01(next_batch_tok(&mut it, "pays_kv", trimmed)?)?,
+            pays_rv: parse_bool_01(next_batch_tok(&mut it, "pays_rv", trimmed)?)?,
+            wogg_21_3_abuse_penumbra: parse_i64_tok(
+                &mut it,
+                "wogg_21_3_abuse_penumbra",
+                trimmed,
+            )?,
+        };
+        let single_parent_24b =
+            parse_bool_01(next_batch_tok(&mut it, "single_parent_24b", trimmed)?)?;
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_cliffmap_2026(CliffMap2026Input {
+            household,
+            single_parent_24b,
+        });
+        writeln!(
+            writer,
+            "CLIFFMAP {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.entlastung_24b_annual_cents,
+            out.zve_eur,
+            out.annual_est_eur,
+            out.monthly_est_cents,
+            out.solz_threshold_cents,
+            out.annual_solz_cents,
+            out.monthly_solz_cents,
+            bool_to_01(out.solz_in_milderungszone),
+            out.monthly_social_sec_cents,
+            out.kindergeld_cents,
+            out.sgb2_freibetrag_cents,
+            out.sgb2_countable_cents,
+            out.wogg_eligible_rent_cents,
+            out.wogg_countable_cents,
+            out.wogg_low_cents,
+            out.wogg_high_cents,
+            out.wogg_cents,
+            out.kiz_cents,
+            out.sgb2_cents,
+            out.net_disposable_cents,
+            bool_to_01(out.kiz_eligible),
+            out.kiz_low_cents,
+            out.kiz_high_cents,
+            out.sgb2_low_cents,
+            out.sgb2_high_cents,
+            out.net_low_cents,
+            out.net_high_cents,
+            bool_to_01(out.kiz_eligible_low),
+            bool_to_01(out.kiz_eligible_high),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn read_json_arg_or_stdin(arg: Option<&String>) -> Result<String, String> {
+    match arg.map(String::as_str) {
+        None | Some("-") => {
+            let mut buf = String::new();
+            io::Read::read_to_string(&mut io::stdin(), &mut buf)
+                .map_err(|e| format!("stdin read error: {e}"))?;
+            Ok(buf)
+        }
+        Some(s) => Ok(s.to_string()),
+    }
+}
+
+fn unwrap_input_json<T: serde::de::DeserializeOwned>(raw: &str, label: &str) -> Result<T, String> {
+    let val: Value =
+        serde_json::from_str(raw).map_err(|e| format!("invalid {label} JSON: {e}"))?;
+    let target = val.get("input").unwrap_or(&val);
+    serde_json::from_value(target.clone()).map_err(|e| format!("invalid {label}: {e}"))
+}
+
+fn run_eval_erbstg_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: ErbStGInputDto = unwrap_input_json(&raw, "ErbStGInput")?;
+    let out: ErbStGOutputDto = eval_erbstg_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_eval_verbund_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: Verbund13b9InputDto = unwrap_input_json(&raw, "Verbund13b9Input")?;
+    let core_in: Verbund13b9Input = dto.try_into()?;
+    let out: Verbund13b9OutputDto = eval_verbund_13b9(core_in).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_eval_cliffmap_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: CliffMap2026InputDto = unwrap_input_json(&raw, "CliffMap2026Input")?;
+    let out: CliffMap2026OutputDto = eval_cliffmap_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_scan_erbstg_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: ErbStGCliffScanInputDto = unwrap_input_json(&raw, "ErbStGCliffScanInput")?;
+    let resp = eval_scan_erbstg_cliff(dto)?;
+    let encoded = serde_json::to_string(&resp).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct CorpEBilanzInputDto {
+    is_ug_5a: bool,
+    stammkapital_cents: i64,
+    total_equity_cents: i64,
+    free_revenue_reserves_cents: i64,
+    retained_earnings_cents: i64,
+    net_income_cents: i64,
+    planned_dividend_cents: i64,
+    self_created_intangibles_cents: i64,
+    dtl_for_intangibles_cents: i64,
+    dta_total_cents: i64,
+    dtl_total_cents: i64,
+    plan_assets_excess_246_cents: i64,
+    dtl_for_plan_assets_cents: i64,
+    has_bgav_291: bool,
+    vollwertig_counterclaim_kleene: i64,
+    total_assets_insolvency_cents: i64,
+    total_liabilities_cents: i64,
+    subordinated_shareholder_loans_39_2_cents: i64,
+    fortfuehrungsprognose_12m_kleene: i64,
+    liquidity_gap_bps: i64,
+    liquidity_gap_days: i64,
+    drohende_zu_18: bool,
+    umwstg_22_fmv_cents: i64,
+    umwstg_22_costs_cents: i64,
+    umwstg_22_book_cents: i64,
+    umwstg_22_elapsed_years: i64,
+}
+
+impl From<CorpEBilanzInputDto> for CorpEBilanzInput {
+    fn from(d: CorpEBilanzInputDto) -> Self {
+        Self {
+            is_ug_5a: d.is_ug_5a,
+            stammkapital_cents: d.stammkapital_cents,
+            total_equity_cents: d.total_equity_cents,
+            free_revenue_reserves_cents: d.free_revenue_reserves_cents,
+            retained_earnings_cents: d.retained_earnings_cents,
+            net_income_cents: d.net_income_cents,
+            planned_dividend_cents: d.planned_dividend_cents,
+            self_created_intangibles_cents: d.self_created_intangibles_cents,
+            dtl_for_intangibles_cents: d.dtl_for_intangibles_cents,
+            dta_total_cents: d.dta_total_cents,
+            dtl_total_cents: d.dtl_total_cents,
+            plan_assets_excess_246_cents: d.plan_assets_excess_246_cents,
+            dtl_for_plan_assets_cents: d.dtl_for_plan_assets_cents,
+            has_bgav_291: d.has_bgav_291,
+            vollwertig_counterclaim_kleene: d.vollwertig_counterclaim_kleene,
+            total_assets_insolvency_cents: d.total_assets_insolvency_cents,
+            total_liabilities_cents: d.total_liabilities_cents,
+            subordinated_shareholder_loans_39_2_cents: d.subordinated_shareholder_loans_39_2_cents,
+            fortfuehrungsprognose_12m_kleene: d.fortfuehrungsprognose_12m_kleene,
+            liquidity_gap_bps: d.liquidity_gap_bps,
+            liquidity_gap_days: d.liquidity_gap_days,
+            drohende_zu_18: d.drohende_zu_18,
+            umwstg_22_fmv_cents: d.umwstg_22_fmv_cents,
+            umwstg_22_costs_cents: d.umwstg_22_costs_cents,
+            umwstg_22_book_cents: d.umwstg_22_book_cents,
+            umwstg_22_elapsed_years: d.umwstg_22_elapsed_years,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct CorpEBilanzOutputDto {
+    ug_mandatory_reserve_5a_cents: i64,
+    blocked_268_8_cents: i64,
+    available_pool_268_8_cents: i64,
+    max_dividend_268_8_cents: i64,
+    max_dividend_30_low_cents: i64,
+    max_dividend_30_high_cents: i64,
+    max_legal_dividend_low_cents: i64,
+    max_legal_dividend_high_cents: i64,
+    planned_dividend_legal_low: bool,
+    planned_dividend_legal_high: bool,
+    loss_half_capital_49_3: bool,
+    ug_meeting_5a_4: bool,
+    overindebted_balance_19: bool,
+    insolvency_17_illiquid: bool,
+    insolvency_19_low: bool,
+    insolvency_19_high: bool,
+    filing_deadline_days_min: i64,
+    filing_deadline_days_max: i64,
+    umwstg_22_einbringungsgewinn_1_cents: i64,
+    penumbra_active: bool,
+}
+
+impl From<CorpEBilanzOutput> for CorpEBilanzOutputDto {
+    fn from(o: CorpEBilanzOutput) -> Self {
+        Self {
+            ug_mandatory_reserve_5a_cents: o.ug_mandatory_reserve_5a_cents,
+            blocked_268_8_cents: o.blocked_268_8_cents,
+            available_pool_268_8_cents: o.available_pool_268_8_cents,
+            max_dividend_268_8_cents: o.max_dividend_268_8_cents,
+            max_dividend_30_low_cents: o.max_dividend_30_low_cents,
+            max_dividend_30_high_cents: o.max_dividend_30_high_cents,
+            max_legal_dividend_low_cents: o.max_legal_dividend_low_cents,
+            max_legal_dividend_high_cents: o.max_legal_dividend_high_cents,
+            planned_dividend_legal_low: o.planned_dividend_legal_low,
+            planned_dividend_legal_high: o.planned_dividend_legal_high,
+            loss_half_capital_49_3: o.loss_half_capital_49_3,
+            ug_meeting_5a_4: o.ug_meeting_5a_4,
+            overindebted_balance_19: o.overindebted_balance_19,
+            insolvency_17_illiquid: o.insolvency_17_illiquid,
+            insolvency_19_low: o.insolvency_19_low,
+            insolvency_19_high: o.insolvency_19_high,
+            filing_deadline_days_min: o.filing_deadline_days_min,
+            filing_deadline_days_max: o.filing_deadline_days_max,
+            umwstg_22_einbringungsgewinn_1_cents: o.umwstg_22_einbringungsgewinn_1_cents,
+            penumbra_active: o.penumbra_active,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct XJustizRepInputDto {
+    clause_text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct XJustizRepOutputDto {
+    status: String,
+    authority_mode: String,
+    exempt_181: String,
+    abstain_reason: String,
+    matched_rule_id: String,
+}
+
+impl From<XJustizRepOutput> for XJustizRepOutputDto {
+    fn from(o: XJustizRepOutput) -> Self {
+        Self {
+            status: o.status,
+            authority_mode: o.authority_mode,
+            exempt_181: o.exempt_181,
+            abstain_reason: o.abstain_reason,
+            matched_rule_id: o.matched_rule_id,
+        }
+    }
+}
+
+fn run_eval_ebilanz_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: CorpEBilanzInputDto = unwrap_input_json(&raw, "CorpEBilanzInput")?;
+    let out: CorpEBilanzOutputDto = eval_corp_ebilanz_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_parse_xjustiz_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: XJustizRepInputDto = unwrap_input_json(&raw, "XJustizRepInput")?;
+    let out: XJustizRepOutputDto = parse_xjustiz_rep_clause(&dto.clause_text).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_fixtures_b3(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureB2File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Banger #3", total);
+
+    for f in &file.fixtures {
+        let ok = match f.tool.as_str() {
+            "eval_corp_ebilanz_2026" => {
+                let inp: CorpEBilanzInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad CorpEBilanz input: {e}", f.id))?;
+                let exp: CorpEBilanzOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad CorpEBilanz expected: {e}", f.id))?;
+                let got: CorpEBilanzOutputDto = eval_corp_ebilanz_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "parse_xjustiz_rep_clause" => {
+                let inp: XJustizRepInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad XJustizRep input: {e}", f.id))?;
+                let exp: XJustizRepOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad XJustizRep expected: {e}", f.id))?;
+                let got: XJustizRepOutputDto = parse_xjustiz_rep_clause(&inp.clause_text).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            other => {
+                eprintln!("FAIL {}: unknown tool '{other}'", f.id);
+                false
+            }
+        };
+
+        if ok {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_batch_b3_ebilanz() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = CorpEBilanzInput {
+            is_ug_5a: parse_bool_01(next_batch_tok(&mut it, "is_ug_5a", trimmed)?)?,
+            stammkapital_cents: parse_i64_tok(&mut it, "stammkapital_cents", trimmed)?,
+            total_equity_cents: parse_i64_tok(&mut it, "total_equity_cents", trimmed)?,
+            free_revenue_reserves_cents: parse_i64_tok(
+                &mut it,
+                "free_revenue_reserves_cents",
+                trimmed,
+            )?,
+            retained_earnings_cents: parse_i64_tok(&mut it, "retained_earnings_cents", trimmed)?,
+            net_income_cents: parse_i64_tok(&mut it, "net_income_cents", trimmed)?,
+            planned_dividend_cents: parse_i64_tok(&mut it, "planned_dividend_cents", trimmed)?,
+            self_created_intangibles_cents: parse_i64_tok(
+                &mut it,
+                "self_created_intangibles_cents",
+                trimmed,
+            )?,
+            dtl_for_intangibles_cents: parse_i64_tok(
+                &mut it,
+                "dtl_for_intangibles_cents",
+                trimmed,
+            )?,
+            dta_total_cents: parse_i64_tok(&mut it, "dta_total_cents", trimmed)?,
+            dtl_total_cents: parse_i64_tok(&mut it, "dtl_total_cents", trimmed)?,
+            plan_assets_excess_246_cents: parse_i64_tok(
+                &mut it,
+                "plan_assets_excess_246_cents",
+                trimmed,
+            )?,
+            dtl_for_plan_assets_cents: parse_i64_tok(
+                &mut it,
+                "dtl_for_plan_assets_cents",
+                trimmed,
+            )?,
+            has_bgav_291: parse_bool_01(next_batch_tok(&mut it, "has_bgav_291", trimmed)?)?,
+            vollwertig_counterclaim_kleene: parse_i64_tok(
+                &mut it,
+                "vollwertig_counterclaim_kleene",
+                trimmed,
+            )?,
+            total_assets_insolvency_cents: parse_i64_tok(
+                &mut it,
+                "total_assets_insolvency_cents",
+                trimmed,
+            )?,
+            total_liabilities_cents: parse_i64_tok(&mut it, "total_liabilities_cents", trimmed)?,
+            subordinated_shareholder_loans_39_2_cents: parse_i64_tok(
+                &mut it,
+                "subordinated_shareholder_loans_39_2_cents",
+                trimmed,
+            )?,
+            fortfuehrungsprognose_12m_kleene: parse_i64_tok(
+                &mut it,
+                "fortfuehrungsprognose_12m_kleene",
+                trimmed,
+            )?,
+            liquidity_gap_bps: parse_i64_tok(&mut it, "liquidity_gap_bps", trimmed)?,
+            liquidity_gap_days: parse_i64_tok(&mut it, "liquidity_gap_days", trimmed)?,
+            drohende_zu_18: parse_bool_01(next_batch_tok(&mut it, "drohende_zu_18", trimmed)?)?,
+            umwstg_22_fmv_cents: parse_i64_tok(&mut it, "umwstg_22_fmv_cents", trimmed)?,
+            umwstg_22_costs_cents: parse_i64_tok(&mut it, "umwstg_22_costs_cents", trimmed)?,
+            umwstg_22_book_cents: parse_i64_tok(&mut it, "umwstg_22_book_cents", trimmed)?,
+            umwstg_22_elapsed_years: parse_i64_tok(&mut it, "umwstg_22_elapsed_years", trimmed)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_corp_ebilanz_2026(input);
+        writeln!(
+            writer,
+            "CORP {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.ug_mandatory_reserve_5a_cents,
+            out.blocked_268_8_cents,
+            out.available_pool_268_8_cents,
+            out.max_dividend_268_8_cents,
+            out.max_dividend_30_low_cents,
+            out.max_dividend_30_high_cents,
+            out.max_legal_dividend_low_cents,
+            out.max_legal_dividend_high_cents,
+            bool_to_01(out.planned_dividend_legal_low),
+            bool_to_01(out.planned_dividend_legal_high),
+            bool_to_01(out.loss_half_capital_49_3),
+            bool_to_01(out.ug_meeting_5a_4),
+            bool_to_01(out.overindebted_balance_19),
+            bool_to_01(out.insolvency_17_illiquid),
+            bool_to_01(out.insolvency_19_low),
+            bool_to_01(out.insolvency_19_high),
+            out.filing_deadline_days_min,
+            out.filing_deadline_days_max,
+            out.umwstg_22_einbringungsgewinn_1_cents,
+            bool_to_01(out.penumbra_active),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_batch_b3_xjustiz() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let clause = line.trim_end_matches(&['\r', '\n'][..]);
+        let out = parse_xjustiz_rep_clause(clause);
+        let abstain_reason = if out.abstain_reason.is_empty() {
+            "NONE"
+        } else {
+            out.abstain_reason.as_str()
+        };
+        let matched_rule_id = if out.matched_rule_id.is_empty() {
+            "NONE"
+        } else {
+            out.matched_rule_id.as_str()
+        };
+        writeln!(
+            writer,
+            "XJUSTIZ {}|{}|{}|{}|{}",
+            out.status, out.authority_mode, out.exempt_181, abstain_reason, matched_rule_id
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallSeriesInputDto {
+    shares: i64,
+    invested_cents: i64,
+    pref_multiple_bps: i64,
+    seniority_rank: i64,
+    pref_kind: i64,
+    cap_multiple_bps: i64,
+    anti_dilution_kind: i64,
+    issue_price_cents: i64,
+}
+
+impl From<WaterfallSeriesInputDto> for WaterfallSeriesInput {
+    fn from(d: WaterfallSeriesInputDto) -> Self {
+        Self {
+            shares: d.shares,
+            invested_cents: d.invested_cents,
+            pref_multiple_bps: d.pref_multiple_bps,
+            seniority_rank: d.seniority_rank,
+            pref_kind: d.pref_kind,
+            cap_multiple_bps: d.cap_multiple_bps,
+            anti_dilution_kind: d.anti_dilution_kind,
+            issue_price_cents: d.issue_price_cents,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallInputDto {
+    exit_proceeds_cents: i64,
+    common_shares: i64,
+    vsop_units: i64,
+    vsop_strike_cents_per_unit: i64,
+    vsop_hurdle_exit_cents: i64,
+    vsop_cliff_hurdle: bool,
+    vsop_cliff_bps: i64,
+    down_round_active: bool,
+    down_round_price_cents: i64,
+    down_round_new_money_cents: i64,
+    s0: WaterfallSeriesInputDto,
+    s1: WaterfallSeriesInputDto,
+    s2: WaterfallSeriesInputDto,
+    s3: WaterfallSeriesInputDto,
+}
+
+impl From<WaterfallInputDto> for WaterfallInput {
+    fn from(d: WaterfallInputDto) -> Self {
+        Self {
+            exit_proceeds_cents: d.exit_proceeds_cents,
+            common_shares: d.common_shares,
+            vsop_units: d.vsop_units,
+            vsop_strike_cents_per_unit: d.vsop_strike_cents_per_unit,
+            vsop_hurdle_exit_cents: d.vsop_hurdle_exit_cents,
+            vsop_cliff_hurdle: d.vsop_cliff_hurdle,
+            vsop_cliff_bps: d.vsop_cliff_bps,
+            down_round_active: d.down_round_active,
+            down_round_price_cents: d.down_round_price_cents,
+            down_round_new_money_cents: d.down_round_new_money_cents,
+            s0: d.s0.into(),
+            s1: d.s1.into(),
+            s2: d.s2.into(),
+            s3: d.s3.into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallOutputDto {
+    selected_mask: i64,
+    nash_count: i64,
+    no_pure_nash: bool,
+    common_payout_cents: i64,
+    vsop_payout_cents: i64,
+    s0_payout_cents: i64,
+    s1_payout_cents: i64,
+    s2_payout_cents: i64,
+    s3_payout_cents: i64,
+    s0_adj_shares: i64,
+    s1_adj_shares: i64,
+    s2_adj_shares: i64,
+    s3_adj_shares: i64,
+    nash_founder_min_cents: i64,
+    nash_founder_max_cents: i64,
+    total_distributed_cents: i64,
+}
+
+impl From<WaterfallOutput> for WaterfallOutputDto {
+    fn from(o: WaterfallOutput) -> Self {
+        Self {
+            selected_mask: o.selected_mask,
+            nash_count: o.nash_count,
+            no_pure_nash: o.no_pure_nash,
+            common_payout_cents: o.common_payout_cents,
+            vsop_payout_cents: o.vsop_payout_cents,
+            s0_payout_cents: o.s0_payout_cents,
+            s1_payout_cents: o.s1_payout_cents,
+            s2_payout_cents: o.s2_payout_cents,
+            s3_payout_cents: o.s3_payout_cents,
+            s0_adj_shares: o.s0_adj_shares,
+            s1_adj_shares: o.s1_adj_shares,
+            s2_adj_shares: o.s2_adj_shares,
+            s3_adj_shares: o.s3_adj_shares,
+            nash_founder_min_cents: o.nash_founder_min_cents,
+            nash_founder_max_cents: o.nash_founder_max_cents,
+            total_distributed_cents: o.total_distributed_cents,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct GmbhgGovernanceInputDto {
+    resolution_kind: i64,
+    eligible_shares_total: i64,
+    votes_yes: i64,
+    votes_no: i64,
+    votes_abstain: i64,
+    conflicted_yes_47_4: i64,
+    conflicted_no_47_4: i64,
+    conflicted_abstain_47_4: i64,
+    charter_supermajority_bps: i64,
+    affected_minority_no_53_4: i64,
+    sha_veto_triggered: bool,
+    notarized_53_3: bool,
+    treuepflicht_abuse_kleene: i64,
+}
+
+impl From<GmbhgGovernanceInputDto> for GmbhgGovernanceInput {
+    fn from(d: GmbhgGovernanceInputDto) -> Self {
+        Self {
+            resolution_kind: d.resolution_kind,
+            eligible_shares_total: d.eligible_shares_total,
+            votes_yes: d.votes_yes,
+            votes_no: d.votes_no,
+            votes_abstain: d.votes_abstain,
+            conflicted_yes_47_4: d.conflicted_yes_47_4,
+            conflicted_no_47_4: d.conflicted_no_47_4,
+            conflicted_abstain_47_4: d.conflicted_abstain_47_4,
+            charter_supermajority_bps: d.charter_supermajority_bps,
+            affected_minority_no_53_4: d.affected_minority_no_53_4,
+            sha_veto_triggered: d.sha_veto_triggered,
+            notarized_53_3: d.notarized_53_3,
+            treuepflicht_abuse_kleene: d.treuepflicht_abuse_kleene,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct GmbhgGovernanceOutputDto {
+    eligible_votes_yes: i64,
+    eligible_votes_no: i64,
+    eligible_votes_cast: i64,
+    excluded_conflicted_votes_47_4: i64,
+    yes_share_bps: i64,
+    required_bps: i64,
+    statutory_majority_met: bool,
+    unanimity_53_4_met: bool,
+    notarial_form_ok: bool,
+    resolution_passes_low: bool,
+    resolution_passes_high: bool,
+    penumbra_active: bool,
+}
+
+impl From<GmbhgGovernanceOutput> for GmbhgGovernanceOutputDto {
+    fn from(o: GmbhgGovernanceOutput) -> Self {
+        Self {
+            eligible_votes_yes: o.eligible_votes_yes,
+            eligible_votes_no: o.eligible_votes_no,
+            eligible_votes_cast: o.eligible_votes_cast,
+            excluded_conflicted_votes_47_4: o.excluded_conflicted_votes_47_4,
+            yes_share_bps: o.yes_share_bps,
+            required_bps: o.required_bps,
+            statutory_majority_met: o.statutory_majority_met,
+            unanimity_53_4_met: o.unanimity_53_4_met,
+            notarial_form_ok: o.notarial_form_ok,
+            resolution_passes_low: o.resolution_passes_low,
+            resolution_passes_high: o.resolution_passes_high,
+            penumbra_active: o.penumbra_active,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallBreakpointScanInputDto {
+    base_input: WaterfallInputDto,
+    start_exit_cents: i64,
+    end_exit_cents: i64,
+    steps: i64,
+    extra_critical_exits: Vec<i64>,
+}
+
+impl From<WaterfallBreakpointScanInputDto> for WaterfallBreakpointScanInput {
+    fn from(d: WaterfallBreakpointScanInputDto) -> Self {
+        Self {
+            base_input: d.base_input.into(),
+            start_exit_cents: d.start_exit_cents,
+            end_exit_cents: d.end_exit_cents,
+            steps: d.steps,
+            extra_critical_exits: d.extra_critical_exits,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallBreakpointPointDto {
+    exit_proceeds_cents: i64,
+    selected_mask: i64,
+    nash_count: i64,
+    common_payout_cents: i64,
+    nash_founder_min_cents: i64,
+    nash_founder_max_cents: i64,
+}
+
+impl From<WaterfallBreakpointPoint> for WaterfallBreakpointPointDto {
+    fn from(p: WaterfallBreakpointPoint) -> Self {
+        Self {
+            exit_proceeds_cents: p.exit_proceeds_cents,
+            selected_mask: p.selected_mask,
+            nash_count: p.nash_count,
+            common_payout_cents: p.common_payout_cents,
+            nash_founder_min_cents: p.nash_founder_min_cents,
+            nash_founder_max_cents: p.nash_founder_max_cents,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct WaterfallBreakpointScanOutputDto {
+    points: Vec<WaterfallBreakpointPointDto>,
+    non_monotonic_founder_detected: bool,
+    paradox_exit_lo_cents: i64,
+    paradox_exit_hi_cents: i64,
+    paradox_founder_loss_cents: i64,
+    multi_nash_detected: bool,
+}
+
+impl From<WaterfallBreakpointScanOutput> for WaterfallBreakpointScanOutputDto {
+    fn from(o: WaterfallBreakpointScanOutput) -> Self {
+        Self {
+            points: o.points.into_iter().map(Into::into).collect(),
+            non_monotonic_founder_detected: o.non_monotonic_founder_detected,
+            paradox_exit_lo_cents: o.paradox_exit_lo_cents,
+            paradox_exit_hi_cents: o.paradox_exit_hi_cents,
+            paradox_founder_loss_cents: o.paradox_founder_loss_cents,
+            multi_nash_detected: o.multi_nash_detected,
+        }
+    }
+}
+
+fn run_eval_waterfall_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: WaterfallInputDto = unwrap_input_json(&raw, "WaterfallInput")?;
+    let out: WaterfallOutputDto = eval_waterfall_nash_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_eval_gmbhg_gov_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: GmbhgGovernanceInputDto = unwrap_input_json(&raw, "GmbhgGovernanceInput")?;
+    let out: GmbhgGovernanceOutputDto = eval_gmbhg_governance_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_scan_waterfall_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_stdin(arg)?;
+    let dto: WaterfallBreakpointScanInputDto =
+        unwrap_input_json(&raw, "WaterfallBreakpointScanInput")?;
+    let out: WaterfallBreakpointScanOutputDto = scan_waterfall_breakpoints_2026(dto.into()).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_fixtures_b4(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureB2File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Banger #4", total);
+
+    for f in &file.fixtures {
+        let ok = match f.tool.as_str() {
+            "eval_waterfall_nash_2026" => {
+                let inp: WaterfallInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad WaterfallInput: {e}", f.id))?;
+                let exp: WaterfallOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad WaterfallOutput expected: {e}", f.id))?;
+                let got: WaterfallOutputDto = eval_waterfall_nash_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "eval_gmbhg_governance_2026" => {
+                let inp: GmbhgGovernanceInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad GmbhgGovernanceInput: {e}", f.id))?;
+                let exp: GmbhgGovernanceOutputDto = serde_json::from_value(f.expected.clone())
+                    .map_err(|e| format!("FAIL {}: bad GmbhgGovernanceOutput expected: {e}", f.id))?;
+                let got: GmbhgGovernanceOutputDto = eval_gmbhg_governance_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            "scan_waterfall_breakpoints_2026" => {
+                let inp: WaterfallBreakpointScanInputDto = serde_json::from_value(f.input.clone())
+                    .map_err(|e| format!("FAIL {}: bad WaterfallBreakpointScanInput: {e}", f.id))?;
+                let exp: WaterfallBreakpointScanOutputDto =
+                    serde_json::from_value(f.expected.clone()).map_err(|e| {
+                        format!("FAIL {}: bad WaterfallBreakpointScanOutput expected: {e}", f.id)
+                    })?;
+                let got: WaterfallBreakpointScanOutputDto =
+                    scan_waterfall_breakpoints_2026(inp.into()).into();
+                if got == exp {
+                    true
+                } else {
+                    eprintln!(
+                        "FAIL {} ({}): mismatch\n  expected: {:?}\n  got:      {:?}",
+                        f.id, f.description, exp, got
+                    );
+                    false
+                }
+            }
+            other => {
+                eprintln!("FAIL {}: unknown tool '{other}'", f.id);
+                false
+            }
+        };
+
+        if ok {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn parse_series_tokens(
+    it: &mut std::str::SplitAsciiWhitespace<'_>,
+    label: &str,
+    trimmed: &str,
+) -> Result<WaterfallSeriesInput, String> {
+    Ok(WaterfallSeriesInput {
+        shares: parse_i64_tok(it, &format!("{label}_shares"), trimmed)?,
+        invested_cents: parse_i64_tok(it, &format!("{label}_invested_cents"), trimmed)?,
+        pref_multiple_bps: parse_i64_tok(it, &format!("{label}_pref_multiple_bps"), trimmed)?,
+        seniority_rank: parse_i64_tok(it, &format!("{label}_seniority_rank"), trimmed)?,
+        pref_kind: parse_i64_tok(it, &format!("{label}_pref_kind"), trimmed)?,
+        cap_multiple_bps: parse_i64_tok(it, &format!("{label}_cap_multiple_bps"), trimmed)?,
+        anti_dilution_kind: parse_i64_tok(it, &format!("{label}_anti_dilution_kind"), trimmed)?,
+        issue_price_cents: parse_i64_tok(it, &format!("{label}_issue_price_cents"), trimmed)?,
+    })
+}
+
+fn run_batch_b4_waterfall() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = WaterfallInput {
+            exit_proceeds_cents: parse_i64_tok(&mut it, "exit_proceeds_cents", trimmed)?,
+            common_shares: parse_i64_tok(&mut it, "common_shares", trimmed)?,
+            vsop_units: parse_i64_tok(&mut it, "vsop_units", trimmed)?,
+            vsop_strike_cents_per_unit: parse_i64_tok(
+                &mut it,
+                "vsop_strike_cents_per_unit",
+                trimmed,
+            )?,
+            vsop_hurdle_exit_cents: parse_i64_tok(&mut it, "vsop_hurdle_exit_cents", trimmed)?,
+            vsop_cliff_hurdle: parse_bool_01(next_batch_tok(
+                &mut it,
+                "vsop_cliff_hurdle",
+                trimmed,
+            )?)?,
+            vsop_cliff_bps: parse_i64_tok(&mut it, "vsop_cliff_bps", trimmed)?,
+            down_round_active: parse_bool_01(next_batch_tok(
+                &mut it,
+                "down_round_active",
+                trimmed,
+            )?)?,
+            down_round_price_cents: parse_i64_tok(&mut it, "down_round_price_cents", trimmed)?,
+            down_round_new_money_cents: parse_i64_tok(
+                &mut it,
+                "down_round_new_money_cents",
+                trimmed,
+            )?,
+            s0: parse_series_tokens(&mut it, "s0", trimmed)?,
+            s1: parse_series_tokens(&mut it, "s1", trimmed)?,
+            s2: parse_series_tokens(&mut it, "s2", trimmed)?,
+            s3: parse_series_tokens(&mut it, "s3", trimmed)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_waterfall_nash_2026(input);
+        writeln!(
+            writer,
+            "WF {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.selected_mask,
+            out.nash_count,
+            bool_to_01(out.no_pure_nash),
+            out.common_payout_cents,
+            out.vsop_payout_cents,
+            out.s0_payout_cents,
+            out.s1_payout_cents,
+            out.s2_payout_cents,
+            out.s3_payout_cents,
+            out.s0_adj_shares,
+            out.s1_adj_shares,
+            out.s2_adj_shares,
+            out.s3_adj_shares,
+            out.nash_founder_min_cents,
+            out.nash_founder_max_cents,
+            out.total_distributed_cents,
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_batch_b4_gov() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(256);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = GmbhgGovernanceInput {
+            resolution_kind: parse_i64_tok(&mut it, "resolution_kind", trimmed)?,
+            eligible_shares_total: parse_i64_tok(&mut it, "eligible_shares_total", trimmed)?,
+            votes_yes: parse_i64_tok(&mut it, "votes_yes", trimmed)?,
+            votes_no: parse_i64_tok(&mut it, "votes_no", trimmed)?,
+            votes_abstain: parse_i64_tok(&mut it, "votes_abstain", trimmed)?,
+            conflicted_yes_47_4: parse_i64_tok(&mut it, "conflicted_yes_47_4", trimmed)?,
+            conflicted_no_47_4: parse_i64_tok(&mut it, "conflicted_no_47_4", trimmed)?,
+            conflicted_abstain_47_4: parse_i64_tok(&mut it, "conflicted_abstain_47_4", trimmed)?,
+            charter_supermajority_bps: parse_i64_tok(
+                &mut it,
+                "charter_supermajority_bps",
+                trimmed,
+            )?,
+            affected_minority_no_53_4: parse_i64_tok(
+                &mut it,
+                "affected_minority_no_53_4",
+                trimmed,
+            )?,
+            sha_veto_triggered: parse_bool_01(next_batch_tok(
+                &mut it,
+                "sha_veto_triggered",
+                trimmed,
+            )?)?,
+            notarized_53_3: parse_bool_01(next_batch_tok(&mut it, "notarized_53_3", trimmed)?)?,
+            treuepflicht_abuse_kleene: parse_i64_tok(
+                &mut it,
+                "treuepflicht_abuse_kleene",
+                trimmed,
+            )?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+        let out = eval_gmbhg_governance_2026(input);
+        writeln!(
+            writer,
+            "GOV {} {} {} {} {} {} {} {} {} {} {} {}",
+            out.eligible_votes_yes,
+            out.eligible_votes_no,
+            out.eligible_votes_cast,
+            out.excluded_conflicted_votes_47_4,
+            out.yes_share_bps,
+            out.required_bps,
+            bool_to_01(out.statutory_majority_met),
+            bool_to_01(out.unanimity_53_4_met),
+            bool_to_01(out.notarial_form_ok),
+            bool_to_01(out.resolution_passes_low),
+            bool_to_01(out.resolution_passes_high),
+            bool_to_01(out.penumbra_active),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn default_valid_to_ymd() -> i64 {
+    99_991_231
+}
+
+fn default_as_of_ymd() -> i64 {
+    20_261_209
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct NormRuleDto {
+    rule_id: i64,
+    modality: i64,
+    target_action: i64,
+    priority_rank: i64,
+    defeats: Vec<i64>,
+    is_contested_bridge: bool,
+    premise_kind: i64,
+    premise_env_id: i64,
+    #[serde(default)]
+    beneficiary: i64,
+    #[serde(default)]
+    premise_burden: i64,
+    #[serde(default)]
+    rule_layer: i64,
+    #[serde(default)]
+    valid_from_ymd: i64,
+    #[serde(default = "default_valid_to_ymd")]
+    valid_to_ymd: i64,
+}
+
+impl From<NormRuleDto> for NormRule {
+    fn from(d: NormRuleDto) -> Self {
+        Self {
+            rule_id: d.rule_id,
+            modality: d.modality,
+            target_action: d.target_action,
+            priority_rank: d.priority_rank,
+            defeats: d.defeats,
+            is_contested_bridge: d.is_contested_bridge,
+            premise_kind: d.premise_kind,
+            premise_env_id: d.premise_env_id,
+            beneficiary: BurdenBearer::from_i64(d.beneficiary),
+            premise_burden: BurdenBearer::from_i64(d.premise_burden),
+            rule_layer: RuleLayer::from_i64(d.rule_layer),
+            valid_from_ymd: d.valid_from_ymd,
+            valid_to_ymd: d.valid_to_ymd,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct DeonticQueryInputDto {
+    rules: Vec<NormRuleDto>,
+    do_action: i64,
+    omit_action: i64,
+    contested_dim_k: i64,
+    #[serde(default)]
+    epistemic_mode: i64,
+    #[serde(default = "default_as_of_ymd")]
+    as_of_ymd: i64,
+    #[serde(default = "default_true")]
+    enable_layer_b: bool,
+    #[serde(default = "default_true")]
+    enable_layer_c: bool,
+}
+
+impl From<DeonticQueryInputDto> for DeonticQueryInput {
+    fn from(d: DeonticQueryInputDto) -> Self {
+        Self {
+            rules: d.rules.into_iter().map(Into::into).collect(),
+            do_action: d.do_action,
+            omit_action: d.omit_action,
+            contested_dim_k: d.contested_dim_k,
+            epistemic_mode: EpistemicMode::from_i64(d.epistemic_mode),
+            as_of_ymd: d.as_of_ymd,
+            enable_layer_b: d.enable_layer_b,
+            enable_layer_c: d.enable_layer_c,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct DeonticActionStatusDto {
+    strict_obligated: bool,
+    possible_obligated: bool,
+    strict_permitted: bool,
+    possible_permitted: bool,
+    strict_forbidden: bool,
+    possible_forbidden: bool,
+    strict_liability: bool,
+    possible_liability: bool,
+    normative_deadlock_strict: bool,
+    normative_deadlock_possible: bool,
+}
+
+impl From<DeonticActionStatus> for DeonticActionStatusDto {
+    fn from(s: DeonticActionStatus) -> Self {
+        Self {
+            strict_obligated: s.strict_obligated,
+            possible_obligated: s.possible_obligated,
+            strict_permitted: s.strict_permitted,
+            possible_permitted: s.possible_permitted,
+            strict_forbidden: s.strict_forbidden,
+            possible_forbidden: s.possible_forbidden,
+            strict_liability: s.strict_liability,
+            possible_liability: s.possible_liability,
+            normative_deadlock_strict: s.normative_deadlock_strict,
+            normative_deadlock_possible: s.normative_deadlock_possible,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct DeonticQueryOutputDto {
+    rule_outcomes: Vec<i64>,
+    do_status: DeonticActionStatusDto,
+    omit_status: DeonticActionStatusDto,
+    double_bind_strict: bool,
+    double_bind_possible: bool,
+    total_corners_count: i64,
+    safe_corners_do_count: i64,
+    universally_safe_do: bool,
+}
+
+impl From<DeonticQueryOutput> for DeonticQueryOutputDto {
+    fn from(o: DeonticQueryOutput) -> Self {
+        Self {
+            rule_outcomes: o.rule_outcomes,
+            do_status: o.do_status.into(),
+            omit_status: o.omit_status.into(),
+            double_bind_strict: o.double_bind_strict,
+            double_bind_possible: o.double_bind_possible,
+            total_corners_count: o.total_corners_count,
+            safe_corners_do_count: o.safe_corners_do_count,
+            universally_safe_do: o.universally_safe_do,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PrecedentCaseDto {
+    case_id: i64,
+    pro_mask: i64,
+    con_mask: i64,
+    verdict: i64,
+}
+
+impl From<PrecedentCaseDto> for PrecedentCase {
+    fn from(d: PrecedentCaseDto) -> Self {
+        Self {
+            case_id: d.case_id,
+            pro_mask: d.pro_mask,
+            con_mask: d.con_mask,
+            verdict: d.verdict,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct HortyQueryInputDto {
+    cases: Vec<PrecedentCaseDto>,
+    query_pro_mask: i64,
+    query_con_mask: i64,
+}
+
+impl From<HortyQueryInputDto> for HortyQueryInput {
+    fn from(d: HortyQueryInputDto) -> Self {
+        Self {
+            cases: d.cases.into_iter().map(Into::into).collect(),
+            query_pro_mask: d.query_pro_mask,
+            query_con_mask: d.query_con_mask,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct HortyQueryOutputDto {
+    classification: i64,
+    supporting_safe_count: i64,
+    supporting_liable_count: i64,
+    delta_reachable: bool,
+    delta_best_case_id: i64,
+    delta_add_pro_mask: i64,
+    delta_rem_con_mask: i64,
+    delta_cost: i64,
+}
+
+impl From<HortyQueryOutput> for HortyQueryOutputDto {
+    fn from(o: HortyQueryOutput) -> Self {
+        Self {
+            classification: o.classification,
+            supporting_safe_count: o.supporting_safe_count,
+            supporting_liable_count: o.supporting_liable_count,
+            delta_reachable: o.delta_reachable,
+            delta_best_case_id: o.delta_best_case_id,
+            delta_add_pro_mask: o.delta_add_pro_mask,
+            delta_rem_con_mask: o.delta_rem_con_mask,
+            delta_cost: o.delta_cost,
+        }
+    }
+}
+
+fn read_json_arg_or_path_or_stdin(arg: Option<&String>) -> Result<String, String> {
+    match arg.map(String::as_str) {
+        None | Some("-") => {
+            let mut buf = String::new();
+            io::Read::read_to_string(&mut io::stdin(), &mut buf)
+                .map_err(|e| format!("stdin read error: {e}"))?;
+            Ok(buf)
+        }
+        Some(s) => {
+            let trimmed = s.trim_start();
+            if trimmed.starts_with('{') || trimmed.starts_with('[') {
+                Ok(s.to_string())
+            } else {
+                fs::read_to_string(s).map_err(|e| format!("failed to read '{s}': {e}"))
+            }
+        }
+    }
+}
+
+fn run_eval_deontic_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_path_or_stdin(arg)?;
+    let dto: DeonticQueryInputDto = unwrap_input_json(&raw, "DeonticQueryInput")?;
+    let core_in: DeonticQueryInput = dto.into();
+    let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_eval_horty_json(arg: Option<&String>) -> Result<(), String> {
+    let raw = read_json_arg_or_path_or_stdin(arg)?;
+    let dto: HortyQueryInputDto = unwrap_input_json(&raw, "HortyQueryInput")?;
+    let core_in: HortyQueryInput = dto.into();
+    let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
+    let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
+    println!("{encoded}");
+    Ok(())
+}
+
+fn run_batch_core_deontic() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let do_action = parse_i64_tok(&mut it, "do_action", trimmed)?;
+        let omit_action = parse_i64_tok(&mut it, "omit_action", trimmed)?;
+        let contested_dim_k = parse_i64_tok(&mut it, "contested_dim_k", trimmed)?;
+        let epistemic_mode_raw = parse_i64_tok(&mut it, "epistemic_mode", trimmed)?;
+        let as_of_ymd = parse_i64_tok(&mut it, "as_of_ymd", trimmed)?;
+        let enable_layer_b =
+            parse_bool_01(next_batch_tok(&mut it, "enable_layer_b", trimmed)?)?;
+        let enable_layer_c =
+            parse_bool_01(next_batch_tok(&mut it, "enable_layer_c", trimmed)?)?;
+        let n_rules_i64 = parse_i64_tok(&mut it, "N", trimmed)?;
+        if n_rules_i64 < 0 {
+            return Err(format!("negative rule count N={n_rules_i64} in line: {trimmed}"));
+        }
+        let n_rules = n_rules_i64 as usize;
+        let mut rules = Vec::with_capacity(n_rules);
+        for _ in 0..n_rules {
+            let rule_id = parse_i64_tok(&mut it, "rule_id", trimmed)?;
+            let modality = parse_i64_tok(&mut it, "modality", trimmed)?;
+            let target_action = parse_i64_tok(&mut it, "target_action", trimmed)?;
+            let priority_rank = parse_i64_tok(&mut it, "priority_rank", trimmed)?;
+            let is_contested_bridge =
+                parse_bool_01(next_batch_tok(&mut it, "is_contested_bridge", trimmed)?)?;
+            let premise_kind = parse_i64_tok(&mut it, "premise_kind", trimmed)?;
+            let premise_env_id = parse_i64_tok(&mut it, "premise_env_id", trimmed)?;
+            let beneficiary_raw = parse_i64_tok(&mut it, "beneficiary", trimmed)?;
+            let premise_burden_raw = parse_i64_tok(&mut it, "premise_burden", trimmed)?;
+            let rule_layer_raw = parse_i64_tok(&mut it, "rule_layer", trimmed)?;
+            let valid_from_ymd = parse_i64_tok(&mut it, "valid_from_ymd", trimmed)?;
+            let valid_to_ymd = parse_i64_tok(&mut it, "valid_to_ymd", trimmed)?;
+            let d_cnt_i64 = parse_i64_tok(&mut it, "D", trimmed)?;
+            if d_cnt_i64 < 0 {
+                return Err(format!("negative defeats count D={d_cnt_i64} in line: {trimmed}"));
+            }
+            let d_cnt = d_cnt_i64 as usize;
+            let mut defeats = Vec::with_capacity(d_cnt);
+            for _ in 0..d_cnt {
+                defeats.push(parse_i64_tok(&mut it, "defeat_id", trimmed)?);
+            }
+            rules.push(NormRule {
+                rule_id,
+                modality,
+                target_action,
+                priority_rank,
+                defeats,
+                is_contested_bridge,
+                premise_kind,
+                premise_env_id,
+                beneficiary: BurdenBearer::from_i64(beneficiary_raw),
+                premise_burden: BurdenBearer::from_i64(premise_burden_raw),
+                rule_layer: RuleLayer::from_i64(rule_layer_raw),
+                valid_from_ymd,
+                valid_to_ymd,
+            });
+        }
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let out = eval_deontic_query(&DeonticQueryInput {
+            rules,
+            do_action,
+            omit_action,
+            contested_dim_k,
+            epistemic_mode: EpistemicMode::from_i64(epistemic_mode_raw),
+            as_of_ymd,
+            enable_layer_b,
+            enable_layer_c,
+        });
+        write!(writer, "{}", out.rule_outcomes.len())
+            .map_err(|e| format!("stdout write error: {e}"))?;
+        for outcome in &out.rule_outcomes {
+            write!(writer, " {outcome}").map_err(|e| format!("stdout write error: {e}"))?;
+        }
+        writeln!(
+            writer,
+            " {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            bool_to_01(out.do_status.strict_obligated),
+            bool_to_01(out.do_status.possible_obligated),
+            bool_to_01(out.do_status.strict_permitted),
+            bool_to_01(out.do_status.possible_permitted),
+            bool_to_01(out.do_status.strict_forbidden),
+            bool_to_01(out.do_status.possible_forbidden),
+            bool_to_01(out.do_status.strict_liability),
+            bool_to_01(out.do_status.possible_liability),
+            bool_to_01(out.do_status.normative_deadlock_strict),
+            bool_to_01(out.do_status.normative_deadlock_possible),
+            bool_to_01(out.omit_status.strict_obligated),
+            bool_to_01(out.omit_status.possible_obligated),
+            bool_to_01(out.omit_status.strict_permitted),
+            bool_to_01(out.omit_status.possible_permitted),
+            bool_to_01(out.omit_status.strict_forbidden),
+            bool_to_01(out.omit_status.possible_forbidden),
+            bool_to_01(out.omit_status.strict_liability),
+            bool_to_01(out.omit_status.possible_liability),
+            bool_to_01(out.omit_status.normative_deadlock_strict),
+            bool_to_01(out.omit_status.normative_deadlock_possible),
+            bool_to_01(out.double_bind_strict),
+            bool_to_01(out.double_bind_possible),
+            out.total_corners_count,
+            out.safe_corners_do_count,
+            bool_to_01(out.universally_safe_do),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_batch_core_horty() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let query_pro_mask = parse_i64_tok(&mut it, "query_pro_mask", trimmed)?;
+        let query_con_mask = parse_i64_tok(&mut it, "query_con_mask", trimmed)?;
+        let m_cases_i64 = parse_i64_tok(&mut it, "M", trimmed)?;
+        if m_cases_i64 < 0 {
+            return Err(format!("negative case count M={m_cases_i64} in line: {trimmed}"));
+        }
+        let m_cases = m_cases_i64 as usize;
+        let mut cases = Vec::with_capacity(m_cases);
+        for _ in 0..m_cases {
+            let case_id = parse_i64_tok(&mut it, "case_id", trimmed)?;
+            let pro_mask = parse_i64_tok(&mut it, "pro_mask", trimmed)?;
+            let con_mask = parse_i64_tok(&mut it, "con_mask", trimmed)?;
+            let verdict = parse_i64_tok(&mut it, "verdict", trimmed)?;
+            cases.push(PrecedentCase {
+                case_id,
+                pro_mask,
+                con_mask,
+                verdict,
+            });
+        }
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let out = eval_horty_query(&HortyQueryInput {
+            cases,
+            query_pro_mask,
+            query_con_mask,
+        });
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {}",
+            out.classification,
+            out.supporting_safe_count,
+            out.supporting_liable_count,
+            bool_to_01(out.delta_reachable),
+            out.delta_best_case_id,
+            out.delta_add_pro_mask,
+            out.delta_rem_con_mask,
+            out.delta_cost,
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct DirectorInsolvencyInputDto {
+    due_obligations_cents: i64,
+    liquid_assets_3w_cents: i64,
+    liquidity_gap_duration_days: i64,
+    assets_cents: i64,
+    liabilities_cents: i64,
+    subordinated_loans_19_2_cents: i64,
+    fortfuehrungsprognose_positive: bool,
+    share_capital_cents: i64,
+    equity_cents: i64,
+    upstream_payment_cents: i64,
+    upstream_adequate_consideration: bool,
+    charter_authorizes_upstream: bool,
+    trigger_year: i64,
+    trigger_month: i64,
+    trigger_day: i64,
+    days_since_insolvency: i64,
+    holiday_mask: i64,
+    petition_filed: bool,
+    provisional_admin_appointed: bool,
+    provisional_admin_consent: bool,
+    restructuring_measures_viable: bool,
+    restructuring_plan_certified: bool,
+    sv_contribution_due_cents: i64,
+    sv_due_date_contested: bool,
+    tax_claim_due_cents: i64,
+    self_disclosure_266a6_filed: bool,
+    insolvency_opened_or_non_fault_rejection: bool,
+    as_of_ymd: i64,
+    epistemic_mode: i64,
+    enable_layer_b: bool,
+    enable_layer_c: bool,
+    sorgfalt_epistemic: i64,
+    disclosure_266a6_epistemic: i64,
+    upstream_consideration_epistemic: i64,
+    creditor_deferral_epistemic: i64,
+}
+
+impl From<DirectorInsolvencyInputDto> for DirectorInsolvencyInput {
+    fn from(d: DirectorInsolvencyInputDto) -> Self {
+        Self {
+            due_obligations_cents: d.due_obligations_cents,
+            liquid_assets_3w_cents: d.liquid_assets_3w_cents,
+            liquidity_gap_duration_days: d.liquidity_gap_duration_days,
+            assets_cents: d.assets_cents,
+            liabilities_cents: d.liabilities_cents,
+            subordinated_loans_19_2_cents: d.subordinated_loans_19_2_cents,
+            fortfuehrungsprognose_positive: d.fortfuehrungsprognose_positive,
+            share_capital_cents: d.share_capital_cents,
+            equity_cents: d.equity_cents,
+            upstream_payment_cents: d.upstream_payment_cents,
+            upstream_adequate_consideration: d.upstream_adequate_consideration,
+            charter_authorizes_upstream: d.charter_authorizes_upstream,
+            trigger_year: d.trigger_year,
+            trigger_month: d.trigger_month,
+            trigger_day: d.trigger_day,
+            days_since_insolvency: d.days_since_insolvency,
+            holiday_mask: d.holiday_mask,
+            petition_filed: d.petition_filed,
+            provisional_admin_appointed: d.provisional_admin_appointed,
+            provisional_admin_consent: d.provisional_admin_consent,
+            restructuring_measures_viable: d.restructuring_measures_viable,
+            restructuring_plan_certified: d.restructuring_plan_certified,
+            sv_contribution_due_cents: d.sv_contribution_due_cents,
+            sv_due_date_contested: d.sv_due_date_contested,
+            tax_claim_due_cents: d.tax_claim_due_cents,
+            self_disclosure_266a6_filed: d.self_disclosure_266a6_filed,
+            insolvency_opened_or_non_fault_rejection: d.insolvency_opened_or_non_fault_rejection,
+            as_of_ymd: d.as_of_ymd,
+            epistemic_mode: d.epistemic_mode,
+            enable_layer_b: d.enable_layer_b,
+            enable_layer_c: d.enable_layer_c,
+            sorgfalt_epistemic: d.sorgfalt_epistemic,
+            disclosure_266a6_epistemic: d.disclosure_266a6_epistemic,
+            upstream_consideration_epistemic: d.upstream_consideration_epistemic,
+            creditor_deferral_epistemic: d.creditor_deferral_epistemic,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct DirectorInsolvencyOutputDto {
+    liquidity_gap_cents: i64,
+    liquidity_gap_bps: i64,
+    gap_ge_10pct: bool,
+    liquidity_margin_cents: i64,
+    illiquid_17: bool,
+    over_indebted_19: bool,
+    insolvency_occurred: bool,
+    hgb_268_3_uncovered_deficit: bool,
+    gmbhg_49_3_half_capital_loss: bool,
+    gmbhg_30_stammkapital_breach: bool,
+    stammkapital_margin_cents: i64,
+    half_capital_margin_cents: i64,
+    base_limit_days: i64,
+    raw_deadline_ymd: i64,
+    shifted_deadline_ymd: i64,
+    bgb193_shift_days: i64,
+    filing_margin_days_strict: i64,
+    filing_margin_days_shifted: i64,
+    pre_saninsfog_regime: bool,
+    charter_clause_defeated_by_statute: bool,
+    ctd_266a6_active: bool,
+    safe_corners_sv_count: i64,
+    double_bind_corners_count: i64,
+    tax_shield_corners_count: i64,
+    upstream_liable_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    sv_double_bind_strict: bool,
+    sv_double_bind_possible: bool,
+    deontic_sv_strict_double_bind: bool,
+    deontic_sv_possible_double_bind: bool,
+    deontic_tax_shielded_strict: bool,
+    deontic_upstream_forbidden_strict: bool,
+    horty_illiquidity_cls: i64,
+    horty_sorgfalt_cls: i64,
+    horty_sorgfalt_delta_cost: i64,
+    horty_criminal_cls: i64,
+    missing_evidence_mask: i64,
+    missing_evidence_count: i64,
+}
+
+impl From<DirectorInsolvencyOutput> for DirectorInsolvencyOutputDto {
+    fn from(o: DirectorInsolvencyOutput) -> Self {
+        Self {
+            liquidity_gap_cents: o.liquidity_gap_cents,
+            liquidity_gap_bps: o.liquidity_gap_bps,
+            gap_ge_10pct: o.gap_ge_10pct,
+            liquidity_margin_cents: o.liquidity_margin_cents,
+            illiquid_17: o.illiquid_17,
+            over_indebted_19: o.over_indebted_19,
+            insolvency_occurred: o.insolvency_occurred,
+            hgb_268_3_uncovered_deficit: o.hgb_268_3_uncovered_deficit,
+            gmbhg_49_3_half_capital_loss: o.gmbhg_49_3_half_capital_loss,
+            gmbhg_30_stammkapital_breach: o.gmbhg_30_stammkapital_breach,
+            stammkapital_margin_cents: o.stammkapital_margin_cents,
+            half_capital_margin_cents: o.half_capital_margin_cents,
+            base_limit_days: o.base_limit_days,
+            raw_deadline_ymd: o.raw_deadline_ymd,
+            shifted_deadline_ymd: o.shifted_deadline_ymd,
+            bgb193_shift_days: o.bgb193_shift_days,
+            filing_margin_days_strict: o.filing_margin_days_strict,
+            filing_margin_days_shifted: o.filing_margin_days_shifted,
+            pre_saninsfog_regime: o.pre_saninsfog_regime,
+            charter_clause_defeated_by_statute: o.charter_clause_defeated_by_statute,
+            ctd_266a6_active: o.ctd_266a6_active,
+            safe_corners_sv_count: o.safe_corners_sv_count,
+            double_bind_corners_count: o.double_bind_corners_count,
+            tax_shield_corners_count: o.tax_shield_corners_count,
+            upstream_liable_corners_count: o.upstream_liable_corners_count,
+            universally_safe_all_32_corners: o.universally_safe_all_32_corners,
+            sv_double_bind_strict: o.sv_double_bind_strict,
+            sv_double_bind_possible: o.sv_double_bind_possible,
+            deontic_sv_strict_double_bind: o.deontic_sv_strict_double_bind,
+            deontic_sv_possible_double_bind: o.deontic_sv_possible_double_bind,
+            deontic_tax_shielded_strict: o.deontic_tax_shielded_strict,
+            deontic_upstream_forbidden_strict: o.deontic_upstream_forbidden_strict,
+            horty_illiquidity_cls: o.horty_illiquidity_cls,
+            horty_sorgfalt_cls: o.horty_sorgfalt_cls,
+            horty_sorgfalt_delta_cost: o.horty_sorgfalt_delta_cost,
+            horty_criminal_cls: o.horty_criminal_cls,
+            missing_evidence_mask: o.missing_evidence_mask,
+            missing_evidence_count: o.missing_evidence_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct SurvivalPlanOutputDto {
+    found: bool,
+    action_mask: i64,
+    total_cost_cents: i64,
+    safe_corners_before: i64,
+    safe_corners_after: i64,
+    double_bind_corners_after: i64,
+    universally_safe_after: bool,
+}
+
+impl From<SurvivalPlanOutput> for SurvivalPlanOutputDto {
+    fn from(o: SurvivalPlanOutput) -> Self {
+        Self {
+            found: o.found,
+            action_mask: o.action_mask,
+            total_cost_cents: o.total_cost_cents,
+            safe_corners_before: o.safe_corners_before,
+            safe_corners_after: o.safe_corners_after,
+            double_bind_corners_after: o.double_bind_corners_after,
+            universally_safe_after: o.universally_safe_after,
+        }
+    }
+}
+
+const fn default_c1_max_day() -> i64 {
+    45
+}
+const fn default_c1_day_step() -> i64 {
+    3
+}
+const fn default_c1_max_gap_bps() -> i64 {
+    2000
+}
+const fn default_c1_bps_step() -> i64 {
+    100
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridRequestDto {
+    base_input: DirectorInsolvencyInputDto,
+    #[serde(default = "default_c1_max_day")]
+    max_day: i64,
+    #[serde(default = "default_c1_day_step")]
+    day_step: i64,
+    #[serde(default = "default_c1_max_gap_bps")]
+    max_gap_bps: i64,
+    #[serde(default = "default_c1_bps_step")]
+    bps_step: i64,
+}
+
+impl From<PhaseGridRequestDto> for PhaseGridRequest {
+    fn from(d: PhaseGridRequestDto) -> Self {
+        Self {
+            base_input: d.base_input.into(),
+            max_day: d.max_day,
+            day_step: d.day_step,
+            max_gap_bps: d.max_gap_bps,
+            bps_step: d.bps_step,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridCellDto {
+    days_since_insolvency: i64,
+    gap_bps: i64,
+    illiquid_17: bool,
+    insolvency_occurred: bool,
+    safe_corners_sv_count: i64,
+    double_bind_corners_count: i64,
+    tax_shield_corners_count: i64,
+    upstream_liable_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    sv_double_bind_strict: bool,
+    sv_double_bind_possible: bool,
+    deontic_sv_strict_double_bind: bool,
+    deontic_sv_possible_double_bind: bool,
+    horty_sorgfalt_cls: i64,
+}
+
+impl From<PhaseGridCell> for PhaseGridCellDto {
+    fn from(c: PhaseGridCell) -> Self {
+        Self {
+            days_since_insolvency: c.days_since_insolvency,
+            gap_bps: c.gap_bps,
+            illiquid_17: c.illiquid_17,
+            insolvency_occurred: c.insolvency_occurred,
+            safe_corners_sv_count: c.safe_corners_sv_count,
+            double_bind_corners_count: c.double_bind_corners_count,
+            tax_shield_corners_count: c.tax_shield_corners_count,
+            upstream_liable_corners_count: c.upstream_liable_corners_count,
+            universally_safe_all_32_corners: c.universally_safe_all_32_corners,
+            sv_double_bind_strict: c.sv_double_bind_strict,
+            sv_double_bind_possible: c.sv_double_bind_possible,
+            deontic_sv_strict_double_bind: c.deontic_sv_strict_double_bind,
+            deontic_sv_possible_double_bind: c.deontic_sv_possible_double_bind,
+            horty_sorgfalt_cls: c.horty_sorgfalt_cls,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridResultDto {
+    day_values: Vec<i64>,
+    bps_values: Vec<i64>,
+    cells: Vec<PhaseGridCellDto>,
+    total_cells: i64,
+    universally_safe_cells: i64,
+    strict_double_bind_cells: i64,
+    possible_double_bind_cells: i64,
+    cliff_10pct_bps: i64,
+    cliff_deadline_days: i64,
+}
+
+impl From<PhaseGridResult> for PhaseGridResultDto {
+    fn from(r: PhaseGridResult) -> Self {
+        Self {
+            day_values: r.day_values,
+            bps_values: r.bps_values,
+            cells: r.cells.into_iter().map(Into::into).collect(),
+            total_cells: r.total_cells,
+            universally_safe_cells: r.universally_safe_cells,
+            strict_double_bind_cells: r.strict_double_bind_cells,
+            possible_double_bind_cells: r.possible_double_bind_cells,
+            cliff_10pct_bps: r.cliff_10pct_bps,
+            cliff_deadline_days: r.cliff_deadline_days,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC1Entry {
+    id: String,
+    description: String,
+    input: DirectorInsolvencyInputDto,
+    expected_eval: DirectorInsolvencyOutputDto,
+    expected_synth: SurvivalPlanOutputDto,
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC1File {
+    #[serde(default)]
+    fixture_count: usize,
+    fixtures: Vec<FixtureC1Entry>,
+}
+
+fn run_fixtures_c1(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureC1File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Cluster #1 Phase 3", total);
+
+    for f in &file.fixtures {
+        let inp: DirectorInsolvencyInput = f.input.into();
+        let got_eval: DirectorInsolvencyOutputDto = eval_director_insolvency_2026(inp).into();
+        let got_synth: SurvivalPlanOutputDto = synthesize_survival_plan_c1(inp).into();
+
+        if got_eval == f.expected_eval && got_synth == f.expected_synth {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        } else {
+            if got_eval != f.expected_eval {
+                eprintln!(
+                    "FAIL {} ({}): eval mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_eval, got_eval
+                );
+            }
+            if got_synth != f.expected_synth {
+                eprintln!(
+                    "FAIL {} ({}): synth mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_synth, got_synth
+                );
+            }
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_batch_c1_eval() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = DirectorInsolvencyInput {
+            due_obligations_cents: parse_i64_tok(&mut it, "due_obligations_cents", trimmed)?,
+            liquid_assets_3w_cents: parse_i64_tok(&mut it, "liquid_assets_3w_cents", trimmed)?,
+            liquidity_gap_duration_days: parse_i64_tok(
+                &mut it,
+                "liquidity_gap_duration_days",
+                trimmed,
+            )?,
+            assets_cents: parse_i64_tok(&mut it, "assets_cents", trimmed)?,
+            liabilities_cents: parse_i64_tok(&mut it, "liabilities_cents", trimmed)?,
+            subordinated_loans_19_2_cents: parse_i64_tok(
+                &mut it,
+                "subordinated_loans_19_2_cents",
+                trimmed,
+            )?,
+            fortfuehrungsprognose_positive: parse_bool_01(next_batch_tok(
+                &mut it,
+                "fortfuehrungsprognose_positive",
+                trimmed,
+            )?)?,
+            share_capital_cents: parse_i64_tok(&mut it, "share_capital_cents", trimmed)?,
+            equity_cents: parse_i64_tok(&mut it, "equity_cents", trimmed)?,
+            upstream_payment_cents: parse_i64_tok(&mut it, "upstream_payment_cents", trimmed)?,
+            upstream_adequate_consideration: parse_bool_01(next_batch_tok(
+                &mut it,
+                "upstream_adequate_consideration",
+                trimmed,
+            )?)?,
+            charter_authorizes_upstream: parse_bool_01(next_batch_tok(
+                &mut it,
+                "charter_authorizes_upstream",
+                trimmed,
+            )?)?,
+            trigger_year: parse_i64_tok(&mut it, "trigger_year", trimmed)?,
+            trigger_month: parse_i64_tok(&mut it, "trigger_month", trimmed)?,
+            trigger_day: parse_i64_tok(&mut it, "trigger_day", trimmed)?,
+            days_since_insolvency: parse_i64_tok(&mut it, "days_since_insolvency", trimmed)?,
+            holiday_mask: parse_i64_tok(&mut it, "holiday_mask", trimmed)?,
+            petition_filed: parse_bool_01(next_batch_tok(&mut it, "petition_filed", trimmed)?)?,
+            provisional_admin_appointed: parse_bool_01(next_batch_tok(
+                &mut it,
+                "provisional_admin_appointed",
+                trimmed,
+            )?)?,
+            provisional_admin_consent: parse_bool_01(next_batch_tok(
+                &mut it,
+                "provisional_admin_consent",
+                trimmed,
+            )?)?,
+            restructuring_measures_viable: parse_bool_01(next_batch_tok(
+                &mut it,
+                "restructuring_measures_viable",
+                trimmed,
+            )?)?,
+            restructuring_plan_certified: parse_bool_01(next_batch_tok(
+                &mut it,
+                "restructuring_plan_certified",
+                trimmed,
+            )?)?,
+            sv_contribution_due_cents: parse_i64_tok(
+                &mut it,
+                "sv_contribution_due_cents",
+                trimmed,
+            )?,
+            sv_due_date_contested: parse_bool_01(next_batch_tok(
+                &mut it,
+                "sv_due_date_contested",
+                trimmed,
+            )?)?,
+            tax_claim_due_cents: parse_i64_tok(&mut it, "tax_claim_due_cents", trimmed)?,
+            self_disclosure_266a6_filed: parse_bool_01(next_batch_tok(
+                &mut it,
+                "self_disclosure_266a6_filed",
+                trimmed,
+            )?)?,
+            insolvency_opened_or_non_fault_rejection: parse_bool_01(next_batch_tok(
+                &mut it,
+                "insolvency_opened_or_non_fault_rejection",
+                trimmed,
+            )?)?,
+            as_of_ymd: parse_i64_tok(&mut it, "as_of_ymd", trimmed)?,
+            epistemic_mode: parse_i64_tok(&mut it, "epistemic_mode", trimmed)?,
+            enable_layer_b: parse_bool_01(next_batch_tok(&mut it, "enable_layer_b", trimmed)?)?,
+            enable_layer_c: parse_bool_01(next_batch_tok(&mut it, "enable_layer_c", trimmed)?)?,
+            sorgfalt_epistemic: parse_i64_tok(&mut it, "sorgfalt_epistemic", trimmed)?,
+            disclosure_266a6_epistemic: parse_i64_tok(
+                &mut it,
+                "disclosure_266a6_epistemic",
+                trimmed,
+            )?,
+            upstream_consideration_epistemic: parse_i64_tok(
+                &mut it,
+                "upstream_consideration_epistemic",
+                trimmed,
+            )?,
+            creditor_deferral_epistemic: parse_i64_tok(
+                &mut it,
+                "creditor_deferral_epistemic",
+                trimmed,
+            )?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let eval = eval_director_insolvency_2026(input);
+        let synth = synthesize_survival_plan_c1(input);
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            eval.liquidity_gap_cents,
+            eval.liquidity_gap_bps,
+            bool_to_01(eval.gap_ge_10pct),
+            eval.liquidity_margin_cents,
+            bool_to_01(eval.illiquid_17),
+            bool_to_01(eval.over_indebted_19),
+            bool_to_01(eval.insolvency_occurred),
+            bool_to_01(eval.hgb_268_3_uncovered_deficit),
+            bool_to_01(eval.gmbhg_49_3_half_capital_loss),
+            bool_to_01(eval.gmbhg_30_stammkapital_breach),
+            eval.stammkapital_margin_cents,
+            eval.half_capital_margin_cents,
+            eval.base_limit_days,
+            eval.raw_deadline_ymd,
+            eval.shifted_deadline_ymd,
+            eval.bgb193_shift_days,
+            eval.filing_margin_days_strict,
+            eval.filing_margin_days_shifted,
+            bool_to_01(eval.pre_saninsfog_regime),
+            bool_to_01(eval.charter_clause_defeated_by_statute),
+            bool_to_01(eval.ctd_266a6_active),
+            eval.safe_corners_sv_count,
+            eval.double_bind_corners_count,
+            eval.tax_shield_corners_count,
+            eval.upstream_liable_corners_count,
+            bool_to_01(eval.universally_safe_all_32_corners),
+            bool_to_01(eval.sv_double_bind_strict),
+            bool_to_01(eval.sv_double_bind_possible),
+            bool_to_01(eval.deontic_sv_strict_double_bind),
+            bool_to_01(eval.deontic_sv_possible_double_bind),
+            bool_to_01(eval.deontic_tax_shielded_strict),
+            bool_to_01(eval.deontic_upstream_forbidden_strict),
+            eval.horty_illiquidity_cls,
+            eval.horty_sorgfalt_cls,
+            eval.horty_sorgfalt_delta_cost,
+            eval.horty_criminal_cls,
+            eval.missing_evidence_mask,
+            eval.missing_evidence_count,
+            bool_to_01(synth.found),
+            synth.action_mask,
+            synth.total_cost_cents,
+            synth.safe_corners_before,
+            synth.safe_corners_after,
+            synth.double_bind_corners_after,
+            bool_to_01(synth.universally_safe_after),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct CorporateDealInputDto {
+    transaction_value_cents: i64,
+    approval_threshold_cents: i64,
+    has_internal_approval: bool,
+    is_real_estate_deal: bool,
+    rep_kind: i64,
+    joint_co_signer_present: bool,
+    self_dealing_181_present: bool,
+    self_dealing_181_exempted: bool,
+    einheits_kg_mode: bool,
+    kommanditist_voted_approval: bool,
+    counterparty_bad_faith_epistemic: i64,
+    share_transfer_deal: bool,
+    notarial_deed_present: bool,
+    informal_earnout_side_letter: bool,
+    charter_waives_notarial_or_mandatory: bool,
+    umwg_kind: i64,
+    vote_yes_bps: i64,
+    conflicted_shares_bps: i64,
+    sonderrechte_impaired: bool,
+    sonderrechte_consented: bool,
+    anlagegesellschaft_asset_split: bool,
+    operates_business_only_transferor: bool,
+    pension_obligation_claim: bool,
+    spaltung_operating_unit_cents: i64,
+    claim_arose_year: i64,
+    claim_arose_month: i64,
+    claim_arose_day: i64,
+    knowledge_year: i64,
+    knowledge_month: i64,
+    knowledge_day: i64,
+    tolling_start_days: i64,
+    tolling_days_negotiation_203: i64,
+    neg_end_year: i64,
+    neg_end_month: i64,
+    neg_end_day: i64,
+    litigation_tolling_days_204: i64,
+    restarted_neubeginn_212: bool,
+    restarted_year: i64,
+    restarted_month: i64,
+    restarted_day: i64,
+    action_year: i64,
+    action_month: i64,
+    action_day: i64,
+    holiday_mask: i64,
+    as_of_ymd: i64,
+    epistemic_mode: i64,
+    enable_layer_b: bool,
+    enable_layer_c: bool,
+}
+
+impl From<CorporateDealInputDto> for CorporateDealInput {
+    fn from(d: CorporateDealInputDto) -> Self {
+        Self {
+            transaction_value_cents: d.transaction_value_cents,
+            approval_threshold_cents: d.approval_threshold_cents,
+            has_internal_approval: d.has_internal_approval,
+            is_real_estate_deal: d.is_real_estate_deal,
+            rep_kind: d.rep_kind,
+            joint_co_signer_present: d.joint_co_signer_present,
+            self_dealing_181_present: d.self_dealing_181_present,
+            self_dealing_181_exempted: d.self_dealing_181_exempted,
+            einheits_kg_mode: d.einheits_kg_mode,
+            kommanditist_voted_approval: d.kommanditist_voted_approval,
+            counterparty_bad_faith_epistemic: d.counterparty_bad_faith_epistemic,
+            share_transfer_deal: d.share_transfer_deal,
+            notarial_deed_present: d.notarial_deed_present,
+            informal_earnout_side_letter: d.informal_earnout_side_letter,
+            charter_waives_notarial_or_mandatory: d.charter_waives_notarial_or_mandatory,
+            umwg_kind: d.umwg_kind,
+            vote_yes_bps: d.vote_yes_bps,
+            conflicted_shares_bps: d.conflicted_shares_bps,
+            sonderrechte_impaired: d.sonderrechte_impaired,
+            sonderrechte_consented: d.sonderrechte_consented,
+            anlagegesellschaft_asset_split: d.anlagegesellschaft_asset_split,
+            operates_business_only_transferor: d.operates_business_only_transferor,
+            pension_obligation_claim: d.pension_obligation_claim,
+            spaltung_operating_unit_cents: d.spaltung_operating_unit_cents,
+            claim_arose_year: d.claim_arose_year,
+            claim_arose_month: d.claim_arose_month,
+            claim_arose_day: d.claim_arose_day,
+            knowledge_year: d.knowledge_year,
+            knowledge_month: d.knowledge_month,
+            knowledge_day: d.knowledge_day,
+            tolling_start_days: d.tolling_start_days,
+            tolling_days_negotiation_203: d.tolling_days_negotiation_203,
+            neg_end_year: d.neg_end_year,
+            neg_end_month: d.neg_end_month,
+            neg_end_day: d.neg_end_day,
+            litigation_tolling_days_204: d.litigation_tolling_days_204,
+            restarted_neubeginn_212: d.restarted_neubeginn_212,
+            restarted_year: d.restarted_year,
+            restarted_month: d.restarted_month,
+            restarted_day: d.restarted_day,
+            action_year: d.action_year,
+            action_month: d.action_month,
+            action_day: d.action_day,
+            holiday_mask: d.holiday_mask,
+            as_of_ymd: d.as_of_ymd,
+            epistemic_mode: d.epistemic_mode,
+            enable_layer_b: d.enable_layer_b,
+            enable_layer_c: d.enable_layer_c,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct CorporateDealOutputDto {
+    has_base_authority: bool,
+    prokura_49_2_real_estate_blocked: bool,
+    bgb_181_blocked: bool,
+    einheits_kg_170_blocked: bool,
+    evidenz_abuse_strict: bool,
+    external_power_valid: bool,
+    internal_duty_forbidden: bool,
+    valid_yet_forbidden_trap: bool,
+    form_defect_15_3: bool,
+    side_letter_defect_15_4_139: bool,
+    effective_vote_bps: i64,
+    effective_vote_denominator_bps: i64,
+    umwg_supermajority_failed: bool,
+    umwg_sonderrechte_failed: bool,
+    umwg_notarial_failed: bool,
+    is_rechtsgrundverweisung_125: bool,
+    is_rechtsfolgenverweisung_134_3: bool,
+    anlagegesellschaft_134_triggered: bool,
+    umwg_liability_years: i64,
+    spaltung_liability_exposure_cents: i64,
+    deal_valid_strict: bool,
+    pre_mopeg_regime: bool,
+    charter_clause_defeated_by_statute: bool,
+    prescription_base_expiry_ymd: i64,
+    prescription_expiry_ymd: i64,
+    prescription_margin_days: i64,
+    prescription_time_barred: bool,
+    ablaufhemmung_203_s2_active: bool,
+    umwg_14_raw_deadline_ymd: i64,
+    umwg_14_shifted_deadline_ymd: i64,
+    umwg_14_bgb193_shift_days: i64,
+    umwg_14_margin_days: i64,
+    umwg_14_time_barred: bool,
+    safe_corners_count: i64,
+    power_valid_corners_count: i64,
+    deal_valid_corners_count: i64,
+    spaltung_liable_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    deontic_external_power_strict: bool,
+    deontic_external_power_possible: bool,
+    deontic_internal_forbidden_strict: bool,
+    deontic_deal_invalid_strict: bool,
+    deontic_spaltung_liability_strict: bool,
+    horty_power_cls: i64,
+    horty_form_umwg_cls: i64,
+    horty_form_umwg_delta_cost: i64,
+    horty_verjaehrung_cls: i64,
+    missing_evidence_mask: i64,
+    missing_evidence_count: i64,
+}
+
+impl From<CorporateDealOutput> for CorporateDealOutputDto {
+    fn from(o: CorporateDealOutput) -> Self {
+        Self {
+            has_base_authority: o.has_base_authority,
+            prokura_49_2_real_estate_blocked: o.prokura_49_2_real_estate_blocked,
+            bgb_181_blocked: o.bgb_181_blocked,
+            einheits_kg_170_blocked: o.einheits_kg_170_blocked,
+            evidenz_abuse_strict: o.evidenz_abuse_strict,
+            external_power_valid: o.external_power_valid,
+            internal_duty_forbidden: o.internal_duty_forbidden,
+            valid_yet_forbidden_trap: o.valid_yet_forbidden_trap,
+            form_defect_15_3: o.form_defect_15_3,
+            side_letter_defect_15_4_139: o.side_letter_defect_15_4_139,
+            effective_vote_bps: o.effective_vote_bps,
+            effective_vote_denominator_bps: o.effective_vote_denominator_bps,
+            umwg_supermajority_failed: o.umwg_supermajority_failed,
+            umwg_sonderrechte_failed: o.umwg_sonderrechte_failed,
+            umwg_notarial_failed: o.umwg_notarial_failed,
+            is_rechtsgrundverweisung_125: o.is_rechtsgrundverweisung_125,
+            is_rechtsfolgenverweisung_134_3: o.is_rechtsfolgenverweisung_134_3,
+            anlagegesellschaft_134_triggered: o.anlagegesellschaft_134_triggered,
+            umwg_liability_years: o.umwg_liability_years,
+            spaltung_liability_exposure_cents: o.spaltung_liability_exposure_cents,
+            deal_valid_strict: o.deal_valid_strict,
+            pre_mopeg_regime: o.pre_mopeg_regime,
+            charter_clause_defeated_by_statute: o.charter_clause_defeated_by_statute,
+            prescription_base_expiry_ymd: o.prescription_base_expiry_ymd,
+            prescription_expiry_ymd: o.prescription_expiry_ymd,
+            prescription_margin_days: o.prescription_margin_days,
+            prescription_time_barred: o.prescription_time_barred,
+            ablaufhemmung_203_s2_active: o.ablaufhemmung_203_s2_active,
+            umwg_14_raw_deadline_ymd: o.umwg_14_raw_deadline_ymd,
+            umwg_14_shifted_deadline_ymd: o.umwg_14_shifted_deadline_ymd,
+            umwg_14_bgb193_shift_days: o.umwg_14_bgb193_shift_days,
+            umwg_14_margin_days: o.umwg_14_margin_days,
+            umwg_14_time_barred: o.umwg_14_time_barred,
+            safe_corners_count: o.safe_corners_count,
+            power_valid_corners_count: o.power_valid_corners_count,
+            deal_valid_corners_count: o.deal_valid_corners_count,
+            spaltung_liable_corners_count: o.spaltung_liable_corners_count,
+            universally_safe_all_32_corners: o.universally_safe_all_32_corners,
+            deontic_external_power_strict: o.deontic_external_power_strict,
+            deontic_external_power_possible: o.deontic_external_power_possible,
+            deontic_internal_forbidden_strict: o.deontic_internal_forbidden_strict,
+            deontic_deal_invalid_strict: o.deontic_deal_invalid_strict,
+            deontic_spaltung_liability_strict: o.deontic_spaltung_liability_strict,
+            horty_power_cls: o.horty_power_cls,
+            horty_form_umwg_cls: o.horty_form_umwg_cls,
+            horty_form_umwg_delta_cost: o.horty_form_umwg_delta_cost,
+            horty_verjaehrung_cls: o.horty_verjaehrung_cls,
+            missing_evidence_mask: o.missing_evidence_mask,
+            missing_evidence_count: o.missing_evidence_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct ClauseRewriteOutputDto {
+    found: bool,
+    action_mask: i64,
+    total_cost_cents: i64,
+    safe_corners_before: i64,
+    safe_corners_after: i64,
+    invalid_or_liable_corners_after: i64,
+    universally_safe_after: bool,
+}
+
+impl From<ClauseRewriteOutput> for ClauseRewriteOutputDto {
+    fn from(o: ClauseRewriteOutput) -> Self {
+        Self {
+            found: o.found,
+            action_mask: o.action_mask,
+            total_cost_cents: o.total_cost_cents,
+            safe_corners_before: o.safe_corners_before,
+            safe_corners_after: o.safe_corners_after,
+            invalid_or_liable_corners_after: o.invalid_or_liable_corners_after,
+            universally_safe_after: o.universally_safe_after,
+        }
+    }
+}
+
+const fn default_c2_max_day_offset() -> i64 {
+    30
+}
+const fn default_c2_day_step() -> i64 {
+    2
+}
+const fn default_c2_min_vote_bps() -> i64 {
+    5000
+}
+const fn default_c2_max_vote_bps() -> i64 {
+    10_000
+}
+const fn default_c2_bps_step() -> i64 {
+    500
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridRequestC2Dto {
+    base_input: CorporateDealInputDto,
+    #[serde(default = "default_c2_max_day_offset")]
+    max_day_offset: i64,
+    #[serde(default = "default_c2_day_step")]
+    day_step: i64,
+    #[serde(default = "default_c2_min_vote_bps")]
+    min_vote_bps: i64,
+    #[serde(default = "default_c2_max_vote_bps")]
+    max_vote_bps: i64,
+    #[serde(default = "default_c2_bps_step")]
+    bps_step: i64,
+}
+
+impl From<PhaseGridRequestC2Dto> for PhaseGridRequestC2 {
+    fn from(d: PhaseGridRequestC2Dto) -> Self {
+        Self {
+            base_input: d.base_input.into(),
+            max_day_offset: d.max_day_offset,
+            day_step: d.day_step,
+            min_vote_bps: d.min_vote_bps,
+            max_vote_bps: d.max_vote_bps,
+            bps_step: d.bps_step,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridCellC2Dto {
+    day_offset: i64,
+    action_ymd: i64,
+    vote_yes_bps: i64,
+    effective_vote_bps: i64,
+    umwg_supermajority_failed: bool,
+    deal_valid_strict: bool,
+    prescription_time_barred: bool,
+    umwg_14_time_barred: bool,
+    safe_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    deontic_deal_invalid_strict: bool,
+    horty_form_umwg_cls: i64,
+    horty_verjaehrung_cls: i64,
+}
+
+impl From<PhaseGridCellC2> for PhaseGridCellC2Dto {
+    fn from(c: PhaseGridCellC2) -> Self {
+        Self {
+            day_offset: c.day_offset,
+            action_ymd: c.action_ymd,
+            vote_yes_bps: c.vote_yes_bps,
+            effective_vote_bps: c.effective_vote_bps,
+            umwg_supermajority_failed: c.umwg_supermajority_failed,
+            deal_valid_strict: c.deal_valid_strict,
+            prescription_time_barred: c.prescription_time_barred,
+            umwg_14_time_barred: c.umwg_14_time_barred,
+            safe_corners_count: c.safe_corners_count,
+            universally_safe_all_32_corners: c.universally_safe_all_32_corners,
+            deontic_deal_invalid_strict: c.deontic_deal_invalid_strict,
+            horty_form_umwg_cls: c.horty_form_umwg_cls,
+            horty_verjaehrung_cls: c.horty_verjaehrung_cls,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridResultC2Dto {
+    day_offsets: Vec<i64>,
+    vote_bps_values: Vec<i64>,
+    cells: Vec<PhaseGridCellC2Dto>,
+    total_cells: i64,
+    universally_safe_cells: i64,
+    supermajority_failed_cells: i64,
+    time_barred_cells: i64,
+    cliff_supermajority_bps: i64,
+    cliff_umwg_14_margin_days: i64,
+    cliff_prescription_margin_days: i64,
+}
+
+impl From<PhaseGridResultC2> for PhaseGridResultC2Dto {
+    fn from(r: PhaseGridResultC2) -> Self {
+        Self {
+            day_offsets: r.day_offsets,
+            vote_bps_values: r.vote_bps_values,
+            cells: r.cells.into_iter().map(Into::into).collect(),
+            total_cells: r.total_cells,
+            universally_safe_cells: r.universally_safe_cells,
+            supermajority_failed_cells: r.supermajority_failed_cells,
+            time_barred_cells: r.time_barred_cells,
+            cliff_supermajority_bps: r.cliff_supermajority_bps,
+            cliff_umwg_14_margin_days: r.cliff_umwg_14_margin_days,
+            cliff_prescription_margin_days: r.cliff_prescription_margin_days,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC2Entry {
+    id: String,
+    description: String,
+    input: CorporateDealInputDto,
+    expected_eval: CorporateDealOutputDto,
+    expected_synth: ClauseRewriteOutputDto,
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC2File {
+    #[serde(default)]
+    fixture_count: usize,
+    fixtures: Vec<FixtureC2Entry>,
+}
+
+fn run_fixtures_c2(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureC2File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Cluster #2 Phase 3", total);
+
+    for f in &file.fixtures {
+        let inp: CorporateDealInput = f.input.into();
+        let got_eval: CorporateDealOutputDto = eval_corporate_deal_2026(inp).into();
+        let got_synth: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(inp).into();
+
+        if got_eval == f.expected_eval && got_synth == f.expected_synth {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        } else {
+            if got_eval != f.expected_eval {
+                eprintln!(
+                    "FAIL {} ({}): eval mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_eval, got_eval
+                );
+            }
+            if got_synth != f.expected_synth {
+                eprintln!(
+                    "FAIL {} ({}): synth mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_synth, got_synth
+                );
+            }
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_batch_c2_eval() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = CorporateDealInput {
+            transaction_value_cents: parse_i64_tok(&mut it, "transaction_value_cents", trimmed)?,
+            approval_threshold_cents: parse_i64_tok(&mut it, "approval_threshold_cents", trimmed)?,
+            has_internal_approval: parse_bool_01(next_batch_tok(
+                &mut it,
+                "has_internal_approval",
+                trimmed,
+            )?)?,
+            is_real_estate_deal: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_real_estate_deal",
+                trimmed,
+            )?)?,
+            rep_kind: parse_i64_tok(&mut it, "rep_kind", trimmed)?,
+            joint_co_signer_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "joint_co_signer_present",
+                trimmed,
+            )?)?,
+            self_dealing_181_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "self_dealing_181_present",
+                trimmed,
+            )?)?,
+            self_dealing_181_exempted: parse_bool_01(next_batch_tok(
+                &mut it,
+                "self_dealing_181_exempted",
+                trimmed,
+            )?)?,
+            einheits_kg_mode: parse_bool_01(next_batch_tok(&mut it, "einheits_kg_mode", trimmed)?)?,
+            kommanditist_voted_approval: parse_bool_01(next_batch_tok(
+                &mut it,
+                "kommanditist_voted_approval",
+                trimmed,
+            )?)?,
+            counterparty_bad_faith_epistemic: parse_i64_tok(
+                &mut it,
+                "counterparty_bad_faith_epistemic",
+                trimmed,
+            )?,
+            share_transfer_deal: parse_bool_01(next_batch_tok(
+                &mut it,
+                "share_transfer_deal",
+                trimmed,
+            )?)?,
+            notarial_deed_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "notarial_deed_present",
+                trimmed,
+            )?)?,
+            informal_earnout_side_letter: parse_bool_01(next_batch_tok(
+                &mut it,
+                "informal_earnout_side_letter",
+                trimmed,
+            )?)?,
+            charter_waives_notarial_or_mandatory: parse_bool_01(next_batch_tok(
+                &mut it,
+                "charter_waives_notarial_or_mandatory",
+                trimmed,
+            )?)?,
+            umwg_kind: parse_i64_tok(&mut it, "umwg_kind", trimmed)?,
+            vote_yes_bps: parse_i64_tok(&mut it, "vote_yes_bps", trimmed)?,
+            conflicted_shares_bps: parse_i64_tok(&mut it, "conflicted_shares_bps", trimmed)?,
+            sonderrechte_impaired: parse_bool_01(next_batch_tok(
+                &mut it,
+                "sonderrechte_impaired",
+                trimmed,
+            )?)?,
+            sonderrechte_consented: parse_bool_01(next_batch_tok(
+                &mut it,
+                "sonderrechte_consented",
+                trimmed,
+            )?)?,
+            anlagegesellschaft_asset_split: parse_bool_01(next_batch_tok(
+                &mut it,
+                "anlagegesellschaft_asset_split",
+                trimmed,
+            )?)?,
+            operates_business_only_transferor: parse_bool_01(next_batch_tok(
+                &mut it,
+                "operates_business_only_transferor",
+                trimmed,
+            )?)?,
+            pension_obligation_claim: parse_bool_01(next_batch_tok(
+                &mut it,
+                "pension_obligation_claim",
+                trimmed,
+            )?)?,
+            spaltung_operating_unit_cents: parse_i64_tok(
+                &mut it,
+                "spaltung_operating_unit_cents",
+                trimmed,
+            )?,
+            claim_arose_year: parse_i64_tok(&mut it, "claim_arose_year", trimmed)?,
+            claim_arose_month: parse_i64_tok(&mut it, "claim_arose_month", trimmed)?,
+            claim_arose_day: parse_i64_tok(&mut it, "claim_arose_day", trimmed)?,
+            knowledge_year: parse_i64_tok(&mut it, "knowledge_year", trimmed)?,
+            knowledge_month: parse_i64_tok(&mut it, "knowledge_month", trimmed)?,
+            knowledge_day: parse_i64_tok(&mut it, "knowledge_day", trimmed)?,
+            tolling_start_days: parse_i64_tok(&mut it, "tolling_start_days", trimmed)?,
+            tolling_days_negotiation_203: parse_i64_tok(
+                &mut it,
+                "tolling_days_negotiation_203",
+                trimmed,
+            )?,
+            neg_end_year: parse_i64_tok(&mut it, "neg_end_year", trimmed)?,
+            neg_end_month: parse_i64_tok(&mut it, "neg_end_month", trimmed)?,
+            neg_end_day: parse_i64_tok(&mut it, "neg_end_day", trimmed)?,
+            litigation_tolling_days_204: parse_i64_tok(
+                &mut it,
+                "litigation_tolling_days_204",
+                trimmed,
+            )?,
+            restarted_neubeginn_212: parse_bool_01(next_batch_tok(
+                &mut it,
+                "restarted_neubeginn_212",
+                trimmed,
+            )?)?,
+            restarted_year: parse_i64_tok(&mut it, "restarted_year", trimmed)?,
+            restarted_month: parse_i64_tok(&mut it, "restarted_month", trimmed)?,
+            restarted_day: parse_i64_tok(&mut it, "restarted_day", trimmed)?,
+            action_year: parse_i64_tok(&mut it, "action_year", trimmed)?,
+            action_month: parse_i64_tok(&mut it, "action_month", trimmed)?,
+            action_day: parse_i64_tok(&mut it, "action_day", trimmed)?,
+            holiday_mask: parse_i64_tok(&mut it, "holiday_mask", trimmed)?,
+            as_of_ymd: parse_i64_tok(&mut it, "as_of_ymd", trimmed)?,
+            epistemic_mode: parse_i64_tok(&mut it, "epistemic_mode", trimmed)?,
+            enable_layer_b: parse_bool_01(next_batch_tok(&mut it, "enable_layer_b", trimmed)?)?,
+            enable_layer_c: parse_bool_01(next_batch_tok(&mut it, "enable_layer_c", trimmed)?)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let eval = eval_corporate_deal_2026(input);
+        let synth = synthesize_clause_rewrite_c2(input);
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            bool_to_01(eval.has_base_authority),
+            bool_to_01(eval.prokura_49_2_real_estate_blocked),
+            bool_to_01(eval.bgb_181_blocked),
+            bool_to_01(eval.einheits_kg_170_blocked),
+            bool_to_01(eval.evidenz_abuse_strict),
+            bool_to_01(eval.external_power_valid),
+            bool_to_01(eval.internal_duty_forbidden),
+            bool_to_01(eval.valid_yet_forbidden_trap),
+            bool_to_01(eval.form_defect_15_3),
+            bool_to_01(eval.side_letter_defect_15_4_139),
+            eval.effective_vote_bps,
+            eval.effective_vote_denominator_bps,
+            bool_to_01(eval.umwg_supermajority_failed),
+            bool_to_01(eval.umwg_sonderrechte_failed),
+            bool_to_01(eval.umwg_notarial_failed),
+            bool_to_01(eval.is_rechtsgrundverweisung_125),
+            bool_to_01(eval.is_rechtsfolgenverweisung_134_3),
+            bool_to_01(eval.anlagegesellschaft_134_triggered),
+            eval.umwg_liability_years,
+            eval.spaltung_liability_exposure_cents,
+            bool_to_01(eval.deal_valid_strict),
+            bool_to_01(eval.pre_mopeg_regime),
+            bool_to_01(eval.charter_clause_defeated_by_statute),
+            eval.prescription_base_expiry_ymd,
+            eval.prescription_expiry_ymd,
+            eval.prescription_margin_days,
+            bool_to_01(eval.prescription_time_barred),
+            bool_to_01(eval.ablaufhemmung_203_s2_active),
+            eval.umwg_14_raw_deadline_ymd,
+            eval.umwg_14_shifted_deadline_ymd,
+            eval.umwg_14_bgb193_shift_days,
+            eval.umwg_14_margin_days,
+            bool_to_01(eval.umwg_14_time_barred),
+            eval.safe_corners_count,
+            eval.power_valid_corners_count,
+            eval.deal_valid_corners_count,
+            eval.spaltung_liable_corners_count,
+            bool_to_01(eval.universally_safe_all_32_corners),
+            bool_to_01(eval.deontic_external_power_strict),
+            bool_to_01(eval.deontic_external_power_possible),
+            bool_to_01(eval.deontic_internal_forbidden_strict),
+            bool_to_01(eval.deontic_deal_invalid_strict),
+            bool_to_01(eval.deontic_spaltung_liability_strict),
+            eval.horty_power_cls,
+            eval.horty_form_umwg_cls,
+            eval.horty_form_umwg_delta_cost,
+            eval.horty_verjaehrung_cls,
+            eval.missing_evidence_mask,
+            eval.missing_evidence_count,
+            bool_to_01(synth.found),
+            synth.action_mask,
+            synth.total_cost_cents,
+            synth.safe_corners_before,
+            synth.safe_corners_after,
+            synth.invalid_or_liable_corners_after,
+            bool_to_01(synth.universally_safe_after),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn print_usage() {
+    eprintln!(
+        "Usage:
+  normvm-cli --batch
+  normvm-cli --batch-b1-bgb
+  normvm-cli --batch-b1-tax
+  normvm-cli --batch-b2-erbstg
+  normvm-cli --batch-b2-cliffmap
+  normvm-cli --batch-b3-ebilanz
+  normvm-cli --batch-b3-xjustiz
+  normvm-cli --batch-b4-waterfall
+  normvm-cli --batch-b4-gov
+  normvm-cli --batch-core-deontic
+  normvm-cli --batch-core-horty
+  normvm-cli --batch-c1-eval
+  normvm-cli --batch-c2-eval
+  normvm-cli --json
+  normvm-cli --fixtures <path>
+  normvm-cli --fixtures-b1 <path>
+  normvm-cli --fixtures-b2 <path>
+  normvm-cli --fixtures-b3 <path>
+  normvm-cli --fixtures-b4 <path>
+  normvm-cli --fixtures-c1 <path>
+  normvm-cli --fixtures-c2 <path>
+  normvm-cli --eval-erbstg-json [<json-or-stdin>]
+  normvm-cli --eval-verbund-json [<json-or-stdin>]
+  normvm-cli --eval-cliffmap-json [<json-or-stdin>]
+  normvm-cli --scan-erbstg-json [<json-or-stdin>]
+  normvm-cli --eval-ebilanz-json [<json-or-stdin>]
+  normvm-cli --parse-xjustiz-json [<json-or-stdin>]
+  normvm-cli --eval-waterfall-json [<json-or-stdin>]
+  normvm-cli --eval-gmbhg-gov-json [<json-or-stdin>]
+  normvm-cli --scan-waterfall-json [<json-or-stdin>]
+  normvm-cli --eval-deontic-json [<json-or-path-or-stdin>]
+  normvm-cli --eval-horty-json [<json-or-path-or-stdin>]
+  normvm-cli --cure <state_json> [--max-depth <n>]"
+    );
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        print_usage();
+        process::exit(2);
+    }
+
+    match args[1].as_str() {
+        "--batch" => {
+            if let Err(e) = run_batch() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b1-bgb" => {
+            if let Err(e) = run_batch_b1_bgb() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b1-tax" => {
+            if let Err(e) = run_batch_b1_tax() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b2-erbstg" => {
+            if let Err(e) = run_batch_b2_erbstg() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b2-cliffmap" => {
+            if let Err(e) = run_batch_b2_cliffmap() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b3-ebilanz" => {
+            if let Err(e) = run_batch_b3_ebilanz() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b3-xjustiz" => {
+            if let Err(e) = run_batch_b3_xjustiz() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b4-waterfall" => {
+            if let Err(e) = run_batch_b4_waterfall() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-b4-gov" => {
+            if let Err(e) = run_batch_b4_gov() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-core-deontic" => {
+            if let Err(e) = run_batch_core_deontic() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-core-horty" => {
+            if let Err(e) = run_batch_core_horty() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-c1-eval" => {
+            if let Err(e) = run_batch_c1_eval() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-c2-eval" => {
+            if let Err(e) = run_batch_c2_eval() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--json" => {
+            if let Err(e) = run_json() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--fixtures" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-b1" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-b1 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_b1(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-b2" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-b2 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_b2(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-b3" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-b3 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_b3(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-b4" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-b4 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_b4(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-c1" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-c1 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_c1(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-c2" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-c2 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_c2(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--eval-erbstg-json" => {
+            if let Err(e) = run_eval_erbstg_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-verbund-json" => {
+            if let Err(e) = run_eval_verbund_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-cliffmap-json" => {
+            if let Err(e) = run_eval_cliffmap_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--scan-erbstg-json" => {
+            if let Err(e) = run_scan_erbstg_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-ebilanz-json" => {
+            if let Err(e) = run_eval_ebilanz_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--parse-xjustiz-json" => {
+            if let Err(e) = run_parse_xjustiz_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-waterfall-json" => {
+            if let Err(e) = run_eval_waterfall_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-gmbhg-gov-json" => {
+            if let Err(e) = run_eval_gmbhg_gov_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--scan-waterfall-json" => {
+            if let Err(e) = run_scan_waterfall_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-deontic-json" => {
+            if let Err(e) = run_eval_deontic_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--eval-horty-json" => {
+            if let Err(e) = run_eval_horty_json(args.get(2)) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--cure" => {
+            let Some(state_json) = args.get(2) else {
+                eprintln!("Error: --cure requires <state_json>");
+                process::exit(2);
+            };
+            let mut max_depth = MAX_CURE_DEPTH;
+            if args.get(3).map(String::as_str) == Some("--max-depth") {
+                let Some(d_str) = args.get(4) else {
+                    eprintln!("Error: --max-depth requires <n>");
+                    process::exit(2);
+                };
+                max_depth = d_str.parse().unwrap_or_else(|_| {
+                    eprintln!("Error: invalid max_depth '{d_str}'");
+                    process::exit(2);
+                });
+            }
+            if let Err(e) = run_cure(state_json, max_depth) {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        _ => {
+            print_usage();
+            process::exit(2);
+        }
+    }
+}

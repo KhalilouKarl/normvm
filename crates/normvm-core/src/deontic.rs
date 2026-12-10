@@ -1,0 +1,1103 @@
+use alloc::vec::Vec;
+
+pub const MAX_CONTESTED_DIM_K: i64 = 8;
+pub const DEFAULT_AS_OF_YMD: i64 = 20_261_209;
+pub const DEFAULT_VALID_FROM_YMD: i64 = 0;
+pub const DEFAULT_VALID_TO_YMD: i64 = 99_991_231;
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Modality {
+    Fact = 0,
+    Obligated = 1,
+    Permitted = 2,
+    Forbidden = 3,
+    Power = 4,
+    Liability = 5,
+}
+
+impl Modality {
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => Modality::Obligated,
+            2 => Modality::Permitted,
+            3 => Modality::Forbidden,
+            4 => Modality::Power,
+            5 => Modality::Liability,
+            _ => Modality::Fact,
+        }
+    }
+
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum BurdenBearer {
+    #[default]
+    Claimant = 0,
+    Respondent = 1,
+    CourtExOfficio = 2,
+}
+
+impl BurdenBearer {
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => BurdenBearer::Respondent,
+            2 => BurdenBearer::CourtExOfficio,
+            _ => BurdenBearer::Claimant,
+        }
+    }
+
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum EpistemicMode {
+    #[default]
+    Advisory = 0,
+    NonLiquetZPO = 1,
+}
+
+impl EpistemicMode {
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => EpistemicMode::NonLiquetZPO,
+            _ => EpistemicMode::Advisory,
+        }
+    }
+
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum RuleLayer {
+    #[default]
+    LayerALiteral = 0,
+    LayerBRichterrecht = 1,
+    LayerCContract = 2,
+}
+
+impl RuleLayer {
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => RuleLayer::LayerBRichterrecht,
+            2 => RuleLayer::LayerCContract,
+            _ => RuleLayer::LayerALiteral,
+        }
+    }
+
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EpistemicVal {
+    KnownFalse = 0,
+    MissingFact = 1,
+    Contested = 2,
+    KnownTrue = 3,
+}
+
+impl EpistemicVal {
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => EpistemicVal::MissingFact,
+            2 => EpistemicVal::Contested,
+            3 => EpistemicVal::KnownTrue,
+            _ => EpistemicVal::KnownFalse,
+        }
+    }
+
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TriggerStatus {
+    Inactive = 0,
+    Contested = 1,
+    Strict = 2,
+}
+
+impl TriggerStatus {
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RuleOutcome {
+    NotTriggered = 0,
+    Defeated = 1,
+    ContestedSurvival = 2,
+    Undefeated = 3,
+}
+
+impl RuleOutcome {
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct NormRule {
+    pub rule_id: i64,
+    pub modality: i64,
+    pub target_action: i64,
+    pub priority_rank: i64,
+    pub defeats: Vec<i64>,
+    pub is_contested_bridge: bool,
+    pub premise_kind: i64,
+    pub premise_env_id: i64,
+    pub beneficiary: BurdenBearer,
+    pub premise_burden: BurdenBearer,
+    pub rule_layer: RuleLayer,
+    pub valid_from_ymd: i64,
+    pub valid_to_ymd: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EvalContext {
+    pub mode: EpistemicMode,
+    pub as_of_ymd: i64,
+    pub enable_layer_b: bool,
+    pub enable_layer_c: bool,
+}
+
+impl Default for EvalContext {
+    fn default() -> Self {
+        Self {
+            mode: EpistemicMode::Advisory,
+            as_of_ymd: DEFAULT_AS_OF_YMD,
+            enable_layer_b: true,
+            enable_layer_c: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct DeonticActionStatus {
+    pub strict_obligated: bool,
+    pub possible_obligated: bool,
+    pub strict_permitted: bool,
+    pub possible_permitted: bool,
+    pub strict_forbidden: bool,
+    pub possible_forbidden: bool,
+    pub strict_liability: bool,
+    pub possible_liability: bool,
+    pub normative_deadlock_strict: bool,
+    pub normative_deadlock_possible: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct DeonticQueryInput {
+    pub rules: Vec<NormRule>,
+    pub do_action: i64,
+    pub omit_action: i64,
+    pub contested_dim_k: i64,
+    pub epistemic_mode: EpistemicMode,
+    pub as_of_ymd: i64,
+    pub enable_layer_b: bool,
+    pub enable_layer_c: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct DeonticQueryOutput {
+    pub rule_outcomes: Vec<i64>,
+    pub do_status: DeonticActionStatus,
+    pub omit_status: DeonticActionStatus,
+    pub double_bind_strict: bool,
+    pub double_bind_possible: bool,
+    pub total_corners_count: i64,
+    pub safe_corners_do_count: i64,
+    pub universally_safe_do: bool,
+}
+
+#[inline]
+const fn norm_nonneg(x: i64) -> i64 {
+    if x > 0 {
+        x
+    } else {
+        0
+    }
+}
+
+#[inline]
+pub const fn opposes(m1: Modality, m2: Modality) -> bool {
+    matches!(
+        (m1, m2),
+        (Modality::Obligated, Modality::Forbidden)
+            | (Modality::Forbidden, Modality::Obligated)
+            | (Modality::Permitted, Modality::Forbidden)
+            | (Modality::Forbidden, Modality::Permitted)
+    )
+}
+
+#[inline]
+pub const fn is_rule_active_in_ctx(ctx: EvalContext, r: &NormRule) -> bool {
+    if (matches!(r.rule_layer, RuleLayer::LayerBRichterrecht) && !ctx.enable_layer_b)
+        || (matches!(r.rule_layer, RuleLayer::LayerCContract) && !ctx.enable_layer_c)
+    {
+        return false;
+    }
+    let as_of = norm_nonneg(ctx.as_of_ymd);
+    let vf = norm_nonneg(r.valid_from_ymd);
+    let vt = norm_nonneg(r.valid_to_ymd);
+    as_of >= vf && as_of <= vt
+}
+
+#[inline]
+pub const fn trigger_status_of(premise_kind: i64, is_contested_bridge: bool) -> TriggerStatus {
+    match EpistemicVal::from_i64(premise_kind) {
+        EpistemicVal::KnownFalse => TriggerStatus::Inactive,
+        EpistemicVal::MissingFact | EpistemicVal::Contested => TriggerStatus::Contested,
+        EpistemicVal::KnownTrue => {
+            if is_contested_bridge {
+                TriggerStatus::Contested
+            } else {
+                TriggerStatus::Strict
+            }
+        }
+    }
+}
+
+#[inline]
+pub const fn trigger_status_in(mode: EpistemicMode, r: &NormRule) -> TriggerStatus {
+    match EpistemicVal::from_i64(r.premise_kind) {
+        EpistemicVal::KnownFalse => TriggerStatus::Inactive,
+        EpistemicVal::Contested => TriggerStatus::Contested,
+        EpistemicVal::KnownTrue => {
+            if r.is_contested_bridge {
+                TriggerStatus::Contested
+            } else {
+                TriggerStatus::Strict
+            }
+        }
+        EpistemicVal::MissingFact => {
+            if matches!(mode, EpistemicMode::NonLiquetZPO)
+                && (r.premise_burden as u8) == (r.beneficiary as u8)
+            {
+                TriggerStatus::Inactive
+            } else {
+                TriggerStatus::Contested
+            }
+        }
+    }
+}
+
+#[inline]
+pub const fn trigger_status_ctx(ctx: EvalContext, r: &NormRule) -> TriggerStatus {
+    if !is_rule_active_in_ctx(ctx, r) {
+        TriggerStatus::Inactive
+    } else {
+        trigger_status_in(ctx.mode, r)
+    }
+}
+
+#[inline]
+pub fn defeats_rule(r2: &NormRule, r1: &NormRule) -> bool {
+    let id1 = norm_nonneg(r1.rule_id);
+    let id2 = norm_nonneg(r2.rule_id);
+    if id2 == id1 {
+        return false;
+    }
+    if r2.defeats.iter().any(|&d| norm_nonneg(d) == id1) {
+        return true;
+    }
+    let act1 = norm_nonneg(r1.target_action);
+    let act2 = norm_nonneg(r2.target_action);
+    if act2 != act1 {
+        return false;
+    }
+    let m1 = Modality::from_i64(r1.modality);
+    let m2 = Modality::from_i64(r2.modality);
+    if !opposes(m2, m1) {
+        return false;
+    }
+    norm_nonneg(r2.priority_rank) > norm_nonneg(r1.priority_rank)
+}
+
+pub fn eval_rule_outcome_ctx(ctx: EvalContext, rules: &[NormRule], r1: &NormRule) -> RuleOutcome {
+    let st = trigger_status_ctx(ctx, r1);
+    if st == TriggerStatus::Inactive {
+        RuleOutcome::NotTriggered
+    } else if rules
+        .iter()
+        .any(|r2| trigger_status_ctx(ctx, r2) == TriggerStatus::Strict && defeats_rule(r2, r1))
+    {
+        RuleOutcome::Defeated
+    } else if st == TriggerStatus::Contested {
+        RuleOutcome::ContestedSurvival
+    } else if rules
+        .iter()
+        .any(|r2| trigger_status_ctx(ctx, r2) == TriggerStatus::Contested && defeats_rule(r2, r1))
+    {
+        RuleOutcome::ContestedSurvival
+    } else {
+        RuleOutcome::Undefeated
+    }
+}
+
+pub fn eval_rule_outcome_in(mode: EpistemicMode, rules: &[NormRule], r1: &NormRule) -> RuleOutcome {
+    let st = trigger_status_in(mode, r1);
+    if st == TriggerStatus::Inactive {
+        RuleOutcome::NotTriggered
+    } else if rules
+        .iter()
+        .any(|r2| trigger_status_in(mode, r2) == TriggerStatus::Strict && defeats_rule(r2, r1))
+    {
+        RuleOutcome::Defeated
+    } else if st == TriggerStatus::Contested {
+        RuleOutcome::ContestedSurvival
+    } else if rules
+        .iter()
+        .any(|r2| trigger_status_in(mode, r2) == TriggerStatus::Contested && defeats_rule(r2, r1))
+    {
+        RuleOutcome::ContestedSurvival
+    } else {
+        RuleOutcome::Undefeated
+    }
+}
+
+fn eval_outcomes_with_triggers(
+    rules: &[NormRule],
+    triggers: &[TriggerStatus],
+    out_outcomes: &mut Vec<RuleOutcome>,
+) {
+    out_outcomes.clear();
+    out_outcomes.reserve(rules.len());
+    for (i, r1) in rules.iter().enumerate() {
+        let st = triggers[i];
+        let outcome = if st == TriggerStatus::Inactive {
+            RuleOutcome::NotTriggered
+        } else if rules
+            .iter()
+            .enumerate()
+            .any(|(j, r2)| triggers[j] == TriggerStatus::Strict && defeats_rule(r2, r1))
+        {
+            RuleOutcome::Defeated
+        } else if st == TriggerStatus::Contested {
+            RuleOutcome::ContestedSurvival
+        } else if rules
+            .iter()
+            .enumerate()
+            .any(|(j, r2)| triggers[j] == TriggerStatus::Contested && defeats_rule(r2, r1))
+        {
+            RuleOutcome::ContestedSurvival
+        } else {
+            RuleOutcome::Undefeated
+        };
+        out_outcomes.push(outcome);
+    }
+}
+
+pub fn eval_deontic_action(
+    rules: &[NormRule],
+    outcomes: &[RuleOutcome],
+    action: i64,
+) -> DeonticActionStatus {
+    let act = norm_nonneg(action);
+    let mut status = DeonticActionStatus::default();
+
+    for (r, &out) in rules.iter().zip(outcomes.iter()) {
+        if norm_nonneg(r.target_action) != act {
+            continue;
+        }
+        let is_undefeated = out == RuleOutcome::Undefeated;
+        let is_possible = out == RuleOutcome::Undefeated || out == RuleOutcome::ContestedSurvival;
+        if !is_possible {
+            continue;
+        }
+        match Modality::from_i64(r.modality) {
+            Modality::Obligated => {
+                if is_undefeated {
+                    status.strict_obligated = true;
+                }
+                status.possible_obligated = true;
+            }
+            Modality::Permitted => {
+                if is_undefeated {
+                    status.strict_permitted = true;
+                }
+                status.possible_permitted = true;
+            }
+            Modality::Forbidden => {
+                if is_undefeated {
+                    status.strict_forbidden = true;
+                }
+                status.possible_forbidden = true;
+            }
+            Modality::Liability => {
+                if is_undefeated {
+                    status.strict_liability = true;
+                }
+                status.possible_liability = true;
+            }
+            Modality::Fact | Modality::Power => {}
+        }
+    }
+
+    status.normative_deadlock_strict = status.strict_obligated && status.strict_forbidden;
+    status.normative_deadlock_possible = status.possible_obligated && status.possible_forbidden;
+    status
+}
+
+pub fn eval_deontic_action_in(
+    mode: EpistemicMode,
+    rules: &[NormRule],
+    action: i64,
+) -> DeonticActionStatus {
+    let triggers: Vec<TriggerStatus> = rules.iter().map(|r| trigger_status_in(mode, r)).collect();
+    let mut outcomes = Vec::with_capacity(rules.len());
+    eval_outcomes_with_triggers(rules, &triggers, &mut outcomes);
+    eval_deontic_action(rules, &outcomes, action)
+}
+
+pub fn eval_deontic_action_ctx(
+    ctx: EvalContext,
+    rules: &[NormRule],
+    action: i64,
+) -> DeonticActionStatus {
+    let triggers: Vec<TriggerStatus> = rules.iter().map(|r| trigger_status_ctx(ctx, r)).collect();
+    let mut outcomes = Vec::with_capacity(rules.len());
+    eval_outcomes_with_triggers(rules, &triggers, &mut outcomes);
+    eval_deontic_action(rules, &outcomes, action)
+}
+
+pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
+    let k = if input.contested_dim_k <= 0 {
+        0
+    } else if input.contested_dim_k > MAX_CONTESTED_DIM_K {
+        MAX_CONTESTED_DIM_K
+    } else {
+        input.contested_dim_k
+    };
+
+    let ctx = EvalContext {
+        mode: input.epistemic_mode,
+        as_of_ymd: input.as_of_ymd,
+        enable_layer_b: input.enable_layer_b,
+        enable_layer_c: input.enable_layer_c,
+    };
+
+    let base_triggers: Vec<TriggerStatus> = input
+        .rules
+        .iter()
+        .map(|r| trigger_status_ctx(ctx, r))
+        .collect();
+    let mut base_outcomes = Vec::with_capacity(input.rules.len());
+    eval_outcomes_with_triggers(&input.rules, &base_triggers, &mut base_outcomes);
+
+    let rule_outcomes: Vec<i64> = base_outcomes.iter().map(|&o| o.to_i64()).collect();
+    let do_status = eval_deontic_action(&input.rules, &base_outcomes, input.do_action);
+    let omit_status = eval_deontic_action(&input.rules, &base_outcomes, input.omit_action);
+    let double_bind_strict = do_status.strict_liability && omit_status.strict_liability;
+    let double_bind_possible = do_status.possible_liability && omit_status.possible_liability;
+
+    let total_corners_count: i64 = 1i64 << k;
+    let mut safe_corners_do_count: i64 = 0;
+
+    let mut corner_triggers = Vec::with_capacity(input.rules.len());
+    let mut corner_outcomes = Vec::with_capacity(input.rules.len());
+
+    for mask in 0..total_corners_count {
+        corner_triggers.clear();
+        for r in &input.rules {
+            let st = if !is_rule_active_in_ctx(ctx, r) {
+                TriggerStatus::Inactive
+            } else {
+                let pk = EpistemicVal::from_i64(r.premise_kind);
+                let is_resolvable = matches!(pk, EpistemicVal::MissingFact | EpistemicVal::Contested)
+                    || (pk == EpistemicVal::KnownTrue && r.is_contested_bridge);
+                let env_id = norm_nonneg(r.premise_env_id);
+                if is_resolvable && env_id < k {
+                    let bit = (mask >> env_id) & 1;
+                    if bit == 1 {
+                        TriggerStatus::Strict
+                    } else {
+                        TriggerStatus::Inactive
+                    }
+                } else {
+                    trigger_status_ctx(ctx, r)
+                }
+            };
+            corner_triggers.push(st);
+        }
+
+        eval_outcomes_with_triggers(&input.rules, &corner_triggers, &mut corner_outcomes);
+        let corner_do = eval_deontic_action(&input.rules, &corner_outcomes, input.do_action);
+        if !corner_do.strict_liability && !corner_do.normative_deadlock_strict {
+            safe_corners_do_count += 1;
+        }
+    }
+
+    let universally_safe_do = safe_corners_do_count == total_corners_count;
+
+    DeonticQueryOutput {
+        rule_outcomes,
+        do_status,
+        omit_status,
+        double_bind_strict,
+        double_bind_possible,
+        total_corners_count,
+        safe_corners_do_count,
+        universally_safe_do,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::vec;
+
+    fn mk_rule(
+        rule_id: i64,
+        modality: Modality,
+        target_action: i64,
+        priority_rank: i64,
+        defeats: Vec<i64>,
+        is_contested_bridge: bool,
+        premise_kind: EpistemicVal,
+        premise_env_id: i64,
+    ) -> NormRule {
+        NormRule {
+            rule_id,
+            modality: modality.to_i64(),
+            target_action,
+            priority_rank,
+            defeats,
+            is_contested_bridge,
+            premise_kind: premise_kind.to_i64(),
+            premise_env_id,
+            beneficiary: BurdenBearer::Claimant,
+            premise_burden: BurdenBearer::Claimant,
+            rule_layer: RuleLayer::LayerALiteral,
+            valid_from_ymd: DEFAULT_VALID_FROM_YMD,
+            valid_to_ymd: DEFAULT_VALID_TO_YMD,
+        }
+    }
+
+    fn mk_rule_burden(
+        rule_id: i64,
+        modality: Modality,
+        target_action: i64,
+        priority_rank: i64,
+        defeats: Vec<i64>,
+        is_contested_bridge: bool,
+        premise_kind: EpistemicVal,
+        premise_env_id: i64,
+        beneficiary: BurdenBearer,
+        premise_burden: BurdenBearer,
+    ) -> NormRule {
+        NormRule {
+            rule_id,
+            modality: modality.to_i64(),
+            target_action,
+            priority_rank,
+            defeats,
+            is_contested_bridge,
+            premise_kind: premise_kind.to_i64(),
+            premise_env_id,
+            beneficiary,
+            premise_burden,
+            rule_layer: RuleLayer::LayerALiteral,
+            valid_from_ymd: DEFAULT_VALID_FROM_YMD,
+            valid_to_ymd: DEFAULT_VALID_TO_YMD,
+        }
+    }
+
+    fn mk_query(
+        rules: Vec<NormRule>,
+        do_action: i64,
+        omit_action: i64,
+        contested_dim_k: i64,
+        epistemic_mode: EpistemicMode,
+    ) -> DeonticQueryInput {
+        DeonticQueryInput {
+            rules,
+            do_action,
+            omit_action,
+            contested_dim_k,
+            epistemic_mode,
+            as_of_ymd: DEFAULT_AS_OF_YMD,
+            enable_layer_b: true,
+            enable_layer_c: true,
+        }
+    }
+
+    #[test]
+    fn test_explicit_and_priority_defeat() {
+        let r1 = mk_rule(1, Modality::Forbidden, 10, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r2 = mk_rule(2, Modality::Permitted, 10, 2, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r3 = mk_rule(3, Modality::Obligated, 20, 5, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r4 = mk_rule(4, Modality::Fact, 99, 1, vec![3], false, EpistemicVal::KnownTrue, -1);
+
+        let out = eval_deontic_query(&mk_query(
+            vec![r1, r2, r3, r4],
+            10,
+            20,
+            0,
+            EpistemicMode::Advisory,
+        ));
+
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::Defeated.to_i64(),
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::Defeated.to_i64(),
+                RuleOutcome::Undefeated.to_i64(),
+            ]
+        );
+        assert!(!out.do_status.strict_forbidden);
+        assert!(out.do_status.strict_permitted);
+        assert!(!out.omit_status.strict_obligated);
+        assert_eq!(out.total_corners_count, 1);
+        assert_eq!(out.safe_corners_do_count, 1);
+        assert!(out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_contested_defeater_yields_contested_survival() {
+        let r1 = mk_rule(1, Modality::Forbidden, 1, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r2 = mk_rule(2, Modality::Permitted, 1, 2, vec![1], true, EpistemicVal::KnownTrue, 0);
+
+        let out = eval_deontic_query(&mk_query(vec![r1, r2], 1, 2, 1, EpistemicMode::Advisory));
+
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::ContestedSurvival.to_i64(),
+                RuleOutcome::ContestedSurvival.to_i64(),
+            ]
+        );
+        assert!(!out.do_status.strict_forbidden);
+        assert!(out.do_status.possible_forbidden);
+        assert!(!out.do_status.strict_permitted);
+        assert!(out.do_status.possible_permitted);
+        assert_eq!(out.total_corners_count, 2);
+        assert_eq!(out.safe_corners_do_count, 2);
+        assert!(out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_missing_fact_and_deadlock() {
+        let r1 = mk_rule(1, Modality::Obligated, 7, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r2 = mk_rule(2, Modality::Forbidden, 7, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+        let r3 = mk_rule(3, Modality::Liability, 7, 1, vec![], false, EpistemicVal::MissingFact, 0);
+
+        let out = eval_deontic_query(&mk_query(
+            vec![r1, r2, r3],
+            7,
+            8,
+            1,
+            EpistemicMode::Advisory,
+        ));
+
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::ContestedSurvival.to_i64(),
+            ]
+        );
+        assert!(out.do_status.normative_deadlock_strict);
+        assert!(out.do_status.normative_deadlock_possible);
+        assert!(!out.do_status.strict_liability);
+        assert!(out.do_status.possible_liability);
+        assert_eq!(out.safe_corners_do_count, 0);
+        assert!(!out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_double_bind_and_corner_specialization() {
+        let r_do_liab = mk_rule(1, Modality::Liability, 1, 1, vec![], false, EpistemicVal::Contested, 0);
+        let r_shield = mk_rule(2, Modality::Fact, 1, 2, vec![1], false, EpistemicVal::Contested, 1);
+        let r_omit_liab = mk_rule(3, Modality::Liability, 2, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+
+        let out = eval_deontic_query(&mk_query(
+            vec![r_do_liab, r_shield, r_omit_liab],
+            1,
+            2,
+            2,
+            EpistemicMode::Advisory,
+        ));
+
+        assert!(!out.double_bind_strict);
+        assert!(out.double_bind_possible);
+        assert_eq!(out.total_corners_count, 4);
+        assert_eq!(out.safe_corners_do_count, 3);
+        assert!(!out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_negative_normalization_and_max_k_clamping() {
+        // premise_env_id = 99 >= k (8) stays Contested in all 256 corners.
+        let r_far_env = mk_rule(-5, Modality::Liability, -3, -1, vec![], false, EpistemicVal::MissingFact, 99);
+        let r_bad_kind = NormRule {
+            rule_id: 2,
+            modality: 99,
+            target_action: 0,
+            priority_rank: 0,
+            defeats: vec![-9],
+            is_contested_bridge: false,
+            premise_kind: 42,
+            premise_env_id: 0,
+            beneficiary: BurdenBearer::from_i64(99),
+            premise_burden: BurdenBearer::from_i64(-1),
+            rule_layer: RuleLayer::from_i64(99),
+            valid_from_ymd: -100,
+            valid_to_ymd: DEFAULT_VALID_TO_YMD,
+        };
+        let out = eval_deontic_query(&mk_query(
+            vec![r_far_env, r_bad_kind],
+            -1,
+            9,
+            12,
+            EpistemicMode::Advisory,
+        ));
+        assert_eq!(out.total_corners_count, 256);
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::ContestedSurvival.to_i64(),
+                RuleOutcome::NotTriggered.to_i64(),
+            ]
+        );
+        assert_eq!(out.safe_corners_do_count, 256);
+        assert!(out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_non_liquet_claimant_failure() {
+        let r_claim = mk_rule_burden(
+            1,
+            Modality::Liability,
+            10,
+            1,
+            vec![],
+            false,
+            EpistemicVal::MissingFact,
+            -1,
+            BurdenBearer::Claimant,
+            BurdenBearer::Claimant,
+        );
+        let out = eval_deontic_query(&mk_query(
+            vec![r_claim],
+            10,
+            20,
+            0,
+            EpistemicMode::NonLiquetZPO,
+        ));
+        assert_eq!(out.rule_outcomes, vec![RuleOutcome::NotTriggered.to_i64()]);
+        assert!(!out.do_status.strict_liability);
+        assert!(!out.do_status.possible_liability);
+        assert_eq!(out.safe_corners_do_count, 1);
+        assert!(out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_non_liquet_unproven_respondent_exception_leaves_claim_undefeated() {
+        let r_claim = mk_rule_burden(
+            1,
+            Modality::Liability,
+            10,
+            1,
+            vec![],
+            false,
+            EpistemicVal::KnownTrue,
+            -1,
+            BurdenBearer::Claimant,
+            BurdenBearer::Claimant,
+        );
+        let r_exc = mk_rule_burden(
+            2,
+            Modality::Fact,
+            10,
+            2,
+            vec![1],
+            false,
+            EpistemicVal::MissingFact,
+            -1,
+            BurdenBearer::Respondent,
+            BurdenBearer::Respondent,
+        );
+        let out = eval_deontic_query(&mk_query(
+            vec![r_claim, r_exc],
+            10,
+            20,
+            0,
+            EpistemicMode::NonLiquetZPO,
+        ));
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::NotTriggered.to_i64(),
+            ]
+        );
+        assert!(out.do_status.strict_liability);
+        assert!(out.do_status.possible_liability);
+        assert_eq!(out.safe_corners_do_count, 0);
+        assert!(!out.universally_safe_do);
+    }
+
+    #[test]
+    fn test_non_liquet_court_ex_officio_stays_contested() {
+        let r_ex_officio = mk_rule_burden(
+            1,
+            Modality::Forbidden,
+            5,
+            1,
+            vec![],
+            false,
+            EpistemicVal::MissingFact,
+            -1,
+            BurdenBearer::Claimant,
+            BurdenBearer::CourtExOfficio,
+        );
+        let out = eval_deontic_query(&mk_query(
+            vec![r_ex_officio],
+            5,
+            6,
+            0,
+            EpistemicMode::NonLiquetZPO,
+        ));
+        assert_eq!(
+            out.rule_outcomes,
+            vec![RuleOutcome::ContestedSurvival.to_i64()]
+        );
+        assert!(!out.do_status.strict_forbidden);
+        assert!(out.do_status.possible_forbidden);
+    }
+
+    #[test]
+    fn test_advisory_vs_non_liquet_divergence_and_eval_in() {
+        let r_claim = mk_rule_burden(
+            1,
+            Modality::Liability,
+            10,
+            1,
+            vec![],
+            false,
+            EpistemicVal::KnownTrue,
+            -1,
+            BurdenBearer::Claimant,
+            BurdenBearer::Claimant,
+        );
+        let r_exc = mk_rule_burden(
+            2,
+            Modality::Fact,
+            10,
+            2,
+            vec![1],
+            false,
+            EpistemicVal::MissingFact,
+            -1,
+            BurdenBearer::Respondent,
+            BurdenBearer::Respondent,
+        );
+        let rules = vec![r_claim, r_exc];
+
+        let adv_out = eval_deontic_query(&mk_query(
+            rules.clone(),
+            10,
+            20,
+            0,
+            EpistemicMode::Advisory,
+        ));
+        let zpo_out = eval_deontic_query(&mk_query(
+            rules.clone(),
+            10,
+            20,
+            0,
+            EpistemicMode::NonLiquetZPO,
+        ));
+
+        assert_eq!(
+            adv_out.rule_outcomes,
+            vec![
+                RuleOutcome::ContestedSurvival.to_i64(),
+                RuleOutcome::ContestedSurvival.to_i64(),
+            ]
+        );
+        assert_eq!(
+            zpo_out.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::NotTriggered.to_i64(),
+            ]
+        );
+        assert!(!adv_out.do_status.strict_liability);
+        assert!(zpo_out.do_status.strict_liability);
+        assert_eq!(
+            eval_rule_outcome_in(EpistemicMode::NonLiquetZPO, &rules, &rules[0]),
+            RuleOutcome::Undefeated
+        );
+        assert_eq!(
+            eval_deontic_action_in(EpistemicMode::NonLiquetZPO, &rules, 10),
+            zpo_out.do_status
+        );
+    }
+
+    #[test]
+    fn test_bitemporal_cutoff_20201231_vs_20210101() {
+        let mut r_old = mk_rule(1, Modality::Forbidden, 10, 1, vec![], false, EpistemicVal::KnownTrue, -1);
+        r_old.valid_from_ymd = 0;
+        r_old.valid_to_ymd = 20_201_231;
+
+        let mut r_new = mk_rule(2, Modality::Permitted, 10, 1, vec![], false, EpistemicVal::Contested, 0);
+        r_new.valid_from_ymd = 20_210_101;
+        r_new.valid_to_ymd = DEFAULT_VALID_TO_YMD;
+
+        let out_old = eval_deontic_query(&DeonticQueryInput {
+            rules: vec![r_old.clone(), r_new.clone()],
+            do_action: 10,
+            omit_action: 20,
+            contested_dim_k: 1,
+            epistemic_mode: EpistemicMode::Advisory,
+            as_of_ymd: 20_201_231,
+            enable_layer_b: true,
+            enable_layer_c: true,
+        });
+        assert_eq!(
+            out_old.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::NotTriggered.to_i64(),
+            ]
+        );
+        assert!(out_old.do_status.strict_forbidden);
+        assert!(!out_old.do_status.possible_permitted);
+        // r_new is gated Inactive by valid_from_ymd even across 2^k corner specialization!
+        assert_eq!(out_old.safe_corners_do_count, 2);
+
+        let out_new = eval_deontic_query(&DeonticQueryInput {
+            rules: vec![r_old, r_new],
+            do_action: 10,
+            omit_action: 20,
+            contested_dim_k: 1,
+            epistemic_mode: EpistemicMode::Advisory,
+            as_of_ymd: 20_210_101,
+            enable_layer_b: true,
+            enable_layer_c: true,
+        });
+        assert_eq!(
+            out_new.rule_outcomes,
+            vec![
+                RuleOutcome::NotTriggered.to_i64(),
+                RuleOutcome::ContestedSurvival.to_i64(),
+            ]
+        );
+        assert!(!out_new.do_status.possible_forbidden);
+        assert!(out_new.do_status.possible_permitted);
+    }
+
+    #[test]
+    fn test_layer_a_isolation_disable_layer_b() {
+        let r_lit = mk_rule(1, Modality::Obligated, 10, 5, vec![], false, EpistemicVal::KnownTrue, -1);
+        let mut r_court = mk_rule(2, Modality::Permitted, 10, 10, vec![1], false, EpistemicVal::KnownTrue, -1);
+        r_court.rule_layer = RuleLayer::LayerBRichterrecht;
+
+        let out_isolated = eval_deontic_query(&DeonticQueryInput {
+            rules: vec![r_lit.clone(), r_court.clone()],
+            do_action: 10,
+            omit_action: 20,
+            contested_dim_k: 0,
+            epistemic_mode: EpistemicMode::Advisory,
+            as_of_ymd: DEFAULT_AS_OF_YMD,
+            enable_layer_b: false,
+            enable_layer_c: true,
+        });
+        assert_eq!(
+            out_isolated.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::NotTriggered.to_i64(),
+            ]
+        );
+        assert!(out_isolated.do_status.strict_obligated);
+        assert!(!out_isolated.do_status.possible_permitted);
+
+        let out_with_b = eval_deontic_query(&DeonticQueryInput {
+            rules: vec![r_lit, r_court],
+            do_action: 10,
+            omit_action: 20,
+            contested_dim_k: 0,
+            epistemic_mode: EpistemicMode::Advisory,
+            as_of_ymd: DEFAULT_AS_OF_YMD,
+            enable_layer_b: true,
+            enable_layer_c: true,
+        });
+        assert_eq!(
+            out_with_b.rule_outcomes,
+            vec![
+                RuleOutcome::Defeated.to_i64(),
+                RuleOutcome::Undefeated.to_i64(),
+            ]
+        );
+        assert!(!out_with_b.do_status.strict_obligated);
+        assert!(out_with_b.do_status.strict_permitted);
+    }
+
+    #[test]
+    fn test_layer_a_defeats_layer_c_and_layer_c_overrides_dispositive_default() {
+        // Mandatory statutory LayerA rule defeats conflicting LayerCContract rule.
+        let r_mandatory = mk_rule(1, Modality::Forbidden, 10, 100, vec![2], false, EpistemicVal::KnownTrue, -1);
+        let mut r_contract_blocked = mk_rule(2, Modality::Permitted, 10, 50, vec![], false, EpistemicVal::KnownTrue, -1);
+        r_contract_blocked.rule_layer = RuleLayer::LayerCContract;
+
+        // Dispositive statutory LayerA default (priority 10) is overridden by LayerCContract (priority 50).
+        let r_dispositive = mk_rule(3, Modality::Forbidden, 20, 10, vec![], false, EpistemicVal::KnownTrue, -1);
+        let mut r_contract_override = mk_rule(4, Modality::Permitted, 20, 50, vec![3], false, EpistemicVal::KnownTrue, -1);
+        r_contract_override.rule_layer = RuleLayer::LayerCContract;
+
+        let out = eval_deontic_query(&mk_query(
+            vec![r_mandatory, r_contract_blocked, r_dispositive, r_contract_override],
+            10,
+            20,
+            0,
+            EpistemicMode::Advisory,
+        ));
+        assert_eq!(
+            out.rule_outcomes,
+            vec![
+                RuleOutcome::Undefeated.to_i64(),
+                RuleOutcome::Defeated.to_i64(),
+                RuleOutcome::Defeated.to_i64(),
+                RuleOutcome::Undefeated.to_i64(),
+            ]
+        );
+        assert!(out.do_status.strict_forbidden);
+        assert!(!out.do_status.strict_permitted);
+        assert!(!out.omit_status.strict_forbidden);
+        assert!(out.omit_status.strict_permitted);
+    }
+}

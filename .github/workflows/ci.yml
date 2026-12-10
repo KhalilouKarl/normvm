@@ -1,0 +1,86 @@
+name: NormVM Public CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-and-compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust workspace tests
+        run: cargo test --workspace --manifest-path crates/Cargo.toml
+
+      - name: Verify Rust CLI golden fixtures
+        run: |
+          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
+          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
+          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run RDG / StBerG / § 203 StGB compliance linter
+        run: |
+          python3 scripts/lint_rdg_stberg.py --self-test
+          python3 scripts/lint_rdg_stberg.py README.md PRESS_KIT.md COMMERCIAL_LICENSE.md site/index.html site/about.html
+
+      - name: Audit Lean 4 sources for zero sorry, Float, and native_decide
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = []
+          patterns = {
+              "sorry": re.compile(r"\bsorry\b"),
+              "Float": re.compile(r"\bFloat\b"),
+              "native_decide": re.compile(r"\bnative_decide\b"),
+              "axiom": re.compile(r"(?m)^\s*axiom\b"),
+              "admit": re.compile(r"\badmit\b"),
+          }
+          lean_files = sorted(pathlib.Path("lean/NormVM").glob("*.lean"))
+          assert lean_files, "No Lean files found under lean/NormVM/"
+          for path in lean_files:
+              text = path.read_text(encoding="utf-8")
+              for name, rx in patterns.items():
+                  hits = len(rx.findall(text))
+                  if hits:
+                      bad.append(f"{path}: {hits} {name} hit(s)")
+          if bad:
+              print("\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"LEAN_SOURCE_AUDIT_PASS files={len(lean_files)} sorry=0 Float=0 native_decide=0 axiom=0 admit=0")
+          PY
+
+  lean-kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 kernel proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          test: false
+          lint: false
+          mathlib-cache: false
+
+      - name: Run Lean 4 kernel fixture verifiers
+        run: |
+          ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
+          ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
+          ./lean/.lake/build/bin/normvm-lean-cli --verify-c2

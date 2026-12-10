@@ -1,0 +1,913 @@
+{
+  "schema_version": "1.1.0",
+  "protocol": "normvm-cli --json (stdin/stdout JSON-RPC-ready envelope, zero daemons)",
+  "cli_binary": "crates/target/release/normvm-cli",
+  "cli_flag": "--json",
+  "envelope": {
+    "request": {
+      "type": "object",
+      "required": ["tool", "arguments"],
+      "properties": {
+        "tool": { "type": "string" },
+        "arguments": { "type": "object" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["tool", "ok", "elapsed_ns"],
+      "properties": {
+        "tool": { "type": "string" },
+        "ok": { "type": "boolean" },
+        "elapsed_ns": { "type": "integer", "minimum": 0 },
+        "result": { "type": "object" },
+        "error": { "type": "object" }
+      }
+    }
+  },
+  "definitions": {
+    "EinheitsKGState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gf_count",
+        "gf_cooperative",
+        "gf_exempt_181_gmbh",
+        "gmbh_exempt_181_kg",
+        "kg_kommanditist_vollmacht",
+        "notgf_active",
+        "contract_executed",
+        "pending_deal_cents",
+        "total_cost_cents"
+      ],
+      "properties": {
+        "gf_count": { "type": "integer" },
+        "gf_cooperative": { "type": "boolean" },
+        "gf_exempt_181_gmbh": { "type": "boolean" },
+        "gmbh_exempt_181_kg": { "type": "boolean" },
+        "kg_kommanditist_vollmacht": { "type": "boolean" },
+        "notgf_active": { "type": "boolean" },
+        "contract_executed": { "type": "boolean" },
+        "pending_deal_cents": { "type": "integer" },
+        "total_cost_cents": { "type": "integer" }
+      }
+    },
+    "BgbInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_year", "start_month", "start_day", "add_months", "extra_half_month",
+        "ext_months", "noncontig_months", "noncontig_years", "frist_kind", "act_kind", "holiday_mask"
+      ],
+      "properties": {
+        "start_year": { "type": "integer" },
+        "start_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "start_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "add_months": { "type": "integer", "minimum": 0 },
+        "extra_half_month": { "type": "boolean" },
+        "ext_months": { "type": "integer", "minimum": 0 },
+        "noncontig_months": { "type": "integer", "minimum": 0 },
+        "noncontig_years": { "type": "integer", "minimum": 0 },
+        "frist_kind": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "act_kind": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "holiday_mask": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "HouseholdInput2026": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monthly_gross_cents", "adults", "children_0_5", "children_6_13", "children_14_17",
+        "mietenstufe", "actual_cold_rent_cents", "heating_cents", "social_sec_bps",
+        "kiz_max_per_child_cents", "parent_housing_share_bps", "pays_kv", "pays_rv",
+        "wogg_21_3_abuse_penumbra"
+      ],
+      "properties": {
+        "monthly_gross_cents": { "type": "integer", "minimum": 0 },
+        "adults": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "children_0_5": { "type": "integer", "minimum": 0 },
+        "children_6_13": { "type": "integer", "minimum": 0 },
+        "children_14_17": { "type": "integer", "minimum": 0 },
+        "mietenstufe": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "actual_cold_rent_cents": { "type": "integer", "minimum": 0 },
+        "heating_cents": { "type": "integer", "minimum": 0 },
+        "social_sec_bps": { "type": "integer", "minimum": 0 },
+        "kiz_max_per_child_cents": { "type": "integer", "minimum": 0 },
+        "parent_housing_share_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "pays_kv": { "type": "boolean" },
+        "pays_rv": { "type": "boolean" },
+        "wogg_21_3_abuse_penumbra": { "type": "integer", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "VerbundEntityInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "share_bps", "gemeiner_wert_cents", "vw_1_to_4_non_young_cents", "junges_vw_cents",
+        "finanzmittel_non_young_cents", "junge_fm_cents", "altersvorsorge_cents",
+        "altersvorsorge_schulden_cents", "schulden_cents", "schulden_3y_avg_cents"
+      ],
+      "properties": {
+        "share_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gemeiner_wert_cents": { "type": "integer", "minimum": 0 },
+        "vw_1_to_4_non_young_cents": { "type": "integer", "minimum": 0 },
+        "junges_vw_cents": { "type": "integer", "minimum": 0 },
+        "finanzmittel_non_young_cents": { "type": "integer", "minimum": 0 },
+        "junge_fm_cents": { "type": "integer", "minimum": 0 },
+        "altersvorsorge_cents": { "type": "integer", "minimum": 0 },
+        "altersvorsorge_schulden_cents": { "type": "integer", "minimum": 0 },
+        "schulden_cents": { "type": "integer", "minimum": 0 },
+        "schulden_3y_avg_cents": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Verbund13b9Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entities", "intercompany_loan_cents", "intercompany_common_share_bps"],
+      "properties": {
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/definitions/VerbundEntityInput" }
+        },
+        "intercompany_loan_cents": { "type": "integer", "minimum": 0 },
+        "intercompany_common_share_bps": { "type": "integer", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "ErbStGInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gemeiner_wert_cents", "vw_1_to_4_non_young_cents", "junges_vw_cents",
+        "finanzmittel_non_young_cents", "junge_fm_cents", "altersvorsorge_cents",
+        "altersvorsorge_schulden_cents", "schulden_cents", "schulden_3y_avg_cents",
+        "ninety_pct_mode", "hauptzweck_kleene", "optionsverschonung",
+        "vorweg_pct_bps", "vorweg_practice_kleene", "use_28a_erlass",
+        "steuerklasse", "personal_exemption_kind", "non_business_net_cents",
+        "acquirer_existing_non_beg_cents", "prior_10y_beg_cents",
+        "prior_10y_total_cents", "prior_10y_actual_tax_cents", "reform_scenario"
+      ],
+      "properties": {
+        "gemeiner_wert_cents": { "type": "integer", "minimum": 0 },
+        "vw_1_to_4_non_young_cents": { "type": "integer", "minimum": 0 },
+        "junges_vw_cents": { "type": "integer", "minimum": 0 },
+        "finanzmittel_non_young_cents": { "type": "integer", "minimum": 0 },
+        "junge_fm_cents": { "type": "integer", "minimum": 0 },
+        "altersvorsorge_cents": { "type": "integer", "minimum": 0 },
+        "altersvorsorge_schulden_cents": { "type": "integer", "minimum": 0 },
+        "schulden_cents": { "type": "integer", "minimum": 0 },
+        "schulden_3y_avg_cents": { "type": "integer", "minimum": 0 },
+        "ninety_pct_mode": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "hauptzweck_kleene": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "optionsverschonung": { "type": "boolean" },
+        "vorweg_pct_bps": { "type": "integer", "minimum": 0, "maximum": 3000 },
+        "vorweg_practice_kleene": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "use_28a_erlass": { "type": "boolean" },
+        "steuerklasse": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "personal_exemption_kind": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "non_business_net_cents": { "type": "integer", "minimum": 0 },
+        "acquirer_existing_non_beg_cents": { "type": "integer", "minimum": 0 },
+        "prior_10y_beg_cents": { "type": "integer", "minimum": 0 },
+        "prior_10y_total_cents": { "type": "integer", "minimum": 0 },
+        "prior_10y_actual_tax_cents": { "type": "integer", "minimum": 0 },
+        "reform_scenario": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "CliffMap2026Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["household", "single_parent_24b"],
+      "properties": {
+        "household": { "$ref": "#/definitions/HouseholdInput2026" },
+        "single_parent_24b": { "type": "boolean" }
+      }
+    },
+    "ErbStGCliffScanInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_input", "sweep_field", "start_cents", "step_cents", "steps"],
+      "properties": {
+        "base_input": { "$ref": "#/definitions/ErbStGInput" },
+        "sweep_field": {
+          "type": "string",
+          "enum": ["gemeiner_wert_cents", "finanzmittel_non_young_cents", "vw_1_to_4_non_young_cents"]
+        },
+        "start_cents": { "type": "integer", "minimum": 0 },
+        "step_cents": { "type": "integer", "minimum": 1 },
+        "steps": { "type": "integer", "minimum": 2, "maximum": 1000 }
+      }
+    },
+    "CorpEBilanzInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is_ug_5a", "stammkapital_cents", "total_equity_cents",
+        "free_revenue_reserves_cents", "retained_earnings_cents", "net_income_cents",
+        "planned_dividend_cents", "self_created_intangibles_cents", "dtl_for_intangibles_cents",
+        "dta_total_cents", "dtl_total_cents", "plan_assets_excess_246_cents",
+        "dtl_for_plan_assets_cents", "has_bgav_291", "vollwertig_counterclaim_kleene",
+        "total_assets_insolvency_cents", "total_liabilities_cents",
+        "subordinated_shareholder_loans_39_2_cents", "fortfuehrungsprognose_12m_kleene",
+        "liquidity_gap_bps", "liquidity_gap_days", "drohende_zu_18",
+        "umwstg_22_fmv_cents", "umwstg_22_costs_cents", "umwstg_22_book_cents",
+        "umwstg_22_elapsed_years"
+      ],
+      "properties": {
+        "is_ug_5a": { "type": "boolean" },
+        "stammkapital_cents": { "type": "integer", "minimum": 0 },
+        "total_equity_cents": { "type": "integer" },
+        "free_revenue_reserves_cents": { "type": "integer", "minimum": 0 },
+        "retained_earnings_cents": { "type": "integer" },
+        "net_income_cents": { "type": "integer" },
+        "planned_dividend_cents": { "type": "integer", "minimum": 0 },
+        "self_created_intangibles_cents": { "type": "integer", "minimum": 0 },
+        "dtl_for_intangibles_cents": { "type": "integer", "minimum": 0 },
+        "dta_total_cents": { "type": "integer", "minimum": 0 },
+        "dtl_total_cents": { "type": "integer", "minimum": 0 },
+        "plan_assets_excess_246_cents": { "type": "integer", "minimum": 0 },
+        "dtl_for_plan_assets_cents": { "type": "integer", "minimum": 0 },
+        "has_bgav_291": { "type": "boolean" },
+        "vollwertig_counterclaim_kleene": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "total_assets_insolvency_cents": { "type": "integer", "minimum": 0 },
+        "total_liabilities_cents": { "type": "integer", "minimum": 0 },
+        "subordinated_shareholder_loans_39_2_cents": { "type": "integer", "minimum": 0 },
+        "fortfuehrungsprognose_12m_kleene": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "liquidity_gap_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "liquidity_gap_days": { "type": "integer", "minimum": 0 },
+        "drohende_zu_18": { "type": "boolean" },
+        "umwstg_22_fmv_cents": { "type": "integer", "minimum": 0 },
+        "umwstg_22_costs_cents": { "type": "integer", "minimum": 0 },
+        "umwstg_22_book_cents": { "type": "integer", "minimum": 0 },
+        "umwstg_22_elapsed_years": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "XJustizRepInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clause_text"],
+      "properties": {
+        "clause_text": { "type": "string" }
+      }
+    },
+    "WaterfallSeriesInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shares", "invested_cents", "pref_multiple_bps", "seniority_rank",
+        "pref_kind", "cap_multiple_bps", "anti_dilution_kind", "issue_price_cents"
+      ],
+      "properties": {
+        "shares": { "type": "integer", "minimum": 0 },
+        "invested_cents": { "type": "integer", "minimum": 0 },
+        "pref_multiple_bps": { "type": "integer", "minimum": 0 },
+        "seniority_rank": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "pref_kind": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "cap_multiple_bps": { "type": "integer", "minimum": 0 },
+        "anti_dilution_kind": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "issue_price_cents": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "WaterfallInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit_proceeds_cents", "common_shares", "vsop_units",
+        "vsop_strike_cents_per_unit", "vsop_hurdle_exit_cents", "vsop_cliff_hurdle",
+        "vsop_cliff_bps", "down_round_active", "down_round_price_cents",
+        "down_round_new_money_cents", "s0", "s1", "s2", "s3"
+      ],
+      "properties": {
+        "exit_proceeds_cents": { "type": "integer", "minimum": 0 },
+        "common_shares": { "type": "integer", "minimum": 1 },
+        "vsop_units": { "type": "integer", "minimum": 0 },
+        "vsop_strike_cents_per_unit": { "type": "integer", "minimum": 0 },
+        "vsop_hurdle_exit_cents": { "type": "integer", "minimum": 0 },
+        "vsop_cliff_hurdle": { "type": "boolean" },
+        "vsop_cliff_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "down_round_active": { "type": "boolean" },
+        "down_round_price_cents": { "type": "integer", "minimum": 0 },
+        "down_round_new_money_cents": { "type": "integer", "minimum": 0 },
+        "s0": { "$ref": "#/definitions/WaterfallSeriesInput" },
+        "s1": { "$ref": "#/definitions/WaterfallSeriesInput" },
+        "s2": { "$ref": "#/definitions/WaterfallSeriesInput" },
+        "s3": { "$ref": "#/definitions/WaterfallSeriesInput" }
+      }
+    },
+    "GmbhgGovernanceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolution_kind", "eligible_shares_total", "votes_yes", "votes_no",
+        "votes_abstain", "conflicted_yes_47_4", "conflicted_no_47_4",
+        "conflicted_abstain_47_4", "charter_supermajority_bps",
+        "affected_minority_no_53_4", "sha_veto_triggered", "notarized_53_3",
+        "treuepflicht_abuse_kleene"
+      ],
+      "properties": {
+        "resolution_kind": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "eligible_shares_total": { "type": "integer", "minimum": 0 },
+        "votes_yes": { "type": "integer", "minimum": 0 },
+        "votes_no": { "type": "integer", "minimum": 0 },
+        "votes_abstain": { "type": "integer", "minimum": 0 },
+        "conflicted_yes_47_4": { "type": "integer", "minimum": 0 },
+        "conflicted_no_47_4": { "type": "integer", "minimum": 0 },
+        "conflicted_abstain_47_4": { "type": "integer", "minimum": 0 },
+        "charter_supermajority_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "affected_minority_no_53_4": { "type": "integer", "minimum": 0 },
+        "sha_veto_triggered": { "type": "boolean" },
+        "notarized_53_3": { "type": "boolean" },
+        "treuepflicht_abuse_kleene": { "type": "integer", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "WaterfallBreakpointScanInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_input", "start_exit_cents", "end_exit_cents", "steps", "extra_critical_exits"
+      ],
+      "properties": {
+        "base_input": { "$ref": "#/definitions/WaterfallInput" },
+        "start_exit_cents": { "type": "integer", "minimum": 0 },
+        "end_exit_cents": { "type": "integer", "minimum": 0 },
+        "steps": { "type": "integer", "minimum": 2, "maximum": 128 },
+        "extra_critical_exits": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "DeonticQueryInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules", "do_action", "omit_action", "contested_dim_k"],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "modality",
+              "target_action",
+              "priority_rank",
+              "defeats",
+              "is_contested_bridge",
+              "premise_kind",
+              "premise_env_id"
+            ],
+            "properties": {
+              "rule_id": { "type": "integer" },
+              "modality": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "target_action": { "type": "integer" },
+              "priority_rank": { "type": "integer" },
+              "defeats": {
+                "type": "array",
+                "items": { "type": "integer" }
+              },
+              "is_contested_bridge": { "type": "boolean" },
+              "premise_kind": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "premise_env_id": { "type": "integer" },
+              "beneficiary": { "type": "integer", "minimum": 0, "maximum": 2, "default": 0 },
+              "premise_burden": { "type": "integer", "minimum": 0, "maximum": 2, "default": 0 },
+              "rule_layer": { "type": "integer", "minimum": 0, "maximum": 2, "default": 0 },
+              "valid_from_ymd": { "type": "integer", "minimum": 0, "default": 0 },
+              "valid_to_ymd": { "type": "integer", "minimum": 0, "default": 99991231 }
+            }
+          }
+        },
+        "do_action": { "type": "integer" },
+        "omit_action": { "type": "integer" },
+        "contested_dim_k": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "epistemic_mode": { "type": "integer", "minimum": 0, "maximum": 1, "default": 0 },
+        "as_of_ymd": { "type": "integer", "minimum": 0, "default": 20261209 },
+        "enable_layer_b": { "type": "boolean", "default": true },
+        "enable_layer_c": { "type": "boolean", "default": true }
+      }
+    },
+    "HortyQueryInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cases", "query_pro_mask", "query_con_mask"],
+      "properties": {
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case_id", "pro_mask", "con_mask", "verdict"],
+            "properties": {
+              "case_id": { "type": "integer" },
+              "pro_mask": { "type": "integer" },
+              "con_mask": { "type": "integer" },
+              "verdict": { "type": "integer", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "query_pro_mask": { "type": "integer" },
+        "query_con_mask": { "type": "integer" }
+      }
+    },
+    "DirectorInsolvencyInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "due_obligations_cents",
+        "liquid_assets_3w_cents",
+        "liquidity_gap_duration_days",
+        "assets_cents",
+        "liabilities_cents",
+        "subordinated_loans_19_2_cents",
+        "fortfuehrungsprognose_positive",
+        "share_capital_cents",
+        "equity_cents",
+        "upstream_payment_cents",
+        "upstream_adequate_consideration",
+        "charter_authorizes_upstream",
+        "trigger_year",
+        "trigger_month",
+        "trigger_day",
+        "days_since_insolvency",
+        "holiday_mask",
+        "petition_filed",
+        "provisional_admin_appointed",
+        "provisional_admin_consent",
+        "restructuring_measures_viable",
+        "restructuring_plan_certified",
+        "sv_contribution_due_cents",
+        "sv_due_date_contested",
+        "tax_claim_due_cents",
+        "self_disclosure_266a6_filed",
+        "insolvency_opened_or_non_fault_rejection",
+        "as_of_ymd",
+        "epistemic_mode",
+        "enable_layer_b",
+        "enable_layer_c",
+        "sorgfalt_epistemic",
+        "disclosure_266a6_epistemic",
+        "upstream_consideration_epistemic",
+        "creditor_deferral_epistemic"
+      ],
+      "properties": {
+        "due_obligations_cents": { "type": "integer", "minimum": 0 },
+        "liquid_assets_3w_cents": { "type": "integer", "minimum": 0 },
+        "liquidity_gap_duration_days": { "type": "integer", "minimum": 0 },
+        "assets_cents": { "type": "integer", "minimum": 0 },
+        "liabilities_cents": { "type": "integer", "minimum": 0 },
+        "subordinated_loans_19_2_cents": { "type": "integer", "minimum": 0 },
+        "fortfuehrungsprognose_positive": { "type": "boolean" },
+        "share_capital_cents": { "type": "integer", "minimum": 1 },
+        "equity_cents": { "type": "integer" },
+        "upstream_payment_cents": { "type": "integer", "minimum": 0 },
+        "upstream_adequate_consideration": { "type": "boolean" },
+        "charter_authorizes_upstream": { "type": "boolean" },
+        "trigger_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "trigger_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "trigger_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "days_since_insolvency": { "type": "integer", "minimum": 0 },
+        "holiday_mask": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "petition_filed": { "type": "boolean" },
+        "provisional_admin_appointed": { "type": "boolean" },
+        "provisional_admin_consent": { "type": "boolean" },
+        "restructuring_measures_viable": { "type": "boolean" },
+        "restructuring_plan_certified": { "type": "boolean" },
+        "sv_contribution_due_cents": { "type": "integer", "minimum": 0 },
+        "sv_due_date_contested": { "type": "boolean" },
+        "tax_claim_due_cents": { "type": "integer", "minimum": 0 },
+        "self_disclosure_266a6_filed": { "type": "boolean" },
+        "insolvency_opened_or_non_fault_rejection": { "type": "boolean" },
+        "as_of_ymd": { "type": "integer", "minimum": 0 },
+        "epistemic_mode": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "enable_layer_b": { "type": "boolean" },
+        "enable_layer_c": { "type": "boolean" },
+        "sorgfalt_epistemic": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "disclosure_266a6_epistemic": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "upstream_consideration_epistemic": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "creditor_deferral_epistemic": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "PhaseGridRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_input"],
+      "properties": {
+        "base_input": { "$ref": "#/definitions/DirectorInsolvencyInput" },
+        "max_day": { "type": "integer", "minimum": 1, "maximum": 60, "default": 45 },
+        "day_step": { "type": "integer", "minimum": 1, "maximum": 10, "default": 3 },
+        "max_gap_bps": { "type": "integer", "minimum": 100, "maximum": 10000, "default": 2000 },
+        "bps_step": { "type": "integer", "minimum": 25, "maximum": 1000, "default": 100 }
+      }
+    },
+    "CorporateDealInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transaction_value_cents",
+        "approval_threshold_cents",
+        "has_internal_approval",
+        "is_real_estate_deal",
+        "rep_kind",
+        "joint_co_signer_present",
+        "self_dealing_181_present",
+        "self_dealing_181_exempted",
+        "einheits_kg_mode",
+        "kommanditist_voted_approval",
+        "counterparty_bad_faith_epistemic",
+        "share_transfer_deal",
+        "notarial_deed_present",
+        "informal_earnout_side_letter",
+        "charter_waives_notarial_or_mandatory",
+        "umwg_kind",
+        "vote_yes_bps",
+        "conflicted_shares_bps",
+        "sonderrechte_impaired",
+        "sonderrechte_consented",
+        "anlagegesellschaft_asset_split",
+        "operates_business_only_transferor",
+        "pension_obligation_claim",
+        "spaltung_operating_unit_cents",
+        "claim_arose_year",
+        "claim_arose_month",
+        "claim_arose_day",
+        "knowledge_year",
+        "knowledge_month",
+        "knowledge_day",
+        "tolling_start_days",
+        "tolling_days_negotiation_203",
+        "neg_end_year",
+        "neg_end_month",
+        "neg_end_day",
+        "litigation_tolling_days_204",
+        "restarted_neubeginn_212",
+        "restarted_year",
+        "restarted_month",
+        "restarted_day",
+        "action_year",
+        "action_month",
+        "action_day",
+        "holiday_mask",
+        "as_of_ymd",
+        "epistemic_mode",
+        "enable_layer_b",
+        "enable_layer_c"
+      ],
+      "properties": {
+        "transaction_value_cents": { "type": "integer", "minimum": 0 },
+        "approval_threshold_cents": { "type": "integer", "minimum": 0 },
+        "has_internal_approval": { "type": "boolean" },
+        "is_real_estate_deal": { "type": "boolean" },
+        "rep_kind": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "joint_co_signer_present": { "type": "boolean" },
+        "self_dealing_181_present": { "type": "boolean" },
+        "self_dealing_181_exempted": { "type": "boolean" },
+        "einheits_kg_mode": { "type": "boolean" },
+        "kommanditist_voted_approval": { "type": "boolean" },
+        "counterparty_bad_faith_epistemic": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "share_transfer_deal": { "type": "boolean" },
+        "notarial_deed_present": { "type": "boolean" },
+        "informal_earnout_side_letter": { "type": "boolean" },
+        "charter_waives_notarial_or_mandatory": { "type": "boolean" },
+        "umwg_kind": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "vote_yes_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "conflicted_shares_bps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "sonderrechte_impaired": { "type": "boolean" },
+        "sonderrechte_consented": { "type": "boolean" },
+        "anlagegesellschaft_asset_split": { "type": "boolean" },
+        "operates_business_only_transferor": { "type": "boolean" },
+        "pension_obligation_claim": { "type": "boolean" },
+        "spaltung_operating_unit_cents": { "type": "integer", "minimum": 0 },
+        "claim_arose_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "claim_arose_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "claim_arose_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "knowledge_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "knowledge_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "knowledge_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "tolling_start_days": { "type": "integer", "minimum": 0 },
+        "tolling_days_negotiation_203": { "type": "integer", "minimum": 0 },
+        "neg_end_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "neg_end_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "neg_end_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "litigation_tolling_days_204": { "type": "integer", "minimum": 0 },
+        "restarted_neubeginn_212": { "type": "boolean" },
+        "restarted_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "restarted_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "restarted_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "action_year": { "type": "integer", "minimum": 1900, "maximum": 2400 },
+        "action_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "action_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "holiday_mask": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "as_of_ymd": { "type": "integer", "minimum": 0 },
+        "epistemic_mode": { "type": "integer", "minimum": 0, "maximum": 1 },
+        "enable_layer_b": { "type": "boolean" },
+        "enable_layer_c": { "type": "boolean" }
+      }
+    },
+    "PhaseGridRequestC2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_input"],
+      "properties": {
+        "base_input": { "$ref": "#/definitions/CorporateDealInput" },
+        "max_day_offset": { "type": "integer", "minimum": 1, "maximum": 90, "default": 30 },
+        "day_step": { "type": "integer", "minimum": 1, "maximum": 15, "default": 2 },
+        "min_vote_bps": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 5000 },
+        "max_vote_bps": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 10000 },
+        "bps_step": { "type": "integer", "minimum": 100, "maximum": 2500, "default": 500 }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "normvm_einheits_kg_step",
+      "description": "Execute a single deterministic corporate-law action on an Einheits-GmbH & Co. KG state (no floats, i64 Cents).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "action_id"],
+        "properties": {
+          "state": { "$ref": "#/definitions/EinheitsKGState" },
+          "action_id": { "type": "integer", "minimum": 0, "maximum": 8 }
+        }
+      }
+    },
+    {
+      "name": "normvm_einheits_kg_run_trace",
+      "description": "Execute a sequence of corporate-law actions left-to-right, short-circuiting on the first statutory violation or deadlock.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "action_ids"],
+        "properties": {
+          "state": { "$ref": "#/definitions/EinheitsKGState" },
+          "action_ids": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0, "maximum": 8 }
+          }
+        }
+      }
+    },
+    {
+      "name": "normvm_einheits_kg_find_cure",
+      "description": "Run the analytical zero-heap <50 us minimum-cost cure synthesizer over Einheits-GmbH & Co. KG.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state"],
+        "properties": {
+          "state": { "$ref": "#/definitions/EinheitsKGState" },
+          "max_depth": { "type": "integer", "minimum": 1, "maximum": 6, "default": 6 }
+        }
+      }
+    },
+    {
+      "name": "normvm_einheits_kg_verify_fixtures",
+      "description": "Verify 100.00% pass rate against a locked golden fixture JSON file.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fixtures_path"],
+        "properties": {
+          "fixtures_path": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "normvm_bgb_deadline",
+      "description": "Compute exact statutory deadlines under BGB §§ 187-193 (integers only, zero floats).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": { "$ref": "#/definitions/BgbInput" }
+        }
+      }
+    },
+    {
+      "name": "normvm_estg_32a_2026",
+      "description": "Compute VZ 2026 German income tax under EStG § 32a Abs. 1 & Abs. 5 (i128 exact arithmetic).",
+      "inputSchema": {
+        "type": "object",
+        "required": ["zve_eur"],
+        "properties": {
+          "zve_eur": { "type": "integer", "minimum": 0 },
+          "splitting": { "type": "boolean" },
+          "adults": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    {
+      "name": "normvm_household_2026",
+      "description": "Evaluate composed 2026 EStG § 32a/66 + SGB II §§ 9/11b/20 + WoGG §§ 12/16/19/21 + BKGG § 6a household net income & Kleene Tier-2 interval.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": { "$ref": "#/definitions/HouseholdInput2026" }
+        }
+      }
+    },
+    {
+      "name": "eval_erbstg_2026",
+      "description": "Evaluate ErbStG §§ 10, 13a-13c, 14, 15, 16, 19, 19a, 28a (with BFH II R 49/21, Kleene Tier-2 penumbras, Art. 3 GG Tier-1 privilege witness, and Karlsruhe-2027 POLICY_SCENARIO_MODEL branches 0..3) in exact i64/i128 Euro-Cents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/ErbStGInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_verbund_13b9",
+      "description": "Aggregate up to 4 Verbund entities under ErbStG § 13b Abs. 9 and eliminate intercompany receivables/payables under § 13b Abs. 9 S. 3 (exact i64 Euro-Cents & basis points).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/Verbund13b9Input" }
+        }
+      }
+    },
+    {
+      "name": "eval_cliffmap_2026",
+      "description": "Evaluate composed VZ 2026 CliffMap-DE: EStG § 24b (Alleinerziehende) + EStG §§ 32a/66 + SolzG 1995 §§ 3-4 (cent-truncated Milderungszone) + SGB II + WoGG + BKGG § 6a with Tier-2 Kleene intervals.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/CliffMap2026Input" }
+        }
+      }
+    },
+    {
+      "name": "scan_erbstg_cliff_2026",
+      "description": "Scan an ErbStG parameter grid (gemeiner_wert_cents, finanzmittel_non_young_cents, or vw_1_to_4_non_young_cents) in <50 us per point to detect exact statutory cliffs and marginal tax spikes.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/ErbStGCliffScanInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_corp_ebilanz_2026",
+      "description": "Evaluate German corporate E-Bilanz capital maintenance (GmbHG §§ 5a, 30, 49(3); HGB § 268(8)), insolvency triggers/deadlines (InsO §§ 15a, 17, 18, 19, 39(2); BGH IX ZR 123/04), and UmwStG § 22(1) 1/7 clawback with Tier-2 Kleene intervals in exact i64/i128 Euro-Cents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/CorpEBilanzInput" }
+        }
+      }
+    },
+    {
+      "name": "parse_xjustiz_rep_clause",
+      "description": "Parse XJustiz 3.4/3.5.1 BNotK corporate representation clauses deterministically via finite EBNF grammar with mandatory fail-closed UNPARSED_ABSTAIN on carve-outs, caps, consents, guards, or unknown phrasing.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/XJustizRepInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_waterfall_nash_2026",
+      "description": "Evaluate German VC/GmbH exit liquidation waterfall with anti-dilution (BBWA/NBWA/FullRatchet), seniority ranks, VSOP cliff vs. continuous-strike GESSI settlement, exact 4-pass water-filling, and exhaustive 2^4 Pure Nash Equilibrium conversion selection in exact i64/i128 Euro-Cents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/WaterfallInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_gmbhg_governance_2026",
+      "description": "Evaluate German GmbHG §§ 47, 53, 55, 60 shareholder resolution governance including § 47(4) Stimmverbot exclusion from numerator and denominator, § 53(4) Leistungsvermehrung unanimity, § 53(3) notarial form, SHA vetoes, and BGH 'Girmes' Treuepflicht Tier-2 Kleene3 override.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/GmbhgGovernanceInput" }
+        }
+      }
+    },
+    {
+      "name": "scan_waterfall_breakpoints_2026",
+      "description": "Scan exit proceeds breakpoints in <50 us per point across grid + critical exits + VSOP hurdle +/- 1 Cent to detect non-monotonic founder payout paradoxes (e.g. €41M vs €45M) and multi-Nash equilibrium regimes.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/WaterfallBreakpointScanInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_deontic_ruleset_v2",
+      "description": "Evaluate a statute-agnostic bitemporal 3-layer prioritized defeasible deontic ruleset (Core v2.2.0: LayerALiteral/LayerBRichterrecht/LayerCContract, valid_from_ymd/valid_to_ymd/as_of_ymd) with 4-valued epistemic triggers, ZPO Beweislast non-liquet burden-of-proof semantics (Advisory vs NonLiquetZPO), normative deadlock and double-bind detection, and exhaustive 2^k contested-corner specialization (pure i64/u64, zero floats).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/DeonticQueryInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_horty_precedent_v2",
+      "description": "Evaluate Horty a fortiori precedent dominance over pro/con factor bitmasks and synthesize minimal conflict-avoiding factor delta to AFortioriSafe (pure i64/u64, zero floats).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/HortyQueryInput" }
+        }
+      }
+    },
+    {
+      "name": "eval_director_insolvency_2026",
+      "description": "Evaluate German DirectorInsolvency2026 (Pflichtenkollision-DE: InsO §§ 15a/15b/17/19/39(2), StGB § 266a, AO §§ 34/69, GmbHG §§ 30/49(3)/64 a.F., HGB § 268(3), BGB § 193) across 32 contested corners, Core v2.2.0 bitemporal 3-layer deontic ruleset + ZPO Beweislast, 3 Horty precedent spaces, and missing-evidence checklist in exact i64/i128 Euro-Cents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/DirectorInsolvencyInput" }
+        }
+      }
+    },
+    {
+      "name": "synthesize_survival_plan_c1",
+      "description": "Synthesize minimum-cost survival action mask over 2^5 actions (InsO § 15a petition, § 15b(2) S.3 admin consent, StGB § 266a(6) disclosure, halt upstream transfer, certify restructuring plan) achieving 32/32 universally safe corners.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/DirectorInsolvencyInput" }
+        }
+      }
+    },
+    {
+      "name": "scan_cluster1_phase_grid",
+      "description": "Scan a 2D (days_since_insolvency x liquidity_gap_bps) phase diagram across 32 contested corners, Core v2.2.0 deontic double-bind status, and Horty Sorgfalt classification to locate the 10% illiquidity cliff and 21d/42d deadline cliffs.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/PhaseGridRequest" }
+        }
+      }
+    },
+    {
+      "name": "eval_corporate_deal_2026",
+      "description": "Evaluate German CorporateDeal2026 (GmbHG §§ 15/37/43/47, HGB §§ 49/170, BGB §§ 181/187-193/195/199/203/204/212, UmwG §§ 13/14/50/125/133/134) across 32 contested corners, Core v2.2.0 bitemporal 3-layer deontic ruleset + ZPO Beweislast, 3 Horty precedent spaces, and missing-evidence checklist in exact i64/i128 Euro-Cents.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/CorporateDealInput" }
+        }
+      }
+    },
+    {
+      "name": "synthesize_clause_rewrite_c2",
+      "description": "Synthesize minimum-cost clause rewrite action mask over 2^5 actions (notarial deed § 15(3), supermajority/co-signer/approval/Sonderrechte, sever/notarize side letter § 15(4), § 181 exemption / § 133(3) pension cure, ringfence operating assets § 134) achieving 32/32 universally safe corners.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/CorporateDealInput" }
+        }
+      }
+    },
+    {
+      "name": "scan_cluster2_phase_grid",
+      "description": "Scan a 2D (action_day_offset x vote_yes_bps) phase diagram across 32 contested corners, UmwG § 13/50 7500 bps supermajority cliff, UmwG § 14(1) / BGB §§ 195-212 deadline cliffs, Core v2.2.0 deontic status, and Horty classification.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input"],
+        "properties": {
+          "input": { "$ref": "#/definitions/PhaseGridRequestC2" }
+        }
+      }
+    }
+  ]
+}
