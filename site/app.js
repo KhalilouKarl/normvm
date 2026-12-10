@@ -835,8 +835,15 @@
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  let cssVarCache = Object.create(null);
+  function invalidateCssVarCache() {
+    cssVarCache = Object.create(null);
+  }
   function getCssVar(name) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    if (Object.prototype.hasOwnProperty.call(cssVarCache, name)) return cssVarCache[name];
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    cssVarCache[name] = val;
+    return val;
   }
 
   // =========================================================================
@@ -1130,7 +1137,18 @@
     // Theme Handling (Default Warm Paper, Toggle Charcoal Dark)
     const themeBtn = document.getElementById("themeToggleBtn");
     const prefersReduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const hydratedActs = new Set();
     let drawTapestryFn = null, drawJengaFn = null, updateGgPlayBtn = null;
+
+    function redrawDynamicCanvases() {
+      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+      // Separate layout reads from DOM/canvas writes
+      const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
+      const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
+      if (tapEl) drawTapestryFn(tapW);
+      if (jengaEl) drawJengaFn(jengaW);
+    }
 
     function updateThemeBtnLabel() {
       if (!themeBtn) return;
@@ -1141,15 +1159,16 @@
     function applyTheme(t) {
       if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
       else document.documentElement.removeAttribute("data-theme");
+      invalidateCssVarCache();
       updateThemeBtnLabel();
       try { localStorage.setItem("normvm_theme", t); } catch (_) {}
-      if (drawTapestryFn) drawTapestryFn();
-      if (drawJengaFn) drawJengaFn();
+      redrawDynamicCanvases();
     }
 
     let savedTheme = "light";
     try { savedTheme = localStorage.getItem("normvm_theme") || "light"; } catch (_) {}
     if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    invalidateCssVarCache();
     updateThemeBtnLabel();
     themeBtn?.addEventListener("click", () => {
       const curDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -1751,16 +1770,26 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
-    const fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
-      slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
-      in_deg: r[6], words: r[8], wstf: r[10],
-    }));
-    const titleLookup = {};
-    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    let corpusIndexesReady = false;
+    let verifiedSlugSet = new Set();
+    let verifiedBySlug = {};
+    let fullStatRows = [];
+    let titleLookup = {};
+
+    function ensureCorpusIndexes() {
+      if (corpusIndexesReady) return;
+      corpusIndexesReady = true;
+      verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
+      verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
+      fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
+        slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
+        in_deg: r[6], words: r[8], wstf: r[10],
+      }));
+      titleLookup = {};
+      (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    }
 
     function renderProgressLedger() {
       if (!progBody || !progHead) return;
@@ -1937,18 +1966,29 @@
       if (y < 2000) return 3; if (y < 2010) return 4; if (y < 2020) return 5;
       return 6;
     }
-    const tapBuckets = decKeys.map(() => []);
-    const maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
-    fullStatRows.forEach((r) => {
-      const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
-      tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
-    });
-    tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    let tapBucketsReady = false;
+    let tapBuckets = decKeys.map(() => []);
+    let maxLogNorms = 4;
+    function ensureTapestryData() {
+      if (tapBucketsReady) return;
+      ensureCorpusIndexes();
+      tapBucketsReady = true;
+      tapBuckets = decKeys.map(() => []);
+      maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
+      fullStatRows.forEach((r) => {
+        const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
+        tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
+      });
+      tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    }
 
-    function drawTapestry() {
+    function drawTapestry(measuredWidth) {
       if (!tapCanvas) return;
-      const rect = tapCanvas.getBoundingClientRect();
-      const cssW = Math.max(320, Math.round(rect.width || 1000));
+      ensureTapestryData();
+      const rawW = (typeof measuredWidth === "number" && measuredWidth > 0)
+        ? measuredWidth
+        : tapCanvas.getBoundingClientRect().width;
+      const cssW = Math.max(320, Math.round(rawW || 1000));
       const cssH = 230;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       tapCanvas.width = cssW * dpr;
@@ -2106,6 +2146,7 @@
         const hit = tapBoxes.find((b) => mx >= b.x0 && mx <= b.x1);
         if (!hit) return;
         if (typeof selectJengaStatute === "function") {
+          ensureActHydrated("corpus");
           selectJengaStatute(hit.item.slug, true);
           document.getElementById("jengaCanvas")?.closest(".figure-stage")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
         }
@@ -2466,6 +2507,7 @@
     defSearch?.addEventListener("input", () => { defPage = 0; renderDefectExplorer(); });
     defDistinct?.addEventListener("change", () => { defPage = 0; renderDefectExplorer(); });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
+      ensureActHydrated("defects");
       if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; renderDefectExplorer(); }
       document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
     };
@@ -2774,6 +2816,7 @@
       renderCliffSection();
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
+      ensureActHydrated("cliffs");
       cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
       if (cliffTab === "bkgg") bkggGross = 2008;
       if (cliffTab === "erbstg") erbstgVal = 90000000;
@@ -2787,13 +2830,14 @@
     let dilTab = "insolvency";
     const dilInsoPanel = document.getElementById("dilInsolvencyPanel");
     const dilCorpPanel = document.getElementById("dilCorporatePanel");
+    function switchDilTab(t) {
+      dilTab = t === "corporate" ? "corporate" : "insolvency";
+      document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-dil-tab") === dilTab));
+      if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
+      if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
+    }
     document.querySelectorAll("[data-dil-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        dilTab = b.getAttribute("data-dil-tab");
-        document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x === b));
-        if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
-        if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
-      });
+      b.addEventListener("click", () => switchDilTab(b.getAttribute("data-dil-tab")));
     });
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
@@ -3289,11 +3333,16 @@
       }
       updateGgPlayBtn();
     }
-    if (ggMiles && F.grundgesetz_ring?.milestones) {
-      ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
-      ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
-        b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
-      });
+    let ggMilesReady = false;
+    function ensureGgMilestones() {
+      if (ggMilesReady) return;
+      ggMilesReady = true;
+      if (ggMiles && F.grundgesetz_ring?.milestones) {
+        ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
+        ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
+          b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
+        });
+      }
     }
     ggSlider?.addEventListener("input", (e) => { stopGgPlay(); ggYear = Number(e.target.value); renderGgRing(); });
     ggPlayBtn?.addEventListener("click", () => {
@@ -3335,23 +3384,32 @@
     const jengaTopCallers = document.getElementById("jengaTopCallers");
 
     const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
-    const revAdj = {};
-    (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
-      if (!revAdj[tgt]) revAdj[tgt] = [];
-      revAdj[tgt].push(src);
-    });
+    let jengaGraphReady = false;
+    let revAdj = {};
+    let inDegRanked = [];
 
     let jengaMode = paraLaws.length ? "para" : "laws";
     let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
     let jengaParaPos = 0;
-    let jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
-    if (jengaSelIdx < 0) jengaSelIdx = 0;
+    let jengaSelIdx = 0;
 
-    // Precompute descending in-degree index list for 54-stone macro statutory tower
-    const inDegRanked = fullStatRows
-      .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
-      .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
-      .map((x) => x.i);
+    function ensureJengaGraph() {
+      if (jengaGraphReady) return;
+      ensureCorpusIndexes();
+      jengaGraphReady = true;
+      revAdj = {};
+      (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
+        if (!revAdj[tgt]) revAdj[tgt] = [];
+        revAdj[tgt].push(src);
+      });
+      jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
+      if (jengaSelIdx < 0) jengaSelIdx = 0;
+      // Precompute descending in-degree index list for 54-stone macro statutory tower
+      inDegRanked = fullStatRows
+        .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
+        .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
+        .map((x) => x.i);
+    }
 
     let jengaAnimT = 1.0;
     let jengaIsIntact = false;
@@ -3446,15 +3504,18 @@
       return inside;
     }
 
-    function drawJengaCanvas(h1, h2) {
+    function drawJengaCanvas(h1, h2, measuredWidth) {
       if (!jengaCanvas) return;
+      ensureJengaGraph();
       const isPara = jengaMode === "para" && paraLaws.length > 0;
       const curLaw = isPara ? getActiveParaLaw() : null;
       jengaLastBlast = { mode: jengaMode, h1, h2 };
 
-      const rect = jengaCanvas.getBoundingClientRect();
       const isLightbox = Boolean(jengaCanvas.closest("#chartLightboxBody"));
-      const cssW = Math.max(320, Math.round(rect.width || (isLightbox ? 1160 : 1080)));
+      const rawW = (typeof measuredWidth === "number" && measuredWidth > 0)
+        ? measuredWidth
+        : jengaCanvas.getBoundingClientRect().width;
+      const cssW = Math.max(320, Math.round(rawW || (isLightbox ? 1160 : 1080)));
       const isNarrow = cssW < 720;
       const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -4018,11 +4079,12 @@
       }
     }
 
-    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false) {
+    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
       const law = paraLaws.find((l) => l.slug === lawSlug) || paraLaws[0];
       if (!law || !law.stones?.length) {
         jengaMode = "laws";
-        selectJengaStatute(lawSlug || "bgb", shouldAnimate);
+        selectJengaStatute(lawSlug || "bgb", shouldAnimate, measuredWidth);
         return;
       }
       jengaMode = "para";
@@ -4034,14 +4096,14 @@
       const st = law.stones[jengaParaPos];
       const { h1, h2 } = computeParaBlast(law, jengaParaPos);
       jengaLastBlast = { mode: "para", h1, h2 };
-      drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+      drawJengaFn = (w) => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2, w);
 
       if (shouldAnimate && !prefersReduced()) {
         jengaAnimT = 0.05;
         animateJenga(false);
       } else {
         jengaAnimT = 1.0;
-        drawJengaCanvas(h1, h2);
+        drawJengaCanvas(h1, h2, measuredWidth);
       }
 
       if (jengaLawPills) {
@@ -4115,7 +4177,8 @@
       }
     }
 
-    function selectJengaStatute(slugOrQuery, shouldAnimate = false) {
+    function selectJengaStatute(slugOrQuery, shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
       jengaMode = "laws";
       syncJengaModeChrome();
       const q = String(slugOrQuery || "").trim().toLowerCase();
@@ -4134,13 +4197,13 @@
       h2.forEach((i) => { normsImpacted += fullStatRows[i].active_norms; });
 
       jengaLastBlast = { mode: "laws", h1, h2 };
-      drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+      drawJengaFn = (w) => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2, w);
       if (shouldAnimate && !prefersReduced()) {
         jengaAnimT = 0.05;
         animateJenga(false);
       } else {
         jengaAnimT = 1.0;
-        drawJengaCanvas(h1, h2);
+        drawJengaCanvas(h1, h2, measuredWidth);
       }
 
       if (jengaLegendLine) {
@@ -4204,9 +4267,10 @@
       selectJengaStatute(qRaw, true);
     }
 
-    function renderJengaActive(shouldAnimate = false) {
-      if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate);
-      else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate);
+    function renderJengaActive(shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
+      if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate, measuredWidth);
+      else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate, measuredWidth);
     }
 
     jengaModeParaBtn?.addEventListener("click", () => {
@@ -4250,8 +4314,46 @@
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
     jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
+      ensureActHydrated("corpus");
       selectJengaStatute(slug, true);
       document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.inso = () => {
+      ensureActHydrated("dilemmas");
+      switchDilTab("insolvency");
+      renderLab1();
+      document.getElementById("dilemmas")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.trap = () => {
+      ensureActHydrated("dilemmas");
+      switchDilTab("insolvency");
+      renderLab1();
+      document.getElementById("dilemmas")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.progress = (tab) => {
+      ensureActHydrated("progress");
+      if (["verified", "open", "all", "eu"].includes(tab)) { progTab = tab; progPage = 0; renderProgressLedger(); }
+      document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.phrase = (term) => {
+      ensureActHydrated("corpus");
+      switchCorpTab("vocab");
+      if (term && F.phrase_index) {
+        const match = Object.keys(F.phrase_index).find((k) => k.toLowerCase() === String(term).toLowerCase());
+        if (match) selPhrase = match;
+      }
+      renderVocabPanel();
+      document.getElementById("corpPanelVocab")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.def = (term) => {
+      ensureActHydrated("corpus");
+      switchCorpTab("defs");
+      if (term && F.legal_definitions) {
+        const match = Object.keys(F.legal_definitions).find((k) => k.toLowerCase() === String(term).toLowerCase());
+        if (match) selDef = match;
+      }
+      renderDefsPanel();
+      document.getElementById("corpPanelDefs")?.scrollIntoView({ behavior: "smooth" });
     };
 
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
@@ -4422,23 +4524,13 @@
 
     function renderAll() {
       applyStaticTranslations();
-      renderProgressStackedSvg();
-      renderProgressAtlas();
-      renderProgressLedger();
-      drawTapestry();
-      renderDefectSummarySvg();
-      renderDefectExplorer();
-      renderCliffSection();
-      renderLab1();
-      renderLab2();
-      renderEraChart();
-      renderGgRing();
-      renderJengaActive(false);
-      renderReadabilityLollipop();
-      renderDnaStrips();
-      renderDefsPanel();
-      renderStatesPanel();
-      renderVocabPanel();
+      bindLightboxGlobals();
+      if (hydratedActs.has("progress")) renderActProgress();
+      if (hydratedActs.has("defects")) renderActDefects();
+      if (hydratedActs.has("cliffs")) renderActCliffs();
+      if (hydratedActs.has("dilemmas")) renderActDilemmas();
+      if (hydratedActs.has("corpus")) renderActCorpus();
+      if (hydratedActs.has("architecture")) renderActArchitecture();
     }
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
@@ -4680,8 +4772,25 @@
     }
 
     let lightboxGlobalBound = false;
-    function initFigureLightboxes() {
-      document.querySelectorAll("main.editorial .figure-stage").forEach((stage) => {
+    function bindLightboxGlobals() {
+      if (!lightboxGlobalBound) {
+        lightboxGlobalBound = true;
+        document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
+        document.getElementById("chartLightbox")?.addEventListener("click", (e) => {
+          if (e.target && e.target.id === "chartLightbox") closeChartLightbox();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeChartLightbox();
+        });
+      }
+      const closeBtn = document.getElementById("chartLightboxClose");
+      if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
+    }
+
+    function initFigureLightboxes(scopeEl) {
+      const root = scopeEl || document;
+      root.querySelectorAll("main.editorial .figure-stage, .figure-stage").forEach((stage) => {
+        if (scopeEl && !scopeEl.contains(stage)) return;
         if (stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
         let btn = stage.querySelector(".fig-max-btn");
         if (!btn) {
@@ -4718,42 +4827,181 @@
           ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
           : (isDe() ? "⤢ Vollbild" : "⤢ Maximize");
       });
-      if (!lightboxGlobalBound) {
-        lightboxGlobalBound = true;
-        document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
-        document.getElementById("chartLightbox")?.addEventListener("click", (e) => {
-          if (e.target && e.target.id === "chartLightbox") closeChartLightbox();
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closeChartLightbox();
-        });
-      }
-      const closeBtn = document.getElementById("chartLightboxClose");
-      if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
+      bindLightboxGlobals();
+    }
+
+    // Per-Act renderers with batched layout reads before DOM writes
+    function renderActProgress() {
+      const actEl = document.getElementById("progress");
+      const tapW = tapCanvas ? tapCanvas.getBoundingClientRect().width : 0;
+      ensureCorpusIndexes();
+      renderDualProgressCard();
+      renderProgressStackedSvg();
+      renderProgressAtlas();
+      renderStartHereQueue();
+      renderLeaderboard();
+      renderProgressLedger();
+      drawTapestry(tapW);
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActDefects() {
+      const actEl = document.getElementById("defects");
+      renderDefectSummarySvg();
+      renderDefectExplorer();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActCliffs() {
+      const actEl = document.getElementById("cliffs");
+      renderCliffSection();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActDilemmas() {
+      const actEl = document.getElementById("dilemmas");
+      renderLab1();
+      renderLab2();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActCorpus() {
+      const actEl = document.getElementById("corpus");
+      const jengaW = jengaCanvas ? jengaCanvas.getBoundingClientRect().width : 0;
+      ensureGgMilestones();
+      ensureJengaGraph();
+      renderEraChart();
+      renderGgRing();
+      renderJengaActive(false, jengaW);
+      renderReadabilityLollipop();
+      renderDnaStrips();
+      renderDefsPanel();
+      renderStatesPanel();
+      renderVocabPanel();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActArchitecture() {
+      const actEl = document.getElementById("architecture");
+      renderArchitecturalContrast();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    const ACT_IDS = ["progress", "defects", "cliffs", "dilemmas", "corpus", "architecture"];
+    const ACT_RENDERERS = {
+      progress: renderActProgress,
+      defects: renderActDefects,
+      cliffs: renderActCliffs,
+      dilemmas: renderActDilemmas,
+      corpus: renderActCorpus,
+      architecture: renderActArchitecture,
+    };
+
+    let actObserver = null;
+
+    function hydrateAct(actId) {
+      if (!actId || hydratedActs.has(actId)) return;
+      const fn = ACT_RENDERERS[actId];
+      if (!fn) return;
+      hydratedActs.add(actId);
+      const actEl = document.getElementById(actId);
+      if (actObserver && actEl) actObserver.unobserve(actEl);
+      fn();
+    }
+
+    function ensureActHydrated(actId) {
+      hydrateAct(actId);
+    }
+
+    function hydrateAllActs() {
+      for (const id of ACT_IDS) hydrateAct(id);
+    }
+
+    function findOwningActId(targetId) {
+      if (!targetId) return null;
+      if (ACT_RENDERERS[targetId]) return targetId;
+      const el = document.getElementById(targetId);
+      const art = el ? el.closest("article.chapter[id]") : null;
+      return art && ACT_RENDERERS[art.id] ? art.id : null;
     }
 
     function renderV4Components() {
       bindHeroJoinCopy();
-      renderDualProgressCard();
-      renderStartHereQueue();
-      renderLeaderboard();
-      renderArchitecturalContrast();
-      initFigureLightboxes();
+      bindLightboxGlobals();
+      if (hydratedActs.has("progress")) {
+        renderDualProgressCard();
+        renderStartHereQueue();
+        renderLeaderboard();
+      }
+      if (hydratedActs.has("architecture")) {
+        renderArchitecturalContrast();
+      }
+      hydratedActs.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) initFigureLightboxes(el);
+      });
     }
     window.NORMVM_RENDER_V4 = renderV4Components;
-    window.NORMVM_REDRAW_CHARTS = () => {
-      if (drawTapestryFn) drawTapestryFn();
-      if (drawJengaFn) drawJengaFn();
-    };
+    window.NORMVM_REDRAW_CHARTS = redrawDynamicCanvases;
+    window.NORMVM_ENSURE_ACT_HYDRATED = ensureActHydrated;
+    window.NORMVM_HYDRATE_ALL_ACTS = hydrateAllActs;
 
-    const origRenderAll = renderAll;
-    renderAll = function () {
-      origRenderAll();
-      renderV4Components();
-    };
+    // Above-the-fold synchronous boot only
+    applyStaticTranslations();
+    bindHeroJoinCopy();
+    bindLightboxGlobals();
 
-    renderAll();
+    // Hydrate target Act synchronously for plain anchor clicks (top nav, chapter index, join links)
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const rawHash = a.getAttribute("href") || "";
+      const targetId = rawHash.replace(/^#/, "");
+      if (!targetId || targetId.includes("=")) return;
+      const ownerAct = findOwningActId(targetId);
+      if (ownerAct) ensureActHydrated(ownerAct);
+    });
+
+    // Hydrate target Act synchronously for plain fragment URLs (e.g. #corpus, #leaderboardStage)
+    function hydratePlainHashTarget() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw || raw.includes("=")) return;
+      const ownerAct = findOwningActId(raw);
+      if (ownerAct) ensureActHydrated(ownerAct);
+    }
+    hydratePlainHashTarget();
+    window.addEventListener("hashchange", hydratePlainHashTarget);
+
+    // Hydrate all remaining Acts before printing or PDF export
+    window.addEventListener("beforeprint", hydrateAllActs);
+
+    // Lazy-hydrate below-the-fold Acts via IntersectionObserver (or chunked rAF fallback)
+    if (typeof IntersectionObserver === "function") {
+      actObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            hydrateAct(id);
+          }
+        }
+      }, { rootMargin: "800px 0px" });
+      for (const id of ACT_IDS) {
+        if (!hydratedActs.has(id)) {
+          const el = document.getElementById(id);
+          if (el) actObserver.observe(el);
+        }
+      }
+    } else {
+      const queue = ACT_IDS.filter((id) => !hydratedActs.has(id));
+      const pump = () => {
+        const nextId = queue.shift();
+        if (nextId) hydrateAct(nextId);
+        if (queue.length) requestAnimationFrame(pump);
+      };
+      if (queue.length) requestAnimationFrame(pump);
+    }
+
     if (Share.applyCurrentHash) Share.applyCurrentHash();
-    window.addEventListener("resize", () => { if (drawTapestryFn) drawTapestryFn(); if (drawJengaFn) drawJengaFn(); });
+    window.addEventListener("resize", redrawDynamicCanvases);
   });
 })();
