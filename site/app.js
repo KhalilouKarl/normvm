@@ -2564,6 +2564,7 @@
             cliffMetrics.innerHTML = `
               <div class="metric-cell"><div class="lbl">${isDe() ? "Bruttolohn" : "Gross Wage"}</div><div class="val">${esc(fmtEurWhole(bkggGross))}</div></div>
               <div class="metric-cell"><div class="lbl">${isDe() ? "Verfügbares Netto" : "Net Disposable"}</div><div class="val ${bkggGross >= 2008 ? "def" : "ver"}">${esc(fmtEurLoc(pCur.net_cents))}</div></div>
+              <div class="metric-cell"><div class="lbl">Bürgergeld (SGB II)</div><div class="val">${esc(fmtEurLoc(pCur.sgb2_cents ?? 0))}</div></div>
               <div class="metric-cell"><div class="lbl">Kinderzuschlag (KiZ)</div><div class="val">${esc(fmtEurLoc(pCur.kiz_cents))}</div></div>
               <div class="metric-cell"><div class="lbl">Wohngeld (WoGG)</div><div class="val">${esc(fmtEurLoc(pCur.wogg_cents))}</div></div>
               <div class="metric-cell"><div class="lbl">${isDe() ? "+1-€-Schwellenwert" : "+€1 Edge Delta"}</div><div class="val def">${bkggGross >= 2008 ? (isDe() ? "−99,64\u00A0€" : "−€99.64") : (isDe() ? "Vor Klippe (2.007\u00A0€)" : "Pre-cliff (€2,007)")}</div></div>`;
@@ -2572,8 +2573,8 @@
         cliffSvg.innerHTML = svg;
         if (cliffDetail) {
           cliffDetail.textContent = isDe()
-            ? "BKGG § 6a + SGB II + WoGG: Steigt das Monatsbrutto von 2.007\u00A0€ auf 2.008\u00A0€, entfällt der Kinderzuschlag vollständig (−99,64\u00A0€ netto für +1\u00A0€ brutto). Ziehen Sie direkt im Diagramm."
-            : "BKGG § 6a + SGB II + WoGG: Moving from €2,007 to €2,008 monthly gross triggers binary Kinderzuschlag disqualification (−€99.64 net loss on +€1 gross wage). Drag directly along the chart to scrub.";
+            ? "BKGG § 6a + SGB II + WoGG: Steigt das Monatsbrutto von 2.007\u00A0€ auf 2.008\u00A0€, qualifiziert sich der Haushalt für KiZ (297,00\u00A0€) und WoGG (498,00\u00A0€), wodurch 895,43\u00A0€ SGB II entfallen und das Netto um 99,64\u00A0€ für +1\u00A0€ brutto sinkt. Ziehen Sie direkt im Diagramm."
+            : "BKGG § 6a + SGB II + WoGG: Moving from €2,007 to €2,008 monthly gross qualifies the household for KiZ (€297.00) and WoGG (€498.00), ending €895.43 SGB II and cutting net income by €99.64 on +€1 gross. Drag directly along the chart to scrub.";
         }
         window.NORMVM_STATE.cliff = { mode: "bkgg" };
       } else if (cliffTab === "erbstg") {

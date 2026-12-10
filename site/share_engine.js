@@ -112,8 +112,8 @@
         kicker: de ? "NORMVM · TRANSFERENTZUG BKGG § 6A" : "NORMVM · BKGG § 6A BENEFIT CLIFF",
         title: de ? "+1 € mehr Bruttolohn kostet 99,64 € netto." : "Earning +€1 Gross Costs a Family €99.64 Net.",
         subtitle: de
-          ? "Bei einem Paar mit einem Kind fällt das verfügbare Einkommen zwischen 2.007 € und 2.008 € brutto durch Wegfall des Kinderzuschlags von 2.750,00 € auf 2.650,36 €."
-          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, losing Kinderzuschlag cuts disposable net income from €2,750.00 to €2,650.36.",
+          ? "Bei einem Paar mit einem Kind qualifizieren 2.008 € brutto für KiZ (297,00 €) und WoGG (498,00 €), beenden 895,43 € SGB II und senken das verfügbare Netto von 2.750,00 € auf 2.650,36 €."
+          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, qualifying for KiZ (€297.00) and WoGG (€498.00) ends €895.43 SGB II and cuts net income from €2,750.00 to €2,650.36.",
         statBig: de ? "−99,64 €" : "−€99.64",
         statLabel: de ? "Nettoverlust durch 1 € Bruttozuwachs" : "Net household income delta on +€1 gross wage",
         accent: "#9B2C2C",
