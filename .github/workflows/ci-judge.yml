@@ -36,10 +36,21 @@ jobs:
               exit 1
             fi
           fi
-          git log -1 --format=%B "$HEAD_SHA" | grep -q '^Signed-off-by: ' || {
-            echo "Missing DCO Signed-off-by trailer in commit message" >&2
+          COMMITS=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+          if [ -z "$COMMITS" ]; then
+            echo "No non-merge commits found in range $BASE_SHA..$HEAD_SHA" >&2
             exit 1
-          }
+          fi
+          MISSING_DCO=0
+          for sha in $COMMITS; do
+            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
+              echo "Missing DCO Signed-off-by trailer in commit $sha" >&2
+              MISSING_DCO=1
+            fi
+          done
+          if [ "$MISSING_DCO" -ne 0 ]; then
+            exit 1
+          fi
           DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
 
@@ -55,6 +66,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
+          components: clippy
           targets: wasm32-unknown-unknown
       - name: Install Lean 4.14.0 & build NormVM kernel
         run: |
@@ -63,6 +75,8 @@ jobs:
           "$HOME/.elan/bin/lake" -d lean build
       - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
         run: python3 scripts/srcrefs.py
+      - name: Gate 2b — Bounty Brief & Contract Drift Check
+        run: python3 scripts/sync_bounty_briefs.py --check
       - name: Gate 3 — Lean 4 Soundness & Non-Emptiness Witnesses
         run: |
           python3 - <<'PY'
@@ -79,14 +93,16 @@ jobs:
           PY
       - name: Gate 4 & 5 — Rust Differential / Mirror Tests, Schema & SSH HG1 Check
         run: |
+          cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python3 scripts/validate_schemas.py
           cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
           cargo test --release --manifest-path crates/Cargo.toml -p normvm-core --test mirror_tests
           python3 scripts/verify_mirror_seats.py --tamper-test
           python3 scripts/verify_forks_register.py
           bash scripts/verify_ssh_gate.sh
-      - name: Verify Public Progress Atlas Consistency (push to main)
-        if: github.event_name == 'push'
-        run: python3 scripts/verify_progress_atlas_public.py
+      - name: Verify Public Progress Atlas Consistency
+        run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 
   gate6-blind-oracle:
     if: github.event_name == 'pull_request'

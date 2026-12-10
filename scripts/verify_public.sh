@@ -11,28 +11,48 @@ if ! command -v cargo >/dev/null 2>&1 && [ -d "/opt/cargo/bin" ]; then
   export PATH="/opt/cargo/bin:${PATH}"
 fi
 
-echo "==> [1/6] Running Rust workspace tests (crates/Cargo.toml)"
+echo "==> [1/10] Enforcing zero-float Clippy lints on normvm-core"
+cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+
+echo "==> [2/10] Running Rust workspace tests (crates/Cargo.toml)"
 cargo test --release --workspace --manifest-path crates/Cargo.toml
 
-echo "==> [2/6] Running Rust CLI golden fixtures"
+echo "==> [3/10] Running Rust CLI golden fixtures"
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
 
-echo "==> [3/6] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
+echo "==> [4/10] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
 python3 scripts/audit_lean.py
 
-echo "==> [4/6] Building Lean 4 kernel and running theorem verifiers"
+echo "==> [5/10] Building Lean 4 kernel and running theorem verifiers"
 (cd lean && lake build)
 ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
 
-echo "==> [5/6] Running RDG / StBerG / § 203 StGB compliance linter"
+echo "==> [6/10] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
 python3 scripts/lint_rdg_stberg.py --discover
 
-echo "==> [6/6] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
+echo "==> [7/10] Checking bounty briefs, join instructions, and XML references"
+python3 scripts/sync_bounty_briefs.py --check
+
+echo "==> [8/10] Validating cluster manifests and bounty packs against Draft 2020-12 JSON Schemas"
+if ! python3 -c "import jsonschema" >/dev/null 2>&1; then
+  echo "ERROR: Python package 'jsonschema' is required for stage [8/10]." >&2
+  echo "Install the pinned validator with: python3 -m pip install jsonschema==4.23.0" >&2
+  exit 1
+fi
+python3 scripts/validate_schemas.py
+
+echo "==> [9/10] Verifying public progress atlas, doc metrics, repo paths, and CSP"
+python3 scripts/verify_progress_atlas_public.py --self-test
+python3 scripts/verify_progress_atlas_public.py
+python3 scripts/verify_site_csp.py --self-test
+python3 scripts/verify_site_csp.py site
+
+echo "==> [10/10] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
 python3 - <<'PY'
 import pathlib, re, sys
 
