@@ -86,15 +86,27 @@ jobs:
         run: python3 scripts/verify_progress_atlas_public.py
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && env.OPENROUTER_API_KEY != ''
+    if: github.event_name == 'pull_request'
     needs: [gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check secret availability
+        id: check_key
+        run: |
+          if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping blind oracle: OPENROUTER_API_KEY secret is not configured."
+          fi
       - uses: actions/checkout@v4
+        if: steps.check_key.outputs.has_key == 'true'
         with:
           ref: ${{ github.event.pull_request.base.sha }}
       - name: Run Black-Box XML Oracle Against PR WASM Binary
+        if: steps.check_key.outputs.has_key == 'true'
         run: |
           echo "Blind oracle strictly reads official XML from main + NormCore/manifest.schema.json (never PR text) to synthesize edge-case JSON vectors."
+
