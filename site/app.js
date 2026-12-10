@@ -1159,10 +1159,20 @@
     // Modal About (standalone)
     const aboutModal = document.getElementById("aboutModal");
     document.querySelectorAll("[data-open-about]").forEach((el) => {
-      el.addEventListener("click", (e) => { if (aboutModal) { e.preventDefault(); aboutModal.removeAttribute("hidden"); } });
+      el.addEventListener("click", (e) => {
+        if (!aboutModal) return;
+        e.preventDefault();
+        if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.open(aboutModal, { opener: el });
+        else if (typeof aboutModal.showModal === "function" && !aboutModal.open) aboutModal.showModal();
+        else aboutModal.setAttribute("open", "");
+      });
     });
-    document.getElementById("aboutCloseBtn")?.addEventListener("click", () => aboutModal?.setAttribute("hidden", ""));
-    aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.setAttribute("hidden", ""); });
+    document.getElementById("aboutCloseBtn")?.addEventListener("click", () => {
+      if (!aboutModal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(aboutModal);
+      else if (typeof aboutModal.close === "function" && aboutModal.open) aboutModal.close();
+      else aboutModal.removeAttribute("open");
+    });
 
     if (!D || !F) return;
 
@@ -4640,10 +4650,8 @@
     }
 
     let activeLightboxRestore = null;
-    function closeChartLightbox() {
-      const lb = document.getElementById("chartLightbox");
+    function restoreChartLightboxStage() {
       const lbBody = document.getElementById("chartLightboxBody");
-      if (!lb || lb.hidden) return;
       if (activeLightboxRestore && lbBody) {
         const { stage, anchor } = activeLightboxRestore;
         while (lbBody.firstChild) {
@@ -4652,12 +4660,29 @@
         anchor.remove();
         activeLightboxRestore = null;
       }
-      lb.hidden = true;
       document.body.style.overflow = "";
       if (typeof window.NORMVM_REDRAW_CHARTS === "function") window.NORMVM_REDRAW_CHARTS();
     }
 
-    function openChartLightbox(stage) {
+    function closeChartLightbox() {
+      const lb = document.getElementById("chartLightbox");
+      const isOpen = lb && (window.NORMVM_DIALOG ? window.NORMVM_DIALOG.isOpen(lb) : Boolean(lb.open));
+      if (!lb || !isOpen) {
+        restoreChartLightboxStage();
+        return;
+      }
+      if (window.NORMVM_DIALOG) {
+        window.NORMVM_DIALOG.close(lb);
+      } else if (typeof lb.close === "function" && lb.open) {
+        lb.close();
+        restoreChartLightboxStage();
+      } else {
+        lb.removeAttribute("open");
+        restoreChartLightboxStage();
+      }
+    }
+
+    function openChartLightbox(stage, opener) {
       const lb = document.getElementById("chartLightbox");
       const lbTitle = document.getElementById("chartLightboxTitle");
       const lbBody = document.getElementById("chartLightboxBody");
@@ -4672,8 +4697,14 @@
         lbBody.appendChild(stage.firstChild);
       }
       activeLightboxRestore = { stage, anchor };
-      lb.hidden = false;
       document.body.style.overflow = "hidden";
+      if (window.NORMVM_DIALOG) {
+        window.NORMVM_DIALOG.open(lb, { opener, onClose: restoreChartLightboxStage });
+      } else if (typeof lb.showModal === "function") {
+        if (!lb.open) lb.showModal();
+      } else {
+        lb.setAttribute("open", "");
+      }
       if (typeof window.NORMVM_REDRAW_CHARTS === "function") {
         requestAnimationFrame(() => window.NORMVM_REDRAW_CHARTS());
       }
@@ -4690,7 +4721,7 @@
           btn.className = "ed-btn fig-max-btn";
           btn.addEventListener("click", () => {
             if (activeLightboxRestore && activeLightboxRestore.stage === stage) closeChartLightbox();
-            else openChartLightbox(stage);
+            else openChartLightbox(stage, btn);
           });
           const atlasBar = stage.querySelector(".atlas-header-bar");
           if (atlasBar) {
@@ -4721,12 +4752,6 @@
       if (!lightboxGlobalBound) {
         lightboxGlobalBound = true;
         document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
-        document.getElementById("chartLightbox")?.addEventListener("click", (e) => {
-          if (e.target && e.target.id === "chartLightbox") closeChartLightbox();
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closeChartLightbox();
-        });
       }
       const closeBtn = document.getElementById("chartLightboxClose");
       if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
