@@ -1,6 +1,6 @@
 # Contributing to NormVM
 
-NormVM is licensed under the **Apache License, Version 2.0** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)) so federal and state administrations (`openCode.de`), universities, courts, civic initiatives, and industry teams can inspect, adopt, and contribute upstream with zero copyleft friction or Contributor License Agreement (CLA) paperwork.
+NormVM code is licensed under the **European Union Public Licence v. 1.2 (`EUPL-1.2`)** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)), and its datasets, defect ledgers, and showcase articles are licensed under **`CC-BY-4.0`** ([`LICENSE-DATA`](LICENSE-DATA), [`CITATION.cff`](CITATION.cff))—the EU/German public-sector standard (`openCode.de` / BMI) that preserves mandatory attribution and SaaS reciprocity without requiring a Contributor License Agreement (CLA).
 
 > **Mandatory Scope & Compliance Notice (`§ 2 RDG` · `§§ 2, 5 StBerG` · `§ 203 StGB`):**  
 > NormVM is an open-source formal verification and statutory research artifact (*Forschungsartefakt*). Contributions provide **keine Rechts- oder Steuerberatung** (**no individualized legal or tax advice** under `§ 2 RDG` or `§§ 2, 5 StBerG`) and establish no professional confidentiality relationship under `§ 203 StGB`. Quote ONLY official statutory texts under `§ 5 UrhG`.
@@ -42,5 +42,5 @@ The agent reads the live priority queue (`queue.json`), picks or claims an open 
 
 ## 3. Licensing & Developer Certificate of Origin (DCO)
 
-- Everything in this repository is licensed under **`Apache-2.0`** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
-- **No CLA required:** Every contributor signs off commits under the standard Linux Foundation **Developer Certificate of Origin (DCO 1.1)** via `git commit -s` (`Signed-off-by: Name <email>`), affirming under Apache-2.0 Section 5 that you have the right to submit the contribution under `Apache-2.0`.
+- All software source code in this repository is licensed under **`EUPL-1.2`** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)); datasets, defect ledgers, fixtures, and showcase articles are licensed under **`CC-BY-4.0`** ([`LICENSE-DATA`](LICENSE-DATA), [`CITATION.cff`](CITATION.cff)); verbatim statutory XML excerpts are public domain under `§ 5 Abs. 1 UrhG`.
+- **No CLA required:** Every contributor signs off commits under the standard Linux Foundation **Developer Certificate of Origin (DCO 1.1)** via `git commit -s` (`Signed-off-by: Name <email>`), affirming that you have the right to submit code under `EUPL-1.2` and data/docs under `CC-BY-4.0`.

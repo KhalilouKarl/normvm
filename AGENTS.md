@@ -1,6 +1,6 @@
 # NormVM Contributor & Autonomous Agent Contract (`AGENTS.md`)
 
-**NormVM** is an open-source (**Apache-2.0**), machine-checked formal verification and statutory audit project for German federal, state, and EU law (`Lean 4 + #![no_std] Rust + WebAssembly`).
+**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data & showcase), machine-checked formal verification and statutory audit project for German federal, state, and EU law (`Lean 4 + #![no_std] Rust + WebAssembly`).
 
 ## 1. Pick Up Work in 60 Seconds
 - **Automated Agents:** Read [`join.txt`](https://khaliloukarl.github.io/normvm/join.txt) (`DE`: [`de/join.txt`](https://khaliloukarl.github.io/normvm/de/join.txt)) and the machine-readable priority queue [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json), or pick any pack in [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) and follow its dedicated `/b/<id>/agent.txt` brief.
@@ -11,7 +11,7 @@
 - **Locked Kernel & CI Files:** Do NOT modify `NormCore/`, `lean/NormVM/`, `crates/normvm-core/`, `scripts/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `normvm`, or `data/verified_statutes_registry.json`.
 - **Official Statutory Text Only (`§ 5 UrhG`):** Quote ONLY verbatim official text from pinned XML (`data/statutes_full/items/` or `BOUNTY_PACK.json`). Never paste third-party commentary.
 - **No Legal or Tax Advice (`§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB`):** NormVM is a formal scientific research artifact (*Forschungsartefakt*). UI labels and seat descriptions provide **no individualized legal or tax advice** (**keine Rechts- oder Steuerberatung**) and establish no confidentiality duty under `§ 203 StGB`.
-- **Permissive Open Source (`Apache-2.0` + DCO):** All contributions are submitted under `Apache-2.0` with a standard commit sign-off (`git commit -s` -> `Signed-off-by: Name <email>`). No CLA is required.
+- **Open-Source Licensing (`EUPL-1.2` + `CC-BY-4.0` + DCO):** Code contributions are submitted under `EUPL-1.2` (`LICENSE`) and data/documentation contributions under `CC-BY-4.0` (`LICENSE-DATA`) with a standard commit sign-off (`git commit -s` -> `Signed-off-by: Name <email>`). No CLA is required.
 
 ## 3. Required Deliverables Inside `clusters/<law>/<sinneinheit>/`
 1. `manifest.json` — valid against `NormCore/manifest.schema.json` (`EUR_CENTS_AND_ISO8601_ONLY`, 3-valued `StatutoryVerdict`, `rdg_banner_required: true`, `>= 2` opposing party seats, `"status": "verified-auto"`).

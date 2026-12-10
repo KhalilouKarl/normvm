@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use crate::tax_transfer::{
     estg_32a_1_2026, estg_32a_5_splitting_2026, sgb2_11b_freibetrag_cents, wogg_19_21_cents,
     wogg_eligible_rent_cents, HouseholdInput2026, BKGG_6A_ABS1A_TOLERANCE_CENTS,

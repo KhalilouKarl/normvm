@@ -36,14 +36,18 @@ def main() -> int:
     bund = pyr.get("level_1_bund", {})
     laender = pyr.get("level_2_laender", {})
 
-    lean_files = list((ROOT / "lean" / "NormVM").glob("*.lean")) + list((ROOT / "clusters").rglob("*.lean"))
+    lean_files = list((ROOT / "lean" / "NormVM").rglob("*.lean")) + list((ROOT / "clusters").rglob("*.lean"))
     live_theorems = sum(len(LEAN_THM_RX.findall(p.read_text(encoding="utf-8"))) for p in lean_files)
     assert int(bund["lean_public_theorems"]) == live_theorems, (
         f"Atlas theorems {bund['lean_public_theorems']} != live scanned {live_theorems}"
     )
 
-    assert len(eu.get("instruments", [])) == 6, "Expected 6 tracked EU instruments"
-    assert int(eu.get("verified", -1)) == 5, f"Expected 5 verified EU acts, got {eu.get('verified')}"
+    eu_insts = eu.get("instruments", [])
+    assert len(eu_insts) == 6, "Expected 6 tracked EU instruments"
+    eu_live_verified = sum(1 for x in eu_insts if x.get("status") == "verified")
+    assert int(eu.get("verified", -1)) == eu_live_verified and 5 <= eu_live_verified <= 6, (
+        f"EU verified mismatch: verified={eu.get('verified')} live={eu_live_verified}"
+    )
     assert len(laender.get("states", [])) == 16, "Expected 16 Bundeslaender states"
     assert int(atlas["bounties"]["total"]) == len(bounties.get("bounties", [])) == 25, "Expected 25 bounties"
     assert len(manifests) >= 3, f"Expected >= 3 seeded clusters, found {len(manifests)}"

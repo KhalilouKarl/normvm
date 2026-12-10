@@ -30,7 +30,7 @@ patterns = {
     "axiom": re.compile(r"(?m)^\s*axiom\b"),
     "admit": re.compile(r"\badmit\b"),
 }
-lean_files = sorted(pathlib.Path("lean/NormVM").glob("*.lean"))
+lean_files = sorted(pathlib.Path("lean/NormVM").rglob("*.lean"))
 if not lean_files:
     print("ERROR: no .lean files found in lean/NormVM", file=sys.stderr)
     sys.exit(1)

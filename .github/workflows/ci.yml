@@ -15,15 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
 
       - name: Run Rust workspace tests
         env:
@@ -55,7 +57,7 @@ jobs:
               "axiom": re.compile(r"(?m)^\s*axiom\b"),
               "admit": re.compile(r"\badmit\b"),
           }
-          lean_files = sorted(pathlib.Path("lean/NormVM").glob("*.lean"))
+          lean_files = sorted(pathlib.Path("lean/NormVM").rglob("*.lean"))
           assert lean_files, "No Lean files found under lean/NormVM/"
           for path in lean_files:
               text = path.read_text(encoding="utf-8")
@@ -69,14 +71,30 @@ jobs:
           print(f"LEAN_SOURCE_AUDIT_PASS files={len(lean_files)} sorry=0 Float=0 native_decide=0 axiom=0 admit=0")
           PY
 
+      - name: Audit GitHub Actions SHA pinning
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          sha_re = re.compile(r"@[0-9a-f]{40}(\s|$|#)")
+          uses_re = re.compile(r"^\s*-?\s*uses:\s*(\S+)")
+          unpinned = [
+              f"{p.name}:{i}: {m.group(1)}"
+              for p in sorted(pathlib.Path(".github/workflows").glob("*.yml"))
+              for i, l in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+              if (m := uses_re.match(l)) and not sha_re.search(m.group(1))
+          ]
+          assert not unpinned, f"Unpinned actions: {unpinned}"
+          print("ACTIONS_SHA_PIN_AUDIT_PASS")
+          PY
+
   lean-kernel:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build Lean 4 kernel proofs
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
           lake-package-directory: lean
           test: false

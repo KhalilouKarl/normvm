@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 pub const ERBSTG_VORWEG_MAX_BPS: i64 = 3_000;
 pub const ERBSTG_90_PCT_BPS: i64 = 9_000;
 pub const ERBSTG_20_PCT_OPTION_BPS: i64 = 2_000;
