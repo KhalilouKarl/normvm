@@ -21,6 +21,10 @@ import NormVM.NormIR
 import NormVM.NormIRGenerated
 import NormVM.StaRUGCramDown2026
 import NormVM.InsolvencyDoctrine2026
+import NormVM.CapitalInsurance2026
+import NormVM.Cluster4Witnesses
+import NormVM.ProceduralAdmin2026
+import NormVM.Cluster5ProcWitnesses
 
 open NormVM
 open NormVM.BgbDeadlines
@@ -1316,6 +1320,298 @@ private def processV21Sprint2Tokens (tokens : List String) : Except String Strin
   | some other => .error s!"unknown v2.1 Sprint 2 tag '{other}'"
   | none => .error "empty line"
 
+private def processCluster4Tokens (tokens : List String) : Except String String :=
+  let arr := tokens.toArray
+  match arr[0]? with
+  | some "CRR3" =>
+      if arr.size != 15 then .error "CRR3 expected 15 tokens"
+      else
+        let o := NormVM.CapitalInsurance2026.evalCrr3
+          { reporting_year := getC1Int arr 1
+            cet1_cents := getC1Int arr 2
+            at1_cents := getC1Int arr 3
+            tier2_cents := getC1Int arr 4
+            modelled_rwa_non_sme_cents := getC1Int arr 5
+            standardized_rwa_non_sme_cents := getC1Int arr 6
+            sme_qualifying_exposure_cents := getC1Int arr 7
+            sme_risk_weight_bps := getC1Int arr 8
+            sme_eligible_art501 := getC1Bool arr 9
+            extra_buffer_bps := getC1Int arr 10
+            max_single_exposure_cents := getC1Int arr 11
+            is_gsii_to_gsii_exposure := getC1Bool arr 12
+            kwg_national_waiver_claimed := getC1Bool arr 13
+            epistemic_mode := getC1Int arr 14 }
+        .ok (String.intercalate " "
+          [ toString o.output_floor_bps
+          , toString o.sme_adj_rwa_cents
+          , toString o.sme_rwa_relief_cents
+          , toString o.floor_trea_cents
+          , toString o.effective_trea_cents
+          , normIrBool01 o.output_floor_binding
+          , toString o.cet1_ratio_bps
+          , toString o.tier1_ratio_bps
+          , toString o.total_cap_ratio_bps
+          , normIrBool01 o.pillar1_compliant
+          , normIrBool01 o.mda_restriction_triggered
+          , normIrBool01 o.large_exposure_breach
+          , normIrBool01 o.eu_primacy_preempted_kwg
+          , normIrBool01 o.deontic_strict_forbidden ])
+  | some "WPHG" =>
+      if arr.size != 18 then .error "WPHG expected 18 tokens"
+      else
+        let o := NormVM.CapitalInsurance2026.evalWphg
+          { prev_voting_bps := getC1Int arr 1
+            curr_voting_bps := getC1Int arr 2
+            reported_voting_bps := getC1Int arr 3
+            is_initial_admission_33_2 := getC1Bool arr 4
+            notice_filed := getC1Bool arr 5
+            notice_trading_days_since_knowledge := getC1Int arr 6
+            issuer_publish_trading_days := getC1Int arr 7
+            fault_tier := getC1Int arr 8
+            cured_late := getC1Bool arr 9
+            is_investment_advice_64 := getC1Bool arr 10
+            is_retail_client := getC1Bool arr 11
+            conflict_disclosed_63_2 := getC1Bool arr 12
+            product_governance_ok_63_4 := getC1Bool arr 13
+            suitability_assessed_64_3 := getC1Bool arr 14
+            suitability_report_given_64_4 := getC1Bool arr 15
+            org_and_dora_ict_ok_80_1 := getC1Bool arr 16
+            annual_turnover_cents := getC1Int arr 17 }
+        .ok (String.intercalate " "
+          [ toString o.prev_band
+          , toString o.curr_band
+          , normIrBool01 o.threshold_crossed_33
+          , normIrBool01 o.notice_timely_33
+          , normIrBool01 o.issuer_publish_timely_40
+          , normIrBool01 o.voting_rights_suspended_44
+          , normIrBool01 o.extended_6m_suspension_44
+          , normIrBool01 o.dividend_claims_preserved_44_1_s2
+          , normIrBool01 o.mifid_conduct_breach
+          , toString o.max_corporate_fine_120_cents ])
+  | some "KAGB" =>
+      if arr.size != 15 then .error "KAGB expected 15 tokens"
+      else
+        let o := NormVM.CapitalInsurance2026.evalKagb
+          { is_collective_investment_1_1 := getC1Bool arr 1
+            is_ogaw_1_2 := getC1Bool arr 2
+            is_spezial_aif_only := getC1Bool arr 3
+            is_open_ended_publikums_aif := getC1Bool arr 4
+            uses_leverage := getC1Bool arr 5
+            redemption_lockup_years := getC1Int arr 6
+            aum_incl_leverage_cents := getC1Int arr 7
+            opted_into_full_kagb := getC1Bool arr 8
+            has_kagb20_license := getC1Bool arr 9
+            has_kagb44_registration := getC1Bool arr 10
+            risk_diversified_214 := getC1Bool arr 11
+            fair_value_determinable_285 := getC1Bool arr 12
+            leverage_bps := getC1Int arr 13
+            max_permitted_leverage_bps := getC1Int arr 14 }
+        .ok (String.intercalate " "
+          [ toString o.kagb_regime_code
+          , toString o.active_threshold_cents
+          , normIrBool01 o.full_license_20_required
+          , normIrBool01 o.registration_44_only
+          , normIrBool01 o.authorization_breach
+          , normIrBool01 o.risk_diversification_breach_214
+          , normIrBool01 o.asset_valuation_breach_285
+          , normIrBool01 o.leverage_limit_breach ])
+  | some "VAG" =>
+      if arr.size != 12 then .error "VAG expected 12 tokens"
+      else
+        let o := NormVM.CapitalInsurance2026.evalVag
+          { basic_own_funds_cents := getC1Int arr 1
+            ancillary_own_funds_approved_cents := getC1Int arr 2
+            scr_cents := getC1Int arr 3
+            mcr_cents := getC1Int arr 4
+            threatened_breach_3m := getC1Bool arr 5
+            eiopa_adverse_situation_134_4 := getC1Bool arr 6
+            detect_year := getC1Int arr 7
+            detect_month := getC1Int arr 8
+            detect_day := getC1Int arr 9
+            holiday_mask := getC1Int arr 10
+            bafin_notified_immediately := getC1Bool arr 11 }
+        .ok (String.intercalate " "
+          [ toString o.total_own_funds_cents
+          , toString o.scr_ratio_bps
+          , toString o.mcr_ratio_bps
+          , normIrBool01 o.scr_covered
+          , normIrBool01 o.mcr_covered
+          , toString o.intervention_level
+          , toString o.plan_submission_months
+          , toString o.restore_deadline_months
+          , toString o.plan_due_ymd
+          , normIrBool01 o.immediate_notify_breach ])
+  | some "VVG" =>
+      if arr.size != 31 then .error "VVG expected 31 tokens"
+      else
+        let o := NormVM.CapitalInsurance2026.evalVvg
+          { claim_cents := getC1Int arr 1
+            disclosure_breach_19 := getC1Bool arr 2
+            disclosure_fault_tier := getC1Int arr 3
+            textform_warning_19_5 := getC1Bool arr 4
+            insurer_knew_fact_19_5 := getC1Bool arr 5
+            would_contract_other_terms_19_4 := getC1Bool arr 6
+            disclosure_breach_causal_21_2 := getC1Bool arr 7
+            years_since_contract_21_3 := getC1Int arr 8
+            obligation_breach_28 := getC1Bool arr 9
+            obligation_fault_tier := getC1Int arr 10
+            obligation_causal_28_3 := getC1Bool arr 11
+            post_claim_info_warning_28_4 := getC1Bool arr 12
+            insured_event_fault_tier_81 := getC1Int arr 13
+            gross_negligence_cut_bps := getC1Int arr 14
+            first_premium_unpaid_37 := getC1Bool arr 15
+            first_premium_fault_37 := getC1Bool arr 16
+            first_premium_warning_37_2 := getC1Bool arr 17
+            subseq_dunning_valid_38_1 := getC1Bool arr 18
+            subseq_grace_days_specified := getC1Int arr 19
+            dunning_year := getC1Int arr 20
+            dunning_month := getC1Int arr 21
+            dunning_day := getC1Int arr 22
+            claim_year := getC1Int arr 23
+            claim_month := getC1Int arr 24
+            claim_day := getC1Int arr 25
+            subseq_unpaid_at_claim := getC1Bool arr 26
+            holiday_mask_grace := getC1Int arr 27
+            holiday_mask_cure := getC1Int arr 28
+            horty_pro_mask := getC1Int arr 29
+            horty_con_mask := getC1Int arr 30 }
+        .ok (String.intercalate " "
+          [ toString o.remedy_19_code
+          , toString o.expiry_years_21_3
+          , normIrBool01 o.disclosure_bars_payout
+          , normIrBool01 o.first_premium_bars_payout
+          , normIrBool01 o.subseq_premium_bars_payout
+          , toString o.grace_due_ymd
+          , toString o.cancel_cure_due_ymd
+          , toString o.cut_28_bps
+          , toString o.cut_81_bps
+          , toString o.total_reduction_bps
+          , toString o.payout_cents
+          , toString o.horty_classification_code ])
+  | some other => .error s!"unknown Cluster 4 tag '{other}'"
+  | none => .error "empty line"
+
+private def processCluster5ProcTokens (tokens : List String) : Except String String :=
+  let arr := tokens.toArray
+  match arr[0]? with
+  | some "ZPO" =>
+      if arr.size != 17 then .error "ZPO expected 17 tokens"
+      else
+        let o := NormVM.ProceduralAdmin2026.evalZpo
+          { venue_general_or_29_ok := getC1Bool arr 1
+            grievance_cents := getC1Int arr 2
+            leave_granted_511_2_2 := getC1Bool arr 3
+            is_default_judgment_339 := getC1Bool arr 4
+            service_abroad_339_2 := getC1Bool arr 5
+            judgment_served_517 := getC1Bool arr 6
+            event_year := getC1Int arr 7
+            event_month := getC1Int arr 8
+            event_day := getC1Int arr 9
+            filing_year := getC1Int arr 10
+            filing_month := getC1Int arr 11
+            filing_day := getC1Int arr 12
+            holiday_mask := getC1Int arr 13
+            claimant_fact_proven := getC1Bool arr 14
+            respondent_defense_proven := getC1Bool arr 15
+            epistemic_mode := getC1Int arr 16 }
+        .ok (String.intercalate " "
+          [ normIrBool01 o.venue_ok
+          , normIrBool01 o.appeal_admissible_511
+          , toString o.deadline_ymd
+          , toString o.brief_deadline_ymd
+          , normIrBool01 o.filing_timely
+          , normIrBool01 o.default_judgment_risk_331
+          , normIrBool01 o.claimant_claim_strict
+          , normIrBool01 o.respondent_defense_strict
+          , normIrBool01 o.non_liquet_claim_defeated ])
+  | some "VWVFG" =>
+      if arr.size != 17 then .error "VWVFG expected 17 tokens"
+      else
+        let o := NormVM.ProceduralAdmin2026.evalVwvfg
+          { is_administrative_act_35 := getC1Bool arr 1
+            dispatch_mode_41 := getC1Int arr 2
+            dispatch_year := getC1Int arr 3
+            dispatch_month := getC1Int arr 4
+            dispatch_day := getC1Int arr 5
+            actual_receipt_days_after_dispatch := getC1Int arr 6
+            holiday_mask := getC1Int arr 7
+            is_lawful := getC1Bool arr 8
+            nullity_catalogue_44_2 := getC1Bool arr 9
+            grave_manifest_defect_44_1 := getC1Bool arr 10
+            is_beneficial_money_va_48_2 := getC1Bool arr 11
+            trust_worthy_48_2 := getC1Bool arr 12
+            trust_excluded_48_2_s3 := getC1Bool arr 13
+            fraud_or_coercion_48_2_s3_1 := getC1Bool arr 14
+            years_since_knowledge_48_4 := getC1Int arr 15
+            revocation_ground_49_2 := getC1Bool arr 16 }
+        .ok (String.intercalate " "
+          [ toString o.service_effective_ymd
+          , toString o.va_validity_code
+          , normIrBool01 o.va_legally_effective_43
+          , normIrBool01 o.withdrawal_48_permitted
+          , normIrBool01 o.revocation_49_permitted
+          , normIrBool01 o.limitation_tolled_53 ])
+  | some "VWGO" =>
+      if arr.size != 19 then .error "VWGO expected 19 tokens"
+      else
+        let o := NormVM.ProceduralAdmin2026.evalVwgo
+          { public_law_non_const_40 := getC1Bool arr 1
+            special_court_assigned_40 := getC1Bool arr 2
+            standing_42_2 := getC1Bool arr 3
+            remedy_instruction_valid_58 := getC1Bool arr 4
+            vorverfahren_completed_68 := getC1Bool arr 5
+            vorverfahren_waived_68_1 := getC1Bool arr 6
+            months_without_decision_75 := getC1Int arr 7
+            sufficient_cause_75 := getC1Bool arr 8
+            service_year := getC1Int arr 9
+            service_month := getC1Int arr 10
+            service_day := getC1Int arr 11
+            filing_year := getC1Int arr 12
+            filing_month := getC1Int arr 13
+            filing_day := getC1Int arr 14
+            holiday_mask := getC1Int arr 15
+            immediate_exec_kind_80_2 := getC1Int arr 16
+            written_reason_80_3 := getC1Bool arr 17
+            prior_agency_stay_denied_80_6 := getC1Bool arr 18 }
+        .ok (String.intercalate " "
+          [ normIrBool01 o.recourse_40_ok
+          , normIrBool01 o.vorverfahren_satisfied
+          , toString o.deadline_months_58
+          , toString o.action_deadline_ymd
+          , normIrBool01 o.filing_timely
+          , normIrBool01 o.action_admissible
+          , normIrBool01 o.suspensive_effect_80_1
+          , normIrBool01 o.interim_80_5_admissible ])
+  | some "FAMFG" =>
+      if arr.size != 16 then .error "FAMFG expected 16 tokens"
+      else
+        let o := NormVM.ProceduralAdmin2026.evalFamfg
+          { is_family_dispute_113 := getC1Bool arr 1
+            is_pecuniary_matter_61 := getC1Bool arr 2
+            grievance_cents := getC1Int arr 3
+            leave_granted_61_2 := getC1Bool arr 4
+            is_expedited_2w_63_2 := getC1Bool arr 5
+            remedy_instruction_valid_17_2 := getC1Bool arr 6
+            notice_year := getC1Int arr 7
+            notice_month := getC1Int arr 8
+            notice_day := getC1Int arr 9
+            filing_year := getC1Int arr 10
+            filing_month := getC1Int arr 11
+            filing_day := getC1Int arr 12
+            holiday_mask := getC1Int arr 13
+            horty_pro_mask := getC1Int arr 14
+            horty_con_mask := getC1Int arr 15 }
+        .ok (String.intercalate " "
+          [ normIrBool01 o.ex_officio_investigation_26
+          , normIrBool01 o.zpo_regime_113
+          , normIrBool01 o.complaint_admissible_61
+          , toString o.deadline_ymd
+          , normIrBool01 o.filing_timely_63
+          , normIrBool01 o.reinstatement_no_fault_presumed_17_2
+          , toString o.horty_reinstatement_code ])
+  | some other => .error s!"unknown Cluster 5-PROC tag '{other}'"
+  | none => .error "empty line"
+
 private partial def batchLoop (handler : List String → Except String String)
     (stdin stdout stderr : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -1388,6 +1684,20 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln "V21_SPRINT2_VERIFY_FAIL"
       return 1
+  if args.contains "--verify-c4" then
+    if NormVM.Cluster4Witnesses.verifyCluster4Witnesses then
+      IO.println s!"C4_VERIFY_PASS {NormVM.Cluster4Witnesses.c4FixtureCount}/{NormVM.Cluster4Witnesses.c4FixtureCount} (C4-01..C4-24 kernel-verified by decide)"
+      return 0
+    else
+      IO.eprintln "C4_VERIFY_FAIL"
+      return 1
+  if args.contains "--verify-c5-proc" then
+    if NormVM.Cluster5ProcWitnesses.verifyCluster5ProcWitnesses then
+      IO.println s!"C5P_VERIFY_PASS {NormVM.Cluster5ProcWitnesses.c5pFixtureCount}/{NormVM.Cluster5ProcWitnesses.c5pFixtureCount} (C5P-01..C5P-24 kernel-verified by decide)"
+      return 0
+    else
+      IO.eprintln "C5P_VERIFY_FAIL"
+      return 1
   let handler? : Option (List String → Except String String) :=
     if args.contains "--batch-b1-bgb" then
       some processBgbTokens
@@ -1413,6 +1723,10 @@ def main (args : List String) : IO UInt32 := do
       some processCluster2EvalTokens
     else if args.contains "--batch-c3-eval" then
       some processCluster3EvalTokens
+    else if args.contains "--batch-c4" then
+      some processCluster4Tokens
+    else if args.contains "--batch-c5-proc" then
+      some processCluster5ProcTokens
     else if args.contains "--batch-norm-ir-v21" then
       some processNormIrV21Tokens
     else if args.contains "--batch-v21-sprint2" then
@@ -1430,5 +1744,5 @@ def main (args : List String) : IO UInt32 := do
       stdout.flush
       return 0
   | none =>
-      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --batch-norm-ir-v21 | --batch-v21-sprint2 | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3 | --verify-norm-ir-v21 | --verify-v21-sprint2]"
+      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b3-xjustiz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --batch-c4 | --batch-c5-proc | --batch-norm-ir-v21 | --batch-v21-sprint2 | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3 | --verify-c4 | --verify-c5-proc | --verify-norm-ir-v21 | --verify-v21-sprint2]"
       return 1

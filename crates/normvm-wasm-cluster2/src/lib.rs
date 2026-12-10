@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::cluster2_deal::{
-    eval_corporate_deal_2026, scan_cluster2_phase_grid, synthesize_clause_rewrite_c2,
+    try_eval_corporate_deal_2026, try_scan_cluster2_phase_grid, try_synthesize_clause_rewrite_c2,
     ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
     PhaseGridRequestC2, PhaseGridResultC2,
 };
@@ -436,7 +439,10 @@ pub fn eval_corporate_deal_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid CorporateDealInput JSON: {e}")),
     };
-    let out: CorporateDealOutputDto = eval_corporate_deal_2026(dto.into()).into();
+    let out: CorporateDealOutputDto = match try_eval_corporate_deal_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
@@ -446,7 +452,10 @@ pub fn synthesize_clause_rewrite_c2_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid CorporateDealInput JSON: {e}")),
     };
-    let out: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(dto.into()).into();
+    let out: ClauseRewriteOutputDto = match try_synthesize_clause_rewrite_c2(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
@@ -456,7 +465,10 @@ pub fn scan_cluster2_phase_grid_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid PhaseGridRequestC2 JSON: {e}")),
     };
-    let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(dto.into()).into();
+    let out: PhaseGridResultC2Dto = match try_scan_cluster2_phase_grid(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 

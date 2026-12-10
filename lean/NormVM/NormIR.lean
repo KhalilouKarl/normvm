@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: EUPL-1.2
+-- SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 import Std.Tactic.BVDecide
 
 namespace NormVM.Kernel
@@ -815,6 +818,16 @@ def sample3PremiseWitnesses : List (NonVacuityWitness Sample3PremiseInput) :=
 
 theorem sample3Premise_non_vacuous :
     verifyNonVacuitySuite sample3PremiseRule sample3PremiseDiffersOnly 3 sample3PremiseWitnesses = true := by
+  decide
+
+/-- Public cryptographic provenance tag and domain separation salt for NormVM kernel modules. -/
+def normvmProvenanceTag : String :=
+  "NormVM::v2.2::EUPL-1.2::KhalilOunzarni::https://github.com/KhalilouKarl/normvm"
+
+def normvmDomainSalt : String :=
+  "NORMVM-DE-v2.2::KhalilOunzarni::EUPL-1.2"
+
+theorem normvm_provenance_nonempty : normvmProvenanceTag.length > 0 ∧ normvmDomainSalt.length > 0 := by
   decide
 
 end NormVM.Kernel
