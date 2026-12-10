@@ -14,12 +14,24 @@ Pure Python 3 standard library CLI auditing Markdown, HTML, TeX, and text artifa
 from __future__ import annotations
 
 import argparse
+import contextlib
 import html
+import io
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
+
+DISCOVERY_PATTERNS: tuple[str, ...] = (
+    "*.md",
+    "NOTICE",
+    "NormCore/README.md",
+    "site/**/*.html",
+    "site/**/join.txt",
+    "site/b/*/agent.txt",
+)
 
 RDG_RE = re.compile(r"(?:\bRDG\b|Rechtsdienstleistungsgesetz)", re.IGNORECASE)
 STBERG_RE = re.compile(r"(?:\bStBerG\b|Steuerberatungsgesetz)", re.IGNORECASE)
@@ -207,6 +219,26 @@ def lint_text(raw: str, suffix: str = ".md") -> list[dict[str, Any]]:
     return findings
 
 
+def discover_targets(root: Path) -> list[Path]:
+    """Discover all public compliance targets under ``root``, deduplicated by resolved path."""
+    matches: list[Path] = []
+    for pattern in DISCOVERY_PATTERNS:
+        for candidate in root.glob(pattern):
+            if candidate.is_file():
+                matches.append(candidate)
+
+    # Prefer real files over symlinks so canonical paths (e.g. AGENTS.md) win over aliases (CLAUDE.md).
+    matches.sort(key=lambda p: (p.is_symlink(), p.relative_to(root).as_posix()))
+
+    seen: dict[Path, Path] = {}
+    for candidate in matches:
+        resolved = candidate.resolve()
+        if resolved not in seen:
+            seen[resolved] = candidate
+
+    return sorted(seen.values(), key=lambda p: p.relative_to(root).as_posix())
+
+
 def run_self_test() -> int:
     clean_md = """# NormVM Cluster #1 — Pflichtenkollision-DE Research Artifact
 
@@ -275,21 +307,91 @@ doctrinal cases verified locally; not scraped live from rechtsprechung-im-intern
             f"Expected {expected_code} in adversarial sample, got {got}"
         )
 
+    treemap_regression_sample = (
+        "RDG / StBerG Notice: This structural atlas provides zero individualized legal or tax advice."
+    )
+    treemap_regression_codes = {f["code"] for f in lint_text(treemap_regression_sample, ".html")}
+    expected_regression_codes = {
+        "MISSING_STGB_203_DISCLOSURE",
+        "MISSING_NON_ADVICE_DISCLOSURE",
+    }
+    assert expected_regression_codes.issubset(treemap_regression_codes), (
+        f"Expected {expected_regression_codes} on treemap regression sample, got {treemap_regression_codes}"
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_root = Path(tmp)
+        (tmp_root / "README.md").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "AGENTS.md").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "CLAUDE.md").symlink_to("AGENTS.md")
+        (tmp_root / "NOTICE").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "NormCore").mkdir()
+        (tmp_root / "NormCore" / "README.md").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "site" / "explorers").mkdir(parents=True)
+        (tmp_root / "site" / "index.html").write_text(clean_html, encoding="utf-8")
+        (tmp_root / "site" / "explorers" / "treemap.html").write_text(clean_html, encoding="utf-8")
+        (tmp_root / "site" / "de").mkdir(parents=True)
+        (tmp_root / "site" / "join.txt").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "site" / "de" / "join.txt").write_text(clean_md, encoding="utf-8")
+        (tmp_root / "site" / "b" / "sample_unit").mkdir(parents=True)
+        (tmp_root / "site" / "b" / "sample_unit" / "agent.txt").write_text(
+            clean_md, encoding="utf-8"
+        )
+        # Internal SSH-gate file must be excluded from public discovery
+        (tmp_root / "clusters" / "sample" / "gates").mkdir(parents=True)
+        (tmp_root / "clusters" / "sample" / "gates" / "internal.md").write_text(
+            "Internal gate without public disclosures.", encoding="utf-8"
+        )
+
+        discovered = discover_targets(tmp_root)
+        rel_discovered = [p.relative_to(tmp_root).as_posix() for p in discovered]
+        expected_discovered = [
+            "AGENTS.md",
+            "NOTICE",
+            "NormCore/README.md",
+            "README.md",
+            "site/b/sample_unit/agent.txt",
+            "site/de/join.txt",
+            "site/explorers/treemap.html",
+            "site/index.html",
+            "site/join.txt",
+        ]
+        assert rel_discovered == expected_discovered, (
+            f"Expected discovered targets {expected_discovered}, got {rel_discovered}"
+        )
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert main(["--discover", "--root", tmp]) == 0, (
+                "Expected exit code 0 when --discover audits clean temporary targets"
+            )
+
+        with tempfile.TemporaryDirectory() as empty_tmp:
+            assert discover_targets(Path(empty_tmp)) == [], (
+                "Expected empty discovery list for empty directory"
+            )
+            err_buf = io.StringIO()
+            with contextlib.redirect_stderr(err_buf):
+                assert main(["--discover", "--root", empty_tmp]) == 2, (
+                    "Expected exit code 2 when --discover finds zero files"
+                )
+            assert "zero compliance targets" in err_buf.getvalue()
+
     print(
         json.dumps(
             {
                 "status": "RDG_STBERG_LINTER_SELFTEST_PASS",
                 "clean_samples_checked": 2,
                 "clean_violations": 0,
-                "adversarial_samples_checked": len(adversarial_cases),
+                "adversarial_samples_checked": len(adversarial_cases) + 1,
                 "adversarial_all_failed": True,
+                "discovery_targets_checked": len(expected_discovered),
             }
         )
     )
     return 0
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="#67 RDG / StBerG / § 203 StGB Compliance Linter"
     )
@@ -298,6 +400,17 @@ def main() -> int:
         nargs="*",
         type=Path,
         help="Markdown, HTML, TeX, or text files to audit",
+    )
+    parser.add_argument(
+        "--discover",
+        action="store_true",
+        help="Automatically discover all public docs, HTML pages, and agent briefs from the repository root",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="Repository root directory for --discover (defaults to repository root)",
     )
     parser.add_argument(
         "--self-test",
@@ -309,18 +422,36 @@ def main() -> int:
         action="store_true",
         help="Emit machine-readable JSON audit report",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         return run_self_test()
 
-    if not args.files:
-        print("ERROR: supply <files...> or --self-test", file=sys.stderr)
+    target_files: list[Path] = []
+    if args.discover:
+        repo_root = args.root if args.root is not None else Path(__file__).resolve().parent.parent
+        discover_root = Path(".") if Path.cwd().resolve() == repo_root.resolve() else repo_root
+        discovered = discover_targets(discover_root)
+        if not discovered:
+            print(f"ERROR: --discover found zero compliance targets under {repo_root}", file=sys.stderr)
+            return 2
+        target_files.extend(discovered)
+
+    if args.files:
+        seen_resolved = {p.resolve() for p in target_files}
+        for path in args.files:
+            if not args.discover or path.resolve() not in seen_resolved:
+                target_files.append(path)
+                if path.exists():
+                    seen_resolved.add(path.resolve())
+
+    if not target_files:
+        print("ERROR: supply <files...>, --discover, or --self-test", file=sys.stderr)
         return 2
 
     results: list[dict[str, Any]] = []
     total_violations = 0
-    for path in args.files:
+    for path in target_files:
         if not path.exists():
             print(f"ERROR: file not found: {path}", file=sys.stderr)
             return 2
