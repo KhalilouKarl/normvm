@@ -8,9 +8,12 @@ use std::process;
 use std::time::Instant;
 
 use normvm_core::deadlines_bgb::{
-    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, BgbInput, BgbOutput, DateYMD,
+    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, try_eval_bgb_deadline, BgbInput,
+    BgbOutput, DateYMD,
 };
-use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
+use normvm_core::cliffmap_2026::{
+    eval_cliffmap_2026, try_eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output,
+};
 use normvm_core::corp_ebilanz_2026::{
     eval_corp_ebilanz_2026, CorpEBilanzInput, CorpEBilanzOutput,
 };
@@ -20,15 +23,16 @@ use normvm_core::erbstg_2026::{
     VerbundEntityInput,
 };
 use normvm_core::tax_transfer::{
-    estg_32a_1_2026, estg_32a_5_splitting_2026, evaluate_household_2026, HouseholdInput2026,
-    HouseholdOutput2026,
+    evaluate_household_2026, try_estg_32a_1_2026, try_estg_32a_5_splitting_2026,
+    try_evaluate_household_2026, HouseholdInput2026, HouseholdOutput2026,
 };
 use normvm_core::xjustiz_ebnf::{parse_xjustiz_rep_clause, XJustizRepOutput};
 use normvm_core::waterfall_de::{
     eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
-    GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,
-    WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput, WaterfallInput, WaterfallOutput,
-    WaterfallSeriesInput,
+    try_eval_gmbhg_governance_2026, try_eval_waterfall_nash_2026,
+    try_scan_waterfall_breakpoints_2026, GmbhgGovernanceInput, GmbhgGovernanceOutput,
+    WaterfallBreakpointPoint, WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput,
+    WaterfallInput, WaterfallOutput, WaterfallSeriesInput,
 };
 use normvm_core::deontic::{
     eval_deontic_query, BurdenBearer, DeonticActionStatus, DeonticQueryInput, DeonticQueryOutput,
@@ -43,7 +47,8 @@ use normvm_core::cluster1_inso::{
     PhaseGridResult, SurvivalPlanOutput,
 };
 use normvm_core::cluster2_deal::{
-    eval_corporate_deal_2026, scan_cluster2_phase_grid, synthesize_clause_rewrite_c2,
+    eval_corporate_deal_2026, synthesize_clause_rewrite_c2,
+    try_eval_corporate_deal_2026, try_scan_cluster2_phase_grid, try_synthesize_clause_rewrite_c2,
     ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
     PhaseGridRequestC2, PhaseGridResultC2,
 };
@@ -52,7 +57,10 @@ use normvm_core::cluster3_eu_reg::{
     ComplianceRepairOutput, EuDeRegulatoryInput, EuDeRegulatoryOutput, PhaseGridCellC3,
     PhaseGridRequestC3, PhaseGridResultC3,
 };
-use normvm_core::{find_min_cost_cure, run_trace, step, Action, EinheitsKGState, MAX_CURE_DEPTH};
+use normvm_core::{
+    find_min_cost_cure, run_trace, try_find_min_cost_cure, try_run_trace, try_step, Action,
+    EinheitsKGState, MAX_CURE_DEPTH,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -486,7 +494,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .ok()
                 .and_then(Action::from_id)
                 .ok_or_else(|| format!("action_id {action_u64} out of range 0..=8"))?;
-            match step(state_dto.into(), aid) {
+            let step_res = try_step(state_dto.into(), aid).map_err(|e| e.to_string())?;
+            match step_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "action": aid.name(),
@@ -526,7 +535,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .ok_or_else(|| format!("action_ids[{idx}]={raw} out of range 0..=8"))?;
                 actions.push(act);
             }
-            match run_trace(state_dto.into(), &actions) {
+            let trace_res = try_run_trace(state_dto.into(), &actions).map_err(|e| e.to_string())?;
+            match trace_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "state": StateDto::from(out)
@@ -553,7 +563,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map(|d| d as usize)
                 .unwrap_or(MAX_CURE_DEPTH)
                 .clamp(1, MAX_CURE_DEPTH);
-            let resp = match find_min_cost_cure(state_dto.into(), max_depth) {
+            let cure_opt =
+                try_find_min_cost_cure(state_dto.into(), max_depth).map_err(|e| e.to_string())?;
+            let resp = match cure_opt {
                 Some((seq, len, final_state)) => CureResponse {
                     found: true,
                     actions: seq[..len].iter().map(|a| a.name()).collect(),
@@ -581,7 +593,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: BgbInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid BGB input: {e}"))?;
-            let out: BgbOutputDto = eval_bgb_deadline(input_dto.into()).into();
+            let out: BgbOutputDto = try_eval_bgb_deadline(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize BGB output: {e}"))
         }
         "normvm_estg_32a_2026" => {
@@ -599,9 +613,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .map_or(false, |a| a >= 2),
             };
             let annual_est_eur = if splitting {
-                estg_32a_5_splitting_2026(zve_eur)
+                try_estg_32a_5_splitting_2026(zve_eur).map_err(|e| e.to_string())?
             } else {
-                estg_32a_1_2026(zve_eur)
+                try_estg_32a_1_2026(zve_eur).map_err(|e| e.to_string())?
             };
             let monthly_est_cents = if annual_est_eur <= 0 {
                 0
@@ -664,7 +678,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: HouseholdInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid household input: {e}"))?;
-            let out: HouseholdOutputDto = evaluate_household_2026(input_dto.into()).into();
+            let out: HouseholdOutputDto = try_evaluate_household_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize household output: {e}"))
         }
         "eval_erbstg_2026" => {
@@ -686,7 +702,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CliffMap2026InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CliffMap2026 input: {e}"))?;
-            let out: CliffMap2026OutputDto = eval_cliffmap_2026(input_dto.into()).into();
+            let out: CliffMap2026OutputDto = try_eval_cliffmap_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CliffMap2026 output: {e}"))
         }
         "scan_erbstg_cliff_2026" => {
@@ -714,15 +732,18 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: WaterfallInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid WaterfallInput: {e}"))?;
-            let out: WaterfallOutputDto = eval_waterfall_nash_2026(input_dto.into()).into();
+            let out: WaterfallOutputDto = try_eval_waterfall_nash_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize Waterfall output: {e}"))
         }
         "eval_gmbhg_governance_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: GmbhgGovernanceInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid GmbhgGovernanceInput: {e}"))?;
-            let out: GmbhgGovernanceOutputDto =
-                eval_gmbhg_governance_2026(input_dto.into()).into();
+            let out: GmbhgGovernanceOutputDto = try_eval_gmbhg_governance_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize GmbhgGovernance output: {e}"))
         }
@@ -732,7 +753,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 serde_json::from_value(input_val.clone())
                     .map_err(|e| format!("invalid WaterfallBreakpointScanInput: {e}"))?;
             let out: WaterfallBreakpointScanOutputDto =
-                scan_waterfall_breakpoints_2026(input_dto.into()).into();
+                try_scan_waterfall_breakpoints_2026(input_dto.into())
+                    .map_err(|e| e.to_string())?
+                    .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize WaterfallBreakpointScan output: {e}"))
         }
@@ -782,21 +805,27 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: CorporateDealOutputDto = eval_corporate_deal_2026(input_dto.into()).into();
+            let out: CorporateDealOutputDto = try_eval_corporate_deal_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CorporateDealOutput: {e}"))
         }
         "synthesize_clause_rewrite_c2" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(input_dto.into()).into();
+            let out: ClauseRewriteOutputDto = try_synthesize_clause_rewrite_c2(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize ClauseRewriteOutput: {e}"))
         }
         "scan_cluster2_phase_grid" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: PhaseGridRequestC2Dto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
-            let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(input_dto.into()).into();
+            let out: PhaseGridResultC2Dto = try_scan_cluster2_phase_grid(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
         }
         "eval_eu_de_regulatory_2026" => {

@@ -7,6 +7,11 @@ use alloc::vec::Vec;
 use crate::deadlines_bgb::{
     add_days, add_months_clamped, bgb_193_shift, days_from_civil, days_in_month, DateYMD,
 };
+use crate::domain::{
+    check_range, sat_i128_to_i64, DomainError, MAX_AS_OF_YMD, MAX_BPS, MAX_DATE_DAY,
+    MAX_DATE_MONTH, MAX_DATE_YEAR, MAX_HOLIDAY_MASK, MAX_MONETARY_CENTS, MAX_TOLLING_DAYS,
+    MIN_DATE_DAY, MIN_DATE_MONTH, MIN_DATE_YEAR,
+};
 use crate::deontic::{
     eval_deontic_action, eval_deontic_query, BurdenBearer, DeonticQueryInput, EpistemicMode,
     Modality, NormRule, RuleLayer, RuleOutcome,
@@ -228,12 +233,232 @@ const fn norm_date(y: i64, m: i64, d: i64) -> DateYMD {
 
 #[inline]
 const fn ymd(d: DateYMD) -> i64 {
-    d.year * 10_000 + d.month * 100 + d.day
+    sat_i128_to_i64((d.year as i128) * 10_000 + (d.month as i128) * 100 + (d.day as i128))
 }
 
 #[inline]
 const fn date_days(d: DateYMD) -> i64 {
     days_from_civil(d.year, d.month, d.day)
+}
+
+/// Validate `CorporateDealInput` against safe corporate, monetary, and calendar domain bounds.
+pub const fn validate_corporate_deal_input(input: &CorporateDealInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range(
+        "transaction_value_cents",
+        input.transaction_value_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "approval_threshold_cents",
+        input.approval_threshold_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("rep_kind", input.rep_kind, 0, 4) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "counterparty_bad_faith_epistemic",
+        input.counterparty_bad_faith_epistemic,
+        0,
+        3,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("umwg_kind", input.umwg_kind, 0, 3) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("vote_yes_bps", input.vote_yes_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "conflicted_shares_bps",
+        input.conflicted_shares_bps,
+        0,
+        MAX_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "spaltung_operating_unit_cents",
+        input.spaltung_operating_unit_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_year",
+        input.claim_arose_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_month",
+        input.claim_arose_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_day",
+        input.claim_arose_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_year",
+        input.knowledge_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_month",
+        input.knowledge_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_day",
+        input.knowledge_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "tolling_start_days",
+        input.tolling_start_days,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "tolling_days_negotiation_203",
+        input.tolling_days_negotiation_203,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "neg_end_year",
+        input.neg_end_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "neg_end_month",
+        input.neg_end_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("neg_end_day", input.neg_end_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "litigation_tolling_days_204",
+        input.litigation_tolling_days_204,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_year",
+        input.restarted_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_month",
+        input.restarted_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_day",
+        input.restarted_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "action_year",
+        input.action_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "action_month",
+        input.action_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("action_day", input.action_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("holiday_mask", input.holiday_mask, 0, MAX_HOLIDAY_MASK) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("as_of_ymd", input.as_of_ymd, 0, MAX_AS_OF_YMD) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("epistemic_mode", input.epistemic_mode, 0, 1) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validate `PhaseGridRequestC2` against safe domain bounds.
+pub const fn validate_phase_grid_request_c2(req: &PhaseGridRequestC2) -> Result<(), DomainError> {
+    if let Err(e) = validate_corporate_deal_input(&req.base_input) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("max_day_offset", req.max_day_offset, 1, 365) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("day_step", req.day_step, 1, 365) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("min_vote_bps", req.min_vote_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("max_vote_bps", req.max_vote_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("bps_step", req.bps_step, 1, MAX_BPS) {
+        return Err(e);
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -418,7 +643,8 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
     let valid_tolling_start = date_days(tol_start_date) <= date_days(base_expiry_date);
     let (ablaufhemmung_203_s2_active, expiry_date) =
         if valid_tolling_start && (tol_neg_203 > 0 || tol_lit_204 > 0) {
-            let tolled_date = add_days(base_expiry_date, tol_neg_203 + tol_lit_204);
+            let tol_total = tol_neg_203.saturating_add(tol_lit_204);
+            let tolled_date = add_days(base_expiry_date, tol_total);
             if tol_neg_203 > 0 {
                 let ablauf_date = add_months_clamped(neg_end_date, BGB_203_S2_ABLAUF_MONTHS);
                 let ablauf_active = date_days(ablauf_date) > date_days(tolled_date);
@@ -437,7 +663,8 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
             (false, base_expiry_date)
         };
     let prescription_expiry_ymd = ymd(expiry_date);
-    let prescription_margin_days = date_days(expiry_date) - date_days(action_date);
+    let prescription_margin_days =
+        sat_i128_to_i64((date_days(expiry_date) as i128) - (date_days(action_date) as i128));
     let prescription_time_barred = prescription_margin_days < 0;
 
     let (
@@ -450,8 +677,10 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
     ) = if umwg > 0 {
         let raw = add_months_clamped(arose_date, UMWG_14_CHALLENGE_MONTHS);
         let shifted = bgb_193_shift(raw, 0, hmask);
-        let shift_days = date_days(shifted) - date_days(raw);
-        let margin_days = date_days(shifted) - date_days(action_date);
+        let shift_days =
+            sat_i128_to_i64((date_days(shifted) as i128) - (date_days(raw) as i128));
+        let margin_days =
+            sat_i128_to_i64((date_days(shifted) as i128) - (date_days(action_date) as i128));
         (
             raw,
             ymd(raw),
@@ -529,7 +758,8 @@ fn eval_32_corners(input: &CorporateDealInput, st: &NormalizedState) -> CornerSt
         } else {
             30
         };
-        let tolled_strict_203 = add_days(st.base_expiry_date, min_neg + st.tol_lit_204);
+        let tolled_strict_203 =
+            add_days(st.base_expiry_date, min_neg.saturating_add(st.tol_lit_204));
         let ablauf_strict_203 = add_months_clamped(st.neg_end_date, BGB_203_S2_ABLAUF_MONTHS);
         if date_days(ablauf_strict_203) >= date_days(tolled_strict_203) {
             ablauf_strict_203
@@ -539,9 +769,10 @@ fn eval_32_corners(input: &CorporateDealInput, st: &NormalizedState) -> CornerSt
     } else {
         st.expiry_date
     };
-    let prescr_barred_strict_203 = (date_days(expiry_strict_203) - date_days(st.action_date)) < 0;
-    let umwg_14_barred_raw =
-        (st.umwg > 0) && ((date_days(st.umwg_14_raw) - date_days(st.action_date)) < 0);
+    let prescr_barred_strict_203 =
+        ((date_days(expiry_strict_203) as i128) - (date_days(st.action_date) as i128)) < 0;
+    let umwg_14_barred_raw = (st.umwg > 0)
+        && (((date_days(st.umwg_14_raw) as i128) - (date_days(st.action_date) as i128)) < 0);
 
     let base_power_ok = st.has_base_authority
         && !st.prokura_49_2_real_estate_blocked
@@ -910,6 +1141,30 @@ const fn rule_outcome_from_i64(v: i64) -> RuleOutcome {
         3 => RuleOutcome::Undefeated,
         _ => RuleOutcome::NotTriggered,
     }
+}
+
+/// Validated wrapper around `eval_corporate_deal_2026`.
+pub fn try_eval_corporate_deal_2026(
+    input: CorporateDealInput,
+) -> Result<CorporateDealOutput, DomainError> {
+    validate_corporate_deal_input(&input)?;
+    Ok(eval_corporate_deal_2026(input))
+}
+
+/// Validated wrapper around `synthesize_clause_rewrite_c2`.
+pub fn try_synthesize_clause_rewrite_c2(
+    input: CorporateDealInput,
+) -> Result<ClauseRewriteOutput, DomainError> {
+    validate_corporate_deal_input(&input)?;
+    Ok(synthesize_clause_rewrite_c2(input))
+}
+
+/// Validated wrapper around `scan_cluster2_phase_grid`.
+pub fn try_scan_cluster2_phase_grid(
+    req: PhaseGridRequestC2,
+) -> Result<PhaseGridResultC2, DomainError> {
+    validate_phase_grid_request_c2(&req)?;
+    Ok(scan_cluster2_phase_grid(req))
 }
 
 pub fn eval_corporate_deal_2026(input: CorporateDealInput) -> CorporateDealOutput {
