@@ -33,23 +33,7 @@ echo "==> [5/7] Building Lean 4 kernel and running theorem verifiers"
 
 echo "==> [6/7] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
-LINT_TARGETS=(
-  "README.md"
-  "PRESS_KIT.md"
-  "NOTICE"
-  "AGENTS.md"
-  "site/index.html"
-)
-if [ -f "site/about.html" ]; then
-  LINT_TARGETS+=("site/about.html")
-fi
-if [ -f "site/de/index.html" ]; then
-  LINT_TARGETS+=("site/de/index.html")
-fi
-if [ -f "site/de/about.html" ]; then
-  LINT_TARGETS+=("site/de/about.html")
-fi
-python3 scripts/lint_rdg_stberg.py "${LINT_TARGETS[@]}"
+python3 scripts/lint_rdg_stberg.py --discover
 
 echo "==> [7/7] Verifying site Content-Security-Policy (connect-src 'none')"
 python3 scripts/verify_site_csp.py --self-test
