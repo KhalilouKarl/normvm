@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 use std::env;
+use std::ffi::OsStr;
 use std::fs;
-use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
+use std::path::{Component, Path, PathBuf};
 use std::process;
 use std::time::Instant;
 
@@ -424,10 +426,108 @@ struct JsonToolRequest {
     arguments: Value,
 }
 
+const FIXTURES_ROOT_DIR: &str = "fixtures";
+const MAX_FIXTURE_FILE_BYTES: u64 = 1024 * 1024;
+const INVALID_FIXTURE_PATH_MSG: &str = "invalid or disallowed fixture path";
+const OVERSIZED_FIXTURE_MSG: &str = "fixture file exceeds maximum allowed size";
+const INVALID_FIXTURE_JSON_MSG: &str = "invalid fixture JSON";
+
+fn resolve_confined_fixture_path(base_dir: &Path, requested: &str) -> Result<PathBuf, String> {
+    if requested.is_empty() || requested.contains('\0') || requested.contains('\\') {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let req_path = Path::new(requested);
+    if req_path.is_absolute() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let mut normal_components = Vec::new();
+    for comp in req_path.components() {
+        match comp {
+            Component::Normal(c) => normal_components.push(c),
+            Component::CurDir => {}
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => {
+                return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+            }
+        }
+    }
+
+    if normal_components.is_empty() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let start_idx = if normal_components.len() > 1
+        && normal_components[0] == OsStr::new(FIXTURES_ROOT_DIR)
+    {
+        1
+    } else {
+        0
+    };
+
+    let mut rel_path = PathBuf::new();
+    for comp in &normal_components[start_idx..] {
+        rel_path.push(comp);
+    }
+
+    if rel_path.extension() != Some(OsStr::new("json")) {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let canonical_base =
+        fs::canonicalize(base_dir).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    let candidate = canonical_base.join(&rel_path);
+    let canonical_candidate =
+        fs::canonicalize(&candidate).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+
+    if !canonical_candidate.starts_with(&canonical_base) || canonical_candidate == canonical_base {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    if canonical_candidate.extension() != Some(OsStr::new("json")) {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    Ok(canonical_candidate)
+}
+
+fn read_confined_fixture_file(path: &Path) -> Result<String, String> {
+    let pre_meta = fs::metadata(path).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if !pre_meta.is_file() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+    if pre_meta.len() > MAX_FIXTURE_FILE_BYTES {
+        return Err(OVERSIZED_FIXTURE_MSG.to_string());
+    }
+
+    let file = fs::File::open(path).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    let meta = file
+        .metadata()
+        .map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if !meta.is_file() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let mut bytes = Vec::new();
+    file.take(MAX_FIXTURE_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if bytes.len() as u64 > MAX_FIXTURE_FILE_BYTES {
+        return Err(OVERSIZED_FIXTURE_MSG.to_string());
+    }
+
+    String::from_utf8(bytes).map_err(|_| INVALID_FIXTURE_JSON_MSG.to_string())
+}
+
 fn eval_fixtures_json(path: &str) -> Result<Value, String> {
-    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    eval_fixtures_json_in(Path::new(FIXTURES_ROOT_DIR), path)
+}
+
+fn eval_fixtures_json_in(base_dir: &Path, path: &str) -> Result<Value, String> {
+    let validated_path = resolve_confined_fixture_path(base_dir, path)?;
+    let raw = read_confined_fixture_file(&validated_path)?;
     let file: FixtureFile =
-        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+        serde_json::from_str(&raw).map_err(|_| INVALID_FIXTURE_JSON_MSG.to_string())?;
     let total = file.fixtures.len();
     let mut passed = 0usize;
     let mut details = Vec::with_capacity(total);
@@ -7914,6 +8014,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     fn mk_deontic_rule_json(rule_id: i64, defeats: Vec<i64>) -> Value {
         json!({
@@ -8017,5 +8118,170 @@ mod tests {
         };
         let err = handle_json_request(over_req).expect_err("over-limit case count must fail");
         assert!(err.contains("exceeds limit"));
+    }
+
+    struct TempDirGuard {
+        path: PathBuf,
+    }
+
+    impl TempDirGuard {
+        fn new(label: &str) -> Self {
+            static COUNTER: AtomicU64 = AtomicU64::new(0);
+            let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = env::temp_dir().join(format!(
+                "normvm-cli-test-{}-{}-{}",
+                label,
+                process::id(),
+                id
+            ));
+            fs::create_dir_all(&path).expect("create temp test dir");
+            Self { path }
+        }
+    }
+
+    impl Drop for TempDirGuard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+
+    fn repo_fixtures_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_accepts_valid_golden_fixture() {
+        let base = repo_fixtures_dir();
+        let res_prefixed =
+            eval_fixtures_json_in(&base, "fixtures/week_01.json").expect("prefixed path works");
+        assert_eq!(res_prefixed["all_passed"], json!(true));
+        assert!(res_prefixed["total"].as_u64().unwrap_or(0) > 0);
+
+        let res_relative =
+            eval_fixtures_json_in(&base, "week_01.json").expect("relative path works");
+        assert_eq!(res_relative["all_passed"], json!(true));
+        assert_eq!(res_relative["total"], res_prefixed["total"]);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_traversal_and_absolute_paths() {
+        let base = repo_fixtures_dir();
+        let abs_valid = fs::canonicalize(base.join("week_01.json"))
+            .expect("canonicalize week_01.json")
+            .to_string_lossy()
+            .into_owned();
+
+        let bad_paths = [
+            "",
+            "../Cargo.toml",
+            "../run/mcp-verify-fixtures-path-traversal/canary_fixture.json",
+            "fixtures/../fixtures/week_01.json",
+            "sub/../../week_01.json",
+            "/etc/passwd",
+            "/dev/zero",
+            &abs_valid,
+            "week_01.txt",
+            "fixtures",
+            "fixtures/",
+            "week_01.json\0.json",
+            "fixtures\\week_01.json",
+        ];
+
+        for bad in bad_paths {
+            let err = eval_fixtures_json_in(&base, bad)
+                .expect_err(&format!("expected rejection for '{bad}'"));
+            assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+        }
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_missing_base_dir_does_not_panic() {
+        let tmp = TempDirGuard::new("missing-base");
+        let missing_base = tmp.path.join("nonexistent_fixtures");
+        let err = eval_fixtures_json_in(&missing_base, "fixtures/week_01.json")
+            .expect_err("missing base dir must error cleanly");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn test_eval_fixtures_json_rejects_symlink_escape() {
+        use std::os::unix::fs::symlink;
+
+        let tmp = TempDirGuard::new("symlink-escape");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let outside_file = tmp.path.join("canary_fixture.json");
+        let golden = fs::read_to_string(repo_fixtures_dir().join("week_01.json"))
+            .expect("read golden fixture");
+        fs::write(&outside_file, golden).expect("write outside fixture");
+
+        let escape_link = fixtures_dir.join("escape.json");
+        symlink(&outside_file, &escape_link).expect("create escape symlink");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/escape.json")
+            .expect_err("symlink escape must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_directory_as_non_regular_file() {
+        let tmp = TempDirGuard::new("dir-file");
+        let fixtures_dir = tmp.path.join("fixtures");
+        let fake_json_dir = fixtures_dir.join("not_a_file.json");
+        fs::create_dir_all(&fake_json_dir).expect("create directory with .json suffix");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/not_a_file.json")
+            .expect_err("directory must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn test_eval_fixtures_json_rejects_fifo_without_blocking() {
+        let tmp = TempDirGuard::new("fifo");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let fifo_path = fixtures_dir.join("pipe.json");
+        let status = process::Command::new("mkfifo")
+            .arg(&fifo_path)
+            .status()
+            .expect("run mkfifo");
+        assert!(status.success(), "mkfifo failed");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/pipe.json")
+            .expect_err("FIFO must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_oversized_file() {
+        let tmp = TempDirGuard::new("oversized");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let big_file = fixtures_dir.join("huge.json");
+        let payload = vec![b' '; (MAX_FIXTURE_FILE_BYTES as usize) + 1];
+        fs::write(&big_file, payload).expect("write oversized file");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/huge.json")
+            .expect_err("oversized file must be rejected");
+        assert_eq!(err, OVERSIZED_FIXTURE_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_sanitizes_parse_errors() {
+        let tmp = TempDirGuard::new("bad-json");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let bad_json = fixtures_dir.join("broken.json");
+        fs::write(&bad_json, "{ not valid json").expect("write invalid json");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/broken.json")
+            .expect_err("invalid JSON must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_JSON_MSG);
     }
 }
