@@ -43,31 +43,8 @@ jobs:
           python3 scripts/lint_rdg_stberg.py --self-test
           python3 scripts/lint_rdg_stberg.py README.md PRESS_KIT.md NOTICE AGENTS.md site/index.html site/about.html site/de/index.html site/de/about.html
 
-      - name: Audit Lean 4 sources for zero sorry, Float, and native_decide
-        run: |
-          python3 - <<'PY'
-          import pathlib, re, sys
-          bad = []
-          patterns = {
-              "sorry": re.compile(r"\bsorry\b"),
-              "Float": re.compile(r"\bFloat\b"),
-              "native_decide": re.compile(r"\bnative_decide\b"),
-              "axiom": re.compile(r"(?m)^\s*axiom\b"),
-              "admit": re.compile(r"\badmit\b"),
-          }
-          lean_files = sorted(pathlib.Path("lean/NormVM").rglob("*.lean"))
-          assert lean_files, "No Lean files found under lean/NormVM/"
-          for path in lean_files:
-              text = path.read_text(encoding="utf-8")
-              for name, rx in patterns.items():
-                  hits = len(rx.findall(text))
-                  if hits:
-                      bad.append(f"{path}: {hits} {name} hit(s)")
-          if bad:
-              print("\n".join(bad), file=sys.stderr)
-              sys.exit(1)
-          print(f"LEAN_SOURCE_AUDIT_PASS files={len(lean_files)} sorry=0 Float=0 native_decide=0 axiom=0 admit=0")
-          PY
+      - name: Audit Lean 4 sources for soundness escapes
+        run: python3 scripts/audit_lean.py --self-test && python3 scripts/audit_lean.py
 
   lean-kernel:
     runs-on: ubuntu-latest
@@ -88,3 +65,73 @@ jobs:
           ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
           ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
           ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
+
+      - name: Verify Lean 4 kernel axioms
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+
+          ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+          THEOREMS = [
+              "NormVM.DeonticCore.strict_defeat_blocks_undefeated",
+              "NormVM.DeonticCore.kleeneAnd_negated_absorbs",
+              "NormVM.HortyPrecedent.evalHortyQuery_classification",
+              "NormVM.entkopplungsklausel_survives_resignation",
+              "NormVM.CoreV2Witnesses.cv2_01",
+              "NormVM.Cluster1Witnesses.verifyCluster1Witnesses_valid",
+              "NormVM.Cluster2Witnesses.verifyCluster2Witnesses_valid",
+              "NormVM.Cluster3Witnesses.verifyCluster3Witnesses_valid",
+              "NormVM.Cluster4Witnesses.verifyCluster4Witnesses_eq_true",
+              "NormVM.Cluster5ProcWitnesses.verifyCluster5ProcWitnesses_eq_true",
+              "NormVM.InsolvencyDoctrine2026.verifyV21Sprint2All_valid",
+              "NormVM.Statutes.Ustg1980.ustg19_prior_limit_one_cent_cliff",
+          ]
+
+          lean_src = "import NormVM\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
+          proc = subprocess.run(
+              ["lake", "env", "lean", "--stdin"],
+              cwd="lean",
+              input=lean_src,
+              text=True,
+              capture_output=True,
+          )
+          if proc.returncode != 0:
+              print("ERROR: lake env lean axiom check failed:", file=sys.stderr)
+              print(proc.stdout, file=sys.stderr)
+              print(proc.stderr, file=sys.stderr)
+              sys.exit(1)
+
+          no_ax_re = re.compile(r"^'([^']+)' does not depend on any axioms$")
+          dep_ax_re = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$")
+          seen = {}
+          for raw_line in proc.stdout.splitlines():
+              line = raw_line.strip()
+              if not line:
+                  continue
+              m_no = no_ax_re.match(line)
+              if m_no:
+                  seen[m_no.group(1)] = set()
+                  continue
+              m_dep = dep_ax_re.match(line)
+              if m_dep:
+                  axs = {a.strip() for a in m_dep.group(2).split(",") if a.strip()}
+                  seen[m_dep.group(1)] = axs
+                  continue
+              print(f"ERROR: unexpected #print axioms output: {line}", file=sys.stderr)
+              sys.exit(1)
+
+          errors = []
+          for thm in THEOREMS:
+              if thm not in seen:
+                  errors.append(f"missing #print axioms output for {thm}")
+                  continue
+              disallowed = sorted(seen[thm] - ALLOWED_AXIOMS)
+              if disallowed:
+                  errors.append(f"{thm}: disallowed axioms {disallowed}")
+
+          if errors:
+              print("ERROR: Lean kernel axiom audit failed:\n  " + "\n  ".join(errors), file=sys.stderr)
+              sys.exit(1)
+
+          print(f"LEAN_KERNEL_AXIOMS_PASS theorems={len(THEOREMS)} allowed={sorted(ALLOWED_AXIOMS)}")
+          PY
