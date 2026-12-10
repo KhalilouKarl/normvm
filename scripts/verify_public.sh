@@ -69,6 +69,12 @@ LINT_TARGETS=(
 if [ -f "site/about.html" ]; then
   LINT_TARGETS+=("site/about.html")
 fi
+if [ -f "site/de/index.html" ]; then
+  LINT_TARGETS+=("site/de/index.html")
+fi
+if [ -f "site/de/about.html" ]; then
+  LINT_TARGETS+=("site/de/about.html")
+fi
 python3 scripts/lint_rdg_stberg.py "${LINT_TARGETS[@]}"
 
 echo "PUBLIC_VERIFICATION_PASS"

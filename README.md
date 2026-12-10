@@ -1,6 +1,6 @@
-# NormVM — Das Betriebssystem der Republik
+# NormVM — Formal Verification & Structural Audit of German Federal Law
 
-### Machine-Checked Formal Verification & Whole-Corpus Forensic Audit of German Federal Law
+### Machine-Checked Lean 4 Proofs, Whole-Corpus XML Diagnostics & Air-Gapped Evaluators
 
 [![License: AGPL-3.0 + Commercial](https://img.shields.io/badge/License-AGPL--3.0_%2B_Commercial-b91c1c.svg)](LICENSE)
 [![PCC Spec: Apache-2.0](https://img.shields.io/badge/PCC_Spec-Apache--2.0-2563eb.svg)](LICENSE-APACHE-PCC)
@@ -8,14 +8,14 @@
 [![Rust: #![no_std] / WASM](https://img.shields.io/badge/Rust-%23!%5Bno__std%5D_%2F_WASM-d97706.svg)](crates/Cargo.toml)
 [![Live Showcase: GitHub Pages](https://img.shields.io/badge/Live_Showcase-khaliloukarl.github.io%2Fnormvm-15803d.svg)](https://khaliloukarl.github.io/normvm/)
 
-**NormVM** compiles the entire German federal statutory corpus—**all `6,153` federal statutes, `102,333` active norms, and `20,515,364` words**—into deterministic, zero-float executable semantics backed by kernel-checked **Lean 4** proofs (`0 sorry`, `0 Float`, `0 native_decide`), **`#![no_std]` Rust** and **WebAssembly** engines, and zero-egress interactive browser explorers (`Content-Security-Policy: connect-src 'none'`).
+**NormVM** audits the structural graph of all **`6,153` German federal statutes** (`102,333` active norms, `20,515,364` words) and provides machine-checked **Lean 4** proofs (`0 sorry`, `0 Float`, `0 native_decide`) paired with **`#![no_std]` Rust** / client-side **WebAssembly** (`connect-src 'none'`) across **`16` verified core federal statutes** (`80` specific high-stakes provisions, `352` public theorems) and all `16` state holiday acts—while transparently tracking all **`6,137` open statutes**, cataloging all **`990` empirical findings**, and deliberately abstaining on `28.87%` judicial discretion.
 
-- **Live Interactive Showcase:** [**https://khaliloukarl.github.io/normvm/**](https://khaliloukarl.github.io/normvm/)
-- **Author & Founder:** **Khalil Ounzarni** (Frankfurt am Main) — [LinkedIn](https://www.linkedin.com/in/khalil-ounzarni/) · [About & Project Story](site/about.html)
+- **Live Articles (Bilingual):** [**English Edition**](https://khaliloukarl.github.io/normvm/) · [**Deutsche Ausgabe**](https://khaliloukarl.github.io/normvm/de/)
+- **Author & Maintainer:** **Khalil Ounzarni** (Frankfurt am Main) — [LinkedIn](https://www.linkedin.com/in/khalil-ounzarni/) · [About (`EN`)](site/about.html) · [Über (`DE`)](site/de/about.html)
 - **Open-Core & Commercial Licensing:** [`LICENSE`](LICENSE) (`AGPL-3.0-or-later`) · [`LICENSE-APACHE-PCC`](LICENSE-APACHE-PCC) (`Apache-2.0` for `schemas/` & PCC verification) · [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md)
 
 > **Mandatory Non-Advice & Confidentiality Notice (`§ 2 RDG` · `§§ 2, 5 StBerG` · `§ 203 StGB`):**  
-> NormVM is an open-source formal verification and statutory research artifact (*Forschungsartefakt*). It provides **keine Rechts- oder Steuerberatung** (**no individualized legal or tax advice**). Its outputs, proofs, cure masks, and interactive explorers do **not** constitute legal services (*Rechtsdienstleistung* under `§ 2 RDG`), tax counseling (*Hilfeleistung in Steuersachen* under `§§ 2, 5 StBerG`), or privileged professional counseling (`§ 203 StGB`), and do not replace licensed German *Rechtsanwälte*, *Notare*, *Steuerberater*, or *Insolvenzverwalter*.
+> NormVM is an open-source formal verification and statutory research artifact (*Forschungsartefakt*). It provides **keine Rechts- oder Steuerberatung** (**no individualized legal or tax advice**). Its outputs, proofs, cure masks, and interactive explorers do **not** constitute legal services (*Rechtsdienstleistung* under `§ 2 RDG`), tax counseling (*Hilfeleistung in Steuersachen* under `§§ 2, 5 StBerG`), or privileged professional counseling (`§ 203 StGB`), and do not replace licensed *Rechtsanwälte*, *Notare*, *Steuerberater*, or *Insolvenzverwalter*.
 
 ---
 
@@ -27,10 +27,10 @@ Every quantitative claim in this repository is grounded in the pinned XML snapsh
 | :--- | :--- | :--- |
 | **Pinned Federal Corpus** | `QuantLaw/gesetze-im-internet@72ad895b8df33128a010d7944a254a636f4a2320` (`292,646,834` bytes XML) | [`data/normgraph_de_corpus_pin.json`](data/normgraph_de_corpus_pin.json) |
 | **Corpus Scale & Graph** | `6,153` federal statutes, `102,333` active norms (`130,448` `<norm>` nodes, `20,515,364` words), `304,929` citations, `6,934` inter-statute dependencies (`36,867` weighted links), `148`-statute strongly connected component (`SCC`) | [`forensics_v2.json`](site/data/forensics_v2.json) · [`showcase_data.json`](site/data/showcase_data.json) |
-| **Statutory Breakdown** | `2,992` *Verordnungen* vs. `2,342` *Gesetze* (`819` *sonstige*); `241` *BVerfG* annotations across `102` statutes | [`forensics_v2.json`](site/data/forensics_v2.json) |
-| **Formalizability Frontier** | `10.19%` arithmetic/calendar ceiling (`10,428` norms) → **`71.13%` (`72,792` norms)** unified deontic-precedent frontier, with explicit **`28.87%` (`29,541` norms)** judicial-discretion abstention | [`showcase_data.json`](site/data/showcase_data.json) |
+| **Honest Progress View** | **`16 / 6,153` statutes** verified across **`80` concrete clauses** (`6,137` federal statutes & `6` EU regulations open); **`16 / 16` state holiday acts** verified | [`forensics_v2.json`](site/data/forensics_v2.json) |
+| **Complete Defect Ledger** | **`990` cataloged findings:** `8` proved collisions/cliffs, `519` dangling internal links, `365` active D-Mark clauses, `57` expired sunsets, `40` ghost laws, `1` definitional loop | [`forensics_v2.json`](site/data/forensics_v2.json) |
+| **Formalizability Frontier** | `10.19%` arithmetic/calendar ceiling (`10,428` norms) → **`71.13%` (`72,792` norms)** structurally formalizable frontier, with explicit **`28.87%` (`29,541` norms)** judicial-discretion abstention | [`showcase_data.json`](site/data/showcase_data.json) |
 | **Lean 4 Kernel Proof Suite** | **`19`** `.lean` files (`19,784` LOC), **`352`** public theorems/lemmas (`414` total declarations), **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, `0 admit`, `177` typed statute-scoped morphisms | [`lean/NormVM/`](lean/NormVM/) |
-| **Verification Depth** | `8` federal codes at Depth-4 Closed-Loop (`InsO`, `GmbHG`, `StGB`, `AO 1977`, `BGB`, `HGB`, `UmwG`, `AktG`), `8` Bund Depth-3 codes (`EStG`, `ErbStG`, `SolzG`, `SGB II`, `WoGG`, `BKGG`, `SGB XII`, `UmwStG`), `16` verified *Bundesländer* holiday statutes (*Feiertagsgesetze*) | [`showcase_data.json`](site/data/showcase_data.json) |
 
 ---
 
@@ -39,7 +39,7 @@ Every quantitative claim in this repository is grounded in the pinned XML snapsh
 Purely numerical formalization covers only a narrow slice of statutory law:
 
 - **Arithmetic & Calendar Ceiling (`10.19%`):** Only `10,428` active norms (`10.19%`; `+ 1.79%` penumbral = `11.98%`, leaving `88.02%` unformalized) reduce cleanly to pure tax/benefit arithmetic or date math.
-- **Unified Deontic-Precedent Frontier (`71.13%` / `72,792` active norms):** Combining typed Hohfeldian obligations/powers/immunities, stratified priority layers (`Layer A` federal statutes > `Layer B` judicial precedent > `Layer C` private charter), bitemporal legislative epochs, civil burden-of-proof rules (`NonLiquetZPO`), and Horty *a fortiori* precedent compilation expands coverage to:
+- **Unified Deontic-Precedent Frontier (`71.13%` / `72,792` active norms):** Combining typed Hohfeldian obligations/powers/immunities, stratified priority layers (`Layer A` federal statutes > `Layer B` judicial precedent > `Layer C` private charter), bitemporal legislative epochs, civil burden-of-proof rules (`NonLiquetZPO`), and Horty *a fortiori* precedent compilation expands structural formalizability to:
   - **`10.19%`** (`10,428` norms) — Arithmetic & calendar rules
   - **`58.54%`** (`59,907` norms) — Structured deontic & procedural norms
   - **`2.40%`** (`2,457` norms) — Precedent-bounded penumbra
@@ -63,7 +63,7 @@ All discoveries below are directly verifiable from [`site/data/forensics_v2.json
 7. **`+1 Cent` Illiquidity Cliff (`InsO § 17 Abs. 2`):** Against `€100,000.00` in due liabilities, holding `€90,000.01` yields a `9.9999%` liquidity gap (`32/32` corners safe). Removing **`1 Cent`** (`€90,000.00` = `10.0000%`) crosses the statutory threshold (`>21` days) and flips immediately into `24/32` double-bind corners.
 8. **Federalism Regional Divergence (`BGB § 193` across `16` States):** A `21`-day insolvency window or `1`-month `UmwG § 14` challenge deadline landing on *Fronleichnam* (`2026-06-04`) shifts `+1` day to `2026-06-05` in Bavaria (`BayFTG`) and `5` other observing states while expiring unshifted in Berlin (`DE-BE`); *Buß- und Bettag* (`2026-11-18`) shifts exclusively in Saxony (`DE-SN`).
 9. **Valid-Yet-Forbidden M&A Trap (`GmbHG § 37`) & Dual *Stimmverbot* (`GmbHG § 47(4)`):** Under `GmbHG § 37(2)` vs. `§§ 37(1), 43(2)`, unauthorized managing-director M&A sign-offs bind the GmbH externally (`32/32`) while triggering internal damages liability—contrasting with `HGB § 49(2)` real-estate *Prokura*, which is externally void (`UNSAT`). Under `GmbHG § 47(4)`, conflicted shares subtract from **both** numerator and denominator around the `7,500 bps` (`75.00%` `UmwG § 50`) supermajority cliff (`(8500 - 4000) * 10000 / (10000 - 4000) = 7,500 bps`).
-10. **`+€4,050,030` Inheritance Tax Cliff (`ErbStG § 13c` / *Karlsruhe-2027*):** Crossing `€89,999,999 → €90,000,000` (`+€1`) in eligible business assets collapses *Optionsverschonung* relief from `15%` to `0%`, jumping inheritance tax from `€22,829,970` to `€26,880,000` (**`+€4,050,030`**), modeled alongside `4` post-`BVerfG 1 BvR 804/22` reform scenarios.
+10. **`+€4,050,030` Inheritance Tax Cliff (`ErbStG § 13c`):** Crossing `€89,999,999 → €90,000,000` (`+€1`) in eligible business assets collapses *Optionsverschonung* relief from `15%` to `0%`, jumping inheritance tax from `€22,829,970` to `€26,880,000` (**`+€4,050,030`**), modeled alongside `4` post-`BVerfG 1 BvR 804/22` reform scenarios.
 11. **`-€99.64` Tax-Transfer Cliff (`BKGG § 6a`):** For a couple with 1 child, increasing gross monthly earnings from `€2,007` to `€2,008` cuts net disposable household income by **`-€99.64`** (`€2,750.00 → €2,650.36`, `10,064%` effective marginal rate across `EStG`/`SolzG`/`SGB II`/`WoGG`/`BKGG`).
 12. **`-€2.20M` Startup VC Waterfall Paradox:** Discrete `2.0x` VSOP hurdle mechanics cause founder/common proceeds to **drop by `-€2,200,000`** (`€32.80M → €30.60M`) when exit valuation rises from `€41M` to `€45M`, solved in `< 25 µs` in `#![no_std]` Rust/WASM (`GESSI` continuous strike restores `€35.87M`).
 
@@ -87,7 +87,7 @@ bash scripts/verify_public.sh
 2. Deterministic golden fixture suites via `normvm-cli` (`week_01.json`, `cluster_1.json`, `cluster_2.json`)
 3. Lean 4 kernel integrity scan confirming **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, and `0 admit` across all `19` files in `lean/NormVM/`
 4. `(cd lean && lake build)` and executable kernel checks (`normvm-lean-cli --verify-core-v2`, `--verify-c1`, `--verify-c2`)
-5. `python3 scripts/lint_rdg_stberg.py` (`--self-test` and audit of documentation and showcase HTML)
+5. `python3 scripts/lint_rdg_stberg.py` (`--self-test` and audit of documentation and EN/DE showcase HTML)
 
 ---
 
@@ -95,7 +95,7 @@ bash scripts/verify_public.sh
 
 | Path | Purpose | License |
 | :--- | :--- | :--- |
-| [`site/`](site/) | Live GitHub Pages showcase (`index.html`, `about.html`), zero-egress Rust/WASM browser explorers (`explorers/`), and verified telemetry (`data/`) | `AGPL-3.0-or-later` / Commercial |
+| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), zero-egress WASM explorers (`explorers/`), and telemetry (`data/`) | `AGPL-3.0-or-later` / Commercial |
 | [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models & proofs (`19` modules under `lean/NormVM/`, `Main.lean`, `NormVM.lean`) | `AGPL-3.0-or-later` / Commercial |
 | [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `AGPL-3.0-or-later` / Commercial |
 | [`fixtures/`](fixtures/) | Golden deterministic verification test suites checked by both Lean 4 and Rust | `AGPL-3.0-or-later` / Commercial |

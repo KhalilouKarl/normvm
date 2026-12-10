@@ -1,291 +1,208 @@
-// NormVM 10-Second Viral Share Engine + Stateful #hash Deep-Linker
-// Pure client-side Canvas PNG renderer (1200x630 Card, 1080x1920 Story, 2-Page Brief).
-// Zero external calls (connect-src 'none' compatible).
+// NormVM Archival Share Card (Canvas PNG) & 2-Page Brief Generator (Zero External Fonts/Network)
 (function () {
   "use strict";
 
-  window.NORMVM_STATE = window.NORMVM_STATE || {};
-  window.NORMVM_HASH_HANDLERS = window.NORMVM_HASH_HANDLERS || {};
-
-  function setHashParam(key, val) {
-    if (!key) return;
-    const h = val ? `#${encodeURIComponent(key)}=${encodeURIComponent(String(val))}` : "#top";
-    try {
-      if (window.location.hash !== h) {
-        window.history.replaceState(null, "", h);
-      }
-    } catch (_) {
-      // Fallback if file:// restricts history.replaceState
+  function parseHashParams() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    const out = {};
+    if (!raw) return out;
+    for (const part of raw.split("&")) {
+      const idx = part.indexOf("=");
+      if (idx < 0) continue;
+      const k = decodeURIComponent(part.slice(0, idx));
+      const v = decodeURIComponent(part.slice(idx + 1));
+      out[k] = v;
     }
+    return out;
   }
 
-  function parseHash() {
-    const raw = (window.location.hash || "").replace(/^#/, "");
-    if (!raw || !raw.includes("=")) return null;
-    const idx = raw.indexOf("=");
-    const key = decodeURIComponent(raw.slice(0, idx));
-    const val = decodeURIComponent(raw.slice(idx + 1));
-    return { key, val };
+  function setHashParam(key, val) {
+    try {
+      const p = parseHashParams();
+      if (val === null || val === undefined || val === "") delete p[key];
+      else p[key] = String(val);
+      const encoded = Object.entries(p)
+        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+        .join("&");
+      if (encoded) window.history.replaceState(null, "", "#" + encoded);
+    } catch (_) {}
   }
 
   function applyCurrentHash() {
-    const parsed = parseHash();
-    if (!parsed) return;
-    const fn = window.NORMVM_HASH_HANDLERS[parsed.key];
-    if (typeof fn === "function") {
-      fn(parsed.val, true);
-    }
+    const p = parseHashParams();
+    const handlers = window.NORMVM_HASH_HANDLERS || {};
+    if (p.repeal && handlers.repeal) handlers.repeal(p.repeal);
+    if (p.cliff && handlers.cliff) handlers.cliff(p.cliff);
+    if (p.inso && handlers.inso) handlers.inso(p.inso);
+    if (p.defect && handlers.defect) handlers.defect(p.defect);
+    if (p.progress && handlers.progress) handlers.progress(p.progress);
+  }
+
+  function getLang() {
+    return (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+  }
+
+  function isDe() {
+    return getLang() === "de";
+  }
+
+  function fmtNum(n, de) {
+    return Number(n).toLocaleString(de ? "de-DE" : "en-US");
   }
 
   function getShareContext(kind) {
-    const S = window.NORMVM_STATE || {};
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
+    const S = window.NORMVM_STATE || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
+    const st = F.totals || {};
+    const de = isDe();
 
-    if (kind === "jenga" && S.jenga) {
-      const j = S.jenga;
-      return {
-        kind: "jenga",
-        kicker: "NORMVM · ACT II · 6,153-LAW JENGA SIMULATOR",
-        title: `Pull ${j.jurabk} and ${j.callers.toLocaleString()} Federal Laws Break Immediately`,
-        subtitle: `${j.hop2.toLocaleString()} 2-hop transitive ripples across ${j.brokenTotal.toLocaleString()} of 6,153 statutes (${j.brokenPct}% of the federal corpus · ${j.inCites.toLocaleString()} incoming citations).`,
-        statBig: `${j.callers.toLocaleString()} Callers`,
-        statLabel: `${j.brokenPct}% corpus blast radius`,
-        accent: "#EF4444",
-        hashKey: "repeal",
-        hashVal: j.slug,
-        glyph: "jenga",
-        glyphData: { pct: Number(j.brokenPct) || 5, callers: j.callers, hop2: j.hop2 },
-      };
-    }
-
-    if (kind === "minimax" && S.lab1) {
-      const l1 = S.lab1;
-      const safe = l1.safeCorners === 32;
-      return {
-        kind: "minimax",
-        kicker: "NORMVM · ACT III · INSOLVENCY DOUBLE-BIND & MINIMAX",
-        title: safe
-          ? `Lawful Cure Synthesized: 32/32 Doctrinal Worlds Safe`
-          : `Day-${l1.days} InsO § 15b × StGB § 266a Criminal Double Bind`,
-        subtitle: `${l1.liqFormatted} liquid vs €100,000.00 due · ${l1.dbCorners}/32 double-bind corners · ${l1.minimaxNote}`,
-        statBig: `${l1.safeCorners}/32 Safe`,
-        statLabel: safe ? "Minimax Safe Action a* Verified" : "UNSAT without Petition + § 266a(6)",
-        accent: safe ? "#10B981" : "#EF4444",
-        hashKey: "trap",
-        hashVal: "day22_double_bind",
-        glyph: "corners",
-        glyphData: { corners: l1.corners || [] },
-      };
-    }
-
-    if ((kind === "cliff" && S.cliff) || (kind === "erbstg" && S.erbstg)) {
-      const cl = kind === "erbstg" ? S.erbstg : S.cliff;
-      if (cl.mode === "bkgg") {
+    if (kind === "cliff") {
+      const cState = S.cliff || {};
+      const mode = cState.mode || "bkgg";
+      if (mode === "erbstg") {
+        const valStr = cState.valFormatted || (de ? "90.000.000 €" : "€90,000,000");
+        const taxStr = cState.taxFormatted || (de ? "26.880.000,00 €" : "€26,880,000.00");
         return {
           kind: "cliff",
-          kicker: "NORMVM · ACT III · +€1 TRAP CLIFF EXPLORER",
-          title: `Earn €1 More (€2,007 → €2,008), Lose €99.64 Net Cash`,
-          subtitle: `CLI-verified BKGG § 6a + WoGG + SGB II withdrawal cliff creates a 10,064% effective marginal tax rate for a couple with 1 child.`,
-          statBig: "-€99.64",
-          statLabel: "Net cash drop for +€1 gross wage",
-          accent: "#EF4444",
+          kicker: de ? "NORMVM · ERBSCHAFTSTEUER-SPRUNG (§ 13C ERBSTG)" : "NORMVM · ERBSTG § 13C STEP DISCONTINUITY",
+          title: de ? "1 € mehr veranlasst +4.050.030 € Erbschaftsteuer." : "Adding €1 Triggers a +€4,050,030 Tax Jump.",
+          subtitle: de
+            ? `Beim Überschreiten von 90.000.000 € begünstigtem Vermögen sinkt der Verschonungsabschlag nach § 13c ErbStG von 15 % auf 0 %. Stand: ${valStr}.`
+            : `Crossing €90,000,000 in eligible business value drops § 13c ErbStG exemption from 15% to 0% instantaneously. Current value: ${valStr}.`,
+          statBig: de ? "+4,05 Mio. €" : "+€4,050,030",
+          statLabel: de ? `Steuersprung bei 90.000.000 € (${taxStr})` : `Marginal tax jump at €90,000,000 (${taxStr})`,
+          accent: "#9B2C2C",
+          clause: "ErbStG § 13c Abs. 1 S. 2 · BVerfG 1 BvR 804/22",
+          quote: de
+            ? "89.999.999 € → 15 % Abschlag | 90.000.000 € → 0 % Abschlag (+4.050.030 €)."
+            : "€89,999,999 -> 15% relief | €90,000,000 -> 0% relief (+€4,050,030 tax).",
+          rows: de
+            ? [["BEWIESENE BASIS", "ErbStG2026.erbstg_13c_option_90m_cliff_witness"], ["RECHENMODELL", "64-Bit-Ganzzahl · 0 Gleitkomma"], ["VERFAHREN", "Anhängig BVerfG 1 BvR 804/22"]]
+            : [["LEAN 4 WITNESS", "ErbStG2026.erbstg_13c_option_90m_cliff_witness"], ["ARITHMETIC", "64-bit integer · 0 floating point"], ["STATUS", "Pending BVerfG 1 BvR 804/22"]],
           hashKey: "cliff",
-          hashVal: "bkgg",
-          glyph: "cliff",
-          glyphData: { mode: "bkgg" },
+          hashVal: "erbstg",
+        };
+      }
+      if (mode === "waterfall") {
+        return {
+          kind: "cliff",
+          kicker: de ? "NORMVM · VC-WASSERFALL-ANALYSE" : "NORMVM · VC LIQUIDATION WATERFALL",
+          title: de ? "Ein Exit von 45 Mio. € zahlt Gründern 2,20 Mio. € weniger aus." : "When a €45M Exit Pays Founders €2.20M Less.",
+          subtitle: de
+            ? "Eine diskrete 44-Mio.-€-VSOP-Schwelle (15 %) senkt den Stammanteilserlös von 32,80 Mio. € (bei 41 Mio. €) auf 30,60 Mio. € (bei 45 Mio. €)."
+            : "A binary €44M VSOP hurdle (15%) reduces common proceeds from €32.80M at a €41M exit to €30.60M at €45M; continuous GESSI strike restores €35.87M.",
+          statBig: de ? "−2,20 Mio. €" : "−€2.20M",
+          statLabel: de ? "Stammanteil-Rückgang (41 Mio. € → 45 Mio. € Exit)" : "Common payout drop (€41M → €45M exit)",
+          accent: "#9B2C2C",
+          clause: "WaterfallDE · 2^4 Nash Equilibrium",
+          quote: de
+            ? "Exit 41 Mio. € → 32.800.000 € vs. Exit 45 Mio. € → 30.600.000 € (−2.200.000 €)."
+            : "Exit €41M -> Common €32,800,000 vs. Exit €45M -> Common €30,600,000 (−€2,200,000).",
+          rows: de
+            ? [["LEAN 4 BEWEIS", "WaterfallDE.waterfall_nash_exact_conservation"], ["LÖSUNG", "GESSI stetig → 35.866.666,68 €"], ["MODELL", "Exaktes 2^4-Gleichgewicht"]]
+            : [["LEAN 4 PROOF", "WaterfallDE.waterfall_nash_exact_conservation"], ["CONTINUOUS CURE", "GESSI strike → €35,866,666.68"], ["EQUILIBRIUM", "Exact 2^4 Nash clearing"]],
+          hashKey: "cliff",
+          hashVal: "waterfall",
         };
       }
       return {
         kind: "cliff",
-        kicker: "NORMVM · ACT III · ERBSTG § 13c KARLSRUHE-2027 CLIFF",
-        title: `Inherit €1 More (€89.999M → €90M), Pay +€4,050,030 Extra Tax`,
-        subtitle: `Current Value: ${cl.valFormatted || "€89,999,999"} · Final Tax: ${cl.taxFormatted || "€22,829,970.00"} · Verschonung: ${cl.verschonung || "15.00%"}. Crossing €90M collapses Optionsverschonung to 0%.`,
-        statBig: "+€4,050,030",
-        statLabel: "Marginal tax jump at +€1",
-        accent: "#EF4444",
+        kicker: de ? "NORMVM · TRANSFERENTZUG BKGG § 6A" : "NORMVM · BKGG § 6A BENEFIT CLIFF",
+        title: de ? "+1 € mehr Bruttolohn kostet 99,64 € netto." : "Earning +€1 Gross Costs a Family €99.64 Net.",
+        subtitle: de
+          ? "Bei einem Paar mit einem Kind fällt das verfügbare Einkommen zwischen 2.007 € und 2.008 € brutto durch Wegfall des Kinderzuschlags von 2.750,00 € auf 2.650,36 €."
+          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, losing Kinderzuschlag cuts disposable net income from €2,750.00 to €2,650.36.",
+        statBig: de ? "−99,64 €" : "−€99.64",
+        statLabel: de ? "Nettoverlust durch 1 € Bruttozuwachs" : "Net household income delta on +€1 gross wage",
+        accent: "#9B2C2C",
+        clause: "BKGG § 6a · WoGG · SGB II · EStG § 32a",
+        quote: de
+          ? "2.007 € brutto → 2.750,00 € netto | 2.008 € brutto → 2.650,36 € netto."
+          : "€2,007 gross -> €2,750.00 net | €2,008 gross -> €2,650.36 net (10,064% EMTR).",
+        rows: de
+          ? [["VOR KLIPPE", "2.007 € brutto → 2.750,00 € netto"], ["NACH KLIPPE", "2.008 € brutto → 2.650,36 € netto"], ["GRENZBELASTUNG", "10.064 % impliziter Entzug"]]
+          : [["PRE-CLIFF", "€2,007 gross → €2,750.00 net"], ["POST-CLIFF", "€2,008 gross → €2,650.36 net"], ["MARGINAL RATE", "10,064% effective clawback"]],
         hashKey: "cliff",
-        hashVal: "erbstg",
-        glyph: "cliff",
-        glyphData: { mode: "erbstg" },
+        hashVal: "bkgg",
       };
     }
 
-    if (kind === "phrase" && S.phrase) {
-      const ph = S.phrase;
+    if (kind === "inso") {
+      const gap = (S.inso && S.inso.gapLabel) || (de ? "10,00 %" : "10.00%");
+      const safeCount = S.inso ? String(S.inso.safeCount) : "0";
       return {
-        kind: "phrase",
-        kicker: "NORMVM · ACT V · ZEITGEIST & FOSSIL PHRASE RADAR",
-        title: `"${ph.term}" Appears in ${ph.statuteCount.toLocaleString()} Active Federal Laws`,
-        subtitle: ph.exampleCite
-          ? `${ph.exampleCite}: "${ph.exampleSnippet}"`
-          : `Tracked across all 6,153 pinned German federal statutes (20.5M words).`,
-        statBig: `${ph.statuteCount.toLocaleString()} Laws`,
-        statLabel: `Term frequency across 1860s–2020s`,
-        accent: "#F59E0B",
-        hashKey: "phrase",
-        hashVal: ph.term,
-        glyph: "bars",
-        glyphData: { decadeHits: ph.decadeHits || {} },
+        kind: "inso",
+        kicker: de ? "NORMVM · NORMATIVE KOLLISION (INSO × STGB)" : "NORMVM · NORMATIVE COLLISION (INSO × STGB)",
+        title: de ? "Tag 22 der Zahlungsunfähigkeit: Zivilrecht vs. Strafrecht." : "Day 22 After Illiquidity: Civil Liability vs. Criminal Exposure.",
+        subtitle: de
+          ? `Liquiditätslücke ${gap}: § 15b Abs. 8 InsO schützt Steuerzahlungen (§ 69 AO), spart aber § 266a StGB aus. Sichere Auslegungs-Konstellationen: ${safeCount}/32.`
+          : `Liquidity gap ${gap}: InsO § 15b(8) shields AO § 69 taxes after illiquidity yet omits StGB § 266a social security. Universally safe doctrinal corners: ${safeCount}/32.`,
+        statBig: `${safeCount}/32`,
+        statLabel: de ? "Sichere Auslegungs-Konstellationen" : "Safe doctrinal & proof-burden corners",
+        accent: Number(safeCount) === 32 ? "#245D44" : "#9B2C2C",
+        clause: "InsO §§ 15a, 15b, 17 · StGB § 266a · AO § 69",
+        quote: de
+          ? "Zahlungsverbot (§ 15b InsO) vs. Abführungspflicht (§ 266a StGB) · Ganzzahlprüfung in Lean 4."
+          : "Payment ban (InsO § 15b) vs. withholding crime (StGB § 266a) · Proved in Lean 4.",
+        rows: de
+          ? [["STEUERSCHILD", "§ 15b Abs. 8 InsO erfasst § 69 AO"], ["SOZIALVERSICHERUNG", "§ 266a StGB ungeschützt nach Tag 21"], ["ABHILFE", "Antrag + Selbstanzeige → 32/32"]]
+          : [["TAX SHIELD", "InsO § 15b(8) protects AO § 69"], ["SOCIAL SECURITY", "StGB § 266a exposed past Day 21"], ["UNIVERSAL CURE", "Filing + § 266a(6) → 32/32"]],
+        hashKey: "inso",
+        hashVal: "day22",
       };
     }
 
-    if (kind === "pr" && S.pr) {
-      const pr = S.pr;
-      const ok = pr.passed;
-      return {
-        kind: "pr",
-        kicker: "NORMVM · ACT V · BUNDESTAG CI/CD PULL REQUEST SIMULATOR",
-        title: `Bundestag CI: ${pr.law} — ${ok ? "ALL CHECKS PASS" : "CI GATE BLOCKED"}`,
-        subtitle: `${pr.bill}: ${pr.title} (${pr.upstream} downstream laws audited · ${pr.paramLabel}: ${pr.paramVal}).`,
-        statBig: ok ? "PASS" : "FAIL",
-        statLabel: ok ? "Art. 79(3) & Cross-Refs Clean" : "Formal Regression Detected",
-        accent: ok ? "#10B981" : "#EF4444",
-        hashKey: "pr",
-        hashVal: pr.id,
-        glyph: "pr",
-        glyphData: { passed: ok, before: pr.beforeLine, after: pr.afterLine },
-      };
-    }
-
-    if (kind === "trap" && S.trap) {
-      const t = S.trap;
-      return {
-        kind: "trap",
-        kicker: `NORMVM · ACT III · STATUTORY TRAP #${t.num}`,
-        title: t.headline,
-        subtitle: `${t.tag} · ${t.trace}`,
-        statBig: `Trap #${t.num}`,
-        statLabel: `Lean 4 Kernel Proof (0 Float)`,
-        accent: "#EF4444",
-        hashKey: "trap",
-        hashVal: t.id,
-        glyph: "hero",
-        glyphData: {},
-      };
-    }
-
-    const totalStat = (F.totals && F.totals.statutes) || (D.corpus && D.corpus.statutes_total) || 6153;
-    const totalNorms = (F.totals && F.totals.active_norms) || (D.corpus && D.corpus.active_norms) || 102333;
+    const totalStat = st.statutes || 6153;
+    const totalNorms = st.active_norms || 102333;
+    const verifiedStat = prog.verified_statutes || 16;
+    const provedSec = prog.proved_sections_total || 80;
+    const ledgerCnt = st.total_defect_ledger_count || 990;
     return {
       kind: "hero",
-      kicker: "NORMVM · DAS BETRIEBSSYSTEM DER REPUBLIK",
-      title: `${totalStat.toLocaleString()} Federal Laws Audited. 71.13% Deontic Frontier.`,
-      subtitle: `49 active 2026 laws still cite Telefax. +€1 triggers a +€4,050,030 ErbStG cliff. Day-22 InsO × StGB § 266a proved UNSAT. Zero-float Lean 4 + Rust/WASM.`,
-      statBig: "71.13%",
-      statLabel: `72,792 of ${totalNorms.toLocaleString()} active norms (28.87% abstention)`,
-      accent: "#10B981",
+      kicker: de ? "NORMVM · EMPIRISCHE RECHTSANALYSE (BUNDESRECHT)" : "NORMVM · EMPIRICAL AUDIT & FORMAL VERIFICATION",
+      title: de
+        ? `${fmtNum(totalStat, true)} Bundesgesetze analysiert — ${verifiedStat} Kerngesetze formal bewiesen.`
+        : `${fmtNum(totalStat, false)} Federal Laws Indexed. ${verifiedStat} Core Statutes Verified.`,
+      subtitle: de
+        ? `${provedSec} Normen in Lean 4 (352 Theoreme, 0 sorry) sowie 16 Landesfeiertagsgesetze verifiziert; ${ledgerCnt} Befunde (519 Verweisfehler, 365 DM-Werte) über ${fmtNum(totalNorms, true)} aktive Normen dokumentiert.`
+        : `${provedSec} federal provisions verified in Lean 4 (352 theorems, 0 sorry) plus 16 state holiday acts; ${ledgerCnt} findings (519 broken refs, 365 DM clauses) documented across ${fmtNum(totalNorms, false)} active norms.`,
+      statBig: `${verifiedStat} / ${fmtNum(totalStat, de)}`,
+      statLabel: de ? `Kerngesetze verifiziert · ${ledgerCnt} dokumentierte Befunde` : `Verified statutes · ${ledgerCnt} cataloged findings`,
+      accent: "#245D44",
+      clause: "QuantLaw/gesetze-im-internet@72ad895b · AGPL-3.0 + Commercial",
+      quote: de
+        ? `Transparente Trennung zwischen formalisierten Einzelnormen (${verifiedStat} Gesetze), offenen Gesetzen (${fmtNum(totalStat - verifiedStat, true)}) und bewusstem Verzicht auf Ermessensklauseln (28,87 %).`
+        : `Transparent separation between machine-checked core provisions (${verifiedStat} statutes), open backlog (${fmtNum(totalStat - verifiedStat, false)} statutes), and 28.87% abstention on judicial discretion.`,
+      rows: de
+        ? [["BEWIESENER KERN", `${provedSec} Einzelnormen · 352 Theoreme · 0 Float`], ["DEFEKTREGISTER", "519 Verweise · 365 DM · 57 Fristen · 8 Fallen"], ["STRUKTURGRENZE", "71,13 % formalisierbar · 28,87 % Ermessen"]]
+        : [["VERIFIED CORE", `${provedSec} clauses · 352 theorems · 0 Float`], ["DEFECT LEDGER", "519 broken refs · 365 DM · 57 sunsets · 8 cliffs"], ["STRUCTURAL LIMIT", "71.13% modelable · 28.87% judicial discretion"]],
       hashKey: "",
       hashVal: "",
-      glyph: "hero",
-      glyphData: {},
     };
   }
 
   function wrapLines(ctx, text, maxW, maxLines) {
     const words = String(text || "").split(/\s+/);
     const lines = [];
-    let line = "";
+    let cur = "";
     for (const w of words) {
-      const cand = line ? line + " " + w : w;
-      if (ctx.measureText(cand).width <= maxW) {
-        line = cand;
+      const test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+        if (maxLines && lines.length >= maxLines) break;
       } else {
-        if (line) lines.push(line);
-        line = w;
-        if (lines.length >= maxLines) break;
+        cur = test;
       }
     }
-    if (line && lines.length < maxLines) lines.push(line);
-    if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
-      lines[maxLines - 1] = lines[maxLines - 1].replace(/\S+$/, "…");
-    }
+    if (cur && (!maxLines || lines.length < maxLines)) lines.push(cur);
     return lines;
   }
 
-  function drawMiniGlyph(ctx, ctxInfo, x, y, w, h) {
-    ctx.save();
-    ctx.fillStyle = "#0B0D10";
-    ctx.strokeStyle = "#232933";
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeRect(x, y, w, h);
-
-    if (ctxInfo.glyph === "corners") {
-      const corners = (ctxInfo.glyphData && ctxInfo.glyphData.corners) || [];
-      const cols = 8, rows = 4, pad = 14;
-      const cw = (w - pad * 2 - (cols - 1) * 6) / cols;
-      const ch = (h - pad * 2 - (rows - 1) * 6) / rows;
-      for (let i = 0; i < 32; i++) {
-        const c = i % cols, r = Math.floor(i / cols);
-        const item = corners[i] || { safe: false, doubleBind: true };
-        ctx.fillStyle = item.safe ? "#10B981" : item.doubleBind ? "#EF4444" : "#F59E0B";
-        ctx.fillRect(x + pad + c * (cw + 6), y + pad + r * (ch + 6), cw, ch);
-      }
-    } else if (ctxInfo.glyph === "cliff") {
-      ctx.strokeStyle = "#3B82F6";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      if (ctxInfo.glyphData && ctxInfo.glyphData.mode === "bkgg") {
-        ctx.moveTo(x + 18, y + h * 0.45);
-        ctx.lineTo(x + w * 0.52, y + h * 0.30);
-        ctx.lineTo(x + w * 0.52, y + h * 0.72);
-        ctx.lineTo(x + w - 18, y + h * 0.55);
-      } else {
-        ctx.moveTo(x + 18, y + h * 0.78);
-        ctx.lineTo(x + w * 0.58, y + h * 0.50);
-        ctx.lineTo(x + w * 0.58, y + h * 0.20);
-        ctx.lineTo(x + w - 18, y + h * 0.14);
-      }
-      ctx.stroke();
-      ctx.fillStyle = "#EF4444";
-      ctx.beginPath();
-      ctx.arc(x + w * (ctxInfo.glyphData?.mode === "bkgg" ? 0.52 : 0.58), y + h * (ctxInfo.glyphData?.mode === "bkgg" ? 0.72 : 0.20), 6, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (ctxInfo.glyph === "bars") {
-      const hits = (ctxInfo.glyphData && ctxInfo.glyphData.decadeHits) || {};
-      const keys = Object.keys(hits).sort();
-      const maxV = Math.max(1, ...keys.map((k) => hits[k]));
-      const bw = Math.max(8, (w - 32) / Math.max(1, keys.length) - 4);
-      keys.forEach((k, idx) => {
-        const bh = Math.max(4, (hits[k] / maxV) * (h - 36));
-        ctx.fillStyle = "#F59E0B";
-        ctx.fillRect(x + 16 + idx * (bw + 4), y + h - 18 - bh, bw, bh);
-      });
-    } else if (ctxInfo.glyph === "jenga") {
-      const pct = Math.min(100, Math.max(4, (ctxInfo.glyphData && ctxInfo.glyphData.pct) || 12));
-      ctx.fillStyle = "#232933";
-      ctx.fillRect(x + 18, y + h * 0.42, w - 36, 22);
-      ctx.fillStyle = "#EF4444";
-      ctx.fillRect(x + 18, y + h * 0.42, ((w - 36) * pct) / 100, 22);
-      ctx.fillStyle = "#ECE9E2";
-      ctx.font = "600 16px ui-monospace, monospace";
-      ctx.fillText(`Corpus Cascade: ${pct}% affected`, x + 18, y + h * 0.76);
-    } else {
-      // Hero / PR stratified bars
-      const bars = [
-        { label: "Tier 1A", pct: 10.19, col: "#3B82F6" },
-        { label: "Tier 1B", pct: 58.54, col: "#10B981" },
-        { label: "Tier 2", pct: 2.40, col: "#F59E0B" },
-        { label: "Tier 3", pct: 28.87, col: "#6B7280" },
-      ];
-      let bx = x + 18;
-      const bwTotal = w - 36;
-      bars.forEach((b) => {
-        const seg = (b.pct / 100) * bwTotal;
-        ctx.fillStyle = b.col;
-        ctx.fillRect(bx, y + h * 0.36, Math.max(2, seg - 2), 26);
-        bx += seg;
-      });
-      ctx.fillStyle = "#ECE9E2";
-      ctx.font = "600 15px ui-monospace, monospace";
-      ctx.fillText("10.19% -> 71.13% Frontier", x + 18, y + h * 0.74);
-    }
-    ctx.restore();
-  }
-
-  function renderCardPng(ctxInfo, format) {
-    const isStory = format === "story";
+  function renderCardPng(ctxInfo, fmt) {
+    const isStory = fmt === "story";
     const W = isStory ? 1080 : 1200;
     const H = isStory ? 1920 : 630;
     const canvas = document.createElement("canvas");
@@ -293,120 +210,196 @@
     canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // Background
-    ctx.fillStyle = "#0B0D10";
+    // Calm Archival Paper Palette (never dark gamer neon)
+    ctx.fillStyle = "#FAF8F3";
     ctx.fillRect(0, 0, W, H);
 
-    // Top gold/crimson editorial rule
-    ctx.fillStyle = ctxInfo.accent || "#D4AF37";
-    ctx.fillRect(0, 0, W, 8);
-
-    // Subtle hairline grid frame
-    ctx.strokeStyle = "#232933";
+    ctx.strokeStyle = "#C2BAAC";
     ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    ctx.fillStyle = ctxInfo.accent || "#245D44";
+    ctx.fillRect(32, 32, W - 64, 5);
 
     if (!isStory) {
-      // 1200x630 Landscape Broadsheet Card
-      ctx.fillStyle = ctxInfo.accent;
-      ctx.font = "700 17px ui-monospace, Consolas, monospace";
-      ctx.fillText(ctxInfo.kicker, 68, 92);
+      ctx.fillStyle = "#6B655E";
+      ctx.font = "600 13px ui-monospace, monospace";
+      ctx.fillText(ctxInfo.kicker, 68, 86);
 
-      ctx.fillStyle = "#ECE9E2";
-      ctx.font = "700 42px Georgia, 'Palatino Linotype', serif";
-      const hLines = wrapLines(ctx, ctxInfo.title, 660, 4);
-      hLines.forEach((ln, i) => ctx.fillText(ln, 68, 152 + i * 52));
+      ctx.fillStyle = "#1C1917";
+      ctx.font = "700 38px Georgia, serif";
+      const tLines = wrapLines(ctx, ctxInfo.title, 650, 3);
+      let ty = 138;
+      for (const ln of tLines) {
+        ctx.fillText(ln, 68, ty);
+        ty += 46;
+      }
 
-      ctx.fillStyle = "#9BA3B0";
-      ctx.font = "400 21px system-ui, -apple-system, sans-serif";
-      const sLines = wrapLines(ctx, ctxInfo.subtitle, 660, 4);
-      const subY = 152 + hLines.length * 52 + 24;
-      sLines.forEach((ln, i) => ctx.fillText(ln, 68, subY + i * 31));
+      ctx.fillStyle = "#44403C";
+      ctx.font = "400 19px Georgia, serif";
+      const sLines = wrapLines(ctx, ctxInfo.subtitle, 650, 4);
+      let sy = Math.max(ty + 12, 248);
+      for (const ln of sLines) {
+        ctx.fillText(ln, 68, sy);
+        sy += 28;
+      }
 
-      // Right elevated data panel
-      const px = 770, py = 72, pw = 362, ph = 446;
-      ctx.fillStyle = "#13171D";
-      ctx.strokeStyle = "#232933";
+      // Lower-left hairline breakdown anchoring editorial balance
+      const rows = ctxInfo.rows || [];
+      if (rows.length) {
+        ctx.strokeStyle = "#DDD7CB";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(68, 386);
+        ctx.lineTo(718, 386);
+        ctx.stroke();
+
+        rows.forEach((rw, idx) => {
+          const ry = 414 + idx * 32;
+          ctx.fillStyle = "#6B655E";
+          ctx.font = "600 11px ui-monospace, monospace";
+          ctx.fillText(rw[0], 68, ry);
+          ctx.fillStyle = "#1C1917";
+          ctx.font = "400 13px ui-monospace, monospace";
+          ctx.fillText(rw[1], 246, ry);
+          if (idx < rows.length - 1) {
+            ctx.strokeStyle = "#EAE5DA";
+            ctx.beginPath();
+            ctx.moveTo(68, ry + 11);
+            ctx.lineTo(718, ry + 11);
+            ctx.stroke();
+          }
+        });
+      }
+
+      // Quiet archival stat panel right
+      ctx.fillStyle = "#F2EFE7";
+      ctx.fillRect(760, 86, 372, 418);
+      ctx.strokeStyle = "#DDD7CB";
       ctx.lineWidth = 1.5;
-      ctx.fillRect(px, py, pw, ph);
-      ctx.strokeRect(px, py, pw, ph);
+      ctx.strokeRect(760, 86, 372, 418);
 
-      ctx.fillStyle = ctxInfo.accent;
-      ctx.font = "700 50px Georgia, serif";
-      ctx.fillText(ctxInfo.statBig, px + 24, py + 76);
+      ctx.fillStyle = ctxInfo.accent || "#245D44";
+      ctx.font = "700 52px Georgia, serif";
+      ctx.fillText(ctxInfo.statBig, 788, 168);
 
-      ctx.fillStyle = "#ECE9E2";
-      ctx.font = "500 18px system-ui, sans-serif";
-      const stLines = wrapLines(ctx, ctxInfo.statLabel, pw - 48, 2);
-      stLines.forEach((ln, i) => ctx.fillText(ln, px + 24, py + 112 + i * 24));
+      ctx.fillStyle = "#44403C";
+      ctx.font = "400 16px system-ui, sans-serif";
+      const lblLines = wrapLines(ctx, ctxInfo.statLabel, 316, 3);
+      let ly = 208;
+      for (const ln of lblLines) {
+        ctx.fillText(ln, 788, ly);
+        ly += 24;
+      }
 
-      drawMiniGlyph(ctx, ctxInfo, px + 24, py + 178, pw - 48, 224);
-
-      // Footer rule + provenance
-      ctx.strokeStyle = "#232933";
+      ctx.strokeStyle = "#DDD7CB";
       ctx.beginPath();
-      ctx.moveTo(68, 542);
-      ctx.lineTo(W - 68, 542);
+      ctx.moveTo(788, 300);
+      ctx.lineTo(1104, 300);
       ctx.stroke();
 
-      ctx.fillStyle = "#D4AF37";
+      ctx.fillStyle = "#6B655E";
+      ctx.font = "600 12px ui-monospace, monospace";
+      const cLines = wrapLines(ctx, ctxInfo.clause, 316, 2);
+      let cy = 330;
+      for (const ln of cLines) {
+        ctx.fillText(ln, 788, cy);
+        cy += 20;
+      }
+
+      ctx.fillStyle = "#44403C";
+      ctx.font = "italic 15px Georgia, serif";
+      const qLines = wrapLines(ctx, ctxInfo.quote, 316, 4);
+      let qy = cy + 14;
+      for (const ln of qLines) {
+        ctx.fillText(ln, 788, qy);
+        qy += 22;
+      }
+
+      ctx.strokeStyle = "#DDD7CB";
+      ctx.beginPath();
+      ctx.moveTo(68, 538);
+      ctx.lineTo(W - 68, 538);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1C1917";
       ctx.font = "700 14px ui-monospace, monospace";
       ctx.fillText("NormVM · github.com/KhalilouKarl/normvm", 68, 574);
 
-      ctx.fillStyle = "#9BA3B0";
+      ctx.fillStyle = "#6B655E";
       ctx.font = "400 13px ui-monospace, monospace";
       ctx.textAlign = "right";
-      ctx.fillText("6,153 Federal Laws · Zero-Float Lean 4 · § 2 RDG (keine Rechtsberatung)", W - 68, 574);
+      const fTxt = isDe()
+        ? "6.153 Bundesgesetze · Lean 4 (0 sorry) · § 2 RDG (keine Rechtsberatung)"
+        : "6,153 Federal Laws · Lean 4 (0 sorry) · § 2 RDG (not legal advice)";
+      ctx.fillText(fTxt, W - 68, 574);
       ctx.textAlign = "left";
     } else {
-      // 1080x1920 Portrait Story Card
-      ctx.fillStyle = ctxInfo.accent;
-      ctx.font = "700 22px ui-monospace, Consolas, monospace";
-      ctx.fillText(ctxInfo.kicker, 76, 128);
+      ctx.fillStyle = "#6B655E";
+      ctx.font = "600 19px ui-monospace, monospace";
+      ctx.fillText(ctxInfo.kicker, 74, 128);
 
-      ctx.fillStyle = "#ECE9E2";
+      ctx.fillStyle = "#1C1917";
       ctx.font = "700 60px Georgia, serif";
-      const hLines = wrapLines(ctx, ctxInfo.title, W - 152, 5);
-      hLines.forEach((ln, i) => ctx.fillText(ln, 76, 220 + i * 74));
+      const tLines = wrapLines(ctx, ctxInfo.title, 932, 4);
+      let ty = 216;
+      for (const ln of tLines) {
+        ctx.fillText(ln, 74, ty);
+        ty += 74;
+      }
 
-      // Big metric box
-      const boxY = 640;
-      ctx.fillStyle = "#13171D";
-      ctx.strokeStyle = "#232933";
-      ctx.fillRect(76, boxY, W - 152, 260);
-      ctx.strokeRect(76, boxY, W - 152, 260);
+      ctx.fillStyle = "#F2EFE7";
+      ctx.fillRect(74, 590, 932, 260);
+      ctx.strokeStyle = "#DDD7CB";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(74, 590, 932, 260);
 
-      ctx.fillStyle = ctxInfo.accent;
-      ctx.font = "700 96px Georgia, serif";
-      ctx.fillText(ctxInfo.statBig, 114, boxY + 126);
+      ctx.fillStyle = ctxInfo.accent || "#245D44";
+      ctx.font = "700 100px Georgia, serif";
+      ctx.fillText(ctxInfo.statBig, 114, 725);
 
-      ctx.fillStyle = "#ECE9E2";
-      ctx.font = "500 28px system-ui, sans-serif";
-      const stLines = wrapLines(ctx, ctxInfo.statLabel, W - 228, 2);
-      stLines.forEach((ln, i) => ctx.fillText(ln, 114, boxY + 184 + i * 36));
+      ctx.fillStyle = "#44403C";
+      ctx.font = "400 28px system-ui, sans-serif";
+      ctx.fillText(ctxInfo.statLabel, 114, 795);
 
-      // Mini visualization
-      drawMiniGlyph(ctx, ctxInfo, 76, 950, W - 152, 420);
+      ctx.fillStyle = "#1C1917";
+      ctx.font = "400 32px Georgia, serif";
+      const sLines = wrapLines(ctx, ctxInfo.subtitle, 932, 6);
+      let sy = 960;
+      for (const ln of sLines) {
+        ctx.fillText(ln, 74, sy);
+        sy += 48;
+      }
 
-      ctx.fillStyle = "#9BA3B0";
-      ctx.font = "400 30px system-ui, sans-serif";
-      const sLines = wrapLines(ctx, ctxInfo.subtitle, W - 152, 5);
-      sLines.forEach((ln, i) => ctx.fillText(ln, 76, 1450 + i * 44));
+      ctx.fillStyle = "#F2EFE7";
+      ctx.fillRect(74, 1340, 932, 260);
+      ctx.strokeStyle = "#DDD7CB";
+      ctx.strokeRect(74, 1340, 932, 260);
+      ctx.fillStyle = "#6B655E";
+      ctx.font = "600 18px ui-monospace, monospace";
+      ctx.fillText(ctxInfo.clause, 108, 1396);
+      ctx.fillStyle = "#1C1917";
+      ctx.font = "italic 25px Georgia, serif";
+      const qLines = wrapLines(ctx, ctxInfo.quote, 864, 4);
+      let qy = 1456;
+      for (const ln of qLines) {
+        ctx.fillText(ln, 108, qy);
+        qy += 38;
+      }
 
-      ctx.strokeStyle = "#232933";
+      ctx.strokeStyle = "#DDD7CB";
       ctx.beginPath();
-      ctx.moveTo(76, 1740);
-      ctx.lineTo(W - 76, 1740);
+      ctx.moveTo(74, 1745);
+      ctx.lineTo(W - 74, 1745);
       ctx.stroke();
 
-      ctx.fillStyle = "#D4AF37";
+      ctx.fillStyle = "#1C1917";
       ctx.font = "700 22px ui-monospace, monospace";
-      ctx.fillText("NormVM · github.com/KhalilouKarl/normvm", 76, 1796);
-      ctx.fillStyle = "#9BA3B0";
+      ctx.fillText("NormVM · github.com/KhalilouKarl/normvm", 74, 1796);
+      ctx.fillStyle = "#6B655E";
       ctx.font = "400 18px ui-monospace, monospace";
-      ctx.fillText("6,153 Federal Laws · Zero-Float Lean 4 · § 2 RDG / §§ 2,5 StBerG / § 203 StGB", 76, 1838);
+      ctx.fillText("6,153 Federal Laws · Lean 4 (0 sorry) · § 2 RDG · §§ 2,5 StBerG · § 203 StGB", 74, 1840);
     }
-
     return canvas.toDataURL("image/png");
   }
 
@@ -414,35 +407,36 @@
     const el = document.getElementById("printBriefSheet");
     if (!el) return;
     const F = window.NORMVM_FORENSICS || {};
-    const totals = F.totals || {};
-    const nowStr = new Date().toISOString().slice(0, 10);
+    const st = F.totals || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
+    const de = getLang() === "de";
+    const stamp = new Date().toISOString().slice(0, 10);
     el.innerHTML = `
       <div class="brief-page">
-        <p style="font-family:monospace;font-size:9pt;text-transform:uppercase;letter-spacing:1px;margin:0 0 6px 0">${esc(ctxInfo.kicker)}</p>
-        <h1 style="font-family:Georgia,serif;font-size:20pt;margin:0 0 8px 0">NormVM Executive Statutory Audit Brief</h1>
-        <p style="font-size:10pt;color:#444;margin:0 0 12px 0">Generated ${nowStr} · Pinned Corpus: QuantLaw/gesetze-im-internet@72ad895b8df3 · Client-Side Zero-Float Verification</p>
+        <p style="font-family:monospace;font-size:9pt;margin:0 0 6pt 0;color:#444">NORMVM RESEARCH BRIEF · ${stamp} · KHALIL OUNZARNI (FRANKFURT AM MAIN)</p>
+        <h1 style="font-family:Georgia,serif;font-size:19pt;margin:0 0 8pt 0">${esc(ctxInfo.title)}</h1>
+        <p style="font-size:11pt;color:#222;margin:0 0 12pt 0">${esc(ctxInfo.subtitle)}</p>
         <div class="brief-rule"></div>
-        <h2 style="font-family:Georgia,serif;font-size:14pt;margin:10px 0 6px 0">${esc(ctxInfo.title)}</h2>
-        <p style="font-size:11pt;margin:0 0 8px 0"><strong>Primary Measurement:</strong> ${esc(ctxInfo.statBig)} — ${esc(ctxInfo.statLabel)}</p>
-        <p style="font-size:10.5pt;margin:0 0 14px 0">${esc(ctxInfo.subtitle)}</p>
+        <p style="font-family:monospace;font-size:9pt;margin:10pt 0">
+          <strong>${de ? "Hauptkennzahl" : "Key Finding"}:</strong> ${esc(ctxInfo.statBig)} (${esc(ctxInfo.statLabel)})<br>
+          <strong>${de ? "Gesetzesfundstelle" : "Statutory Anchor"}:</strong> ${esc(ctxInfo.clause)}
+        </p>
+        <blockquote style="margin:10pt 0;padding:8pt 12pt;border-left:2pt solid #111;background:#f7f7f7;font-size:10pt">${esc(ctxInfo.quote)}</blockquote>
         <div class="brief-rule"></div>
-        <h3 style="font-family:Georgia,serif;font-size:12pt;margin:10px 0 6px 0">Whole-Corpus Baseline (${(totals.statutes || 6153).toLocaleString()} Federal Laws)</h3>
-        <table style="width:100%;border-collapse:collapse;font-size:9.5pt">
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Active Federal Norms</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">${(totals.active_norms || 102333).toLocaleString()}</td></tr>
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Deontic + Precedent Frontier</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">10.19% -> 71.13% (28.87% principled abstention)</td></tr>
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Executive Ordinances vs. Parliamentary Laws</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">${(totals.verordnungen || 2992).toLocaleString()} Verordnungen vs. ${(totals.gesetze || 2342).toLocaleString()} Gesetze</td></tr>
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Audited Dangling Cross-References</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">${totals.dangling_total || 519} (e.g., GwG § 55(3b) -> § 50c)</td></tr>
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Expired Sunset Provisions Still Active</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">${totals.expired_sunsets || 57} (oldest: InVorG § 27, 1998)</td></tr>
-          <tr><td style="padding:4px;border-bottom:1px solid #ccc"><strong>Unreferenced Standalone Ghost Laws</strong></td><td style="padding:4px;border-bottom:1px solid #ccc;text-align:right">${totals.verified_pure_ghost_count || 40} (${(totals.pure_ghost_min_words || 778767).toLocaleString()} words)</td></tr>
-        </table>
+        <h2 style="font-family:Georgia,serif;font-size:13pt;margin:10pt 0 6pt 0">${de ? "Verifikationsstand & Gesamtregister" : "Verification Progress & Corpus Summary"}</h2>
+        <ul style="font-size:10pt;line-height:1.5;margin:0;padding-left:16pt">
+          <li><strong>${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Bundesgesetze" : "federal statutes"} / <strong>${fmtNum(st.active_norms || 102333, de)}</strong> ${de ? "aktive Normen" : "active norms"}</li>
+          <li><strong>${prog.verified_statutes || 16} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${prog.proved_sections_total || 80} ${de ? "Einzelnormen, 352 Theoreme, 0 sorry" : "provisions, 352 theorems, 0 sorry"})</li>
+          <li><strong>${st.total_defect_ledger_count || 990}</strong> ${de ? "dokumentierte Befunde (519 Verweisfehler, 365 D-Mark-Werte, 57 abgelaufene Fristen, 40 isolierte Gesetze, 8 Kollisionen, 1 Zyklus)" : "cataloged findings (519 broken citations, 365 active DM clauses, 57 expired sunsets, 40 zero-caller statutes, 8 proved collisions, 1 definitional loop)"}</li>
+        </ul>
       </div>
       <div class="brief-page">
-        <h2 style="font-family:Georgia,serif;font-size:14pt;margin:0 0 8px 0">Verification Stack, Open-Core Governance & Statutory Notice</h2>
+        <h2 style="font-family:Georgia,serif;font-size:13pt;margin:0 0 8pt 0">${de ? "Reproduzierbarkeit & Rechtlicher Hinweis" : "Verification Stack & Mandatory Statutory Notice"}</h2>
         <div class="brief-rule"></div>
-        <p style="font-size:10pt"><strong>Zero-Float Symbolic Kernel:</strong> All monetary, basis-point, and calendar arithmetic executes in exact integers (Euro-cents, 1/10,000 bps, YYYYMMDD dates) across Lean 4 (352 public theorems, 0 sorry, 0 Float, 0 native_decide), #![no_std] Rust/WASM, Z3 MaxSMT, and browser BigInt parity-verified against normvm-cli.</p>
-        <p style="font-size:10pt"><strong>Project & Licensing:</strong> Founded by Khalil Ounzarni (Frankfurt am Main · https://www.linkedin.com/in/khalil-ounzarni/ · https://github.com/KhalilouKarl/normvm). Core engines and browser explorers ship under AGPL-3.0-or-later alongside a Commercial Dual-License for enterprise integrators and an Apache-2.0 open Proof-Carrying Code (PCC) verifier specification.</p>
+        <p style="font-size:10pt"><strong>GitHub & Pages:</strong> https://github.com/KhalilouKarl/normvm · https://khaliloukarl.github.io/normvm/</p>
+        <p style="font-size:10pt"><strong>${de ? "Lokal reproduzieren:" : "Reproduce locally:"}</strong> <code>bash scripts/verify_public.sh</code> (${de ? "Cargo-Tests, 68 Testfälle, Lean-4-Build, RDG-Prüfung" : "cargo test, 68 fixtures, Lean 4 build, RDG linter"})</p>
         <div class="brief-rule"></div>
-        <p style="font-size:9.5pt;color:#222"><strong>Mandatory Statutory Compliance Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> NormVM is an open-source formal verification research artifact (Forschungsartefakt). It provides <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> within the meaning of § 2 RDG or §§ 2, 5 StBerG, establishes no privileged client-counsel relationship under § 203 StGB, and never replaces a licensed Rechtsanwalt, Notar, or Steuerberater.</p>
+        <p style="font-size:9.5pt;color:#222"><strong>${de ? "Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):" : "Mandatory Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):"}</strong> ${de ? "NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches Forschungsartefakt von Khalil Ounzarni. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong> und <strong>keine Steuerberatung</strong> (§ 2 RDG, §§ 2, 5 StBerG) dar, begründen kein Geheimnisverhältnis nach § 203 StGB und ersetzen keine zugelassenen Rechtsanwälte, Notare oder Steuerberater." : "NormVM is an open-source formal verification research artifact (Forschungsartefakt) by Khalil Ounzarni. Outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under § 2 RDG or §§ 2, 5 StBerG, create no confidential relationship under § 203 StGB, and never replace qualified German legal or tax counsel."}</p>
       </div>
     `;
   }
@@ -490,13 +484,10 @@
   function triggerBrief(kind) {
     const info = getShareContext(kind || activeCtxKey);
     populateBriefSheet(info);
-    try {
-      window.print();
-    } catch (_) {}
+    try { window.print(); } catch (_) {}
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Delegate clicks for all .share-btn elements
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-share-action]");
       if (!btn) return;
@@ -519,15 +510,17 @@
       const btn = document.getElementById("shareCopyUrlBtn");
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(urlText).then(() => {
-          if (btn) { btn.textContent = "Copied Link ✓"; setTimeout(() => { btn.textContent = "Copy Share Link"; }, 1800); }
+          if (btn) {
+            const orig = btn.textContent;
+            btn.textContent = getLang() === "de" ? "Kopiert ✓" : "Copied ✓";
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          }
         }).catch(() => {});
       }
     });
 
     document.getElementById("shareOpenBriefBtn")?.addEventListener("click", () => triggerBrief(activeCtxKey));
-    document.getElementById("shareCloseBtn")?.addEventListener("click", () => {
-      document.getElementById("shareModal")?.setAttribute("hidden", "");
-    });
+    document.getElementById("shareCloseBtn")?.addEventListener("click", () => document.getElementById("shareModal")?.setAttribute("hidden", ""));
     document.getElementById("shareModal")?.addEventListener("click", (e) => {
       if (e.target.id === "shareModal") e.target.setAttribute("hidden", "");
     });
