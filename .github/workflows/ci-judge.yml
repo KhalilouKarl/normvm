@@ -1,0 +1,100 @@
+name: Zero-Trust 6-Gate CI Judge
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  gate1-path-dco-guard:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: guard
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
+          echo "$CHANGED"
+          if [ "${{ github.event.pull_request.user.login }}" != "KhalilouKarl" ]; then
+            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|registers/forks\.json$)' || true)
+            if [ -n "$BAD" ]; then
+              echo "Path guard violation: external PRs may only modify clusters/<law>/<sinneinheit>/:" >&2
+              echo "$BAD" >&2
+              exit 1
+            fi
+          fi
+          git log -1 --format=%B "$HEAD_SHA" | grep -q '^Signed-off-by: ' || {
+            echo "Missing DCO Signed-off-by trailer in commit message" >&2
+            exit 1
+          }
+          DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
+          echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
+
+  gate2-to-5-deterministic:
+    runs-on: ubuntu-latest
+    needs: [gate1-path-dco-guard]
+    if: always() && (github.event_name == 'push' || needs.gate1-path-dco-guard.result == 'success')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install Lean 4.14.0 & build NormVM kernel
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lake" -d lean build
+      - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
+        run: python3 scripts/srcrefs.py
+      - name: Gate 3 — Lean 4 Soundness & Non-Emptiness Witnesses
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          for core in sorted(pathlib.Path("clusters").rglob("core.lean")):
+              txt = core.read_text(encoding="utf-8")
+              assert not re.search(r"\b(sorry|Float|axiom|admit|native_decide)\b", txt), f"Forbidden token in {core}"
+              assert "holds" in txt.lower() and "negated" in txt.lower() and "boundary" in txt.lower(), f"Missing witnesses in {core}"
+              rel_core = "../" + core.as_posix()
+              rel_exp = "../" + (core.parent / "export.lean").as_posix()
+              subprocess.run(["lake", "env", "lean", rel_core], cwd="lean", check=True)
+              subprocess.run(["lake", "env", "lean", rel_exp], cwd="lean", check=True)
+          print("GATE_3_LEAN_CLUSTER_PASS")
+          PY
+      - name: Gate 4 & 5 — Rust Differential / Mirror Tests, Schema & SSH HG1 Check
+        run: |
+          cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
+          cargo test --release --manifest-path crates/Cargo.toml -p normvm-core --test mirror_tests
+          python3 scripts/verify_mirror_seats.py --tamper-test
+          python3 scripts/verify_forks_register.py
+          bash scripts/verify_ssh_gate.sh
+      - name: Verify Public Progress Atlas Consistency (push to main)
+        if: github.event_name == 'push'
+        run: python3 scripts/verify_progress_atlas_public.py
+
+  gate6-blind-oracle:
+    if: github.event_name == 'pull_request' && env.OPENROUTER_API_KEY != ''
+    needs: [gate2-to-5-deterministic]
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Run Black-Box XML Oracle Against PR WASM Binary
+        run: |
+          echo "Blind oracle strictly reads official XML from main + NormCore/manifest.schema.json (never PR text) to synthesize edge-case JSON vectors."

@@ -571,6 +571,69 @@ pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
     }
 }
 
+/// Three-valued Kleene statutory verdict preventing scope laundering between silence and prohibition.
+#[repr(i8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum StatutoryVerdict {
+    Negated = -1,
+    Silent = 0,
+    Holds = 1,
+}
+
+impl StatutoryVerdict {
+    #[inline]
+    pub const fn to_i64(self) -> i64 {
+        self as i64
+    }
+
+    #[inline]
+    pub const fn from_i64(v: i64) -> Self {
+        match v {
+            1 => StatutoryVerdict::Holds,
+            -1 => StatutoryVerdict::Negated,
+            _ => StatutoryVerdict::Silent,
+        }
+    }
+}
+
+#[inline]
+pub const fn kleene_not(v: StatutoryVerdict) -> StatutoryVerdict {
+    match v {
+        StatutoryVerdict::Silent => StatutoryVerdict::Silent,
+        StatutoryVerdict::Holds => StatutoryVerdict::Negated,
+        StatutoryVerdict::Negated => StatutoryVerdict::Holds,
+    }
+}
+
+#[inline]
+pub const fn kleene_and(a: StatutoryVerdict, b: StatutoryVerdict) -> StatutoryVerdict {
+    match (a, b) {
+        (StatutoryVerdict::Negated, _) | (_, StatutoryVerdict::Negated) => StatutoryVerdict::Negated,
+        (StatutoryVerdict::Holds, StatutoryVerdict::Holds) => StatutoryVerdict::Holds,
+        _ => StatutoryVerdict::Silent,
+    }
+}
+
+#[inline]
+pub const fn kleene_or(a: StatutoryVerdict, b: StatutoryVerdict) -> StatutoryVerdict {
+    match (a, b) {
+        (StatutoryVerdict::Holds, _) | (_, StatutoryVerdict::Holds) => StatutoryVerdict::Holds,
+        (StatutoryVerdict::Negated, StatutoryVerdict::Negated) => StatutoryVerdict::Negated,
+        _ => StatutoryVerdict::Silent,
+    }
+}
+
+#[inline]
+pub const fn eval_action_verdict(st: &DeonticActionStatus) -> StatutoryVerdict {
+    if st.strict_forbidden || st.strict_liability {
+        StatutoryVerdict::Negated
+    } else if st.strict_permitted || st.strict_obligated {
+        StatutoryVerdict::Holds
+    } else {
+        StatutoryVerdict::Silent
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1099,5 +1162,31 @@ mod tests {
         assert!(!out.do_status.strict_permitted);
         assert!(!out.omit_status.strict_forbidden);
         assert!(out.omit_status.strict_permitted);
+    }
+
+    #[test]
+    fn test_statutory_verdict_kleene_and_silence() {
+        let vals = [
+            StatutoryVerdict::Silent,
+            StatutoryVerdict::Holds,
+            StatutoryVerdict::Negated,
+        ];
+        for &a in &vals {
+            assert_eq!(kleene_not(kleene_not(a)), a);
+            assert_eq!(kleene_and(StatutoryVerdict::Negated, a), StatutoryVerdict::Negated);
+            assert_eq!(kleene_or(StatutoryVerdict::Holds, a), StatutoryVerdict::Holds);
+            for &b in &vals {
+                assert_eq!(kleene_and(a, b), kleene_and(b, a));
+                assert_eq!(kleene_or(a, b), kleene_or(b, a));
+            }
+        }
+        let silent_status = DeonticActionStatus::default();
+        assert_eq!(eval_action_verdict(&silent_status), StatutoryVerdict::Silent);
+        let mut holds_status = DeonticActionStatus::default();
+        holds_status.strict_obligated = true;
+        assert_eq!(eval_action_verdict(&holds_status), StatutoryVerdict::Holds);
+        let mut negated_status = holds_status;
+        negated_status.strict_forbidden = true;
+        assert_eq!(eval_action_verdict(&negated_status), StatutoryVerdict::Negated);
     }
 }

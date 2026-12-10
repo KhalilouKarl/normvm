@@ -8,7 +8,7 @@
 [![Rust: #![no_std] / WASM](https://img.shields.io/badge/Rust-%23!%5Bno__std%5D_%2F_WASM-d97706.svg)](crates/Cargo.toml)
 [![Live Showcase: GitHub Pages](https://img.shields.io/badge/Live_Showcase-khaliloukarl.github.io%2Fnormvm-15803d.svg)](https://khaliloukarl.github.io/normvm/)
 
-**NormVM** audits the structural graph of all **`6,153` German federal statutes** (`102,333` active norms, `20,515,364` words) and provides machine-checked **Lean 4** proofs (`0 sorry`, `0 Float`, `0 native_decide`) paired with **`#![no_std]` Rust** / client-side **WebAssembly** (`connect-src 'none'`) across **`16` verified core federal statutes** (`80` specific high-stakes provisions, `352` public theorems) and all `16` state holiday acts—while transparently tracking all **`6,137` open statutes**, cataloging all **`990` empirical findings**, and deliberately abstaining on `28.87%` judicial discretion.
+**NormVM** audits the structural graph of all **`6,153` German federal statutes** (`102,333` active norms, `20,515,364` words) and provides machine-checked **Lean 4** proofs (`0 sorry`, `0 Float`, `0 native_decide`) paired with **`#![no_std]` Rust** / client-side **WebAssembly** (`connect-src 'none'`) across **`21` verified core federal statutes** (`104` specific high-stakes provisions, `438` public theorems), **`5 / 6` tracked EU regulations**, and all `16` state holiday acts—while transparently tracking all **`6,132` open federal statutes**, cataloging all **`990` empirical findings**, and deliberately abstaining on `28.87%` judicial discretion.
 
 - **Live Articles (Bilingual):** [**English Edition**](https://khaliloukarl.github.io/normvm/) · [**Deutsche Ausgabe**](https://khaliloukarl.github.io/normvm/de/)
 - **Author & Maintainer:** **Khalil Ounzarni** (Frankfurt am Main) — [LinkedIn](https://www.linkedin.com/in/khalil-ounzarni/) · [About (`EN`)](site/about.html) · [Über (`DE`)](site/de/about.html)
@@ -21,16 +21,16 @@
 
 ## Whole-Corpus & Verification Metrics at a Glance
 
-Every quantitative claim in this repository is grounded in the pinned XML snapshot [`data/normgraph_de_corpus_pin.json`](data/normgraph_de_corpus_pin.json), machine-checked Lean 4 modules in [`lean/NormVM/`](lean/NormVM/), and the static telemetry in [`site/data/forensics_v2.json`](site/data/forensics_v2.json) and [`site/data/showcase_data.json`](site/data/showcase_data.json).
+Every quantitative claim in this repository is grounded in the pinned XML snapshot [`data/normgraph_de_corpus_pin.json`](data/normgraph_de_corpus_pin.json), machine-checked Lean 4 modules in [`lean/NormVM/`](lean/NormVM/) and [`clusters/`](clusters/), and the static telemetry in [`site/data/forensics_v2.json`](site/data/forensics_v2.json), [`site/data/showcase_data.json`](site/data/showcase_data.json), and [`site/data/progress_atlas.json`](site/data/progress_atlas.json).
 
 | Dimension | Verified Measurement | Primary Source |
 | :--- | :--- | :--- |
 | **Pinned Federal Corpus** | `QuantLaw/gesetze-im-internet@72ad895b8df33128a010d7944a254a636f4a2320` (`292,646,834` bytes XML) | [`data/normgraph_de_corpus_pin.json`](data/normgraph_de_corpus_pin.json) |
 | **Corpus Scale & Graph** | `6,153` federal statutes, `102,333` active norms (`130,448` `<norm>` nodes, `20,515,364` words), `304,929` citations, `6,934` inter-statute dependencies (`36,867` weighted links), `148`-statute strongly connected component (`SCC`) | [`forensics_v2.json`](site/data/forensics_v2.json) · [`showcase_data.json`](site/data/showcase_data.json) |
-| **Honest Progress View** | **`16 / 6,153` statutes** verified across **`80` concrete clauses** (`6,137` federal statutes & `6` EU regulations open); **`16 / 16` state holiday acts** verified | [`forensics_v2.json`](site/data/forensics_v2.json) |
+| **3-Level Progress View** | **`21 / 6,153` Bund statutes** verified across **`104` clauses** (`6,132` open); **`5 / 6` EU instruments** verified (`GDPR`, `AI Act`, `DORA`, `EuGH`, directives overlay; `CRR III` open); **`16 / 16` state holiday acts** (`48` state codes open) | [`progress_atlas.json`](site/data/progress_atlas.json) |
 | **Complete Defect Ledger** | **`990` cataloged findings:** `8` proved collisions/cliffs, `519` dangling internal links, `365` active D-Mark clauses, `57` expired sunsets, `40` ghost laws, `1` definitional loop | [`forensics_v2.json`](site/data/forensics_v2.json) |
-| **Formalizability Frontier** | `10.19%` arithmetic/calendar ceiling (`10,428` norms) → **`71.13%` (`72,792` norms)** structurally formalizable frontier, with explicit **`28.87%` (`29,541` norms)** judicial-discretion abstention | [`showcase_data.json`](site/data/showcase_data.json) |
-| **Lean 4 Kernel Proof Suite** | **`19`** `.lean` files (`19,784` LOC), **`352`** public theorems/lemmas (`414` total declarations), **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, `0 admit`, `177` typed statute-scoped morphisms | [`lean/NormVM/`](lean/NormVM/) |
+| **Formalizability Frontier** | `10.19%` arithmetic/calendar ceiling (`10,428` norms) → **`71.13%` (`72,792` norms)** structurally formalizable frontier across 9 legal domains, with explicit **`28.87%` (`29,541` norms)** judicial-discretion abstention | [`showcase_data.json`](site/data/showcase_data.json) |
+| **Lean 4 Kernel Proof Suite** | **`21`** core `.lean` modules + **`3`** seeded clusters (**`25,412` LOC**), **`438`** public theorems/lemmas, **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, `0 admit` | [`lean/NormVM/`](lean/NormVM/) · [`clusters/`](clusters/) |
 
 ---
 
@@ -80,14 +80,22 @@ All discoveries below are directly verifiable from [`site/data/forensics_v2.json
 
 ```bash
 bash scripts/verify_public.sh
+./normvm sync-progress
 ```
 
 `verify_public.sh` executes the complete self-contained verification pipeline:
 1. `cargo test --workspace --manifest-path crates/Cargo.toml`
 2. Deterministic golden fixture suites via `normvm-cli` (`week_01.json`, `cluster_1.json`, `cluster_2.json`)
-3. Lean 4 kernel integrity scan confirming **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, and `0 admit` across all `19` files in `lean/NormVM/`
+3. Lean 4 kernel integrity scan confirming **`0 sorry`**, **`0 Float`**, **`0 native_decide`**, `0 axiom`, and `0 admit` across all `21` files in `lean/NormVM/`
 4. `(cd lean && lake build)` and executable kernel checks (`normvm-lean-cli --verify-core-v2`, `--verify-c1`, `--verify-c2`)
 5. `python3 scripts/lint_rdg_stberg.py` (`--self-test` and audit of documentation and EN/DE showcase HTML)
+
+### Agent Contribution Engine (`AGENTS.md`, `./normvm check`, `bounties/`)
+
+Each open statutory target (`1 Sinneinheit = 1 isolated directory` under `clusters/<law>/<sinneinheit>/`) includes a pre-sliced XML specification in [`bounties/`](bounties/), locked integer-only schemas in [`NormCore/`](NormCore/), and a one-command verifier:
+1. Inspect [`AGENTS.md`](AGENTS.md) and claim a pack from [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) (or `/claim` on an open issue).
+2. Formalize the provision in Lean 4 + `#![no_std]` Rust using three-valued `StatutoryVerdict` (`Holds | Negated | Silent`), opposing party [`seats/`](clusters/), verbatim `@ref(...)` XML slices (`§ 5 UrhG`), and registered doctrinal forks in [`registers/forks.json`](registers/forks.json).
+3. Run `./normvm check clusters/<law>/<sinneinheit>` locally (checks `lint_rdg_stberg.py`, `srcrefs.py`, Lean witnesses, Rust mirror invariance, and optional Ed25519 `HG1` SSH gate) before opening a DCO-signed PR judged by [`.github/workflows/ci-judge.yml`](.github/workflows/ci-judge.yml).
 
 ---
 
@@ -96,12 +104,14 @@ bash scripts/verify_public.sh
 | Path | Purpose | License |
 | :--- | :--- | :--- |
 | [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), zero-egress WASM explorers (`explorers/`), and telemetry (`data/`) | `AGPL-3.0-or-later` / Commercial |
-| [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models & proofs (`19` modules under `lean/NormVM/`, `Main.lean`, `NormVM.lean`) | `AGPL-3.0-or-later` / Commercial |
+| [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models & proofs (`21` modules under `lean/NormVM/`, `Main.lean`, `NormVM.lean`) | `AGPL-3.0-or-later` / Commercial |
 | [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `AGPL-3.0-or-later` / Commercial |
+| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts, manifest schemas, seeded clusters (`BKGG § 6a`, `ErbStG § 13c`, `InsO § 15b × StGB § 266a`), opposing seats, and SSH review gates | `AGPL-3.0-or-later` / Commercial |
+| [`bounties/`](bounties/) & [`registers/`](registers/) | Topological open bounty queue (`25` packs, `10` starter tasks) and contested doctrinal fork register (`forks.json`) | `AGPL-3.0-or-later` / Commercial |
 | [`fixtures/`](fixtures/) | Golden deterministic verification test suites checked by both Lean 4 and Rust | `AGPL-3.0-or-later` / Commercial |
 | [`schemas/`](schemas/) | Public JSON/MCP tool envelopes & Proof-Carrying Certificate (`PCC`) specifications (`mcp_tools.json`) | **`Apache-2.0`** ([`LICENSE-APACHE-PCC`](LICENSE-APACHE-PCC)) |
-| [`data/normgraph_de_corpus_pin.json`](data/normgraph_de_corpus_pin.json) | Cryptographic SHA-256 & Merkle pin for `QuantLaw/gesetze-im-internet` | `AGPL-3.0-or-later` / Commercial |
-| [`scripts/`](scripts/) | Self-contained verification runner (`verify_public.sh`) and RDG/StBerG compliance linter (`lint_rdg_stberg.py`) | `AGPL-3.0-or-later` / Commercial |
+| [`data/`](data/) | Corpus pin (`normgraph_de_corpus_pin.json`) and pinned statutory XML slices backing [`clusters/`](clusters/) `@ref` verification | `AGPL-3.0-or-later` / § 5 UrhG |
+| [`scripts/`](scripts/) & [`normvm`](normvm) | Public verification runners (`verify_public.sh`, `srcrefs.py`, `verify_mirror_seats.py`, `verify_progress_atlas_public.py`, `lint_rdg_stberg.py`) | `AGPL-3.0-or-later` / Commercial |
 
 ---
 

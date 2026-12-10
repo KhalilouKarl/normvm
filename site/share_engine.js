@@ -156,8 +156,10 @@
 
     const totalStat = st.statutes || 6153;
     const totalNorms = st.active_norms || 102333;
-    const verifiedStat = prog.verified_statutes || 16;
-    const provedSec = prog.proved_sections_total || 80;
+    const verifiedStat = prog.verified_statutes || 21;
+    const provedSec = prog.proved_sections_total || 104;
+    const thmCnt = Number((D.lean && D.lean.public_statements) || prog.lean_public_theorems || 438);
+    const thmFmt = fmtNum(thmCnt, de);
     const ledgerCnt = st.total_defect_ledger_count || 990;
     return {
       kind: "hero",
@@ -166,8 +168,8 @@
         ? `${fmtNum(totalStat, true)} Bundesgesetze analysiert — ${verifiedStat} Kerngesetze formal bewiesen.`
         : `${fmtNum(totalStat, false)} Federal Laws Indexed. ${verifiedStat} Core Statutes Verified.`,
       subtitle: de
-        ? `${provedSec} Normen in Lean 4 (352 Theoreme, 0 sorry) sowie 16 Landesfeiertagsgesetze verifiziert; ${ledgerCnt} Befunde (519 Verweisfehler, 365 DM-Werte) über ${fmtNum(totalNorms, true)} aktive Normen dokumentiert.`
-        : `${provedSec} federal provisions verified in Lean 4 (352 theorems, 0 sorry) plus 16 state holiday acts; ${ledgerCnt} findings (519 broken refs, 365 DM clauses) documented across ${fmtNum(totalNorms, false)} active norms.`,
+        ? `${provedSec} Normen in Lean 4 (${thmFmt} Theoreme, 0 sorry) sowie 16 Landesfeiertagsgesetze verifiziert; ${ledgerCnt} Befunde (519 Verweisfehler, 365 DM-Werte) über ${fmtNum(totalNorms, true)} aktive Normen dokumentiert.`
+        : `${provedSec} federal provisions verified in Lean 4 (${thmFmt} theorems, 0 sorry) plus 16 state holiday acts; ${ledgerCnt} findings (519 broken refs, 365 DM clauses) documented across ${fmtNum(totalNorms, false)} active norms.`,
       statBig: `${verifiedStat} / ${fmtNum(totalStat, de)}`,
       statLabel: de ? `Kerngesetze verifiziert · ${ledgerCnt} dokumentierte Befunde` : `Verified statutes · ${ledgerCnt} cataloged findings`,
       accent: "#245D44",
@@ -176,8 +178,8 @@
         ? `Transparente Trennung zwischen formalisierten Einzelnormen (${verifiedStat} Gesetze), offenen Gesetzen (${fmtNum(totalStat - verifiedStat, true)}) und bewusstem Verzicht auf Ermessensklauseln (28,87 %).`
         : `Transparent separation between machine-checked core provisions (${verifiedStat} statutes), open backlog (${fmtNum(totalStat - verifiedStat, false)} statutes), and 28.87% abstention on judicial discretion.`,
       rows: de
-        ? [["BEWIESENER KERN", `${provedSec} Einzelnormen · 352 Theoreme · 0 Float`], ["DEFEKTREGISTER", "519 Verweise · 365 DM · 57 Fristen · 8 Fallen"], ["STRUKTURGRENZE", "71,13 % formalisierbar · 28,87 % Ermessen"]]
-        : [["VERIFIED CORE", `${provedSec} clauses · 352 theorems · 0 Float`], ["DEFECT LEDGER", "519 broken refs · 365 DM · 57 sunsets · 8 cliffs"], ["STRUCTURAL LIMIT", "71.13% modelable · 28.87% judicial discretion"]],
+        ? [["BEWIESENER KERN", `${provedSec} Einzelnormen · ${thmFmt} Theoreme · 0 Float`], ["DEFEKTREGISTER", "519 Verweise · 365 DM · 57 Fristen · 8 Fallen"], ["STRUKTURGRENZE", "71,13 % formalisierbar · 28,87 % Ermessen"]]
+        : [["VERIFIED CORE", `${provedSec} clauses · ${thmFmt} theorems · 0 Float`], ["DEFECT LEDGER", "519 broken refs · 365 DM · 57 sunsets · 8 cliffs"], ["STRUCTURAL LIMIT", "71.13% modelable · 28.87% judicial discretion"]],
       hashKey: "",
       hashVal: "",
     };
@@ -426,7 +428,7 @@
         <h2 style="font-family:Georgia,serif;font-size:13pt;margin:10pt 0 6pt 0">${de ? "Verifikationsstand & Gesamtregister" : "Verification Progress & Corpus Summary"}</h2>
         <ul style="font-size:10pt;line-height:1.5;margin:0;padding-left:16pt">
           <li><strong>${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Bundesgesetze" : "federal statutes"} / <strong>${fmtNum(st.active_norms || 102333, de)}</strong> ${de ? "aktive Normen" : "active norms"}</li>
-          <li><strong>${prog.verified_statutes || 16} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${prog.proved_sections_total || 80} ${de ? "Einzelnormen, 352 Theoreme, 0 sorry" : "provisions, 352 theorems, 0 sorry"})</li>
+          <li><strong>${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.statutes_verified : null) || prog.verified_statutes || 21} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.norms_proved : null) || prog.proved_sections_total || 104} ${de ? "Einzelnormen" : "provisions"}, ${Number((D.lean && D.lean.public_statements) || (D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund && D.progress_atlas.pyramid.level_1_bund.lean_public_theorems) || prog.lean_public_theorems || 438)} ${de ? "Theoreme, 0 sorry" : "theorems, 0 sorry"})</li>
           <li><strong>${st.total_defect_ledger_count || 990}</strong> ${de ? "dokumentierte Befunde (519 Verweisfehler, 365 D-Mark-Werte, 57 abgelaufene Fristen, 40 isolierte Gesetze, 8 Kollisionen, 1 Zyklus)" : "cataloged findings (519 broken citations, 365 active DM clauses, 57 expired sunsets, 40 zero-caller statutes, 8 proved collisions, 1 definitional loop)"}</li>
         </ul>
       </div>

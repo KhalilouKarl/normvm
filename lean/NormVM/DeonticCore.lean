@@ -600,4 +600,62 @@ theorem mandatory_statute_defeats_contract_clause
   · simp [hInact]
   · simp [hInact, hHasStrict]
 
+/-- Three-valued Kleene deontic statutory verdict preventing scope laundering between silence and negation. -/
+inductive StatutoryVerdict where
+  | silent
+  | holds
+  | negated
+  deriving DecidableEq, Repr, Inhabited
+
+def StatutoryVerdict.toInt : StatutoryVerdict → Int
+  | .silent => 0
+  | .holds => 1
+  | .negated => -1
+
+def kleeneNot : StatutoryVerdict → StatutoryVerdict
+  | .silent => .silent
+  | .holds => .negated
+  | .negated => .holds
+
+def kleeneAnd (a b : StatutoryVerdict) : StatutoryVerdict :=
+  match a, b with
+  | .negated, _ => .negated
+  | _, .negated => .negated
+  | .holds, .holds => .holds
+  | _, _ => .silent
+
+def kleeneOr (a b : StatutoryVerdict) : StatutoryVerdict :=
+  match a, b with
+  | .holds, _ => .holds
+  | _, .holds => .holds
+  | .negated, .negated => .negated
+  | _, _ => .silent
+
+def evalActionVerdict (st : DeonticActionStatus) : StatutoryVerdict :=
+  if st.strictForbidden || st.strictLiability then .negated
+  else if st.strictPermitted || st.strictObligated then .holds
+  else .silent
+
+theorem kleeneNot_involutive (v : StatutoryVerdict) :
+    kleeneNot (kleeneNot v) = v := by
+  cases v <;> rfl
+
+theorem kleeneAnd_comm (a b : StatutoryVerdict) :
+    kleeneAnd a b = kleeneAnd b a := by
+  cases a <;> cases b <;> rfl
+
+theorem kleeneAnd_negated_absorbs (v : StatutoryVerdict) :
+    kleeneAnd .negated v = .negated := by
+  cases v <;> rfl
+
+theorem evalActionVerdict_silent_when_no_strict_rule
+    (st : DeonticActionStatus)
+    (hNoF : st.strictForbidden = false)
+    (hNoL : st.strictLiability = false)
+    (hNoP : st.strictPermitted = false)
+    (hNoO : st.strictObligated = false) :
+    evalActionVerdict st = .silent := by
+  simp [evalActionVerdict, hNoF, hNoL, hNoP, hNoO]
+
 end NormVM.DeonticCore
+

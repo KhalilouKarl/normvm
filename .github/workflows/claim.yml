@@ -1,0 +1,67 @@
+name: Claim Lease (24h Soft Lock)
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '0 * * * *'
+
+permissions:
+  issues: write
+
+jobs:
+  handle-claim:
+    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(trim(github.event.comment.body), '/claim')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const caller = context.payload.comment.user.login;
+            const issue = await github.rest.issues.get({ owner, repo, issue_number });
+            const labels = issue.data.labels.map(l => l.name);
+            if (labels.includes('claimed')) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `@${caller} This bounty is currently leased via the \`claimed\` label. Leases expire automatically after 24 hours without an active green PR.`
+              });
+              return;
+            }
+            const expiresAt = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+            await github.rest.issues.addAssignees({ owner, repo, issue_number, assignees: [caller] });
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: ['claimed'] });
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: `Assigned to @${caller}. Soft lease active until \`${expiresAt}\`. Follow \`AGENTS.md\` and run \`./normvm check <cluster_dir>\` before opening your PR.`
+            });
+
+  expire-stale-leases:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const cutoff = Date.now() - 24 * 3600 * 1000;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', labels: 'claimed', per_page: 50
+            });
+            for (const issue of issues) {
+              const updatedMs = new Date(issue.updated_at).getTime();
+              if (updatedMs < cutoff) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'claimed' }).catch(() => {});
+                if (issue.assignees && issue.assignees.length > 0) {
+                  await github.rest.issues.removeAssignees({
+                    owner, repo, issue_number: issue.number,
+                    assignees: issue.assignees.map(a => a.login)
+                  }).catch(() => {});
+                }
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: '24-hour lease expired without a merged green PR. The `claimed` lock has been released and this bounty is back in the queue.'
+                });
+              }
+            }

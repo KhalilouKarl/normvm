@@ -17,3 +17,5 @@ import NormVM.DirectorInsolvency2026
 import NormVM.Cluster1Witnesses
 import NormVM.CorporateDeal2026
 import NormVM.Cluster2Witnesses
+import NormVM.EuDeRegulatory2026
+import NormVM.Cluster3Witnesses

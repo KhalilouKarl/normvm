@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Verify public progress_atlas artifacts against live Lean, cluster, and bounty sources."""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ATLAS_JSON = ROOT / "site" / "data" / "progress_atlas.json"
+ATLAS_JS = ROOT / "site" / "data" / "progress_atlas.js"
+BOUNTIES_JSON = ROOT / "bounties" / "BOUNTY_PACKS.json"
+FORKS_JSON = ROOT / "registers" / "forks.json"
+LEAN_THM_RX = re.compile(r"^(?:theorem|lemma)\s+", re.M)
+
+
+def main() -> int:
+    atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
+    atlas_js = ATLAS_JS.read_text(encoding="utf-8")
+    assert atlas_js.startswith("window.NORMVM_PROGRESS_ATLAS = "), "progress_atlas.js prefix mismatch"
+
+    bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
+    forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))
+    manifests = sorted(ROOT.glob("clusters/*/*/manifest.json"))
+
+    domains = atlas.get("domains", [])
+    assert len(domains) == 9, f"Expected 9 federal domains, got {len(domains)}"
+    tot_stat = sum(int(d["statutes_total"]) for d in domains)
+    tot_norms = sum(int(d["active_norms"]) for d in domains)
+    assert tot_stat == 6153, f"Domain statute sum {tot_stat} != 6153"
+    assert tot_norms == 102333, f"Domain active norm sum {tot_norms} != 102333"
+
+    pyr = atlas.get("pyramid", {})
+    eu = pyr.get("level_0_eu", {})
+    bund = pyr.get("level_1_bund", {})
+    laender = pyr.get("level_2_laender", {})
+
+    lean_files = list((ROOT / "lean" / "NormVM").glob("*.lean")) + list((ROOT / "clusters").rglob("*.lean"))
+    live_theorems = sum(len(LEAN_THM_RX.findall(p.read_text(encoding="utf-8"))) for p in lean_files)
+    assert int(bund["lean_public_theorems"]) == live_theorems, (
+        f"Atlas theorems {bund['lean_public_theorems']} != live scanned {live_theorems}"
+    )
+
+    assert len(eu.get("instruments", [])) == 6, "Expected 6 tracked EU instruments"
+    assert int(eu.get("verified", -1)) == 5, f"Expected 5 verified EU acts, got {eu.get('verified')}"
+    assert len(laender.get("states", [])) == 16, "Expected 16 Bundeslaender states"
+    assert int(atlas["bounties"]["total"]) == len(bounties.get("bounties", [])) == 25, "Expected 25 bounties"
+    assert len(manifests) >= 3, f"Expected >= 3 seeded clusters, found {len(manifests)}"
+    assert len(forks_data.get("forks", [])) >= 10, "Expected >= 10 Streitstand forks"
+
+    print(
+        f"PUBLIC_PROGRESS_ATLAS_VERIFY_PASS bund={bund['statutes_verified']}/{tot_stat} "
+        f"norms={bund['norms_proved']}/{tot_norms} theorems={live_theorems} "
+        f"eu={eu['verified']}/{eu['total']} laender={laender['laws_verified']}/{laender['laws_total']} "
+        f"clusters={len(manifests)} bounties={len(bounties['bounties'])}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"PUBLIC_PROGRESS_ATLAS_VERIFY_FAIL: {exc}", file=sys.stderr)
+        raise SystemExit(1)

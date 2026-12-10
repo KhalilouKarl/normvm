@@ -44,6 +44,11 @@ use normvm_core::cluster2_deal::{
     ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
     PhaseGridRequestC2, PhaseGridResultC2,
 };
+use normvm_core::cluster3_eu_reg::{
+    eval_eu_de_regulatory_2026, scan_cluster3_phase_grid, synthesize_compliance_repair_c3,
+    ComplianceRepairOutput, EuDeRegulatoryInput, EuDeRegulatoryOutput, PhaseGridCellC3,
+    PhaseGridRequestC3, PhaseGridResultC3,
+};
 use normvm_core::{find_min_cost_cure, run_trace, step, Action, EinheitsKGState, MAX_CURE_DEPTH};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -790,6 +795,28 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
             let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
+        }
+        "eval_eu_de_regulatory_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: EuDeRegulatoryInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid EuDeRegulatoryInput: {e}"))?;
+            let out: EuDeRegulatoryOutputDto = eval_eu_de_regulatory_2026(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize EuDeRegulatoryOutput: {e}"))
+        }
+        "synthesize_compliance_repair_c3" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: EuDeRegulatoryInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid EuDeRegulatoryInput: {e}"))?;
+            let out: ComplianceRepairOutputDto =
+                synthesize_compliance_repair_c3(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize ComplianceRepairOutput: {e}"))
+        }
+        "scan_cluster3_phase_grid" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_dto: PhaseGridRequestC3Dto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid PhaseGridRequestC3: {e}"))?;
+            let out: PhaseGridResultC3Dto = scan_cluster3_phase_grid(input_dto.into()).into();
+            serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC3: {e}"))
         }
         other => Err(format!("unknown tool '{other}'")),
     }
@@ -4631,6 +4658,698 @@ fn run_batch_c2_eval() -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct EuDeRegulatoryInputDto {
+    is_financial_entity_dora: bool,
+    is_important_nis2_entity: bool,
+    is_aml_obligated_gwg: bool,
+    is_public_authority_land: bool,
+    holiday_mask: i64,
+    employee_count: i64,
+    gdpr_art6_basis_present: bool,
+    relies_on_bdsg_26_or_ldsg_without_art88_2: bool,
+    art88_2_safeguards_documented: bool,
+    special_category_data_art9: bool,
+    bdsg_22_safeguards: bool,
+    automated_decision_art22_impact: bool,
+    human_review_substantive_epistemic: i64,
+    cross_border_non_eea: bool,
+    transfer_supplementary_measures_epistemic: i64,
+    ai_prohibited_art5_manipulation_or_social_score: bool,
+    ai_annex3_high_risk: bool,
+    ai_fraud_or_aml_exemption_5b: bool,
+    ai_profiling_natural_persons: bool,
+    art6_3_narrow_derogation_claimed: bool,
+    ai_gpai_model: bool,
+    ai_risk_mgmt_fria_present: bool,
+    ai_human_oversight_present: bool,
+    cyber_incident_occurred: bool,
+    incident_hours_since_detection: i64,
+    incident_hours_since_classification: i64,
+    dora_4h_initial_notified: bool,
+    bsig_24h_early_notified: bool,
+    gdpr_72h_notified: bool,
+    is_cross_border_nis2_dora: bool,
+    incident_year: i64,
+    incident_month: i64,
+    incident_day: i64,
+    final_report_year: i64,
+    final_report_month: i64,
+    final_report_day: i64,
+    aml_sar_filed_gwg_43: bool,
+    data_subject_access_req_art15: bool,
+    gwg_8_4_retention_active: bool,
+    retention_years_elapsed: i64,
+    deletion_requested_art17: bool,
+    vendor_sla_waives_audit_or_subcontracting_unrestricted: bool,
+    gold_plating_contested: bool,
+    dpo_appointed_bdsg_38: bool,
+    as_of_ymd: i64,
+    epistemic_mode: i64,
+    enable_layer_b: bool,
+    enable_layer_c: bool,
+}
+
+impl From<EuDeRegulatoryInputDto> for EuDeRegulatoryInput {
+    fn from(d: EuDeRegulatoryInputDto) -> Self {
+        Self {
+            is_financial_entity_dora: d.is_financial_entity_dora,
+            is_important_nis2_entity: d.is_important_nis2_entity,
+            is_aml_obligated_gwg: d.is_aml_obligated_gwg,
+            is_public_authority_land: d.is_public_authority_land,
+            holiday_mask: d.holiday_mask,
+            employee_count: d.employee_count,
+            gdpr_art6_basis_present: d.gdpr_art6_basis_present,
+            relies_on_bdsg_26_or_ldsg_without_art88_2: d.relies_on_bdsg_26_or_ldsg_without_art88_2,
+            art88_2_safeguards_documented: d.art88_2_safeguards_documented,
+            special_category_data_art9: d.special_category_data_art9,
+            bdsg_22_safeguards: d.bdsg_22_safeguards,
+            automated_decision_art22_impact: d.automated_decision_art22_impact,
+            human_review_substantive_epistemic: d.human_review_substantive_epistemic,
+            cross_border_non_eea: d.cross_border_non_eea,
+            transfer_supplementary_measures_epistemic: d.transfer_supplementary_measures_epistemic,
+            ai_prohibited_art5_manipulation_or_social_score: d
+                .ai_prohibited_art5_manipulation_or_social_score,
+            ai_annex3_high_risk: d.ai_annex3_high_risk,
+            ai_fraud_or_aml_exemption_5b: d.ai_fraud_or_aml_exemption_5b,
+            ai_profiling_natural_persons: d.ai_profiling_natural_persons,
+            art6_3_narrow_derogation_claimed: d.art6_3_narrow_derogation_claimed,
+            ai_gpai_model: d.ai_gpai_model,
+            ai_risk_mgmt_fria_present: d.ai_risk_mgmt_fria_present,
+            ai_human_oversight_present: d.ai_human_oversight_present,
+            cyber_incident_occurred: d.cyber_incident_occurred,
+            incident_hours_since_detection: d.incident_hours_since_detection,
+            incident_hours_since_classification: d.incident_hours_since_classification,
+            dora_4h_initial_notified: d.dora_4h_initial_notified,
+            bsig_24h_early_notified: d.bsig_24h_early_notified,
+            gdpr_72h_notified: d.gdpr_72h_notified,
+            is_cross_border_nis2_dora: d.is_cross_border_nis2_dora,
+            incident_year: d.incident_year,
+            incident_month: d.incident_month,
+            incident_day: d.incident_day,
+            final_report_year: d.final_report_year,
+            final_report_month: d.final_report_month,
+            final_report_day: d.final_report_day,
+            aml_sar_filed_gwg_43: d.aml_sar_filed_gwg_43,
+            data_subject_access_req_art15: d.data_subject_access_req_art15,
+            gwg_8_4_retention_active: d.gwg_8_4_retention_active,
+            retention_years_elapsed: d.retention_years_elapsed,
+            deletion_requested_art17: d.deletion_requested_art17,
+            vendor_sla_waives_audit_or_subcontracting_unrestricted: d
+                .vendor_sla_waives_audit_or_subcontracting_unrestricted,
+            gold_plating_contested: d.gold_plating_contested,
+            dpo_appointed_bdsg_38: d.dpo_appointed_bdsg_38,
+            as_of_ymd: d.as_of_ymd,
+            epistemic_mode: d.epistemic_mode,
+            enable_layer_b: d.enable_layer_b,
+            enable_layer_c: d.enable_layer_c,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct EuDeRegulatoryOutputDto {
+    gdpr_art6_missing: bool,
+    eu_c34_21_bdsg26_ldsg_invalid: bool,
+    special_category_art9_violation: bool,
+    art22_schufa_violation_strict: bool,
+    schrems2_transfer_violation_strict: bool,
+    bdsg_38_dpo_required: bool,
+    dpo_violation_strict: bool,
+    ai_act_art5_in_force: bool,
+    ai_act_gpai_in_force: bool,
+    ai_act_annex3_in_force: bool,
+    ai_act_annex1_in_force: bool,
+    ai_art5_prohibited_triggered: bool,
+    ai_annex3_high_risk_effective: bool,
+    ai_art6_3_derogation_barred_profiling: bool,
+    ai_annex3_violation_strict: bool,
+    ai_gpai_violation_strict: bool,
+    dora_lex_specialis_displaces_nis2: bool,
+    dora_4h_missed_strict: bool,
+    bsig_24h_missed_strict: bool,
+    gdpr_72h_missed_strict: bool,
+    bsig_final_report_1m_raw_ymd: i64,
+    bsig_final_report_1m_shifted_ymd: i64,
+    bsig_final_report_bgb193_shift_days: i64,
+    bsig_final_report_margin_days: i64,
+    bsig_final_report_time_barred: bool,
+    sar_art15_gwg47_conflict_active: bool,
+    gdpr_art17_retention_shielded: bool,
+    gdpr_art17_retention_violation_strict: bool,
+    sla_clause_defeated_by_statute: bool,
+    lex_superior_eu_overrides_national: bool,
+    strict_compliant: bool,
+    safe_corners_count: i64,
+    gdpr_compliant_corners_count: i64,
+    ai_compliant_corners_count: i64,
+    incident_compliant_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    deontic_gdpr_processing_forbidden_strict: bool,
+    deontic_ai_deployment_forbidden_strict: bool,
+    deontic_incident_breach_strict: bool,
+    deontic_sar_double_bind_possible: bool,
+    deontic_sla_clause_defeated: bool,
+    horty_gdpr_schufa_schrems_cls: i64,
+    horty_gdpr_schufa_schrems_delta_cost: i64,
+    horty_ai_act_cls: i64,
+    horty_dora_nis2_aml_cls: i64,
+    missing_evidence_mask: i64,
+    missing_evidence_count: i64,
+}
+
+impl From<EuDeRegulatoryOutput> for EuDeRegulatoryOutputDto {
+    fn from(o: EuDeRegulatoryOutput) -> Self {
+        Self {
+            gdpr_art6_missing: o.gdpr_art6_missing,
+            eu_c34_21_bdsg26_ldsg_invalid: o.eu_c34_21_bdsg26_ldsg_invalid,
+            special_category_art9_violation: o.special_category_art9_violation,
+            art22_schufa_violation_strict: o.art22_schufa_violation_strict,
+            schrems2_transfer_violation_strict: o.schrems2_transfer_violation_strict,
+            bdsg_38_dpo_required: o.bdsg_38_dpo_required,
+            dpo_violation_strict: o.dpo_violation_strict,
+            ai_act_art5_in_force: o.ai_act_art5_in_force,
+            ai_act_gpai_in_force: o.ai_act_gpai_in_force,
+            ai_act_annex3_in_force: o.ai_act_annex3_in_force,
+            ai_act_annex1_in_force: o.ai_act_annex1_in_force,
+            ai_art5_prohibited_triggered: o.ai_art5_prohibited_triggered,
+            ai_annex3_high_risk_effective: o.ai_annex3_high_risk_effective,
+            ai_art6_3_derogation_barred_profiling: o.ai_art6_3_derogation_barred_profiling,
+            ai_annex3_violation_strict: o.ai_annex3_violation_strict,
+            ai_gpai_violation_strict: o.ai_gpai_violation_strict,
+            dora_lex_specialis_displaces_nis2: o.dora_lex_specialis_displaces_nis2,
+            dora_4h_missed_strict: o.dora_4h_missed_strict,
+            bsig_24h_missed_strict: o.bsig_24h_missed_strict,
+            gdpr_72h_missed_strict: o.gdpr_72h_missed_strict,
+            bsig_final_report_1m_raw_ymd: o.bsig_final_report_1m_raw_ymd,
+            bsig_final_report_1m_shifted_ymd: o.bsig_final_report_1m_shifted_ymd,
+            bsig_final_report_bgb193_shift_days: o.bsig_final_report_bgb193_shift_days,
+            bsig_final_report_margin_days: o.bsig_final_report_margin_days,
+            bsig_final_report_time_barred: o.bsig_final_report_time_barred,
+            sar_art15_gwg47_conflict_active: o.sar_art15_gwg47_conflict_active,
+            gdpr_art17_retention_shielded: o.gdpr_art17_retention_shielded,
+            gdpr_art17_retention_violation_strict: o.gdpr_art17_retention_violation_strict,
+            sla_clause_defeated_by_statute: o.sla_clause_defeated_by_statute,
+            lex_superior_eu_overrides_national: o.lex_superior_eu_overrides_national,
+            strict_compliant: o.strict_compliant,
+            safe_corners_count: o.safe_corners_count,
+            gdpr_compliant_corners_count: o.gdpr_compliant_corners_count,
+            ai_compliant_corners_count: o.ai_compliant_corners_count,
+            incident_compliant_corners_count: o.incident_compliant_corners_count,
+            universally_safe_all_32_corners: o.universally_safe_all_32_corners,
+            deontic_gdpr_processing_forbidden_strict: o.deontic_gdpr_processing_forbidden_strict,
+            deontic_ai_deployment_forbidden_strict: o.deontic_ai_deployment_forbidden_strict,
+            deontic_incident_breach_strict: o.deontic_incident_breach_strict,
+            deontic_sar_double_bind_possible: o.deontic_sar_double_bind_possible,
+            deontic_sla_clause_defeated: o.deontic_sla_clause_defeated,
+            horty_gdpr_schufa_schrems_cls: o.horty_gdpr_schufa_schrems_cls,
+            horty_gdpr_schufa_schrems_delta_cost: o.horty_gdpr_schufa_schrems_delta_cost,
+            horty_ai_act_cls: o.horty_ai_act_cls,
+            horty_dora_nis2_aml_cls: o.horty_dora_nis2_aml_cls,
+            missing_evidence_mask: o.missing_evidence_mask,
+            missing_evidence_count: o.missing_evidence_count,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct ComplianceRepairOutputDto {
+    found: bool,
+    action_mask: i64,
+    total_cost_cents: i64,
+    safe_corners_before: i64,
+    safe_corners_after: i64,
+    non_compliant_corners_after: i64,
+    universally_safe_after: bool,
+}
+
+impl From<ComplianceRepairOutput> for ComplianceRepairOutputDto {
+    fn from(o: ComplianceRepairOutput) -> Self {
+        Self {
+            found: o.found,
+            action_mask: o.action_mask,
+            total_cost_cents: o.total_cost_cents,
+            safe_corners_before: o.safe_corners_before,
+            safe_corners_after: o.safe_corners_after,
+            non_compliant_corners_after: o.non_compliant_corners_after,
+            universally_safe_after: o.universally_safe_after,
+        }
+    }
+}
+
+const fn default_c3_max_day_offset() -> i64 {
+    30
+}
+const fn default_c3_day_step() -> i64 {
+    2
+}
+const fn default_c3_min_employees() -> i64 {
+    15
+}
+const fn default_c3_max_employees() -> i64 {
+    25
+}
+const fn default_c3_employee_step() -> i64 {
+    1
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridRequestC3Dto {
+    base_input: EuDeRegulatoryInputDto,
+    #[serde(default = "default_c3_max_day_offset")]
+    max_day_offset: i64,
+    #[serde(default = "default_c3_day_step")]
+    day_step: i64,
+    #[serde(default = "default_c3_min_employees")]
+    min_employees: i64,
+    #[serde(default = "default_c3_max_employees")]
+    max_employees: i64,
+    #[serde(default = "default_c3_employee_step")]
+    employee_step: i64,
+}
+
+impl From<PhaseGridRequestC3Dto> for PhaseGridRequestC3 {
+    fn from(d: PhaseGridRequestC3Dto) -> Self {
+        Self {
+            base_input: d.base_input.into(),
+            max_day_offset: d.max_day_offset,
+            day_step: d.day_step,
+            min_employees: d.min_employees,
+            max_employees: d.max_employees,
+            employee_step: d.employee_step,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridCellC3Dto {
+    day_offset: i64,
+    final_report_ymd: i64,
+    employee_count: i64,
+    bdsg_38_dpo_required: bool,
+    dpo_violation_strict: bool,
+    bsig_final_report_time_barred: bool,
+    strict_compliant: bool,
+    safe_corners_count: i64,
+    universally_safe_all_32_corners: bool,
+    deontic_gdpr_processing_forbidden_strict: bool,
+    deontic_incident_breach_strict: bool,
+    horty_dora_nis2_aml_cls: i64,
+}
+
+impl From<PhaseGridCellC3> for PhaseGridCellC3Dto {
+    fn from(c: PhaseGridCellC3) -> Self {
+        Self {
+            day_offset: c.day_offset,
+            final_report_ymd: c.final_report_ymd,
+            employee_count: c.employee_count,
+            bdsg_38_dpo_required: c.bdsg_38_dpo_required,
+            dpo_violation_strict: c.dpo_violation_strict,
+            bsig_final_report_time_barred: c.bsig_final_report_time_barred,
+            strict_compliant: c.strict_compliant,
+            safe_corners_count: c.safe_corners_count,
+            universally_safe_all_32_corners: c.universally_safe_all_32_corners,
+            deontic_gdpr_processing_forbidden_strict: c.deontic_gdpr_processing_forbidden_strict,
+            deontic_incident_breach_strict: c.deontic_incident_breach_strict,
+            horty_dora_nis2_aml_cls: c.horty_dora_nis2_aml_cls,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct PhaseGridResultC3Dto {
+    day_offsets: Vec<i64>,
+    employee_counts: Vec<i64>,
+    cells: Vec<PhaseGridCellC3Dto>,
+    total_cells: i64,
+    universally_safe_cells: i64,
+    dpo_required_cells: i64,
+    time_barred_cells: i64,
+    cliff_dpo_employees: i64,
+    cliff_bsig_final_report_margin_days: i64,
+}
+
+impl From<PhaseGridResultC3> for PhaseGridResultC3Dto {
+    fn from(r: PhaseGridResultC3) -> Self {
+        Self {
+            day_offsets: r.day_offsets,
+            employee_counts: r.employee_counts,
+            cells: r.cells.into_iter().map(Into::into).collect(),
+            total_cells: r.total_cells,
+            universally_safe_cells: r.universally_safe_cells,
+            dpo_required_cells: r.dpo_required_cells,
+            time_barred_cells: r.time_barred_cells,
+            cliff_dpo_employees: r.cliff_dpo_employees,
+            cliff_bsig_final_report_margin_days: r.cliff_bsig_final_report_margin_days,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC3Entry {
+    id: String,
+    description: String,
+    input: EuDeRegulatoryInputDto,
+    expected_eval: EuDeRegulatoryOutputDto,
+    expected_synth: ComplianceRepairOutputDto,
+}
+
+#[derive(Debug, Deserialize)]
+struct FixtureC3File {
+    #[serde(default)]
+    fixture_count: usize,
+    fixtures: Vec<FixtureC3Entry>,
+}
+
+fn run_fixtures_c3(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    let file: FixtureC3File =
+        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+
+    let total = file.fixtures.len();
+    if file.fixture_count != 0 && file.fixture_count != total {
+        return Err(format!(
+            "fixture count mismatch in '{path}': header fixture_count {} != actual {}",
+            file.fixture_count, total
+        ));
+    }
+
+    let mut passed = 0usize;
+    println!("Running {} fixtures for Cluster #3 Phase 3", total);
+
+    for f in &file.fixtures {
+        let inp: EuDeRegulatoryInput = f.input.into();
+        let got_eval: EuDeRegulatoryOutputDto = eval_eu_de_regulatory_2026(inp).into();
+        let got_synth: ComplianceRepairOutputDto = synthesize_compliance_repair_c3(inp).into();
+
+        if got_eval == f.expected_eval && got_synth == f.expected_synth {
+            passed += 1;
+            println!("PASS {} — {}", f.id, f.description);
+        } else {
+            if got_eval != f.expected_eval {
+                eprintln!(
+                    "FAIL {} ({}): eval mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_eval, got_eval
+                );
+            }
+            if got_synth != f.expected_synth {
+                eprintln!(
+                    "FAIL {} ({}): synth mismatch\n  expected: {:?}\n  got:      {:?}",
+                    f.id, f.description, f.expected_synth, got_synth
+                );
+            }
+        }
+    }
+
+    println!("Summary: {passed}/{total} fixtures passed");
+    Ok(passed == total && total > 0)
+}
+
+fn run_batch_c3_eval() -> Result<(), String> {
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::with_capacity(512);
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let mut it = trimmed.split_ascii_whitespace();
+        let input = EuDeRegulatoryInput {
+            is_financial_entity_dora: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_financial_entity_dora",
+                trimmed,
+            )?)?,
+            is_important_nis2_entity: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_important_nis2_entity",
+                trimmed,
+            )?)?,
+            is_aml_obligated_gwg: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_aml_obligated_gwg",
+                trimmed,
+            )?)?,
+            is_public_authority_land: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_public_authority_land",
+                trimmed,
+            )?)?,
+            holiday_mask: parse_i64_tok(&mut it, "holiday_mask", trimmed)?,
+            employee_count: parse_i64_tok(&mut it, "employee_count", trimmed)?,
+            gdpr_art6_basis_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "gdpr_art6_basis_present",
+                trimmed,
+            )?)?,
+            relies_on_bdsg_26_or_ldsg_without_art88_2: parse_bool_01(next_batch_tok(
+                &mut it,
+                "relies_on_bdsg_26_or_ldsg_without_art88_2",
+                trimmed,
+            )?)?,
+            art88_2_safeguards_documented: parse_bool_01(next_batch_tok(
+                &mut it,
+                "art88_2_safeguards_documented",
+                trimmed,
+            )?)?,
+            special_category_data_art9: parse_bool_01(next_batch_tok(
+                &mut it,
+                "special_category_data_art9",
+                trimmed,
+            )?)?,
+            bdsg_22_safeguards: parse_bool_01(next_batch_tok(
+                &mut it,
+                "bdsg_22_safeguards",
+                trimmed,
+            )?)?,
+            automated_decision_art22_impact: parse_bool_01(next_batch_tok(
+                &mut it,
+                "automated_decision_art22_impact",
+                trimmed,
+            )?)?,
+            human_review_substantive_epistemic: parse_i64_tok(
+                &mut it,
+                "human_review_substantive_epistemic",
+                trimmed,
+            )?,
+            cross_border_non_eea: parse_bool_01(next_batch_tok(
+                &mut it,
+                "cross_border_non_eea",
+                trimmed,
+            )?)?,
+            transfer_supplementary_measures_epistemic: parse_i64_tok(
+                &mut it,
+                "transfer_supplementary_measures_epistemic",
+                trimmed,
+            )?,
+            ai_prohibited_art5_manipulation_or_social_score: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_prohibited_art5_manipulation_or_social_score",
+                trimmed,
+            )?)?,
+            ai_annex3_high_risk: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_annex3_high_risk",
+                trimmed,
+            )?)?,
+            ai_fraud_or_aml_exemption_5b: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_fraud_or_aml_exemption_5b",
+                trimmed,
+            )?)?,
+            ai_profiling_natural_persons: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_profiling_natural_persons",
+                trimmed,
+            )?)?,
+            art6_3_narrow_derogation_claimed: parse_bool_01(next_batch_tok(
+                &mut it,
+                "art6_3_narrow_derogation_claimed",
+                trimmed,
+            )?)?,
+            ai_gpai_model: parse_bool_01(next_batch_tok(&mut it, "ai_gpai_model", trimmed)?)?,
+            ai_risk_mgmt_fria_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_risk_mgmt_fria_present",
+                trimmed,
+            )?)?,
+            ai_human_oversight_present: parse_bool_01(next_batch_tok(
+                &mut it,
+                "ai_human_oversight_present",
+                trimmed,
+            )?)?,
+            cyber_incident_occurred: parse_bool_01(next_batch_tok(
+                &mut it,
+                "cyber_incident_occurred",
+                trimmed,
+            )?)?,
+            incident_hours_since_detection: parse_i64_tok(
+                &mut it,
+                "incident_hours_since_detection",
+                trimmed,
+            )?,
+            incident_hours_since_classification: parse_i64_tok(
+                &mut it,
+                "incident_hours_since_classification",
+                trimmed,
+            )?,
+            dora_4h_initial_notified: parse_bool_01(next_batch_tok(
+                &mut it,
+                "dora_4h_initial_notified",
+                trimmed,
+            )?)?,
+            bsig_24h_early_notified: parse_bool_01(next_batch_tok(
+                &mut it,
+                "bsig_24h_early_notified",
+                trimmed,
+            )?)?,
+            gdpr_72h_notified: parse_bool_01(next_batch_tok(
+                &mut it,
+                "gdpr_72h_notified",
+                trimmed,
+            )?)?,
+            is_cross_border_nis2_dora: parse_bool_01(next_batch_tok(
+                &mut it,
+                "is_cross_border_nis2_dora",
+                trimmed,
+            )?)?,
+            incident_year: parse_i64_tok(&mut it, "incident_year", trimmed)?,
+            incident_month: parse_i64_tok(&mut it, "incident_month", trimmed)?,
+            incident_day: parse_i64_tok(&mut it, "incident_day", trimmed)?,
+            final_report_year: parse_i64_tok(&mut it, "final_report_year", trimmed)?,
+            final_report_month: parse_i64_tok(&mut it, "final_report_month", trimmed)?,
+            final_report_day: parse_i64_tok(&mut it, "final_report_day", trimmed)?,
+            aml_sar_filed_gwg_43: parse_bool_01(next_batch_tok(
+                &mut it,
+                "aml_sar_filed_gwg_43",
+                trimmed,
+            )?)?,
+            data_subject_access_req_art15: parse_bool_01(next_batch_tok(
+                &mut it,
+                "data_subject_access_req_art15",
+                trimmed,
+            )?)?,
+            gwg_8_4_retention_active: parse_bool_01(next_batch_tok(
+                &mut it,
+                "gwg_8_4_retention_active",
+                trimmed,
+            )?)?,
+            retention_years_elapsed: parse_i64_tok(&mut it, "retention_years_elapsed", trimmed)?,
+            deletion_requested_art17: parse_bool_01(next_batch_tok(
+                &mut it,
+                "deletion_requested_art17",
+                trimmed,
+            )?)?,
+            vendor_sla_waives_audit_or_subcontracting_unrestricted: parse_bool_01(
+                next_batch_tok(
+                    &mut it,
+                    "vendor_sla_waives_audit_or_subcontracting_unrestricted",
+                    trimmed,
+                )?,
+            )?,
+            gold_plating_contested: parse_bool_01(next_batch_tok(
+                &mut it,
+                "gold_plating_contested",
+                trimmed,
+            )?)?,
+            dpo_appointed_bdsg_38: parse_bool_01(next_batch_tok(
+                &mut it,
+                "dpo_appointed_bdsg_38",
+                trimmed,
+            )?)?,
+            as_of_ymd: parse_i64_tok(&mut it, "as_of_ymd", trimmed)?,
+            epistemic_mode: parse_i64_tok(&mut it, "epistemic_mode", trimmed)?,
+            enable_layer_b: parse_bool_01(next_batch_tok(&mut it, "enable_layer_b", trimmed)?)?,
+            enable_layer_c: parse_bool_01(next_batch_tok(&mut it, "enable_layer_c", trimmed)?)?,
+        };
+        if let Some(extra) = it.next() {
+            return Err(format!("unexpected trailing token '{extra}' in line: {trimmed}"));
+        }
+
+        let eval = eval_eu_de_regulatory_2026(input);
+        let synth = synthesize_compliance_repair_c3(input);
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            bool_to_01(eval.gdpr_art6_missing),
+            bool_to_01(eval.eu_c34_21_bdsg26_ldsg_invalid),
+            bool_to_01(eval.special_category_art9_violation),
+            bool_to_01(eval.art22_schufa_violation_strict),
+            bool_to_01(eval.schrems2_transfer_violation_strict),
+            bool_to_01(eval.bdsg_38_dpo_required),
+            bool_to_01(eval.dpo_violation_strict),
+            bool_to_01(eval.ai_act_art5_in_force),
+            bool_to_01(eval.ai_act_gpai_in_force),
+            bool_to_01(eval.ai_act_annex3_in_force),
+            bool_to_01(eval.ai_act_annex1_in_force),
+            bool_to_01(eval.ai_art5_prohibited_triggered),
+            bool_to_01(eval.ai_annex3_high_risk_effective),
+            bool_to_01(eval.ai_art6_3_derogation_barred_profiling),
+            bool_to_01(eval.ai_annex3_violation_strict),
+            bool_to_01(eval.ai_gpai_violation_strict),
+            bool_to_01(eval.dora_lex_specialis_displaces_nis2),
+            bool_to_01(eval.dora_4h_missed_strict),
+            bool_to_01(eval.bsig_24h_missed_strict),
+            bool_to_01(eval.gdpr_72h_missed_strict),
+            eval.bsig_final_report_1m_raw_ymd,
+            eval.bsig_final_report_1m_shifted_ymd,
+            eval.bsig_final_report_bgb193_shift_days,
+            eval.bsig_final_report_margin_days,
+            bool_to_01(eval.bsig_final_report_time_barred),
+            bool_to_01(eval.sar_art15_gwg47_conflict_active),
+            bool_to_01(eval.gdpr_art17_retention_shielded),
+            bool_to_01(eval.gdpr_art17_retention_violation_strict),
+            bool_to_01(eval.sla_clause_defeated_by_statute),
+            bool_to_01(eval.lex_superior_eu_overrides_national),
+            bool_to_01(eval.strict_compliant),
+            eval.safe_corners_count,
+            eval.gdpr_compliant_corners_count,
+            eval.ai_compliant_corners_count,
+            eval.incident_compliant_corners_count,
+            bool_to_01(eval.universally_safe_all_32_corners),
+            bool_to_01(eval.deontic_gdpr_processing_forbidden_strict),
+            bool_to_01(eval.deontic_ai_deployment_forbidden_strict),
+            bool_to_01(eval.deontic_incident_breach_strict),
+            bool_to_01(eval.deontic_sar_double_bind_possible),
+            bool_to_01(eval.deontic_sla_clause_defeated),
+            eval.horty_gdpr_schufa_schrems_cls,
+            eval.horty_gdpr_schufa_schrems_delta_cost,
+            eval.horty_ai_act_cls,
+            eval.horty_dora_nis2_aml_cls,
+            eval.missing_evidence_mask,
+            eval.missing_evidence_count,
+            bool_to_01(synth.found),
+            synth.action_mask,
+            synth.total_cost_cents,
+            synth.safe_corners_before,
+            synth.safe_corners_after,
+            synth.non_compliant_corners_after,
+            bool_to_01(synth.universally_safe_after),
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
 fn print_usage() {
     eprintln!(
         "Usage:
@@ -4647,6 +5366,7 @@ fn print_usage() {
   normvm-cli --batch-core-horty
   normvm-cli --batch-c1-eval
   normvm-cli --batch-c2-eval
+  normvm-cli --batch-c3-eval
   normvm-cli --json
   normvm-cli --fixtures <path>
   normvm-cli --fixtures-b1 <path>
@@ -4655,6 +5375,7 @@ fn print_usage() {
   normvm-cli --fixtures-b4 <path>
   normvm-cli --fixtures-c1 <path>
   normvm-cli --fixtures-c2 <path>
+  normvm-cli --fixtures-c3 <path>
   normvm-cli --eval-erbstg-json [<json-or-stdin>]
   normvm-cli --eval-verbund-json [<json-or-stdin>]
   normvm-cli --eval-cliffmap-json [<json-or-stdin>]
@@ -4756,6 +5477,12 @@ fn main() {
                 process::exit(1);
             }
         }
+        "--batch-c3-eval" => {
+            if let Err(e) = run_batch_c3_eval() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
         "--json" => {
             if let Err(e) = run_json() {
                 eprintln!("Error: {e}");
@@ -4852,6 +5579,20 @@ fn main() {
                 process::exit(2);
             };
             match run_fixtures_c2(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-c3" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-c3 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_c3(path) {
                 Ok(true) => process::exit(0),
                 Ok(false) => process::exit(1),
                 Err(e) => {

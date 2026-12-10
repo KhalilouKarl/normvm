@@ -15,6 +15,8 @@ import NormVM.DirectorInsolvency2026
 import NormVM.Cluster1Witnesses
 import NormVM.CorporateDeal2026
 import NormVM.Cluster2Witnesses
+import NormVM.EuDeRegulatory2026
+import NormVM.Cluster3Witnesses
 
 open NormVM
 open NormVM.BgbDeadlines
@@ -33,6 +35,8 @@ open NormVM.DirectorInsolvency2026
 open NormVM.Cluster1Witnesses
 open NormVM.CorporateDeal2026
 open NormVM.Cluster2Witnesses
+open NormVM.EuDeRegulatory2026
+open NormVM.Cluster3Witnesses
 
 private def parseBool? : String → Option Bool
   | "0" => some false
@@ -750,6 +754,142 @@ private def processCluster2EvalTokens (tokens : List String) : Except String Str
       .ok s!"{fmtC2OutPartA out} {fmtC2OutPartB out} {fmtC2OutPartC out} {fmtC2Synth syn}"
   | none => .error "invalid c2 eval input"
 
+private def validC3TokenAt (arr : Array String) (i : Nat) : Bool :=
+  match i with
+  | 0 | 1 | 2 | 3 | 6 | 7 | 8 | 9 | 10 | 11 | 13 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23
+  | 26 | 27 | 28 | 29 | 36 | 37 | 38 | 40 | 41 | 42 | 43 | 46 | 47 =>
+      (parseBool? (arr[i]!)).isSome
+  | _ => (arr[i]!).toInt?.isSome
+
+private def parseEuDeRegulatoryInput? (tokens : List String) : Option EuDeRegulatoryInput :=
+  let arr := tokens.toArray
+  if arr.size != 48 || !(List.range 48).all (validC3TokenAt arr) then
+    none
+  else
+    some
+      { is_financial_entity_dora := getC1Bool arr 0
+        is_important_nis2_entity := getC1Bool arr 1
+        is_aml_obligated_gwg := getC1Bool arr 2
+        is_public_authority_land := getC1Bool arr 3
+        holiday_mask := getC1Int arr 4
+        employee_count := getC1Int arr 5
+        gdpr_art6_basis_present := getC1Bool arr 6
+        relies_on_bdsg_26_or_ldsg_without_art88_2 := getC1Bool arr 7
+        art88_2_safeguards_documented := getC1Bool arr 8
+        special_category_data_art9 := getC1Bool arr 9
+        bdsg_22_safeguards := getC1Bool arr 10
+        automated_decision_art22_impact := getC1Bool arr 11
+        human_review_substantive_epistemic := getC1Int arr 12
+        cross_border_non_eea := getC1Bool arr 13
+        transfer_supplementary_measures_epistemic := getC1Int arr 14
+        ai_prohibited_art5_manipulation_or_social_score := getC1Bool arr 15
+        ai_annex3_high_risk := getC1Bool arr 16
+        ai_fraud_or_aml_exemption_5b := getC1Bool arr 17
+        ai_profiling_natural_persons := getC1Bool arr 18
+        art6_3_narrow_derogation_claimed := getC1Bool arr 19
+        ai_gpai_model := getC1Bool arr 20
+        ai_risk_mgmt_fria_present := getC1Bool arr 21
+        ai_human_oversight_present := getC1Bool arr 22
+        cyber_incident_occurred := getC1Bool arr 23
+        incident_hours_since_detection := getC1Int arr 24
+        incident_hours_since_classification := getC1Int arr 25
+        dora_4h_initial_notified := getC1Bool arr 26
+        bsig_24h_early_notified := getC1Bool arr 27
+        gdpr_72h_notified := getC1Bool arr 28
+        is_cross_border_nis2_dora := getC1Bool arr 29
+        incident_year := getC1Int arr 30
+        incident_month := getC1Int arr 31
+        incident_day := getC1Int arr 32
+        final_report_year := getC1Int arr 33
+        final_report_month := getC1Int arr 34
+        final_report_day := getC1Int arr 35
+        aml_sar_filed_gwg_43 := getC1Bool arr 36
+        data_subject_access_req_art15 := getC1Bool arr 37
+        gwg_8_4_retention_active := getC1Bool arr 38
+        retention_years_elapsed := getC1Int arr 39
+        deletion_requested_art17 := getC1Bool arr 40
+        vendor_sla_waives_audit_or_subcontracting_unrestricted := getC1Bool arr 41
+        gold_plating_contested := getC1Bool arr 42
+        dpo_appointed_bdsg_38 := getC1Bool arr 43
+        as_of_ymd := getC1Int arr 44
+        epistemic_mode := getC1Int arr 45
+        enable_layer_b := getC1Bool arr 46
+        enable_layer_c := getC1Bool arr 47 }
+
+private def fmtC3OutPartA (out : EuDeRegulatoryOutput) : String :=
+  String.intercalate " "
+    [ boolStr out.gdpr_art6_missing,
+      boolStr out.eu_c34_21_bdsg26_ldsg_invalid,
+      boolStr out.special_category_art9_violation,
+      boolStr out.art22_schufa_violation_strict,
+      boolStr out.schrems2_transfer_violation_strict,
+      boolStr out.bdsg_38_dpo_required,
+      boolStr out.dpo_violation_strict,
+      boolStr out.ai_act_art5_in_force,
+      boolStr out.ai_act_gpai_in_force,
+      boolStr out.ai_act_annex3_in_force,
+      boolStr out.ai_act_annex1_in_force,
+      boolStr out.ai_art5_prohibited_triggered,
+      boolStr out.ai_annex3_high_risk_effective,
+      boolStr out.ai_art6_3_derogation_barred_profiling,
+      boolStr out.ai_annex3_violation_strict,
+      boolStr out.ai_gpai_violation_strict ]
+
+private def fmtC3OutPartB (out : EuDeRegulatoryOutput) : String :=
+  String.intercalate " "
+    [ boolStr out.dora_lex_specialis_displaces_nis2,
+      boolStr out.dora_4h_missed_strict,
+      boolStr out.bsig_24h_missed_strict,
+      boolStr out.gdpr_72h_missed_strict,
+      toString out.bsig_final_report_1m_raw_ymd,
+      toString out.bsig_final_report_1m_shifted_ymd,
+      toString out.bsig_final_report_bgb193_shift_days,
+      toString out.bsig_final_report_margin_days,
+      boolStr out.bsig_final_report_time_barred,
+      boolStr out.sar_art15_gwg47_conflict_active,
+      boolStr out.gdpr_art17_retention_shielded,
+      boolStr out.gdpr_art17_retention_violation_strict,
+      boolStr out.sla_clause_defeated_by_statute,
+      boolStr out.lex_superior_eu_overrides_national,
+      boolStr out.strict_compliant ]
+
+private def fmtC3OutPartC (out : EuDeRegulatoryOutput) : String :=
+  String.intercalate " "
+    [ toString out.safe_corners_count,
+      toString out.gdpr_compliant_corners_count,
+      toString out.ai_compliant_corners_count,
+      toString out.incident_compliant_corners_count,
+      boolStr out.universally_safe_all_32_corners,
+      boolStr out.deontic_gdpr_processing_forbidden_strict,
+      boolStr out.deontic_ai_deployment_forbidden_strict,
+      boolStr out.deontic_incident_breach_strict,
+      boolStr out.deontic_sar_double_bind_possible,
+      boolStr out.deontic_sla_clause_defeated,
+      toString out.horty_gdpr_schufa_schrems_cls,
+      toString out.horty_gdpr_schufa_schrems_delta_cost,
+      toString out.horty_ai_act_cls,
+      toString out.horty_dora_nis2_aml_cls,
+      toString out.missing_evidence_mask,
+      toString out.missing_evidence_count ]
+
+private def fmtC3Synth (syn : ComplianceRepairOutput) : String :=
+  String.intercalate " "
+    [ boolStr syn.found,
+      toString syn.action_mask,
+      toString syn.total_cost_cents,
+      toString syn.safe_corners_before,
+      toString syn.safe_corners_after,
+      toString syn.non_compliant_corners_after,
+      boolStr syn.universally_safe_after ]
+
+private def processCluster3EvalTokens (tokens : List String) : Except String String :=
+  match parseEuDeRegulatoryInput? tokens with
+  | some inp =>
+      let out := evalEuDeRegulatory2026 inp
+      let syn := synthesizeComplianceRepairC3 inp
+      .ok s!"{fmtC3OutPartA out} {fmtC3OutPartB out} {fmtC3OutPartC out} {fmtC3Synth syn}"
+  | none => .error "invalid c3 eval input"
+
 private partial def batchLoop (handler : List String → Except String String)
     (stdin stdout stderr : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -801,6 +941,13 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln "C2_VERIFY_FAIL"
       return 1
+  if args.contains "--verify-c3" then
+    if verifyCluster3Witnesses then
+      IO.println s!"C3_VERIFY_PASS {c3FixtureCount}/{c3FixtureCount} (C3-01..C3-24 kernel-verified by decide)"
+      return 0
+    else
+      IO.eprintln "C3_VERIFY_FAIL"
+      return 1
   let handler? : Option (List String → Except String String) :=
     if args.contains "--batch-b1-bgb" then
       some processBgbTokens
@@ -824,6 +971,8 @@ def main (args : List String) : IO UInt32 := do
       some processCluster1EvalTokens
     else if args.contains "--batch-c2-eval" then
       some processCluster2EvalTokens
+    else if args.contains "--batch-c3-eval" then
+      some processCluster3EvalTokens
     else if args.contains "--batch" then
       some processTokens
     else
@@ -837,5 +986,5 @@ def main (args : List String) : IO UInt32 := do
       stdout.flush
       return 0
   | none =>
-      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2]"
+      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3]"
       return 1
