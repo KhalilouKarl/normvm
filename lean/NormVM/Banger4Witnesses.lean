@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: EUPL-1.2
+-- SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 import NormVM.WaterfallDE
 
 namespace NormVM.Banger4Witnesses

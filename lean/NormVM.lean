@@ -23,3 +23,8 @@ import NormVM.NormIR
 import NormVM.NormIRGenerated
 import NormVM.StaRUGCramDown2026
 import NormVM.InsolvencyDoctrine2026
+import NormVM.CapitalInsurance2026
+import NormVM.Cluster4Witnesses
+import NormVM.ProceduralAdmin2026
+import NormVM.Cluster5ProcWitnesses
+import NormVM.Statutes.Ustg1980

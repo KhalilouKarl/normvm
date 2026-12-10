@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;

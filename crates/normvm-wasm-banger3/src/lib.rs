@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::corp_ebilanz_2026::{
     eval_corp_ebilanz_2026, CorpEBilanzInput, CorpEBilanzOutput,
 };
