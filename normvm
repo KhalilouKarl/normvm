@@ -20,7 +20,7 @@ TARGET="${2%/}"
 CDIR="$ROOT/$TARGET"
 [ -d "$CDIR" ] || { echo "NORMVM_CHECK_FAIL: missing directory $TARGET" >&2; exit 1; }
 
-echo "[1/5] NormCore RDG / § 5 UrhG / Forbidden Token Guard: $TARGET"
+echo "[1/6] NormCore RDG / § 5 UrhG / Forbidden Token Guard: $TARGET"
 python3 "$ROOT/scripts/lint_rdg_stberg.py" "$CDIR/literate.norm.md"
 for lean_f in "$CDIR"/core.lean "$CDIR"/export.lean; do
   if [ -f "$lean_f" ]; then
@@ -31,10 +31,10 @@ for lean_f in "$CDIR"/core.lean "$CDIR"/export.lean; do
   fi
 done
 
-echo "[2/5] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
+echo "[2/6] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
 python3 "$ROOT/scripts/srcrefs.py" "$CDIR/literate.norm.md"
 
-echo "[3/5] Lean 4 Kernel + Non-Emptiness Witnesses"
+echo "[3/6] Lean 4 Kernel + Non-Emptiness Witnesses"
 if [ -f "$CDIR/core.lean" ]; then
   grep -Eq 'holds|Holds' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Holds witness in core.lean" >&2; exit 1; }
   grep -Eq 'negated|Negated' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Negated witness in core.lean" >&2; exit 1; }
@@ -42,13 +42,17 @@ if [ -f "$CDIR/core.lean" ]; then
   (cd "$ROOT/lean" && lake env lean "../$TARGET/core.lean" && lake env lean "../$TARGET/export.lean")
 fi
 
-echo "[4/5] Manifest Schema & Opposing-Seat Mirror Invariance"
+echo "[4/6] Manifest Schema, Zero-Float Clippy & Opposing-Seat Mirror Invariance"
 python3 "$ROOT/scripts/verify_mirror_seats.py" --cluster "$CDIR"
+cargo clippy --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 if [ -f "$ROOT/crates/normvm-core/tests/mirror_tests.rs" ]; then
   cargo test --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --test mirror_tests --quiet
 fi
 
-echo "[5/5] Review Gate Status (SSH HG1)"
+echo "[5/6] Site Content-Security-Policy Check (connect-src 'none')"
+python3 "$ROOT/scripts/verify_site_csp.py" "$ROOT/site"
+
+echo "[6/6] Review Gate Status (SSH HG1)"
 if [ -f "$CDIR/gates/HG1.payload.sig" ]; then
   ssh-keygen -Y verify -f "$CDIR/gates/allowed_signers" -I normvm-reviewer@normvm.org -n normvm-hg1 -s "$CDIR/gates/HG1.payload.sig" < "$CDIR/gates/HG1.payload.txt" >/dev/null
   echo "HG1_LAWYER_REVIEWED=verified ($TARGET)"
