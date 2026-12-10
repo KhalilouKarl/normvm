@@ -85,15 +85,15 @@
     .btn.warn-btn { background: var(--amber-dim); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: minmax(0, 1fr); } }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
     .kpi-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 1.25rem; font-weight: 700; font-family: var(--mono); margin: 3px 0 2px; }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
     .main-grid { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 12px; align-items: start; }
-    @media (max-width: 1120px) { .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .main-grid { grid-template-columns: minmax(0, 1fr); } }
     .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; }
     .card-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
     .card-title { margin: 0; font-size: 0.88rem; font-weight: 700; }
@@ -128,6 +128,67 @@
     .disclaimer { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-radius: 8px; padding: 10px 12px; font-size: 0.75rem; color: #e2e8f0; margin-top: 8px; }
     .share-inp { width: 220px !important; }
     details summary { cursor: pointer; font-weight: 600; font-size: 0.78rem; color: var(--cyan); margin-bottom: 6px; }
+    /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    .kpi-grid > *,
+    .main-grid > *,
+    .two-col > *,
+    .diff-grid > *,
+    .bar-row > * {
+      min-width: 0;
+    }
+    .mono,
+    code,
+    .inspector,
+    .card,
+    .card-title,
+    .pill,
+    .diff-box {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .pill {
+      max-width: 100%;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll table {
+      min-width: 340px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .table-scroll .num {
+      white-space: nowrap;
+    }
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--cyan, #38bdf8);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .share-inp,
+    .fx-sel {
+      max-width: 100%;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr); }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .diff-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* END CANONICAL EXPLORER REFLOW CSS */
   </style>
 </head>
 <body>
@@ -374,10 +435,12 @@
               <h2 class="card-title">#35 Quantitative Margins of Safety (€ / days / €/day)</h2>
               <span class="pill ok">Exact i64 Cents</span>
             </div>
-            <table>
-              <thead><tr><th>Metric</th><th class="num">Margin / Exposure</th><th>Statutory Cliff</th></tr></thead>
-              <tbody id="margins-tbody"></tbody>
-            </table>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Quantitative Margins of Safety table">
+              <table>
+                <thead><tr><th>Metric</th><th class="num">Margin / Exposure</th><th>Statutory Cliff</th></tr></thead>
+                <tbody id="margins-tbody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card">
