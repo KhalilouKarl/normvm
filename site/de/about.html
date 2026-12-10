@@ -27,7 +27,7 @@
           <a class="lang-btn " href="../about.html">EN</a>
           <a class="lang-btn active" href="about.html">DE</a>
         </div>
-        <button type="button" class="ed-btn" id="themeToggleBtn">Anthrazit</button>
+        <button type="button" class="ed-btn" id="themeToggleBtn" aria-pressed="false">Anthrazit</button>
       </div>
     </div>
   </nav>
@@ -91,22 +91,33 @@
     </footer>
   </main>
 
+  <script src="../a11y_helpers.js"></script>
   <script>
     (function () {
       const btn = document.getElementById("themeToggleBtn");
       const root = document.documentElement;
       const isDe = root.lang === "de";
-      function apply(t) {
-        if (t === "dark") root.setAttribute("data-theme", "dark");
+      function apply(t, shouldAnnounce) {
+        const isDark = t === "dark";
+        if (isDark) root.setAttribute("data-theme", "dark");
         else root.removeAttribute("data-theme");
-        if (btn) btn.textContent = t === "dark" ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
+        if (btn) {
+          btn.textContent = isDark ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
+          window.NORMVM_A11Y?.setPressed(btn, isDark);
+        }
         try { localStorage.setItem("normvm_theme", t); } catch (_) {}
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDark ? (isDe ? "Dunkles Design aktiviert." : "Dark theme enabled.") : (isDe ? "Helles Design aktiviert." : "Light theme enabled."),
+            100
+          );
+        }
       }
       let saved = "light";
       try { saved = localStorage.getItem("normvm_theme") || "light"; } catch (_) {}
-      apply(saved);
+      apply(saved, false);
       btn?.addEventListener("click", function () {
-        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
       });
     })();
   </script>

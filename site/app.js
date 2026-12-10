@@ -1136,6 +1136,7 @@
       if (!themeBtn) return;
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       themeBtn.textContent = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
+      window.NORMVM_A11Y?.setPressed(themeBtn, isDark);
     }
 
     function applyTheme(t) {
@@ -1153,7 +1154,14 @@
     updateThemeBtnLabel();
     themeBtn?.addEventListener("click", () => {
       const curDark = document.documentElement.getAttribute("data-theme") === "dark";
-      applyTheme(curDark ? "light" : "dark");
+      const next = curDark ? "light" : "dark";
+      applyTheme(next);
+      window.NORMVM_A11Y?.announcePolite(
+        next === "dark"
+          ? (isDe() ? "Farbschema: Anthrazit aktiviert." : "Theme switched to Charcoal Dark.")
+          : (isDe() ? "Farbschema: Warmes Papier aktiviert." : "Theme switched to Warm Paper."),
+        0
+      );
     });
 
     // Modal About (standalone)
@@ -1297,9 +1305,14 @@
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
 
-      document.querySelectorAll("[data-set-lang]").forEach((b) => {
-        b.classList.toggle("active", b.getAttribute("data-set-lang") === currentLang);
+      const langBtns = document.querySelectorAll("[data-set-lang]");
+      let activeLangBtn = null;
+      langBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-set-lang") === currentLang;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeLangBtn = b;
       });
+      window.NORMVM_A11Y?.setPressedGroup(langBtns, activeLangBtn);
       updateThemeBtnLabel();
     }
 
@@ -1486,9 +1499,14 @@
       const drillEl = document.getElementById("atlasDrilldown");
       if (!subCtrl || !gridEl || !drillEl || !A) return;
 
-      document.querySelectorAll("[data-atlas-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-atlas-tab") === atlasTab)
-      );
+      const atlasTabBtns = document.querySelectorAll("[data-atlas-tab]");
+      let activeAtlasBtn = null;
+      atlasTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-atlas-tab") === atlasTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeAtlasBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(atlasTabBtns, activeAtlasBtn);
 
       if (atlasTab === "domains") {
         const doms = A.domains || [];
@@ -1510,7 +1528,7 @@
           const badgeTxt = vCount > 0
             ? (isDe() ? `${vCount} geprüft` : `${vCount} verified`)
             : (isDe() ? "0 geprüft" : "0 verified");
-          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
+          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${idx === atlasDomainIdx ? "selected" : ""}" aria-pressed="${idx === atlasDomainIdx ? "true" : "false"}" data-domain-idx="${idx}">
             <div class="domain-card-top">
               <span class="domain-card-title">${esc(isDe() ? d.de : d.en)}</span>
               <span class="verdict-pill ${badgeCls}">${esc(badgeTxt)}</span>
@@ -1692,10 +1710,10 @@
           return true;
         });
         subCtrl.innerHTML = `<div class="btn-group">
-            <button type="button" class="ed-btn ${atlasBountyFilter === "all" ? "primary" : ""}" data-bf="all">${isDe() ? `Alle (${allB.length})` : `All (${allB.length})`}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "good_first" ? "primary" : ""}" data-bf="good_first">${isDe() ? `Einstieg (${gfCount})` : `Good First Tasks (${gfCount})`}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "bund" ? "primary" : ""}" data-bf="bund">${isDe() ? "Bund-Blätter" : "Federal Leaves"}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "other" ? "primary" : ""}" data-bf="other">${isDe() ? "Länder & Kollisionen" : "State & Bridges"}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "all" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "all" ? "true" : "false"}" data-bf="all">${isDe() ? `Alle (${allB.length})` : `All (${allB.length})`}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "good_first" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "good_first" ? "true" : "false"}" data-bf="good_first">${isDe() ? `Einstieg (${gfCount})` : `Good First Tasks (${gfCount})`}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "bund" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "bund" ? "true" : "false"}" data-bf="bund">${isDe() ? "Bund-Blätter" : "Federal Leaves"}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "other" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "other" ? "true" : "false"}" data-bf="other">${isDe() ? "Länder & Kollisionen" : "State & Bridges"}</button>
           </div>
           <span class="mono mute" style="font-size:0.78rem">${filtered.length} ${isDe() ? "gezeigt · 1 Sinneinheit = 1 Verzeichnis" : "shown · 1 unit = 1 isolated folder"}</span>`;
         subCtrl.querySelectorAll("[data-bf]").forEach((fb) => {
@@ -1732,13 +1750,18 @@
       }
     }
 
-    document.querySelectorAll("[data-atlas-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        atlasTab = b.getAttribute("data-atlas-tab");
-        atlasSelectedPrompt = null;
-        renderProgressAtlas();
-      });
+    const atlasTabsAll = document.querySelectorAll("[data-atlas-tab]");
+    const selectAtlasTab = (b) => {
+      atlasTab = b.getAttribute("data-atlas-tab");
+      atlasSelectedPrompt = null;
+      renderProgressAtlas();
+    };
+    atlasTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectAtlasTab(b));
     });
+    if (atlasTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, selectAtlasTab);
+    }
 
     // Figure 2: Progress Ledger Table (Verified / Top 40 Open / All 6153 / EU Tracked)
     let progTab = "verified";
@@ -1764,9 +1787,14 @@
 
     function renderProgressLedger() {
       if (!progBody || !progHead) return;
-      document.querySelectorAll("[data-prog-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-prog-tab") === progTab)
-      );
+      const progTabBtns = document.querySelectorAll("[data-prog-tab]");
+      let activeProgBtn = null;
+      progTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-prog-tab") === progTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeProgBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(progTabBtns, activeProgBtn);
       const q = (progSearch?.value || "").trim().toLowerCase();
 
       if (progTab === "verified") {
@@ -1920,10 +1948,19 @@
       container.querySelector("#tmpNextBtn")?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
     }
 
-    document.querySelectorAll("[data-prog-tab]").forEach((b) => {
-      b.addEventListener("click", () => { progTab = b.getAttribute("data-prog-tab"); progPage = 0; renderProgressLedger(); });
+    const progTabsAll = document.querySelectorAll("[data-prog-tab]");
+    const selectProgTab = (b) => { progTab = b.getAttribute("data-prog-tab"); progPage = 0; renderProgressLedger(); };
+    progTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectProgTab(b));
     });
-    progSearch?.addEventListener("input", () => { progPage = 0; renderProgressLedger(); });
+    if (progTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, selectProgTab);
+    }
+    progSearch?.addEventListener("input", () => {
+      progPage = 0;
+      renderProgressLedger();
+      if (progNote?.textContent) window.NORMVM_A11Y?.announcePolite(progNote.textContent, 300);
+    });
 
     // Figure 3: Compact 6,153-Statute Logarithmic Architectural Skyline
     const tapCanvas = document.getElementById("tapestryCanvas");
@@ -2073,10 +2110,12 @@
       ctx.textAlign = "left";
     }
     drawTapestryFn = drawTapestry;
-    document.querySelectorAll("[data-tap-mode]").forEach((b) => {
+    const tapModeBtns = document.querySelectorAll("[data-tap-mode]");
+    tapModeBtns.forEach((b) => {
       b.addEventListener("click", () => {
         tapMode = b.getAttribute("data-tap-mode");
-        document.querySelectorAll("[data-tap-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        tapModeBtns.forEach((x) => x.classList.toggle("active", x === b));
+        window.NORMVM_A11Y?.setPressedGroup(tapModeBtns, b);
         drawTapestry();
       });
     });
@@ -2272,9 +2311,14 @@
 
     function renderDefectExplorer() {
       if (!defBody || !defHead) return;
-      document.querySelectorAll("[data-def-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-def-tab") === defTab)
-      );
+      const defTabBtns = document.querySelectorAll("[data-def-tab]");
+      let activeDefBtn = null;
+      defTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-def-tab") === defTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeDefBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(defTabBtns, activeDefBtn);
       const q = (defSearch?.value || "").trim().toLowerCase();
       const useDistinct = Boolean(defDistinct?.checked) && !q;
 
@@ -2460,11 +2504,24 @@
         if (defPager) defPager.innerHTML = "";
       }
     }
-    document.querySelectorAll("[data-def-tab]").forEach((b) => {
-      b.addEventListener("click", () => { defTab = b.getAttribute("data-def-tab"); defPage = 0; renderDefectExplorer(); });
+    const defTabsAll = document.querySelectorAll("[data-def-tab]");
+    const selectDefTab = (b) => { defTab = b.getAttribute("data-def-tab"); defPage = 0; renderDefectExplorer(); };
+    defTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectDefTab(b));
     });
-    defSearch?.addEventListener("input", () => { defPage = 0; renderDefectExplorer(); });
-    defDistinct?.addEventListener("change", () => { defPage = 0; renderDefectExplorer(); });
+    if (defTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, selectDefTab);
+    }
+    defSearch?.addEventListener("input", () => {
+      defPage = 0;
+      renderDefectExplorer();
+      if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
+    });
+    defDistinct?.addEventListener("change", () => {
+      defPage = 0;
+      renderDefectExplorer();
+      if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
+    });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
       if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; renderDefectExplorer(); }
       document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
@@ -2486,10 +2543,15 @@
     const cliffMetrics = document.getElementById("cliffMetrics");
     const cliffDetail = document.getElementById("cliffDetail");
 
-    function renderCliffSection() {
-      document.querySelectorAll("[data-cliff-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-cliff-tab") === cliffTab)
-      );
+    function renderCliffSection(shouldAnnounce = false) {
+      const cliffTabBtns = document.querySelectorAll("[data-cliff-tab]");
+      let activeCliffBtn = null;
+      cliffTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-cliff-tab") === cliffTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeCliffBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(cliffTabBtns, activeCliffBtn);
       if (!cliffSvg) return;
       const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
       const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -2511,7 +2573,7 @@
         if (cliffControls) cliffControls.innerHTML = "";
         if (cliffSliderRow) {
           cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
-          document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(); });
+          document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
         }
         const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
         const xOf = (g) => padL + ((g - 1500) / 1100) * plotW;
@@ -2576,22 +2638,30 @@
             : "BKGG § 6a + SGB II + WoGG: Moving from €2,007 to €2,008 monthly gross triggers binary Kinderzuschlag disqualification (−€99.64 net loss on +€1 gross wage). Drag directly along the chart to scrub.";
         }
         window.NORMVM_STATE.cliff = { mode: "bkgg" };
+        if (shouldAnnounce && pCur) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Brutto ${fmtEurWhole(bkggGross)}, Netto ${fmtEurLoc(pCur.net_cents)}${bkggGross >= 2008 ? ", Klippe −99,64 €" : ""}`
+              : `Gross ${fmtEurWhole(bkggGross)}, net ${fmtEurLoc(pCur.net_cents)}${bkggGross >= 2008 ? ", cliff −€99.64" : ""}`,
+            300
+          );
+        }
       } else if (cliffTab === "erbstg") {
         if (cliffControls) {
           const scens = isDe()
             ? ["Geltendes Recht (§ 13c)", "5-Mio.-Deckel + 30\u00A0%", "10\u00A0% Einheitssteuer", "26-Mio.-Kappung"]
             : ["Current Law (§ 13c)", "€5M Cap + 30%", "10% Flat", "€26M Hard Cap"];
-          cliffControls.innerHTML = scens.map((lbl, idx) => `<button type="button" class="ed-btn ${erbScen === idx ? "active" : ""}" data-erb-s="${idx}">${esc(lbl)}</button>`).join("");
+          cliffControls.innerHTML = scens.map((lbl, idx) => `<button type="button" class="ed-btn ${erbScen === idx ? "active" : ""}" aria-pressed="${erbScen === idx ? "true" : "false"}" data-erb-s="${idx}">${esc(lbl)}</button>`).join("");
           cliffControls.querySelectorAll("[data-erb-s]").forEach((b) => {
-            b.addEventListener("click", () => { erbScen = Number(b.getAttribute("data-erb-s")); renderCliffSection(); });
+            b.addEventListener("click", () => { erbScen = Number(b.getAttribute("data-erb-s")); renderCliffSection(true); });
           });
         }
         if (cliffSliderRow) {
           cliffSliderRow.innerHTML = `
             <div class="ctrl-group"><label><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong>${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
             <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
-          document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(); });
-          document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(); });
+          document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
+          document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(true); });
         }
         const grid = [];
         const baseGrid = [];
@@ -2664,11 +2734,19 @@
             : "ErbStG § 13c(1) S. 2 (pending BVerfG 1 BvR 804/22): Crossing €90,000,000 cuts Optionsverschonung relief from 15% to 0%, jumping tax by +€4,050,030. Reform tabs overlay Current Law as a dashed comparison curve.";
         }
         window.NORMVM_STATE.cliff = { mode: "erbstg", valFormatted: fmtEurWhole(erbstgVal), taxFormatted: fmtEurLoc(cur.final_tax_cents) };
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Betriebsvermögen ${fmtEurWhole(erbstgVal)}, Erbschaftsteuer ${fmtEurLoc(cur.final_tax_cents)}`
+              : `Business value ${fmtEurWhole(erbstgVal)}, inheritance tax ${fmtEurLoc(cur.final_tax_cents)}`,
+            300
+          );
+        }
       } else {
         if (cliffControls) cliffControls.innerHTML = "";
         if (cliffSliderRow) {
           cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
-          document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(); });
+          document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
         }
         const cPts = F.waterfall_curves?.cliff || [];
         const gPts = F.waterfall_curves?.gessi || [];
@@ -2727,6 +2805,14 @@
             : "A binary 15% VSOP bonus hurdle at €44M causes founder common equity to fall by −€2,200,000 when exit valuation grows from €41M to €45M; GESSI monotonic tapering eliminates the dip.";
         }
         window.NORMVM_STATE.cliff = { mode: "waterfall", exitM: wfExitM };
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Exit ${fmtMio(wfExitM)}, Stammanteil Binär ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, Differenz ${fmtEurLoc(gapCents)}`
+              : `Exit ${fmtMio(wfExitM)}, binary common equity ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, gap ${fmtEurLoc(gapCents)}`,
+            300
+          );
+        }
       }
     }
 
@@ -2757,21 +2843,26 @@
       window.addEventListener("pointerup", () => { cliffDragging = false; });
     }
 
-    document.querySelectorAll("[data-cliff-tab]").forEach((b) => {
-      b.addEventListener("click", () => { cliffTab = b.getAttribute("data-cliff-tab"); renderCliffSection(); });
+    const cliffTabsAll = document.querySelectorAll("[data-cliff-tab]");
+    const selectCliffTab = (b) => { cliffTab = b.getAttribute("data-cliff-tab"); renderCliffSection(false); };
+    cliffTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectCliffTab(b));
     });
+    if (cliffTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, selectCliffTab);
+    }
     document.getElementById("cliffPreBtn")?.addEventListener("click", () => {
       if (cliffTab === "bkgg") bkggGross = 2007;
       else if (cliffTab === "erbstg") erbstgVal = 89999999;
       else wfExitM = 41;
-      renderCliffSection();
+      renderCliffSection(true);
     });
     document.getElementById("cliffPlus1Btn")?.addEventListener("click", () => {
       cliffPulseAnim = true;
       if (cliffTab === "bkgg") bkggGross = 2008;
       else if (cliffTab === "erbstg") erbstgVal = 90000000;
       else wfExitM = 45;
-      renderCliffSection();
+      renderCliffSection(true);
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
       cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
@@ -2787,14 +2878,20 @@
     let dilTab = "insolvency";
     const dilInsoPanel = document.getElementById("dilInsolvencyPanel");
     const dilCorpPanel = document.getElementById("dilCorporatePanel");
-    document.querySelectorAll("[data-dil-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        dilTab = b.getAttribute("data-dil-tab");
-        document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x === b));
-        if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
-        if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
-      });
+    const dilTabsAll = document.querySelectorAll("[data-dil-tab]");
+    const selectDilTab = (b) => {
+      dilTab = b.getAttribute("data-dil-tab");
+      dilTabsAll.forEach((x) => x.classList.toggle("active", x === b));
+      window.NORMVM_A11Y?.setTabSelected(dilTabsAll, b);
+      if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
+      if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
+    };
+    dilTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectDilTab(b));
     });
+    if (dilTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, selectDilTab);
+    }
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
     const l1Days = document.getElementById("l1DaysSlider");
@@ -2865,7 +2962,7 @@
         if (l1Admin) l1Admin.checked = Boolean(m & 2);
         if (l1Disc) l1Disc.checked = Boolean(m & 4);
       }
-      renderLab1();
+      renderLab1(true);
     }
 
     function renderDilemmaForkSvg(inp, ev, plan) {
@@ -2930,7 +3027,7 @@
       });
     }
 
-    function renderLab1() {
+    function renderLab1(shouldAnnounce = false) {
       const inp = gatherL1Input();
       const ev = evalDirectorInsolvency2026(inp);
       const plan = synthesizeSurvivalPlanC1(inp);
@@ -2940,9 +3037,15 @@
       if (lEl) lEl.textContent = fmtEurLoc(inp.liquid_assets_3w_cents);
 
       const effChoice = ev.universally_safe_all_32_corners ? "cure" : (l1Choice === "cure" ? "pay" : l1Choice);
-      document.getElementById("l1PaySvBtn")?.classList.toggle("active", effChoice === "pay");
-      document.getElementById("l1WithholdBtn")?.classList.toggle("active", effChoice === "withhold");
-      document.getElementById("l1MakeSafeBtn")?.classList.toggle("active", effChoice === "cure");
+      const l1PayBtn = document.getElementById("l1PaySvBtn");
+      const l1WithBtn = document.getElementById("l1WithholdBtn");
+      const l1SafeBtn = document.getElementById("l1MakeSafeBtn");
+      l1PayBtn?.classList.toggle("active", effChoice === "pay");
+      l1WithBtn?.classList.toggle("active", effChoice === "withhold");
+      l1SafeBtn?.classList.toggle("active", effChoice === "cure");
+      window.NORMVM_A11Y?.setPressed(l1PayBtn, effChoice === "pay");
+      window.NORMVM_A11Y?.setPressed(l1WithBtn, effChoice === "withhold");
+      window.NORMVM_A11Y?.setPressed(l1SafeBtn, effChoice === "cure");
 
       renderDilemmaForkSvg(inp, ev, plan);
 
@@ -2988,9 +3091,17 @@
         l1Gutachten.innerHTML = choiceExpl + sTxt;
       }
       window.NORMVM_STATE.inso = { gapLabel: fmtBpsLoc(ev.liquidity_gap_bps), safeCount: String(ev.safe_corners_sv_count) };
+      if (shouldAnnounce) {
+        window.NORMVM_A11Y?.announcePolite(
+          isDe()
+            ? `Insolvenzrechner: ${ev.safe_corners_sv_count} von 32 Welten sicher, Liquiditätslücke ${fmtBpsLoc(ev.liquidity_gap_bps)}.`
+            : `Insolvency calculator: ${ev.safe_corners_sv_count} of 32 worlds safe, liquidity gap ${fmtBpsLoc(ev.liquidity_gap_bps)}.`,
+          300
+        );
+      }
     }
-    [l1Days, l1Liq].forEach((x) => x?.addEventListener("input", renderLab1));
-    [l1State, l1Regime, l1Ep, l1Filed, l1Disc, l1Admin].forEach((x) => x?.addEventListener("change", renderLab1));
+    [l1Days, l1Liq].forEach((x) => x?.addEventListener("input", () => renderLab1(true)));
+    [l1State, l1Regime, l1Ep, l1Filed, l1Disc, l1Admin].forEach((x) => x?.addEventListener("change", () => renderLab1(true)));
     document.getElementById("l1PaySvBtn")?.addEventListener("click", () => applyL1Choice("pay"));
     document.getElementById("l1WithholdBtn")?.addEventListener("click", () => applyL1Choice("withhold"));
     document.getElementById("l1MakeSafeBtn")?.addEventListener("click", () => applyL1Choice("cure"));
@@ -3038,7 +3149,7 @@
       };
     }
 
-    function renderLab2() {
+    function renderLab2(shouldAnnounce = false) {
       const inp = gatherL2Input();
       const ev = evalCorporateDeal2026(inp);
       const rew = synthesizeClauseRewriteC2(inp);
@@ -3071,18 +3182,26 @@
           (rew.found ? `${isDe() ? "Geringste Abhilfekosten" : "Minimal cure cost"}: ${esc(fmtEurLoc(rew.total_cost_cents))}` : (isDe() ? "Unter aktuellen Annahmen nicht heilbar." : "UNSAT under current authority/form constraints.")) +
           bghzNote;
       }
+      if (shouldAnnounce) {
+        window.NORMVM_A11Y?.announcePolite(
+          isDe()
+            ? `Gesellschaftsrecht: ${ev.safe_corners_count} von 32 Welten sicher, Außenwirkung ${ev.external_power_valid ? "wirksam" : "unwirksam"}.`
+            : `Corporate deal: ${ev.safe_corners_count} of 32 worlds safe, external power ${ev.external_power_valid ? "valid" : "void"}.`,
+          300
+        );
+      }
     }
-    [l2Vote, l2Conf].forEach((x) => x?.addEventListener("input", renderLab2));
-    [l2Rep, l2Umwg, l2Reg, l2App, l2Deed, l2Side, l2Re, l2Ekg].forEach((x) => x?.addEventListener("change", renderLab2));
-    document.getElementById("l2TrapAgencyBtn")?.addEventListener("click", () => { if (l2App) l2App.checked = false; if (l2Re) l2Re.checked = false; if (l2Rep) l2Rep.value = "0"; renderLab2(); });
-    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "0"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(); });
+    [l2Vote, l2Conf].forEach((x) => x?.addEventListener("input", () => renderLab2(true)));
+    [l2Rep, l2Umwg, l2Reg, l2App, l2Deed, l2Side, l2Re, l2Ekg].forEach((x) => x?.addEventListener("change", () => renderLab2(true)));
+    document.getElementById("l2TrapAgencyBtn")?.addEventListener("click", () => { if (l2App) l2App.checked = false; if (l2Re) l2Re.checked = false; if (l2Rep) l2Rep.value = "0"; renderLab2(true); });
+    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "0"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(true); });
     document.getElementById("l2MakeSafeBtn")?.addEventListener("click", () => {
       const rew = synthesizeClauseRewriteC2(gatherL2Input());
       const m = Number(rew.action_mask);
       if (m & 1 && l2Deed) l2Deed.checked = true;
       if (m & 2 && l2App) l2App.checked = true;
       if (m & 4 && l2Side) l2Side.checked = false;
-      renderLab2();
+      renderLab2(true);
     });
 
     // =========================================================================
@@ -3135,10 +3254,12 @@
         eraDetail.innerHTML = `<strong>${esc(sel.label)}</strong><br><span class="mute">${fmtInt(sel.gesetze)} Gesetze · ${fmtInt(sel.verordnungen)} Verordnungen (${fmtPct(sel.verordnung_pct, 1)} VO)</span><ul style="margin:8px 0 0 0;padding-left:18px">${t5}</ul>`;
       }
     }
-    document.querySelectorAll("[data-era-metric]").forEach((b) => {
+    const eraMetricBtns = document.querySelectorAll("[data-era-metric]");
+    eraMetricBtns.forEach((b) => {
       b.addEventListener("click", () => {
         eraMetric = b.getAttribute("data-era-metric");
-        document.querySelectorAll("[data-era-metric]").forEach((x) => x.classList.toggle("active", x === b));
+        eraMetricBtns.forEach((x) => x.classList.toggle("active", x === b));
+        window.NORMVM_A11Y?.setPressedGroup(eraMetricBtns, b);
         renderEraChart();
       });
     });
@@ -3160,9 +3281,11 @@
       if (ggPlayTimer) {
         ggPlayBtn.textContent = isDe() ? "⏸ Pause" : "⏸ Pause";
         ggPlayBtn.classList.add("active");
+        window.NORMVM_A11Y?.setPressed(ggPlayBtn, true);
       } else {
         ggPlayBtn.textContent = isDe() ? "▶ 1949–2026 abspielen" : "▶ Play 1949–2026";
         ggPlayBtn.classList.remove("active");
+        window.NORMVM_A11Y?.setPressed(ggPlayBtn, false);
       }
     };
 
@@ -3273,7 +3396,14 @@
       if (ggYearLbl) ggYearLbl.textContent = String(ggYear);
       if (ggSlider) ggSlider.value = String(ggYear);
       if (ggMiles) {
-        ggMiles.querySelectorAll("[data-ggy]").forEach((b) => b.classList.toggle("active", Number(b.getAttribute("data-ggy")) === ggYear));
+        const ggBtns = ggMiles.querySelectorAll("[data-ggy]");
+        let activeGgBtn = null;
+        ggBtns.forEach((b) => {
+          const isAct = Number(b.getAttribute("data-ggy")) === ggYear;
+          b.classList.toggle("active", isAct);
+          if (isAct) activeGgBtn = b;
+        });
+        window.NORMVM_A11Y?.setPressedGroup(ggBtns, activeGgBtn);
       }
       if (ggMBox && ring.milestones) {
         const ms = [...ring.milestones].reverse().find((m) => m.year <= ggYear) || ring.milestones[0];
@@ -3290,7 +3420,7 @@
       updateGgPlayBtn();
     }
     if (ggMiles && F.grundgesetz_ring?.milestones) {
-      ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
+      ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" aria-pressed="${m.year === 2025 ? "true" : "false"}" data-ggy="${m.year}">${m.year}</button>`).join("");
       ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
         b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
       });
@@ -4000,12 +4130,14 @@
       const isPara = jengaMode === "para" && paraLaws.length > 0;
       if (jengaModeParaBtn) {
         jengaModeParaBtn.classList.toggle("active", isPara);
+        window.NORMVM_A11Y?.setPressed(jengaModeParaBtn, isPara);
         jengaModeParaBtn.textContent = isDe()
           ? `§-für-§ im Gesetz (${paraLaws.length} Kerncodes)`
           : `Paragraph-by-Paragraph (${paraLaws.length} Core Laws)`;
       }
       if (jengaModeLawsBtn) {
         jengaModeLawsBtn.classList.toggle("active", !isPara);
+        window.NORMVM_A11Y?.setPressed(jengaModeLawsBtn, !isPara);
         jengaModeLawsBtn.textContent = isDe() ? "Alle 6.153 Bundesgesetze" : "All 6,153 Federal Laws";
       }
       if (jengaLawPills) jengaLawPills.hidden = !isPara;
@@ -4046,7 +4178,7 @@
 
       if (jengaLawPills) {
         jengaLawPills.innerHTML = paraLaws.map((l) =>
-          `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
+          `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" aria-pressed="${l.slug === law.slug ? "true" : "false"}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
         ).join("");
         jengaLawPills.querySelectorAll("[data-jenga-law]").forEach((b) => {
           b.addEventListener("click", () => selectParaStone(b.getAttribute("data-jenga-law"), 0, true));
@@ -4248,7 +4380,12 @@
       });
     }
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
-    jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
+    jengaSearch?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        searchJenga(jengaSearch.value);
+        if (jengaLegendLine?.textContent) window.NORMVM_A11Y?.announcePolite(jengaLegendLine.textContent, 300);
+      }
+    });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
       selectJengaStatute(slug, true);
       document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" });
@@ -4257,15 +4394,25 @@
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
     let corpTab = "read";
     let selReadSlug = "hgb";
+    const corpTabsAll = document.querySelectorAll("[data-corp-tab]");
     function switchCorpTab(t) {
       corpTab = t;
-      document.querySelectorAll("[data-corp-tab]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-corp-tab") === t));
+      let activeCorpBtn = null;
+      corpTabsAll.forEach((b) => {
+        const isAct = b.getAttribute("data-corp-tab") === t;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeCorpBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(corpTabsAll, activeCorpBtn);
       ["read", "dna", "defs", "states", "vocab"].forEach((k) => {
         const panel = document.getElementById("corpPanel" + k.charAt(0).toUpperCase() + k.slice(1));
         if (panel) panel.hidden = k !== t;
       });
     }
-    document.querySelectorAll("[data-corp-tab]").forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
+    corpTabsAll.forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
+    if (corpTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, (b) => switchCorpTab(b.getAttribute("data-corp-tab")));
+    }
 
     const readSvg = document.getElementById("readabilitySvg");
     const readDetail = document.getElementById("readabilityDetail");
@@ -4353,9 +4500,17 @@
       const tabsEl = document.getElementById("defTabs");
       const gridEl = document.getElementById("defCardsGrid");
       if (!tabsEl || !gridEl || !F.legal_definitions) return;
+      const hadFocusInTabs = tabsEl.contains(document.activeElement);
       const keys = Object.keys(F.legal_definitions);
-      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
-      tabsEl.querySelectorAll("[data-def]").forEach((b) => b.addEventListener("click", () => { selDef = b.getAttribute("data-def"); renderDefsPanel(); }));
+      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
+      const defBtns = tabsEl.querySelectorAll("[data-def]");
+      const selectDef = (b) => { selDef = b.getAttribute("data-def"); renderDefsPanel(); };
+      defBtns.forEach((b) => b.addEventListener("click", () => selectDef(b)));
+      window.NORMVM_A11Y?.initTablist(tabsEl, defBtns, selectDef);
+      if (hadFocusInTabs) {
+        const activeBtn = Array.from(defBtns).find((b) => b.getAttribute("data-def") === selDef);
+        activeBtn?.focus();
+      }
       gridEl.innerHTML = (F.legal_definitions[selDef] || []).slice(0, 6).map((x) => `
         <div class="def-card">
           <strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> <span class="mono mute">(${x.year})</span>
@@ -4368,7 +4523,14 @@
       const grid = document.getElementById("laenderGrid");
       const det = document.getElementById("laenderDetail");
       if (!grid || !F.laender_matrix) return;
-      document.querySelectorAll("[data-laender-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-laender-mode") === laenderMode));
+      const laenderBtns = document.querySelectorAll("[data-laender-mode]");
+      let activeLaenderBtn = null;
+      laenderBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-laender-mode") === laenderMode;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeLaenderBtn = b;
+      });
+      window.NORMVM_A11Y?.setPressedGroup(laenderBtns, activeLaenderBtn);
       grid.innerHTML = F.laender_matrix.map((l) => {
         const val = laenderMode === "hol"
           ? `${l.holiday_count} ${isDe() ? "Feiertage" : "holidays"}`
@@ -4394,7 +4556,7 @@
       const q = (inp?.value || "").trim().toLowerCase();
       const keys = Object.keys(F.phrase_index).filter((k) => !q || k.toLowerCase().includes(q));
       if (!keys.includes(selPhrase) && keys.length) selPhrase = keys[0];
-      grid.innerHTML = keys.map((k) => `<button type="button" class="phrase-tile ${k === selPhrase ? "active" : ""}" data-ph="${esc(k)}"><strong>${esc(k)}</strong><div class="mono mute" style="font-size:0.78rem">${fmtInt(F.phrase_index[k].statute_count)} ${isDe() ? "Gesetze" : "statutes"}</div></button>`).join("");
+      grid.innerHTML = keys.map((k) => `<button type="button" class="phrase-tile ${k === selPhrase ? "active" : ""}" aria-pressed="${k === selPhrase ? "true" : "false"}" data-ph="${esc(k)}"><strong>${esc(k)}</strong><div class="mono mute" style="font-size:0.78rem">${fmtInt(F.phrase_index[k].statute_count)} ${isDe() ? "Gesetze" : "statutes"}</div></button>`).join("");
       grid.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => { selPhrase = b.getAttribute("data-ph"); renderVocabPanel(); }));
       const p = F.phrase_index[selPhrase];
       if (svg && p) {
@@ -4418,7 +4580,14 @@
         exOut.innerHTML = (p.examples || []).slice(0, 4).map((e) => `<div class="inset-note" style="margin-bottom:8px"><strong>${esc(e.jurabk)} ${esc(e.enbez)} (${e.year})</strong> — ${esc(e.snippet)}</div>`).join("");
       }
     }
-    document.getElementById("phraseSearchInput")?.addEventListener("input", renderVocabPanel);
+    document.getElementById("phraseSearchInput")?.addEventListener("input", () => {
+      renderVocabPanel();
+      const count = document.querySelectorAll("#phraseGrid [data-ph]").length;
+      window.NORMVM_A11Y?.announcePolite(
+        isDe() ? `${count} Rechtsbegriffe gefunden.` : `${count} statutory phrases shown.`,
+        300
+      );
+    });
 
     function renderAll() {
       applyStaticTranslations();
