@@ -834,6 +834,11 @@ async function __wbg_init_once(module_or_path) {
   let state = clone(EMBED.presets["C2-01"]);
   let activePreset = "C2-01";
   let selectedState = "DE-BE";
+  let cachedGridKey = null;
+  let cachedGrid = null;
+  let renderedGridKey = null;
+  let phaseGridOverlay = null;
+  let renderRafId = 0;
 
   function evalNow(inp) { return JSON.parse(wasmApi.eval_corporate_deal_2026_json(JSON.stringify(inp))); }
   function synthNow(inp) { return JSON.parse(wasmApi.synthesize_clause_rewrite_c2_json(JSON.stringify(inp))); }
@@ -846,6 +851,33 @@ async function __wbg_init_once(module_or_path) {
       max_vote_bps: 10000,
       bps_step: 500
     })));
+  }
+  function phaseGridCacheKey(inp) {
+    return JSON.stringify(
+      Object.keys(inp)
+        .filter((k) => k !== "vote_yes_bps")
+        .sort()
+        .map((k) => [k, inp[k]])
+    );
+  }
+  function getPhaseGrid(inp) {
+    const key = phaseGridCacheKey(inp);
+    if (key !== cachedGridKey || !cachedGrid) {
+      cachedGrid = scanGridNow(inp);
+      cachedGridKey = key;
+    }
+    return { grid: cachedGrid, key };
+  }
+  function scheduleRender() {
+    if (typeof requestAnimationFrame !== "function") {
+      renderAll();
+      return;
+    }
+    if (renderRafId) return;
+    renderRafId = requestAnimationFrame(() => {
+      renderRafId = 0;
+      renderAll();
+    });
   }
 
   function applyBundeslandMask() {
@@ -919,7 +951,27 @@ async function __wbg_init_once(module_or_path) {
     if (EMBED.presets[activePreset]) fxSel.value = activePreset;
   }
 
-  function renderPhaseGrid(grid) {
+  function updatePhaseGridOverlay(grid) {
+    if (!phaseGridOverlay) return;
+    const W = 560, H = 325, padL = 52, padR = 14, padT = 18, padB = 34;
+    const days = grid.day_offsets, bps = grid.vote_bps_values;
+    const cols = days.length, rows = bps.length;
+    const cellW = (W - padL - padR) / cols;
+    const minB = bps[0], maxB = bps[rows - 1];
+    const spanB = Math.max(1, maxB - minB);
+    const curX = padL + 0.5 * cellW;
+    const curY = padT + (1 - Math.min(1, Math.max(0, (state.vote_yes_bps - minB) / spanB))) * (H - padT - padB);
+    phaseGridOverlay.crosshairOuter.setAttribute("cx", curX.toFixed(1));
+    phaseGridOverlay.crosshairOuter.setAttribute("cy", curY.toFixed(1));
+    phaseGridOverlay.crosshairInner.setAttribute("cx", curX.toFixed(1));
+    phaseGridOverlay.crosshairInner.setAttribute("cy", curY.toFixed(1));
+  }
+
+  function renderPhaseGrid(grid, gridKey) {
+    if (gridKey === renderedGridKey && phaseGridOverlay) {
+      updatePhaseGridOverlay(grid);
+      return;
+    }
     const svg = document.getElementById("phase-grid-svg");
     const W = 560, H = 325, padL = 52, padR = 14, padT = 18, padB = 34;
     const days = grid.day_offsets, bps = grid.vote_bps_values;
@@ -964,26 +1016,16 @@ async function __wbg_init_once(module_or_path) {
 
     const curX = padL + 0.5 * cellW;
     const curY = padT + (1 - Math.min(1, Math.max(0, (state.vote_yes_bps - minB) / spanB))) * (H - padT - padB);
-    h += `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
-    h += `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
+    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
 
     svg.innerHTML = h;
+    phaseGridOverlay = {
+      crosshairOuter: svg.querySelector("#phase-grid-crosshair-outer"),
+      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner")
+    };
+    renderedGridKey = gridKey;
     document.getElementById("phase-grid-meta").textContent = `${grid.total_cells} cells · ${grid.universally_safe_cells} safe · ${grid.supermajority_failed_cells} vote-fail · ${grid.time_barred_cells} barred`;
-    svg.querySelectorAll("rect[data-grid-offset]").forEach((r) => {
-      r.addEventListener("click", () => {
-        const off = Number(r.getAttribute("data-grid-offset"));
-        const v = Number(r.getAttribute("data-grid-vote"));
-        const baseZ = daysFromCivil(state.action_year, state.action_month, state.action_day);
-        const nxt = civilFromDays(baseZ + off);
-        state.action_year = nxt.y;
-        state.action_month = nxt.m;
-        state.action_day = nxt.d;
-        state.vote_yes_bps = v;
-        activePreset = "Custom";
-        document.getElementById("preset-badge").textContent = "Custom";
-        renderAll();
-      });
-    });
   }
 
   function computeDeonticNodes(out) {
@@ -1093,9 +1135,9 @@ async function __wbg_init_once(module_or_path) {
       `<h4>Ergebnis</h4><p>${erg}</p>`;
   }
 
-  function renderLayerDiff(out) {
-    const litOnly = evalNow(Object.assign({}, state, { enable_layer_b: false }));
-    const withB = evalNow(Object.assign({}, state, { enable_layer_b: true }));
+  function renderLayerDiff(out, altB) {
+    const litOnly = state.enable_layer_b ? altB : out;
+    const withB = state.enable_layer_b ? out : altB;
     const dSafe = withB.safe_corners_count - litOnly.safe_corners_count;
     const dPow = withB.power_valid_corners_count - litOnly.power_valid_corners_count;
     const dDeal = withB.deal_valid_corners_count - litOnly.deal_valid_corners_count;
@@ -1166,10 +1208,14 @@ async function __wbg_init_once(module_or_path) {
 
   function renderAll() {
     if (!window.__normvmWasmReady) return;
+    if (renderRafId) {
+      cancelAnimationFrame(renderRafId);
+      renderRafId = 0;
+    }
     syncControls();
     const out = evalNow(state);
     const synth = synthNow(state);
-    const grid = scanGridNow(state);
+    const { grid, key: gridKey } = getPhaseGrid(state);
 
     const altB = evalNow(Object.assign({}, state, { enable_layer_b: !state.enable_layer_b }));
     const altC = evalNow(Object.assign({}, state, { enable_layer_c: !state.enable_layer_c }));
@@ -1224,10 +1270,10 @@ async function __wbg_init_once(module_or_path) {
       bPill.className = "pill err"; bPill.textContent = "found: false";
     }
 
-    renderPhaseGrid(grid);
+    renderPhaseGrid(grid, gridKey);
     renderDeonticGraph(out);
     renderGutachten(out, synth);
-    renderLayerDiff(out);
+    renderLayerDiff(out, altB);
     renderMarginsAndChecklist(out);
     renderHorty(out);
     document.getElementById("c2-raw-json").textContent = JSON.stringify(out, null, 2);
@@ -1358,18 +1404,33 @@ async function __wbg_init_once(module_or_path) {
 
     document.getElementById("rng-tx-val").addEventListener("input", (e) => {
       state.transaction_value_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
-      renderAll();
+      scheduleRender();
     });
     document.getElementById("rng-appr-thresh").addEventListener("input", (e) => {
       state.approval_threshold_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
-      renderAll();
+      scheduleRender();
     });
     document.getElementById("rng-vote-yes").addEventListener("input", (e) => {
       state.vote_yes_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
-      renderAll();
+      scheduleRender();
     });
     document.getElementById("rng-conf-bps").addEventListener("input", (e) => {
       state.conflicted_shares_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
+      scheduleRender();
+    });
+    document.getElementById("phase-grid-svg").addEventListener("click", (e) => {
+      const r = e.target && e.target.closest ? e.target.closest("rect[data-grid-offset]") : null;
+      if (!r) return;
+      const off = Number(r.getAttribute("data-grid-offset"));
+      const v = Number(r.getAttribute("data-grid-vote"));
+      const baseZ = daysFromCivil(state.action_year, state.action_month, state.action_day);
+      const nxt = civilFromDays(baseZ + off);
+      state.action_year = nxt.y;
+      state.action_month = nxt.m;
+      state.action_day = nxt.d;
+      state.vote_yes_bps = v;
+      activePreset = "Custom";
+      document.getElementById("preset-badge").textContent = "Custom";
       renderAll();
     });
 
