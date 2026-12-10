@@ -26,7 +26,9 @@ jobs:
           HEAD_SHA="${{ github.event.pull_request.head.sha }}"
           CHANGED=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
           echo "$CHANGED"
-          if [ "${{ github.event.pull_request.user.login }}" != "KhalilouKarl" ]; then
+          PR_USER="${{ github.event.pull_request.user.login }}"
+          HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
+          if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
             BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|registers/forks\.json$)' || true)
             if [ -n "$BAD" ]; then
               echo "Path guard violation: external PRs may only modify clusters/<law>/<sinneinheit>/:" >&2
