@@ -520,6 +520,44 @@ fn eval_outcomes_with_triggers(
     }
 }
 
+#[inline]
+fn eval_rule_outcome_from_defeaters(
+    st: TriggerStatus,
+    triggers: &[TriggerStatus],
+    defeaters: &[usize],
+) -> RuleOutcome {
+    if st == TriggerStatus::Inactive {
+        return RuleOutcome::NotTriggered;
+    }
+    let mut has_contested_defeater = false;
+    for &j in defeaters {
+        match triggers[j] {
+            TriggerStatus::Strict => return RuleOutcome::Defeated,
+            TriggerStatus::Contested => has_contested_defeater = true,
+            TriggerStatus::Inactive => {}
+        }
+    }
+    if st == TriggerStatus::Contested || has_contested_defeater {
+        RuleOutcome::ContestedSurvival
+    } else {
+        RuleOutcome::Undefeated
+    }
+}
+
+fn eval_outcomes_with_defeat_graph(
+    triggers: &[TriggerStatus],
+    defeater_offsets: &[usize],
+    defeater_indices: &[usize],
+    out_outcomes: &mut Vec<RuleOutcome>,
+) {
+    out_outcomes.clear();
+    out_outcomes.reserve(triggers.len());
+    for (i, &st) in triggers.iter().enumerate() {
+        let defeaters = &defeater_indices[defeater_offsets[i]..defeater_offsets[i + 1]];
+        out_outcomes.push(eval_rule_outcome_from_defeaters(st, triggers, defeaters));
+    }
+}
+
 pub fn eval_deontic_action(
     rules: &[NormRule],
     outcomes: &[RuleOutcome],
@@ -609,55 +647,114 @@ pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
         enable_layer_c: input.enable_layer_c,
     };
 
-    let defeaters = precompute_defeaters(&input.rules);
+    let rules = &input.rules;
+    let n = rules.len();
+    let do_action_norm = norm_nonneg(input.do_action);
 
-    let base_triggers: Vec<TriggerStatus> = input
-        .rules
-        .iter()
-        .map(|r| trigger_status_ctx(ctx, r))
-        .collect();
-    let mut base_outcomes = Vec::with_capacity(input.rules.len());
-    eval_outcomes_with_defeaters(&defeaters, &base_triggers, &mut base_outcomes);
+    let mut active = Vec::with_capacity(n);
+    let mut base_triggers = Vec::with_capacity(n);
+    let mut resolvable_env_bit: Vec<Option<u32>> = Vec::with_capacity(n);
+    let mut do_action_indices = Vec::new();
+
+    for (i, r) in rules.iter().enumerate() {
+        let is_active = is_rule_active_in_ctx(ctx, r);
+        active.push(is_active);
+        if is_active {
+            base_triggers.push(trigger_status_in(ctx.mode, r));
+            let pk = EpistemicVal::from_i64(r.premise_kind);
+            let is_resolvable = matches!(pk, EpistemicVal::MissingFact | EpistemicVal::Contested)
+                || (pk == EpistemicVal::KnownTrue && r.is_contested_bridge);
+            let env_id = norm_nonneg(r.premise_env_id);
+            if is_resolvable && env_id < k {
+                resolvable_env_bit.push(Some(env_id as u32));
+            } else {
+                resolvable_env_bit.push(None);
+            }
+            if norm_nonneg(r.target_action) == do_action_norm {
+                do_action_indices.push(i);
+            }
+        } else {
+            base_triggers.push(TriggerStatus::Inactive);
+            resolvable_env_bit.push(None);
+        }
+    }
+
+    let mut defeater_offsets = Vec::with_capacity(n + 1);
+    let mut defeater_indices = Vec::new();
+    defeater_offsets.push(0);
+    for (i, r1) in rules.iter().enumerate() {
+        if active[i] {
+            for (j, r2) in rules.iter().enumerate() {
+                if active[j] && defeats_rule(r2, r1) {
+                    defeater_indices.push(j);
+                }
+            }
+        }
+        defeater_offsets.push(defeater_indices.len());
+    }
+
+    let mut base_outcomes = Vec::with_capacity(n);
+    eval_outcomes_with_defeat_graph(
+        &base_triggers,
+        &defeater_offsets,
+        &defeater_indices,
+        &mut base_outcomes,
+    );
 
     let rule_outcomes: Vec<i64> = base_outcomes.iter().map(|&o| o.to_i64()).collect();
-    let do_status = eval_deontic_action(&input.rules, &base_outcomes, input.do_action);
-    let omit_status = eval_deontic_action(&input.rules, &base_outcomes, input.omit_action);
+    let do_status = eval_deontic_action(rules, &base_outcomes, input.do_action);
+    let omit_status = eval_deontic_action(rules, &base_outcomes, input.omit_action);
     let double_bind_strict = do_status.strict_liability && omit_status.strict_liability;
     let double_bind_possible = do_status.possible_liability && omit_status.possible_liability;
 
     let total_corners_count: i64 = 1i64 << k;
     let mut safe_corners_do_count: i64 = 0;
 
-    let mut corner_triggers = Vec::with_capacity(input.rules.len());
-    let mut corner_outcomes = Vec::with_capacity(input.rules.len());
+    let mut corner_triggers = Vec::with_capacity(n);
 
     for mask in 0..total_corners_count {
         corner_triggers.clear();
-        for r in &input.rules {
-            let st = if !is_rule_active_in_ctx(ctx, r) {
-                TriggerStatus::Inactive
-            } else {
-                let pk = EpistemicVal::from_i64(r.premise_kind);
-                let is_resolvable = matches!(pk, EpistemicVal::MissingFact | EpistemicVal::Contested)
-                    || (pk == EpistemicVal::KnownTrue && r.is_contested_bridge);
-                let env_id = norm_nonneg(r.premise_env_id);
-                if is_resolvable && env_id < k {
-                    let bit = (mask >> env_id) & 1;
-                    if bit == 1 {
+        for i in 0..n {
+            let st = match resolvable_env_bit[i] {
+                Some(bit_idx) => {
+                    if ((mask >> bit_idx) & 1) == 1 {
                         TriggerStatus::Strict
                     } else {
                         TriggerStatus::Inactive
                     }
-                } else {
-                    trigger_status_ctx(ctx, r)
                 }
+                None => base_triggers[i],
             };
             corner_triggers.push(st);
         }
 
-        eval_outcomes_with_defeaters(&defeaters, &corner_triggers, &mut corner_outcomes);
-        let corner_do = eval_deontic_action(&input.rules, &corner_outcomes, input.do_action);
-        if !corner_do.strict_liability && !corner_do.normative_deadlock_strict {
+        let mut strict_obligated = false;
+        let mut strict_forbidden = false;
+        let mut strict_liability = false;
+        for &i in &do_action_indices {
+            let modality = Modality::from_i64(rules[i].modality);
+            if !matches!(
+                modality,
+                Modality::Obligated | Modality::Forbidden | Modality::Liability
+            ) {
+                continue;
+            }
+            let defeaters = &defeater_indices[defeater_offsets[i]..defeater_offsets[i + 1]];
+            if eval_rule_outcome_from_defeaters(corner_triggers[i], &corner_triggers, defeaters)
+                == RuleOutcome::Undefeated
+            {
+                match modality {
+                    Modality::Obligated => strict_obligated = true,
+                    Modality::Forbidden => strict_forbidden = true,
+                    Modality::Liability => strict_liability = true,
+                    _ => {}
+                }
+                if strict_liability || (strict_obligated && strict_forbidden) {
+                    break;
+                }
+            }
+        }
+        if !strict_liability && !(strict_obligated && strict_forbidden) {
             safe_corners_do_count += 1;
         }
     }
@@ -1295,6 +1392,182 @@ mod tests {
         assert_eq!(eval_action_verdict(&negated_status), StatutoryVerdict::Negated);
     }
 
+    fn reference_eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
+        let k = if input.contested_dim_k <= 0 {
+            0
+        } else if input.contested_dim_k > MAX_CONTESTED_DIM_K {
+            MAX_CONTESTED_DIM_K
+        } else {
+            input.contested_dim_k
+        };
+
+        let ctx = EvalContext {
+            mode: input.epistemic_mode,
+            as_of_ymd: input.as_of_ymd,
+            enable_layer_b: input.enable_layer_b,
+            enable_layer_c: input.enable_layer_c,
+        };
+
+        let base_triggers: Vec<TriggerStatus> = input
+            .rules
+            .iter()
+            .map(|r| trigger_status_ctx(ctx, r))
+            .collect();
+        let mut base_outcomes = Vec::with_capacity(input.rules.len());
+        eval_outcomes_with_triggers(&input.rules, &base_triggers, &mut base_outcomes);
+
+        let rule_outcomes: Vec<i64> = base_outcomes.iter().map(|&o| o.to_i64()).collect();
+        let do_status = eval_deontic_action(&input.rules, &base_outcomes, input.do_action);
+        let omit_status = eval_deontic_action(&input.rules, &base_outcomes, input.omit_action);
+        let double_bind_strict = do_status.strict_liability && omit_status.strict_liability;
+        let double_bind_possible = do_status.possible_liability && omit_status.possible_liability;
+
+        let total_corners_count: i64 = 1i64 << k;
+        let mut safe_corners_do_count: i64 = 0;
+
+        let mut corner_triggers = Vec::with_capacity(input.rules.len());
+        let mut corner_outcomes = Vec::with_capacity(input.rules.len());
+
+        for mask in 0..total_corners_count {
+            corner_triggers.clear();
+            for r in &input.rules {
+                let st = if !is_rule_active_in_ctx(ctx, r) {
+                    TriggerStatus::Inactive
+                } else {
+                    let pk = EpistemicVal::from_i64(r.premise_kind);
+                    let is_resolvable =
+                        matches!(pk, EpistemicVal::MissingFact | EpistemicVal::Contested)
+                            || (pk == EpistemicVal::KnownTrue && r.is_contested_bridge);
+                    let env_id = norm_nonneg(r.premise_env_id);
+                    if is_resolvable && env_id < k {
+                        let bit = (mask >> env_id) & 1;
+                        if bit == 1 {
+                            TriggerStatus::Strict
+                        } else {
+                            TriggerStatus::Inactive
+                        }
+                    } else {
+                        trigger_status_ctx(ctx, r)
+                    }
+                };
+                corner_triggers.push(st);
+            }
+
+            eval_outcomes_with_triggers(&input.rules, &corner_triggers, &mut corner_outcomes);
+            let corner_do = eval_deontic_action(&input.rules, &corner_outcomes, input.do_action);
+            if !corner_do.strict_liability && !corner_do.normative_deadlock_strict {
+                safe_corners_do_count += 1;
+            }
+        }
+
+        let universally_safe_do = safe_corners_do_count == total_corners_count;
+
+        DeonticQueryOutput {
+            rule_outcomes,
+            do_status,
+            omit_status,
+            double_bind_strict,
+            double_bind_possible,
+            total_corners_count,
+            safe_corners_do_count,
+            universally_safe_do,
+        }
+    }
+
+    #[test]
+    fn test_precomputed_defeat_graph_parity_modes_layers_bitemporal_and_k8() {
+        let mut rules = Vec::new();
+        for i in 0..32i64 {
+            let modality = match i % 6 {
+                0 => Modality::Obligated,
+                1 => Modality::Forbidden,
+                2 => Modality::Permitted,
+                3 => Modality::Liability,
+                4 => Modality::Power,
+                _ => Modality::Fact,
+            };
+            let target_action = match i % 4 {
+                0 => 10,
+                1 => 20,
+                2 => -3,
+                _ => 0,
+            };
+            let premise_kind = match i % 5 {
+                0 => EpistemicVal::KnownTrue,
+                1 => EpistemicVal::Contested,
+                2 => EpistemicVal::MissingFact,
+                3 => EpistemicVal::KnownFalse,
+                _ => EpistemicVal::KnownTrue,
+            };
+            let is_contested_bridge = i % 5 == 4;
+            let premise_env_id = match i % 6 {
+                0 => i % 8,
+                1 => (i + 3) % 8,
+                2 => 10, // >= k
+                3 => -2, // negative -> normalized to 0
+                4 => 7,
+                _ => 0,
+            };
+            let rule_layer = match i % 3 {
+                0 => RuleLayer::LayerALiteral,
+                1 => RuleLayer::LayerBRichterrecht,
+                _ => RuleLayer::LayerCContract,
+            };
+            let (valid_from_ymd, valid_to_ymd) = match i % 4 {
+                0 => (0, 20_201_231),
+                1 => (20_210_101, DEFAULT_VALID_TO_YMD),
+                2 => (20_200_101, 20_251_231),
+                _ => (-50, DEFAULT_VALID_TO_YMD),
+            };
+            // Include duplicate rule_ids and negative rule_ids/defeats
+            let rule_id = if i == 15 { 5 } else if i == 16 { -4 } else { i + 1 };
+            let defeats = vec![((i + 3) % 32) + 1, ((i + 11) % 32) + 1, -1];
+            rules.push(NormRule {
+                rule_id,
+                modality: modality.to_i64(),
+                target_action,
+                priority_rank: (i % 7) - 1,
+                defeats,
+                is_contested_bridge,
+                premise_kind: premise_kind.to_i64(),
+                premise_env_id,
+                beneficiary: BurdenBearer::from_i64(i % 3),
+                premise_burden: BurdenBearer::from_i64((i / 3) % 3),
+                rule_layer,
+                valid_from_ymd,
+                valid_to_ymd,
+            });
+        }
+
+        for &mode in &[EpistemicMode::Advisory, EpistemicMode::NonLiquetZPO] {
+            for &as_of_ymd in &[20_201_231, 20_210_101, DEFAULT_AS_OF_YMD] {
+                for &enable_layer_b in &[false, true] {
+                    for &enable_layer_c in &[false, true] {
+                        for &contested_dim_k in &[-1, 0, 3, 8, 11] {
+                            for &do_action in &[10, 0, -5] {
+                                let input = DeonticQueryInput {
+                                    rules: rules.clone(),
+                                    do_action,
+                                    omit_action: 20,
+                                    contested_dim_k,
+                                    epistemic_mode: mode,
+                                    as_of_ymd,
+                                    enable_layer_b,
+                                    enable_layer_c,
+                                };
+                                assert_eq!(
+                                    eval_deontic_query(&input),
+                                    reference_eval_deontic_query(&input),
+                                    "mismatch for mode={mode:?} as_of={as_of_ymd} lb={enable_layer_b} lc={enable_layer_c} k={contested_dim_k} do={do_action}"
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn test_validate_deontic_input_bounds() {
         let rules_at_limit: Vec<NormRule> = (0..MAX_DEONTIC_RULES)
@@ -1396,6 +1669,56 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn test_precomputed_defeat_graph_parity_empty_and_k8_large() {
+        let empty = mk_query(vec![], 10, 20, 8, EpistemicMode::Advisory);
+        assert_eq!(eval_deontic_query(&empty), reference_eval_deontic_query(&empty));
+
+        let empty_zpo = mk_query(vec![], 10, 20, 0, EpistemicMode::NonLiquetZPO);
+        assert_eq!(
+            eval_deontic_query(&empty_zpo),
+            reference_eval_deontic_query(&empty_zpo)
+        );
+
+        let mut large_rules = Vec::with_capacity(64);
+        for i in 0..64i64 {
+            let modality = Modality::from_i64((i % 5) + 1);
+            let target_action = if i % 3 == 0 { 10 } else { 20 + (i % 4) };
+            let defeats = (0..6i64).map(|d| ((i + 1 + d * 5) % 64) + 1).collect();
+            let premise_kind = match i % 3 {
+                0 => EpistemicVal::Contested,
+                1 => EpistemicVal::MissingFact,
+                _ => EpistemicVal::KnownTrue,
+            };
+            let is_contested_bridge = i % 6 == 2;
+            let premise_env_id = if premise_kind == EpistemicVal::KnownTrue && !is_contested_bridge
+            {
+                -1
+            } else {
+                i % 8
+            };
+            large_rules.push(mk_rule_burden(
+                i + 1,
+                modality,
+                target_action,
+                (i % 9) + 1,
+                defeats,
+                is_contested_bridge,
+                premise_kind,
+                premise_env_id,
+                BurdenBearer::from_i64(i % 3),
+                BurdenBearer::from_i64((i + 1) % 3),
+            ));
+        }
+        for &mode in &[EpistemicMode::Advisory, EpistemicMode::NonLiquetZPO] {
+            let query = mk_query(large_rules.clone(), 10, 20, 8, mode);
+            assert_eq!(
+                eval_deontic_query(&query),
+                reference_eval_deontic_query(&query)
+            );
         }
     }
 }
