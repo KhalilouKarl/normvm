@@ -36,6 +36,9 @@
     if (p.inso && handlers.inso) handlers.inso(p.inso);
     if (p.defect && handlers.defect) handlers.defect(p.defect);
     if (p.progress && handlers.progress) handlers.progress(p.progress);
+    if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
+    if (p.def && handlers.def) handlers.def(p.def);
+    if (p.pr && handlers.pr) handlers.pr(p.pr);
   }
 
   function getLang() {
@@ -54,8 +57,8 @@
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
-    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
-    const st = F.totals || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || D.progress_summary || {};
+    const st = F.totals || D.totals_summary || {};
     const de = isDe();
 
     if (kind === "cliff") {
@@ -411,9 +414,10 @@
   function populateBriefSheet(ctxInfo) {
     const el = document.getElementById("printBriefSheet");
     if (!el) return;
+    const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
-    const st = F.totals || {};
-    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
+    const st = F.totals || D.totals_summary || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || D.progress_summary || {};
     const de = getLang() === "de";
     const stamp = new Date().toISOString().slice(0, 10);
     el.innerHTML = `
@@ -492,15 +496,22 @@
     try { window.print(); } catch (_) {}
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initShareDom() {
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-share-action]");
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      if (action === "card") openShareModal(ctx, "landscape");
-      else if (action === "story") openShareModal(ctx, "story");
-      else if (action === "brief") triggerBrief(ctx);
+      const run = () => {
+        if (action === "card") openShareModal(ctx, "landscape");
+        else if (action === "story") openShareModal(ctx, "story");
+        else if (action === "brief") triggerBrief(ctx);
+      };
+      if (typeof window.NORMVM_ENSURE_CHUNK === "function") {
+        window.NORMVM_ENSURE_CHUNK("core").then(run, run);
+      } else {
+        run();
+      }
     });
 
     document.querySelectorAll("[data-share-fmt]").forEach((b) => {
@@ -533,7 +544,12 @@
       if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
     });
     window.addEventListener("hashchange", applyCurrentHash);
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initShareDom);
+  } else {
+    initShareDom();
+  }
 
   window.NORMVM_SHARE = {
     setHashParam,

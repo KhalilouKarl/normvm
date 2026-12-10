@@ -2,6 +2,53 @@
 (function () {
   "use strict";
 
+  const APP_BASE = (() => {
+    const cs = document.currentScript && document.currentScript.getAttribute("src");
+    if (cs) return cs.replace(/[^/]*$/, "");
+    return (window.location.pathname || "").includes("/de/") ? "../" : "";
+  })();
+  const DATA_BASE = APP_BASE + "data/";
+
+  const CHUNK_FILES = {
+    core: "data/forensics_core.js",
+    graph: "data/forensics_graph.js",
+    dna: "data/forensics_dna.js",
+    atlas: "data/progress_atlas.js",
+    leaderboard: "data/leaderboard.js",
+    share: "share_engine.js",
+  };
+  const chunkPromises = {};
+  const loadedChunks = {};
+
+  function loadChunk(name) {
+    if (loadedChunks[name]) return Promise.resolve();
+    if (chunkPromises[name]) return chunkPromises[name];
+    const file = CHUNK_FILES[name];
+    if (!file) return Promise.resolve();
+    chunkPromises[name] = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = APP_BASE + file;
+      s.async = true;
+      s.onload = () => {
+        loadedChunks[name] = true;
+        resolve();
+      };
+      s.onerror = () => {
+        delete chunkPromises[name];
+        reject(new Error("Failed to load chunk: " + file));
+      };
+      document.head.appendChild(s);
+    });
+    return chunkPromises[name];
+  }
+
+  function loadChunks(names) {
+    return Promise.all(names.map(loadChunk));
+  }
+
+  window.NORMVM_ENSURE_CHUNK = loadChunk;
+  window.NORMVM_ENSURE_CHUNKS = loadChunks;
+
   const B = (v) => BigInt(v);
   const maxB = (a, b) => (a > b ? a : b);
   const minB = (a, b) => (a < b ? a : b);
@@ -843,11 +890,17 @@
   // DOM Hydration (Browser Only)
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
+    window.NORMVM_DATA = window.NORMVM_DATA || {};
+    window.NORMVM_FORENSICS = window.NORMVM_FORENSICS || {};
     const D = window.NORMVM_DATA;
     const F = window.NORMVM_FORENSICS;
     const Share = window.NORMVM_SHARE || {};
     window.NORMVM_STATE = window.NORMVM_STATE || {};
     window.NORMVM_HASH_HANDLERS = window.NORMVM_HASH_HANDLERS || {};
+
+    const getTotals = () => F.totals || D.totals_summary || {};
+    const getProgSum = () => F.progress_ledger?.summary || D.progress_summary || {};
+    const getAtlas = () => window.NORMVM_PROGRESS_ATLAS || null;
 
     let currentLang = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
     try {
@@ -858,16 +911,16 @@
     } catch (_) {}
 
     const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
-    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 0;
-    const dynDang = () => F?.totals?.dangling_total ?? 0;
-    const dynDm = () => F?.totals?.dm_residues_total ?? 0;
-    const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
-    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
-    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
-    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.bund?.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23;
-    const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
-    const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
-    const dynGg = () => F?.grundgesetz_ring || {};
+    const dynDef = () => getTotals().total_defect_ledger_count ?? 990;
+    const dynDang = () => getTotals().dangling_total ?? 519;
+    const dynDm = () => getTotals().dm_residues_total ?? 365;
+    const dynZomb = () => getTotals().expired_sunsets ?? 57;
+    const dynGhost = () => getTotals().verified_pure_ghost_count ?? 40;
+    const dynCyc = () => getTotals().definitional_cycles_total ?? 1;
+    const dynVer = () => getAtlas()?.pyramid?.level_1_bund?.statutes_verified ?? getProgSum().verified_statutes ?? 23;
+    const dynOpen = () => (getTotals().statutes ?? 6153) - dynVer();
+    const dynSecs = () => getAtlas()?.pyramid?.level_1_bund?.norms_proved ?? getProgSum().proved_sections_total ?? 110;
+    const dynGg = () => F.grundgesetz_ring || {};
 
     const I18N = {
       en: {
@@ -1164,35 +1217,41 @@
     document.getElementById("aboutCloseBtn")?.addEventListener("click", () => aboutModal?.setAttribute("hidden", ""));
     aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.setAttribute("hidden", ""); });
 
-    if (!D || !F) return;
+    if (!D || !D.corpus) return;
 
-    const A = window.NORMVM_PROGRESS_ATLAS || null;
-    const pyr = A?.pyramid || {};
-    const bPyr = pyr.level_1_bund || {};
-    const euPyr = pyr.level_0_eu || {};
-    const lPyr = pyr.level_2_laender || {};
-    const progSum = F.progress_ledger?.summary || {};
-    const ft = F.totals || {};
-    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 21);
-    const totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
-    const oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 104);
-    const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
-    const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 470);
-    const euList = F.progress_ledger?.eu_tracked || [];
-    const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
-    const euTot = Number(euPyr.total ?? euList.length ?? 6);
-    const euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+    let A = getAtlas();
+    let pyr = {}, bPyr = {}, euPyr = {}, lPyr = {}, progSum = {}, ft = {}, euList = [];
+    let vStat = 23, totStat = 6153, oStat = 6130, provTot = 110, formTot = 72792, formOpen = 72682, thmTot = 588, euVer = 5, euTot = 6, euOpen = 1;
+    function refreshSummaryCounters() {
+      A = getAtlas();
+      pyr = A?.pyramid || {};
+      bPyr = pyr.level_1_bund || {};
+      euPyr = pyr.level_0_eu || {};
+      lPyr = pyr.level_2_laender || {};
+      progSum = getProgSum();
+      ft = getTotals();
+      vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 23);
+      totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
+      oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
+      provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 110);
+      formTot = Number(bPyr.norms_formalizable_total ?? 72792);
+      formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
+      thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
+      euList = F.progress_ledger?.eu_tracked || [];
+      euVer = Number(euPyr.verified ?? (euList.length ? euList.filter((x) => x.status === "verified").length : 5));
+      euTot = Number(euPyr.total ?? (euList.length || 6));
+      euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+    }
+    refreshSummaryCounters();
 
     const HTML_PROSE = {
       en: {
         idx_3: () => I18N.en.idx_3,
-        hero_lede: () => `Germany’s active federal statute book comprises <strong>${totStat.toLocaleString("en-US")} statutes</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("en-US")} active norms</strong>, and <strong>${(ft.total_words || 20515364).toLocaleString("en-US")} words</strong>. We audited every file in the repository and formally mechanized <strong>${vStat} core statutes</strong> (${provTot} specific provisions, ${thmTot} Lean 4 theorems) alongside <strong>${euVer}/${euTot} EU acts</strong> and all 16 state holiday acts—while leaving the remaining <strong>${oStat.toLocaleString("en-US")} statutes</strong> transparently open and deliberately abstaining on ${D.corpus.abstention_pct}% of norms reserved for judicial discretion.`,
-        art1_p1: () => `Structural analysis of the federal corpus spans all <strong>${totStat.toLocaleString("en-US")} XML documents</strong> and <strong>${(ft.active_norms || 102333).toLocaleString("en-US")} active norms</strong>. Yet honest engineering requires separating automated structural classification from actual mathematical proof. Purely arithmetic rules cover only <strong>10.19%</strong> (10,428 norms). By adding structured obligations, prohibitions, powers, civil burden of proof (<em>Beweislast</em>), and precedent envelopes, our structural pre-compiler identifies <strong>71.13%</strong> (${formTot.toLocaleString("en-US")} norms) as formally modelable in principle—while marking <strong>28.87%</strong> (29,541 norms) as inherently open to judicial balancing.`,
+        hero_lede: () => { const ft = getTotals(); return `Germany’s active federal statute book comprises <strong>${totStat.toLocaleString("en-US")} statutes</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("en-US")} active norms</strong>, and <strong>${(ft.total_words || 20515364).toLocaleString("en-US")} words</strong>. We audited every file in the repository and formally mechanized <strong>${vStat} core statutes</strong> (${provTot} specific provisions, ${thmTot} Lean 4 theorems) alongside <strong>${euVer}/${euTot} EU acts</strong> and all 16 state holiday acts—while leaving the remaining <strong>${oStat.toLocaleString("en-US")} statutes</strong> transparently open and deliberately abstaining on ${D.corpus.abstention_pct}% of norms reserved for judicial discretion.`; },
+        art1_p1: () => { const ft = getTotals(); return `Structural analysis of the federal corpus spans all <strong>${totStat.toLocaleString("en-US")} XML documents</strong> and <strong>${(ft.active_norms || 102333).toLocaleString("en-US")} active norms</strong>. Yet honest engineering requires separating automated structural classification from actual mathematical proof. Purely arithmetic rules cover only <strong>10.19%</strong> (10,428 norms). By adding structured obligations, prohibitions, powers, civil burden of proof (<em>Beweislast</em>), and precedent envelopes, our structural pre-compiler identifies <strong>71.13%</strong> (${formTot.toLocaleString("en-US")} norms) as formally modelable in principle—while marking <strong>28.87%</strong> (29,541 norms) as inherently open to judicial balancing.`; },
         art1_p2: () => `Inside that modelable frontier, <strong>${vStat} federal statutes</strong> currently have machine-checked Lean 4 proofs and matching integer-only Rust modules covering <strong>${provTot} high-stakes provisions</strong> (${thmTot} public theorems, 0 <code>sorry</code>, 0 floating point) alongside <strong>${euVer} of ${euTot} tracked EU acts</strong> and all 16 state holiday acts (<em>Feiertagsgesetze</em>). Across the remaining <strong>${formOpen.toLocaleString("en-US")} formalizable provisions</strong> in <strong>${oStat.toLocaleString("en-US")} open statutes</strong>—including high-traffic codes such as ZPO, VwVfG, SGB V, and remaining EU rules—formalization proceeds continuously via the 25-bounty open agent queue below.`,
         art2_p1: () => `Auditing all 304,929 citations and 11,110 currency expressions without careful filtering floods analysts with false positives—citing historical transitional clauses, static snapshots, or pre-euro restitution laws. Cross-checking directly against raw XML paragraphs cut spurious hits by <strong>15.10 percentage points</strong> (precision rising from 48/97 to 62/96) and suppressed 13,478 benign internal references.`,
-        art2_p2: () => `What remains is an exact, falsifiable catalog of <strong>${(F?.totals?.total_defect_ledger_count ?? 0).toLocaleString("en-US")} findings</strong>: <strong>8 cross-code collisions and numerical cliffs</strong> proved in Lean 4, <strong>${(F?.totals?.dangling_total ?? 0).toLocaleString("en-US")} dangling internal cross-references</strong> pointing to deleted or non-existent paragraphs, <strong>${(F?.totals?.dm_residues_total ?? 0).toLocaleString("en-US")} non-historical Deutsche Mark thresholds</strong> still embedded in active 2026 XML, <strong>${F?.totals?.expired_sunsets ?? 0} past-date sunset or reunification clauses</strong> left unrepealed in active norms, <strong>${F?.totals?.verified_pure_ghost_count ?? 0} unreferenced statutes</strong> totaling ${(F?.totals?.pure_ghost_min_words ?? 0).toLocaleString("en-US")} words with zero incoming links or title citations, and <strong>${F?.totals?.definitional_cycles_total ?? 1} circular definitional loop</strong>.`,
+        art2_p2: () => { const ft = getTotals(); return `What remains is an exact, falsifiable catalog of <strong>${(ft.total_defect_ledger_count ?? 0).toLocaleString("en-US")} findings</strong>: <strong>8 cross-code collisions and numerical cliffs</strong> proved in Lean 4, <strong>${(ft.dangling_total ?? 0).toLocaleString("en-US")} dangling internal cross-references</strong> pointing to deleted or non-existent paragraphs, <strong>${(ft.dm_residues_total ?? 0).toLocaleString("en-US")} non-historical Deutsche Mark thresholds</strong> still embedded in active 2026 XML, <strong>${ft.expired_sunsets ?? 0} past-date sunset or reunification clauses</strong> left unrepealed in active norms, <strong>${ft.verified_pure_ghost_count ?? 0} unreferenced statutes</strong> totaling ${(ft.pure_ghost_min_words ?? 0).toLocaleString("en-US")} words with zero incoming links or title citations, and <strong>${ft.definitional_cycles_total ?? 1} circular definitional loop</strong>.`; },
         art3_p1: () => `Because statutory schedules in German tax, transfer, and corporate law use hard binary cutoffs rather than smooth tapers, single-euro or single-cent transitions can invert marginal incentives. Every curve below runs bit-for-bit client-side using the same 64-bit integer rules verified against our Lean 4 theorems.`,
         art4_p1: () => `Cross-code legal hazards rarely come from simple arithmetic errors. Under the 2021 insolvency reform (<em>SanInsFoG</em>), <code>InsO § 15b Abs. 8</code> protects timely tax payments (<code>AO § 69</code>) after illiquidity occurs, yet omits employee social-security withholding criminalized by <code>StGB § 266a</code>. Paying breaches civil mass-preservation rules; withholding triggers criminal exposure.`,
         art4_p2: () => `Because German appellate courts resolve missing evidence through burden-of-proof rules (<em>Beweislast</em>) and bounded open-textured standards, the simulator below evaluates all 32 adversarial doctrinal combinations simultaneously and computes the lowest-cost sequence proven safe across every world.`,
@@ -1202,11 +1261,11 @@
       },
       de: {
         idx_3: () => I18N.de.idx_3,
-        hero_lede: () => `Das geltende Bundesrecht umfasst <strong>${totStat.toLocaleString("de-DE")} Stammgesetze und Verordnungen</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktive Einzelnormen</strong> und <strong>${(ft.total_words || 20515364).toLocaleString("de-DE")} Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>${vStat} Kerngesetze</strong> (${provTot} geprüfte Einzelvorschriften, ${thmTot} Theoreme in Lean 4) sowie <strong>${euVer}/${euTot} EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>${oStat.toLocaleString("de-DE")} Gesetze</strong> noch offen stehen und bei ${fmtPct(D.corpus.abstention_pct, 2)} unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.`,
-        art1_p1: () => `Die strukturelle Vermessung erfasst sämtliche <strong>${totStat.toLocaleString("de-DE")} XML-Rechtsakte</strong> und <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktiven Einzelnormen</strong>. Wissenschaftliche Redlichkeit gebietet eine strikte Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen: Rein rechnerische Tarif- und Fristregeln bilden lediglich <strong>10,19\u00A0%</strong> (10.428 Normen). Erst die Einbindung von Pflichten, Verboten, Gestaltungsmacht, Beweislastregeln und Präzedenzgrenzen rückt <strong>71,13\u00A0%</strong> (${formTot.toLocaleString("de-DE")} Normen) in den formalisierbaren Horizont — bei bewusster Ausklammerung von <strong>28,87\u00A0%</strong> (29.541 Abwägungs- und Generalklauseln).`,
+        hero_lede: () => { const ft = getTotals(); return `Das geltende Bundesrecht umfasst <strong>${totStat.toLocaleString("de-DE")} Stammgesetze und Verordnungen</strong>, <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktive Einzelnormen</strong> und <strong>${(ft.total_words || 20515364).toLocaleString("de-DE")} Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>${vStat} Kerngesetze</strong> (${provTot} geprüfte Einzelvorschriften, ${thmTot} Theoreme in Lean 4) sowie <strong>${euVer}/${euTot} EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>${oStat.toLocaleString("de-DE")} Gesetze</strong> noch offen stehen und bei ${fmtPct(D.corpus.abstention_pct, 2)} unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.`; },
+        art1_p1: () => { const ft = getTotals(); return `Die strukturelle Vermessung erfasst sämtliche <strong>${totStat.toLocaleString("de-DE")} XML-Rechtsakte</strong> und <strong>${(ft.active_norms || 102333).toLocaleString("de-DE")} aktiven Einzelnormen</strong>. Wissenschaftliche Redlichkeit gebietet eine strikte Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen: Rein rechnerische Tarif- und Fristregeln bilden lediglich <strong>10,19\u00A0%</strong> (10.428 Normen). Erst die Einbindung von Pflichten, Verboten, Gestaltungsmacht, Beweislastregeln und Präzedenzgrenzen rückt <strong>71,13\u00A0%</strong> (${formTot.toLocaleString("de-DE")} Normen) in den formalisierbaren Horizont — bei bewusster Ausklammerung von <strong>28,87\u00A0%</strong> (29.541 Abwägungs- und Generalklauseln).`; },
         art1_p2: () => `Innerhalb dieses Bereichs verfügen derzeit <strong>${vStat} Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>${provTot} konkrete Vorschriften</strong> (${thmTot} Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>${euVer} von ${euTot} verfolgten EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>${formOpen.toLocaleString("de-DE")} formalisierbaren Vorschriften</strong> in <strong>${oStat.toLocaleString("de-DE")} offenen Gesetzen</strong> — darunter ZPO, VwVfG und SGB V — stehen für offene Beiträge bereit.`,
         art2_p1: () => `Ungefilterte Suchläufe über 304.929 Querverweise und 11.110 Währungsbeträge erzeugen massenhaft Scheintreffer — etwa durch statische Verweisungen, Übergangsvorschriften, Kurzbezeichnungen oder Amtsabkürzungen. Erst der unmittelbare Abgleich am XML-Text bereinigte Fehlalarme und sortierte 13.478 unkritische Binnenverweise aus.`,
-        art2_p2: () => `Es verbleibt ein vollständig überprüfbares Verzeichnis von <strong>${(F?.totals?.total_defect_ledger_count ?? 0).toLocaleString("de-DE")} Einzelfunden</strong>: <strong>8 in Lean 4 bewiesene Normkollisionen und Tarifsprünge</strong>, <strong>${(F?.totals?.dangling_total ?? 0).toLocaleString("de-DE")} ins Leere laufende Binnenverweise</strong> auf fehlende oder aufgehobene Vorschriften, <strong>${(F?.totals?.dm_residues_total ?? 0).toLocaleString("de-DE")} nicht-historische D-Mark-Beträge</strong> im geltenden XML-Bestand 2026, <strong>${F?.totals?.expired_sunsets ?? 0} abgelaufene Frist- oder Wiedervereinigungsstichtage</strong>, <strong>${F?.totals?.verified_pure_ghost_count ?? 0} unreferenzierte Rechtsakte</strong> (${(F?.totals?.pure_ghost_min_words ?? 0).toLocaleString("de-DE")} Wörter) ohne jeden Zitationskontakt sowie <strong>${F?.totals?.definitional_cycles_total ?? 1} zirkuläre Legaldefinition</strong>.`,
+        art2_p2: () => { const ft = getTotals(); return `Es verbleibt ein vollständig überprüfbares Verzeichnis von <strong>${(ft.total_defect_ledger_count ?? 0).toLocaleString("de-DE")} Einzelfunden</strong>: <strong>8 in Lean 4 bewiesene Normkollisionen und Tarifsprünge</strong>, <strong>${(ft.dangling_total ?? 0).toLocaleString("de-DE")} ins Leere laufende Binnenverweise</strong> auf fehlende oder aufgehobene Vorschriften, <strong>${(ft.dm_residues_total ?? 0).toLocaleString("de-DE")} nicht-historische D-Mark-Beträge</strong> im geltenden XML-Bestand 2026, <strong>${ft.expired_sunsets ?? 0} abgelaufene Frist- oder Wiedervereinigungsstichtage</strong>, <strong>${ft.verified_pure_ghost_count ?? 0} unreferenzierte Rechtsakte</strong> (${(ft.pure_ghost_min_words ?? 0).toLocaleString("de-DE")} Wörter) ohne jeden Zitationskontakt sowie <strong>${ft.definitional_cycles_total ?? 1} zirkuläre Legaldefinition</strong>.`; },
         art3_p1: () => `Harte Freigrenzen und Abschmelzschwellen führen im deutschen Steuer-, Transfer- und Gesellschaftsrecht zu extremen Randverzerrungen. Alle Simulationen laufen im Browser in exakter 64-Bit-Ganzzahlarithmetik bitgenau zu den Lean-4-Beweisen.`,
         art4_p1: () => `Schwere Haftungsrisiken entstehen meist an den Nahtstellen zwischen Gesetzbüchern. Seit dem SanInsFoG (2021) privilegiert <code>§ 15b Abs. 8 InsO</code> zwar fristgerechte Steuerzahlungen (<code>§ 69 AO</code>) nach Eintritt der Zahlungsunfähigkeit, spart jedoch die strafbewehrten Arbeitnehmeranteile zur Sozialversicherung (<code>§ 266a StGB</code>) aus: Wer zahlt, verstößt gegen das Masseverbot; wer einbehält, riskiert Strafbarkeit.`,
         art4_p2: () => `Da im Ernstfall gerichtliche Entscheidungen anhand von Darlegungs- und Beweislastregeln fallen, wertet der Rechner alle 32 Auslegungs- und Beweislagen parallel aus und ermittelt das kostenminimale Handlungsbündel, das unter sämtlichen Konstellationen trägt.`,
@@ -1217,6 +1276,7 @@
     };
 
     function applyStaticTranslations() {
+      refreshSummaryCounters();
       const dict = I18N[currentLang];
       const hDict = HTML_PROSE[currentLang];
       document.documentElement.lang = currentLang;
@@ -1751,16 +1811,35 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
-    const fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
-      slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
-      in_deg: r[6], words: r[8], wstf: r[10],
-    }));
+    const verifiedSlugSet = new Set();
+    const verifiedBySlug = {};
+    let fullStatRows = [];
     const titleLookup = {};
-    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    let coreIndicesSynced = false;
+    let graphIndicesSynced = false;
+
+    function syncCoreIndices() {
+      if (coreIndicesSynced || !F.progress_ledger) return;
+      coreIndicesSynced = true;
+      (F.progress_ledger.verified_statutes || []).forEach((x) => {
+        verifiedSlugSet.add(x.slug);
+        verifiedBySlug[x.slug] = x;
+        titleLookup[x.slug] = x.title || x.jurabk;
+      });
+      (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      (F.progress_ledger.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    }
+
+    function syncGraphIndices() {
+      if (graphIndicesSynced || !F.compact_6153?.rows) return;
+      graphIndicesSynced = true;
+      fullStatRows = F.compact_6153.rows.map((r) => ({
+        slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
+        in_deg: r[5], words: r[6], wstf: r[7],
+      }));
+      syncTapestryBuckets();
+      syncJengaIndices();
+    }
 
     function renderProgressLedger() {
       if (!progBody || !progHead) return;
@@ -1938,15 +2017,24 @@
       return 6;
     }
     const tapBuckets = decKeys.map(() => []);
-    const maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
-    fullStatRows.forEach((r) => {
-      const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
-      tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
-    });
-    tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    let maxLogNorms = 4;
+    let tapBucketsBuilt = false;
+
+    function syncTapestryBuckets() {
+      if (tapBucketsBuilt || !fullStatRows.length) return;
+      tapBucketsBuilt = true;
+      maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
+      tapBuckets.forEach((b) => { b.length = 0; });
+      fullStatRows.forEach((r) => {
+        const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
+        tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
+      });
+      tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    }
 
     function drawTapestry() {
-      if (!tapCanvas) return;
+      if (!tapCanvas || !fullStatRows.length) return;
+      syncTapestryBuckets();
       const rect = tapCanvas.getBoundingClientRect();
       const cssW = Math.max(320, Math.round(rect.width || 1000));
       const cssH = 230;
@@ -2466,8 +2554,13 @@
     defSearch?.addEventListener("input", () => { defPage = 0; renderDefectExplorer(); });
     defDistinct?.addEventListener("change", () => { defPage = 0; renderDefectExplorer(); });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
-      if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; renderDefectExplorer(); }
-      document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
+      loadChunk("core").then(() => {
+        syncCoreIndices();
+        if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; }
+        renderDefectSummarySvg();
+        renderDefectExplorer();
+        document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
+      });
     };
 
     // =========================================================================
@@ -2774,11 +2867,14 @@
       renderCliffSection();
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
-      cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
-      if (cliffTab === "bkgg") bkggGross = 2008;
-      if (cliffTab === "erbstg") erbstgVal = 90000000;
-      renderCliffSection();
-      document.getElementById("cliffs")?.scrollIntoView({ behavior: "smooth" });
+      loadChunk("core").then(() => {
+        syncCoreIndices();
+        cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
+        if (cliffTab === "bkgg") bkggGross = 2008;
+        if (cliffTab === "erbstg") erbstgVal = 90000000;
+        renderCliffSection();
+        document.getElementById("cliffs")?.scrollIntoView({ behavior: "smooth" });
+      });
     };
 
     // =========================================================================
@@ -3289,7 +3385,10 @@
       }
       updateGgPlayBtn();
     }
-    if (ggMiles && F.grundgesetz_ring?.milestones) {
+    let ggMilesBuilt = false;
+    function ensureGgMiles() {
+      if (ggMilesBuilt || !ggMiles || !F.grundgesetz_ring?.milestones) return;
+      ggMilesBuilt = true;
       ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
       ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
         b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
@@ -3334,24 +3433,33 @@
     const jengaCallersLbl = document.getElementById("jengaCallersLbl");
     const jengaTopCallers = document.getElementById("jengaTopCallers");
 
-    const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
+    let paraLaws = [];
     const revAdj = {};
-    (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
-      if (!revAdj[tgt]) revAdj[tgt] = [];
-      revAdj[tgt].push(src);
-    });
-
-    let jengaMode = paraLaws.length ? "para" : "laws";
-    let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
+    let jengaMode = "para";
+    let jengaLawSlug = "bgb";
     let jengaParaPos = 0;
-    let jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
-    if (jengaSelIdx < 0) jengaSelIdx = 0;
+    let jengaSelIdx = 0;
+    let inDegRanked = [];
+    let jengaIndicesBuilt = false;
 
-    // Precompute descending in-degree index list for 54-stone macro statutory tower
-    const inDegRanked = fullStatRows
-      .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
-      .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
-      .map((x) => x.i);
+    function syncJengaIndices() {
+      if (jengaIndicesBuilt || !fullStatRows.length) return;
+      jengaIndicesBuilt = true;
+      paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
+      (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
+        if (!revAdj[tgt]) revAdj[tgt] = [];
+        revAdj[tgt].push(src);
+      });
+      jengaMode = paraLaws.length ? "para" : "laws";
+      jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
+      jengaParaPos = 0;
+      jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
+      if (jengaSelIdx < 0) jengaSelIdx = 0;
+      inDegRanked = fullStatRows
+        .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
+        .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
+        .map((x) => x.i);
+    }
 
     let jengaAnimT = 1.0;
     let jengaIsIntact = false;
@@ -4205,6 +4313,7 @@
     }
 
     function renderJengaActive(shouldAnimate = false) {
+      if (!fullStatRows.length) return;
       if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate);
       else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate);
     }
@@ -4250,8 +4359,13 @@
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
     jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
-      selectJengaStatute(slug, true);
-      document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" });
+      loadChunks(["core", "graph"]).then(() => {
+        syncCoreIndices();
+        syncGraphIndices();
+        jengaMode = "laws";
+        selectJengaStatute(slug, true);
+        (jengaCanvas?.closest(".figure-stage") || document.getElementById("corpus"))?.scrollIntoView({ behavior: "smooth" });
+      });
     };
 
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
@@ -4264,6 +4378,20 @@
         const panel = document.getElementById("corpPanel" + k.charAt(0).toUpperCase() + k.slice(1));
         if (panel) panel.hidden = k !== t;
       });
+      if (t === "read" || t === "dna") {
+        loadChunks(["core", "dna"]).then(() => {
+          syncCoreIndices();
+          renderReadabilityLollipop();
+          renderDnaStrips();
+        });
+      } else {
+        loadChunk("core").then(() => {
+          syncCoreIndices();
+          if (t === "defs") renderDefsPanel();
+          else if (t === "states") renderStatesPanel();
+          else if (t === "vocab") renderVocabPanel();
+        });
+      }
     }
     document.querySelectorAll("[data-corp-tab]").forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
 
@@ -4420,25 +4548,188 @@
     }
     document.getElementById("phraseSearchInput")?.addEventListener("input", renderVocabPanel);
 
+    window.NORMVM_HASH_HANDLERS.phrase = (term) => {
+      loadChunk("core").then(() => {
+        syncCoreIndices();
+        switchCorpTab("vocab");
+        const keys = Object.keys(F.phrase_index || {});
+        const match = keys.find((k) => k.toLowerCase() === String(term).toLowerCase()) || keys.find((k) => k.toLowerCase().includes(String(term).toLowerCase()));
+        if (match) selPhrase = match;
+        const inp = document.getElementById("phraseSearchInput");
+        if (inp) inp.value = match ? "" : String(term);
+        renderVocabPanel();
+        (document.getElementById("corpPanelVocab")?.closest(".figure-stage") || document.getElementById("corpus"))?.scrollIntoView({ behavior: "smooth" });
+      });
+    };
+    window.NORMVM_HASH_HANDLERS.def = (term) => {
+      loadChunk("core").then(() => {
+        syncCoreIndices();
+        switchCorpTab("defs");
+        const keys = Object.keys(F.legal_definitions || {});
+        const match = keys.find((k) => k.toLowerCase() === String(term).toLowerCase()) || keys.find((k) => k.toLowerCase().includes(String(term).toLowerCase()));
+        if (match) selDef = match;
+        renderDefsPanel();
+        (document.getElementById("corpPanelDefs")?.closest(".figure-stage") || document.getElementById("corpus"))?.scrollIntoView({ behavior: "smooth" });
+      });
+    };
+    window.NORMVM_HASH_HANDLERS.pr = (prId) => {
+      loadChunk("core").then(() => {
+        syncCoreIndices();
+        if (/erbstg/i.test(String(prId))) {
+          cliffTab = "erbstg";
+          erbstgVal = 90000000;
+          renderCliffSection();
+          document.getElementById("cliffs")?.scrollIntoView({ behavior: "smooth" });
+        } else {
+          renderDefectSummarySvg();
+          renderDefectExplorer();
+          document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    };
+    window.NORMVM_HASH_HANDLERS.progress = () => {
+      loadChunks(["atlas", "core", "graph"]).then(() => {
+        syncCoreIndices();
+        syncGraphIndices();
+        hydrateProgressAtlas();
+        hydrateLedgerAndTapestry();
+        document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" });
+      });
+    };
+    window.NORMVM_HASH_HANDLERS.inso = () => {
+      document.getElementById("dilemmas")?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const hydrated = {};
+    function hydrateProgressAtlas() {
+      if (hydrated.progressAtlas) return;
+      loadChunks(["atlas", "core"]).then(() => {
+        if (hydrated.progressAtlas) return;
+        hydrated.progressAtlas = true;
+        refreshSummaryCounters();
+        syncCoreIndices();
+        applyStaticTranslations();
+        renderProgressStackedSvg();
+        renderDualProgressCard();
+        renderProgressAtlas();
+        renderStartHereQueue();
+      });
+    }
+    function hydrateLeaderboard() {
+      if (hydrated.leaderboard) return;
+      loadChunk("leaderboard").then(() => {
+        if (hydrated.leaderboard) return;
+        hydrated.leaderboard = true;
+        renderLeaderboard();
+      });
+    }
+    function hydrateLedgerAndTapestry() {
+      if (hydrated.ledgerTapestry) return;
+      loadChunks(["core", "graph"]).then(() => {
+        if (hydrated.ledgerTapestry) return;
+        hydrated.ledgerTapestry = true;
+        syncCoreIndices();
+        syncGraphIndices();
+        renderProgressLedger();
+        drawTapestry();
+      });
+    }
+    function hydrateDefects() {
+      if (hydrated.defects) return;
+      loadChunk("core").then(() => {
+        if (hydrated.defects) return;
+        hydrated.defects = true;
+        syncCoreIndices();
+        renderDefectSummarySvg();
+        renderDefectExplorer();
+      });
+    }
+    function hydrateCliffs() {
+      if (hydrated.cliffs) return;
+      loadChunk("core").then(() => {
+        if (hydrated.cliffs) return;
+        hydrated.cliffs = true;
+        syncCoreIndices();
+        renderCliffSection();
+      });
+    }
+    function hydrateCorpusCore() {
+      if (hydrated.corpusCore) return;
+      loadChunk("core").then(() => {
+        if (hydrated.corpusCore) return;
+        hydrated.corpusCore = true;
+        syncCoreIndices();
+        ensureGgMiles();
+        renderEraChart();
+        renderGgRing();
+        renderDefsPanel();
+        renderStatesPanel();
+        renderVocabPanel();
+      });
+    }
+    function hydrateJenga() {
+      if (hydrated.jenga) return;
+      loadChunks(["core", "graph"]).then(() => {
+        if (hydrated.jenga) return;
+        hydrated.jenga = true;
+        syncCoreIndices();
+        syncGraphIndices();
+        renderJengaActive(false);
+      });
+    }
+    function hydrateDna() {
+      if (hydrated.dna) return;
+      loadChunks(["core", "dna"]).then(() => {
+        if (hydrated.dna) return;
+        hydrated.dna = true;
+        syncCoreIndices();
+        renderReadabilityLollipop();
+        renderDnaStrips();
+      });
+    }
+    function hydrateContrast() {
+      if (hydrated.contrast) return;
+      loadChunk("core").then(() => {
+        if (hydrated.contrast) return;
+        hydrated.contrast = true;
+        renderArchitecturalContrast();
+      });
+    }
+
     function renderAll() {
       applyStaticTranslations();
-      renderProgressStackedSvg();
-      renderProgressAtlas();
-      renderProgressLedger();
-      drawTapestry();
-      renderDefectSummarySvg();
-      renderDefectExplorer();
-      renderCliffSection();
       renderLab1();
       renderLab2();
-      renderEraChart();
-      renderGgRing();
-      renderJengaActive(false);
-      renderReadabilityLollipop();
-      renderDnaStrips();
-      renderDefsPanel();
-      renderStatesPanel();
-      renderVocabPanel();
+      if (hydrated.progressAtlas) {
+        renderProgressStackedSvg();
+        renderProgressAtlas();
+      }
+      if (hydrated.ledgerTapestry) {
+        renderProgressLedger();
+        drawTapestry();
+      }
+      if (hydrated.defects) {
+        renderDefectSummarySvg();
+        renderDefectExplorer();
+      }
+      if (hydrated.cliffs) {
+        renderCliffSection();
+      }
+      if (hydrated.corpusCore) {
+        ensureGgMiles();
+        renderEraChart();
+        renderGgRing();
+        renderDefsPanel();
+        renderStatesPanel();
+        renderVocabPanel();
+      }
+      if (hydrated.jenga) {
+        renderJengaActive(false);
+      }
+      if (hydrated.dna) {
+        renderReadabilityLollipop();
+        renderDnaStrips();
+      }
     }
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
@@ -4734,16 +5025,18 @@
 
     function renderV4Components() {
       bindHeroJoinCopy();
-      renderDualProgressCard();
-      renderStartHereQueue();
-      renderLeaderboard();
-      renderArchitecturalContrast();
+      if (hydrated.progressAtlas) {
+        renderDualProgressCard();
+        renderStartHereQueue();
+      }
+      if (hydrated.leaderboard) renderLeaderboard();
+      if (hydrated.contrast) renderArchitecturalContrast();
       initFigureLightboxes();
     }
     window.NORMVM_RENDER_V4 = renderV4Components;
     window.NORMVM_REDRAW_CHARTS = () => {
-      if (drawTapestryFn) drawTapestryFn();
-      if (drawJengaFn) drawJengaFn();
+      if (drawTapestryFn && hydrated.ledgerTapestry) drawTapestryFn();
+      if (drawJengaFn && hydrated.jenga) drawJengaFn();
     };
 
     const origRenderAll = renderAll;
@@ -4752,8 +5045,107 @@
       renderV4Components();
     };
 
+    // Wire IntersectionObserver (600px vertical prefetch margin) on below-the-fold stages
+    const stageHydrators = [
+      [document.querySelector("#progress .figure-stage"), hydrateProgressAtlas],
+      [document.getElementById("progressAtlasStage"), hydrateProgressAtlas],
+      [document.getElementById("leaderboardStage"), hydrateLeaderboard],
+      [document.getElementById("progressLedgerStage"), hydrateLedgerAndTapestry],
+      [document.getElementById("tapestryCanvas")?.closest(".figure-stage"), hydrateLedgerAndTapestry],
+      [document.getElementById("defects"), hydrateDefects],
+      [document.getElementById("cliffs"), hydrateCliffs],
+      [document.getElementById("corpus"), hydrateCorpusCore],
+      [document.getElementById("jengaCanvas")?.closest(".figure-stage"), hydrateJenga],
+      [document.getElementById("corpPanelRead")?.closest(".figure-stage"), hydrateDna],
+      [document.getElementById("contrastStage"), hydrateContrast],
+    ].filter(([el]) => !!el);
+
+    if ("IntersectionObserver" in window) {
+      const obsMap = new WeakMap();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const fn = obsMap.get(entry.target);
+          io.unobserve(entry.target);
+          if (fn) fn();
+        });
+      }, { rootMargin: "600px 0px" });
+      stageHydrators.forEach(([el, fn]) => {
+        obsMap.set(el, fn);
+        io.observe(el);
+      });
+    } else {
+      stageHydrators.forEach(([, fn]) => fn());
+    }
+
+    // Prefetch required chunks on nav / TOC link clicks
+    const anchorHydrators = {
+      "#progress": () => { hydrateProgressAtlas(); hydrateLedgerAndTapestry(); },
+      "#leaderboardStage": hydrateLeaderboard,
+      "#progressLedgerStage": hydrateLedgerAndTapestry,
+      "#defects": hydrateDefects,
+      "#cliffs": hydrateCliffs,
+      "#corpus": () => { hydrateCorpusCore(); hydrateJenga(); hydrateDna(); },
+      "#architecture": hydrateContrast,
+    };
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      const fn = anchorHydrators[a.getAttribute("href")];
+      if (fn) a.addEventListener("click", fn);
+    });
+
+    // Global "/" search shortcut loads forensics_graph.js and focuses the 6,153-statute search
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      e.preventDefault();
+      loadChunks(["core", "graph"]).then(() => {
+        syncCoreIndices();
+        syncGraphIndices();
+        hydrated.ledgerTapestry = true;
+        progTab = "all";
+        progPage = 0;
+        renderProgressLedger();
+        drawTapestry();
+        document.getElementById("progressLedgerStage")?.scrollIntoView({ behavior: "smooth" });
+        progSearch?.focus();
+      });
+    });
+
+    // Ensure graph chunk loads if user focuses search inputs directly
+    progSearch?.addEventListener("focus", hydrateLedgerAndTapestry);
+    jengaSearch?.addEventListener("focus", hydrateJenga);
+
+    // Lazy-load share_engine.js when share buttons are clicked or #key=val hash is present
+    function dispatchShareHash() {
+      if (!(window.location.hash || "").includes("=")) return;
+      if (window.NORMVM_SHARE?.applyCurrentHash) {
+        window.NORMVM_SHARE.applyCurrentHash();
+      } else {
+        loadChunk("share").then(() => window.NORMVM_SHARE?.applyCurrentHash?.());
+      }
+    }
+    document.addEventListener("click", (e) => {
+      if (window.NORMVM_SHARE) return;
+      const btn = e.target.closest("[data-share-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-share-action");
+      const ctx = btn.getAttribute("data-share-ctx") || "hero";
+      loadChunks(["share", "core"]).then(() => {
+        const sh = window.NORMVM_SHARE;
+        if (!sh) return;
+        if (action === "card") sh.openShareModal(ctx, "landscape");
+        else if (action === "story") sh.openShareModal(ctx, "story");
+        else if (action === "brief") sh.triggerBrief(ctx);
+      });
+    });
+    window.addEventListener("hashchange", dispatchShareHash);
+
     renderAll();
-    if (Share.applyCurrentHash) Share.applyCurrentHash();
-    window.addEventListener("resize", () => { if (drawTapestryFn) drawTapestryFn(); if (drawJengaFn) drawJengaFn(); });
+    dispatchShareHash();
+    window.addEventListener("resize", () => {
+      if (drawTapestryFn && hydrated.ledgerTapestry) drawTapestryFn();
+      if (drawJengaFn && hydrated.jenga) drawJengaFn();
+    });
   });
 })();
