@@ -881,9 +881,9 @@
         idx_4: "Normative Collisions & Burden of Proof in Court",
         idx_5: "Seven Decades of Statutes, Decrees & § Dependencies",
         idx_6: "Architectural Contrast, Methods & EUPL-1.2 Verification",
-        join_kicker: "DIRECT A CODING AGENT IN ONE LINE · EUPL-1.2 & CC-BY-4.0",
+        join_kicker: "Agent onboarding",
         join_copy_btn: "Copy Instruction",
-        join_lb_link: "Verified-Work Leaderboard ↓",
+        join_lb_link: "Leaderboard",
         lb_lbl: "CONTRIBUTOR LEDGER · VERIFIED WORK ONLY",
         lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
         lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.",
@@ -997,9 +997,9 @@
         idx_4: "Pflichtenkollisionen & Darlegungs- und Beweislast im Prozess",
         idx_5: "Sieben Jahrzehnte Bundesrecht, Zitationsnetz & Lesbarkeit",
         idx_6: "Architekturvergleich, Methodik & offene Prüfung (EUPL-1.2)",
-        join_kicker: "MITWIRKEN PER KI-AGENT · EUPL-1.2 & CC-BY-4.0",
+        join_kicker: "KI-Agent-Einstieg",
         join_copy_btn: "Zeile kopieren",
-        join_lb_link: "Rangliste verifizierter Arbeit ↓",
+        join_lb_link: "Rangliste",
         lb_lbl: "RANGLISTE · VERIFIZIERTE BEITRÄGE",
         lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
         lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.",
@@ -1434,6 +1434,8 @@
     let atlasSelectedBook = null;
     let atlasBountyFilter = "all";
     let atlasSelectedPrompt = null;
+    let atlasDrilldownOpen = false;
+    let startHereOpen = false;
 
     function formatBountyLabel(jurabk, sinneinheit) {
       const j = String(jurabk || "").trim();
@@ -1510,7 +1512,7 @@
           const badgeTxt = vCount > 0
             ? (isDe() ? `${vCount} geprüft` : `${vCount} verified`)
             : (isDe() ? "0 geprüft" : "0 verified");
-          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
+          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${atlasDrilldownOpen && idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
             <div class="domain-card-top">
               <span class="domain-card-title">${esc(isDe() ? d.de : d.en)}</span>
               <span class="verdict-pill ${badgeCls}">${esc(badgeTxt)}</span>
@@ -1528,12 +1530,24 @@
             atlasDomainIdx = Number(btn.getAttribute("data-domain-idx"));
             atlasSelectedBook = null;
             atlasSelectedPrompt = null;
+            atlasDrilldownOpen = true;
             renderProgressAtlas();
           });
         });
 
         const d = doms[atlasDomainIdx];
-        if (d) {
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Rechtsgebiet oben anklicken, um XML-Bücher, geprüfte Module und Agenten-Aufträge anzuzeigen." : "Select any domain card above to inspect statutory books, verified modules, and copyable agent prompts."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? `Details öffnen (${esc(d ? d.de : "")}) ▾` : `Inspect domain details (${esc(d ? d.en : "")}) ▾`}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else if (d) {
+          drillEl.className = "atlas-drilldown";
           const flags = d.flagship_statutes || [];
           const verList = d.verified_statutes || [];
           const dBounties = d.bounties || [];
@@ -1572,7 +1586,10 @@
           drillEl.innerHTML = `
             <div class="drill-head">
               <h4>${esc(isDe() ? d.de : d.en)} — ${fmtInt(d.statutes_total)} ${isDe() ? "Gesetze" : "statutes"} · ${fmtInt(d.proved_norms)} / ${fmtInt(d.formalizable_norms)} ${isDe() ? "formalisierbare Normen bewiesen" : "formalizable norms proved"}</h4>
-              <span class="mono mute" style="font-size:0.78rem">${fmtInt(d.active_norms)} ${isDe() ? "Normen gesamt" : "total norms"} · ${fmtInt(d.abstained_norms)} ${isDe() ? "Ermessen" : "discretion"}</span>
+              <div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="mono mute" style="font-size:0.78rem">${fmtInt(d.active_norms)} ${isDe() ? "Normen gesamt" : "total norms"} · ${fmtInt(d.abstained_norms)} ${isDe() ? "Ermessen" : "discretion"}</span>
+                <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Details ausblenden ▴" : "Hide details ▴"}</button>
+              </div>
             </div>
             <div class="drill-cols">
               <div>
@@ -1588,6 +1605,10 @@
               </div>
             </div>`;
 
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
           drillEl.querySelectorAll("[data-book-key]").forEach((row) => {
             row.addEventListener("click", () => {
               atlasSelectedBook = row.getAttribute("data-book-key");
@@ -1640,16 +1661,37 @@
                 title: fmtStateOpenTitle(stObj),
                 prompt: stObj.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
               };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
-          atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Bundesland oben anklicken, um den offenen Agenten-Auftrag anzuzeigen." : "Select any state card above to inspect its open coding-agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTES BUNDESLAND" : "SELECTED STATE TARGET"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
+            atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       } else if (atlasTab === "eu") {
         const inst = A.pyramid?.level_0_eu?.instruments || [];
         subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priority 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
@@ -1671,16 +1713,37 @@
             const obj = inst.find((z) => z.id === card.getAttribute("data-eu-id"));
             if (obj) {
               atlasSelectedPrompt = { title: `${obj.short_title} (${obj.citation})`, prompt: obj.agent_prompt_3line || fallbackAgentPrompt(obj.short_title, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || `${firstOpenEu.short_title} (${firstOpenEu.citation})`,
-          atlasSelectedPrompt?.prompt || firstOpenEu.agent_prompt_3line || fallbackAgentPrompt(firstOpenEu.short_title, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "EU-Rechtsakt oben anklicken, um den zugehörigen Agenten-Auftrag anzuzeigen." : "Select any EU act card above to inspect its coding-agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTER EU-RECHTSAKT" : "SELECTED EU INSTRUMENT"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || `${firstOpenEu.short_title} (${firstOpenEu.citation})`,
+            atlasSelectedPrompt?.prompt || firstOpenEu.agent_prompt_3line || fallbackAgentPrompt(firstOpenEu.short_title, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       } else {
         const allB = A.bounties?.items || [];
         const gfCount = allB.filter((b) => b.good_first_agent_task).length;
@@ -1719,16 +1782,37 @@
             const item = allB.find((x) => x.bounty_id === bb.getAttribute("data-select-bounty"));
             if (item) {
               atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, item.sinneinheit), prompt: item.agent_prompt_3line };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
-          atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Aufgabe oben wählen, um den kopierbaren Agenten-Auftrag einzublenden." : "Select any bounty card above to inspect its copyable agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTE PRÜFAUFGABE" : "SELECTED BOUNTY PROMPT"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
+            atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       }
     }
 
@@ -1736,6 +1820,7 @@
       b.addEventListener("click", () => {
         atlasTab = b.getAttribute("data-atlas-tab");
         atlasSelectedPrompt = null;
+        atlasDrilldownOpen = false;
         renderProgressAtlas();
       });
     });
@@ -1773,12 +1858,27 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Bewiesene Vorschriften</th><th>Tiefe</th><th class="num">Bewiesen / Formalisierbar</th><th>Abdeckung</th></tr>`
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
+        const VERIFIED_PAGE_SIZE = 10;
         const allVerRows = F.progress_ledger?.verified_statutes || [];
         const rows = allVerRows.filter((x) =>
           !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.proved_sections_list.toLowerCase().includes(q) || (x.scope_de || "").toLowerCase().includes(q) || (x.scope_en || "").toLowerCase().includes(q)
         );
-        if (progNote) progNote.textContent = isDe() ? `${rows.length} von ${allVerRows.length} Kerngesetzen` : `${rows.length} of ${allVerRows.length} verified statutes`;
-        progBody.innerHTML = rows.map((x) => {
+        const pages = Math.max(1, Math.ceil(rows.length / VERIFIED_PAGE_SIZE));
+        if (progPage >= pages) progPage = 0;
+        const startIdx = progPage * VERIFIED_PAGE_SIZE;
+        const slice = rows.slice(startIdx, startIdx + VERIFIED_PAGE_SIZE);
+        if (progNote) {
+          if (rows.length > VERIFIED_PAGE_SIZE) {
+            progNote.textContent = isDe()
+              ? `${startIdx + 1}–${startIdx + slice.length} von ${rows.length} Kerngesetzen`
+              : `${startIdx + 1}–${startIdx + slice.length} of ${rows.length} verified statutes`;
+          } else {
+            progNote.textContent = isDe()
+              ? `${rows.length} von ${allVerRows.length} Kerngesetzen`
+              : `${rows.length} of ${allVerRows.length} verified statutes`;
+          }
+        }
+        progBody.innerHTML = slice.map((x) => {
           const pct = x.formalizable_norms > 0 ? Math.min(100, Math.max(1, (100 * x.proved_sections_count / x.formalizable_norms))).toFixed(1) : "0.0";
           const lvlLbl = x.verification_level === "court_checked"
             ? (isDe() ? "Gerichtsfest (Rechtsprechung)" : "Precedent-checked")
@@ -1791,7 +1891,7 @@
             <td><span class="prog-track"><span class="prog-fill-ver" style="width:${pct}%"></span></span> <span class="mono mute" style="font-size:0.74rem">${fmtPct(pct, 1)}</span></td>
           </tr>`;
         }).join("") || `<tr><td colspan="5" class="mute">${isDe() ? "Keine Treffer." : "No matching verified statutes."}</td></tr>`;
-        if (progPager) progPager.innerHTML = "";
+        renderSimplePager(progPager, progPage, pages, (np) => { progPage = np; renderProgressLedger(); });
         progBody.querySelectorAll("[data-prog-ver]").forEach((tr) => {
           tr.addEventListener("click", () => {
             const x = verifiedBySlug[tr.getAttribute("data-prog-ver")];
@@ -1913,11 +2013,11 @@
       container.innerHTML = `
         <span>${isDe() ? "Seite" : "Page"} ${curPage + 1} / ${totalPages}</span>
         <div class="btn-group">
-          <button type="button" class="ed-btn" id="tmpPrevBtn" ${curPage === 0 ? "disabled" : ""}>← ${isDe() ? "Zurück" : "Prev"}</button>
-          <button type="button" class="ed-btn" id="tmpNextBtn" ${curPage + 1 >= totalPages ? "disabled" : ""}>${isDe() ? "Weiter" : "Next"} →</button>
+          <button type="button" class="ed-btn" data-pager="prev" ${curPage === 0 ? "disabled" : ""}>← ${isDe() ? "Zurück" : "Prev"}</button>
+          <button type="button" class="ed-btn" data-pager="next" ${curPage + 1 >= totalPages ? "disabled" : ""}>${isDe() ? "Weiter" : "Next"} →</button>
         </div>`;
-      container.querySelector("#tmpPrevBtn")?.addEventListener("click", () => { if (curPage > 0) onPage(curPage - 1); });
-      container.querySelector("#tmpNextBtn")?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
+      container.querySelector('[data-pager="prev"]')?.addEventListener("click", () => { if (curPage > 0) onPage(curPage - 1); });
+      container.querySelector('[data-pager="next"]')?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
     }
 
     document.querySelectorAll("[data-prog-tab]").forEach((b) => {
@@ -4536,32 +4636,46 @@
       });
       const top4 = ranked.slice(0, 4);
       wrap.innerHTML = `
-        <div class="start-here-head">
-          <strong class="serif" style="font-size:1.05rem">${isDe() ? "Direkt starten · Top-4 offene Aufgaben" : "Start Here · Top 4 Open Agent Tasks"}</strong>
-          <a class="mono mute" style="font-size:0.78rem" href="${isDe() ? "../queue.json" : "queue.json"}" target="_blank" rel="noopener noreferrer">${isDe() ? `Alle ${rawItems.length} Aufgaben (queue.json) →` : `All ${rawItems.length} Tasks (queue.json) →`}</a>
-        </div>
-        <div class="start-here-grid">
-          ${top4.map((b) => {
-            const bid = b.bounty_id;
-            const agentUrl = `https://khaliloukarl.github.io/normvm/b/${bid}/agent.txt`;
-            const promptLine = isDe() ? `Lies ${agentUrl} und führe die Schritte aus.` : `Read ${agentUrl} and follow it.`;
-            const relBrief = isDe() ? `../b/${bid}/agent.txt` : `b/${bid}/agent.txt`;
-            return `<div class="start-card">
-              <div>
-                <div class="start-card-meta">
-                  <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
-                  <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
-                </div>
-                <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
-                <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
-              </div>
-              <div class="start-card-meta" style="margin-top:6px">
-                <button type="button" class="ed-btn" data-start-copy="${esc(promptLine)}" style="padding:4px 9px;font-size:0.75rem">${isDe() ? "Auftrag kopieren" : "Copy Prompt"}</button>
-                <a href="${esc(relBrief)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">agent.txt ↗</a>
-              </div>
-            </div>`;
-          }).join("")}
-        </div>`;
+        <details class="start-here-details" id="startHereDetails"${startHereOpen ? " open" : ""}>
+          <summary class="start-here-summary">
+            <span class="start-here-summary-left">
+              <span class="start-here-chevron" aria-hidden="true">▸</span>
+              <strong class="serif" style="font-size:1.0rem">${isDe() ? "Direkt starten · Top-4 offene Aufgaben" : "Start Here · Top 4 Open Agent Tasks"}</strong>
+            </span>
+            <span class="mono mute" style="font-size:0.76rem">${isDe() ? `4 von ${rawItems.length} offen · aufklappen` : `4 of ${rawItems.length} open · expand`}</span>
+          </summary>
+          <div class="start-here-body">
+            <div class="start-here-head">
+              <span class="mute" style="font-size:0.82rem">${isDe() ? "Isolierte Einstiegs-Bounties mit festem XML-Hash und eigenem Cluster-Ordner." : "Isolated starter bounties pinned to XML hashes with dedicated cluster folders."}</span>
+              <a class="mono mute" style="font-size:0.78rem" href="${isDe() ? "../queue.json" : "queue.json"}" target="_blank" rel="noopener noreferrer">${isDe() ? `Alle ${rawItems.length} Aufgaben (queue.json) →` : `All ${rawItems.length} Tasks (queue.json) →`}</a>
+            </div>
+            <div class="start-here-grid">
+              ${top4.map((b) => {
+                const bid = b.bounty_id;
+                const agentUrl = `https://khaliloukarl.github.io/normvm/b/${bid}/agent.txt`;
+                const promptLine = isDe() ? `Lies ${agentUrl} und führe die Schritte aus.` : `Read ${agentUrl} and follow it.`;
+                const relBrief = isDe() ? `../b/${bid}/agent.txt` : `b/${bid}/agent.txt`;
+                return `<div class="start-card">
+                  <div>
+                    <div class="start-card-meta">
+                      <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
+                      <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
+                    </div>
+                    <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
+                    <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
+                  </div>
+                  <div class="start-card-meta" style="margin-top:6px">
+                    <button type="button" class="ed-btn" data-start-copy="${esc(promptLine)}" style="padding:4px 9px;font-size:0.75rem">${isDe() ? "Auftrag kopieren" : "Copy Prompt"}</button>
+                    <a href="${esc(relBrief)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">agent.txt ↗</a>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        </details>`;
+      wrap.querySelector("#startHereDetails")?.addEventListener("toggle", (ev) => {
+        startHereOpen = Boolean(ev.currentTarget.open);
+      });
       wrap.querySelectorAll("[data-start-copy]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const txt = btn.getAttribute("data-start-copy") || "";
@@ -4613,6 +4727,26 @@
       }
     }
 
+    function summarizeContrastLead(text) {
+      const raw = String(text || "").trim();
+      if (!raw) return "";
+      const colonIdx = raw.indexOf(": ");
+      const hadColon = colonIdx > 24;
+      let lead = hadColon ? raw.slice(0, colonIdx) : raw;
+      if (lead.length > 165) {
+        lead = lead.replace(/\s*\([^()]*\)/g, "").replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+      }
+      if (lead.length > 225) {
+        const cut = lead.lastIndexOf(" ", 220);
+        lead = lead.slice(0, cut > 80 ? cut : 220).replace(/[,;:\-–—]+$/, "").trim() + "…";
+      } else if (hadColon && lead.length < 95) {
+        lead += ":";
+      } else if (!/[.!?…:]$/.test(lead)) {
+        lead += ".";
+      }
+      return lead;
+    }
+
     function renderArchitecturalContrast() {
       const cAll = D?.contrast;
       const c = cAll ? (cAll[isDe() ? "de" : "en"] || cAll.en) : null;
@@ -4627,15 +4761,31 @@
       headEl.innerHTML = isDe()
         ? `<tr><th>Entwurfsachse</th><th>Satzweise Übersetzung &amp; reine Arithmetik</th><th>NormVM (Kontrolliertes bitemporales Modell)</th></tr>`
         : `<tr><th>Design Axis</th><th>Clause-by-Clause Translation &amp; Arithmetic-Only Pipelines</th><th>NormVM (Controlled Bitemporal Model)</th></tr>`;
-      bodyEl.innerHTML = (c.axes || []).map((ax) => `
+      bodyEl.innerHTML = (c.axes || []).map((ax) => {
+        const leadSummary = summarizeContrastLead(ax.normvm_approach);
+        const receipts = String(ax.verifiable_receipt || "")
+          .split(/\s*·\s*/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        const toggleLabel = isDe()
+          ? (receipts.length ? `Vollständige Details & ${receipts.length} Nachweise` : "Vollständige Details")
+          : (receipts.length ? `Full breakdown & ${receipts.length} receipts` : "Full breakdown");
+        return `
         <tr>
           <td class="contrast-axis-cell">${esc(ax.axis)}</td>
-          <td>${esc(ax.paradigm_text_calc)}</td>
-          <td>
-            <div>${esc(ax.normvm_approach)}</div>
-            ${ax.verifiable_receipt ? `<div class="receipt-pill">${esc(ax.verifiable_receipt)}</div>` : ""}
+          <td class="contrast-paradigm-cell">${esc(ax.paradigm_text_calc)}</td>
+          <td class="contrast-normvm-cell">
+            <div class="contrast-lead-text">${esc(leadSummary)}</div>
+            <details class="contrast-details">
+              <summary class="contrast-summary">${esc(toggleLabel)}</summary>
+              <div class="contrast-details-body">
+                <p class="contrast-full-prose">${esc(ax.normvm_approach)}</p>
+                ${receipts.length ? `<div class="receipt-pill-list">${receipts.map((r) => `<span class="receipt-pill">${esc(r)}</span>`).join("")}</div>` : ""}
+              </div>
+            </details>
           </td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
       if (credEl && c.credit_note) credEl.textContent = c.credit_note;
     }
 
