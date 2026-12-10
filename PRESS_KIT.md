@@ -75,4 +75,4 @@ bash scripts/verify_public.sh
 - **LinkedIn:** [https://www.linkedin.com/in/khalil-ounzarni/](https://www.linkedin.com/in/khalil-ounzarni/)
 - **Live Interactive Showcase:** [https://khaliloukarl.github.io/normvm/](https://khaliloukarl.github.io/normvm/)
 - **Repository:** [https://github.com/KhalilouKarl/normvm](https://github.com/KhalilouKarl/normvm)
-- **License:** Permissive Open Source — [`Apache-2.0`](LICENSE) · [`NOTICE`](NOTICE) (zero copyleft restrictions for government agencies, universities, courts, and enterprise adoption)
+- **License:** Open Source & Public-Sector Native — Code under [`EUPL-1.2`](LICENSE) · Datasets & Showcase under [`CC-BY-4.0`](LICENSE-DATA) · [`NOTICE`](NOTICE) · [`CITATION.cff`](CITATION.cff) (mandatory attribution + network/SaaS reciprocity for public agencies, courts, academia, and commercial use)

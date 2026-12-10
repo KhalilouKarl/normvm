@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use alloc::vec::Vec;
 
 pub const BPS_SCALE: i64 = 10_000;

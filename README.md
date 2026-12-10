@@ -2,7 +2,8 @@
 
 ### Executable Lean 4 Proofs, Whole-Corpus XML Diagnostics & Air-Gapped Evaluators
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2563eb.svg)](LICENSE)
+[![License: EUPL-1.2 (Code)](https://img.shields.io/badge/Code-EUPL--1.2-2563eb.svg)](LICENSE)
+[![License: CC-BY-4.0 (Data & Showcase)](https://img.shields.io/badge/Data_&_Showcase-CC--BY--4.0-0f766e.svg)](LICENSE-DATA)
 [![DCO Sign-Off](https://img.shields.io/badge/Contributions-DCO_1.1-15803d.svg)](CONTRIBUTING.md)
 [![Lean 4: v4.14.0 (0 sorry)](https://img.shields.io/badge/Lean_4-v4.14.0_(0_sorry)-4b32c3.svg)](lean/lean-toolchain)
 [![Rust: #![no_std] / WASM](https://img.shields.io/badge/Rust-%23!%5Bno__std%5D_%2F_WASM-d97706.svg)](crates/Cargo.toml)
@@ -11,7 +12,7 @@
 **NormVM** audits the structural cross-reference graph of all **`6,153` German federal statutes** (`102,333` active norms, `20,515,364` words) and provides machine-checked **Lean 4** proofs (`0 sorry`, `0 Float`, `0 native_decide`, `0 axiom`) paired with exact integer **`#![no_std]` Rust** / client-side **WebAssembly** (`connect-src 'none'`) across core tax, transfer, insolvency, corporate, regulatory, and state-holiday laws—while transparently listing every unformalized statute and explicitly abstaining on `28.87%` judicial balancing norms.
 
 - **Live Bilingual Showcase:** [**English Edition**](https://khaliloukarl.github.io/normvm/) · [**Deutsche Ausgabe**](https://khaliloukarl.github.io/normvm/de/) · [**About**](https://khaliloukarl.github.io/normvm/about.html)
-- **Permissive Open Source (Public-Sector & Enterprise Ready):** [`Apache-2.0`](LICENSE) + [`NOTICE`](NOTICE) (zero copyleft obligations for federal/state agencies on `openCode.de`, universities, courts, or commercial tooling; contributions use DCO `Signed-off-by:` only, no CLA).
+- **Dual Open Licensing (`EUPL-1.2` + `CC-BY-4.0`):** Software code ships under [`EUPL-1.2`](LICENSE) (mandatory attribution, SaaS/network reciprocity under Art. 1 & Art. 5, and `openCode.de` public-sector compatibility); empirical datasets, ledgers, fixtures, and showcase articles ship under [`CC-BY-4.0`](LICENSE-DATA) with citation metadata in [`CITATION.cff`](CITATION.cff) and attribution terms in [`NOTICE`](NOTICE) (contributions use DCO `Signed-off-by:` only, no CLA).
 
 > **Mandatory Non-Advice & Confidentiality Notice (`§ 2 RDG` · `§§ 2, 5 StBerG` · `§ 203 StGB`):**  
 > NormVM is an open-source formal verification and statutory research artifact (*Forschungsartefakt*). It provides **keine Rechts- oder Steuerberatung** (**no individualized legal or tax advice**). Its outputs, proofs, cure masks, and interactive calculators do **not** constitute legal services (*Rechtsdienstleistung* under `§ 2 RDG`), tax counseling (*Hilfeleistung in Steuersachen* under `§§ 2, 5 StBerG`), or privileged professional counsel (`§ 203 StGB`), and do not replace qualified *Rechtsanwälte*, *Notare*, *Steuerberater*, or *Insolvenzverwalter*.
@@ -63,10 +64,10 @@ Quantitative metrics are tracked in [`data/normgraph_de_corpus_pin.json`](data/n
 
 | Path | Purpose | License |
 | :--- | :--- | :--- |
-| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `Apache-2.0` |
-| [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models, `NormIR`, & witness suites | `Apache-2.0` |
-| [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `Apache-2.0` |
-| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts, manifest schemas, seeded clusters, opposing seats, and SSH review gates | `Apache-2.0` |
-| [`bounties/`](bounties/) & [`registers/`](registers/) | Topological open bounty queue (`25` packs) and contested doctrinal fork register (`forks.json`) | `Apache-2.0` |
-| [`fixtures/`](fixtures/) & [`schemas/`](schemas/) | Golden deterministic verification fixtures and MCP/PCC JSON schemas | `Apache-2.0` |
-| [`data/`](data/) & [`scripts/`](scripts/) | Pinned XML slices (`§ 5 UrhG`), corpus pin, and public verification runners (`verify_public.sh`, `srcrefs.py`, `lint_rdg_stberg.py`) | `Apache-2.0` / `§ 5 UrhG` |
+| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `CC-BY-4.0` / `EUPL-1.2` |
+| [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models, `NormIR`, & witness suites | `EUPL-1.2` |
+| [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `EUPL-1.2` |
+| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts, manifest schemas, seeded clusters, opposing seats, and SSH review gates | `EUPL-1.2` |
+| [`bounties/`](bounties/) & [`registers/`](registers/) | Topological open bounty queue (`25` packs) and contested doctrinal fork register (`forks.json`) | `CC-BY-4.0` |
+| [`fixtures/`](fixtures/) & [`schemas/`](schemas/) | Golden deterministic verification fixtures and MCP/PCC JSON schemas | `CC-BY-4.0` / `EUPL-1.2` |
+| [`data/`](data/) & [`scripts/`](scripts/) | Pinned XML slices (`§ 5 UrhG`), corpus pin, and public verification runners (`verify_public.sh`, `srcrefs.py`, `lint_rdg_stberg.py`) | `EUPL-1.2` / `§ 5 UrhG` |

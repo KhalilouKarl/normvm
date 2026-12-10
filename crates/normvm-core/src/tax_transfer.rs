@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 pub const ESTG_32A_GRUNDFREIBETRAG_EUR: i64 = 12_348;
 pub const ESTG_32A_Z2_MAX_EUR: i64 = 17_799;
 pub const ESTG_32A_Z3_MAX_EUR: i64 = 69_878;

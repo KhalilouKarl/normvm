@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::waterfall_de::{
     eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
     GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,

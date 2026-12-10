@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 #![no_std]
 extern crate alloc;
 
@@ -17,6 +20,10 @@ pub mod norm_ir;
 pub mod norm_ir_generated;
 pub mod starug_cramdown;
 pub mod inso_doctrine_2026;
+pub mod cluster4_capital;
+pub mod cluster5_proc;
+pub mod provenance;
+pub mod statutes;
 
 pub const COST_ENTKOPPLUNG_PREVENTIVE_CENTS: i64 = 50_000;
 pub const COST_NOTGF_29BGB_CENTS: i64 = 250_000;

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
 use normvm_core::erbstg_2026::{
     eval_erbstg_2026, eval_verbund_13b9, scan_erbstg_cliff_2026, ErbStGCliffEvent, ErbStGInput,
