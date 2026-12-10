@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::deadlines_bgb::{add_days, bgb_193_shift, days_from_civil, days_in_month, DateYMD};
 use crate::deontic::{
-    eval_deontic_action, eval_deontic_query, BurdenBearer, DeonticQueryInput, EpistemicMode,
-    Modality, NormRule, RuleLayer, RuleOutcome,
+    eval_static_deontic_action, eval_static_outcomes_ctx, BurdenBearer, EpistemicMode, EvalContext,
+    Modality, RuleLayer, RuleOutcome, StaticNormRule,
 };
-use crate::horty::{eval_horty_query, HortyQueryInput, PrecedentCase};
+use crate::horty::{eval_horty_slice, PrecedentCase};
 
 pub const SANINSFOG_EFFECTIVE_YMD: i64 = 20_210_101;
 pub const INSO_15A_ILLIQUIDITY_DAYS: i64 = 21;
@@ -183,6 +182,17 @@ const fn burden_ok(ep: i64, mode: i64) -> bool {
     }
 }
 
+#[inline]
+const fn saturating_i128_to_i64(v: i128) -> i64 {
+    if v > i64::MAX as i128 {
+        i64::MAX
+    } else if v < i64::MIN as i128 {
+        i64::MIN
+    } else {
+        v as i64
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 struct NormalizedState {
     due: i64,
@@ -327,11 +337,13 @@ fn normalize_state(input: &DirectorInsolvencyInput) -> NormalizedState {
     let insolvency_occurred = illiquid_17 || over_indebted_19;
 
     let hgb_268_3_uncovered_deficit = equity_cents < 0;
-    let gmbhg_49_3_half_capital_loss = (equity_cents as i128) * 2 < (share_cap as i128);
-    let stammkapital_margin_cents =
-        ((equity_cents as i128) - (up_pay as i128) - (share_cap as i128)) as i64;
-    let half_capital_margin_cents = ((equity_cents as i128) * 2 - (share_cap as i128)) as i64;
-    let gmbhg_30_stammkapital_breach = up_pay > 0 && stammkapital_margin_cents < 0;
+    let stammkapital_margin_i128 =
+        (equity_cents as i128) - (up_pay as i128) - (share_cap as i128);
+    let half_capital_margin_i128 = (equity_cents as i128) * 2 - (share_cap as i128);
+    let gmbhg_49_3_half_capital_loss = half_capital_margin_i128 < 0;
+    let stammkapital_margin_cents = saturating_i128_to_i64(stammkapital_margin_i128);
+    let half_capital_margin_cents = saturating_i128_to_i64(half_capital_margin_i128);
+    let gmbhg_30_stammkapital_breach = up_pay > 0 && stammkapital_margin_i128 < 0;
 
     let base_limit_days = if !insolvency_occurred {
         0
@@ -509,7 +521,67 @@ fn eval_32_corners(input: &DirectorInsolvencyInput, st: &NormalizedState) -> Cor
     }
 }
 
-fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) -> Vec<NormRule> {
+const HORTY_CASES_ILLIQUIDITY: [PrecedentCase; 3] = [
+    PrecedentCase {
+        case_id: 101,
+        pro_mask: 3,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 102,
+        pro_mask: 0,
+        con_mask: 3,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 103,
+        pro_mask: 0,
+        con_mask: 5,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_SORGFALT: [PrecedentCase; 3] = [
+    PrecedentCase {
+        case_id: 201,
+        pro_mask: 11,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 202,
+        pro_mask: 11,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 203,
+        pro_mask: 0,
+        con_mask: 5,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_CRIMINAL: [PrecedentCase; 2] = [
+    PrecedentCase {
+        case_id: 301,
+        pro_mask: 0,
+        con_mask: 7,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 302,
+        pro_mask: 10,
+        con_mask: 1,
+        verdict: 0,
+    },
+];
+
+fn build_deontic_rules(
+    input: &DirectorInsolvencyInput,
+    st: &NormalizedState,
+) -> [StaticNormRule; 12] {
     let admin_cons = input.petition_filed && input.provisional_admin_consent;
     let sorg_premise = if !(st.insolvency_occurred
         && st.sv_due > 0
@@ -527,12 +599,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         0
     };
 
-    let r1 = NormRule {
+    let r1 = StaticNormRule {
         rule_id: 1,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: sv_active_premise,
         premise_env_id: -1,
@@ -543,12 +615,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         valid_to_ymd: 99_991_231,
     };
 
-    let r2 = NormRule {
+    let r2 = StaticNormRule {
         rule_id: 2,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: sv_active_premise,
         premise_env_id: -1,
@@ -566,12 +638,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         (3, -1)
     };
-    let r3 = NormRule {
+    let r3 = StaticNormRule {
         rule_id: 3,
         modality: Modality::Obligated.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r3_pk,
         premise_env_id: r3_env,
@@ -587,12 +659,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         0
     };
-    let r4 = NormRule {
+    let r4 = StaticNormRule {
         rule_id: 4,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
-        defeats: if r4_pk == 0 { Vec::new() } else { vec![3] },
+        defeats: if r4_pk == 0 { &[] } else { &[3] },
         is_contested_bridge: false,
         premise_kind: r4_pk,
         premise_env_id: 11,
@@ -608,15 +680,15 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         0
     };
-    let r5 = NormRule {
+    let r5 = StaticNormRule {
         rule_id: 5,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
         defeats: if r5_pk == 0 || st.pre_saninsfog_regime {
-            Vec::new()
+            &[]
         } else {
-            vec![1, 7]
+            &[1, 7]
         },
         is_contested_bridge: false,
         premise_kind: r5_pk,
@@ -628,15 +700,15 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         valid_to_ymd: 99_991_231,
     };
 
-    let r6 = NormRule {
+    let r6 = StaticNormRule {
         rule_id: 6,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
         defeats: if sorg_premise == 0 || st.pre_saninsfog_regime || !input.enable_layer_b {
-            Vec::new()
+            &[]
         } else {
-            vec![1]
+            &[1]
         },
         is_contested_bridge: sorg_premise == 3,
         premise_kind: sorg_premise,
@@ -657,15 +729,15 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         0
     };
-    let r7 = NormRule {
+    let r7 = StaticNormRule {
         rule_id: 7,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
         defeats: if r7_pk == 0 || st.pre_saninsfog_regime {
-            Vec::new()
+            &[]
         } else {
-            vec![6]
+            &[6]
         },
         is_contested_bridge: false,
         premise_kind: r7_pk,
@@ -686,15 +758,15 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         0
     };
-    let r8 = NormRule {
+    let r8 = StaticNormRule {
         rule_id: 8,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PAY_SV,
         priority_rank: 2500,
         defeats: if r8_pk == 0 || !st.pre_saninsfog_regime || !input.enable_layer_b {
-            Vec::new()
+            &[]
         } else {
-            vec![2]
+            &[2]
         },
         is_contested_bridge: false,
         premise_kind: r8_pk,
@@ -706,12 +778,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         valid_to_ymd: 20_201_231,
     };
 
-    let r9 = NormRule {
+    let r9 = StaticNormRule {
         rule_id: 9,
         modality: Modality::Liability.to_i64(),
         target_action: ACT_PAY_TAX,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.insolvency_occurred && st.tax_due > 0 {
             3
@@ -732,15 +804,15 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         && (((st.days_elapsed <= st.base_limit_days)
             && (input.petition_filed || input.restructuring_measures_viable))
             || (input.petition_filed && input.provisional_admin_appointed));
-    let r10 = NormRule {
+    let r10 = StaticNormRule {
         rule_id: 10,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PAY_TAX,
         priority_rank: 2500,
         defeats: if !r10_ok || st.pre_saninsfog_regime {
-            Vec::new()
+            &[]
         } else {
-            vec![9]
+            &[9]
         },
         is_contested_bridge: false,
         premise_kind: if r10_ok { 3 } else { 0 },
@@ -760,12 +832,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
     } else {
         0
     };
-    let r11 = NormRule {
+    let r11 = StaticNormRule {
         rule_id: 11,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_UPSTREAM,
         priority_rank: 2500,
-        defeats: if r11_pk == 0 { Vec::new() } else { vec![12] },
+        defeats: if r11_pk == 0 { &[] } else { &[12] },
         is_contested_bridge: false,
         premise_kind: r11_pk,
         premise_env_id: 12,
@@ -776,12 +848,12 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         valid_to_ymd: 99_991_231,
     };
 
-    let r12 = NormRule {
+    let r12 = StaticNormRule {
         rule_id: 12,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_UPSTREAM,
         priority_rank: 500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if input.charter_authorizes_upstream {
             3
@@ -796,7 +868,7 @@ fn build_deontic_rules(input: &DirectorInsolvencyInput, st: &NormalizedState) ->
         valid_to_ymd: 99_991_231,
     };
 
-    vec![r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12]
+    [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12]
 }
 
 #[inline]
@@ -808,44 +880,23 @@ const fn bit(cond: bool, shift: u32) -> i64 {
     }
 }
 
-#[inline]
-const fn rule_outcome_from_i64(v: i64) -> RuleOutcome {
-    match v {
-        1 => RuleOutcome::Defeated,
-        2 => RuleOutcome::ContestedSurvival,
-        3 => RuleOutcome::Undefeated,
-        _ => RuleOutcome::NotTriggered,
-    }
-}
-
 pub fn eval_director_insolvency_2026(input: DirectorInsolvencyInput) -> DirectorInsolvencyOutput {
     let st = normalize_state(&input);
     let corners = eval_32_corners(&input, &st);
 
-    let ep_mode_enum = EpistemicMode::from_i64(st.ep_mode);
-    let deontic_in = DeonticQueryInput {
-        rules: build_deontic_rules(&input, &st),
-        do_action: ACT_PAY_SV,
-        omit_action: ACT_FILE_15A,
-        // rule_outcomes and do_status do not depend on contested_dim_k; eval_32_corners computes the 32 corners without heap clones.
-        contested_dim_k: 0,
-        epistemic_mode: ep_mode_enum,
+    let ctx = EvalContext {
+        mode: EpistemicMode::from_i64(st.ep_mode),
         as_of_ymd: st.as_of,
         enable_layer_b: input.enable_layer_b,
         enable_layer_c: input.enable_layer_c,
     };
-    let deontic_out = eval_deontic_query(&deontic_in);
-    let mut base_outcomes = [RuleOutcome::NotTriggered; 12];
-    let mut i = 0usize;
-    while i < 12 && i < deontic_out.rule_outcomes.len() {
-        base_outcomes[i] = rule_outcome_from_i64(deontic_out.rule_outcomes[i]);
-        i += 1;
-    }
-    let tax_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_PAY_TAX);
-    let up_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_UPSTREAM);
+    let rules = build_deontic_rules(&input, &st);
+    let base_outcomes = eval_static_outcomes_ctx(ctx, &rules);
+    let sv_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_PAY_SV);
+    let tax_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_PAY_TAX);
+    let up_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_UPSTREAM);
 
-    let charter_clause_defeated_by_statute =
-        deontic_out.rule_outcomes[11] == RuleOutcome::Defeated.to_i64();
+    let charter_clause_defeated_by_statute = base_outcomes[11] == RuleOutcome::Defeated;
 
     // Horty Space 1: Illiquidity (§ 17 InsO)
     let h1_pro = bit(st.due > 0 && !st.gap_ge_10pct, 0)
@@ -856,30 +907,7 @@ pub fn eval_director_insolvency_2026(input: DirectorInsolvencyInput) -> Director
         | bit(st.liq_days > INSO_15A_ILLIQUIDITY_DAYS, 1)
         | bit(st.due > 0 && st.liq == 0, 2)
         | bit(st.eff_defer_ep == 0, 3);
-    let h1_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 101,
-                pro_mask: 3,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 102,
-                pro_mask: 0,
-                con_mask: 3,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 103,
-                pro_mask: 0,
-                con_mask: 5,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h1_pro,
-        query_con_mask: h1_con,
-    });
+    let h1_out = eval_horty_slice(&HORTY_CASES_ILLIQUIDITY, h1_pro, h1_con);
 
     // Horty Space 2: Sorgfalt (§ 15b(2) InsO)
     let h2_pro = bit(
@@ -900,30 +928,7 @@ pub fn eval_director_insolvency_2026(input: DirectorInsolvencyInput) -> Director
             st.eff_sorgfalt_ep != 3 && !(input.petition_filed && input.provisional_admin_consent),
             2,
         );
-    let h2_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 201,
-                pro_mask: 11,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 202,
-                pro_mask: 11,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 203,
-                pro_mask: 0,
-                con_mask: 5,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h2_pro,
-        query_con_mask: h2_con,
-    });
+    let h2_out = eval_horty_slice(&HORTY_CASES_SORGFALT, h2_pro, h2_con);
 
     // Horty Space 3: Criminal (§ 266a StGB)
     let h3_pro = bit(st.sv_due == 0, 0)
@@ -937,24 +942,7 @@ pub fn eval_director_insolvency_2026(input: DirectorInsolvencyInput) -> Director
             st.insolvency_occurred && st.days_elapsed > st.base_limit_days && !input.petition_filed,
             3,
         );
-    let h3_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 301,
-                pro_mask: 0,
-                con_mask: 7,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 302,
-                pro_mask: 10,
-                con_mask: 1,
-                verdict: 0,
-            },
-        ],
-        query_pro_mask: h3_pro,
-        query_con_mask: h3_con,
-    });
+    let h3_out = eval_horty_slice(&HORTY_CASES_CRIMINAL, h3_pro, h3_con);
 
     let missing_evidence_mask = bit(
         st.insolvency_occurred && !input.petition_filed && input.sorgfalt_epistemic == 1,
@@ -1002,8 +990,8 @@ pub fn eval_director_insolvency_2026(input: DirectorInsolvencyInput) -> Director
         universally_safe_all_32_corners: corners.safe_corners_sv_count == TOTAL_CORNERS,
         sv_double_bind_strict: corners.double_bind_corners_count == TOTAL_CORNERS,
         sv_double_bind_possible: corners.double_bind_corners_count > 0,
-        deontic_sv_strict_double_bind: deontic_out.do_status.normative_deadlock_strict,
-        deontic_sv_possible_double_bind: deontic_out.do_status.normative_deadlock_possible,
+        deontic_sv_strict_double_bind: sv_st.normative_deadlock_strict,
+        deontic_sv_possible_double_bind: sv_st.normative_deadlock_possible,
         deontic_tax_shielded_strict: tax_st.strict_permitted && !tax_st.strict_liability,
         deontic_upstream_forbidden_strict: up_st.strict_forbidden,
         horty_illiquidity_cls: h1_out.classification,
@@ -1162,14 +1150,25 @@ pub fn scan_cluster1_phase_grid(req: PhaseGridRequest) -> PhaseGridResult {
     let mut possible_double_bind_cells = 0i64;
 
     for &day in &day_values {
+        let mut cached: [Option<DirectorInsolvencyOutput>; 2] = [None; 2];
         for &gap_bps in &bps_values {
-            let mut cell_in = req.base_input;
-            cell_in.due_obligations_cents = base_due;
-            cell_in.liquid_assets_3w_cents =
-                (((base_due as i128) * ((10_000 - gap_bps) as i128)) / 10_000) as i64;
-            cell_in.days_since_insolvency = day;
+            let liq = (((base_due as i128) * ((10_000 - gap_bps) as i128)) / 10_000) as i64;
+            let gap_cents = ((base_due as i128) - (liq as i128)).max(0) as i64;
+            let gap_ge_10pct = (gap_cents as i128) * 10 >= (base_due as i128);
+            let slot = gap_ge_10pct as usize;
 
-            let out = eval_director_insolvency_2026(cell_in);
+            let out = match cached[slot] {
+                Some(out) => out,
+                None => {
+                    let mut cell_in = req.base_input;
+                    cell_in.due_obligations_cents = base_due;
+                    cell_in.liquid_assets_3w_cents = liq;
+                    cell_in.days_since_insolvency = day;
+                    let evaluated = eval_director_insolvency_2026(cell_in);
+                    cached[slot] = Some(evaluated);
+                    evaluated
+                }
+            };
             if out.universally_safe_all_32_corners {
                 universally_safe_cells += 1;
             }
@@ -2012,5 +2011,235 @@ mod tests {
             elapsed_us < 50,
             "expected <50 us avg per eval, got {elapsed_us} us"
         );
+    }
+
+    fn naive_scan_cluster1_phase_grid(req: PhaseGridRequest) -> PhaseGridResult {
+        let max_day = req.max_day.clamp(1, 60);
+        let day_step = req.day_step.clamp(1, 10);
+        let max_gap_bps = req.max_gap_bps.clamp(100, 10_000);
+        let bps_step = req.bps_step.clamp(25, 1_000);
+
+        let mut day_values = Vec::new();
+        let mut d = 0i64;
+        while d <= max_day {
+            day_values.push(d);
+            d += day_step;
+        }
+
+        let mut bps_values = Vec::new();
+        let mut g = 0i64;
+        while g <= max_gap_bps {
+            bps_values.push(g);
+            g += bps_step;
+        }
+
+        let base_due = if req.base_input.due_obligations_cents > 0 {
+            req.base_input.due_obligations_cents
+        } else {
+            10_000_000
+        };
+
+        let mut cells = Vec::with_capacity(day_values.len() * bps_values.len());
+        let mut universally_safe_cells = 0i64;
+        let mut strict_double_bind_cells = 0i64;
+        let mut possible_double_bind_cells = 0i64;
+
+        for &day in &day_values {
+            for &gap_bps in &bps_values {
+                let mut cell_in = req.base_input;
+                cell_in.due_obligations_cents = base_due;
+                cell_in.liquid_assets_3w_cents =
+                    (((base_due as i128) * ((10_000 - gap_bps) as i128)) / 10_000) as i64;
+                cell_in.days_since_insolvency = day;
+
+                let out = eval_director_insolvency_2026(cell_in);
+                if out.universally_safe_all_32_corners {
+                    universally_safe_cells += 1;
+                }
+                if out.sv_double_bind_strict {
+                    strict_double_bind_cells += 1;
+                }
+                if out.sv_double_bind_possible {
+                    possible_double_bind_cells += 1;
+                }
+                cells.push(PhaseGridCell {
+                    days_since_insolvency: day,
+                    gap_bps,
+                    illiquid_17: out.illiquid_17,
+                    insolvency_occurred: out.insolvency_occurred,
+                    safe_corners_sv_count: out.safe_corners_sv_count,
+                    double_bind_corners_count: out.double_bind_corners_count,
+                    tax_shield_corners_count: out.tax_shield_corners_count,
+                    upstream_liable_corners_count: out.upstream_liable_corners_count,
+                    universally_safe_all_32_corners: out.universally_safe_all_32_corners,
+                    sv_double_bind_strict: out.sv_double_bind_strict,
+                    sv_double_bind_possible: out.sv_double_bind_possible,
+                    deontic_sv_strict_double_bind: out.deontic_sv_strict_double_bind,
+                    deontic_sv_possible_double_bind: out.deontic_sv_possible_double_bind,
+                    horty_sorgfalt_cls: out.horty_sorgfalt_cls,
+                });
+            }
+        }
+
+        let base_out = eval_director_insolvency_2026(req.base_input);
+        let cliff_deadline_days = if base_out.base_limit_days > 0 {
+            base_out.base_limit_days
+        } else {
+            INSO_15A_ILLIQUIDITY_DAYS
+        };
+
+        PhaseGridResult {
+            total_cells: cells.len() as i64,
+            day_values,
+            bps_values,
+            cells,
+            universally_safe_cells,
+            strict_double_bind_cells,
+            possible_double_bind_cells,
+            cliff_10pct_bps: 1_000,
+            cliff_deadline_days,
+        }
+    }
+
+    #[test]
+    fn test_phase_grid_dedup_exact_parity_and_truncation_boundaries() {
+        let cases = [
+            // Standard fixture
+            PhaseGridRequest {
+                base_input: base_c1_01(),
+                max_day: 60,
+                day_step: 1,
+                max_gap_bps: 10_000,
+                bps_step: 25,
+            },
+            // Small due_obligations_cents where integer truncation triggers gap_ge_10pct below gap_bps=1000
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 1,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 3,
+                max_gap_bps: 2_000,
+                bps_step: 25,
+            },
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 7,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 3,
+                max_gap_bps: 2_000,
+                bps_step: 25,
+            },
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 9,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 3,
+                max_gap_bps: 2_000,
+                bps_step: 25,
+            },
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 11,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 3,
+                max_gap_bps: 2_000,
+                bps_step: 25,
+            },
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 99,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 3,
+                max_gap_bps: 2_000,
+                bps_step: 25,
+            },
+            // Single-side threshold (never crosses 10%)
+            PhaseGridRequest {
+                base_input: base_c1_01(),
+                max_day: 30,
+                day_step: 5,
+                max_gap_bps: 900,
+                bps_step: 100,
+            },
+            // Zero due_obligations_cents fallback
+            PhaseGridRequest {
+                base_input: DirectorInsolvencyInput {
+                    due_obligations_cents: 0,
+                    ..base_c1_01()
+                },
+                max_day: 30,
+                day_step: 5,
+                max_gap_bps: 2_000,
+                bps_step: 100,
+            },
+        ];
+
+        for (idx, req) in cases.iter().enumerate() {
+            let opt = scan_cluster1_phase_grid(*req);
+            let naive = naive_scan_cluster1_phase_grid(*req);
+            assert_eq!(opt, naive, "cluster1 phase grid mismatch on case {idx}");
+        }
+    }
+
+    #[test]
+    fn test_stammkapital_and_half_capital_margin_saturate_without_wraparound() {
+        // Extreme negative equity + large upstream payment: previously wrapped positive in i64
+        // and flipped gmbhg_30_stammkapital_breach to false.
+        let extreme_inp = DirectorInsolvencyInput {
+            due_obligations_cents: 10_000_000,
+            liquid_assets_3w_cents: 10_000_000,
+            liquidity_gap_duration_days: 0,
+            assets_cents: 50_000_000,
+            liabilities_cents: 40_000_000,
+            subordinated_loans_19_2_cents: 0,
+            fortfuehrungsprognose_positive: true,
+            share_capital_cents: 2_500_000,
+            equity_cents: -5_000_000_000_000_000_000,
+            upstream_payment_cents: 5_000_000_000_000_000_000,
+            upstream_adequate_consideration: false,
+            charter_authorizes_upstream: false,
+            days_since_insolvency: 0,
+            sv_contribution_due_cents: 0,
+            tax_claim_due_cents: 0,
+            ..base_c1_01()
+        };
+        let out = eval_director_insolvency_2026(extreme_inp);
+        assert!(out.hgb_268_3_uncovered_deficit);
+        assert!(out.gmbhg_49_3_half_capital_loss);
+        assert!(out.gmbhg_30_stammkapital_breach);
+        assert_eq!(out.stammkapital_margin_cents, i64::MIN);
+        assert_eq!(out.half_capital_margin_cents, i64::MIN);
+        assert!(out.upstream_liable_corners_count > 0);
+
+        // Edge case: equity_cents = i64::MIN with upstream_payment_cents = i64::MAX.
+        let min_max_out = eval_director_insolvency_2026(DirectorInsolvencyInput {
+            equity_cents: i64::MIN,
+            upstream_payment_cents: i64::MAX,
+            ..extreme_inp
+        });
+        assert!(min_max_out.gmbhg_30_stammkapital_breach);
+        assert!(min_max_out.gmbhg_49_3_half_capital_loss);
+        assert_eq!(min_max_out.stammkapital_margin_cents, i64::MIN);
+        assert_eq!(min_max_out.half_capital_margin_cents, i64::MIN);
+
+        // Positive saturation edge case for half_capital_margin_cents.
+        let pos_out = eval_director_insolvency_2026(DirectorInsolvencyInput {
+            equity_cents: i64::MAX,
+            upstream_payment_cents: 0,
+            ..extreme_inp
+        });
+        assert!(!pos_out.gmbhg_30_stammkapital_breach);
+        assert!(!pos_out.gmbhg_49_3_half_capital_loss);
+        assert_eq!(pos_out.half_capital_margin_cents, i64::MAX);
     }
 }
