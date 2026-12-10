@@ -121,15 +121,19 @@ fn any_liable(cases: &[PrecedentCase], pro: u64, con: u64) -> bool {
     })
 }
 
-pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
-    let pro = norm_u64(input.query_pro_mask);
-    let con = norm_u64(input.query_con_mask);
+pub fn eval_horty_slice(
+    cases: &[PrecedentCase],
+    query_pro_mask: i64,
+    query_con_mask: i64,
+) -> HortyQueryOutput {
+    let pro = norm_u64(query_pro_mask);
+    let con = norm_u64(query_con_mask);
 
     let mut safe_cnt: i64 = 0;
     let mut liable_cnt: i64 = 0;
     let mut best_supporting_safe_id: Option<u64> = None;
 
-    for c in &input.cases {
+    for c in cases {
         let c_id = norm_u64(c.case_id);
         let c_pro = norm_u64(c.pro_mask);
         let c_con = norm_u64(c.con_mask);
@@ -172,7 +176,7 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
     }
 
     let mut best: Option<(u64, u64, u64, u64)> = None;
-    for c in &input.cases {
+    for c in cases {
         if PrecedentVerdict::from_i64(c.verdict) != PrecedentVerdict::Safe {
             continue;
         }
@@ -185,7 +189,7 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
         let new_pro = pro | add_pro;
         let new_con = con - rem_con;
 
-        if any_liable(&input.cases, new_pro, new_con) {
+        if any_liable(cases, new_pro, new_con) {
             continue;
         }
 
@@ -221,6 +225,10 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
             delta_cost: 0,
         },
     }
+}
+
+pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
+    eval_horty_slice(&input.cases, input.query_pro_mask, input.query_con_mask)
 }
 
 #[cfg(test)]
