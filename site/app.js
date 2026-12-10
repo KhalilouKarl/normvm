@@ -1447,7 +1447,19 @@
       return s ? `${j} — ${s}` : j;
     }
 
+    function pickLocaleField(obj, key) {
+      if (!obj) return "";
+      if (isDe()) {
+        const deVal = obj[`${key}_de`];
+        if (deVal !== undefined && deVal !== null && String(deVal).trim() !== "") return deVal;
+      }
+      return obj[key] ?? "";
+    }
+
     function fallbackAgentPrompt(jurabk, targetDir, packPath) {
+      if (isDe()) {
+        return `Lies AGENTS.md und ./normvm vor jeder Änderung.\nZiel: ${targetDir} (${jurabk})\nSpezifikation: ${packPath}\nLokal prüfen: ./normvm check ${targetDir}`;
+      }
       return `Read AGENTS.md and ./normvm before editing any files.\nTarget: ${targetDir} (${jurabk})\nSpec: ${packPath}\nVerify locally: ./normvm check ${targetDir}`;
     }
 
@@ -1518,7 +1530,7 @@
             <div class="waffle-50" aria-hidden="true">${cells}</div>
             <div class="domain-card-meta">
               <span>${fmtInt(d.statutes_total)} ${isDe() ? "Gesetze" : "statutes"} · ${fmtInt(d.active_norms)} ${isDe() ? "Normen" : "norms"}</span>
-              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Bounty" : "Bounties") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
+              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Aufgabe" : "Aufgaben") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
             </div>
           </button>`;
         }).join("");
@@ -1559,11 +1571,11 @@
 
           const verHtml = verList.length
             ? verList.map((v) => `<span class="statute-chip verified" title="${esc(v.lean_module)}">${esc(v.jurabk)} (${v.proved_sections_count} §§)</span>`).join("")
-            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Bounties." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
+            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Aufgaben." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
 
           const bItem = dBounties[0] || (A.bounties?.items || []).find((b) => b.good_first_agent_task) || null;
-          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, bItem.sinneinheit) : `${d.en} Contribution Target`);
-          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? bItem.agent_prompt_3line : fallbackAgentPrompt(flags[0]?.jurabk || d.short_en, `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
+          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, pickLocaleField(bItem, "sinneinheit")) : (isDe() ? `${d.de} · Beitragsziel` : `${d.en} Contribution Target`));
+          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? pickLocaleField(bItem, "agent_prompt_3line") : fallbackAgentPrompt(flags[0]?.jurabk || (isDe() ? d.short_de : d.short_en), `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
 
           const clustersHtml = (d.seeded_clusters || []).length
             ? `<div style="margin-top:8px;font-size:0.8rem"><strong>${isDe() ? "Geprüfte Referenz-Cluster (SSH-signiert):" : "Reviewed Seed Clusters (SSH-signed):"}</strong> ${(d.seeded_clusters || []).map((c) => `<code>${esc(c.target_dir)}</code>`).join(" · ")}</div>`
@@ -1580,23 +1592,25 @@
                 ${bookBarsHtml}
               </div>
               <div>
-                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE BOUNTIES" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
+                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE AUFGABEN" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
                 <div class="statute-pill-list">${verHtml}</div>
-                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</button>`).join("")}</div>` : ""}
+                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => { const lbl = formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")); return `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}" title="${esc(lbl)}">${esc(lbl)}</button>`; }).join("")}</div>` : ""}
                 ${clustersHtml}
-                ${renderPromptBox(promptTitle, promptStr)}
               </div>
+            </div>
+            <div class="drill-prompt-band">
+              ${renderPromptBox(promptTitle, promptStr)}
             </div>`;
 
           drillEl.querySelectorAll("[data-book-key]").forEach((row) => {
             row.addEventListener("click", () => {
               atlasSelectedBook = row.getAttribute("data-book-key");
-              const st = row.getAttribute("data-book-stat") || "Statute";
+              const st = row.getAttribute("data-book-stat") || (isDe() ? "Gesetz" : "Statute");
               const sl = row.getAttribute("data-book-slug") || "leaf";
               const matchB = dBounties.find((b) => b.jurabk === st || b.slug === sl);
               atlasSelectedPrompt = {
-                title: `${st} · ${atlasSelectedBook.split("::")[1] || "Book"}`,
-                prompt: matchB ? matchB.agent_prompt_3line : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
+                title: `${st} · ${atlasSelectedBook.split("::")[1] || (isDe() ? "Buch" : "Book")}`,
+                prompt: matchB ? pickLocaleField(matchB, "agent_prompt_3line") : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
               };
               renderProgressAtlas();
             });
@@ -1606,7 +1620,7 @@
               const bid = chip.getAttribute("data-bounty-pick");
               const found = (A.bounties?.items || []).find((b) => b.bounty_id === bid);
               if (found) {
-                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, found.sinneinheit), prompt: found.agent_prompt_3line };
+                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, pickLocaleField(found, "sinneinheit")), prompt: pickLocaleField(found, "agent_prompt_3line") };
                 renderProgressAtlas();
               }
             });
@@ -1638,7 +1652,7 @@
               atlasSelectedPrompt = {
                 stateCode: sc,
                 title: fmtStateOpenTitle(stObj),
-                prompt: stObj.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
+                prompt: pickLocaleField(stObj, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
               };
               renderProgressAtlas();
             }
@@ -1647,38 +1661,45 @@
         const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
         drillEl.innerHTML = renderPromptBox(
           atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
-          atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
+          atlasSelectedPrompt?.prompt || pickLocaleField(selState, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
         );
         wirePromptCopyButtons(drillEl);
       } else if (atlasTab === "eu") {
         const inst = A.pyramid?.level_0_eu?.instruments || [];
-        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priority 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
+        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priorität 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
           <span class="verdict-pill emerald">${euVer} / ${euTot} ${isDe() ? "geprüft" : "Verified"}</span>`;
         gridEl.className = "eu-grid";
         gridEl.innerHTML = inst.map((x) => {
           const isV = x.status === "verified";
+          const shortTitle = pickLocaleField(x, "short_title");
+          const title = pickLocaleField(x, "title");
+          const citation = pickLocaleField(x, "citation");
           return `<button type="button" class="eu-card" style="text-align:left;cursor:pointer;font:inherit" data-eu-id="${esc(x.id)}">
             <div class="eu-card-head">
-              <strong>${esc(x.short_title)}</strong>
+              <strong>${esc(shortTitle)}</strong>
               <span class="verdict-pill ${isV ? "emerald" : "amber"}">${isV ? (isDe() ? "Geprüft (Kern)" : "Verified Core") : (isDe() ? "Offen" : "Open")}</span>
             </div>
-            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(x.title)}</div>
-            <div class="mono mute" style="font-size:0.74rem">${esc(x.citation)} · CELEX ${esc(x.celex)} · Rank ${x.priority_rank}</div>
+            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(title)}</div>
+            <div class="mono mute" style="font-size:0.74rem">${esc(citation)}${x.celex ? ` · CELEX ${esc(x.celex)}` : ""} · ${isDe() ? "Rang" : "Rank"} ${x.priority_rank}</div>
           </button>`;
         }).join("");
         gridEl.querySelectorAll("[data-eu-id]").forEach((card) => {
           card.addEventListener("click", () => {
             const obj = inst.find((z) => z.id === card.getAttribute("data-eu-id"));
             if (obj) {
-              atlasSelectedPrompt = { title: `${obj.short_title} (${obj.citation})`, prompt: obj.agent_prompt_3line || fallbackAgentPrompt(obj.short_title, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
+              const shortTitle = pickLocaleField(obj, "short_title");
+              const citation = pickLocaleField(obj, "citation");
+              atlasSelectedPrompt = { title: `${shortTitle} (${citation})`, prompt: pickLocaleField(obj, "agent_prompt_3line") || fallbackAgentPrompt(shortTitle, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
               renderProgressAtlas();
             }
           });
         });
         const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
+        const firstEuShort = pickLocaleField(firstOpenEu, "short_title");
+        const firstEuCit = pickLocaleField(firstOpenEu, "citation");
         drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || `${firstOpenEu.short_title} (${firstOpenEu.citation})`,
-          atlasSelectedPrompt?.prompt || firstOpenEu.agent_prompt_3line || fallbackAgentPrompt(firstOpenEu.short_title, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
+          atlasSelectedPrompt?.title || `${firstEuShort} (${firstEuCit})`,
+          atlasSelectedPrompt?.prompt || pickLocaleField(firstOpenEu, "agent_prompt_3line") || fallbackAgentPrompt(firstEuShort, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
         );
         wirePromptCopyButtons(drillEl);
       } else {
@@ -1705,8 +1726,8 @@
         gridEl.innerHTML = filtered.slice(0, 12).map((b) => `
           <div class="bounty-card">
             <div class="bounty-card-head">
-              <strong>${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</strong>
-              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? "good-first-agent-task" : esc(b.jurisdiction)}</span>
+              <strong>${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</strong>
+              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstiegsaufgabe" : "good-first-agent-task") : esc(b.jurisdiction)}</span>
             </div>
             <div class="mono mute" style="font-size:0.75rem">${esc(b.target_dir)} · SHA256 ${esc((b.xml_sha256 || "").slice(0, 12))}…</div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
@@ -1718,15 +1739,15 @@
           bb.addEventListener("click", () => {
             const item = allB.find((x) => x.bounty_id === bb.getAttribute("data-select-bounty"));
             if (item) {
-              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, item.sinneinheit), prompt: item.agent_prompt_3line };
+              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, pickLocaleField(item, "sinneinheit")), prompt: pickLocaleField(item, "agent_prompt_3line") };
               renderProgressAtlas();
             }
           });
         });
         const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
         drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
-          atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
+          atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, pickLocaleField(activeB, "sinneinheit")) : (isDe() ? "Aufgabenliste" : "Bounty Queue")),
+          atlasSelectedPrompt?.prompt || pickLocaleField(activeB, "agent_prompt_3line") || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
         );
         wirePromptCopyButtons(drillEl);
       }
@@ -4552,7 +4573,7 @@
                   <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
                   <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
                 </div>
-                <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
+                <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</div>
                 <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
               </div>
               <div class="start-card-meta" style="margin-top:6px">
