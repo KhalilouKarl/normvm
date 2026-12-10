@@ -172,6 +172,11 @@ const fn clamp_i128(v: i128, lo: i128, hi: i128) -> i128 {
 }
 
 #[inline]
+const fn saturating_i128_to_i64(v: i128) -> i64 {
+    clamp_i128(v, i64::MIN as i128, i64::MAX as i128) as i64
+}
+
+#[inline]
 const fn nonneg_div(val: i128, divisor: i128) -> i128 {
     if val <= 0 {
         0
@@ -235,7 +240,7 @@ const fn erbstg_19_i128(taxable_erwerb_cents: i128, steuerklasse: i64) -> i128 {
 /// ErbStG § 19 Abs. 1 & Abs. 3 Härteausgleich in exact Euro-Cents.
 #[inline]
 pub const fn erbstg_19(taxable_erwerb_cents: i64, steuerklasse: i64) -> i64 {
-    erbstg_19_i128(taxable_erwerb_cents as i128, steuerklasse) as i64
+    saturating_i128_to_i64(erbstg_19_i128(taxable_erwerb_cents as i128, steuerklasse))
 }
 
 #[inline]
@@ -300,16 +305,16 @@ pub const fn eval_verbund_13b9(input: Verbund13b9Input) -> Verbund13b9Output {
     let eliminated = min_i128(raw_elim, min_i128(agg_fm, agg_schulden));
 
     Verbund13b9Output {
-        gemeiner_wert_cents: agg_gw as i64,
-        vw_1_to_4_non_young_cents: agg_vw as i64,
-        junges_vw_cents: agg_jvw as i64,
-        finanzmittel_non_young_cents: (agg_fm - eliminated) as i64,
-        junge_fm_cents: agg_jfm as i64,
-        altersvorsorge_cents: agg_av as i64,
-        altersvorsorge_schulden_cents: agg_avs as i64,
-        schulden_cents: (agg_schulden - eliminated) as i64,
-        schulden_3y_avg_cents: agg_schulden_3y as i64,
-        eliminated_loan_cents: eliminated as i64,
+        gemeiner_wert_cents: saturating_i128_to_i64(agg_gw),
+        vw_1_to_4_non_young_cents: saturating_i128_to_i64(agg_vw),
+        junges_vw_cents: saturating_i128_to_i64(agg_jvw),
+        finanzmittel_non_young_cents: saturating_i128_to_i64(agg_fm - eliminated),
+        junge_fm_cents: saturating_i128_to_i64(agg_jfm),
+        altersvorsorge_cents: saturating_i128_to_i64(agg_av),
+        altersvorsorge_schulden_cents: saturating_i128_to_i64(agg_avs),
+        schulden_cents: saturating_i128_to_i64(agg_schulden - eliminated),
+        schulden_3y_avg_cents: saturating_i128_to_i64(agg_schulden_3y),
+        eliminated_loan_cents: saturating_i128_to_i64(eliminated),
     }
 }
 
@@ -444,17 +449,17 @@ const fn eval_erbstg_corner(
         let tax_excess_biz = nonneg_div(taxable_excess_biz * (MODEL1_FLAT_RATE_PCT as i128), 100);
         let final_tax = tax_non_biz + tax_excess_biz;
         return CornerEval {
-            beguenstigtes_vermoegen_cents: beg as i64,
-            beg_after_vorweg_cents: beg_after_vorweg as i64,
-            harmful_vw_cents: harmful_vw as i64,
-            verschonung_bps: verschonung_bps as i64,
+            beguenstigtes_vermoegen_cents: saturating_i128_to_i64(beg),
+            beg_after_vorweg_cents: saturating_i128_to_i64(beg_after_vorweg),
+            harmful_vw_cents: saturating_i128_to_i64(harmful_vw),
+            verschonung_bps: saturating_i128_to_i64(verschonung_bps),
             abzugsbetrag_cents: 0,
-            taxable_beg_cents: excess_biz as i64,
-            taxable_erwerb_cents: (taxable_non_biz + taxable_excess_biz) as i64,
-            tarif_tax_cents: final_tax as i64,
+            taxable_beg_cents: saturating_i128_to_i64(excess_biz),
+            taxable_erwerb_cents: saturating_i128_to_i64(taxable_non_biz + taxable_excess_biz),
+            tarif_tax_cents: saturating_i128_to_i64(final_tax),
             entlastung_19a_cents: 0,
             erlass_28a_cents: 0,
-            final_tax_cents: final_tax as i64,
+            final_tax_cents: saturating_i128_to_i64(final_tax),
             fails_90_test,
             option_20_ok,
         };
@@ -468,17 +473,17 @@ const fn eval_erbstg_corner(
         );
         let final_tax = nonneg_div(taxable_erwerb * (MODEL2_FLAT_RATE_PCT as i128), 100);
         return CornerEval {
-            beguenstigtes_vermoegen_cents: beg as i64,
-            beg_after_vorweg_cents: beg_after_vorweg as i64,
-            harmful_vw_cents: harmful_vw as i64,
+            beguenstigtes_vermoegen_cents: saturating_i128_to_i64(beg),
+            beg_after_vorweg_cents: saturating_i128_to_i64(beg_after_vorweg),
+            harmful_vw_cents: saturating_i128_to_i64(harmful_vw),
             verschonung_bps: 0,
             abzugsbetrag_cents: 0,
-            taxable_beg_cents: beg as i64,
-            taxable_erwerb_cents: taxable_erwerb as i64,
-            tarif_tax_cents: final_tax as i64,
+            taxable_beg_cents: saturating_i128_to_i64(beg),
+            taxable_erwerb_cents: saturating_i128_to_i64(taxable_erwerb),
+            tarif_tax_cents: saturating_i128_to_i64(final_tax),
             entlastung_19a_cents: 0,
             erlass_28a_cents: 0,
-            final_tax_cents: final_tax as i64,
+            final_tax_cents: saturating_i128_to_i64(final_tax),
             fails_90_test,
             option_20_ok,
         };
@@ -523,17 +528,17 @@ const fn eval_erbstg_corner(
         };
         let final_tax = max_i128(0, tarif_tax - entlastung_19a);
         return CornerEval {
-            beguenstigtes_vermoegen_cents: beg as i64,
-            beg_after_vorweg_cents: beg_after_vorweg as i64,
-            harmful_vw_cents: harmful_vw as i64,
-            verschonung_bps: verschonung_bps as i64,
-            abzugsbetrag_cents: abzugsbetrag as i64,
-            taxable_beg_cents: taxable_beg as i64,
-            taxable_erwerb_cents: taxable_erwerb as i64,
-            tarif_tax_cents: tarif_tax as i64,
-            entlastung_19a_cents: entlastung_19a as i64,
+            beguenstigtes_vermoegen_cents: saturating_i128_to_i64(beg),
+            beg_after_vorweg_cents: saturating_i128_to_i64(beg_after_vorweg),
+            harmful_vw_cents: saturating_i128_to_i64(harmful_vw),
+            verschonung_bps: saturating_i128_to_i64(verschonung_bps),
+            abzugsbetrag_cents: saturating_i128_to_i64(abzugsbetrag),
+            taxable_beg_cents: saturating_i128_to_i64(taxable_beg),
+            taxable_erwerb_cents: saturating_i128_to_i64(taxable_erwerb),
+            tarif_tax_cents: saturating_i128_to_i64(tarif_tax),
+            entlastung_19a_cents: saturating_i128_to_i64(entlastung_19a),
             erlass_28a_cents: 0,
-            final_tax_cents: final_tax as i64,
+            final_tax_cents: saturating_i128_to_i64(final_tax),
             fails_90_test,
             option_20_ok,
         };
@@ -598,17 +603,17 @@ const fn eval_erbstg_corner(
     let final_tax = max_i128(0, tax_after_19a - erlass_28a);
 
     CornerEval {
-        beguenstigtes_vermoegen_cents: beg as i64,
-        beg_after_vorweg_cents: beg_after_vorweg as i64,
-        harmful_vw_cents: harmful_vw as i64,
-        verschonung_bps: verschonung_bps as i64,
-        abzugsbetrag_cents: abzugsbetrag as i64,
-        taxable_beg_cents: taxable_beg as i64,
-        taxable_erwerb_cents: taxable_erwerb as i64,
-        tarif_tax_cents: tarif_tax as i64,
-        entlastung_19a_cents: entlastung_19a as i64,
-        erlass_28a_cents: erlass_28a as i64,
-        final_tax_cents: final_tax as i64,
+        beguenstigtes_vermoegen_cents: saturating_i128_to_i64(beg),
+        beg_after_vorweg_cents: saturating_i128_to_i64(beg_after_vorweg),
+        harmful_vw_cents: saturating_i128_to_i64(harmful_vw),
+        verschonung_bps: saturating_i128_to_i64(verschonung_bps),
+        abzugsbetrag_cents: saturating_i128_to_i64(abzugsbetrag),
+        taxable_beg_cents: saturating_i128_to_i64(taxable_beg),
+        taxable_erwerb_cents: saturating_i128_to_i64(taxable_erwerb),
+        tarif_tax_cents: saturating_i128_to_i64(tarif_tax),
+        entlastung_19a_cents: saturating_i128_to_i64(entlastung_19a),
+        erlass_28a_cents: saturating_i128_to_i64(erlass_28a),
+        final_tax_cents: saturating_i128_to_i64(final_tax),
         fails_90_test,
         option_20_ok,
     }
@@ -663,7 +668,10 @@ pub const fn eval_erbstg_2026(input: ErbStGInput) -> ErbStGOutput {
     let total_gross_wealth = gw + non_biz_net;
 
     let effective_tax_rate_bps = if total_gross_wealth > 0 {
-        nonneg_div((primary.final_tax_cents as i128) * 10_000, total_gross_wealth) as i64
+        saturating_i128_to_i64(nonneg_div(
+            (primary.final_tax_cents as i128) * 10_000,
+            total_gross_wealth,
+        ))
     } else {
         0
     };
@@ -685,7 +693,7 @@ pub const fn eval_erbstg_2026(input: ErbStGInput) -> ErbStGOutput {
         stkl,
         exemption,
     );
-    let private_benchmark_tax_cents = private_benchmark_tax as i64;
+    let private_benchmark_tax_cents = saturating_i128_to_i64(private_benchmark_tax);
     let tax_privilege_delta_cents = private_benchmark_tax_cents - primary.final_tax_cents;
 
     ErbStGOutput {
@@ -786,16 +794,16 @@ pub fn scan_erbstg_cliff_2026(
             if delta > (step_cents as i128) || delta < 0 {
                 if cliff_idx < cliffs_out.len() {
                     let marg_bps = if delta >= 0 {
-                        nonneg_div(delta * 10_000, step_cents as i128) as i64
+                        saturating_i128_to_i64(nonneg_div(delta * 10_000, step_cents as i128))
                     } else {
-                        -(nonneg_div((-delta) * 10_000, step_cents as i128) as i64)
+                        saturating_i128_to_i64(-nonneg_div((-delta) * 10_000, step_cents as i128))
                     };
                     cliffs_out[cliff_idx] = ErbStGCliffEvent {
                         prev_param_cents: pp,
                         param_cents: param,
                         prev_tax_cents: prev_tax,
                         tax_cents: out.final_tax_cents,
-                        delta_tax_cents: delta as i64,
+                        delta_tax_cents: saturating_i128_to_i64(delta),
                         step_cents,
                         marginal_rate_bps: marg_bps,
                     };
@@ -1153,5 +1161,86 @@ mod tests {
         assert_eq!(cliff_n, 1);
         assert_eq!(cliffs[0].param_cents, 9_000_000_000);
         assert_eq!(cliffs[0].delta_tax_cents, 405_003_000);
+    }
+
+    #[test]
+    fn test_verbund_13b9_and_erbstg_corner_saturate_without_wraparound() {
+        let zero_e = VerbundEntityInput {
+            share_bps: 0,
+            gemeiner_wert_cents: 0,
+            vw_1_to_4_non_young_cents: 0,
+            junges_vw_cents: 0,
+            finanzmittel_non_young_cents: 0,
+            junge_fm_cents: 0,
+            altersvorsorge_cents: 0,
+            altersvorsorge_schulden_cents: 0,
+            schulden_cents: 0,
+            schulden_3y_avg_cents: 0,
+        };
+
+        // Two 6e18 Verbund entities sum to 1.2e19 > i64::MAX and must saturate to i64::MAX.
+        let two_entity_out = eval_verbund_13b9(Verbund13b9Input {
+            entities: [
+                VerbundEntityInput {
+                    share_bps: 10_000,
+                    gemeiner_wert_cents: 6_000_000_000_000_000_000,
+                    ..zero_e
+                },
+                VerbundEntityInput {
+                    share_bps: 10_000,
+                    gemeiner_wert_cents: 6_000_000_000_000_000_000,
+                    ..zero_e
+                },
+                zero_e,
+                zero_e,
+            ],
+            intercompany_loan_cents: 0,
+            intercompany_common_share_bps: 0,
+        });
+        assert_eq!(two_entity_out.gemeiner_wert_cents, i64::MAX);
+
+        // Four Verbund entities at i64::MAX across all fields must saturate all 10 outputs.
+        let max_e = VerbundEntityInput {
+            share_bps: 10_000,
+            gemeiner_wert_cents: i64::MAX,
+            vw_1_to_4_non_young_cents: i64::MAX,
+            junges_vw_cents: i64::MAX,
+            finanzmittel_non_young_cents: i64::MAX,
+            junge_fm_cents: i64::MAX,
+            altersvorsorge_cents: i64::MAX,
+            altersvorsorge_schulden_cents: i64::MAX,
+            schulden_cents: i64::MAX,
+            schulden_3y_avg_cents: i64::MAX,
+        };
+        let four_max_out = eval_verbund_13b9(Verbund13b9Input {
+            entities: [max_e, max_e, max_e, max_e],
+            intercompany_loan_cents: i64::MAX,
+            intercompany_common_share_bps: 10_000,
+        });
+        assert_eq!(four_max_out.gemeiner_wert_cents, i64::MAX);
+        assert_eq!(four_max_out.vw_1_to_4_non_young_cents, i64::MAX);
+        assert_eq!(four_max_out.junges_vw_cents, i64::MAX);
+        assert_eq!(four_max_out.finanzmittel_non_young_cents, i64::MAX);
+        assert_eq!(four_max_out.junge_fm_cents, i64::MAX);
+        assert_eq!(four_max_out.altersvorsorge_cents, i64::MAX);
+        assert_eq!(four_max_out.altersvorsorge_schulden_cents, i64::MAX);
+        assert_eq!(four_max_out.schulden_cents, i64::MAX);
+        assert_eq!(four_max_out.schulden_3y_avg_cents, i64::MAX);
+        assert_eq!(four_max_out.eliminated_loan_cents, i64::MAX);
+
+        // Extreme ErbStG inputs across all reform scenarios must saturate rather than wrap negative.
+        for scenario in 0..=3 {
+            let out = eval_erbstg_2026(ErbStGInput {
+                gemeiner_wert_cents: i64::MAX,
+                non_business_net_cents: i64::MAX,
+                prior_10y_total_cents: i64::MAX,
+                reform_scenario: scenario,
+                ..base_erbstg_input()
+            });
+            assert_eq!(out.taxable_erwerb_cents, i64::MAX);
+            assert!(out.tarif_tax_cents >= 0);
+            assert!(out.final_tax_cents >= 0);
+            assert!(out.private_benchmark_tax_cents >= 0);
+        }
     }
 }

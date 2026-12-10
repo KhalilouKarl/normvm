@@ -183,6 +183,17 @@ const fn burden_ok(ep: i64, mode: i64) -> bool {
     }
 }
 
+#[inline]
+const fn saturating_i128_to_i64(v: i128) -> i64 {
+    if v > i64::MAX as i128 {
+        i64::MAX
+    } else if v < i64::MIN as i128 {
+        i64::MIN
+    } else {
+        v as i64
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 struct NormalizedState {
     due: i64,
@@ -327,11 +338,13 @@ fn normalize_state(input: &DirectorInsolvencyInput) -> NormalizedState {
     let insolvency_occurred = illiquid_17 || over_indebted_19;
 
     let hgb_268_3_uncovered_deficit = equity_cents < 0;
-    let gmbhg_49_3_half_capital_loss = (equity_cents as i128) * 2 < (share_cap as i128);
-    let stammkapital_margin_cents =
-        ((equity_cents as i128) - (up_pay as i128) - (share_cap as i128)) as i64;
-    let half_capital_margin_cents = ((equity_cents as i128) * 2 - (share_cap as i128)) as i64;
-    let gmbhg_30_stammkapital_breach = up_pay > 0 && stammkapital_margin_cents < 0;
+    let stammkapital_margin_i128 =
+        (equity_cents as i128) - (up_pay as i128) - (share_cap as i128);
+    let half_capital_margin_i128 = (equity_cents as i128) * 2 - (share_cap as i128);
+    let gmbhg_49_3_half_capital_loss = half_capital_margin_i128 < 0;
+    let stammkapital_margin_cents = saturating_i128_to_i64(stammkapital_margin_i128);
+    let half_capital_margin_cents = saturating_i128_to_i64(half_capital_margin_i128);
+    let gmbhg_30_stammkapital_breach = up_pay > 0 && stammkapital_margin_i128 < 0;
 
     let base_limit_days = if !insolvency_occurred {
         0
@@ -2012,5 +2025,57 @@ mod tests {
             elapsed_us < 50,
             "expected <50 us avg per eval, got {elapsed_us} us"
         );
+    }
+
+    #[test]
+    fn test_stammkapital_and_half_capital_margin_saturate_without_wraparound() {
+        // Extreme negative equity + large upstream payment: previously wrapped positive in i64
+        // and flipped gmbhg_30_stammkapital_breach to false.
+        let extreme_inp = DirectorInsolvencyInput {
+            due_obligations_cents: 10_000_000,
+            liquid_assets_3w_cents: 10_000_000,
+            liquidity_gap_duration_days: 0,
+            assets_cents: 50_000_000,
+            liabilities_cents: 40_000_000,
+            subordinated_loans_19_2_cents: 0,
+            fortfuehrungsprognose_positive: true,
+            share_capital_cents: 2_500_000,
+            equity_cents: -5_000_000_000_000_000_000,
+            upstream_payment_cents: 5_000_000_000_000_000_000,
+            upstream_adequate_consideration: false,
+            charter_authorizes_upstream: false,
+            days_since_insolvency: 0,
+            sv_contribution_due_cents: 0,
+            tax_claim_due_cents: 0,
+            ..base_c1_01()
+        };
+        let out = eval_director_insolvency_2026(extreme_inp);
+        assert!(out.hgb_268_3_uncovered_deficit);
+        assert!(out.gmbhg_49_3_half_capital_loss);
+        assert!(out.gmbhg_30_stammkapital_breach);
+        assert_eq!(out.stammkapital_margin_cents, i64::MIN);
+        assert_eq!(out.half_capital_margin_cents, i64::MIN);
+        assert!(out.upstream_liable_corners_count > 0);
+
+        // Edge case: equity_cents = i64::MIN with upstream_payment_cents = i64::MAX.
+        let min_max_out = eval_director_insolvency_2026(DirectorInsolvencyInput {
+            equity_cents: i64::MIN,
+            upstream_payment_cents: i64::MAX,
+            ..extreme_inp
+        });
+        assert!(min_max_out.gmbhg_30_stammkapital_breach);
+        assert!(min_max_out.gmbhg_49_3_half_capital_loss);
+        assert_eq!(min_max_out.stammkapital_margin_cents, i64::MIN);
+        assert_eq!(min_max_out.half_capital_margin_cents, i64::MIN);
+
+        // Positive saturation edge case for half_capital_margin_cents.
+        let pos_out = eval_director_insolvency_2026(DirectorInsolvencyInput {
+            equity_cents: i64::MAX,
+            upstream_payment_cents: 0,
+            ..extreme_inp
+        });
+        assert!(!pos_out.gmbhg_30_stammkapital_breach);
+        assert!(!pos_out.gmbhg_49_3_half_capital_loss);
+        assert_eq!(pos_out.half_capital_margin_cents, i64::MAX);
     }
 }
