@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 use normvm_core::waterfall_de::{
-    eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
-    GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,
-    WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput, WaterfallInput, WaterfallOutput,
-    WaterfallSeriesInput,
+    try_eval_gmbhg_governance_2026, try_eval_waterfall_nash_2026,
+    try_scan_waterfall_breakpoints_2026, GmbhgGovernanceInput, GmbhgGovernanceOutput,
+    WaterfallBreakpointPoint, WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput,
+    WaterfallInput, WaterfallOutput, WaterfallSeriesInput,
 };
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
@@ -334,7 +334,10 @@ pub fn eval_waterfall_nash_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid WaterfallInput JSON: {e}")),
     };
-    let out: WaterfallOutputDto = eval_waterfall_nash_2026(dto.into()).into();
+    let out: WaterfallOutputDto = match try_eval_waterfall_nash_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
@@ -344,7 +347,10 @@ pub fn eval_gmbhg_governance_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid GmbhgGovernanceInput JSON: {e}")),
     };
-    let out: GmbhgGovernanceOutputDto = eval_gmbhg_governance_2026(dto.into()).into();
+    let out: GmbhgGovernanceOutputDto = match try_eval_gmbhg_governance_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
@@ -354,7 +360,10 @@ pub fn scan_waterfall_breakpoints_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid WaterfallBreakpointScanInput JSON: {e}")),
     };
-    let out: WaterfallBreakpointScanOutputDto = scan_waterfall_breakpoints_2026(dto.into()).into();
+    let out: WaterfallBreakpointScanOutputDto = match try_scan_waterfall_breakpoints_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 

@@ -30,23 +30,7 @@ echo "==> [4/6] Building Lean 4 kernel and running theorem verifiers"
 
 echo "==> [5/6] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
-LINT_TARGETS=(
-  "README.md"
-  "PRESS_KIT.md"
-  "NOTICE"
-  "AGENTS.md"
-  "site/index.html"
-)
-if [ -f "site/about.html" ]; then
-  LINT_TARGETS+=("site/about.html")
-fi
-if [ -f "site/de/index.html" ]; then
-  LINT_TARGETS+=("site/de/index.html")
-fi
-if [ -f "site/de/about.html" ]; then
-  LINT_TARGETS+=("site/de/about.html")
-fi
-python3 scripts/lint_rdg_stberg.py "${LINT_TARGETS[@]}"
+python3 scripts/lint_rdg_stberg.py --discover
 
 echo "==> [6/6] Checking bounty briefs, join instructions, and XML references"
 python3 scripts/sync_bounty_briefs.py --check
