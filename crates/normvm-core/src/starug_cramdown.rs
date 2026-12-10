@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 //! StaRUG §§ 25-28 & InsO §§ 244-245 Cram-Down Polytope Engine (`#![no_std]`).
 //! Mirrors `lean/NormVM/StaRUGCramDown2026.lean` bit-for-bit using exact `i128` arithmetic.
 

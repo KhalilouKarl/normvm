@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct DateYMD {
     pub year: i64,
@@ -97,21 +100,88 @@ pub const fn bgb_192_month_marker(year: i64, month: i64, marker: i64) -> Option<
     Some(DateYMD { year, month, day })
 }
 
-/// Howard Hinnant civil-from/to-days algorithm using Euclidean division.
+use crate::domain::{
+    check_range, checked_i128_to_i64, sat_i128_to_i64, DomainError, MAX_DATE_DAY, MAX_DATE_MONTH,
+    MAX_DATE_YEAR, MAX_HOLIDAY_MASK, MAX_MONTH_DELTA, MAX_YEAR_DELTA, MIN_DATE_DAY, MIN_DATE_MONTH,
+    MIN_DATE_YEAR, MIN_MONTH_DELTA, MIN_YEAR_DELTA,
+};
+
+/// Validate all fields of `BgbInput` against safe calendar and arithmetic domain bounds.
+#[inline]
+pub const fn validate_bgb_input(input: &BgbInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range("start_year", input.start_year, MIN_DATE_YEAR, MAX_DATE_YEAR) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("start_month", input.start_month, MIN_DATE_MONTH, MAX_DATE_MONTH) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("start_day", input.start_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("add_months", input.add_months, MIN_MONTH_DELTA, MAX_MONTH_DELTA) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("ext_months", input.ext_months, MIN_MONTH_DELTA, MAX_MONTH_DELTA) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "noncontig_months",
+        input.noncontig_months,
+        MIN_MONTH_DELTA,
+        MAX_MONTH_DELTA,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "noncontig_years",
+        input.noncontig_years,
+        MIN_YEAR_DELTA,
+        MAX_YEAR_DELTA,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("frist_kind", input.frist_kind, 0, 1) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("act_kind", input.act_kind, 0, 1) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("holiday_mask", input.holiday_mask, 0, MAX_HOLIDAY_MASK) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Howard Hinnant civil-from/to-days algorithm using Euclidean division in widened `i128`.
 /// 1970-01-01 maps to 0.
 #[inline]
-pub const fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
-    let y_adj = y - if m <= 2 { 1 } else { 0 };
+const fn days_from_civil_i128(y: i64, m: i64, d: i64) -> i128 {
+    let y128 = y as i128;
+    let m128 = m as i128;
+    let d128 = d as i128;
+    let y_adj = y128 - if m128 <= 2 { 1 } else { 0 };
     let era = y_adj.div_euclid(400);
     let yoe = y_adj.rem_euclid(400);
-    let m_adj = if m > 2 { m - 3 } else { m + 9 };
-    let doy = (153 * m_adj + 2) / 5 + d - 1;
+    let m_adj = if m128 > 2 { m128 - 3 } else { m128 + 9 };
+    let doy = (153 * m_adj + 2) / 5 + d128 - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     era * 146_097 + doe - 719_468
 }
 
 #[inline]
-pub const fn civil_from_days(z: i64) -> DateYMD {
+pub const fn checked_days_from_civil(y: i64, m: i64, d: i64) -> Result<i64, DomainError> {
+    checked_i128_to_i64(days_from_civil_i128(y, m, d), "deadlines_bgb.days_from_civil")
+}
+
+/// Howard Hinnant civil-from/to-days algorithm using Euclidean division.
+/// 1970-01-01 maps to 0.
+#[inline]
+pub const fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    sat_i128_to_i64(days_from_civil_i128(y, m, d))
+}
+
+#[inline]
+const fn civil_from_days_i128(z: i128) -> (i128, i64, i64) {
     let z_adj = z + 719_468;
     let era = z_adj.div_euclid(146_097);
     let doe = z_adj.rem_euclid(146_097);
@@ -122,8 +192,27 @@ pub const fn civil_from_days(z: i64) -> DateYMD {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y_final = y + if m <= 2 { 1 } else { 0 };
+    (y_final, m as i64, d as i64)
+}
+
+#[inline]
+pub const fn checked_civil_from_days(z: i64) -> Result<DateYMD, DomainError> {
+    let (y_final, m, d) = civil_from_days_i128(z as i128);
+    match checked_i128_to_i64(y_final, "deadlines_bgb.civil_from_days") {
+        Ok(year) => Ok(DateYMD {
+            year,
+            month: m,
+            day: d,
+        }),
+        Err(e) => Err(e),
+    }
+}
+
+#[inline]
+pub const fn civil_from_days(z: i64) -> DateYMD {
+    let (y_final, m, d) = civil_from_days_i128(z as i128);
     DateYMD {
-        year: y_final,
+        year: sat_i128_to_i64(y_final),
         month: m,
         day: d,
     }
@@ -133,26 +222,102 @@ pub const fn civil_from_days(z: i64) -> DateYMD {
 /// 1970-01-01 (days=0) is Thursday (4).
 #[inline]
 pub const fn weekday_sun0(d: DateYMD) -> i64 {
-    (days_from_civil(d.year, d.month, d.day) + 4).rem_euclid(7)
+    (days_from_civil_i128(d.year, d.month, d.day) + 4).rem_euclid(7) as i64
+}
+
+#[inline]
+pub const fn checked_add_days(d: DateYMD, delta: i64) -> Result<DateYMD, DomainError> {
+    let base = match checked_days_from_civil(d.year, d.month, d.day) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let Some(shifted) = base.checked_add(delta) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "deadlines_bgb.add_days",
+        });
+    };
+    checked_civil_from_days(shifted)
 }
 
 #[inline]
 pub const fn add_days(d: DateYMD, delta: i64) -> DateYMD {
-    civil_from_days(days_from_civil(d.year, d.month, d.day) + delta)
+    let base = days_from_civil_i128(d.year, d.month, d.day);
+    let (y_final, m, day) = civil_from_days_i128(base + (delta as i128));
+    DateYMD {
+        year: sat_i128_to_i64(y_final),
+        month: m,
+        day,
+    }
+}
+
+#[inline]
+pub const fn checked_add_months_clamped(d: DateYMD, months: i64) -> Result<DateYMD, DomainError> {
+    let add_m: i128 = if months > 0 { months as i128 } else { 0 };
+    let total_m = (d.year as i128) * 12 + ((d.month as i128) - 1) + add_m;
+    let ty = match checked_i128_to_i64(
+        total_m.div_euclid(12),
+        "deadlines_bgb.add_months_clamped",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let tm = (total_m.rem_euclid(12) + 1) as i64;
+    let dim = days_in_month(ty, tm);
+    let td = if d.day < dim { d.day } else { dim };
+    Ok(DateYMD {
+        year: ty,
+        month: tm,
+        day: td,
+    })
 }
 
 #[inline]
 pub const fn add_months_clamped(d: DateYMD, months: i64) -> DateYMD {
-    let add_m = if months > 0 { months } else { 0 };
-    let total_m = d.year * 12 + (d.month - 1) + add_m;
-    let ty = total_m.div_euclid(12);
-    let tm = total_m.rem_euclid(12) + 1;
+    let add_m: i128 = if months > 0 { months as i128 } else { 0 };
+    let total_m = (d.year as i128) * 12 + ((d.month as i128) - 1) + add_m;
+    let ty = sat_i128_to_i64(total_m.div_euclid(12));
+    let tm = (total_m.rem_euclid(12) + 1) as i64;
     let dim = days_in_month(ty, tm);
     let td = if d.day < dim { d.day } else { dim };
     DateYMD {
         year: ty,
         month: tm,
         day: td,
+    }
+}
+
+/// Checked BGB §§ 187, 188 Abs. 2-3 month addition.
+#[inline]
+pub const fn checked_bgb_188_months(
+    start: DateYMD,
+    months: i64,
+    frist_kind: i64,
+) -> Result<DateYMD, DomainError> {
+    if frist_kind == 1 && months > 0 {
+        if start.day == 1 {
+            let shifted = match checked_add_months_clamped(start, months) {
+                Ok(v) => v,
+                Err(e) => return Err(e),
+            };
+            checked_add_days(shifted, -1)
+        } else {
+            let Some(prev_day) = start.day.checked_sub(1) else {
+                return Err(DomainError::ArithmeticOverflow {
+                    context: "deadlines_bgb.bgb_188_months",
+                });
+            };
+            checked_add_months_clamped(
+                DateYMD {
+                    day: prev_day,
+                    ..start
+                },
+                months,
+            )
+        }
+    } else if frist_kind == 1 {
+        Ok(start)
+    } else {
+        checked_add_months_clamped(start, months)
     }
 }
 
@@ -165,7 +330,7 @@ pub const fn bgb_188_months(start: DateYMD, months: i64, frist_kind: i64) -> Dat
         } else {
             add_months_clamped(
                 DateYMD {
-                    day: start.day - 1,
+                    day: start.day.saturating_sub(1),
                     ..start
                 },
                 months,
@@ -175,6 +340,19 @@ pub const fn bgb_188_months(start: DateYMD, months: i64, frist_kind: i64) -> Dat
         start
     } else {
         add_months_clamped(start, months)
+    }
+}
+
+/// Checked BGB § 189 Abs. 2: half-month (15 days) added AFTER full months.
+#[inline]
+pub const fn checked_bgb_189_2(
+    base: DateYMD,
+    extra_half_month: bool,
+) -> Result<DateYMD, DomainError> {
+    if extra_half_month {
+        checked_add_days(base, 15)
+    } else {
+        Ok(base)
     }
 }
 
@@ -188,6 +366,19 @@ pub const fn bgb_189_2(base: DateYMD, extra_half_month: bool) -> DateYMD {
     }
 }
 
+/// Checked BGB § 190: extension computed from the UNSHIFTED base deadline.
+#[inline]
+pub const fn checked_bgb_190(
+    unshifted_base: DateYMD,
+    ext_months: i64,
+) -> Result<DateYMD, DomainError> {
+    if ext_months > 0 {
+        checked_add_months_clamped(unshifted_base, ext_months)
+    } else {
+        Ok(unshifted_base)
+    }
+}
+
 /// BGB § 190: extension is computed from the UNSHIFTED base deadline.
 #[inline]
 pub const fn bgb_190(unshifted_base: DateYMD, ext_months: i64) -> DateYMD {
@@ -198,9 +389,12 @@ pub const fn bgb_190(unshifted_base: DateYMD, ext_months: i64) -> DateYMD {
     }
 }
 
-/// BGB § 191: non-contiguous periods (1 month = 30 days, 1 year = 365 days).
+/// Checked BGB § 191: non-contiguous periods (1 month = 30 days, 1 year = 365 days).
 #[inline]
-pub const fn bgb_191(noncontig_months: i64, noncontig_years: i64) -> i64 {
+pub const fn checked_bgb_191(
+    noncontig_months: i64,
+    noncontig_years: i64,
+) -> Result<i64, DomainError> {
     let m = if noncontig_months > 0 {
         noncontig_months
     } else {
@@ -211,7 +405,64 @@ pub const fn bgb_191(noncontig_months: i64, noncontig_years: i64) -> i64 {
     } else {
         0
     };
-    m * 30 + y * 365
+    let Some(m_days) = m.checked_mul(30) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "deadlines_bgb.bgb_191.months",
+        });
+    };
+    let Some(y_days) = y.checked_mul(365) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "deadlines_bgb.bgb_191.years",
+        });
+    };
+    match m_days.checked_add(y_days) {
+        Some(total) => Ok(total),
+        None => Err(DomainError::ArithmeticOverflow {
+            context: "deadlines_bgb.bgb_191.total",
+        }),
+    }
+}
+
+/// BGB § 191: non-contiguous periods (1 month = 30 days, 1 year = 365 days).
+#[inline]
+pub const fn bgb_191(noncontig_months: i64, noncontig_years: i64) -> i64 {
+    let m = if noncontig_months > 0 {
+        noncontig_months as i128
+    } else {
+        0
+    };
+    let y = if noncontig_years > 0 {
+        noncontig_years as i128
+    } else {
+        0
+    };
+    sat_i128_to_i64(m * 30 + y * 365)
+}
+
+/// Checked BGB § 193: shift Saturday/Sunday/holiday to next business day unless act_kind == 1.
+#[inline]
+pub const fn checked_bgb_193_shift(
+    d: DateYMD,
+    act_kind: i64,
+    holiday_mask: i64,
+) -> Result<DateYMD, DomainError> {
+    if act_kind == 1 {
+        return Ok(d);
+    }
+    let mut offset: i64 = 0;
+    while offset < 11 {
+        let cur = match checked_add_days(d, offset) {
+            Ok(v) => v,
+            Err(e) => return Err(e),
+        };
+        let wd = weekday_sun0(cur);
+        let is_hol = offset < 8 && (((holiday_mask as u64) >> (offset as u32)) & 1) != 0;
+        if wd != 0 && wd != 6 && !is_hol {
+            return Ok(cur);
+        }
+        offset += 1;
+    }
+    checked_add_days(d, 10)
 }
 
 /// BGB § 193: shift Saturday/Sunday/holiday to next business day unless act_kind == 1
@@ -232,6 +483,52 @@ pub const fn bgb_193_shift(d: DateYMD, act_kind: i64, holiday_mask: i64) -> Date
         offset += 1;
     }
     add_days(d, 10)
+}
+
+/// Validated, overflow-checked BGB §§ 187-193 deadline evaluator.
+#[inline]
+pub const fn try_eval_bgb_deadline(input: BgbInput) -> Result<BgbOutput, DomainError> {
+    if let Err(e) = validate_bgb_input(&input) {
+        return Err(e);
+    }
+    let start = DateYMD {
+        year: input.start_year,
+        month: input.start_month,
+        day: input.start_day,
+    };
+    let step1 = match checked_bgb_188_months(start, input.add_months, input.frist_kind) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let base = match checked_bgb_189_2(step1, input.extra_half_month) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let ext = match checked_bgb_190(base, input.ext_months) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let fin = match checked_bgb_193_shift(ext, input.act_kind, input.holiday_mask) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let noncontig_days = match checked_bgb_191(input.noncontig_months, input.noncontig_years) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+
+    Ok(BgbOutput {
+        base_year: base.year,
+        base_month: base.month,
+        base_day: base.day,
+        ext_year: ext.year,
+        ext_month: ext.month,
+        ext_day: ext.day,
+        final_year: fin.year,
+        final_month: fin.month,
+        final_day: fin.day,
+        noncontig_days,
+    })
 }
 
 #[inline]

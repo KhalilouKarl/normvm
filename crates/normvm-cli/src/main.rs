@@ -1,13 +1,21 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use std::env;
+use std::ffi::OsStr;
 use std::fs;
-use std::io::{self, BufRead, BufReader, BufWriter, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
+use std::path::{Component, Path, PathBuf};
 use std::process;
 use std::time::Instant;
 
 use normvm_core::deadlines_bgb::{
-    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, BgbInput, BgbOutput, DateYMD,
+    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, try_eval_bgb_deadline, BgbInput,
+    BgbOutput, DateYMD,
 };
-use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
+use normvm_core::cliffmap_2026::{
+    eval_cliffmap_2026, try_eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output,
+};
 use normvm_core::corp_ebilanz_2026::{
     eval_corp_ebilanz_2026, CorpEBilanzInput, CorpEBilanzOutput,
 };
@@ -17,22 +25,25 @@ use normvm_core::erbstg_2026::{
     VerbundEntityInput,
 };
 use normvm_core::tax_transfer::{
-    estg_32a_1_2026, estg_32a_5_splitting_2026, evaluate_household_2026, HouseholdInput2026,
-    HouseholdOutput2026,
+    evaluate_household_2026, try_estg_32a_1_2026, try_estg_32a_5_splitting_2026,
+    try_evaluate_household_2026, HouseholdInput2026, HouseholdOutput2026,
 };
 use normvm_core::xjustiz_ebnf::{parse_xjustiz_rep_clause, XJustizRepOutput};
 use normvm_core::waterfall_de::{
     eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
-    GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,
-    WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput, WaterfallInput, WaterfallOutput,
-    WaterfallSeriesInput,
+    try_eval_gmbhg_governance_2026, try_eval_waterfall_nash_2026,
+    try_scan_waterfall_breakpoints_2026, GmbhgGovernanceInput, GmbhgGovernanceOutput,
+    WaterfallBreakpointPoint, WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput,
+    WaterfallInput, WaterfallOutput, WaterfallSeriesInput,
 };
 use normvm_core::deontic::{
-    eval_deontic_query, BurdenBearer, DeonticActionStatus, DeonticQueryInput, DeonticQueryOutput,
-    EpistemicMode, NormRule, RuleLayer,
+    eval_deontic_query, validate_deontic_input, BurdenBearer, DeonticActionStatus,
+    DeonticQueryInput, DeonticQueryOutput, EpistemicMode, NormRule, RuleLayer,
+    MAX_DEFEATS_PER_RULE, MAX_DEONTIC_RULES,
 };
 use normvm_core::horty::{
-    eval_horty_query, HortyQueryInput, HortyQueryOutput, PrecedentCase,
+    eval_horty_query, validate_horty_input, HortyQueryInput, HortyQueryOutput, PrecedentCase,
+    MAX_HORTY_CASES,
 };
 use normvm_core::cluster1_inso::{
     eval_director_insolvency_2026, scan_cluster1_phase_grid, synthesize_survival_plan_c1,
@@ -40,7 +51,8 @@ use normvm_core::cluster1_inso::{
     PhaseGridResult, SurvivalPlanOutput,
 };
 use normvm_core::cluster2_deal::{
-    eval_corporate_deal_2026, scan_cluster2_phase_grid, synthesize_clause_rewrite_c2,
+    eval_corporate_deal_2026, synthesize_clause_rewrite_c2,
+    try_eval_corporate_deal_2026, try_scan_cluster2_phase_grid, try_synthesize_clause_rewrite_c2,
     ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
     PhaseGridRequestC2, PhaseGridResultC2,
 };
@@ -49,7 +61,10 @@ use normvm_core::cluster3_eu_reg::{
     ComplianceRepairOutput, EuDeRegulatoryInput, EuDeRegulatoryOutput, PhaseGridCellC3,
     PhaseGridRequestC3, PhaseGridResultC3,
 };
-use normvm_core::{find_min_cost_cure, run_trace, step, Action, EinheitsKGState, MAX_CURE_DEPTH};
+use normvm_core::{
+    find_min_cost_cure, run_trace, try_find_min_cost_cure, try_run_trace, try_step, Action,
+    EinheitsKGState, MAX_CURE_DEPTH,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -419,10 +434,108 @@ struct JsonToolRequest {
     arguments: Value,
 }
 
+const FIXTURES_ROOT_DIR: &str = "fixtures";
+const MAX_FIXTURE_FILE_BYTES: u64 = 1024 * 1024;
+const INVALID_FIXTURE_PATH_MSG: &str = "invalid or disallowed fixture path";
+const OVERSIZED_FIXTURE_MSG: &str = "fixture file exceeds maximum allowed size";
+const INVALID_FIXTURE_JSON_MSG: &str = "invalid fixture JSON";
+
+fn resolve_confined_fixture_path(base_dir: &Path, requested: &str) -> Result<PathBuf, String> {
+    if requested.is_empty() || requested.contains('\0') || requested.contains('\\') {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let req_path = Path::new(requested);
+    if req_path.is_absolute() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let mut normal_components = Vec::new();
+    for comp in req_path.components() {
+        match comp {
+            Component::Normal(c) => normal_components.push(c),
+            Component::CurDir => {}
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => {
+                return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+            }
+        }
+    }
+
+    if normal_components.is_empty() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let start_idx = if normal_components.len() > 1
+        && normal_components[0] == OsStr::new(FIXTURES_ROOT_DIR)
+    {
+        1
+    } else {
+        0
+    };
+
+    let mut rel_path = PathBuf::new();
+    for comp in &normal_components[start_idx..] {
+        rel_path.push(comp);
+    }
+
+    if rel_path.extension() != Some(OsStr::new("json")) {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let canonical_base =
+        fs::canonicalize(base_dir).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    let candidate = canonical_base.join(&rel_path);
+    let canonical_candidate =
+        fs::canonicalize(&candidate).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+
+    if !canonical_candidate.starts_with(&canonical_base) || canonical_candidate == canonical_base {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    if canonical_candidate.extension() != Some(OsStr::new("json")) {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    Ok(canonical_candidate)
+}
+
+fn read_confined_fixture_file(path: &Path) -> Result<String, String> {
+    let pre_meta = fs::metadata(path).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if !pre_meta.is_file() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+    if pre_meta.len() > MAX_FIXTURE_FILE_BYTES {
+        return Err(OVERSIZED_FIXTURE_MSG.to_string());
+    }
+
+    let file = fs::File::open(path).map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    let meta = file
+        .metadata()
+        .map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if !meta.is_file() {
+        return Err(INVALID_FIXTURE_PATH_MSG.to_string());
+    }
+
+    let mut bytes = Vec::new();
+    file.take(MAX_FIXTURE_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| INVALID_FIXTURE_PATH_MSG.to_string())?;
+    if bytes.len() as u64 > MAX_FIXTURE_FILE_BYTES {
+        return Err(OVERSIZED_FIXTURE_MSG.to_string());
+    }
+
+    String::from_utf8(bytes).map_err(|_| INVALID_FIXTURE_JSON_MSG.to_string())
+}
+
 fn eval_fixtures_json(path: &str) -> Result<Value, String> {
-    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read '{path}': {e}"))?;
+    eval_fixtures_json_in(Path::new(FIXTURES_ROOT_DIR), path)
+}
+
+fn eval_fixtures_json_in(base_dir: &Path, path: &str) -> Result<Value, String> {
+    let validated_path = resolve_confined_fixture_path(base_dir, path)?;
+    let raw = read_confined_fixture_file(&validated_path)?;
     let file: FixtureFile =
-        serde_json::from_str(&raw).map_err(|e| format!("failed to parse '{path}': {e}"))?;
+        serde_json::from_str(&raw).map_err(|_| INVALID_FIXTURE_JSON_MSG.to_string())?;
     let total = file.fixtures.len();
     let mut passed = 0usize;
     let mut details = Vec::with_capacity(total);
@@ -483,7 +596,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .ok()
                 .and_then(Action::from_id)
                 .ok_or_else(|| format!("action_id {action_u64} out of range 0..=8"))?;
-            match step(state_dto.into(), aid) {
+            let step_res = try_step(state_dto.into(), aid).map_err(|e| e.to_string())?;
+            match step_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "action": aid.name(),
@@ -523,7 +637,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .ok_or_else(|| format!("action_ids[{idx}]={raw} out of range 0..=8"))?;
                 actions.push(act);
             }
-            match run_trace(state_dto.into(), &actions) {
+            let trace_res = try_run_trace(state_dto.into(), &actions).map_err(|e| e.to_string())?;
+            match trace_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "state": StateDto::from(out)
@@ -550,7 +665,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map(|d| d as usize)
                 .unwrap_or(MAX_CURE_DEPTH)
                 .clamp(1, MAX_CURE_DEPTH);
-            let resp = match find_min_cost_cure(state_dto.into(), max_depth) {
+            let cure_opt =
+                try_find_min_cost_cure(state_dto.into(), max_depth).map_err(|e| e.to_string())?;
+            let resp = match cure_opt {
                 Some((seq, len, final_state)) => CureResponse {
                     found: true,
                     actions: seq[..len].iter().map(|a| a.name()).collect(),
@@ -578,7 +695,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: BgbInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid BGB input: {e}"))?;
-            let out: BgbOutputDto = eval_bgb_deadline(input_dto.into()).into();
+            let out: BgbOutputDto = try_eval_bgb_deadline(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize BGB output: {e}"))
         }
         "normvm_estg_32a_2026" => {
@@ -596,9 +715,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .map_or(false, |a| a >= 2),
             };
             let annual_est_eur = if splitting {
-                estg_32a_5_splitting_2026(zve_eur)
+                try_estg_32a_5_splitting_2026(zve_eur).map_err(|e| e.to_string())?
             } else {
-                estg_32a_1_2026(zve_eur)
+                try_estg_32a_1_2026(zve_eur).map_err(|e| e.to_string())?
             };
             let monthly_est_cents = if annual_est_eur <= 0 {
                 0
@@ -661,7 +780,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: HouseholdInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid household input: {e}"))?;
-            let out: HouseholdOutputDto = evaluate_household_2026(input_dto.into()).into();
+            let out: HouseholdOutputDto = try_evaluate_household_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize household output: {e}"))
         }
         "eval_erbstg_2026" => {
@@ -683,7 +804,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CliffMap2026InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CliffMap2026 input: {e}"))?;
-            let out: CliffMap2026OutputDto = eval_cliffmap_2026(input_dto.into()).into();
+            let out: CliffMap2026OutputDto = try_eval_cliffmap_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CliffMap2026 output: {e}"))
         }
         "scan_erbstg_cliff_2026" => {
@@ -711,15 +834,18 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: WaterfallInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid WaterfallInput: {e}"))?;
-            let out: WaterfallOutputDto = eval_waterfall_nash_2026(input_dto.into()).into();
+            let out: WaterfallOutputDto = try_eval_waterfall_nash_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize Waterfall output: {e}"))
         }
         "eval_gmbhg_governance_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: GmbhgGovernanceInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid GmbhgGovernanceInput: {e}"))?;
-            let out: GmbhgGovernanceOutputDto =
-                eval_gmbhg_governance_2026(input_dto.into()).into();
+            let out: GmbhgGovernanceOutputDto = try_eval_gmbhg_governance_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize GmbhgGovernance output: {e}"))
         }
@@ -729,7 +855,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 serde_json::from_value(input_val.clone())
                     .map_err(|e| format!("invalid WaterfallBreakpointScanInput: {e}"))?;
             let out: WaterfallBreakpointScanOutputDto =
-                scan_waterfall_breakpoints_2026(input_dto.into()).into();
+                try_scan_waterfall_breakpoints_2026(input_dto.into())
+                    .map_err(|e| e.to_string())?
+                    .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize WaterfallBreakpointScan output: {e}"))
         }
@@ -737,7 +865,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: DeonticQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid DeonticQueryInput: {e}"))?;
-            let core_in: DeonticQueryInput = input_dto.into();
+            let core_in: DeonticQueryInput = input_dto.try_into()?;
             let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize DeonticQueryOutput: {e}"))
@@ -746,7 +874,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: HortyQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid HortyQueryInput: {e}"))?;
-            let core_in: HortyQueryInput = input_dto.into();
+            let core_in: HortyQueryInput = input_dto.try_into()?;
             let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize HortyQueryOutput: {e}"))
@@ -779,21 +907,27 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: CorporateDealOutputDto = eval_corporate_deal_2026(input_dto.into()).into();
+            let out: CorporateDealOutputDto = try_eval_corporate_deal_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CorporateDealOutput: {e}"))
         }
         "synthesize_clause_rewrite_c2" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(input_dto.into()).into();
+            let out: ClauseRewriteOutputDto = try_synthesize_clause_rewrite_c2(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize ClauseRewriteOutput: {e}"))
         }
         "scan_cluster2_phase_grid" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: PhaseGridRequestC2Dto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
-            let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(input_dto.into()).into();
+            let out: PhaseGridResultC2Dto = try_scan_cluster2_phase_grid(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
         }
         "eval_eu_de_regulatory_2026" => {
@@ -1185,8 +1319,565 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 "safe_timely_exit_exists": o.safe_timely_exit_exists
             }))
         }
+        "eval_eu_crr3_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: Crr3InputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid Crr3Input: {e}"))?;
+            Ok(eval_crr3_dto_json(&dto))
+        }
+        "eval_wphg_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: WphgInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid WphgInput: {e}"))?;
+            Ok(eval_wphg_dto_json(&dto))
+        }
+        "eval_kagb_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: KagbInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid KagbInput: {e}"))?;
+            Ok(eval_kagb_dto_json(&dto))
+        }
+        "eval_vag_solvency2_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: VagInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid VagInput: {e}"))?;
+            Ok(eval_vag_dto_json(&dto))
+        }
+        "eval_vvg_insurance_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: VvgInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid VvgInput: {e}"))?;
+            Ok(eval_vvg_dto_json(&dto))
+        }
+        "eval_zpo_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: ZpoInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid ZpoInput: {e}"))?;
+            Ok(eval_zpo_dto_json(&dto))
+        }
+        "eval_vwvfg_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid VwvfgInput: {e}"))?;
+            Ok(eval_vwvfg_dto_json(&dto))
+        }
+        "eval_vwgo_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: VwgoInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid VwgoInput: {e}"))?;
+            Ok(eval_vwgo_dto_json(&dto))
+        }
+        "eval_famfg_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: FamfgInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid FamfgInput: {e}"))?;
+            Ok(eval_famfg_dto_json(&dto))
+        }
         other => Err(format!("unknown tool '{other}'")),
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct ZpoInputDto {
+    venue_general_or_29_ok: bool,
+    grievance_cents: i64,
+    leave_granted_511_2_2: bool,
+    is_default_judgment_339: bool,
+    service_abroad_339_2: bool,
+    judgment_served_517: bool,
+    event_year: i64,
+    event_month: i64,
+    event_day: i64,
+    filing_year: i64,
+    filing_month: i64,
+    filing_day: i64,
+    holiday_mask: i64,
+    claimant_fact_proven: bool,
+    respondent_defense_proven: bool,
+    epistemic_mode: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct VwvfgInputDto {
+    is_administrative_act_35: bool,
+    dispatch_mode_41: i64,
+    dispatch_year: i64,
+    dispatch_month: i64,
+    dispatch_day: i64,
+    actual_receipt_days_after_dispatch: i64,
+    holiday_mask: i64,
+    is_lawful: bool,
+    nullity_catalogue_44_2: bool,
+    grave_manifest_defect_44_1: bool,
+    is_beneficial_money_va_48_2: bool,
+    trust_worthy_48_2: bool,
+    trust_excluded_48_2_s3: bool,
+    fraud_or_coercion_48_2_s3_1: bool,
+    years_since_knowledge_48_4: i64,
+    revocation_ground_49_2: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct VwgoInputDto {
+    public_law_non_const_40: bool,
+    special_court_assigned_40: bool,
+    standing_42_2: bool,
+    remedy_instruction_valid_58: bool,
+    vorverfahren_completed_68: bool,
+    vorverfahren_waived_68_1: bool,
+    months_without_decision_75: i64,
+    sufficient_cause_75: bool,
+    service_year: i64,
+    service_month: i64,
+    service_day: i64,
+    filing_year: i64,
+    filing_month: i64,
+    filing_day: i64,
+    holiday_mask: i64,
+    immediate_exec_kind_80_2: i64,
+    written_reason_80_3: bool,
+    prior_agency_stay_denied_80_6: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct FamfgInputDto {
+    is_family_dispute_113: bool,
+    is_pecuniary_matter_61: bool,
+    grievance_cents: i64,
+    leave_granted_61_2: bool,
+    is_expedited_2w_63_2: bool,
+    remedy_instruction_valid_17_2: bool,
+    notice_year: i64,
+    notice_month: i64,
+    notice_day: i64,
+    filing_year: i64,
+    filing_month: i64,
+    filing_day: i64,
+    holiday_mask: i64,
+    horty_pro_mask: i64,
+    horty_con_mask: i64,
+}
+
+fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
+    use normvm_core::cluster5_proc::{eval_zpo_2026, ZpoInput};
+    let o = eval_zpo_2026(ZpoInput {
+        venue_general_or_29_ok: d.venue_general_or_29_ok,
+        grievance_cents: d.grievance_cents,
+        leave_granted_511_2_2: d.leave_granted_511_2_2,
+        is_default_judgment_339: d.is_default_judgment_339,
+        service_abroad_339_2: d.service_abroad_339_2,
+        judgment_served_517: d.judgment_served_517,
+        event_year: d.event_year,
+        event_month: d.event_month,
+        event_day: d.event_day,
+        filing_year: d.filing_year,
+        filing_month: d.filing_month,
+        filing_day: d.filing_day,
+        holiday_mask: d.holiday_mask,
+        claimant_fact_proven: d.claimant_fact_proven,
+        respondent_defense_proven: d.respondent_defense_proven,
+        epistemic_mode: d.epistemic_mode,
+    });
+    serde_json::json!({
+        "venue_ok": o.venue_ok,
+        "appeal_admissible_511": o.appeal_admissible_511,
+        "deadline_ymd": o.deadline_ymd,
+        "brief_deadline_ymd": o.brief_deadline_ymd,
+        "filing_timely": o.filing_timely,
+        "default_judgment_risk_331": o.default_judgment_risk_331,
+        "claimant_claim_strict": o.claimant_claim_strict,
+        "respondent_defense_strict": o.respondent_defense_strict,
+        "non_liquet_claim_defeated": o.non_liquet_claim_defeated
+    })
+}
+
+fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Value {
+    use normvm_core::cluster5_proc::{eval_vwvfg_2026, VwvfgInput};
+    let o = eval_vwvfg_2026(VwvfgInput {
+        is_administrative_act_35: d.is_administrative_act_35,
+        dispatch_mode_41: d.dispatch_mode_41,
+        dispatch_year: d.dispatch_year,
+        dispatch_month: d.dispatch_month,
+        dispatch_day: d.dispatch_day,
+        actual_receipt_days_after_dispatch: d.actual_receipt_days_after_dispatch,
+        holiday_mask: d.holiday_mask,
+        is_lawful: d.is_lawful,
+        nullity_catalogue_44_2: d.nullity_catalogue_44_2,
+        grave_manifest_defect_44_1: d.grave_manifest_defect_44_1,
+        is_beneficial_money_va_48_2: d.is_beneficial_money_va_48_2,
+        trust_worthy_48_2: d.trust_worthy_48_2,
+        trust_excluded_48_2_s3: d.trust_excluded_48_2_s3,
+        fraud_or_coercion_48_2_s3_1: d.fraud_or_coercion_48_2_s3_1,
+        years_since_knowledge_48_4: d.years_since_knowledge_48_4,
+        revocation_ground_49_2: d.revocation_ground_49_2,
+    });
+    serde_json::json!({
+        "service_effective_ymd": o.service_effective_ymd,
+        "va_validity_code": o.va_validity_code,
+        "va_legally_effective_43": o.va_legally_effective_43,
+        "withdrawal_48_permitted": o.withdrawal_48_permitted,
+        "revocation_49_permitted": o.revocation_49_permitted,
+        "limitation_tolled_53": o.limitation_tolled_53
+    })
+}
+
+fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
+    use normvm_core::cluster5_proc::{eval_vwgo_2026, VwgoInput};
+    let o = eval_vwgo_2026(VwgoInput {
+        public_law_non_const_40: d.public_law_non_const_40,
+        special_court_assigned_40: d.special_court_assigned_40,
+        standing_42_2: d.standing_42_2,
+        remedy_instruction_valid_58: d.remedy_instruction_valid_58,
+        vorverfahren_completed_68: d.vorverfahren_completed_68,
+        vorverfahren_waived_68_1: d.vorverfahren_waived_68_1,
+        months_without_decision_75: d.months_without_decision_75,
+        sufficient_cause_75: d.sufficient_cause_75,
+        service_year: d.service_year,
+        service_month: d.service_month,
+        service_day: d.service_day,
+        filing_year: d.filing_year,
+        filing_month: d.filing_month,
+        filing_day: d.filing_day,
+        holiday_mask: d.holiday_mask,
+        immediate_exec_kind_80_2: d.immediate_exec_kind_80_2,
+        written_reason_80_3: d.written_reason_80_3,
+        prior_agency_stay_denied_80_6: d.prior_agency_stay_denied_80_6,
+    });
+    serde_json::json!({
+        "recourse_40_ok": o.recourse_40_ok,
+        "vorverfahren_satisfied": o.vorverfahren_satisfied,
+        "deadline_months_58": o.deadline_months_58,
+        "action_deadline_ymd": o.action_deadline_ymd,
+        "filing_timely": o.filing_timely,
+        "action_admissible": o.action_admissible,
+        "suspensive_effect_80_1": o.suspensive_effect_80_1,
+        "interim_80_5_admissible": o.interim_80_5_admissible
+    })
+}
+
+fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
+    use normvm_core::cluster5_proc::{eval_famfg_2026, FamfgInput};
+    let o = eval_famfg_2026(FamfgInput {
+        is_family_dispute_113: d.is_family_dispute_113,
+        is_pecuniary_matter_61: d.is_pecuniary_matter_61,
+        grievance_cents: d.grievance_cents,
+        leave_granted_61_2: d.leave_granted_61_2,
+        is_expedited_2w_63_2: d.is_expedited_2w_63_2,
+        remedy_instruction_valid_17_2: d.remedy_instruction_valid_17_2,
+        notice_year: d.notice_year,
+        notice_month: d.notice_month,
+        notice_day: d.notice_day,
+        filing_year: d.filing_year,
+        filing_month: d.filing_month,
+        filing_day: d.filing_day,
+        holiday_mask: d.holiday_mask,
+        horty_pro_mask: d.horty_pro_mask,
+        horty_con_mask: d.horty_con_mask,
+    });
+    serde_json::json!({
+        "ex_officio_investigation_26": o.ex_officio_investigation_26,
+        "zpo_regime_113": o.zpo_regime_113,
+        "complaint_admissible_61": o.complaint_admissible_61,
+        "deadline_ymd": o.deadline_ymd,
+        "filing_timely_63": o.filing_timely_63,
+        "reinstatement_no_fault_presumed_17_2": o.reinstatement_no_fault_presumed_17_2,
+        "horty_reinstatement_code": o.horty_reinstatement_code
+    })
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct Crr3InputDto {
+    reporting_year: i64,
+    cet1_cents: i64,
+    at1_cents: i64,
+    tier2_cents: i64,
+    modelled_rwa_non_sme_cents: i64,
+    standardized_rwa_non_sme_cents: i64,
+    sme_qualifying_exposure_cents: i64,
+    sme_risk_weight_bps: i64,
+    sme_eligible_art501: bool,
+    extra_buffer_bps: i64,
+    max_single_exposure_cents: i64,
+    is_gsii_to_gsii_exposure: bool,
+    kwg_national_waiver_claimed: bool,
+    epistemic_mode: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct WphgInputDto {
+    prev_voting_bps: i64,
+    curr_voting_bps: i64,
+    reported_voting_bps: i64,
+    is_initial_admission_33_2: bool,
+    notice_filed: bool,
+    notice_trading_days_since_knowledge: i64,
+    issuer_publish_trading_days: i64,
+    fault_tier: i64,
+    cured_late: bool,
+    is_investment_advice_64: bool,
+    is_retail_client: bool,
+    conflict_disclosed_63_2: bool,
+    product_governance_ok_63_4: bool,
+    suitability_assessed_64_3: bool,
+    suitability_report_given_64_4: bool,
+    org_and_dora_ict_ok_80_1: bool,
+    annual_turnover_cents: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct KagbInputDto {
+    is_collective_investment_1_1: bool,
+    is_ogaw_1_2: bool,
+    is_spezial_aif_only: bool,
+    is_open_ended_publikums_aif: bool,
+    uses_leverage: bool,
+    redemption_lockup_years: i64,
+    aum_incl_leverage_cents: i64,
+    opted_into_full_kagb: bool,
+    has_kagb20_license: bool,
+    has_kagb44_registration: bool,
+    risk_diversified_214: bool,
+    fair_value_determinable_285: bool,
+    leverage_bps: i64,
+    max_permitted_leverage_bps: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct VagInputDto {
+    basic_own_funds_cents: i64,
+    ancillary_own_funds_approved_cents: i64,
+    scr_cents: i64,
+    mcr_cents: i64,
+    threatened_breach_3m: bool,
+    eiopa_adverse_situation_134_4: bool,
+    detect_year: i64,
+    detect_month: i64,
+    detect_day: i64,
+    holiday_mask: i64,
+    bafin_notified_immediately: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct VvgInputDto {
+    claim_cents: i64,
+    disclosure_breach_19: bool,
+    disclosure_fault_tier: i64,
+    textform_warning_19_5: bool,
+    insurer_knew_fact_19_5: bool,
+    would_contract_other_terms_19_4: bool,
+    disclosure_breach_causal_21_2: bool,
+    years_since_contract_21_3: i64,
+    obligation_breach_28: bool,
+    obligation_fault_tier: i64,
+    obligation_causal_28_3: bool,
+    post_claim_info_warning_28_4: bool,
+    insured_event_fault_tier_81: i64,
+    gross_negligence_cut_bps: i64,
+    first_premium_unpaid_37: bool,
+    first_premium_fault_37: bool,
+    first_premium_warning_37_2: bool,
+    subseq_dunning_valid_38_1: bool,
+    subseq_grace_days_specified: i64,
+    dunning_year: i64,
+    dunning_month: i64,
+    dunning_day: i64,
+    claim_year: i64,
+    claim_month: i64,
+    claim_day: i64,
+    subseq_unpaid_at_claim: bool,
+    holiday_mask_grace: i64,
+    holiday_mask_cure: i64,
+    horty_pro_mask: i64,
+    horty_con_mask: i64,
+}
+
+fn eval_crr3_dto_json(d: &Crr3InputDto) -> Value {
+    use normvm_core::cluster4_capital::{eval_crr3_2026, Crr3Input};
+    let o = eval_crr3_2026(Crr3Input {
+        reporting_year: d.reporting_year,
+        cet1_cents: d.cet1_cents,
+        at1_cents: d.at1_cents,
+        tier2_cents: d.tier2_cents,
+        modelled_rwa_non_sme_cents: d.modelled_rwa_non_sme_cents,
+        standardized_rwa_non_sme_cents: d.standardized_rwa_non_sme_cents,
+        sme_qualifying_exposure_cents: d.sme_qualifying_exposure_cents,
+        sme_risk_weight_bps: d.sme_risk_weight_bps,
+        sme_eligible_art501: d.sme_eligible_art501,
+        extra_buffer_bps: d.extra_buffer_bps,
+        max_single_exposure_cents: d.max_single_exposure_cents,
+        is_gsii_to_gsii_exposure: d.is_gsii_to_gsii_exposure,
+        kwg_national_waiver_claimed: d.kwg_national_waiver_claimed,
+        epistemic_mode: d.epistemic_mode,
+    });
+    serde_json::json!({
+        "output_floor_bps": o.output_floor_bps,
+        "sme_adj_rwa_cents": o.sme_adj_rwa_cents,
+        "sme_rwa_relief_cents": o.sme_rwa_relief_cents,
+        "floor_trea_cents": o.floor_trea_cents,
+        "effective_trea_cents": o.effective_trea_cents,
+        "output_floor_binding": o.output_floor_binding,
+        "cet1_ratio_bps": o.cet1_ratio_bps,
+        "tier1_ratio_bps": o.tier1_ratio_bps,
+        "total_cap_ratio_bps": o.total_cap_ratio_bps,
+        "pillar1_compliant": o.pillar1_compliant,
+        "mda_restriction_triggered": o.mda_restriction_triggered,
+        "large_exposure_breach": o.large_exposure_breach,
+        "eu_primacy_preempted_kwg": o.eu_primacy_preempted_kwg,
+        "deontic_strict_forbidden": o.deontic_strict_forbidden
+    })
+}
+
+fn eval_wphg_dto_json(d: &WphgInputDto) -> Value {
+    use normvm_core::cluster4_capital::{eval_wphg_2026, WphgInput};
+    let o = eval_wphg_2026(WphgInput {
+        prev_voting_bps: d.prev_voting_bps,
+        curr_voting_bps: d.curr_voting_bps,
+        reported_voting_bps: d.reported_voting_bps,
+        is_initial_admission_33_2: d.is_initial_admission_33_2,
+        notice_filed: d.notice_filed,
+        notice_trading_days_since_knowledge: d.notice_trading_days_since_knowledge,
+        issuer_publish_trading_days: d.issuer_publish_trading_days,
+        fault_tier: d.fault_tier,
+        cured_late: d.cured_late,
+        is_investment_advice_64: d.is_investment_advice_64,
+        is_retail_client: d.is_retail_client,
+        conflict_disclosed_63_2: d.conflict_disclosed_63_2,
+        product_governance_ok_63_4: d.product_governance_ok_63_4,
+        suitability_assessed_64_3: d.suitability_assessed_64_3,
+        suitability_report_given_64_4: d.suitability_report_given_64_4,
+        org_and_dora_ict_ok_80_1: d.org_and_dora_ict_ok_80_1,
+        annual_turnover_cents: d.annual_turnover_cents,
+    });
+    serde_json::json!({
+        "prev_band": o.prev_band,
+        "curr_band": o.curr_band,
+        "threshold_crossed_33": o.threshold_crossed_33,
+        "notice_timely_33": o.notice_timely_33,
+        "issuer_publish_timely_40": o.issuer_publish_timely_40,
+        "voting_rights_suspended_44": o.voting_rights_suspended_44,
+        "extended_6m_suspension_44": o.extended_6m_suspension_44,
+        "dividend_claims_preserved_44_1_s2": o.dividend_claims_preserved_44_1_s2,
+        "mifid_conduct_breach": o.mifid_conduct_breach,
+        "max_corporate_fine_120_cents": o.max_corporate_fine_120_cents
+    })
+}
+
+fn eval_kagb_dto_json(d: &KagbInputDto) -> Value {
+    use normvm_core::cluster4_capital::{eval_kagb_2026, KagbInput};
+    let o = eval_kagb_2026(KagbInput {
+        is_collective_investment_1_1: d.is_collective_investment_1_1,
+        is_ogaw_1_2: d.is_ogaw_1_2,
+        is_spezial_aif_only: d.is_spezial_aif_only,
+        is_open_ended_publikums_aif: d.is_open_ended_publikums_aif,
+        uses_leverage: d.uses_leverage,
+        redemption_lockup_years: d.redemption_lockup_years,
+        aum_incl_leverage_cents: d.aum_incl_leverage_cents,
+        opted_into_full_kagb: d.opted_into_full_kagb,
+        has_kagb20_license: d.has_kagb20_license,
+        has_kagb44_registration: d.has_kagb44_registration,
+        risk_diversified_214: d.risk_diversified_214,
+        fair_value_determinable_285: d.fair_value_determinable_285,
+        leverage_bps: d.leverage_bps,
+        max_permitted_leverage_bps: d.max_permitted_leverage_bps,
+    });
+    serde_json::json!({
+        "kagb_regime_code": o.kagb_regime_code,
+        "active_threshold_cents": o.active_threshold_cents,
+        "full_license_20_required": o.full_license_20_required,
+        "registration_44_only": o.registration_44_only,
+        "authorization_breach": o.authorization_breach,
+        "risk_diversification_breach_214": o.risk_diversification_breach_214,
+        "asset_valuation_breach_285": o.asset_valuation_breach_285,
+        "leverage_limit_breach": o.leverage_limit_breach
+    })
+}
+
+fn eval_vag_dto_json(d: &VagInputDto) -> Value {
+    use normvm_core::cluster4_capital::{eval_vag_2026, VagInput};
+    let o = eval_vag_2026(VagInput {
+        basic_own_funds_cents: d.basic_own_funds_cents,
+        ancillary_own_funds_approved_cents: d.ancillary_own_funds_approved_cents,
+        scr_cents: d.scr_cents,
+        mcr_cents: d.mcr_cents,
+        threatened_breach_3m: d.threatened_breach_3m,
+        eiopa_adverse_situation_134_4: d.eiopa_adverse_situation_134_4,
+        detect_year: d.detect_year,
+        detect_month: d.detect_month,
+        detect_day: d.detect_day,
+        holiday_mask: d.holiday_mask,
+        bafin_notified_immediately: d.bafin_notified_immediately,
+    });
+    serde_json::json!({
+        "total_own_funds_cents": o.total_own_funds_cents,
+        "scr_ratio_bps": o.scr_ratio_bps,
+        "mcr_ratio_bps": o.mcr_ratio_bps,
+        "scr_covered": o.scr_covered,
+        "mcr_covered": o.mcr_covered,
+        "intervention_level": o.intervention_level,
+        "plan_submission_months": o.plan_submission_months,
+        "restore_deadline_months": o.restore_deadline_months,
+        "plan_due_ymd": o.plan_due_ymd,
+        "immediate_notify_breach": o.immediate_notify_breach
+    })
+}
+
+fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
+    use normvm_core::cluster4_capital::{eval_vvg_2026, VvgInput};
+    let o = eval_vvg_2026(VvgInput {
+        claim_cents: d.claim_cents,
+        disclosure_breach_19: d.disclosure_breach_19,
+        disclosure_fault_tier: d.disclosure_fault_tier,
+        textform_warning_19_5: d.textform_warning_19_5,
+        insurer_knew_fact_19_5: d.insurer_knew_fact_19_5,
+        would_contract_other_terms_19_4: d.would_contract_other_terms_19_4,
+        disclosure_breach_causal_21_2: d.disclosure_breach_causal_21_2,
+        years_since_contract_21_3: d.years_since_contract_21_3,
+        obligation_breach_28: d.obligation_breach_28,
+        obligation_fault_tier: d.obligation_fault_tier,
+        obligation_causal_28_3: d.obligation_causal_28_3,
+        post_claim_info_warning_28_4: d.post_claim_info_warning_28_4,
+        insured_event_fault_tier_81: d.insured_event_fault_tier_81,
+        gross_negligence_cut_bps: d.gross_negligence_cut_bps,
+        first_premium_unpaid_37: d.first_premium_unpaid_37,
+        first_premium_fault_37: d.first_premium_fault_37,
+        first_premium_warning_37_2: d.first_premium_warning_37_2,
+        subseq_dunning_valid_38_1: d.subseq_dunning_valid_38_1,
+        subseq_grace_days_specified: d.subseq_grace_days_specified,
+        dunning_year: d.dunning_year,
+        dunning_month: d.dunning_month,
+        dunning_day: d.dunning_day,
+        claim_year: d.claim_year,
+        claim_month: d.claim_month,
+        claim_day: d.claim_day,
+        subseq_unpaid_at_claim: d.subseq_unpaid_at_claim,
+        holiday_mask_grace: d.holiday_mask_grace,
+        holiday_mask_cure: d.holiday_mask_cure,
+        horty_pro_mask: d.horty_pro_mask,
+        horty_con_mask: d.horty_con_mask,
+    });
+    serde_json::json!({
+        "remedy_19_code": o.remedy_19_code,
+        "expiry_years_21_3": o.expiry_years_21_3,
+        "disclosure_bars_payout": o.disclosure_bars_payout,
+        "first_premium_bars_payout": o.first_premium_bars_payout,
+        "subseq_premium_bars_payout": o.subseq_premium_bars_payout,
+        "grace_due_ymd": o.grace_due_ymd,
+        "cancel_cure_due_ymd": o.cancel_cure_due_ymd,
+        "cut_28_bps": o.cut_28_bps,
+        "cut_81_bps": o.cut_81_bps,
+        "total_reduction_bps": o.total_reduction_bps,
+        "payout_cents": o.payout_cents,
+        "horty_classification_code": o.horty_classification_code
+    })
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -3611,9 +4302,11 @@ struct DeonticQueryInputDto {
     enable_layer_c: bool,
 }
 
-impl From<DeonticQueryInputDto> for DeonticQueryInput {
-    fn from(d: DeonticQueryInputDto) -> Self {
-        Self {
+impl TryFrom<DeonticQueryInputDto> for DeonticQueryInput {
+    type Error = String;
+
+    fn try_from(d: DeonticQueryInputDto) -> Result<Self, Self::Error> {
+        let core_in = Self {
             rules: d.rules.into_iter().map(Into::into).collect(),
             do_action: d.do_action,
             omit_action: d.omit_action,
@@ -3622,7 +4315,9 @@ impl From<DeonticQueryInputDto> for DeonticQueryInput {
             as_of_ymd: d.as_of_ymd,
             enable_layer_b: d.enable_layer_b,
             enable_layer_c: d.enable_layer_c,
-        }
+        };
+        validate_deontic_input(&core_in).map_err(|e| e.to_string())?;
+        Ok(core_in)
     }
 }
 
@@ -3710,13 +4405,17 @@ struct HortyQueryInputDto {
     query_con_mask: i64,
 }
 
-impl From<HortyQueryInputDto> for HortyQueryInput {
-    fn from(d: HortyQueryInputDto) -> Self {
-        Self {
+impl TryFrom<HortyQueryInputDto> for HortyQueryInput {
+    type Error = String;
+
+    fn try_from(d: HortyQueryInputDto) -> Result<Self, Self::Error> {
+        let core_in = Self {
             cases: d.cases.into_iter().map(Into::into).collect(),
             query_pro_mask: d.query_pro_mask,
             query_con_mask: d.query_con_mask,
-        }
+        };
+        validate_horty_input(&core_in).map_err(|e| e.to_string())?;
+        Ok(core_in)
     }
 }
 
@@ -3769,7 +4468,7 @@ fn read_json_arg_or_path_or_stdin(arg: Option<&String>) -> Result<String, String
 fn run_eval_deontic_json(arg: Option<&String>) -> Result<(), String> {
     let raw = read_json_arg_or_path_or_stdin(arg)?;
     let dto: DeonticQueryInputDto = unwrap_input_json(&raw, "DeonticQueryInput")?;
-    let core_in: DeonticQueryInput = dto.into();
+    let core_in: DeonticQueryInput = dto.try_into()?;
     let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
     let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
     println!("{encoded}");
@@ -3779,7 +4478,7 @@ fn run_eval_deontic_json(arg: Option<&String>) -> Result<(), String> {
 fn run_eval_horty_json(arg: Option<&String>) -> Result<(), String> {
     let raw = read_json_arg_or_path_or_stdin(arg)?;
     let dto: HortyQueryInputDto = unwrap_input_json(&raw, "HortyQueryInput")?;
-    let core_in: HortyQueryInput = dto.into();
+    let core_in: HortyQueryInput = dto.try_into()?;
     let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
     let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
     println!("{encoded}");
@@ -3820,6 +4519,11 @@ fn run_batch_core_deontic() -> Result<(), String> {
             return Err(format!("negative rule count N={n_rules_i64} in line: {trimmed}"));
         }
         let n_rules = n_rules_i64 as usize;
+        if n_rules > MAX_DEONTIC_RULES {
+            return Err(format!(
+                "deontic rule count {n_rules} exceeds limit {MAX_DEONTIC_RULES}"
+            ));
+        }
         let mut rules = Vec::with_capacity(n_rules);
         for _ in 0..n_rules {
             let rule_id = parse_i64_tok(&mut it, "rule_id", trimmed)?;
@@ -3840,6 +4544,11 @@ fn run_batch_core_deontic() -> Result<(), String> {
                 return Err(format!("negative defeats count D={d_cnt_i64} in line: {trimmed}"));
             }
             let d_cnt = d_cnt_i64 as usize;
+            if d_cnt > MAX_DEFEATS_PER_RULE {
+                return Err(format!(
+                    "defeats count {d_cnt} for rule_id={rule_id} exceeds limit {MAX_DEFEATS_PER_RULE}"
+                ));
+            }
             let mut defeats = Vec::with_capacity(d_cnt);
             for _ in 0..d_cnt {
                 defeats.push(parse_i64_tok(&mut it, "defeat_id", trimmed)?);
@@ -3948,6 +4657,11 @@ fn run_batch_core_horty() -> Result<(), String> {
             return Err(format!("negative case count M={m_cases_i64} in line: {trimmed}"));
         }
         let m_cases = m_cases_i64 as usize;
+        if m_cases > MAX_HORTY_CASES {
+            return Err(format!(
+                "horty case count {m_cases} exceeds limit {MAX_HORTY_CASES}"
+            ));
+        }
         let mut cases = Vec::with_capacity(m_cases);
         for _ in 0..m_cases {
             let case_id = parse_i64_tok(&mut it, "case_id", trimmed)?;
@@ -6388,6 +7102,526 @@ fn run_batch_v21_sprint2() -> Result<(), String> {
     Ok(())
 }
 
+fn run_batch_c4() -> Result<(), String> {
+    use normvm_core::cluster4_capital::*;
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::new();
+
+    loop {
+        line.clear();
+        let bytes = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if bytes == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let toks: Vec<&str> = trimmed.split_whitespace().collect();
+        let pi = |idx: usize| -> Result<i64, String> {
+            toks[idx].parse().map_err(|e| format!("i64[{idx}]: {e}"))
+        };
+        let pb = |idx: usize| -> Result<bool, String> { parse_bool_01(toks[idx]) };
+        let out_line = match toks[0] {
+            "CRR3" => {
+                if toks.len() != 15 {
+                    return Err(format!("CRR3 expected 15 tokens, got {}", toks.len()));
+                }
+                let o = eval_crr3_2026(Crr3Input {
+                    reporting_year: pi(1)?,
+                    cet1_cents: pi(2)?,
+                    at1_cents: pi(3)?,
+                    tier2_cents: pi(4)?,
+                    modelled_rwa_non_sme_cents: pi(5)?,
+                    standardized_rwa_non_sme_cents: pi(6)?,
+                    sme_qualifying_exposure_cents: pi(7)?,
+                    sme_risk_weight_bps: pi(8)?,
+                    sme_eligible_art501: pb(9)?,
+                    extra_buffer_bps: pi(10)?,
+                    max_single_exposure_cents: pi(11)?,
+                    is_gsii_to_gsii_exposure: pb(12)?,
+                    kwg_national_waiver_claimed: pb(13)?,
+                    epistemic_mode: pi(14)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    o.output_floor_bps,
+                    o.sme_adj_rwa_cents,
+                    o.sme_rwa_relief_cents,
+                    o.floor_trea_cents,
+                    o.effective_trea_cents,
+                    bool_to_01(o.output_floor_binding),
+                    o.cet1_ratio_bps,
+                    o.tier1_ratio_bps,
+                    o.total_cap_ratio_bps,
+                    bool_to_01(o.pillar1_compliant),
+                    bool_to_01(o.mda_restriction_triggered),
+                    bool_to_01(o.large_exposure_breach),
+                    bool_to_01(o.eu_primacy_preempted_kwg),
+                    bool_to_01(o.deontic_strict_forbidden)
+                )
+            }
+            "WPHG" => {
+                if toks.len() != 18 {
+                    return Err(format!("WPHG expected 18 tokens, got {}", toks.len()));
+                }
+                let o = eval_wphg_2026(WphgInput {
+                    prev_voting_bps: pi(1)?,
+                    curr_voting_bps: pi(2)?,
+                    reported_voting_bps: pi(3)?,
+                    is_initial_admission_33_2: pb(4)?,
+                    notice_filed: pb(5)?,
+                    notice_trading_days_since_knowledge: pi(6)?,
+                    issuer_publish_trading_days: pi(7)?,
+                    fault_tier: pi(8)?,
+                    cured_late: pb(9)?,
+                    is_investment_advice_64: pb(10)?,
+                    is_retail_client: pb(11)?,
+                    conflict_disclosed_63_2: pb(12)?,
+                    product_governance_ok_63_4: pb(13)?,
+                    suitability_assessed_64_3: pb(14)?,
+                    suitability_report_given_64_4: pb(15)?,
+                    org_and_dora_ict_ok_80_1: pb(16)?,
+                    annual_turnover_cents: pi(17)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {}",
+                    o.prev_band,
+                    o.curr_band,
+                    bool_to_01(o.threshold_crossed_33),
+                    bool_to_01(o.notice_timely_33),
+                    bool_to_01(o.issuer_publish_timely_40),
+                    bool_to_01(o.voting_rights_suspended_44),
+                    bool_to_01(o.extended_6m_suspension_44),
+                    bool_to_01(o.dividend_claims_preserved_44_1_s2),
+                    bool_to_01(o.mifid_conduct_breach),
+                    o.max_corporate_fine_120_cents
+                )
+            }
+            "KAGB" => {
+                if toks.len() != 15 {
+                    return Err(format!("KAGB expected 15 tokens, got {}", toks.len()));
+                }
+                let o = eval_kagb_2026(KagbInput {
+                    is_collective_investment_1_1: pb(1)?,
+                    is_ogaw_1_2: pb(2)?,
+                    is_spezial_aif_only: pb(3)?,
+                    is_open_ended_publikums_aif: pb(4)?,
+                    uses_leverage: pb(5)?,
+                    redemption_lockup_years: pi(6)?,
+                    aum_incl_leverage_cents: pi(7)?,
+                    opted_into_full_kagb: pb(8)?,
+                    has_kagb20_license: pb(9)?,
+                    has_kagb44_registration: pb(10)?,
+                    risk_diversified_214: pb(11)?,
+                    fair_value_determinable_285: pb(12)?,
+                    leverage_bps: pi(13)?,
+                    max_permitted_leverage_bps: pi(14)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {}",
+                    o.kagb_regime_code,
+                    o.active_threshold_cents,
+                    bool_to_01(o.full_license_20_required),
+                    bool_to_01(o.registration_44_only),
+                    bool_to_01(o.authorization_breach),
+                    bool_to_01(o.risk_diversification_breach_214),
+                    bool_to_01(o.asset_valuation_breach_285),
+                    bool_to_01(o.leverage_limit_breach)
+                )
+            }
+            "VAG" => {
+                if toks.len() != 12 {
+                    return Err(format!("VAG expected 12 tokens, got {}", toks.len()));
+                }
+                let o = eval_vag_2026(VagInput {
+                    basic_own_funds_cents: pi(1)?,
+                    ancillary_own_funds_approved_cents: pi(2)?,
+                    scr_cents: pi(3)?,
+                    mcr_cents: pi(4)?,
+                    threatened_breach_3m: pb(5)?,
+                    eiopa_adverse_situation_134_4: pb(6)?,
+                    detect_year: pi(7)?,
+                    detect_month: pi(8)?,
+                    detect_day: pi(9)?,
+                    holiday_mask: pi(10)?,
+                    bafin_notified_immediately: pb(11)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {}",
+                    o.total_own_funds_cents,
+                    o.scr_ratio_bps,
+                    o.mcr_ratio_bps,
+                    bool_to_01(o.scr_covered),
+                    bool_to_01(o.mcr_covered),
+                    o.intervention_level,
+                    o.plan_submission_months,
+                    o.restore_deadline_months,
+                    o.plan_due_ymd,
+                    bool_to_01(o.immediate_notify_breach)
+                )
+            }
+            "VVG" => {
+                if toks.len() != 31 {
+                    return Err(format!("VVG expected 31 tokens, got {}", toks.len()));
+                }
+                let o = eval_vvg_2026(VvgInput {
+                    claim_cents: pi(1)?,
+                    disclosure_breach_19: pb(2)?,
+                    disclosure_fault_tier: pi(3)?,
+                    textform_warning_19_5: pb(4)?,
+                    insurer_knew_fact_19_5: pb(5)?,
+                    would_contract_other_terms_19_4: pb(6)?,
+                    disclosure_breach_causal_21_2: pb(7)?,
+                    years_since_contract_21_3: pi(8)?,
+                    obligation_breach_28: pb(9)?,
+                    obligation_fault_tier: pi(10)?,
+                    obligation_causal_28_3: pb(11)?,
+                    post_claim_info_warning_28_4: pb(12)?,
+                    insured_event_fault_tier_81: pi(13)?,
+                    gross_negligence_cut_bps: pi(14)?,
+                    first_premium_unpaid_37: pb(15)?,
+                    first_premium_fault_37: pb(16)?,
+                    first_premium_warning_37_2: pb(17)?,
+                    subseq_dunning_valid_38_1: pb(18)?,
+                    subseq_grace_days_specified: pi(19)?,
+                    dunning_year: pi(20)?,
+                    dunning_month: pi(21)?,
+                    dunning_day: pi(22)?,
+                    claim_year: pi(23)?,
+                    claim_month: pi(24)?,
+                    claim_day: pi(25)?,
+                    subseq_unpaid_at_claim: pb(26)?,
+                    holiday_mask_grace: pi(27)?,
+                    holiday_mask_cure: pi(28)?,
+                    horty_pro_mask: pi(29)?,
+                    horty_con_mask: pi(30)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {} {} {} {} {}",
+                    o.remedy_19_code,
+                    o.expiry_years_21_3,
+                    bool_to_01(o.disclosure_bars_payout),
+                    bool_to_01(o.first_premium_bars_payout),
+                    bool_to_01(o.subseq_premium_bars_payout),
+                    o.grace_due_ymd,
+                    o.cancel_cure_due_ymd,
+                    o.cut_28_bps,
+                    o.cut_81_bps,
+                    o.total_reduction_bps,
+                    o.payout_cents,
+                    o.horty_classification_code
+                )
+            }
+            other => return Err(format!("unknown Cluster 4 tag '{other}'")),
+        };
+        writeln!(writer, "{out_line}").map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_fixtures_c4(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read {path}: {e}"))?;
+    let doc: Value = serde_json::from_str(&raw).map_err(|e| format!("invalid JSON: {e}"))?;
+    let fixtures = doc
+        .get("fixtures")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| "missing fixtures array".to_string())?;
+    let mut passed = 0usize;
+    let total = fixtures.len();
+    for fx in fixtures {
+        let id = fx.get("id").and_then(|v| v.as_str()).unwrap_or("?");
+        let kind = fx
+            .get("kind")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| format!("{id}: missing kind"))?;
+        let input = fx
+            .get("input")
+            .ok_or_else(|| format!("{id}: missing input"))?;
+        let expected = fx
+            .get("expected")
+            .ok_or_else(|| format!("{id}: missing expected"))?;
+        let got = match kind {
+            "CRR3" => {
+                let dto: Crr3InputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid Crr3Input: {e}"))?;
+                eval_crr3_dto_json(&dto)
+            }
+            "WPHG" => {
+                let dto: WphgInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid WphgInput: {e}"))?;
+                eval_wphg_dto_json(&dto)
+            }
+            "KAGB" => {
+                let dto: KagbInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid KagbInput: {e}"))?;
+                eval_kagb_dto_json(&dto)
+            }
+            "VAG" => {
+                let dto: VagInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid VagInput: {e}"))?;
+                eval_vag_dto_json(&dto)
+            }
+            "VVG" => {
+                let dto: VvgInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid VvgInput: {e}"))?;
+                eval_vvg_dto_json(&dto)
+            }
+            other => return Err(format!("{id}: unknown kind '{other}'")),
+        };
+        if &got == expected {
+            passed += 1;
+        } else {
+            eprintln!("FAIL {id} ({kind}):\n  got:      {got}\n  expected: {expected}");
+        }
+    }
+    println!("CLUSTER4_FIXTURES_RESULT {passed}/{total}");
+    Ok(passed == total)
+}
+
+fn run_batch_c5_proc() -> Result<(), String> {
+    use normvm_core::cluster5_proc::*;
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::new();
+
+    loop {
+        line.clear();
+        let bytes = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if bytes == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let toks: Vec<&str> = trimmed.split_whitespace().collect();
+        let pi = |idx: usize| -> Result<i64, String> {
+            toks[idx].parse().map_err(|e| format!("i64[{idx}]: {e}"))
+        };
+        let pb = |idx: usize| -> Result<bool, String> { parse_bool_01(toks[idx]) };
+        let out_line = match toks[0] {
+            "ZPO" => {
+                if toks.len() != 17 {
+                    return Err(format!("ZPO expected 17 tokens, got {}", toks.len()));
+                }
+                let o = eval_zpo_2026(ZpoInput {
+                    venue_general_or_29_ok: pb(1)?,
+                    grievance_cents: pi(2)?,
+                    leave_granted_511_2_2: pb(3)?,
+                    is_default_judgment_339: pb(4)?,
+                    service_abroad_339_2: pb(5)?,
+                    judgment_served_517: pb(6)?,
+                    event_year: pi(7)?,
+                    event_month: pi(8)?,
+                    event_day: pi(9)?,
+                    filing_year: pi(10)?,
+                    filing_month: pi(11)?,
+                    filing_day: pi(12)?,
+                    holiday_mask: pi(13)?,
+                    claimant_fact_proven: pb(14)?,
+                    respondent_defense_proven: pb(15)?,
+                    epistemic_mode: pi(16)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {} {}",
+                    bool_to_01(o.venue_ok),
+                    bool_to_01(o.appeal_admissible_511),
+                    o.deadline_ymd,
+                    o.brief_deadline_ymd,
+                    bool_to_01(o.filing_timely),
+                    bool_to_01(o.default_judgment_risk_331),
+                    bool_to_01(o.claimant_claim_strict),
+                    bool_to_01(o.respondent_defense_strict),
+                    bool_to_01(o.non_liquet_claim_defeated)
+                )
+            }
+            "VWVFG" => {
+                if toks.len() != 17 {
+                    return Err(format!("VWVFG expected 17 tokens, got {}", toks.len()));
+                }
+                let o = eval_vwvfg_2026(VwvfgInput {
+                    is_administrative_act_35: pb(1)?,
+                    dispatch_mode_41: pi(2)?,
+                    dispatch_year: pi(3)?,
+                    dispatch_month: pi(4)?,
+                    dispatch_day: pi(5)?,
+                    actual_receipt_days_after_dispatch: pi(6)?,
+                    holiday_mask: pi(7)?,
+                    is_lawful: pb(8)?,
+                    nullity_catalogue_44_2: pb(9)?,
+                    grave_manifest_defect_44_1: pb(10)?,
+                    is_beneficial_money_va_48_2: pb(11)?,
+                    trust_worthy_48_2: pb(12)?,
+                    trust_excluded_48_2_s3: pb(13)?,
+                    fraud_or_coercion_48_2_s3_1: pb(14)?,
+                    years_since_knowledge_48_4: pi(15)?,
+                    revocation_ground_49_2: pb(16)?,
+                });
+                format!(
+                    "{} {} {} {} {} {}",
+                    o.service_effective_ymd,
+                    o.va_validity_code,
+                    bool_to_01(o.va_legally_effective_43),
+                    bool_to_01(o.withdrawal_48_permitted),
+                    bool_to_01(o.revocation_49_permitted),
+                    bool_to_01(o.limitation_tolled_53)
+                )
+            }
+            "VWGO" => {
+                if toks.len() != 19 {
+                    return Err(format!("VWGO expected 19 tokens, got {}", toks.len()));
+                }
+                let o = eval_vwgo_2026(VwgoInput {
+                    public_law_non_const_40: pb(1)?,
+                    special_court_assigned_40: pb(2)?,
+                    standing_42_2: pb(3)?,
+                    remedy_instruction_valid_58: pb(4)?,
+                    vorverfahren_completed_68: pb(5)?,
+                    vorverfahren_waived_68_1: pb(6)?,
+                    months_without_decision_75: pi(7)?,
+                    sufficient_cause_75: pb(8)?,
+                    service_year: pi(9)?,
+                    service_month: pi(10)?,
+                    service_day: pi(11)?,
+                    filing_year: pi(12)?,
+                    filing_month: pi(13)?,
+                    filing_day: pi(14)?,
+                    holiday_mask: pi(15)?,
+                    immediate_exec_kind_80_2: pi(16)?,
+                    written_reason_80_3: pb(17)?,
+                    prior_agency_stay_denied_80_6: pb(18)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {} {}",
+                    bool_to_01(o.recourse_40_ok),
+                    bool_to_01(o.vorverfahren_satisfied),
+                    o.deadline_months_58,
+                    o.action_deadline_ymd,
+                    bool_to_01(o.filing_timely),
+                    bool_to_01(o.action_admissible),
+                    bool_to_01(o.suspensive_effect_80_1),
+                    bool_to_01(o.interim_80_5_admissible)
+                )
+            }
+            "FAMFG" => {
+                if toks.len() != 16 {
+                    return Err(format!("FAMFG expected 16 tokens, got {}", toks.len()));
+                }
+                let o = eval_famfg_2026(FamfgInput {
+                    is_family_dispute_113: pb(1)?,
+                    is_pecuniary_matter_61: pb(2)?,
+                    grievance_cents: pi(3)?,
+                    leave_granted_61_2: pb(4)?,
+                    is_expedited_2w_63_2: pb(5)?,
+                    remedy_instruction_valid_17_2: pb(6)?,
+                    notice_year: pi(7)?,
+                    notice_month: pi(8)?,
+                    notice_day: pi(9)?,
+                    filing_year: pi(10)?,
+                    filing_month: pi(11)?,
+                    filing_day: pi(12)?,
+                    holiday_mask: pi(13)?,
+                    horty_pro_mask: pi(14)?,
+                    horty_con_mask: pi(15)?,
+                });
+                format!(
+                    "{} {} {} {} {} {} {}",
+                    bool_to_01(o.ex_officio_investigation_26),
+                    bool_to_01(o.zpo_regime_113),
+                    bool_to_01(o.complaint_admissible_61),
+                    o.deadline_ymd,
+                    bool_to_01(o.filing_timely_63),
+                    bool_to_01(o.reinstatement_no_fault_presumed_17_2),
+                    o.horty_reinstatement_code
+                )
+            }
+            other => return Err(format!("unknown Cluster 5-PROC tag '{other}'")),
+        };
+        writeln!(writer, "{out_line}").map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
+fn run_fixtures_c5_proc(path: &str) -> Result<bool, String> {
+    let raw = fs::read_to_string(path).map_err(|e| format!("failed to read {path}: {e}"))?;
+    let doc: Value = serde_json::from_str(&raw).map_err(|e| format!("invalid JSON: {e}"))?;
+    let fixtures = doc
+        .get("fixtures")
+        .and_then(|v| v.as_array())
+        .ok_or_else(|| "missing fixtures array".to_string())?;
+    let mut passed = 0usize;
+    let total = fixtures.len();
+    for fx in fixtures {
+        let id = fx.get("id").and_then(|v| v.as_str()).unwrap_or("?");
+        let kind = fx
+            .get("kind")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| format!("{id}: missing kind"))?;
+        let input = fx
+            .get("input")
+            .ok_or_else(|| format!("{id}: missing input"))?;
+        let expected = fx
+            .get("expected")
+            .ok_or_else(|| format!("{id}: missing expected"))?;
+        let got = match kind {
+            "ZPO" => {
+                let dto: ZpoInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid ZpoInput: {e}"))?;
+                eval_zpo_dto_json(&dto)
+            }
+            "VWVFG" => {
+                let dto: VwvfgInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid VwvfgInput: {e}"))?;
+                eval_vwvfg_dto_json(&dto)
+            }
+            "VWGO" => {
+                let dto: VwgoInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid VwgoInput: {e}"))?;
+                eval_vwgo_dto_json(&dto)
+            }
+            "FAMFG" => {
+                let dto: FamfgInputDto = serde_json::from_value(input.clone())
+                    .map_err(|e| format!("{id}: invalid FamfgInput: {e}"))?;
+                eval_famfg_dto_json(&dto)
+            }
+            other => return Err(format!("{id}: unknown kind '{other}'")),
+        };
+        if &got == expected {
+            passed += 1;
+        } else {
+            eprintln!("FAIL {id} ({kind}):\n  got:      {got}\n  expected: {expected}");
+        }
+    }
+    println!("CLUSTER5_PROC_FIXTURES_RESULT {passed}/{total}");
+    Ok(passed == total)
+}
+
 fn print_usage() {
     eprintln!(
         "Usage:
@@ -6405,6 +7639,8 @@ fn print_usage() {
   normvm-cli --batch-c1-eval
   normvm-cli --batch-c2-eval
   normvm-cli --batch-c3-eval
+  normvm-cli --batch-c4
+  normvm-cli --batch-c5-proc
   normvm-cli --batch-norm-ir-v21
   normvm-cli --batch-v21-sprint2
   normvm-cli --json
@@ -6416,6 +7652,8 @@ fn print_usage() {
   normvm-cli --fixtures-c1 <path>
   normvm-cli --fixtures-c2 <path>
   normvm-cli --fixtures-c3 <path>
+  normvm-cli --fixtures-c4 <path>
+  normvm-cli --fixtures-c5-proc <path>
   normvm-cli --eval-erbstg-json [<json-or-stdin>]
   normvm-cli --eval-verbund-json [<json-or-stdin>]
   normvm-cli --eval-cliffmap-json [<json-or-stdin>]
@@ -6531,6 +7769,18 @@ fn main() {
         }
         "--batch-v21-sprint2" => {
             if let Err(e) = run_batch_v21_sprint2() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-c4" => {
+            if let Err(e) = run_batch_c4() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-c5-proc" => {
+            if let Err(e) = run_batch_c5_proc() {
                 eprintln!("Error: {e}");
                 process::exit(1);
             }
@@ -6653,6 +7903,34 @@ fn main() {
                 }
             }
         }
+        "--fixtures-c4" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-c4 requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_c4(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
+        "--fixtures-c5-proc" => {
+            let Some(path) = args.get(2) else {
+                eprintln!("Error: --fixtures-c5-proc requires <path>");
+                process::exit(2);
+            };
+            match run_fixtures_c5_proc(path) {
+                Ok(true) => process::exit(0),
+                Ok(false) => process::exit(1),
+                Err(e) => {
+                    eprintln!("Error: {e}");
+                    process::exit(1);
+                }
+            }
+        }
         "--eval-erbstg-json" => {
             if let Err(e) = run_eval_erbstg_json(args.get(2)) {
                 eprintln!("Error: {e}");
@@ -6740,9 +8018,680 @@ fn main() {
                 process::exit(1);
             }
         }
+        "--provenance" => {
+            use normvm_core::provenance::{
+                normvm_domain_commitment, NORMVM_AUTHOR, NORMVM_DATA_LICENSE_SPDX,
+                NORMVM_LICENSE_SPDX, NORMVM_PROVENANCE_TAG, NORMVM_REPOSITORY,
+            };
+            let out = json!({
+                "author": NORMVM_AUTHOR,
+                "license": NORMVM_LICENSE_SPDX,
+                "data_license": NORMVM_DATA_LICENSE_SPDX,
+                "provenance_tag": NORMVM_PROVENANCE_TAG,
+                "repository": NORMVM_REPOSITORY,
+                "domain_commitment_hex": format!("{:016x}", normvm_domain_commitment(b"normvm-cli", 20261210)),
+            });
+            println!("{}", serde_json::to_string_pretty(&out).unwrap());
+        }
         _ => {
             print_usage();
             process::exit(2);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mk_deontic_rule_json(rule_id: i64, defeats: Vec<i64>) -> Value {
+        json!({
+            "rule_id": rule_id,
+            "modality": 3,
+            "target_action": 1,
+            "priority_rank": 1,
+            "defeats": defeats,
+            "is_contested_bridge": false,
+            "premise_kind": 3,
+            "premise_env_id": 99
+        })
+    }
+
+    #[test]
+    fn test_handle_json_deontic_bounds() {
+        let rules_ok: Vec<Value> = (0..MAX_DEONTIC_RULES)
+            .map(|i| mk_deontic_rule_json(i as i64 + 1, vec![]))
+            .collect();
+        let ok_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": rules_ok,
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 8
+            }),
+        };
+        let ok_resp = handle_json_request(ok_req).expect("boundary rule count should succeed");
+        assert_eq!(ok_resp["total_corners_count"], 256);
+
+        let rules_over: Vec<Value> = (0..=MAX_DEONTIC_RULES)
+            .map(|i| mk_deontic_rule_json(i as i64 + 1, vec![]))
+            .collect();
+        let over_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": rules_over,
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 8
+            }),
+        };
+        let err = handle_json_request(over_req).expect_err("over-limit rule count must fail");
+        assert!(err.contains("exceeds limit"));
+
+        let defeats_over: Vec<i64> = (0..=MAX_DEFEATS_PER_RULE).map(|i| i as i64 + 100).collect();
+        let defeats_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": [mk_deontic_rule_json(1, defeats_over)],
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 0
+            }),
+        };
+        let err = handle_json_request(defeats_req).expect_err("over-limit defeats must fail");
+        assert!(err.contains("exceeds limit"));
+    }
+
+    #[test]
+    fn test_handle_json_horty_bounds() {
+        let cases_ok: Vec<Value> = (0..MAX_HORTY_CASES)
+            .map(|i| {
+                json!({
+                    "case_id": i as i64 + 1,
+                    "pro_mask": 1,
+                    "con_mask": 0,
+                    "verdict": 0
+                })
+            })
+            .collect();
+        let ok_req = JsonToolRequest {
+            tool: "eval_horty_precedent_v2".to_string(),
+            arguments: json!({
+                "cases": cases_ok,
+                "query_pro_mask": 1,
+                "query_con_mask": 0
+            }),
+        };
+        let ok_resp = handle_json_request(ok_req).expect("boundary case count should succeed");
+        assert_eq!(ok_resp["supporting_safe_count"], MAX_HORTY_CASES as i64);
+
+        let cases_over: Vec<Value> = (0..=MAX_HORTY_CASES)
+            .map(|i| {
+                json!({
+                    "case_id": i as i64 + 1,
+                    "pro_mask": 1,
+                    "con_mask": 0,
+                    "verdict": 0
+                })
+            })
+            .collect();
+        let over_req = JsonToolRequest {
+            tool: "eval_horty_precedent_v2".to_string(),
+            arguments: json!({
+                "cases": cases_over,
+                "query_pro_mask": 1,
+                "query_con_mask": 0
+            }),
+        };
+        let err = handle_json_request(over_req).expect_err("over-limit case count must fail");
+        assert!(err.contains("exceeds limit"));
+    }
+
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    struct TempDirGuard {
+        path: PathBuf,
+    }
+
+    impl TempDirGuard {
+        fn new(label: &str) -> Self {
+            static COUNTER: AtomicU64 = AtomicU64::new(0);
+            let id = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = env::temp_dir().join(format!(
+                "normvm-cli-test-{}-{}-{}",
+                label,
+                process::id(),
+                id
+            ));
+            fs::create_dir_all(&path).expect("create temp test dir");
+            Self { path }
+        }
+    }
+
+    impl Drop for TempDirGuard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+
+    fn repo_fixtures_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_accepts_valid_golden_fixture() {
+        let base = repo_fixtures_dir();
+        let res_prefixed =
+            eval_fixtures_json_in(&base, "fixtures/week_01.json").expect("prefixed path works");
+        assert_eq!(res_prefixed["all_passed"], json!(true));
+        assert!(res_prefixed["total"].as_u64().unwrap_or(0) > 0);
+
+        let res_relative =
+            eval_fixtures_json_in(&base, "week_01.json").expect("relative path works");
+        assert_eq!(res_relative["all_passed"], json!(true));
+        assert_eq!(res_relative["total"], res_prefixed["total"]);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_traversal_and_absolute_paths() {
+        let base = repo_fixtures_dir();
+        let abs_valid = fs::canonicalize(base.join("week_01.json"))
+            .expect("canonicalize week_01.json")
+            .to_string_lossy()
+            .into_owned();
+
+        let bad_paths = [
+            "",
+            "../Cargo.toml",
+            "../run/mcp-verify-fixtures-path-traversal/canary_fixture.json",
+            "fixtures/../fixtures/week_01.json",
+            "sub/../../week_01.json",
+            "/etc/passwd",
+            "/dev/zero",
+            &abs_valid,
+            "week_01.txt",
+            "fixtures",
+            "fixtures/",
+            "week_01.json\0.json",
+            "fixtures\\week_01.json",
+        ];
+
+        for bad in bad_paths {
+            let err = eval_fixtures_json_in(&base, bad)
+                .expect_err(&format!("expected rejection for '{bad}'"));
+            assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+        }
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_missing_base_dir_does_not_panic() {
+        let tmp = TempDirGuard::new("missing-base");
+        let missing_base = tmp.path.join("nonexistent_fixtures");
+        let err = eval_fixtures_json_in(&missing_base, "fixtures/week_01.json")
+            .expect_err("missing base dir must error cleanly");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn test_eval_fixtures_json_rejects_symlink_escape() {
+        use std::os::unix::fs::symlink;
+
+        let tmp = TempDirGuard::new("symlink-escape");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let outside_file = tmp.path.join("canary_fixture.json");
+        let golden = fs::read_to_string(repo_fixtures_dir().join("week_01.json"))
+            .expect("read golden fixture");
+        fs::write(&outside_file, golden).expect("write outside fixture");
+
+        let escape_link = fixtures_dir.join("escape.json");
+        symlink(&outside_file, &escape_link).expect("create escape symlink");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/escape.json")
+            .expect_err("symlink escape must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_directory_as_non_regular_file() {
+        let tmp = TempDirGuard::new("dir-file");
+        let fixtures_dir = tmp.path.join("fixtures");
+        let fake_json_dir = fixtures_dir.join("not_a_file.json");
+        fs::create_dir_all(&fake_json_dir).expect("create directory with .json suffix");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/not_a_file.json")
+            .expect_err("directory must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn test_eval_fixtures_json_rejects_fifo_without_blocking() {
+        let tmp = TempDirGuard::new("fifo");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let fifo_path = fixtures_dir.join("pipe.json");
+        let status = process::Command::new("mkfifo")
+            .arg(&fifo_path)
+            .status()
+            .expect("run mkfifo");
+        assert!(status.success(), "mkfifo failed");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/pipe.json")
+            .expect_err("FIFO must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_PATH_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_rejects_oversized_file() {
+        let tmp = TempDirGuard::new("oversized");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let big_file = fixtures_dir.join("huge.json");
+        let payload = vec![b' '; (MAX_FIXTURE_FILE_BYTES as usize) + 1];
+        fs::write(&big_file, payload).expect("write oversized file");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/huge.json")
+            .expect_err("oversized file must be rejected");
+        assert_eq!(err, OVERSIZED_FIXTURE_MSG);
+    }
+
+    #[test]
+    fn test_eval_fixtures_json_sanitizes_parse_errors() {
+        let tmp = TempDirGuard::new("bad-json");
+        let fixtures_dir = tmp.path.join("fixtures");
+        fs::create_dir_all(&fixtures_dir).expect("create fixtures dir");
+
+        let bad_json = fixtures_dir.join("broken.json");
+        fs::write(&bad_json, "{ not valid json").expect("write invalid json");
+
+        let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/broken.json")
+            .expect_err("invalid JSON must be rejected");
+        assert_eq!(err, INVALID_FIXTURE_JSON_MSG);
+    }
+
+    fn load_mcp_tools_schema() -> Value {
+        let schema_path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../schemas/mcp_tools.json");
+        let raw = fs::read_to_string(&schema_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", schema_path.display()));
+        serde_json::from_str(&raw)
+            .unwrap_or_else(|e| panic!("failed to parse {}: {e}", schema_path.display()))
+    }
+
+    fn extract_dispatched_tool_names() -> Vec<String> {
+        let src = include_str!("main.rs");
+        let fn_start = src
+            .find("fn handle_json_request(")
+            .expect("handle_json_request must exist in main.rs");
+        let after_fn = &src[fn_start..];
+        let match_start = after_fn
+            .find("match req.tool.as_str() {")
+            .expect("match req.tool.as_str() must exist in handle_json_request");
+        let body = &after_fn[match_start + "match req.tool.as_str() {".len()..];
+
+        let mut tools = Vec::new();
+        let mut depth: i32 = 1;
+        for line in body.lines() {
+            let trimmed = line.trim();
+            if depth == 1 && trimmed.starts_with('"') {
+                if let Some(end_quote) = trimmed[1..].find('"') {
+                    let after_quote = trimmed[end_quote + 2..].trim_start();
+                    if after_quote.starts_with("=>") {
+                        tools.push(trimmed[1..=end_quote].to_string());
+                    }
+                }
+            }
+            for ch in line.chars() {
+                match ch {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+            }
+            if depth <= 0 {
+                break;
+            }
+        }
+        tools
+    }
+
+    fn collect_schema_refs(val: &Value, path: &str, out: &mut Vec<(String, String)>) {
+        match val {
+            Value::Object(map) => {
+                if let Some(r) = map.get("$ref") {
+                    let ref_str = r
+                        .as_str()
+                        .unwrap_or_else(|| panic!("non-string $ref at {path}: {r}"))
+                        .to_string();
+                    out.push((path.to_string(), ref_str));
+                }
+                for (k, v) in map {
+                    collect_schema_refs(v, &format!("{path}.{k}"), out);
+                }
+            }
+            Value::Array(arr) => {
+                for (i, v) in arr.iter().enumerate() {
+                    collect_schema_refs(v, &format!("{path}[{i}]"), out);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn resolve_schema<'a>(
+        schema: &'a Value,
+        defs: &'a serde_json::Map<String, Value>,
+    ) -> &'a Value {
+        if let Some(ref_str) = schema.get("$ref").and_then(|v| v.as_str()) {
+            let name = ref_str
+                .strip_prefix("#/definitions/")
+                .unwrap_or_else(|| panic!("unsupported $ref '{ref_str}'"));
+            let target = defs
+                .get(name)
+                .unwrap_or_else(|| panic!("unresolved $ref '{ref_str}'"));
+            resolve_schema(target, defs)
+        } else {
+            schema
+        }
+    }
+
+    fn synthesize_value(schema: &Value, defs: &serde_json::Map<String, Value>) -> Value {
+        let s = resolve_schema(schema, defs);
+        if let Some(c) = s.get("const") {
+            return c.clone();
+        }
+        if let Some(d) = s.get("default") {
+            return d.clone();
+        }
+        if let Some(en) = s.get("enum").and_then(|v| v.as_array()) {
+            if let Some(first) = en.first() {
+                return first.clone();
+            }
+        }
+
+        let ty = match s.get("type") {
+            Some(Value::String(t)) => t.as_str(),
+            Some(Value::Array(arr)) => arr
+                .iter()
+                .filter_map(|v| v.as_str())
+                .find(|&t| t != "null")
+                .unwrap_or("null"),
+            _ => {
+                if s.get("properties").is_some() {
+                    "object"
+                } else {
+                    "null"
+                }
+            }
+        };
+
+        match ty {
+            "boolean" => json!(false),
+            "integer" => {
+                let min = s.get("minimum").and_then(|v| v.as_i64());
+                let max = s.get("maximum").and_then(|v| v.as_i64());
+                let v = match (min, max) {
+                    (Some(lo), Some(hi)) => lo.min(hi),
+                    (Some(lo), None) => lo,
+                    (None, Some(hi)) => 0.min(hi),
+                    (None, None) => 0,
+                };
+                json!(v)
+            }
+            "number" => json!(0),
+            "string" => {
+                let min_len = s.get("minLength").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                json!("a".repeat(min_len))
+            }
+            "array" => {
+                let min_items = s.get("minItems").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                let mut items = Vec::with_capacity(min_items);
+                if let Some(item_schema) = s.get("items") {
+                    for _ in 0..min_items {
+                        items.push(synthesize_value(item_schema, defs));
+                    }
+                }
+                Value::Array(items)
+            }
+            "object" => {
+                let mut obj = serde_json::Map::new();
+                if let Some(props) = s.get("properties").and_then(|v| v.as_object()) {
+                    for (k, prop_schema) in props {
+                        obj.insert(k.clone(), synthesize_value(prop_schema, defs));
+                    }
+                }
+                Value::Object(obj)
+            }
+            "null" => Value::Null,
+            other => panic!("unsupported JSON Schema type '{other}'"),
+        }
+    }
+
+    fn assert_conforms_to_schema(
+        val: &Value,
+        schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        path: &str,
+    ) {
+        let s = resolve_schema(schema, defs);
+        if let Some(c) = s.get("const") {
+            assert_eq!(val, c, "{path}: value does not match const");
+        }
+        if let Some(en) = s.get("enum").and_then(|v| v.as_array()) {
+            assert!(en.contains(val), "{path}: value {val} not in enum {en:?}");
+        }
+
+        if let Some(ty_val) = s.get("type") {
+            let allowed: Vec<&str> = match ty_val {
+                Value::String(t) => vec![t.as_str()],
+                Value::Array(arr) => arr.iter().filter_map(|v| v.as_str()).collect(),
+                _ => vec![],
+            };
+            let matches = allowed.iter().any(|&t| match t {
+                "object" => val.is_object(),
+                "array" => val.is_array(),
+                "string" => val.is_string(),
+                "boolean" => val.is_boolean(),
+                "integer" => val.as_i64().is_some() || val.as_u64().is_some(),
+                "number" => val.is_number(),
+                "null" => val.is_null(),
+                _ => false,
+            });
+            assert!(
+                matches,
+                "{path}: value {val} does not match expected type(s) {allowed:?}"
+            );
+        }
+
+        if let Some(n) = val.as_i64() {
+            if let Some(min) = s.get("minimum").and_then(|v| v.as_i64()) {
+                assert!(n >= min, "{path}: {n} < minimum {min}");
+            }
+            if let Some(max) = s.get("maximum").and_then(|v| v.as_i64()) {
+                assert!(n <= max, "{path}: {n} > maximum {max}");
+            }
+        }
+
+        if let Some(arr) = val.as_array() {
+            if let Some(min_items) = s.get("minItems").and_then(|v| v.as_u64()) {
+                assert!(
+                    arr.len() as u64 >= min_items,
+                    "{path}: array len {} < minItems {min_items}",
+                    arr.len()
+                );
+            }
+            if let Some(max_items) = s.get("maxItems").and_then(|v| v.as_u64()) {
+                assert!(
+                    arr.len() as u64 <= max_items,
+                    "{path}: array len {} > maxItems {max_items}",
+                    arr.len()
+                );
+            }
+            if let Some(item_schema) = s.get("items") {
+                for (i, elem) in arr.iter().enumerate() {
+                    assert_conforms_to_schema(elem, item_schema, defs, &format!("{path}[{i}]"));
+                }
+            }
+        }
+
+        if let Some(obj) = val.as_object() {
+            if let Some(req) = s.get("required").and_then(|v| v.as_array()) {
+                for r in req {
+                    let key = r.as_str().expect("required entry must be string");
+                    assert!(
+                        obj.contains_key(key),
+                        "{path}: missing required key '{key}'"
+                    );
+                }
+            }
+            let props = s.get("properties").and_then(|v| v.as_object());
+            if s.get("additionalProperties").and_then(|v| v.as_bool()) == Some(false) {
+                for k in obj.keys() {
+                    assert!(
+                        props.map_or(false, |p| p.contains_key(k)),
+                        "{path}: unexpected additional property '{k}'"
+                    );
+                }
+            }
+            if let Some(props_map) = props {
+                for (k, v) in obj {
+                    if let Some(prop_schema) = props_map.get(k) {
+                        assert_conforms_to_schema(v, prop_schema, defs, &format!("{path}.{k}"));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_schema_exact_parity_with_dispatch() {
+        use std::collections::BTreeSet;
+
+        let schema = load_mcp_tools_schema();
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+
+        let dispatched_vec = extract_dispatched_tool_names();
+        let mut dispatched_set = BTreeSet::new();
+        for name in &dispatched_vec {
+            assert!(
+                dispatched_set.insert(name.clone()),
+                "duplicate tool arm '{name}' in handle_json_request"
+            );
+        }
+
+        let mut schema_set = BTreeSet::new();
+        for tool in tools_arr {
+            let name = tool["name"]
+                .as_str()
+                .expect("each tool in schemas/mcp_tools.json must have a string 'name'")
+                .to_string();
+            assert!(
+                schema_set.insert(name.clone()),
+                "duplicate tool '{name}' in schemas/mcp_tools.json"
+            );
+        }
+
+        let missing_from_schema: Vec<_> = dispatched_set.difference(&schema_set).collect();
+        let extra_in_schema: Vec<_> = schema_set.difference(&dispatched_set).collect();
+        assert!(
+            missing_from_schema.is_empty() && extra_in_schema.is_empty(),
+            "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
+        );
+        assert_eq!(dispatched_set.len(), 48, "expected 48 dispatched CLI tools");
+        assert!(schema_set.contains("normvm_bgb_192_month_marker"));
+        assert!(schema_set.contains("normvm_bgb_is_valid_date"));
+
+        let err = handle_json_request(JsonToolRequest {
+            tool: "nonexistent_tool_parity_check".to_string(),
+            arguments: json!({}),
+        })
+        .expect_err("unknown tool must be rejected");
+        assert!(err.contains("unknown tool"));
+    }
+
+    #[test]
+    fn test_mcp_tools_schema_all_refs_resolve() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+
+        let mut refs = Vec::new();
+        collect_schema_refs(&schema, "$", &mut refs);
+        assert!(!refs.is_empty(), "expected $ref entries in schemas/mcp_tools.json");
+
+        for (path, ref_str) in refs {
+            let def_name = ref_str.strip_prefix("#/definitions/").unwrap_or_else(|| {
+                panic!("$ref at {path} must start with '#/definitions/', got '{ref_str}'")
+            });
+            assert!(
+                defs.contains_key(def_name),
+                "unresolved $ref '{ref_str}' at {path}: '{def_name}' missing from definitions"
+            );
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_all_48_accept_schema_compliant_payload() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+        assert_eq!(tools_arr.len(), 48);
+
+        for tool in tools_arr {
+            let name = tool["name"].as_str().expect("tool name");
+            let input_schema = &tool["inputSchema"];
+            let mut args = synthesize_value(input_schema, defs);
+
+            // Minimal domain-valid adjustments for tools with cross-field or path preconditions
+            if name == "normvm_einheits_kg_verify_fixtures" {
+                args["fixtures_path"] = json!("fixtures/week_01.json");
+            }
+
+            assert_conforms_to_schema(&args, input_schema, defs, name);
+
+            if name == "normvm_einheits_kg_verify_fixtures" {
+                let fixtures_path = args["fixtures_path"]
+                    .as_str()
+                    .expect("fixtures_path string");
+                let res = eval_fixtures_json_in(&repo_fixtures_dir(), fixtures_path)
+                    .unwrap_or_else(|e| panic!("tool '{name}' failed fixture verification: {e}"));
+                assert_eq!(res["all_passed"], json!(true));
+                // Also confirm handle_json_request recognizes the tool and parses 'fixtures_path'
+                match handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: args,
+                }) {
+                    Ok(v) => assert_eq!(v["all_passed"], json!(true)),
+                    Err(e) => assert_eq!(
+                        e, INVALID_FIXTURE_PATH_MSG,
+                        "unexpected argument/dispatch error for '{name}': {e}"
+                    ),
+                }
+                continue;
+            }
+
+            let res = handle_json_request(JsonToolRequest {
+                tool: name.to_string(),
+                arguments: args.clone(),
+            });
+            assert!(
+                res.is_ok(),
+                "tool '{name}' rejected schema-compliant payload {args}: {:?}",
+                res.err()
+            );
         }
     }
 }

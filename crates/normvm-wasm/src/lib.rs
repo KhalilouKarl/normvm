@@ -1,8 +1,15 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::deadlines_bgb::{
-    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, BgbInput, BgbOutput, DateYMD,
+    bgb_192_month_marker, is_valid_date, try_eval_bgb_deadline, BgbInput, BgbOutput, DateYMD,
 };
-use normvm_core::tax_transfer::{evaluate_household_2026, HouseholdInput2026, HouseholdOutput2026};
-use normvm_core::{find_min_cost_cure, step, Action, EinheitsKGState};
+use normvm_core::tax_transfer::{
+    try_evaluate_household_2026, HouseholdInput2026, HouseholdOutput2026,
+};
+use normvm_core::{
+    try_find_min_cost_cure, try_step, validate_einheits_kg_state, Action, EinheitsKGState,
+};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
@@ -138,7 +145,11 @@ pub fn step_json(state_json: &str, action_id: u8) -> String {
     let Some(action) = Action::from_id(action_id) else {
         return input_err(format!("unknown action_id: {action_id}"));
     };
-    match step(dto.into(), action) {
+    let step_res = match try_step(dto.into(), action) {
+        Ok(r) => r,
+        Err(e) => return input_err(e.to_string()),
+    };
+    match step_res {
         Ok(next) => serde_json::to_string(&StepOk {
             status: "Ok",
             ok: true,
@@ -173,11 +184,18 @@ pub fn run_trace_json(state_json: &str, actions_json: &str) -> String {
     };
 
     let mut cur: EinheitsKGState = dto.into();
+    if let Err(e) = validate_einheits_kg_state(&cur) {
+        return input_err(e.to_string());
+    }
     for (idx, aid) in action_ids.iter().copied().enumerate() {
         let Some(action) = Action::from_id(aid) else {
             return input_err(format!("unknown action_id {aid} at index {idx}"));
         };
-        match step(cur, action) {
+        let step_res = match try_step(cur, action) {
+            Ok(r) => r,
+            Err(e) => return input_err(e.to_string()),
+        };
+        match step_res {
             Ok(next) => cur = next,
             Err(err) => {
                 return serde_json::to_string(&TraceErr {
@@ -211,7 +229,11 @@ pub fn find_cure_json(state_json: &str, max_depth: usize) -> String {
         Err(e) => return input_err(format!("invalid state_json: {e}")),
     };
 
-    let resp = match find_min_cost_cure(dto.into(), max_depth) {
+    let cure_opt = match try_find_min_cost_cure(dto.into(), max_depth) {
+        Ok(c) => c,
+        Err(e) => return input_err(e.to_string()),
+    };
+    let resp = match cure_opt {
         Some((seq, len, final_state)) => CureResponse {
             found: true,
             actions: seq[..len].iter().map(|a| a.name()).collect(),
@@ -494,7 +516,10 @@ pub fn eval_bgb_deadline_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid bgb input_json: {e}")),
     };
-    let out: BgbOutputDto = eval_bgb_deadline(dto.into()).into();
+    let out: BgbOutputDto = match try_eval_bgb_deadline(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
@@ -504,9 +529,14 @@ pub fn eval_household_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid household input_json: {e}")),
     };
-    let out: HouseholdOutputDto = evaluate_household_2026(dto.into()).into();
+    let out: HouseholdOutputDto = match try_evaluate_household_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
+
+pub const MAX_CLIFF_SCAN_POINTS: usize = 50_000;
 
 #[wasm_bindgen]
 pub fn scan_cliff_curve_json(
@@ -522,8 +552,10 @@ pub fn scan_cliff_curve_json(
         return input_err("end_cents must be >= start_cents".to_string());
     }
     let span = (end_cents as i128 - start_cents as i128) / (step_cents as i128) + 1;
-    if span > 1_000_000 {
-        return input_err("scan point count exceeds 1_000_000 limit".to_string());
+    if span > MAX_CLIFF_SCAN_POINTS as i128 {
+        return input_err(format!(
+            "scan point count exceeds {MAX_CLIFF_SCAN_POINTS} limit"
+        ));
     }
     let dto: HouseholdInputDto = match serde_json::from_str(base_input_json) {
         Ok(d) => d,
@@ -537,10 +569,13 @@ pub fn scan_cliff_curve_json(
 
     let mut gross = start_cents;
     loop {
-        let out = evaluate_household_2026(HouseholdInput2026 {
+        let out = match try_evaluate_household_2026(HouseholdInput2026 {
             monthly_gross_cents: gross,
             ..base
-        });
+        }) {
+            Ok(o) => o,
+            Err(e) => return input_err(e.to_string()),
+        };
         if let Some((prev_g, prev_net)) = prev {
             if out.net_disposable_cents < prev_net {
                 cliffs.push(CliffEvent {
@@ -656,5 +691,66 @@ mod tests {
         assert_eq!(curve["point_count"], 2);
         assert_eq!(curve["cliff_count"], 1);
         assert_eq!(curve["cliffs"][0]["delta_net_cents"], -9964);
+
+        // Extreme boundary inputs must return structured InvalidInput errors without panicking
+        let bgb_max = r#"{"start_year":9223372036854775807,"start_month":1,"start_day":1,"add_months":1,"extra_half_month":false,"ext_months":0,"noncontig_months":0,"noncontig_years":0,"frist_kind":0,"act_kind":0,"holiday_mask":0}"#;
+        let bgb_err: serde_json::Value =
+            serde_json::from_str(&eval_bgb_deadline_json(bgb_max)).unwrap();
+        assert_eq!(bgb_err["ok"], false);
+        assert_eq!(bgb_err["error_name"], "InvalidInput");
+
+        let hh_max = r#"{"monthly_gross_cents":200000,"adults":1,"children_0_5":9223372036854775807,"children_6_13":1,"children_14_17":0,"mietenstufe":3,"actual_cold_rent_cents":60000,"heating_cents":10000,"social_sec_bps":2000,"kiz_max_per_child_cents":29700,"parent_housing_share_bps":5000,"pays_kv":true,"pays_rv":true,"wogg_21_3_abuse_penumbra":0}"#;
+        let hh_err: serde_json::Value =
+            serde_json::from_str(&eval_household_2026_json(hh_max)).unwrap();
+        assert_eq!(hh_err["ok"], false);
+        assert_eq!(hh_err["error_name"], "InvalidInput");
+
+        let kg_max = r#"{"gf_count":9223372036854775807,"gf_cooperative":true,"gf_exempt_181_gmbh":false,"gmbh_exempt_181_kg":false,"kg_kommanditist_vollmacht":true,"notgf_active":false,"contract_executed":false,"pending_deal_cents":0,"total_cost_cents":0}"#;
+        let kg_err: serde_json::Value = serde_json::from_str(&step_json(kg_max, 5)).unwrap();
+        assert_eq!(kg_err["ok"], false);
+        assert_eq!(kg_err["error_name"], "InvalidInput");
+    }
+
+    #[test]
+    fn test_scan_cliff_curve_bounds_and_edge_cases() {
+        let hh_in = r#"{"monthly_gross_cents":200800,"adults":2,"children_0_5":0,"children_6_13":1,"children_14_17":0,"mietenstufe":4,"actual_cold_rent_cents":85000,"heating_cents":12000,"social_sec_bps":2050,"kiz_max_per_child_cents":29700,"parent_housing_share_bps":7700,"pays_kv":true,"pays_rv":true,"wogg_21_3_abuse_penumbra":1}"#;
+
+        let zero_step: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 0, 100, 0)).unwrap();
+        assert_eq!(zero_step["status"], "Err");
+
+        let neg_step: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 0, 100, -10)).unwrap();
+        assert_eq!(neg_step["status"], "Err");
+
+        let inverted: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 200, 100, 10)).unwrap();
+        assert_eq!(inverted["status"], "Err");
+
+        let overflow_span: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, i64::MIN, i64::MAX, 1)).unwrap();
+        assert_eq!(overflow_span["status"], "Err");
+
+        let over_limit: serde_json::Value = serde_json::from_str(&scan_cliff_curve_json(
+            hh_in,
+            0,
+            MAX_CLIFF_SCAN_POINTS as i64,
+            1,
+        ))
+        .unwrap();
+        assert_eq!(over_limit["status"], "Err");
+        assert!(over_limit["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("50000"));
+
+        let at_limit: serde_json::Value = serde_json::from_str(&scan_cliff_curve_json(
+            hh_in,
+            0,
+            (MAX_CLIFF_SCAN_POINTS - 1) as i64,
+            1,
+        ))
+        .unwrap();
+        assert_eq!(at_limit["point_count"], MAX_CLIFF_SCAN_POINTS);
     }
 }

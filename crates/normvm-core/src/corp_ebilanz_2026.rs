@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 pub const GMBHG_5A_MIN_STAMMKAPITAL_CENTS: i64 = 2_500_000;
 pub const GMBHG_5A_RESERVE_PCT: i64 = 25;
 pub const INSO_17_BGH_LIQUIDITY_GAP_BPS: i64 = 1_000;
