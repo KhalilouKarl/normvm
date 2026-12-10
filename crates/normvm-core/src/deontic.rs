@@ -773,6 +773,206 @@ pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) struct StaticNormRule {
+    pub rule_id: i64,
+    pub modality: i64,
+    pub target_action: i64,
+    pub priority_rank: i64,
+    pub defeats: &'static [i64],
+    pub is_contested_bridge: bool,
+    pub premise_kind: i64,
+    pub premise_env_id: i64,
+    pub beneficiary: BurdenBearer,
+    pub premise_burden: BurdenBearer,
+    pub rule_layer: RuleLayer,
+    pub valid_from_ymd: i64,
+    pub valid_to_ymd: i64,
+}
+
+#[inline]
+const fn is_static_rule_active_in_ctx(ctx: EvalContext, r: &StaticNormRule) -> bool {
+    if (matches!(r.rule_layer, RuleLayer::LayerBRichterrecht) && !ctx.enable_layer_b)
+        || (matches!(r.rule_layer, RuleLayer::LayerCContract) && !ctx.enable_layer_c)
+    {
+        return false;
+    }
+    let as_of = norm_nonneg(ctx.as_of_ymd);
+    let vf = norm_nonneg(r.valid_from_ymd);
+    let vt = norm_nonneg(r.valid_to_ymd);
+    as_of >= vf && as_of <= vt
+}
+
+#[inline]
+const fn trigger_status_in_static(mode: EpistemicMode, r: &StaticNormRule) -> TriggerStatus {
+    match EpistemicVal::from_i64(r.premise_kind) {
+        EpistemicVal::KnownFalse => TriggerStatus::Inactive,
+        EpistemicVal::Contested => TriggerStatus::Contested,
+        EpistemicVal::KnownTrue => {
+            if r.is_contested_bridge {
+                TriggerStatus::Contested
+            } else {
+                TriggerStatus::Strict
+            }
+        }
+        EpistemicVal::MissingFact => {
+            if matches!(mode, EpistemicMode::NonLiquetZPO)
+                && (r.premise_burden as u8) == (r.beneficiary as u8)
+            {
+                TriggerStatus::Inactive
+            } else {
+                TriggerStatus::Contested
+            }
+        }
+    }
+}
+
+#[inline]
+const fn trigger_status_ctx_static(ctx: EvalContext, r: &StaticNormRule) -> TriggerStatus {
+    if !is_static_rule_active_in_ctx(ctx, r) {
+        TriggerStatus::Inactive
+    } else {
+        trigger_status_in_static(ctx.mode, r)
+    }
+}
+
+#[inline]
+fn defeats_static_rule(r2: &StaticNormRule, r1: &StaticNormRule) -> bool {
+    let id1 = norm_nonneg(r1.rule_id);
+    let id2 = norm_nonneg(r2.rule_id);
+    if id2 == id1 {
+        return false;
+    }
+    if r2.defeats.iter().any(|&d| norm_nonneg(d) == id1) {
+        return true;
+    }
+    let act1 = norm_nonneg(r1.target_action);
+    let act2 = norm_nonneg(r2.target_action);
+    if act2 != act1 {
+        return false;
+    }
+    let m1 = Modality::from_i64(r1.modality);
+    let m2 = Modality::from_i64(r2.modality);
+    if !opposes(m2, m1) {
+        return false;
+    }
+    norm_nonneg(r2.priority_rank) > norm_nonneg(r1.priority_rank)
+}
+
+#[inline]
+pub(crate) fn eval_static_outcomes_ctx<const N: usize>(
+    ctx: EvalContext,
+    rules: &[StaticNormRule; N],
+) -> [RuleOutcome; N] {
+    let mut triggers = [TriggerStatus::Inactive; N];
+    let mut i = 0;
+    while i < N {
+        triggers[i] = trigger_status_ctx_static(ctx, &rules[i]);
+        i += 1;
+    }
+
+    let mut outcomes = [RuleOutcome::NotTriggered; N];
+    let mut idx = 0;
+    while idx < N {
+        let r1 = &rules[idx];
+        let st = triggers[idx];
+        outcomes[idx] = if st == TriggerStatus::Inactive {
+            RuleOutcome::NotTriggered
+        } else {
+            let mut defeated = false;
+            let mut j = 0;
+            while j < N {
+                if triggers[j] == TriggerStatus::Strict && defeats_static_rule(&rules[j], r1) {
+                    defeated = true;
+                    break;
+                }
+                j += 1;
+            }
+            if defeated {
+                RuleOutcome::Defeated
+            } else if st == TriggerStatus::Contested {
+                RuleOutcome::ContestedSurvival
+            } else {
+                let mut contested_defeater = false;
+                let mut j = 0;
+                while j < N {
+                    if triggers[j] == TriggerStatus::Contested
+                        && defeats_static_rule(&rules[j], r1)
+                    {
+                        contested_defeater = true;
+                        break;
+                    }
+                    j += 1;
+                }
+                if contested_defeater {
+                    RuleOutcome::ContestedSurvival
+                } else {
+                    RuleOutcome::Undefeated
+                }
+            }
+        };
+        idx += 1;
+    }
+
+    outcomes
+}
+
+#[inline]
+pub(crate) fn eval_static_deontic_action<const N: usize>(
+    rules: &[StaticNormRule; N],
+    outcomes: &[RuleOutcome; N],
+    action: i64,
+) -> DeonticActionStatus {
+    let act = norm_nonneg(action);
+    let mut status = DeonticActionStatus::default();
+
+    let mut i = 0;
+    while i < N {
+        let r = &rules[i];
+        let out = outcomes[i];
+        i += 1;
+        if norm_nonneg(r.target_action) != act {
+            continue;
+        }
+        let is_undefeated = out == RuleOutcome::Undefeated;
+        let is_possible = out == RuleOutcome::Undefeated || out == RuleOutcome::ContestedSurvival;
+        if !is_possible {
+            continue;
+        }
+        match Modality::from_i64(r.modality) {
+            Modality::Obligated => {
+                if is_undefeated {
+                    status.strict_obligated = true;
+                }
+                status.possible_obligated = true;
+            }
+            Modality::Permitted => {
+                if is_undefeated {
+                    status.strict_permitted = true;
+                }
+                status.possible_permitted = true;
+            }
+            Modality::Forbidden => {
+                if is_undefeated {
+                    status.strict_forbidden = true;
+                }
+                status.possible_forbidden = true;
+            }
+            Modality::Liability => {
+                if is_undefeated {
+                    status.strict_liability = true;
+                }
+                status.possible_liability = true;
+            }
+            Modality::Fact | Modality::Power => {}
+        }
+    }
+
+    status.normative_deadlock_strict = status.strict_obligated && status.strict_forbidden;
+    status.normative_deadlock_possible = status.possible_obligated && status.possible_forbidden;
+    status
+}
+
 /// Three-valued Kleene statutory verdict preventing scope laundering between silence and prohibition.
 #[repr(i8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
