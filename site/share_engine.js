@@ -411,9 +411,12 @@
   function populateBriefSheet(ctxInfo) {
     const el = document.getElementById("printBriefSheet");
     if (!el) return;
+    const D = window.NORMVM_DATA || {};
+    const A = window.NORMVM_PROGRESS_ATLAS || {};
     const F = window.NORMVM_FORENSICS || {};
     const st = F.totals || {};
     const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
+    const bPyr = (A.pyramid && A.pyramid.level_1_bund) || {};
     const de = getLang() === "de";
     const stamp = new Date().toISOString().slice(0, 10);
     el.innerHTML = `
@@ -431,7 +434,7 @@
         <h2 style="font-family:Georgia,serif;font-size:13pt;margin:10pt 0 6pt 0">${de ? "Verifikationsstand & Gesamtregister" : "Verification Progress & Corpus Summary"}</h2>
         <ul style="font-size:10pt;line-height:1.5;margin:0;padding-left:16pt">
           <li><strong>${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Bundesgesetze" : "federal statutes"} / <strong>${fmtNum(st.active_norms || 102333, de)}</strong> ${de ? "aktive Normen" : "active norms"}</li>
-          <li><strong>${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.statutes_verified : null) || prog.verified_statutes || 21} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.norms_proved : null) || prog.proved_sections_total || 104} ${de ? "Einzelnormen" : "provisions"}, ${Number((D.lean && D.lean.public_statements) || (D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund && D.progress_atlas.pyramid.level_1_bund.lean_public_theorems) || prog.lean_public_theorems || 438)} ${de ? "Theoreme, 0 sorry" : "theorems, 0 sorry"})</li>
+          <li><strong>${bPyr.statutes_verified || prog.verified_statutes || 32} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${bPyr.norms_proved || prog.proved_sections_total || 182} ${de ? "Einzelnormen" : "provisions"}, ${Number((D.lean && D.lean.public_statements) || bPyr.lean_public_theorems || prog.lean_public_theorems || 588)} ${de ? "Theoreme, 0 sorry" : "theorems, 0 sorry"})</li>
           <li><strong>${st.total_defect_ledger_count || 990}</strong> ${de ? "dokumentierte Befunde (519 Verweisfehler, 365 D-Mark-Werte, 57 abgelaufene Fristen, 40 isolierte Gesetze, 8 Kollisionen, 1 Zyklus)" : "cataloged findings (519 broken citations, 365 active DM clauses, 57 expired sunsets, 40 zero-caller statutes, 8 proved collisions, 1 definitional loop)"}</li>
         </ul>
       </div>
@@ -453,13 +456,23 @@
   let activeCtxKey = "hero";
   let activeFmt = "landscape";
 
+  function ensureShareData() {
+    if (window.NORMVM_FORENSICS && window.NORMVM_PROGRESS_ATLAS) return Promise.resolve();
+    if (window.NORMVM_LOADERS && typeof window.NORMVM_LOADERS.ensureAllData === "function") {
+      return window.NORMVM_LOADERS.ensureAllData().catch(() => {});
+    }
+    return Promise.resolve();
+  }
+
   function openShareModal(kind, fmt) {
     activeCtxKey = kind || "hero";
     activeFmt = fmt || "landscape";
     const modal = document.getElementById("shareModal");
     if (!modal) return;
-    renderModalPreview();
     modal.removeAttribute("hidden");
+    return ensureShareData().then(() => {
+      renderModalPreview();
+    });
   }
 
   function renderModalPreview() {
@@ -487,9 +500,11 @@
   }
 
   function triggerBrief(kind) {
-    const info = getShareContext(kind || activeCtxKey);
-    populateBriefSheet(info);
-    try { window.print(); } catch (_) {}
+    return ensureShareData().then(() => {
+      const info = getShareContext(kind || activeCtxKey);
+      populateBriefSheet(info);
+      try { window.print(); } catch (_) {}
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -532,7 +547,10 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
     });
-    window.addEventListener("hashchange", applyCurrentHash);
+    window.addEventListener("hashchange", () => {
+      if (typeof window.NORMVM_APPLY_HASH === "function") window.NORMVM_APPLY_HASH();
+      else applyCurrentHash();
+    });
   });
 
   window.NORMVM_SHARE = {

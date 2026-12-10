@@ -843,13 +843,88 @@
   // DOM Hydration (Browser Only)
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
-    const D = window.NORMVM_DATA;
-    const F = window.NORMVM_FORENSICS;
+    const D = window.NORMVM_DATA || {};
+    let F = window.NORMVM_FORENSICS || null;
+    let A = window.NORMVM_PROGRESS_ATLAS || null;
     const Share = window.NORMVM_SHARE || {};
     window.NORMVM_STATE = window.NORMVM_STATE || {};
     window.NORMVM_HASH_HANDLERS = window.NORMVM_HASH_HANDLERS || {};
 
-    let currentLang = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    const DATA_PREFIX = (document.querySelector('script[src*="../app.js"]') || /\/de(\/|$)/.test(window.location.pathname))
+      ? "../data/"
+      : "data/";
+    function getDataUrl(file) { return DATA_PREFIX + file; }
+
+    let progressAtlasPromise = null;
+    let forensicsPromise = null;
+    let forensicsIndexed = false;
+
+    function ensureProgressAtlas() {
+      if (A) return Promise.resolve(A);
+      if (window.NORMVM_PROGRESS_ATLAS) {
+        A = window.NORMVM_PROGRESS_ATLAS;
+        syncDatasetMetrics();
+        return Promise.resolve(A);
+      }
+      if (!progressAtlasPromise) {
+        progressAtlasPromise = fetch(getDataUrl("progress_atlas.json"))
+          .then((res) => {
+            if (!res.ok) throw new Error(`Failed to fetch progress_atlas.json (${res.status})`);
+            return res.json();
+          })
+          .then((data) => {
+            window.NORMVM_PROGRESS_ATLAS = data;
+            A = data;
+            syncDatasetMetrics();
+            return data;
+          })
+          .catch((err) => {
+            progressAtlasPromise = null;
+            throw err;
+          });
+      }
+      return progressAtlasPromise;
+    }
+
+    function ensureForensics() {
+      if (F) {
+        initForensicsIndices();
+        return Promise.resolve(F);
+      }
+      if (window.NORMVM_FORENSICS) {
+        F = window.NORMVM_FORENSICS;
+        syncDatasetMetrics();
+        initForensicsIndices();
+        return Promise.resolve(F);
+      }
+      if (!forensicsPromise) {
+        forensicsPromise = fetch(getDataUrl("forensics_v2.json"))
+          .then((res) => {
+            if (!res.ok) throw new Error(`Failed to fetch forensics_v2.json (${res.status})`);
+            return res.json();
+          })
+          .then((data) => {
+            window.NORMVM_FORENSICS = data;
+            F = data;
+            syncDatasetMetrics();
+            initForensicsIndices();
+            return data;
+          })
+          .catch((err) => {
+            forensicsPromise = null;
+            throw err;
+          });
+      }
+      return forensicsPromise;
+    }
+
+    function ensureAllData() {
+      return Promise.all([ensureProgressAtlas(), ensureForensics()]);
+    }
+    window.NORMVM_LOADERS = { ensureProgressAtlas, ensureForensics, ensureAllData, getDataUrl };
+
+    const initialDocLang = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    let currentLang = initialDocLang;
     try {
       const savedL = localStorage.getItem("normvm_lang");
       if (document.documentElement.getAttribute("data-lock-lang") !== "1" && (savedL === "en" || savedL === "de")) {
@@ -858,15 +933,15 @@
     } catch (_) {}
 
     const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
-    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 0;
-    const dynDang = () => F?.totals?.dangling_total ?? 0;
-    const dynDm = () => F?.totals?.dm_residues_total ?? 0;
-    const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
-    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
-    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
-    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.bund?.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23;
+    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 990;
+    const dynDang = () => F?.totals?.dangling_total ?? 519;
+    const dynDm = () => F?.totals?.dm_residues_total ?? 365;
+    const dynZomb = () => F?.totals?.expired_sunsets ?? 57;
+    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 40;
+    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 1;
+    const dynVer = () => A?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
     const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
-    const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
+    const dynSecs = () => A?.pyramid?.level_1_bund?.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182;
     const dynGg = () => F?.grundgesetz_ring || {};
 
     const I18N = {
@@ -1143,8 +1218,8 @@
       else document.documentElement.removeAttribute("data-theme");
       updateThemeBtnLabel();
       try { localStorage.setItem("normvm_theme", t); } catch (_) {}
-      if (drawTapestryFn) drawTapestryFn();
-      if (drawJengaFn) drawJengaFn();
+      if (drawTapestryFn && F) drawTapestryFn();
+      if (drawJengaFn && F) drawJengaFn();
     }
 
     let savedTheme = "light";
@@ -1164,26 +1239,44 @@
     document.getElementById("aboutCloseBtn")?.addEventListener("click", () => aboutModal?.setAttribute("hidden", ""));
     aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.setAttribute("hidden", ""); });
 
-    if (!D || !F) return;
+    let pyr = {};
+    let bPyr = {};
+    let euPyr = {};
+    let lPyr = {};
+    let progSum = {};
+    let ft = {};
+    let vStat = 32;
+    let totStat = 6153;
+    let oStat = 6121;
+    let provTot = 182;
+    let formTot = 72792;
+    let formOpen = 72610;
+    let thmTot = Number(D.lean?.public_statements || 588);
+    let euList = [];
+    let euVer = 6;
+    let euTot = 6;
+    let euOpen = 0;
 
-    const A = window.NORMVM_PROGRESS_ATLAS || null;
-    const pyr = A?.pyramid || {};
-    const bPyr = pyr.level_1_bund || {};
-    const euPyr = pyr.level_0_eu || {};
-    const lPyr = pyr.level_2_laender || {};
-    const progSum = F.progress_ledger?.summary || {};
-    const ft = F.totals || {};
-    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 21);
-    const totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
-    const oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 104);
-    const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
-    const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 470);
-    const euList = F.progress_ledger?.eu_tracked || [];
-    const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
-    const euTot = Number(euPyr.total ?? euList.length ?? 6);
-    const euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+    function syncDatasetMetrics() {
+      pyr = A?.pyramid || {};
+      bPyr = pyr.level_1_bund || {};
+      euPyr = pyr.level_0_eu || {};
+      lPyr = pyr.level_2_laender || {};
+      progSum = F?.progress_ledger?.summary || {};
+      ft = F?.totals || {};
+      vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
+      totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
+      oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
+      provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
+      formTot = Number(bPyr.norms_formalizable_total ?? 72792);
+      formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
+      thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
+      euList = F?.progress_ledger?.eu_tracked || [];
+      euVer = Number(euPyr.verified ?? (euList.length ? euList.filter((x) => x.status === "verified").length : 6));
+      euTot = Number(euPyr.total ?? (euList.length || 6));
+      euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+    }
+    syncDatasetMetrics();
 
     const HTML_PROSE = {
       en: {
@@ -1751,19 +1844,14 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
-    const fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
-      slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
-      in_deg: r[6], words: r[8], wstf: r[10],
-    }));
+    const verifiedSlugSet = new Set();
+    const verifiedBySlug = {};
+    let fullStatRows = [];
     const titleLookup = {};
     (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
 
     function renderProgressLedger() {
-      if (!progBody || !progHead) return;
+      if (!progBody || !progHead || !F) return;
       document.querySelectorAll("[data-prog-tab]").forEach((b) =>
         b.classList.toggle("active", b.getAttribute("data-prog-tab") === progTab)
       );
@@ -1938,15 +2026,10 @@
       return 6;
     }
     const tapBuckets = decKeys.map(() => []);
-    const maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
-    fullStatRows.forEach((r) => {
-      const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
-      tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
-    });
-    tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    let maxLogNorms = 10;
 
     function drawTapestry() {
-      if (!tapCanvas) return;
+      if (!tapCanvas || !F || !fullStatRows.length) return;
       const rect = tapCanvas.getBoundingClientRect();
       const cssW = Math.max(320, Math.round(rect.width || 1000));
       const cssH = 230;
@@ -2117,7 +2200,7 @@
     // =========================================================================
     const defSummarySvg = document.getElementById("defectSummarySvg");
     function renderDefectSummarySvg() {
-      if (!defSummarySvg) return;
+      if (!defSummarySvg || !F) return;
       const ghostW = Number(F?.totals?.pure_ghost_min_words ?? 0);
       const items = [
         { key: "dangling", cnt: (F.dangling_findings || []).length, color: "var(--defect)", en: "Broken Internal References (Dangling / Repealed)", de: "Ins Leere führende Binnenverweise" },
@@ -2271,7 +2354,7 @@
     };
 
     function renderDefectExplorer() {
-      if (!defBody || !defHead) return;
+      if (!defBody || !defHead || !F) return;
       document.querySelectorAll("[data-def-tab]").forEach((b) =>
         b.classList.toggle("active", b.getAttribute("data-def-tab") === defTab)
       );
@@ -2490,7 +2573,7 @@
       document.querySelectorAll("[data-cliff-tab]").forEach((b) =>
         b.classList.toggle("active", b.getAttribute("data-cliff-tab") === cliffTab)
       );
-      if (!cliffSvg) return;
+      if (!cliffSvg || (cliffTab !== "erbstg" && !F)) return;
       const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const doPulse = cliffPulseAnim && !prefersReduced();
@@ -3094,7 +3177,7 @@
     const eraDetail = document.getElementById("eraDetail");
 
     function renderEraChart() {
-      if (!eraSvg || !F.era_scorecard) return;
+      if (!eraSvg || !F?.era_scorecard) return;
       const rows = F.era_scorecard;
       const key = eraMetric === "norms" ? "active_norms" : (eraMetric === "words" ? "words" : "statutes");
       const maxVal = Math.max(1, ...rows.map((r) => r[key]));
@@ -3183,6 +3266,7 @@
     };
 
     function renderGgRing() {
+      if (!F?.grundgesetz_ring) return;
       const ring = F.grundgesetz_ring;
       if (!ggSvg || !ring) return;
       const arts = ring.articles || [];
@@ -3289,7 +3373,10 @@
       }
       updateGgPlayBtn();
     }
-    if (ggMiles && F.grundgesetz_ring?.milestones) {
+    let ggMilestonesBound = false;
+    function initGgMilestones() {
+      if (ggMilestonesBound || !ggMiles || !F?.grundgesetz_ring?.milestones) return;
+      ggMilestonesBound = true;
       ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
       ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
         b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
@@ -3299,7 +3386,7 @@
     ggPlayBtn?.addEventListener("click", () => {
       if (ggPlayTimer) { stopGgPlay(); renderGgRing(); return; }
       if (prefersReduced()) {
-        const ys = (F.grundgesetz_ring?.milestones || []).map((m) => m.year).concat([2026]);
+        const ys = (F?.grundgesetz_ring?.milestones || []).map((m) => m.year).concat([2026]);
         const nxt = ys.find((y) => y > ggYear) ?? 1949;
         ggYear = nxt;
         renderGgRing();
@@ -3336,22 +3423,14 @@
 
     const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
     const revAdj = {};
-    (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
-      if (!revAdj[tgt]) revAdj[tgt] = [];
-      revAdj[tgt].push(src);
-    });
 
     let jengaMode = paraLaws.length ? "para" : "laws";
     let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
     let jengaParaPos = 0;
-    let jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
-    if (jengaSelIdx < 0) jengaSelIdx = 0;
+    let jengaSelIdx = 0;
 
     // Precompute descending in-degree index list for 54-stone macro statutory tower
-    const inDegRanked = fullStatRows
-      .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
-      .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
-      .map((x) => x.i);
+    let inDegRanked = [];
 
     let jengaAnimT = 1.0;
     let jengaIsIntact = false;
@@ -4270,7 +4349,7 @@
     const readSvg = document.getElementById("readabilitySvg");
     const readDetail = document.getElementById("readabilityDetail");
     function renderReadabilityLollipop() {
-      if (!readSvg || !F.dna_barcodes) return;
+      if (!readSvg || !F?.dna_barcodes) return;
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
       const W = 920, padL = 140, padR = 175, rowH = 27.5, topY = 38;
@@ -4326,7 +4405,7 @@
       const el = document.getElementById("dnaList");
       const insp = document.getElementById("dnaInspector");
       const hardBox = document.getElementById("hardestSentenceBox");
-      if (!el || !F.dna_barcodes) return;
+      if (!el || !F?.dna_barcodes) return;
       el.innerHTML = Object.entries(F.dna_barcodes).map(([slug, d]) => {
         const segs = (d.bars || []).map((b, bi) => {
           const sc = b[1];
@@ -4352,7 +4431,7 @@
     function renderDefsPanel() {
       const tabsEl = document.getElementById("defTabs");
       const gridEl = document.getElementById("defCardsGrid");
-      if (!tabsEl || !gridEl || !F.legal_definitions) return;
+      if (!tabsEl || !gridEl || !F?.legal_definitions) return;
       const keys = Object.keys(F.legal_definitions);
       tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
       tabsEl.querySelectorAll("[data-def]").forEach((b) => b.addEventListener("click", () => { selDef = b.getAttribute("data-def"); renderDefsPanel(); }));
@@ -4367,7 +4446,7 @@
     function renderStatesPanel() {
       const grid = document.getElementById("laenderGrid");
       const det = document.getElementById("laenderDetail");
-      if (!grid || !F.laender_matrix) return;
+      if (!grid || !F?.laender_matrix) return;
       document.querySelectorAll("[data-laender-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-laender-mode") === laenderMode));
       grid.innerHTML = F.laender_matrix.map((l) => {
         const val = laenderMode === "hol"
@@ -4390,7 +4469,7 @@
       const svg = document.getElementById("phraseTimelineSvg");
       const exOut = document.getElementById("phraseExamples");
       const inp = document.getElementById("phraseSearchInput");
-      if (!grid || !F.phrase_index) return;
+      if (!grid || !F?.phrase_index) return;
       const q = (inp?.value || "").trim().toLowerCase();
       const keys = Object.keys(F.phrase_index).filter((k) => !q || k.toLowerCase().includes(q));
       if (!keys.includes(selPhrase) && keys.length) selPhrase = keys[0];
@@ -4420,25 +4499,169 @@
     }
     document.getElementById("phraseSearchInput")?.addEventListener("input", renderVocabPanel);
 
+    function initForensicsIndices() {
+      if (forensicsIndexed || !F) return;
+      forensicsIndexed = true;
+      (F.progress_ledger?.verified_statutes || []).forEach((x) => {
+        verifiedSlugSet.add(x.slug);
+        verifiedBySlug[x.slug] = x;
+        titleLookup[x.slug] = x.title || x.jurabk;
+      });
+      (F.progress_ledger?.open_priority_statutes || []).forEach((s) => {
+        titleLookup[s.slug] = s.title || s.jurabk;
+      });
+      fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
+        slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
+        in_deg: r[6], words: r[8], wstf: r[10],
+      }));
+      maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
+      tapBuckets.forEach((b) => { b.length = 0; });
+      fullStatRows.forEach((r) => {
+        const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
+        tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
+      });
+      tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+      (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
+        if (!revAdj[tgt]) revAdj[tgt] = [];
+        revAdj[tgt].push(src);
+      });
+      jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
+      if (jengaSelIdx < 0) jengaSelIdx = 0;
+      inDegRanked = fullStatRows
+        .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
+        .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
+        .map((x) => x.i);
+      initGgMilestones();
+    }
+
+    const SECTION_CONFIG = {
+      progress: {
+        needs: ["atlas", "forensics"],
+        render() {
+          renderDualProgressCard();
+          renderProgressStackedSvg();
+          renderProgressAtlas();
+          renderStartHereQueue();
+          renderLeaderboard();
+          renderProgressLedger();
+          drawTapestry();
+        },
+      },
+      defects: {
+        needs: ["forensics"],
+        render() {
+          renderDefectSummarySvg();
+          renderDefectExplorer();
+        },
+      },
+      cliffs: {
+        needs: ["forensics"],
+        render() {
+          renderCliffSection();
+        },
+      },
+      dilemmas: {
+        needs: [],
+        render() {
+          renderLab1();
+          renderLab2();
+        },
+      },
+      corpus: {
+        needs: ["forensics"],
+        render() {
+          renderEraChart();
+          renderGgRing();
+          renderJengaActive(false);
+          renderReadabilityLollipop();
+          renderDnaStrips();
+          renderDefsPanel();
+          renderStatesPanel();
+          renderVocabPanel();
+        },
+      },
+      architecture: {
+        needs: [],
+        render() {
+          renderArchitecturalContrast();
+        },
+      },
+    };
+
+    const sectionState = {};
+    Object.keys(SECTION_CONFIG).forEach((id) => {
+      sectionState[id] = { rendered: false, loading: false, pendingLang: false };
+    });
+
+    function setSectionLoadingNotice(id, show) {
+      const sec = document.getElementById(id);
+      if (!sec) return;
+      let badge = sec.querySelector(".lazy-load-status");
+      if (show) {
+        if (!badge) {
+          badge = document.createElement("p");
+          badge.className = "mono mute lazy-load-status";
+          badge.style.cssText = "font-size:0.8rem;margin:8px 0;";
+          badge.setAttribute("role", "status");
+          const stage = sec.querySelector(".figure-stage") || sec;
+          stage.insertBefore(badge, stage.firstChild);
+        }
+        badge.textContent = isDe() ? "Lade Datensatz…" : "Loading dataset…";
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    let activeHashTargetId = null;
+    let activeHashTargetUntil = 0;
+
+    function loadAndRenderSection(id) {
+      const cfg = SECTION_CONFIG[id];
+      const st = sectionState[id];
+      if (!cfg || !st) return Promise.resolve();
+      if (st.rendered && !st.pendingLang) return Promise.resolve();
+      if (st.loadingPromise) return st.loadingPromise;
+
+      const loaders = [];
+      const needsFetch = (cfg.needs.includes("atlas") && !A) || (cfg.needs.includes("forensics") && !F);
+      if (cfg.needs.includes("atlas")) loaders.push(ensureProgressAtlas());
+      if (cfg.needs.includes("forensics")) loaders.push(ensureForensics());
+
+      if (needsFetch) setSectionLoadingNotice(id, true);
+      st.loading = true;
+      st.loadingPromise = Promise.all(loaders)
+        .then(() => {
+          setSectionLoadingNotice(id, false);
+          cfg.render();
+          st.rendered = true;
+          st.pendingLang = false;
+          initFigureLightboxes();
+          if (activeHashTargetId && id !== activeHashTargetId && Date.now() < activeHashTargetUntil) {
+            document.getElementById(activeHashTargetId)?.scrollIntoView({ behavior: "auto", block: "start" });
+          }
+        })
+        .catch(() => {
+          setSectionLoadingNotice(id, false);
+        })
+        .finally(() => {
+          st.loading = false;
+          st.loadingPromise = null;
+        });
+      return st.loadingPromise;
+    }
+
     function renderAll() {
       applyStaticTranslations();
-      renderProgressStackedSvg();
-      renderProgressAtlas();
-      renderProgressLedger();
-      drawTapestry();
-      renderDefectSummarySvg();
-      renderDefectExplorer();
-      renderCliffSection();
-      renderLab1();
-      renderLab2();
-      renderEraChart();
-      renderGgRing();
-      renderJengaActive(false);
-      renderReadabilityLollipop();
-      renderDnaStrips();
-      renderDefsPanel();
-      renderStatesPanel();
-      renderVocabPanel();
+      Object.keys(SECTION_CONFIG).forEach((id) => {
+        const st = sectionState[id];
+        if (st.rendered) {
+          SECTION_CONFIG[id].render();
+          st.pendingLang = false;
+        } else {
+          st.pendingLang = true;
+        }
+      });
+      initFigureLightboxes();
     }
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
@@ -4734,26 +4957,133 @@
 
     function renderV4Components() {
       bindHeroJoinCopy();
-      renderDualProgressCard();
-      renderStartHereQueue();
-      renderLeaderboard();
-      renderArchitecturalContrast();
+      if (sectionState.progress.rendered) {
+        renderDualProgressCard();
+        renderStartHereQueue();
+        renderLeaderboard();
+      }
+      if (sectionState.architecture.rendered) {
+        renderArchitecturalContrast();
+      }
       initFigureLightboxes();
     }
     window.NORMVM_RENDER_V4 = renderV4Components;
     window.NORMVM_REDRAW_CHARTS = () => {
-      if (drawTapestryFn) drawTapestryFn();
-      if (drawJengaFn) drawJengaFn();
+      if (drawTapestryFn && F && sectionState.progress.rendered) drawTapestryFn();
+      if (drawJengaFn && F && sectionState.corpus.rendered) drawJengaFn();
     };
 
-    const origRenderAll = renderAll;
-    renderAll = function () {
-      origRenderAll();
-      renderV4Components();
+    window.NORMVM_HASH_HANDLERS.progress = (tab) => {
+      if (["domains", "laender", "eu", "bounties"].includes(tab)) {
+        atlasTab = tab;
+        renderProgressAtlas();
+      }
+      document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" });
     };
 
-    renderAll();
-    if (Share.applyCurrentHash) Share.applyCurrentHash();
-    window.addEventListener("resize", () => { if (drawTapestryFn) drawTapestryFn(); if (drawJengaFn) drawJengaFn(); });
+    function resolveSectionFromHash() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw) return null;
+      if (raw.includes("=")) {
+        const params = {};
+        for (const part of raw.split("&")) {
+          const idx = part.indexOf("=");
+          if (idx > 0) params[decodeURIComponent(part.slice(0, idx))] = decodeURIComponent(part.slice(idx + 1));
+        }
+        const sections = [];
+        if (params.progress) sections.push("progress");
+        if (params.defect) sections.push("defects");
+        if (params.cliff) sections.push("cliffs");
+        if (params.inso) sections.push("dilemmas");
+        if (params.repeal) sections.push("corpus");
+        return { params, sections };
+      }
+      const targetEl = document.getElementById(raw);
+      const art = targetEl?.closest("article.chapter[id]");
+      if (art && SECTION_CONFIG[art.id]) return { params: null, sections: [art.id] };
+      if (SECTION_CONFIG[raw]) return { params: null, sections: [raw] };
+      return null;
+    }
+
+    function applyHashLazy() {
+      const info = resolveSectionFromHash();
+      if (!info || !info.sections.length) return Promise.resolve();
+      activeHashTargetId = info.sections[0];
+      activeHashTargetUntil = Date.now() + 1500;
+      return Promise.all(info.sections.map((id) => loadAndRenderSection(id))).then(() => {
+        if (info.params && Share.applyCurrentHash) Share.applyCurrentHash();
+        const targetSec = document.getElementById(info.sections[0]);
+        if (targetSec) targetSec.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+    window.NORMVM_APPLY_HASH = applyHashLazy;
+
+    // Immediate above-the-fold setup (no lazy JSON fetch)
+    bindHeroJoinCopy();
+    initFigureLightboxes();
+    if (currentLang !== initialDocLang) {
+      applyStaticTranslations();
+    }
+
+    // Intercept chapter/section jump links to eagerly load their dataset
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const hash = (a.getAttribute("href") || "").slice(1);
+      if (!hash || hash === "top") return;
+      const targetEl = document.getElementById(hash);
+      const art = targetEl?.closest("article.chapter[id]");
+      const secId = (art && SECTION_CONFIG[art.id]) ? art.id : (SECTION_CONFIG[hash] ? hash : null);
+      if (secId) loadAndRenderSection(secId);
+    });
+
+    // Section-level IntersectionObserver (600px rootMargin)
+    const deferredOnColdLoad = new Set();
+    let userScrolled = window.scrollY > 0;
+
+    if ("IntersectionObserver" in window) {
+      const secObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          if (!SECTION_CONFIG[id]) return;
+          // On cold load at scrollY === 0, do not pre-fetch below-the-fold sections until user scrolls
+          if (!userScrolled && window.scrollY === 0 && entry.boundingClientRect.top >= window.innerHeight) {
+            deferredOnColdLoad.add(id);
+            secObserver.unobserve(entry.target);
+            return;
+          }
+          secObserver.unobserve(entry.target);
+          loadAndRenderSection(id);
+        });
+      }, { rootMargin: "600px 0px" });
+
+      Object.keys(SECTION_CONFIG).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) secObserver.observe(el);
+      });
+
+      const onFirstScroll = () => {
+        if (window.scrollY > 0) {
+          userScrolled = true;
+          window.removeEventListener("scroll", onFirstScroll);
+          deferredOnColdLoad.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && !sectionState[id]?.rendered) secObserver.observe(el);
+          });
+          deferredOnColdLoad.clear();
+        }
+      };
+      window.addEventListener("scroll", onFirstScroll, { passive: true });
+    } else {
+      Object.keys(SECTION_CONFIG).forEach((id) => loadAndRenderSection(id));
+    }
+
+    // Deep links on initial load
+    applyHashLazy();
+    window.addEventListener("resize", () => {
+      if (drawTapestryFn && F && sectionState.progress.rendered) drawTapestryFn();
+      if (drawJengaFn && F && sectionState.corpus.rendered) drawJengaFn();
+    });
   });
 })();
