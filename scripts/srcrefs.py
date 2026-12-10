@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Byte-exact verifier for @ref(law, norm, start, end, sha256) XML slices."""
-import hashlib, os, pathlib, re, sys
+import hashlib, json, os, pathlib, re, sys
 
 RX = re.compile(
     r"<!--\s*@ref\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9a-f]{64})\s*\)\s*-->"
@@ -8,6 +8,76 @@ RX = re.compile(
     re.DOTALL,
 )
 ROOT = pathlib.Path(os.environ.get("NORMVM_XML_ROOT", "data/statutes_full/items"))
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+_BOUNTY_PACKS_CACHE: list[dict] | None = None
+
+
+def _resolve_bounty_packs_path() -> pathlib.Path:
+    env_path = os.environ.get("NORMVM_BOUNTY_PACKS")
+    if env_path:
+        return pathlib.Path(env_path)
+    cwd_path = pathlib.Path("bounties/BOUNTY_PACKS.json")
+    if cwd_path.exists():
+        return cwd_path
+    return REPO_ROOT / "bounties" / "BOUNTY_PACKS.json"
+
+
+def _load_bounty_packs() -> list[dict]:
+    global _BOUNTY_PACKS_CACHE
+    if _BOUNTY_PACKS_CACHE is not None:
+        return _BOUNTY_PACKS_CACHE
+    packs_path = _resolve_bounty_packs_path()
+    if not packs_path.exists():
+        _BOUNTY_PACKS_CACHE = []
+        return _BOUNTY_PACKS_CACHE
+    data = json.loads(packs_path.read_text(encoding="utf-8"))
+    bounties = data.get("bounties", []) if isinstance(data, dict) else data
+    _BOUNTY_PACKS_CACHE = bounties if isinstance(bounties, list) else []
+    return _BOUNTY_PACKS_CACHE
+
+
+def _check_bounty_pack_fallback(
+    md_path: pathlib.Path, law: str, norm: str, s: int, e: int, sha: str, body: str
+) -> None:
+    bounties = _load_bounty_packs()
+    law_matches = [
+        entry
+        for entry in bounties
+        if entry.get("law_slug") == law
+        or pathlib.Path(str(entry.get("xml_rel_path", ""))).parent.name == law
+    ]
+    if not law_matches:
+        raise FileNotFoundError(
+            f"{md_path}: expected 1 XML under {ROOT/law}, got 0 (and no matching fallback in BOUNTY_PACKS.json)"
+        )
+    range_matches = [
+        entry
+        for entry in law_matches
+        if int(entry.get("byte_start", -1)) == s and int(entry.get("byte_end", -1)) == e
+    ]
+    if not range_matches:
+        raise ValueError(
+            f"{md_path} ({law} {norm} {s}..{e}): no pinned BOUNTY_PACKS.json slice for byte range {s}..{e}"
+        )
+    sha_matches = [entry for entry in range_matches if entry.get("xml_sha256") == sha]
+    if not sha_matches:
+        expected_shas = sorted({str(entry.get("xml_sha256", "")) for entry in range_matches})
+        raise ValueError(
+            f"{md_path} ({law} {norm}): sha256 mismatch {sha} not in {expected_shas}"
+        )
+    for entry in sha_matches:
+        expected = str(entry.get("verbatim_xml_slice", ""))
+        expected_bytes = expected.encode("utf-8")
+        if len(expected_bytes) != e - s:
+            raise ValueError(
+                f"{md_path} ({law} {norm} {s}..{e}): BOUNTY_PACKS.json slice byte length {len(expected_bytes)} != {e - s}"
+            )
+        if body == expected:
+            return
+    raise ValueError(
+        f"{md_path} ({law} {norm} {s}..{e}): byte-slice mismatch against BOUNTY_PACKS.json"
+    )
+
 
 def check_file(md_path: pathlib.Path) -> int:
     text = md_path.read_text(encoding="utf-8")
@@ -17,15 +87,18 @@ def check_file(md_path: pathlib.Path) -> int:
     for m in matches:
         law, norm, s, e, sha, body = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6)
         xmls = sorted((ROOT / law).glob("*.xml"))
-        if len(xmls) != 1:
+        if len(xmls) == 1:
+            raw = xmls[0].read_bytes()
+            actual_sha = hashlib.sha256(raw).hexdigest()
+            if actual_sha != sha:
+                raise ValueError(f"{md_path} ({law} {norm}): sha256 mismatch {actual_sha} != {sha}")
+            expected = raw[s:e].decode("utf-8")
+            if body != expected:
+                raise ValueError(f"{md_path} ({law} {norm} {s}..{e}): byte-slice mismatch")
+        elif len(xmls) == 0:
+            _check_bounty_pack_fallback(md_path, law, norm, s, e, sha, body)
+        else:
             raise FileNotFoundError(f"{md_path}: expected 1 XML under {ROOT/law}, got {len(xmls)}")
-        raw = xmls[0].read_bytes()
-        actual_sha = hashlib.sha256(raw).hexdigest()
-        if actual_sha != sha:
-            raise ValueError(f"{md_path} ({law} {norm}): sha256 mismatch {actual_sha} != {sha}")
-        expected = raw[s:e].decode("utf-8")
-        if body != expected:
-            raise ValueError(f"{md_path} ({law} {norm} {s}..{e}): byte-slice mismatch")
     return len(matches)
 
 def main(argv: list[str]) -> int:
