@@ -871,6 +871,7 @@
 
     const I18N = {
       en: {
+        skip_main: "Skip to main content",
         brand_sub: "Federal Law Audit",
         nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_arch: "Architecture", nav_meth: "Methods", nav_about: "About",
         hero_kicker: "EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS",
@@ -987,6 +988,7 @@
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
       de: {
+        skip_main: "Zum Hauptinhalt springen",
         brand_sub: "Bundesrechtsanalyse",
         nav_prog: "Fortschritt", nav_def: "Befunde", nav_cliff: "Schwellen", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_arch: "Architektur", nav_meth: "Methodik", nav_about: "Über",
         hero_kicker: "EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND",
