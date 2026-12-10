@@ -26,6 +26,10 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
           toolchain: stable
+          components: clippy
+
+      - name: Enforce zero-float Clippy lints on normvm-core
+        run: cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 
       - name: Run Rust workspace tests
         env:
@@ -44,6 +48,11 @@ jobs:
         run: |
           python3 scripts/lint_rdg_stberg.py --self-test
           python3 scripts/lint_rdg_stberg.py README.md PRESS_KIT.md NOTICE AGENTS.md site/index.html site/about.html site/de/index.html site/de/about.html
+
+      - name: Verify site Content-Security-Policy (connect-src 'none')
+        run: |
+          python3 scripts/verify_site_csp.py --self-test
+          python3 scripts/verify_site_csp.py site
 
       - name: Audit Lean 4 sources for soundness escapes
         run: python3 scripts/audit_lean.py --self-test && python3 scripts/audit_lean.py
