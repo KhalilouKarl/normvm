@@ -511,6 +511,8 @@ pub fn eval_household_2026_json(input_json: &str) -> String {
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
+pub const MAX_CLIFF_SCAN_POINTS: usize = 50_000;
+
 #[wasm_bindgen]
 pub fn scan_cliff_curve_json(
     base_input_json: &str,
@@ -525,8 +527,10 @@ pub fn scan_cliff_curve_json(
         return input_err("end_cents must be >= start_cents".to_string());
     }
     let span = (end_cents as i128 - start_cents as i128) / (step_cents as i128) + 1;
-    if span > 1_000_000 {
-        return input_err("scan point count exceeds 1_000_000 limit".to_string());
+    if span > MAX_CLIFF_SCAN_POINTS as i128 {
+        return input_err(format!(
+            "scan point count exceeds {MAX_CLIFF_SCAN_POINTS} limit"
+        ));
     }
     let dto: HouseholdInputDto = match serde_json::from_str(base_input_json) {
         Ok(d) => d,
@@ -659,5 +663,48 @@ mod tests {
         assert_eq!(curve["point_count"], 2);
         assert_eq!(curve["cliff_count"], 1);
         assert_eq!(curve["cliffs"][0]["delta_net_cents"], -9964);
+    }
+
+    #[test]
+    fn test_scan_cliff_curve_bounds_and_edge_cases() {
+        let hh_in = r#"{"monthly_gross_cents":200800,"adults":2,"children_0_5":0,"children_6_13":1,"children_14_17":0,"mietenstufe":4,"actual_cold_rent_cents":85000,"heating_cents":12000,"social_sec_bps":2050,"kiz_max_per_child_cents":29700,"parent_housing_share_bps":7700,"pays_kv":true,"pays_rv":true,"wogg_21_3_abuse_penumbra":1}"#;
+
+        let zero_step: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 0, 100, 0)).unwrap();
+        assert_eq!(zero_step["status"], "Err");
+
+        let neg_step: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 0, 100, -10)).unwrap();
+        assert_eq!(neg_step["status"], "Err");
+
+        let inverted: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, 200, 100, 10)).unwrap();
+        assert_eq!(inverted["status"], "Err");
+
+        let overflow_span: serde_json::Value =
+            serde_json::from_str(&scan_cliff_curve_json(hh_in, i64::MIN, i64::MAX, 1)).unwrap();
+        assert_eq!(overflow_span["status"], "Err");
+
+        let over_limit: serde_json::Value = serde_json::from_str(&scan_cliff_curve_json(
+            hh_in,
+            0,
+            MAX_CLIFF_SCAN_POINTS as i64,
+            1,
+        ))
+        .unwrap();
+        assert_eq!(over_limit["status"], "Err");
+        assert!(over_limit["message"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("50000"));
+
+        let at_limit: serde_json::Value = serde_json::from_str(&scan_cliff_curve_json(
+            hh_in,
+            0,
+            (MAX_CLIFF_SCAN_POINTS - 1) as i64,
+            1,
+        ))
+        .unwrap();
+        assert_eq!(at_limit["point_count"], MAX_CLIFF_SCAN_POINTS);
     }
 }
