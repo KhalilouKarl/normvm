@@ -3,6 +3,11 @@
 
 use alloc::vec::Vec;
 
+use crate::domain::{
+    check_range, DomainError, MAX_BPS, MAX_GOVERNANCE_VOTES, MAX_MONETARY_CENTS, MAX_MULTIPLE_BPS,
+    MAX_SHARE_COUNT,
+};
+
 pub const BPS_SCALE: i64 = 10_000;
 pub const MAX_SERIES_SLOTS: usize = 4;
 pub const MAX_SENIORITY_RANK: i64 = 3;
@@ -228,6 +233,231 @@ const fn sat_i64(v: i128) -> i64 {
     }
 }
 
+#[inline]
+const fn mul_div_nonneg_i128(a: i128, b: i128, d: i128) -> i128 {
+    if a <= 0 || b <= 0 || d <= 0 {
+        return 0;
+    }
+    match a.checked_mul(b) {
+        Some(prod) => prod / d,
+        None => {
+            // Exact fallback when a * b exceeds i128::MAX: split a = q * d + r
+            let q = a / d;
+            let r = a % d;
+            let hi = q.saturating_mul(b);
+            let lo = match r.checked_mul(b) {
+                Some(rb) => rb / d,
+                None => {
+                    let qb = b / d;
+                    let rb = b % d;
+                    r.saturating_mul(qb)
+                        .saturating_add(r.saturating_mul(rb) / d)
+                }
+            };
+            hi.saturating_add(lo)
+        }
+    }
+}
+
+/// Validate a single `WaterfallSeriesInput` against safe domain bounds.
+pub const fn validate_waterfall_series_input(s: &WaterfallSeriesInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range("series.shares", s.shares, 0, MAX_SHARE_COUNT) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("series.invested_cents", s.invested_cents, 0, MAX_MONETARY_CENTS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "series.pref_multiple_bps",
+        s.pref_multiple_bps,
+        0,
+        MAX_MULTIPLE_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("series.seniority_rank", s.seniority_rank, 0, MAX_SENIORITY_RANK) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("series.pref_kind", s.pref_kind, 0, 2) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "series.cap_multiple_bps",
+        s.cap_multiple_bps,
+        0,
+        MAX_MULTIPLE_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("series.anti_dilution_kind", s.anti_dilution_kind, 0, 3) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "series.issue_price_cents",
+        s.issue_price_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validate `WaterfallInput` against safe monetary, share, and basis-point bounds.
+pub const fn validate_waterfall_input(input: &WaterfallInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range(
+        "exit_proceeds_cents",
+        input.exit_proceeds_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("common_shares", input.common_shares, 0, MAX_SHARE_COUNT) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("vsop_units", input.vsop_units, 0, MAX_SHARE_COUNT) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "vsop_strike_cents_per_unit",
+        input.vsop_strike_cents_per_unit,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "vsop_hurdle_exit_cents",
+        input.vsop_hurdle_exit_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("vsop_cliff_bps", input.vsop_cliff_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "down_round_price_cents",
+        input.down_round_price_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "down_round_new_money_cents",
+        input.down_round_new_money_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = validate_waterfall_series_input(&input.s0) {
+        return Err(e);
+    }
+    if let Err(e) = validate_waterfall_series_input(&input.s1) {
+        return Err(e);
+    }
+    if let Err(e) = validate_waterfall_series_input(&input.s2) {
+        return Err(e);
+    }
+    if let Err(e) = validate_waterfall_series_input(&input.s3) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validate `GmbhgGovernanceInput` against safe vote count and basis-point bounds.
+pub const fn validate_gmbhg_governance_input(
+    input: &GmbhgGovernanceInput,
+) -> Result<(), DomainError> {
+    if let Err(e) = check_range("resolution_kind", input.resolution_kind, 0, 4) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "eligible_shares_total",
+        input.eligible_shares_total,
+        0,
+        MAX_GOVERNANCE_VOTES,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("votes_yes", input.votes_yes, 0, MAX_GOVERNANCE_VOTES) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("votes_no", input.votes_no, 0, MAX_GOVERNANCE_VOTES) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("votes_abstain", input.votes_abstain, 0, MAX_GOVERNANCE_VOTES) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "conflicted_yes_47_4",
+        input.conflicted_yes_47_4,
+        0,
+        MAX_GOVERNANCE_VOTES,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "conflicted_no_47_4",
+        input.conflicted_no_47_4,
+        0,
+        MAX_GOVERNANCE_VOTES,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "conflicted_abstain_47_4",
+        input.conflicted_abstain_47_4,
+        0,
+        MAX_GOVERNANCE_VOTES,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "charter_supermajority_bps",
+        input.charter_supermajority_bps,
+        0,
+        MAX_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "affected_minority_no_53_4",
+        input.affected_minority_no_53_4,
+        0,
+        MAX_GOVERNANCE_VOTES,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "treuepflicht_abuse_kleene",
+        input.treuepflicht_abuse_kleene,
+        0,
+        2,
+    ) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validate `WaterfallBreakpointScanInput` against safe bounds.
+pub fn validate_waterfall_scan_input(
+    input: &WaterfallBreakpointScanInput,
+) -> Result<(), DomainError> {
+    validate_waterfall_input(&input.base_input)?;
+    check_range("start_exit_cents", input.start_exit_cents, 0, MAX_MONETARY_CENTS)?;
+    check_range("end_exit_cents", input.end_exit_cents, 0, MAX_MONETARY_CENTS)?;
+    check_range("steps", input.steps, 1, 10_000)?;
+    for &extra in &input.extra_critical_exits {
+        check_range("extra_critical_exits", extra, 0, MAX_MONETARY_CENTS)?;
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy)]
 struct MaskEval {
     common_payout: i128,
@@ -275,8 +505,8 @@ const fn compute_adj_shares(
                     let a = broad_base;
                     let b = nonneg_div(new_money, issue_price);
                     let c = nonneg_div(new_money, down_price);
-                    let denom = max_i128(1, a + c);
-                    let raw_price = nonneg_div(issue_price * (a + b), denom);
+                    let denom = max_i128(1, a.saturating_add(c));
+                    let raw_price = mul_div_nonneg_i128(issue_price, a.saturating_add(b), denom);
                     let adj_price = clamp_i128(raw_price, down_price, issue_price);
                     max_i128(s_shares, nonneg_div(invested, max_i128(1, adj_price)))
                 }
@@ -286,8 +516,9 @@ const fn compute_adj_shares(
                     if a > 0 {
                         let b = nonneg_div(new_money, issue_price);
                         let c = nonneg_div(new_money, down_price);
-                        let denom = max_i128(1, a + c);
-                        let raw_price = nonneg_div(issue_price * (a + b), denom);
+                        let denom = max_i128(1, a.saturating_add(c));
+                        let raw_price =
+                            mul_div_nonneg_i128(issue_price, a.saturating_add(b), denom);
                         let adj_price = clamp_i128(raw_price, down_price, issue_price);
                         max_i128(s_shares, nonneg_div(invested, max_i128(1, adj_price)))
                     } else {
@@ -321,13 +552,13 @@ const fn eval_mask(
         while i < 4 {
             let converted = ((mask >> i) & 1) == 1;
             if adj_shares[i] > 0 && !converted && series[i].seniority_rank == r {
-                let c = nonneg_div(
-                    max0(series[i].invested_cents as i128)
-                        * max0(series[i].pref_multiple_bps as i128),
+                let c = mul_div_nonneg_i128(
+                    max0(series[i].invested_cents as i128),
+                    max0(series[i].pref_multiple_bps as i128),
                     BPS_SCALE as i128,
                 );
                 claim[i] = c;
-                sum_claim += c;
+                sum_claim = sum_claim.saturating_add(c);
             }
             i += 1;
         }
@@ -335,7 +566,7 @@ const fn eval_mask(
             if rem >= sum_claim {
                 let mut i = 0;
                 while i < 4 {
-                    pref_paid[i] += claim[i];
+                    pref_paid[i] = pref_paid[i].saturating_add(claim[i]);
                     i += 1;
                 }
                 rem -= sum_claim;
@@ -349,19 +580,19 @@ const fn eval_mask(
                         if first_pos == 4 {
                             first_pos = i;
                         }
-                        let p = nonneg_div(rem * claim[i], sum_claim);
+                        let p = mul_div_nonneg_i128(rem, claim[i], sum_claim);
                         paid[i] = p;
-                        sum_paid += p;
+                        sum_paid = sum_paid.saturating_add(p);
                     }
                     i += 1;
                 }
-                let dust = rem - sum_paid;
+                let dust = rem.saturating_sub(sum_paid);
                 if first_pos < 4 {
-                    paid[first_pos] += dust;
+                    paid[first_pos] = paid[first_pos].saturating_add(dust);
                 }
                 let mut i = 0;
                 while i < 4 {
-                    pref_paid[i] += paid[i];
+                    pref_paid[i] = pref_paid[i].saturating_add(paid[i]);
                     i += 1;
                 }
                 rem = 0;
@@ -389,11 +620,12 @@ const fn eval_mask(
         let is_capped = !converted && pk == 2;
         capped[i] = is_capped;
         if is_capped {
-            let cap_total = nonneg_div(
-                max0(series[i].invested_cents as i128) * max0(series[i].cap_multiple_bps as i128),
+            let cap_total = mul_div_nonneg_i128(
+                max0(series[i].invested_cents as i128),
+                max0(series[i].cap_multiple_bps as i128),
                 BPS_SCALE as i128,
             );
-            headroom[i] = max0(cap_total - pref_paid[i]);
+            headroom[i] = max0(cap_total.saturating_sub(pref_paid[i]));
         }
         i += 1;
     }
@@ -402,21 +634,23 @@ const fn eval_mask(
     let vsop_pay = if input.vsop_cliff_hurdle {
         if (input.exit_proceeds_cents as i128) >= (input.vsop_hurdle_exit_cents as i128) {
             let cliff_bps = clamp_i128(input.vsop_cliff_bps as i128, 0, BPS_SCALE as i128);
-            min_i128(rem, nonneg_div(proceeds * cliff_bps, BPS_SCALE as i128))
+            min_i128(rem, mul_div_nonneg_i128(proceeds, cliff_bps, BPS_SCALE as i128))
         } else {
             0
         }
     } else {
-        let e = common_eff + active_shares_sum;
+        let e = common_eff.saturating_add(active_shares_sum);
         let v = max0(input.vsop_units as i128);
         let k = max0(input.vsop_strike_cents_per_unit as i128);
         if v == 0 {
             0
         } else {
-            min_i128(rem, nonneg_div(v * max0(rem - e * k), e + v))
+            let strike_total = e.saturating_mul(k);
+            let excess = max0(rem.saturating_sub(strike_total));
+            min_i128(rem, mul_div_nonneg_i128(v, excess, e.saturating_add(v)))
         }
     };
-    rem -= vsop_pay;
+    rem = rem.saturating_sub(vsop_pay);
 
     // Step C2: Exact 4-pass Water-Filling
     let mut saturated = [false; 4];
@@ -433,7 +667,7 @@ const fn eval_mask(
         let mut i = 0;
         while i < 4 {
             if active[i] && !saturated[i] {
-                w += adj_shares[i];
+                w = w.saturating_add(adj_shares[i]);
             }
             i += 1;
         }
@@ -445,11 +679,11 @@ const fn eval_mask(
             if active[i]
                 && !saturated[i]
                 && capped[i]
-                && nonneg_div(rem * adj_shares[i], w) >= headroom[i]
+                && mul_div_nonneg_i128(rem, adj_shares[i], w) >= headroom[i]
             {
                 candidates[i] = true;
                 any_cand = true;
-                h_sum += headroom[i];
+                h_sum = h_sum.saturating_add(headroom[i]);
             }
             i += 1;
         }
@@ -460,12 +694,12 @@ const fn eval_mask(
             let mut i = 0;
             while i < 4 {
                 if candidates[i] {
-                    c2_paid[i] += headroom[i];
+                    c2_paid[i] = c2_paid[i].saturating_add(headroom[i]);
                     saturated[i] = true;
                 }
                 i += 1;
             }
-            rem -= h_sum;
+            rem = rem.saturating_sub(h_sum);
         } else {
             break;
         }
@@ -477,7 +711,7 @@ const fn eval_mask(
     let mut i = 0;
     while i < 4 {
         if active[i] && !saturated[i] {
-            w += adj_shares[i];
+            w = w.saturating_add(adj_shares[i]);
         }
         i += 1;
     }
@@ -485,16 +719,16 @@ const fn eval_mask(
     let mut i = 0;
     while i < 4 {
         if active[i] && !saturated[i] {
-            let mut add_i = nonneg_div(rem * adj_shares[i], w);
+            let mut add_i = mul_div_nonneg_i128(rem, adj_shares[i], w);
             if capped[i] && add_i > headroom[i] {
                 add_i = headroom[i];
             }
-            c2_paid[i] += add_i;
-            sum_add += add_i;
+            c2_paid[i] = c2_paid[i].saturating_add(add_i);
+            sum_add = sum_add.saturating_add(add_i);
         }
         i += 1;
     }
-    let common_payout = rem - sum_add;
+    let common_payout = rem.saturating_sub(sum_add);
 
     let series_payout = [
         pref_paid[0] + c2_paid[0],
@@ -511,6 +745,16 @@ const fn eval_mask(
         series_payout,
         total_series_payout,
     }
+}
+
+/// Validated wrapper around `eval_waterfall_nash_2026`.
+pub const fn try_eval_waterfall_nash_2026(
+    input: WaterfallInput,
+) -> Result<WaterfallOutput, DomainError> {
+    if let Err(e) = validate_waterfall_input(&input) {
+        return Err(e);
+    }
+    Ok(eval_waterfall_nash_2026(input))
 }
 
 pub const fn eval_waterfall_nash_2026(input: WaterfallInput) -> WaterfallOutput {
@@ -629,6 +873,16 @@ pub const fn eval_waterfall_nash_2026(input: WaterfallInput) -> WaterfallOutput 
     }
 }
 
+/// Validated wrapper around `eval_gmbhg_governance_2026`.
+pub const fn try_eval_gmbhg_governance_2026(
+    input: GmbhgGovernanceInput,
+) -> Result<GmbhgGovernanceOutput, DomainError> {
+    if let Err(e) = validate_gmbhg_governance_input(&input) {
+        return Err(e);
+    }
+    Ok(eval_gmbhg_governance_2026(input))
+}
+
 pub const fn eval_gmbhg_governance_2026(input: GmbhgGovernanceInput) -> GmbhgGovernanceOutput {
     let vy = max0(input.votes_yes as i128);
     let vn = max0(input.votes_no as i128);
@@ -714,6 +968,14 @@ pub const fn eval_gmbhg_governance_2026(input: GmbhgGovernanceInput) -> GmbhgGov
         resolution_passes_high,
         penumbra_active,
     }
+}
+
+/// Validated wrapper around `scan_waterfall_breakpoints_2026`.
+pub fn try_scan_waterfall_breakpoints_2026(
+    input: WaterfallBreakpointScanInput,
+) -> Result<WaterfallBreakpointScanOutput, DomainError> {
+    validate_waterfall_scan_input(&input)?;
+    Ok(scan_waterfall_breakpoints_2026(input))
 }
 
 pub fn scan_waterfall_breakpoints_2026(
