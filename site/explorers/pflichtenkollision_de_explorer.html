@@ -885,6 +885,11 @@ async function __wbg_init_once(module_or_path) {
   let lastEval = null;
   let lastSynth = null;
   let lastGrid = null;
+  let cachedGridKey = null;
+  let cachedGrid = null;
+  let renderedGridKey = null;
+  let phaseGridOverlay = null;
+  let renderRafId = 0;
 
   function evalNow(inp) { return JSON.parse(wasmApi.eval_director_insolvency_json(JSON.stringify(inp))); }
   function synthNow(inp) { return JSON.parse(wasmApi.synthesize_survival_plan_json(JSON.stringify(inp))); }
@@ -892,6 +897,33 @@ async function __wbg_init_once(module_or_path) {
     return JSON.parse(wasmApi.scan_cluster1_phase_grid_json(JSON.stringify({
       base_input: inp, max_day: 45, day_step: 3, max_gap_bps: 2000, bps_step: 100
     })));
+  }
+  function phaseGridCacheKey(inp) {
+    return JSON.stringify(
+      Object.keys(inp)
+        .filter((k) => k !== "days_since_insolvency" && k !== "liquid_assets_3w_cents")
+        .sort()
+        .map((k) => [k, inp[k]])
+    );
+  }
+  function getPhaseGrid(inp) {
+    const key = phaseGridCacheKey(inp);
+    if (key !== cachedGridKey || !cachedGrid) {
+      cachedGrid = scanGridNow(inp);
+      cachedGridKey = key;
+    }
+    return { grid: cachedGrid, key };
+  }
+  function scheduleRender() {
+    if (typeof requestAnimationFrame !== "function") {
+      renderAll();
+      return;
+    }
+    if (renderRafId) return;
+    renderRafId = requestAnimationFrame(() => {
+      renderRafId = 0;
+      renderAll();
+    });
   }
 
   function applyBundeslandMask() {
@@ -957,7 +989,31 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("ep-def").value = String(state.creditor_deferral_epistemic);
   }
 
-  function renderPhaseGrid(grid, out) {
+  function updatePhaseGridOverlay(grid, out) {
+    if (!phaseGridOverlay) return;
+    const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
+    const days = grid.day_values, bps = grid.bps_values;
+    const cols = days.length, rows = bps.length;
+    const cliffDeadlineDays = out.base_limit_days > 0 ? out.base_limit_days : 21;
+    const cliffX = padL + (cliffDeadlineDays / Math.max(1, days[cols - 1])) * (W - padL - padR);
+    phaseGridOverlay.deadlineLine.setAttribute("x1", cliffX.toFixed(1));
+    phaseGridOverlay.deadlineLine.setAttribute("x2", cliffX.toFixed(1));
+    phaseGridOverlay.deadlineText.setAttribute("x", Math.min(W - 65, cliffX + 4).toFixed(1));
+    phaseGridOverlay.deadlineText.textContent = `${cliffDeadlineDays}d §15a`;
+
+    const curX = padL + (Math.min(days[cols - 1], Math.max(0, state.days_since_insolvency)) / Math.max(1, days[cols - 1])) * (W - padL - padR);
+    const curY = padT + (1 - Math.min(bps[rows - 1], Math.max(0, out.liquidity_gap_bps)) / Math.max(1, bps[rows - 1])) * (H - padT - padB);
+    phaseGridOverlay.crosshairOuter.setAttribute("cx", curX.toFixed(1));
+    phaseGridOverlay.crosshairOuter.setAttribute("cy", curY.toFixed(1));
+    phaseGridOverlay.crosshairInner.setAttribute("cx", curX.toFixed(1));
+    phaseGridOverlay.crosshairInner.setAttribute("cy", curY.toFixed(1));
+  }
+
+  function renderPhaseGrid(grid, out, gridKey) {
+    if (gridKey === renderedGridKey && phaseGridOverlay) {
+      updatePhaseGridOverlay(grid, out);
+      return;
+    }
     const svg = document.getElementById("phase-grid-svg");
     const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
     const days = grid.day_values, bps = grid.bps_values;
@@ -992,29 +1048,25 @@ async function __wbg_init_once(module_or_path) {
     h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3"/>`;
     h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace">10% §17 Cliff</text>`;
     // Deadline cliff line
-    const cliffX = padL + (grid.cliff_deadline_days / Math.max(1, days[cols - 1])) * (W - padL - padR);
-    h += `<line x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    h += `<text x="${Math.min(W - 65, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace">${grid.cliff_deadline_days}d §15a</text>`;
+    const cliffDeadlineDays = out.base_limit_days > 0 ? out.base_limit_days : 21;
+    const cliffX = padL + (cliffDeadlineDays / Math.max(1, days[cols - 1])) * (W - padL - padR);
+    h += `<line id="phase-grid-deadline-line" x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    h += `<text id="phase-grid-deadline-text" x="${Math.min(W - 65, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace">${cliffDeadlineDays}d §15a</text>`;
     // Current state crosshair
     const curX = padL + (Math.min(days[cols - 1], Math.max(0, state.days_since_insolvency)) / Math.max(1, days[cols - 1])) * (W - padL - padR);
     const curY = padT + (1 - Math.min(bps[rows - 1], Math.max(0, out.liquidity_gap_bps)) / Math.max(1, bps[rows - 1])) * (H - padT - padB);
-    h += `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
-    h += `<circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
+    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
+    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
 
     svg.innerHTML = h;
+    phaseGridOverlay = {
+      deadlineLine: svg.querySelector("#phase-grid-deadline-line"),
+      deadlineText: svg.querySelector("#phase-grid-deadline-text"),
+      crosshairOuter: svg.querySelector("#phase-grid-crosshair-outer"),
+      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner")
+    };
+    renderedGridKey = gridKey;
     document.getElementById("phase-grid-meta").textContent = `${grid.total_cells} cells · ${grid.universally_safe_cells} safe · ${grid.strict_double_bind_cells} strict DB`;
-    svg.querySelectorAll("rect[data-grid-day]").forEach((r) => {
-      r.addEventListener("click", () => {
-        const d = Number(r.getAttribute("data-grid-day"));
-        const g = Number(r.getAttribute("data-grid-bps"));
-        state.days_since_insolvency = d;
-        const due = Math.max(1, state.due_obligations_cents);
-        state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
-        activePreset = "Custom";
-        document.getElementById("preset-badge").textContent = "Custom";
-        renderAll();
-      });
-    });
   }
 
   function computeDeonticNodes(out) {
@@ -1167,10 +1219,14 @@ async function __wbg_init_once(module_or_path) {
 
   function renderAll() {
     if (!window.__normvmWasmReady) return;
+    if (renderRafId) {
+      cancelAnimationFrame(renderRafId);
+      renderRafId = 0;
+    }
     syncControls();
     const out = evalNow(state);
     const synth = synthNow(state);
-    const grid = scanGridNow(state);
+    const { grid, key: gridKey } = getPhaseGrid(state);
     lastEval = out; lastSynth = synth; lastGrid = grid;
 
     // Layer B & C delta counterfactuals
@@ -1224,7 +1280,7 @@ async function __wbg_init_once(module_or_path) {
       bPill.className = "pill err"; bPill.textContent = "found: false";
     }
 
-    renderPhaseGrid(grid, out);
+    renderPhaseGrid(grid, out, gridKey);
     renderDeonticGraph(out);
     renderGutachten(out, synth);
     renderMarginsAndChecklist(out);
@@ -1322,10 +1378,22 @@ async function __wbg_init_once(module_or_path) {
     });
     document.getElementById("rng-days").addEventListener("input", (e) => {
       state.days_since_insolvency = Math.max(0, Math.trunc(Number(e.target.value) || 0));
-      renderAll();
+      scheduleRender();
     });
     document.getElementById("rng-liq").addEventListener("input", (e) => {
       state.liquid_assets_3w_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
+      scheduleRender();
+    });
+    document.getElementById("phase-grid-svg").addEventListener("click", (e) => {
+      const r = e.target && e.target.closest ? e.target.closest("rect[data-grid-day]") : null;
+      if (!r) return;
+      const d = Number(r.getAttribute("data-grid-day"));
+      const g = Number(r.getAttribute("data-grid-bps"));
+      state.days_since_insolvency = d;
+      const due = Math.max(1, state.due_obligations_cents);
+      state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
+      activePreset = "Custom";
+      document.getElementById("preset-badge").textContent = "Custom";
       renderAll();
     });
 
