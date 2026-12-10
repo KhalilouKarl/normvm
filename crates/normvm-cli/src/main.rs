@@ -31,11 +31,13 @@ use normvm_core::waterfall_de::{
     WaterfallSeriesInput,
 };
 use normvm_core::deontic::{
-    eval_deontic_query, BurdenBearer, DeonticActionStatus, DeonticQueryInput, DeonticQueryOutput,
-    EpistemicMode, NormRule, RuleLayer,
+    eval_deontic_query, validate_deontic_input, BurdenBearer, DeonticActionStatus,
+    DeonticQueryInput, DeonticQueryOutput, EpistemicMode, NormRule, RuleLayer,
+    MAX_DEFEATS_PER_RULE, MAX_DEONTIC_RULES,
 };
 use normvm_core::horty::{
-    eval_horty_query, HortyQueryInput, HortyQueryOutput, PrecedentCase,
+    eval_horty_query, validate_horty_input, HortyQueryInput, HortyQueryOutput, PrecedentCase,
+    MAX_HORTY_CASES,
 };
 use normvm_core::cluster1_inso::{
     eval_director_insolvency_2026, scan_cluster1_phase_grid, synthesize_survival_plan_c1,
@@ -740,7 +742,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: DeonticQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid DeonticQueryInput: {e}"))?;
-            let core_in: DeonticQueryInput = input_dto.into();
+            let core_in: DeonticQueryInput = input_dto.try_into()?;
             let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize DeonticQueryOutput: {e}"))
@@ -749,7 +751,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: HortyQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid HortyQueryInput: {e}"))?;
-            let core_in: HortyQueryInput = input_dto.into();
+            let core_in: HortyQueryInput = input_dto.try_into()?;
             let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize HortyQueryOutput: {e}"))
@@ -4171,9 +4173,11 @@ struct DeonticQueryInputDto {
     enable_layer_c: bool,
 }
 
-impl From<DeonticQueryInputDto> for DeonticQueryInput {
-    fn from(d: DeonticQueryInputDto) -> Self {
-        Self {
+impl TryFrom<DeonticQueryInputDto> for DeonticQueryInput {
+    type Error = String;
+
+    fn try_from(d: DeonticQueryInputDto) -> Result<Self, Self::Error> {
+        let core_in = Self {
             rules: d.rules.into_iter().map(Into::into).collect(),
             do_action: d.do_action,
             omit_action: d.omit_action,
@@ -4182,7 +4186,9 @@ impl From<DeonticQueryInputDto> for DeonticQueryInput {
             as_of_ymd: d.as_of_ymd,
             enable_layer_b: d.enable_layer_b,
             enable_layer_c: d.enable_layer_c,
-        }
+        };
+        validate_deontic_input(&core_in).map_err(|e| e.to_string())?;
+        Ok(core_in)
     }
 }
 
@@ -4270,13 +4276,17 @@ struct HortyQueryInputDto {
     query_con_mask: i64,
 }
 
-impl From<HortyQueryInputDto> for HortyQueryInput {
-    fn from(d: HortyQueryInputDto) -> Self {
-        Self {
+impl TryFrom<HortyQueryInputDto> for HortyQueryInput {
+    type Error = String;
+
+    fn try_from(d: HortyQueryInputDto) -> Result<Self, Self::Error> {
+        let core_in = Self {
             cases: d.cases.into_iter().map(Into::into).collect(),
             query_pro_mask: d.query_pro_mask,
             query_con_mask: d.query_con_mask,
-        }
+        };
+        validate_horty_input(&core_in).map_err(|e| e.to_string())?;
+        Ok(core_in)
     }
 }
 
@@ -4329,7 +4339,7 @@ fn read_json_arg_or_path_or_stdin(arg: Option<&String>) -> Result<String, String
 fn run_eval_deontic_json(arg: Option<&String>) -> Result<(), String> {
     let raw = read_json_arg_or_path_or_stdin(arg)?;
     let dto: DeonticQueryInputDto = unwrap_input_json(&raw, "DeonticQueryInput")?;
-    let core_in: DeonticQueryInput = dto.into();
+    let core_in: DeonticQueryInput = dto.try_into()?;
     let out: DeonticQueryOutputDto = eval_deontic_query(&core_in).into();
     let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
     println!("{encoded}");
@@ -4339,7 +4349,7 @@ fn run_eval_deontic_json(arg: Option<&String>) -> Result<(), String> {
 fn run_eval_horty_json(arg: Option<&String>) -> Result<(), String> {
     let raw = read_json_arg_or_path_or_stdin(arg)?;
     let dto: HortyQueryInputDto = unwrap_input_json(&raw, "HortyQueryInput")?;
-    let core_in: HortyQueryInput = dto.into();
+    let core_in: HortyQueryInput = dto.try_into()?;
     let out: HortyQueryOutputDto = eval_horty_query(&core_in).into();
     let encoded = serde_json::to_string(&out).map_err(|e| format!("JSON serialize error: {e}"))?;
     println!("{encoded}");
@@ -4380,6 +4390,11 @@ fn run_batch_core_deontic() -> Result<(), String> {
             return Err(format!("negative rule count N={n_rules_i64} in line: {trimmed}"));
         }
         let n_rules = n_rules_i64 as usize;
+        if n_rules > MAX_DEONTIC_RULES {
+            return Err(format!(
+                "deontic rule count {n_rules} exceeds limit {MAX_DEONTIC_RULES}"
+            ));
+        }
         let mut rules = Vec::with_capacity(n_rules);
         for _ in 0..n_rules {
             let rule_id = parse_i64_tok(&mut it, "rule_id", trimmed)?;
@@ -4400,6 +4415,11 @@ fn run_batch_core_deontic() -> Result<(), String> {
                 return Err(format!("negative defeats count D={d_cnt_i64} in line: {trimmed}"));
             }
             let d_cnt = d_cnt_i64 as usize;
+            if d_cnt > MAX_DEFEATS_PER_RULE {
+                return Err(format!(
+                    "defeats count {d_cnt} for rule_id={rule_id} exceeds limit {MAX_DEFEATS_PER_RULE}"
+                ));
+            }
             let mut defeats = Vec::with_capacity(d_cnt);
             for _ in 0..d_cnt {
                 defeats.push(parse_i64_tok(&mut it, "defeat_id", trimmed)?);
@@ -4508,6 +4528,11 @@ fn run_batch_core_horty() -> Result<(), String> {
             return Err(format!("negative case count M={m_cases_i64} in line: {trimmed}"));
         }
         let m_cases = m_cases_i64 as usize;
+        if m_cases > MAX_HORTY_CASES {
+            return Err(format!(
+                "horty case count {m_cases} exceeds limit {MAX_HORTY_CASES}"
+            ));
+        }
         let mut cases = Vec::with_capacity(m_cases);
         for _ in 0..m_cases {
             let case_id = parse_i64_tok(&mut it, "case_id", trimmed)?;
@@ -7883,5 +7908,114 @@ fn main() {
             print_usage();
             process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mk_deontic_rule_json(rule_id: i64, defeats: Vec<i64>) -> Value {
+        json!({
+            "rule_id": rule_id,
+            "modality": 3,
+            "target_action": 1,
+            "priority_rank": 1,
+            "defeats": defeats,
+            "is_contested_bridge": false,
+            "premise_kind": 3,
+            "premise_env_id": 99
+        })
+    }
+
+    #[test]
+    fn test_handle_json_deontic_bounds() {
+        let rules_ok: Vec<Value> = (0..MAX_DEONTIC_RULES)
+            .map(|i| mk_deontic_rule_json(i as i64 + 1, vec![]))
+            .collect();
+        let ok_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": rules_ok,
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 8
+            }),
+        };
+        let ok_resp = handle_json_request(ok_req).expect("boundary rule count should succeed");
+        assert_eq!(ok_resp["total_corners_count"], 256);
+
+        let rules_over: Vec<Value> = (0..=MAX_DEONTIC_RULES)
+            .map(|i| mk_deontic_rule_json(i as i64 + 1, vec![]))
+            .collect();
+        let over_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": rules_over,
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 8
+            }),
+        };
+        let err = handle_json_request(over_req).expect_err("over-limit rule count must fail");
+        assert!(err.contains("exceeds limit"));
+
+        let defeats_over: Vec<i64> = (0..=MAX_DEFEATS_PER_RULE).map(|i| i as i64 + 100).collect();
+        let defeats_req = JsonToolRequest {
+            tool: "eval_deontic_ruleset_v2".to_string(),
+            arguments: json!({
+                "rules": [mk_deontic_rule_json(1, defeats_over)],
+                "do_action": 1,
+                "omit_action": 2,
+                "contested_dim_k": 0
+            }),
+        };
+        let err = handle_json_request(defeats_req).expect_err("over-limit defeats must fail");
+        assert!(err.contains("exceeds limit"));
+    }
+
+    #[test]
+    fn test_handle_json_horty_bounds() {
+        let cases_ok: Vec<Value> = (0..MAX_HORTY_CASES)
+            .map(|i| {
+                json!({
+                    "case_id": i as i64 + 1,
+                    "pro_mask": 1,
+                    "con_mask": 0,
+                    "verdict": 0
+                })
+            })
+            .collect();
+        let ok_req = JsonToolRequest {
+            tool: "eval_horty_precedent_v2".to_string(),
+            arguments: json!({
+                "cases": cases_ok,
+                "query_pro_mask": 1,
+                "query_con_mask": 0
+            }),
+        };
+        let ok_resp = handle_json_request(ok_req).expect("boundary case count should succeed");
+        assert_eq!(ok_resp["supporting_safe_count"], MAX_HORTY_CASES as i64);
+
+        let cases_over: Vec<Value> = (0..=MAX_HORTY_CASES)
+            .map(|i| {
+                json!({
+                    "case_id": i as i64 + 1,
+                    "pro_mask": 1,
+                    "con_mask": 0,
+                    "verdict": 0
+                })
+            })
+            .collect();
+        let over_req = JsonToolRequest {
+            tool: "eval_horty_precedent_v2".to_string(),
+            arguments: json!({
+                "cases": cases_over,
+                "query_pro_mask": 1,
+                "query_con_mask": 0
+            }),
+        };
+        let err = handle_json_request(over_req).expect_err("over-limit case count must fail");
+        assert!(err.contains("exceeds limit"));
     }
 }

@@ -2,11 +2,67 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 use alloc::vec::Vec;
+use core::fmt;
 
 pub const MAX_CONTESTED_DIM_K: i64 = 8;
+pub const MAX_DEONTIC_RULES: usize = 256;
+pub const MAX_DEFEATS_PER_RULE: usize = 64;
 pub const DEFAULT_AS_OF_YMD: i64 = 20_261_209;
 pub const DEFAULT_VALID_FROM_YMD: i64 = 0;
 pub const DEFAULT_VALID_TO_YMD: i64 = 99_991_231;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeonticInputError {
+    TooManyRules {
+        count: usize,
+        max: usize,
+    },
+    TooManyDefeats {
+        rule_index: usize,
+        rule_id: i64,
+        count: usize,
+        max: usize,
+    },
+}
+
+impl fmt::Display for DeonticInputError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            DeonticInputError::TooManyRules { count, max } => {
+                write!(f, "deontic rule count {count} exceeds limit {max}")
+            }
+            DeonticInputError::TooManyDefeats {
+                rule_index,
+                rule_id,
+                count,
+                max,
+            } => write!(
+                f,
+                "defeats count {count} for rule index {rule_index} (rule_id={rule_id}) exceeds limit {max}"
+            ),
+        }
+    }
+}
+
+pub fn validate_deontic_input(input: &DeonticQueryInput) -> Result<(), DeonticInputError> {
+    if input.rules.len() > MAX_DEONTIC_RULES {
+        return Err(DeonticInputError::TooManyRules {
+            count: input.rules.len(),
+            max: MAX_DEONTIC_RULES,
+        });
+    }
+    for (rule_index, rule) in input.rules.iter().enumerate() {
+        if rule.defeats.len() > MAX_DEFEATS_PER_RULE {
+            return Err(DeonticInputError::TooManyDefeats {
+                rule_index,
+                rule_id: rule.rule_id,
+                count: rule.defeats.len(),
+                max: MAX_DEFEATS_PER_RULE,
+            });
+        }
+    }
+    Ok(())
+}
 
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -388,6 +444,50 @@ pub fn eval_rule_outcome_in(mode: EpistemicMode, rules: &[NormRule], r1: &NormRu
     }
 }
 
+fn precompute_defeaters(rules: &[NormRule]) -> Vec<Vec<usize>> {
+    let mut defeaters = Vec::with_capacity(rules.len());
+    for r1 in rules {
+        let mut incoming = Vec::new();
+        for (j, r2) in rules.iter().enumerate() {
+            if defeats_rule(r2, r1) {
+                incoming.push(j);
+            }
+        }
+        defeaters.push(incoming);
+    }
+    defeaters
+}
+
+fn eval_outcomes_with_defeaters(
+    defeaters: &[Vec<usize>],
+    triggers: &[TriggerStatus],
+    out_outcomes: &mut Vec<RuleOutcome>,
+) {
+    out_outcomes.clear();
+    out_outcomes.reserve(defeaters.len());
+    for (i, incoming) in defeaters.iter().enumerate() {
+        let st = triggers[i];
+        let outcome = if st == TriggerStatus::Inactive {
+            RuleOutcome::NotTriggered
+        } else if incoming
+            .iter()
+            .any(|&j| triggers[j] == TriggerStatus::Strict)
+        {
+            RuleOutcome::Defeated
+        } else if st == TriggerStatus::Contested {
+            RuleOutcome::ContestedSurvival
+        } else if incoming
+            .iter()
+            .any(|&j| triggers[j] == TriggerStatus::Contested)
+        {
+            RuleOutcome::ContestedSurvival
+        } else {
+            RuleOutcome::Undefeated
+        };
+        out_outcomes.push(outcome);
+    }
+}
+
 fn eval_outcomes_with_triggers(
     rules: &[NormRule],
     triggers: &[TriggerStatus],
@@ -509,13 +609,15 @@ pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
         enable_layer_c: input.enable_layer_c,
     };
 
+    let defeaters = precompute_defeaters(&input.rules);
+
     let base_triggers: Vec<TriggerStatus> = input
         .rules
         .iter()
         .map(|r| trigger_status_ctx(ctx, r))
         .collect();
     let mut base_outcomes = Vec::with_capacity(input.rules.len());
-    eval_outcomes_with_triggers(&input.rules, &base_triggers, &mut base_outcomes);
+    eval_outcomes_with_defeaters(&defeaters, &base_triggers, &mut base_outcomes);
 
     let rule_outcomes: Vec<i64> = base_outcomes.iter().map(|&o| o.to_i64()).collect();
     let do_status = eval_deontic_action(&input.rules, &base_outcomes, input.do_action);
@@ -553,7 +655,7 @@ pub fn eval_deontic_query(input: &DeonticQueryInput) -> DeonticQueryOutput {
             corner_triggers.push(st);
         }
 
-        eval_outcomes_with_triggers(&input.rules, &corner_triggers, &mut corner_outcomes);
+        eval_outcomes_with_defeaters(&defeaters, &corner_triggers, &mut corner_outcomes);
         let corner_do = eval_deontic_action(&input.rules, &corner_outcomes, input.do_action);
         if !corner_do.strict_liability && !corner_do.normative_deadlock_strict {
             safe_corners_do_count += 1;
@@ -1191,5 +1293,109 @@ mod tests {
         let mut negated_status = holds_status;
         negated_status.strict_forbidden = true;
         assert_eq!(eval_action_verdict(&negated_status), StatutoryVerdict::Negated);
+    }
+
+    #[test]
+    fn test_validate_deontic_input_bounds() {
+        let rules_at_limit: Vec<NormRule> = (0..MAX_DEONTIC_RULES)
+            .map(|i| {
+                mk_rule(
+                    i as i64 + 1,
+                    Modality::Forbidden,
+                    1,
+                    1,
+                    (0..MAX_DEFEATS_PER_RULE).map(|d| d as i64 + 1000).collect(),
+                    false,
+                    EpistemicVal::KnownTrue,
+                    -1,
+                )
+            })
+            .collect();
+        let ok_query = mk_query(rules_at_limit, 1, 2, 0, EpistemicMode::Advisory);
+        assert_eq!(validate_deontic_input(&ok_query), Ok(()));
+
+        let mut too_many_rules = ok_query.clone();
+        too_many_rules.rules.push(mk_rule(
+            9999,
+            Modality::Forbidden,
+            1,
+            1,
+            vec![],
+            false,
+            EpistemicVal::KnownTrue,
+            -1,
+        ));
+        assert_eq!(
+            validate_deontic_input(&too_many_rules),
+            Err(DeonticInputError::TooManyRules {
+                count: MAX_DEONTIC_RULES + 1,
+                max: MAX_DEONTIC_RULES,
+            })
+        );
+
+        let mut too_many_defeats = mk_query(
+            vec![mk_rule(
+                42,
+                Modality::Forbidden,
+                1,
+                1,
+                (0..=MAX_DEFEATS_PER_RULE).map(|d| d as i64 + 100).collect(),
+                false,
+                EpistemicVal::KnownTrue,
+                -1,
+            )],
+            1,
+            2,
+            0,
+            EpistemicMode::Advisory,
+        );
+        assert_eq!(
+            validate_deontic_input(&too_many_defeats),
+            Err(DeonticInputError::TooManyDefeats {
+                rule_index: 0,
+                rule_id: 42,
+                count: MAX_DEFEATS_PER_RULE + 1,
+                max: MAX_DEFEATS_PER_RULE,
+            })
+        );
+        too_many_defeats.rules[0].defeats.pop();
+        assert_eq!(validate_deontic_input(&too_many_defeats), Ok(()));
+    }
+
+    #[test]
+    fn test_precomputed_defeaters_parity_with_direct_scan() {
+        let rules = vec![
+            mk_rule(1, Modality::Forbidden, 10, 1, vec![], false, EpistemicVal::KnownTrue, 0),
+            mk_rule(2, Modality::Permitted, 10, 2, vec![], true, EpistemicVal::KnownTrue, 1),
+            mk_rule(3, Modality::Obligated, 10, 3, vec![1], false, EpistemicVal::Contested, 2),
+            mk_rule(4, Modality::Liability, 10, 1, vec![], false, EpistemicVal::MissingFact, 3),
+            mk_rule(5, Modality::Fact, 99, 1, vec![4], false, EpistemicVal::KnownTrue, 0),
+            mk_rule(6, Modality::Forbidden, 10, 5, vec![], false, EpistemicVal::KnownFalse, -1),
+        ];
+        let defeaters = precompute_defeaters(&rules);
+        let statuses = [
+            TriggerStatus::Inactive,
+            TriggerStatus::Contested,
+            TriggerStatus::Strict,
+        ];
+        let mut expected = Vec::new();
+        let mut actual = Vec::new();
+
+        for s0 in statuses {
+            for s1 in statuses {
+                for s2 in statuses {
+                    for s3 in statuses {
+                        for s4 in statuses {
+                            for s5 in statuses {
+                                let triggers = [s0, s1, s2, s3, s4, s5];
+                                eval_outcomes_with_triggers(&rules, &triggers, &mut expected);
+                                eval_outcomes_with_defeaters(&defeaters, &triggers, &mut actual);
+                                assert_eq!(actual, expected, "mismatch for triggers {triggers:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
