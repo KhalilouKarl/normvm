@@ -1291,8 +1291,8 @@
       const jengaSearchEl = document.getElementById("jengaSearch");
       if (jengaSearchEl) {
         jengaSearchEl.placeholder = isDe()
-          ? "§ oder Gesetz suchen (z. B. § 13, BGB, AO…)"
-          : "Search § or statute (e.g. § 242, BGB, AO…)";
+          ? "§ oder Gesetz (z. B. § 281, BGB)…"
+          : "Find § or law (e.g. § 281, BGB)…";
       }
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
@@ -3343,7 +3343,7 @@
 
     let jengaMode = paraLaws.length ? "para" : "laws";
     let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
-    let jengaParaPos = 0;
+    let jengaParaPos = getDefaultParaPos(getActiveParaLaw());
     let jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
     if (jengaSelIdx < 0) jengaSelIdx = 0;
 
@@ -3400,6 +3400,32 @@
         });
       });
       return { h1, h2 };
+    }
+
+    function getDefaultParaPos(law) {
+      const stones = law?.stones || [];
+      const limit = Math.min(36, stones.length);
+      let bestPos = 0;
+      let bestTower = 0;
+      let bestH1 = 0;
+      let bestTotal = -1;
+      for (let i = 0; i < limit; i++) {
+        const { h1, h2 } = computeParaBlast(law, i);
+        const tower = h1.size + h2.size;
+        if (tower <= 0) continue;
+        const total = (stones[i]?.intra_1st_total || 0) + (stones[i]?.intra_2nd_total || 0);
+        if (
+          tower > bestTower ||
+          (tower === bestTower && h1.size > bestH1) ||
+          (tower === bestTower && h1.size === bestH1 && total > bestTotal)
+        ) {
+          bestPos = i;
+          bestTower = tower;
+          bestH1 = h1.size;
+          bestTotal = total;
+        }
+      }
+      return bestPos;
     }
 
     function buildTowerSlotsLaws(targetIdx) {
@@ -4013,12 +4039,12 @@
       if (jengaParaExcerpt) jengaParaExcerpt.hidden = !isPara;
       if (jengaSearch) {
         jengaSearch.placeholder = isPara
-          ? (isDe() ? "§ oder Gesetz suchen (z. B. § 266a, § 15b, BGB, InsO)..." : "Find § or law (e.g. § 266a, § 15b, BGB, InsO)...")
-          : (isDe() ? "Gesetz suchen (z. B. StGB, InsO, SGB_2)..." : "Find any statute (e.g. StGB, InsO, SGB_2)...");
+          ? (isDe() ? "§ oder Gesetz (z. B. § 281, BGB)…" : "Find § or law (e.g. § 281, BGB)…")
+          : (isDe() ? "Gesetz suchen (z. B. StGB, InsO)…" : "Find statute (e.g. StGB, InsO)…");
       }
     }
 
-    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false) {
+    function selectParaStone(lawSlug, stonePos = null, shouldAnimate = false) {
       const law = paraLaws.find((l) => l.slug === lawSlug) || paraLaws[0];
       if (!law || !law.stones?.length) {
         jengaMode = "laws";
@@ -4027,7 +4053,8 @@
       }
       jengaMode = "para";
       jengaLawSlug = law.slug;
-      jengaParaPos = Math.max(0, Math.min(law.stones.length - 1, stonePos));
+      const resolvedPos = stonePos == null ? getDefaultParaPos(law) : stonePos;
+      jengaParaPos = Math.max(0, Math.min(law.stones.length - 1, resolvedPos));
       jengaIsIntact = false;
       syncJengaModeChrome();
 
@@ -4049,7 +4076,7 @@
           `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
         ).join("");
         jengaLawPills.querySelectorAll("[data-jenga-law]").forEach((b) => {
-          b.addEventListener("click", () => selectParaStone(b.getAttribute("data-jenga-law"), 0, true));
+          b.addEventListener("click", () => selectParaStone(b.getAttribute("data-jenga-law"), null, true));
         });
       }
 
@@ -4091,7 +4118,7 @@
         jengaParaExcerpt.querySelectorAll("[data-jext]").forEach((b) => {
           b.addEventListener("click", () => {
             const targetSlug = b.getAttribute("data-jext");
-            if (paraLaws.some((l) => l.slug === targetSlug)) selectParaStone(targetSlug, 0, true);
+            if (paraLaws.some((l) => l.slug === targetSlug)) selectParaStone(targetSlug, null, true);
             else selectJengaStatute(targetSlug, true);
           });
         });
@@ -4195,7 +4222,7 @@
         const pCur = matchInLaw(curLaw);
         if (pCur >= 0) { selectParaStone(curLaw.slug, pCur, true); return; }
         const lawHit = paraLaws.find((l) => l.slug === qLower || l.jurabk.toLowerCase() === qLower);
-        if (lawHit) { selectParaStone(lawHit.slug, 0, true); return; }
+        if (lawHit) { selectParaStone(lawHit.slug, null, true); return; }
         for (const l of paraLaws) {
           const pOther = matchInLaw(l);
           if (pOther >= 0) { selectParaStone(l.slug, pOther, true); return; }
