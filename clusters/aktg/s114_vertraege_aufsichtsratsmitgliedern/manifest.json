@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s114_vertraege_aufsichtsratsmitgliedern",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s114_vertraege_aufsichtsratsmitgliedern",
+  "statutory_citation": "AktG § 114 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "aufsichtsratsmitglied",
+      "path": "seats/aufsichtsratsmitglied.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 114 Abs. 2 Remuneration under an unapproved contract with a supervisory board member",
+    "title_de": "AktG § 114 Abs. 2 Vergütung aus einem nicht zugestimmten Vertrag mit einem Aufsichtsratsmitglied",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s114-vertraege-aufsichtsratsmitgliedern",
+    "inputs": [
+      {
+        "name": "remuneration_granted",
+        "unit_kind": "BOOL",
+        "label_en": "The company grants the supervisory board member remuneration under such a contract (trigger)",
+        "label_de": "Die Gesellschaft gewährt dem Aufsichtsratsmitglied auf Grund eines solchen Vertrags eine Vergütung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "contract_abs1_type",
+        "unit_kind": "BOOL",
+        "label_en": "The contract is one under para. 1 (service or work contract with a supervisory board member, outside the supervisory board activity, for a higher-type activity)",
+        "label_de": "Der Vertrag ist ein solcher nach Abs. 1 (Dienst- oder Werkvertrag eines Aufsichtsratsmitglieds außerhalb seiner Tätigkeit im Aufsichtsrat zu einer Tätigkeit höherer Art)",
+        "default": true
+      },
+      {
+        "name": "aufsichtsrat_zustimmung",
+        "unit_kind": "BOOL",
+        "label_en": "The supervisory board has consented to the contract (para. 2)",
+        "label_de": "Der Aufsichtsrat hat dem Vertrag zugestimmt (Abs. 2)",
+        "default": false
+      },
+      {
+        "name": "aufsichtsrat_genehmigung",
+        "unit_kind": "BOOL",
+        "label_en": "The supervisory board approves the contract (para. 2 sentence 1, exception)",
+        "label_de": "Der Aufsichtsrat genehmigt den Vertrag (Abs. 2 Satz 1, Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS114.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "remuneration_granted",
+        "kind": "BOOL",
+        "label_de": "Die Gesellschaft gewährt dem Aufsichtsratsmitglied auf Grund eines solchen Vertrags eine Vergütung (Auslöser)",
+        "label_en": "The company grants the supervisory board member remuneration under such a contract (trigger)"
+      },
+      {
+        "id": "contract_abs1_type",
+        "kind": "BOOL",
+        "label_de": "Der Vertrag ist ein solcher nach Abs. 1 (Dienst- oder Werkvertrag eines Aufsichtsratsmitglieds außerhalb seiner Tätigkeit im Aufsichtsrat zu einer Tätigkeit höherer Art)",
+        "label_en": "The contract is one under para. 1 (service or work contract with a supervisory board member, outside the supervisory board activity, for a higher-type activity)"
+      },
+      {
+        "id": "aufsichtsrat_zustimmung",
+        "kind": "BOOL",
+        "label_de": "Der Aufsichtsrat hat dem Vertrag zugestimmt (Abs. 2)",
+        "label_en": "The supervisory board has consented to the contract (para. 2)"
+      },
+      {
+        "id": "aufsichtsrat_genehmigung",
+        "kind": "BOOL",
+        "label_de": "Der Aufsichtsrat genehmigt den Vertrag (Abs. 2 Satz 1, Ausnahme)",
+        "label_en": "The supervisory board approves the contract (para. 2 sentence 1, exception)"
+      }
+    ],
+    "trigger": {
+      "var": "remuneration_granted"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "remuneration_granted"
+        },
+        {
+          "var": "contract_abs1_type"
+        },
+        {
+          "not": {
+            "var": "aufsichtsrat_zustimmung"
+          }
+        },
+        {
+          "not": {
+            "var": "aufsichtsrat_genehmigung"
+          }
+        }
+      ]
+    }
+  }
+}
