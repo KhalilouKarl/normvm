@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s118_energiepreispauschale_einkommensteuer_vorauszahlungsverfahren",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s118_energiepreispauschale_einkommensteuer_vorauszahlungsverfahren",
+  "statutory_citation": "EStG § 118 Abs. 1 Satz 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzbehoerde",
+      "path": "seats/finanzbehoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 118 Abs. 1 Satz 2 Energy price lump sum prepayment minimum",
+    "title_de": "EStG § 118 Abs. 1 Satz 2 Energiepreispauschale bei Vorauszahlungen unter 300 Euro",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s118-energiepreispauschale-einkommensteu",
+    "inputs": [
+      {
+        "name": "prepayment_set_for_10_sep_2022",
+        "unit_kind": "BOOL",
+        "label_en": "An income tax prepayment for income under § 13, § 15 or § 18 was set for 10 September 2022 (trigger)",
+        "label_de": "Eine Einkommensteuer-Vorauszahlung auch für Einkünfte aus § 13, § 15 oder § 18 ist für den 10. September 2022 festgesetzt worden (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "prepayments_set_for_10_sep_2022_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Prepayments set for 10 September 2022 (total, in cents)",
+        "label_de": "Für den 10. September 2022 festgesetzte Vorauszahlungen (insgesamt, in Cent)",
+        "default": 15000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS118.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "prepayment_set_for_10_sep_2022",
+        "kind": "BOOL",
+        "label_de": "Eine Einkommensteuer-Vorauszahlung auch für Einkünfte aus § 13, § 15 oder § 18 ist für den 10. September 2022 festgesetzt worden (Auslöser)",
+        "label_en": "An income tax prepayment for income under § 13, § 15 or § 18 was set for 10 September 2022 (trigger)"
+      },
+      {
+        "id": "prepayments_set_for_10_sep_2022_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Für den 10. September 2022 festgesetzte Vorauszahlungen (insgesamt, in Cent)",
+        "label_en": "Prepayments set for 10 September 2022 (total, in cents)"
+      }
+    ],
+    "trigger": {
+      "var": "prepayment_set_for_10_sep_2022"
+    },
+    "holds": {
+      "all": [
+        {
+          "lt": [
+            {
+              "var": "prepayments_set_for_10_sep_2022_cents"
+            },
+            {
+              "int": 30000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
