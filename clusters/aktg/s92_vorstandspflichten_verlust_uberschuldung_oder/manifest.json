@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s92_vorstandspflichten_verlust_uberschuldung_oder",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s92_vorstandspflichten_verlust_uberschuldung_oder",
+  "statutory_citation": "AktG § 92 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "vorstand",
+      "path": "seats/vorstand.json"
+    },
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 92 Abs. 1 Convening the general meeting on loss of half the share capital",
+    "title_de": "AktG § 92 Abs. 1 Einberufung der Hauptversammlung bei Verlust der Hälfte des Grundkapitals",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s92-vorstandspflichten-verlust-uberschul",
+    "inputs": [
+      {
+        "name": "loss_indicated",
+        "unit_kind": "BOOL",
+        "label_en": "A loss is shown by the annual or interim balance sheet, or is to be assumed under dutiful discretion (trigger)",
+        "label_de": "Ein Verlust ergibt sich aus der Jahresbilanz oder einer Zwischenbilanz oder ist bei pflichtmäßigem Ermessen anzunehmen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "loss_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Amount of the loss (EUR cents)",
+        "label_de": "Höhe des Verlustes (Euro-Cent)",
+        "default": 2500000
+      },
+      {
+        "name": "grundkapital_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Share capital, Grundkapital (EUR cents)",
+        "label_de": "Grundkapital (Euro-Cent)",
+        "default": 5000000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS92.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "loss_indicated",
+        "kind": "BOOL",
+        "label_de": "Ein Verlust ergibt sich aus der Jahresbilanz oder einer Zwischenbilanz oder ist bei pflichtmäßigem Ermessen anzunehmen (Auslöser)",
+        "label_en": "A loss is shown by the annual or interim balance sheet, or is to be assumed under dutiful discretion (trigger)"
+      },
+      {
+        "id": "loss_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Höhe des Verlustes (Euro-Cent)",
+        "label_en": "Amount of the loss (EUR cents)"
+      },
+      {
+        "id": "grundkapital_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Grundkapital (Euro-Cent)",
+        "label_en": "Share capital, Grundkapital (EUR cents)"
+      }
+    ],
+    "trigger": {
+      "var": "loss_indicated"
+    },
+    "holds": {
+      "ge": [
+        {
+          "mul": [
+            {
+              "int": 2
+            },
+            {
+              "var": "loss_cents"
+            }
+          ]
+        },
+        {
+          "var": "grundkapital_cents"
+        }
+      ]
+    }
+  }
+}
