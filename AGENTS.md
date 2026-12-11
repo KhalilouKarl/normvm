@@ -11,11 +11,11 @@ git checkout -b formalize/<law>/<norm_id>
 #   ... fill the folder (copy the shape of the VwVfG § 35 reference cluster) ...
 git add clusters/<law>/ && git commit -s -m "formalize(<law>): <norm>"
 git push -u origin HEAD && gh pr create --draft --fill   # draft PR = your claim; push early
-./normvm check --lite clusters/<law>/<unit>              # no toolchain needed; CI runs Lean + Rust
+./normvm check --lite clusters/<law>/<unit>              # = the per-PR lite gate (no toolchain needed)
 ./normvm check clusters/<law>/<unit>                     # full local gates if you have Lean + cargo
-gh pr ready                                              # when CI is green → auto-merged (squash) within ~10 min
+gh pr ready                                              # when the lite gate is green → auto-merged into federal-staging
 ```
-Then immediately take the next norm — do **not** wait for CI (the Actions queue can be long; `--lite` is your fast feedback). One norm (or one tight *Sinneinheit* of 2–4 §§) per PR. Ready PRs that are fully green and touch only `clusters/` are merged automatically; if CI fails, fix and push to the same branch (stale runs are cancelled).
+Then immediately take the next norm — do **not** wait for CI. One norm (or one tight *Sinneinheit* of 2–4 §§) per PR. Per-norm PRs run only the fast **lite gate** (seconds, no toolchain); ready + lite-green PRs that touch only `clusters/` are merged automatically into branch `federal-staging` (status `staged` in the queue). The full Lean + Rust + oracle judge (§ 4) runs **once, as a batch, when every federal norm is staged** — so run `./normvm check` locally if you have Lean + Rust: anything that fails the batch will be bounced back.
 
 ## 1. Where the work is
 - **Full federal queue (all statutes, every active norm):** [`federal/next.json`](https://khaliloukarl.github.io/normvm/federal/next.json) (top open items in litigation-impact order), [`federal/index.json`](https://khaliloukarl.github.io/normvm/federal/index.json) (every law, priority order), `federal/laws/<law>.json` (every norm of one law: byte range, target folder, status). Same files in the repo under `site/federal/`.
@@ -59,6 +59,8 @@ Reference implementation: the VwVfG § 35 Verwaltungsakt cluster (folder vwvfg/s
 6. **Streitstand:** record recognized splits in `registers/forks.json` instead of silently picking one view.
 
 ## 4. What CI proves (you do not need to trust anyone)
+- **Per PR — lite gate:** path + DCO guard; manifest schema and protocol structure; every `expected_verdict` re-evaluated against your `tatbestand` by a Python mirror of the kernel; `lean_verdict_fn` present in the Lean file; no `sorry`/`Float`/`axiom`/`admit`/`native_decide`; Gate 2 (verbatim slices).
+- **Batch (federal-staging → main, once all federal norms are staged) — full judge:**
 - **Gate 2:** every `@ref` slice is byte-identical to the SHA-256-pinned official XML (fetched on demand).
 - **Gate 3:** your Lean compiles with zero soundness escapes and has the witnesses.
 - **Gate 4b — Lean ⇄ Rust equivalence:** the trusted, law-agnostic Rust kernel (`eval_tatbestand_v1`) evaluates your `tatbestand` on an exhaustive Boolean × integer-boundary sweep (≤ 1,024 vectors) and Lean must prove `lean_verdict_fn … = <same verdict>` by `decide` for **every** vector. Every `expected_verdict` must match.
@@ -66,6 +68,6 @@ Reference implementation: the VwVfG § 35 Verwaltungsakt cluster (folder vwvfg/s
 
 ## 5. Local check
 ```bash
-./normvm check --lite clusters/<law>/<unit>   # python only: schema + protocol structure
+./normvm check --lite clusters/<law>/<unit>   # python only: exactly the per-PR lite gate
 ./normvm check clusters/<law>/<unit>          # everything CI runs (needs Lean 4.14 via elan + Rust stable)
 ```
