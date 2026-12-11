@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s111b_zustimmungsvorbehalt_aufsichtsrats_geschaeften_nahestehenden",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s111b_zustimmungsvorbehalt_aufsichtsrats_geschaeften_nahestehenden",
+  "statutory_citation": "AktG § 111b",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    },
+    {
+      "party_id": "vorstand",
+      "path": "seats/vorstand.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 111b Abs. 1 Supervisory Board Consent for Related-Party Transactions",
+    "title_de": "AktG § 111b Abs. 1 Zustimmung des Aufsichtsrats bei Geschäften mit nahestehenden Personen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s111b-zustimmungsvorbehalt-aufsichtsrats",
+    "inputs": [
+      {
+        "name": "listed_related_party_transaction",
+        "unit_kind": "BOOL",
+        "label_en": "A transaction of the listed company with related persons (trigger)",
+        "label_de": "Geschäft der börsennotierten Gesellschaft mit nahestehenden Personen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "transaction_value_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Economic value of the transaction, together with earlier transactions with the same person in the current financial year (cents)",
+        "label_de": "Wirtschaftlicher Wert des Geschäfts einschließlich der früheren Geschäfte mit derselben Person im laufenden Geschäftsjahr (Cent)",
+        "default": 200000000
+      },
+      {
+        "name": "asset_sum_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Sum of fixed and current assets (§ 266 para. 2 A and B HGB) per the last adopted annual statements (cents)",
+        "label_de": "Summe aus Anlage- und Umlaufvermögen (§ 266 Abs. 2 Buchst. A und B HGB) laut zuletzt festgestelltem Jahresabschluss (Cent)",
+        "default": 10000000000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS111b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "listed_related_party_transaction",
+        "kind": "BOOL",
+        "label_de": "Geschäft der börsennotierten Gesellschaft mit nahestehenden Personen (Auslöser)",
+        "label_en": "A transaction of the listed company with related persons (trigger)"
+      },
+      {
+        "id": "transaction_value_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000000,
+        "label_de": "Wirtschaftlicher Wert des Geschäfts einschließlich der früheren Geschäfte mit derselben Person im laufenden Geschäftsjahr (Cent)",
+        "label_en": "Economic value of the transaction, together with earlier transactions with the same person in the current financial year (cents)"
+      },
+      {
+        "id": "asset_sum_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000000,
+        "label_de": "Summe aus Anlage- und Umlaufvermögen (§ 266 Abs. 2 Buchst. A und B HGB) laut zuletzt festgestelltem Jahresabschluss (Cent)",
+        "label_en": "Sum of fixed and current assets (§ 266 para. 2 A and B HGB) per the last adopted annual statements (cents)"
+      }
+    ],
+    "trigger": {
+      "var": "listed_related_party_transaction"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "listed_related_party_transaction"
+        },
+        {
+          "gt": [
+            {
+              "mul": [
+                {
+                  "var": "transaction_value_cents"
+                },
+                {
+                  "int": 1000
+                }
+              ]
+            },
+            {
+              "mul": [
+                {
+                  "var": "asset_sum_cents"
+                },
+                {
+                  "int": 15
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
