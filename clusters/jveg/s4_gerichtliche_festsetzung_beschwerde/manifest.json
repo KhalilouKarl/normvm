@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "jveg_s4_gerichtliche_festsetzung_beschwerde",
+  "law_slug": "jveg",
+  "sinneinheit_slug": "s4_gerichtliche_festsetzung_beschwerde",
+  "statutory_citation": "JVEG § 4",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "ef1904479676c8f21cae79dd7a375ae9ce71b983ec4d47cb6177f2b7972e7897",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berechtigter",
+      "path": "seats/berechtigter.json"
+    },
+    {
+      "party_id": "staatskasse",
+      "path": "seats/staatskasse.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "JVEG § 4 Abs. 3 Complaint Test",
+    "title_de": "JVEG § 4 Abs. 3 Beschwerde",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s4-gerichtliche-festsetzung-beschwerde",
+    "inputs": [
+      {
+        "name": "beschluss_nach_abs1",
+        "unit_kind": "BOOL",
+        "label_en": "A decision under subsection 1 exists (subject of the complaint)",
+        "label_de": "Beschluss nach Absatz 1 liegt vor (Beschwerdegegenstand)",
+        "default": true
+      },
+      {
+        "name": "beschwerdeberechtigt",
+        "unit_kind": "BOOL",
+        "label_en": "Complaint is filed by the entitled person or by the state treasury",
+        "label_de": "Beschwerde wird vom Berechtigten oder von der Staatskasse eingelegt",
+        "default": true
+      },
+      {
+        "name": "wert_beschwerdegegenstand",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the subject of the complaint in EUR cents",
+        "label_de": "Wert des Beschwerdegegenstands in EUR-Cent",
+        "default": 30001
+      },
+      {
+        "name": "grundsatz_zugelassen",
+        "unit_kind": "BOOL",
+        "label_en": "Complaint admitted in the decision because of fundamental significance",
+        "label_de": "Beschwerde im Beschluss wegen grundsätzlicher Bedeutung zugelassen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.JvegS4.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "beschluss_nach_abs1",
+        "kind": "BOOL",
+        "label_de": "Beschluss nach Absatz 1 liegt vor (Beschwerdegegenstand)",
+        "label_en": "A decision under subsection 1 exists (subject of the complaint)"
+      },
+      {
+        "id": "beschwerdeberechtigt",
+        "kind": "BOOL",
+        "label_de": "Beschwerde wird vom Berechtigten oder von der Staatskasse eingelegt",
+        "label_en": "Complaint is filed by the entitled person or by the state treasury"
+      },
+      {
+        "id": "wert_beschwerdegegenstand",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Wert des Beschwerdegegenstands in EUR-Cent",
+        "label_en": "Value of the subject of the complaint in EUR cents"
+      },
+      {
+        "id": "grundsatz_zugelassen",
+        "kind": "BOOL",
+        "label_de": "Beschwerde im Beschluss wegen grundsätzlicher Bedeutung zugelassen",
+        "label_en": "Complaint admitted in the decision because of fundamental significance"
+      }
+    ],
+    "trigger": {
+      "var": "beschluss_nach_abs1"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "beschluss_nach_abs1"
+        },
+        {
+          "var": "beschwerdeberechtigt"
+        },
+        {
+          "any": [
+            {
+              "gt": [
+                {
+                  "var": "wert_beschwerdegegenstand"
+                },
+                {
+                  "int": 30000
+                }
+              ]
+            },
+            {
+              "var": "grundsatz_zugelassen"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
