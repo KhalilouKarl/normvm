@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "betrvg_s100_vorlaeufige_personelle_massnahmen",
+  "law_slug": "betrvg",
+  "sinneinheit_slug": "s100_vorlaeufige_personelle_massnahmen",
+  "statutory_citation": "BetrVG § 100",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "5fdf7c393c9a7b7dc2c1bd21580c760d18e795c2134b1b179d098c80f017e43a",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "betriebsrat",
+      "path": "seats/betriebsrat.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BetrVG § 100 Abs. 2 Satz 3 (provisional measure maintained)",
+    "title_de": "BetrVG § 100 Abs. 2 Satz 3 (Aufrechterhaltung der vorläufigen Maßnahme)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s100-vorlaeufige-personelle-massnahmen",
+    "inputs": [
+      {
+        "name": "bestritten",
+        "unit_kind": "BOOL",
+        "label_en": "Works council disputes urgency on objective grounds (trigger)",
+        "label_de": "Betriebsrat bestreitet die dringende Erforderlichkeit aus sachlichen Gründen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "beim_arbeitsgericht",
+        "unit_kind": "BOOL",
+        "label_en": "Application is filed with the labour court",
+        "label_de": "Antrag wird beim Arbeitsgericht gestellt",
+        "default": true
+      },
+      {
+        "name": "ersetzung_und_feststellung",
+        "unit_kind": "BOOL",
+        "label_en": "Application seeks replacement of consent and a declaration of urgency",
+        "label_de": "Antrag auf Ersetzung der Zustimmung und Feststellung der dringenden Erforderlichkeit",
+        "default": true
+      },
+      {
+        "name": "frist_tage",
+        "unit_kind": "DAYS",
+        "label_en": "Days until the application is filed",
+        "label_de": "Tage bis zur Antragstellung",
+        "default": 3
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BetrvgS100.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "bestritten",
+        "kind": "BOOL",
+        "label_de": "Betriebsrat bestreitet die dringende Erforderlichkeit aus sachlichen Gründen (Auslöser)",
+        "label_en": "Works council disputes urgency on objective grounds (trigger)"
+      },
+      {
+        "id": "beim_arbeitsgericht",
+        "kind": "BOOL",
+        "label_de": "Antrag wird beim Arbeitsgericht gestellt",
+        "label_en": "Application is filed with the labour court"
+      },
+      {
+        "id": "ersetzung_und_feststellung",
+        "kind": "BOOL",
+        "label_de": "Antrag auf Ersetzung der Zustimmung und Feststellung der dringenden Erforderlichkeit",
+        "label_en": "Application seeks replacement of consent and a declaration of urgency"
+      },
+      {
+        "id": "frist_tage",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 365,
+        "label_de": "Tage bis zur Antragstellung (innerhalb von drei Tagen)",
+        "label_en": "Days until the application is filed (within three days)"
+      }
+    ],
+    "trigger": {
+      "var": "bestritten"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "beim_arbeitsgericht"
+        },
+        {
+          "var": "ersetzung_und_feststellung"
+        },
+        {
+          "le": [
+            {
+              "var": "frist_tage"
+            },
+            {
+              "int": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
