@@ -1872,8 +1872,8 @@
     "mode": "full_norm",
     "covered_absaetze": [],
     "verdict_polarity": "positive_consequence",
-    "consequence_de": "Die Herabsetzung des Anteils durch letztwillige Verfügung ist wirksam.",
-    "consequence_en": "The reduction of the share by testamentary disposition is effective."
+    "consequence_de": "Die Herabsetzung hält die Grenze des § 1512 ein (bis auf die Hälfte); ihre Wirksamkeit setzt zusätzlich die Zustimmung des anderen Ehegatten nach § 1516 voraus.",
+    "consequence_en": "The reduction stays within the § 1512 limit (down to one half); its effectiveness additionally requires the other spouse's consent under § 1516."
    },
    "elements": [
     {
@@ -1987,7 +1987,8 @@
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "§ 1516 (Zustimmung des anderen Ehegatten) ist nicht Teil des § 1512-Wortlauts; die Einheit prüft nur die Herabsetzungsgrenze und erklärt die Verfügung nicht ohne Zustimmung für wirksam."
   },
   {
    "norm_id": "s1566",
@@ -3058,14 +3059,22 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "jahre_seit_eintragung",
-     "kind": "YEARS",
-     "label_de": "Jahre seit Eintragung in ein deutsches Personenstandsregister (0, wenn keine Eintragung)",
-     "label_en": "Years since entry in a German civil-status register (0 if not entered)",
+     "id": "eingetragen",
+     "kind": "BOOL",
+     "label_de": "Die Anerkennung ist in ein deutsches Personenstandsregister eingetragen",
+     "label_en": "The acknowledgment is entered in a German civil-status register",
      "xml_anchor": "Sind seit der Eintragung in ein deutsches Personenstandsregister fünf Jahre verstrichen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "monate_seit_fristbeginn",
+     "kind": "MONTHS",
+     "label_de": "Volle Monate seit Fristbeginn (Eintragung bzw. im Fall des S. 4 Beurkundung in der Auslandsvertretung)",
+     "label_en": "Full months since the period began (registration or, under sentence 4, notarisation at the mission abroad)",
+     "xml_anchor": "so beginnt die Frist nach Satz 1 mit der Beurkundung",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 200
+     "max": 2400
     },
     {
      "id": "ausland_beurkundet_ohne_eintrag",
@@ -3076,38 +3085,22 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "zustimmung_fehlerhaft_vermerkt",
+     "id": "fehlvermerk_oder_keine_belehrung",
      "kind": "BOOL",
-     "label_de": "In der Urkunde ist fehlerhaft vermerkt, dass die Zustimmung der Ausländerbehörde erteilt wurde",
-     "label_en": "The deed wrongly records that the immigration authority's consent was given",
+     "label_de": "In der Urkunde ist die Zustimmung der Ausländerbehörde fehlerhaft vermerkt (Nr. 1) oder der Beteiligte wurde von ihr über das Zustimmungserfordernis nicht belehrt (Nr. 2)",
+     "label_en": "The deed wrongly records the immigration authority’s consent (no. 1) or the authority did not inform the party that its consent is needed (no. 2)",
      "xml_anchor": "in der Urkunde fehlerhaft vermerkt ist, dass die Zustimmung der Ausländerbehörde zur Anerkennung der Vaterschaft erteilt wurde",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "nicht_belehrt_auslaenderbehoerde",
-     "kind": "BOOL",
-     "label_de": "Die Beteiligten wurden von der Ausländerbehörde nicht darüber belehrt, dass deren Zustimmung nötig ist",
-     "label_en": "The parties were not informed by the immigration authority that its consent was required",
-     "xml_anchor": "nicht von der Ausländerbehörde belehrt wurde",
-     "epistemic": "tier1_fact"
-    },
-    {
-     "id": "frist_gehemmt_ruecknahme",
-     "kind": "BOOL",
-     "label_de": "Die Frist ist wegen Rücknahme der Zustimmung nach § 85d AufenthG gehemmt",
-     "label_en": "The period is suspended due to withdrawal under § 85d AufenthG",
+     "id": "monate_hemmung_ruecknahme",
+     "kind": "MONTHS",
+     "label_de": "Summe der Monate, in denen die Frist wegen Rücknahme der Zustimmung nach § 85d AufenthG gehemmt war oder ist (ohne Zeiten angeordneter aufschiebender Wirkung)",
+     "label_en": "Total months during which the period was or is suspended due to withdrawal under § 85d AufenthG (excluding periods of ordered suspensive effect)",
      "xml_anchor": "wird die Frist nach Satz 1 gehemmt",
-     "epistemic": "tier1_fact"
-    },
-    {
-     "id": "jahre_seit_beurkundung_ausland",
-     "kind": "YEARS",
-     "label_de": "Jahre seit der Beurkundung in der deutschen Auslandsvertretung",
-     "label_en": "Years since notarisation at the German mission abroad",
-     "xml_anchor": "so beginnt die Frist nach Satz 1 mit der Beurkundung",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 200
+     "max": 2400
     }
    ],
    "trigger": {
@@ -3130,21 +3123,26 @@
      {
       "all": [
        {
-        "not": {
-         "var": "frist_gehemmt_ruecknahme"
-        }
+        "ge": [
+         {
+          "sub": [
+           {
+            "var": "monate_seit_fristbeginn"
+           },
+           {
+            "var": "monate_hemmung_ruecknahme"
+           }
+          ]
+         },
+         {
+          "int": 60
+         }
+        ]
        },
        {
         "any": [
          {
-          "ge": [
-           {
-            "var": "jahre_seit_eintragung"
-           },
-           {
-            "int": 5
-           }
-          ]
+          "var": "eingetragen"
          },
          {
           "all": [
@@ -3152,24 +3150,7 @@
             "var": "ausland_beurkundet_ohne_eintrag"
            },
            {
-            "any": [
-             {
-              "var": "zustimmung_fehlerhaft_vermerkt"
-             },
-             {
-              "var": "nicht_belehrt_auslaenderbehoerde"
-             }
-            ]
-           },
-           {
-            "ge": [
-             {
-              "var": "jahre_seit_beurkundung_ausland"
-             },
-             {
-              "int": 5
-             }
-            ]
+            "var": "fehlvermerk_oder_keine_belehrung"
            }
           ]
          }
@@ -3197,29 +3178,25 @@
        "de": "Wurde die nach § 85a AufenthG vorgeschriebene Zustimmung der Ausländerbehörde nicht erteilt?",
        "en": "Was the consent of the immigration authority required under section 85a AufenthG not granted?"
       },
-      "jahre_seit_eintragung": {
-       "de": "Wie viele Jahre ist die Eintragung im deutschen Personenstandsregister her (0, falls keine)?",
-       "en": "How many years ago was the entry in the German civil-status register (0 if none)?"
-      },
       "ausland_beurkundet_ohne_eintrag": {
        "de": "Wurde die Anerkennung oder die Zustimmung der Mutter bei einer deutschen Auslandsvertretung beurkundet, bevor es einen deutschen Registereintrag gab?",
        "en": "Was the acknowledgment or the mother's consent notarised at a German mission abroad before any German register entry existed?"
       },
-      "zustimmung_fehlerhaft_vermerkt": {
-       "de": "Steht in der Urkunde fälschlich, dass die Ausländerbehörde zugestimmt hat?",
-       "en": "Does the deed incorrectly state that the immigration authority consented?"
+      "monate_hemmung_ruecknahme": {
+       "de": "Wie viele Monate insgesamt war die Frist wegen Rücknahme der Zustimmung nach § 85d AufenthG gehemmt (abgeschlossene und laufende Hemmung, ohne Zeiten aufschiebender Wirkung; 0, falls keine)?",
+       "en": "For how many months in total was the period suspended due to withdrawal under § 85d AufenthG (completed and ongoing, excluding suspensive-effect periods; 0 if none)?"
       },
-      "nicht_belehrt_auslaenderbehoerde": {
-       "de": "Wurden Sie von der Ausländerbehörde nicht darüber belehrt, dass deren Zustimmung erforderlich ist?",
-       "en": "Were you not informed by the immigration authority that its consent was required?"
+      "eingetragen": {
+       "de": "Ist die Anerkennung in ein deutsches Personenstandsregister eingetragen?",
+       "en": "Is the acknowledgment entered in a German civil-status register?"
       },
-      "frist_gehemmt_ruecknahme": {
-       "de": "Ist die Frist wegen Rücknahme der Zustimmung nach § 85d AufenthG gehemmt?",
-       "en": "Is the period suspended due to withdrawal of consent under section 85d AufenthG?"
+      "monate_seit_fristbeginn": {
+       "de": "Wie viele volle Monate sind seit der Eintragung (bzw. ohne Eintragung seit der Beurkundung in der Auslandsvertretung) vergangen?",
+       "en": "How many full months have passed since registration (or, without registration, since notarisation at the mission abroad)?"
       },
-      "jahre_seit_beurkundung_ausland": {
-       "de": "Wie viele Jahre liegt die Beurkundung in der Auslandsvertretung zurück?",
-       "en": "How many years ago was the notarisation at the mission abroad?"
+      "fehlvermerk_oder_keine_belehrung": {
+       "de": "Ist in der Urkunde die Zustimmung der Ausländerbehörde fehlerhaft vermerkt oder wurden Sie über deren Erforderlichkeit nicht belehrt?",
+       "en": "Does the deed wrongly record the immigration authority's consent, or were you not informed that it is required?"
       }
      }
     },
@@ -3240,29 +3217,25 @@
        "de": "Fehlt die erforderliche Zustimmung der Ausländerbehörde?",
        "en": "Is the immigration consent missing?"
       },
-      "jahre_seit_eintragung": {
-       "de": "Wie viele Jahre liegt die Eintragung der Anerkennung in ein deutsches Register zurück (0, falls nicht eingetragen)?",
-       "en": "How many years ago was the acknowledgment entered in a German register (0 if not entered)?"
-      },
       "ausland_beurkundet_ohne_eintrag": {
        "de": "Erfolgte die Beurkundung in einer deutschen Auslandsvertretung zu einem Zeitpunkt ohne Eintrag in einem deutschen Personenstandsregister?",
        "en": "Was the notarisation done at a German mission abroad at a time with no entry in a German civil-status register?"
       },
-      "zustimmung_fehlerhaft_vermerkt": {
-       "de": "Enthält die Urkunde einen unzutreffenden Vermerk über eine erteilte Zustimmung der Ausländerbehörde?",
-       "en": "Does the deed contain an inaccurate note that the immigration authority's consent was given?"
+      "monate_hemmung_ruecknahme": {
+       "de": "Wie viele Monate insgesamt lief die Frist wegen einer Rücknahme nach § 85d AufenthG nicht (ohne Zeiten angeordneter aufschiebender Wirkung; 0, falls keine)?",
+       "en": "For how many months in total did the period not run because of a withdrawal under § 85d AufenthG (excluding ordered suspensive-effect periods; 0 if none)?"
       },
-      "nicht_belehrt_auslaenderbehoerde": {
-       "de": "Hat die Ausländerbehörde die Beteiligten nicht über das Zustimmungserfordernis belehrt?",
-       "en": "Did the immigration authority fail to inform the parties of the consent requirement?"
+      "eingetragen": {
+       "de": "Wurde die Anerkennung in einem deutschen Personenstandsregister eingetragen?",
+       "en": "Was the acknowledgment recorded in a German civil-status register?"
       },
-      "frist_gehemmt_ruecknahme": {
-       "de": "Wurde die Zustimmung nach § 85d AufenthG zurückgenommen?",
-       "en": "Was consent withdrawn under § 85d AufenthG?"
+      "monate_seit_fristbeginn": {
+       "de": "Vor wie vielen vollen Monaten erfolgte die Eintragung (bzw. mangels Eintragung die Beurkundung bei der Auslandsvertretung)?",
+       "en": "How many full months ago was the registration (or, absent registration, the notarisation at the mission)?"
       },
-      "jahre_seit_beurkundung_ausland": {
-       "de": "Vor wie vielen Jahren wurde bei der deutschen Auslandsvertretung beurkundet?",
-       "en": "How many years ago was the deed executed at the German mission?"
+      "fehlvermerk_oder_keine_belehrung": {
+       "de": "Vermerkt die Urkunde fehlerhaft eine Zustimmung der Ausländerbehörde oder fehlte die Belehrung durch diese über das Zustimmungserfordernis?",
+       "en": "Does the deed wrongly record immigration-authority consent, or was the required instruction by that authority missing?"
       }
      }
     }
@@ -4111,6 +4084,16 @@
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 1200
+    },
+    {
+     "id": "monate_hemmung_seit_neubeginn",
+     "kind": "MONTHS",
+     "label_de": "Summe der Monate, in denen die nach Abs. 5 neu begonnene Frist gehemmt war",
+     "label_en": "Total months during which the period restarted under subsection 5 was suspended",
+     "xml_anchor": "so beginnt für das Kind mit diesem Zeitpunkt die Frist des Absatzes 1 Satz 1 erneut",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1200
     }
    ],
    "trigger": {
@@ -4150,7 +4133,7 @@
             "var": "monate_seit_neubeginn"
            },
            {
-            "var": "monate_hemmung"
+            "var": "monate_hemmung_seit_neubeginn"
            }
           ]
          },
@@ -4206,6 +4189,10 @@
       "lebensjahr_21_vollendet": {
        "de": "Hat der Anfechtende das 21. Lebensjahr vollendet?",
        "en": "Has the challenger completed their 21st year?"
+      },
+      "monate_hemmung_seit_neubeginn": {
+       "de": "Wie viele Monate war die nach Abs. 5 neu begonnene Frist gehemmt (nur Hemmungen nach dem Neubeginn; 0, falls keine)?",
+       "en": "For how many months was the period restarted under subsection 5 suspended (only suspensions after the restart; 0 if none)?"
       }
      }
     },
@@ -4241,6 +4228,10 @@
       "lebensjahr_21_vollendet": {
        "de": "Haben Sie das 21. Lebensjahr bereits vollendet?",
        "en": "Have you already completed your 21st year?"
+      },
+      "monate_hemmung_seit_neubeginn": {
+       "de": "Wie viele Monate fielen seit dem Neubeginn der Frist nach Abs. 5 in eine Hemmung (0, falls keine)?",
+       "en": "How many months since the restart under subsection 5 fell within a suspension (0 if none)?"
       }
      }
     }
@@ -4909,6 +4900,14 @@
      "label_en": "The creditor was prevented for legal reasons or factual reasons attributable to the debtor",
      "xml_anchor": "an der Geltendmachung des Unterhaltsanspruchs gehindert war",
      "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "erfuellung_verlangt",
+     "kind": "BOOL",
+     "label_de": "Verlangt wird Erfüllung (nicht Schadensersatz wegen Nichterfüllung)",
+     "label_en": "Performance is claimed (not damages for non-performance)",
+     "xml_anchor": "ohne die Einschränkung des Absatzes 1 Erfüllung verlangen",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -4922,29 +4921,40 @@
      {
       "all": [
        {
-        "var": "sonderbedarf"
+        "var": "erfuellung_verlangt"
        },
        {
         "any": [
          {
-          "le": [
+          "all": [
            {
-            "var": "monate_seit_entstehung_sonderbedarf"
+            "var": "sonderbedarf"
            },
            {
-            "int": 12
+            "any": [
+             {
+              "le": [
+               {
+                "var": "monate_seit_entstehung_sonderbedarf"
+               },
+               {
+                "int": 12
+               }
+              ]
+             },
+             {
+              "var": "vorher_verzug_oder_rechtshaengig"
+             }
+            ]
            }
           ]
          },
          {
-          "var": "vorher_verzug_oder_rechtshaengig"
+          "var": "an_geltendmachung_gehindert"
          }
         ]
        }
       ]
-     },
-     {
-      "var": "an_geltendmachung_gehindert"
      }
     ]
    },
@@ -4977,6 +4987,10 @@
       "an_geltendmachung_gehindert": {
        "de": "Waren Sie etwa wegen ungeklärter Vaterschaft an der Geltendmachung gehindert?",
        "en": "Were you prevented e.g. by unresolved paternity?"
+      },
+      "erfuellung_verlangt": {
+       "de": "Verlangen Sie Erfüllung des Unterhaltsanspruchs (und nicht Schadensersatz wegen Nichterfüllung)?",
+       "en": "Are you claiming performance of the maintenance claim (not damages for non-performance)?"
       }
      }
     },
@@ -5008,6 +5022,10 @@
       "an_geltendmachung_gehindert": {
        "de": "War der Berechtigte aus rechtlichen oder von Ihnen zu vertretenden tatsächlichen Gründen an der Geltendmachung gehindert?",
        "en": "Was the claimant prevented from asserting the claim for legal reasons or factual reasons attributable to you?"
+      },
+      "erfuellung_verlangt": {
+       "de": "Wird von Ihnen Erfüllung verlangt (und nicht Schadensersatz wegen Nichterfüllung)?",
+       "en": "Is performance being claimed from you (not damages for non-performance)?"
       }
      }
     }
