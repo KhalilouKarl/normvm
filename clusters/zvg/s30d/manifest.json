@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zvg_s30d",
+  "law_slug": "zvg",
+  "sinneinheit_slug": "s30d",
+  "statutory_citation": "ZVG § 30d Abs. 1 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "110d2037c571f5ce3fe1fde1b1328e3ed4c809d89cb3967b09a18acc0fe2f167",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "insolvenzverwalter",
+      "path": "seats/insolvenzverwalter.json"
+    },
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZVG § 30d Abs. 1 Stay of forced auction on insolvency",
+    "title_de": "ZVG § 30d Abs. 1 Einstweilige Einstellung der Zwangsversteigerung bei Insolvenz",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s30d",
+    "inputs": [
+      {
+        "name": "insolvency_opened",
+        "unit_kind": "BOOL",
+        "label_en": "Insolvency proceedings over the debtor's assets have been opened (trigger)",
+        "label_de": "Über das Vermögen des Schuldners ist ein Insolvenzverfahren eröffnet (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "application_by_administrator",
+        "unit_kind": "BOOL",
+        "label_en": "The stay is requested by the insolvency administrator",
+        "label_de": "Die einstweilige Einstellung wird auf Antrag des Insolvenzverwalters beantragt",
+        "default": true
+      },
+      {
+        "name": "stay_ground",
+        "unit_kind": "BOOL",
+        "label_en": "One of the grounds in para. 1 sentence 1 nos. 1 to 4 applies",
+        "label_de": "Einer der Gründe nach Abs. 1 Satz 1 Nr. 1 bis 4 liegt vor",
+        "default": true
+      },
+      {
+        "name": "stay_unreasonable_for_creditor",
+        "unit_kind": "BOOL",
+        "label_en": "The stay is not reasonable for the creditor given its economic circumstances (para. 1 sentence 2)",
+        "label_de": "Die einstweilige Einstellung ist dem Gläubiger unter Berücksichtigung seiner wirtschaftlichen Verhältnisse nicht zuzumuten (Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZvgS30d.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "insolvency_opened",
+        "kind": "BOOL",
+        "label_de": "Über das Vermögen des Schuldners ist ein Insolvenzverfahren eröffnet (Auslöser)",
+        "label_en": "Insolvency proceedings over the debtor's assets have been opened (trigger)"
+      },
+      {
+        "id": "application_by_administrator",
+        "kind": "BOOL",
+        "label_de": "Die einstweilige Einstellung wird auf Antrag des Insolvenzverwalters beantragt",
+        "label_en": "The stay is requested by the insolvency administrator"
+      },
+      {
+        "id": "stay_ground",
+        "kind": "BOOL",
+        "label_de": "Einer der Gründe nach Abs. 1 Satz 1 Nr. 1 bis 4 liegt vor",
+        "label_en": "One of the grounds in para. 1 sentence 1 nos. 1 to 4 applies"
+      },
+      {
+        "id": "stay_unreasonable_for_creditor",
+        "kind": "BOOL",
+        "label_de": "Die einstweilige Einstellung ist dem Gläubiger unter Berücksichtigung seiner wirtschaftlichen Verhältnisse nicht zuzumuten (Abs. 1 Satz 2)",
+        "label_en": "The stay is not reasonable for the creditor given its economic circumstances (para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "insolvency_opened"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "insolvency_opened"
+        },
+        {
+          "var": "application_by_administrator"
+        },
+        {
+          "var": "stay_ground"
+        },
+        {
+          "not": {
+            "var": "stay_unreasonable_for_creditor"
+          }
+        }
+      ]
+    }
+  }
+}
