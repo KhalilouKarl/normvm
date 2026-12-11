@@ -1,17 +1,17 @@
 import NormVM.DeonticCore
 
--- BGB § 42 Abs. 2 Satz 1 und 2. BGB § 42 Abs. 2 (Haftung bei verzögertem Insolvenzantrag).
+-- BGB § 42 Abs. 2 (Haftung bei verzögertem Insolvenzantrag).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS42
 
 open NormVM.DeonticCore
 
-/-- The elements of BGB § 42 Abs. 2 Satz 1 und 2 as facts about one case. -/
+/-- The elements of BGB § 42 Abs. 2 as facts about one case. -/
 structure Facts where
-  /-- Zahlungsunfähigkeit des Vereins (Auslöser, alternativ) -/
+  /-- Zahlungsunfähigkeit des Vereins (Auslöser, alternativ) (Auslöser) -/
   zahlungsunfaehig : Bool
-  /-- Überschuldung des Vereins (Auslöser, alternativ) -/
+  /-- Überschuldung des Vereins (Auslöser, alternativ) (Auslöser) -/
   ueberschuldet : Bool
   /-- Stellung des Insolvenzantrags wird verzögert (Auslöser) -/
   antragVerzoegert : Bool
@@ -20,10 +20,10 @@ structure Facts where
   deriving DecidableEq, Repr
 
 /-- Trigger of the norm (if false the verdict is Silent). -/
-def trig (f : Facts) : Bool := (f.zahlungsunfaehig || f.ueberschuldet)
+def trig (f : Facts) : Bool := ((f.zahlungsunfaehig || f.ueberschuldet) && f.antragVerzoegert)
 
 /-- Conditions that must all hold once the norm is triggered. -/
-def cond (f : Facts) : Bool := (f.antragVerzoegert && f.verschulden)
+def cond (f : Facts) : Bool := f.verschulden
 
 /-- Three-valued verdict: Silent when not triggered; Holds when the conditions are met; otherwise Negated. -/
 def verdict (f : Facts) : StatutoryVerdict :=
@@ -32,7 +32,7 @@ def verdict (f : Facts) : StatutoryVerdict :=
   else StatutoryVerdict.silent
 
 def factsHolds : Facts := { zahlungsunfaehig := true, ueberschuldet := true, antragVerzoegert := true, verschulden := true }
-def factsNegated : Facts := { zahlungsunfaehig := true, ueberschuldet := true, antragVerzoegert := false, verschulden := true }
+def factsNegated : Facts := { zahlungsunfaehig := true, ueberschuldet := true, antragVerzoegert := true, verschulden := false }
 def factsSilent : Facts := { zahlungsunfaehig := false, ueberschuldet := false, antragVerzoegert := false, verschulden := false }
 
 theorem holds_witness : verdict factsHolds = StatutoryVerdict.holds := by
@@ -44,8 +44,8 @@ theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := by
 theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h

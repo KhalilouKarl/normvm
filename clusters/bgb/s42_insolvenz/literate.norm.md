@@ -15,24 +15,24 @@ This cluster models **§ 42 Abs. 2 Satz 1 and 2**: where the association is inso
 
 ## Tatbestand → elements
 
-The statutory words are quoted from the slice above. Each element is a condition; the legal consequence ("so sind die Vorstandsmitglieder, denen ein Verschulden zur Last fällt, den Gläubigern für den daraus entstehenden Schaden verantwortlich") is the `Holds` verdict, not an input.
+The statutory words are quoted from the slice above. Each element is a condition; the legal consequence ("den Gläubigern für den daraus entstehenden Schaden verantwortlich") is the `Holds` verdict, not an input.
 
 | Element id | Kind | Statutory words in the slice | Meaning |
 |---|---|---|---|
 | `zahlungsunfaehig` (trigger) | BOOL | "im Falle der Zahlungsunfähigkeit" | The association is unable to pay. If neither this nor over-indebtedness holds the verdict is `Silent`. |
 | `ueberschuldet` (trigger) | BOOL | "der Überschuldung" | The association is over-indebted. |
-| `antrag_verzoegert` | BOOL | "Wird die Stellung des Antrags verzögert" | The filing is delayed. If false the verdict is `Silent`. |
+| `antrag_verzoegert` (trigger) | BOOL | "Wird die Stellung des Antrags verzögert" | The filing is delayed. If false the verdict is `Silent`. |
 | `verschulden` | BOOL | "denen ein Verschulden zur Last fällt" | The board member is at fault. |
 
 ## Verdict rule
 
-- **`Silent`:** the trigger (`zahlungsunfaehig` or `ueberschuldet`) is false. The norm is not engaged.
-- **`Holds`:** the trigger is true and (`antrag_verzoegert` and `verschulden`) is true.
+- **`Silent`:** the trigger ((`zahlungsunfaehig` or `ueberschuldet`) and `antrag_verzoegert`) is false. The norm is not engaged.
+- **`Holds`:** the trigger is true and `verschulden` is true.
 - **`Negated`:** the trigger is true and the condition above fails.
 
 ## Verified witnesses
 
-`core.lean` (imports `NormVM.DeonticCore`) proves non-empty `holds_witness`, `negated_witness` and `silent_witness`, and the general lemmas `holds_requires_all_elements`, `negated_means_condition_fails` and `silent_requires_no_trigger` for every input. `export.lean` restates the verdict as `evalVerdict` with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`. `tests/mirror_cases.json` holds 6 cases, including an isolated flip of each element from the `Holds` base.
+`core.lean` (imports `NormVM.DeonticCore`) proves non-empty `holds_witness`, `negated_witness` and `silent_witness`, and the general lemmas `holds_requires_trigger_and_conditions`, `negated_means_condition_fails` and `silent_requires_no_trigger` for every input. `export.lean` restates the verdict as `evalVerdict` with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`. `tests/mirror_cases.json` holds 6 cases, including an isolated flip of each element from the `Holds` base.
 
 ## Opposing seats
 
