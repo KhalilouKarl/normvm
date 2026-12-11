@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s37_einkommensteuer_vorauszahlung",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s37_einkommensteuer_vorauszahlung",
+  "statutory_citation": "EStG § 37 Abs. 5 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 37 Abs. 5 Satz 1 Minimum amounts for Vorauszahlungen",
+    "title_de": "EStG § 37 Abs. 5 Satz 1 Mindestbeträge für Vorauszahlungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s37-einkommensteuer-vorauszahlung",
+    "inputs": [
+      {
+        "name": "vorauszahlung_festzusetzen",
+        "unit_kind": "BOOL",
+        "label_en": "Income tax prepayments for the current assessment period are to be fixed (trigger)",
+        "label_de": "Einkommensteuer-Vorauszahlungen für den laufenden Veranlagungszeitraum sind festzusetzen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "jahresbetrag_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Prepayments in the calendar year, in cents (Abs. 5 Satz 1)",
+        "label_de": "Vorauszahlungen im Kalenderjahr, in Cent (Abs. 5 Satz 1)",
+        "default": 40000
+      },
+      {
+        "name": "zeitpunktbetrag_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Prepayments for one prepayment date, in cents (Abs. 5 Satz 1)",
+        "label_de": "Vorauszahlungen für einen Vorauszahlungszeitpunkt, in Cent (Abs. 5 Satz 1)",
+        "default": 10000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS37.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "vorauszahlung_festzusetzen",
+        "kind": "BOOL",
+        "label_de": "Einkommensteuer-Vorauszahlungen für den laufenden Veranlagungszeitraum sind festzusetzen (Auslöser)",
+        "label_en": "Income tax prepayments for the current assessment period are to be fixed (trigger)"
+      },
+      {
+        "id": "jahresbetrag_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Vorauszahlungen im Kalenderjahr, in Cent (Abs. 5 Satz 1)",
+        "label_en": "Prepayments in the calendar year, in cents (Abs. 5 para. 1 sentence 1)"
+      },
+      {
+        "id": "zeitpunktbetrag_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Vorauszahlungen für einen Vorauszahlungszeitpunkt, in Cent (Abs. 5 Satz 1)",
+        "label_en": "Prepayments for one prepayment date, in cents (Abs. 5 para. 1 sentence 1)"
+      }
+    ],
+    "trigger": {
+      "var": "vorauszahlung_festzusetzen"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "vorauszahlung_festzusetzen"
+        },
+        {
+          "ge": [
+            {
+              "var": "jahresbetrag_cents"
+            },
+            {
+              "int": 40000
+            }
+          ]
+        },
+        {
+          "ge": [
+            {
+              "var": "zeitpunktbetrag_cents"
+            },
+            {
+              "int": 10000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
