@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s142_einheitliche_endentscheidung_abweisung_scheidungsantrags",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s142_einheitliche_endentscheidung_abweisung_scheidungsantrags",
+  "statutory_citation": "FamFG § 142",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "antragsgegner",
+      "path": "seats/antragsgegner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 142 Continuation of Folgesachen after dismissal",
+    "title_de": "FamFG § 142 Folgesachen nach Abweisung des Scheidungsantrags",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s142-einheitliche-endentscheidung-abweis",
+    "inputs": [
+      {
+        "name": "divorce_petition_dismissed",
+        "unit_kind": "BOOL",
+        "label_en": "The divorce petition is dismissed (trigger)",
+        "label_de": "Der Scheidungsantrag wird abgewiesen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "folgesache_137_abs3",
+        "unit_kind": "BOOL",
+        "label_en": "The Folgesache is one under § 137 para. 3 (exception in para. 2 sentence 2)",
+        "label_de": "Es handelt sich um eine Folgesache nach § 137 Abs. 3 (Ausnahme in Abs. 2 Satz 2)",
+        "default": false
+      },
+      {
+        "name": "continuation_declared",
+        "unit_kind": "BOOL",
+        "label_en": "A party expressly declared before the decision that the Folgesache is to be continued (exception in para. 2 sentence 2)",
+        "label_de": "Ein Beteiligter hat vor der Entscheidung ausdrücklich erklärt, die Folgesache fortführen zu wollen (Ausnahme in Abs. 2 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS142.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "divorce_petition_dismissed",
+        "kind": "BOOL",
+        "label_de": "Der Scheidungsantrag wird abgewiesen (Auslöser)",
+        "label_en": "The divorce petition is dismissed (trigger)"
+      },
+      {
+        "id": "folgesache_137_abs3",
+        "kind": "BOOL",
+        "label_de": "Es handelt sich um eine Folgesache nach § 137 Abs. 3 (Ausnahme in Abs. 2 Satz 2)",
+        "label_en": "The Folgesache is one under § 137 para. 3 (exception in para. 2 sentence 2)"
+      },
+      {
+        "id": "continuation_declared",
+        "kind": "BOOL",
+        "label_de": "Ein Beteiligter hat vor der Entscheidung ausdrücklich erklärt, die Folgesache fortführen zu wollen (Ausnahme in Abs. 2 Satz 2)",
+        "label_en": "A party expressly declared before the decision that the Folgesache is to be continued (exception in para. 2 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "divorce_petition_dismissed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "divorce_petition_dismissed"
+        },
+        {
+          "not": {
+            "var": "folgesache_137_abs3"
+          }
+        },
+        {
+          "not": {
+            "var": "continuation_declared"
+          }
+        }
+      ]
+    }
+  }
+}
