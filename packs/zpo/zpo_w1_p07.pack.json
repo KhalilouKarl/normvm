@@ -657,7 +657,7 @@
       "norm_id": "s932",
       "enbez": "§ 932",
       "unit_slug": "s932_arresthypothek",
-      "citation": "ZPO § 932 Abs. 1 Satz 1, Abs. 2",
+      "citation": "ZPO § 932 Abs. 1 Satz 1, Abs. 2 i. V. m. § 866 Abs. 3 Satz 1",
       "byte_start": 1102438,
       "byte_end": 1103219,
       "scope": {
@@ -667,8 +667,8 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Die Arrestvollziehung in das Grundstück bzw. die grundstücksgleiche Berechtigung erfolgt durch Eintragung einer Sicherungshypothek für die Forderung; die nach § 923 festgestellte Lösungssumme ist als Höchstbetrag zu bezeichnen (ergänzend §§ 866 Abs. 3 Satz 1, 867 Abs. 1, 2, 868).",
-        "consequence_en": "Enforcement of the attachment against the land or land-like right is effected by registering a security mortgage for the claim, with the release sum fixed under § 923 designated as the maximum amount (supplemented by §§ 866(3) sentence 1, 867(1),(2), 868).",
+        "consequence_de": "Holds: Die Arrestvollziehung in das Grundstück bzw. die grundstücksgleiche Berechtigung erfolgt durch Eintragung einer Sicherungshypothek für die Forderung; die nach § 923 festgestellte Lösungssumme ist als Höchstbetrag zu bezeichnen (ergänzend §§ 866 Abs. 3 Satz 1, 867 Abs. 1, 2, 868). Negated: Kein Grundstück und keine grundstücksgleiche Berechtigung betroffen, oder der Höchstbetrag übersteigt nicht 750 Euro (§ 932 Abs. 2 i. V. m. § 866 Abs. 3 Satz 1; als Nebenforderung geltend gemachte Zinsen bleiben unberücksichtigt), sodass keine Arresthypothek eingetragen werden darf.",
+        "consequence_en": "Holds: enforcement of the attachment against the land or land-like right is effected by registering a security mortgage for the claim, with the release sum fixed under § 923 designated as the maximum amount (supplemented by §§ 866(3) sentence 1, 867(1),(2), 868). Negated: no land or land-like right is affected, or the maximum amount does not exceed EUR 750 (§ 932(2) with § 866(3) sentence 1; interest claimed as an ancillary claim is disregarded), so no attachment mortgage may be registered.",
         "omitted_absaetze": [
           {
             "abs": 3,
@@ -701,18 +701,42 @@
           "label_en": "The attachment is enforced against a right treated like land",
           "xml_anchor": "in eine Berechtigung, für welche die sich auf Grundstücke beziehenden Vorschriften gelten",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nach § 923 festgestellter Geldbetrag (Lösungssumme), der als Höchstbetrag der Sicherungshypothek einzutragen ist, in Cent; als Nebenforderung geltend gemachte Zinsen bleiben unberücksichtigt (§ 932 Abs. 2 i. V. m. § 866 Abs. 3 Satz 1: Eintragung nur für einen Betrag von mehr als 750 Euro)",
+          "label_en": "Sum fixed under § 923 (release sum) to be registered as the maximum amount of the security mortgage, in cents; interest claimed as an ancillary claim is disregarded (§ 932(2) with § 866(3) sentence 1: registration only for an amount exceeding EUR 750)",
+          "xml_anchor": "Im Übrigen gelten die Vorschriften des § 866 Abs. 3 Satz 1",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000000
         }
       ],
       "trigger": {
         "var": "arrest_wird_vollzogen"
       },
       "holds": {
-        "any": [
+        "all": [
           {
-            "var": "arrest_in_grundstueck"
+            "any": [
+              {
+                "var": "arrest_in_grundstueck"
+              },
+              {
+                "var": "arrest_in_grundstuecksgleiches_recht"
+              }
+            ]
           },
           {
-            "var": "arrest_in_grundstuecksgleiches_recht"
+            "gt": [
+              {
+                "var": "hoechstbetrag_cents"
+              },
+              {
+                "int": 75000
+              }
+            ]
           }
         ]
       },
@@ -733,6 +757,10 @@
             "arrest_in_grundstuecksgleiches_recht": {
               "de": "Richtet sich meine Vollziehung gegen ein grundstücksgleiches Recht des Schuldners (z. B. Erbbaurecht)?",
               "en": "Is my enforcement directed at a right of the debtor treated like land (e.g. heritable building right)?"
+            },
+            "hoechstbetrag_cents": {
+              "de": "Wie hoch ist in Cent die nach § 923 festgestellte Lösungssumme, die als Höchstbetrag der Sicherungshypothek eingetragen werden soll (ohne als Nebenforderung geltend gemachte Zinsen)?",
+              "en": "What is, in cents, the release sum fixed under § 923 that is to be registered as the maximum amount of the security mortgage (excluding interest claimed as an ancillary claim)?"
             }
           }
         },
@@ -752,6 +780,10 @@
             "arrest_in_grundstuecksgleiches_recht": {
               "de": "Ist ein mir zustehendes grundstücksgleiches Recht Gegenstand der Vollziehung?",
               "en": "Is a right of mine treated like land the object of the enforcement?"
+            },
+            "hoechstbetrag_cents": {
+              "de": "Welchen Betrag in Cent weist der gegen mich vollzogene Arrestbefehl als Lösungssumme (Höchstbetrag der Sicherungshypothek) aus, ohne als Nebenforderung geltend gemachte Zinsen?",
+              "en": "What amount in cents does the attachment order enforced against me state as the release sum (maximum amount of the security mortgage), excluding interest claimed as an ancillary claim?"
             }
           }
         }
@@ -4816,10 +4848,10 @@
       },
       "elements": [
         {
-          "id": "antrag_nach_1058_anhaengig",
+          "id": "antrag_nach_1058_gestellt",
           "kind": "BOOL",
-          "label_de": "Über einen Antrag auf Berichtigung, Auslegung oder Ergänzung des Schiedsspruchs ist zu entscheiden",
-          "label_en": "A decision is due on an application for correction, interpretation or supplement of the award",
+          "label_de": "Beim Schiedsgericht wurde ein Antrag auf Berichtigung, Auslegung oder Ergänzung des Schiedsspruchs nach § 1058 Abs. 1 gestellt (unabhängig davon, ob darüber bereits entschieden ist)",
+          "label_en": "An application for correction, interpretation or supplement of the award under § 1058(1) was submitted to the tribunal (regardless of whether it has since been decided)",
           "xml_anchor": "Das Schiedsgericht soll über die Berichtigung oder Auslegung des Schiedsspruchs",
           "epistemic": "tier1_fact"
         },
@@ -4843,7 +4875,7 @@
         }
       ],
       "trigger": {
-        "var": "antrag_nach_1058_anhaengig"
+        "var": "antrag_nach_1058_gestellt"
       },
       "holds": {
         "any": [
@@ -4891,9 +4923,9 @@
           "role_de": "Schiedsgericht",
           "role_en": "Arbitral tribunal",
           "questions": {
-            "antrag_nach_1058_anhaengig": {
-              "de": "Liegt uns als Schiedsgericht ein Antrag nach § 1058 Abs. 1 zur Entscheidung vor?",
-              "en": "Is an application under § 1058(1) pending before us as tribunal?"
+            "antrag_nach_1058_gestellt": {
+              "de": "Wurde bei uns als Schiedsgericht ein Antrag nach § 1058 Abs. 1 gestellt (gleich, ob wir darüber bereits entschieden haben)?",
+              "en": "Was an application under § 1058(1) submitted to us as tribunal (regardless of whether we have already decided on it)?"
             },
             "ergaenzung_beantragt": {
               "de": "Ist über eine Ergänzung des Schiedsspruchs zu befinden?",
@@ -4910,9 +4942,9 @@
           "role_de": "Antragstellende Schiedspartei",
           "role_en": "Applicant arbitral party",
           "questions": {
-            "antrag_nach_1058_anhaengig": {
-              "de": "Wartet unser Antrag nach § 1058 Abs. 1 auf eine Entscheidung des Schiedsgerichts?",
-              "en": "Is our § 1058(1) application awaiting the tribunal's decision?"
+            "antrag_nach_1058_gestellt": {
+              "de": "Haben wir beim Schiedsgericht einen Antrag nach § 1058 Abs. 1 gestellt (gleich, ob darüber bereits entschieden wurde)?",
+              "en": "Did we submit an application under § 1058(1) to the tribunal (regardless of whether it has already been decided)?"
             },
             "ergaenzung_beantragt": {
               "de": "Haben wir einen ergänzenden Schiedsspruch beantragt?",
@@ -6956,7 +6988,7 @@
       "norm_id": "s1128",
       "enbez": "§ 1128",
       "unit_slug": "s1128_anzeige_nicht_rechtzeitig",
-      "citation": "ZPO § 1128 Abs. 1 Satz 1, Abs. 2 Satz 1, 2 i. V. m. § 276 Abs. 1 Satz 3, 4",
+      "citation": "ZPO § 1128 Abs. 1 Satz 1, Abs. 2 Satz 1, 2 i. V. m. § 276 Abs. 1 Satz 3, 4; § 222 Abs. 2",
       "byte_start": 1261065,
       "byte_end": 1262123,
       "scope": {
@@ -6966,8 +6998,8 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Holds: Der Beklagte hat entgegen Abs. 1 nicht rechtzeitig angezeigt, dass er sich gegen die Klage verteidigen wolle: Die maßgebliche Frist (bei Inlandszustellung die Notfrist von zwei Wochen; bei Zustellung im Ausland nach Abs. 2 Satz 2 i. V. m. § 276 Abs. 1 Satz 3, 4 ein Monat oder die vom Vorsitzenden bestimmte längere Frist) ist ohne Anzeige verstrichen, oder die Anzeige ging erst nach Fristablauf ein. Negated: Die Anzeige ging innerhalb der Frist ein oder die Frist läuft noch.",
-        "consequence_en": "Holds: contrary to subs. 1 the defendant did not give timely notice of intent to defend: the applicable period (two-week emergency period for domestic service; for service abroad, under subs. 2 sentence 2 with § 276(1) sentences 3 and 4, one month or a longer period set by the presiding judge) ran out without notice, or the notice arrived only after the period. Negated: the notice arrived within the period, or the period is still running.",
+        "consequence_de": "Holds: Der Beklagte hat entgegen Abs. 1 nicht rechtzeitig angezeigt, dass er sich gegen die Klage verteidigen wolle: Die maßgebliche Frist (bei Inlandszustellung die Notfrist von zwei Wochen, deren Ende sich nach § 222 Abs. 2 auf den nächsten Werktag verschiebt, wenn es auf einen Sonnabend, Sonntag oder allgemeinen Feiertag fällt; bei Zustellung im Ausland nach Abs. 2 Satz 2 i. V. m. § 276 Abs. 1 Satz 3, 4 ein Monat oder die vom Vorsitzenden bestimmte längere Frist) ist ohne Anzeige verstrichen, oder die Anzeige ging erst nach Fristablauf ein. Negated: Die Anzeige ging innerhalb der Frist ein oder die Frist läuft noch.",
+        "consequence_en": "Holds: contrary to subs. 1 the defendant did not give timely notice of intent to defend: the applicable period (two-week emergency period for domestic service, its end moved to the next working day under § 222(2) if it falls on a Saturday, Sunday or general public holiday; for service abroad, under subs. 2 sentence 2 with § 276(1) sentences 3 and 4, one month or a longer period set by the presiding judge) ran out without notice, or the notice arrived only after the period. Negated: the notice arrived within the period, or the period is still running.",
         "omitted_absaetze": [
           {
             "abs": 3,
@@ -6994,10 +7026,20 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "verlaengerung_fristende_tage",
+          "kind": "DAYS",
+          "label_de": "Nur bei Inlandszustellung erheblich: Anzahl der Tage, um die sich das Ende der zweiwöchigen Notfrist nach § 222 Abs. 2 ZPO verschiebt, weil der 14. Tag nach Zustellung auf einen Sonnabend, Sonntag oder allgemeinen Feiertag fällt (Fristende mit Ablauf des nächsten Werktages); 0, wenn der 14. Tag ein Werktag ist",
+          "label_en": "Relevant only for domestic service: number of days by which the end of the two-week emergency period is postponed under § 222(2) ZPO because the 14th day after service falls on a Saturday, Sunday or general public holiday (the period ends with the next working day); 0 if the 14th day is a working day",
+          "xml_anchor": "Notfrist von zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 4
+        },
+        {
           "id": "auslandsfrist_tage",
           "kind": "DAYS",
-          "label_de": "Nur bei Auslandszustellung erheblich: Länge der maßgeblichen Frist in Tagen ab Zustellung (Zustellungstag nicht mitgezählt). Konvention: Die Monatsfrist des § 276 Abs. 1 Satz 3 wird als die Tageszahl eingegeben, die sich nach § 222 ZPO i. V. m. §§ 187 Abs. 1, 188 Abs. 2, 3 BGB vom Zustellungstag bis zum gleichzahligen (bzw. letzten) Tag des Folgemonats ergibt (28–31 Tage); hat der Vorsitzende nach § 276 Abs. 1 Satz 4 eine längere Frist bestimmt, deren Tageszahl. Eine kürzere gerichtliche Frist bleibt außer Betracht (Mindestdauer ein Monat, daher min 28). Fristablauf ab dem Tag nach dem letzten Fristtag. Bei Inlandszustellung ohne Bedeutung (Notfrist 14 Tage).",
-          "label_en": "Relevant only for service abroad: length in days of the applicable period from service (day of service not counted). Convention: the one-month period of § 276(1) sentence 3 is entered as the number of days from the day of service to the same-numbered (or last) day of the following month under § 222 ZPO with §§ 187(1), 188(2), (3) BGB (28-31 days); if the presiding judge set a longer period under § 276(1) sentence 4, its length in days. A shorter court-set period is disregarded (minimum is one month, hence min 28). The period has expired from the day after its last day. Irrelevant for domestic service (14-day emergency period).",
+          "label_de": "Nur bei Auslandszustellung erheblich: Länge der maßgeblichen Frist in Tagen ab Zustellung (Zustellungstag nicht mitgezählt). Konvention: Die Monatsfrist des § 276 Abs. 1 Satz 3 wird als die Tageszahl eingegeben, die sich nach § 222 ZPO i. V. m. §§ 187 Abs. 1, 188 Abs. 2, 3 BGB vom Zustellungstag bis zum gleichzahligen (bzw. letzten) Tag des Folgemonats ergibt (28–31 Tage); hat der Vorsitzende nach § 276 Abs. 1 Satz 4 eine längere Frist bestimmt, deren Tageszahl. Eine kürzere gerichtliche Frist bleibt außer Betracht (Mindestdauer ein Monat, daher min 28). Fristablauf ab dem Tag nach dem letzten Fristtag. Fällt das so ermittelte Fristende auf einen Sonnabend, Sonntag oder allgemeinen Feiertag, ist die nach § 222 Abs. 2 ZPO bis zum Ablauf des nächsten Werktages verlängerte Tageszahl einzugeben. Bei Inlandszustellung ohne Bedeutung (Notfrist 14 Tage zuzüglich verlaengerung_fristende_tage).",
+          "label_en": "Relevant only for service abroad: length in days of the applicable period from service (day of service not counted). Convention: the one-month period of § 276(1) sentence 3 is entered as the number of days from the day of service to the same-numbered (or last) day of the following month under § 222 ZPO with §§ 187(1), 188(2), (3) BGB (28-31 days); if the presiding judge set a longer period under § 276(1) sentence 4, its length in days. A shorter court-set period is disregarded (minimum is one month, hence min 28). The period has expired from the day after its last day. If the end so determined falls on a Saturday, Sunday or general public holiday, enter the number of days as extended to the end of the next working day under § 222(2) ZPO. Irrelevant for domestic service (14-day emergency period plus verlaengerung_fristende_tage).",
           "xml_anchor": "§ 276 Absatz 1 Satz 3 und 4",
           "epistemic": "tier1_fact",
           "min": 28,
@@ -7014,8 +7056,8 @@
         {
           "id": "tage_seit_zustellung",
           "kind": "DAYS",
-          "label_de": "Seit Zustellung der Klage bis heute verstrichene Tage (Zustellungstag nicht mitgezählt, § 222 ZPO i. V. m. § 187 Abs. 1 BGB; die Frist ist abgelaufen, wenn diese Zahl die Fristlänge übersteigt: Inland > 14, Ausland > auslandsfrist_tage)",
-          "label_en": "Days elapsed from service of the claim until today (day of service not counted, § 222 ZPO with § 187(1) BGB; the period has expired once this number exceeds its length: domestic > 14, abroad > auslandsfrist_tage)",
+          "label_de": "Seit Zustellung der Klage bis heute verstrichene Tage (Zustellungstag nicht mitgezählt, § 222 ZPO i. V. m. § 187 Abs. 1 BGB; die Frist ist abgelaufen, wenn diese Zahl die Fristlänge übersteigt: Inland > 14 + verlaengerung_fristende_tage, Ausland > auslandsfrist_tage)",
+          "label_en": "Days elapsed from service of the claim until today (day of service not counted, § 222 ZPO with § 187(1) BGB; the period has expired once this number exceeds its length: domestic > 14 + verlaengerung_fristende_tage, abroad > auslandsfrist_tage)",
           "xml_anchor": "nicht rechtzeitig angezeigt",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -7024,8 +7066,8 @@
         {
           "id": "tage_zustellung_bis_anzeige",
           "kind": "DAYS",
-          "label_de": "Tage zwischen Zustellung der Klage und Eingang der Verteidigungsanzeige (verspätet, wenn diese Zahl die Fristlänge übersteigt: Inland > 14, Ausland > auslandsfrist_tage)",
-          "label_en": "Days between service of the claim and receipt of the notice of intent to defend (late once this number exceeds the period length: domestic > 14, abroad > auslandsfrist_tage)",
+          "label_de": "Tage zwischen Zustellung der Klage und Eingang der Verteidigungsanzeige (verspätet, wenn diese Zahl die Fristlänge übersteigt: Inland > 14 + verlaengerung_fristende_tage, Ausland > auslandsfrist_tage)",
+          "label_en": "Days between service of the claim and receipt of the notice of intent to defend (late once this number exceeds the period length: domestic > 14 + verlaengerung_fristende_tage, abroad > auslandsfrist_tage)",
           "xml_anchor": "binnen einer Notfrist von zwei Wochen nach Zustellung der Klage",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -7059,7 +7101,14 @@
                             "var": "tage_seit_zustellung"
                           },
                           {
-                            "int": 14
+                            "add": [
+                              {
+                                "int": 14
+                              },
+                              {
+                                "var": "verlaengerung_fristende_tage"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -7106,7 +7155,14 @@
                             "var": "tage_zustellung_bis_anzeige"
                           },
                           {
-                            "int": 14
+                            "add": [
+                              {
+                                "int": 14
+                              },
+                              {
+                                "var": "verlaengerung_fristende_tage"
+                              }
+                            ]
                           }
                         ]
                       }
@@ -7149,6 +7205,10 @@
               "de": "Musste unsere Klage dem Beklagten im Ausland zugestellt werden?",
               "en": "Did our claim have to be served on the defendant abroad?"
             },
+            "verlaengerung_fristende_tage": {
+              "de": "Um wie viele Tage verschiebt sich bei Inlandszustellung das Ende der Zweiwochenfrist, weil ihr 14. Tag auf einen Sonnabend, Sonntag oder allgemeinen Feiertag fällt (§ 222 Abs. 2 ZPO; 0, wenn er ein Werktag ist)?",
+              "en": "For domestic service, by how many days is the end of the two-week period postponed because its 14th day falls on a Saturday, Sunday or general public holiday (§ 222(2) ZPO; 0 if it is a working day)?"
+            },
             "auslandsfrist_tage": {
               "de": "Wie viele Tage umfasst bei Auslandszustellung die Anzeigefrist (ein Monat ab Zustellung in Tagen oder die vom Vorsitzenden bestimmte längere Frist)?",
               "en": "For service abroad, how many days does the notice period last (one month from service in days, or the longer period set by the presiding judge)?"
@@ -7180,6 +7240,10 @@
               "de": "Wurde uns die Klage im Ausland zugestellt?",
               "en": "Was the claim served on us abroad?"
             },
+            "verlaengerung_fristende_tage": {
+              "de": "Um wie viele Tage verschiebt sich das Ende unserer Zweiwochenfrist bei Inlandszustellung, weil der 14. Tag nach Zustellung auf einen Sonnabend, Sonntag oder allgemeinen Feiertag fällt (§ 222 Abs. 2 ZPO; 0, wenn er ein Werktag ist)?",
+              "en": "For domestic service, by how many days is the end of our two-week period postponed because the 14th day after service falls on a Saturday, Sunday or general public holiday (§ 222(2) ZPO; 0 if it is a working day)?"
+            },
             "auslandsfrist_tage": {
               "de": "Wie viele Tage hatten wir bei Zustellung im Ausland für die Anzeige (ein Monat ab Zustellung in Tagen oder die uns gesetzte längere Frist)?",
               "en": "With service abroad, how many days did we have to give notice (one month from service in days, or the longer period set for us)?"
@@ -7199,7 +7263,7 @@
           }
         }
       ],
-      "defeater_note": "Rechtzeitige Anzeige innerhalb der Frist (Inland zwei Wochen; Ausland ein Monat oder längere Frist nach § 276 Abs. 1 Satz 3, 4) negiert; Folgeentscheidung einschließlich § 331 Abs. 3 Satz 1 Halbsatz 2 und § 335 Abs. 1 Nr. 4 in Einheit s1128_versaeumnisurteil_online."
+      "defeater_note": "Rechtzeitige Anzeige innerhalb der Frist (Inland zwei Wochen, Fristende ggf. nach § 222 Abs. 2 auf den nächsten Werktag verschoben; Ausland ein Monat oder längere Frist nach § 276 Abs. 1 Satz 3, 4) negiert; Folgeentscheidung einschließlich § 331 Abs. 3 Satz 1 Halbsatz 2 und § 335 Abs. 1 Nr. 4 in Einheit s1128_versaeumnisurteil_online."
     },
     {
       "norm_id": "s1128",
