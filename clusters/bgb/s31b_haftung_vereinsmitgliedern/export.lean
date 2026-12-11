@@ -11,22 +11,22 @@ def clusterId : String := "bgb_s31b_haftung_vereinsmitgliedern"
 def statutoryCitation : String := "BGB § 31b Abs. 2"
 
 /-- Verdict from the elements, in the same order as manifest.json tatbestand.elements. -/
-def evalVerdict (ersatzpflicht : Bool) (verguetungCent : Int) (vorsatzGrob : Bool) :
+def evalVerdict (vereinsmitglied : Bool) (ersatzpflicht : Bool) (satzungsgemaesseAufgabe : Bool) (verguetungCent : Int) (vorsatzGrob : Bool) :
     StatutoryVerdict :=
-  if ersatzpflicht then
-    (if (decide (verguetungCent ≤ 330000) && !(vorsatzGrob)) then StatutoryVerdict.holds else StatutoryVerdict.negated)
+  if (vereinsmitglied && ersatzpflicht) then
+    (if (satzungsgemaesseAufgabe && decide (verguetungCent ≤ 330000) && !(vorsatzGrob)) then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
 theorem export_holds_witness :
-    evalVerdict true 330000 false = StatutoryVerdict.holds := by
+    evalVerdict true true true 330000 false = StatutoryVerdict.holds := by
   decide
 
 theorem export_negated_witness :
-    evalVerdict true 330001 false = StatutoryVerdict.negated := by
+    evalVerdict true true false 330000 false = StatutoryVerdict.negated := by
   decide
 
 theorem export_silent_witness :
-    evalVerdict false 330000 false = StatutoryVerdict.silent := by
+    evalVerdict false false false 330000 false = StatutoryVerdict.silent := by
   decide
 
 end NormVM.Clusters.BgbS31b.Export
