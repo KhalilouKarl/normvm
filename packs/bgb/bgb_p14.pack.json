@@ -1854,8 +1854,8 @@
           2,
           3
         ],
-        "consequence_de": "Dem Verbraucher steht ein Widerrufsrecht gemäß § 355 zu.",
-        "consequence_en": "The consumer has a right of withdrawal under section 355.",
+        "consequence_de": "Dem Verbraucher steht ein Widerrufsrecht gemäß § 355 zu. Bei Begründung eines Mietverhältnisses über Wohnraum nach vorheriger Besichtigung durch den Mieter ist § 312g nach § 312 Abs. 3 S. 2 nicht anzuwenden; die Einheit bleibt dann stumm (Silent) und trifft keine Aussage.",
+        "consequence_en": "The consumer has a right of withdrawal under section 355. Where a residential tenancy is created after the tenant inspected the dwelling beforehand, § 312(3) sentence 2 disapplies § 312g; the unit then stays Silent and makes no finding.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -1873,6 +1873,14 @@
           "label_de": "Fernabsatzvertrag",
           "label_en": "Distance contract",
           "xml_anchor": "bei Fernabsatzverträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wohnraummiete_nach_besichtigung",
+          "kind": "BOOL",
+          "label_de": "Begründung eines Mietverhältnisses über Wohnraum, nachdem der Mieter die Wohnung zuvor besichtigt hat (§ 312 Abs. 3 S. 2: § 312g nicht anzuwenden)",
+          "label_en": "Creation of a residential tenancy where the tenant inspected the dwelling beforehand (§ 312(3) sentence 2: § 312g does not apply)",
+          "xml_anchor": "Dem Verbraucher steht bei außerhalb von Geschäftsräumen geschlossenen Verträgen und bei Fernabsatzverträgen ein Widerrufsrecht gemäß § 355 zu",
           "epistemic": "tier1_fact"
         },
         {
@@ -1935,12 +1943,21 @@
         }
       ],
       "trigger": {
-        "any": [
+        "all": [
           {
-            "var": "ausserhalb_geschaeftsraeumen"
+            "any": [
+              {
+                "var": "ausserhalb_geschaeftsraeumen"
+              },
+              {
+                "var": "fernabsatzvertrag"
+              }
+            ]
           },
           {
-            "var": "fernabsatzvertrag"
+            "not": {
+              "var": "wohnraummiete_nach_besichtigung"
+            }
           }
         ]
       },
@@ -2019,6 +2036,10 @@
               "de": "Kam der Vertrag über unser Fernabsatzsystem zustande?",
               "en": "Was the contract concluded via our distance-sales system?"
             },
+            "wohnraummiete_nach_besichtigung": {
+              "de": "Begründet der Vertrag ein Mietverhältnis über Wohnraum, und hat der Mieter die Wohnung vor Vertragsschluss besichtigt?",
+              "en": "Does the contract create a residential tenancy, and did the tenant inspect the dwelling before conclusion?"
+            },
             "parteien_abweichend_vereinbart": {
               "de": "Haben wir mit dem Kunden vereinbart, das Widerrufsrecht trotz Ausnahme zu erhalten?",
               "en": "Did we agree with the customer to preserve withdrawal despite an exception?"
@@ -2062,6 +2083,10 @@
               "de": "Wurde alles per Fernkommunikation abgeschlossen?",
               "en": "Was everything concluded by distance communication?"
             },
+            "wohnraummiete_nach_besichtigung": {
+              "de": "Miete ich mit diesem Vertrag eine Wohnung an, die ich vorher besichtigt habe?",
+              "en": "With this contract, am I renting a dwelling that I viewed beforehand?"
+            },
             "parteien_abweichend_vereinbart": {
               "de": "Haben wir vereinbart, dass es trotz Ausnahme beim Widerrufsrecht bleibt?",
               "en": "Did we agree that withdrawal stays despite an exception?"
@@ -2093,7 +2118,7 @@
           }
         }
       ],
-      "defeater_note": "Abs. 2 und 3 (Widerrufsausschlüsse) als Negation in holds modelliert; Katalog Nr. 1-4 und 6-13 als ein aggregiertes Element, Nr. 5 mit 30-Tage-Schwelle als DAYS."
+      "defeater_note": "Abs. 2 und 3 (Widerrufsausschlüsse) als Negation in holds modelliert; Katalog Nr. 1-4 und 6-13 als ein aggregiertes Element, Nr. 5 mit 30-Tage-Schwelle als DAYS. § 312 Abs. 3: Für Wohnraummietverträge (§ 312 Abs. 2 Nr. 5) gilt § 312g nur kraft der Rückverweisung in § 312 Abs. 3 S. 1 Nr. 3; nach S. 2 ist § 312g nicht auf die Begründung eines Mietverhältnisses über Wohnraum anzuwenden, wenn der Mieter die Wohnung zuvor besichtigt hat. Da der Wortlaut von § 312g keinen Vorbehalt (unbeschadet/soweit nicht/es sei denn) enthält, der diese außerhalb der Norm stehende Anwendungsausschluss-Regel tragen könnte, ist sie als Trigger-Beschränkung not(wohnraummiete_nach_besichtigung) modelliert: die Einheit ist dann Silent statt Holds oder Negated, verankert am Anwendungsbereich in Abs. 1."
     },
     {
       "norm_id": "s312h",
