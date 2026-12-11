@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "partg_s18_grundsaetze_umfang_staatlichen_finanzierung",
+  "law_slug": "partg",
+  "sinneinheit_slug": "s18_grundsaetze_umfang_staatlichen_finanzierung",
+  "statutory_citation": "PartG § 18 Abs. 4 Satz 2 und 3",
+  "jurisdiction": "Bund",
+  "domain_id": "constitutional_state",
+  "xml_sha256": "0edcb7901b0d8d389193f4739465a9b1f605efe5d6f6f93026fb1fcb1e18d326",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "partei",
+      "path": "seats/partei.json"
+    },
+    {
+      "party_id": "bundestagspraesident",
+      "path": "seats/bundestagspraesident.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "PartG § 18 Abs. 4 Satz 2 (entitlement where no list was admitted)",
+    "title_de": "PartG § 18 Abs. 4 Satz 2 (Anspruch bei fehlender Landesliste)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s18-grundsaetze-umfang-staatlichen-finan",
+    "inputs": [
+      {
+        "name": "liste_nicht_zugelassen",
+        "unit_kind": "BOOL",
+        "label_en": "No list was admitted for the party in a Land (trigger)",
+        "label_de": "In einem Land war für die Partei keine Liste zugelassen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "stimmenanteil_bps",
+        "unit_kind": "BPS",
+        "label_en": "Share of valid votes in the constituency (percent x 100)",
+        "label_de": "Anteil der gültigen Stimmen im Wahl- oder Stimmkreis (Prozent x 100)",
+        "default": 1000
+      },
+      {
+        "name": "nationale_minderheit",
+        "unit_kind": "BOOL",
+        "label_en": "Party of a national minority (exception)",
+        "label_de": "Partei einer nationalen Minderheit (Ausnahme)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.PartgS18.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "liste_nicht_zugelassen",
+        "kind": "BOOL",
+        "label_de": "In einem Land war für die Partei keine Liste zugelassen (Auslöser)",
+        "label_en": "No list was admitted for the party in a Land (trigger)"
+      },
+      {
+        "id": "stimmenanteil_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Anteil der gültigen Stimmen im Wahl- oder Stimmkreis (Prozent x 100)",
+        "label_en": "Share of valid votes in the constituency (percent x 100)"
+      },
+      {
+        "id": "nationale_minderheit",
+        "kind": "BOOL",
+        "label_de": "Partei einer nationalen Minderheit (Ausnahme)",
+        "label_en": "Party of a national minority (exception)"
+      }
+    ],
+    "trigger": {
+      "var": "liste_nicht_zugelassen"
+    },
+    "holds": {
+      "any": [
+        {
+          "var": "nationale_minderheit"
+        },
+        {
+          "ge": [
+            {
+              "var": "stimmenanteil_bps"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
