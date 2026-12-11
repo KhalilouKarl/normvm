@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stpo_s112_voraussetzungen_untersuchungshaft_haftgruende",
+  "law_slug": "stpo",
+  "sinneinheit_slug": "s112_voraussetzungen_untersuchungshaft_haftgruende",
+  "statutory_citation": "StPO § 112",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "c2ee21be59fb0cabc9570e8f5577fa1a105acce6b59e7689a4bb5e324ea393f9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "staatsanwaltschaft",
+      "path": "seats/staatsanwaltschaft.json"
+    },
+    {
+      "party_id": "beschuldigter",
+      "path": "seats/beschuldigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StPO § 112 Pre-trial detention",
+    "title_de": "StPO § 112 Untersuchungshaft",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#stpo-s112",
+    "inputs": [
+      {
+        "name": "against_suspect",
+        "unit_kind": "BOOL",
+        "label_en": "Detention may be ordered against the suspect (sub. 1 sentence 1)",
+        "label_de": "Die Untersuchungshaft darf gegen den Beschuldigten angeordnet werden (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "urgent_suspicion",
+        "unit_kind": "BOOL",
+        "label_en": "The suspect is urgently suspected of the offence (sub. 1 sentence 1)",
+        "label_de": "Der Beschuldigte ist der Tat dringend verdächtig (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "detention_ground",
+        "unit_kind": "BOOL",
+        "label_en": "A ground for detention exists (sub. 1 sentence 1, sub. 2 nos. 1 to 3)",
+        "label_de": "Ein Haftgrund besteht (Abs. 1 Satz 1, Abs. 2 Nr. 1 bis 3)",
+        "default": true
+      },
+      {
+        "name": "disproportionate",
+        "unit_kind": "BOOL",
+        "label_en": "Detention is disproportionate to the significance of the matter and the expected penalty or measure (sub. 1 sentence 2)",
+        "label_de": "Die Untersuchungshaft steht zu der Bedeutung der Sache und der zu erwartenden Strafe oder Maßregel außer Verhältnis (Abs. 1 Satz 2)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StpoS112.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "against_suspect",
+        "kind": "BOOL",
+        "label_de": "Die Untersuchungshaft darf gegen den Beschuldigten angeordnet werden (Abs. 1 Satz 1)",
+        "label_en": "Detention may be ordered against the suspect (sub. 1 sentence 1)"
+      },
+      {
+        "id": "urgent_suspicion",
+        "kind": "BOOL",
+        "label_de": "Der Beschuldigte ist der Tat dringend verdächtig (Abs. 1 Satz 1)",
+        "label_en": "The suspect is urgently suspected of the offence (sub. 1 sentence 1)"
+      },
+      {
+        "id": "detention_ground",
+        "kind": "BOOL",
+        "label_de": "Ein Haftgrund besteht (Abs. 1 Satz 1, Abs. 2 Nr. 1 bis 3)",
+        "label_en": "A ground for detention exists (sub. 1 sentence 1, sub. 2 nos. 1 to 3)"
+      },
+      {
+        "id": "disproportionate",
+        "kind": "BOOL",
+        "label_de": "Die Untersuchungshaft steht zu der Bedeutung der Sache und der zu erwartenden Strafe oder Maßregel außer Verhältnis (Abs. 1 Satz 2)",
+        "label_en": "Detention is disproportionate to the significance of the matter and the expected penalty or measure (sub. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "against_suspect"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "urgent_suspicion"
+        },
+        {
+          "var": "detention_ground"
+        },
+        {
+          "not": {
+            "var": "disproportionate"
+          }
+        }
+      ]
+    }
+  }
+}
