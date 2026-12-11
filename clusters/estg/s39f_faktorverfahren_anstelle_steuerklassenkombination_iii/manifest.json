@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s39f_faktorverfahren_anstelle_steuerklassenkombination_iii",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s39f_faktorverfahren_anstelle_steuerklassenkombination_iii",
+  "statutory_citation": "EStG § 39f",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    },
+    {
+      "party_id": "ehegatte",
+      "path": "seats/ehegatte.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 39f Factor procedure",
+    "title_de": "EStG § 39f Faktorverfahren",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s39f-faktorverfahren-anstelle-steuerklas",
+    "inputs": [
+      {
+        "name": "steuerklasse_iv_ehegatten",
+        "unit_kind": "BOOL",
+        "label_en": "Spouses who belong to tax class IV (trigger)",
+        "label_de": "Bei Ehegatten, die in die Steuerklasse IV gehören (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "antrag_beider_ehegatten",
+        "unit_kind": "BOOL",
+        "label_en": "Application made by both spouses (sentence 1)",
+        "label_de": "Auf Antrag beider Ehegatten (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "y_einkommensteuer_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Y: expected income tax of both spouses under splitting, in cents (sentence 3)",
+        "label_de": "Y: voraussichtliche Einkommensteuer beider Ehegatten nach dem Splittingverfahren in Cent (Satz 3)",
+        "default": 1000000
+      },
+      {
+        "name": "x_lohnsteuer_summe_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "X: sum of expected wage tax under tax class IV for each spouse, in cents (sentence 4)",
+        "label_de": "X: Summe der voraussichtlichen Lohnsteuer bei Steuerklasse IV für jeden Ehegatten in Cent (Satz 4)",
+        "default": 1500000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS39f.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "steuerklasse_iv_ehegatten",
+        "kind": "BOOL",
+        "label_de": "Bei Ehegatten, die in die Steuerklasse IV gehören (Auslöser)",
+        "label_en": "Spouses who belong to tax class IV (trigger)"
+      },
+      {
+        "id": "antrag_beider_ehegatten",
+        "kind": "BOOL",
+        "label_de": "Auf Antrag beider Ehegatten (Satz 1)",
+        "label_en": "Application made by both spouses (sentence 1)"
+      },
+      {
+        "id": "y_einkommensteuer_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Y: voraussichtliche Einkommensteuer beider Ehegatten nach dem Splittingverfahren in Cent (Satz 3)",
+        "label_en": "Y: expected income tax of both spouses under splitting, in cents (sentence 3)"
+      },
+      {
+        "id": "x_lohnsteuer_summe_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "X: Summe der voraussichtlichen Lohnsteuer bei Steuerklasse IV für jeden Ehegatten in Cent (Satz 4)",
+        "label_en": "X: sum of expected wage tax under tax class IV for each spouse, in cents (sentence 4)"
+      }
+    ],
+    "trigger": {
+      "var": "steuerklasse_iv_ehegatten"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "steuerklasse_iv_ehegatten"
+        },
+        {
+          "var": "antrag_beider_ehegatten"
+        },
+        {
+          "lt": [
+            {
+              "var": "y_einkommensteuer_cents"
+            },
+            {
+              "var": "x_lohnsteuer_summe_cents"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
