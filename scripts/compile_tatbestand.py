@@ -526,7 +526,7 @@ def render_cluster_files(
         f"<!-- @ref({law}, {item['enbez']}, {bs}, {be}, {sha}) -->\n"
         f"```xml-slice\n{xml_slice}\n```\n\n"
         f"## Scope & Tatbestand\n\n"
-        f"- Mode: `{scope['mode']}` (Absätze: `{scope['covered_absaetze']}`)\n"
+        f"- Mode: `{scope['mode']}` (Absätze: `{scope['covered_absaetze']}`, Polarity: `{scope.get('verdict_polarity', 'positive_consequence')}`)\n"
         f"- Legal consequence: {scope['consequence_de']}\n\n"
         "| Element | Kind | Epistemic | Verbatim XML anchor |\n|---|---|---|---|\n"
         f"{rows}\n\n"

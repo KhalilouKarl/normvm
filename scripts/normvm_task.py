@@ -96,8 +96,12 @@ def claimed_batches_and_targets() -> tuple[set[str], set[str]]:
 def cmd_next_batch(n: int = 10) -> int:
     batches_doc = _load("batches.json")
     claimed_b, _ = claimed_batches_and_targets()
+    batches = sorted(
+        batches_doc.get("batches", []),
+        key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))),
+    )
     shown = 0
-    for b in batches_doc.get("batches", []):
+    for b in batches:
         if b["status"] != "open":
             continue
         if (ROOT / b["pack_path"]).exists():
@@ -105,7 +109,8 @@ def cmd_next_batch(n: int = 10) -> int:
         bid = b["batch_id"]
         if bid in claimed_b or f"{b['law_slug']}/{bid}" in claimed_b:
             continue
-        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  lane={b['lane']}")
+        wave = int(b.get("wave", 1))
+        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  lane={b['lane']}")
         print(f"       ./normvm batch {b['law_slug']} {bid}   &&   git checkout -b batch/{b['law_slug']}-{bid}")
         shown += 1
         if shown >= n:
@@ -126,7 +131,10 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     law_doc = json.loads(law_file.read_text(encoding="utf-8"))
     by_id = {x["norm_id"]: x for x in law_doc["norms"]}
 
-    candidates = [b for b in batches_doc.get("batches", []) if b["law_slug"] == law]
+    candidates = sorted(
+        (b for b in batches_doc.get("batches", []) if b["law_slug"] == law),
+        key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))),
+    )
     if batch_id:
         b = next((x for x in candidates if x["batch_id"] == batch_id), None)
         if b is None:
@@ -139,6 +147,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
             return 1
 
     bid = b["batch_id"]
+    wave = int(b.get("wave", 1))
     sha = law_doc["xml"]["sha256"]
     xml = ensure_xml(law, sha)
     if xml is None:
@@ -154,7 +163,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         if x["norm_id"] not in set(b["norm_ids"]):
             skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
 
-    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [{b['lane']}]")
+    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
     if skips:
         print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
@@ -181,6 +190,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
             "scope": {
                 "mode": "full_norm",
                 "covered_absaetze": absaetze,
+                "verdict_polarity": "positive_consequence",
                 "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
                 "consequence_en": "TODO: Statutory consequence",
             },
@@ -215,6 +225,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         "law_slug": law,
         "jurabk": law_doc["jurabk"],
         "batch_id": bid,
+        "wave": wave,
         "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
         "xml_sha256": sha,
         "pinned_commit": pinned_commit,
