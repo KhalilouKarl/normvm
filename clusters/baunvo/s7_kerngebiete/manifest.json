@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "baunvo_s7_kerngebiete",
+  "law_slug": "baunvo",
+  "sinneinheit_slug": "s7_kerngebiete",
+  "statutory_citation": "BauNVO § 7 Abs. 4 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "d654896409b6a0604c3bada96e9730b278f30dcbf391ce756507dc928e947c88",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gemeinde",
+      "path": "seats/gemeinde.json"
+    },
+    {
+      "party_id": "eigentuemer",
+      "path": "seats/eigentuemer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BauNVO § 7 Abs. 4 Kerngebiet Test",
+    "title_de": "BauNVO § 7 Abs. 4 Kerngebiet",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s7-kerngebiete",
+    "inputs": [
+      {
+        "name": "teil_kerngebiet",
+        "unit_kind": "BOOL",
+        "label_en": "Concerns a part of a Kerngebiet (E1)",
+        "label_de": "Betrifft Teile eines Kerngebiets (E1)",
+        "default": true
+      },
+      {
+        "name": "besondere_gruende",
+        "unit_kind": "BOOL",
+        "label_en": "Special urban planning reasons justify it under BauGB § 9 Abs. 3 (E2)",
+        "label_de": "Besondere städtebauliche Gründe rechtfertigen es nach § 9 Abs. 3 BauGB (E2)",
+        "default": true
+      },
+      {
+        "name": "wohnungen_oberhalb_geschoss",
+        "unit_kind": "BOOL",
+        "label_en": "Above a Geschoss fixed in the Bebauungsplan only dwellings are permitted (E3, Nr. 1)",
+        "label_de": "Oberhalb eines im Bebauungsplan bestimmten Geschosses sind nur Wohnungen zulässig (E3, Nr. 1)",
+        "default": true
+      },
+      {
+        "name": "wohnanteil_geschossflaeche",
+        "unit_kind": "BOOL",
+        "label_en": "A share or size of floor area for dwellings is fixed in the Bebauungsplan (E4, Nr. 2)",
+        "label_de": "Ein im Bebauungsplan bestimmter Anteil oder eine bestimmte Größe der Geschossfläche für Wohnungen (E4, Nr. 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BaunvoS7.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "teil_kerngebiet",
+        "kind": "BOOL",
+        "label_de": "Betrifft Teile eines Kerngebiets (E1)",
+        "label_en": "Concerns a part of a Kerngebiet (E1)"
+      },
+      {
+        "id": "besondere_gruende",
+        "kind": "BOOL",
+        "label_de": "Besondere städtebauliche Gründe rechtfertigen es nach § 9 Abs. 3 BauGB (E2)",
+        "label_en": "Special urban planning reasons justify it under BauGB § 9 Abs. 3 (E2)"
+      },
+      {
+        "id": "wohnungen_oberhalb_geschoss",
+        "kind": "BOOL",
+        "label_de": "Oberhalb eines im Bebauungsplan bestimmten Geschosses sind nur Wohnungen zulässig (E3, Nr. 1)",
+        "label_en": "Above a Geschoss fixed in the Bebauungsplan only dwellings are permitted (E3, Nr. 1)"
+      },
+      {
+        "id": "wohnanteil_geschossflaeche",
+        "kind": "BOOL",
+        "label_de": "Ein im Bebauungsplan bestimmter Anteil oder eine bestimmte Größe der Geschossfläche für Wohnungen (E4, Nr. 2)",
+        "label_en": "A share or size of floor area for dwellings is fixed in the Bebauungsplan (E4, Nr. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "teil_kerngebiet"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "teil_kerngebiet"
+        },
+        {
+          "var": "besondere_gruende"
+        },
+        {
+          "any": [
+            {
+              "var": "wohnungen_oberhalb_geschoss"
+            },
+            {
+              "var": "wohnanteil_geschossflaeche"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
