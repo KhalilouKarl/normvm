@@ -220,8 +220,12 @@ def audit_browser() -> None:
             page.goto(f"file://{(SITE_DIR / 'index.html').resolve()}", wait_until="load")
             page.wait_for_timeout(300)
             page.evaluate("document.getElementById('jengaCanvas')?.scrollIntoView()")
-            page.wait_for_timeout(600)
-            has_graph = page.evaluate("Boolean(window.NORMVM_FORENSICS && window.NORMVM_FORENSICS.compact_6153)")
+            has_graph = False
+            for _ in range(15):
+                page.wait_for_timeout(200)
+                has_graph = page.evaluate("Boolean(window.NORMVM_FORENSICS && window.NORMVM_FORENSICS.compact_6153)")
+                if has_graph:
+                    break
             assert has_graph, "file:// offline mode failed to lazy-load forensics_graph.js"
             assert not f_errs, f"file:// errors: {f_errs}"
             page.close()
@@ -239,8 +243,13 @@ def audit_browser() -> None:
             assert len(de_reqs) <= MAX_INITIAL_REQUESTS, f"de/index.html had {len(de_reqs)} initial requests"
             assert not any("forensics_" in u for u, _ in de_reqs), "de/index.html loaded forensics chunk prematurely"
             page.evaluate("document.getElementById('jengaCanvas')?.scrollIntoView()")
-            page.wait_for_timeout(500)
-            assert page.evaluate("Boolean(window.NORMVM_FORENSICS && window.NORMVM_FORENSICS.compact_6153)"), "de/index.html failed to load forensics_graph.js"
+            de_has_graph = False
+            for _ in range(15):
+                page.wait_for_timeout(200)
+                de_has_graph = page.evaluate("Boolean(window.NORMVM_FORENSICS && window.NORMVM_FORENSICS.compact_6153)")
+                if de_has_graph:
+                    break
+            assert de_has_graph, "de/index.html failed to load forensics_graph.js"
             assert not de_errs, f"de/index.html errors: {de_errs}"
             page.close()
 
