@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s511_statthaftigkeit_berufung",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s511_statthaftigkeit_berufung",
+  "statutory_citation": "ZPO § 511 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berufungsklaeger",
+      "path": "seats/berufungsklaeger.json"
+    },
+    {
+      "party_id": "berufungsbeklagter",
+      "path": "seats/berufungsbeklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 511 Abs. 2 Admissibility of an appeal",
+    "title_de": "ZPO § 511 Abs. 2 Zulässigkeit der Berufung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s511-statthaftigkeit-berufung",
+    "inputs": [
+      {
+        "name": "appeal_against_first_instance_judgment",
+        "unit_kind": "BOOL",
+        "label_en": "The appeal is directed against a final judgment of the first instance (trigger)",
+        "label_de": "Die Berufung richtet sich gegen ein im ersten Rechtszug erlassenes Endurteil (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "appeal_value_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the appeal subject matter (Beschwerdegegenstand), in cents",
+        "label_de": "Wert des Beschwerdegegenstandes in Cent",
+        "default": 0
+      },
+      {
+        "name": "allowed_by_first_instance",
+        "unit_kind": "BOOL",
+        "label_en": "The first-instance court admitted the appeal in the judgment (para. 2 no. 2)",
+        "label_de": "Das Gericht des ersten Rechtszuges hat die Berufung im Urteil zugelassen (Abs. 2 Nr. 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS511.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "appeal_against_first_instance_judgment",
+        "kind": "BOOL",
+        "label_de": "Die Berufung richtet sich gegen ein im ersten Rechtszug erlassenes Endurteil (Auslöser)",
+        "label_en": "The appeal is directed against a final judgment of the first instance (trigger)"
+      },
+      {
+        "id": "appeal_value_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Wert des Beschwerdegegenstandes in Cent",
+        "label_en": "Value of the appeal subject matter (Beschwerdegegenstand), in cents"
+      },
+      {
+        "id": "allowed_by_first_instance",
+        "kind": "BOOL",
+        "label_de": "Das Gericht des ersten Rechtszuges hat die Berufung im Urteil zugelassen (Abs. 2 Nr. 2)",
+        "label_en": "The first-instance court admitted the appeal in the judgment (para. 2 no. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "appeal_against_first_instance_judgment"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "appeal_against_first_instance_judgment"
+        },
+        {
+          "any": [
+            {
+              "gt": [
+                {
+                  "var": "appeal_value_cents"
+                },
+                {
+                  "int": 100000
+                }
+              ]
+            },
+            {
+              "var": "allowed_by_first_instance"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
