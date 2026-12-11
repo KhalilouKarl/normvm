@@ -5,14 +5,28 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 CMD="${1:-}"
 
 usage() {
-  echo "Usage: ./normvm check <clusters/law/sinneinheit> | ./normvm sync-progress" >&2
+  echo "Usage:" >&2
+  echo "  ./normvm next [N]                    top-N open federal norms nobody has an open PR for" >&2
+  echo "  ./normvm task <law> <norm_id>        fetch pinned XML, print verbatim norm, scaffold cluster dir" >&2
+  echo "  ./normvm check <clusters/law/unit>   full local gates (needs Lean + cargo)" >&2
+  echo "  ./normvm check --lite <dir>          python-only gates (no toolchain; CI runs Lean/Rust for you)" >&2
+  echo "  ./normvm sync-progress" >&2
   exit 2
 }
 
 if [ "$CMD" = "sync-progress" ]; then
   exec python3 "$ROOT/scripts/verify_progress_atlas_public.py" "${@:2}"
+elif [ "$CMD" = "next" ] || [ "$CMD" = "task" ]; then
+  exec python3 "$ROOT/scripts/normvm_task.py" "$@"
 elif [ "$CMD" != "check" ] || [ -z "${2:-}" ]; then
   usage
+fi
+
+LITE=0
+if [ "${2:-}" = "--lite" ]; then
+  LITE=1
+  shift
+  [ -n "${2:-}" ] || usage
 fi
 
 TARGET="${2%/}"
@@ -34,6 +48,13 @@ done
 echo "[2/6] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
 python3 "$ROOT/scripts/srcrefs.py" "$CDIR/literate.norm.md"
 
+if [ "$LITE" = "1" ]; then
+  echo "[lite] Manifest schema + Tatbestand protocol structure (no Lean/cargo needed)"
+  python3 "$ROOT/scripts/check_lite.py" "$CDIR"
+  echo "NORMVM_CHECK_LITE_PASS dir=$TARGET (open the PR: CI compiles Lean, runs the Rust kernel and the Lean<->Rust equivalence judge)"
+  exit 0
+fi
+
 echo "[3/6] Lean 4 Kernel + Non-Emptiness Witnesses"
 if [ -f "$CDIR/core.lean" ]; then
   grep -Eq 'holds|Holds' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Holds witness in core.lean" >&2; exit 1; }
@@ -43,11 +64,15 @@ if [ -f "$CDIR/core.lean" ]; then
 fi
 
 echo "[4/6] Manifest Schema, Zero-Float Clippy & Opposing-Seat Mirror Invariance"
+[ -x "$ROOT/crates/target/release/normvm-cli" ] || cargo build --release --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-cli
 python3 "$ROOT/scripts/verify_mirror_seats.py" --cluster "$CDIR"
 cargo clippy --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 if [ -f "$ROOT/crates/normvm-core/tests/mirror_tests.rs" ]; then
   cargo test --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --test mirror_tests --quiet
 fi
+
+echo "[4b] Tatbestand Protocol v1: Lean <-> Rust kernel equivalence + expected_verdict"
+python3 "$ROOT/scripts/verify_tatbestand.py" "$CDIR"
 
 echo "[5/6] Site Content-Security-Policy Check (connect-src 'none')"
 python3 "$ROOT/scripts/verify_site_csp.py" "$ROOT/site"

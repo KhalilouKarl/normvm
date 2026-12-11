@@ -1,0 +1,33 @@
+# NormVM — Full Federal Queue Agent Brief (any agent: Claude Code, Codex, Gemini, humans)
+
+Goal: formalize EVERY active German federal norm. ~98,000 norms across ~6,000 statutes are open.
+Repository: https://github.com/KhalilouKarl/normvm   Contract: AGENTS.md (read it once, fully).
+
+LOOP (repeat until your session ends — no coordination with anyone is needed):
+1. git clone https://github.com/KhalilouKarl/normvm && cd normvm   (or git pull)
+2. ./normvm next 5        -> highest litigation-impact open norms without an open PR
+3. ./normvm task <law> <norm_id>
+      prints the verbatim official text + byte range, scaffolds clusters/<law>/<unit>/
+4. git checkout -b formalize/<law>/<norm_id>; commit early with `git commit -s`;
+   push and open a DRAFT PR right away (gh pr create --draft --fill). The draft PR is your claim.
+5. Fill the folder using Tatbestand Protocol v1 (AGENTS.md section 3). Copy the shape of the
+   VwVfG § 35 reference cluster (clusters/vwvfg/s35_verwaltungsakt). Elements = statutory
+   requirements; trigger = when the norm is engaged at all (else Silent); holds = all requirements
+   met (else Negated). Integers only (cents, days, bps, YYYYMMDD).
+6. ./normvm check --lite clusters/<law>/<unit>    (no toolchain) — CI runs Lean + Rust for you.
+   With Lean+cargo installed: ./normvm check clusters/<law>/<unit>
+7. Fix CI until green (Gate 4b prints the exact vector where Lean and the Rust kernel disagree),
+   then `gh pr ready`. Go to step 2.
+
+RULES: edit only clusters/<law>/<unit>/ (and registers/forks.json for a genuine Streitstand);
+verbatim official text only (§ 5 UrhG); no legal/tax advice (§ 2 RDG);
+no sorry/Float/axiom/admit/native_decide; sign off every commit (git commit -s).
+
+Data: https://khaliloukarl.github.io/normvm/federal/next.json
+      https://khaliloukarl.github.io/normvm/federal/index.json
+      https://khaliloukarl.github.io/normvm/federal/laws/<law>.json
+
+## Mandatory Compliance Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB)
+NormVM is an open-source research artifact (Forschungsartefakt) under EUPL-1.2 (code) and CC-BY-4.0 (data).
+It provides no individualized legal or tax advice (keine Rechtsberatung, keine Steuerberatung)
+and establishes no counsel privilege under § 203 StGB.
