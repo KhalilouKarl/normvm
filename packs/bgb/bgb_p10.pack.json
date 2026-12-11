@@ -2967,15 +2967,12 @@
       "scope": {
         "mode": "subsections",
         "covered_absaetze": [
-          1
+          1,
+          2
         ],
-        "consequence_de": "Ein Anspruch gegen den Verbraucher wird durch die Lieferung bzw. Leistung nicht begründet.",
-        "consequence_en": "No claim against the consumer is created by the delivery or performance.",
+        "consequence_de": "Ein Anspruch gegen den Verbraucher (einschließlich gesetzlicher Ansprüche) wird durch die Lieferung bzw. Leistung nicht begründet (Abs. 1; Ausnahme für gesetzliche Ansprüche nach Abs. 2 berücksichtigt).",
+        "consequence_en": "No claim against the consumer (including statutory claims) is created by the delivery or performance (Abs. 1; the Abs. 2 exception for statutory claims is accounted for).",
         "omitted_absaetze": [
-          {
-            "abs": 2,
-            "reason": "separate_unit_in_pack"
-          },
           {
             "abs": 3,
             "reason": "consequence_only",
@@ -3016,6 +3013,30 @@
           "label_en": "Consumer did not order the goods or services",
           "xml_anchor": "die Waren oder sonstigen Leistungen nicht bestellt hat",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_nicht_fuer_empfaenger_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Die Leistung war nicht für den Empfänger bestimmt",
+          "label_en": "The performance was not intended for the recipient",
+          "xml_anchor": "wenn die Leistung nicht für den Empfänger bestimmt war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "irrige_vorstellung_einer_bestellung",
+          "kind": "BOOL",
+          "label_de": "Die Leistung erfolgte in der irrigen Vorstellung einer Bestellung",
+          "label_en": "The performance was made in the mistaken belief of an order",
+          "xml_anchor": "in der irrigen Vorstellung einer Bestellung erfolgte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfaenger_erkannte_oder_konnte_erkennen",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger hat dies erkannt oder hätte es bei Anwendung der im Verkehr erforderlichen Sorgfalt erkennen können",
+          "label_en": "The recipient recognised this or could have recognised it exercising due care",
+          "xml_anchor": "der Empfänger dies erkannt hat oder bei Anwendung der im Verkehr erforderlichen Sorgfalt hätte erkennen können",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
@@ -3034,7 +3055,30 @@
         ]
       },
       "holds": {
-        "var": "nicht_bestellt"
+        "all": [
+          {
+            "var": "nicht_bestellt"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "var": "leistung_nicht_fuer_empfaenger_bestimmt"
+                    },
+                    {
+                      "var": "irrige_vorstellung_einer_bestellung"
+                    }
+                  ]
+                },
+                {
+                  "var": "empfaenger_erkannte_oder_konnte_erkennen"
+                }
+              ]
+            }
+          }
+        ]
       },
       "seats": [
         {
@@ -3057,6 +3101,18 @@
             "nicht_bestellt": {
               "de": "Haben Sie die Ware oder Leistung nie bestellt?",
               "en": "Consumer: is it established that consumer did not order the goods or services?"
+            },
+            "leistung_nicht_fuer_empfaenger_bestimmt": {
+              "de": "War die Sendung erkennbar an jemand anderen adressiert?",
+              "en": "Was the consignment recognisably addressed to someone else?"
+            },
+            "irrige_vorstellung_einer_bestellung": {
+              "de": "Hat der Absender offenbar geglaubt, Sie hätten bestellt?",
+              "en": "Did the sender apparently believe you had ordered?"
+            },
+            "empfaenger_erkannte_oder_konnte_erkennen": {
+              "de": "Haben Sie den Irrtum bemerkt oder hätten Sie ihn bei üblicher Sorgfalt bemerken müssen?",
+              "en": "Did you notice the mistake, or should you have noticed it with ordinary care?"
             }
           }
         },
@@ -3080,6 +3136,18 @@
             "nicht_bestellt": {
               "de": "Fehlte eine Bestellung des Verbrauchers?",
               "en": "Trader: do you accept that consumer did not order the goods or services?"
+            },
+            "leistung_nicht_fuer_empfaenger_bestimmt": {
+              "de": "War die Sendung eigentlich für eine andere Person gedacht (z. B. Fehlzustellung)?",
+              "en": "Was the consignment actually meant for someone else (e.g. misdelivery)?"
+            },
+            "irrige_vorstellung_einer_bestellung": {
+              "de": "Gingen Sie bei der Lieferung irrtümlich von einer Bestellung aus?",
+              "en": "Did you mistakenly assume an order when delivering?"
+            },
+            "empfaenger_erkannte_oder_konnte_erkennen": {
+              "de": "Musste dem Empfänger der Irrtum bzw. die Fehlleitung auffallen?",
+              "en": "Should the recipient have noticed the mistake or misdirection?"
             }
           }
         }
@@ -3222,6 +3290,6 @@
     "method": "blind_diff_sat",
     "agreed_count": 22,
     "adjudicated_count": 9,
-    "notes": "diff-review vs untouched blind pack: 14/31 AUTO_APPROVED initially; author adopted the blind spec for 9 units judged better (s212 trigger = any restart event; s216 x3 trigger includes the security right; s217 trigger/holds orientation; s228 Satz 1 'ausser Verhaeltnis' as negated element; s229 adds 'zum Zwecke der Selbsthilfe' and limits Fluchtverdacht to the Festnahme branch; s234 covers Abs. 1-3 incl. Inhaber-/Blankopapier, Gattung, Scheine, Kurswert>0; s241a Abs. 1 adds the Zwangsvollstreckung/gerichtliche-Massnahmen carve-out) -> 22/31. 9 remaining adjudicated for the author: s213, s214 Abs. 2: blind merged separately enumerated statutory alternatives; s215: BOOL fact suffices (no number in text; blind used ISO dates); s218: Abs. 2 is a cross-reference (omitted procedural_crossref; blind covered it without an element); s227: blind adds 'Gebotenheit' as extra element; s232: 'tauglicher Buerge' is the object of the permission, not a condition; s240: sufficient security -> norm not engaged (Silent); s228 Satz 1 and s237 Satz 1: tool artifact - two units of the same norm share covered_absaetze=[] so diff-review pairs them with the sibling unit; manual check: specs equivalent. | Post-review restructure for Gates 11/12 (main d74e5e1d): verdict_polarity added; s226, s230 Abs. 1, s231, s232 Abs. 2 re-expressed in the statute's negative form ('nur'/'darf nicht weiter'/'irrig'/'nicht in dieser Weise'); s214 Abs. 1 and s228 Satz 2 units dropped (single-condition); s217, s233 moved to skip_norms. These changes were not blind-reviewed."
+    "notes": "diff-review vs untouched blind pack: 14/31 AUTO_APPROVED initially; author adopted the blind spec for 9 units judged better (s212 trigger = any restart event; s216 x3 trigger includes the security right; s217 trigger/holds orientation; s228 Satz 1 'ausser Verhaeltnis' as negated element; s229 adds 'zum Zwecke der Selbsthilfe' and limits Fluchtverdacht to the Festnahme branch; s234 covers Abs. 1-3 incl. Inhaber-/Blankopapier, Gattung, Scheine, Kurswert>0; s241a Abs. 1 adds the Zwangsvollstreckung/gerichtliche-Massnahmen carve-out) -> 22/31. 9 remaining adjudicated for the author: s213, s214 Abs. 2: blind merged separately enumerated statutory alternatives; s215: BOOL fact suffices (no number in text; blind used ISO dates); s218: Abs. 2 is a cross-reference (omitted procedural_crossref; blind covered it without an element); s227: blind adds 'Gebotenheit' as extra element; s232: 'tauglicher Buerge' is the object of the permission, not a condition; s240: sufficient security -> norm not engaged (Silent); s228 Satz 1 and s237 Satz 1: tool artifact - two units of the same norm share covered_absaetze=[] so diff-review pairs them with the sibling unit; manual check: specs equivalent. | Post-review restructure for Gates 11/12 (main d74e5e1d): verdict_polarity added; s226, s230 Abs. 1, s231, s232 Abs. 2 re-expressed in the statute's negative form ('nur'/'darf nicht weiter'/'irrig'/'nicht in dieser Weise'); s214 Abs. 1 and s228 Satz 2 units dropped (single-condition); s217, s233 moved to skip_norms. These changes were not blind-reviewed. | s241a Abs. 1 unit now carries the Abs. 2 exception as a defeater (Codex review on #778: units are compiled independently)."
   }
 }
