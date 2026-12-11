@@ -1848,8 +1848,8 @@
           2,
           3
         ],
-        "consequence_de": "Liquidatoren, ihre Vertretungsmacht und die Beendigung des Vereins sind in das Vereinsregister einzutragen; die Anmeldung erfolgt durch Vorstand bzw. Liquidatoren, gerichtlich bestellte Liquidatoren werden von Amts wegen eingetragen.",
-        "consequence_en": "Liquidators, their power of representation and the termination of the association are entered in the register; filing is by the board or the liquidators, court-appointed liquidators are entered ex officio.",
+        "consequence_de": "Liquidatoren, ihre Vertretungsmacht und die Beendigung des Vereins sind in das Vereinsregister einzutragen; die Anmeldung der Liquidatoren erfolgt durch den Vorstand, Änderungen und die Beendigung melden die Liquidatoren an; nur die Eintragung gerichtlich bestellter Liquidatoren geschieht von Amts wegen.",
+        "consequence_en": "Liquidators, their power of representation and the termination of the association are entered in the register; the liquidators are filed by the board, changes and the termination are filed by the liquidators; only the entry of court-appointed liquidators is made ex officio.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -1940,7 +1940,16 @@
       "holds": {
         "any": [
           {
-            "var": "gerichtlich_bestellt"
+            "all": [
+              {
+                "not": {
+                  "var": "aenderung_oder_beendigung"
+                }
+              },
+              {
+                "var": "gerichtlich_bestellt"
+              }
+            ]
           },
           {
             "all": [
@@ -2380,8 +2389,7 @@
         "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          4
+          2
         ],
         "omitted_absaetze": [
           {
@@ -2390,13 +2398,18 @@
             "note": "Hinweis- und Prüfpflichten der zuständigen Stelle"
           },
           {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Ausschluss vom Abrufverfahren: Einheit s79_ausschluss_abrufverfahren"
+          },
+          {
             "abs": 5,
             "reason": "delegation_verordnung",
             "note": "Zuständigkeitsregelung, abweichend per Rechtsverordnung"
           }
         ],
-        "consequence_de": "Die Einsicht in das Vereinsregister und die eingereichten Dokumente ist jedem gestattet; ein automatisiertes Abrufverfahren ist zulässig; die zuständige Stelle kann einen Nutzer vom Abrufverfahren ausschließen.",
-        "consequence_en": "Inspection of the register and of the submitted documents is permitted to everyone; an automated retrieval procedure is permissible; the competent authority may exclude a user from it.",
+        "consequence_de": "Die Einsicht in das Vereinsregister und die vom Verein eingereichten Dokumente ist jedem gestattet; die Einrichtung eines automatisierten Abrufverfahrens ist zulässig.",
+        "consequence_en": "Inspection of the register and of the documents filed by the association is permitted to everyone; setting up an automated retrieval procedure is permissible.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -2439,7 +2452,149 @@
           "label_en": "Admissibility controllable by logging",
           "xml_anchor": "die Zulässigkeit der Abrufe auf der Grundlage einer Protokollierung kontrolliert werden kann",
           "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "einsicht_begehrt"
+          },
+          {
+            "var": "abrufverfahren_eingerichtet"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "einsicht_begehrt"
+                }
+              },
+              {
+                "var": "gegenstand_register_oder_vereinsdokumente"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "abrufverfahren_eingerichtet"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "abruf_innerhalb_einsicht"
+                  },
+                  {
+                    "var": "kontrolle_protokollierung"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nutzer_land",
+          "role_de": "Nutzer / Land als Betreiber",
+          "role_en": "User / Land as operator",
+          "questions": {
+            "einsicht_begehrt": {
+              "de": "Möchten wir Einsicht in das Register nehmen?",
+              "en": "Do we wish to inspect the register?"
+            },
+            "gegenstand_register_oder_vereinsdokumente": {
+              "de": "Betrifft unser Einsichtswunsch das Register oder die vom Verein eingereichten Unterlagen?",
+              "en": "Does our inspection request concern the register or the papers the association filed?"
+            },
+            "abrufverfahren_eingerichtet": {
+              "de": "Soll ein automatisiertes Abrufverfahren eingerichtet werden?",
+              "en": "Is an automated retrieval procedure to be set up?"
+            },
+            "abruf_innerhalb_einsicht": {
+              "de": "Ist sichergestellt, dass der Abruf nicht über die zulässige Einsicht hinausgeht?",
+              "en": "Is it ensured that retrieval does not go beyond permitted inspection?"
+            },
+            "kontrolle_protokollierung": {
+              "de": "Ist eine Protokollierung zur Kontrolle der Abrufe vorhanden?",
+              "en": "Is logging in place to control retrievals?"
+            }
+          }
         },
+        {
+          "party_id": "zustaendige_stelle",
+          "role_de": "Zuständige Stelle (Landesjustizverwaltung)",
+          "role_en": "Competent authority (state justice administration)",
+          "questions": {
+            "einsicht_begehrt": {
+              "de": "Liegt uns ein Einsichtsersuchen vor?",
+              "en": "Is an inspection request before us?"
+            },
+            "gegenstand_register_oder_vereinsdokumente": {
+              "de": "Betrifft das Ersuchen ausschließlich das Register und vom Verein eingereichte Dokumente?",
+              "en": "Does the request concern only the register and documents filed by the association?"
+            },
+            "abrufverfahren_eingerichtet": {
+              "de": "Wird ein automatisiertes Abrufverfahren eingerichtet?",
+              "en": "Is an automated retrieval procedure being set up?"
+            },
+            "abruf_innerhalb_einsicht": {
+              "de": "Bleibt der Abruf innerhalb der zulässigen Einsicht?",
+              "en": "Does retrieval stay within the permitted inspection?"
+            },
+            "kontrolle_protokollierung": {
+              "de": "Lässt sich die Zulässigkeit der Abrufe anhand der Protokolle kontrollieren?",
+              "en": "Can admissibility of retrievals be checked from the logs?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s79",
+      "enbez": "§ 79",
+      "unit_slug": "s79_ausschluss_abrufverfahren",
+      "citation": "BGB § 79",
+      "byte_start": 96649,
+      "byte_end": 98890,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Einsichtsrecht: Einheit s79_einsicht_vereinsregister"
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abrufverfahren: Einheit s79_einsicht_vereinsregister"
+          },
+          {
+            "abs": 3,
+            "reason": "procedural_crossref",
+            "note": "Hinweis- und Prüfpflichten der zuständigen Stelle"
+          },
+          {
+            "abs": 5,
+            "reason": "delegation_verordnung",
+            "note": "Zuständigkeitsregelung, abweichend per Rechtsverordnung"
+          }
+        ],
+        "consequence_de": "Der Nutzer kann von der zuständigen Stelle von der Teilnahme am automatisierten Abrufverfahren ausgeschlossen werden.",
+        "consequence_en": "The user may be barred by the competent authority from taking part in the automated retrieval procedure.",
+        "verdict_polarity": "bar_or_exclusion"
+      },
+      "elements": [
         {
           "id": "nutzer_im_abrufverfahren",
           "kind": "BOOL",
@@ -2482,75 +2637,21 @@
         }
       ],
       "trigger": {
-        "any": [
-          {
-            "var": "einsicht_begehrt"
-          },
-          {
-            "var": "abrufverfahren_eingerichtet"
-          },
-          {
-            "var": "nutzer_im_abrufverfahren"
-          }
-        ]
+        "var": "nutzer_im_abrufverfahren"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "any": [
-              {
-                "not": {
-                  "var": "einsicht_begehrt"
-                }
-              },
-              {
-                "var": "gegenstand_register_oder_vereinsdokumente"
-              }
-            ]
+            "var": "funktionsfaehigkeit_gefaehrdet"
           },
           {
-            "any": [
-              {
-                "not": {
-                  "var": "abrufverfahren_eingerichtet"
-                }
-              },
-              {
-                "all": [
-                  {
-                    "var": "abruf_innerhalb_einsicht"
-                  },
-                  {
-                    "var": "kontrolle_protokollierung"
-                  }
-                ]
-              }
-            ]
+            "var": "einsicht_ueberschritten"
           },
           {
-            "any": [
-              {
-                "not": {
-                  "var": "nutzer_im_abrufverfahren"
-                }
-              },
-              {
-                "any": [
-                  {
-                    "var": "funktionsfaehigkeit_gefaehrdet"
-                  },
-                  {
-                    "var": "einsicht_ueberschritten"
-                  },
-                  {
-                    "var": "daten_missbraucht"
-                  },
-                  {
-                    "var": "drohende_ueberschreitung_oder_missbrauch"
-                  }
-                ]
-              }
-            ]
+            "var": "daten_missbraucht"
+          },
+          {
+            "var": "drohende_ueberschreitung_oder_missbrauch"
           }
         ]
       },
@@ -2560,26 +2661,6 @@
           "role_de": "Nutzer / Land als Betreiber",
           "role_en": "User / Land as operator",
           "questions": {
-            "einsicht_begehrt": {
-              "de": "Möchten wir Einsicht in das Register nehmen?",
-              "en": "Do we wish to inspect the register?"
-            },
-            "gegenstand_register_oder_vereinsdokumente": {
-              "de": "Betrifft unser Einsichtswunsch das Register oder die vom Verein eingereichten Unterlagen?",
-              "en": "Does our inspection request concern the register or the papers the association filed?"
-            },
-            "abrufverfahren_eingerichtet": {
-              "de": "Soll ein automatisiertes Abrufverfahren eingerichtet werden?",
-              "en": "Is an automated retrieval procedure to be set up?"
-            },
-            "abruf_innerhalb_einsicht": {
-              "de": "Ist sichergestellt, dass der Abruf nicht über die zulässige Einsicht hinausgeht?",
-              "en": "Is it ensured that retrieval does not go beyond permitted inspection?"
-            },
-            "kontrolle_protokollierung": {
-              "de": "Ist eine Protokollierung zur Kontrolle der Abrufe vorhanden?",
-              "en": "Is logging in place to control retrievals?"
-            },
             "nutzer_im_abrufverfahren": {
               "de": "Nehmen wir als Nutzer am Abrufverfahren teil?",
               "en": "Do we, as user, take part in the retrieval procedure?"
@@ -2607,26 +2688,6 @@
           "role_de": "Zuständige Stelle (Landesjustizverwaltung)",
           "role_en": "Competent authority (state justice administration)",
           "questions": {
-            "einsicht_begehrt": {
-              "de": "Liegt uns ein Einsichtsersuchen vor?",
-              "en": "Is an inspection request before us?"
-            },
-            "gegenstand_register_oder_vereinsdokumente": {
-              "de": "Betrifft das Ersuchen ausschließlich das Register und vom Verein eingereichte Dokumente?",
-              "en": "Does the request concern only the register and documents filed by the association?"
-            },
-            "abrufverfahren_eingerichtet": {
-              "de": "Wird ein automatisiertes Abrufverfahren eingerichtet?",
-              "en": "Is an automated retrieval procedure being set up?"
-            },
-            "abruf_innerhalb_einsicht": {
-              "de": "Bleibt der Abruf innerhalb der zulässigen Einsicht?",
-              "en": "Does retrieval stay within the permitted inspection?"
-            },
-            "kontrolle_protokollierung": {
-              "de": "Lässt sich die Zulässigkeit der Abrufe anhand der Protokolle kontrollieren?",
-              "en": "Can admissibility of retrievals be checked from the logs?"
-            },
             "nutzer_im_abrufverfahren": {
               "de": "Nimmt der Nutzer am Abrufverfahren teil?",
               "en": "Does the user take part in the retrieval procedure?"
@@ -2664,8 +2725,8 @@
           1,
           2
         ],
-        "consequence_de": "Auskunftsrechte nach Art. 15 DSGVO werden durch Registereinsicht oder Datenabruf gewährt, ohne Pflicht des Registergerichts zur Auskunft über Offenlegungen an Dritte; das Recht auf Berichtigung nach Art. 16 DSGVO kann für Vereinsregisterdaten nur unter den Voraussetzungen und im Verfahren nach FamFG und Vereinsregisterverordnung ausgeübt werden.",
-        "consequence_en": "Access rights under Art. 15 GDPR are granted by register inspection or data retrieval, without a duty of the registry court to report disclosures to third parties; the right to rectification under Art. 16 GDPR for register data can only be exercised under the conditions and procedure of the FamFG and the register ordinance.",
+        "consequence_de": "Auskunftsrechte nach Art. 15 DSGVO werden durch Registereinsicht oder Datenabruf gewährt; das Registergericht ist daneben nicht verpflichtet, über die Offenlegung der Daten an Dritte Auskunft zu erteilen (ein solches zusätzliches Verlangen berührt die Gewährung nicht); das Recht auf Berichtigung nach Art. 16 DSGVO kann für Vereinsregisterdaten nur unter den Voraussetzungen und im Verfahren nach FamFG und Vereinsregisterverordnung ausgeübt werden.",
+        "consequence_en": "Access rights under Art. 15 GDPR are granted by register inspection or data retrieval; in addition the registry court has no duty to report disclosures to third parties (such an additional request does not affect the grant); the right to rectification under Art. 16 GDPR for register data can only be exercised under the conditions and procedure of the FamFG and the register ordinance.",
         "omitted_absaetze": [
           {
             "abs": 3,
@@ -2698,14 +2759,6 @@
           "label_de": "Gewährung durch Abruf von Registerdaten über das länderübergreifende System",
           "label_en": "Granted through retrieval of register data via the cross-Land system",
           "xml_anchor": "den Abruf von Registerdaten über das länderübergreifende Informations- und Kommunikationssystem",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "auskunft_ueber_offenlegung_verlangt",
-          "kind": "BOOL",
-          "label_de": "Auskunft über die Offenlegung der Daten an Dritte wird verlangt",
-          "label_en": "Information on disclosure of the data to third parties is demanded",
-          "xml_anchor": "über die Offenlegung dieser Daten an Dritte Auskunft zu erteilen",
           "epistemic": "tier1_fact"
         },
         {
@@ -2760,21 +2813,12 @@
                 }
               },
               {
-                "all": [
+                "any": [
                   {
-                    "any": [
-                      {
-                        "var": "gewaehrung_durch_registereinsicht"
-                      },
-                      {
-                        "var": "gewaehrung_durch_abruf_registerdaten"
-                      }
-                    ]
+                    "var": "gewaehrung_durch_registereinsicht"
                   },
                   {
-                    "not": {
-                      "var": "auskunft_ueber_offenlegung_verlangt"
-                    }
+                    "var": "gewaehrung_durch_abruf_registerdaten"
                   }
                 ]
               }
@@ -2819,10 +2863,6 @@
               "de": "Steht uns der Abruf über das länderübergreifende Portal offen?",
               "en": "Is retrieval via the cross-Land portal open to us?"
             },
-            "auskunft_ueber_offenlegung_verlangt": {
-              "de": "Wollen wir wissen, an wen unsere Registerdaten offengelegt wurden?",
-              "en": "Do we want to know to whom our register data was disclosed?"
-            },
             "berichtigung_art16_begehrt": {
               "de": "Verlangen wir die Berichtigung unserer Daten nach Art. 16 DSGVO?",
               "en": "Do we demand rectification of our data under Art. 16 GDPR?"
@@ -2853,10 +2893,6 @@
             "gewaehrung_durch_abruf_registerdaten": {
               "de": "Sind die Registerdaten über das gemeinsame Ländersystem abrufbar?",
               "en": "Are the register data retrievable via the joint Länder system?"
-            },
-            "auskunft_ueber_offenlegung_verlangt": {
-              "de": "Wird von uns Auskunft über Offenlegungen an Dritte gefordert?",
-              "en": "Are we being asked to report disclosures to third parties?"
             },
             "berichtigung_art16_begehrt": {
               "de": "Wird Berichtigung nach Art. 16 DSGVO verlangt?",
@@ -3507,22 +3543,24 @@
             "var": "geschaeft_genuegt_81_abs_1_bis_3"
           },
           {
-            "var": "erfuellung_gesichert_erscheint"
-          },
-          {
             "any": [
               {
-                "not": {
-                  "var": "verbrauchsstiftung"
-                }
+                "var": "erfuellung_gesichert_erscheint"
               },
               {
-                "ge": [
+                "all": [
                   {
-                    "var": "satzungszeit_jahre"
+                    "var": "verbrauchsstiftung"
                   },
                   {
-                    "int": 10
+                    "ge": [
+                      {
+                        "var": "satzungszeit_jahre"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
                   }
                 ]
               }
@@ -3602,8 +3640,102 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Der Stifter ist zur Übertragung des gewidmeten Vermögens auf die Stiftung verpflichtet; durch Abtretung übertragbare Rechte gehen mit der Anerkennung auf die Stiftung über.",
-        "consequence_en": "The founder is obliged to transfer the dedicated assets to the foundation; rights transferable by assignment pass to the foundation upon recognition.",
+        "consequence_de": "Der Stifter ist verpflichtet, das gewidmete Vermögen auf die Stiftung zu übertragen (Satz 1).",
+        "consequence_en": "The founder is obliged to transfer the dedicated assets to the foundation (sentence 1).",
+        "verdict_polarity": "positive_consequence"
+      },
+      "elements": [
+        {
+          "id": "stiftung_anerkannt",
+          "kind": "BOOL",
+          "label_de": "Die Stiftung ist anerkannt",
+          "label_en": "The foundation has been recognised",
+          "xml_anchor": "Ist die Stiftung anerkannt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruchsgegner_ist_stifter",
+          "kind": "BOOL",
+          "label_de": "In Anspruch genommene Person ist der Stifter",
+          "label_en": "The person held liable is the founder",
+          "xml_anchor": "so ist der Stifter verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_gewidmet",
+          "kind": "BOOL",
+          "label_de": "Der Gegenstand gehört zum gewidmeten Vermögen",
+          "label_en": "The item belongs to the dedicated assets",
+          "xml_anchor": "das gewidmete Vermögen auf die Stiftung zu übertragen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "stiftung_anerkannt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruchsgegner_ist_stifter"
+          },
+          {
+            "var": "gegenstand_gewidmet"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "stiftung",
+          "role_de": "Stiftung (Vorstand)",
+          "role_en": "Foundation (board)",
+          "questions": {
+            "stiftung_anerkannt": {
+              "de": "Ist die Stiftung bereits anerkannt, sodass wir die Übertragung verlangen können?",
+              "en": "Is the foundation recognised, so that we can demand the transfer?"
+            },
+            "anspruchsgegner_ist_stifter": {
+              "de": "Ist die Person, von der wir die Übertragung verlangen, der Stifter?",
+              "en": "Is the person from whom we demand the transfer the founder?"
+            },
+            "gegenstand_gewidmet": {
+              "de": "Gehört der verlangte Gegenstand zu dem im Stiftungsgeschäft gewidmeten Vermögen?",
+              "en": "Does the item demanded belong to the assets dedicated in the foundation transaction?"
+            }
+          }
+        },
+        {
+          "party_id": "stifter",
+          "role_de": "Stifter",
+          "role_en": "Founder",
+          "questions": {
+            "stiftung_anerkannt": {
+              "de": "Ist die Anerkennung der Stiftung ausgesprochen worden?",
+              "en": "Has recognition of the foundation been granted?"
+            },
+            "anspruchsgegner_ist_stifter": {
+              "de": "Habe ich selbst die Stiftung errichtet?",
+              "en": "Did I myself establish the foundation?"
+            },
+            "gegenstand_gewidmet": {
+              "de": "Habe ich diesen Gegenstand im Stiftungsgeschäft der Stiftung zugesagt?",
+              "en": "Did I promise this item to the foundation in the foundation transaction?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s82a",
+      "enbez": "§ 82a",
+      "unit_slug": "s82a_rechtsuebergang_mit_anerkennung",
+      "citation": "BGB § 82a",
+      "byte_start": 106030,
+      "byte_end": 106361,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "consequence_de": "Rechte, zu deren Übertragung eine Abtretung genügt, gehen mit der Anerkennung auf die Stiftung über (Satz 2); die Übertragungspflicht nach Satz 1 ist eigene Einheit.",
+        "consequence_en": "Rights transferable by mere assignment pass to the foundation upon recognition (sentence 2); the transfer obligation under sentence 1 is a separate unit.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
