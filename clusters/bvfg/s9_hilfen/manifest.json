@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bvfg_s9_hilfen",
+  "law_slug": "bvfg",
+  "sinneinheit_slug": "s9_hilfen",
+  "statutory_citation": "BVFG § 9",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "a85b27087d32cd86f2551399430405dc1247cb2441c0d5c0eac1187d9652f238",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "bundesverwaltungsamt",
+      "path": "seats/bundesverwaltungsamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BVFG § 9 Abs. 3 Satz 1 Lump-sum integration aid",
+    "title_de": "BVFG § 9 Abs. 3 Satz 1 Pauschale Eingliederungshilfe",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s9-hilfen",
+    "inputs": [
+      {
+        "name": "origin_listed_states",
+        "unit_kind": "BOOL",
+        "label_en": "Late-repatriate from the former USSR, Estonia, Latvia or Lithuania (trigger)",
+        "label_de": "Spätaussiedler aus der ehemaligen UdSSR, Estland, Lettland oder Litauen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "birth_date_ymd",
+        "unit_kind": "ISO_DATE",
+        "min": 19000101,
+        "max": 20991231,
+        "label_en": "Date of birth as YYYYMMDD",
+        "label_de": "Geburtsdatum als JJJJMMTT",
+        "default": 19500615
+      },
+      {
+        "name": "application_filed",
+        "unit_kind": "BOOL",
+        "label_en": "Application for the lump-sum aid was filed (auf Antrag)",
+        "label_de": "Antrag auf pauschale Eingliederungshilfe wurde gestellt (auf Antrag)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BvfgS9.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "origin_listed_states",
+        "kind": "BOOL",
+        "label_de": "Spätaussiedler aus der ehemaligen UdSSR, Estland, Lettland oder Litauen (Auslöser)",
+        "label_en": "Late-repatriate from the former USSR, Estonia, Latvia or Lithuania (trigger)"
+      },
+      {
+        "id": "birth_date_ymd",
+        "kind": "ISO_DATE",
+        "min": 19000101,
+        "max": 20991231,
+        "label_de": "Geburtsdatum als JJJJMMTT (vor dem 1. April 1956)",
+        "label_en": "Date of birth as YYYYMMDD (before 1 April 1956)"
+      },
+      {
+        "id": "application_filed",
+        "kind": "BOOL",
+        "label_de": "Antrag auf pauschale Eingliederungshilfe (auf Antrag)",
+        "label_en": "Application for the lump-sum aid (on application)"
+      }
+    ],
+    "trigger": {
+      "var": "origin_listed_states"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "origin_listed_states"
+        },
+        {
+          "lt": [
+            {
+              "var": "birth_date_ymd"
+            },
+            {
+              "int": 19560401
+            }
+          ]
+        },
+        {
+          "var": "application_filed"
+        }
+      ]
+    }
+  }
+}
