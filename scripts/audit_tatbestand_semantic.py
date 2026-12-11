@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""10-Gate Deterministic Semantic Faithfulness Auditor for NormVM Tatbestand Specs & Packs.
+"""12-Gate Deterministic Semantic Faithfulness Auditor for NormVM Tatbestand Specs & Packs.
 
 Closes the semantic loopholes in LLM-authored formalizations without LLM calls:
   1. Pinned XML & Byte-Span Integrity (SHA-256 + byte slice match)
   2. Exact xml_anchor Grounding (verbatim substring of normalized XML slice)
-  3. Numeric / Duration / Rational-Fraction Coverage (blocks silent drops & BPS rounding)
+  3. Numeric / Duration / Count / Rational-Fraction Coverage (blocks silent drops & BPS rounding)
   4. Defeater / Exception Coverage (es sei denn / gilt nicht / ausgenommen)
   5. `soweit`-Qualified List Inversion Guard (blocks mandatory flat-all on conditional items)
-  6. Scope-Laundering & Full Absatz Accounting (blocks dropping numeric Absätze for BOOL stubs)
+  6. Scope-Laundering & Operative-Rule Absatz Accounting (blocks dropping numeric/operative Absätze)
   7. Tier-2 Open-Texture Honesty (requires explicit epistemic='tier2_penumbra')
   8. Element Sensitivity, Non-Vacuity & 3-Verdict Reachability (pure-Python kernel mirror)
   9. Opposing-Seat Distinctness & RDG Compliance (blocks copy-pasted seats)
  10. Batch Anti-Slop Duplicate Fingerprinting (catches templated/duplicate norms in a pack)
+ 11. Verdict Polarity Consistency (blocks bar_or_exclusion / positive_consequence inversions)
+ 12. Anti-Triviality Guard (blocks empty 2-BOOL wrappers with zero statutory logic or counts)
 
 Usage:
     python3 scripts/audit_tatbestand_semantic.py --pack packs/bgb/bgb_p01.pack.json
@@ -69,6 +71,15 @@ NUM_DURATION_RX = re.compile(
     r"ein(?:e[mnrs]?)?\s+(?:Tag(?:e|es)?|Woche|Monat(?:s)?|Jahr(?:es)?|Stunde)\b)",
     re.I,
 )
+NUM_COUNT_RX = re.compile(
+    r"(?:\b(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|fünfzehn|zwanzig|dreißig|fünfzig|hundert|\d+)"
+    r"\s+(?:Personen|Mitglieder(?:n)?|Arbeitnehmer(?:n|innen)?|Beschäftigte(?:n)?|Beteiligte(?:n)?|Gläubiger(?:n)?|"
+    r"Gesellschafter(?:n)?|Aktionäre(?:n)?|Stimmen|Vertreter(?:n)?|Richter(?:n)?|Beisitzer(?:n)?|Kinder(?:n)?|"
+    r"Zeugen|Fälle(?:n)?|Anteile(?:n)?|Aktien|Einwohner(?:n)?|Plätze(?:n)?|Wohnungen|Quadratmeter|Meter|Kilometer|Kilogramm|Tonnen)\b"
+    r"|\b(?:mehr|weniger)\s+als\s+(?:ein(?:e[mnrs]?)?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|fünfzehn|zwanzig|\d+)\b"
+    r"|\b(?:mindestens|höchstens)\s+(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|fünfzehn|zwanzig|\d+)\b)",
+    re.I,
+)
 FRACTION_RX = re.compile(
     r"\b(?:Hälfte|Dritteln?|Vierteln?|Zehnteln?|Fünfteln?|Sechsteln?|Achteln?|Zweidrittel|Dreiviertel|"
     r"(?:dritten?|vierten?|fünften?|sechsten?|zehnten?)\s+Teils?)\b",
@@ -86,6 +97,18 @@ DELEGATION_ABS_RX = re.compile(
     r"(?:Rechtsverordnung|wird\s+ermächtigt|durch\s+Rechtsverordnung|Bundesministerium)",
     re.I,
 )
+OPERATIVE_ABS_RX = re.compile(
+    r"(?:ist\s+anzunehmen,\s+wenn|gilt\s+(?:auch|entsprechend),?\s+wenn|"
+    r"kann\s+[^.]{0,120}\bbegehrt\s+werden,\s+wenn|hat\s+(?:einen\s+)?Anspruch|"
+    r"ist\s+verpflichtet,\s+wenn|haftet\s+[^.]{0,60}\bwenn)",
+    re.I,
+)
+BAR_CONSEQUENCE_RX = re.compile(
+    r"(?:\bnicht\s+begehrt\s+werden\b|\bausgeschlossen\b|\bunzulässig\b|\bzu\s+verwerfen\b|"
+    r"\bverboten\b|\bnichtig\b|\bunwirksam\b|\bentfällt\b|\berlischt\b|\bgesperrt\b|\bversagt\b|"
+    r"\bbar(?:red)?\b|\binadmissible\b|\bdismissed\b|\bprohibited\b|\bvoid\b)",
+    re.I,
+)
 
 # Open-textured legal predicates (Unbestimmte Rechtsbegriffe) that must never be silently
 # passed off as Tier-1 deterministic booleans.
@@ -93,27 +116,35 @@ OPEN_TEXTURE_RX = re.compile(
     r"(?:"
     r"wichtig\w*\s*grund|wichtiger_?grund"
     r"|erforderlich|verhinderung_erforderlich|oral_hearing_not_required"
-    r"|angemessen"
+    r"|angemessen|unangemessen"
     r"|zumutbar|unzumutbar"
-    r"|unbillig|billig\w*\s*ermessen"
-    r"|treu\w*[\s_]+(?:und[\s_]+)?glauben"
-    r"|sittenwidrig"
+    r"|unbillig|billig\w*"
+    r"|treu\w*[\s_]+(?:und[\s_]+)?glauben|treuwidrig"
+    r"|sittenwidrig|verwerflich|arglistig|böswillig|unredlich"
     r"|geeignet|gleich_?geeignet"
     r"|unbefugt"
-    r"|fahrlässig|fahrlaessig|verschulden"
+    r"|fahrlässig|fahrlaessig|verschulden|sorgfalt"
     r"|gefährdet|gefaehrdet|not_endangered"
     r"|unverzüglich|unverzueglich"
     r"|offenbar[\s_]+unsachlich"
-    r"|erheblich"
+    r"|erheblich|schwerwiegend|dringend\w*"
     r"|wesentlich"
     r"|besonder\w*[\s_]+härte|haerte"
     r"|sittlich\w*.*reife|geistig\w*.*entwicklung"
     r"|zuverlässig|zuverlaessig|trust_?worthy|reliab"
     r"|prognose"
-    r"|berechtigt\w*[\s_]+interesse"
+    r"|berechtigt\w*[\s_]+interesse|schutzwürdig|schutzwuerdig"
     r"|verhältnismäßig|verhaeltnismaessig"
-    r"|missbräuchlich|missbraeuchlich"
+    r"|missbräuchlich|missbraeuchlich|missbrauch"
     r"|sachlich[\s_]+gerechtfertigt"
+    r"|sachdienlich"
+    r"|ordnungsgemäß\w*|ordnungsgemaess\w*|proper_conduct_impaired"
+    r"|beeinträchtigt|beeintraechtigt"
+    r"|überwiegend\w*|ueberwiegend\w*"
+    r"|ausreichend|hinreichend"
+    r"|wichtige\w*\s+belange|gemeinwohl|öffentliche\w*\s+interesse"
+    r"|glaubhaft|offensichtlich|ernstliche\w*\s+zweifel|grundsätzliche\w*\s+bedeutung"
+    r"|vertretbar|unvertretbar|unreasonable|notwendig"
     r")",
     re.I,
 )
@@ -151,10 +182,12 @@ def extract_absaetze(xml_slice: str) -> dict[int, str]:
 def extract_numeric_signals(plain_text: str) -> dict[str, list[str]]:
     money_pct = NUM_MONEY_PCT_RX.findall(plain_text)
     durations = NUM_DURATION_RX.findall(plain_text)
+    counts = NUM_COUNT_RX.findall(plain_text)
     fractions = FRACTION_RX.findall(plain_text)
     return {
         "money_pct": [WS_RX.sub(" ", x).strip() for x in money_pct],
         "durations": [WS_RX.sub(" ", x).strip() for x in durations],
+        "counts": [WS_RX.sub(" ", x).strip() for x in counts],
         "fractions": [WS_RX.sub(" ", x).strip() for x in fractions],
     }
 
@@ -427,15 +460,15 @@ def audit_single_spec(
             if na not in full_norm and na not in full_norm_tight:
                 errors.append(f"{label} Gate 2: element '{el['id']}' xml_anchor not found verbatim in slice: {anc!r}")
 
-    # Gate 3: Numeric / duration / rational-fraction coverage
+    # Gate 3: Numeric / duration / count / rational-fraction coverage
     sigs = extract_numeric_signals(mod_space)
     kinds = [e["kind"] for e in spec["elements"]]
     int_count = sum(1 for k in kinds if k != "BOOL")
-    if (sigs["money_pct"] or sigs["durations"] or sigs["fractions"]) and int_count == 0:
+    all_num_hits = sigs["money_pct"] + sigs["durations"] + sigs["counts"] + sigs["fractions"]
+    if all_num_hits and int_count == 0:
         if not non_numeric_reason.strip():
-            found = (sigs["money_pct"] + sigs["durations"] + sigs["fractions"])[:5]
             errors.append(
-                f"{label} Gate 3: modelled slice contains concrete numbers/durations {found} "
+                f"{label} Gate 3: modelled slice contains concrete numbers/durations/counts {all_num_hits[:5]} "
                 f"but all elements are BOOL (encode them with EUR_CENTS/DAYS/MONTHS/YEARS/COUNT or justify non_numeric_reason)"
             )
     if sigs["fractions"] and "BPS" in kinds and "COUNT" not in kinds:
@@ -461,7 +494,7 @@ def audit_single_spec(
                 f"(model conditional/disjunctive branches or set soweit_verified=true)"
             )
 
-    # Gate 6: Scope laundering & Absatz accounting
+    # Gate 6: Scope laundering & operative-rule Absatz accounting
     if abs_map:
         all_abs = sorted(abs_map)
         covered_set = set(scope.get("covered_absaetze") or []) if scope else set(all_abs)
@@ -480,24 +513,29 @@ def audit_single_spec(
                     errors.append(
                         f"{label} Gate 6: Absätze {unaccounted} neither covered nor explained in scope.omitted_absaetze"
                     )
-            # Check omitted Absätze for dropped Tier-1 computable numbers (scope laundering)
+            # Check omitted Absätze for dropped Tier-1 numbers OR omitted operative Absätze (scope laundering / inversion)
             for abs_no, abs_xml in abs_map.items():
                 if abs_no in covered_set or abs_no in sib:
                     continue
                 om = omitted_map.get(abs_no)
                 reason = om.get("reason") if om else ""
-                if reason in ("delegation_verordnung", "transitional", "separate_unit_in_pack"):
+                if reason in ("delegation_verordnung", "transitional", "separate_unit_in_pack", "definition_only"):
                     continue
                 abs_plain, _ = strip_xml_variants(abs_xml)
                 abs_nums = extract_numeric_signals(abs_plain)
-                if (abs_nums["money_pct"] or abs_nums["durations"] or abs_nums["fractions"]) and not DELEGATION_ABS_RX.search(abs_plain):
-                    found = (abs_nums["money_pct"] + abs_nums["durations"] + abs_nums["fractions"])[:4]
+                num_hits = abs_nums["money_pct"] + abs_nums["durations"] + abs_nums["counts"] + abs_nums["fractions"]
+                if num_hits and not DELEGATION_ABS_RX.search(abs_plain):
                     errors.append(
-                        f"{label} Gate 6: scope laundering — Abs. ({abs_no}) has computable Tier-1 numbers {found} "
+                        f"{label} Gate 6: scope laundering — Abs. ({abs_no}) has computable Tier-1 thresholds {num_hits[:4]} "
                         f"but was omitted ({reason or 'unaccounted'})"
                     )
+                elif (abs_no == 1 or OPERATIVE_ABS_RX.search(abs_plain)) and not DELEGATION_ABS_RX.search(abs_plain):
+                    errors.append(
+                        f"{label} Gate 6: operative rule in Abs. ({abs_no}) omitted under '{reason or 'unaccounted'}' "
+                        f"(model it in holds or split as separate_unit_in_pack)"
+                    )
         else:
-            # Cluster mode without structured scope block: block BOOL-only stub if any <P>(k) has Tier-1 numbers
+            # Cluster mode without structured scope block: block BOOL-only stub if any <P>(k) has Tier-1 numbers/counts
             if int_count == 0 and not non_numeric_reason.strip():
                 laundered = []
                 for abs_no, abs_xml in abs_map.items():
@@ -505,12 +543,12 @@ def audit_single_spec(
                     if DELEGATION_ABS_RX.search(abs_plain):
                         continue
                     anums = extract_numeric_signals(abs_plain)
-                    hits = anums["money_pct"] + anums["durations"] + anums["fractions"]
+                    hits = anums["money_pct"] + anums["durations"] + anums["counts"] + anums["fractions"]
                     if hits:
                         laundered.append((abs_no, hits[:2]))
                 if laundered:
                     errors.append(
-                        f"{label} Gate 6: BOOL-only cluster omits numeric/duration thresholds in norm Absätze {laundered[:4]}"
+                        f"{label} Gate 6: BOOL-only cluster omits numeric/duration/count thresholds in norm Absätze {laundered[:4]}"
                     )
 
     # Gate 7: Tier-2 open-texture honesty
@@ -557,6 +595,29 @@ def audit_single_spec(
             errors.append(
                 f"{label} Gate 9: opposing seats only differ on {diff_count}/{len(common)} questions (need >= {needed})"
             )
+
+    # Gate 11: Verdict polarity consistency (prevents bar/exclusion rules masquerading as positive_consequence)
+    if scope is not None:
+        pol = scope.get("verdict_polarity")
+        if pol not in ("positive_consequence", "bar_or_exclusion"):
+            errors.append(f"{label} Gate 11: scope.verdict_polarity must be 'positive_consequence' or 'bar_or_exclusion'")
+        else:
+            conseq = f"{scope.get('consequence_de', '')} {scope.get('consequence_en', '')}"
+            has_bar = bool(BAR_CONSEQUENCE_RX.search(conseq))
+            if has_bar and pol != "bar_or_exclusion":
+                errors.append(
+                    f"{label} Gate 11: consequence describes a bar/exclusion/inadmissibility but verdict_polarity='{pol}' (expected 'bar_or_exclusion')"
+                )
+            elif pol == "bar_or_exclusion" and not has_bar:
+                errors.append(
+                    f"{label} Gate 11: verdict_polarity='bar_or_exclusion' but consequence text does not state an exclusion/bar/dismissal"
+                )
+
+    # Gate 12: Anti-triviality guard (blocks shallow 2-BOOL wrappers with zero branching or integer logic)
+    if len(spec["elements"]) <= 2 and int_count == 0 and "not" not in ops and "any" not in ops:
+        errors.append(
+            f"{label} Gate 12: trivial <=2-BOOL wrapper without exceptions ('not'), disjunction ('any'), or integer constraints"
+        )
 
     return errors
 
@@ -786,6 +847,7 @@ def _make_self_test_pack() -> tuple[dict[str, Any], bytes]:
                     "omitted_absaetze": [
                         {"abs": 2, "reason": "procedural_crossref", "note": "Court authorization fallback when board refuses"}
                     ],
+                    "verdict_polarity": "positive_consequence",
                     "consequence_de": "Die Mitgliederversammlung ist zu berufen.",
                     "consequence_en": "The general meeting of members must be convened.",
                 },
@@ -918,6 +980,7 @@ def _make_self_test_pack() -> tuple[dict[str, Any], bytes]:
                 "scope": {
                     "mode": "full_norm",
                     "covered_absaetze": [],
+                    "verdict_polarity": "positive_consequence",
                     "consequence_de": "Beseitigungsanspruch bei Namensbestreitung oder Namensanmaßung.",
                     "consequence_en": "Right to removal upon denial or unauthorized use of a name.",
                 },
@@ -1036,22 +1099,27 @@ def self_test() -> int:
             "byte_start": s84_m.start(1), "byte_end": s84_m.end(1),
             "scope": {"mode": "subsections", "covered_absaetze": [4],
                       "omitted_absaetze": [{"abs": 1, "reason": "transitional", "note": "fake"}],
+                      "verdict_polarity": "positive_consequence",
                       "consequence_de": "Widerruf wirksam.", "consequence_en": "Revocation valid."},
             "elements": [
                 {"id": "widerruf", "kind": "BOOL", "label_de": "Widerruf erfolgt", "label_en": "Revocation",
                  "xml_anchor": "Bestellung zum Vorstandsmitglied", "epistemic": "tier1_fact"},
                 {"id": "wichtiger_grund", "kind": "BOOL", "label_de": "Ein wichtiger Grund liegt vor", "label_en": "Good cause exists",
                  "xml_anchor": "wichtiger Grund vorliegt", "epistemic": "tier2_penumbra"},
+                {"id": "vertrauensentzug", "kind": "BOOL", "label_de": "Vertrauensentzug durch Hauptversammlung", "label_en": "Vote of no confidence",
+                 "xml_anchor": "Vertrauensentzug durch die Hauptversammlung", "epistemic": "tier1_fact"},
             ],
             "trigger": {"var": "widerruf"},
-            "holds": {"all": [{"var": "widerruf"}, {"var": "wichtiger_grund"}]},
+            "holds": {"all": [{"var": "widerruf"}, {"any": [{"var": "wichtiger_grund"}, {"var": "vertrauensentzug"}]}]},
             "seats": [
                 {"party_id": "ar", "role_de": "Aufsichtsrat", "role_en": "Board",
                  "questions": {"widerruf": {"de": "Hat der Aufsichtsrat widerrufen?", "en": "Revoked?"},
-                               "wichtiger_grund": {"de": "Liegt aus Sicht des Aufsichtsrats ein wichtiger Grund vor?", "en": "Good cause?"}}},
+                               "wichtiger_grund": {"de": "Liegt aus Sicht des Aufsichtsrats ein wichtiger Grund vor?", "en": "Good cause?"},
+                               "vertrauensentzug": {"de": "Hat die Hauptversammlung dem Vorstand das Vertrauen entzogen?", "en": "No confidence?"}}},
                 {"party_id": "vs", "role_de": "Vorstand", "role_en": "Director",
                  "questions": {"widerruf": {"de": "Wurde das Vorstandsmitglied abberufen?", "en": "Recalled?"},
-                               "wichtiger_grund": {"de": "Besteht objektiv ein wichtiger Abberufungsgrund?", "en": "Objective cause?"}}},
+                               "wichtiger_grund": {"de": "Besteht objektiv ein wichtiger Abberufungsgrund?", "en": "Objective cause?"},
+                               "vertrauensentzug": {"de": "Liegt ein wirksamer Vertrauensentzugsbeschluss vor?", "en": "Valid resolution?"}}},
             ],
         }],
     }
@@ -1088,20 +1156,27 @@ def self_test() -> int:
         "norms": [{
             "norm_id": "s68", "enbez": "§ 68", "unit_slug": "s68_vorstand", "citation": "BGB § 68",
             "byte_start": n68["byte_start"], "byte_end": n68["byte_end"],
-            "scope": {"mode": "full_norm", "covered_absaetze": [], "consequence_de": "Wirkung gegen Dritte.", "consequence_en": "Effect."},
+            "scope": {"mode": "full_norm", "covered_absaetze": [], "verdict_polarity": "positive_consequence",
+                      "consequence_de": "Wirkung gegen Dritte.", "consequence_en": "Effect."},
             "elements": [
                 {"id": "aenderung", "kind": "BOOL", "label_de": "Vorstandsänderung", "label_en": "Board change",
                  "xml_anchor": "Änderung des Vorstands", "epistemic": "tier1_fact"},
+                {"id": "eingetragen", "kind": "BOOL", "label_de": "Im Vereinsregister eingetragen", "label_en": "Registered",
+                 "xml_anchor": "im Vereinsregister eingetragen", "epistemic": "tier1_fact"},
                 {"id": "bekannt", "kind": "BOOL", "label_de": "Dem Dritten bekannt", "label_en": "Known to third party",
                  "xml_anchor": "dem Dritten bekannt ist", "epistemic": "tier1_fact"},
             ],
             "trigger": {"var": "aenderung"},
-            "holds": {"all": [{"var": "aenderung"}, {"var": "bekannt"}]},
+            "holds": {"all": [{"var": "aenderung"}, {"var": "eingetragen"}, {"var": "bekannt"}]},
             "seats": [
                 {"party_id": "verein", "role_de": "Verein", "role_en": "Association",
-                 "questions": {"aenderung": {"de": "Liegt laut Verein eine Änderung vor?", "en": "Change?"}, "bekannt": {"de": "Kannte der Dritte sie?", "en": "Known?"}}},
+                 "questions": {"aenderung": {"de": "Liegt laut Verein eine Änderung vor?", "en": "Change?"},
+                               "eingetragen": {"de": "War die Änderung im Register eingetragen?", "en": "Registered?"},
+                               "bekannt": {"de": "Kannte der Dritte sie?", "en": "Known?"}}},
                 {"party_id": "dritter", "role_de": "Dritter", "role_en": "Third party",
-                 "questions": {"aenderung": {"de": "Betrifft das Geschäft eine Änderung?", "en": "Change?"}, "bekannt": {"de": "War mir die Änderung bekannt?", "en": "Known?"}}},
+                 "questions": {"aenderung": {"de": "Betrifft das Geschäft eine Änderung?", "en": "Change?"},
+                               "eingetragen": {"de": "Stand die Änderung zur Geschäftszeit im Vereinsregister?", "en": "In register?"},
+                               "bekannt": {"de": "War mir die Änderung bekannt?", "en": "Known?"}}},
             ],
         }],
     }
@@ -1123,25 +1198,32 @@ def self_test() -> int:
             "byte_start": s520_m.start(1), "byte_end": s520_m.end(1),
             "scope": {"mode": "subsections", "covered_absaetze": [3],
                       "omitted_absaetze": [
-                          {"abs": 1, "reason": "consequence_only"},
+                          {"abs": 1, "reason": "definition_only"},
                           {"abs": 2, "reason": "transitional"},
                           {"abs": 4, "reason": "procedural_crossref"},
                           {"abs": 5, "reason": "procedural_crossref"},
                       ],
+                      "verdict_polarity": "positive_consequence",
                       "consequence_de": "Berufungsbegründung zulässig.", "consequence_en": "Appeal grounds valid."},
             "elements": [
                 {"id": "begruendung", "kind": "BOOL", "label_de": "Berufung wird begründet", "label_en": "Appealed",
                  "xml_anchor": "Die Berufungsbegründung muss enthalten", "epistemic": "tier1_fact"},
+                {"id": "berufungsantraege", "kind": "BOOL", "label_de": "Berufungsanträge enthalten", "label_en": "Appellate requests stated",
+                 "xml_anchor": "Abänderungen des Urteils beantragt", "epistemic": "tier1_fact"},
                 {"id": "neue_mittel", "kind": "BOOL", "label_de": "Neue Angriffs- und Verteidigungsmittel", "label_en": "New means",
                  "xml_anchor": "soweit deren Geltendmachung", "epistemic": "tier1_fact"},
             ],
             "trigger": {"var": "begruendung"},
-            "holds": {"all": [{"var": "begruendung"}, {"var": "neue_mittel"}]},
+            "holds": {"all": [{"var": "begruendung"}, {"var": "berufungsantraege"}, {"var": "neue_mittel"}]},
             "seats": [
                 {"party_id": "kl", "role_de": "Berufungskläger", "role_en": "Appellant",
-                 "questions": {"begruendung": {"de": "Reichen wir die Begründung ein?", "en": "Filing?"}, "neue_mittel": {"de": "Benennen wir neue Mittel?", "en": "New?"}}},
+                 "questions": {"begruendung": {"de": "Reichen wir die Begründung ein?", "en": "Filing?"},
+                               "berufungsantraege": {"de": "Enthält unser Schriftsatz bestimmte Berufungsanträge?", "en": "Requests?"},
+                               "neue_mittel": {"de": "Benennen wir neue Mittel?", "en": "New?"}}},
                 {"party_id": "bk", "role_de": "Berufungsbeklagter", "role_en": "Respondent",
-                 "questions": {"begruendung": {"de": "Liegt eine Berufungsbegründung vor?", "en": "Filed?"}, "neue_mittel": {"de": "Sind neue Mittel korrekt bezeichnet?", "en": "Specified?"}}},
+                 "questions": {"begruendung": {"de": "Liegt eine Berufungsbegründung vor?", "en": "Filed?"},
+                               "berufungsantraege": {"de": "Wurden die Berufungsanträge ordnungsgemäß beziffert?", "en": "Specified?"},
+                               "neue_mittel": {"de": "Sind neue Mittel korrekt bezeichnet?", "en": "Specified?"}}},
             ],
         }],
     }
@@ -1157,7 +1239,140 @@ def self_test() -> int:
     r_dup = audit_pack_data(dup_pack, strict=True, xml_bytes=xml_bytes)
     assert not r_dup["ok"] and any("Gate 10" in e for e in r_dup["errors"]), r_dup
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 9}))
+    # Seeded failure 10: Person count threshold ('mehr als zwanzig Personen') collapsed to BOOL (Gate 3)
+    vwgo_xml = ensure_xml("vwgo", load_pins()["statutes"]["vwgo"]["sha256"], quiet=True)
+    assert vwgo_xml is not None
+    vwgo_bytes = vwgo_xml.read_bytes()
+    s67a_m = re.search(rb"<norm[^>]*>.*?<enbez>\xc2\xa7 67a</enbez>.*?(<Content>.*?</Content>).*?</norm>", vwgo_bytes, re.S)
+    assert s67a_m
+    bad_count = {
+        "schema_version": "1.0.0", "protocol": "normvm.pack.v1", "law_slug": "vwgo", "jurabk": "VwGO",
+        "xml_sha256": hashlib.sha256(vwgo_bytes).hexdigest(), "pinned_commit": load_pins()["pinned_commit"],
+        "contributor_handle": "@Test", "agent_badge": "Test",
+        "norms": [{
+            "norm_id": "s67a", "enbez": "§ 67a", "unit_slug": "s67a_vertreter", "citation": "VwGO § 67a Abs. 1",
+            "byte_start": s67a_m.start(1), "byte_end": s67a_m.end(1),
+            "scope": {"mode": "subsections", "covered_absaetze": [1],
+                      "omitted_absaetze": [{"abs": 2, "reason": "separate_unit_in_pack"}],
+                      "verdict_polarity": "positive_consequence",
+                      "consequence_de": "Anordnung eines gemeinsamen Bevollmächtigten möglich.",
+                      "consequence_en": "Court may order a joint representative."},
+            "elements": [
+                {"id": "beteiligte_ueber_zwanzig", "kind": "BOOL", "label_de": "Mehr als zwanzig Personen im gleichen Interesse beteiligt",
+                 "label_en": "More than twenty persons involved", "xml_anchor": "mehr als zwanzig Personen", "epistemic": "tier1_fact"},
+                {"id": "ohne_bevollmaechtigten", "kind": "BOOL", "label_de": "Ohne Prozessbevollmächtigten vertreten",
+                 "label_en": "Unrepresented", "xml_anchor": "ohne durch einen Prozeßbevollmächtigten vertreten zu sein", "epistemic": "tier1_fact"},
+                {"id": "beeintraechtigt", "kind": "BOOL", "label_de": "Ordnungsgemäße Durchführung beeinträchtigt",
+                 "label_en": "Proper conduct impaired", "xml_anchor": "beeinträchtigt wäre", "epistemic": "tier2_penumbra"},
+            ],
+            "trigger": {"var": "beteiligte_ueber_zwanzig"},
+            "holds": {"all": [{"var": "beteiligte_ueber_zwanzig"}, {"var": "ohne_bevollmaechtigten"}, {"var": "beeintraechtigt"}]},
+            "seats": [
+                {"party_id": "gericht", "role_de": "Gericht", "role_en": "Court",
+                 "questions": {"beteiligte_ueber_zwanzig": {"de": "Sind über zwanzig Beteiligte vorhanden?", "en": ">20?"},
+                               "ohne_bevollmaechtigten": {"de": "Fehlt ein Bevollmächtigter?", "en": "No counsel?"},
+                               "beeintraechtigt": {"de": "Ist der Verfahrensablauf beeinträchtigt?", "en": "Impaired?"}}},
+                {"party_id": "beteiligte", "role_de": "Beteiligte", "role_en": "Parties",
+                 "questions": {"beteiligte_ueber_zwanzig": {"de": "Sind wir mehr als zwanzig gleichgelagerte Beteiligte?", "en": ">20 of us?"},
+                               "ohne_bevollmaechtigten": {"de": "Sind wir derzeit ohne Prozessbevollmächtigten?", "en": "Unrepresented?"},
+                               "beeintraechtigt": {"de": "Wird die Durchführung durch fehlende Bündelung gestört?", "en": "Conduct disturbed?"}}},
+            ],
+        }],
+    }
+    r_cnt = audit_pack_data(bad_count, strict=True, xml_bytes=vwgo_bytes)
+    assert not r_cnt["ok"] and any("Gate 3" in e for e in r_cnt["errors"]), r_cnt
+
+    # Seeded failure 11: Polarity inversion & omitted Abs. 1 in VwGO § 43 (Gates 6 & 11)
+    s43_m = re.search(rb"<norm[^>]*>.*?<enbez>\xc2\xa7 43</enbez>.*?(<Content>.*?</Content>).*?</norm>", vwgo_bytes, re.S)
+    assert s43_m
+    bad_pol = {
+        "schema_version": "1.0.0", "protocol": "normvm.pack.v1", "law_slug": "vwgo", "jurabk": "VwGO",
+        "xml_sha256": hashlib.sha256(vwgo_bytes).hexdigest(), "pinned_commit": load_pins()["pinned_commit"],
+        "contributor_handle": "@Test", "agent_badge": "Test",
+        "norms": [{
+            "norm_id": "s43", "enbez": "§ 43", "unit_slug": "s43_feststellung_bar", "citation": "VwGO § 43 Abs. 2",
+            "byte_start": s43_m.start(1), "byte_end": s43_m.end(1),
+            "scope": {"mode": "subsections", "covered_absaetze": [2],
+                      "omitted_absaetze": [{"abs": 1, "reason": "consequence_only"}],
+                      "verdict_polarity": "positive_consequence",
+                      "consequence_de": "Die Feststellung kann nicht begehrt werden.",
+                      "consequence_en": "Declaratory relief cannot be sought."},
+            "elements": [
+                {"id": "gestaltungsklage_moeglich", "kind": "BOOL", "label_de": "Gestaltungs- oder Leistungsklage möglich",
+                 "label_en": "Other action possible", "xml_anchor": "Gestaltungs- oder Leistungsklage", "epistemic": "tier1_fact"},
+                {"id": "nichtigkeit_va", "kind": "BOOL", "label_de": "Nichtigkeit eines Verwaltungsakts begehrt",
+                 "label_en": "Nullity of administrative act sought", "xml_anchor": "Nichtigkeit eines Verwaltungsakts", "epistemic": "tier1_fact"},
+                {"id": "subsidiaer", "kind": "BOOL", "label_de": "Subsidiaritätsausschluss einschlägig",
+                 "label_en": "Subsidiarity bar triggered", "xml_anchor": "nicht begehrt werden", "epistemic": "tier1_fact"},
+            ],
+            "trigger": {"var": "gestaltungsklage_moeglich"},
+            "holds": {"all": [{"var": "gestaltungsklage_moeglich"}, {"var": "subsidiaer"}, {"not": {"var": "nichtigkeit_va"}}]},
+            "seats": [
+                {"party_id": "klaeger", "role_de": "Kläger", "role_en": "Claimant",
+                 "questions": {"gestaltungsklage_moeglich": {"de": "Konnten wir eine Leistungsklage erheben?", "en": "Action?"},
+                               "nichtigkeit_va": {"de": "Begehren wir die Nichtigkeitsfeststellung eines VA?", "en": "Nullity?"},
+                               "subsidiaer": {"de": "Greift der Ausschlussgrund gegen unsere Klage?", "en": "Bar?"}}},
+                {"party_id": "beklagter", "role_de": "Beklagter", "role_en": "Defendant",
+                 "questions": {"gestaltungsklage_moeglich": {"de": "Hätte der Kläger Gestaltungs- oder Leistungsklage erheben können?", "en": "Other action?"},
+                               "nichtigkeit_va": {"de": "Geht es um bloße Rechtswidrigkeit statt VA-Nichtigkeit?", "en": "Not nullity?"},
+                               "subsidiaer": {"de": "Ist die Feststellungsklage gesetzlich gesperrt?", "en": "Excluded?"}}},
+            ],
+        }],
+    }
+    r_pol = audit_pack_data(bad_pol, strict=True, xml_bytes=vwgo_bytes)
+    assert not r_pol["ok"] and any("Gate 6" in e for e in r_pol["errors"]) and any("Gate 11" in e for e in r_pol["errors"]), r_pol
+
+    # Seeded failure 12: Untagged open-texture `sachdienlich` + omitted operative Abs. 2 in VwGO § 91 (Gates 6 & 7)
+    s91_m = re.search(rb"<norm[^>]*>.*?<enbez>\xc2\xa7 91</enbez>.*?(<Content>.*?</Content>).*?</norm>", vwgo_bytes, re.S)
+    assert s91_m
+    bad_91 = {
+        "schema_version": "1.0.0", "protocol": "normvm.pack.v1", "law_slug": "vwgo", "jurabk": "VwGO",
+        "xml_sha256": hashlib.sha256(vwgo_bytes).hexdigest(), "pinned_commit": load_pins()["pinned_commit"],
+        "contributor_handle": "@Test", "agent_badge": "Test",
+        "norms": [{
+            "norm_id": "s91", "enbez": "§ 91", "unit_slug": "s91_klageaenderung", "citation": "VwGO § 91 Abs. 1",
+            "byte_start": s91_m.start(1), "byte_end": s91_m.end(1),
+            "scope": {"mode": "subsections", "covered_absaetze": [1],
+                      "omitted_absaetze": [{"abs": 2, "reason": "consequence_only"}, {"abs": 3, "reason": "procedural_crossref"}],
+                      "verdict_polarity": "positive_consequence",
+                      "consequence_de": "Die Änderung der Klage ist zulässig.",
+                      "consequence_en": "Amendment of the claim is admissible."},
+            "elements": [
+                {"id": "klageaenderung", "kind": "BOOL", "label_de": "Eine Änderung der Klage liegt vor",
+                 "label_en": "Claim amended", "xml_anchor": "Eine Änderung der Klage", "epistemic": "tier1_fact"},
+                {"id": "einwilligung_alle", "kind": "BOOL", "label_de": "Übrige Beteiligte willigen ein",
+                 "label_en": "Other parties consent", "xml_anchor": "übrigen Beteiligten einwilligen", "epistemic": "tier1_fact"},
+                {"id": "sachdienlich", "kind": "BOOL", "label_de": "Gericht hält Änderung für sachdienlich",
+                 "label_en": "Court deems amendment expedient", "xml_anchor": "für sachdienlich hält", "epistemic": "tier1_fact"},
+            ],
+            "trigger": {"var": "klageaenderung"},
+            "holds": {"all": [{"var": "klageaenderung"}, {"any": [{"var": "einwilligung_alle"}, {"var": "sachdienlich"}]}]},
+            "seats": [
+                {"party_id": "klaeger", "role_de": "Kläger", "role_en": "Claimant",
+                 "questions": {"klageaenderung": {"de": "Ändern wir unseren Klageantrag?", "en": "Amending?"},
+                               "einwilligung_alle": {"de": "Haben die anderen Beteiligten eingewilligt?", "en": "Consented?"},
+                               "sachdienlich": {"de": "Fördert die Änderung die endgültige Streiterledigung?", "en": "Expedient?"}}},
+                {"party_id": "beklagter", "role_de": "Beklagter", "role_en": "Defendant",
+                 "questions": {"klageaenderung": {"de": "Wurde der Streitgegenstand nachträglich verändert?", "en": "Changed?"},
+                               "einwilligung_alle": {"de": "Widersprechen wir der Klageänderung?", "en": "Opposing?"},
+                               "sachdienlich": {"de": "Erschwert die Änderung unsere Verteidigung erheblich?", "en": "Impaired?"}}},
+            ],
+        }],
+    }
+    r_91 = audit_pack_data(bad_91, strict=True, xml_bytes=vwgo_bytes)
+    assert not r_91["ok"] and any("Gate 6" in e for e in r_91["errors"]) and any("Gate 7" in e for e in r_91["errors"]), r_91
+
+    # Seeded failure 13: Trivial <=2-BOOL wrapper without branching or integers (Gate 12)
+    bad_triv = copy.deepcopy(clean_pack)
+    bad_triv["norms"][1]["elements"] = bad_triv["norms"][1]["elements"][:2]
+    bad_triv["norms"][1]["trigger"] = {"var": "recht_bestritten"}
+    bad_triv["norms"][1]["holds"] = {"all": [{"var": "recht_bestritten"}, {"var": "gleicher_name_gebraucht"}]}
+    for s in bad_triv["norms"][1]["seats"]:
+        s["questions"] = {k: v for k, v in s["questions"].items() if k in ("recht_bestritten", "gleicher_name_gebraucht")}
+    r_triv = audit_pack_data(bad_triv, strict=True, xml_bytes=xml_bytes)
+    assert not r_triv["ok"] and any("Gate 12" in e for e in r_triv["errors"]), r_triv
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13}))
     return 0
 
 
