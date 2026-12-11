@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwvfg_s80_erstattung_kosten_vorverfahren",
+  "law_slug": "vwvfg",
+  "sinneinheit_slug": "s80_erstattung_kosten_vorverfahren",
+  "statutory_citation": "VwVfG § 80 Abs. 1 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "312cfa3f96f6be9af207a875bc0495140f696fadb0615e5076beef5ae5617a9e",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "widerspruchsfuehrer",
+      "path": "seats/widerspruchsfuehrer.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwVfG § 80 Abs. 1 Satz 1 Cost reimbursement after successful objection",
+    "title_de": "VwVfG § 80 Abs. 1 Satz 1 Kostenerstattung bei erfolgreichem Widerspruch",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s80-erstattung-kosten-vorverfahren",
+    "inputs": [
+      {
+        "name": "widerspruch_erfolgreich",
+        "unit_kind": "BOOL",
+        "label_en": "The objection is successful (trigger)",
+        "label_de": "Der Widerspruch ist erfolgreich (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "aufwendungen_notwendig",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses were necessary for appropriate legal pursuit or defence",
+        "label_de": "Die Aufwendungen waren zur zweckentsprechenden Rechtsverfolgung oder Rechtsverteidigung notwendig",
+        "default": true
+      },
+      {
+        "name": "durch_verschulden_entstanden",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses arose through the fault of a reimbursement claimant (or their representative)",
+        "label_de": "Die Aufwendungen sind durch das Verschulden eines Erstattungsberechtigten (oder seines Vertreters) entstanden",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwvfgS80.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "widerspruch_erfolgreich",
+        "kind": "BOOL",
+        "label_de": "Der Widerspruch ist erfolgreich (Auslöser)",
+        "label_en": "The objection is successful (trigger)"
+      },
+      {
+        "id": "aufwendungen_notwendig",
+        "kind": "BOOL",
+        "label_de": "Die Aufwendungen waren zur zweckentsprechenden Rechtsverfolgung oder Rechtsverteidigung notwendig",
+        "label_en": "The expenses were necessary for appropriate legal pursuit or defence"
+      },
+      {
+        "id": "durch_verschulden_entstanden",
+        "kind": "BOOL",
+        "label_de": "Die Aufwendungen sind durch das Verschulden eines Erstattungsberechtigten (oder seines Vertreters) entstanden",
+        "label_en": "The expenses arose through the fault of a reimbursement claimant (or their representative)"
+      }
+    ],
+    "trigger": {
+      "var": "widerspruch_erfolgreich"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "widerspruch_erfolgreich"
+        },
+        {
+          "var": "aufwendungen_notwendig"
+        },
+        {
+          "not": {
+            "var": "durch_verschulden_entstanden"
+          }
+        }
+      ]
+    }
+  }
+}
