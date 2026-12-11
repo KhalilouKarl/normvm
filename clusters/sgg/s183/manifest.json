@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "sgg_s183",
+  "law_slug": "sgg",
+  "sinneinheit_slug": "s183",
+  "statutory_citation": "SGG § 183 Satz 1 und 3 bis 4 (Kostenfreiheit)",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "f02eacbe11a6ac4ae4b8b1f1546296a874552426091276c8187677a4462f39a0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagte",
+      "path": "seats/beklagte.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "SGG § 183 Cost-free proceedings",
+    "title_de": "SGG § 183 Kostenfreiheit",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s183",
+    "inputs": [
+      {
+        "name": "sgg_proceeding",
+        "unit_kind": "BOOL",
+        "label_en": "Proceeding before the courts of social jurisdiction (E1)",
+        "label_de": "Verfahren vor den Gerichten der Sozialgerichtsbarkeit (E1)",
+        "default": true
+      },
+      {
+        "name": "listed_person",
+        "unit_kind": "BOOL",
+        "label_en": "Person named in sentence 1 (E2)",
+        "label_de": "Person nach Satz 1 (E2)",
+        "default": true
+      },
+      {
+        "name": "equated_person",
+        "unit_kind": "BOOL",
+        "label_en": "Person equated under sentences 3 or 4 (E3)",
+        "label_de": "Person nach Satz 3 oder Satz 4 gleichgestellt (E3)",
+        "default": false
+      },
+      {
+        "name": "party_capacity",
+        "unit_kind": "BOOL",
+        "label_en": "Involved as claimant or defendant in that capacity (E4)",
+        "label_de": "Beteiligt als Kläger oder Beklagte in dieser Eigenschaft (E4)",
+        "default": true
+      },
+      {
+        "name": "overlong_proceeding",
+        "unit_kind": "BOOL",
+        "label_en": "Proceeding concerning an overlong court proceeding (§ 202 Satz 2) (E5)",
+        "label_de": "Verfahren wegen eines überlangen Gerichtsverfahrens (§ 202 Satz 2) (E5)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.SggS183.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "sgg_proceeding",
+        "kind": "BOOL",
+        "label_de": "Verfahren vor den Gerichten der Sozialgerichtsbarkeit (E1)",
+        "label_en": "Proceeding before the courts of social jurisdiction (E1)"
+      },
+      {
+        "id": "listed_person",
+        "kind": "BOOL",
+        "label_de": "Person nach Satz 1 (E2)",
+        "label_en": "Person named in sentence 1 (E2)"
+      },
+      {
+        "id": "equated_person",
+        "kind": "BOOL",
+        "label_de": "Person nach Satz 3 oder Satz 4 gleichgestellt (E3)",
+        "label_en": "Person equated under sentences 3 or 4 (E3)"
+      },
+      {
+        "id": "party_capacity",
+        "kind": "BOOL",
+        "label_de": "Beteiligt als Kläger oder Beklagte in dieser Eigenschaft (E4)",
+        "label_en": "Involved as claimant or defendant in that capacity (E4)"
+      },
+      {
+        "id": "overlong_proceeding",
+        "kind": "BOOL",
+        "label_de": "Verfahren wegen eines überlangen Gerichtsverfahrens (§ 202 Satz 2) (E5)",
+        "label_en": "Proceeding concerning an overlong court proceeding (§ 202 Satz 2) (E5)"
+      }
+    ],
+    "trigger": {
+      "var": "sgg_proceeding"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "sgg_proceeding"
+        },
+        {
+          "any": [
+            {
+              "var": "listed_person"
+            },
+            {
+              "var": "equated_person"
+            }
+          ]
+        },
+        {
+          "var": "party_capacity"
+        },
+        {
+          "not": {
+            "var": "overlong_proceeding"
+          }
+        }
+      ]
+    }
+  }
+}
