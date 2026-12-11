@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s85_kinderzulage",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s85_kinderzulage",
+  "statutory_citation": "EStG § 85",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zulageberechtigter",
+      "path": "seats/zulageberechtigter.json"
+    },
+    {
+      "party_id": "familienkasse",
+      "path": "seats/familienkasse.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 85",
+    "title_de": "EStG § 85",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s85-kinderzulage",
+    "inputs": [
+      {
+        "name": "kindergeld_festgesetzt",
+        "unit_kind": "BOOL",
+        "label_en": "Kindergeld is festgesetzt for the child vis-à-vis the Zulageberechtigte (trigger)",
+        "label_de": "Für das Kind wird gegenüber dem Zulageberechtigten Kindergeld festgesetzt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "kindergeld_insgesamt_zurueckgefordert",
+        "unit_kind": "BOOL",
+        "label_en": "The Kindergeld is reclaimed in full for the Veranlagungszeitraum (para. 1 sentence 3)",
+        "label_de": "Das Kindergeld wird für den Veranlagungszeitraum insgesamt zurückgefordert (Abs. 1 Satz 3)",
+        "default": false
+      },
+      {
+        "name": "mehrere_zulageberechtigte_fuer_dasselbe_kind",
+        "unit_kind": "BOOL",
+        "label_en": "Several Zulageberechtigte receive Kindergeld for the same child (para. 1 sentence 4)",
+        "label_de": "Mehrere Zulageberechtigte erhalten für dasselbe Kind Kindergeld (Abs. 1 Satz 4)",
+        "default": false
+      },
+      {
+        "name": "erster_anspruchszeitraum_kindergeld_festgesetzt",
+        "unit_kind": "BOOL",
+        "label_en": "Kindergeld was festgesetzt vis-à-vis the Zulageberechtigte for the first Anspruchszeitraum (para. 1 sentence 4)",
+        "label_de": "Dem Zulageberechtigten gegenüber ist für den ersten Anspruchszeitraum Kindergeld festgesetzt worden (Abs. 1 Satz 4)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS85.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "kindergeld_festgesetzt",
+        "kind": "BOOL",
+        "label_de": "Für das Kind wird gegenüber dem Zulageberechtigten Kindergeld festgesetzt (Auslöser)",
+        "label_en": "Kindergeld is festgesetzt for the child vis-à-vis the Zulageberechtigte (trigger)"
+      },
+      {
+        "id": "kindergeld_insgesamt_zurueckgefordert",
+        "kind": "BOOL",
+        "label_de": "Das Kindergeld wird für den Veranlagungszeitraum insgesamt zurückgefordert (Abs. 1 Satz 3)",
+        "label_en": "The Kindergeld is reclaimed in full for the Veranlagungszeitraum (para. 1 sentence 3)"
+      },
+      {
+        "id": "mehrere_zulageberechtigte_fuer_dasselbe_kind",
+        "kind": "BOOL",
+        "label_de": "Mehrere Zulageberechtigte erhalten für dasselbe Kind Kindergeld (Abs. 1 Satz 4)",
+        "label_en": "Several Zulageberechtigte receive Kindergeld for the same child (para. 1 sentence 4)"
+      },
+      {
+        "id": "erster_anspruchszeitraum_kindergeld_festgesetzt",
+        "kind": "BOOL",
+        "label_de": "Dem Zulageberechtigten gegenüber ist für den ersten Anspruchszeitraum Kindergeld festgesetzt worden (Abs. 1 Satz 4)",
+        "label_en": "Kindergeld was festgesetzt vis-à-vis the Zulageberechtigte for the first Anspruchszeitraum (para. 1 sentence 4)"
+      }
+    ],
+    "trigger": {
+      "var": "kindergeld_festgesetzt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "kindergeld_festgesetzt"
+        },
+        {
+          "not": {
+            "var": "kindergeld_insgesamt_zurueckgefordert"
+          }
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "var": "mehrere_zulageberechtigte_fuer_dasselbe_kind"
+              }
+            },
+            {
+              "var": "erster_anspruchszeitraum_kindergeld_festgesetzt"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
