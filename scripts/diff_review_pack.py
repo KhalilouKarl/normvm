@@ -223,6 +223,8 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
             ver_pair = (eval_spec_python(spec_a, zce), eval_spec_python(spec_b_aligned, zce))
         elif z3_status == "unknown":
             reasons.append("Z3 solver timed out (unknown) — equivalence not proved")
+        elif z3_status == "no_z3" and any(e["kind"] != "BOOL" for e in spec_a["elements"]):
+            reasons.append("z3-solver unavailable — arithmetic equivalence not proved")
 
     if ce is not None and ver_pair is not None:
         reasons.append(f"semantic disagreement at {ce}: verdict_A={ver_pair[0]} vs verdict_B={ver_pair[1]}")
