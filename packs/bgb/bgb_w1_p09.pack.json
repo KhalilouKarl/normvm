@@ -3932,8 +3932,8 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Holds: Der Behandelnde hat seine Dokumentationspflichten erfüllt (zeitnahe Führung der Behandlungsakte, nur nachvollziehbare Berichtigungen, Aufzeichnung der wesentlichen Maßnahmen und Ergebnisse, Aufnahme der Arztbriefe, Aufbewahrung zehn Jahre nach Abschluss, soweit keine anderen Fristen gelten). Negated: Eine Dokumentations- oder Aufbewahrungspflicht nach § 630f ist verletzt.",
-        "consequence_en": "Holds: the treating party has met its documentation duties (contemporaneous patient record, only traceable corrections, recording of essential measures and results, inclusion of doctors' letters, retention for ten years after completion unless other periods apply). Negated: a documentation or retention duty under § 630f is breached."
+        "consequence_de": "Holds: Der Behandelnde hat seine Dokumentationspflichten erfüllt (zeitnahe Führung der Behandlungsakte, nur nachvollziehbare Berichtigungen, Aufzeichnung der wesentlichen Maßnahmen und Ergebnisse, Aufnahme der Arztbriefe, Aufbewahrung der Akte bis zum Ablauf der maßgeblichen Frist: zehn Jahre nach Abschluss der Behandlung, soweit nicht nach anderen Vorschriften eine andere Aufbewahrungsfrist besteht, die dann an deren Stelle tritt). Negated: Eine Dokumentations- oder Aufbewahrungspflicht nach § 630f ist verletzt (z. B. Akte vor Ablauf der maßgeblichen Frist nicht mehr vorhanden).",
+        "consequence_en": "Holds: the treating party has met its documentation duties (contemporaneous patient record, only traceable corrections, recording of essential measures and results, inclusion of doctors' letters, retention of the record until the applicable period has expired: ten years after completion of treatment, unless another retention period exists under other provisions, which then replaces it). Negated: a documentation or retention duty under § 630f is breached (e.g. record no longer held before the applicable period expired)."
       },
       "elements": [
         {
@@ -4009,6 +4009,14 @@
           "label_en": "Other retention periods exist under other provisions",
           "xml_anchor": "soweit nicht nach anderen Vorschriften andere Aufbewahrungsfristen bestehen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "andere_frist_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Die nach anderen Vorschriften geltende andere Aufbewahrungsfrist ist zum betrachteten Zeitpunkt abgelaufen (nur maßgeblich, wenn eine andere Frist besteht)",
+          "label_en": "The other retention period applicable under other provisions has expired at the time considered (relevant only if such a period exists)",
+          "xml_anchor": "nach anderen Vorschriften andere Aufbewahrungsfristen",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -4040,18 +4048,34 @@
           {
             "any": [
               {
-                "var": "andere_aufbewahrungsfrist"
-              },
-              {
                 "var": "akte_aufbewahrt"
               },
               {
-                "ge": [
+                "all": [
                   {
-                    "var": "jahre_seit_abschluss"
+                    "not": {
+                      "var": "andere_aufbewahrungsfrist"
+                    }
                   },
                   {
-                    "int": 10
+                    "ge": [
+                      {
+                        "var": "jahre_seit_abschluss"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "andere_aufbewahrungsfrist"
+                  },
+                  {
+                    "var": "andere_frist_abgelaufen"
                   }
                 ]
               }
@@ -4100,6 +4124,10 @@
             "andere_aufbewahrungsfrist": {
               "de": "Unterliegt Ihre Behandlung besonderen Aufbewahrungsvorschriften, etwa für Röntgenaufnahmen?",
               "en": "Is your treatment subject to special retention rules, e.g. for X-rays?"
+            },
+            "andere_frist_abgelaufen": {
+              "de": "Ist die für Ihre Unterlagen geltende besondere Aufbewahrungsfrist bereits abgelaufen?",
+              "en": "Has the special retention period applying to your records already expired?"
             }
           }
         },
@@ -4143,6 +4171,10 @@
             "andere_aufbewahrungsfrist": {
               "de": "Gilt für diese Unterlagen eine spezialgesetzliche Aufbewahrungsfrist?",
               "en": "Does a special statutory retention period apply to these documents?"
+            },
+            "andere_frist_abgelaufen": {
+              "de": "Ist die spezialgesetzliche Aufbewahrungsfrist für diese Unterlagen bereits verstrichen?",
+              "en": "Has the special statutory retention period for these documents already run out?"
             }
           }
         }
@@ -7030,8 +7062,8 @@
             "note": "Abs. 3 begrenzt als Rechtsfolge jeder Kündigung nach Abs. 1 oder 2 die Vergütung auf die bis zur Kündigung erbrachten Leistungen."
           }
         ],
-        "consequence_de": "Holds: Der Besteller kann den Vertrag kündigen (das Kündigungsrecht besteht noch: weniger als zwei Wochen seit Vorlage oder Verbraucher ohne Unterrichtung in Textform). Negated: Das Kündigungsrecht ist durch Ablauf von zwei Wochen untergegangen. Folge einer Kündigung: Vergütung nur für die bis dahin erbrachten Leistungen (Abs. 3).",
-        "consequence_en": "Holds: the customer may terminate the contract (the right still exists: less than two weeks since submission, or a consumer not informed in text form). Negated: the right lapsed after two weeks. Consequence of termination: remuneration only for services performed until then (subs. 3)."
+        "consequence_de": "Holds: Der Besteller kann den Vertrag kündigen (das Kündigungsrecht besteht noch: die Zwei-Wochen-Frist seit Vorlage ist einschließlich ihres letzten Tages, des 14. Tages nach dem Vorlagetag, §§ 187 Abs. 1, 188 Abs. 2, noch nicht abgelaufen, oder Verbraucher ohne Unterrichtung in Textform). Negated: Das Kündigungsrecht ist mit Ablauf von zwei Wochen nach Vorlage untergegangen. Folge einer Kündigung: Vergütung nur für die bis dahin erbrachten Leistungen (Abs. 3).",
+        "consequence_en": "Holds: the customer may terminate the contract (the right still exists: the two-week period from submission has not yet expired, its last day, the 14th day after the submission day, still included under §§ 187(1), 188(2); or a consumer not informed in text form). Negated: the right lapsed on expiry of two weeks after submission. Consequence of termination: remuneration only for services performed until then (subs. 3)."
       },
       "elements": [
         {
@@ -7045,8 +7077,8 @@
         {
           "id": "tage_seit_vorlage",
           "kind": "DAYS",
-          "label_de": "Vollendete Tage seit Vorlage der Unterlagen",
-          "label_en": "Completed days since submission of the documents",
+          "label_de": "Kalendertage seit dem Tag der Vorlage der Unterlagen (Vorlagetag = 0; Tag 14 ist der letzte Fristtag, §§ 187 Abs. 1, 188 Abs. 2)",
+          "label_en": "Calendar days since the day the documents were submitted (submission day = 0; day 14 is the last day of the period, §§ 187(1), 188(2))",
           "xml_anchor": "erlischt zwei Wochen nach Vorlage der Unterlagen",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -7075,7 +7107,7 @@
       "holds": {
         "any": [
           {
-            "lt": [
+            "le": [
               {
                 "var": "tage_seit_vorlage"
               },
@@ -7109,8 +7141,8 @@
               "en": "Has the architect/engineer submitted the planning basis and cost estimate to me?"
             },
             "tage_seit_vorlage": {
-              "de": "Wie viele Tage sind seit Erhalt der Unterlagen vergangen?",
-              "en": "How many days have passed since I received the documents?"
+              "de": "Der wievielte Kalendertag nach dem Tag des Erhalts der Unterlagen ist heute (Erhaltstag = 0)?",
+              "en": "Which calendar day after the day I received the documents is today (day of receipt = 0)?"
             },
             "besteller_verbraucher": {
               "de": "Habe ich den Vertrag als Verbraucher geschlossen?",
@@ -7132,8 +7164,8 @@
               "en": "Did I hand the customer the documents under § 650p(2)?"
             },
             "tage_seit_vorlage": {
-              "de": "Wie viele volle Tage sind seit Vorlage der Unterlagen vergangen?",
-              "en": "How many full days have passed since I presented the documents?"
+              "de": "Wie viele Kalendertage liegt der Tag der Vorlage der Unterlagen heute zurück (Vorlagetag = 0)?",
+              "en": "How many calendar days ago was the day I presented the documents (presentation day = 0)?"
             },
             "besteller_verbraucher": {
               "de": "Ist mein Auftraggeber Verbraucher?",
