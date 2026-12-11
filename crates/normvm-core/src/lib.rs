@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 #![no_std]
+#![deny(clippy::float_arithmetic)]
 extern crate alloc;
 
 pub mod domain;
