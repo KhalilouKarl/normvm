@@ -5,7 +5,14 @@
   function apply(t) {
     if (t === "dark") root.setAttribute("data-theme", "dark");
     else root.removeAttribute("data-theme");
-    if (btn) btn.textContent = t === "dark" ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
+    if (btn) {
+      const full = t === "dark" ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
+      const short = t === "dark" ? (isDe ? "Papier" : "Paper") : (isDe ? "Dunkel" : "Dark");
+      const dEl = btn.querySelector(".theme-label-desktop");
+      const mEl = btn.querySelector(".theme-label-mobile");
+      if (dEl && mEl) { dEl.textContent = full; mEl.textContent = short; }
+      else btn.textContent = full;
+    }
     try { localStorage.setItem("normvm_theme", t); } catch (_) {}
   }
   let saved = "light";
