@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "kschg_s17_anzeigepflicht",
+  "law_slug": "kschg",
+  "sinneinheit_slug": "s17_anzeigepflicht",
+  "statutory_citation": "KSchG § 17",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "e4d9da79504ba8cda7ac849b01fd4e55232223ed2c5e40d982e670cfca3abdb5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "KSchG § 17 Notification duty",
+    "title_de": "KSchG § 17 Anzeigepflicht",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s17-anzeigepflicht",
+    "inputs": [
+      {
+        "name": "employer_dismissal",
+        "unit_kind": "BOOL",
+        "label_en": "Dismissal by the employer or other employer-initiated termination (para. 1)",
+        "label_de": "Entlassung durch den Arbeitgeber oder andere vom Arbeitgeber veranlasste Beendigung (Abs. 1)",
+        "default": true
+      },
+      {
+        "name": "window_days",
+        "unit_kind": "DAYS",
+        "label_en": "Span in which dismissals occur, in calendar days (para. 1)",
+        "label_de": "Zeitspanne, in der entlassen wird, in Kalendertagen (Abs. 1)",
+        "default": 30,
+        "min": 0,
+        "max": 3650
+      },
+      {
+        "name": "regular_staff",
+        "unit_kind": "ENUM",
+        "label_en": "Employees regularly employed in the establishment (para. 1 nos. 1 to 3)",
+        "label_de": "in der Regel im Betrieb beschäftigte Arbeitnehmer (Abs. 1 Nr. 1 bis 3)",
+        "default": 21,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "name": "dismissed_count",
+        "unit_kind": "ENUM",
+        "label_en": "Number of employees to be dismissed (para. 1 nos. 1 to 3)",
+        "label_de": "Anzahl der zu entlassenden Arbeitnehmer (Abs. 1 Nr. 1 bis 3)",
+        "default": 6,
+        "min": 0,
+        "max": 1000000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.KschgS17.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "employer_dismissal",
+        "kind": "BOOL",
+        "label_de": "Entlassung durch den Arbeitgeber oder andere vom Arbeitgeber veranlasste Beendigung (Abs. 1)",
+        "label_en": "Dismissal by the employer or other employer-initiated termination (para. 1)"
+      },
+      {
+        "id": "window_days",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 3650,
+        "label_de": "Zeitspanne, in der entlassen wird, in Kalendertagen (Abs. 1)",
+        "label_en": "Span in which dismissals occur, in calendar days (para. 1)"
+      },
+      {
+        "id": "regular_staff",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000000,
+        "label_de": "in der Regel im Betrieb beschäftigte Arbeitnehmer (Abs. 1 Nr. 1 bis 3)",
+        "label_en": "Employees regularly employed in the establishment (para. 1 nos. 1 to 3)"
+      },
+      {
+        "id": "dismissed_count",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000000,
+        "label_de": "Anzahl der zu entlassenden Arbeitnehmer (Abs. 1 Nr. 1 bis 3)",
+        "label_en": "Number of employees to be dismissed (para. 1 nos. 1 to 3)"
+      }
+    ],
+    "trigger": {
+      "var": "employer_dismissal"
+    },
+    "holds": {
+      "all": [
+        {
+          "le": [
+            {
+              "var": "window_days"
+            },
+            {
+              "int": 30
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "gt": [
+                    {
+                      "var": "regular_staff"
+                    },
+                    {
+                      "int": 20
+                    }
+                  ]
+                },
+                {
+                  "lt": [
+                    {
+                      "var": "regular_staff"
+                    },
+                    {
+                      "int": 60
+                    }
+                  ]
+                },
+                {
+                  "gt": [
+                    {
+                      "var": "dismissed_count"
+                    },
+                    {
+                      "int": 5
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "ge": [
+                    {
+                      "var": "regular_staff"
+                    },
+                    {
+                      "int": 60
+                    }
+                  ]
+                },
+                {
+                  "lt": [
+                    {
+                      "var": "regular_staff"
+                    },
+                    {
+                      "int": 500
+                    }
+                  ]
+                },
+                {
+                  "any": [
+                    {
+                      "ge": [
+                        {
+                          "mul": [
+                            {
+                              "var": "dismissed_count"
+                            },
+                            {
+                              "int": 100
+                            }
+                          ]
+                        },
+                        {
+                          "mul": [
+                            {
+                              "var": "regular_staff"
+                            },
+                            {
+                              "int": 10
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "gt": [
+                        {
+                          "var": "dismissed_count"
+                        },
+                        {
+                          "int": 25
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "ge": [
+                    {
+                      "var": "regular_staff"
+                    },
+                    {
+                      "int": 500
+                    }
+                  ]
+                },
+                {
+                  "ge": [
+                    {
+                      "var": "dismissed_count"
+                    },
+                    {
+                      "int": 30
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
