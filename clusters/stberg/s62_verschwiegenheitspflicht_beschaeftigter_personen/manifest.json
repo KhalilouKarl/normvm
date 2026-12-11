@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stberg_s62_verschwiegenheitspflicht_beschaeftigter_personen",
+  "law_slug": "stberg",
+  "sinneinheit_slug": "s62_verschwiegenheitspflicht_beschaeftigter_personen",
+  "statutory_citation": "StBerG § 62",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "90fca87d08696e54c5b5b39f6dc961b890220f051ace6f66d314d3c91e266d37",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berufstraeger",
+      "path": "seats/berufstraeger.json"
+    },
+    {
+      "party_id": "berufsaufsicht",
+      "path": "seats/berufsaufsicht.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StBerG § 62 Confidentiality duty for employed persons",
+    "title_de": "StBerG § 62 Verschwiegenheitspflicht beschäftigter Personen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s62-verschwiegenheitspflicht-beschaeftig",
+    "inputs": [
+      {
+        "name": "in_scope_person",
+        "unit_kind": "BOOL",
+        "label_en": "The person is employed by the tax adviser or is treated as equal under sentence 3 (trigger)",
+        "label_de": "Die Person ist vom Steuerberater oder Steuerbevollmächtigten beschäftigt oder steht nach Satz 3 gleich (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "angestellte_person",
+        "unit_kind": "BOOL",
+        "label_en": "The person is an employee (angestellte Person) (sentence 2)",
+        "label_de": "Die Person ist angestellt (Satz 2)",
+        "default": false
+      },
+      {
+        "name": "same_confidentiality_standard",
+        "unit_kind": "BOOL",
+        "label_en": "The person is subject to the same confidentiality requirements as the tax adviser (sentence 2)",
+        "label_de": "Die Person unterliegt im Hinblick auf die Verschwiegenheitspflicht den gleichen Anforderungen wie der Steuerberater (Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StbergS62.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "in_scope_person",
+        "kind": "BOOL",
+        "label_de": "Die Person ist vom Steuerberater oder Steuerbevollmächtigten beschäftigt oder steht nach Satz 3 gleich (Auslöser)",
+        "label_en": "The person is employed by the tax adviser or is treated as equal under sentence 3 (trigger)"
+      },
+      {
+        "id": "angestellte_person",
+        "kind": "BOOL",
+        "label_de": "Die Person ist angestellt (Satz 2)",
+        "label_en": "The person is an employee (angestellte Person) (sentence 2)"
+      },
+      {
+        "id": "same_confidentiality_standard",
+        "kind": "BOOL",
+        "label_de": "Die Person unterliegt im Hinblick auf die Verschwiegenheitspflicht den gleichen Anforderungen wie der Steuerberater (Satz 2)",
+        "label_en": "The person is subject to the same confidentiality requirements as the tax adviser (sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "in_scope_person"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "in_scope_person"
+        },
+        {
+          "not": {
+            "all": [
+              {
+                "var": "angestellte_person"
+              },
+              {
+                "var": "same_confidentiality_standard"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
