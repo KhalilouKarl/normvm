@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s91a_kosten_erledigung_hauptsache",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s91a_kosten_erledigung_hauptsache",
+  "statutory_citation": "ZPO § 91a Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 91a Abs. 1 Costs when the main matter is settled",
+    "title_de": "ZPO § 91a Abs. 1 Kosten bei Erledigung der Hauptsache",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s91a-kosten-erledigung-hauptsache",
+    "inputs": [
+      {
+        "name": "erledigung_erklaert",
+        "unit_kind": "BOOL",
+        "label_en": "The main matter has been declared settled (trigger)",
+        "label_de": "Der Rechtsstreit in der Hauptsache ist für erledigt erklärt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "beide_parteien_erklaeren",
+        "unit_kind": "BOOL",
+        "label_en": "Both parties have made the declaration (Satz 1)",
+        "label_de": "Die Parteien haben die Erledigung erklärt (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "erklaerung_form_zulaessig",
+        "unit_kind": "BOOL",
+        "label_en": "The declaration was made orally at the hearing, by written submission or on record at the court registry (Satz 1)",
+        "label_de": "Die Erklärung erfolgte in der mündlichen Verhandlung, durch Schriftsatz oder zu Protokoll der Geschäftsstelle (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "kein_fristgerechter_widerspruch",
+        "unit_kind": "BOOL",
+        "label_en": "The defendant did not object to the plaintiff's declaration within the two-week Notfrist after service (Satz 2)",
+        "label_de": "Der Beklagte hat der Erledigungserklärung des Klägers nicht innerhalb der Notfrist von zwei Wochen seit Zustellung widersprochen (Satz 2)",
+        "default": false
+      },
+      {
+        "name": "beklagter_zuvor_hingewiesen",
+        "unit_kind": "BOOL",
+        "label_en": "The defendant was instructed beforehand about this consequence (Satz 2)",
+        "label_de": "Der Beklagte wurde zuvor auf diese Folge hingewiesen (Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS91a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "erledigung_erklaert",
+        "kind": "BOOL",
+        "label_de": "Der Rechtsstreit in der Hauptsache ist für erledigt erklärt (Auslöser)",
+        "label_en": "The main matter has been declared settled (trigger)"
+      },
+      {
+        "id": "beide_parteien_erklaeren",
+        "kind": "BOOL",
+        "label_de": "Die Parteien haben die Erledigung erklärt (Satz 1)",
+        "label_en": "Both parties have made the declaration (Satz 1)"
+      },
+      {
+        "id": "erklaerung_form_zulaessig",
+        "kind": "BOOL",
+        "label_de": "Die Erklärung erfolgte in der mündlichen Verhandlung, durch Schriftsatz oder zu Protokoll der Geschäftsstelle (Satz 1)",
+        "label_en": "The declaration was made orally at the hearing, by written submission or on record at the court registry (Satz 1)"
+      },
+      {
+        "id": "kein_fristgerechter_widerspruch",
+        "kind": "BOOL",
+        "label_de": "Der Beklagte hat der Erledigungserklärung des Klägers nicht innerhalb der Notfrist von zwei Wochen seit Zustellung widersprochen (Satz 2)",
+        "label_en": "The defendant did not object to the plaintiff's declaration within the two-week Notfrist after service (Satz 2)"
+      },
+      {
+        "id": "beklagter_zuvor_hingewiesen",
+        "kind": "BOOL",
+        "label_de": "Der Beklagte wurde zuvor auf diese Folge hingewiesen (Satz 2)",
+        "label_en": "The defendant was instructed beforehand about this consequence (Satz 2)"
+      }
+    ],
+    "trigger": {
+      "var": "erledigung_erklaert"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "erledigung_erklaert"
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "var": "beide_parteien_erklaeren"
+                },
+                {
+                  "var": "erklaerung_form_zulaessig"
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "var": "kein_fristgerechter_widerspruch"
+                },
+                {
+                  "var": "beklagter_zuvor_hingewiesen"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
