@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s622_kuendigungsfristen_arbeitsverhaeltnissen",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s622_kuendigungsfristen_arbeitsverhaeltnissen",
+  "statutory_citation": "BGB § 622 Abs. 5 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 622 Abs. 5 Satz 1 (shorter notice period by individual contract)",
+    "title_de": "BGB § 622 Abs. 5 Satz 1 (kürzere einzelvertragliche Kündigungsfrist)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s622-kuendigungsfristen-arbeitsverhaeltn",
+    "inputs": [
+      {
+        "name": "kuerzere_frist_vereinbart",
+        "unit_kind": "BOOL",
+        "label_en": "A notice period shorter than Abs. 1 is to be agreed by individual contract (trigger)",
+        "label_de": "Einzelvertraglich soll eine kürzere Frist als nach Abs. 1 vereinbart werden (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "aushilfe",
+        "unit_kind": "BOOL",
+        "label_en": "Employee hired as temporary aide",
+        "label_de": "Arbeitnehmer zur vorübergehenden Aushilfe eingestellt",
+        "default": true
+      },
+      {
+        "name": "fortgesetzt_ueber_drei_monate",
+        "unit_kind": "BOOL",
+        "label_en": "Employment continued beyond three months",
+        "label_de": "Arbeitsverhältnis über die Zeit von drei Monaten hinaus fortgesetzt",
+        "default": true
+      },
+      {
+        "name": "arbeitnehmer_gewichtet_x100",
+        "unit_kind": "ENUM",
+        "label_en": "Number of employees normally employed excluding trainees, weighted under Satz 2, times 100",
+        "label_de": "Zahl der in der Regel beschäftigten Arbeitnehmer ohne Auszubildende, gewichtet nach Satz 2, mal 100",
+        "default": 28
+      },
+      {
+        "name": "frist_tage",
+        "unit_kind": "DAYS",
+        "label_en": "Agreed notice period in days",
+        "label_de": "Vereinbarte Kündigungsfrist in Tagen",
+        "default": 28
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS622.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "kuerzere_frist_vereinbart",
+        "kind": "BOOL",
+        "label_de": "Einzelvertraglich soll eine kürzere Frist als nach Abs. 1 vereinbart werden (Auslöser)",
+        "label_en": "A notice period shorter than Abs. 1 is to be agreed by individual contract (trigger)"
+      },
+      {
+        "id": "aushilfe",
+        "kind": "BOOL",
+        "label_de": "Arbeitnehmer zur vorübergehenden Aushilfe eingestellt",
+        "label_en": "Employee hired as temporary aide"
+      },
+      {
+        "id": "fortgesetzt_ueber_drei_monate",
+        "kind": "BOOL",
+        "label_de": "Arbeitsverhältnis über die Zeit von drei Monaten hinaus fortgesetzt",
+        "label_en": "Employment continued beyond three months"
+      },
+      {
+        "id": "arbeitnehmer_gewichtet_x100",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 10000000,
+        "label_de": "Zahl der in der Regel beschäftigten Arbeitnehmer ohne Auszubildende, gewichtet nach Satz 2, mal 100",
+        "label_en": "Number of employees normally employed excluding trainees, weighted under Satz 2, times 100"
+      },
+      {
+        "id": "frist_tage",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 3650,
+        "label_de": "Vereinbarte Kündigungsfrist in Tagen",
+        "label_en": "Agreed notice period in days"
+      }
+    ],
+    "trigger": {
+      "var": "kuerzere_frist_vereinbart"
+    },
+    "holds": {
+      "any": [
+        {
+          "all": [
+            {
+              "var": "aushilfe"
+            },
+            {
+              "not": {
+                "var": "fortgesetzt_ueber_drei_monate"
+              }
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "le": [
+                {
+                  "var": "arbeitnehmer_gewichtet_x100"
+                },
+                {
+                  "int": 2000
+                }
+              ]
+            },
+            {
+              "ge": [
+                {
+                  "var": "frist_tage"
+                },
+                {
+                  "int": 28
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
