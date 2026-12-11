@@ -39,7 +39,14 @@ except ImportError:
 
 
 def _tok(s: str) -> set[str]:
-    return {t for t in re.findall(r"[a-z0-9äöüß]+", normalize_for_anchor(s)) if len(t) >= 3}
+    return set(re.findall(r"[a-z0-9äöüß]{2,}", normalize_for_anchor(s)))
+
+
+def _grams3(s: str) -> set[str]:
+    ns = re.sub(r"\s+", " ", normalize_for_anchor(s)).strip()
+    if len(ns) < 3:
+        return {ns} if ns else set()
+    return {ns[i : i + 3] for i in range(len(ns) - 2)}
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -48,6 +55,63 @@ def _jaccard(a: set[str], b: set[str]) -> float:
     if not a or not b:
         return 0.0
     return len(a & b) / len(a | b)
+
+
+def _max_weight_bipartite(weights: list[list[float]]) -> dict[int, int] | None:
+    """Exact Kuhn-Munkres (Hungarian) maximum-weight 1-to-1 matching for N x N weights."""
+    n = len(weights)
+    if n == 0:
+        return {}
+    valid = [w for row in weights for w in row if w > -1e8]
+    if not valid:
+        return None
+    max_w = max(valid)
+    cost = [[(max_w - w) if w > -1e8 else 1e9 for w in row] for row in weights]
+    u = [0.0] * (n + 1)
+    v = [0.0] * (n + 1)
+    p = [0] * (n + 1)
+    way = [0] * (n + 1)
+    for i in range(1, n + 1):
+        p[0] = i
+        j0 = 0
+        minv = [1e18] * (n + 1)
+        used = [False] * (n + 1)
+        while True:
+            used[j0] = True
+            i0 = p[j0]
+            delta = 1e18
+            j1 = 0
+            for j in range(1, n + 1):
+                if not used[j]:
+                    cur = cost[i0 - 1][j - 1] - u[i0] - v[j]
+                    if cur < minv[j]:
+                        minv[j] = cur
+                        way[j] = j0
+                    if minv[j] < delta:
+                        delta = minv[j]
+                        j1 = j
+            for j in range(n + 1):
+                if used[j]:
+                    u[p[j]] += delta
+                    v[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while True:
+            j1 = way[j0]
+            p[j0] = p[j1]
+            j0 = j1
+            if j0 == 0:
+                break
+    ans: dict[int, int] = {}
+    for j in range(1, n + 1):
+        if p[j] > 0:
+            if weights[p[j] - 1][j - 1] <= -1e8:
+                return None
+            ans[p[j] - 1] = j - 1
+    return ans if len(ans) == n else None
 
 
 def _rewrite_var_ids(expr: Any, id_map: dict[str, str]) -> Any:
@@ -76,30 +140,48 @@ def _int_consts(expr: Any, out: set[int]) -> None:
 
 
 def align_elements(elems_a: list[dict[str, Any]], elems_b: list[dict[str, Any]]) -> tuple[dict[str, str] | None, str]:
-    """Align each B element id -> matching A element id using xml_anchor + kind + id tokens."""
+    """Align each B element id -> matching A element id using anchor/3-gram similarity, kind/range parity, and bipartite matching."""
     if len(elems_a) != len(elems_b):
         return None, f"element count differs: A={len(elems_a)} vs B={len(elems_b)}"
-    scores: list[tuple[float, int, int]] = []
+    n = len(elems_b)
+    if n == 0:
+        return {}, "ok"
+    weights: list[list[float]] = [[-1e9] * n for _ in range(n)]
+    tok_a_anc = [_tok(ea.get("xml_anchor", "")) for ea in elems_a]
+    tok_a_all = [tok_a_anc[i] | _tok(ea.get("id", "")) | _tok(ea.get("label_de", "")) for i, ea in enumerate(elems_a)]
+    gram_a = [_grams3(ea.get("xml_anchor", "")) for ea in elems_a]
+    norm_a = [normalize_for_anchor(ea.get("xml_anchor", "")) for ea in elems_a]
+
     for ib, eb in enumerate(elems_b):
-        tb = _tok(eb.get("xml_anchor", "")) | _tok(eb.get("id", "")) | _tok(eb.get("label_de", ""))
+        anc_b_raw = eb.get("xml_anchor", "")
+        anc_b = normalize_for_anchor(anc_b_raw)
+        tb_anc = _tok(anc_b_raw)
+        tb_all = tb_anc | _tok(eb.get("id", "")) | _tok(eb.get("label_de", ""))
+        gb = _grams3(anc_b_raw)
         for ia, ea in enumerate(elems_a):
             if (ea["kind"] == "BOOL") != (eb["kind"] == "BOOL"):
                 continue
-            ta = _tok(ea.get("xml_anchor", "")) | _tok(ea.get("id", "")) | _tok(ea.get("label_de", ""))
-            anc_sim = _jaccard(_tok(ea.get("xml_anchor", "")), _tok(eb.get("xml_anchor", "")))
-            all_sim = _jaccard(ta, tb)
+            anc_sim = _jaccard(tok_a_anc[ia], tb_anc)
+            gram_sim = _jaccard(gram_a[ia], gb)
+            all_sim = _jaccard(tok_a_all[ia], tb_all)
+            anc_a = norm_a[ia]
+            prefix_bonus = 0.0
+            if anc_a and anc_b:
+                if anc_a == anc_b:
+                    prefix_bonus = 1.0
+                elif anc_a.startswith(anc_b) or anc_b.startswith(anc_a):
+                    prefix_bonus = 0.75
+                elif anc_b in anc_a or anc_a in anc_b:
+                    prefix_bonus = 0.45
             id_bonus = 0.25 if ea["id"] == eb["id"] else 0.0
-            kind_bonus = 0.1 if ea["kind"] == eb["kind"] else 0.0
-            scores.append((anc_sim * 0.65 + all_sim * 0.35 + id_bonus + kind_bonus, ib, ia))
-    scores.sort(reverse=True)
-    b_to_a: dict[int, int] = {}
-    used_a: set[int] = set()
-    for sc, ib, ia in scores:
-        if ib in b_to_a or ia in used_a or sc <= 0.0:
-            continue
-        b_to_a[ib] = ia
-        used_a.add(ia)
-    if len(b_to_a) != len(elems_b):
+            kind_bonus = 2.0 if ea["kind"] == eb["kind"] else 0.0
+            range_bonus = 0.5 if (ea.get("min") == eb.get("min") and ea.get("max") == eb.get("max")) else 0.0
+            sc = anc_sim * 0.45 + gram_sim * 0.35 + all_sim * 0.20 + prefix_bonus + kind_bonus + range_bonus + id_bonus
+            if sc > 0.0:
+                weights[ib][ia] = sc
+
+    b_to_a = _max_weight_bipartite(weights)
+    if b_to_a is None or len(b_to_a) != n:
         return None, "elements could not be 1-to-1 aligned (incompatible BOOL/INT kinds or anchors)"
     return {elems_b[ib]["id"]: elems_a[ia]["id"] for ib, ia in b_to_a.items()}, "ok"
 
@@ -241,15 +323,39 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
 
 
 def compare_packs(pack_a: dict[str, Any], pack_b: dict[str, Any]) -> dict[str, Any]:
-    b_by_unit = {(x["norm_id"], tuple(sorted(x["scope"].get("covered_absaetze") or []))): x for x in pack_b["norms"]}
+    b_by_slug = {x["unit_slug"]: x for x in pack_b["norms"] if x.get("unit_slug")}
+    b_by_unit: dict[tuple[str, tuple[int, ...]], list[dict[str, Any]]] = {}
     b_by_norm: dict[str, list[dict[str, Any]]] = {}
     for x in pack_b["norms"]:
+        ukey = (x["norm_id"], tuple(sorted(x["scope"].get("covered_absaetze") or [])))
+        b_by_unit.setdefault(ukey, []).append(x)
         b_by_norm.setdefault(x["norm_id"], []).append(x)
 
     results = []
     for na in pack_a["norms"]:
-        key = (na["norm_id"], tuple(sorted(na["scope"].get("covered_absaetze") or [])))
-        nb = b_by_unit.get(key)
+        nb = b_by_slug.get(na.get("unit_slug"))
+        if nb is not None and nb["norm_id"] != na["norm_id"]:
+            nb = None
+        if nb is None:
+            key = (na["norm_id"], tuple(sorted(na["scope"].get("covered_absaetze") or [])))
+            cands = b_by_unit.get(key, [])
+            if len(cands) == 1:
+                nb = cands[0]
+            elif len(cands) > 1:
+                ta = _tok((na.get("scope") or {}).get("consequence_de", "")) | {
+                    t for e in na.get("elements", []) for t in _tok(e.get("xml_anchor", ""))
+                }
+                nb = max(
+                    cands,
+                    key=lambda c: (
+                        1 if len(c.get("elements", [])) == len(na.get("elements", [])) else 0,
+                        _jaccard(
+                            ta,
+                            _tok((c.get("scope") or {}).get("consequence_de", ""))
+                            | {t for e in c.get("elements", []) for t in _tok(e.get("xml_anchor", ""))},
+                        ),
+                    ),
+                )
         if nb is None and len(b_by_norm.get(na["norm_id"], [])) == 1:
             nb = b_by_norm[na["norm_id"]][0]
         if nb is None:
@@ -272,8 +378,34 @@ def compare_packs(pack_a: dict[str, Any], pack_b: dict[str, Any]) -> dict[str, A
     }
 
 
-def render_blind_review_prompt(pack: dict[str, Any]) -> str:
-    """Emit ONLY verbatim XML slices + norm list (ZERO Pack A spec) to eliminate confirmation bias."""
+_FUSSNOTEN_RX = re.compile(r"<fussnoten>.*?</fussnoten>", re.S)
+_BR_RX = re.compile(r"<BR\s*/?>", re.IGNORECASE)
+_ATTR_TAG_RX = re.compile(r"<([A-Za-z0-9_:-]+)(?:\s+[^>]*)?>")
+_UNWRAP_TAG_RX = re.compile(r"</?(?:LA|Content|I|B|U|SP|NB|ABWFORMAT)>")
+_SUP_RX = re.compile(r"<SUP>(\d+[a-z]?)</SUP>")
+_EMPTY_TAG_RX = re.compile(r"<([A-Za-z0-9_:-]+)>\s*</\1>")
+_BETWEEN_TAGS_RX = re.compile(r">\s+<")
+_WS_RX = re.compile(r"\s+")
+_P_BLOCK_RX = re.compile(r"<P>.*?</P>", re.S)
+_P_ABS_NUM_RX = re.compile(r"<P>\s*\((\d+)[a-z]?\)")
+
+
+def _clean_xml_for_prompt(raw_slice: str) -> str:
+    s = _FUSSNOTEN_RX.sub("", raw_slice)
+    s = _BR_RX.sub(" ", s)
+    s = _ATTR_TAG_RX.sub(r"<\1>", s)
+    s = _UNWRAP_TAG_RX.sub("", s)
+    s = _SUP_RX.sub(r"[S\1] ", s)
+    prev = None
+    while prev != s:
+        prev = s
+        s = _EMPTY_TAG_RX.sub("", s)
+    s = _BETWEEN_TAGS_RX.sub("><", s)
+    return _WS_RX.sub(" ", s).strip()
+
+
+def render_blind_review_prompt(pack: dict[str, Any], schema_frozen: bool = False) -> str:
+    """Emit ONLY compact verbatim XML slices + norm list (ZERO Pack A logic/verdict) to eliminate confirmation bias."""
     law = pack["law_slug"]
     sha = pack["xml_sha256"]
     xml_path = ensure_xml(law, sha)
@@ -282,25 +414,77 @@ def render_blind_review_prompt(pack: dict[str, Any]) -> str:
     xml_bytes = xml_path.read_bytes()
 
     lines = [
-        f"# BLIND INDEPENDENT LEGAL FORMALIZATION REVIEW ({pack['jurabk']} / {law})",
-        "",
-        "Write an independent `normvm.pack.v1` JSON (`blind.pack.json`) directly from the verbatim statutory text below.",
-        "You are intentionally NOT shown the author's elements, formulas, or seats.",
-        "Requirements: `xml_sha256` = `" + sha + "`, `pinned_commit` = `" + pack["pinned_commit"] + "`, `law_slug` = `" + law + "`.",
-        "Set `scope.verdict_polarity` strictly to `\"positive_consequence\"` (claim/duty/power holds) or `\"bar_or_exclusion\"` (inadmissible/barred/excluded/void).",
-        "Use `COUNT` + integer cross-multiplication for ratios/quorums, `MONTHS`/`YEARS`/`DAYS`/`EUR_CENTS` for thresholds,",
-        "and tag EVERY open-textured predicate (`wichtiger Grund`, `erforderlich`, `unbefugt`, `verschulden`, ...) as `epistemic: \"tier2_penumbra\"`.",
-        "Then compare with: `./normvm diff-review <author.pack.json> blind.pack.json`.",
+        f"# BLIND FORMALIZATION ({pack['jurabk']}/{law}) xml_sha256={sha} commit={pack['pinned_commit']}",
+        'Output `normvm.pack.v1` JSON (`verdict_polarity`: `"positive_consequence"`|`"bar_or_exclusion"`, `COUNT`/unit kinds, `tier2_penumbra` on open terms).',
         "",
     ]
+    seen_abs: dict[tuple[int, int], dict[int, list[str]]] = {}
+    seen_para: dict[tuple[int, int, int], int] = {}
+    seen_full: dict[tuple[int, int], int] = {}
+
     for idx, item in enumerate(pack["norms"], 1):
         bs, be = int(item["byte_start"]), int(item["byte_end"])
-        slice_txt = xml_bytes[bs:be].decode("utf-8", errors="strict")
-        lines += [
-            f"## {idx}. {item['citation']} (`norm_id={item['norm_id']}`, `unit_slug={item['unit_slug']}`, bytes `{bs}..{be}`)",
-            f"```xml-slice\n{slice_txt}\n```",
-            "",
-        ]
+        sc = item.get("scope") or {}
+        mode = sc.get("mode", "full_norm")
+        cov = tuple(sorted(int(k) for k in (sc.get("covered_absaetze") or [])))
+        hdr = f"#{idx} {item['citation']} ({item['norm_id']}/{item['unit_slug']} {bs}:{be})"
+        schema_line = ""
+        if schema_frozen:
+            frozen = [
+                {
+                    k: e[k]
+                    for k in ("id", "kind", "min", "max", "epistemic", "xml_anchor")
+                    if k in e and e[k] is not None
+                }
+                for e in item.get("elements", [])
+            ]
+            schema_line = f"schema={json.dumps(frozen, ensure_ascii=False, separators=(',', ':'))}"
+
+        key = (bs, be)
+        emitted_subsection = False
+        if mode == "subsections" and cov:
+            if key not in seen_abs:
+                cln_sub = _clean_xml_for_prompt(xml_bytes[bs:be].decode("utf-8", errors="strict"))
+                by_abs: dict[int, list[str]] = {}
+                for p in _P_BLOCK_RX.findall(cln_sub):
+                    m = _P_ABS_NUM_RX.match(p)
+                    if m:
+                        by_abs.setdefault(int(m.group(1)), []).append(p)
+                seen_abs[key] = by_abs
+            by_abs = seen_abs[key]
+            if all(k in by_abs for k in cov):
+                parts: list[str] = []
+                refs: list[str] = []
+                for k in cov:
+                    pkey = (bs, be, k)
+                    if pkey in seen_para:
+                        refs.append(f"Abs.({k})@#{seen_para[pkey]}")
+                    else:
+                        seen_para[pkey] = idx
+                        parts.extend(by_abs[k])
+                if refs and not parts:
+                    lines.append(f"{hdr} (see {', '.join(refs)})")
+                    if schema_line:
+                        lines.append(schema_line)
+                else:
+                    lines.append(hdr + (f" (also {', '.join(refs)})" if refs else ""))
+                    if schema_line:
+                        lines.append(schema_line)
+                    lines.append(f"```xml\n{''.join(parts)}\n```")
+                emitted_subsection = True
+
+        if not emitted_subsection:
+            if key in seen_full:
+                lines.append(f"{hdr} (see #{seen_full[key]})")
+                if schema_line:
+                    lines.append(schema_line)
+            else:
+                cln = _clean_xml_for_prompt(xml_bytes[bs:be].decode("utf-8", errors="strict"))
+                seen_full[key] = idx
+                lines.append(hdr)
+                if schema_line:
+                    lines.append(schema_line)
+                lines.append(f"```xml\n{cln}\n```")
     return "\n".join(lines)
 
 
@@ -357,11 +541,12 @@ def main(argv: list[str]) -> int:
 
     p_pr = sub.add_parser("review-prompt", help="Print blind review prompt with XML slices only")
     p_pr.add_argument("pack", type=pathlib.Path)
+    p_pr.add_argument("--schema-frozen", action="store_true", help="Include read-only element schema IDs/kinds/anchors without logic ASTs")
 
     args = ap.parse_args(argv)
     if args.cmd == "review-prompt":
         pack = json.loads(args.pack.read_text(encoding="utf-8"))
-        print(render_blind_review_prompt(pack))
+        print(render_blind_review_prompt(pack, schema_frozen=args.schema_frozen))
         return 0
     if args.cmd == "compare":
         pa = json.loads(args.pack_a.read_text(encoding="utf-8"))
