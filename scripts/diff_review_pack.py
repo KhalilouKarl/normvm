@@ -499,8 +499,10 @@ def render_blind_review_prompt(pack: dict[str, Any], schema_frozen: bool = False
     lines = [
         f"# BLIND FORMALIZATION ({pack['jurabk']}/{law}) xml_sha256={sha} commit={pack['pinned_commit']}",
         'Output `normvm.pack.v1` JSON (`verdict_polarity`: `"positive_consequence"`|`"bar_or_exclusion"`, `COUNT`/unit kinds, `tier2_penumbra` on open terms).',
-        "",
     ]
+    if schema_frozen:
+        lines.append("`schema` gives candidate variable IDs/kinds/ranges/anchors only; derive scope/verdict_polarity/epistemic/trigger/holds strictly from XML and add elements if any XML condition or defeater is missing.")
+    lines.append("")
     seen_abs: dict[tuple[int, int], dict[int, list[str]]] = {}
     seen_para: dict[tuple[int, int, int], int] = {}
     seen_full: dict[tuple[int, int], int] = {}
@@ -516,7 +518,7 @@ def render_blind_review_prompt(pack: dict[str, Any], schema_frozen: bool = False
             frozen = [
                 {
                     k: e[k]
-                    for k in ("id", "kind", "min", "max", "epistemic", "xml_anchor")
+                    for k in ("id", "kind", "min", "max", "xml_anchor")
                     if k in e and e[k] is not None
                 }
                 for e in item.get("elements", [])
@@ -603,6 +605,12 @@ def self_test() -> int:
     bad_pol["norms"][0]["scope"]["verdict_polarity"] = "bar_or_exclusion"
     cmp_pol = compare_packs(pack_a, bad_pol)
     assert not cmp_pol["ok"] and any("verdict_polarity mismatch" in r for r in cmp_pol["results"][0]["reasons"]), cmp_pol
+
+    # Test 4: schema_frozen must NOT leak epistemic tags, verdict_polarity, trigger, or holds
+    sf_prompt = render_blind_review_prompt(pack_a, schema_frozen=True)
+    for forbidden in ('"epistemic"', '"tier1_fact"', '"tier2_penumbra"', '"verdict_polarity"', '"holds"'):
+        assert forbidden not in sf_prompt, f"schema_frozen leaked {forbidden}"
+    assert "schema=" in sf_prompt
 
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",
