@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stvg_s3_entziehung_fahrerlaubnis",
+  "law_slug": "stvg",
+  "sinneinheit_slug": "s3_entziehung_fahrerlaubnis",
+  "statutory_citation": "StVG § 3 Abs. 3 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "9a48cadb30ae28793d7f0658422bedaeba03788517a90807d23977439c51e7c2",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    },
+    {
+      "party_id": "inhaber",
+      "path": "seats/inhaber.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StVG § 3 Abs. 3 Protection of Pending Criminal Proceedings",
+    "title_de": "StVG § 3 Abs. 3 Schutz laufender Strafverfahren",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s3-entziehung-fahrerlaubnis",
+    "inputs": [
+      {
+        "name": "criminal_proceeding_pending",
+        "unit_kind": "BOOL",
+        "label_en": "A criminal proceeding against the holder is pending (E1)",
+        "label_de": "Gegen den Inhaber ist ein Strafverfahren anhängig (E1)",
+        "default": true
+      },
+      {
+        "name": "s69_withdrawal_in_consideration",
+        "unit_kind": "BOOL",
+        "label_en": "The proceeding considers withdrawal under § 69 StGB (E2)",
+        "label_de": "Im Strafverfahren kommt die Entziehung nach § 69 StGB in Betracht (E2)",
+        "default": true
+      },
+      {
+        "name": "service_licence_exception",
+        "unit_kind": "BOOL",
+        "label_en": "Licence issued by a Bundeswehr, Bundespolizei or police service for service vehicles (E3)",
+        "label_de": "Fahrerlaubnis von einer Dienststelle der Bundeswehr, der Bundespolizei oder der Polizei für Dienstfahrzeuge erteilt (E3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StvgS3.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "criminal_proceeding_pending",
+        "kind": "BOOL",
+        "label_de": "Gegen den Inhaber ist ein Strafverfahren anhängig (E1)",
+        "label_en": "A criminal proceeding against the holder is pending (E1)"
+      },
+      {
+        "id": "s69_withdrawal_in_consideration",
+        "kind": "BOOL",
+        "label_de": "Im Strafverfahren kommt die Entziehung nach § 69 StGB in Betracht (E2)",
+        "label_en": "The proceeding considers withdrawal under § 69 StGB (E2)"
+      },
+      {
+        "id": "service_licence_exception",
+        "kind": "BOOL",
+        "label_de": "Fahrerlaubnis von einer Dienststelle der Bundeswehr, der Bundespolizei oder der Polizei für Dienstfahrzeuge erteilt (E3)",
+        "label_en": "Licence issued by a Bundeswehr, Bundespolizei or police service for service vehicles (E3)"
+      }
+    ],
+    "trigger": {
+      "var": "criminal_proceeding_pending"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "criminal_proceeding_pending"
+        },
+        {
+          "var": "s69_withdrawal_in_consideration"
+        },
+        {
+          "not": {
+            "var": "service_licence_exception"
+          }
+        }
+      ]
+    }
+  }
+}
