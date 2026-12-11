@@ -196,7 +196,7 @@
      "xml_anchor": "der zehnte Teil der Mitglieder",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 1000
+     "max": 10000000
     },
     {
      "id": "total_members",
@@ -206,7 +206,7 @@
      "xml_anchor": "der Mitglieder",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 1000
+     "max": 10000000
     }
    ],
    "trigger": {
@@ -517,7 +517,7 @@
      "xml_anchor": "nach dem Ablauf einer Kündigungsfrist",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 60
+     "max": 1200
     },
     {
      "id": "notice_observed_months",
@@ -527,7 +527,7 @@
      "xml_anchor": "die Kündigungsfrist kann höchstens zwei Jahre betragen",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 60
+     "max": 1200
     }
    ],
    "trigger": {
@@ -776,7 +776,7 @@
      "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 1000
+     "max": 10000000
     },
     {
      "id": "satzung_den",
@@ -786,7 +786,7 @@
      "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
      "epistemic": "tier1_fact",
      "min": 1,
-     "max": 1000
+     "max": 10000000
     },
     {
      "id": "yes_votes",
@@ -796,7 +796,7 @@
      "xml_anchor": "eine Mehrheit von drei Vierteln",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 1000
+     "max": 10000000
     },
     {
      "id": "votes_cast",
@@ -806,7 +806,7 @@
      "xml_anchor": "der abgegebenen Stimmen",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 1000
+     "max": 10000000
     }
    ],
    "trigger": {
@@ -1711,7 +1711,7 @@
      "xml_anchor": "Sind mehrere Liquidatoren vorhanden",
      "epistemic": "tier1_fact",
      "min": 1,
-     "max": 10
+     "max": 10000000
     },
     {
      "id": "all_acted_jointly",
@@ -1726,6 +1726,14 @@
      "kind": "BOOL",
      "label_de": "Ein anderes ist bestimmt",
      "label_en": "Otherwise determined",
+     "xml_anchor": "sofern nicht ein anderes bestimmt ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "act_complies_alternative_rule",
+     "kind": "BOOL",
+     "label_de": "Die Handlung bzw. der Beschluss entspricht der abweichend bestimmten Vertretungs- und Beschlussregel",
+     "label_en": "The act or resolution complies with the alternative representation/resolution rule",
      "xml_anchor": "sofern nicht ein anderes bestimmt ist",
      "epistemic": "tier1_fact"
     }
@@ -1751,10 +1759,26 @@
         ]
        },
        {
-        "var": "all_acted_jointly"
+        "all": [
+         {
+          "not": {
+           "var": "otherwise_determined"
+          }
+         },
+         {
+          "var": "all_acted_jointly"
+         }
+        ]
        },
        {
-        "var": "otherwise_determined"
+        "all": [
+         {
+          "var": "otherwise_determined"
+         },
+         {
+          "var": "act_complies_alternative_rule"
+         }
+        ]
        }
       ]
      }
@@ -1785,6 +1809,10 @@
       "otherwise_determined": {
        "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Ein anderes ist bestimmt?",
        "en": "As liquidator: is this present, or what is the value – Otherwise determined?"
+      },
+      "act_complies_alternative_rule": {
+       "de": "Wurde bei der Handlung die abweichend bestimmte Vertretungsregel eingehalten?",
+       "en": "Was the alternative representation rule complied with?"
       }
      }
     },
@@ -1812,6 +1840,10 @@
       "otherwise_determined": {
        "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Ein anderes ist bestimmt'? Welche Tatsachen sprechen dagegen?",
        "en": "As counterparty / creditor: do you dispute 'Otherwise determined'? Which facts speak against it?"
+      },
+      "act_complies_alternative_rule": {
+       "de": "Hält die Handlung die in der Satzung oder Bestellung abweichend festgelegte Regel ein?",
+       "en": "Does the act comply with the rule set otherwise in the articles or appointment?"
       }
      }
     }
@@ -1978,7 +2010,7 @@
      "xml_anchor": "mit dem Ablauf des zweiten Tages nach der Einrückung",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 30
+     "max": 36500
     },
     {
      "id": "known_creditors_notified",
@@ -1986,6 +2018,14 @@
      "label_de": "Bekannte Gläubiger besonders aufgefordert",
      "label_en": "Known creditors specially notified",
      "xml_anchor": "Bekannte Gläubiger sind durch besondere Mitteilung zur Anmeldung aufzufordern",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "in_amtsgericht_blatt_mangels_satzungsblatt",
+     "kind": "BOOL",
+     "label_de": "Mangels bestimmten oder mangels noch erscheinenden Satzungsblatts im Bekanntmachungsblatt des Sitz-Amtsgerichts veröffentlicht (§ 50a)",
+     "label_en": "Published in the local court's gazette because no gazette is designated or it ceased (§ 50a)",
+     "xml_anchor": "öffentlich bekannt zu machen",
      "epistemic": "tier1_fact"
     }
    ],
@@ -2001,7 +2041,14 @@
       "var": "creditors_called"
      },
      {
-      "var": "in_satzung_blatt"
+      "any": [
+       {
+        "var": "in_satzung_blatt"
+       },
+       {
+        "var": "in_amtsgericht_blatt_mangels_satzungsblatt"
+       }
+      ]
      },
      {
       "ge": [
@@ -2047,6 +2094,10 @@
       "known_creditors_notified": {
        "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Bekannte Gläubiger besonders aufgefordert?",
        "en": "As liquidator: is this present, or what is the value – Known creditors specially notified?"
+      },
+      "in_amtsgericht_blatt_mangels_satzungsblatt": {
+       "de": "Wurde mangels Satzungsblatts im Blatt des Amtsgerichts veröffentlicht?",
+       "en": "Was it published in the local court's gazette for lack of a designated gazette?"
       }
      }
     },
@@ -2078,6 +2129,10 @@
       "known_creditors_notified": {
        "de": "Als Gläubiger: Bestreiten Sie 'Bekannte Gläubiger besonders aufgefordert'? Welche Tatsachen sprechen dagegen?",
        "en": "As creditor: do you dispute 'Known creditors specially notified'? Which facts speak against it?"
+      },
+      "in_amtsgericht_blatt_mangels_satzungsblatt": {
+       "de": "Erfolgte die Veröffentlichung ersatzweise im Bekanntmachungsblatt des Amtsgerichts nach § 50a?",
+       "en": "Was it published instead in the local court's gazette under § 50a?"
       }
      }
     }
@@ -2208,7 +2263,7 @@
      "xml_anchor": "nicht vor dem Ablauf eines Jahres nach der Bekanntmachung",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 36
+     "max": 1200
     }
    ],
    "trigger": {
@@ -2889,7 +2944,7 @@
      "xml_anchor": "wenn die Zahl der Mitglieder mindestens sieben beträgt",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 100
+     "max": 10000000
     }
    ],
    "trigger": {
