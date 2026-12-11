@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s4c_zuwendungen_an_pensionskassen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s4c_zuwendungen_an_pensionskassen",
+  "statutory_citation": "EStG § 4c Abs. 1 Satz 1, Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "traegerunternehmen",
+      "path": "seats/traegerunternehmen.json"
+    },
+    {
+      "party_id": "finanzverwaltung",
+      "path": "seats/finanzverwaltung.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 4c Pension fund contributions as business expenses",
+    "title_de": "EStG § 4c Zuwendungen an Pensionskassen als Betriebsausgaben",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s4c-zuwendungen-an-pensionskassen",
+    "inputs": [
+      {
+        "name": "contribution_to_pensionskasse",
+        "unit_kind": "BOOL",
+        "label_en": "The employer makes a contribution to a Pensionskasse as Trägerunternehmen (trigger)",
+        "label_de": "Das Unternehmen leistet als Trägerunternehmen Zuwendungen an eine Pensionskasse (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "contribution_qualifying_basis",
+        "unit_kind": "BOOL",
+        "label_en": "The contribution rests on an obligation in the statutes or business plan, on an order of the supervisory authority, or serves to cover deficits (para. 1 sentence 1)",
+        "label_de": "Die Zuwendung beruht auf einer in der Satzung oder im Geschäftsplan festgelegten Verpflichtung, auf einer Anordnung der Versicherungsaufsichtsbehörde oder dient der Abdeckung von Fehlbeträgen (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "benefits_not_business_motivated",
+        "unit_kind": "BOOL",
+        "label_en": "The fund's benefits would not be operationally motivated if provided directly by the employer (para. 2)",
+        "label_de": "Die Leistungen der Kasse wären, wenn sie vom Trägerunternehmen unmittelbar erbracht würden, bei diesem nicht betrieblich veranlasst (Abs. 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS4c.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "contribution_to_pensionskasse",
+        "kind": "BOOL",
+        "label_de": "Das Unternehmen leistet als Trägerunternehmen Zuwendungen an eine Pensionskasse (Auslöser)",
+        "label_en": "The employer makes a contribution to a Pensionskasse as Trägerunternehmen (trigger)"
+      },
+      {
+        "id": "contribution_qualifying_basis",
+        "kind": "BOOL",
+        "label_de": "Die Zuwendung beruht auf einer in der Satzung oder im Geschäftsplan festgelegten Verpflichtung, auf einer Anordnung der Versicherungsaufsichtsbehörde oder dient der Abdeckung von Fehlbeträgen (Abs. 1 Satz 1)",
+        "label_en": "The contribution rests on an obligation in the statutes or business plan, on an order of the supervisory authority, or serves to cover deficits (para. 1 sentence 1)"
+      },
+      {
+        "id": "benefits_not_business_motivated",
+        "kind": "BOOL",
+        "label_de": "Die Leistungen der Kasse wären, wenn sie vom Trägerunternehmen unmittelbar erbracht würden, bei diesem nicht betrieblich veranlasst (Abs. 2)",
+        "label_en": "The fund's benefits would not be operationally motivated if provided directly by the employer (para. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "contribution_to_pensionskasse"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "contribution_to_pensionskasse"
+        },
+        {
+          "var": "contribution_qualifying_basis"
+        },
+        {
+          "not": {
+            "var": "benefits_not_business_motivated"
+          }
+        }
+      ]
+    }
+  }
+}
