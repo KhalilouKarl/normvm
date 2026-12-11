@@ -428,8 +428,16 @@
         {
           "id": "finanz_folgevorgang",
           "kind": "BOOL",
-          "label_de": "Folgevorgang einer Reihe gleichartiger Vorgänge bei Finanzdienstleistungen",
-          "label_en": "Subsequent transaction in a series under a financial services relationship",
+          "label_de": "Folgevorgang (nicht der erste) einer Reihe aufeinanderfolgender gleichartiger Vorgänge bei Finanzdienstleistungen",
+          "label_en": "Subsequent (not the first) transaction in a series of successive transactions of the same kind under financial services",
+          "xml_anchor": "Bei Vertragsverhältnissen über Finanzdienstleistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erstmalige_vereinbarung",
+          "kind": "BOOL",
+          "label_de": "Die Vorgänge schließen an eine erstmalige Vereinbarung (Rahmenvereinbarung) an",
+          "label_en": "The transactions follow an initial agreement (framework agreement)",
           "xml_anchor": "die eine erstmalige Vereinbarung mit daran anschließenden aufeinanderfolgenden Vorgängen",
           "epistemic": "tier1_fact"
         },
@@ -505,12 +513,19 @@
                   "var": "finanz_folgevorgang"
                 },
                 {
-                  "le": [
+                  "any": [
                     {
-                      "var": "monate_ohne_vorgang"
+                      "var": "erstmalige_vereinbarung"
                     },
                     {
-                      "int": 12
+                      "le": [
+                        {
+                          "var": "monate_ohne_vorgang"
+                        },
+                        {
+                          "int": 12
+                        }
+                      ]
                     }
                   ]
                 }
@@ -558,12 +573,16 @@
               "en": "How high is the remuneration we must pay, in cents?"
             },
             "finanz_folgevorgang": {
-              "de": "Ist dies ein Folgevorgang aus einer fortlaufenden Finanzdienstleistungsbeziehung?",
-              "en": "Is this a follow-on transaction from an ongoing financial services relationship?"
+              "de": "Ist dies bei einer Finanzdienstleistung ein Folgevorgang und nicht der erste Vorgang einer Reihe gleichartiger Vorgänge?",
+              "en": "For a financial service, is this a follow-on transaction rather than the first of a series of transactions of the same kind?"
             },
             "monate_ohne_vorgang": {
               "de": "Wie viele Monate lag der letzte gleichartige Vorgang zurück?",
               "en": "How many months ago was the last transaction of the same kind?"
+            },
+            "erstmalige_vereinbarung": {
+              "de": "Beruhen die Vorgänge auf einer erstmaligen Vereinbarung (Rahmenvertrag), etwa einer Kontoeröffnung?",
+              "en": "Do the transactions rest on an initial agreement (framework contract), such as an account opening?"
             }
           }
         },
@@ -605,17 +624,21 @@
               "en": "How high is our fee, in cents?"
             },
             "finanz_folgevorgang": {
-              "de": "Folgt der Vorgang auf eine erste Rahmenvereinbarung bei uns?",
-              "en": "Does the transaction follow an initial framework agreement with us?"
+              "de": "Ist der Vorgang ein Folgevorgang und nicht der erste in einer Reihe gleichartiger Finanzdienstleistungsvorgänge mit dem Kunden?",
+              "en": "Is the transaction a follow-on one rather than the first in a series of financial-service transactions of the same kind with the customer?"
             },
             "monate_ohne_vorgang": {
               "de": "Seit wie vielen Monaten gab es keinen gleichartigen Vorgang mehr?",
               "en": "For how many months has there been no transaction of the same kind?"
+            },
+            "erstmalige_vereinbarung": {
+              "de": "Haben wir mit dem Kunden eine erstmalige Vereinbarung geschlossen, an die die Vorgänge anschließen?",
+              "en": "Did we conclude an initial agreement with the customer that the transactions follow?"
             }
           }
         }
       ],
-      "defeater_note": "Dies gilt nicht (Abs. 1a S. 2) als not(daten_nur_leistungszweck); Ausnahmen des Abs. 2 und 5 als not(...) in holds"
+      "defeater_note": "Dies gilt nicht (Abs. 1a S. 2) als not(daten_nur_leistungszweck); Ausnahmen des Abs. 2 und 5 als not(...) in holds; Abs. 5: bei erstmaliger Vereinbarung gelten Kapitel 1 und 2 nur für diese (Folgevorgänge ungeachtet zeitlicher Lücken nicht erfasst), ohne Vereinbarung beginnt nach mehr als einem Jahr ohne gleichartigen Vorgang eine neue Reihe (S. 3 und 4)."
     },
     {
       "norm_id": "s312a",
@@ -1477,6 +1500,22 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "ausserhalb_geschaeftsraeumen_geschlossen",
+          "kind": "BOOL",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag (Anwendungsbereich des § 312d Abs. 1)",
+          "label_en": "Off-premises contract (scope of section 312d(1))",
+          "xml_anchor": "§ 312d Absatz 1 in Verbindung mit Artikel 246a",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fernabsatzvertrag",
+          "kind": "BOOL",
+          "label_de": "Fernabsatzvertrag (Anwendungsbereich des § 312d Abs. 1 i.V.m. Art. 246a EGBGB)",
+          "label_en": "Distance contract (scope of section 312d(1) with Art. 246a EGBGB)",
+          "xml_anchor": "Artikel 246a § 1 Absatz 1 Satz 1 Nummer 7 des Einführungsgesetzes zum Bürgerlichen Gesetzbuche",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "ueber_kosten_informiert",
           "kind": "BOOL",
           "label_de": "Verbraucher wurde über diese Kosten nach § 312d Abs. 1 i.V.m. Art. 246a EGBGB informiert",
@@ -1486,12 +1525,26 @@
         }
       ],
       "trigger": {
-        "any": [
+        "all": [
           {
-            "var": "fracht_liefer_versandkosten_verlangt"
+            "any": [
+              {
+                "var": "ausserhalb_geschaeftsraeumen_geschlossen"
+              },
+              {
+                "var": "fernabsatzvertrag"
+              }
+            ]
           },
           {
-            "var": "sonstige_kosten_verlangt"
+            "any": [
+              {
+                "var": "fracht_liefer_versandkosten_verlangt"
+              },
+              {
+                "var": "sonstige_kosten_verlangt"
+              }
+            ]
           }
         ]
       },
@@ -1515,6 +1568,14 @@
             "ueber_kosten_informiert": {
               "de": "Wurden wir vor Vertragsschluss deutlich über genau diese Kosten informiert?",
               "en": "Were we clearly informed of exactly these costs before conclusion?"
+            },
+            "ausserhalb_geschaeftsraeumen_geschlossen": {
+              "de": "Haben wir den Vertrag außerhalb der Geschäftsräume des Unternehmers geschlossen?",
+              "en": "Did we conclude the contract outside the trader's business premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Haben wir den Vertrag ausschließlich über Fernkommunikationsmittel geschlossen (Fernabsatzvertrag)?",
+              "en": "Did we conclude the contract exclusively by means of distance communication (distance contract)?"
             }
           }
         },
@@ -1534,11 +1595,20 @@
             "ueber_kosten_informiert": {
               "de": "Können wir nachweisen, dass wir die Kosten gemäß den Vorgaben des Art. 246a angegeben haben?",
               "en": "Can we prove that we stated the costs as required by Art. 246a?"
+            },
+            "ausserhalb_geschaeftsraeumen_geschlossen": {
+              "de": "Wurde der Vertrag außerhalb unserer Geschäftsräume geschlossen?",
+              "en": "Was the contract concluded outside our business premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Ist der Vertrag ein Fernabsatzvertrag, also ausschließlich über Fernkommunikationsmittel geschlossen?",
+              "en": "Is the contract a distance contract, i.e. concluded exclusively by means of distance communication?"
             }
           }
         }
       ],
-      "soweit_verified": true
+      "soweit_verified": true,
+      "defeater_note": "Anwendungsbereich (außerhalb von Geschäftsräumen geschlossene Verträge oder Fernabsatzverträge, an die § 312d Abs. 1 i.V.m. Art. 246a EGBGB anknüpft) im trigger; im Ladengeschäft geschlossene Verträge sind Silent."
     },
     {
       "norm_id": "s312f",
@@ -2522,11 +2592,19 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "bestaetigungsschaltflaeche_gibt_erklaerung_ab",
+          "kind": "BOOL",
+          "label_de": "Über die Betätigung der Bestätigungsschaltfläche kann der Verbraucher die Kündigungserklärung abgeben",
+          "label_en": "Pressing the confirmation button lets the consumer submit the termination declaration",
+          "xml_anchor": "über deren Betätigung der Verbraucher die Kündigungserklärung abgeben kann",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "bestaetigungsschaltflaeche_beschriftet",
           "kind": "BOOL",
           "label_de": "Bestätigungsschaltfläche gut lesbar nur mit „jetzt kündigen“ oder entsprechend eindeutig beschriftet",
           "label_en": "Confirm button legibly labelled only with the prescribed wording or clearly equivalent",
-          "xml_anchor": "eine Bestätigungsschaltfläche enthält, über deren Betätigung der Verbraucher die Kündigungserklärung abgeben kann",
+          "xml_anchor": "gut lesbar mit nichts anderem als den Wörtern „jetzt kündigen“ oder mit einer entsprechenden eindeutigen Formulierung beschriftet ist",
           "epistemic": "tier2_penumbra"
         },
         {
@@ -2566,6 +2644,9 @@
             },
             {
               "var": "bestaetigungsseite_aufforderung_angaben"
+            },
+            {
+              "var": "bestaetigungsschaltflaeche_gibt_erklaerung_ab"
             },
             {
               "var": "bestaetigungsschaltflaeche_beschriftet"
@@ -2613,6 +2694,10 @@
             "schaltflaechen_staendig_leicht_zugaenglich": {
               "de": "Sind Button und Seite jederzeit leicht auffindbar?",
               "en": "Are button and page easy to find at all times?"
+            },
+            "bestaetigungsschaltflaeche_gibt_erklaerung_ab": {
+              "de": "Wird durch Klick auf unseren Bestätigungsbutton die Kündigungserklärung tatsächlich abgegeben?",
+              "en": "Does clicking our confirm button actually submit the termination declaration?"
             }
           }
         },
@@ -2652,11 +2737,15 @@
             "schaltflaechen_staendig_leicht_zugaenglich": {
               "de": "War die Kündigungsmöglichkeit ständig verfügbar und leicht zugänglich?",
               "en": "Was the termination option permanently available and easily accessible?"
+            },
+            "bestaetigungsschaltflaeche_gibt_erklaerung_ab": {
+              "de": "Konnte ich durch Betätigen des Bestätigungsbuttons meine Kündigungserklärung abgeben?",
+              "en": "Could I submit my termination declaration by pressing the confirm button?"
             }
           }
         }
       ],
-      "defeater_note": "Abs. 1 Satz 2 (Dies gilt nicht ...) als Negation im trigger modelliert; Abs. 6 als Negation der Bereitstellung in holds."
+      "defeater_note": "Abs. 1 Satz 2 (Dies gilt nicht ...) als Negation im trigger modelliert; Abs. 6 als Negation der Bereitstellung in holds (einschließlich der Abgabefunktion der Bestätigungsschaltfläche nach Abs. 2 Satz 3 Nr. 2)."
     },
     {
       "norm_id": "s312l",
@@ -3476,18 +3565,24 @@
     {
       "norm_id": "s317",
       "enbez": "§ 317",
-      "unit_slug": "s317_bestimmung_leistung_durch_einen",
       "citation": "BGB § 317",
       "byte_start": 391151,
       "byte_end": 391562,
+      "unit_slug": "s317_abs1_billiges_ermessen",
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "Die Bestimmung durch den Dritten ist im Zweifel nach billigem Ermessen zu treffen; bei mehreren Dritten ist Übereinstimmung aller nötig, bei verschiedenen Summen gilt die Durchschnittssumme.",
-        "consequence_en": "In case of doubt the third party determines at equitable discretion; several third parties must agree unanimously, and for differing sums the average applies.",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Mehrere Dritte: Einheiten s317_abs2_uebereinstimmung_aller und s317_abs2_durchschnittssumme"
+          }
+        ],
+        "consequence_de": "Für die Bestimmung durch den Dritten gilt der Maßstab des billigen Ermessens: Sie ist nach billigem Ermessen zu treffen. Ob der Dritte diesen Maßstab eingehalten hat, ist nicht Gegenstand dieser Einheit (Folgen der Nichteinhaltung: § 319).",
+        "consequence_en": "The determination by the third party is governed by the standard of equitable discretion: it is to be made at equitable discretion. Whether the third party complied is outside this unit (consequences of non-compliance: section 319).",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -3500,20 +3595,87 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "no_contrary_agreement_in_doubt",
+          "id": "deviating_standard_agreed",
           "kind": "BOOL",
-          "label_de": "Es besteht Zweifel ohne abweichende Abrede",
-          "label_en": "There is doubt without a deviating agreement",
+          "label_de": "Die Parteien haben einen anderen Bestimmungsmaßstab als billiges Ermessen vereinbart (kein Zweifelsfall)",
+          "label_en": "The parties agreed a standard other than equitable discretion (no case of doubt)",
           "xml_anchor": "im Zweifel anzunehmen",
           "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "determination_left_to_third"
+      },
+      "holds": {
+        "not": {
+          "var": "deviating_standard_agreed"
+        }
+      },
+      "seats": [
+        {
+          "party_id": "vertragsparteien",
+          "role_de": "Vertragschließende (Auslegungsregel anrufend)",
+          "role_en": "Contracting parties invoking the default rule",
+          "questions": {
+            "determination_left_to_third": {
+              "de": "Haben wir die Bestimmung der Leistung einem Dritten übertragen?",
+              "en": "Did we hand the determination of performance to a third party?"
+            },
+            "deviating_standard_agreed": {
+              "de": "Haben wir für den Dritten ausdrücklich einen anderen Maßstab als billiges Ermessen vereinbart, etwa freies Belieben?",
+              "en": "Did we expressly agree a standard other than equitable discretion for the third party, such as free discretion?"
+            }
+          }
         },
         {
-          "id": "third_determines_equitably",
+          "party_id": "dritter_bestimmer",
+          "role_de": "Bestimmender Dritter / Gegenposition",
+          "role_en": "Determining third party / opposing view",
+          "questions": {
+            "determination_left_to_third": {
+              "de": "Wurde mir die Bestimmung der Leistung überlassen?",
+              "en": "Was the determination of performance left to me?"
+            },
+            "deviating_standard_agreed": {
+              "de": "Ist mir nach der Abrede ein anderer Maßstab als billiges Ermessen vorgegeben, etwa freies Belieben?",
+              "en": "Does the arrangement prescribe a standard other than equitable discretion for me, such as free discretion?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Auslegungsregel 'im Zweifel': Holds, solange kein abweichender Bestimmungsmaßstab vereinbart ist; die Einhaltung des Maßstabs wird bewusst nicht modelliert (Folgen der Nichteinhaltung: § 319)."
+    },
+    {
+      "norm_id": "s317",
+      "enbez": "§ 317",
+      "citation": "BGB § 317",
+      "byte_start": 391151,
+      "byte_end": 391562,
+      "unit_slug": "s317_abs2_uebereinstimmung_aller",
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Billiges Ermessen: Einheit s317_abs1_billiges_ermessen"
+          }
+        ],
+        "consequence_de": "Soll die Bestimmung durch mehrere Dritte erfolgen, ist für sie die Übereinstimmung aller Dritten erforderlich (Einstimmigkeitserfordernis). Ob tatsächlich Übereinstimmung erzielt wurde, ist nicht Gegenstand dieser Einheit.",
+        "consequence_en": "Where several third parties are to determine, the agreement of all of them is required (unanimity requirement). Whether agreement was actually reached is outside this unit.",
+        "verdict_polarity": "positive_consequence"
+      },
+      "elements": [
+        {
+          "id": "determination_left_to_third",
           "kind": "BOOL",
-          "label_de": "Der Dritte bestimmt nach billigem Ermessen",
-          "label_en": "The third party determines at equitable discretion",
-          "xml_anchor": "nach billigem Ermessen zu treffen ist",
-          "epistemic": "tier2_penumbra"
+          "label_de": "Die Bestimmung der Leistung ist einem Dritten überlassen",
+          "label_en": "Determination of performance is left to a third party",
+          "xml_anchor": "Ist die Bestimmung der Leistung einem Dritten überlassen",
+          "epistemic": "tier1_fact"
         },
         {
           "id": "several_third_parties",
@@ -3524,11 +3686,11 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "all_third_parties_agree",
+          "id": "deviating_majority_rule_agreed",
           "kind": "BOOL",
-          "label_de": "Alle Dritten stimmen überein",
-          "label_en": "All third parties agree",
-          "xml_anchor": "Übereinstimmung aller erforderlich",
+          "label_de": "Die Parteien haben für mehrere Dritte eine abweichende Entscheidungsregel vereinbart (kein Zweifelsfall)",
+          "label_en": "The parties agreed a deviating decision rule for several third parties (no case of doubt)",
+          "xml_anchor": "so ist im Zweifel Übereinstimmung aller erforderlich",
           "epistemic": "tier2_penumbra"
         },
         {
@@ -3549,37 +3711,33 @@
         }
       ],
       "trigger": {
-        "var": "determination_left_to_third"
+        "all": [
+          {
+            "var": "determination_left_to_third"
+          },
+          {
+            "var": "several_third_parties"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "no_contrary_agreement_in_doubt"
+            "not": {
+              "var": "deviating_majority_rule_agreed"
+            }
           },
           {
-            "var": "third_determines_equitably"
-          },
-          {
-            "any": [
-              {
-                "not": {
-                  "var": "several_third_parties"
+            "not": {
+              "all": [
+                {
+                  "var": "sum_to_be_determined"
+                },
+                {
+                  "var": "different_sums_determined"
                 }
-              },
-              {
-                "var": "all_third_parties_agree"
-              },
-              {
-                "all": [
-                  {
-                    "var": "sum_to_be_determined"
-                  },
-                  {
-                    "var": "different_sums_determined"
-                  }
-                ]
-              }
-            ]
+              ]
+            }
           }
         ]
       },
@@ -3593,21 +3751,13 @@
               "de": "Haben wir die Bestimmung der Leistung einem Dritten übertragen?",
               "en": "Did we hand the determination of performance to a third party?"
             },
-            "no_contrary_agreement_in_doubt": {
-              "de": "Ist unsere Abrede unklar und nicht abweichend geregelt?",
-              "en": "Is our arrangement unclear and not otherwise regulated?"
-            },
-            "third_determines_equitably": {
-              "de": "Ist der Dritte an billiges Ermessen gebunden?",
-              "en": "Is the third party bound to equitable discretion?"
-            },
             "several_third_parties": {
-              "de": "Sind mehrere Personen mit der Bestimmung betraut?",
-              "en": "Are several persons entrusted with the determination?"
+              "de": "Sind nach unserer Abrede mehrere Personen mit der Bestimmung betraut?",
+              "en": "Under our arrangement, are several persons entrusted with the determination?"
             },
-            "all_third_parties_agree": {
-              "de": "Haben alle Bestimmenden dasselbe Ergebnis festgelegt?",
-              "en": "Have all determiners fixed the same result?"
+            "deviating_majority_rule_agreed": {
+              "de": "Haben wir für die mehreren Dritten eine andere Entscheidungsregel als Einstimmigkeit vereinbart, etwa Mehrheit?",
+              "en": "Did we agree a decision rule other than unanimity for the several third parties, such as majority?"
             },
             "sum_to_be_determined": {
               "de": "Geht es um die Festlegung eines Geldbetrags?",
@@ -3628,21 +3778,13 @@
               "de": "Wurde mir die Bestimmung der Leistung überlassen?",
               "en": "Was the determination of performance left to me?"
             },
-            "no_contrary_agreement_in_doubt": {
-              "de": "Ist mein Maßstab mangels ausdrücklicher Abrede zweifelhaft?",
-              "en": "Is my standard doubtful for lack of an express agreement?"
-            },
-            "third_determines_equitably": {
-              "de": "Habe ich nach billigem Ermessen bestimmt?",
-              "en": "Did I determine at equitable discretion?"
-            },
             "several_third_parties": {
               "de": "Sind neben mir weitere Dritte zur Bestimmung berufen?",
               "en": "Are further third parties besides me appointed to determine?"
             },
-            "all_third_parties_agree": {
-              "de": "Haben alle Bestimmenden einhellig entschieden?",
-              "en": "Did all determiners decide unanimously?"
+            "deviating_majority_rule_agreed": {
+              "de": "Sieht die Abrede für uns Bestimmende eine andere Regel als Einstimmigkeit vor, etwa Mehrheit?",
+              "en": "Does the arrangement provide a rule other than unanimity for us determiners, such as majority?"
             },
             "sum_to_be_determined": {
               "de": "Betrifft die Bestimmung eine Geldsumme?",
@@ -3651,6 +3793,150 @@
             "different_sums_determined": {
               "de": "Haben die Bestimmenden verschiedene Beträge festgelegt?",
               "en": "Did the determiners fix different amounts?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Bei einer zu bestimmenden Summe mit verschiedenen bestimmten Summen tritt an die Stelle der Einstimmigkeit die Durchschnittssumme (Einheit s317_abs2_durchschnittssumme)."
+    },
+    {
+      "norm_id": "s317",
+      "enbez": "§ 317",
+      "citation": "BGB § 317",
+      "byte_start": 391151,
+      "byte_end": 391562,
+      "unit_slug": "s317_abs2_durchschnittssumme",
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Billiges Ermessen: Einheit s317_abs1_billiges_ermessen"
+          }
+        ],
+        "consequence_de": "Soll durch mehrere Dritte eine Summe bestimmt werden und werden verschiedene Summen bestimmt, ist die Durchschnittssumme maßgebend.",
+        "consequence_en": "Where several third parties are to determine a sum and different sums are determined, the average sum governs.",
+        "verdict_polarity": "positive_consequence"
+      },
+      "elements": [
+        {
+          "id": "determination_left_to_third",
+          "kind": "BOOL",
+          "label_de": "Die Bestimmung der Leistung ist einem Dritten überlassen",
+          "label_en": "Determination of performance is left to a third party",
+          "xml_anchor": "Ist die Bestimmung der Leistung einem Dritten überlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "several_third_parties",
+          "kind": "BOOL",
+          "label_de": "Die Bestimmung soll durch mehrere Dritte erfolgen",
+          "label_en": "The determination is to be made by several third parties",
+          "xml_anchor": "Soll die Bestimmung durch mehrere Dritte erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sum_to_be_determined",
+          "kind": "BOOL",
+          "label_de": "Es soll eine Summe bestimmt werden",
+          "label_en": "A sum is to be determined",
+          "xml_anchor": "soll eine Summe bestimmt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "different_sums_determined",
+          "kind": "BOOL",
+          "label_de": "Es werden verschiedene Summen bestimmt",
+          "label_en": "Different sums are determined",
+          "xml_anchor": "wenn verschiedene Summen bestimmt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deviating_sum_rule_agreed",
+          "kind": "BOOL",
+          "label_de": "Die Parteien haben für abweichende Summen eine andere Regel als den Durchschnitt vereinbart (kein Zweifelsfall)",
+          "label_en": "The parties agreed a rule other than the average for differing sums (no case of doubt)",
+          "xml_anchor": "im Zweifel die Durchschnittssumme maßgebend",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "determination_left_to_third"
+          },
+          {
+            "var": "several_third_parties"
+          },
+          {
+            "var": "sum_to_be_determined"
+          },
+          {
+            "var": "different_sums_determined"
+          }
+        ]
+      },
+      "holds": {
+        "not": {
+          "var": "deviating_sum_rule_agreed"
+        }
+      },
+      "seats": [
+        {
+          "party_id": "vertragsparteien",
+          "role_de": "Vertragschließende (Auslegungsregel anrufend)",
+          "role_en": "Contracting parties invoking the default rule",
+          "questions": {
+            "determination_left_to_third": {
+              "de": "Haben wir die Bestimmung der Leistung einem Dritten übertragen?",
+              "en": "Did we hand the determination of performance to a third party?"
+            },
+            "several_third_parties": {
+              "de": "Sind nach unserer Abrede mehrere Personen mit der Bestimmung betraut?",
+              "en": "Under our arrangement, are several persons entrusted with the determination?"
+            },
+            "sum_to_be_determined": {
+              "de": "Geht es um die Festlegung eines Geldbetrags?",
+              "en": "Is the matter fixing a sum of money?"
+            },
+            "different_sums_determined": {
+              "de": "Haben die Dritten unterschiedliche Beträge genannt?",
+              "en": "Did the third parties name different amounts?"
+            },
+            "deviating_sum_rule_agreed": {
+              "de": "Haben wir für den Fall unterschiedlicher Beträge eine andere Regel als den Durchschnitt vereinbart?",
+              "en": "Did we agree a rule other than the average for the case of differing amounts?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter_bestimmer",
+          "role_de": "Bestimmender Dritter / Gegenposition",
+          "role_en": "Determining third party / opposing view",
+          "questions": {
+            "determination_left_to_third": {
+              "de": "Wurde mir die Bestimmung der Leistung überlassen?",
+              "en": "Was the determination of performance left to me?"
+            },
+            "several_third_parties": {
+              "de": "Sind neben mir weitere Dritte zur Bestimmung berufen?",
+              "en": "Are further third parties besides me appointed to determine?"
+            },
+            "sum_to_be_determined": {
+              "de": "Betrifft die Bestimmung eine Geldsumme?",
+              "en": "Does the determination concern a sum of money?"
+            },
+            "different_sums_determined": {
+              "de": "Haben die Bestimmenden verschiedene Beträge festgelegt?",
+              "en": "Did the determiners fix different amounts?"
+            },
+            "deviating_sum_rule_agreed": {
+              "de": "Sieht die Abrede für unterschiedliche Beträge eine andere Regel als den Durchschnitt vor?",
+              "en": "Does the arrangement provide a rule other than the average for differing amounts?"
             }
           }
         }
