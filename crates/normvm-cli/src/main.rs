@@ -8782,7 +8782,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 50, "expected 50 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 51, "expected 51 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -8825,7 +8825,7 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 50);
+        assert_eq!(tools_arr.len(), 51);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");
@@ -8835,6 +8835,15 @@ mod tests {
             // Minimal domain-valid adjustments for tools with cross-field or path preconditions
             if name == "normvm_einheits_kg_verify_fixtures" {
                 args["fixtures_path"] = json!("fixtures/week_01.json");
+            }
+            if name == "eval_tatbestand_v1" {
+                args["spec"] = json!({
+                    "protocol": "normvm.tatbestand.v1",
+                    "elements": [{"id": "a", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
+                    "trigger": {"var": "a"},
+                    "holds": {"ge": [{"var": "n"}, {"int": 14}]}
+                });
+                args["input"] = json!({"a": true, "n": 14});
             }
 
             assert_conforms_to_schema(&args, input_schema, defs, name);
