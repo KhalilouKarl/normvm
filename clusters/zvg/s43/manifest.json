@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zvg_s43",
+  "law_slug": "zvg",
+  "sinneinheit_slug": "s43",
+  "statutory_citation": "ZVG § 43",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "110d2037c571f5ce3fe1fde1b1328e3ed4c809d89cb3967b09a18acc0fe2f167",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "schuldner",
+      "path": "seats/schuldner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZVG § 43 para. 1 Annulment of the auction date",
+    "title_de": "ZVG § 43 Abs. 1 Aufhebung des Versteigerungstermins",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s43",
+    "inputs": [
+      {
+        "name": "auction_date_set",
+        "unit_kind": "BOOL",
+        "label_de": "Ein Versteigerungstermin ist bestimmt (Auslöser)",
+        "label_en": "An auction date has been set (trigger)",
+        "default": true
+      },
+      {
+        "name": "six_weeks_publicized",
+        "unit_kind": "BOOL",
+        "label_de": "Die Terminsbestimmung ist sechs Wochen vor dem Termin bekanntgemacht (Abs. 1 Satz 1)",
+        "label_en": "The date-setting notice was published six weeks before the date (para. 1 sentence 1)",
+        "default": false
+      },
+      {
+        "name": "proceedings_stayed",
+        "unit_kind": "BOOL",
+        "label_de": "Das Verfahren war einstweilen eingestellt (Abs. 1 Satz 2)",
+        "label_en": "The proceedings were temporarily stayed (para. 1 sentence 2)",
+        "default": false
+      },
+      {
+        "name": "two_weeks_publicized",
+        "unit_kind": "BOOL",
+        "label_de": "Die Bekanntmachung der Terminsbestimmung ist zwei Wochen vor dem Termin bewirkt (Abs. 1 Satz 2)",
+        "label_en": "The date-setting notice was given two weeks before the date (para. 1 sentence 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZvgS43.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "auction_date_set",
+        "kind": "BOOL",
+        "label_de": "Ein Versteigerungstermin ist bestimmt (Auslöser)",
+        "label_en": "An auction date has been set (trigger)"
+      },
+      {
+        "id": "six_weeks_publicized",
+        "kind": "BOOL",
+        "label_de": "Die Terminsbestimmung ist sechs Wochen vor dem Termin bekanntgemacht (Abs. 1 Satz 1)",
+        "label_en": "The date-setting notice was published six weeks before the date (para. 1 sentence 1)"
+      },
+      {
+        "id": "proceedings_stayed",
+        "kind": "BOOL",
+        "label_de": "Das Verfahren war einstweilen eingestellt (Abs. 1 Satz 2)",
+        "label_en": "The proceedings were temporarily stayed (para. 1 sentence 2)"
+      },
+      {
+        "id": "two_weeks_publicized",
+        "kind": "BOOL",
+        "label_de": "Die Bekanntmachung der Terminsbestimmung ist zwei Wochen vor dem Termin bewirkt (Abs. 1 Satz 2)",
+        "label_en": "The date-setting notice was given two weeks before the date (para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "auction_date_set"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "auction_date_set"
+        },
+        {
+          "not": {
+            "var": "six_weeks_publicized"
+          }
+        },
+        {
+          "not": {
+            "all": [
+              {
+                "var": "proceedings_stayed"
+              },
+              {
+                "var": "two_weeks_publicized"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
