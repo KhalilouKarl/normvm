@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zvg_s45",
+  "law_slug": "zvg",
+  "sinneinheit_slug": "s45",
+  "statutory_citation": "ZVG § 45 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "110d2037c571f5ce3fe1fde1b1328e3ed4c809d89cb3967b09a18acc0fe2f167",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "anmeldender_berechtigter",
+      "path": "seats/anmeldender_berechtigter.json"
+    },
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZVG § 45 Abs. 1 Rights at the minimum bid",
+    "title_de": "ZVG § 45 Abs. 1 Rechte beim geringsten Gebot",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s45",
+    "inputs": [
+      {
+        "name": "right_at_minimum_bid",
+        "unit_kind": "BOOL",
+        "label_en": "A right is involved in determining the minimum bid (trigger)",
+        "label_de": "Ein Recht ist bei der Feststellung des geringsten Gebots betroffen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "apparent_in_grundbuch",
+        "unit_kind": "BOOL",
+        "label_en": "The right was apparent from the land register when the auction notice was entered",
+        "label_de": "Das Recht war zur Zeit der Eintragung des Versteigerungsvermerks aus dem Grundbuch ersichtlich",
+        "default": false
+      },
+      {
+        "name": "timely_registered",
+        "unit_kind": "BOOL",
+        "label_en": "The right was registered in time",
+        "label_de": "Das Recht ist rechtzeitig angemeldet",
+        "default": true
+      },
+      {
+        "name": "creditor_objects",
+        "unit_kind": "BOOL",
+        "label_en": "The creditor objects",
+        "label_de": "Der Gläubiger widerspricht",
+        "default": true
+      },
+      {
+        "name": "glaubhaft_gemacht",
+        "unit_kind": "BOOL",
+        "label_en": "The right is substantiated (glaubhaft gemacht)",
+        "label_de": "Das Recht ist glaubhaft gemacht",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZvgS45.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "right_at_minimum_bid",
+        "kind": "BOOL",
+        "label_de": "Ein Recht ist bei der Feststellung des geringsten Gebots betroffen (Auslöser)",
+        "label_en": "A right is involved in determining the minimum bid (trigger)"
+      },
+      {
+        "id": "apparent_in_grundbuch",
+        "kind": "BOOL",
+        "label_de": "Das Recht war zur Zeit der Eintragung des Versteigerungsvermerks aus dem Grundbuch ersichtlich",
+        "label_en": "The right was apparent from the land register when the auction notice was entered"
+      },
+      {
+        "id": "timely_registered",
+        "kind": "BOOL",
+        "label_de": "Das Recht ist rechtzeitig angemeldet",
+        "label_en": "The right was registered in time"
+      },
+      {
+        "id": "creditor_objects",
+        "kind": "BOOL",
+        "label_de": "Der Gläubiger widerspricht",
+        "label_en": "The creditor objects"
+      },
+      {
+        "id": "glaubhaft_gemacht",
+        "kind": "BOOL",
+        "label_de": "Das Recht ist glaubhaft gemacht",
+        "label_en": "The right is substantiated (glaubhaft gemacht)"
+      }
+    ],
+    "trigger": {
+      "var": "right_at_minimum_bid"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "right_at_minimum_bid"
+        },
+        {
+          "any": [
+            {
+              "var": "apparent_in_grundbuch"
+            },
+            {
+              "all": [
+                {
+                  "var": "timely_registered"
+                },
+                {
+                  "any": [
+                    {
+                      "not": {
+                        "var": "creditor_objects"
+                      }
+                    },
+                    {
+                      "var": "glaubhaft_gemacht"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
