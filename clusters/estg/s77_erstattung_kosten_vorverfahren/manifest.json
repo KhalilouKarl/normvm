@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s77_erstattung_kosten_vorverfahren",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s77_erstattung_kosten_vorverfahren",
+  "statutory_citation": "EStG § 77 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "einspruchsfuehrer",
+      "path": "seats/einspruchsfuehrer.json"
+    },
+    {
+      "party_id": "familienkasse",
+      "path": "seats/familienkasse.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 77 Abs. 1 Reimbursement of pre-litigation costs",
+    "title_de": "EStG § 77 Abs. 1 Erstattung von Kosten im Vorverfahren",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s77-erstattung-kosten-vorverfahren",
+    "inputs": [
+      {
+        "name": "einspruch_erfolg_oder_unbeachtlicher_verfahrensfehler",
+        "unit_kind": "BOOL",
+        "label_en": "The objection against the child benefit assessment succeeds, or fails only because a procedural or formal error under § 126 AO is immaterial (trigger)",
+        "label_de": "Der Einspruch gegen die Kindergeldfestsetzung ist erfolgreich oder hat nur deshalb keinen Erfolg, weil eine Verfahrens- oder Formvorschrift nach § 126 AO unbeachtlich ist (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "aufwendungen_notwendig",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses were necessary for the appropriate legal pursuit or defence (para. 1 sentence 1)",
+        "label_de": "Die Aufwendungen waren zur zweckentsprechenden Rechtsverfolgung oder Rechtsverteidigung notwendig (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "durch_verschulden_entstanden",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses arose through fault of a reimbursement claimant, including fault of a representative attributed to them (para. 1 sentence 3)",
+        "label_de": "Die Aufwendungen sind durch Verschulden eines Erstattungsberechtigten entstanden, wobei das Verschulden eines Vertreters zuzurechnen ist (Abs. 1 Satz 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS77.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "einspruch_erfolg_oder_unbeachtlicher_verfahrensfehler",
+        "kind": "BOOL",
+        "label_de": "Der Einspruch gegen die Kindergeldfestsetzung ist erfolgreich oder hat nur deshalb keinen Erfolg, weil eine Verfahrens- oder Formvorschrift nach § 126 AO unbeachtlich ist (Auslöser)",
+        "label_en": "The objection against the child benefit assessment succeeds, or fails only because a procedural or formal error under § 126 AO is immaterial (trigger)"
+      },
+      {
+        "id": "aufwendungen_notwendig",
+        "kind": "BOOL",
+        "label_de": "Die Aufwendungen waren zur zweckentsprechenden Rechtsverfolgung oder Rechtsverteidigung notwendig (Abs. 1 Satz 1)",
+        "label_en": "The expenses were necessary for the appropriate legal pursuit or defence (para. 1 sentence 1)"
+      },
+      {
+        "id": "durch_verschulden_entstanden",
+        "kind": "BOOL",
+        "label_de": "Die Aufwendungen sind durch Verschulden eines Erstattungsberechtigten entstanden, wobei das Verschulden eines Vertreters zuzurechnen ist (Abs. 1 Satz 3)",
+        "label_en": "The expenses arose through fault of a reimbursement claimant, including fault of a representative attributed to them (para. 1 sentence 3)"
+      }
+    ],
+    "trigger": {
+      "var": "einspruch_erfolg_oder_unbeachtlicher_verfahrensfehler"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "einspruch_erfolg_oder_unbeachtlicher_verfahrensfehler"
+        },
+        {
+          "var": "aufwendungen_notwendig"
+        },
+        {
+          "not": {
+            "var": "durch_verschulden_entstanden"
+          }
+        }
+      ]
+    }
+  }
+}
