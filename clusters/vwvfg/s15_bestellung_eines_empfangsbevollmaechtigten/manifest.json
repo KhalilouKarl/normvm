@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwvfg_s15_bestellung_eines_empfangsbevollmaechtigten",
+  "law_slug": "vwvfg",
+  "sinneinheit_slug": "s15_bestellung_eines_empfangsbevollmaechtigten",
+  "statutory_citation": "VwVfG § 15",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "312cfa3f96f6be9af207a875bc0495140f696fadb0615e5076beef5ae5617a9e",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    },
+    {
+      "party_id": "beteiligter",
+      "path": "seats/beteiligter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwVfG § 15 Appointment of a Domestic Agent for Service",
+    "title_de": "VwVfG § 15 Bestellung eines Empfangsbevollmächtigten",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s15-bestellung-eines-empfangsbevollmaech",
+    "inputs": [
+      {
+        "name": "foreign_party",
+        "unit_kind": "BOOL",
+        "label_en": "A party has no residence, habitual abode, seat or management in Germany (trigger)",
+        "label_de": "Ein Beteiligter hat keinen Wohnsitz, gewöhnlichen Aufenthalt, Sitz oder Geschäftsleitung im Inland (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "named_on_request",
+        "unit_kind": "BOOL",
+        "label_en": "The authority has requested the naming of a domestic agent for service",
+        "label_de": "Die Behörde hat auf Verlangen die Benennung eines Empfangsbevollmächtigten im Inland verlangt",
+        "default": true
+      },
+      {
+        "name": "agent_not_named",
+        "unit_kind": "BOOL",
+        "label_en": "The party has not named a domestic agent for service within a reasonable period",
+        "label_de": "Der Beteiligte hat innerhalb einer angemessenen Frist keinen Empfangsbevollmächtigten im Inland benannt (Unterlassen)",
+        "default": true
+      },
+      {
+        "name": "receipt_disproved",
+        "unit_kind": "BOOL",
+        "label_en": "It is established that the document did not reach the recipient, or reached it only later",
+        "label_de": "Es steht fest, dass das Dokument den Empfänger nicht oder zu einem späteren Zeitpunkt erreicht hat",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwvfgS15.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "foreign_party",
+        "kind": "BOOL",
+        "label_de": "Ein Beteiligter hat keinen Wohnsitz, gewöhnlichen Aufenthalt, Sitz oder Geschäftsleitung im Inland (Auslöser)",
+        "label_en": "A party has no residence, habitual abode, seat or management in Germany (trigger)"
+      },
+      {
+        "id": "named_on_request",
+        "kind": "BOOL",
+        "label_de": "Die Behörde hat auf Verlangen die Benennung eines Empfangsbevollmächtigten im Inland verlangt",
+        "label_en": "The authority has requested the naming of a domestic agent for service"
+      },
+      {
+        "id": "agent_not_named",
+        "kind": "BOOL",
+        "label_de": "Der Beteiligte hat innerhalb einer angemessenen Frist keinen Empfangsbevollmächtigten im Inland benannt (Unterlassen)",
+        "label_en": "The party has not named a domestic agent for service within a reasonable period"
+      },
+      {
+        "id": "receipt_disproved",
+        "kind": "BOOL",
+        "label_de": "Es steht fest, dass das Dokument den Empfänger nicht oder zu einem späteren Zeitpunkt erreicht hat",
+        "label_en": "It is established that the document did not reach the recipient, or reached it only later"
+      }
+    ],
+    "trigger": {
+      "var": "foreign_party"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "foreign_party"
+        },
+        {
+          "var": "named_on_request"
+        },
+        {
+          "var": "agent_not_named"
+        },
+        {
+          "not": {
+            "var": "receipt_disproved"
+          }
+        }
+      ]
+    }
+  }
+}
