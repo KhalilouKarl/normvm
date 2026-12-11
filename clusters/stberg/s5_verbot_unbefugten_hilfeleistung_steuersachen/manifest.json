@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stberg_s5_verbot_unbefugten_hilfeleistung_steuersachen",
+  "law_slug": "stberg",
+  "sinneinheit_slug": "s5_verbot_unbefugten_hilfeleistung_steuersachen",
+  "statutory_citation": "StBerG § 5 Abs. 1 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "90fca87d08696e54c5b5b39f6dc961b890220f051ace6f66d314d3c91e266d37",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzbehoerde",
+      "path": "seats/finanzbehoerde.json"
+    },
+    {
+      "party_id": "betroffene_person",
+      "path": "seats/betroffene_person.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StBerG § 5 Abs. 1 Satz 1 Unauthorized tax help",
+    "title_de": "StBerG § 5 Abs. 1 Satz 1 Unbefugte Hilfe in Steuersachen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s5-verbot-unbefugten-hilfeleistung-steue",
+    "inputs": [
+      {
+        "name": "provides_tax_help",
+        "unit_kind": "BOOL",
+        "label_en": "Tax help in the sense of the statute is provided (trigger)",
+        "label_de": "Hilfe in Steuersachen wird geleistet (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "authorized_person",
+        "unit_kind": "BOOL",
+        "label_en": "The person is one of the persons authorized under the listed provisions (§ 3 Satz 1 et seq.)",
+        "label_de": "Die Person gehört zu den nach den genannten Vorschriften Befugten (§ 3 Satz 1 u. a.)",
+        "default": false
+      },
+      {
+        "name": "geschaeftsmaessig",
+        "unit_kind": "BOOL",
+        "label_en": "The help is provided on a commercial basis (geschäftsmäßig)",
+        "label_de": "Die Hilfe wird geschäftsmäßig geleistet",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StbergS5.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "provides_tax_help",
+        "kind": "BOOL",
+        "label_de": "Hilfe in Steuersachen wird geleistet (Auslöser)",
+        "label_en": "Tax help in the sense of the statute is provided (trigger)"
+      },
+      {
+        "id": "authorized_person",
+        "kind": "BOOL",
+        "label_de": "Die Person gehört zu den nach den genannten Vorschriften Befugten (§ 3 Satz 1 u. a.)",
+        "label_en": "The person is one of the persons authorized under the listed provisions (§ 3 Satz 1 et seq.)"
+      },
+      {
+        "id": "geschaeftsmaessig",
+        "kind": "BOOL",
+        "label_de": "Die Hilfe wird geschäftsmäßig geleistet",
+        "label_en": "The help is provided on a commercial basis (geschäftsmäßig)"
+      }
+    ],
+    "trigger": {
+      "var": "provides_tax_help"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "provides_tax_help"
+        },
+        {
+          "not": {
+            "var": "authorized_person"
+          }
+        },
+        {
+          "var": "geschaeftsmaessig"
+        }
+      ]
+    }
+  }
+}
