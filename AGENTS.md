@@ -8,7 +8,7 @@
 
 ## 2. Edit Boundaries & Legal Guardrails
 - **Your Edit Zone:** Edit ONLY your claimed unit folder `clusters/<law>/<sinneinheit>/` (or `clusters/bridges/<a_x_b>/`) and, when documenting a genuine appellate/doctrinal split (*Streitstand*), `registers/forks.json`.
-- **Locked Kernel & CI Files:** Do NOT modify `NormCore/`, `lean/NormVM/`, `crates/normvm-core/`, `scripts/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `normvm`, or `data/verified_statutes_registry.json`.
+- **Locked Kernel & CI Files:** Do NOT modify `NormCore/`, `lean/NormVM/`, `crates/normvm-core/`, `scripts/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, or `normvm`.
 - **Official Statutory Text Only (`§ 5 UrhG`):** Quote ONLY verbatim official text from pinned XML (`data/statutes_full/items/` or `BOUNTY_PACK.json`). Never paste third-party commentary.
 - **No Legal or Tax Advice (`§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB`):** NormVM is a formal scientific research artifact (*Forschungsartefakt*). UI labels and seat descriptions provide **no individualized legal or tax advice** (**keine Rechts- oder Steuerberatung**) and establish no confidentiality duty under `§ 203 StGB`.
 - **Open-Source Licensing (`EUPL-1.2` + `CC-BY-4.0` + DCO):** Code contributions are submitted under `EUPL-1.2` (`LICENSE`) and data/documentation contributions under `CC-BY-4.0` (`LICENSE-DATA`) with a standard commit sign-off (`git commit -s` -> `Signed-off-by: Name <email>`). No CLA is required.
