@@ -30,7 +30,7 @@ Formal specification of `BGB § 622 Abs. 1` in the three-valued `StatutoryVerdic
 - `silent_witness`, `negated_witness`, `holds_witness` (non-empty, decided by kernel evaluation).
 - `boundary_witness`: 27 days (`Negated`) versus 28 days (`Holds`) with the other inputs fixed, the count rising by exactly one day.
 
-`export.lean`: restated verdict with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`.
+`export.lean`: restated verdict with `export_holds_witness`, `export_negated_witness`, `export_silent_witness` and `export_longer_notice_holds`.
 
 ## Scope Limits of This Slice
 
@@ -39,6 +39,6 @@ Formal specification of `BGB § 622 Abs. 1` in the three-valued `StatutoryVerdic
 
 ## Contested Doctrine (*Streitstand*)
 
-How the four-week period in § 622 Abs. 1 relates to the longer periods in later subsections, and whether it works as a fixed period or as a minimum, is an area of doctrinal discussion. This cluster takes the period as an explicit numeric input and does not decide the question. Recording the split in `registers/forks.json` is left to a follow-up, because that file is outside this cluster's target directory.
+How the four-week period in § 622 Abs. 1 relates to the longer periods in later subsections, and whether it works as a fixed period or as a minimum, is an area of doctrinal discussion. This cluster does not stay neutral on that question: `kuendigungsfristVerdict` and `evalVerdict` both apply the minimum-period reading (`28 ≤ noticeDays`), so a 35-day notice returns `Holds` (`longer_notice_holds`, `export_longer_notice_holds`). That choice is stated here so it is not hidden in the code. It is not yet registered in `registers/forks.json`, which is outside this cluster's target directory and needs verified authorities for both readings. The maintainer can add that entry when merging.
 
 > **Verification Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):** Scientific *research artifact* providing **no legal or tax advice** (keine Rechtsberatung, keine Steuerberatung) and creating no confidentiality obligation under § 203 StGB. Verbatim statutory slice quoted under § 5 UrhG.
