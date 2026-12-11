@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s43b_bemessung_kapitalertragsteuer_bestimmten_gesellschaften",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s43b_bemessung_kapitalertragsteuer_bestimmten_gesellschaften",
+  "statutory_citation": "EStG § 43b",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "muttergesellschaft",
+      "path": "seats/muttergesellschaft.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 43b Abs. 1 Withholding relief on request",
+    "title_de": "EStG § 43b Abs. 1 Freistellung auf Antrag",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s43b-bemessung-kapitalertragsteuer-besti",
+    "inputs": [
+      {
+        "name": "kapitalertrag_aus_tochter",
+        "unit_kind": "BOOL",
+        "label_en": "Capital income under § 20 para. 1 no. 1 flows from distributions of a subsidiary (trigger)",
+        "label_de": "Kapitalerträge im Sinne des § 20 Absatz 1 Nummer 1 fließen aus Ausschüttungen einer Tochtergesellschaft zu (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "auf_antrag",
+        "unit_kind": "BOOL",
+        "label_en": "Relief is requested (Auf Antrag)",
+        "label_de": "Auf Antrag (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "recipient_foreign_parent_or_eu_pe",
+        "unit_kind": "BOOL",
+        "label_en": "The recipient is a parent company without seat or management in Germany, or an EU permanent establishment of that parent (para. 1 sentence 1)",
+        "label_de": "Empfänger ist eine Muttergesellschaft ohne Sitz oder Geschäftsleitung im Inland oder deren in einem anderen EU-Mitgliedstaat gelegene Betriebsstätte (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "liquidation_oder_umwandlung",
+        "unit_kind": "BOOL",
+        "label_en": "The income flows on the occasion of the liquidation or transformation of a subsidiary (para. 1 sentence 4 exception)",
+        "label_de": "Die Kapitalerträge fließen anlässlich der Liquidation oder Umwandlung einer Tochtergesellschaft zu (Abs. 1 Satz 4, Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS43b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "kapitalertrag_aus_tochter",
+        "kind": "BOOL",
+        "label_de": "Kapitalerträge im Sinne des § 20 Absatz 1 Nummer 1 fließen aus Ausschüttungen einer Tochtergesellschaft zu (Auslöser)",
+        "label_en": "Capital income under § 20 para. 1 no. 1 flows from distributions of a subsidiary (trigger)"
+      },
+      {
+        "id": "auf_antrag",
+        "kind": "BOOL",
+        "label_de": "Auf Antrag (Abs. 1 Satz 1)",
+        "label_en": "Relief is requested (Auf Antrag)"
+      },
+      {
+        "id": "recipient_foreign_parent_or_eu_pe",
+        "kind": "BOOL",
+        "label_de": "Empfänger ist eine Muttergesellschaft ohne Sitz oder Geschäftsleitung im Inland oder deren in einem anderen EU-Mitgliedstaat gelegene Betriebsstätte (Abs. 1 Satz 1)",
+        "label_en": "The recipient is a parent company without seat or management in Germany, or an EU permanent establishment of that parent (para. 1 sentence 1)"
+      },
+      {
+        "id": "liquidation_oder_umwandlung",
+        "kind": "BOOL",
+        "label_de": "Die Kapitalerträge fließen anlässlich der Liquidation oder Umwandlung einer Tochtergesellschaft zu (Abs. 1 Satz 4, Ausnahme)",
+        "label_en": "The income flows on the occasion of the liquidation or transformation of a subsidiary (para. 1 sentence 4 exception)"
+      }
+    ],
+    "trigger": {
+      "var": "kapitalertrag_aus_tochter"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "auf_antrag"
+        },
+        {
+          "var": "recipient_foreign_parent_or_eu_pe"
+        },
+        {
+          "not": {
+            "var": "liquidation_oder_umwandlung"
+          }
+        }
+      ]
+    }
+  }
+}
