@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s116_anrechnung_einkommensteuer",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s116_anrechnung_einkommensteuer",
+  "statutory_citation": "EStG § 116 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    },
+    {
+      "party_id": "anspruchsberechtigter",
+      "path": "seats/anspruchsberechtigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 116 Abs. 2 Refund after offset",
+    "title_de": "EStG § 116 Abs. 2 Erstattungsbetrag nach Anrechnung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s116-anrechnung-einkommensteuer",
+    "inputs": [
+      {
+        "name": "epp_festgesetzt",
+        "unit_kind": "BOOL",
+        "label_en": "An energy price lump sum was assessed under § 115 para. 1 (trigger)",
+        "label_de": "Eine nach § 115 Absatz 1 festgesetzte Energiepreispauschale liegt vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "epp_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Assessed energy price lump sum (euro cents)",
+        "label_de": "Festgesetzte Energiepreispauschale (Euro-Cent)",
+        "default": 30000
+      },
+      {
+        "name": "est_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Assessed income tax (euro cents)",
+        "label_de": "Festgesetzte Einkommensteuer (Euro-Cent)",
+        "default": 10000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS116.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "epp_festgesetzt",
+        "kind": "BOOL",
+        "label_de": "Eine nach § 115 Absatz 1 festgesetzte Energiepreispauschale liegt vor (Auslöser)",
+        "label_en": "An energy price lump sum was assessed under § 115 para. 1 (trigger)"
+      },
+      {
+        "id": "epp_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Festgesetzte Energiepreispauschale (Euro-Cent)",
+        "label_en": "Assessed energy price lump sum (euro cents)"
+      },
+      {
+        "id": "est_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Festgesetzte Einkommensteuer (Euro-Cent)",
+        "label_en": "Assessed income tax (euro cents)"
+      }
+    ],
+    "trigger": {
+      "var": "epp_festgesetzt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "epp_festgesetzt"
+        },
+        {
+          "gt": [
+            {
+              "var": "epp_cents"
+            },
+            {
+              "var": "est_cents"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
