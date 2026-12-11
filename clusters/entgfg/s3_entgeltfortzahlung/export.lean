@@ -12,23 +12,33 @@ def statutoryCitation : String := "EntgFG § 3 Abs. 1 und Satz 2"
 
 /-- Verdict from the § 3 inputs, in the same order as core.lean. -/
 def evalVerdict (isEmployee illnessWithoutFault repeatIllness sixMonthsWithoutSameIllness
-    twelveMonthsSinceFirstIncapacity : Bool) (incapacityWeeks : Int) : StatutoryVerdict :=
+    twelveMonthsSinceFirstIncapacity : Bool) (assessedWeek priorWeeksSameIllness : Int) : StatutoryVerdict :=
   if isEmployee then
-    (if (illnessWithoutFault && ((!repeatIllness) || (sixMonthsWithoutSameIllness || twelveMonthsSinceFirstIncapacity)))
-        && (incapacityWeeks ≤ 6)
+    (let countedPrior : Int :=
+       if repeatIllness && !(sixMonthsWithoutSameIllness || twelveMonthsSinceFirstIncapacity)
+       then priorWeeksSameIllness else 0
+     if illnessWithoutFault && (1 ≤ assessedWeek) && (assessedWeek + countedPrior ≤ 6)
      then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
 theorem export_holds_witness :
-    evalVerdict true true false false false 6 = StatutoryVerdict.holds := by
+    evalVerdict true true false false false 3 0 = StatutoryVerdict.holds := by
   decide
 
 theorem export_negated_witness :
-    evalVerdict true true true false false 3 = StatutoryVerdict.negated := by
+    evalVerdict true true true false false 6 1 = StatutoryVerdict.negated := by
+  decide
+
+theorem export_repeat_holds_witness :
+    evalVerdict true true true false false 5 1 = StatutoryVerdict.holds := by
+  decide
+
+theorem export_reset_witness :
+    evalVerdict true true true true false 6 6 = StatutoryVerdict.holds := by
   decide
 
 theorem export_silent_witness :
-    evalVerdict false true false false false 6 = StatutoryVerdict.silent := by
+    evalVerdict false true false false false 3 0 = StatutoryVerdict.silent := by
   decide
 
 end NormVM.Clusters.EntgfgS3Entgeltfortzahlung.Export
