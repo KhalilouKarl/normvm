@@ -4189,14 +4189,6 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "halbteilung_unter_eltern",
-     "kind": "BOOL",
-     "label_de": "Mehrere Elternteile erfüllen die Voraussetzungen und es gibt keinen gemeinsamen Antrag auf andere Aufteilung",
-     "label_en": "Several parents qualify and there is no joint application for a different split",
-     "xml_anchor": "Jedem Elternteil steht grundsätzlich die Hälfte des Abzugsbetrags",
-     "epistemic": "tier1_fact"
-    },
-    {
      "id": "freibetrag_cents",
      "kind": "EUR_CENTS",
      "label_de": "Geltend gemachter Ausbildungsfreibetrag (Cent)",
@@ -4205,6 +4197,26 @@
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 100000000000
+    },
+    {
+     "id": "anteil_zaehler",
+     "kind": "COUNT",
+     "min": 0,
+     "max": 1000000,
+     "label_de": "Zähler des auf diesen Elternteil entfallenden Anteils am Ausbildungsfreibetrag (nur ein berechtigter Elternteil: 1/1; sonst grundsätzlich 1/2; bei gemeinsamem Antrag das beantragte Verhältnis)",
+     "label_en": "Numerator of the share of the training allowance attributable to this parent (only one qualifying parent: 1/1; otherwise 1/2 in principle; on joint application the requested ratio)",
+     "xml_anchor": "Jedem Elternteil steht grundsätzlich die Hälfte des Abzugsbetrags",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "anteil_nenner",
+     "kind": "COUNT",
+     "min": 1,
+     "max": 1000000,
+     "label_de": "Nenner dieses Anteils am Ausbildungsfreibetrag",
+     "label_en": "Denominator of this share of the training allowance",
+     "xml_anchor": "Jedem Elternteil steht grundsätzlich die Hälfte des Abzugsbetrags",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -4229,38 +4241,36 @@
       "var": "kinderfreibetrag_oder_kindergeld"
      },
      {
-      "any": [
+      "all": [
        {
-        "all": [
+        "le": [
          {
-          "var": "halbteilung_unter_eltern"
+          "var": "anteil_zaehler"
          },
          {
-          "le": [
-           {
-            "var": "freibetrag_cents"
-           },
-           {
-            "int": 60000
-           }
-          ]
+          "var": "anteil_nenner"
          }
         ]
        },
        {
-        "all": [
+        "le": [
          {
-          "not": {
-           "var": "halbteilung_unter_eltern"
-          }
-         },
-         {
-          "le": [
+          "mul": [
            {
             "var": "freibetrag_cents"
            },
            {
+            "var": "anteil_nenner"
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
             "int": 120000
+           },
+           {
+            "var": "anteil_zaehler"
            }
           ]
          }
@@ -4292,13 +4302,17 @@
        "de": "Besteht für das Kind Anspruch auf einen Freibetrag nach § 32 Abs. 6 oder auf Kindergeld?",
        "en": "Is there entitlement to a § 32(6) allowance or child benefit for the child?"
       },
-      "halbteilung_unter_eltern": {
-       "de": "Erfüllen mehrere Elternteile die Voraussetzungen, ohne dass ein gemeinsamer Antrag auf eine andere Aufteilung gestellt wurde?",
-       "en": "Do several parents qualify without a joint application for a different split?"
-      },
       "freibetrag_cents": {
        "de": "Welchen Ausbildungsfreibetrag in Cent machen Sie geltend?",
        "en": "What training allowance in cents do you claim?"
+      },
+      "anteil_zaehler": {
+       "de": "Welcher Anteil am Ausbildungsfreibetrag entfällt auf Sie – Zähler (sind Sie der einzige berechtigte Elternteil: 1/1; sonst grundsätzlich 1/2; bei gemeinsamem Antrag der Eltern das beantragte Verhältnis, z. B. 3/4)?",
+       "en": "What share of the training allowance is attributable to you – numerator (if you are the only qualifying parent: 1/1; otherwise 1/2 in principle; on the parents' joint application the requested ratio, e.g. 3/4)?"
+      },
+      "anteil_nenner": {
+       "de": "Und der Nenner dieses Ihnen zustehenden Anteils am Ausbildungsfreibetrag?",
+       "en": "And the denominator of the share of the training allowance attributable to you?"
       }
      }
     },
@@ -4323,13 +4337,17 @@
        "de": "Besteht für dieses Kind ein Anspruch auf Freibetrag nach § 32 Abs. 6 oder Kindergeld?",
        "en": "Does entitlement to a § 32(6) allowance or child benefit exist for this child?"
       },
-      "halbteilung_unter_eltern": {
-       "de": "Erfüllt neben dem Steuerpflichtigen ein weiterer Elternteil die Voraussetzungen, ohne gemeinsamen Antrag auf andere Aufteilung?",
-       "en": "Does another parent besides the taxpayer qualify, with no joint application for a different split?"
-      },
       "freibetrag_cents": {
        "de": "Welchen Ausbildungsfreibetrag in Cent beansprucht der Steuerpflichtige?",
        "en": "What training allowance in cents does the taxpayer claim?"
+      },
+      "anteil_zaehler": {
+       "de": "Welcher Bruchteil des Ausbildungsfreibetrag ist diesem Elternteil zugeordnet – Zähler (alleinberechtigt 1/1, Regelfall hälftig 1/2, bei gemeinsamem Antrag beider Eltern das dort bestimmte Verhältnis)?",
+       "en": "What fraction of the training allowance is assigned to this parent – numerator (sole entitlement 1/1, normal case half 1/2, on joint application of both parents the ratio fixed there)?"
+      },
+      "anteil_nenner": {
+       "de": "Wie lautet der Nenner des diesem Elternteil zugeordneten Bruchteils des Ausbildungsfreibetrag?",
+       "en": "What is the denominator of the fraction of the training allowance assigned to this parent?"
       }
      }
     }
@@ -5342,14 +5360,6 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "halbteilung",
-     "kind": "BOOL",
-     "label_de": "Halbteilung gilt (kein Kinderfreibetrag auf diesen Elternteil übertragen, kein gemeinsamer Antrag auf andere Aufteilung)",
-     "label_en": "Half split applies (no child allowance transferred to this parent, no joint application for another split)",
-     "xml_anchor": "auf beide Elternteile je zur Hälfte aufzuteilen",
-     "epistemic": "tier1_fact"
-    },
-    {
      "id": "pauschbetrag_kind_cents",
      "kind": "EUR_CENTS",
      "label_de": "Dem Kind zustehender Pauschbetrag (Cent)",
@@ -5368,6 +5378,26 @@
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 100000000000
+    },
+    {
+     "id": "anteil_zaehler",
+     "kind": "COUNT",
+     "min": 0,
+     "max": 1000000,
+     "label_de": "Zähler des auf diesen Elternteil entfallenden Anteils am Pauschbetrag des Kindes (nur ein berechtigter Elternteil oder Kinderfreibetrag auf diesen übertragen: 1/1; sonst grundsätzlich 1/2; bei gemeinsamem Antrag das beantragte Verhältnis)",
+     "label_en": "Numerator of the share of the child's lump sum attributable to this parent (only one qualifying parent: 1/1; otherwise 1/2 in principle; on joint application the requested ratio)",
+     "xml_anchor": "auf beide Elternteile je zur Hälfte aufzuteilen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "anteil_nenner",
+     "kind": "COUNT",
+     "min": 1,
+     "max": 1000000,
+     "label_de": "Nenner dieses Anteils am Pauschbetrag des Kindes",
+     "label_en": "Denominator of this share of the child's lump sum",
+     "xml_anchor": "auf beide Elternteile je zur Hälfte aufzuteilen",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -5397,45 +5427,36 @@
       ]
      },
      {
-      "any": [
+      "all": [
        {
-        "all": [
+        "le": [
          {
-          "var": "halbteilung"
+          "var": "anteil_zaehler"
          },
          {
-          "le": [
-           {
-            "mul": [
-             {
-              "var": "uebertragen_cents"
-             },
-             {
-              "int": 2
-             }
-            ]
-           },
-           {
-            "var": "pauschbetrag_kind_cents"
-           }
-          ]
+          "var": "anteil_nenner"
          }
         ]
        },
        {
-        "all": [
+        "le": [
          {
-          "not": {
-           "var": "halbteilung"
-          }
-         },
-         {
-          "le": [
+          "mul": [
            {
             "var": "uebertragen_cents"
            },
            {
+            "var": "anteil_nenner"
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
             "var": "pauschbetrag_kind_cents"
+           },
+           {
+            "var": "anteil_zaehler"
            }
           ]
          }
@@ -5467,10 +5488,6 @@
        "de": "Haben Sie die Identifikationsnummer des Kindes in Ihrer Einkommensteuererklärung angegeben?",
        "en": "Did you state the child's tax ID in your income tax return?"
       },
-      "halbteilung": {
-       "de": "Gilt für Sie die hälftige Aufteilung (kein Kinderfreibetrag auf Sie übertragen, kein gemeinsamer Antrag auf andere Aufteilung)?",
-       "en": "Does the half split apply to you (no child allowance transferred to you, no joint application for another split)?"
-      },
       "pauschbetrag_kind_cents": {
        "de": "Wie hoch ist der Ihrem Kind zustehende Pauschbetrag in Cent?",
        "en": "What lump sum is due to your child, in cents?"
@@ -5478,6 +5495,14 @@
       "uebertragen_cents": {
        "de": "Welchen übertragenen Betrag in Cent setzen Sie an?",
        "en": "What transferred amount in cents do you claim?"
+      },
+      "anteil_zaehler": {
+       "de": "Welcher Anteil am Pauschbetrag des Kindes entfällt auf Sie – Zähler (sind Sie der einzige berechtigte Elternteil: 1/1; sonst grundsätzlich 1/2; bei gemeinsamem Antrag der Eltern das beantragte Verhältnis, z. B. 3/4)?",
+       "en": "What share of the child's lump sum is attributable to you – numerator (if you are the only qualifying parent: 1/1; otherwise 1/2 in principle; on the parents' joint application the requested ratio, e.g. 3/4)?"
+      },
+      "anteil_nenner": {
+       "de": "Und der Nenner dieses Ihnen zustehenden Anteils am Pauschbetrag des Kindes?",
+       "en": "And the denominator of the share of the child's lump sum attributable to you?"
       }
      }
     },
@@ -5502,10 +5527,6 @@
        "de": "Ist die Identifikationsnummer des Kindes in der Einkommensteuererklärung des Steuerpflichtigen angegeben?",
        "en": "Is the child's tax ID stated in the taxpayer's income tax return?"
       },
-      "halbteilung": {
-       "de": "Ist beim Steuerpflichtigen hälftig aufzuteilen (kein Kinderfreibetrag auf ihn übertragen, kein gemeinsamer Antrag auf andere Aufteilung)?",
-       "en": "Must the split be by halves for the taxpayer (no child allowance transferred to the taxpayer, no joint application)?"
-      },
       "pauschbetrag_kind_cents": {
        "de": "Welcher Pauschbetrag in Cent steht dem Kind zu?",
        "en": "Which lump sum in cents is due to the child?"
@@ -5513,6 +5534,14 @@
       "uebertragen_cents": {
        "de": "Welchen übertragenen Betrag in Cent setzt der Steuerpflichtige an?",
        "en": "What transferred amount in cents does the taxpayer claim?"
+      },
+      "anteil_zaehler": {
+       "de": "Welcher Bruchteil des Pauschbetrag des Kindes ist diesem Elternteil zugeordnet – Zähler (alleinberechtigt 1/1, Regelfall hälftig 1/2, bei gemeinsamem Antrag beider Eltern das dort bestimmte Verhältnis)?",
+       "en": "What fraction of the child's lump sum is assigned to this parent – numerator (sole entitlement 1/1, normal case half 1/2, on joint application of both parents the ratio fixed there)?"
+      },
+      "anteil_nenner": {
+       "de": "Wie lautet der Nenner des diesem Elternteil zugeordneten Bruchteils des Pauschbetrag des Kindes?",
+       "en": "What is the denominator of the fraction of the child's lump sum assigned to this parent?"
       }
      }
     }
@@ -10946,24 +10975,24 @@
      "max": 10000
     },
     {
-     "id": "gewinnanteil_allg_cents",
-     "kind": "EUR_CENTS",
-     "label_de": "Gewinnanteil des Mitunternehmers nach dem allgemeinen Gewinnverteilungsschlüssel ohne Vorabgewinnanteile (Cent)",
-     "label_en": "Partner's profit share under the general profit-sharing ratio, excluding advance profit shares (cents)",
-     "xml_anchor": "nach Maßgabe des allgemeinen Gewinnverteilungsschlüssels",
-     "epistemic": "tier1_fact",
+     "id": "schluessel_zaehler",
+     "kind": "COUNT",
      "min": 0,
-     "max": 1000000000
+     "max": 1000000,
+     "label_de": "Zähler der Quote des Mitunternehmers nach dem allgemeinen Gewinnverteilungsschlüssel (ohne Vorabgewinnanteile; unabhängig vom Gewinn des Jahres)",
+     "label_en": "Numerator of the partner's quota under the general profit-sharing key (excluding preferential shares; independent of the year's profit)",
+     "xml_anchor": "nach Maßgabe des allgemeinen Gewinnverteilungsschlüssels",
+     "epistemic": "tier1_fact"
     },
     {
-     "id": "gewinn_allg_gesamt_cents",
-     "kind": "EUR_CENTS",
-     "label_de": "Nach dem allgemeinen Gewinnverteilungsschlüssel verteilter Gesamtgewinn der Mitunternehmerschaft ohne Vorabgewinnanteile (Cent)",
-     "label_en": "Total partnership profit distributed under the general ratio, excluding advance profit shares (cents)",
+     "id": "schluessel_nenner",
+     "kind": "COUNT",
+     "min": 1,
+     "max": 1000000,
+     "label_de": "Nenner dieser Quote nach dem allgemeinen Gewinnverteilungsschlüssel",
+     "label_en": "Denominator of that quota under the general profit-sharing key",
      "xml_anchor": "Vorabgewinnanteile sind nicht zu berücksichtigen",
-     "epistemic": "tier1_fact",
-     "min": 0,
-     "max": 1000000000
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -10981,12 +11010,12 @@
    "holds": {
     "all": [
      {
-      "gt": [
+      "le": [
        {
-        "var": "gewinn_allg_gesamt_cents"
+        "var": "schluessel_zaehler"
        },
        {
-        "int": 0
+        "var": "schluessel_nenner"
        }
       ]
      },
@@ -11007,19 +11036,19 @@
             ]
            },
            {
-            "var": "gewinn_allg_gesamt_cents"
+            "var": "schluessel_nenner"
            }
           ]
          },
          {
-          "var": "gewinn_allg_gesamt_cents"
+          "var": "schluessel_nenner"
          }
         ]
        },
        {
         "mul": [
          {
-          "var": "gewinnanteil_allg_cents"
+          "var": "schluessel_zaehler"
          },
          {
           "int": 20000
@@ -11033,7 +11062,7 @@
        {
         "mul": [
          {
-          "var": "gewinnanteil_allg_cents"
+          "var": "schluessel_zaehler"
          },
          {
           "int": 20000
@@ -11055,12 +11084,12 @@
             ]
            },
            {
-            "var": "gewinn_allg_gesamt_cents"
+            "var": "schluessel_nenner"
            }
           ]
          },
          {
-          "var": "gewinn_allg_gesamt_cents"
+          "var": "schluessel_nenner"
          }
         ]
        }
@@ -11086,13 +11115,13 @@
        "de": "Welcher Anteil am Gewerbesteuer-Messbetrag wird Ihnen zugerechnet (in Hundertstel-Prozent, z. B. 3333 für 33,33 %)?",
        "en": "What share of the base amount is attributed to you (in hundredths of a percent, e.g. 3333 for 33.33 %)?"
       },
-      "gewinnanteil_allg_cents": {
-       "de": "Wie hoch ist Ihr Gewinnanteil nach dem allgemeinen Gewinnverteilungsschlüssel ohne Vorabgewinnanteile (in Cent)?",
-       "en": "What is your profit share under the general ratio, excluding advance profit shares (in cents)?"
+      "schluessel_zaehler": {
+       "de": "Welche Quote steht dem Mitunternehmer nach dem allgemeinen Gewinnverteilungsschlüssel (ohne Vorabgewinne) zu – Zähler, z. B. 1 bei 1/2? Die Quote gilt auch in Jahren ohne Gewinn.",
+       "en": "What quota does the partner hold under the general profit-sharing key (excluding preferential profits) – numerator, e.g. 1 for 1/2? The quota applies even in years without profit."
       },
-      "gewinn_allg_gesamt_cents": {
-       "de": "Wie hoch ist der nach dem allgemeinen Schlüssel verteilte Gesamtgewinn Ihrer Mitunternehmerschaft ohne Vorabgewinnanteile (in Cent)?",
-       "en": "What total profit of your partnership is distributed under the general ratio, excluding advance shares (in cents)?"
+      "schluessel_nenner": {
+       "de": "Und der Nenner dieser Quote, z. B. 2 bei 1/2?",
+       "en": "And the denominator of that quota, e.g. 2 for 1/2?"
       }
      }
     },
@@ -11113,13 +11142,13 @@
        "de": "Welchen Anteil am Gewerbesteuer-Messbetrag rechnet das Finanzamt dem Steuerpflichtigen zu (in Hundertstel-Prozent, z. B. 3333 für 33,33 %)?",
        "en": "What share of the base amount does the tax office attribute to the taxpayer (in hundredths of a percent, e.g. 3333 for 33.33 %)?"
       },
-      "gewinnanteil_allg_cents": {
-       "de": "Wie hoch ist der Gewinnanteil des Steuerpflichtigen nach dem allgemeinen Gewinnverteilungsschlüssel ohne Vorabgewinnanteile (in Cent)?",
-       "en": "What is the taxpayer's profit share under the general ratio, excluding advance profit shares (in cents)?"
+      "schluessel_zaehler": {
+       "de": "Welcher Zähler ergibt sich aus dem vertraglichen allgemeinen Gewinnverteilungsschlüssel für den Anteil dieses Mitunternehmers (Vorabgewinne unberücksichtigt, auch bei Nullgewinn maßgeblich)?",
+       "en": "What numerator follows from the contractual general profit-sharing key for this partner's share (preferential profits disregarded, relevant even with zero profit)?"
       },
-      "gewinn_allg_gesamt_cents": {
-       "de": "Wie hoch ist der nach dem allgemeinen Schlüssel verteilte Gesamtgewinn der Mitunternehmerschaft des Steuerpflichtigen ohne Vorabgewinnanteile (in Cent)?",
-       "en": "What total profit of the taxpayer's partnership is distributed under the general ratio, excluding advance shares (in cents)?"
+      "schluessel_nenner": {
+       "de": "Welcher Nenner gehört zu dieser Quote des allgemeinen Gewinnverteilungsschlüssels?",
+       "en": "Which denominator belongs to that quota of the general profit-sharing key?"
       }
      }
     }
