@@ -109,8 +109,12 @@ def project_via_seat(raw_input: dict[str, Any], seat_doc: dict[str, Any]) -> dic
     return {reverse_map[sf]: seat_payload[sf] for sf in seat_payload}
 
 
-def run_cli_batch(tool: str, inputs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    payload = "\n".join(json.dumps({"tool": tool, "arguments": {"input": x}}) for x in inputs) + "\n"
+def run_cli_batch(tool: str, inputs: list[dict[str, Any]], spec: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    # Tatbestand Protocol v1 clusters pass their manifest `tatbestand` spec to the generic kernel tool.
+    def _args(x: dict[str, Any]) -> dict[str, Any]:
+        return {"spec": spec, "input": x} if spec is not None else {"input": x}
+
+    payload = "\n".join(json.dumps({"tool": tool, "arguments": _args(x)}) for x in inputs) + "\n"
     proc = subprocess.run([str(CLI_BIN), "--json"], input=payload, text=True, capture_output=True, check=True)
     out = []
     for line in proc.stdout.strip().splitlines():
@@ -179,11 +183,21 @@ def verify_cluster(
     proj_b = [project_via_seat(f, seat_b) for f in fixtures]
 
     cli_tool = manifest["ui_calculator"]["cli_tool"]
-    res_a = run_cli_batch(cli_tool, proj_a)
-    res_b = run_cli_batch(cli_tool, proj_b)
+    tb_spec = manifest.get("tatbestand") if isinstance(manifest.get("tatbestand"), dict) else None
+    res_a = run_cli_batch(cli_tool, proj_a, tb_spec)
+    res_b = run_cli_batch(cli_tool, proj_b, tb_spec)
     for idx, (ra, rb) in enumerate(zip(res_a, res_b)):
         if ra != rb:
             raise AssertionError(f"{cdir}: mirror invariance mismatch at case #{idx}: {ra} != {rb}")
+
+    # expected_verdict is binding whenever the evaluator emits an explicit 3-valued verdict.
+    for idx, case in enumerate(mc_doc["cases"]):
+        exp = case.get("expected_verdict")
+        got = res_a[idx].get("statutory_verdict", res_a[idx].get("verdict"))
+        if tb_spec is not None and exp is None:
+            raise AssertionError(f"{cdir}: case {case.get('id', idx)} lacks expected_verdict (required for tatbestand clusters)")
+        if exp is not None and got is not None and exp != got:
+            raise AssertionError(f"{cdir}: case {case.get('id', idx)}: evaluator verdict {got} != expected_verdict {exp}")
 
     return manifest["cluster_id"], len(fixtures)
 
@@ -251,7 +265,7 @@ def main() -> int:
         else:
             k0 = next(iter(pb))
             pb[k0] = int(pb[k0]) + 500000
-        ra, rb = run_cli_batch(m["ui_calculator"]["cli_tool"], [pa, pb])
+        ra, rb = run_cli_batch(m["ui_calculator"]["cli_tool"], [pa, pb], m.get("tatbestand"))
         assert ra != rb or pa != pb, "Tamper test failed to detect divergence"
 
     print("MIRROR_SEATS_PASS " + " ".join(summary))
