@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s39c_einbehaltung_lohnsteuer_ohne_lohnsteuerabzugsmerkmale",
+  "cli_tool": "eval_tatbestand_v1",
+  "note": "Each input carries exactly the two § 39c Abs. 3 Satz 1 elements declared in manifest.tatbestand. Amounts are in cents (1000000 = 10 000 Euro). expected_verdict is checked against the trusted kernel and the Lean export.evalVerdict by scripts/verify_tatbestand.py.",
+  "cases": [
+    {
+      "id": "ESTG39C-C1-HOLDS-BELOW-THRESHOLD",
+      "expected_verdict": "Holds",
+      "input": {
+        "fall_38_abs3a_satz1": true,
+        "jahresarbeitslohn_plus_bezug_cents": 500000
+      }
+    },
+    {
+      "id": "ESTG39C-C2-HOLDS-AT-THRESHOLD",
+      "expected_verdict": "Holds",
+      "input": {
+        "fall_38_abs3a_satz1": true,
+        "jahresarbeitslohn_plus_bezug_cents": 1000000
+      }
+    },
+    {
+      "id": "ESTG39C-C3-NEGATED-ONE-CENT-OVER",
+      "expected_verdict": "Negated",
+      "input": {
+        "fall_38_abs3a_satz1": true,
+        "jahresarbeitslohn_plus_bezug_cents": 1000001
+      }
+    },
+    {
+      "id": "ESTG39C-C4-NEGATED-WELL-OVER",
+      "expected_verdict": "Negated",
+      "input": {
+        "fall_38_abs3a_satz1": true,
+        "jahresarbeitslohn_plus_bezug_cents": 2500000
+      }
+    },
+    {
+      "id": "ESTG39C-C5-SILENT-TRIGGER-ABSENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "fall_38_abs3a_satz1": false,
+        "jahresarbeitslohn_plus_bezug_cents": 500000
+      }
+    },
+    {
+      "id": "ESTG39C-C6-SILENT-TRIGGER-ABSENT-OVER-THRESHOLD",
+      "expected_verdict": "Silent",
+      "input": {
+        "fall_38_abs3a_satz1": false,
+        "jahresarbeitslohn_plus_bezug_cents": 1000001
+      }
+    }
+  ]
+}
