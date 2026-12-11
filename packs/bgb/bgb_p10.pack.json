@@ -11,9 +11,28 @@
   "agent_badge": "NormVM Batch Agent",
   "skip_norms": [
     {
+      "norm_id": "s235",
+      "enbez": "§ 235",
+      "reason": "procedural_housekeeping",
+      "note": "Exchange right of the depositor: the only condition is the deposit itself; the admissible exchange objects describe the content of the right (consequence), not a Tatbestand."
+    },
+    {
       "norm_id": "s240a",
       "enbez": "§ 240a",
-      "reason": "delegation_vo"
+      "reason": "delegation_vo",
+      "note": "Authorises the Federal Ministry of Justice to designate suitable securities and charges by ordinance."
+    },
+    {
+      "norm_id": "s241",
+      "enbez": "§ 241",
+      "reason": "definition_only",
+      "note": "Defines the content of the obligation (performance claim, duties of consideration); no conditional structure."
+    },
+    {
+      "norm_id": "s242",
+      "enbez": "§ 242",
+      "reason": "tier3_pure_balancing",
+      "note": "Good faith general clause; performance standard determined by open-ended balancing (Treu und Glauben, Verkehrssitte)."
     }
   ],
   "norms": [
@@ -31,49 +50,140 @@
           2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Verjährung beginnt erneut (Abs. 1); der Neubeginn durch Vollstreckungshandlung bzw. Antrag gilt nicht als entfallen (Abs. 2, 3).",
+        "consequence_en": "The limitation period starts afresh (Abs. 1); the restart by an enforcement act or application is not deemed void (Abs. 2, 3)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "schuldner_erkennt_anspruch_an",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Der Schuldner erkennt den Anspruch dem Gläubiger gegenüber an (Abschlagszahlung, Zinszahlung, Sicherheitsleistung oder in anderer Weise)",
+          "label_en": "The debtor acknowledges the claim towards the creditor (part payment, interest, security or otherwise)",
+          "xml_anchor": "der Schuldner dem Gläubiger gegenüber den Anspruch durch Abschlagszahlung, Zinszahlung, Sicherheitsleistung oder in anderer Weise anerkennt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vollstreckungshandlung_vorgenommen",
+          "kind": "BOOL",
+          "label_de": "Eine gerichtliche oder behördliche Vollstreckungshandlung wird vorgenommen",
+          "label_en": "A judicial or official enforcement act is carried out",
+          "xml_anchor": "eine gerichtliche oder behördliche Vollstreckungshandlung vorgenommen oder beantragt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vollstreckungshandlung_beantragt",
+          "kind": "BOOL",
+          "label_de": "Die Vornahme einer Vollstreckungshandlung wird beantragt",
+          "label_en": "An application for an enforcement act is filed",
+          "xml_anchor": "durch den Antrag auf Vornahme einer Vollstreckungshandlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vollstreckungshandlung_aufgehoben",
+          "kind": "BOOL",
+          "label_de": "Die Vollstreckungshandlung wird auf Antrag des Gläubigers oder wegen Mangels der gesetzlichen Voraussetzungen aufgehoben",
+          "label_en": "The enforcement act is set aside at the creditor's request or for lack of the statutory requirements",
+          "xml_anchor": "wenn die Vollstreckungshandlung auf Antrag des Gläubigers oder wegen Mangels der gesetzlichen Voraussetzungen aufgehoben wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_erfolglos_oder_zurueckgenommen",
+          "kind": "BOOL",
+          "label_de": "Dem Vollstreckungsantrag wird nicht stattgegeben oder er wird vor der Vollstreckungshandlung zurückgenommen",
+          "label_en": "The enforcement application is refused or withdrawn before the enforcement act",
+          "xml_anchor": "wenn dem Antrag nicht stattgegeben oder der Antrag vor der Vollstreckungshandlung zurückgenommen",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "todo_trigger"
+            "var": "schuldner_erkennt_anspruch_an"
+          },
+          {
+            "all": [
+              {
+                "var": "vollstreckungshandlung_vorgenommen"
+              },
+              {
+                "not": {
+                  "var": "vollstreckungshandlung_aufgehoben"
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "vollstreckungshandlung_beantragt"
+              },
+              {
+                "not": {
+                  "var": "antrag_erfolglos_oder_zurueckgenommen"
+                }
+              },
+              {
+                "not": {
+                  "var": "vollstreckungshandlung_aufgehoben"
+                }
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "schuldner_erkennt_anspruch_an": {
+              "de": "Hat der Schuldner Ihnen gegenüber den Anspruch etwa durch eine Teil- oder Zinszahlung anerkannt?",
+              "en": "Did the debtor acknowledge the claim towards you, e.g. by a part or interest payment?"
+            },
+            "vollstreckungshandlung_vorgenommen": {
+              "de": "Ist auf Ihr Betreiben eine Vollstreckungsmaßnahme tatsächlich durchgeführt worden?",
+              "en": "Was an enforcement measure actually carried out at your instance?"
+            },
+            "vollstreckungshandlung_beantragt": {
+              "de": "Haben Sie bei Gericht oder Behörde eine Vollstreckungshandlung beantragt?",
+              "en": "Did you apply to a court or authority for an enforcement act?"
+            },
+            "vollstreckungshandlung_aufgehoben": {
+              "de": "Wurde die Vollstreckungsmaßnahme auf Ihren Antrag oder wegen fehlender Voraussetzungen wieder aufgehoben?",
+              "en": "Was the enforcement measure set aside on your application or for lack of its requirements?"
+            },
+            "antrag_erfolglos_oder_zurueckgenommen": {
+              "de": "Wurde Ihr Vollstreckungsantrag abgelehnt oder haben Sie ihn vor der Vollstreckung zurückgezogen?",
+              "en": "Was your enforcement application rejected, or did you withdraw it before enforcement?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "schuldner",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "schuldner_erkennt_anspruch_an": {
+              "de": "Haben Sie durch Zahlung, Sicherheit oder sonstiges Verhalten zu erkennen gegeben, dass Sie die Forderung anerkennen?",
+              "en": "Did you indicate by payment, security or other conduct that you acknowledge the claim?"
+            },
+            "vollstreckungshandlung_vorgenommen": {
+              "de": "Ist gegen Sie bereits eine Vollstreckungsmaßnahme vollzogen worden?",
+              "en": "Has an enforcement measure already been executed against you?"
+            },
+            "vollstreckungshandlung_beantragt": {
+              "de": "Liegt gegen Sie ein Antrag auf Vornahme einer Vollstreckungshandlung vor?",
+              "en": "Is there an application for an enforcement act against you?"
+            },
+            "vollstreckungshandlung_aufgehoben": {
+              "de": "Ist die gegen Sie gerichtete Vollstreckungsmaßnahme auf Gläubigerantrag oder mangels Voraussetzungen aufgehoben worden?",
+              "en": "Was the enforcement measure against you set aside at the creditor's request or for lack of requirements?"
+            },
+            "antrag_erfolglos_oder_zurueckgenommen": {
+              "de": "Ist der gegen Sie gestellte Vollstreckungsantrag zurückgewiesen oder vor Vollzug zurückgenommen worden?",
+              "en": "Was the enforcement application against you dismissed or withdrawn before execution?"
             }
           }
         }
@@ -89,49 +199,107 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Hemmung, Ablaufhemmung und erneuter Beginn der Verjährung wirken auch für den anderen Anspruch.",
+        "consequence_en": "Suspension, suspension of expiry and restart of limitation also apply to the other claim."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "hemmung_ablaufhemmung_oder_neubeginn_eingetreten",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Für den Anspruch ist eine Hemmung, Ablaufhemmung oder ein erneuter Beginn der Verjährung eingetreten",
+          "label_en": "Suspension, suspension of expiry or restart of limitation has occurred for the claim",
+          "xml_anchor": "Die Hemmung, die Ablaufhemmung und der erneute Beginn der Verjährung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anderer_anspruch_aus_demselben_grunde",
+          "kind": "BOOL",
+          "label_de": "Der andere Anspruch ist aus demselben Grunde gegeben",
+          "label_en": "The other claim arises from the same ground",
+          "xml_anchor": "aus demselben Grunde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "wahlweise_neben_dem_anspruch",
+          "kind": "BOOL",
+          "label_de": "Der andere Anspruch ist wahlweise neben dem Anspruch gegeben",
+          "label_en": "The other claim exists alternatively alongside the claim",
+          "xml_anchor": "wahlweise neben dem Anspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "an_stelle_des_anspruchs",
+          "kind": "BOOL",
+          "label_de": "Der andere Anspruch ist an Stelle des Anspruchs gegeben",
+          "label_en": "The other claim exists in place of the claim",
+          "xml_anchor": "oder an seiner Stelle gegeben sind",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "hemmung_ablaufhemmung_oder_neubeginn_eingetreten"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "anderer_anspruch_aus_demselben_grunde"
+          },
+          {
+            "any": [
+              {
+                "var": "wahlweise_neben_dem_anspruch"
+              },
+              {
+                "var": "an_stelle_des_anspruchs"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "hemmung_ablaufhemmung_oder_neubeginn_eingetreten": {
+              "de": "Ist die Verjährung Ihres ursprünglichen Anspruchs gehemmt worden oder neu angelaufen?",
+              "en": "Was limitation of your original claim suspended or restarted?"
+            },
+            "anderer_anspruch_aus_demselben_grunde": {
+              "de": "Stützt sich der nun verfolgte Anspruch auf denselben Lebenssachverhalt wie der ursprüngliche?",
+              "en": "Does the claim now pursued rest on the same facts as the original one?"
+            },
+            "wahlweise_neben_dem_anspruch": {
+              "de": "Können Sie zwischen beiden Ansprüchen wählen, weil sie nebeneinander bestehen?",
+              "en": "Can you choose between both claims because they coexist?"
+            },
+            "an_stelle_des_anspruchs": {
+              "de": "Tritt der nun verfolgte Anspruch an die Stelle des ursprünglichen?",
+              "en": "Does the claim now pursued take the place of the original one?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "schuldner",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "hemmung_ablaufhemmung_oder_neubeginn_eingetreten": {
+              "de": "Hat bezüglich des zuerst geltend gemachten Anspruchs ein Hemmungs- oder Neubeginnstatbestand vorgelegen?",
+              "en": "Did a suspension or restart event occur for the claim first asserted?"
+            },
+            "anderer_anspruch_aus_demselben_grunde": {
+              "de": "Beruht der weitere gegen Sie erhobene Anspruch auf demselben Grund?",
+              "en": "Is the further claim against you based on the same ground?"
+            },
+            "wahlweise_neben_dem_anspruch": {
+              "de": "Steht der weitere Anspruch wahlweise neben dem ersten?",
+              "en": "Does the further claim stand as an alternative alongside the first?"
+            },
+            "an_stelle_des_anspruchs": {
+              "de": "Wird der weitere Anspruch statt des ersten erhoben?",
+              "en": "Is the further claim raised instead of the first?"
             }
           }
         }
@@ -140,59 +308,180 @@
     {
       "norm_id": "s214",
       "enbez": "§ 214",
-      "unit_slug": "s214_wirkung_verjaehrung",
+      "unit_slug": "s214_leistungsverweigerungsrecht",
       "citation": "BGB § 214",
       "byte_start": 238949,
       "byte_end": 239340,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
-      },
-      "elements": [
-        {
-          "id": "todo_trigger",
-          "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
-        }
-      ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
-        "all": [
+        "consequence_de": "Der Schuldner ist berechtigt, die Leistung zu verweigern (Abs. 1).",
+        "consequence_en": "The debtor is entitled to refuse performance (Abs. 1).",
+        "omitted_absaetze": [
           {
-            "var": "todo_trigger"
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as unit s214_keine_rueckforderung_des_geleisteten."
           }
         ]
       },
+      "elements": [
+        {
+          "id": "verjaehrung_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Die Verjährung des Anspruchs ist eingetreten",
+          "label_en": "Limitation of the claim has occurred",
+          "xml_anchor": "Nach Eintritt der Verjährung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": null,
+      "holds": {
+        "var": "verjaehrung_eingetreten"
+      },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "schuldner",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "verjaehrung_eingetreten": {
+              "de": "Ist die gegen Sie gerichtete Forderung inzwischen verjährt?",
+              "en": "Has the claim against you meanwhile become time-barred?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "verjaehrung_eingetreten": {
+              "de": "Ist die Verjährungsfrist Ihrer Forderung abgelaufen?",
+              "en": "Has the limitation period of your claim expired?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s214",
+      "enbez": "§ 214",
+      "unit_slug": "s214_keine_rueckforderung_des_geleisteten",
+      "citation": "BGB § 214",
+      "byte_start": 238949,
+      "byte_end": 239340,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "consequence_de": "Das Geleistete bzw. das Anerkenntnis oder die Sicherheit kann nicht zurückgefordert werden (Abs. 2).",
+        "consequence_en": "What was performed, or the acknowledgement or security, cannot be reclaimed (Abs. 2).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s214_leistungsverweigerungsrecht."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "leistung_zur_befriedigung_erbracht",
+          "kind": "BOOL",
+          "label_de": "Es wurde zur Befriedigung des Anspruchs geleistet",
+          "label_en": "Performance was rendered to satisfy the claim",
+          "xml_anchor": "Das zur Befriedigung eines verjährten Anspruchs Geleistete",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragsmaessiges_anerkenntnis",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner hat den Anspruch vertragsmäßig anerkannt",
+          "label_en": "The debtor acknowledged the claim by contract",
+          "xml_anchor": "von einem vertragsmäßigen Anerkenntnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherheitsleistung_des_schuldners",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner hat für den Anspruch Sicherheit geleistet",
+          "label_en": "The debtor provided security for the claim",
+          "xml_anchor": "einer Sicherheitsleistung des Schuldners",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_war_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch war im Zeitpunkt der Leistung, des Anerkenntnisses oder der Sicherheitsleistung verjährt",
+          "label_en": "The claim was time-barred when performance, acknowledgement or security was given",
+          "xml_anchor": "eines verjährten Anspruchs",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "leistung_zur_befriedigung_erbracht"
+          },
+          {
+            "var": "vertragsmaessiges_anerkenntnis"
+          },
+          {
+            "var": "sicherheitsleistung_des_schuldners"
+          }
+        ]
+      },
+      "holds": {
+        "var": "anspruch_war_verjaehrt"
+      },
+      "seats": [
+        {
+          "party_id": "schuldner",
+          "role_de": "Schuldner (Rückfordernder)",
+          "role_en": "Debtor (reclaiming)",
+          "questions": {
+            "leistung_zur_befriedigung_erbracht": {
+              "de": "Haben Sie auf die Forderung gezahlt oder sonst geleistet?",
+              "en": "Did you pay or otherwise perform on the claim?"
+            },
+            "vertragsmaessiges_anerkenntnis": {
+              "de": "Haben Sie mit dem Gläubiger einen Anerkenntnisvertrag über die Forderung geschlossen?",
+              "en": "Did you conclude an acknowledgement contract with the creditor?"
+            },
+            "sicherheitsleistung_des_schuldners": {
+              "de": "Haben Sie dem Gläubiger für die Forderung eine Sicherheit gestellt?",
+              "en": "Did you furnish the creditor with security for the claim?"
+            },
+            "anspruch_war_verjaehrt": {
+              "de": "War die Forderung zu diesem Zeitpunkt bereits verjährt?",
+              "en": "Was the claim already time-barred at that time?"
+            }
+          }
+        },
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger (Leistungsempfänger)",
+          "role_en": "Creditor (recipient)",
+          "questions": {
+            "leistung_zur_befriedigung_erbracht": {
+              "de": "Haben Sie vom Schuldner eine Leistung auf die Forderung erhalten?",
+              "en": "Did you receive performance on the claim from the debtor?"
+            },
+            "vertragsmaessiges_anerkenntnis": {
+              "de": "Liegt Ihnen ein vertragliches Anerkenntnis des Schuldners vor?",
+              "en": "Do you hold a contractual acknowledgement by the debtor?"
+            },
+            "sicherheitsleistung_des_schuldners": {
+              "de": "Hat der Schuldner Ihnen eine Sicherheit verschafft?",
+              "en": "Did the debtor provide you with security?"
+            },
+            "anspruch_war_verjaehrt": {
+              "de": "War Ihre Forderung bei Empfang schon verjährt?",
+              "en": "Was your claim time-barred when you received it?"
             }
           }
         }
@@ -208,49 +497,107 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Verjährung schließt Aufrechnung bzw. Zurückbehaltungsrecht nicht aus.",
+        "consequence_en": "Limitation does not exclude set-off or the right of retention."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "anspruch_verjaehrt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Der zur Aufrechnung bzw. Zurückbehaltung eingesetzte Anspruch ist verjährt",
+          "label_en": "The claim used for set-off or retention is time-barred",
+          "xml_anchor": "Die Verjährung schließt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufrechnung_erklaert",
+          "kind": "BOOL",
+          "label_de": "Mit dem Anspruch wird aufgerechnet",
+          "label_en": "Set-off is declared with the claim",
+          "xml_anchor": "die Aufrechnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zurueckbehaltungsrecht_geltend_gemacht",
+          "kind": "BOOL",
+          "label_de": "Auf den Anspruch wird ein Zurückbehaltungsrecht gestützt",
+          "label_en": "A right of retention is asserted on the basis of the claim",
+          "xml_anchor": "die Geltendmachung eines Zurückbehaltungsrechts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverjaehrt_bei_erster_aufrechnungs_oder_verweigerungslage",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch war im Zeitpunkt, in dem erstmals aufgerechnet oder die Leistung verweigert werden konnte, noch nicht verjährt",
+          "label_en": "The claim was not yet time-barred when set-off or refusal of performance first became possible",
+          "xml_anchor": "wenn der Anspruch in dem Zeitpunkt noch nicht verjährt war, in dem erstmals aufgerechnet oder die Leistung verweigert werden konnte",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "anspruch_verjaehrt"
+          },
+          {
+            "any": [
+              {
+                "var": "aufrechnung_erklaert"
+              },
+              {
+                "var": "zurueckbehaltungsrecht_geltend_gemacht"
+              }
+            ]
           }
         ]
       },
+      "holds": {
+        "var": "unverjaehrt_bei_erster_aufrechnungs_oder_verweigerungslage"
+      },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "aufrechnender",
+          "role_de": "Aufrechnender / Zurückbehaltender",
+          "role_en": "Party setting off / retaining",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "anspruch_verjaehrt": {
+              "de": "Ist Ihre Gegenforderung inzwischen verjährt?",
+              "en": "Is your counterclaim time-barred by now?"
+            },
+            "aufrechnung_erklaert": {
+              "de": "Haben Sie mit Ihrer Gegenforderung die Aufrechnung erklärt?",
+              "en": "Did you declare set-off with your counterclaim?"
+            },
+            "zurueckbehaltungsrecht_geltend_gemacht": {
+              "de": "Verweigern Sie unter Berufung auf Ihre Gegenforderung die eigene Leistung?",
+              "en": "Do you withhold your own performance relying on your counterclaim?"
+            },
+            "unverjaehrt_bei_erster_aufrechnungs_oder_verweigerungslage": {
+              "de": "War Ihre Gegenforderung noch unverjährt, als sich beide Forderungen erstmals aufrechenbar gegenüberstanden?",
+              "en": "Was your counterclaim still unbarred when both claims first faced each other in a set-off position?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "gegner",
+          "role_de": "Gegenseite (Hauptforderungsinhaber)",
+          "role_en": "Opposing party (holder of the main claim)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "anspruch_verjaehrt": {
+              "de": "Ist die Forderung, die Ihnen entgegengehalten wird, verjährt?",
+              "en": "Is the claim raised against you time-barred?"
+            },
+            "aufrechnung_erklaert": {
+              "de": "Hat die andere Seite Ihnen gegenüber aufgerechnet?",
+              "en": "Has the other side set off against you?"
+            },
+            "zurueckbehaltungsrecht_geltend_gemacht": {
+              "de": "Hält die andere Seite ihre Leistung unter Hinweis auf ihre Forderung zurück?",
+              "en": "Is the other side withholding performance by reference to its claim?"
+            },
+            "unverjaehrt_bei_erster_aufrechnungs_oder_verweigerungslage": {
+              "de": "Bestand die Aufrechnungs- oder Verweigerungslage bereits, bevor die Gegenforderung verjährte?",
+              "en": "Did the set-off or refusal position already exist before the counterclaim became barred?"
             }
           }
         }
@@ -259,60 +606,313 @@
     {
       "norm_id": "s216",
       "enbez": "§ 216",
-      "unit_slug": "s216_wirkung_verjaehrung_gesicherten_anspruechen",
+      "unit_slug": "s216_befriedigung_aus_belastetem_gegenstand",
       "citation": "BGB § 216",
       "byte_start": 240187,
       "byte_end": 240843,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Verjährung hindert den Gläubiger nicht, Befriedigung aus dem belasteten Gegenstand zu suchen (Abs. 1).",
+        "consequence_en": "Limitation does not prevent the creditor from seeking satisfaction from the encumbered object (Abs. 1).",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as units s216_keine_rueckuebertragung_sicherungsrecht and s216_ruecktritt_bei_eigentumsvorbehalt."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "gesicherter_anspruch_verjaehrt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Der Anspruch ist verjährt",
+          "label_en": "The claim is time-barred",
+          "xml_anchor": "Die Verjährung eines Anspruchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hypothek_schiffshypothek_oder_pfandrecht",
+          "kind": "BOOL",
+          "label_de": "Für den Anspruch besteht eine Hypothek, eine Schiffshypothek oder ein Pfandrecht",
+          "label_en": "A mortgage, ship mortgage or lien exists for the claim",
+          "xml_anchor": "für den eine Hypothek, eine Schiffshypothek oder ein Pfandrecht besteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_auf_zinsen_oder_wiederkehrende_leistungen",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um einen Anspruch auf Zinsen oder andere wiederkehrende Leistungen",
+          "label_en": "The claim is for interest or other recurring performances",
+          "xml_anchor": "auf die Verjährung von Ansprüchen auf Zinsen und andere wiederkehrende Leistungen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "gesicherter_anspruch_verjaehrt"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "hypothek_schiffshypothek_oder_pfandrecht"
+          },
+          {
+            "not": {
+              "var": "anspruch_auf_zinsen_oder_wiederkehrende_leistungen"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "sicherungsnehmer",
+          "role_de": "Gläubiger (Grundpfand- oder Pfandgläubiger)",
+          "role_en": "Creditor (mortgagee or pledgee)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "gesicherter_anspruch_verjaehrt": {
+              "de": "Ist Ihre persönliche Forderung gegen den Schuldner verjährt?",
+              "en": "Is your personal claim against the debtor time-barred?"
+            },
+            "hypothek_schiffshypothek_oder_pfandrecht": {
+              "de": "Sichert eine Hypothek, Schiffshypothek oder ein Pfandrecht Ihre Forderung?",
+              "en": "Is your claim secured by a mortgage, ship mortgage or lien?"
+            },
+            "anspruch_auf_zinsen_oder_wiederkehrende_leistungen": {
+              "de": "Wollen Sie wegen Zinsen oder sonstiger wiederkehrender Leistungen vollstrecken?",
+              "en": "Do you seek enforcement for interest or other recurring performances?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherungsgeber",
+          "role_de": "Eigentümer des belasteten Gegenstands",
+          "role_en": "Owner of the encumbered object",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "gesicherter_anspruch_verjaehrt": {
+              "de": "Ist die durch Ihren Gegenstand gesicherte Forderung verjährt?",
+              "en": "Is the claim secured by your object time-barred?"
+            },
+            "hypothek_schiffshypothek_oder_pfandrecht": {
+              "de": "Lastet auf Ihrem Gegenstand ein Grundpfandrecht oder Pfandrecht für diese Forderung?",
+              "en": "Is your object encumbered with a mortgage or lien for this claim?"
+            },
+            "anspruch_auf_zinsen_oder_wiederkehrende_leistungen": {
+              "de": "Betrifft das Vorgehen des Gläubigers rückständige Zinsen oder andere periodische Leistungen?",
+              "en": "Does the creditor's action concern arrears of interest or other periodic performances?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s216",
+      "enbez": "§ 216",
+      "unit_slug": "s216_keine_rueckuebertragung_sicherungsrecht",
+      "citation": "BGB § 216",
+      "byte_start": 240187,
+      "byte_end": 240843,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2,
+          3
+        ],
+        "consequence_de": "Die Rückübertragung des Sicherungsrechts kann nicht auf Grund der Verjährung gefordert werden (Abs. 2 Satz 1).",
+        "consequence_en": "Retransfer of the security right cannot be demanded on the ground of limitation (Abs. 2 Satz 1).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s216_befriedigung_aus_belastetem_gegenstand."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "sicherungsanspruch_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der zu sichernde Anspruch ist verjährt",
+          "label_en": "The secured claim has become time-barred",
+          "xml_anchor": "auf Grund der Verjährung des Anspruchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "recht_zur_sicherung_verschafft",
+          "kind": "BOOL",
+          "label_de": "Zur Sicherung des Anspruchs ist ein Recht verschafft worden",
+          "label_en": "A right has been transferred to secure the claim",
+          "xml_anchor": "Ist zur Sicherung eines Anspruchs ein Recht verschafft worden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zinsen_oder_wiederkehrende_leistungen",
+          "kind": "BOOL",
+          "label_de": "Der gesicherte Anspruch betrifft Zinsen oder andere wiederkehrende Leistungen",
+          "label_en": "The secured claim concerns interest or other recurring performances",
+          "xml_anchor": "Ansprüchen auf Zinsen und andere wiederkehrende Leistungen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sicherungsanspruch_verjaehrt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "recht_zur_sicherung_verschafft"
+          },
+          {
+            "not": {
+              "var": "zinsen_oder_wiederkehrende_leistungen"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sicherungsnehmer",
+          "role_de": "Sicherungsnehmer",
+          "role_en": "Security taker",
+          "questions": {
+            "sicherungsanspruch_verjaehrt": {
+              "de": "Ist die Forderung, für die Sie das Sicherungsrecht halten, verjährt?",
+              "en": "Is the claim for which you hold the security right time-barred?"
+            },
+            "recht_zur_sicherung_verschafft": {
+              "de": "Wurde Ihnen zur Sicherung dieser Forderung ein Recht übertragen (z. B. Sicherungseigentum oder -abtretung)?",
+              "en": "Was a right transferred to you to secure this claim (e.g. security ownership or assignment)?"
+            },
+            "zinsen_oder_wiederkehrende_leistungen": {
+              "de": "Geht es bei der gesicherten Forderung um Zinsen oder sonstige wiederkehrende Leistungen?",
+              "en": "Does the secured claim concern interest or other recurring performances?"
+            }
+          }
+        },
+        {
+          "party_id": "sicherungsgeber",
+          "role_de": "Sicherungsgeber",
+          "role_en": "Security provider",
+          "questions": {
+            "sicherungsanspruch_verjaehrt": {
+              "de": "Ist die gesicherte Schuld inzwischen verjährt?",
+              "en": "Has the secured debt meanwhile become time-barred?"
+            },
+            "recht_zur_sicherung_verschafft": {
+              "de": "Haben Sie dem Gläubiger zur Sicherung ein Recht übertragen, das Sie zurückverlangen?",
+              "en": "Did you transfer a right to the creditor as security which you now reclaim?"
+            },
+            "zinsen_oder_wiederkehrende_leistungen": {
+              "de": "Sichert das übertragene Recht nur Zins- oder andere periodische Forderungen?",
+              "en": "Does the transferred right only secure interest or other periodic claims?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s216",
+      "enbez": "§ 216",
+      "unit_slug": "s216_ruecktritt_bei_eigentumsvorbehalt",
+      "citation": "BGB § 216",
+      "byte_start": 240187,
+      "byte_end": 240843,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2,
+          3
+        ],
+        "consequence_de": "Der Rücktritt vom Vertrag kann auch erfolgen, wenn der gesicherte Anspruch verjährt ist (Abs. 2 Satz 2).",
+        "consequence_en": "Withdrawal from the contract is possible even though the secured claim is time-barred (Abs. 2 Satz 2).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s216_befriedigung_aus_belastetem_gegenstand."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "vorbehaltsgesicherter_anspruch_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der durch den Eigentumsvorbehalt gesicherte Anspruch ist verjährt",
+          "label_en": "The claim secured by retention of title is time-barred",
+          "xml_anchor": "wenn der gesicherte Anspruch verjährt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentum_vorbehalten",
+          "kind": "BOOL",
+          "label_de": "Das Eigentum ist vorbehalten",
+          "label_en": "Title has been retained",
+          "xml_anchor": "Ist das Eigentum vorbehalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorbehalt_sichert_wiederkehrende_leistungen",
+          "kind": "BOOL",
+          "label_de": "Der gesicherte Anspruch ist ein Anspruch auf Zinsen oder andere wiederkehrende Leistungen",
+          "label_en": "The secured claim is one for interest or other recurring performances",
+          "xml_anchor": "Die Absätze 1 und 2 finden keine Anwendung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorbehaltsgesicherter_anspruch_verjaehrt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigentum_vorbehalten"
+          },
+          {
+            "not": {
+              "var": "vorbehalt_sichert_wiederkehrende_leistungen"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vorbehaltsverkaeufer",
+          "role_de": "Vorbehaltsverkäufer",
+          "role_en": "Seller under retention of title",
+          "questions": {
+            "vorbehaltsgesicherter_anspruch_verjaehrt": {
+              "de": "Ist Ihr Kaufpreisanspruch gegen den Käufer verjährt?",
+              "en": "Is your purchase-price claim against the buyer time-barred?"
+            },
+            "eigentum_vorbehalten": {
+              "de": "Haben Sie sich das Eigentum an der Kaufsache bis zur Zahlung vorbehalten?",
+              "en": "Did you retain title to the goods until payment?"
+            },
+            "vorbehalt_sichert_wiederkehrende_leistungen": {
+              "de": "Sichert der Vorbehalt nur Zinsen oder ähnliche periodische Forderungen?",
+              "en": "Does the retention secure only interest or similar periodic claims?"
+            }
+          }
+        },
+        {
+          "party_id": "vorbehaltskaeufer",
+          "role_de": "Vorbehaltskäufer",
+          "role_en": "Buyer under retention of title",
+          "questions": {
+            "vorbehaltsgesicherter_anspruch_verjaehrt": {
+              "de": "Ist die Kaufpreisforderung gegen Sie verjährt?",
+              "en": "Is the purchase-price claim against you time-barred?"
+            },
+            "eigentum_vorbehalten": {
+              "de": "Wurde Ihnen die Sache nur unter Eigentumsvorbehalt geliefert?",
+              "en": "Were the goods delivered to you only under retention of title?"
+            },
+            "vorbehalt_sichert_wiederkehrende_leistungen": {
+              "de": "Betrifft die offene, vorbehaltsgesicherte Forderung Zinsen oder wiederkehrende Raten?",
+              "en": "Does the outstanding secured claim concern interest or recurring instalments?"
             }
           }
         }
@@ -328,49 +928,61 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Anspruch auf die Nebenleistung verjährt mit dem Hauptanspruch.",
+        "consequence_en": "The claim to the ancillary performance becomes time-barred together with the main claim."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "hauptanspruch_verjaehrt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Der Hauptanspruch ist verjährt",
+          "label_en": "The main claim is time-barred",
+          "xml_anchor": "Mit dem Hauptanspruch verjährt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nebenleistung_vom_hauptanspruch_abhaengig",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch ist auf eine vom Hauptanspruch abhängende Nebenleistung gerichtet",
+          "label_en": "The claim is for an ancillary performance dependent on the main claim",
+          "xml_anchor": "der Anspruch auf die von ihm abhängenden Nebenleistungen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "hauptanspruch_verjaehrt"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "nebenleistung_vom_hauptanspruch_abhaengig"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "schuldner",
+          "role_de": "Schuldner",
+          "role_en": "Debtor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "hauptanspruch_verjaehrt": {
+              "de": "Ist die Hauptforderung gegen Sie verjährt?",
+              "en": "Is the main claim against you time-barred?"
+            },
+            "nebenleistung_vom_hauptanspruch_abhaengig": {
+              "de": "Hängt die zusätzlich verlangte Leistung (z. B. Zinsen, Kosten) von der Hauptforderung ab?",
+              "en": "Does the additional performance demanded (e.g. interest, costs) depend on the main claim?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "hauptanspruch_verjaehrt": {
+              "de": "Ist Ihre Hauptforderung verjährt?",
+              "en": "Is your main claim time-barred?"
+            },
+            "nebenleistung_vom_hauptanspruch_abhaengig": {
+              "de": "Ist der Nebenanspruch, den Sie noch verfolgen, an die Hauptforderung gekoppelt?",
+              "en": "Is the ancillary claim you still pursue tied to the main claim?"
             }
           }
         }
@@ -384,54 +996,162 @@
       "byte_start": 241575,
       "byte_end": 242119,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Rücktritt ist unwirksam (Abs. 1).",
+        "consequence_en": "The withdrawal is ineffective (Abs. 1).",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "procedural_crossref",
+            "note": "Abs. 2 only declares § 214 Abs. 2 applicable mutatis mutandis."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "ruecktritt_wegen_leistungsstoerung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es wird wegen nicht oder nicht vertragsgemäß erbrachter Leistung zurückgetreten",
+          "label_en": "Withdrawal is declared for non-performance or non-conforming performance",
+          "xml_anchor": "Der Rücktritt wegen nicht oder nicht vertragsgemäß erbrachter Leistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistungs_oder_nacherfuellungsanspruch_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch auf die Leistung oder der Nacherfüllungsanspruch ist verjährt",
+          "label_en": "The claim to performance or to subsequent performance is time-barred",
+          "xml_anchor": "wenn der Anspruch auf die Leistung oder der Nacherfüllungsanspruch verjährt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_nach_275_439_635_leistungsfrei",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner braucht nach § 275 Abs. 1 bis 3, § 439 Abs. 4 oder § 635 Abs. 3 nicht zu leisten",
+          "label_en": "The debtor need not perform under § 275(1)-(3), § 439(4) or § 635(3)",
+          "xml_anchor": "wenn der Schuldner nach § 275 Absatz 1 bis 3, § 439 Absatz 4 oder § 635 Absatz 3 nicht zu leisten braucht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_waere_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der Leistungs- oder Nacherfüllungsanspruch wäre (hypothetisch) verjährt",
+          "label_en": "The claim to performance or subsequent performance would (hypothetically) be time-barred",
+          "xml_anchor": "der Nacherfüllungsanspruch verjährt wäre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_beruft_sich_auf_verjaehrung",
+          "kind": "BOOL",
+          "label_de": "Der Schuldner beruft sich auf die Verjährung",
+          "label_en": "The debtor invokes limitation",
+          "xml_anchor": "der Schuldner sich hierauf beruft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentumsvorbehalt_nach_216_ii_2",
+          "kind": "BOOL",
+          "label_de": "Es liegt der Fall des § 216 Abs. 2 Satz 2 vor (Rücktritt wegen eines durch Eigentumsvorbehalt gesicherten Anspruchs)",
+          "label_en": "The case of § 216(2) sentence 2 applies (withdrawal for a claim secured by retention of title)",
+          "xml_anchor": "§ 216 Abs. 2 Satz 2 bleibt unberührt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "ruecktritt_wegen_leistungsstoerung"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "leistungs_oder_nacherfuellungsanspruch_verjaehrt"
+              },
+              {
+                "all": [
+                  {
+                    "var": "schuldner_nach_275_439_635_leistungsfrei"
+                  },
+                  {
+                    "var": "anspruch_waere_verjaehrt"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "schuldner_beruft_sich_auf_verjaehrung"
+          },
+          {
+            "not": {
+              "var": "eigentumsvorbehalt_nach_216_ii_2"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "schuldner",
+          "role_de": "Schuldner (Rücktrittsgegner)",
+          "role_en": "Debtor (withdrawal opponent)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "ruecktritt_wegen_leistungsstoerung": {
+              "de": "Ist Ihr Vertragspartner zurückgetreten, weil Sie nicht oder mangelhaft geleistet haben sollen?",
+              "en": "Has your counterparty withdrawn because you allegedly failed to perform or performed defectively?"
+            },
+            "leistungs_oder_nacherfuellungsanspruch_verjaehrt": {
+              "de": "War der Leistungs- oder Nacherfüllungsanspruch gegen Sie im Rücktrittszeitpunkt verjährt?",
+              "en": "Was the claim to performance or cure against you time-barred at the time of withdrawal?"
+            },
+            "schuldner_nach_275_439_635_leistungsfrei": {
+              "de": "Waren Sie nach § 275, § 439 Abs. 4 oder § 635 Abs. 3 von der Leistungspflicht befreit?",
+              "en": "Were you released from performing under § 275, § 439(4) or § 635(3)?"
+            },
+            "anspruch_waere_verjaehrt": {
+              "de": "Wäre der Anspruch ohne diese Befreiung bereits verjährt gewesen?",
+              "en": "Would the claim have been time-barred absent that release?"
+            },
+            "schuldner_beruft_sich_auf_verjaehrung": {
+              "de": "Haben Sie die Einrede der Verjährung erhoben?",
+              "en": "Have you raised the defence of limitation?"
+            },
+            "eigentumsvorbehalt_nach_216_ii_2": {
+              "de": "Geht es um den Rücktritt eines Verkäufers, der sich das Eigentum vorbehalten hat?",
+              "en": "Is this a withdrawal by a seller who retained title?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger (Zurücktretender)",
+          "role_en": "Creditor (withdrawing party)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "ruecktritt_wegen_leistungsstoerung": {
+              "de": "Haben Sie den Rücktritt wegen ausgebliebener oder mangelhafter Leistung erklärt?",
+              "en": "Did you declare withdrawal for missing or defective performance?"
+            },
+            "leistungs_oder_nacherfuellungsanspruch_verjaehrt": {
+              "de": "War Ihr Erfüllungs- oder Nacherfüllungsanspruch bei Ihrer Rücktrittserklärung schon verjährt?",
+              "en": "Was your claim to performance or cure already barred when you withdrew?"
+            },
+            "schuldner_nach_275_439_635_leistungsfrei": {
+              "de": "Durfte Ihr Vertragspartner die Leistung nach § 275, § 439 Abs. 4 oder § 635 Abs. 3 verweigern?",
+              "en": "Was your counterparty entitled to refuse performance under § 275, § 439(4) or § 635(3)?"
+            },
+            "anspruch_waere_verjaehrt": {
+              "de": "Wäre Ihr Anspruch, hätte er bestanden, verjährt gewesen?",
+              "en": "Would your claim, had it existed, have been time-barred?"
+            },
+            "schuldner_beruft_sich_auf_verjaehrung": {
+              "de": "Hat sich Ihr Vertragspartner auf Verjährung berufen?",
+              "en": "Has your counterparty relied on limitation?"
+            },
+            "eigentumsvorbehalt_nach_216_ii_2": {
+              "de": "Treten Sie als Verkäufer unter Eigentumsvorbehalt wegen des gesicherten Anspruchs zurück?",
+              "en": "Are you withdrawing as a seller under retention of title because of the secured claim?"
             }
           }
         }
@@ -447,49 +1167,61 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Ausübung des Rechts ist unzulässig.",
+        "consequence_en": "The exercise of the right is inadmissible."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "ausuebung_eines_rechts",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Ein Recht wird ausgeübt",
+          "label_en": "A right is being exercised",
+          "xml_anchor": "Die Ausübung eines Rechts",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nur_zweck_schadenszufuegung",
+          "kind": "BOOL",
+          "label_de": "Die Rechtsausübung kann nur den Zweck haben, einem anderen Schaden zuzufügen",
+          "label_en": "The exercise can only have the purpose of harming another",
+          "xml_anchor": "wenn sie nur den Zweck haben kann, einem anderen Schaden zuzufügen",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "ausuebung_eines_rechts"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "nur_zweck_schadenszufuegung"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "betroffener",
+          "role_de": "Betroffener",
+          "role_en": "Affected person",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "ausuebung_eines_rechts": {
+              "de": "Macht die andere Seite Ihnen gegenüber ein Recht geltend?",
+              "en": "Is the other side asserting a right against you?"
+            },
+            "nur_zweck_schadenszufuegung": {
+              "de": "Ist außer einer Schädigung von Ihnen kein anderer Zweck der Rechtsausübung erkennbar?",
+              "en": "Is no purpose of the exercise discernible other than harming you?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "rechtsinhaber",
+          "role_de": "Rechtsinhaber",
+          "role_en": "Right holder",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "ausuebung_eines_rechts": {
+              "de": "Üben Sie ein Ihnen zustehendes Recht aus?",
+              "en": "Are you exercising a right you hold?"
+            },
+            "nur_zweck_schadenszufuegung": {
+              "de": "Fehlt Ihrer Rechtsausübung jedes eigene Interesse außer der Schädigung des anderen?",
+              "en": "Does your exercise lack any own interest besides harming the other?"
             }
           }
         }
@@ -508,49 +1240,103 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die durch Notwehr gebotene Handlung ist nicht widerrechtlich (Abs. 1).",
+        "consequence_en": "The act required by self-defence is not unlawful (Abs. 1)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "verteidigung_gegen_angriff",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es wird eine Verteidigungshandlung gegen einen Angriff auf den Handelnden oder einen anderen vorgenommen",
+          "label_en": "A defensive act is taken against an attack on the actor or another person",
+          "xml_anchor": "Notwehr ist diejenige Verteidigung",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angriff_gegenwaertig",
+          "kind": "BOOL",
+          "label_de": "Der Angriff ist gegenwärtig",
+          "label_en": "The attack is present",
+          "xml_anchor": "einen gegenwärtigen rechtswidrigen Angriff",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "angriff_rechtswidrig",
+          "kind": "BOOL",
+          "label_de": "Der Angriff ist rechtswidrig",
+          "label_en": "The attack is unlawful",
+          "xml_anchor": "rechtswidrigen Angriff von sich oder einem anderen abzuwenden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verteidigung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Die Verteidigung ist zur Abwendung des Angriffs erforderlich",
+          "label_en": "The defence is necessary to avert the attack",
+          "xml_anchor": "welche erforderlich ist",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "verteidigung_gegen_angriff"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "angriff_gegenwaertig"
+          },
+          {
+            "var": "angriff_rechtswidrig"
+          },
+          {
+            "var": "verteidigung_erforderlich"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verteidiger",
+          "role_de": "Verteidiger",
+          "role_en": "Defender",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "verteidigung_gegen_angriff": {
+              "de": "Haben Sie gehandelt, um einen Angriff auf sich oder einen Dritten abzuwehren?",
+              "en": "Did you act to repel an attack on yourself or a third person?"
+            },
+            "angriff_gegenwaertig": {
+              "de": "Stand der Angriff unmittelbar bevor oder dauerte er noch an, als Sie handelten?",
+              "en": "Was the attack imminent or ongoing when you acted?"
+            },
+            "angriff_rechtswidrig": {
+              "de": "War der Angreifer zu seinem Vorgehen nicht berechtigt?",
+              "en": "Was the attacker not entitled to act as he did?"
+            },
+            "verteidigung_erforderlich": {
+              "de": "War Ihre Abwehr das mildeste sicher wirksame Mittel?",
+              "en": "Was your defence the mildest reliably effective means?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "angreifer",
+          "role_de": "Angreifer (Geschädigter)",
+          "role_en": "Attacker (injured party)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "verteidigung_gegen_angriff": {
+              "de": "Richtete sich die Handlung gegen Sie als Reaktion auf Ihr eigenes Vorgehen?",
+              "en": "Was the act directed against you in response to your own conduct?"
+            },
+            "angriff_gegenwaertig": {
+              "de": "Dauerte Ihr Vorgehen zum Zeitpunkt der Abwehr noch an oder stand es unmittelbar bevor?",
+              "en": "Was your conduct still ongoing or imminent at the time of the defence?"
+            },
+            "angriff_rechtswidrig": {
+              "de": "Fehlte Ihnen eine Rechtfertigung für Ihr Vorgehen?",
+              "en": "Did you lack a justification for your conduct?"
+            },
+            "verteidigung_erforderlich": {
+              "de": "Hätte kein milderes, gleich wirksames Abwehrmittel zur Verfügung gestanden?",
+              "en": "Was there no milder, equally effective means of defence?"
             }
           }
         }
@@ -559,56 +1345,199 @@
     {
       "norm_id": "s228",
       "enbez": "§ 228",
-      "unit_slug": "s228_notstand",
+      "unit_slug": "s228_defensivnotstand",
       "citation": "BGB § 228",
       "byte_start": 243939,
       "byte_end": 244351,
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Handelnde handelt nicht widerrechtlich (Satz 1).",
+        "consequence_en": "The actor does not act unlawfully (sentence 1)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "fremde_sache_beschaedigt_oder_zerstoert",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Eine fremde Sache wird beschädigt oder zerstört",
+          "label_en": "Another person's thing is damaged or destroyed",
+          "xml_anchor": "Wer eine fremde Sache beschädigt oder zerstört",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefahr_droht_durch_die_sache",
+          "kind": "BOOL",
+          "label_de": "Von der Sache droht eine Gefahr für den Handelnden oder einen anderen",
+          "label_en": "The thing poses a threatening danger to the actor or another",
+          "xml_anchor": "eine durch sie drohende Gefahr von sich oder einem anderen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "handeln_zur_gefahrabwendung",
+          "kind": "BOOL",
+          "label_de": "Die Einwirkung geschieht, um die Gefahr abzuwenden",
+          "label_en": "The interference is made in order to avert the danger",
+          "xml_anchor": "um eine durch sie drohende Gefahr",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwirkung_zur_abwendung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Die Beschädigung oder Zerstörung ist zur Abwendung der Gefahr erforderlich",
+          "label_en": "Damage or destruction is necessary to avert the danger",
+          "xml_anchor": "wenn die Beschädigung oder die Zerstörung zur Abwendung der Gefahr erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schaden_nicht_ausser_verhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Der Schaden steht nicht außer Verhältnis zu der Gefahr",
+          "label_en": "The damage is not out of proportion to the danger",
+          "xml_anchor": "der Schaden nicht außer Verhältnis zu der Gefahr steht",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "fremde_sache_beschaedigt_oder_zerstoert"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "gefahr_droht_durch_die_sache"
+          },
+          {
+            "var": "handeln_zur_gefahrabwendung"
+          },
+          {
+            "var": "einwirkung_zur_abwendung_erforderlich"
+          },
+          {
+            "var": "schaden_nicht_ausser_verhaeltnis"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "handelnder",
+          "role_de": "Handelnder",
+          "role_en": "Actor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "fremde_sache_beschaedigt_oder_zerstoert": {
+              "de": "Haben Sie eine Sache, die nicht Ihnen gehört, beschädigt oder zerstört?",
+              "en": "Did you damage or destroy a thing that does not belong to you?"
+            },
+            "gefahr_droht_durch_die_sache": {
+              "de": "Ging von genau dieser Sache eine Gefahr für Sie oder andere aus?",
+              "en": "Did this very thing pose a danger to you or others?"
+            },
+            "handeln_zur_gefahrabwendung": {
+              "de": "Haben Sie eingegriffen, um diese Gefahr abzuwehren?",
+              "en": "Did you intervene to avert this danger?"
+            },
+            "einwirkung_zur_abwendung_erforderlich": {
+              "de": "Gab es kein milderes Mittel, die Gefahr abzuwenden?",
+              "en": "Was there no milder means of averting the danger?"
+            },
+            "schaden_nicht_ausser_verhaeltnis": {
+              "de": "Ist der angerichtete Schaden im Vergleich zur abgewendeten Gefahr vertretbar?",
+              "en": "Is the damage caused justifiable compared with the danger averted?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer der Sache",
+          "role_en": "Owner of the thing",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "fremde_sache_beschaedigt_oder_zerstoert": {
+              "de": "Wurde Ihre Sache durch den Handelnden beschädigt oder zerstört?",
+              "en": "Was your thing damaged or destroyed by the actor?"
+            },
+            "gefahr_droht_durch_die_sache": {
+              "de": "Drohte von Ihrer Sache tatsächlich eine Gefahr?",
+              "en": "Did your thing actually pose a danger?"
+            },
+            "handeln_zur_gefahrabwendung": {
+              "de": "Diente der Eingriff in Ihre Sache der Abwehr dieser Gefahr?",
+              "en": "Did the interference with your thing serve to avert this danger?"
+            },
+            "einwirkung_zur_abwendung_erforderlich": {
+              "de": "War die Einwirkung auf Ihre Sache zur Abwehr unumgänglich?",
+              "en": "Was the interference with your thing unavoidable for the defence?"
+            },
+            "schaden_nicht_ausser_verhaeltnis": {
+              "de": "Bleibt der Schaden an Ihrer Sache im Rahmen dessen, was die Gefahr rechtfertigt?",
+              "en": "Does the damage to your thing remain within what the danger justifies?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s228",
+      "enbez": "§ 228",
+      "unit_slug": "s228_schadensersatz_bei_verschuldeter_gefahr",
+      "citation": "BGB § 228",
+      "byte_start": 243939,
+      "byte_end": 244351,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "consequence_de": "Der Handelnde ist zum Schadensersatz verpflichtet (Satz 2).",
+        "consequence_en": "The actor is liable for damages (sentence 2)."
+      },
+      "elements": [
+        {
+          "id": "notstandseinwirkung_auf_sache",
+          "kind": "BOOL",
+          "label_de": "Der Handelnde hat eine fremde Sache zur Abwendung einer von ihr drohenden Gefahr beschädigt oder zerstört",
+          "label_en": "The actor damaged or destroyed another's thing to avert a danger it posed",
+          "xml_anchor": "Wer eine fremde Sache beschädigt oder zerstört, um eine durch sie drohende Gefahr",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefahr_vom_handelnden_verschuldet",
+          "kind": "BOOL",
+          "label_de": "Der Handelnde hat die Gefahr verschuldet",
+          "label_en": "The actor is at fault for the danger",
+          "xml_anchor": "Hat der Handelnde die Gefahr verschuldet",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "notstandseinwirkung_auf_sache"
+      },
+      "holds": {
+        "var": "gefahr_vom_handelnden_verschuldet"
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter_eigentuemer",
+          "role_de": "Geschädigter Eigentümer",
+          "role_en": "Injured owner",
+          "questions": {
+            "notstandseinwirkung_auf_sache": {
+              "de": "Hat der andere Ihre Sache beschädigt oder zerstört, um eine von ihr ausgehende Gefahr abzuwehren?",
+              "en": "Did the other person damage or destroy your thing to avert a danger stemming from it?"
+            },
+            "gefahr_vom_handelnden_verschuldet": {
+              "de": "Hat der Handelnde die Gefahrenlage selbst schuldhaft herbeigeführt?",
+              "en": "Did the actor culpably bring about the danger himself?"
+            }
+          }
+        },
+        {
+          "party_id": "notstandstaeter",
+          "role_de": "Handelnder",
+          "role_en": "Actor",
+          "questions": {
+            "notstandseinwirkung_auf_sache": {
+              "de": "Haben Sie zur Abwehr einer von der fremden Sache drohenden Gefahr auf diese eingewirkt?",
+              "en": "Did you interfere with the other's thing to avert a danger threatening from it?"
+            },
+            "gefahr_vom_handelnden_verschuldet": {
+              "de": "Ist Ihnen die Entstehung der Gefahr vorzuwerfen?",
+              "en": "Can the creation of the danger be imputed to you as fault?"
             }
           }
         }
@@ -624,49 +1553,154 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Selbsthilfe Übende handelt nicht widerrechtlich.",
+        "consequence_en": "The person exercising self-help does not act unlawfully."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "sache_weggenommen_zerstoert_beschaedigt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Zum Zwecke der Selbsthilfe wird eine Sache weggenommen, zerstört oder beschädigt",
+          "label_en": "For the purpose of self-help a thing is taken, destroyed or damaged",
+          "xml_anchor": "Wer zum Zwecke der Selbsthilfe eine Sache wegnimmt, zerstört oder beschädigt",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verpflichteter_festgenommen",
+          "kind": "BOOL",
+          "label_de": "Zum Zwecke der Selbsthilfe wird der Verpflichtete festgenommen",
+          "label_en": "For the purpose of self-help the obligor is detained",
+          "xml_anchor": "einen Verpflichteten, welcher der Flucht verdächtig ist, festnimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verpflichteter_fluchtverdaechtig",
+          "kind": "BOOL",
+          "label_de": "Der festgenommene Verpflichtete ist der Flucht verdächtig",
+          "label_en": "The detained obligor is suspected of absconding",
+          "xml_anchor": "welcher der Flucht verdächtig ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "widerstand_gegen_duldungspflicht_beseitigt",
+          "kind": "BOOL",
+          "label_de": "Zum Zwecke der Selbsthilfe wird der Widerstand des Verpflichteten gegen eine von ihm zu duldende Handlung beseitigt",
+          "label_en": "For the purpose of self-help the obligor's resistance to an act he must tolerate is overcome",
+          "xml_anchor": "den Widerstand des Verpflichteten gegen eine Handlung, die dieser zu dulden verpflichtet ist, beseitigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "obrigkeitliche_hilfe_nicht_rechtzeitig",
+          "kind": "BOOL",
+          "label_de": "Obrigkeitliche Hilfe ist nicht rechtzeitig zu erlangen",
+          "label_en": "Official assistance cannot be obtained in time",
+          "xml_anchor": "wenn obrigkeitliche Hilfe nicht rechtzeitig zu erlangen ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gefahr_vereitelung_oder_wesentliche_erschwerung",
+          "kind": "BOOL",
+          "label_de": "Ohne sofortiges Eingreifen besteht die Gefahr, dass die Verwirklichung des Anspruchs vereitelt oder wesentlich erschwert wird",
+          "label_en": "Without immediate intervention there is a danger that realisation of the claim is frustrated or made substantially more difficult",
+          "xml_anchor": "ohne sofortiges Eingreifen die Gefahr besteht, dass die Verwirklichung des Anspruchs vereitelt oder wesentlich erschwert werde",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "sache_weggenommen_zerstoert_beschaedigt"
+          },
+          {
+            "var": "verpflichteter_festgenommen"
+          },
+          {
+            "var": "widerstand_gegen_duldungspflicht_beseitigt"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "not": {
+                  "var": "verpflichteter_festgenommen"
+                }
+              },
+              {
+                "var": "verpflichteter_fluchtverdaechtig"
+              }
+            ]
+          },
+          {
+            "var": "obrigkeitliche_hilfe_nicht_rechtzeitig"
+          },
+          {
+            "var": "gefahr_vereitelung_oder_wesentliche_erschwerung"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "selbsthelfer",
+          "role_de": "Anspruchsinhaber (Selbsthelfer)",
+          "role_en": "Claim holder (self-help actor)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "sache_weggenommen_zerstoert_beschaedigt": {
+              "de": "Haben Sie zur Sicherung Ihres Anspruchs eine Sache an sich genommen, zerstört oder beschädigt?",
+              "en": "Did you take, destroy or damage a thing to secure your claim?"
+            },
+            "verpflichteter_festgenommen": {
+              "de": "Haben Sie den Schuldner zur Sicherung Ihres Anspruchs festgehalten?",
+              "en": "Did you hold the debtor to secure your claim?"
+            },
+            "verpflichteter_fluchtverdaechtig": {
+              "de": "Bestanden konkrete Anhaltspunkte, dass der Schuldner sich absetzen wollte?",
+              "en": "Were there concrete indications that the debtor intended to abscond?"
+            },
+            "widerstand_gegen_duldungspflicht_beseitigt": {
+              "de": "Haben Sie den Widerstand des Schuldners gegen eine Handlung gebrochen, die er dulden muss?",
+              "en": "Did you overcome the debtor's resistance to an act he must tolerate?"
+            },
+            "obrigkeitliche_hilfe_nicht_rechtzeitig": {
+              "de": "War Polizei oder Gericht nicht rechtzeitig erreichbar?",
+              "en": "Were police or court not reachable in time?"
+            },
+            "gefahr_vereitelung_oder_wesentliche_erschwerung": {
+              "de": "Drohte Ihr Anspruch ohne sofortiges Handeln undurchsetzbar oder wesentlich schwerer durchsetzbar zu werden?",
+              "en": "Without immediate action, was your claim at risk of becoming unenforceable or substantially harder to enforce?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verpflichteter",
+          "role_de": "Verpflichteter (Betroffener)",
+          "role_en": "Obligor (affected person)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "sache_weggenommen_zerstoert_beschaedigt": {
+              "de": "Hat der Gläubiger Ihnen eine Sache weggenommen oder sie beschädigt bzw. zerstört?",
+              "en": "Did the creditor take a thing from you or damage or destroy it?"
+            },
+            "verpflichteter_festgenommen": {
+              "de": "Wurden Sie vom Gläubiger festgehalten?",
+              "en": "Were you detained by the creditor?"
+            },
+            "verpflichteter_fluchtverdaechtig": {
+              "de": "Gab Ihr Verhalten objektiv Anlass zu der Annahme, Sie wollten fliehen?",
+              "en": "Did your conduct objectively give reason to assume you intended to flee?"
+            },
+            "widerstand_gegen_duldungspflicht_beseitigt": {
+              "de": "Hat der Gläubiger Ihren Widerstand gegen eine von Ihnen zu duldende Handlung überwunden?",
+              "en": "Did the creditor overcome your resistance to an act you had to tolerate?"
+            },
+            "obrigkeitliche_hilfe_nicht_rechtzeitig": {
+              "de": "Wäre staatliche Hilfe für den Gläubiger nicht mehr rechtzeitig zu bekommen gewesen?",
+              "en": "Would state assistance not have been available to the creditor in time?"
+            },
+            "gefahr_vereitelung_oder_wesentliche_erschwerung": {
+              "de": "Wäre die Durchsetzung des Anspruchs ohne das sofortige Eingreifen vereitelt oder wesentlich erschwert worden?",
+              "en": "Would enforcement of the claim have been frustrated or substantially impeded without the immediate intervention?"
             }
           }
         }
@@ -675,61 +1709,381 @@
     {
       "norm_id": "s230",
       "enbez": "§ 230",
-      "unit_slug": "s230_grenzen_selbsthilfe",
+      "unit_slug": "s230_mass_der_selbsthilfe",
       "citation": "BGB § 230",
       "byte_start": 245387,
       "byte_end": 246088,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2,
-          3,
-          4
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Selbsthilfe hält sich in den zulässigen Grenzen (Abs. 1).",
+        "consequence_en": "The self-help stays within the permissible limits (Abs. 1).",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as unit s230_arrestantrag_nach_wegnahme."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 3 is modelled as unit s230_sicherheitsarrest_nach_festnahme."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 4 is modelled as unit s230_rueckgabe_freilassung."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "selbsthilfe_ausgeuebt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es wird Selbsthilfe geübt",
+          "label_en": "Self-help is exercised",
+          "xml_anchor": "Die Selbsthilfe darf nicht weiter gehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_ueber_das_erforderliche_hinaus",
+          "kind": "BOOL",
+          "label_de": "Die Selbsthilfe geht nicht weiter, als zur Abwendung der Gefahr erforderlich ist",
+          "label_en": "The self-help does not go further than necessary to avert the danger",
+          "xml_anchor": "als zur Abwendung der Gefahr erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "selbsthilfe_ausgeuebt"
+      },
+      "holds": {
+        "var": "nicht_ueber_das_erforderliche_hinaus"
+      },
+      "seats": [
+        {
+          "party_id": "selbsthelfer",
+          "role_de": "Selbsthelfer",
+          "role_en": "Self-help actor",
+          "questions": {
+            "selbsthilfe_ausgeuebt": {
+              "de": "Haben Sie zur Durchsetzung Ihres Anspruchs eigenmächtig gehandelt?",
+              "en": "Did you act on your own to enforce your claim?"
+            },
+            "nicht_ueber_das_erforderliche_hinaus": {
+              "de": "Haben Sie sich auf das zur Sicherung Notwendige beschränkt?",
+              "en": "Did you confine yourself to what was necessary for securing the claim?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffener Verpflichteter",
+          "role_en": "Affected obligor",
+          "questions": {
+            "selbsthilfe_ausgeuebt": {
+              "de": "Hat der Gläubiger gegen Sie eigenmächtig Selbsthilfe geübt?",
+              "en": "Did the creditor exercise self-help against you on his own authority?"
+            },
+            "nicht_ueber_das_erforderliche_hinaus": {
+              "de": "Blieb das Vorgehen gegen Sie auf das Unerlässliche beschränkt?",
+              "en": "Was the action against you limited to what was indispensable?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s230",
+      "enbez": "§ 230",
+      "unit_slug": "s230_arrestantrag_nach_wegnahme",
+      "citation": "BGB § 230",
+      "byte_start": 245387,
+      "byte_end": 246088,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "consequence_de": "Der dingliche Arrest ist zu beantragen (Abs. 2).",
+        "consequence_en": "An attachment order in rem must be applied for (Abs. 2).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s230_mass_der_selbsthilfe."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 3 is modelled as unit s230_sicherheitsarrest_nach_festnahme."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 4 is modelled as unit s230_rueckgabe_freilassung."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "sachen_im_wege_der_selbsthilfe_weggenommen",
+          "kind": "BOOL",
+          "label_de": "Im Wege der Selbsthilfe wurden Sachen weggenommen",
+          "label_en": "Things were taken by way of self-help",
+          "xml_anchor": "Im Falle der Wegnahme von Sachen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwangsvollstreckung_erwirkt",
+          "kind": "BOOL",
+          "label_de": "Die Zwangsvollstreckung wird erwirkt",
+          "label_en": "Compulsory enforcement is obtained",
+          "xml_anchor": "sofern nicht Zwangsvollstreckung erwirkt wird",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "sachen_im_wege_der_selbsthilfe_weggenommen"
       },
       "holds": {
-        "all": [
+        "not": {
+          "var": "zwangsvollstreckung_erwirkt"
+        }
+      },
+      "seats": [
+        {
+          "party_id": "wegnehmender",
+          "role_de": "Wegnehmender Gläubiger",
+          "role_en": "Creditor who took the things",
+          "questions": {
+            "sachen_im_wege_der_selbsthilfe_weggenommen": {
+              "de": "Haben Sie Sachen des Schuldners eigenmächtig an sich genommen?",
+              "en": "Did you take the debtor's things on your own authority?"
+            },
+            "zwangsvollstreckung_erwirkt": {
+              "de": "Betreiben Sie wegen der Forderung bereits die Zwangsvollstreckung?",
+              "en": "Are you already pursuing compulsory enforcement for the claim?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer_der_sachen",
+          "role_de": "Schuldner (Inhaber der Sachen)",
+          "role_en": "Debtor (holder of the things)",
+          "questions": {
+            "sachen_im_wege_der_selbsthilfe_weggenommen": {
+              "de": "Wurden Ihnen Sachen im Wege der Selbsthilfe abgenommen?",
+              "en": "Were things taken from you by way of self-help?"
+            },
+            "zwangsvollstreckung_erwirkt": {
+              "de": "Ist gegen Sie bereits die Zwangsvollstreckung erwirkt worden?",
+              "en": "Has compulsory enforcement already been obtained against you?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s230",
+      "enbez": "§ 230",
+      "unit_slug": "s230_sicherheitsarrest_nach_festnahme",
+      "citation": "BGB § 230",
+      "byte_start": 245387,
+      "byte_end": 246088,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          3
+        ],
+        "consequence_de": "Der persönliche Sicherheitsarrest ist beim Amtsgericht des Festnahmebezirks zu beantragen; der Verpflichtete ist unverzüglich vorzuführen (Abs. 3).",
+        "consequence_en": "Personal security arrest must be applied for at the local court of the arrest district; the obligor must be brought before the court without delay (Abs. 3).",
+        "omitted_absaetze": [
           {
-            "var": "todo_trigger"
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s230_mass_der_selbsthilfe."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as unit s230_arrestantrag_nach_wegnahme."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 4 is modelled as unit s230_rueckgabe_freilassung."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "verpflichteter_im_wege_der_selbsthilfe_festgenommen",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete wurde im Wege der Selbsthilfe festgenommen",
+          "label_en": "The obligor was detained by way of self-help",
+          "xml_anchor": "Im Falle der Festnahme des Verpflichteten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wieder_in_freiheit_gesetzt",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete wird wieder in Freiheit gesetzt",
+          "label_en": "The obligor is released again",
+          "xml_anchor": "sofern er nicht wieder in Freiheit gesetzt wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verpflichteter_im_wege_der_selbsthilfe_festgenommen"
+      },
+      "holds": {
+        "not": {
+          "var": "wieder_in_freiheit_gesetzt"
+        }
+      },
+      "seats": [
+        {
+          "party_id": "festnehmender",
+          "role_de": "Festnehmender Gläubiger",
+          "role_en": "Detaining creditor",
+          "questions": {
+            "verpflichteter_im_wege_der_selbsthilfe_festgenommen": {
+              "de": "Haben Sie den Schuldner zur Sicherung Ihres Anspruchs festgehalten?",
+              "en": "Did you detain the debtor to secure your claim?"
+            },
+            "wieder_in_freiheit_gesetzt": {
+              "de": "Haben Sie den Schuldner inzwischen wieder freigelassen?",
+              "en": "Have you released the debtor in the meantime?"
+            }
+          }
+        },
+        {
+          "party_id": "festgenommener",
+          "role_de": "Festgenommener Verpflichteter",
+          "role_en": "Detained obligor",
+          "questions": {
+            "verpflichteter_im_wege_der_selbsthilfe_festgenommen": {
+              "de": "Wurden Sie vom Gläubiger festgenommen?",
+              "en": "Were you detained by the creditor?"
+            },
+            "wieder_in_freiheit_gesetzt": {
+              "de": "Sind Sie wieder auf freiem Fuß?",
+              "en": "Are you free again?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s230",
+      "enbez": "§ 230",
+      "unit_slug": "s230_rueckgabe_freilassung",
+      "citation": "BGB § 230",
+      "byte_start": 245387,
+      "byte_end": 246088,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          4
+        ],
+        "consequence_de": "Die weggenommenen Sachen sind unverzüglich zurückzugeben bzw. der Festgenommene unverzüglich freizulassen (Abs. 4).",
+        "consequence_en": "The things taken must be returned and the detained person released without delay (Abs. 4).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s230_mass_der_selbsthilfe."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as unit s230_arrestantrag_nach_wegnahme."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 3 is modelled as unit s230_sicherheitsarrest_nach_festnahme."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "selbsthilfe_durch_wegnahme_oder_festnahme",
+          "kind": "BOOL",
+          "label_de": "Im Wege der Selbsthilfe wurden Sachen weggenommen oder wurde der Verpflichtete festgenommen",
+          "label_en": "By way of self-help things were taken or the obligor was detained",
+          "xml_anchor": "die Rückgabe der weggenommenen Sachen und die Freilassung des Festgenommenen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arrestantrag_verzoegert",
+          "kind": "BOOL",
+          "label_de": "Der Arrestantrag wird verzögert",
+          "label_en": "The application for attachment/arrest is delayed",
+          "xml_anchor": "Wird der Arrestantrag verzögert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "arrestantrag_abgelehnt",
+          "kind": "BOOL",
+          "label_de": "Der Arrestantrag wird abgelehnt",
+          "label_en": "The application for attachment/arrest is rejected",
+          "xml_anchor": "oder abgelehnt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "selbsthilfe_durch_wegnahme_oder_festnahme"
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "arrestantrag_verzoegert"
+          },
+          {
+            "var": "arrestantrag_abgelehnt"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "betroffener_schuldner",
+          "role_de": "Betroffener Schuldner",
+          "role_en": "Affected debtor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "selbsthilfe_durch_wegnahme_oder_festnahme": {
+              "de": "Hat der Gläubiger Ihnen Sachen weggenommen oder Sie festgehalten?",
+              "en": "Did the creditor take things from you or hold you?"
+            },
+            "arrestantrag_verzoegert": {
+              "de": "Hat der Gläubiger den Arrestantrag nicht zügig gestellt?",
+              "en": "Did the creditor fail to file the arrest application promptly?"
+            },
+            "arrestantrag_abgelehnt": {
+              "de": "Hat das Gericht den Arrestantrag zurückgewiesen?",
+              "en": "Did the court dismiss the arrest application?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "selbsthilfe_glaeubiger",
+          "role_de": "Gläubiger (Selbsthelfer)",
+          "role_en": "Creditor (self-help actor)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "selbsthilfe_durch_wegnahme_oder_festnahme": {
+              "de": "Halten Sie aufgrund Selbsthilfe Sachen oder die Person des Schuldners fest?",
+              "en": "Are you holding things or the debtor's person as a result of self-help?"
+            },
+            "arrestantrag_verzoegert": {
+              "de": "Haben Sie den Arrestantrag verspätet eingereicht?",
+              "en": "Did you file the arrest application late?"
+            },
+            "arrestantrag_abgelehnt": {
+              "de": "Wurde Ihr Arrestantrag abgelehnt?",
+              "en": "Was your arrest application rejected?"
             }
           }
         }
@@ -745,49 +2099,61 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Handelnde ist dem anderen Teil zum Schadensersatz verpflichtet, auch ohne Fahrlässigkeit.",
+        "consequence_en": "The actor is liable to the other party for damages, even without negligence."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "handlung_nach_229_vorgenommen",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es wird eine der in § 229 bezeichneten Handlungen vorgenommen",
+          "label_en": "One of the acts described in § 229 is carried out",
+          "xml_anchor": "Wer eine der in § 229 bezeichneten Handlungen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "irrige_annahme_der_rechtfertigungsvoraussetzungen",
+          "kind": "BOOL",
+          "label_de": "Der Handelnde nimmt irrig an, die für den Ausschluss der Widerrechtlichkeit erforderlichen Voraussetzungen seien vorhanden",
+          "label_en": "The actor wrongly assumes that the requirements for excluding unlawfulness are met",
+          "xml_anchor": "in der irrigen Annahme vornimmt, dass die für den Ausschluss der Widerrechtlichkeit erforderlichen Voraussetzungen vorhanden seien",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "handlung_nach_229_vorgenommen"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "irrige_annahme_der_rechtfertigungsvoraussetzungen"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "anderer_teil",
+          "role_de": "Anderer Teil (Geschädigter)",
+          "role_en": "Other party (injured)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "handlung_nach_229_vorgenommen": {
+              "de": "Hat jemand Ihnen gegenüber Selbsthilfe im Sinne von § 229 geübt?",
+              "en": "Did someone exercise self-help within the meaning of § 229 against you?"
+            },
+            "irrige_annahme_der_rechtfertigungsvoraussetzungen": {
+              "de": "Fehlten in Wahrheit die Voraussetzungen der Selbsthilfe, obwohl der Handelnde sie für gegeben hielt?",
+              "en": "Were the self-help requirements in truth absent although the actor believed them present?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "handelnder",
+          "role_de": "Handelnder (vermeintlicher Selbsthelfer)",
+          "role_en": "Actor (supposed self-help actor)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "handlung_nach_229_vorgenommen": {
+              "de": "Haben Sie eine Wegnahme, Festnahme oder sonstige Handlung nach § 229 vorgenommen?",
+              "en": "Did you carry out a taking, detention or other act under § 229?"
+            },
+            "irrige_annahme_der_rechtfertigungsvoraussetzungen": {
+              "de": "Sind Sie dabei von Voraussetzungen ausgegangen, die tatsächlich nicht vorlagen?",
+              "en": "Did you proceed on requirements that were in fact not present?"
             }
           }
         }
@@ -796,59 +2162,77 @@
     {
       "norm_id": "s232",
       "enbez": "§ 232",
-      "unit_slug": "s232_arten",
+      "unit_slug": "s232_buergenstellung_zulaessig",
       "citation": "BGB § 232",
       "byte_start": 247289,
       "byte_end": 248150,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Stellung eines tauglichen Bürgen ist zulässig (Abs. 2).",
+        "consequence_en": "Providing a suitable guarantor is permissible (Abs. 2).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "definition_only",
+            "note": "Abs. 1 is an unconditional catalogue of admissible means of providing security."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "sicherheit_zu_leisten",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Der Betreffende hat Sicherheit zu leisten",
+          "label_en": "The person concerned has to provide security",
+          "xml_anchor": "Wer Sicherheit zu leisten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherheit_nicht_in_dieser_weise_leistbar",
+          "kind": "BOOL",
+          "label_de": "Die Sicherheit kann nicht auf eine der in Absatz 1 genannten Weisen geleistet werden",
+          "label_en": "Security cannot be provided in any of the ways listed in Abs. 1",
+          "xml_anchor": "Kann die Sicherheit nicht in dieser Weise geleistet werden",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "sicherheit_zu_leisten"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "sicherheit_nicht_in_dieser_weise_leistbar"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "sicherungspflichtiger",
+          "role_de": "Sicherheitspflichtiger",
+          "role_en": "Party obliged to provide security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "sicherheit_zu_leisten": {
+              "de": "Sind Sie verpflichtet, Sicherheit zu stellen?",
+              "en": "Are you obliged to furnish security?"
+            },
+            "sicherheit_nicht_in_dieser_weise_leistbar": {
+              "de": "Ist Ihnen keine der Sicherheitsarten nach Absatz 1 (Hinterlegung, Pfand, Hypothek usw.) möglich?",
+              "en": "Is none of the Abs. 1 methods (deposit, pledge, mortgage etc.) available to you?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherungsberechtigter",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "sicherheit_zu_leisten": {
+              "de": "Steht Ihnen gegenüber dem anderen ein Anspruch auf Sicherheitsleistung zu?",
+              "en": "Are you entitled to security from the other party?"
+            },
+            "sicherheit_nicht_in_dieser_weise_leistbar": {
+              "de": "Ist dem Verpflichteten eine Sicherheit nach Absatz 1 tatsächlich unmöglich?",
+              "en": "Is security under Abs. 1 actually impossible for the obliged party?"
             }
           }
         }
@@ -857,56 +2241,68 @@
     {
       "norm_id": "s233",
       "enbez": "§ 233",
-      "unit_slug": "s233_wirkung_hinterlegung",
+      "unit_slug": "s233_pfandrecht_an_rueckerstattungsforderung",
       "citation": "BGB § 233",
       "byte_start": 248405,
       "byte_end": 248737,
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Berechtigte erwirbt ein Pfandrecht an der Forderung auf Rückerstattung (statt nur am Hinterlegten).",
+        "consequence_en": "The entitled party acquires a lien over the claim for restitution (instead of only over the deposited items)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "hinterlegung_von_geld_oder_wertpapieren",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Zur Sicherheitsleistung wurden Geld oder Wertpapiere hinterlegt",
+          "label_en": "Money or securities were deposited as security",
+          "xml_anchor": "Mit der Hinterlegung erwirbt der Berechtigte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentumsuebergang_auf_fiskus_oder_hinterlegungsstelle",
+          "kind": "BOOL",
+          "label_de": "Das Geld oder die Wertpapiere gehen in das Eigentum des Fiskus oder der als Hinterlegungsstelle bestimmten Anstalt über",
+          "label_en": "The money or securities pass into the ownership of the treasury or the institution designated as depository",
+          "xml_anchor": "wenn das Geld oder die Wertpapiere in das Eigentum des Fiskus oder der als Hinterlegungsstelle bestimmten Anstalt übergehen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "hinterlegung_von_geld_oder_wertpapieren"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "eigentumsuebergang_auf_fiskus_oder_hinterlegungsstelle"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "berechtigter",
+          "role_de": "Sicherungsberechtigter",
+          "role_en": "Party entitled to the security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "hinterlegung_von_geld_oder_wertpapieren": {
+              "de": "Hat die Gegenseite zu Ihren Gunsten Geld oder Wertpapiere hinterlegt?",
+              "en": "Did the other side deposit money or securities in your favour?"
+            },
+            "eigentumsuebergang_auf_fiskus_oder_hinterlegungsstelle": {
+              "de": "Ist das Hinterlegte in das Eigentum des Staates oder der Hinterlegungsstelle übergegangen?",
+              "en": "Has the deposit passed into the ownership of the state or the depository?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "hinterleger",
+          "role_de": "Hinterleger",
+          "role_en": "Depositor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "hinterlegung_von_geld_oder_wertpapieren": {
+              "de": "Haben Sie zur Sicherheit Geld oder Wertpapiere hinterlegt?",
+              "en": "Did you deposit money or securities as security?"
+            },
+            "eigentumsuebergang_auf_fiskus_oder_hinterlegungsstelle": {
+              "de": "Haben Sie durch die Hinterlegung das Eigentum am Hinterlegten an die Hinterlegungsstelle verloren?",
+              "en": "Did you lose ownership of the deposit to the depository?"
             }
           }
         }
@@ -915,118 +2311,123 @@
     {
       "norm_id": "s234",
       "enbez": "§ 234",
-      "unit_slug": "s234_geeignete_wertpapiere",
+      "unit_slug": "s234_wertpapiere_drei_viertel_kurswert",
       "citation": "BGB § 234",
       "byte_start": 248987,
       "byte_end": 249468,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Sicherheit ist mit den Wertpapieren in der geschuldeten Höhe geleistet (Abs. 3).",
+        "consequence_en": "Security in the amount owed is provided by the securities (Abs. 3).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "definition_only",
+            "note": "Abs. 1 defines suitable securities by reference to the § 240a ordinance."
+          },
+          {
+            "abs": 2,
+            "reason": "consequence_only",
+            "note": "Abs. 2 states an unconditional duty to deposit coupons together with the securities."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "sicherheit_mit_wertpapieren",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Sicherheit wird mit Wertpapieren geleistet",
+          "label_en": "Security is provided by means of securities",
+          "xml_anchor": "Mit Wertpapieren kann Sicherheit nur in Höhe",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zu_leistende_sicherheit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der zu leistenden Sicherheit (Cent)",
+          "label_en": "Amount of security to be provided (cents)",
+          "xml_anchor": "Sicherheit nur in Höhe von drei Vierteln des Kurswerts geleistet werden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "kurswert_wertpapiere_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Kurswert der hinterlegten Wertpapiere (Cent)",
+          "label_en": "Market value of the deposited securities (cents)",
+          "xml_anchor": "drei Vierteln des Kurswerts",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "sicherheit_mit_wertpapieren"
       },
       "holds": {
-        "all": [
+        "ge": [
           {
-            "var": "todo_trigger"
+            "mul": [
+              {
+                "int": 3
+              },
+              {
+                "var": "kurswert_wertpapiere_cents"
+              }
+            ]
+          },
+          {
+            "mul": [
+              {
+                "int": 4
+              },
+              {
+                "var": "zu_leistende_sicherheit_cents"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "sicherheitsleistender",
+          "role_de": "Sicherheitsleistender",
+          "role_en": "Party providing security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "sicherheit_mit_wertpapieren": {
+              "de": "Wollen Sie die Sicherheit durch Hinterlegung von Wertpapieren erbringen?",
+              "en": "Do you intend to provide the security by depositing securities?"
+            },
+            "zu_leistende_sicherheit_cents": {
+              "de": "Auf welchen Betrag (in Cent) lautet Ihre Pflicht zur Sicherheitsleistung?",
+              "en": "What amount (in cents) does your duty to provide security cover?"
+            },
+            "kurswert_wertpapiere_cents": {
+              "de": "Welchen Kurswert (in Cent) haben die von Ihnen hinterlegten Papiere?",
+              "en": "What market value (in cents) do the papers you deposited have?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherheitsempfaenger",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "norm_id": "s235",
-      "enbez": "§ 235",
-      "unit_slug": "s235_umtauschrecht",
-      "citation": "BGB § 235",
-      "byte_start": 249712,
-      "byte_end": 249977,
-      "scope": {
-        "mode": "full_norm",
-        "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
-      },
-      "elements": [
-        {
-          "id": "todo_trigger",
-          "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
-        }
-      ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
-      },
-      "seats": [
-        {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
-          "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
-            }
-          }
-        },
-        {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
-          "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "sicherheit_mit_wertpapieren": {
+              "de": "Bietet Ihnen die Gegenseite Wertpapiere als Sicherheit an?",
+              "en": "Is the other side offering you securities as security?"
+            },
+            "zu_leistende_sicherheit_cents": {
+              "de": "In welcher Höhe (Cent) steht Ihnen Sicherheit zu?",
+              "en": "In what amount (cents) are you entitled to security?"
+            },
+            "kurswert_wertpapiere_cents": {
+              "de": "Wie hoch (Cent) ist der Kurswert der angebotenen Wertpapiere?",
+              "en": "How high (cents) is the market value of the offered securities?"
             }
           }
         }
@@ -1042,49 +2443,102 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Sicherheit ist mit der Schuldbuchforderung in der geschuldeten Höhe geleistet.",
+        "consequence_en": "Security in the amount owed is provided by the debt-register claim."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "sicherheit_mit_schuldbuchforderung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Sicherheit wird mit einer Schuldbuchforderung gegen den Bund oder ein Land geleistet",
+          "label_en": "Security is provided by a debt-register claim against the Federation or a Land",
+          "xml_anchor": "Mit einer Schuldbuchforderung gegen den Bund oder gegen ein Land",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschuldeter_sicherheitsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Geschuldeter Sicherheitsbetrag (Cent)",
+          "label_en": "Security amount owed (cents)",
+          "xml_anchor": "kann Sicherheit nur in Höhe von drei Vierteln",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "kurswert_aushaendigbarer_wertpapiere_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Kurswert der Wertpapiere, deren Aushändigung der Gläubiger gegen Löschung verlangen kann (Cent)",
+          "label_en": "Market value of the securities the creditor may demand against cancellation (cents)",
+          "xml_anchor": "deren Aushändigung der Gläubiger gegen Löschung seiner Forderung verlangen kann",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "sicherheit_mit_schuldbuchforderung"
       },
       "holds": {
-        "all": [
+        "ge": [
           {
-            "var": "todo_trigger"
+            "mul": [
+              {
+                "int": 3
+              },
+              {
+                "var": "kurswert_aushaendigbarer_wertpapiere_cents"
+              }
+            ]
+          },
+          {
+            "mul": [
+              {
+                "int": 4
+              },
+              {
+                "var": "geschuldeter_sicherheitsbetrag_cents"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "buchglaeubiger",
+          "role_de": "Inhaber der Schuldbuchforderung (Sicherheitsleistender)",
+          "role_en": "Holder of the register claim (provider)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "sicherheit_mit_schuldbuchforderung": {
+              "de": "Setzen Sie eine im Bundes- oder Landesschuldbuch eingetragene Forderung als Sicherheit ein?",
+              "en": "Are you using a claim entered in the federal or Land debt register as security?"
+            },
+            "geschuldeter_sicherheitsbetrag_cents": {
+              "de": "Welchen Betrag (Cent) müssen Sie absichern?",
+              "en": "What amount (cents) must you secure?"
+            },
+            "kurswert_aushaendigbarer_wertpapiere_cents": {
+              "de": "Welchen Kurswert (Cent) hätten die Wertpapiere, die Sie gegen Löschung verlangen könnten?",
+              "en": "What market value (cents) would the securities have that you could demand against cancellation?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherungsberechtigter",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "sicherheit_mit_schuldbuchforderung": {
+              "de": "Wird Ihnen eine Schuldbuchforderung als Sicherheit verpfändet?",
+              "en": "Is a debt-register claim being pledged to you as security?"
+            },
+            "geschuldeter_sicherheitsbetrag_cents": {
+              "de": "Auf welchen Betrag (Cent) beläuft sich die Ihnen geschuldete Sicherheit?",
+              "en": "What amount (cents) does the security owed to you come to?"
+            },
+            "kurswert_aushaendigbarer_wertpapiere_cents": {
+              "de": "Wie hoch (Cent) ist der Kurswert der gegen Löschung aushändigbaren Papiere?",
+              "en": "How high (cents) is the market value of the papers deliverable against cancellation?"
             }
           }
         }
@@ -1093,60 +2547,207 @@
     {
       "norm_id": "s237",
       "enbez": "§ 237",
-      "unit_slug": "s237_bewegliche_sachen",
+      "unit_slug": "s237_zwei_drittel_schaetzungswert",
       "citation": "BGB § 237",
       "byte_start": 250740,
       "byte_end": 251015,
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Sicherheit ist mit der beweglichen Sache in der geschuldeten Höhe geleistet (Satz 1).",
+        "consequence_en": "Security in the amount owed is provided by the movable thing (sentence 1)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "sicherheit_mit_beweglicher_sache",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Sicherheit wird mit einer beweglichen Sache geleistet",
+          "label_en": "Security is provided by a movable thing",
+          "xml_anchor": "Mit einer beweglichen Sache kann Sicherheit nur",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherheitsbetrag_sache_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der mit der Sache zu leistenden Sicherheit (Cent)",
+          "label_en": "Amount of security to be provided with the thing (cents)",
+          "xml_anchor": "nur in Höhe von zwei Dritteln",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "schaetzungswert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Schätzungswert der Sache (Cent)",
+          "label_en": "Estimated value of the thing (cents)",
+          "xml_anchor": "zwei Dritteln des Schätzungswerts",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "sicherheit_mit_beweglicher_sache"
       },
       "holds": {
-        "all": [
+        "ge": [
           {
-            "var": "todo_trigger"
+            "mul": [
+              {
+                "int": 2
+              },
+              {
+                "var": "schaetzungswert_cents"
+              }
+            ]
+          },
+          {
+            "mul": [
+              {
+                "int": 3
+              },
+              {
+                "var": "sicherheitsbetrag_sache_cents"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verpfaender",
+          "role_de": "Verpfänder (Sicherheitsleistender)",
+          "role_en": "Pledgor (provider of security)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "sicherheit_mit_beweglicher_sache": {
+              "de": "Wollen Sie die Sicherheit durch Verpfändung einer beweglichen Sache erbringen?",
+              "en": "Do you intend to provide security by pledging a movable thing?"
+            },
+            "sicherheitsbetrag_sache_cents": {
+              "de": "Welche Sicherheitssumme (Cent) schulden Sie?",
+              "en": "What security sum (cents) do you owe?"
+            },
+            "schaetzungswert_cents": {
+              "de": "Auf welchen Wert (Cent) ist Ihre Sache geschätzt?",
+              "en": "At what value (cents) is your thing appraised?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "pfandnehmer",
+          "role_de": "Sicherheitsberechtigter (Pfandnehmer)",
+          "role_en": "Party entitled to security (pledgee)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "sicherheit_mit_beweglicher_sache": {
+              "de": "Wird Ihnen eine bewegliche Sache als Sicherheit angeboten?",
+              "en": "Is a movable thing being offered to you as security?"
+            },
+            "sicherheitsbetrag_sache_cents": {
+              "de": "Welche Sicherheit (Cent) können Sie beanspruchen?",
+              "en": "What security (cents) can you claim?"
+            },
+            "schaetzungswert_cents": {
+              "de": "Welchen Schätzungswert (Cent) hat die angebotene Sache?",
+              "en": "What appraised value (cents) does the offered thing have?"
             }
           }
         }
       ]
+    },
+    {
+      "norm_id": "s237",
+      "enbez": "§ 237",
+      "unit_slug": "s237_zurueckweisung_ungeeigneter_sachen",
+      "citation": "BGB § 237",
+      "byte_start": 250740,
+      "byte_end": 251015,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "consequence_de": "Die angebotene Sache kann zurückgewiesen werden (Satz 2).",
+        "consequence_en": "The offered thing may be rejected (sentence 2)."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sache_als_sicherheit_angeboten",
+          "kind": "BOOL",
+          "label_de": "Eine bewegliche Sache wird als Sicherheit angeboten",
+          "label_en": "A movable thing is offered as security",
+          "xml_anchor": "Mit einer beweglichen Sache kann Sicherheit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verderb_zu_besorgen",
+          "kind": "BOOL",
+          "label_de": "Der Verderb der Sache ist zu besorgen",
+          "label_en": "Deterioration of the thing is to be feared",
+          "xml_anchor": "Sachen, deren Verderb zu besorgen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufbewahrung_besonders_schwierig",
+          "kind": "BOOL",
+          "label_de": "Die Aufbewahrung der Sache ist mit besonderen Schwierigkeiten verbunden",
+          "label_en": "Storage of the thing involves particular difficulties",
+          "xml_anchor": "deren Aufbewahrung mit besonderen Schwierigkeiten verbunden ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "bewegliche_sache_als_sicherheit_angeboten"
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "verderb_zu_besorgen"
+          },
+          {
+            "var": "aufbewahrung_besonders_schwierig"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "empfaenger",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
+          "questions": {
+            "bewegliche_sache_als_sicherheit_angeboten": {
+              "de": "Wird Ihnen als Sicherheit eine bewegliche Sache überlassen?",
+              "en": "Is a movable thing being handed to you as security?"
+            },
+            "verderb_zu_besorgen": {
+              "de": "Droht die Sache während der Verwahrung zu verderben?",
+              "en": "Is the thing likely to perish while in custody?"
+            },
+            "aufbewahrung_besonders_schwierig": {
+              "de": "Wäre die Verwahrung der Sache für Sie besonders aufwendig?",
+              "en": "Would keeping the thing be particularly burdensome for you?"
+            }
+          }
+        },
+        {
+          "party_id": "anbietender",
+          "role_de": "Sicherheitsleistender",
+          "role_en": "Party providing security",
+          "questions": {
+            "bewegliche_sache_als_sicherheit_angeboten": {
+              "de": "Bieten Sie eine bewegliche Sache zur Sicherheit an?",
+              "en": "Are you offering a movable thing as security?"
+            },
+            "verderb_zu_besorgen": {
+              "de": "Ist bei Ihrer Sache mit Verderb zu rechnen?",
+              "en": "Is your thing expected to deteriorate?"
+            },
+            "aufbewahrung_besonders_schwierig": {
+              "de": "Erfordert die Lagerung Ihrer Sache besondere Vorkehrungen?",
+              "en": "Does storing your thing require special arrangements?"
+            }
+          }
+        }
+      ],
+      "non_numeric_reason": "Satz 2 (Zurückweisungsrecht) contains no number; the two-thirds cap of Satz 1 is modelled with exact cross-multiplication in sibling unit s237_zwei_drittel_schaetzungswert."
     },
     {
       "norm_id": "s238",
@@ -1161,49 +2762,86 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Hypothekenforderung, Grundschuld oder Rentenschuld ist zur Sicherheitsleistung tauglich.",
+        "consequence_en": "The mortgage claim, land charge or annuity charge is fit for providing security."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "grundpfandrecht_als_sicherheit",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Eine Hypothekenforderung, Grundschuld oder Rentenschuld soll zur Sicherheitsleistung dienen",
+          "label_en": "A mortgage claim, land charge or annuity charge is to serve as security",
+          "xml_anchor": "Eine Hypothekenforderung, eine Grundschuld oder eine Rentenschuld",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entspricht_vo_voraussetzungen",
+          "kind": "BOOL",
+          "label_de": "Das Recht entspricht den in der Rechtsverordnung nach § 240a festgelegten Voraussetzungen",
+          "label_en": "The right meets the requirements laid down in the ordinance under § 240a",
+          "xml_anchor": "wenn sie den in der Rechtsverordnung nach § 240a festgelegten Voraussetzungen entspricht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sicherungshypothek_besteht",
+          "kind": "BOOL",
+          "label_de": "Für die Forderung besteht eine Sicherungshypothek",
+          "label_en": "A security mortgage exists for the claim",
+          "xml_anchor": "Eine Forderung, für die eine Sicherungshypothek besteht",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "grundpfandrecht_als_sicherheit"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "entspricht_vo_voraussetzungen"
+          },
+          {
+            "not": {
+              "var": "sicherungshypothek_besteht"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "sicherheitsleistender",
+          "role_de": "Sicherheitsleistender",
+          "role_en": "Party providing security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "grundpfandrecht_als_sicherheit": {
+              "de": "Möchten Sie eine Hypothekenforderung, Grund- oder Rentenschuld als Sicherheit einsetzen?",
+              "en": "Do you wish to use a mortgage claim, land charge or annuity charge as security?"
+            },
+            "entspricht_vo_voraussetzungen": {
+              "de": "Erfüllt Ihr Recht die Anforderungen der Verordnung nach § 240a?",
+              "en": "Does your right satisfy the requirements of the ordinance under § 240a?"
+            },
+            "sicherungshypothek_besteht": {
+              "de": "Ist Ihre Forderung nur durch eine Sicherungshypothek gesichert?",
+              "en": "Is your claim secured only by a security mortgage?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherheitsberechtigter",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "grundpfandrecht_als_sicherheit": {
+              "de": "Wird Ihnen ein Grundpfandrecht als Sicherheit angeboten?",
+              "en": "Is a charge on land offered to you as security?"
+            },
+            "entspricht_vo_voraussetzungen": {
+              "de": "Genügt das angebotene Recht den Vorgaben der § 240a-Verordnung?",
+              "en": "Does the offered right comply with the § 240a ordinance?"
+            },
+            "sicherungshypothek_besteht": {
+              "de": "Handelt es sich um eine durch Sicherungshypothek gesicherte Forderung?",
+              "en": "Is it a claim secured by a security mortgage?"
             }
           }
         }
@@ -1222,49 +2860,103 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Bürgenstellung genügt den Anforderungen an die Sicherheitsleistung durch Bürgen.",
+        "consequence_en": "The guarantee meets the requirements for providing security by a guarantor."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "buerge_gestellt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Zur Sicherheitsleistung wird ein Bürge gestellt",
+          "label_en": "A guarantor is provided as security",
+          "xml_anchor": "Ein Bürge ist tauglich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessenes_vermoegen",
+          "kind": "BOOL",
+          "label_de": "Der Bürge besitzt ein der Höhe der zu leistenden Sicherheit angemessenes Vermögen",
+          "label_en": "The guarantor has assets adequate to the amount of the security",
+          "xml_anchor": "wenn er ein der Höhe der zu leistenden Sicherheit angemessenes Vermögen besitzt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "allgemeiner_gerichtsstand_im_inland",
+          "kind": "BOOL",
+          "label_de": "Der Bürge hat seinen allgemeinen Gerichtsstand im Inland",
+          "label_en": "The guarantor has his general place of jurisdiction in Germany",
+          "xml_anchor": "seinen allgemeinen Gerichtsstand im Inland hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzicht_auf_einrede_der_vorausklage",
+          "kind": "BOOL",
+          "label_de": "Die Bürgschaftserklärung enthält den Verzicht auf die Einrede der Vorausklage",
+          "label_en": "The guarantee declaration contains a waiver of the defence of prior action",
+          "xml_anchor": "Die Bürgschaftserklärung muss den Verzicht auf die Einrede der Vorausklage enthalten",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "buerge_gestellt"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "angemessenes_vermoegen"
+          },
+          {
+            "var": "allgemeiner_gerichtsstand_im_inland"
+          },
+          {
+            "var": "verzicht_auf_einrede_der_vorausklage"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "sicherheitsleistender",
+          "role_de": "Sicherheitsleistender (stellt Bürgen)",
+          "role_en": "Party providing security (provides guarantor)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "buerge_gestellt": {
+              "de": "Bieten Sie zur Sicherheitsleistung einen Bürgen an?",
+              "en": "Are you offering a guarantor as security?"
+            },
+            "angemessenes_vermoegen": {
+              "de": "Verfügt Ihr Bürge über Vermögen, das der Sicherheitssumme entspricht?",
+              "en": "Does your guarantor have assets matching the security sum?"
+            },
+            "allgemeiner_gerichtsstand_im_inland": {
+              "de": "Wohnt bzw. sitzt Ihr Bürge in Deutschland?",
+              "en": "Is your guarantor domiciled or seated in Germany?"
+            },
+            "verzicht_auf_einrede_der_vorausklage": {
+              "de": "Hat Ihr Bürge selbstschuldnerisch unter Verzicht auf die Vorausklage gebürgt?",
+              "en": "Did your guarantor give a direct guarantee waiving prior action?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sicherheitsberechtigter",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "buerge_gestellt": {
+              "de": "Wird Ihnen statt einer Realsicherheit ein Bürge angeboten?",
+              "en": "Are you offered a guarantor instead of real security?"
+            },
+            "angemessenes_vermoegen": {
+              "de": "Reicht das Vermögen des Bürgen für die Höhe der Sicherheit aus?",
+              "en": "Are the guarantor's assets sufficient for the amount of security?"
+            },
+            "allgemeiner_gerichtsstand_im_inland": {
+              "de": "Könnten Sie den Bürgen an seinem allgemeinen Gerichtsstand im Inland verklagen?",
+              "en": "Could you sue the guarantor at his general place of jurisdiction in Germany?"
+            },
+            "verzicht_auf_einrede_der_vorausklage": {
+              "de": "Enthält die Ihnen vorliegende Bürgschaftsurkunde den Vorausklageverzicht?",
+              "en": "Does the guarantee document before you contain the waiver of prior action?"
             }
           }
         }
@@ -1280,110 +2972,63 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Sicherheit ist zu ergänzen oder es ist anderweitige Sicherheit zu leisten.",
+        "consequence_en": "The security must be topped up or other security provided."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "geleistete_sicherheit_unzureichend_geworden",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
+          "label_de": "Die geleistete Sicherheit ist unzureichend geworden",
+          "label_en": "The security provided has become insufficient",
+          "xml_anchor": "Wird die geleistete Sicherheit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verschulden_des_berechtigten",
+          "kind": "BOOL",
+          "label_de": "Der Berechtigte hat das Unzureichendwerden verschuldet",
+          "label_en": "The entitled party is at fault for the insufficiency",
+          "xml_anchor": "ohne Verschulden des Berechtigten unzureichend",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "geleistete_sicherheit_unzureichend_geworden"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "not": {
+          "var": "verschulden_des_berechtigten"
+        }
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "berechtigter",
+          "role_de": "Sicherheitsberechtigter",
+          "role_en": "Party entitled to security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "geleistete_sicherheit_unzureichend_geworden": {
+              "de": "Deckt die Ihnen gestellte Sicherheit inzwischen nicht mehr den gesicherten Betrag?",
+              "en": "Does the security furnished to you no longer cover the secured amount?"
+            },
+            "verschulden_des_berechtigten": {
+              "de": "Ist der Wertverlust der Sicherheit auf Ihr eigenes Verschulden zurückzuführen?",
+              "en": "Is the loss in value of the security attributable to your own fault?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verpflichteter",
+          "role_de": "Sicherheitsleistender",
+          "role_en": "Party who provided security",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "norm_id": "s241",
-      "enbez": "§ 241",
-      "unit_slug": "s241_pflichten_aus_dem_schuldverhaeltnis",
-      "citation": "BGB § 241",
-      "byte_start": 255272,
-      "byte_end": 255619,
-      "scope": {
-        "mode": "full_norm",
-        "covered_absaetze": [
-          1,
-          2
-        ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
-      },
-      "elements": [
-        {
-          "id": "todo_trigger",
-          "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
-        }
-      ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
-      },
-      "seats": [
-        {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
-          "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
-            }
-          }
-        },
-        {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
-          "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "geleistete_sicherheit_unzureichend_geworden": {
+              "de": "Ist die von Ihnen geleistete Sicherheit nachträglich unzureichend geworden?",
+              "en": "Has the security you provided subsequently become insufficient?"
+            },
+            "verschulden_des_berechtigten": {
+              "de": "Hat der Sicherungsnehmer den Wertverfall schuldhaft verursacht?",
+              "en": "Did the security holder culpably cause the decline in value?"
             }
           }
         }
@@ -1392,118 +3037,256 @@
     {
       "norm_id": "s241a",
       "enbez": "§ 241a",
-      "unit_slug": "s241a_unbestellte_leistungen",
+      "unit_slug": "s241a_kein_anspruch_aus_unbestellter_leistung",
       "citation": "BGB § 241a",
       "byte_start": 255872,
       "byte_end": 256853,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2,
-          3
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Ein Anspruch gegen den Verbraucher wird nicht begründet (Abs. 1).",
+        "consequence_en": "No claim against the consumer arises (Abs. 1).",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 2 is modelled as unit s241a_gesetzliche_ansprueche_vorbehalten."
+          },
+          {
+            "abs": 3,
+            "reason": "consequence_only",
+            "note": "Abs. 3 declares the provision mandatory and anti-avoidance; no separate Tatbestand."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "lieferung_oder_sonstige_leistung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es werden Waren geliefert oder sonstige Leistungen erbracht",
+          "label_en": "Goods are delivered or other services rendered",
+          "xml_anchor": "Durch die Lieferung beweglicher Sachen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistender_ist_unternehmer",
+          "kind": "BOOL",
+          "label_de": "Der Leistende ist Unternehmer",
+          "label_en": "The supplier is a trader",
+          "xml_anchor": "durch einen Unternehmer an den Verbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfaenger_ist_verbraucher",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger ist Verbraucher",
+          "label_en": "The recipient is a consumer",
+          "xml_anchor": "wird ein Anspruch gegen den Verbraucher nicht begründet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbraucher_hat_bestellt",
+          "kind": "BOOL",
+          "label_de": "Der Verbraucher hat die Waren oder sonstigen Leistungen bestellt",
+          "label_en": "The consumer ordered the goods or other services",
+          "xml_anchor": "wenn der Verbraucher die Waren oder sonstigen Leistungen nicht bestellt hat",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "lieferung_oder_sonstige_leistung"
+          },
+          {
+            "var": "leistender_ist_unternehmer"
+          },
+          {
+            "var": "empfaenger_ist_verbraucher"
           }
         ]
       },
+      "holds": {
+        "not": {
+          "var": "verbraucher_hat_bestellt"
+        }
+      },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher (Empfänger)",
+          "role_en": "Consumer (recipient)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "lieferung_oder_sonstige_leistung": {
+              "de": "Haben Sie Ware oder eine sonstige Leistung erhalten?",
+              "en": "Did you receive goods or another service?"
+            },
+            "leistender_ist_unternehmer": {
+              "de": "Handelte der Absender gewerblich oder beruflich?",
+              "en": "Did the sender act commercially or professionally?"
+            },
+            "empfaenger_ist_verbraucher": {
+              "de": "Haben Sie die Leistung als Privatperson erhalten?",
+              "en": "Did you receive the performance as a private individual?"
+            },
+            "verbraucher_hat_bestellt": {
+              "de": "Hatten Sie die Ware oder Leistung bestellt?",
+              "en": "Had you ordered the goods or service?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer (Leistender)",
+          "role_en": "Trader (supplier)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "lieferung_oder_sonstige_leistung": {
+              "de": "Haben Sie Ware geliefert oder eine Leistung erbracht?",
+              "en": "Did you deliver goods or render a service?"
+            },
+            "leistender_ist_unternehmer": {
+              "de": "Erfolgte die Lieferung im Rahmen Ihrer gewerblichen oder selbständigen Tätigkeit?",
+              "en": "Was the delivery made in the course of your business or self-employed activity?"
+            },
+            "empfaenger_ist_verbraucher": {
+              "de": "Ist der Empfänger ein Verbraucher, der nicht gewerblich handelt?",
+              "en": "Is the recipient a consumer not acting commercially?"
+            },
+            "verbraucher_hat_bestellt": {
+              "de": "Liegt Ihnen eine Bestellung des Empfängers vor?",
+              "en": "Do you have an order from the recipient?"
             }
           }
         }
       ]
     },
     {
-      "norm_id": "s242",
-      "enbez": "§ 242",
-      "unit_slug": "s242_leistung_nach_treu_glauben",
-      "citation": "BGB § 242",
-      "byte_start": 257519,
-      "byte_end": 257677,
+      "norm_id": "s241a",
+      "enbez": "§ 241a",
+      "unit_slug": "s241a_gesetzliche_ansprueche_vorbehalten",
+      "citation": "BGB § 241a",
+      "byte_start": 255872,
+      "byte_end": 256853,
       "scope": {
-        "mode": "full_norm",
-        "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "consequence_de": "Gesetzliche Ansprüche sind nicht ausgeschlossen (Abs. 2).",
+        "consequence_en": "Statutory claims are not excluded (Abs. 2).",
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 1 is modelled as unit s241a_kein_anspruch_aus_unbestellter_leistung."
+          },
+          {
+            "abs": 3,
+            "reason": "consequence_only",
+            "note": "Abs. 3 declares the provision mandatory and anti-avoidance; no separate Tatbestand."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "unbestellte_leistung_an_verbraucher",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Ein Unternehmer hat einem Verbraucher unbestellt Waren geliefert oder sonstige Leistungen erbracht",
+          "label_en": "A trader supplied unsolicited goods or services to a consumer",
+          "xml_anchor": "Gesetzliche Ansprüche sind nicht ausgeschlossen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_nicht_fuer_empfaenger_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Die Leistung war nicht für den Empfänger bestimmt",
+          "label_en": "The performance was not intended for the recipient",
+          "xml_anchor": "wenn die Leistung nicht für den Empfänger bestimmt war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "irrige_vorstellung_einer_bestellung",
+          "kind": "BOOL",
+          "label_de": "Die Leistung erfolgte in der irrigen Vorstellung einer Bestellung",
+          "label_en": "The performance was made in the mistaken belief of an order",
+          "xml_anchor": "in der irrigen Vorstellung einer Bestellung erfolgte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfaenger_erkannte_oder_konnte_erkennen",
+          "kind": "BOOL",
+          "label_de": "Der Empfänger hat dies erkannt oder hätte es bei Anwendung der im Verkehr erforderlichen Sorgfalt erkennen können",
+          "label_en": "The recipient recognised this or could have recognised it exercising due care",
+          "xml_anchor": "der Empfänger dies erkannt hat oder bei Anwendung der im Verkehr erforderlichen Sorgfalt hätte erkennen können",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "unbestellte_leistung_an_verbraucher"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "leistung_nicht_fuer_empfaenger_bestimmt"
+              },
+              {
+                "var": "irrige_vorstellung_einer_bestellung"
+              }
+            ]
+          },
+          {
+            "var": "empfaenger_erkannte_oder_konnte_erkennen"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "leistender_unternehmer",
+          "role_de": "Unternehmer (Absender)",
+          "role_en": "Trader (sender)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "unbestellte_leistung_an_verbraucher": {
+              "de": "Ist Ihre Lieferung bei einem Verbraucher angekommen, der nicht bestellt hatte?",
+              "en": "Did your delivery reach a consumer who had not ordered?"
+            },
+            "leistung_nicht_fuer_empfaenger_bestimmt": {
+              "de": "War die Sendung eigentlich für eine andere Person gedacht (z. B. Fehlzustellung)?",
+              "en": "Was the consignment actually meant for someone else (e.g. misdelivery)?"
+            },
+            "irrige_vorstellung_einer_bestellung": {
+              "de": "Gingen Sie bei der Lieferung irrtümlich von einer Bestellung aus?",
+              "en": "Did you mistakenly assume an order when delivering?"
+            },
+            "empfaenger_erkannte_oder_konnte_erkennen": {
+              "de": "Musste dem Empfänger der Irrtum bzw. die Fehlleitung auffallen?",
+              "en": "Should the recipient have noticed the mistake or misdirection?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "empfaenger_verbraucher",
+          "role_de": "Verbraucher (Empfänger)",
+          "role_en": "Consumer (recipient)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "unbestellte_leistung_an_verbraucher": {
+              "de": "Haben Sie von einem Unternehmer etwas erhalten, das Sie nicht bestellt hatten?",
+              "en": "Did you receive something from a trader that you had not ordered?"
+            },
+            "leistung_nicht_fuer_empfaenger_bestimmt": {
+              "de": "War die Sendung erkennbar an jemand anderen adressiert?",
+              "en": "Was the consignment recognisably addressed to someone else?"
+            },
+            "irrige_vorstellung_einer_bestellung": {
+              "de": "Hat der Absender offenbar geglaubt, Sie hätten bestellt?",
+              "en": "Did the sender apparently believe you had ordered?"
+            },
+            "empfaenger_erkannte_oder_konnte_erkennen": {
+              "de": "Haben Sie den Irrtum bemerkt oder hätten Sie ihn bei üblicher Sorgfalt bemerken müssen?",
+              "en": "Did you notice the mistake, or should you have noticed it with ordinary care?"
             }
           }
         }
