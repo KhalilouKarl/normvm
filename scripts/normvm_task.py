@@ -43,37 +43,74 @@ def _load(rel: str) -> dict:
 
 
 def open_pr_refs() -> list[str]:
-    """Fetch open PR head branch names via 1 lightweight GraphQL query (with fast REST fallback)."""
+    """Fetch ALL open PR head branch names across all pages without truncation."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _fetch_rest_page(page: int) -> list[str]:
+        p = subprocess.run(
+            ["gh", "api", f"/repos/{REPO}/pulls?state=open&per_page=100&page={page}", "--jq", ".[].head.ref"],
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        if p.returncode != 0:
+            raise RuntimeError(p.stderr)
+        return [line.strip() for line in p.stdout.splitlines() if line.strip()]
+
     try:
         refs: list[str] = []
+        batch_size = 8
+        for start in range(1, 57, batch_size):
+            pages = list(range(start, start + batch_size))
+            with ThreadPoolExecutor(max_workers=batch_size) as ex:
+                results = list(ex.map(_fetch_rest_page, pages))
+            for page_refs in results:
+                refs.extend(page_refs)
+            if len(results[-1]) < 100:
+                return list(dict.fromkeys(refs))
+        return list(dict.fromkeys(refs))
+    except Exception:
+        pass
+    try:
+        refs = []
         cursor = None
-        for _ in range(4):
+        for _ in range(30):
             after = f', after: "{cursor}"' if cursor else ""
-            q = f'{{ repository(owner:"KhalilouKarl", name:"normvm") {{ pullRequests(states:OPEN, first:100{after}) {{ pageInfo {{ hasNextPage endCursor }} nodes {{ headRefName }} }} }} }}'
+            q = (
+                f'{{ repository(owner:"KhalilouKarl", name:"normvm") '
+                f'{{ pullRequests(states:OPEN, first:100, orderBy:{{field:CREATED_AT, direction:DESC}}{after}) '
+                f'{{ pageInfo {{ hasNextPage endCursor }} nodes {{ headRefName }} }} }} }}'
+            )
             p = subprocess.run(["gh", "api", "graphql", "-f", f"query={q}"], text=True, capture_output=True, timeout=15)
             if p.returncode != 0:
                 raise RuntimeError(p.stderr)
             conn = json.loads(p.stdout)["data"]["repository"]["pullRequests"]
             refs.extend(n["headRefName"] for n in conn["nodes"] if n.get("headRefName"))
             if not conn["pageInfo"]["hasNextPage"]:
-                return refs
+                return list(dict.fromkeys(refs))
             cursor = conn["pageInfo"]["endCursor"]
-        return refs
+        return list(dict.fromkeys(refs))
     except Exception:
         pass
     refs = []
     try:
-        for page in range(1, 3):
-            url = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&page={page}"
+        import re as _re
+        url: str | None = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&page=1"
+        for _ in range(30):
+            if not url:
+                break
             req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "normvm-agent"})
             with urllib.request.urlopen(req, timeout=15) as r:
                 prs = json.loads(r.read().decode())
+                link = r.headers.get("Link", "")
             if not prs:
                 break
-            refs.extend(pr.get("head", {}).get("ref", "") for pr in prs)
+            refs.extend(pr.get("head", {}).get("ref", "") for pr in prs if pr.get("head", {}).get("ref"))
+            m = _re.search(r'<([^>]+)>;\s*rel="next"', link)
+            url = m.group(1) if m else None
     except Exception as exc:
         print(f"(warning: could not query open PRs: {exc}; showing local open queue)", file=sys.stderr)
-    return refs
+    return list(dict.fromkeys(refs))
 
 
 def claimed_batches_and_targets() -> tuple[set[str], set[str]]:
@@ -169,16 +206,33 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
     print("=" * 72)
 
+    import re as _re
+    _defeater_rx = _re.compile(
+        r"\b(?:es\s+sei\s+denn|sofern\s+nicht|außer\s+wenn|findet\s+keine\s+Anwendung|nicht\s+anwendbar|"
+        r"gilt\s+(?:dies\s+)?nicht|gelten\s+nicht|ausgenommen\s+(?:sind|ist)|soweit\s+nicht|es\s+wäre\s+denn|"
+        r"tritt\s+nicht\s+ein|nicht\s+entgegenzusetzen)\b",
+        _re.IGNORECASE,
+    )
+    _bar_rx = _re.compile(
+        r"(?:\bnicht\s+begehrt\s+werden\b|\bausgeschlossen\b|\bunzulässig\b|\bzu\s+verwerfen\b|"
+        r"\bverboten\b|\bnichtig\b|\bunwirksam\b|\bentfällt\b|\berlischt\b|\bgesperrt\b|\bversagt\b)",
+        _re.IGNORECASE,
+    )
     pack_norms = []
     for nid in b["norm_ids"]:
         n = by_id[nid]
         s, e = int(n["byte_start"]), int(n["byte_end"])
         body = raw[s:e].decode("utf-8", errors="replace")
+        plain = " ".join(_re.sub(r"<[^>]+>", " ", body).split())
+        def_cues = list(dict.fromkeys(m.group(0) for m in _defeater_rx.finditer(plain)))[:6]
+        bar_cues = list(dict.fromkeys(m.group(0) for m in _bar_rx.finditer(plain)))[:4]
+        polarity_hint = "LEGAL_BAR (negated/barred consequence)" if bar_cues else "POSITIVE_HOLDS (condition->holds)"
         absaetze = n.get("absaetze") or []
         nums = n.get("xml_numbers") or []
         unit_slug = n["target_dir"].split("/")[-1]
         print(f"\n--- {law_doc['jurabk']} {n['enbez']} ({n['titel']})  [norm_id={nid}  unit={unit_slug}  bytes={s}..{e}]")
         print(f"    tier={n.get('tier')}  class={n.get('norm_class')}  abs={absaetze}  nums={nums}  defeater={n.get('has_defeater')}")
+        print(f"    hints: absaetze={absaetze}  xml_numbers={nums}  defeaters={def_cues}  likely_polarity={polarity_hint}" + (f"  bar_cues={bar_cues}" if bar_cues else ""))
         print(body)
         pack_norms.append({
             "norm_id": nid,
