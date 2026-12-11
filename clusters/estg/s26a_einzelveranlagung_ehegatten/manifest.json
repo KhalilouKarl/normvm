@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s26a_einzelveranlagung_ehegatten",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s26a_einzelveranlagung_ehegatten",
+  "statutory_citation": "EStG § 26a Abs. 2 Satz 2 und 3",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger_ehegatte",
+      "path": "seats/steuerpflichtiger_ehegatte.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 26a Abs. 2 Satz 2 and 3 Halving on application",
+    "title_de": "EStG § 26a Abs. 2 Satz 2 und 3 Hälftige Abzug auf Antrag",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s26a-einzelveranlagung-ehegatten",
+    "inputs": [
+      {
+        "name": "halving_expense_kind",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses are special expenses, extraordinary burdens or tax reductions under §§ 35a, 35c (trigger)",
+        "label_de": "Die Aufwendungen sind Sonderausgaben, außergewöhnliche Belastungen oder Steuerermäßigungen nach §§ 35a, 35c (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "joint_application",
+        "unit_kind": "BOOL",
+        "label_en": "The spouses have made a matching application (para. 2 sentence 2)",
+        "label_de": "Die Ehegatten haben einen übereinstimmenden Antrag gestellt (Abs. 2 Satz 2)",
+        "default": true
+      },
+      {
+        "name": "bearer_application",
+        "unit_kind": "BOOL",
+        "label_en": "The spouse who economically bore the expenses has applied (para. 2 sentence 3)",
+        "label_de": "Der Ehegatte, der die Aufwendungen wirtschaftlich getragen hat, hat den Antrag gestellt (Abs. 2 Satz 3)",
+        "default": false
+      },
+      {
+        "name": "justified_individual_case",
+        "unit_kind": "BOOL",
+        "label_en": "The case is a justified individual case (para. 2 sentence 3)",
+        "label_de": "Es liegt ein begründeter Einzelfall vor (Abs. 2 Satz 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS26a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "halving_expense_kind",
+        "kind": "BOOL",
+        "label_de": "Die Aufwendungen sind Sonderausgaben, außergewöhnliche Belastungen oder Steuerermäßigungen nach §§ 35a, 35c (Auslöser)",
+        "label_en": "The expenses are special expenses, extraordinary burdens or tax reductions under §§ 35a, 35c (trigger)"
+      },
+      {
+        "id": "joint_application",
+        "kind": "BOOL",
+        "label_de": "Die Ehegatten haben einen übereinstimmenden Antrag gestellt (Abs. 2 Satz 2)",
+        "label_en": "The spouses have made a matching application (para. 2 sentence 2)"
+      },
+      {
+        "id": "bearer_application",
+        "kind": "BOOL",
+        "label_de": "Der Ehegatte, der die Aufwendungen wirtschaftlich getragen hat, hat den Antrag gestellt (Abs. 2 Satz 3)",
+        "label_en": "The spouse who economically bore the expenses has applied (para. 2 sentence 3)"
+      },
+      {
+        "id": "justified_individual_case",
+        "kind": "BOOL",
+        "label_de": "Es liegt ein begründeter Einzelfall vor (Abs. 2 Satz 3)",
+        "label_en": "The case is a justified individual case (para. 2 sentence 3)"
+      }
+    ],
+    "trigger": {
+      "var": "halving_expense_kind"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "halving_expense_kind"
+        },
+        {
+          "any": [
+            {
+              "var": "joint_application"
+            },
+            {
+              "all": [
+                {
+                  "var": "bearer_application"
+                },
+                {
+                  "var": "justified_individual_case"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
