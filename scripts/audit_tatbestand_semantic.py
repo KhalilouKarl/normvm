@@ -23,6 +23,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import html
 import json
@@ -150,6 +151,7 @@ OPEN_TEXTURE_RX = re.compile(
 )
 
 
+@functools.lru_cache(maxsize=512)
 def strip_xml_variants(xml_text: str) -> tuple[str, str]:
     """Return two whitespace-normalized plain-text views (keeping & dropping <SUP> markers)."""
     t = html.unescape(unicodedata.normalize("NFKC", xml_text)).replace("\xa0", " ")
@@ -159,12 +161,14 @@ def strip_xml_variants(xml_text: str) -> tuple[str, str]:
     return plain_space, plain_tight
 
 
+@functools.lru_cache(maxsize=2048)
 def normalize_for_anchor(text: str) -> str:
     t = html.unescape(unicodedata.normalize("NFKC", text)).replace("\xa0", " ")
     t = re.sub(r"[„“\"‚‘'»«]", "", t)
     return WS_RX.sub(" ", t).strip().lower()
 
 
+@functools.lru_cache(maxsize=512)
 def extract_absaetze(xml_slice: str) -> dict[int, str]:
     """Map Absatz number -> XML substring inside <Content> (empty if unnumbered single block)."""
     matches = list(re.finditer(r"<P>\s*(?:<SUP[^>]*>.*?</SUP>\s*)?\((\d+)\)", xml_slice, re.I))
@@ -264,6 +268,76 @@ def validate_ast_structure(spec: dict[str, Any]) -> None:
     chk_bool(spec["holds"], 0)
 
 
+def _chk_int_val(v: Any, name: str) -> int:
+    if type(v) is int:
+        return v
+    if isinstance(v, bool) or not isinstance(v, int):
+        raise ValueError(f"'{name}' must be int")
+    return v
+
+
+def _chk_i64(v: int) -> int:
+    if I64_MIN <= v <= I64_MAX:
+        return v
+    raise ValueError("i64 overflow in kernel mirror")
+
+
+_PY_CMP = {"lt": "<", "le": "<=", "eq": "==", "ne": "!=", "ge": ">=", "gt": ">"}
+_PY_ARITH = {"add": "+", "sub": "-", "mul": "*"}
+
+
+def compile_spec_evaluator(spec: dict[str, Any]):
+    """Compile a Tatbestand spec once into a fast Python evaluator equivalent to eval_spec_python."""
+
+    def comp_int(e: Any) -> str:
+        k, a = _single_key(e)
+        if k == "var":
+            return f"_vi(env[{a!r}], {a!r})"
+        if k == "int":
+            return repr(int(a))
+        if k in _PY_ARITH:
+            op = _PY_ARITH[k]
+            return f"_i64(({comp_int(a[0])}) {op} ({comp_int(a[1])}))"
+        raise ValueError(f"unknown int operator '{k}'")
+
+    def comp_bool(e: Any) -> str:
+        if isinstance(e, bool):
+            return "True" if e else "False"
+        k, a = _single_key(e)
+        if k == "var":
+            return f"_b(env[{a!r}])"
+        if k == "not":
+            return f"(not ({comp_bool(a)}))"
+        if k == "all":
+            if len(a) == 1:
+                return f"_b({comp_bool(a[0])})"
+            return "(" + " & ".join(f"({comp_bool(sub)})" for sub in a) + ")"
+        if k == "any":
+            if len(a) == 1:
+                return f"_b({comp_bool(a[0])})"
+            return "(" + " | ".join(f"({comp_bool(sub)})" for sub in a) + ")"
+        if k in _PY_CMP:
+            return f"(({comp_int(a[0])}) {_PY_CMP[k]} ({comp_int(a[1])}))"
+        raise ValueError(f"unknown bool operator '{k}'")
+
+    trig = spec.get("trigger")
+    trig_src = "True" if trig is None else comp_bool(trig)
+    holds_src = comp_bool(spec["holds"])
+    code = compile(
+        f"lambda env, _vi=_vi, _i64=_i64, _b=_b: ('Holds' if ({holds_src}) else 'Negated') if ({trig_src}) else 'Silent'",
+        "<tatbestand_spec>",
+        "eval",
+    )
+    # Note: still evaluate holds when trigger is False so invalid int/overflow parity matches eval_spec_python
+    if trig is not None:
+        code = compile(
+            f"lambda env, _vi=_vi, _i64=_i64, _b=_b: (lambda _eng, _hld: ('Holds' if _hld else 'Negated') if _eng else 'Silent')({trig_src}, {holds_src})",
+            "<tatbestand_spec>",
+            "eval",
+        )
+    return eval(code, {"__builtins__": {}}, {"_vi": _chk_int_val, "_i64": _chk_i64, "_b": bool})
+
+
 def eval_spec_python(spec: dict[str, Any], env: dict[str, Any]) -> str:
     """Pure-Python exact mirror of crates/normvm-core/src/tatbestand.rs."""
     kinds = {e["id"]: e["kind"] for e in spec["elements"]}
@@ -337,9 +411,13 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
     """Verify AST + check 3-verdict reachability and non-vacuity of EVERY declared element."""
     errors: list[str] = []
     validate_ast_structure(spec)
+    ev = compile_spec_evaluator(spec)
     vectors = generate_vectors(spec)
-    verdicts = {tuple((e["id"], v[e["id"]]) for e in spec["elements"]): eval_spec_python(spec, v) for v in vectors}
-    seen_verdicts = set(verdicts.values())
+    elems = spec["elements"]
+    ids = [e["id"] for e in elems]
+    vals_list = [tuple(v[eid] for eid in ids) for v in vectors]
+    verdicts = [ev(v) for v in vectors]
+    seen_verdicts = set(verdicts)
     if "Holds" not in seen_verdicts:
         errors.append("Gate 8: 'Holds' verdict is unreachable across sweep")
     if "Negated" not in seen_verdicts:
@@ -347,41 +425,34 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
     if spec.get("trigger") is not None and "Silent" not in seen_verdicts:
         errors.append("Gate 8: trigger is declared but 'Silent' verdict is unreachable")
 
-    # Domain choices per element for sensitivity probing
-    elem_domains: dict[str, list[Any]] = {}
-    for e in spec["elements"]:
-        eid = e["id"]
-        elem_domains[eid] = sorted({v[eid] for v in vectors})
-
-    # Fast exact sensitivity check on sampled/exhaustive vectors + random counterfactual probes
-    vec_map = verdicts
-    elems = spec["elements"]
+    # Fast exact sensitivity check on sampled/exhaustive vectors + single-variable probes
     for idx, e in enumerate(elems):
         eid = e["id"]
-        dom = elem_domains[eid]
+        dom = sorted({vals[idx] for vals in vals_list})
         if len(dom) < 2:
             errors.append(f"Gate 8: element '{eid}' has fewer than 2 distinct sweep values")
             continue
         found = False
-        # Check existing vector pairs that differ only at eid
-        by_rest: dict[tuple, set[str]] = {}
-        for v in vectors:
-            rest = tuple(v[el["id"]] for j, el in enumerate(elems) if j != idx)
-            st = by_rest.setdefault(rest, set())
-            st.add(vec_map[tuple((el["id"], v[el["id"]]) for el in elems)])
-            if len(st) > 1:
+        first_seen: dict[tuple, str] = {}
+        for vi, vals in enumerate(vals_list):
+            rest = vals[:idx] + vals[idx + 1 :]
+            verd = verdicts[vi]
+            prev = first_seen.get(rest)
+            if prev is None:
+                first_seen[rest] = verd
+            elif prev != verd:
                 found = True
                 break
         if not found:
-            # Direct single-variable perturbation against base vectors
-            for v in vectors[:64]:
-                v0 = eval_spec_python(spec, v)
+            for vi, v in enumerate(vectors[:64]):
+                v0 = verdicts[vi]
+                probe = dict(v)
+                orig = probe[eid]
                 for alt in dom:
-                    if alt == v[eid]:
+                    if alt == orig:
                         continue
-                    v2 = dict(v)
-                    v2[eid] = alt
-                    if eval_spec_python(spec, v2) != v0:
+                    probe[eid] = alt
+                    if ev(probe) != v0:
                         found = True
                         break
                 if found:
@@ -622,9 +693,21 @@ def audit_single_spec(
     return errors
 
 
-def _load_rdg_terms() -> list[str]:
+@functools.lru_cache(maxsize=1)
+def _load_rdg_terms() -> tuple[str, ...]:
     rdg = json.loads((ROOT / "NormCore" / "rdg_banner.json").read_text(encoding="utf-8"))
-    return list(rdg.get("forbidden_advice_terms", []))
+    return tuple(rdg.get("forbidden_advice_terms", []))
+
+
+@functools.lru_cache(maxsize=1)
+def _load_rdg_rx() -> re.Pattern[str] | None:
+    terms = _load_rdg_terms()
+    if not terms:
+        return None
+    return re.compile("|".join(re.escape(t.lower()) for t in terms))
+
+
+_XML_BYTES_CACHE: dict[tuple[str, str], tuple[int, int, bytes]] = {}
 
 
 def audit_pack_data(
@@ -634,7 +717,8 @@ def audit_pack_data(
     xml_bytes: bytes | None = None,
 ) -> dict[str, Any]:
     """Audit an in-memory normvm.pack.v1 dict across all 10 gates."""
-    forbidden = _load_rdg_terms()
+    forbidden = list(_load_rdg_terms())
+    rdg_rx = _load_rdg_rx()
     errors: list[str] = []
     law = pack["law_slug"]
     sha = pack["xml_sha256"]
@@ -650,10 +734,20 @@ def audit_pack_data(
         xml_path = ensure_xml(law, sha, quiet=True)
         if xml_path is None:
             return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: failed to fetch pinned XML for '{law}'"]}
-        xml_bytes = xml_path.read_bytes()
-    actual_sha = hashlib.sha256(xml_bytes).hexdigest()
-    if actual_sha != sha:
-        return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
+        st = xml_path.stat()
+        ckey = (law, sha)
+        cached = _XML_BYTES_CACHE.get(ckey)
+        if cached and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
+            xml_bytes = cached[2]
+        else:
+            xml_bytes = xml_path.read_bytes()
+            if hashlib.sha256(xml_bytes).hexdigest() != sha:
+                return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
+            _XML_BYTES_CACHE[ckey] = (st.st_mtime_ns, st.st_size, xml_bytes)
+    else:
+        actual_sha = hashlib.sha256(xml_bytes).hexdigest()
+        if actual_sha != sha:
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
 
     norms = pack.get("norms", [])
     if not norms:
@@ -682,10 +776,11 @@ def audit_pack_data(
         xml_slice = xml_bytes[bs:be].decode("utf-8", errors="strict")
 
         # Validate pack JSON text against forbidden RDG terms too
-        item_blob = json.dumps(item, ensure_ascii=False).lower()
-        for term in forbidden:
-            if term.lower() in item_blob:
-                errors.append(f"{uid} Gate 9: forbidden RDG/StBerG phrase '{term}'")
+        if rdg_rx is not None:
+            item_blob = json.dumps(item, ensure_ascii=False).lower()
+            m_rdg = rdg_rx.search(item_blob)
+            if m_rdg is not None:
+                errors.append(f"{uid} Gate 9: forbidden RDG/StBerG phrase '{m_rdg.group(0)}'")
 
         spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
         seats_texts = [

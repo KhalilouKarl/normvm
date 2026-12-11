@@ -45,6 +45,9 @@ def raw_url(law_slug: str) -> str:
     return f"{pins['raw_base_url']}/{p['rel_path']}"
 
 
+_ENSURE_XML_CACHE: dict[tuple[str, str], tuple[int, int]] = {}
+
+
 def ensure_xml(law_slug: str, expected_sha256: str | None = None, xml_root: pathlib.Path | None = None,
                quiet: bool = False) -> pathlib.Path | None:
     """Return a local, SHA-verified official XML path for `law_slug`, downloading it if needed.
@@ -65,8 +68,14 @@ def ensure_xml(law_slug: str, expected_sha256: str | None = None, xml_root: path
                   file=sys.stderr)
         return None
     dest = xml_root / law_slug / pathlib.Path(p["rel_path"]).name
-    if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == p["sha256"]:
-        return dest
+    if dest.is_file():
+        st = dest.stat()
+        ckey = (str(dest), p["sha256"])
+        if _ENSURE_XML_CACHE.get(ckey) == (st.st_mtime_ns, st.st_size):
+            return dest
+        if hashlib.sha256(dest.read_bytes()).hexdigest() == p["sha256"]:
+            _ENSURE_XML_CACHE[ckey] = (st.st_mtime_ns, st.st_size)
+            return dest
     url = raw_url(law_slug)
     for attempt in range(3):
         try:

@@ -28,7 +28,12 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from audit_tatbestand_semantic import _make_self_test_pack, eval_spec_python, normalize_for_anchor  # noqa: E402
+from audit_tatbestand_semantic import (  # noqa: E402
+    _make_self_test_pack,
+    compile_spec_evaluator,
+    eval_spec_python,
+    normalize_for_anchor,
+)
 from verify_tatbestand import generate_vectors  # noqa: E402
 from xml_pins import ensure_xml  # noqa: E402
 
@@ -244,6 +249,64 @@ def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> t
     return out, "sat"
 
 
+def _canon_int(e: Any) -> tuple:
+    k, a = next(iter(e.items()))
+    if k == "var":
+        return ("v", a)
+    if k == "int":
+        return ("i", int(a))
+    ca, cb = _canon_int(a[0]), _canon_int(a[1])
+    if k in ("add", "mul"):
+        return (k, ca, cb) if ca <= cb else (k, cb, ca)
+    return (k, ca, cb)
+
+
+def _canon_bool(e: Any) -> tuple:
+    if isinstance(e, bool):
+        return ("b", bool(e))
+    k, a = next(iter(e.items()))
+    if k == "var":
+        return ("v", a)
+    if k == "not":
+        cs = _canon_bool(a)
+        op = cs[0]
+        if op == "b":
+            return ("b", not cs[1])
+        if op == "not":
+            return cs[1]
+        if op == "lt":
+            return ("le", cs[2], cs[1])
+        if op == "le":
+            return ("lt", cs[2], cs[1])
+        if op == "eq":
+            return ("ne", cs[1], cs[2])
+        if op == "ne":
+            return ("eq", cs[1], cs[2])
+        return ("not", cs)
+    if k in ("all", "any"):
+        flat: list[tuple] = []
+        for sub in a:
+            cs = _canon_bool(sub)
+            if cs[0] == k:
+                flat.extend(cs[1:])
+            else:
+                flat.append(cs)
+        uniq = tuple(sorted(set(flat)))
+        return uniq[0] if len(uniq) == 1 else (k, *uniq)
+    ca, cb = _canon_int(a[0]), _canon_int(a[1])
+    if k == "lt":
+        return ("lt", ca, cb)
+    if k == "gt":
+        return ("lt", cb, ca)
+    if k == "le":
+        return ("le", ca, cb)
+    if k == "ge":
+        return ("le", cb, ca)
+    if k in ("eq", "ne"):
+        return (k, ca, cb) if ca <= cb else (k, cb, ca)
+    return (k, ca, cb)
+
+
 def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[str, Any]:
     reasons: list[str] = []
     cov_a = sorted(norm_a["scope"].get("covered_absaetze") or [])
@@ -263,12 +326,15 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     # Check epistemic & int-kind parity on aligned pairs
     el_a_map = {e["id"]: e for e in norm_a["elements"]}
     el_b_map = {e["id"]: e for e in norm_b["elements"]}
+    bounds_match = True
     for bid, aid in id_map.items():
         ea, eb = el_a_map[aid], el_b_map[bid]
         if ea["kind"] != eb["kind"]:
             reasons.append(f"kind mismatch on '{aid}' vs '{bid}': {ea['kind']} != {eb['kind']}")
         if ea.get("epistemic") != eb.get("epistemic"):
             reasons.append(f"epistemic tag mismatch on '{aid}' vs '{bid}': {ea.get('epistemic')} != {eb.get('epistemic')}")
+        if (ea.get("min"), ea.get("max")) != (eb.get("min"), eb.get("max")):
+            bounds_match = False
 
     spec_a = {"elements": norm_a["elements"], "trigger": norm_a.get("trigger"), "holds": norm_a["holds"]}
     spec_b_aligned = {
@@ -277,10 +343,27 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         "holds": _rewrite_var_ids(norm_b["holds"], id_map),
     }
 
-    # Sweep union of boundary literals from both A and B
-    lits: set[int] = set()
-    _int_consts(spec_b_aligned.get("trigger"), lits)
-    _int_consts(spec_b_aligned["holds"], lits)
+    # Sound canonical AST equivalence fast-path (when metadata, kinds, bounds, and canonical ASTs match identically)
+    trig_a, trig_b = spec_a.get("trigger"), spec_b_aligned.get("trigger")
+    if (
+        not reasons
+        and bounds_match
+        and ((trig_a is None) == (trig_b is None))
+        and (trig_a is None or _canon_bool(trig_a) == _canon_bool(trig_b))
+        and _canon_bool(spec_a["holds"]) == _canon_bool(spec_b_aligned["holds"])
+    ):
+        return {
+            "norm_id": norm_a["norm_id"],
+            "unit_slug": norm_a["unit_slug"],
+            "status": "AUTO_APPROVED",
+            "element_map_b_to_a": id_map,
+            "counterexample": None,
+            "reasons": [],
+        }
+
+    # Sweep union of boundary literals from both A and B using compiled Python evaluators
+    ev_a = compile_spec_evaluator(spec_a)
+    ev_b = compile_spec_evaluator(spec_b_aligned)
     union_vecs = generate_vectors(spec_a) + generate_vectors(spec_b_aligned)
     ce: dict[str, Any] | None = None
     ver_pair: tuple[str, str] | None = None
@@ -291,8 +374,8 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         if k in seen_k:
             continue
         seen_k.add(k)
-        va = eval_spec_python(spec_a, vec)
-        vb = eval_spec_python(spec_b_aligned, vec)
+        va = ev_a(vec)
+        vb = ev_b(vec)
         if va != vb:
             ce = vec
             ver_pair = (va, vb)
@@ -302,7 +385,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         zce, z3_status = _find_z3_counterexample(spec_a, spec_b_aligned)
         if zce is not None:
             ce = zce
-            ver_pair = (eval_spec_python(spec_a, zce), eval_spec_python(spec_b_aligned, zce))
+            ver_pair = (ev_a(zce), ev_b(zce))
         elif z3_status == "unknown":
             reasons.append("Z3 solver timed out (unknown) — equivalence not proved")
         elif z3_status == "no_z3" and any(e["kind"] != "BOOL" for e in spec_a["elements"]):
