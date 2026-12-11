@@ -34,6 +34,7 @@
     if (p.repeal && handlers.repeal) handlers.repeal(p.repeal);
     if (p.cliff && handlers.cliff) handlers.cliff(p.cliff);
     if (p.inso && handlers.inso) handlers.inso(p.inso);
+    if (p.trap && handlers.trap) handlers.trap(p.trap);
     if (p.defect && handlers.defect) handlers.defect(p.defect);
     if (p.progress && handlers.progress) handlers.progress(p.progress);
     if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
@@ -53,7 +54,14 @@
     return Number(n).toLocaleString(de ? "de-DE" : "en-US");
   }
 
+  function ensureStateForShareKind(kind) {
+    if (typeof window.NORMVM_ENSURE_ACT_HYDRATED !== "function") return;
+    if (kind === "cliff") window.NORMVM_ENSURE_ACT_HYDRATED("cliffs");
+    else if (kind === "inso") window.NORMVM_ENSURE_ACT_HYDRATED("dilemmas");
+  }
+
   function getShareContext(kind) {
+    ensureStateForShareKind(kind);
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
@@ -115,8 +123,8 @@
         kicker: de ? "NORMVM · TRANSFERENTZUG BKGG § 6A" : "NORMVM · BKGG § 6A BENEFIT CLIFF",
         title: de ? "+1 € mehr Bruttolohn kostet 99,64 € netto." : "Earning +€1 Gross Costs a Family €99.64 Net.",
         subtitle: de
-          ? "Bei einem Paar mit einem Kind fällt das verfügbare Einkommen zwischen 2.007 € und 2.008 € brutto durch Wegfall des Kinderzuschlags von 2.750,00 € auf 2.650,36 €."
-          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, losing Kinderzuschlag cuts disposable net income from €2,750.00 to €2,650.36.",
+          ? "Bei einem Paar mit einem Kind qualifizieren 2.008 € brutto für KiZ (297,00 €) und WoGG (498,00 €), beenden 895,43 € SGB II und senken das verfügbare Netto von 2.750,00 € auf 2.650,36 €."
+          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, qualifying for KiZ (€297.00) and WoGG (€498.00) ends €895.43 SGB II and cuts net income from €2,750.00 to €2,650.36.",
         statBig: de ? "−99,64 €" : "−€99.64",
         statLabel: de ? "Nettoverlust durch 1 € Bruttozuwachs" : "Net household income delta on +€1 gross wage",
         accent: "#9B2C2C",
@@ -415,9 +423,11 @@
     const el = document.getElementById("printBriefSheet");
     if (!el) return;
     const D = window.NORMVM_DATA || {};
+    const A = window.NORMVM_PROGRESS_ATLAS || {};
     const F = window.NORMVM_FORENSICS || {};
     const st = F.totals || D.totals_summary || {};
     const prog = (F.progress_ledger && F.progress_ledger.summary) || D.progress_summary || {};
+    const bPyr = (A.pyramid && A.pyramid.level_1_bund) || {};
     const de = getLang() === "de";
     const stamp = new Date().toISOString().slice(0, 10);
     el.innerHTML = `
@@ -435,7 +445,7 @@
         <h2 style="font-family:Georgia,serif;font-size:13pt;margin:10pt 0 6pt 0">${de ? "Verifikationsstand & Gesamtregister" : "Verification Progress & Corpus Summary"}</h2>
         <ul style="font-size:10pt;line-height:1.5;margin:0;padding-left:16pt">
           <li><strong>${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Bundesgesetze" : "federal statutes"} / <strong>${fmtNum(st.active_norms || 102333, de)}</strong> ${de ? "aktive Normen" : "active norms"}</li>
-          <li><strong>${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.statutes_verified : null) || prog.verified_statutes || 21} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${(D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund ? D.progress_atlas.pyramid.level_1_bund.norms_proved : null) || prog.proved_sections_total || 104} ${de ? "Einzelnormen" : "provisions"}, ${Number((D.lean && D.lean.public_statements) || (D.progress_atlas && D.progress_atlas.pyramid && D.progress_atlas.pyramid.level_1_bund && D.progress_atlas.pyramid.level_1_bund.lean_public_theorems) || prog.lean_public_theorems || 438)} ${de ? "Theoreme, 0 sorry" : "theorems, 0 sorry"})</li>
+          <li><strong>${bPyr.statutes_verified || prog.verified_statutes || 32} / ${fmtNum(st.statutes || 6153, de)}</strong> ${de ? "Kerngesetze in Lean 4 formalisiert" : "core statutes formalized in Lean 4"} (${bPyr.norms_proved || prog.proved_sections_total || 182} ${de ? "Einzelnormen" : "provisions"}, ${Number((D.lean && D.lean.public_statements) || bPyr.lean_public_theorems || prog.lean_public_theorems || 588)} ${de ? "Theoreme, 0 sorry" : "theorems, 0 sorry"})</li>
           <li><strong>${st.total_defect_ledger_count || 990}</strong> ${de ? "dokumentierte Befunde (519 Verweisfehler, 365 D-Mark-Werte, 57 abgelaufene Fristen, 40 isolierte Gesetze, 8 Kollisionen, 1 Zyklus)" : "cataloged findings (519 broken citations, 365 active DM clauses, 57 expired sunsets, 40 zero-caller statutes, 8 proved collisions, 1 definitional loop)"}</li>
         </ul>
       </div>
@@ -457,13 +467,30 @@
   let activeCtxKey = "hero";
   let activeFmt = "landscape";
 
-  function openShareModal(kind, fmt) {
+  function ensureShareData() {
+    if (window.NORMVM_FORENSICS && window.NORMVM_FORENSICS.totals && window.NORMVM_PROGRESS_ATLAS) return Promise.resolve();
+    if (window.NORMVM_LOADERS && typeof window.NORMVM_LOADERS.ensureAllData === "function") {
+      return window.NORMVM_LOADERS.ensureAllData().catch(() => {});
+    }
+    return Promise.resolve();
+  }
+
+  function openShareModal(kind, fmt, opener) {
     activeCtxKey = kind || "hero";
     activeFmt = fmt || "landscape";
     const modal = document.getElementById("shareModal");
     if (!modal) return;
-    renderModalPreview();
-    modal.removeAttribute("hidden");
+    if (window.NORMVM_DIALOG) {
+      window.NORMVM_DIALOG.open(modal, { opener });
+    } else if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.removeAttribute("hidden");
+      modal.setAttribute("open", "");
+    }
+    return ensureShareData().then(() => {
+      renderModalPreview();
+    });
   }
 
   function renderModalPreview() {
@@ -485,15 +512,23 @@
       : window.location.href.split("#")[0];
     if (urlOut) urlOut.textContent = shareUrl;
 
-    document.querySelectorAll("[data-share-fmt]").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-share-fmt") === activeFmt);
+    const fmtBtns = document.querySelectorAll("[data-share-fmt]");
+    let activeFmtBtn = null;
+    fmtBtns.forEach((b) => {
+      const isMatch = b.getAttribute("data-share-fmt") === activeFmt;
+      b.classList.toggle("active", isMatch);
+      if (isMatch) activeFmtBtn = b;
     });
+    window.NORMVM_A11Y?.setPressedGroup(fmtBtns, activeFmtBtn);
   }
 
   function triggerBrief(kind) {
-    const info = getShareContext(kind || activeCtxKey);
-    populateBriefSheet(info);
-    try { window.print(); } catch (_) {}
+    return ensureShareData().then(() => {
+      if (typeof window.NORMVM_HYDRATE_ALL_ACTS === "function") window.NORMVM_HYDRATE_ALL_ACTS();
+      const info = getShareContext(kind || activeCtxKey);
+      populateBriefSheet(info);
+      try { window.print(); } catch (_) {}
+    });
   }
 
   function initShareDom() {
@@ -502,16 +537,9 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      const run = () => {
-        if (action === "card") openShareModal(ctx, "landscape");
-        else if (action === "story") openShareModal(ctx, "story");
-        else if (action === "brief") triggerBrief(ctx);
-      };
-      if (typeof window.NORMVM_ENSURE_CHUNK === "function") {
-        window.NORMVM_ENSURE_CHUNK("core").then(run, run);
-      } else {
-        run();
-      }
+      if (action === "card") openShareModal(ctx, "landscape", btn);
+      else if (action === "story") openShareModal(ctx, "story", btn);
+      else if (action === "brief") triggerBrief(ctx);
     });
 
     document.querySelectorAll("[data-share-fmt]").forEach((b) => {
@@ -536,14 +564,17 @@
     });
 
     document.getElementById("shareOpenBriefBtn")?.addEventListener("click", () => triggerBrief(activeCtxKey));
-    document.getElementById("shareCloseBtn")?.addEventListener("click", () => document.getElementById("shareModal")?.setAttribute("hidden", ""));
-    document.getElementById("shareModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "shareModal") e.target.setAttribute("hidden", "");
+    document.getElementById("shareCloseBtn")?.addEventListener("click", () => {
+      const modal = document.getElementById("shareModal");
+      if (!modal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(modal);
+      else if (typeof modal.close === "function" && modal.open) modal.close();
+      else modal.removeAttribute("open");
     });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
+    window.addEventListener("hashchange", () => {
+      if (typeof window.NORMVM_APPLY_HASH === "function") window.NORMVM_APPLY_HASH();
+      else applyCurrentHash();
     });
-    window.addEventListener("hashchange", applyCurrentHash);
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initShareDom);
