@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s41_aufzeichnungspflichten_beim_lohnsteuerabzug",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s41_aufzeichnungspflichten_beim_lohnsteuerabzug",
+  "statutory_citation": "EStG § 41",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 41 Abs. 1 Satz 5 Marking U in the Lohnkonto",
+    "title_de": "EStG § 41 Abs. 1 Satz 5 Vermerk U im Lohnkonto",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s41-aufzeichnungspflichten-beim-lohnsteu",
+    "inputs": [
+      {
+        "name": "during_employment",
+        "unit_kind": "BOOL",
+        "label_en": "The case arises during the employment relationship (trigger)",
+        "label_de": "Der Fall tritt während der Dauer des Dienstverhältnisses ein (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "in_satz4_case",
+        "unit_kind": "BOOL",
+        "label_en": "The case is one of those named in sentence 4 (excluded here)",
+        "label_de": "Der Fall ist einer der in Satz 4 genannten Fälle (hier ausgeschlossen)",
+        "default": false
+      },
+      {
+        "name": "lapsed_working_days",
+        "unit_kind": "DAYS",
+        "min": 0,
+        "max": 366,
+        "label_en": "Consecutive working days on which the wage claim essentially ceased",
+        "label_de": "Aufeinander folgende Arbeitstage, an denen der Anspruch auf Arbeitslohn im Wesentlichen weggefallen ist",
+        "default": 5
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS41.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "during_employment",
+        "kind": "BOOL",
+        "label_de": "Der Fall tritt während der Dauer des Dienstverhältnisses ein (Auslöser)",
+        "label_en": "The case arises during the employment relationship (trigger)"
+      },
+      {
+        "id": "in_satz4_case",
+        "kind": "BOOL",
+        "label_de": "Der Fall ist einer der in Satz 4 genannten Fälle (hier ausgeschlossen)",
+        "label_en": "The case is one of those named in sentence 4 (excluded here)"
+      },
+      {
+        "id": "lapsed_working_days",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 366,
+        "label_de": "Aufeinander folgende Arbeitstage, an denen der Anspruch auf Arbeitslohn im Wesentlichen weggefallen ist",
+        "label_en": "Consecutive working days on which the wage claim essentially ceased"
+      }
+    ],
+    "trigger": {
+      "var": "during_employment"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "during_employment"
+        },
+        {
+          "not": {
+            "var": "in_satz4_case"
+          }
+        },
+        {
+          "ge": [
+            {
+              "var": "lapsed_working_days"
+            },
+            {
+              "int": 5
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
