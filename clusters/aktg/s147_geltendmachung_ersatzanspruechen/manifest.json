@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s147_geltendmachung_ersatzanspruechen",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s147_geltendmachung_ersatzanspruechen",
+  "statutory_citation": "AktG § 147 Abs. 2 Satz 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller_aktionaere",
+      "path": "seats/antragsteller_aktionaere.json"
+    },
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 147 Abs. 2 Satz 2 Court-appointed representative",
+    "title_de": "AktG § 147 Abs. 2 Satz 2 Vom Gericht bestellter Vertreter",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s147-geltendmachung-ersatzanspruechen",
+    "inputs": [
+      {
+        "name": "application_by_shareholders",
+        "unit_kind": "BOOL",
+        "label_en": "Application is made by shareholders (trigger)",
+        "label_de": "Antrag wird von Aktionären gestellt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "shareholding_bps",
+        "unit_kind": "BPS",
+        "label_en": "Combined shares as basis points of the share capital",
+        "label_de": "Zusammen gehaltene Anteile in Basispunkten des Grundkapitals",
+        "default": 1000
+      },
+      {
+        "name": "shareholding_nominal_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Combined nominal amount of the shares in euro cents",
+        "label_de": "Anteiliger Nennbetrag der zusammen gehaltenen Anteile in Euro-Cent",
+        "default": 0
+      },
+      {
+        "name": "appointment_expedient",
+        "unit_kind": "BOOL",
+        "label_en": "Court considers the appointment expedient for a proper enforcement of the claim",
+        "label_de": "Gericht hält die Bestellung für eine gehörige Geltendmachung zweckmäßig",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS147.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "application_by_shareholders",
+        "kind": "BOOL",
+        "label_de": "Antrag wird von Aktionären gestellt (Auslöser)",
+        "label_en": "Application is made by shareholders (trigger)"
+      },
+      {
+        "id": "shareholding_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Zusammen gehaltene Anteile in Basispunkten des Grundkapitals",
+        "label_en": "Combined shares as basis points of the share capital"
+      },
+      {
+        "id": "shareholding_nominal_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 10000000000,
+        "label_de": "Anteiliger Nennbetrag der zusammen gehaltenen Anteile in Euro-Cent",
+        "label_en": "Combined nominal amount of the shares in euro cents"
+      },
+      {
+        "id": "appointment_expedient",
+        "kind": "BOOL",
+        "label_de": "Gericht hält die Bestellung für eine gehörige Geltendmachung zweckmäßig",
+        "label_en": "Court considers the appointment expedient for a proper enforcement of the claim"
+      }
+    ],
+    "trigger": {
+      "var": "application_by_shareholders"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "application_by_shareholders"
+        },
+        {
+          "any": [
+            {
+              "ge": [
+                {
+                  "var": "shareholding_bps"
+                },
+                {
+                  "int": 1000
+                }
+              ]
+            },
+            {
+              "ge": [
+                {
+                  "var": "shareholding_nominal_cents"
+                },
+                {
+                  "int": 100000000
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "appointment_expedient"
+        }
+      ]
+    }
+  }
+}
