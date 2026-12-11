@@ -1410,10 +1410,27 @@
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 3650
+        },
+        {
+          "id": "abweichende_widerrufsfrist_gesetzlich_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Für den Vertrag bestimmt das Gesetz eine von 14 Tagen abweichende Widerrufsfrist (z. B. Monatsfrist nach § 356b Abs. 2 Satz 3)",
+          "label_en": "The law sets a withdrawal period other than 14 days for this contract (e.g. one month under § 356b(2) sentence 3)",
+          "xml_anchor": "Die Widerrufsfrist beträgt 14 Tage",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "gesetzliches_widerrufsrecht_355"
+        "all": [
+          {
+            "var": "gesetzliches_widerrufsrecht_355"
+          },
+          {
+            "not": {
+              "var": "abweichende_widerrufsfrist_gesetzlich_bestimmt"
+            }
+          }
+        ]
       },
       "holds": {
         "all": [
@@ -1456,6 +1473,10 @@
             "tage_fristbeginn_bis_absendung": {
               "de": "Am wievielten Tag nach Fristbeginn haben Sie den Widerruf abgeschickt?",
               "en": "On which day after the start of the period did you send the withdrawal?"
+            },
+            "abweichende_widerrufsfrist_gesetzlich_bestimmt": {
+              "de": "Gilt für Ihren Vertrag ausnahmsweise eine andere Widerrufsfrist als 14 Tage (etwa ein Monat nach Nachholung von Pflichtangaben)?",
+              "en": "Does an exceptional withdrawal period other than 14 days apply to your contract (e.g. one month after missing particulars were supplied)?"
             }
           }
         },
@@ -1479,6 +1500,10 @@
             "tage_fristbeginn_bis_absendung": {
               "de": "Wie viele Tage nach Fristbeginn wurde der Widerruf ausweislich der Absendung abgegeben?",
               "en": "How many days after the start of the period was the withdrawal dispatched?"
+            },
+            "abweichende_widerrufsfrist_gesetzlich_bestimmt": {
+              "de": "Sieht das Gesetz für diesen Vertrag eine von 14 Tagen abweichende Widerrufsfrist vor?",
+              "en": "Does the law provide for a withdrawal period other than 14 days for this contract?"
             }
           }
         }
@@ -4337,7 +4362,8 @@
       "scope": {
         "mode": "subsections",
         "covered_absaetze": [
-          5
+          5,
+          7
         ],
         "verdict_polarity": "positive_consequence",
         "consequence_de": "Der Verbraucher trägt die unmittelbaren Kosten der Rücksendung der Waren (Abs. 5).",
@@ -4362,11 +4388,6 @@
             "abs": 4,
             "reason": "separate_unit_in_pack",
             "note": "Abs. 4 is modelled as unit s357_zurueckbehaltung_rueckzahlung."
-          },
-          {
-            "abs": 7,
-            "reason": "separate_unit_in_pack",
-            "note": "Abs. 7 is modelled as unit s357_abholpflicht_unternehmer."
           },
           {
             "abs": 6,
@@ -4396,6 +4417,30 @@
           "label_en": "The trader has agreed to bear the return costs",
           "xml_anchor": "wenn der Unternehmer sich bereit erklärt hat, diese Kosten zu tragen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abs7_ausserhalb_geschaeftsraeumen_vertrag",
+          "kind": "BOOL",
+          "label_de": "Der Vertrag wurde außerhalb von Geschäftsräumen geschlossen",
+          "label_en": "The contract was concluded off-premises",
+          "xml_anchor": "Bei außerhalb von Geschäftsräumen geschlossenen Verträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abs7_waren_bei_vertragsschluss_zur_wohnung_gebracht",
+          "kind": "BOOL",
+          "label_de": "Die Waren wurden zum Zeitpunkt des Vertragsschlusses zur Wohnung des Verbrauchers gebracht",
+          "label_en": "The goods were brought to the consumer's home at the time the contract was concluded",
+          "xml_anchor": "bei denen die Waren zum Zeitpunkt des Vertragsschlusses zur Wohnung des Verbrauchers gebracht worden sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abs7_per_post_ruecksendbar",
+          "kind": "BOOL",
+          "label_de": "Die Waren sind so beschaffen, dass sie per Post zurückgesandt werden können",
+          "label_en": "The goods are of such a nature that they can be returned by post",
+          "xml_anchor": "dass sie nicht per Post zurückgesandt werden können",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": null,
@@ -4407,6 +4452,23 @@
           {
             "not": {
               "var": "unternehmer_bereit_kosten_zu_tragen"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "abs7_ausserhalb_geschaeftsraeumen_vertrag"
+                },
+                {
+                  "var": "abs7_waren_bei_vertragsschluss_zur_wohnung_gebracht"
+                },
+                {
+                  "not": {
+                    "var": "abs7_per_post_ruecksendbar"
+                  }
+                }
+              ]
             }
           }
         ]
@@ -4424,6 +4486,18 @@
             "unternehmer_bereit_kosten_zu_tragen": {
               "de": "Haben Sie zugesagt, die Kosten der Rücksendung selbst zu übernehmen (z. B. Gratis-Retoure)?",
               "en": "Did you promise to bear the return costs yourself (e.g. free returns)?"
+            },
+            "abs7_ausserhalb_geschaeftsraeumen_vertrag": {
+              "de": "Wurde der Vertrag außerhalb Ihrer Geschäftsräume geschlossen?",
+              "en": "Was the contract concluded outside your business premises?"
+            },
+            "abs7_waren_bei_vertragsschluss_zur_wohnung_gebracht": {
+              "de": "Wurde die Ware bei Vertragsschluss in die Wohnung des Verbrauchers gebracht?",
+              "en": "Was the item brought to the consumer's home when the contract was concluded?"
+            },
+            "abs7_per_post_ruecksendbar": {
+              "de": "Kann die Ware ihrer Beschaffenheit nach per Post zurückgeschickt werden?",
+              "en": "Can the item by its nature be returned by post?"
             }
           }
         },
@@ -4439,6 +4513,18 @@
             "unternehmer_bereit_kosten_zu_tragen": {
               "de": "Hat der Unternehmer erklärt, die Rücksendekosten zu übernehmen?",
               "en": "Did the trader declare that he will cover the return costs?"
+            },
+            "abs7_ausserhalb_geschaeftsraeumen_vertrag": {
+              "de": "Haben Sie den Vertrag außerhalb der Geschäftsräume des Unternehmers geschlossen (z. B. zu Hause)?",
+              "en": "Did you conclude the contract outside the trader's premises (e.g. at home)?"
+            },
+            "abs7_waren_bei_vertragsschluss_zur_wohnung_gebracht": {
+              "de": "Stand die Ware schon bei Vertragsschluss in Ihrer Wohnung?",
+              "en": "Was the item already in your home when the contract was concluded?"
+            },
+            "abs7_per_post_ruecksendbar": {
+              "de": "Könnten Sie die Ware normal per Post zurücksenden?",
+              "en": "Could you return the item by ordinary post?"
             }
           }
         }
