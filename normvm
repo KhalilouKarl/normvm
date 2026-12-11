@@ -6,21 +6,40 @@ CMD="${1:-}"
 
 usage() {
   echo "Usage:" >&2
-  echo "  ./normvm next [N]                    top-N open federal norms nobody has an open PR for" >&2
-  echo "  ./normvm task <law> <norm_id>        fetch pinned XML, print verbatim norm, scaffold cluster dir" >&2
-  echo "  ./normvm check <clusters/law/unit>   full local gates (needs Lean + cargo)" >&2
-  echo "  ./normvm check --lite <dir>          python-only gates (no toolchain; CI runs Lean/Rust for you)" >&2
+  echo "  ./normvm next-batch [N]                 top-N open 15-35-norm batches (recommended)" >&2
+  echo "  ./normvm batch <law> [batch_id]         fetch XML, print norms, scaffold pack JSON" >&2
+  echo "  ./normvm check [--lite] <pack|dir>      verify pack or cluster (semantic + Lean/Rust)" >&2
+  echo "  ./normvm compile ...                    run canonical Lean + cluster compiler" >&2
+  echo "  ./normvm review-prompt <pack.json>      emit blind XML-only prompt for 2nd agent" >&2
+  echo "  ./normvm diff-review <a.json> <b.json>  blind differential audit between packs" >&2
+  echo "  ./normvm next [N] / task <law> <norm>   legacy single-norm flow" >&2
   echo "  ./normvm sync-progress" >&2
   exit 2
 }
 
-if [ "$CMD" = "sync-progress" ]; then
-  exec python3 "$ROOT/scripts/verify_progress_atlas_public.py" "${@:2}"
-elif [ "$CMD" = "next" ] || [ "$CMD" = "task" ]; then
-  exec python3 "$ROOT/scripts/normvm_task.py" "$@"
-elif [ "$CMD" != "check" ] || [ -z "${2:-}" ]; then
-  usage
-fi
+case "$CMD" in
+  sync-progress)
+    exec python3 "$ROOT/scripts/verify_progress_atlas_public.py" "${@:2}"
+    ;;
+  next-batch|batch|next|task)
+    exec python3 "$ROOT/scripts/normvm_task.py" "$@"
+    ;;
+  compile)
+    exec python3 "$ROOT/scripts/compile_tatbestand.py" "${@:2}"
+    ;;
+  diff-review)
+    exec python3 "$ROOT/scripts/diff_review_pack.py" compare "${@:2}"
+    ;;
+  review-prompt)
+    exec python3 "$ROOT/scripts/diff_review_pack.py" review-prompt "${@:2}"
+    ;;
+  check)
+    [ -n "${2:-}" ] || usage
+    ;;
+  *)
+    usage
+    ;;
+esac
 
 LITE=0
 if [ "${2:-}" = "--lite" ]; then
@@ -30,10 +49,19 @@ if [ "${2:-}" = "--lite" ]; then
 fi
 
 TARGET="${2%/}"
-[ -d "$ROOT/$TARGET" ] || TARGET="${2#"$ROOT/"}"
-CDIR="$ROOT/$TARGET"
-[ -d "$CDIR" ] || { echo "NORMVM_CHECK_FAIL: missing directory $TARGET" >&2; exit 1; }
+[ -e "$ROOT/$TARGET" ] || TARGET="${2#"$ROOT/"}"
+FULL_TARGET="$ROOT/$TARGET"
+[ -e "$FULL_TARGET" ] || { echo "NORMVM_CHECK_FAIL: missing target $TARGET" >&2; exit 1; }
 
+if [ -f "$FULL_TARGET" ]; then
+  if [ "$LITE" = "1" ]; then
+    exec python3 "$ROOT/scripts/verify_pack.py" --lite "$FULL_TARGET"
+  fi
+  [ -x "$ROOT/crates/target/release/normvm-cli" ] || cargo build --release --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-cli
+  exec python3 "$ROOT/scripts/verify_pack.py" "$FULL_TARGET"
+fi
+
+CDIR="$FULL_TARGET"
 echo "[1/6] NormCore RDG / § 5 UrhG / Forbidden Token Guard: $TARGET"
 python3 "$ROOT/scripts/lint_rdg_stberg.py" "$CDIR/literate.norm.md"
 for lean_f in "$CDIR"/core.lean "$CDIR"/export.lean; do
@@ -49,9 +77,9 @@ echo "[2/6] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
 python3 "$ROOT/scripts/srcrefs.py" "$CDIR/literate.norm.md"
 
 if [ "$LITE" = "1" ]; then
-  echo "[lite] Manifest schema + Tatbestand protocol structure (no Lean/cargo needed)"
-  python3 "$ROOT/scripts/check_lite.py" "$CDIR"
-  echo "NORMVM_CHECK_LITE_PASS dir=$TARGET (open the PR: CI compiles Lean, runs the Rust kernel and the Lean<->Rust equivalence judge)"
+  echo "[lite] Schema + Tatbestand structure + strict semantic gates (no Lean/cargo)"
+  python3 "$ROOT/scripts/check_lite.py" --strict-semantic "$CDIR"
+  echo "NORMVM_CHECK_LITE_PASS dir=$TARGET"
   exit 0
 fi
 
@@ -71,7 +99,8 @@ if [ -f "$ROOT/crates/normvm-core/tests/mirror_tests.rs" ]; then
   cargo test --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --test mirror_tests --quiet
 fi
 
-echo "[4b] Tatbestand Protocol v1: Lean <-> Rust kernel equivalence + expected_verdict"
+echo "[4b] Tatbestand Protocol v1 + 10 Semantic Faithfulness Gates"
+python3 "$ROOT/scripts/audit_tatbestand_semantic.py" --strict --cluster "$CDIR"
 python3 "$ROOT/scripts/verify_tatbestand.py" "$CDIR"
 
 echo "[5/6] Site Content-Security-Policy Check (connect-src 'none')"

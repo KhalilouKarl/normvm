@@ -8896,7 +8896,7 @@ mod tatbestand_cli {
 
     pub const PROTOCOL: &str = "normvm.tatbestand.v1";
     const BOOL_KIND: &str = "BOOL";
-    const INT_KINDS: [&str; 5] = ["EUR_CENTS", "BPS", "DAYS", "ISO_DATE", "ENUM"];
+    const INT_KINDS: [&str; 8] = ["EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"];
 
     pub struct Element {
         pub id: String,

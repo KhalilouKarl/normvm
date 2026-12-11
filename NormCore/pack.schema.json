@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://normvm.org/schemas/normcore/pack.schema.json",
+  "title": "NormVM Batch Statute Pack (normvm.pack.v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol",
+    "law_slug",
+    "jurabk",
+    "xml_sha256",
+    "pinned_commit",
+    "contributor_handle",
+    "agent_badge",
+    "norms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "protocol": {
+      "const": "normvm.pack.v1"
+    },
+    "law_slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "jurabk": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "domain_id": {
+      "type": "string",
+      "enum": [
+        "civil_commercial",
+        "tax_fiscal",
+        "social_labor",
+        "constitutional_state",
+        "criminal_misdemeanor",
+        "procedure_courts",
+        "banking_markets_econ",
+        "admin_data_env",
+        "transport_health_misc",
+        "eu_supranational",
+        "state_laender"
+      ]
+    },
+    "xml_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pinned_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "contributor_handle": {
+      "type": "string",
+      "pattern": "^@[A-Za-z0-9_-]+$"
+    },
+    "agent_badge": {
+      "type": "string",
+      "minLength": 2
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_agent",
+        "method"
+      ],
+      "properties": {
+        "reviewer_agent": {
+          "type": "string",
+          "minLength": 2
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "blind_diff_sat",
+            "independent_spec_audit"
+          ]
+        },
+        "agreed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adjudicated_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "skip_norms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "norm_id",
+          "reason"
+        ],
+        "properties": {
+          "norm_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "enbez": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "definition_only",
+              "delegation_vo",
+              "procedural_housekeeping",
+              "repealed",
+              "tier3_pure_balancing",
+              "meta_entry_force"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "norms": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "norm_id",
+          "enbez",
+          "unit_slug",
+          "citation",
+          "byte_start",
+          "byte_end",
+          "scope",
+          "elements",
+          "trigger",
+          "holds",
+          "seats"
+        ],
+        "properties": {
+          "norm_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "enbez": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit_slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 3
+          },
+          "byte_start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "byte_end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "covered_absaetze",
+              "consequence_de",
+              "consequence_en"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "full_norm",
+                  "subsections"
+                ]
+              },
+              "covered_absaetze": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "omitted_absaetze": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "abs",
+                    "reason"
+                  ],
+                  "properties": {
+                    "abs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "delegation_verordnung",
+                        "procedural_crossref",
+                        "definition_only",
+                        "separate_unit_in_pack",
+                        "transitional",
+                        "consequence_only",
+                        "tier3_balancing"
+                      ]
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "consequence_de": {
+                "type": "string",
+                "minLength": 3
+              },
+              "consequence_en": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          },
+          "elements": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "label_de",
+                "label_en",
+                "xml_anchor",
+                "epistemic"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "BOOL",
+                    "EUR_CENTS",
+                    "BPS",
+                    "DAYS",
+                    "MONTHS",
+                    "YEARS",
+                    "COUNT",
+                    "ISO_DATE",
+                    "ENUM"
+                  ]
+                },
+                "label_de": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "label_en": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "xml_anchor": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "epistemic": {
+                  "type": "string",
+                  "enum": [
+                    "tier1_fact",
+                    "tier2_penumbra"
+                  ]
+                },
+                "fallgruppe_hint": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "min": {
+                  "type": "integer"
+                },
+                "max": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "trigger": {
+            "type": [
+              "object",
+              "boolean",
+              "null"
+            ]
+          },
+          "holds": {
+            "type": [
+              "object",
+              "boolean"
+            ]
+          },
+          "seats": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "party_id",
+                "role_de",
+                "role_en",
+                "questions"
+              ],
+              "properties": {
+                "party_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "role_de": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "role_en": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "questions": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "de",
+                      "en"
+                    ],
+                    "properties": {
+                      "de": {
+                        "type": "string",
+                        "minLength": 3
+                      },
+                      "en": {
+                        "type": "string",
+                        "minLength": 3
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "mirror_cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "expected_verdict",
+                "input"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "expected_verdict": {
+                  "type": "string",
+                  "enum": [
+                    "Holds",
+                    "Negated",
+                    "Silent"
+                  ]
+                },
+                "input": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "non_numeric_reason": {
+            "type": "string"
+          },
+          "defeater_note": {
+            "type": "string"
+          },
+          "soweit_verified": {
+            "type": "boolean"
+          },
+          "fork_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^FORK-"
+            }
+          }
+        }
+      }
+    }
+  }
+}

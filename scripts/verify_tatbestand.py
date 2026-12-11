@@ -44,7 +44,7 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTOCOL = "normvm.tatbestand.v1"
 TOOL = "eval_tatbestand_v1"
-INT_KINDS = {"EUR_CENTS", "BPS", "DAYS", "ISO_DATE", "ENUM"}
+INT_KINDS = {"EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"}
 MAX_VECTORS = 1024
 VERDICT_LEAN = {"Holds": "holds", "Negated": "negated", "Silent": "silent"}
 

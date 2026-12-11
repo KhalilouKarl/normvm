@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
+      pack_files: ${{ steps.guard.outputs.pack_files }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,9 +36,9 @@ jobs:
           PR_USER="${{ github.event.pull_request.user.login }}"
           HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
           if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
-            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|registers/forks\.json$)' || true)
+            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
             if [ -n "$BAD" ]; then
-              echo "Path guard violation: external PRs may only modify clusters/<law>/<sinneinheit>/:" >&2
+              echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
               echo "$BAD" >&2
               exit 1
             fi
@@ -60,10 +61,12 @@ jobs:
           python3 scripts/check_prose_accretion.py --self-test
           python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
           DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
+          PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
+          echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
 
   lite-gate:
-    # Contributor PRs: toolchain-free checks only. They merge into
+    # Contributor PRs: toolchain-free 10-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
     if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/')
     needs: [gate1-path-dco-guard]
@@ -73,14 +76,23 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Lite gate (schema, verbatim XML slices, Tatbestand verdicts, Lean token audit)
+      - name: Lite gate (schema, verbatim XML, 10 semantic gates, RDG lint)
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
+          PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
         run: |
           python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
-          test -n "${CLUSTER_DIRS// /}" || { echo "no cluster dir changed" >&2; exit 1; }
-          for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py "$d"; done
-          python3 scripts/srcrefs.py
+          if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
+            echo "no pack file or cluster dir changed" >&2
+            exit 1
+          fi
+          if [ -n "${PACK_FILES// /}" ]; then
+            python3 scripts/verify_pack.py --lite $PACK_FILES
+          fi
+          if [ -n "${CLUSTER_DIRS// /}" ]; then
+            for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+            python3 scripts/srcrefs.py
+          fi
           python3 scripts/lint_rdg_stberg.py --discover
 
   gate2-to-5-deterministic:
@@ -131,11 +143,20 @@ jobs:
           python3 scripts/verify_mirror_seats.py --tamper-test
           python3 scripts/verify_forks_register.py
           bash scripts/verify_ssh_gate.sh
-      - name: Gate 4b — Tatbestand Protocol v1 Lean<->Rust Equivalence & expected_verdict
+      - name: Gate 4b — Tatbestand Protocol v1, Batch Compiler, 10-Gate Semantic Auditor & Diff-Review
         run: |
           python3 scripts/verify_tatbestand.py --self-test
           python3 scripts/xml_pins.py --self-test
+          python3 scripts/audit_tatbestand_semantic.py --self-test
+          python3 scripts/diff_review_pack.py --self-test
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/compile_tatbestand.py --fuzz 30
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py --self-test
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_tatbestand.py
+          shopt -s nullglob
+          PACKS=(packs/*/*.pack.json)
+          if [ "${#PACKS[@]}" -gt 0 ]; then
+            PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py "${PACKS[@]}"
+          fi
       - name: Verify Public Progress Atlas Consistency
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 

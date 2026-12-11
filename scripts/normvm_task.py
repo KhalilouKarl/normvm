@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""External-agent task tool for the full federal queue (every active norm of all 6,153 statutes).
+"""External-agent task & batch tool for the full federal queue (all 6,153 statutes).
 
-    ./normvm next [N]               top-N open norms that nobody has an open PR for (live GitHub check)
-    ./normvm task <law> <norm_id>   fetch pinned XML, print the verbatim norm, scaffold the cluster dir
+    ./normvm next-batch [N]            top-N open 15-35-norm batches (Lane 2/3 substantive only)
+    ./normvm batch <law> [batch_id]    fetch pinned XML once, print verbatim norms, scaffold pack JSON
+    ./normvm next [N]                  legacy per-norm view (prefer next-batch)
+    ./normvm task <law> <norm_id>      legacy per-norm scaffold
 
-Queue data: site/federal/index.json, site/federal/next.json, site/federal/laws/<law>.json
-(also served at https://khaliloukarl.github.io/normvm/federal/...).
+Queue data: site/federal/batches.json, site/federal/index.json, site/federal/laws/<law>.json.
 """
 from __future__ import annotations
 
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.request
 
@@ -20,39 +22,218 @@ FED = ROOT / "site" / "federal"
 REPO = "KhalilouKarl/normvm"
 sys.path.insert(0, str(ROOT / "scripts"))
 
+DOMAIN_DEFAULT_BY_LAW = {
+    "bgb": "civil_commercial", "hgb": "civil_commercial", "gmbhg": "civil_commercial",
+    "aktg": "civil_commercial", "inso": "civil_commercial", "umwg_1995": "civil_commercial",
+    "famfg": "procedure_courts", "zpo": "procedure_courts", "vwgo": "procedure_courts",
+    "sgg": "procedure_courts", "fgo": "procedure_courts", "arbgg": "procedure_courts", "gvg": "procedure_courts",
+    "estg": "tax_fiscal", "kstg_1977": "tax_fiscal", "ustg_1980": "tax_fiscal",
+    "ao_1977": "tax_fiscal", "gewstg": "tax_fiscal", "erbstg_1974": "tax_fiscal",
+    "stgb": "criminal_misdemeanor", "stpo": "criminal_misdemeanor", "owig_1968": "criminal_misdemeanor", "jgg": "criminal_misdemeanor",
+    "sgb_2": "social_labor", "sgb_5": "social_labor", "sgb_6": "social_labor",
+    "betrvg": "social_labor", "kschg": "social_labor", "arbzg": "social_labor", "tzbfg": "social_labor", "milog": "social_labor",
+    "vwvfg": "constitutional_state", "gg": "constitutional_state",
+    "gwb": "banking_markets_econ", "kwg": "banking_markets_econ", "wphg": "banking_markets_econ",
+    "ifsg": "transport_health_misc", "stvg": "transport_health_misc",
+}
+
 
 def _load(rel: str) -> dict:
     return json.loads((FED / rel).read_text(encoding="utf-8"))
 
 
-def claimed_targets() -> set[str]:
-    """Norms with an open PR (branch formalize/<law>/<norm_id> or touching clusters/<law>/<norm_id>*)."""
-    claimed: set[str] = set()
+def open_pr_refs() -> list[str]:
+    """Fetch open PR head branch names via 1 lightweight GraphQL query (with fast REST fallback)."""
     try:
-        page = 1
-        while page <= 10:
+        refs: list[str] = []
+        cursor = None
+        for _ in range(4):
+            after = f', after: "{cursor}"' if cursor else ""
+            q = f'{{ repository(owner:"KhalilouKarl", name:"normvm") {{ pullRequests(states:OPEN, first:100{after}) {{ pageInfo {{ hasNextPage endCursor }} nodes {{ headRefName }} }} }} }}'
+            p = subprocess.run(["gh", "api", "graphql", "-f", f"query={q}"], text=True, capture_output=True, timeout=15)
+            if p.returncode != 0:
+                raise RuntimeError(p.stderr)
+            conn = json.loads(p.stdout)["data"]["repository"]["pullRequests"]
+            refs.extend(n["headRefName"] for n in conn["nodes"] if n.get("headRefName"))
+            if not conn["pageInfo"]["hasNextPage"]:
+                return refs
+            cursor = conn["pageInfo"]["endCursor"]
+        return refs
+    except Exception:
+        pass
+    refs = []
+    try:
+        for page in range(1, 3):
             url = f"https://api.github.com/repos/{REPO}/pulls?state=open&per_page=100&page={page}"
             req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "normvm-agent"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with urllib.request.urlopen(req, timeout=15) as r:
                 prs = json.loads(r.read().decode())
             if not prs:
                 break
-            for pr in prs:
-                ref = pr.get("head", {}).get("ref", "")
-                m = re.match(r"^(?:formalize|claude|codex|agent)/([a-z0-9_.-]+)/([a-z0-9_]+)", ref)
-                if m:
-                    claimed.add(f"{m.group(1)}/{m.group(2).split('_')[0]}")
-                for token in re.findall(r"clusters/([a-z0-9_.-]+)/([a-z0-9]+)", (pr.get("title", "") + " " + (pr.get("body") or ""))):
-                    claimed.add(f"{token[0]}/{token[1]}")
-            page += 1
+            refs.extend(pr.get("head", {}).get("ref", "") for pr in prs)
     except Exception as exc:
-        print(f"(warning: could not query open PRs: {exc}; showing unfiltered queue)", file=sys.stderr)
-    return claimed
+        print(f"(warning: could not query open PRs: {exc}; showing local open queue)", file=sys.stderr)
+    return refs
+
+
+def claimed_batches_and_targets() -> tuple[set[str], set[str]]:
+    claimed_batches: set[str] = set()
+    claimed_norms: set[str] = set()
+    for ref in open_pr_refs():
+        mb = re.match(r"^batch/([a-z0-9_.-]+)-([a-z0-9_.-]+)$", ref)
+        if mb:
+            claimed_batches.add(mb.group(2))
+            claimed_batches.add(f"{mb.group(1)}/{mb.group(2)}")
+        mb2 = re.match(r"^batch/([a-z0-9_.-]+)$", ref)
+        if mb2:
+            claimed_batches.add(mb2.group(1))
+        mn = re.match(r"^(?:formalize|claude|codex|agent)/([a-z0-9_.-]+)/([a-z0-9_]+)", ref)
+        if mn:
+            claimed_norms.add(f"{mn.group(1)}/{mn.group(2).split('_')[0]}")
+    return claimed_batches, claimed_norms
+
+
+def cmd_next_batch(n: int = 10) -> int:
+    batches_doc = _load("batches.json")
+    claimed_b, _ = claimed_batches_and_targets()
+    shown = 0
+    for b in batches_doc.get("batches", []):
+        if b["status"] != "open":
+            continue
+        if (ROOT / b["pack_path"]).exists():
+            continue
+        bid = b["batch_id"]
+        if bid in claimed_b or f"{b['law_slug']}/{bid}" in claimed_b:
+            continue
+        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  lane={b['lane']}")
+        print(f"       ./normvm batch {b['law_slug']} {bid}   &&   git checkout -b batch/{b['law_slug']}-{bid}")
+        shown += 1
+        if shown >= n:
+            break
+    if not shown:
+        print("All Lane 2/3 batches in batches.json are claimed, staged, or done!")
+    return 0
+
+
+def cmd_batch(law: str, batch_id: str | None = None) -> int:
+    from xml_pins import ensure_xml
+
+    batches_doc = _load("batches.json")
+    law_file = FED / "laws" / f"{law}.json"
+    if not law_file.is_file():
+        print(f"BATCH_FAIL: unknown law '{law}' (see site/federal/index.json)", file=sys.stderr)
+        return 1
+    law_doc = json.loads(law_file.read_text(encoding="utf-8"))
+    by_id = {x["norm_id"]: x for x in law_doc["norms"]}
+
+    candidates = [b for b in batches_doc.get("batches", []) if b["law_slug"] == law]
+    if batch_id:
+        b = next((x for x in candidates if x["batch_id"] == batch_id), None)
+        if b is None:
+            print(f"BATCH_FAIL: batch '{batch_id}' not found for '{law}'. Available: {[x['batch_id'] for x in candidates[:12]]}", file=sys.stderr)
+            return 1
+    else:
+        b = next((x for x in candidates if x["status"] == "open" and not (ROOT / x["pack_path"]).exists()), None) or (candidates[0] if candidates else None)
+        if b is None:
+            print(f"BATCH_FAIL: '{law}' has no LLM batches (likely 0-LLM Lane 0/1; pick from ./normvm next-batch)", file=sys.stderr)
+            return 1
+
+    bid = b["batch_id"]
+    sha = law_doc["xml"]["sha256"]
+    xml = ensure_xml(law, sha)
+    if xml is None:
+        print(f"BATCH_FAIL: could not fetch pinned XML for {law} from {law_doc['xml']['raw_url']}", file=sys.stderr)
+        return 1
+    raw = xml.read_bytes()
+
+    norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
+    lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
+    skips = []
+    reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
+    for x in law_doc["norms"][lo : hi + 1]:
+        if x["norm_id"] not in set(b["norm_ids"]):
+            skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
+
+    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [{b['lane']}]")
+    print(f"== target pack: {b['pack_path']}   sha256={sha}")
+    if skips:
+        print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
+    print("=" * 72)
+
+    pack_norms = []
+    for nid in b["norm_ids"]:
+        n = by_id[nid]
+        s, e = int(n["byte_start"]), int(n["byte_end"])
+        body = raw[s:e].decode("utf-8", errors="replace")
+        absaetze = n.get("absaetze") or []
+        nums = n.get("xml_numbers") or []
+        unit_slug = n["target_dir"].split("/")[-1]
+        print(f"\n--- {law_doc['jurabk']} {n['enbez']} ({n['titel']})  [norm_id={nid}  unit={unit_slug}  bytes={s}..{e}]")
+        print(f"    tier={n.get('tier')}  class={n.get('norm_class')}  abs={absaetze}  nums={nums}  defeater={n.get('has_defeater')}")
+        print(body)
+        pack_norms.append({
+            "norm_id": nid,
+            "enbez": n["enbez"],
+            "unit_slug": unit_slug,
+            "citation": f"{law_doc['jurabk']} {n['enbez']}",
+            "byte_start": s,
+            "byte_end": e,
+            "scope": {
+                "mode": "full_norm",
+                "covered_absaetze": absaetze,
+                "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
+                "consequence_en": "TODO: Statutory consequence",
+            },
+            "elements": [
+                {
+                    "id": "todo_trigger",
+                    "kind": "BOOL",
+                    "label_de": "TODO",
+                    "label_en": "TODO",
+                    "xml_anchor": "TODO verbatim substring from xml-slice",
+                    "epistemic": "tier1_fact",
+                }
+            ],
+            "trigger": {"var": "todo_trigger"},
+            "holds": {"all": [{"var": "todo_trigger"}]},
+            "seats": [
+                {"party_id": "partei_a", "role_de": "Anspruchsteller / Behörde", "role_en": "Claimant / Authority",
+                 "questions": {"todo_trigger": {"de": "TODO Partei A Frage", "en": "TODO party A question"}}},
+                {"party_id": "partei_b", "role_de": "Anspruchsgegner / Betroffener", "role_en": "Respondent / Affected party",
+                 "questions": {"todo_trigger": {"de": "TODO Partei B Frage", "en": "TODO party B question"}}},
+            ],
+        })
+
+    pack_path = ROOT / b["pack_path"]
+    if pack_path.exists():
+        print(f"\n{b['pack_path']} already exists; not overwriting.")
+        return 0
+    pinned_commit = json.loads((ROOT / "data/federal_corpus_pins.json").read_text(encoding="utf-8"))["pinned_commit"]
+    pack_doc = {
+        "schema_version": "1.0.0",
+        "protocol": "normvm.pack.v1",
+        "law_slug": law,
+        "jurabk": law_doc["jurabk"],
+        "batch_id": bid,
+        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
+        "xml_sha256": sha,
+        "pinned_commit": pinned_commit,
+        "contributor_handle": "@TODO",
+        "agent_badge": "NormVM Batch Agent",
+        "skip_norms": skips,
+        "norms": pack_norms,
+    }
+    pack_path.parent.mkdir(parents=True, exist_ok=True)
+    pack_path.write_text(json.dumps(pack_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, {len(skips)} skips).")
+    print(f"Next: fill {b['pack_path']} -> ./normvm check --lite {b['pack_path']} -> ./normvm review-prompt {b['pack_path']} -> ./normvm diff-review -> commit -s & gh pr create")
+    return 0
 
 
 def cmd_next(n: int = 10) -> int:
+    print("(Tip: `./normvm next-batch` formalizes 15-35 norms per PR and is ~100x faster!)", file=sys.stderr)
     items = _load("next.json")["items"]
-    claimed = claimed_targets()
+    _, claimed = claimed_batches_and_targets()
     shown = 0
     for it in items:
         key = f"{it['law_slug']}/{it['norm_id']}"
@@ -64,7 +245,7 @@ def cmd_next(n: int = 10) -> int:
         if shown >= n:
             break
     if not shown:
-        print("next.json exhausted — pick any law from site/federal/index.json (priority order) and any norm with status 'open'.")
+        print("next.json exhausted — use `./normvm next-batch` or pick from site/federal/index.json.")
     return 0
 
 
@@ -73,7 +254,7 @@ def _ref_block(law: str, enbez: str, s: int, e: int, sha: str, body: str) -> str
 
 
 def cmd_task(law: str, norm_id: str) -> int:
-    from xml_pins import ensure_xml, pin_for
+    from xml_pins import ensure_xml
 
     law_file = FED / "laws" / f"{law}.json"
     if not law_file.is_file():
@@ -101,26 +282,27 @@ def cmd_task(law: str, norm_id: str) -> int:
     print(f"== verbatim slice bytes {s}..{e}:\n")
     print(body)
     if norm["status"] in ("done", "staged"):
-        print(f"\nThis norm is already formalized ({norm['status']}). Pick another with ./normvm next.")
+        print(f"\nThis norm is already formalized ({norm['status']}). Pick another with ./normvm next-batch.")
         return 0
     if tdir.exists():
         print(f"\n{rel} already exists; not overwriting.")
         return 0
-    pin = pin_for(law)
     cluster_id = rel.split("/", 1)[1].replace("/", "_")
     ns = "".join(p.capitalize() for p in re.split(r"[^a-z0-9]+", f"{law}_{norm_id}") if p)
     (tdir / "seats").mkdir(parents=True)
     (tdir / "tests").mkdir()
     (tdir / "literate.norm.md").write_text(
         f"# {doc['jurabk']} {norm['enbez']} — {norm['titel']}\n\n"
-        "> Forschungsartefakt. Keine Rechtsberatung, keine Steuerberatung (§ 2 RDG).\n\n"
+        "> Forschungsartefakt. Keine Rechtsberatung, keine Steuerberatung (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB).\n\n"
         "## Verbatim source (byte-exact, pinned)\n\n"
         + _ref_block(law, norm["enbez"], s, e, sha, body)
         + "\n## Tatbestand → elements\n\nTODO: map each statutory element to one `tatbestand.elements[]` entry and explain the mapping.\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     manifest = {
         "schema_version": "1.0.0", "cluster_id": cluster_id, "law_slug": law, "sinneinheit_slug": rel.split("/")[-1],
-        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": "Bund", "domain_id": "TODO_domain_id",
+        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": "Bund",
+        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
         "xml_sha256": sha, "pinned_commit": json.loads((ROOT / "data/federal_corpus_pins.json").read_text())["pinned_commit"],
         "units_policy": "EUR_CENTS_AND_ISO8601_ONLY", "verdict_type": "StatutoryVerdict",
         "verdict_states": ["Silent", "Holds", "Negated"], "status": "verified-auto", "verdict_outcome": "emerald",
@@ -129,13 +311,13 @@ def cmd_task(law: str, norm_id: str) -> int:
         "rdg_banner_required": True,
         "ui_calculator": {"title_en": f"{doc['jurabk']} {norm['enbez']}", "title_de": f"{doc['jurabk']} {norm['enbez']}",
                           "cli_tool": "eval_tatbestand_v1", "output_verdict": "StatutoryVerdict",
-                          "showcase_anchor": "#" + rel.split("/")[-1].replace("_", "-")[:40], "inputs": []},
+                          "showcase_anchor": "#" + re.sub(r"[^a-z0-9_-]+", "-", rel.split("/")[-1])[:40].strip("-"), "inputs": []},
         "tatbestand": {"protocol": "normvm.tatbestand.v1", "lean_verdict_fn": f"NormVM.Clusters.{ns}.Export.evalVerdict",
                        "lean_file": "export.lean", "elements": [], "trigger": {"var": "TODO"}, "holds": {"all": [{"var": "TODO"}]}},
     }
     (tdir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nScaffolded {rel}/ (manifest.json + literate.norm.md with the exact @ref block).")
-    print("Next: copy the shape of clusters/vwvfg/s35_verwaltungsakt/ (core.lean, export.lean, seats/, tests/) and follow AGENTS.md.")
+    print("Hint: `./normvm batch <law>` is ~100x faster and uses the canonical compiler.")
     return 0
 
 
@@ -143,6 +325,10 @@ def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0
+    if argv[0] == "next-batch":
+        return cmd_next_batch(int(argv[1]) if len(argv) > 1 else 10)
+    if argv[0] == "batch" and len(argv) in (2, 3):
+        return cmd_batch(argv[1], argv[2] if len(argv) == 3 else None)
     if argv[0] == "next":
         return cmd_next(int(argv[1]) if len(argv) > 1 else 10)
     if argv[0] == "task" and len(argv) == 3:

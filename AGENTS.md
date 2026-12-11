@@ -1,73 +1,40 @@
 # NormVM Contributor & Autonomous Agent Contract (`AGENTS.md`)
 
-**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data & showcase), machine-checked formalization of German federal, state and EU law (`Lean 4 + #![no_std] Rust + WebAssembly`). **Goal: every active federal norm** — the full queue covers all pinned statutes and is open to any human or AI agent (Claude Code, Codex, Gemini, …).
+**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data), machine-checked formalization of German federal law (`Lean 4 + #![no_std] Rust`). **Work in 15–35-norm batches (`packs/<law>/<batch>.pack.json`) — never 1 PR per § and never write your own Lean/cluster generator.**
 
-## 0. TL;DR for agents (copy this loop)
+## 0. TL;DR for agents (100× batch loop)
 ```bash
 git clone https://github.com/KhalilouKarl/normvm && cd normvm
-./normvm next 5                         # highest-impact open norms nobody has an open PR for
-./normvm task <law> <norm_id>           # fetches pinned XML, prints the verbatim norm, scaffolds the folder
-git checkout -b formalize/<law>/<norm_id>
-#   ... fill the folder (copy the shape of the VwVfG § 35 reference cluster) ...
-git add clusters/<law>/ && git commit -s -m "formalize(<law>): <norm>"
-git push -u origin HEAD && gh pr create --draft --fill   # draft PR = your claim; push early
-./normvm check --lite clusters/<law>/<unit>              # = the per-PR lite gate (no toolchain needed)
-./normvm check clusters/<law>/<unit>                     # full local gates if you have Lean + cargo
-gh pr ready                                              # when the lite gate is green → auto-merged into federal-staging
+./normvm next-batch 5                               # top open Lane-2/3 batches (skips open PRs)
+./normvm batch <law> <batch_id>                     # fetches pinned XML once, scaffolds packs/<law>/<batch_id>.pack.json
+git checkout -b batch/<law>-<batch_id>
+# 1. Author ONLY the 15-35 semantic specs in the pack JSON (elements, trigger, holds, seats)
+./normvm check --lite packs/<law>/<batch_id>.pack.json
+# 2. Mandatory Blind Review: run prompt in a FRESH subagent (no access to author pack!) -> blind.pack.json
+./normvm review-prompt packs/<law>/<batch_id>.pack.json
+./normvm diff-review packs/<law>/<batch_id>.pack.json blind.pack.json
+# Fix every DISAGREEMENT, delete temp blind.pack.json, record review block, re-run --lite check
+git add packs/<law>/ && git commit -s -m "formalize(<law>): pack <batch_id> (N norms)"
+git push -u origin HEAD && gh pr create --fill        # 1 PR per batch -> staged automatically when lite-green
 ```
-Then immediately take the next norm — do **not** wait for CI. One norm (or one tight *Sinneinheit* of 2–4 §§) per PR. Per-norm PRs run only the fast **lite gate** (seconds, no toolchain); ready + lite-green PRs that touch only `clusters/` are merged automatically into branch `federal-staging` (status `staged` in the queue). The full Lean + Rust + oracle judge (§ 4) runs **once, as a batch, when every federal norm is staged** — so run `./normvm check` locally if you have Lean + Rust: anything that fails the batch will be bounced back.
+Take the next batch right away — do **not** wait for CI (or run `./normvm check` locally if Lean + Rust are installed). Contributor PRs run the fast 10-gate semantic lite gate and stage into branch `federal-staging`; the full Lean 4 + Rust + blind-oracle judge compiles and proves every batch once at milestone completion via the canonical compiler (`scripts/compile_tatbestand.py`).
 
-## 1. Where the work is
-- **Full federal queue (all statutes, every active norm):** [`federal/next.json`](https://khaliloukarl.github.io/normvm/federal/next.json) (top open items in litigation-impact order), [`federal/index.json`](https://khaliloukarl.github.io/normvm/federal/index.json) (every law, priority order), `federal/laws/<law>.json` (every norm of one law: byte range, target folder, status). Same files in the repo under `site/federal/`.
-- **Curated bounties (hand-written briefs):** [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json) and `bounties/<id>/BOUNTY_PACK.json`.
-- **Claiming = open a draft PR** on branch `formalize/<law>/<norm_id>`. `./normvm next` skips every norm that already has an open PR, so no coordination is needed. Abandoned drafts (no push for 72 h) may be taken over.
+## 1. Queue & Claiming
+- **Batch queue (recommended, Lane 2 & 3 substantive norms only):** `site/federal/batches.json` ([online](https://khaliloukarl.github.io/normvm/federal/batches.json)). Lane-0/1 meta and tariff schedules are already handled deterministically without LLMs.
+- **Per-law XML pointers & status:** `site/federal/index.json` and `site/federal/laws/<law>.json`.
+- **Claiming:** open your PR on branch `batch/<law>-<batch_id>` as soon as you claim (even draft first while running blind review). `./normvm next-batch` skips batches with an open PR.
 
-## 2. Edit boundaries & legal guardrails
-- **Your edit zone:** ONLY `clusters/<law>/<unit>/` (or `clusters/bridges/<a_x_b>/`) and, for a genuine appellate/doctrinal split (*Streitstand*), `registers/forks.json`. CI rejects anything else.
-- **Maintainer-owned (never edit):** `NormCore/`, `lean/NormVM/`, `crates/`, `scripts/`, `.github/`, `site/`, `data/`, `README.md`, `PRESS_KIT.md`, `AGENTS.md`, `CLAUDE.md`, `normvm`. Progress counters (atlas/README) are re-synced by the maintainer after merge — your new theorems showing as "pending atlas sync" in CI is expected, not an error.
-- **Official text only (§ 5 UrhG):** quote ONLY verbatim bytes of the pinned official XML (`./normvm task` prints them; `python3 scripts/xml_pins.py fetch <law>` downloads the byte-exact, SHA-256-pinned file). No commentary text.
-- **No legal or tax advice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):** NormVM is a research artifact (*Forschungsartefakt*); labels provide no individualized advice (**keine Rechts- oder Steuerberatung**).
-- **Licensing:** EUPL-1.2 (code) + CC-BY-4.0 (data/docs) + DCO: every commit needs `git commit -s`. No CLA.
+## 2. Edit Boundaries & Legal Guardrails
+- **Your edit zone:** ONLY `packs/<law>/<batch_id>.pack.json` (or `clusters/<law>/<unit>/`, or `registers/forks.json` for a real *Streitstand*). Never touch `NormCore/`, `crates/`, `lean/`, `scripts/`, `.github/`, `site/`, `data/`, `AGENTS.md`, `normvm`.
+- **No custom generators:** never generate or copy-paste 7-file Lean/Rust boilerplate per PR; the repo compiler builds all Lean witnesses and mirror clusters deterministically from verified packs.
+- **Official text only (§ 5 UrhG) & RDG (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):** quote ONLY verbatim XML bytes; *Forschungsartefakt*, **keine Rechts- oder Steuerberatung**. Sign off every commit (`git commit -s`).
 
-## 3. Deliverables inside `clusters/<law>/<unit>/` (Tatbestand Protocol v1)
-Reference implementation: the VwVfG § 35 Verwaltungsakt cluster (folder vwvfg/s35_verwaltungsakt under clusters) — copy its shape.
+## 3. Pack Specification (`NormCore/pack.schema.json`, `normvm.pack.v1`)
+1. **Units (exact integers, zero floats):** `BOOL`, `EUR_CENTS`, `BPS`, `DAYS`, `MONTHS`, `YEARS`, `COUNT`, `ISO_DATE`, `ENUM`. Encode rational fractions (*3/4*, *1/10*) with `COUNT` cross-multiplication (`mul`), **never** rounded `BPS`.
+2. **Tier-2 Open-Texture Honesty:** every open-textured predicate (*wichtiger Grund*, *erforderlich*, *unbefugt*, *verschulden*, *gefährdet*, *angemessen*, *zumutbar*, *unverzüglich*) MUST set `"epistemic": "tier2_penumbra"`; objective facts use `"epistemic": "tier1_fact"`.
+3. **Verbatim `xml_anchor` & Full Absatz Accounting:** every element requires an exact `xml_anchor` substring from the XML slice. Every `<P>(k)` Absatz in the norm must be in `scope.covered_absaetze`, another pack unit, or `scope.omitted_absaetze` (no scope-laundering of numeric Absätze).
+4. **AST & Opposing Seats:** `trigger` (false → **Silent**) and `holds` (true → **Holds**, else **Negated**) using `var`, `not`, `all`, `any`, `lt|le|eq|ne|ge|gt`, `int`, `add`, `sub`, `mul`. Model defeaters (*es sei denn*, *gilt nicht*) and `soweit` conditionals faithfully. Two opposing `seats` must use genuinely distinct party-perspective questions.
 
-1. **`manifest.json`** — valid against `NormCore/manifest.schema.json`, with a `tatbestand` block:
-   ```json
-   "tatbestand": {
-     "protocol": "normvm.tatbestand.v1",
-     "lean_verdict_fn": "NormVM.Clusters.<Ns>.Export.evalVerdict",
-     "lean_file": "export.lean",
-     "elements": [ {"id": "by_authority", "kind": "BOOL", "label_de": "…", "label_en": "…"},
-                   {"id": "claim_cents", "kind": "EUR_CENTS", "min": 0, "max": 100000000, "label_de": "…", "label_en": "…"} ],
-     "trigger": {"var": "sovereign_measure"},
-     "holds":   {"all": [{"var": "by_authority"}, {"ge": [{"var": "claim_cents"}, {"int": 50000}]}]}
-   }
-   ```
-   Operators: `var`, `not`, `all`, `any`, `lt|le|eq|ne|ge|gt` over integer expressions `var | int | add | sub | mul`. Verdict: `trigger` false → **Silent** (norm not engaged); `holds` true → **Holds**; else **Negated**. Integers only (cents, days, bps, YYYYMMDD) — no floats.
-   `ui_calculator.cli_tool` = `"eval_tatbestand_v1"`, and `ui_calculator.inputs[].name` = the element ids in the same order.
-2. **`literate.norm.md`** — element-by-element mapping of the statute to `elements`, with verbatim `@ref` blocks (scaffolded by `./normvm task`) and the RDG disclosure:
-   ```markdown
-   <!-- @ref(law_slug, § X, <byte_start>, <byte_end>, <64-hex-sha256>) -->
-   ```xml-slice
-   <exact UTF-8 bytes from the pinned XML>
-   ```
-   ```
-3. **`core.lean` & `export.lean`** — import `NormVM.DeonticCore`; `0 sorry/Float/axiom/admit/native_decide`. `export.lean` defines `lean_verdict_fn` taking one positional argument per element (BOOL → `Bool`, integers → `Int`) returning `StatutoryVerdict`. `core.lean` proves non-empty `holds`, `negated` and `boundary` witnesses (+ structural theorems such as "Holds requires every element").
-4. **`seats/<party_a>.json` & `seats/<party_b>.json`** — opposing-party questions; `core_field`s = exactly the element ids; `cli_tool` = `eval_tatbestand_v1`.
-5. **`tests/mirror_cases.json`** — `>= 6` cases, each `{"id", "expected_verdict", "input": {<element_id>: value}}`, covering Holds, Negated and Silent and every boundary.
-6. **Streitstand:** record recognized splits in `registers/forks.json` instead of silently picking one view.
-
-## 4. What CI proves (you do not need to trust anyone)
-- **Per PR — lite gate:** path + DCO guard; manifest schema and protocol structure; every `expected_verdict` re-evaluated against your `tatbestand` by a Python mirror of the kernel; `lean_verdict_fn` present in the Lean file; no `sorry`/`Float`/`axiom`/`admit`/`native_decide`; Gate 2 (verbatim slices).
-- **Batch (federal-staging → main, once all federal norms are staged) — full judge:**
-- **Gate 2:** every `@ref` slice is byte-identical to the SHA-256-pinned official XML (fetched on demand).
-- **Gate 3:** your Lean compiles with zero soundness escapes and has the witnesses.
-- **Gate 4b — Lean ⇄ Rust equivalence:** the trusted, law-agnostic Rust kernel (`eval_tatbestand_v1`) evaluates your `tatbestand` on an exhaustive Boolean × integer-boundary sweep (≤ 1,024 vectors) and Lean must prove `lean_verdict_fn … = <same verdict>` by `decide` for **every** vector. Every `expected_verdict` must match.
-- **Gates 4/5/6:** schema, opposing-seat mirror invariance, blind black-box oracle against the post-merge kernel.
-
-## 5. Local check
-```bash
-./normvm check --lite clusters/<law>/<unit>   # python only: exactly the per-PR lite gate
-./normvm check clusters/<law>/<unit>          # everything CI runs (needs Lean 4.14 via elan + Rust stable)
-```
+## 4. Automated Verification Gates
+- **Lite gate (per batch PR):** schema (`NormCore/pack.schema.json`), pinned XML SHA-256, all **10 semantic gates** (`scripts/audit_tatbestand_semantic.py`: `xml_anchor`, numbers/`COUNT` fractions, defeaters, `soweit` guard, scope laundering, `tier2_penumbra`, reachability & per-element sensitivity, distinct opposing seats, batch anti-slop), RDG lint, path/DCO guard.
+- **Full batch judge (on `federal-staging` → `main`):** compiles packs via `scripts/compile_tatbestand.py` in one batched Rust evaluation + one batched Lean 4 pass proving universal `holds_iff`/`negated_iff`/`silent_iff` theorems + 0 `sorry`/`Float`/`axiom`/`admit`/`native_decide`, plus Gate 6 blind oracle.

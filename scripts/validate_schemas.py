@@ -21,6 +21,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_SCHEMA_PATH = ROOT / "NormCore" / "manifest.schema.json"
 BOUNTY_SCHEMA_PATH = ROOT / "NormCore" / "bounty_pack.schema.json"
+PACK_SCHEMA_PATH = ROOT / "NormCore" / "pack.schema.json"
 
 
 def format_path(path_parts: Any) -> str:
@@ -47,10 +48,13 @@ def validate_glob(
     schema_path: pathlib.Path,
     pattern: str,
     label: str,
+    allow_empty: bool = False,
 ) -> int:
     validator = load_validator(schema_path)
     files = sorted(ROOT.glob(pattern))
     if not files:
+        if allow_empty:
+            return 0
         raise AssertionError(f"No {label} files matched pattern '{pattern}'")
 
     failures: list[str] = []
@@ -85,7 +89,13 @@ def main() -> int:
         "bounties/*/BOUNTY_PACK.json",
         "bounty pack",
     )
-    print(f"SCHEMA_VALIDATION_PASS manifests={manifest_count} bounties={bounty_count}")
+    pack_count = validate_glob(
+        PACK_SCHEMA_PATH,
+        "packs/*/*.pack.json",
+        "statute pack",
+        allow_empty=True,
+    )
+    print(f"SCHEMA_VALIDATION_PASS manifests={manifest_count} bounties={bounty_count} packs={pack_count}")
     return 0
 
 

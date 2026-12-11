@@ -65,14 +65,17 @@ def verdict(tb: dict, env: dict) -> str:
     return "Holds" if ev_bool(tb["holds"], env, kinds) else "Negated"
 
 
-def main(cdir: pathlib.Path) -> int:
+def main(cdir: pathlib.Path, strict_semantic: bool = False) -> int:
     rdg = json.loads((ROOT / "NormCore/rdg_banner.json").read_text(encoding="utf-8"))
     m = validate_manifest(cdir, list(rdg.get("forbidden_advice_terms", [])), load_manifest_validator())
     tb = m.get("tatbestand")
     if tb:
         ids = [e["id"] for e in tb["elements"]]
+        kinds = [e["kind"] for e in tb["elements"]]
         assert [i["name"] for i in m["ui_calculator"]["inputs"]] == ids, \
             "ui_calculator.inputs names must equal tatbestand element ids (same order)"
+        assert [i["unit_kind"] for i in m["ui_calculator"]["inputs"]] == kinds, \
+            "ui_calculator.inputs unit_kinds must equal tatbestand element kinds (same order)"
         for s in m["seats"]:
             seat = json.loads((cdir / s["path"]).read_text(encoding="utf-8"))
             assert seat["cli_tool"] == "eval_tatbestand_v1", f"seat {s['party_id']}: cli_tool must be eval_tatbestand_v1"
@@ -92,13 +95,24 @@ def main(cdir: pathlib.Path) -> int:
     for lf in sorted(cdir.rglob("*.lean")):
         hit = FORBIDDEN_LEAN.search(lf.read_text(encoding="utf-8"))
         assert not hit, f"forbidden token '{hit.group(1)}' in {lf.name}"
+    if strict_semantic and tb:
+        from audit_tatbestand_semantic import audit_cluster_dir
+
+        sem = audit_cluster_dir(cdir, strict=True)
+        assert sem["ok"], "; ".join(sem["errors"])
     print(f"LITE_STRUCTURE_PASS {m['cluster_id']} protocol={'tatbestand.v1' if tb else 'legacy'}")
     return 0
 
 
 if __name__ == "__main__":
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("cluster_dir", type=pathlib.Path)
+    ap.add_argument("--strict-semantic", action="store_true")
+    a = ap.parse_args()
     try:
-        raise SystemExit(main(pathlib.Path(sys.argv[1]).resolve()))
+        raise SystemExit(main(a.cluster_dir.resolve(), strict_semantic=a.strict_semantic))
     except Exception as exc:
         print(f"LITE_STRUCTURE_FAIL: {exc}", file=sys.stderr)
         raise SystemExit(1)
