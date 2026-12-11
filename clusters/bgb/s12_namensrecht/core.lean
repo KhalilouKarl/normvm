@@ -1,6 +1,6 @@
 import NormVM.DeonticCore
 
--- BGB § 12 Satz 1. BGB § 12 Satz 1 (Beseitigungsanspruch im Namensrecht).
+-- BGB § 12 Satz 1 (Beseitigungsanspruch im Namensrecht).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS12
@@ -11,17 +11,19 @@ open NormVM.DeonticCore
 structure Facts where
   /-- Das Namensrecht wird bestritten -/
   rechtBestritten : Bool
-  /-- Ein anderer gebraucht unbefugt den gleichen Namen -/
-  unbefugterGebrauch : Bool
+  /-- Ein anderer gebraucht den gleichen Namen (Auslöser) -/
+  gleicherNameGebraucht : Bool
+  /-- Der Gebrauch ist unbefugt -/
+  unbefugt : Bool
   /-- Interesse des Berechtigten wird verletzt -/
   interesseVerletzt : Bool
   deriving DecidableEq, Repr
 
 /-- Trigger of the norm (if false the verdict is Silent). -/
-def trig (f : Facts) : Bool := (f.rechtBestritten || f.unbefugterGebrauch)
+def trig (f : Facts) : Bool := (f.rechtBestritten || f.gleicherNameGebraucht)
 
 /-- Conditions that must all hold once the norm is triggered. -/
-def cond (f : Facts) : Bool := (f.rechtBestritten || (f.unbefugterGebrauch && f.interesseVerletzt))
+def cond (f : Facts) : Bool := (f.rechtBestritten || (f.gleicherNameGebraucht && f.unbefugt && f.interesseVerletzt))
 
 /-- Three-valued verdict: Silent when not triggered; Holds when the conditions are met; otherwise Negated. -/
 def verdict (f : Facts) : StatutoryVerdict :=
@@ -29,9 +31,9 @@ def verdict (f : Facts) : StatutoryVerdict :=
     (if cond f then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
-def factsHolds : Facts := { rechtBestritten := true, unbefugterGebrauch := true, interesseVerletzt := true }
-def factsNegated : Facts := { rechtBestritten := false, unbefugterGebrauch := true, interesseVerletzt := false }
-def factsSilent : Facts := { rechtBestritten := false, unbefugterGebrauch := false, interesseVerletzt := false }
+def factsHolds : Facts := { rechtBestritten := true, gleicherNameGebraucht := true, unbefugt := true, interesseVerletzt := true }
+def factsNegated : Facts := { rechtBestritten := false, gleicherNameGebraucht := true, unbefugt := false, interesseVerletzt := false }
+def factsSilent : Facts := { rechtBestritten := false, gleicherNameGebraucht := false, unbefugt := false, interesseVerletzt := false }
 
 theorem holds_witness : verdict factsHolds = StatutoryVerdict.holds := by
   decide
@@ -42,8 +44,8 @@ theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := by
 theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h
