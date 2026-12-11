@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s41c_anderung_lohnsteuerabzugs",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s41c_anderung_lohnsteuerabzugs",
+  "statutory_citation": "EStG § 41c Abs. 4 Satz 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    },
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 41c Abs. 4 Satz 2 Reclaim of under-withheld wage tax",
+    "title_de": "EStG § 41c Abs. 4 Satz 2 Nachforderung zu wenig erhobener Lohnsteuer",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s41c-anderung-lohnsteuerabzugs",
+    "inputs": [
+      {
+        "name": "faelle_abs4_satz1",
+        "unit_kind": "BOOL",
+        "label_en": "A case of para. 4 sentence 1 applies (no subsequent withholding because of number 1 or number 2) (trigger)",
+        "label_de": "Ein Fall des Abs. 4 Satz 1 liegt vor (keine nachträgliche Einbehaltung wegen Nummer 1 oder Nummer 2) (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "nachzufordernder_betrag_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "The amount to be reclaimed, in cents",
+        "label_de": "Der nachzufordernde Betrag, in Cent",
+        "default": 100000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS41c.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "faelle_abs4_satz1",
+        "kind": "BOOL",
+        "label_de": "Ein Fall des Abs. 4 Satz 1 liegt vor, in dem der Arbeitgeber die Lohnsteuer nach Absatz 1 nicht nachträglich einbehält oder nicht nachträglich einbehalten kann, weil der Arbeitnehmer keinen Arbeitslohn mehr bezieht (Nummer 1) oder der Arbeitgeber die Lohnsteuerbescheinigung bereits übermittelt oder ausgeschrieben hat (Nummer 2) (Auslöser)",
+        "label_en": "A case of para. 4 sentence 1 applies, in which the employer does not subsequently withhold wage tax under para. 1 or cannot, because the employee no longer receives wages from the employer (number 1) or the employer has already transmitted or issued the wage tax certificate (number 2) (trigger)"
+      },
+      {
+        "id": "nachzufordernder_betrag_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Der nachzufordernde Betrag, in Cent",
+        "label_en": "The amount to be reclaimed, in cents"
+      }
+    ],
+    "trigger": {
+      "var": "faelle_abs4_satz1"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "faelle_abs4_satz1"
+        },
+        {
+          "gt": [
+            {
+              "var": "nachzufordernder_betrag_cents"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
