@@ -428,11 +428,45 @@
           "label_en": "The association has been entered",
           "xml_anchor": "Mit der Eintragung",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tag_der_eintragung",
+          "kind": "ISO_DATE",
+          "label_de": "Tag der Eintragung des Vereins (Tagesordinalzahl)",
+          "label_en": "Day of the association's entry (day ordinal)",
+          "xml_anchor": "Mit der Eintragung erhält",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2958465
+        },
+        {
+          "id": "betrachteter_tag_namensfuehrung",
+          "kind": "ISO_DATE",
+          "label_de": "Betrachteter Tag der Namensführung (Tagesordinalzahl)",
+          "label_en": "Day on which the name is considered (day ordinal)",
+          "xml_anchor": "erhält der Name des Vereins den Zusatz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2958465
         }
       ],
       "trigger": null,
       "holds": {
-        "var": "eintragung_in_vereinsregister_erfolgt"
+        "all": [
+          {
+            "var": "eintragung_in_vereinsregister_erfolgt"
+          },
+          {
+            "ge": [
+              {
+                "var": "betrachteter_tag_namensfuehrung"
+              },
+              {
+                "var": "tag_der_eintragung"
+              }
+            ]
+          }
+        ]
       },
       "seats": [
         {
@@ -443,6 +477,14 @@
             "eintragung_in_vereinsregister_erfolgt": {
               "de": "Ist unsere Eintragung bereits wirksam erfolgt, sodass wir den Zusatz führen?",
               "en": "Is our entry already effective so that we carry the suffix?"
+            },
+            "tag_der_eintragung": {
+              "de": "An welchem Tag wurden wir in das Register eingetragen?",
+              "en": "On which day were we entered in the register?"
+            },
+            "betrachteter_tag_namensfuehrung": {
+              "de": "Für welchen Tag wollen wir den Zusatz im Namen führen?",
+              "en": "For which day do we want to carry the suffix in our name?"
             }
           }
         },
@@ -454,6 +496,14 @@
             "eintragung_in_vereinsregister_erfolgt": {
               "de": "Steht fest, dass der Verein noch nicht eingetragen ist und den Zusatz nicht führt?",
               "en": "Is it established that the association is not yet entered and carries no suffix?"
+            },
+            "tag_der_eintragung": {
+              "de": "Lässt sich das Eintragungsdatum des Vereins belegen?",
+              "en": "Can the association's entry date be documented?"
+            },
+            "betrachteter_tag_namensfuehrung": {
+              "de": "Lag der Tag, an dem der Verein den Zusatz verwendete, vor seiner Eintragung?",
+              "en": "Was the day on which the association used the suffix before its entry?"
             }
           }
         }
@@ -475,17 +525,42 @@
       },
       "elements": [
         {
+          "id": "anmeldung_beim_amtsgericht",
+          "kind": "BOOL",
+          "label_de": "Eine Anmeldung zum Vereinsregister liegt vor",
+          "label_en": "A registration application has been filed",
+          "xml_anchor": "mit einer Anmeldung",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "dokumente_mit_anmeldung_eingereicht",
           "kind": "BOOL",
           "label_de": "Dokumente wurden mit einer Anmeldung eingereicht",
           "label_en": "Documents were submitted with a registration",
           "xml_anchor": "Die mit einer Anmeldung eingereichten Dokumente",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrung_durch_amtsgericht",
+          "kind": "BOOL",
+          "label_de": "Amtsgericht bewahrt die eingereichten Dokumente auf",
+          "label_en": "Local court keeps the submitted documents",
+          "xml_anchor": "werden vom Amtsgericht aufbewahrt",
+          "epistemic": "tier1_fact"
         }
       ],
-      "trigger": null,
+      "trigger": {
+        "all": [
+          {
+            "var": "anmeldung_beim_amtsgericht"
+          },
+          {
+            "var": "dokumente_mit_anmeldung_eingereicht"
+          }
+        ]
+      },
       "holds": {
-        "var": "dokumente_mit_anmeldung_eingereicht"
+        "var": "aufbewahrung_durch_amtsgericht"
       },
       "seats": [
         {
@@ -496,6 +571,14 @@
             "dokumente_mit_anmeldung_eingereicht": {
               "de": "Haben wir die Unterlagen zusammen mit unserer Anmeldung eingereicht?",
               "en": "Did we submit the papers together with our registration?"
+            },
+            "anmeldung_beim_amtsgericht": {
+              "de": "Haben wir beim Amtsgericht eine Anmeldung eingereicht?",
+              "en": "Have we filed a registration application with the local court?"
+            },
+            "aufbewahrung_durch_amtsgericht": {
+              "de": "Verwahrt das Gericht unsere eingereichten Unterlagen?",
+              "en": "Does the court retain the papers we submitted?"
             }
           }
         },
@@ -507,6 +590,14 @@
             "dokumente_mit_anmeldung_eingereicht": {
               "de": "Liegen uns Dokumente vor, die mit einer Anmeldung eingingen?",
               "en": "Do we hold documents that arrived with a registration?"
+            },
+            "anmeldung_beim_amtsgericht": {
+              "de": "Ist bei uns eine Registeranmeldung eingegangen?",
+              "en": "Has a register application reached us?"
+            },
+            "aufbewahrung_durch_amtsgericht": {
+              "de": "Bewahren wir diese Dokumente in unseren Registerakten auf?",
+              "en": "Do we keep these documents in our register files?"
             }
           }
         }
@@ -781,11 +872,19 @@
       },
       "elements": [
         {
-          "id": "nachweis_vorstand_gegenueber_behoerde",
+          "id": "nachweis_vorstandsbesetzung",
           "kind": "BOOL",
-          "label_de": "Nachweis der Vorstandsbesetzung ist einer Behörde gegenüber zu führen",
-          "label_en": "Proof of board composition is to be furnished to an authority",
-          "xml_anchor": "Der Nachweis, dass der Vorstand aus den im Register eingetragenen Personen besteht, wird Behörden gegenüber",
+          "label_de": "Nachweis, dass der Vorstand aus den eingetragenen Personen besteht, ist zu führen",
+          "label_en": "Proof that the board consists of the registered persons is to be furnished",
+          "xml_anchor": "Der Nachweis, dass der Vorstand aus den im Register eingetragenen Personen besteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachweis_gegenueber_behoerde",
+          "kind": "BOOL",
+          "label_de": "Nachweis ist gegenüber einer Behörde zu führen",
+          "label_en": "Proof is to be furnished to an authority",
+          "xml_anchor": "wird Behörden gegenüber",
           "epistemic": "tier1_fact"
         },
         {
@@ -798,7 +897,14 @@
         }
       ],
       "trigger": {
-        "var": "nachweis_vorstand_gegenueber_behoerde"
+        "all": [
+          {
+            "var": "nachweis_vorstandsbesetzung"
+          },
+          {
+            "var": "nachweis_gegenueber_behoerde"
+          }
+        ]
       },
       "holds": {
         "var": "zeugnis_des_amtsgerichts_vorgelegt"
@@ -809,9 +915,13 @@
           "role_de": "Verein / Vorstand",
           "role_en": "Association / board",
           "questions": {
-            "nachweis_vorstand_gegenueber_behoerde": {
-              "de": "Müssen wir einer Behörde unsere Vorstandsbesetzung belegen?",
-              "en": "Must we prove our board composition to an authority?"
+            "nachweis_vorstandsbesetzung": {
+              "de": "Müssen wir belegen, dass unser Vorstand aus den eingetragenen Personen besteht?",
+              "en": "Must we prove that our board consists of the registered persons?"
+            },
+            "nachweis_gegenueber_behoerde": {
+              "de": "Verlangt eine Behörde diesen Beleg von uns?",
+              "en": "Is an authority asking us for this proof?"
             },
             "zeugnis_des_amtsgerichts_vorgelegt": {
               "de": "Haben wir ein Registerzeugnis des Amtsgerichts vorgelegt?",
@@ -824,9 +934,13 @@
           "role_de": "Behörde",
           "role_en": "Authority",
           "questions": {
-            "nachweis_vorstand_gegenueber_behoerde": {
-              "de": "Verlangen wir als Behörde den Beleg für die Vorstandsbesetzung?",
-              "en": "Do we, as an authority, require evidence of the board composition?"
+            "nachweis_vorstandsbesetzung": {
+              "de": "Geht es uns um die Übereinstimmung des Vorstands mit den Registereintragungen?",
+              "en": "Are we concerned with whether the board matches the register entries?"
+            },
+            "nachweis_gegenueber_behoerde": {
+              "de": "Wird der Nachweis uns als Behörde gegenüber geführt?",
+              "en": "Is the proof being furnished to us as an authority?"
             },
             "zeugnis_des_amtsgerichts_vorgelegt": {
               "de": "Liegt uns ein amtsgerichtliches Zeugnis über die Eintragung vor?",
@@ -931,8 +1045,8 @@
             "note": "Verweis auf die Vorschriften der §§ 60, 64 und 66"
           }
         ],
-        "consequence_de": "Die Satzungsänderung wird mit der Eintragung in das Vereinsregister wirksam.",
-        "consequence_en": "The amendment of the articles takes effect upon entry in the register of associations.",
+        "consequence_de": "Die vom Vorstand mit Beschlussabschrift und Satzungswortlaut angemeldete Satzungsänderung wird mit der Eintragung in das Vereinsregister wirksam.",
+        "consequence_en": "The amendment of the articles, filed by the board with a copy of the resolution and the text of the articles, takes effect upon entry in the register of associations.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -942,6 +1056,30 @@
           "label_de": "Änderung der Vereinssatzung beschlossen",
           "label_en": "Amendment of the articles resolved",
           "xml_anchor": "Änderungen der Satzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldung_durch_vorstand",
+          "kind": "BOOL",
+          "label_de": "Satzungsänderung vom Vorstand zur Eintragung angemeldet",
+          "label_en": "Amendment filed for entry by the board",
+          "xml_anchor": "Die Änderung ist von dem Vorstand zur Eintragung anzumelden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abschrift_beschluss_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Abschrift des Änderungsbeschlusses der Anmeldung beigefügt",
+          "label_en": "Copy of the amending resolution attached to the filing",
+          "xml_anchor": "eine Abschrift des die Änderung enthaltenden Beschlusses",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wortlaut_satzung_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Wortlaut der Satzung der Anmeldung beigefügt",
+          "label_en": "Text of the articles attached to the filing",
+          "xml_anchor": "der Wortlaut der Satzung beizufügen",
           "epistemic": "tier1_fact"
         },
         {
@@ -957,7 +1095,20 @@
         "var": "satzungsaenderung_beschlossen"
       },
       "holds": {
-        "var": "eintragung_satzungsaenderung"
+        "all": [
+          {
+            "var": "anmeldung_durch_vorstand"
+          },
+          {
+            "var": "abschrift_beschluss_beigefuegt"
+          },
+          {
+            "var": "wortlaut_satzung_beigefuegt"
+          },
+          {
+            "var": "eintragung_satzungsaenderung"
+          }
+        ]
       },
       "seats": [
         {
@@ -968,6 +1119,18 @@
             "satzungsaenderung_beschlossen": {
               "de": "Hat unsere Mitgliederversammlung eine Änderung der Satzung beschlossen?",
               "en": "Has our general meeting resolved an amendment of the articles?"
+            },
+            "anmeldung_durch_vorstand": {
+              "de": "Haben wir als Vorstand die Änderung zur Eintragung angemeldet?",
+              "en": "Have we, as board, filed the amendment for entry?"
+            },
+            "abschrift_beschluss_beigefuegt": {
+              "de": "Haben wir eine Abschrift des Änderungsbeschlusses beigelegt?",
+              "en": "Did we enclose a copy of the amending resolution?"
+            },
+            "wortlaut_satzung_beigefuegt": {
+              "de": "Haben wir den vollständigen Satzungswortlaut mitgeschickt?",
+              "en": "Did we send along the full text of the articles?"
             },
             "eintragung_satzungsaenderung": {
               "de": "Ist unsere Satzungsänderung bereits im Vereinsregister eingetragen?",
@@ -983,6 +1146,18 @@
             "satzungsaenderung_beschlossen": {
               "de": "Liegt uns eine beschlossene Änderung der Vereinssatzung vor?",
               "en": "Is a resolved amendment of the association's articles before us?"
+            },
+            "anmeldung_durch_vorstand": {
+              "de": "Stammt die Anmeldung vom Vorstand des Vereins?",
+              "en": "Does the filing come from the association's board?"
+            },
+            "abschrift_beschluss_beigefuegt": {
+              "de": "Liegt der Anmeldung die Beschlussabschrift bei?",
+              "en": "Is the copy of the resolution attached to the filing?"
+            },
+            "wortlaut_satzung_beigefuegt": {
+              "de": "Ist der Anmeldung der Satzungswortlaut beigefügt?",
+              "en": "Is the text of the articles attached to the filing?"
             },
             "eintragung_satzungsaenderung": {
               "de": "Haben wir die Satzungsänderung in das Vereinsregister eingetragen?",
@@ -1016,11 +1191,27 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "schriftliche_bescheinigung_eingereicht",
+          "id": "einreichung_durch_vorstand",
           "kind": "BOOL",
-          "label_de": "Vorstand hat schriftliche Bescheinigung über die Mitgliederzahl eingereicht",
-          "label_en": "Board submitted a written certificate of the number of members",
-          "xml_anchor": "eine schriftliche Bescheinigung über die Zahl der Vereinsmitglieder einzureichen",
+          "label_de": "Vorstand hat beim Amtsgericht eingereicht",
+          "label_en": "Board has submitted to the local court",
+          "xml_anchor": "Der Vorstand hat dem Amtsgericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bescheinigung_schriftlich",
+          "kind": "BOOL",
+          "label_de": "Bescheinigung liegt in Schriftform vor",
+          "label_en": "Certificate is in written form",
+          "xml_anchor": "eine schriftliche Bescheinigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angabe_zahl_vereinsmitglieder",
+          "kind": "BOOL",
+          "label_de": "Bescheinigung gibt die Zahl der Vereinsmitglieder an",
+          "label_en": "Certificate states the number of members",
+          "xml_anchor": "über die Zahl der Vereinsmitglieder",
           "epistemic": "tier1_fact"
         }
       ],
@@ -1028,7 +1219,17 @@
         "var": "amtsgericht_verlangt"
       },
       "holds": {
-        "var": "schriftliche_bescheinigung_eingereicht"
+        "all": [
+          {
+            "var": "einreichung_durch_vorstand"
+          },
+          {
+            "var": "bescheinigung_schriftlich"
+          },
+          {
+            "var": "angabe_zahl_vereinsmitglieder"
+          }
+        ]
       },
       "seats": [
         {
@@ -1040,9 +1241,17 @@
               "de": "Hat das Amtsgericht eine Bescheinigung von uns verlangt?",
               "en": "Has the local court demanded a certificate from us?"
             },
-            "schriftliche_bescheinigung_eingereicht": {
-              "de": "Haben wir als Vorstand eine schriftliche Bescheinigung über unsere Mitgliederzahl eingereicht?",
-              "en": "Have we, as board, submitted a written certificate of our membership number?"
+            "einreichung_durch_vorstand": {
+              "de": "Haben wir als Vorstand dem Amtsgericht etwas eingereicht?",
+              "en": "Have we, as board, submitted something to the local court?"
+            },
+            "bescheinigung_schriftlich": {
+              "de": "Ist unsere Bescheinigung schriftlich abgefasst?",
+              "en": "Is our certificate drawn up in writing?"
+            },
+            "angabe_zahl_vereinsmitglieder": {
+              "de": "Nennt unsere Bescheinigung die Zahl unserer Mitglieder?",
+              "en": "Does our certificate state our number of members?"
             }
           }
         },
@@ -1055,9 +1264,17 @@
               "de": "Haben wir die Bescheinigung ausdrücklich verlangt?",
               "en": "Did we expressly demand the certificate?"
             },
-            "schriftliche_bescheinigung_eingereicht": {
-              "de": "Ist bei uns eine schriftliche Bescheinigung des Vorstands über die Mitgliederzahl eingegangen?",
-              "en": "Have we received a written certificate from the board on the membership number?"
+            "einreichung_durch_vorstand": {
+              "de": "Ist bei uns eine Einreichung des Vorstands eingegangen?",
+              "en": "Have we received a submission from the board?"
+            },
+            "bescheinigung_schriftlich": {
+              "de": "Liegt uns die Bescheinigung in Schriftform vor?",
+              "en": "Do we have the certificate in written form?"
+            },
+            "angabe_zahl_vereinsmitglieder": {
+              "de": "Lässt sich der Bescheinigung die Mitgliederzahl entnehmen?",
+              "en": "Can the number of members be taken from the certificate?"
             }
           }
         }
@@ -2162,15 +2379,11 @@
       "scope": {
         "mode": "subsections",
         "covered_absaetze": [
+          1,
           2,
           4
         ],
         "omitted_absaetze": [
-          {
-            "abs": 1,
-            "reason": "consequence_only",
-            "note": "Einsichtsrecht ohne weitere Tatbestandsvoraussetzung"
-          },
           {
             "abs": 3,
             "reason": "procedural_crossref",
@@ -2182,11 +2395,27 @@
             "note": "Zuständigkeitsregelung, abweichend per Rechtsverordnung"
           }
         ],
-        "consequence_de": "Ein automatisiertes Abrufverfahren ist zulässig; die zuständige Stelle kann einen Nutzer vom Abrufverfahren ausschließen.",
-        "consequence_en": "An automated retrieval procedure is permissible; the competent authority may exclude a user from it.",
+        "consequence_de": "Die Einsicht in das Vereinsregister und die eingereichten Dokumente ist jedem gestattet; ein automatisiertes Abrufverfahren ist zulässig; die zuständige Stelle kann einen Nutzer vom Abrufverfahren ausschließen.",
+        "consequence_en": "Inspection of the register and of the submitted documents is permitted to everyone; an automated retrieval procedure is permissible; the competent authority may exclude a user from it.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
+        {
+          "id": "einsicht_begehrt",
+          "kind": "BOOL",
+          "label_de": "Einsicht wird begehrt",
+          "label_en": "Inspection is sought",
+          "xml_anchor": "Die Einsicht des Vereinsregisters",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_register_oder_vereinsdokumente",
+          "kind": "BOOL",
+          "label_de": "Einsicht betrifft das Vereinsregister oder vom Verein beim Amtsgericht eingereichte Dokumente",
+          "label_en": "Inspection concerns the register or documents the association filed with the local court",
+          "xml_anchor": "sowie der von dem Verein bei dem Amtsgericht eingereichten Dokumente",
+          "epistemic": "tier1_fact"
+        },
         {
           "id": "abrufverfahren_eingerichtet",
           "kind": "BOOL",
@@ -2255,6 +2484,9 @@
       "trigger": {
         "any": [
           {
+            "var": "einsicht_begehrt"
+          },
+          {
             "var": "abrufverfahren_eingerichtet"
           },
           {
@@ -2264,6 +2496,18 @@
       },
       "holds": {
         "all": [
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "einsicht_begehrt"
+                }
+              },
+              {
+                "var": "gegenstand_register_oder_vereinsdokumente"
+              }
+            ]
+          },
           {
             "any": [
               {
@@ -2316,6 +2560,14 @@
           "role_de": "Nutzer / Land als Betreiber",
           "role_en": "User / Land as operator",
           "questions": {
+            "einsicht_begehrt": {
+              "de": "Möchten wir Einsicht in das Register nehmen?",
+              "en": "Do we wish to inspect the register?"
+            },
+            "gegenstand_register_oder_vereinsdokumente": {
+              "de": "Betrifft unser Einsichtswunsch das Register oder die vom Verein eingereichten Unterlagen?",
+              "en": "Does our inspection request concern the register or the papers the association filed?"
+            },
             "abrufverfahren_eingerichtet": {
               "de": "Soll ein automatisiertes Abrufverfahren eingerichtet werden?",
               "en": "Is an automated retrieval procedure to be set up?"
@@ -2355,6 +2607,14 @@
           "role_de": "Zuständige Stelle (Landesjustizverwaltung)",
           "role_en": "Competent authority (state justice administration)",
           "questions": {
+            "einsicht_begehrt": {
+              "de": "Liegt uns ein Einsichtsersuchen vor?",
+              "en": "Is an inspection request before us?"
+            },
+            "gegenstand_register_oder_vereinsdokumente": {
+              "de": "Zielt das Ersuchen auf andere Unterlagen als Register und Vereinseinreichungen?",
+              "en": "Does the request target papers other than the register and the association's filings?"
+            },
             "abrufverfahren_eingerichtet": {
               "de": "Wird ein automatisiertes Abrufverfahren eingerichtet?",
               "en": "Is an automated retrieval procedure being set up?"
@@ -2401,16 +2661,12 @@
       "scope": {
         "mode": "subsections",
         "covered_absaetze": [
+          1,
           2
         ],
-        "consequence_de": "Das Recht auf Berichtigung nach Art. 16 DSGVO kann für Vereinsregisterdaten nur unter den Voraussetzungen und im Verfahren nach FamFG und Vereinsregisterverordnung ausgeübt werden.",
-        "consequence_en": "The right to rectification under Art. 16 GDPR for register data can only be exercised under the conditions and procedure of the FamFG and the register ordinance.",
+        "consequence_de": "Auskunftsrechte nach Art. 15 DSGVO werden durch Registereinsicht oder Datenabruf gewährt, ohne Pflicht des Registergerichts zur Auskunft über Offenlegungen an Dritte; das Recht auf Berichtigung nach Art. 16 DSGVO kann für Vereinsregisterdaten nur unter den Voraussetzungen und im Verfahren nach FamFG und Vereinsregisterverordnung ausgeübt werden.",
+        "consequence_en": "Access rights under Art. 15 GDPR are granted by register inspection or data retrieval, without a duty of the registry court to report disclosures to third parties; the right to rectification under Art. 16 GDPR for register data can only be exercised under the conditions and procedure of the FamFG and the register ordinance.",
         "omitted_absaetze": [
-          {
-            "abs": 1,
-            "reason": "consequence_only",
-            "note": "Art. 15 DSGVO wird durch Einsicht bzw. Abruf gewährt; keine Pflicht zur Auskunft über Offenlegungen – Rechtsfolge ohne eigene Tatbestandsvoraussetzungen."
-          },
           {
             "abs": 3,
             "reason": "consequence_only",
@@ -2420,6 +2676,38 @@
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
+        {
+          "id": "auskunft_art15_begehrt",
+          "kind": "BOOL",
+          "label_de": "Rechte nach Art. 15 DSGVO werden geltend gemacht",
+          "label_en": "Rights under Art. 15 GDPR are asserted",
+          "xml_anchor": "Die Rechte nach Artikel 15 der Verordnung (EU) 2016/679",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewaehrung_durch_registereinsicht",
+          "kind": "BOOL",
+          "label_de": "Gewährung durch Einsicht in das Register",
+          "label_en": "Granted through inspection of the register",
+          "xml_anchor": "durch Einsicht in das Register",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewaehrung_durch_abruf_registerdaten",
+          "kind": "BOOL",
+          "label_de": "Gewährung durch Abruf von Registerdaten über das länderübergreifende System",
+          "label_en": "Granted through retrieval of register data via the cross-Land system",
+          "xml_anchor": "den Abruf von Registerdaten über das länderübergreifende Informations- und Kommunikationssystem",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunft_ueber_offenlegung_verlangt",
+          "kind": "BOOL",
+          "label_de": "Auskunft über die Offenlegung der Daten an Dritte wird verlangt",
+          "label_en": "Information on disclosure of the data to third parties is demanded",
+          "xml_anchor": "über die Offenlegung dieser Daten an Dritte Auskunft zu erteilen",
+          "epistemic": "tier1_fact"
+        },
         {
           "id": "berichtigung_art16_begehrt",
           "kind": "BOOL",
@@ -2446,17 +2734,72 @@
         }
       ],
       "trigger": {
-        "all": [
+        "any": [
           {
-            "var": "berichtigung_art16_begehrt"
+            "var": "auskunft_art15_begehrt"
           },
           {
-            "var": "daten_im_register_gespeichert"
+            "all": [
+              {
+                "var": "berichtigung_art16_begehrt"
+              },
+              {
+                "var": "daten_im_register_gespeichert"
+              }
+            ]
           }
         ]
       },
       "holds": {
-        "var": "berichtigung_nach_famfg_vrv"
+        "all": [
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "auskunft_art15_begehrt"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "gewaehrung_durch_registereinsicht"
+                      },
+                      {
+                        "var": "gewaehrung_durch_abruf_registerdaten"
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "auskunft_ueber_offenlegung_verlangt"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "berichtigung_art16_begehrt"
+                    },
+                    {
+                      "var": "daten_im_register_gespeichert"
+                    }
+                  ]
+                }
+              },
+              {
+                "var": "berichtigung_nach_famfg_vrv"
+              }
+            ]
+          }
+        ]
       },
       "seats": [
         {
@@ -2464,6 +2807,22 @@
           "role_de": "Betroffene Person",
           "role_en": "Data subject",
           "questions": {
+            "auskunft_art15_begehrt": {
+              "de": "Machen wir unser Auskunftsrecht nach Art. 15 DSGVO geltend?",
+              "en": "Are we asserting our right of access under Art. 15 GDPR?"
+            },
+            "gewaehrung_durch_registereinsicht": {
+              "de": "Können wir unsere Daten durch Einsicht in das Register erfahren?",
+              "en": "Can we learn our data by inspecting the register?"
+            },
+            "gewaehrung_durch_abruf_registerdaten": {
+              "de": "Steht uns der Abruf über das länderübergreifende Portal offen?",
+              "en": "Is retrieval via the cross-Land portal open to us?"
+            },
+            "auskunft_ueber_offenlegung_verlangt": {
+              "de": "Wollen wir wissen, an wen unsere Registerdaten offengelegt wurden?",
+              "en": "Do we want to know to whom our register data was disclosed?"
+            },
             "berichtigung_art16_begehrt": {
               "de": "Verlangen wir die Berichtigung unserer Daten nach Art. 16 DSGVO?",
               "en": "Do we demand rectification of our data under Art. 16 GDPR?"
@@ -2483,6 +2842,22 @@
           "role_de": "Registergericht",
           "role_en": "Registry court",
           "questions": {
+            "auskunft_art15_begehrt": {
+              "de": "Wird uns gegenüber ein Auskunftsrecht nach Art. 15 DSGVO geltend gemacht?",
+              "en": "Is a right of access under Art. 15 GDPR being asserted against us?"
+            },
+            "gewaehrung_durch_registereinsicht": {
+              "de": "Ermöglichen wir dem Betroffenen die Registereinsicht?",
+              "en": "Do we enable the data subject to inspect the register?"
+            },
+            "gewaehrung_durch_abruf_registerdaten": {
+              "de": "Sind die Registerdaten über das gemeinsame Ländersystem abrufbar?",
+              "en": "Are the register data retrievable via the joint Länder system?"
+            },
+            "auskunft_ueber_offenlegung_verlangt": {
+              "de": "Wird von uns Auskunft über Offenlegungen an Dritte gefordert?",
+              "en": "Are we being asked to report disclosures to third parties?"
+            },
             "berichtigung_art16_begehrt": {
               "de": "Wird Berichtigung nach Art. 16 DSGVO verlangt?",
               "en": "Is rectification under Art. 16 GDPR demanded?"
@@ -2538,6 +2913,14 @@
           "label_en": "Recognition by the competent authority of the Land of the seat",
           "xml_anchor": "die Anerkennung der Stiftung durch die zuständige Behörde des Landes",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerde_des_sitzlandes",
+          "kind": "BOOL",
+          "label_de": "Anerkennende Behörde gehört zu dem Land, in dem die Stiftung ihren Sitz haben soll",
+          "label_en": "Recognising authority belongs to the Land where the foundation is to have its seat",
+          "xml_anchor": "in dem die Stiftung ihren Sitz haben soll",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": null,
@@ -2548,6 +2931,9 @@
           },
           {
             "var": "anerkennung_zustaendige_landesbehoerde"
+          },
+          {
+            "var": "behoerde_des_sitzlandes"
           }
         ]
       },
@@ -2564,6 +2950,10 @@
             "anerkennung_zustaendige_landesbehoerde": {
               "de": "Habe ich die Anerkennung bei der Behörde des vorgesehenen Sitz-Landes erlangt?",
               "en": "Have I obtained recognition from the authority of the intended seat Land?"
+            },
+            "behoerde_des_sitzlandes": {
+              "de": "Soll unsere Stiftung ihren Sitz im Land der anerkennenden Behörde haben?",
+              "en": "Is our foundation to have its seat in the Land of the recognising authority?"
             }
           }
         },
@@ -2579,6 +2969,10 @@
             "anerkennung_zustaendige_landesbehoerde": {
               "de": "Bin ich als Behörde des Sitz-Landes zuständig und habe ich die Anerkennung ausgesprochen?",
               "en": "Am I, as the authority of the seat Land, competent and have I granted recognition?"
+            },
+            "behoerde_des_sitzlandes": {
+              "de": "Liegt der vorgesehene Stiftungssitz in unserem Land?",
+              "en": "Is the intended seat of the foundation in our Land?"
             }
           }
         }
