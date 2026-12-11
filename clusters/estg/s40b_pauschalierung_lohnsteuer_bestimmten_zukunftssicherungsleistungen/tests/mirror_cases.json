@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s40b_pauschalierung_lohnsteuer_bestimmten_zukunftssicherungsleistungen",
+  "cli_tool": "eval_tatbestand_v1",
+  "note": "Each input carries exactly the three EStG § 40b Abs. 1 and Abs. 2 Satz 1 elements declared in manifest.tatbestand. Amounts are EUR_CENTS: 175200 is 1 752 Euro. Isolated flips start from the Holds vector (pensionskasse_zuwendung true, 100000 cents, erstes_dienstverhaeltnis true).",
+  "cases": [
+    {
+      "id": "ESTG40B-C1-ALL-CONDITIONS-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "pensionskasse_zuwendung": true,
+        "zuwendungen_kalenderjahr_cents": 100000,
+        "erstes_dienstverhaeltnis": true
+      }
+    },
+    {
+      "id": "ESTG40B-C2-AT-THRESHOLD-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "pensionskasse_zuwendung": true,
+        "zuwendungen_kalenderjahr_cents": 175200,
+        "erstes_dienstverhaeltnis": true
+      }
+    },
+    {
+      "id": "ESTG40B-C3-ONE-CENT-ABOVE-THRESHOLD-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "pensionskasse_zuwendung": true,
+        "zuwendungen_kalenderjahr_cents": 175201,
+        "erstes_dienstverhaeltnis": true
+      }
+    },
+    {
+      "id": "ESTG40B-C4-NOT-FIRST-EMPLOYMENT-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "pensionskasse_zuwendung": true,
+        "zuwendungen_kalenderjahr_cents": 100000,
+        "erstes_dienstverhaeltnis": false
+      }
+    },
+    {
+      "id": "ESTG40B-C5-AMOUNT-ABOVE-AND-NOT-FIRST-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "pensionskasse_zuwendung": true,
+        "zuwendungen_kalenderjahr_cents": 200000,
+        "erstes_dienstverhaeltnis": false
+      }
+    },
+    {
+      "id": "ESTG40B-C6-NO-PENSIONSKASSE-CONTRIBUTION-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "pensionskasse_zuwendung": false,
+        "zuwendungen_kalenderjahr_cents": 100000,
+        "erstes_dienstverhaeltnis": true
+      }
+    },
+    {
+      "id": "ESTG40B-C7-ALL-ABSENT-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "pensionskasse_zuwendung": false,
+        "zuwendungen_kalenderjahr_cents": 0,
+        "erstes_dienstverhaeltnis": false
+      }
+    }
+  ]
+}
