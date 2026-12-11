@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s381_genuegende_entschuldigung_ausbleibens",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s381_genuegende_entschuldigung_ausbleibens",
+  "statutory_citation": "ZPO § 381",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "zeuge",
+      "path": "seats/zeuge.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 381 Excused absence of a witness",
+    "title_de": "ZPO § 381 Genügende Entschuldigung des Ausbleibens",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s381-genuegende-entschuldigung-ausbleibe",
+    "inputs": [
+      {
+        "name": "witness_absent",
+        "unit_kind": "BOOL",
+        "label_en": "The witness failed to appear (trigger)",
+        "label_de": "Das Ausbleiben des Zeugen liegt vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "excuse_timely_sufficient",
+        "unit_kind": "BOOL",
+        "label_en": "The absence was excused in time and sufficiently (para. 1 sentence 1)",
+        "label_de": "Das Ausbleiben wurde rechtzeitig genügend entschuldigt (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "late_excuse_no_fault_shown",
+        "unit_kind": "BOOL",
+        "label_en": "Late excuse: it is made credible that the witness is not at fault for the delay (para. 1 sentence 2)",
+        "label_de": "Bei nicht rechtzeitiger Entschuldigung wird glaubhaft gemacht, dass den Zeugen an der Verspätung kein Verschulden trifft (Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS381.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "witness_absent",
+        "kind": "BOOL",
+        "label_de": "Das Ausbleiben des Zeugen liegt vor (Auslöser)",
+        "label_en": "The witness failed to appear (trigger)"
+      },
+      {
+        "id": "excuse_timely_sufficient",
+        "kind": "BOOL",
+        "label_de": "Das Ausbleiben wurde rechtzeitig genügend entschuldigt (Abs. 1 Satz 1)",
+        "label_en": "The absence was excused in time and sufficiently (para. 1 sentence 1)"
+      },
+      {
+        "id": "late_excuse_no_fault_shown",
+        "kind": "BOOL",
+        "label_de": "Bei nicht rechtzeitiger Entschuldigung wird glaubhaft gemacht, dass den Zeugen an der Verspätung kein Verschulden trifft (Abs. 1 Satz 2)",
+        "label_en": "Late excuse: it is made credible that the witness is not at fault for the delay (para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "witness_absent"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "witness_absent"
+        },
+        {
+          "any": [
+            {
+              "var": "excuse_timely_sufficient"
+            },
+            {
+              "all": [
+                {
+                  "not": {
+                    "var": "excuse_timely_sufficient"
+                  }
+                },
+                {
+                  "var": "late_excuse_no_fault_shown"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
