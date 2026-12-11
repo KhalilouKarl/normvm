@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "baunvo_s19_grundflaechenzahl_zulaessige_grundflaeche",
+  "law_slug": "baunvo",
+  "sinneinheit_slug": "s19_grundflaechenzahl_zulaessige_grundflaeche",
+  "statutory_citation": "BauNVO § 19",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "d654896409b6a0604c3bada96e9730b278f30dcbf391ce756507dc928e947c88",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "bauherr",
+      "path": "seats/bauherr.json"
+    },
+    {
+      "party_id": "bauaufsicht",
+      "path": "seats/bauaufsicht.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BauNVO § 19 Abs. 4 Satz 2 Grundflächen-Überschreitung",
+    "title_de": "BauNVO § 19 Abs. 4 Satz 2 Überschreitung der zulässigen Grundfläche",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s19-grundflaechenzahl-zulaessige-grundfl",
+    "inputs": [
+      {
+        "name": "anlagen_satz1_ueberschreitung",
+        "unit_kind": "BOOL",
+        "label_en": "Permitted area is exceeded by the areas of the installations named in Abs. 4 Satz 1 (trigger)",
+        "label_de": "Zulässige Grundfläche wird durch die Grundflächen der in Abs. 4 Satz 1 bezeichneten Anlagen überschritten (Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "ueberschreitung_bps",
+        "unit_kind": "BPS",
+        "min": 0,
+        "max": 100000,
+        "label_en": "Overrun of the permitted area by those installations, in basis points of the permitted area (cap: 50 %)",
+        "label_de": "Überschreitung der zulässigen Grundfläche durch diese Anlagen in Basispunkten der zulässigen Grundfläche (Grenze: 50 vom Hundert)"
+      },
+      {
+        "name": "grz_bps",
+        "unit_kind": "BPS",
+        "min": 0,
+        "max": 100000,
+        "label_en": "Resulting Grundflächenzahl, in basis points (cap: 0,8)",
+        "label_de": "Resultierende Grundflächenzahl in Basispunkten (Grenze: 0,8)"
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BaunvoS19.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "anlagen_satz1_ueberschreitung",
+        "kind": "BOOL",
+        "label_de": "Zulässige Grundfläche wird durch die Grundflächen der in Abs. 4 Satz 1 bezeichneten Anlagen überschritten (Tatbestand)",
+        "label_en": "Permitted area is exceeded by the areas of the installations named in Abs. 4 Satz 1 (trigger)"
+      },
+      {
+        "id": "ueberschreitung_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 100000,
+        "label_de": "Überschreitung der zulässigen Grundfläche durch diese Anlagen in Basispunkten der zulässigen Grundfläche (Grenze: 50 vom Hundert)",
+        "label_en": "Overrun of the permitted area by those installations, in basis points of the permitted area (cap: 50 %)"
+      },
+      {
+        "id": "grz_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 100000,
+        "label_de": "Resultierende Grundflächenzahl in Basispunkten (Grenze: 0,8)",
+        "label_en": "Resulting Grundflächenzahl, in basis points (cap: 0,8)"
+      }
+    ],
+    "trigger": {
+      "var": "anlagen_satz1_ueberschreitung"
+    },
+    "holds": {
+      "all": [
+        {
+          "le": [
+            {
+              "var": "ueberschreitung_bps"
+            },
+            {
+              "int": 5000
+            }
+          ]
+        },
+        {
+          "le": [
+            {
+              "var": "grz_bps"
+            },
+            {
+              "int": 8000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
