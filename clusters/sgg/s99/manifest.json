@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "sgg_s99",
+  "law_slug": "sgg",
+  "sinneinheit_slug": "s99",
+  "statutory_citation": "SGG § 99",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "f02eacbe11a6ac4ae4b8b1f1546296a874552426091276c8187677a4462f39a0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "SGG § 99 Abs. 1 Klageänderung Test",
+    "title_de": "SGG § 99 Abs. 1 Klageänderung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s99",
+    "inputs": [
+      {
+        "name": "klageaenderung_vorliegt",
+        "unit_kind": "BOOL",
+        "label_en": "A change of the action (Änderung der Klage) is present (Abs. 1, trigger)",
+        "label_de": "Eine Änderung der Klage liegt vor (Abs. 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "einwilligung_der_beteiligten",
+        "unit_kind": "BOOL",
+        "label_en": "The other parties (übrige Beteiligte) consent to the change (Abs. 1)",
+        "label_de": "Die übrigen Beteiligten willigen ein (Abs. 1)",
+        "default": false
+      },
+      {
+        "name": "sachdienlichkeit_bejaht",
+        "unit_kind": "BOOL",
+        "label_en": "The court considers the change expedient (sachdienlich) (Abs. 1)",
+        "label_de": "Das Gericht hält die Änderung für sachdienlich (Abs. 1)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.SggS99.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "klageaenderung_vorliegt",
+        "kind": "BOOL",
+        "label_de": "Eine Änderung der Klage liegt vor (Abs. 1, Tatbestand)",
+        "label_en": "A change of the action (Änderung der Klage) is present (Abs. 1, trigger)"
+      },
+      {
+        "id": "einwilligung_der_beteiligten",
+        "kind": "BOOL",
+        "label_de": "Die übrigen Beteiligten willigen ein (Abs. 1)",
+        "label_en": "The other parties (übrige Beteiligte) consent to the change (Abs. 1)"
+      },
+      {
+        "id": "sachdienlichkeit_bejaht",
+        "kind": "BOOL",
+        "label_de": "Das Gericht hält die Änderung für sachdienlich (Abs. 1)",
+        "label_en": "The court considers the change expedient (sachdienlich) (Abs. 1)"
+      }
+    ],
+    "trigger": {
+      "var": "klageaenderung_vorliegt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "klageaenderung_vorliegt"
+        },
+        {
+          "any": [
+            {
+              "var": "einwilligung_der_beteiligten"
+            },
+            {
+              "var": "sachdienlichkeit_bejaht"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
