@@ -21,12 +21,14 @@ Out of scope: **Abs. 2** (the decision on costs after non-compliance with the or
 | `beweiserhebung_beendet` | BOOL | `nach Beendigung der Beweiserhebung` | `beweiserhebungBeendet` |
 | `auf_antrag` | BOOL | `auf Antrag` | `aufAntrag` |
 
+`auf_antrag` is the application of the Antragsgegner (respondent) of the selbständiges Beweisverfahren: the order is directed against the Antragsteller, who must then file suit, so the request comes from the opposing party.
+
 No element is an integer: the slice states no amount, period or count for this subsection.
 
 ## Verdict rule
 
 - **`Holds`:** the trigger holds, `beweiserhebung_beendet` holds and `auf_antrag` holds (`holds` = `all` of the three elements).
-- **`Negated`:** the trigger holds but the taking of evidence has not ended or no application is made.
+- **`Negated`:** the trigger holds but the taking of evidence has not ended or the Antragsgegner has made no application.
 - **`Silent`:** the trigger fails. A legal dispute is pending, so Abs. 1 is not engaged.
 
 ## Verified witnesses
