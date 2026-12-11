@@ -100,8 +100,8 @@ def cmd_task(law: str, norm_id: str) -> int:
     print(f"== pinned XML: {xml.relative_to(ROOT)} sha256={sha}")
     print(f"== verbatim slice bytes {s}..{e}:\n")
     print(body)
-    if norm["status"] == "done":
-        print("\nThis norm is already formalized. Pick another with ./normvm next.")
+    if norm["status"] in ("done", "staged"):
+        print(f"\nThis norm is already formalized ({norm['status']}). Pick another with ./normvm next.")
         return 0
     if tdir.exists():
         print(f"\n{rel} already exists; not overwriting.")
