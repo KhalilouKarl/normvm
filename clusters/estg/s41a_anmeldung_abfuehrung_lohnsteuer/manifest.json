@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s41a_anmeldung_abfuehrung_lohnsteuer",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s41a_anmeldung_abfuehrung_lohnsteuer",
+  "statutory_citation": "EStG § 41a",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 41a Abs. 2 Lohnsteuer-Anmeldungszeitraum (Kalendervierteljahr)",
+    "title_de": "EStG § 41a Abs. 2 Lohnsteuer-Anmeldungszeitraum (Kalendervierteljahr)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s41a-anmeldung-abfuehrung-lohnsteuer",
+    "inputs": [
+      {
+        "name": "vorjahr_lohnsteuer_zu_bemessen",
+        "unit_kind": "BOOL",
+        "label_en": "The wage tax to be remitted for the preceding calendar year is to be assessed (para. 2 sentence 2, trigger)",
+        "label_de": "Für das vorangegangene Kalenderjahr ist die abzuführende Lohnsteuer zu bemessen (Abs. 2 Satz 2, Auslöser)",
+        "default": true
+      },
+      {
+        "name": "vorjahr_lohnsteuer_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Wage tax to be remitted for the preceding calendar year, in cents (para. 2 sentence 2)",
+        "label_de": "Abzuführende Lohnsteuer für das vorangegangene Kalenderjahr, in Cent (Abs. 2 Satz 2)",
+        "default": 300000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS41a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "vorjahr_lohnsteuer_zu_bemessen",
+        "kind": "BOOL",
+        "label_de": "Für das vorangegangene Kalenderjahr ist die abzuführende Lohnsteuer zu bemessen (Abs. 2 Satz 2, Auslöser)",
+        "label_en": "The wage tax to be remitted for the preceding calendar year is to be assessed (para. 2 sentence 2, trigger)"
+      },
+      {
+        "id": "vorjahr_lohnsteuer_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Abzuführende Lohnsteuer für das vorangegangene Kalenderjahr, in Cent (Abs. 2 Satz 2)",
+        "label_en": "Wage tax to be remitted for the preceding calendar year, in cents (para. 2 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "vorjahr_lohnsteuer_zu_bemessen"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "vorjahr_lohnsteuer_zu_bemessen"
+        },
+        {
+          "gt": [
+            {
+              "var": "vorjahr_lohnsteuer_cents"
+            },
+            {
+              "int": 108000
+            }
+          ]
+        },
+        {
+          "le": [
+            {
+              "var": "vorjahr_lohnsteuer_cents"
+            },
+            {
+              "int": 500000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
