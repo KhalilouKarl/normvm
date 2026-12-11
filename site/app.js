@@ -859,6 +859,28 @@
     let forensicsPromise = null;
     let forensicsIndexed = false;
 
+    function loadDataScript(file, globalKey) {
+      return new Promise((resolve, reject) => {
+        if (window[globalKey]) {
+          resolve(window[globalKey]);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = getDataUrl(file);
+        script.async = true;
+        script.onload = () => {
+          const data = window[globalKey];
+          if (data) resolve(data);
+          else reject(new Error(`Script ${file} loaded without setting window.${globalKey}`));
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Failed to load ${file}`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
     function ensureProgressAtlas() {
       if (A) return Promise.resolve(A);
       if (window.NORMVM_PROGRESS_ATLAS) {
@@ -867,11 +889,7 @@
         return Promise.resolve(A);
       }
       if (!progressAtlasPromise) {
-        progressAtlasPromise = fetch(getDataUrl("progress_atlas.json"))
-          .then((res) => {
-            if (!res.ok) throw new Error(`Failed to fetch progress_atlas.json (${res.status})`);
-            return res.json();
-          })
+        progressAtlasPromise = loadDataScript("progress_atlas.js", "NORMVM_PROGRESS_ATLAS")
           .then((data) => {
             window.NORMVM_PROGRESS_ATLAS = data;
             A = data;
@@ -898,11 +916,7 @@
         return Promise.resolve(F);
       }
       if (!forensicsPromise) {
-        forensicsPromise = fetch(getDataUrl("forensics_v2.json"))
-          .then((res) => {
-            if (!res.ok) throw new Error(`Failed to fetch forensics_v2.json (${res.status})`);
-            return res.json();
-          })
+        forensicsPromise = loadDataScript("forensics_v2.js", "NORMVM_FORENSICS")
           .then((data) => {
             window.NORMVM_FORENSICS = data;
             F = data;
@@ -939,13 +953,14 @@
     const dynZomb = () => F?.totals?.expired_sunsets ?? 57;
     const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 40;
     const dynCyc = () => F?.totals?.definitional_cycles_total ?? 1;
-    const dynVer = () => A?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
+    const dynVer = () => A?.pyramid?.level_1_bund?.statutes_verified ?? window.NORMVM_PROGRESS_ATLAS?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
     const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
     const dynSecs = () => A?.pyramid?.level_1_bund?.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182;
     const dynGg = () => F?.grundgesetz_ring || {};
 
     const I18N = {
       en: {
+        skip_main: "Skip to main content",
         brand_sub: "Federal Law Audit",
         nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_arch: "Architecture", nav_meth: "Methods", nav_about: "About",
         hero_kicker: "EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS",
@@ -1062,6 +1077,7 @@
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
       de: {
+        skip_main: "Zum Hauptinhalt springen",
         brand_sub: "Bundesrechtsanalyse",
         nav_prog: "Fortschritt", nav_def: "Befunde", nav_cliff: "Schwellen", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_arch: "Architektur", nav_meth: "Methodik", nav_about: "Über",
         hero_kicker: "EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND",
@@ -1257,6 +1273,32 @@
     let euTot = 6;
     let euOpen = 0;
 
+    let allVerifiedStatutes = [];
+    const verifiedSlugSet = new Set();
+    const verifiedBySlug = {};
+    let fullStatRows = [];
+    const titleLookup = {};
+    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+
+    function syncVerifiedStatutes() {
+      const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
+        (d.verified_statutes || []).map((x) => ({
+          ...x,
+          abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
+        }))
+      );
+      allVerifiedStatutes = atlasVerifiedRows.length
+        ? atlasVerifiedRows
+        : (F?.progress_ledger?.verified_statutes || []);
+      verifiedSlugSet.clear();
+      Object.keys(verifiedBySlug).forEach((k) => { delete verifiedBySlug[k]; });
+      allVerifiedStatutes.forEach((x) => {
+        verifiedSlugSet.add(x.slug);
+        verifiedBySlug[x.slug] = x;
+        titleLookup[x.slug] = x.title || x.jurabk;
+      });
+    }
+
     function syncDatasetMetrics() {
       pyr = A?.pyramid || {};
       bPyr = pyr.level_1_bund || {};
@@ -1275,6 +1317,7 @@
       euVer = Number(euPyr.verified ?? (euList.length ? euList.filter((x) => x.status === "verified").length : 6));
       euTot = Number(euPyr.total ?? (euList.length || 6));
       euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+      if (typeof syncVerifiedStatutes === "function") syncVerifiedStatutes();
     }
     syncDatasetMetrics();
 
@@ -1325,6 +1368,10 @@
         const k = el.getAttribute("data-i18n-html");
         if (hDict[k]) el.innerHTML = hDict[k]();
       });
+      const heroVerEl = document.getElementById("heroVerifiedStatutes");
+      if (heroVerEl) {
+        heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
+      }
       const led2 = document.querySelector('[data-i18n="led2_lbl"]');
       if (led2) {
         led2.textContent = isDe()
@@ -1844,11 +1891,7 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set();
-    const verifiedBySlug = {};
-    let fullStatRows = [];
-    const titleLookup = {};
-    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    // Verified statute indices are initialized above via syncVerifiedStatutes().
 
     function renderProgressLedger() {
       if (!progBody || !progHead || !F) return;
@@ -1861,7 +1904,7 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Bewiesene Vorschriften</th><th>Tiefe</th><th class="num">Bewiesen / Formalisierbar</th><th>Abdeckung</th></tr>`
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
-        const allVerRows = F.progress_ledger?.verified_statutes || [];
+        const allVerRows = allVerifiedStatutes;
         const rows = allVerRows.filter((x) =>
           !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.proved_sections_list.toLowerCase().includes(q) || (x.scope_de || "").toLowerCase().includes(q) || (x.scope_en || "").toLowerCase().includes(q)
         );
@@ -1975,7 +2018,10 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>EU-Rechtsakt</th><th>Titel</th><th>Fundstelle</th><th>Status</th></tr>`
           : `<tr><th>EU Instrument</th><th>Title</th><th>Citation</th><th>Status</th></tr>`;
-        const rows = (F.progress_ledger?.eu_tracked || []).filter((x) =>
+        const euRowsSrc = (A?.pyramid?.level_0_eu?.instruments?.length
+          ? A.pyramid.level_0_eu.instruments
+          : (F.progress_ledger?.eu_tracked || []));
+        const rows = euRowsSrc.filter((x) =>
           !q || x.short_title.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || x.citation.toLowerCase().includes(q)
         );
         if (progNote) progNote.textContent = isDe() ? `${euVer} / ${rows.length} EU-Rechtsakte verifiziert` : `${euVer} / ${rows.length} tracked EU instruments verified`;
@@ -4502,11 +4548,7 @@
     function initForensicsIndices() {
       if (forensicsIndexed || !F) return;
       forensicsIndexed = true;
-      (F.progress_ledger?.verified_statutes || []).forEach((x) => {
-        verifiedSlugSet.add(x.slug);
-        verifiedBySlug[x.slug] = x;
-        titleLookup[x.slug] = x.title || x.jurabk;
-      });
+      syncVerifiedStatutes();
       (F.progress_ledger?.open_priority_statutes || []).forEach((s) => {
         titleLookup[s.slug] = s.title || s.jurabk;
       });
@@ -4703,17 +4745,17 @@
       const bPyr = A?.pyramid?.level_1_bund || {};
       const euPyr = A?.pyramid?.level_0_eu || {};
       const laPyr = A?.pyramid?.level_2_laender || {};
-      const vStat = Number(bPyr.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23);
-      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 104);
+      const vStat = Number(bPyr.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32);
+      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182);
       const formTot = Number(bPyr.norms_formalizable_total ?? F?.progress_ledger?.summary?.formalizable_norms ?? 72792);
       const abstTot = Math.max(0, totNorms - formTot);
       const openStat = Math.max(0, totStat - vStat);
       const formOpen = Math.max(0, formTot - provTot);
-      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || 470);
-      const euVer = Number(euPyr.verified ?? 5);
-      const euTot = Number(euPyr.total ?? 6);
+      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || F?.progress_ledger?.summary?.lean_public_theorems || 588);
+      const euVer = Number(euPyr.verified ?? (F?.progress_ledger?.eu_tracked || []).filter((x) => x.status === "verified").length ?? 6);
+      const euTot = Number(euPyr.total ?? (F?.progress_ledger?.eu_tracked || []).length ?? 6);
       const laVer = Number(laPyr.laws_verified ?? 16);
-      const laTot = Number(laPyr.laws_total ?? 16);
+      const laTot = Number(laPyr.states_total ?? 16);
 
       const verPct = (100 * vStat) / Math.max(1, totStat);
       const verNormPct = (100 * provTot) / Math.max(1, totNorms);
