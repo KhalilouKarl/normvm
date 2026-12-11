@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s56_sondervorschriften_steuerpflichtige_dem_artikel",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s56_sondervorschriften_steuerpflichtige_dem_artikel",
+  "statutory_citation": "EStG § 56",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 56 Special rules for taxpayers in the territory of Art. 3 Unification Treaty",
+    "title_de": "EStG § 56 Sondervorschriften für Steuerpflichtige im Gebiet des Artikels 3 des Einigungsvertrages",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s56-sondervorschriften-steuerpflichtige-",
+    "inputs": [
+      {
+        "name": "taxpayer_east_1990",
+        "unit_kind": "BOOL",
+        "label_en": "The taxpayer had a residence or habitual abode in the territory on 31 Dec 1990 and none in the former territory of the Act in 1990 (trigger)",
+        "label_de": "Der Steuerpflichtige hatte am 31. Dezember 1990 einen Wohnsitz oder gewöhnlichen Aufenthalt im Gebiet und im Jahr 1990 keinen Wohnsitz oder gewöhnlichen Aufenthalt im bisherigen Geltungsbereich (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "building_in_east_area",
+        "unit_kind": "BOOL",
+        "label_en": "The building was acquired or manufactured in the territory named in Art. 3 of the Unification Treaty",
+        "label_de": "Das Gebäude ist in dem in Artikel 3 des Einigungsvertrages genannten Gebiet angeschafft oder hergestellt worden",
+        "default": true
+      },
+      {
+        "name": "acquisition_date",
+        "unit_kind": "ISO_DATE",
+        "label_en": "Date of acquisition or manufacture of the building (YYYYMMDD)",
+        "label_de": "Datum der Anschaffung oder Herstellung des Gebäudes (JJJJMMTT)",
+        "default": 20000101
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS56.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "taxpayer_east_1990",
+        "kind": "BOOL",
+        "label_de": "Der Steuerpflichtige hatte am 31. Dezember 1990 einen Wohnsitz oder gewöhnlichen Aufenthalt im Gebiet und im Jahr 1990 keinen Wohnsitz oder gewöhnlichen Aufenthalt im bisherigen Geltungsbereich (Auslöser)",
+        "label_en": "The taxpayer had a residence or habitual abode in the territory on 31 Dec 1990 and none in the former territory of the Act in 1990 (trigger)"
+      },
+      {
+        "id": "building_in_east_area",
+        "kind": "BOOL",
+        "label_de": "Das Gebäude ist in dem in Artikel 3 des Einigungsvertrages genannten Gebiet angeschafft oder hergestellt worden",
+        "label_en": "The building was acquired or manufactured in the territory named in Art. 3 of the Unification Treaty"
+      },
+      {
+        "id": "acquisition_date",
+        "kind": "ISO_DATE",
+        "min": 19000101,
+        "max": 29991231,
+        "label_de": "Datum der Anschaffung oder Herstellung des Gebäudes (JJJJMMTT)",
+        "label_en": "Date of acquisition or manufacture of the building (YYYYMMDD)"
+      }
+    ],
+    "trigger": {
+      "var": "taxpayer_east_1990"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "taxpayer_east_1990"
+        },
+        {
+          "var": "building_in_east_area"
+        },
+        {
+          "gt": [
+            {
+              "var": "acquisition_date"
+            },
+            {
+              "int": 19901231
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
