@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s23_private_veraeusserungsgeschaefte",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s23_private_veraeusserungsgeschaefte",
+  "statutory_citation": "EStG § 23 Abs. 1 Satz 1 Nr. 2, Satz 2 und Satz 4",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtige_person",
+      "path": "seats/steuerpflichtige_person.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 23 Abs. 1 Nr. 2 Private Disposal (other assets)",
+    "title_de": "EStG § 23 Abs. 1 Nr. 2 Private Veräußerungsgeschäfte (andere Wirtschaftsgüter)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s23-private-veraeusserungsgeschaefte",
+    "inputs": [
+      {
+        "name": "veraeusserung_anderes_wirtschaftsgut",
+        "unit_kind": "BOOL",
+        "label_en": "Disposal of another asset, not real estate or a right under Nr. 1 (trigger)",
+        "label_de": "Veräußerungsgeschäft bei anderen Wirtschaftsgütern als Grundstücken oder Rechten nach Nr. 1 (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "zeitraum_nicht_mehr_als_ein_jahr",
+        "unit_kind": "BOOL",
+        "label_en": "Period between acquisition and disposal is at most one year",
+        "label_de": "Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als ein Jahr",
+        "default": false
+      },
+      {
+        "name": "zeitraum_nicht_mehr_als_zehn_jahre",
+        "unit_kind": "BOOL",
+        "label_en": "Period between acquisition and disposal is at most ten years",
+        "label_de": "Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als zehn Jahre",
+        "default": false
+      },
+      {
+        "name": "einkuenfte_in_kalenderjahr",
+        "unit_kind": "BOOL",
+        "label_en": "Income from use as a source of income in at least one calendar year",
+        "label_de": "Aus der Nutzung als Einkunftsquelle in zumindest einem Kalenderjahr Einkünfte erzielt",
+        "default": false
+      },
+      {
+        "name": "gegenstand_taeglichen_gebrauchs",
+        "unit_kind": "BOOL",
+        "label_en": "Asset is an everyday item (Gegenstand des täglichen Gebrauchs)",
+        "label_de": "Gegenstand des täglichen Gebrauchs",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS23.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "veraeusserung_anderes_wirtschaftsgut",
+        "kind": "BOOL",
+        "label_de": "Veräußerungsgeschäft bei anderen Wirtschaftsgütern als Grundstücken oder Rechten nach Nr. 1 (Auslöser)",
+        "label_en": "Disposal of another asset, not real estate or a right under Nr. 1 (trigger)"
+      },
+      {
+        "id": "zeitraum_nicht_mehr_als_ein_jahr",
+        "kind": "BOOL",
+        "label_de": "Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als ein Jahr",
+        "label_en": "Period between acquisition and disposal is at most one year"
+      },
+      {
+        "id": "zeitraum_nicht_mehr_als_zehn_jahre",
+        "kind": "BOOL",
+        "label_de": "Zeitraum zwischen Anschaffung und Veräußerung nicht mehr als zehn Jahre",
+        "label_en": "Period between acquisition and disposal is at most ten years"
+      },
+      {
+        "id": "einkuenfte_in_kalenderjahr",
+        "kind": "BOOL",
+        "label_de": "Aus der Nutzung als Einkunftsquelle in zumindest einem Kalenderjahr Einkünfte erzielt",
+        "label_en": "Income from use as a source of income in at least one calendar year"
+      },
+      {
+        "id": "gegenstand_taeglichen_gebrauchs",
+        "kind": "BOOL",
+        "label_de": "Gegenstand des täglichen Gebrauchs",
+        "label_en": "Asset is an everyday item (Gegenstand des täglichen Gebrauchs)"
+      }
+    ],
+    "trigger": {
+      "var": "veraeusserung_anderes_wirtschaftsgut"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "veraeusserung_anderes_wirtschaftsgut"
+        },
+        {
+          "not": {
+            "var": "gegenstand_taeglichen_gebrauchs"
+          }
+        },
+        {
+          "any": [
+            {
+              "var": "zeitraum_nicht_mehr_als_ein_jahr"
+            },
+            {
+              "all": [
+                {
+                  "var": "einkuenfte_in_kalenderjahr"
+                },
+                {
+                  "var": "zeitraum_nicht_mehr_als_zehn_jahre"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
