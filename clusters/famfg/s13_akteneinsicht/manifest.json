@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s13_akteneinsicht",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s13_akteneinsicht",
+  "statutory_citation": "FamFG § 13 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "einsichtsbegehrender",
+      "path": "seats/einsichtsbegehrender.json"
+    },
+    {
+      "party_id": "verfahrensbeteiligter",
+      "path": "seats/verfahrensbeteiligter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 13 Abs. 2 File inspection by non-parties",
+    "title_de": "FamFG § 13 Abs. 2 Akteneinsicht durch Nichtbeteiligte",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s13-akteneinsicht",
+    "inputs": [
+      {
+        "name": "non_party_requester",
+        "unit_kind": "BOOL",
+        "label_en": "The requester is a person not party to the proceedings (trigger)",
+        "label_de": "Die Person ist an dem Verfahren nicht beteiligt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "legitimate_interest_credible",
+        "unit_kind": "BOOL",
+        "label_en": "The requester makes a legitimate interest credible (sentence 1)",
+        "label_de": "Die Person macht ein berechtigtes Interesse glaubhaft (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "protected_interests_opposed",
+        "unit_kind": "BOOL",
+        "label_en": "Protected interests of a party or of a third party oppose the inspection (sentence 1)",
+        "label_de": "Schutzwürdige Interessen eines Beteiligten oder eines Dritten stehen entgegen (Satz 1)",
+        "default": false
+      },
+      {
+        "name": "case_1758_bgb",
+        "unit_kind": "BOOL",
+        "label_en": "A case of § 1758 of the Civil Code applies (sentence 2)",
+        "label_de": "Ein Fall des § 1758 des Bürgerlichen Gesetzbuchs liegt vor (Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS13.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "non_party_requester",
+        "kind": "BOOL",
+        "label_de": "Die Person ist an dem Verfahren nicht beteiligt (Auslöser)",
+        "label_en": "The requester is a person not party to the proceedings (trigger)"
+      },
+      {
+        "id": "legitimate_interest_credible",
+        "kind": "BOOL",
+        "label_de": "Die Person macht ein berechtigtes Interesse glaubhaft (Satz 1)",
+        "label_en": "The requester makes a legitimate interest credible (sentence 1)"
+      },
+      {
+        "id": "protected_interests_opposed",
+        "kind": "BOOL",
+        "label_de": "Schutzwürdige Interessen eines Beteiligten oder eines Dritten stehen entgegen (Satz 1)",
+        "label_en": "Protected interests of a party or of a third party oppose the inspection (sentence 1)"
+      },
+      {
+        "id": "case_1758_bgb",
+        "kind": "BOOL",
+        "label_de": "Ein Fall des § 1758 des Bürgerlichen Gesetzbuchs liegt vor (Satz 2)",
+        "label_en": "A case of § 1758 of the Civil Code applies (sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "non_party_requester"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "non_party_requester"
+        },
+        {
+          "var": "legitimate_interest_credible"
+        },
+        {
+          "not": {
+            "var": "protected_interests_opposed"
+          }
+        },
+        {
+          "not": {
+            "var": "case_1758_bgb"
+          }
+        }
+      ]
+    }
+  }
+}
