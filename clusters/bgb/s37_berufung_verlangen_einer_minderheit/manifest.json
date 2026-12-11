@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s37_berufung_verlangen_einer_minderheit",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s37_berufung_verlangen_einer_minderheit",
+  "statutory_citation": "BGB § 37 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "verein",
+      "path": "seats/verein.json"
+    },
+    {
+      "party_id": "minderheit",
+      "path": "seats/minderheit.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 37 para. 1 (convening at a minority's demand)",
+    "title_de": "BGB § 37 Abs. 1 (Berufung auf Verlangen einer Minderheit)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s37-berufung-verlangen-einer-minderheit",
+    "inputs": [
+      {
+        "name": "verlangen_gestellt",
+        "unit_kind": "BOOL",
+        "label_en": "Members demand convening (trigger)",
+        "label_de": "Mitglieder verlangen die Berufung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "satzung_teil_bestimmt",
+        "unit_kind": "BOOL",
+        "label_en": "Statutes determine a share of members",
+        "label_de": "Satzung bestimmt einen Teil der Mitglieder",
+        "default": true
+      },
+      {
+        "name": "satzung_teil_bps",
+        "unit_kind": "BPS",
+        "label_en": "Share determined by statutes (relevant only if determined)",
+        "label_de": "Durch die Satzung bestimmter Teil (nur relevant, wenn bestimmt)",
+        "default": 1000
+      },
+      {
+        "name": "verlangende_bps",
+        "unit_kind": "BPS",
+        "label_en": "Share of members making the demand",
+        "label_de": "Anteil der Mitglieder, die das Verlangen stellen",
+        "default": 1000
+      },
+      {
+        "name": "schriftlich",
+        "unit_kind": "BOOL",
+        "label_en": "Demand made in writing",
+        "label_de": "Verlangen schriftlich gestellt",
+        "default": true
+      },
+      {
+        "name": "zweck_gruende",
+        "unit_kind": "BOOL",
+        "label_en": "Purpose and reasons stated",
+        "label_de": "Zweck und Gründe angegeben",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS37.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "verlangen_gestellt",
+        "kind": "BOOL",
+        "label_de": "Mitglieder verlangen die Berufung (Auslöser)",
+        "label_en": "Members demand convening (trigger)"
+      },
+      {
+        "id": "satzung_teil_bestimmt",
+        "kind": "BOOL",
+        "label_de": "Satzung bestimmt einen Teil der Mitglieder",
+        "label_en": "Statutes determine a share of members"
+      },
+      {
+        "id": "satzung_teil_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Durch die Satzung bestimmter Teil (nur relevant, wenn bestimmt)",
+        "label_en": "Share determined by statutes (relevant only if determined)"
+      },
+      {
+        "id": "verlangende_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Anteil der Mitglieder, die das Verlangen stellen",
+        "label_en": "Share of members making the demand"
+      },
+      {
+        "id": "schriftlich",
+        "kind": "BOOL",
+        "label_de": "Verlangen schriftlich gestellt",
+        "label_en": "Demand made in writing"
+      },
+      {
+        "id": "zweck_gruende",
+        "kind": "BOOL",
+        "label_de": "Zweck und Gründe angegeben",
+        "label_en": "Purpose and reasons stated"
+      }
+    ],
+    "trigger": {
+      "var": "verlangen_gestellt"
+    },
+    "holds": {
+      "all": [
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "var": "satzung_teil_bestimmt"
+                },
+                {
+                  "ge": [
+                    {
+                      "var": "verlangende_bps"
+                    },
+                    {
+                      "var": "satzung_teil_bps"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "not": {
+                    "var": "satzung_teil_bestimmt"
+                  }
+                },
+                {
+                  "ge": [
+                    {
+                      "var": "verlangende_bps"
+                    },
+                    {
+                      "int": 1000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "schriftlich"
+        },
+        {
+          "var": "zweck_gruende"
+        }
+      ]
+    }
+  }
+}
