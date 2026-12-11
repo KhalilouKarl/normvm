@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "ifsg_s52_abgabe",
+  "law_slug": "ifsg",
+  "sinneinheit_slug": "s52_abgabe",
+  "statutory_citation": "IfSG § 52",
+  "jurisdiction": "Bund",
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "adf805a010ea86340579dda84192645c4c2253ab17bfb619dc59cdbaa74ddad5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "abgebende_einrichtung",
+      "path": "seats/abgebende_einrichtung.json"
+    },
+    {
+      "party_id": "empfangende_einrichtung",
+      "path": "seats/empfangende_einrichtung.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "IfSG § 52 Abgabe of pathogens",
+    "title_de": "IfSG § 52 Abgabe von Krankheitserregern",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s52-abgabe",
+    "inputs": [
+      {
+        "name": "pathogen_transfer",
+        "unit_kind": "BOOL",
+        "label_en": "Pathogens, or material containing pathogens, are handed over (trigger)",
+        "label_de": "Krankheitserreger oder Material, das Krankheitserreger enthält, werden abgegeben (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "recipient_state_facility",
+        "unit_kind": "BOOL",
+        "label_en": "The recipient is a state human or veterinary medical examination facility (exception in sentence 2)",
+        "label_de": "Der Empfänger ist eine staatliche human- oder veterinärmedizinische Untersuchungseinrichtung (Ausnahme in Satz 2)",
+        "default": false
+      },
+      {
+        "name": "recipient_authorized",
+        "unit_kind": "BOOL",
+        "label_en": "The recipient holds a permit, works under supervision of a permit holder, or needs no permit under § 45 para. 2 no. 1 or no. 3 (sentence 1)",
+        "label_de": "Der Empfänger besitzt eine Erlaubnis, ist unter Aufsicht eines Erlaubnisinhabers tätig oder bedarf einer Erlaubnis nach § 45 Absatz 2 Nummer 1 oder Nummer 3 nicht (Satz 1)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.IfsgS52.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "pathogen_transfer",
+        "kind": "BOOL",
+        "label_de": "Krankheitserreger oder Material, das Krankheitserreger enthält, werden abgegeben (Auslöser)",
+        "label_en": "Pathogens, or material containing pathogens, are handed over (trigger)"
+      },
+      {
+        "id": "recipient_state_facility",
+        "kind": "BOOL",
+        "label_de": "Der Empfänger ist eine staatliche human- oder veterinärmedizinische Untersuchungseinrichtung (Ausnahme in Satz 2)",
+        "label_en": "The recipient is a state human or veterinary medical examination facility (exception in sentence 2)"
+      },
+      {
+        "id": "recipient_authorized",
+        "kind": "BOOL",
+        "label_de": "Der Empfänger besitzt eine Erlaubnis, ist unter Aufsicht eines Erlaubnisinhabers tätig oder bedarf einer Erlaubnis nach § 45 Absatz 2 Nummer 1 oder Nummer 3 nicht (Satz 1)",
+        "label_en": "The recipient holds a permit, works under supervision of a permit holder, or needs no permit under § 45 para. 2 no. 1 or no. 3 (sentence 1)"
+      }
+    ],
+    "trigger": {
+      "all": [
+        {
+          "var": "pathogen_transfer"
+        },
+        {
+          "not": {
+            "var": "recipient_state_facility"
+          }
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "recipient_authorized"
+        }
+      ]
+    }
+  }
+}
