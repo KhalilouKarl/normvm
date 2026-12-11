@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s122_einberufung_verlangen_einer_minderheit",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s122_einberufung_verlangen_einer_minderheit",
+  "statutory_citation": "AktG § 122 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 122 Abs. 1 Convocation on demand of a minority",
+    "title_de": "AktG § 122 Abs. 1 Einberufung auf Verlangen einer Minderheit",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s122-einberufung-verlangen-einer-minderh",
+    "inputs": [
+      {
+        "name": "convocation_demanded",
+        "unit_kind": "BOOL",
+        "label_en": "Shareholders demand the convening of the general meeting (trigger)",
+        "label_de": "Aktionäre verlangen die Einberufung der Hauptversammlung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "shareholding_reaches_twentieth",
+        "unit_kind": "BOOL",
+        "label_en": "Their shares together reach one twentieth of the share capital",
+        "label_de": "Ihre Anteile erreichen zusammen den zwanzigsten Teil des Grundkapitals",
+        "default": true
+      },
+      {
+        "name": "demand_written_with_purpose_reasons",
+        "unit_kind": "BOOL",
+        "label_en": "The demand is made in writing, stating purpose and reasons",
+        "label_de": "Das Verlangen ist schriftlich unter Angabe des Zwecks und der Gründe gestellt",
+        "default": true
+      },
+      {
+        "name": "demand_addressed_to_board",
+        "unit_kind": "BOOL",
+        "label_en": "The demand is addressed to the management board (Vorstand)",
+        "label_de": "Das Verlangen ist an den Vorstand gerichtet",
+        "default": true
+      },
+      {
+        "name": "holding_period_days",
+        "unit_kind": "DAYS",
+        "min": 0,
+        "max": 10000,
+        "label_en": "Days the applicants have held the shares before receipt of the demand",
+        "label_de": "Tage, seit denen die Antragsteller vor Zugang des Verlangens Inhaber der Aktien sind",
+        "default": 90
+      },
+      {
+        "name": "held_until_board_decision",
+        "unit_kind": "BOOL",
+        "label_en": "The applicants hold the shares until the board decides on the request",
+        "label_de": "Die Antragsteller halten die Aktien bis zur Entscheidung des Vorstands über den Antrag",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS122.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "convocation_demanded",
+        "kind": "BOOL",
+        "label_de": "Aktionäre verlangen die Einberufung der Hauptversammlung (Auslöser)",
+        "label_en": "Shareholders demand the convening of the general meeting (trigger)"
+      },
+      {
+        "id": "shareholding_reaches_twentieth",
+        "kind": "BOOL",
+        "label_de": "Ihre Anteile erreichen zusammen den zwanzigsten Teil des Grundkapitals",
+        "label_en": "Their shares together reach one twentieth of the share capital"
+      },
+      {
+        "id": "demand_written_with_purpose_reasons",
+        "kind": "BOOL",
+        "label_de": "Das Verlangen ist schriftlich unter Angabe des Zwecks und der Gründe gestellt",
+        "label_en": "The demand is made in writing, stating purpose and reasons"
+      },
+      {
+        "id": "demand_addressed_to_board",
+        "kind": "BOOL",
+        "label_de": "Das Verlangen ist an den Vorstand gerichtet",
+        "label_en": "The demand is addressed to the management board (Vorstand)"
+      },
+      {
+        "id": "holding_period_days",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Tage, seit denen die Antragsteller vor Zugang des Verlangens Inhaber der Aktien sind",
+        "label_en": "Days the applicants have held the shares before receipt of the demand"
+      },
+      {
+        "id": "held_until_board_decision",
+        "kind": "BOOL",
+        "label_de": "Die Antragsteller halten die Aktien bis zur Entscheidung des Vorstands über den Antrag",
+        "label_en": "The applicants hold the shares until the board decides on the request"
+      }
+    ],
+    "trigger": {
+      "var": "convocation_demanded"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "convocation_demanded"
+        },
+        {
+          "var": "shareholding_reaches_twentieth"
+        },
+        {
+          "var": "demand_written_with_purpose_reasons"
+        },
+        {
+          "var": "demand_addressed_to_board"
+        },
+        {
+          "ge": [
+            {
+              "var": "holding_period_days"
+            },
+            {
+              "int": 90
+            }
+          ]
+        },
+        {
+          "var": "held_until_board_decision"
+        }
+      ]
+    }
+  }
+}
