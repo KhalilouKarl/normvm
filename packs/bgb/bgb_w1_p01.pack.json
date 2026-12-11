@@ -8,7 +8,7 @@
   "domain_id": "civil_commercial",
   "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
   "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
-  "contributor_handle": "@TODO",
+  "contributor_handle": "@KhalilouKarl",
   "agent_badge": "NormVM Batch Agent",
   "skip_norms": [
     {
@@ -869,49 +869,52 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Person ist volljährig (Eintritt der Volljährigkeit).",
+        "consequence_en": "The person is of full age (majority is attained)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
-          "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
+          "id": "vollendete_lebensjahre",
+          "kind": "YEARS",
+          "label_de": "Zahl der vollendeten Lebensjahre",
+          "label_en": "Number of completed years of life",
+          "xml_anchor": "Vollendung des 18. Lebensjahres",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
-        "all": [
+        "ge": [
           {
-            "var": "todo_trigger"
+            "var": "vollendete_lebensjahre"
+          },
+          {
+            "int": 18
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "person",
+          "role_de": "Betroffene Person",
+          "role_en": "Person concerned",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "vollendete_lebensjahre": {
+              "de": "Wie viele Lebensjahre habe ich bereits vollendet?",
+              "en": "How many years of life have I already completed?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "sorgeberechtigte",
+          "role_de": "Sorgeberechtigte Eltern",
+          "role_en": "Parents with custody",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "vollendete_lebensjahre": {
+              "de": "Hat unser Kind sein 18. Lebensjahr nach der Geburtsurkunde schon vollendet?",
+              "en": "According to the birth certificate, has our child already completed its 18th year of life?"
             }
           }
         }
@@ -931,53 +934,119 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Organmitglieder und besondere Vertreter, die unentgeltlich oder gegen höchstens 3 300 Euro jährlich tätig sind, haften dem Verein und den Mitgliedern für bei der Pflichtwahrnehmung verursachte Schäden nur bei Vorsatz oder grober Fahrlässigkeit (Beweislast beim Verein bzw. Mitglied); sind sie deswegen einem Dritten ersatzpflichtig, können sie vom Verein Befreiung verlangen, außer bei Vorsatz oder grober Fahrlässigkeit.",
+        "consequence_en": "Organ members and special representatives working unpaid or for at most EUR 3,300 per year are liable to the association and its members for damage caused in performing their duties only for intent or gross negligence (burden of proof on the association or member); where liable to a third party for such damage they may demand indemnification from the association, except in case of intent or gross negligence."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "organmitglied_oder_besonderer_vertreter",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Person ist Organmitglied oder besonderer Vertreter des Vereins",
+          "label_en": "Person is an organ member or special representative of the association",
+          "xml_anchor": "Sind Organmitglieder oder besondere Vertreter",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahresverguetung_organ_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Vergütung für die Organtätigkeit in Cent (0 bei unentgeltlicher Tätigkeit)",
+          "label_en": "Annual remuneration for the organ activity in cents (0 if unpaid)",
+          "xml_anchor": "eine Vergütung, die 3 300 Euro jährlich nicht übersteigt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "schaden_bei_wahrnehmung_der_pflichten",
+          "kind": "BOOL",
+          "label_de": "Schaden wurde bei der Wahrnehmung der Organpflichten verursacht",
+          "label_en": "Damage was caused in performing the organ duties",
+          "xml_anchor": "bei der Wahrnehmung ihrer Pflichten verursachten Schaden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsatz_oder_grobe_fahrlaessigkeit_organ",
+          "kind": "BOOL",
+          "label_de": "Vorsatz oder grobe Fahrlässigkeit des Organmitglieds (Beweislast beim Verein bzw. Vereinsmitglied, Abs. 1 Satz 3)",
+          "label_en": "Intent or gross negligence of the organ member (burden of proof on the association or member, para. 1 sentence 3)",
+          "xml_anchor": "Vorliegen von Vorsatz oder grober Fahrlässigkeit",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "schaden_bei_wahrnehmung_der_pflichten"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "organmitglied_oder_besonderer_vertreter"
+          },
+          {
+            "le": [
+              {
+                "var": "jahresverguetung_organ_cent"
+              },
+              {
+                "int": 330000
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "vorsatz_oder_grobe_fahrlaessigkeit_organ"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "organmitglied",
+          "role_de": "Organmitglied / besonderer Vertreter",
+          "role_en": "Organ member / special representative",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "organmitglied_oder_besonderer_vertreter": {
+              "de": "Gehöre ich dem Vorstand oder einem anderen Vereinsorgan an oder bin ich besonderer Vertreter?",
+              "en": "Am I on the board or another organ of the association, or a special representative?"
+            },
+            "jahresverguetung_organ_cent": {
+              "de": "Wie viel Vergütung erhalte ich jährlich für mein Amt?",
+              "en": "How much remuneration do I receive per year for my office?"
+            },
+            "schaden_bei_wahrnehmung_der_pflichten": {
+              "de": "Ist der Schaden bei der Erfüllung meiner Amtspflichten entstanden?",
+              "en": "Did the damage arise while I was performing my official duties?"
+            },
+            "vorsatz_oder_grobe_fahrlaessigkeit_organ": {
+              "de": "Kann mir nachgewiesen werden, dass ich vorsätzlich oder grob fahrlässig gehandelt habe?",
+              "en": "Can it be proven that I acted intentionally or with gross negligence?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verein_glaeubiger",
+          "role_de": "Verein / geschädigtes Vereinsmitglied",
+          "role_en": "Association / injured member",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "organmitglied_oder_besonderer_vertreter": {
+              "de": "Hat die in Anspruch genommene Person eine Organstellung oder die Stellung eines besonderen Vertreters bei uns inne?",
+              "en": "Does the person held liable hold an organ position or the position of special representative with us?"
+            },
+            "jahresverguetung_organ_cent": {
+              "de": "Welche jährliche Vergütung zahlen wir dieser Person nach unseren Unterlagen?",
+              "en": "What annual remuneration do we pay this person according to our records?"
+            },
+            "schaden_bei_wahrnehmung_der_pflichten": {
+              "de": "Steht der uns entstandene Schaden im Zusammenhang mit der Amtsausübung?",
+              "en": "Is the damage we suffered connected with the exercise of the office?"
+            },
+            "vorsatz_oder_grobe_fahrlaessigkeit_organ": {
+              "de": "Können wir Vorsatz oder grobe Fahrlässigkeit beweisen?",
+              "en": "Can we prove intent or gross negligence?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 2 Satz 2 ('gilt nicht' bei Vorsatz/grober Fahrlässigkeit) und Abs. 1 ('nur bei') sind durch not(vorsatz_oder_grobe_fahrlaessigkeit_organ) modelliert."
     },
     {
       "norm_id": "s31b",
@@ -993,53 +1062,119 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Vereinsmitglieder, die unentgeltlich oder gegen höchstens 3 300 Euro jährlich für den Verein tätig sind, haften dem Verein für Schäden bei der Wahrnehmung übertragener satzungsgemäßer Vereinsaufgaben nur bei Vorsatz oder grober Fahrlässigkeit (Beweislast beim Verein, § 31a Abs. 1 Satz 3 entsprechend); sind sie deswegen einem Dritten ersatzpflichtig, können sie vom Verein Befreiung verlangen, außer bei Vorsatz oder grober Fahrlässigkeit.",
+        "consequence_en": "Members working for the association unpaid or for at most EUR 3,300 per year are liable to the association for damage caused in performing assigned statutory association tasks only for intent or gross negligence (burden of proof on the association, § 31a (1) sentence 3 applying mutatis mutandis); where liable to a third party for such damage they may demand indemnification from the association, except in case of intent or gross negligence."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "vereinsmitglied",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Person ist Mitglied des Vereins",
+          "label_en": "Person is a member of the association",
+          "xml_anchor": "Sind Vereinsmitglieder",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahresverguetung_mitglied_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Vergütung des Mitglieds für seine Tätigkeit für den Verein in Cent (0 bei unentgeltlicher Tätigkeit)",
+          "label_en": "Annual remuneration of the member for activity for the association in cents (0 if unpaid)",
+          "xml_anchor": "eine Vergütung, die 3 300 Euro jährlich nicht übersteigt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "schaden_bei_satzungsgemaessen_vereinsaufgaben",
+          "kind": "BOOL",
+          "label_de": "Schaden entstand bei der Wahrnehmung übertragener satzungsgemäßer Vereinsaufgaben",
+          "label_en": "Damage arose in performing assigned statutory association tasks",
+          "xml_anchor": "bei der Wahrnehmung der ihnen übertragenen satzungsgemäßen Vereinsaufgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsatz_oder_grobe_fahrlaessigkeit_mitglied",
+          "kind": "BOOL",
+          "label_de": "Vorsatz oder grobe Fahrlässigkeit des Mitglieds (Beweislast beim Verein)",
+          "label_en": "Intent or gross negligence of the member (burden of proof on the association)",
+          "xml_anchor": "vorsätzlich oder grob fahrlässig verursacht haben",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "schaden_bei_satzungsgemaessen_vereinsaufgaben"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "vereinsmitglied"
+          },
+          {
+            "le": [
+              {
+                "var": "jahresverguetung_mitglied_cent"
+              },
+              {
+                "int": 330000
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "vorsatz_oder_grobe_fahrlaessigkeit_mitglied"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "helfendes_mitglied",
+          "role_de": "Ehrenamtlich tätiges Vereinsmitglied",
+          "role_en": "Volunteering member",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "vereinsmitglied": {
+              "de": "Bin ich ordentliches Mitglied des Vereins, für den ich tätig wurde?",
+              "en": "Am I a member of the association I worked for?"
+            },
+            "jahresverguetung_mitglied_cent": {
+              "de": "Welchen Betrag bekomme ich im Jahr für meinen Einsatz?",
+              "en": "What amount do I get per year for my work?"
+            },
+            "schaden_bei_satzungsgemaessen_vereinsaufgaben": {
+              "de": "Habe ich den Schaden bei einer mir übertragenen Vereinsaufgabe nach der Satzung verursacht?",
+              "en": "Did I cause the damage while carrying out a statutory association task assigned to me?"
+            },
+            "vorsatz_oder_grobe_fahrlaessigkeit_mitglied": {
+              "de": "Kann man mir Vorsatz oder grobe Fahrlässigkeit nachweisen?",
+              "en": "Can intent or gross negligence be proven against me?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verein",
+          "role_de": "Verein (vertreten durch den Vorstand)",
+          "role_en": "Association (represented by the board)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "vereinsmitglied": {
+              "de": "Ist die schädigende Person in unserem Mitgliederverzeichnis geführt?",
+              "en": "Is the person causing the damage listed in our membership register?"
+            },
+            "jahresverguetung_mitglied_cent": {
+              "de": "Welche Jahresvergütung haben wir dem Mitglied gezahlt?",
+              "en": "What annual remuneration did we pay the member?"
+            },
+            "schaden_bei_satzungsgemaessen_vereinsaufgaben": {
+              "de": "Hatten wir dem Mitglied die schadensträchtige Aufgabe satzungsgemäß übertragen?",
+              "en": "Had we assigned the damaging task to the member in accordance with the articles?"
+            },
+            "vorsatz_oder_grobe_fahrlaessigkeit_mitglied": {
+              "de": "Können wir als Verein Vorsatz oder grobe Fahrlässigkeit beweisen?",
+              "en": "Can we as the association prove intent or gross negligence?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 2 Satz 2 ('gilt nicht' bei Vorsatz/grober Fahrlässigkeit) und Abs. 1 ('nur bei') sind durch not(vorsatz_oder_grobe_fahrlaessigkeit_mitglied) modelliert."
     },
     {
       "norm_id": "s33",
@@ -1055,49 +1190,217 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Satzungsänderung ist wirksam beschlossen: Dreiviertelmehrheit der abgegebenen Stimmen, bei Zweckänderung Zustimmung aller Mitglieder (nicht erschienene in Textform), bei verliehener Rechtsfähigkeit zusätzlich behördliche Genehmigung.",
+        "consequence_en": "The amendment of the articles is validly resolved: three-quarters majority of votes cast, for a change of purpose consent of all members (absent members in text form), and where legal capacity rests on a grant also approval by the competent authority."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "beschluss_satzungsaenderung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Beschluss mit Änderung der Satzung",
+          "label_en": "Resolution containing an amendment of the articles",
+          "xml_anchor": "Beschluss, der eine Änderung der Satzung enthält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_stimmen_satzungsaenderung",
+          "kind": "COUNT",
+          "label_de": "Zahl der Ja-Stimmen zur Satzungsänderung",
+          "label_en": "Number of yes votes for the amendment",
+          "xml_anchor": "Mehrheit von drei Vierteln",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "abgegebene_stimmen_satzungsaenderung",
+          "kind": "COUNT",
+          "label_de": "Zahl der abgegebenen Stimmen zur Satzungsänderung",
+          "label_en": "Number of votes cast on the amendment",
+          "xml_anchor": "der abgegebenen Stimmen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "aenderung_des_zwecks",
+          "kind": "BOOL",
+          "label_de": "Beschluss ändert den Zweck des Vereins",
+          "label_en": "Resolution changes the association's purpose",
+          "xml_anchor": "Zur Änderung des Zweckes des Vereins",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_aller_mitglieder",
+          "kind": "BOOL",
+          "label_de": "Alle Mitglieder haben der Zweckänderung zugestimmt",
+          "label_en": "All members consented to the change of purpose",
+          "xml_anchor": "die Zustimmung aller Mitglieder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_nicht_erschienener_textform",
+          "kind": "BOOL",
+          "label_de": "Zustimmung der nicht erschienenen Mitglieder in Textform (oder alle Mitglieder erschienen)",
+          "label_en": "Consent of absent members given in text form (or all members present)",
+          "xml_anchor": "die Zustimmung der nicht erschienenen Mitglieder muss in Textform erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsfaehigkeit_durch_verleihung",
+          "kind": "BOOL",
+          "label_de": "Rechtsfähigkeit des Vereins beruht auf Verleihung",
+          "label_en": "Legal capacity of the association rests on a grant",
+          "xml_anchor": "Beruht die Rechtsfähigkeit des Vereins auf Verleihung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdliche_genehmigung",
+          "kind": "BOOL",
+          "label_de": "Genehmigung der zuständigen Behörde zur Satzungsänderung liegt vor",
+          "label_en": "Approval of the competent authority for the amendment exists",
+          "xml_anchor": "die Genehmigung der zuständigen Behörde",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "beschluss_satzungsaenderung"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "ja_stimmen_satzungsaenderung"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "abgegebene_stimmen_satzungsaenderung"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aenderung_des_zwecks"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "zustimmung_aller_mitglieder"
+                  },
+                  {
+                    "var": "zustimmung_nicht_erschienener_textform"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "rechtsfaehigkeit_durch_verleihung"
+                }
+              },
+              {
+                "var": "behoerdliche_genehmigung"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "vorstand_mehrheit",
+          "role_de": "Vorstand / Antragsmehrheit",
+          "role_en": "Board / proposing majority",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "beschluss_satzungsaenderung": {
+              "de": "Haben wir einen Beschluss zur Änderung der Satzung herbeigeführt?",
+              "en": "Did we bring about a resolution amending the articles?"
+            },
+            "ja_stimmen_satzungsaenderung": {
+              "de": "Wie viele Ja-Stimmen haben wir für unseren Antrag gezählt?",
+              "en": "How many yes votes did we count for our motion?"
+            },
+            "abgegebene_stimmen_satzungsaenderung": {
+              "de": "Wie viele gültige Stimmen wurden laut unserem Protokoll abgegeben?",
+              "en": "How many valid votes were cast according to our minutes?"
+            },
+            "aenderung_des_zwecks": {
+              "de": "Betrifft unsere Änderung nur Organisationsfragen und nicht den Vereinszweck?",
+              "en": "Does our amendment concern only organisational matters and not the purpose?"
+            },
+            "zustimmung_aller_mitglieder": {
+              "de": "Haben wir von jedem Mitglied eine Zustimmung eingeholt?",
+              "en": "Did we obtain consent from every member?"
+            },
+            "zustimmung_nicht_erschienener_textform": {
+              "de": "Liegen uns die Zustimmungen abwesender Mitglieder in Textform vor?",
+              "en": "Do we hold the absent members' consents in text form?"
+            },
+            "rechtsfaehigkeit_durch_verleihung": {
+              "de": "Wurde unserem Verein die Rechtsfähigkeit staatlich verliehen?",
+              "en": "Was legal capacity conferred on our association by the state?"
+            },
+            "behoerdliche_genehmigung": {
+              "de": "Haben wir die Genehmigung der Behörde erhalten?",
+              "en": "Have we obtained the authority's approval?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "ueberstimmtes_mitglied",
+          "role_de": "Überstimmtes Mitglied (Minderheit)",
+          "role_en": "Outvoted member (minority)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "beschluss_satzungsaenderung": {
+              "de": "Wurde tatsächlich über eine Satzungsänderung abgestimmt?",
+              "en": "Was there actually a vote on amending the articles?"
+            },
+            "ja_stimmen_satzungsaenderung": {
+              "de": "Wie viele Stimmen entfielen nach meiner Nachzählung auf Ja?",
+              "en": "How many votes were yes according to my recount?"
+            },
+            "abgegebene_stimmen_satzungsaenderung": {
+              "de": "Wurden Enthaltungen oder ungültige Stimmen fälschlich mitgezählt oder weggelassen?",
+              "en": "Were abstentions or invalid votes wrongly counted or left out?"
+            },
+            "aenderung_des_zwecks": {
+              "de": "Verändert der Beschluss den Zweck, für den ich beigetreten bin?",
+              "en": "Does the resolution change the purpose for which I joined?"
+            },
+            "zustimmung_aller_mitglieder": {
+              "de": "Habe ich oder ein anderes Mitglied die Zustimmung verweigert?",
+              "en": "Did I or another member refuse consent?"
+            },
+            "zustimmung_nicht_erschienener_textform": {
+              "de": "Haben fehlende Mitglieder nur mündlich oder gar nicht zugestimmt?",
+              "en": "Did absent members consent only orally or not at all?"
+            },
+            "rechtsfaehigkeit_durch_verleihung": {
+              "de": "Beruht die Rechtsfähigkeit auf behördlicher Verleihung statt auf Eintragung?",
+              "en": "Does legal capacity rest on an official grant rather than registration?"
+            },
+            "behoerdliche_genehmigung": {
+              "de": "Fehlt die Genehmigung der zuständigen Behörde?",
+              "en": "Is the competent authority's approval missing?"
             }
           }
         }
@@ -1111,55 +1414,204 @@
       "byte_start": 66308,
       "byte_end": 67010,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Mitgliederversammlung ist auf das Verlangen der Minderheit zu berufen.",
+        "consequence_en": "The general meeting must be convened at the minority's request.",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "consequence_only",
+            "note": "Abs. 2 regelt nur die Durchsetzung (gerichtliche Ermächtigung nach Ermessen, Zuständigkeit, Bezugnahme bei der Berufung), wenn dem nach Abs. 1 begründeten Verlangen nicht entsprochen wird."
+          }
+        ]
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "berufungsverlangen_gestellt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Mitglieder verlangen die Berufung der Mitgliederversammlung",
+          "label_en": "Members demand that the general meeting be convened",
+          "xml_anchor": "die Berufung schriftlich unter Angabe des Zweckes und der Gründe verlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_bestimmt_minderheitenquorum",
+          "kind": "BOOL",
+          "label_de": "Satzung bestimmt den für das Verlangen maßgeblichen Teil der Mitglieder",
+          "label_en": "Articles determine the portion of members required for the demand",
+          "xml_anchor": "der durch die Satzung bestimmte Teil",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungsquorum_erreicht",
+          "kind": "BOOL",
+          "label_de": "Der satzungsmäßig bestimmte Teil der Mitglieder unterstützt das Verlangen",
+          "label_en": "The portion of members fixed by the articles supports the demand",
+          "xml_anchor": "durch die Satzung bestimmte Teil oder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verlangende_mitglieder",
+          "kind": "COUNT",
+          "label_de": "Zahl der das Verlangen stellenden Mitglieder",
+          "label_en": "Number of members making the demand",
+          "xml_anchor": "der zehnte Teil der Mitglieder",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "mitglieder_gesamt",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der Vereinsmitglieder",
+          "label_en": "Total number of members",
+          "xml_anchor": "Teil der Mitglieder",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "verlangen_schriftlich",
+          "kind": "BOOL",
+          "label_de": "Verlangen wurde schriftlich gestellt",
+          "label_en": "Demand was made in writing",
+          "xml_anchor": "schriftlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angabe_zweck_und_gruende",
+          "kind": "BOOL",
+          "label_de": "Verlangen gibt Zweck und Gründe an",
+          "label_en": "Demand states purpose and reasons",
+          "xml_anchor": "unter Angabe des Zweckes und der Gründe",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "berufungsverlangen_gestellt"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "satzung_bestimmt_minderheitenquorum"
+                  },
+                  {
+                    "var": "satzungsquorum_erreicht"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "satzung_bestimmt_minderheitenquorum"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "mul": [
+                          {
+                            "var": "verlangende_mitglieder"
+                          },
+                          {
+                            "int": 10
+                          }
+                        ]
+                      },
+                      {
+                        "var": "mitglieder_gesamt"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "verlangen_schriftlich"
+          },
+          {
+            "var": "angabe_zweck_und_gruende"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "minderheit",
+          "role_de": "Verlangende Mitgliederminderheit",
+          "role_en": "Requesting minority of members",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "berufungsverlangen_gestellt": {
+              "de": "Haben wir die Einberufung einer Mitgliederversammlung gefordert?",
+              "en": "Did we demand that a general meeting be convened?"
+            },
+            "satzung_bestimmt_minderheitenquorum": {
+              "de": "Enthält unsere Satzung eine eigene Quote für ein Minderheitsverlangen?",
+              "en": "Do our articles contain their own quota for a minority demand?"
+            },
+            "satzungsquorum_erreicht": {
+              "de": "Bringen wir die in der Satzung verlangte Unterstützerzahl zusammen?",
+              "en": "Do we gather the number of supporters required by the articles?"
+            },
+            "verlangende_mitglieder": {
+              "de": "Wie viele Mitglieder haben unser Verlangen unterschrieben?",
+              "en": "How many members signed our demand?"
+            },
+            "mitglieder_gesamt": {
+              "de": "Wie viele Mitglieder hat der Verein nach unserer Kenntnis insgesamt?",
+              "en": "To our knowledge, how many members does the association have in total?"
+            },
+            "verlangen_schriftlich": {
+              "de": "Haben wir das Verlangen schriftlich eingereicht?",
+              "en": "Did we submit the demand in writing?"
+            },
+            "angabe_zweck_und_gruende": {
+              "de": "Haben wir Zweck und Gründe der Versammlung benannt?",
+              "en": "Did we state the purpose and reasons for the meeting?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "vorstand",
+          "role_de": "Vorstand (Einberufungsorgan)",
+          "role_en": "Board (convening organ)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "berufungsverlangen_gestellt": {
+              "de": "Ist bei uns ein Antrag auf Einberufung eingegangen?",
+              "en": "Have we received a request to convene a meeting?"
+            },
+            "satzung_bestimmt_minderheitenquorum": {
+              "de": "Regelt die Satzung, welcher Mitgliederanteil eine Einberufung erzwingen kann?",
+              "en": "Do the articles regulate what share of members can force a meeting?"
+            },
+            "satzungsquorum_erreicht": {
+              "de": "Bleibt die Zahl der Unterstützer unter der satzungsmäßigen Quote?",
+              "en": "Does the number of supporters fall short of the quota in the articles?"
+            },
+            "verlangende_mitglieder": {
+              "de": "Wie viele der Unterzeichner sind tatsächlich Mitglieder?",
+              "en": "How many of the signatories are actually members?"
+            },
+            "mitglieder_gesamt": {
+              "de": "Welche Mitgliederzahl weist unser Mitgliederverzeichnis aus?",
+              "en": "What membership figure does our register show?"
+            },
+            "verlangen_schriftlich": {
+              "de": "Liegt uns das Verlangen in Schriftform vor oder wurde es nur mündlich geäußert?",
+              "en": "Do we have the demand in writing or was it only made orally?"
+            },
+            "angabe_zweck_und_gruende": {
+              "de": "Fehlen im Verlangen Angaben zu Zweck oder Gründen?",
+              "en": "Does the demand lack details of purpose or reasons?"
             }
           }
         }
@@ -1179,49 +1631,150 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Das Mitglied ist zum Austritt aus dem Verein berechtigt; eine satzungsmäßige Beschränkung auf den Schluss des Geschäftsjahrs und eine Kündigungsfrist von höchstens zwei Jahren sind einzuhalten.",
+        "consequence_en": "The member is entitled to leave the association; a restriction in the articles to the end of the financial year and a notice period of at most two years must be observed."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "austritt_erklaert",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Mitglied erklärt den Austritt aus dem Verein",
+          "label_en": "Member declares withdrawal from the association",
+          "xml_anchor": "zum Austritt aus dem Verein",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_nur_schluss_geschaeftsjahr",
+          "kind": "BOOL",
+          "label_de": "Satzung lässt den Austritt nur am Schluss eines Geschäftsjahrs zu",
+          "label_en": "Articles permit withdrawal only at the end of a financial year",
+          "xml_anchor": "dass der Austritt nur am Schluss eines Geschäftsjahrs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "austritt_zum_schluss_geschaeftsjahr",
+          "kind": "BOOL",
+          "label_de": "Austritt wird zum Schluss eines Geschäftsjahrs wirksam begehrt",
+          "label_en": "Withdrawal is sought with effect at the end of a financial year",
+          "xml_anchor": "am Schluss eines Geschäftsjahrs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungsmaessige_kuendigungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Satzungsmäßige Kündigungsfrist in Monaten (0 = keine; höchstens zwei Jahre = 24 Monate zulässig)",
+          "label_en": "Notice period under the articles in months (0 = none; at most two years = 24 months permissible)",
+          "xml_anchor": "die Kündigungsfrist kann höchstens zwei Jahre betragen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "monate_seit_austrittserklaerung",
+          "kind": "MONTHS",
+          "label_de": "Monate zwischen Austrittserklärung und begehrtem Austrittszeitpunkt",
+          "label_en": "Months between the declaration and the requested withdrawal date",
+          "xml_anchor": "nach dem Ablauf einer Kündigungsfrist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "austritt_erklaert"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "not": {
+                  "var": "satzung_nur_schluss_geschaeftsjahr"
+                }
+              },
+              {
+                "var": "austritt_zum_schluss_geschaeftsjahr"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "ge": [
+                  {
+                    "var": "monate_seit_austrittserklaerung"
+                  },
+                  {
+                    "var": "satzungsmaessige_kuendigungsfrist_monate"
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "monate_seit_austrittserklaerung"
+                  },
+                  {
+                    "int": 24
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "austretendes_mitglied",
+          "role_de": "Austretendes Mitglied",
+          "role_en": "Withdrawing member",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "austritt_erklaert": {
+              "de": "Habe ich dem Verein meinen Austritt erklärt?",
+              "en": "Have I declared my withdrawal to the association?"
+            },
+            "satzung_nur_schluss_geschaeftsjahr": {
+              "de": "Bindet mich die Satzung an das Ende des Geschäftsjahrs als Austrittstermin?",
+              "en": "Do the articles bind me to the end of the financial year as exit date?"
+            },
+            "austritt_zum_schluss_geschaeftsjahr": {
+              "de": "Habe ich zum Ende des Geschäftsjahrs gekündigt?",
+              "en": "Did I give notice for the end of the financial year?"
+            },
+            "satzungsmaessige_kuendigungsfrist_monate": {
+              "de": "Welche Kündigungsfrist schreibt mir die Satzung vor?",
+              "en": "What notice period do the articles impose on me?"
+            },
+            "monate_seit_austrittserklaerung": {
+              "de": "Wie viele Monate liegen zwischen meiner Erklärung und dem gewünschten Austritt?",
+              "en": "How many months lie between my declaration and the desired exit?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verein",
+          "role_de": "Verein (Vorstand)",
+          "role_en": "Association (board)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "austritt_erklaert": {
+              "de": "Ist uns eine Austrittserklärung des Mitglieds zugegangen?",
+              "en": "Have we received a withdrawal declaration from the member?"
+            },
+            "satzung_nur_schluss_geschaeftsjahr": {
+              "de": "Haben wir in der Satzung den Austritt auf das Geschäftsjahresende beschränkt?",
+              "en": "Have we restricted withdrawal to the financial year end in our articles?"
+            },
+            "austritt_zum_schluss_geschaeftsjahr": {
+              "de": "Fällt der begehrte Austrittstermin auf unser Geschäftsjahresende?",
+              "en": "Does the requested exit date fall on our financial year end?"
+            },
+            "satzungsmaessige_kuendigungsfrist_monate": {
+              "de": "Wie lang ist die in unserer Satzung festgelegte Kündigungsfrist?",
+              "en": "How long is the notice period laid down in our articles?"
+            },
+            "monate_seit_austrittserklaerung": {
+              "de": "Wie viele Monate nach Zugang der Erklärung soll der Austritt wirken?",
+              "en": "How many months after receipt of the declaration is the exit to take effect?"
             }
           }
         }
@@ -1238,49 +1791,157 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Verein ist durch Beschluss der Mitgliederversammlung aufgelöst (Dreiviertelmehrheit der abgegebenen Stimmen, soweit die Satzung nichts anderes bestimmt).",
+        "consequence_en": "The association is dissolved by resolution of the general meeting (three-quarters majority of votes cast unless the articles provide otherwise)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "aufloesungsbeschluss_mitgliederversammlung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Mitgliederversammlung beschließt über die Auflösung des Vereins",
+          "label_en": "General meeting resolves on dissolving the association",
+          "xml_anchor": "durch Beschluss der Mitgliederversammlung aufgelöst",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ja_stimmen_aufloesung",
+          "kind": "COUNT",
+          "label_de": "Zahl der Stimmen für die Auflösung",
+          "label_en": "Number of votes for dissolution",
+          "xml_anchor": "Zu dem Beschluss ist eine Mehrheit von drei Vierteln",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "abgegebene_stimmen_aufloesung",
+          "kind": "COUNT",
+          "label_de": "Zahl der abgegebenen Stimmen über die Auflösung",
+          "label_en": "Number of votes cast on dissolution",
+          "xml_anchor": "der abgegebenen Stimmen erforderlich",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "satzung_bestimmt_anderes",
+          "kind": "BOOL",
+          "label_de": "Satzung trifft eine abweichende Bestimmung zum Auflösungsbeschluss",
+          "label_en": "Articles make a different provision for the dissolution resolution",
+          "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungserfordernis_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Abweichendes Satzungserfordernis für den Auflösungsbeschluss ist erfüllt",
+          "label_en": "Deviating requirement of the articles for the dissolution resolution is met",
+          "xml_anchor": "die Satzung ein anderes bestimmt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "aufloesungsbeschluss_mitgliederversammlung"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "todo_trigger"
+            "all": [
+              {
+                "var": "satzung_bestimmt_anderes"
+              },
+              {
+                "var": "satzungserfordernis_erfuellt"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "satzung_bestimmt_anderes"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "mul": [
+                      {
+                        "var": "ja_stimmen_aufloesung"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "abgegebene_stimmen_aufloesung"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "aufloesungsbefuerworter",
+          "role_de": "Befürworter der Auflösung (Vorstand)",
+          "role_en": "Proponents of dissolution (board)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "aufloesungsbeschluss_mitgliederversammlung": {
+              "de": "Hat die Mitgliederversammlung über unseren Auflösungsantrag abgestimmt?",
+              "en": "Did the general meeting vote on our dissolution motion?"
+            },
+            "ja_stimmen_aufloesung": {
+              "de": "Wie viele Stimmen haben wir für die Auflösung gewonnen?",
+              "en": "How many votes did we win for dissolution?"
+            },
+            "abgegebene_stimmen_aufloesung": {
+              "de": "Wie viele Stimmen wurden insgesamt gültig abgegeben?",
+              "en": "How many valid votes were cast in total?"
+            },
+            "satzung_bestimmt_anderes": {
+              "de": "Sieht unsere Satzung für die Auflösung eine eigene Mehrheit vor?",
+              "en": "Do our articles provide their own majority for dissolution?"
+            },
+            "satzungserfordernis_erfuellt": {
+              "de": "Erfüllt unser Beschluss die satzungsmäßigen Anforderungen?",
+              "en": "Does our resolution meet the requirements of the articles?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "fortfuehrungswillige_mitglieder",
+          "role_de": "Mitglieder, die den Verein fortführen wollen",
+          "role_en": "Members wishing to continue the association",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "aufloesungsbeschluss_mitgliederversammlung": {
+              "de": "Wurde die Auflösung wirklich in einer Mitgliederversammlung beschlossen?",
+              "en": "Was dissolution really resolved in a general meeting?"
+            },
+            "ja_stimmen_aufloesung": {
+              "de": "Waren alle als Ja gezählten Stimmen tatsächlich Zustimmungen?",
+              "en": "Were all votes counted as yes actually in favour?"
+            },
+            "abgegebene_stimmen_aufloesung": {
+              "de": "Wurden unsere Gegenstimmen vollständig mitgezählt?",
+              "en": "Were our votes against counted in full?"
+            },
+            "satzung_bestimmt_anderes": {
+              "de": "Verlangt die Satzung für die Auflösung strengere oder abweichende Voraussetzungen?",
+              "en": "Do the articles require stricter or different conditions for dissolution?"
+            },
+            "satzungserfordernis_erfuellt": {
+              "de": "Verfehlt der Beschluss die von der Satzung gestellten Anforderungen?",
+              "en": "Does the resolution fall short of the requirements set by the articles?"
             }
           }
         }
@@ -1297,49 +1958,52 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Eintragung des Vereins in das Vereinsregister soll erfolgen (Mindestmitgliederzahl sieben erreicht).",
+        "consequence_en": "The association should be entered in the register (minimum membership of seven reached)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
-          "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
-          "epistemic": "tier1_fact"
+          "id": "mitgliederzahl_bei_eintragung",
+          "kind": "COUNT",
+          "label_de": "Zahl der Mitglieder des einzutragenden Vereins",
+          "label_en": "Number of members of the association to be registered",
+          "xml_anchor": "die Zahl der Mitglieder mindestens sieben beträgt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
-        "all": [
+        "ge": [
           {
-            "var": "todo_trigger"
+            "var": "mitgliederzahl_bei_eintragung"
+          },
+          {
+            "int": 7
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "gruendungsverein",
+          "role_de": "Vorverein / Gründungsmitglieder",
+          "role_en": "Association in formation / founders",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "mitgliederzahl_bei_eintragung": {
+              "de": "Wie viele Mitglieder haben wir zum Zeitpunkt der Anmeldung?",
+              "en": "How many members do we have at the time of filing?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "registergericht",
+          "role_de": "Registergericht",
+          "role_en": "Registry court",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "mitgliederzahl_bei_eintragung": {
+              "de": "Belegen die eingereichten Unterlagen mindestens sieben Mitglieder?",
+              "en": "Do the documents filed evidence at least seven members?"
             }
           }
         }
@@ -1359,50 +2023,151 @@
           2,
           3
         ],
-        "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Anmeldung des Vereins zur Eintragung ist vom Vorstand mit den beizufügenden Abschriften vorzunehmen; die Satzung soll von mindestens sieben Mitgliedern unterzeichnet sein und den Tag der Errichtung enthalten.",
+        "consequence_en": "The board must register the association for entry, attaching copies of the articles and of the board appointment documents; the articles should be signed by at least seven members and state the date of establishment.",
+        "verdict_polarity": "positive_consequence"
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "anmeldung_durch_vorstand",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Anmeldung des Vereins durch den Vorstand",
+          "label_en": "Registration of the association by the board",
+          "xml_anchor": "Der Vorstand hat den Verein zur Eintragung anzumelden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_abschrift_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Abschrift der Satzung beigefügt",
+          "label_en": "Copy of the articles attached",
+          "xml_anchor": "Abschriften der Satzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestellung_vorstand_abschrift_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Abschrift der Urkunden über die Bestellung des Vorstands beigefügt",
+          "label_en": "Copy of the board appointment documents attached",
+          "xml_anchor": "Urkunden über die Bestellung des Vorstands",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_unterzeichnender_mitglieder",
+          "kind": "COUNT",
+          "label_de": "Anzahl der Mitglieder, die die Satzung unterzeichnet haben",
+          "label_en": "Number of members who signed the articles",
+          "xml_anchor": "mindestens sieben Mitgliedern unterzeichnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "satzung_nennt_errichtungstag",
+          "kind": "BOOL",
+          "label_de": "Satzung enthält die Angabe des Tages der Errichtung",
+          "label_en": "Articles state the date of establishment",
+          "xml_anchor": "die Angabe des Tages der Errichtung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eintragung_angestrebt",
+          "kind": "BOOL",
+          "label_de": "Verein soll in das Vereinsregister eingetragen werden",
+          "label_en": "Association is to be entered in the register",
+          "xml_anchor": "zur Eintragung",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "eintragung_angestrebt"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "anmeldung_durch_vorstand"
+          },
+          {
+            "var": "satzung_abschrift_beigefuegt"
+          },
+          {
+            "var": "bestellung_vorstand_abschrift_beigefuegt"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzahl_unterzeichnender_mitglieder"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "var": "satzung_nennt_errichtungstag"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verein_vorstand",
+          "role_de": "Verein / Vorstand",
+          "role_en": "Association / board",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "anmeldung_durch_vorstand": {
+              "de": "Haben wir als Vorstand die Anmeldung selbst vorgenommen?",
+              "en": "Did we, as the board, make the registration ourselves?"
+            },
+            "satzung_abschrift_beigefuegt": {
+              "de": "Haben wir der Anmeldung eine Abschrift unserer Satzung beigefügt?",
+              "en": "Did we attach a copy of our articles to the registration?"
+            },
+            "bestellung_vorstand_abschrift_beigefuegt": {
+              "de": "Haben wir die Urkunden über unsere Bestellung als Vorstand in Abschrift beigefügt?",
+              "en": "Did we attach copies of the documents appointing us as board?"
+            },
+            "anzahl_unterzeichnender_mitglieder": {
+              "de": "Wie viele Mitglieder haben unsere Satzung unterschrieben?",
+              "en": "How many members signed our articles?"
+            },
+            "satzung_nennt_errichtungstag": {
+              "de": "Steht in unserer Satzung der Tag der Errichtung?",
+              "en": "Does our articles text state the date of establishment?"
+            },
+            "eintragung_angestrebt": {
+              "de": "Wollen wir den Verein in das Vereinsregister eintragen lassen?",
+              "en": "Do we want the association entered in the register?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "registergericht",
+          "role_de": "Registergericht (Amtsgericht)",
+          "role_en": "Registry court",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "anmeldung_durch_vorstand": {
+              "de": "Stammt die eingegangene Anmeldung vom Vorstand des Vereins?",
+              "en": "Does the registration received come from the association's board?"
+            },
+            "satzung_abschrift_beigefuegt": {
+              "de": "Liegt der Anmeldung eine Satzungsabschrift bei?",
+              "en": "Is a copy of the articles enclosed with the registration?"
+            },
+            "bestellung_vorstand_abschrift_beigefuegt": {
+              "de": "Liegen Bestellungsurkunden des Vorstands in Abschrift vor?",
+              "en": "Are copies of the board appointment documents on file?"
+            },
+            "anzahl_unterzeichnender_mitglieder": {
+              "de": "Zeigt die Satzung Unterschriften von mindestens sieben Mitgliedern?",
+              "en": "Does the articles document bear signatures of at least seven members?"
+            },
+            "satzung_nennt_errichtungstag": {
+              "de": "Ist in der vorgelegten Satzung ein Errichtungsdatum angegeben?",
+              "en": "Does the submitted articles document give a date of establishment?"
+            },
+            "eintragung_angestrebt": {
+              "de": "Ist die Eintragung ins Vereinsregister Gegenstand des Antrags?",
+              "en": "Is entry in the association register the subject of the application?"
             }
           }
         }
@@ -1418,50 +2183,126 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Das Amtsgericht entzieht dem Verein die Rechtsfähigkeit.",
+        "consequence_en": "The local court withdraws the association's legal capacity.",
+        "verdict_polarity": "positive_consequence"
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "mitgliederzahl",
+          "kind": "COUNT",
+          "label_de": "Zahl der Vereinsmitglieder",
+          "label_en": "Number of association members",
+          "xml_anchor": "Sinkt die Zahl der Vereinsmitglieder unter drei herab",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "antrag_vorstand",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Antrag des Vorstands",
+          "label_en": "Application by the board",
+          "xml_anchor": "auf Antrag des Vorstands",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_ohne_antrag",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Absinken ohne Antrag",
+          "label_en": "Months since drop without application",
+          "xml_anchor": "wenn der Antrag nicht binnen drei Monaten gestellt wird",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "anhoerung_vorstand",
+          "kind": "BOOL",
+          "label_de": "Anhörung des Vorstands",
+          "label_en": "Hearing of the board",
+          "xml_anchor": "nach Anhörung des Vorstands",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "lt": [
+          {
+            "var": "mitgliederzahl"
+          },
+          {
+            "int": 3
+          }
+        ]
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "todo_trigger"
+            "var": "antrag_vorstand"
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "monate_ohne_antrag"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "anhoerung_vorstand"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verein",
+          "role_de": "Verein (Vorstand)",
+          "role_en": "Association (board)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "mitgliederzahl": {
+              "de": "Wie viele Mitglieder hat unser Verein aktuell?",
+              "en": "How many members does our association currently have?"
+            },
+            "antrag_vorstand": {
+              "de": "Haben wir als Vorstand den Antrag gestellt?",
+              "en": "Did we, as the board, file the application?"
+            },
+            "monate_ohne_antrag": {
+              "de": "Wie viele Monate sind seit dem Absinken vergangen, ohne dass wir beantragt haben?",
+              "en": "How many months have passed since the drop without our applying?"
+            },
+            "anhoerung_vorstand": {
+              "de": "Wurde uns als Vorstand rechtliches Gehör gewährt?",
+              "en": "Were we, as the board, given a hearing?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "amtsgericht",
+          "role_de": "Amtsgericht",
+          "role_en": "Local court",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "mitgliederzahl": {
+              "de": "Wie viele Mitglieder weist der Verein nach unseren Erkenntnissen auf?",
+              "en": "How many members does the association have according to our findings?"
+            },
+            "antrag_vorstand": {
+              "de": "Liegt ein Antrag des Vorstands vor?",
+              "en": "Is there an application by the board?"
+            },
+            "monate_ohne_antrag": {
+              "de": "Wie viele Monate sind seit dem Absinken ohne Antrag verstrichen?",
+              "en": "How many months have elapsed since the drop without an application?"
+            },
+            "anhoerung_vorstand": {
+              "de": "Haben wir den Vorstand angehört?",
+              "en": "Did we hear the board?"
             }
           }
         }
@@ -1477,50 +2318,141 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Stiftung ist anzuerkennen (gebundene Pflicht der zuständigen Behörde); ohne Erfüllung der Voraussetzungen oder bei Gemeinwohlgefährdung besteht kein Anerkennungsanspruch.",
+        "consequence_en": "The foundation must be recognised (binding duty of the competent authority); absent the requirements or in case of endangerment of the common good there is no entitlement to recognition.",
+        "verdict_polarity": "positive_consequence"
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "geschaeft_genuegt_81_abs_1_bis_3",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Stiftungsgeschäft genügt den Anforderungen des § 81 Absatz 1 bis 3",
+          "label_en": "Foundation transaction meets the requirements of § 81 (1) to (3)",
+          "xml_anchor": "den Anforderungen des § 81 Absatz 1 bis 3 genügt",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfuellung_gesichert_erscheint",
+          "kind": "BOOL",
+          "label_de": "Dauernde und nachhaltige Erfüllung des Stiftungszwecks erscheint gesichert",
+          "label_en": "Lasting and sustainable fulfilment of the purpose appears secured",
+          "xml_anchor": "die dauernde und nachhaltige Erfüllung des Stiftungszwecks gesichert erscheint",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verbrauchsstiftung",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine Verbrauchsstiftung",
+          "label_en": "It is a consumption foundation",
+          "xml_anchor": "Bei einer Verbrauchsstiftung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungszeit_jahre",
+          "kind": "YEARS",
+          "label_de": "In der Satzung bestimmte Zeit in Jahren",
+          "label_en": "Period determined in the statute, in years",
+          "xml_anchor": "die in der Satzung für die Stiftung bestimmte Zeit mindestens zehn Jahre umfasst",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 200
+        },
+        {
+          "id": "gemeinwohl_gefaehrdet",
+          "kind": "BOOL",
+          "label_de": "Die Stiftung würde das Gemeinwohl gefährden",
+          "label_en": "The foundation would endanger the common good",
+          "xml_anchor": "die Stiftung würde das Gemeinwohl gefährden",
+          "epistemic": "tier2_penumbra"
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "geschaeft_genuegt_81_abs_1_bis_3"
+          },
+          {
+            "var": "erfuellung_gesichert_erscheint"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verbrauchsstiftung"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "satzungszeit_jahre"
+                  },
+                  {
+                    "int": 10
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "gemeinwohl_gefaehrdet"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "stifter",
+          "role_de": "Stifter / Antragsteller",
+          "role_en": "Founder / applicant",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "geschaeft_genuegt_81_abs_1_bis_3": {
+              "de": "Erfüllt mein Stiftungsgeschäft Satzung, Widmung und Form nach § 81?",
+              "en": "Does my transaction meet statute, dedication and form under § 81?"
+            },
+            "erfuellung_gesichert_erscheint": {
+              "de": "Ist die dauerhafte Zweckerfüllung nach meinem Konzept hinreichend abgesichert?",
+              "en": "Is lasting purpose fulfilment adequately secured under my concept?"
+            },
+            "verbrauchsstiftung": {
+              "de": "Habe ich eine Verbrauchsstiftung auf Zeit gewählt?",
+              "en": "Have I chosen a time-limited consumption foundation?"
+            },
+            "satzungszeit_jahre": {
+              "de": "Wie viele Jahre sieht meine Satzung für die Stiftung vor?",
+              "en": "How many years does my statute provide for the foundation?"
+            },
+            "gemeinwohl_gefaehrdet": {
+              "de": "Ist mein Stiftungsvorhaben für das Gemeinwohl unbedenklich?",
+              "en": "Is my foundation plan harmless to the common good?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "behoerde",
+          "role_de": "Stiftungsbehörde des Landes",
+          "role_en": "Foundation authority of the Land",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "geschaeft_genuegt_81_abs_1_bis_3": {
+              "de": "Halte ich die Anforderungen aus § 81 Absatz 1 bis 3 für erfüllt?",
+              "en": "Do I consider the requirements of § 81 (1) to (3) met?"
+            },
+            "erfuellung_gesichert_erscheint": {
+              "de": "Erscheint mir die dauernde und nachhaltige Zweckerfüllung gesichert?",
+              "en": "Does lasting and sustainable purpose fulfilment appear secured to me?"
+            },
+            "verbrauchsstiftung": {
+              "de": "Ist die Stiftung nach der Satzung eine Verbrauchsstiftung?",
+              "en": "Is the foundation a consumption foundation under the statute?"
+            },
+            "satzungszeit_jahre": {
+              "de": "Welche Laufzeit in Jahren weist die Satzung aus?",
+              "en": "What term in years does the statute state?"
+            },
+            "gemeinwohl_gefaehrdet": {
+              "de": "Sehe ich eine Gefährdung des Gemeinwohls durch die Stiftung?",
+              "en": "Do I see an endangerment of the common good by the foundation?"
             }
           }
         }
@@ -1537,49 +2469,159 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die übertragenden Stiftungen können durch Errichtung einer neuen Stiftung und Übertragung ihres jeweiligen Stiftungsvermögens als Ganzes auf diese zusammengelegt werden (Zusammenlegung zulässig).",
+        "consequence_en": "The transferring foundations may be merged by establishing a new foundation and transferring each one's entire assets to it (merger permissible)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "anzahl_uebertragende_stiftungen",
+          "kind": "COUNT",
+          "label_de": "Anzahl der übertragenden Stiftungen",
+          "label_en": "Number of transferring foundations",
+          "xml_anchor": "Mindestens zwei übertragende Stiftungen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 50
+        },
+        {
+          "id": "verhaeltnisse_wesentlich_veraendert",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Verhältnisse haben sich nach Errichtung wesentlich verändert",
+          "label_en": "Circumstances have changed materially since establishment",
+          "xml_anchor": "sich die Verhältnisse nach Errichtung der übertragenden Stiftungen wesentlich verändert haben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "satzungsaenderung_reicht_nicht",
+          "kind": "BOOL",
+          "label_de": "Satzungsänderung nach § 85 Abs. 2 bis 4 reicht zur Anpassung nicht aus",
+          "label_en": "Amendment of the statutes under § 85 (2) to (4) does not suffice for adaptation",
+          "xml_anchor": "eine Satzungsänderung nach § 85 Absatz 2 bis 4 nicht ausreicht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufloesungsvoraussetzungen_seit_errichtung",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen der Auflösung nach § 87 Abs. 1 S. 1 lagen schon seit Errichtung vor",
+          "label_en": "Requirements for dissolution under § 87 (1) sentence 1 existed since establishment",
+          "xml_anchor": "schon seit Errichtung der Stiftung die Voraussetzungen für eine Auflösung nach § 87 Absatz 1 Satz 1 vorlagen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zweckerfuellung_neue_stiftung_gesichert",
+          "kind": "BOOL",
+          "label_de": "Dauernde und nachhaltige Zweckerfüllung durch die neue Stiftung erscheint im Wesentlichen gleichartig gesichert",
+          "label_en": "Lasting and sustainable fulfilment of the purposes by the new foundation appears secured in essentially the same way",
+          "xml_anchor": "gesichert erscheint, dass die neue übernehmende Stiftung die Zwecke der übertragenden Stiftungen im Wesentlichen in gleicher Weise dauernd und nachhaltig erfüllen kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "rechte_leistungsberechtigter_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Rechte der satzungsmäßig Leistungsberechtigten werden gewahrt",
+          "label_en": "Rights of persons entitled to foundation benefits under the statutes are preserved",
+          "xml_anchor": "die Rechte von Personen gewahrt werden, für die in den Satzungen der übertragenden Stiftungen Ansprüche auf Stiftungsleistungen begründet sind",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "ge": [
+              {
+                "var": "anzahl_uebertragende_stiftungen"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "verhaeltnisse_wesentlich_veraendert"
+                  },
+                  {
+                    "var": "satzungsaenderung_reicht_nicht"
+                  }
+                ]
+              },
+              {
+                "var": "aufloesungsvoraussetzungen_seit_errichtung"
+              }
+            ]
+          },
+          {
+            "var": "zweckerfuellung_neue_stiftung_gesichert"
+          },
+          {
+            "var": "rechte_leistungsberechtigter_gewahrt"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "stiftungsorgane",
+          "role_de": "Organe der übertragenden Stiftungen",
+          "role_en": "Boards of the transferring foundations",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "anzahl_uebertragende_stiftungen": {
+              "de": "Wie viele unserer Stiftungen sollen in die neue Stiftung eingehen?",
+              "en": "How many of our foundations are to merge into the new one?"
+            },
+            "verhaeltnisse_wesentlich_veraendert": {
+              "de": "Haben sich die Rahmenbedingungen unserer Stiftungen seit ihrer Errichtung grundlegend gewandelt?",
+              "en": "Have our foundations' circumstances changed fundamentally since establishment?"
+            },
+            "satzungsaenderung_reicht_nicht": {
+              "de": "Können wir die Lage mit einer bloßen Satzungsänderung nicht bewältigen?",
+              "en": "Are we unable to handle the situation by a mere amendment of the statutes?"
+            },
+            "aufloesungsvoraussetzungen_seit_errichtung": {
+              "de": "War unsere Stiftung schon von Anfang an auflösungsreif?",
+              "en": "Was our foundation ripe for dissolution from the outset?"
+            },
+            "zweckerfuellung_neue_stiftung_gesichert": {
+              "de": "Kann die neue Stiftung unsere Zwecke auf Dauer gleichwertig verfolgen?",
+              "en": "Can the new foundation pursue our purposes equivalently and permanently?"
+            },
+            "rechte_leistungsberechtigter_gewahrt": {
+              "de": "Haben wir die Ansprüche unserer Destinatäre abgesichert?",
+              "en": "Have we secured the claims of our beneficiaries?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "destinataere_behoerde",
+          "role_de": "Leistungsberechtigte / Stiftungsaufsicht",
+          "role_en": "Beneficiaries / foundation supervisory authority",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "anzahl_uebertragende_stiftungen": {
+              "de": "Sind tatsächlich mindestens zwei Stiftungen an der Zusammenlegung beteiligt?",
+              "en": "Are at least two foundations actually involved in the merger?"
+            },
+            "verhaeltnisse_wesentlich_veraendert": {
+              "de": "Ist die behauptete Veränderung der Verhältnisse wirklich wesentlich oder nur vorübergehend?",
+              "en": "Is the alleged change of circumstances truly material or merely temporary?"
+            },
+            "satzungsaenderung_reicht_nicht": {
+              "de": "Wäre eine Satzungsänderung als milderes Mittel ausreichend gewesen?",
+              "en": "Would an amendment of the statutes have sufficed as a less drastic measure?"
+            },
+            "aufloesungsvoraussetzungen_seit_errichtung": {
+              "de": "Lagen die Auflösungsgründe nach § 87 Abs. 1 S. 1 schon bei Errichtung objektiv vor?",
+              "en": "Did the dissolution grounds of § 87 (1) s. 1 objectively exist at establishment?"
+            },
+            "zweckerfuellung_neue_stiftung_gesichert": {
+              "de": "Bestehen Zweifel, dass die neue Stiftung die bisherigen Zwecke nachhaltig erfüllt?",
+              "en": "Is there doubt that the new foundation will sustainably fulfil the previous purposes?"
+            },
+            "rechte_leistungsberechtigter_gewahrt": {
+              "de": "Werden meine satzungsmäßigen Leistungsansprüche durch die Zusammenlegung geschmälert?",
+              "en": "Are my statutory benefit claims diminished by the merger?"
             }
           }
         }
@@ -1600,49 +2642,205 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Zulegungs- bzw. Zusammenlegungsvertrag genügt den gesetzlichen Mindestinhalten (Abs. 1, 2) und der Zuleitungspflicht gegenüber Leistungsberechtigten (Abs. 3).",
+        "consequence_en": "The accession or merger agreement meets the statutory minimum content (subs. 1, 2) and the duty to forward it to entitled beneficiaries (subs. 3)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "zusammenlegungsvertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es handelt sich um einen Zusammenlegungsvertrag (nicht bloß Zulegungsvertrag)",
+          "label_en": "The agreement is a merger agreement (not merely an accession agreement)",
+          "xml_anchor": "Ein Zusammenlegungsvertrag muss mindestens die Angaben nach Absatz 1 enthalten",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angabe_name_sitz",
+          "kind": "BOOL",
+          "label_de": "Vertrag gibt Namen und Sitz der beteiligten Stiftungen an",
+          "label_en": "Agreement states name and seat of the participating foundations",
+          "xml_anchor": "die Angabe des jeweiligen Namens und des jeweiligen Sitzes der beteiligten Stiftungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarung_vermoegensuebertragung",
+          "kind": "BOOL",
+          "label_de": "Vertrag enthält die Vereinbarung der Übertragung des Stiftungsvermögens als Ganzes samt Grundstockvermögen",
+          "label_en": "Agreement contains the stipulation transferring the foundation assets as a whole incl. endowment capital",
+          "xml_anchor": "die Vereinbarung, dass das Stiftungsvermögen der übertragenden Stiftung als Ganzes auf die übernehmende Stiftung übertragen werden soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungsmaessige_leistungsansprueche",
+          "kind": "BOOL",
+          "label_de": "Satzung der übertragenden Stiftung begründet Ansprüche auf Stiftungsleistungen für Personen",
+          "label_en": "Statutes of the transferring foundation establish claims to foundation benefits for persons",
+          "xml_anchor": "Wenn durch die Satzung der übertragenden Stiftung für Personen Ansprüche auf Stiftungsleistungen begründet sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angaben_auswirkungen_massnahmen",
+          "kind": "BOOL",
+          "label_de": "Vertrag enthält Angaben zu Auswirkungen auf diese Ansprüche und zu Maßnahmen zur Wahrung der Rechte",
+          "label_en": "Agreement states effects on those claims and the measures to preserve the rights",
+          "xml_anchor": "Angaben zu den Auswirkungen der Zulegung auf diese Ansprüche und zu den Maßnahmen enthalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stiftungsgeschaeft_enthalten",
+          "kind": "BOOL",
+          "label_de": "Vertrag enthält das Stiftungsgeschäft zur Errichtung der neuen Stiftung",
+          "label_en": "Agreement contains the foundation transaction establishing the new foundation",
+          "xml_anchor": "das Stiftungsgeschäft zur Errichtung der neuen übernehmenden Stiftung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertrag_zugeleitet",
+          "kind": "BOOL",
+          "label_de": "Vertrag wurde den Leistungsberechtigten von der verpflichteten Stiftung zugeleitet",
+          "label_en": "Agreement was forwarded to the beneficiaries by the obliged foundation",
+          "xml_anchor": "von derjenigen Stiftung zuzuleiten, in deren Satzung die Ansprüche begründet sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "volle_monate_zuleitung_vor_antrag",
+          "kind": "MONTHS",
+          "label_de": "Vollendete Monate zwischen Zuleitung und Beantragung der Genehmigung nach § 86b Abs. 1 S. 2",
+          "label_en": "Completed months between forwarding and application for approval under § 86b (1) s. 2",
+          "xml_anchor": "spätestens einen Monat vor der Beantragung der Genehmigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
         }
       ],
-      "trigger": {
-        "var": "todo_trigger"
-      },
+      "trigger": null,
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "angabe_name_sitz"
+          },
+          {
+            "var": "vereinbarung_vermoegensuebertragung"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zusammenlegungsvertrag"
+                }
+              },
+              {
+                "var": "stiftungsgeschaeft_enthalten"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "satzungsmaessige_leistungsansprueche"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "angaben_auswirkungen_massnahmen"
+                  },
+                  {
+                    "var": "vertrag_zugeleitet"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "volle_monate_zuleitung_vor_antrag"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "beteiligte_stiftungen",
+          "role_de": "Beteiligte Stiftungen (Vertragsparteien)",
+          "role_en": "Participating foundations (contracting parties)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "zusammenlegungsvertrag": {
+              "de": "Gründen wir mit dem Vertrag eine neue übernehmende Stiftung?",
+              "en": "Are we establishing a new receiving foundation by the agreement?"
+            },
+            "angabe_name_sitz": {
+              "de": "Haben wir Namen und Sitz aller Beteiligten in den Vertrag aufgenommen?",
+              "en": "Did we include names and seats of all participants in the agreement?"
+            },
+            "vereinbarung_vermoegensuebertragung": {
+              "de": "Regelt unser Vertrag die Gesamtübertragung des Vermögens und des Grundstocks?",
+              "en": "Does our agreement provide for transfer of the entire assets and endowment?"
+            },
+            "satzungsmaessige_leistungsansprueche": {
+              "de": "Sieht unsere Satzung Leistungsansprüche bestimmter Personen vor?",
+              "en": "Do our statutes grant benefit claims to specific persons?"
+            },
+            "angaben_auswirkungen_massnahmen": {
+              "de": "Haben wir die Folgen für Destinatäre und Schutzmaßnahmen beschrieben?",
+              "en": "Did we describe the consequences for beneficiaries and protective measures?"
+            },
+            "stiftungsgeschaeft_enthalten": {
+              "de": "Ist das Stiftungsgeschäft der neuen Stiftung Bestandteil unseres Vertrags?",
+              "en": "Is the new foundation's foundation transaction part of our agreement?"
+            },
+            "vertrag_zugeleitet": {
+              "de": "Haben wir den Vertrag an unsere Destinatäre versandt?",
+              "en": "Did we send the agreement to our beneficiaries?"
+            },
+            "volle_monate_zuleitung_vor_antrag": {
+              "de": "Wie viele volle Monate vor dem Genehmigungsantrag haben wir zugeleitet?",
+              "en": "How many full months before the approval application did we forward it?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "leistungsberechtigte",
+          "role_de": "Leistungsberechtigte Destinatäre",
+          "role_en": "Entitled beneficiaries",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "zusammenlegungsvertrag": {
+              "de": "Soll meine Stiftung in einer neu zu gründenden Stiftung aufgehen?",
+              "en": "Is my foundation to be absorbed into a newly founded foundation?"
+            },
+            "angabe_name_sitz": {
+              "de": "Lässt sich aus dem Vertrag erkennen, welche Stiftungen mit welchem Sitz beteiligt sind?",
+              "en": "Can I tell from the agreement which foundations with which seats are involved?"
+            },
+            "vereinbarung_vermoegensuebertragung": {
+              "de": "Fehlt im Vertrag eine klare Abrede über den Übergang des Grundstockvermögens?",
+              "en": "Is a clear stipulation on transfer of endowment capital missing?"
+            },
+            "satzungsmaessige_leistungsansprueche": {
+              "de": "Stehen mir nach der Satzung Leistungen der übertragenden Stiftung zu?",
+              "en": "Am I entitled to benefits of the transferring foundation under its statutes?"
+            },
+            "angaben_auswirkungen_massnahmen": {
+              "de": "Erklärt mir der Vertrag, was mit meinem Leistungsanspruch geschieht?",
+              "en": "Does the agreement explain what happens to my benefit claim?"
+            },
+            "stiftungsgeschaeft_enthalten": {
+              "de": "Ist im Vertrag festgelegt, wie die neue Stiftung errichtet wird?",
+              "en": "Does the agreement lay down how the new foundation is established?"
+            },
+            "vertrag_zugeleitet": {
+              "de": "Habe ich den Vertrag überhaupt erhalten?",
+              "en": "Did I receive the agreement at all?"
+            },
+            "volle_monate_zuleitung_vor_antrag": {
+              "de": "Hatte ich mindestens einen Monat vor dem Antrag Gelegenheit zur Prüfung?",
+              "en": "Did I have at least one month before the application to review it?"
             }
           }
         }
@@ -1662,49 +2860,160 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die behördliche Zulegungs- oder Zusammenlegungsentscheidung entspricht inhaltlich § 86c Abs. 1 und 2 und die Behörde hat die Anhörungs- und Hinweispflicht gegenüber Leistungsberechtigten erfüllt.",
+        "consequence_en": "The authority's accession or merger decision matches § 86c (1) and (2) in content and the authority has met its duty to hear and inform entitled beneficiaries."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "behoerdliche_entscheidung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Zulegung oder Zusammenlegung erfolgt durch Entscheidung der nach Landesrecht zuständigen Behörde",
+          "label_en": "Accession or merger is effected by decision of the authority competent under Land law",
+          "xml_anchor": "Entscheidungen über die Zulegung oder Zusammenlegung von Stiftungen durch die nach Landesrecht zuständige Behörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inhalt_entspricht_86c",
+          "kind": "BOOL",
+          "label_de": "Inhalt der Entscheidung entspricht entsprechend § 86c Abs. 1 und 2",
+          "label_en": "Content of the decision corresponds mutatis mutandis to § 86c (1) and (2)",
+          "xml_anchor": "§ 86c Absatz 1 und 2 entsprechend anzuwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistungsberechtigte_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es gibt Personen nach § 86c Abs. 1 S. 2 (satzungsmäßige Leistungsberechtigte)",
+          "label_en": "There are persons under § 86c (1) s. 2 (beneficiaries entitled under the statutes)",
+          "xml_anchor": "Die Behörde hat Personen nach § 86c Absatz 1 Satz 2",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anhoerung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Behörde hat die Leistungsberechtigten angehört",
+          "label_en": "Authority heard the beneficiaries",
+          "xml_anchor": "anzuhören",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "volle_monate_anhoerung_vor_entscheidung",
+          "kind": "MONTHS",
+          "label_de": "Vollendete Monate zwischen Anhörung und Entscheidung",
+          "label_en": "Completed months between hearing and decision",
+          "xml_anchor": "mindestens einen Monat vor der Entscheidung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
+        },
+        {
+          "id": "hinweis_auf_folgen",
+          "kind": "BOOL",
+          "label_de": "Behörde hat auf mögliche Folgen für die Ansprüche gegen die übertragende Stiftung hingewiesen",
+          "label_en": "Authority pointed out possible consequences for claims against the transferring foundation",
+          "xml_anchor": "auf die möglichen Folgen der Zulegung oder Zusammenlegung für deren Ansprüche gegen eine übertragende Stiftung hinzuweisen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "behoerdliche_entscheidung"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "inhalt_entspricht_86c"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "leistungsberechtigte_vorhanden"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "anhoerung_erfolgt"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "volle_monate_anhoerung_vor_entscheidung"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "var": "hinweis_auf_folgen"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "stiftungsbehoerde",
+          "role_de": "Zuständige Stiftungsbehörde",
+          "role_en": "Competent foundation authority",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "behoerdliche_entscheidung": {
+              "de": "Lege ich die Stiftungen kraft hoheitlicher Entscheidung zu oder zusammen?",
+              "en": "Am I merging the foundations by sovereign decision?"
+            },
+            "inhalt_entspricht_86c": {
+              "de": "Enthält mein Bescheid die Angaben, die ein Vertrag nach § 86c haben müsste?",
+              "en": "Does my decision contain what an agreement under § 86c would need?"
+            },
+            "leistungsberechtigte_vorhanden": {
+              "de": "Sehen die Satzungen Leistungsansprüche bestimmter Personen vor?",
+              "en": "Do the statutes provide benefit claims for specific persons?"
+            },
+            "anhoerung_erfolgt": {
+              "de": "Habe ich den Destinatären Gelegenheit zur Äußerung gegeben?",
+              "en": "Did I give the beneficiaries an opportunity to comment?"
+            },
+            "volle_monate_anhoerung_vor_entscheidung": {
+              "de": "Wie viele volle Monate lagen zwischen Anhörung und meinem Bescheid?",
+              "en": "How many full months lay between hearing and my decision?"
+            },
+            "hinweis_auf_folgen": {
+              "de": "Habe ich auf die Folgen für deren Ansprüche aufmerksam gemacht?",
+              "en": "Did I draw attention to the consequences for their claims?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "destinataer",
+          "role_de": "Leistungsberechtigter Destinatär",
+          "role_en": "Entitled beneficiary",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "behoerdliche_entscheidung": {
+              "de": "Wurde die Zusammenführung von der Behörde und nicht durch Vertrag angeordnet?",
+              "en": "Was the merger ordered by the authority rather than by agreement?"
+            },
+            "inhalt_entspricht_86c": {
+              "de": "Fehlen im Bescheid Pflichtangaben wie Name, Sitz oder Vermögensübergang?",
+              "en": "Does the decision lack mandatory items like name, seat or asset transfer?"
+            },
+            "leistungsberechtigte_vorhanden": {
+              "de": "Bin ich nach der Satzung zu Stiftungsleistungen berechtigt?",
+              "en": "Am I entitled to foundation benefits under the statutes?"
+            },
+            "anhoerung_erfolgt": {
+              "de": "Wurde ich vor der Entscheidung überhaupt gehört?",
+              "en": "Was I heard at all before the decision?"
+            },
+            "volle_monate_anhoerung_vor_entscheidung": {
+              "de": "Blieb mir nach der Anhörung mindestens ein Monat bis zur Entscheidung?",
+              "en": "Did I have at least one month after the hearing until the decision?"
+            },
+            "hinweis_auf_folgen": {
+              "de": "Wurde mir erklärt, was die Maßnahme für meine Ansprüche bedeutet?",
+              "en": "Was it explained to me what the measure means for my claims?"
             }
           }
         }
@@ -1721,49 +3030,112 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die übernehmende Stiftung hat ihre Pflicht zur fristgerechten Bekanntmachung der Zulegung oder Zusammenlegung im Bundesanzeiger mit Gläubigerhinweis erfüllt; die Bekanntmachung gilt mit Ablauf des zweiten Tages nach der Veröffentlichung als bewirkt (Satz 3, Fiktion).",
+        "consequence_en": "The receiving foundation has met its duty to publish the accession or merger in the Federal Gazette in time with a notice to creditors; publication is deemed effected at the end of the second day after it appears (sentence 3, legal fiction)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "wirkungen_eingetreten",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Wirkungen der Zulegung oder Zusammenlegung nach § 86f Abs. 1 oder 2 sind eingetreten",
+          "label_en": "Effects of the accession or merger under § 86f (1) or (2) have occurred",
+          "xml_anchor": "die Wirkungen der Zulegung oder Zusammenlegung nach § 86f Absatz 1 oder Absatz 2 eingetreten sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veroeffentlichung_bundesanzeiger",
+          "kind": "BOOL",
+          "label_de": "Bekanntmachung durch Veröffentlichung im Bundesanzeiger",
+          "label_en": "Announcement by publication in the Federal Gazette",
+          "xml_anchor": "durch Veröffentlichung im Bundesanzeiger bekannt zu machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angefangene_monate_bis_veroeffentlichung",
+          "kind": "MONTHS",
+          "label_de": "Angefangene Monate vom Wirkungseintritt bis zur Veröffentlichung (1 = innerhalb des ersten Monats)",
+          "label_en": "Started months from the effective date to publication (1 = within the first month)",
+          "xml_anchor": "innerhalb eines Monats nach dem Zeitpunkt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
+        },
+        {
+          "id": "hinweis_glaeubigerrecht",
+          "kind": "BOOL",
+          "label_de": "Bekanntmachung weist die Gläubiger auf ihr Recht nach § 86h hin",
+          "label_en": "Announcement informs creditors of their right under § 86h",
+          "xml_anchor": "auf ihr Recht nach § 86h hinzuweisen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "wirkungen_eingetreten"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "veroeffentlichung_bundesanzeiger"
+          },
+          {
+            "le": [
+              {
+                "var": "angefangene_monate_bis_veroeffentlichung"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "hinweis_glaeubigerrecht"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "uebernehmende_stiftung",
+          "role_de": "Übernehmende Stiftung",
+          "role_en": "Receiving foundation",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "wirkungen_eingetreten": {
+              "de": "Ist die Zulegung oder Zusammenlegung für uns bereits wirksam geworden?",
+              "en": "Has the accession or merger already taken effect for us?"
+            },
+            "veroeffentlichung_bundesanzeiger": {
+              "de": "Haben wir die Maßnahme im Bundesanzeiger veröffentlicht?",
+              "en": "Did we publish the measure in the Federal Gazette?"
+            },
+            "angefangene_monate_bis_veroeffentlichung": {
+              "de": "In welchem Monat nach dem Wirkungseintritt haben wir veröffentlicht?",
+              "en": "In which month after the effective date did we publish?"
+            },
+            "hinweis_glaeubigerrecht": {
+              "de": "Enthält unsere Bekanntmachung den Hinweis auf das Sicherheitsrecht der Gläubiger?",
+              "en": "Does our announcement mention the creditors' right to security?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger einer beteiligten Stiftung",
+          "role_en": "Creditor of a participating foundation",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "wirkungen_eingetreten": {
+              "de": "Ist der Vermögensübergang auf die übernehmende Stiftung schon vollzogen?",
+              "en": "Has the transfer of assets to the receiving foundation already been completed?"
+            },
+            "veroeffentlichung_bundesanzeiger": {
+              "de": "Kann ich die Bekanntmachung im Bundesanzeiger auffinden?",
+              "en": "Can I find the announcement in the Federal Gazette?"
+            },
+            "angefangene_monate_bis_veroeffentlichung": {
+              "de": "Erschien die Bekanntmachung erst nach Ablauf der Monatsfrist?",
+              "en": "Did the announcement appear only after the one-month period?"
+            },
+            "hinweis_glaeubigerrecht": {
+              "de": "Wurde ich in der Bekanntmachung auf meinen Anspruch auf Sicherheitsleistung hingewiesen?",
+              "en": "Was I informed in the announcement of my claim to security?"
             }
           }
         }
@@ -1780,49 +3152,150 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die übernehmende Stiftung hat dem Gläubiger für den angemeldeten Anspruch Sicherheit zu leisten.",
+        "consequence_en": "The receiving foundation must provide security to the creditor for the registered claim."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "glaeubiger_beteiligte_stiftung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Gläubiger einer an der Zulegung oder Zusammenlegung beteiligten Stiftung (§ 86g Satz 2)",
+          "label_en": "Creditor of a foundation involved in the accession or merger (§ 86g sentence 2)",
+          "xml_anchor": "einem Gläubiger nach § 86g Satz 2",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_vor_wirkungseintritt",
+          "kind": "BOOL",
+          "label_de": "Anspruch ist vor dem Wirksamwerden der Zulegung oder Zusammenlegung entstanden",
+          "label_en": "Claim arose before the accession or merger took effect",
+          "xml_anchor": "für einen Anspruch, der vor dem Zeitpunkt entstanden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erfuellung_noch_nicht_verlangbar",
+          "kind": "BOOL",
+          "label_de": "Erfüllung des Anspruchs kann noch nicht verlangt werden",
+          "label_en": "Performance of the claim cannot yet be demanded",
+          "xml_anchor": "dessen Erfüllung noch nicht verlangt werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftliche_anmeldung_grund_hoehe",
+          "kind": "BOOL",
+          "label_de": "Gläubiger meldet den Anspruch nach Grund und Höhe schriftlich bei der Stiftung an",
+          "label_en": "Creditor registers the claim in writing with the foundation stating basis and amount",
+          "xml_anchor": "bei der Stiftung schriftlich anmeldet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angefangene_monate_seit_bekanntmachung",
+          "kind": "MONTHS",
+          "label_de": "Angefangene Monate seit dem Tag der Bekanntmachung bis zur Anmeldung",
+          "label_en": "Started months from the day of announcement until registration",
+          "xml_anchor": "binnen sechs Monaten nach dem Tag, an dem die Zulegung oder Zusammenlegung bekanntgemacht wurde",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 36
+        },
+        {
+          "id": "gefaehrdung_glaubhaft_gemacht",
+          "kind": "BOOL",
+          "label_de": "Gläubiger macht mit der Anmeldung glaubhaft, dass die Erfüllung infolge der Zulegung oder Zusammenlegung gefährdet ist",
+          "label_en": "Creditor shows with the registration that performance is endangered by the accession or merger",
+          "xml_anchor": "glaubhaft macht, dass die Erfüllung des Anspruchs aufgrund der Zulegung oder Zusammenlegung gefährdet ist",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "glaeubiger_beteiligte_stiftung"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "anspruch_vor_wirkungseintritt"
+          },
+          {
+            "var": "erfuellung_noch_nicht_verlangbar"
+          },
+          {
+            "var": "schriftliche_anmeldung_grund_hoehe"
+          },
+          {
+            "le": [
+              {
+                "var": "angefangene_monate_seit_bekanntmachung"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "gefaehrdung_glaubhaft_gemacht"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "glaeubiger",
+          "role_de": "Gläubiger",
+          "role_en": "Creditor",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "glaeubiger_beteiligte_stiftung": {
+              "de": "Habe ich eine Forderung gegen eine der beteiligten Stiftungen?",
+              "en": "Do I hold a claim against one of the participating foundations?"
+            },
+            "anspruch_vor_wirkungseintritt": {
+              "de": "Ist meine Forderung schon vor dem Wirksamwerden der Maßnahme entstanden?",
+              "en": "Did my claim arise before the measure took effect?"
+            },
+            "erfuellung_noch_nicht_verlangbar": {
+              "de": "Ist meine Forderung noch nicht fällig?",
+              "en": "Is my claim not yet due?"
+            },
+            "schriftliche_anmeldung_grund_hoehe": {
+              "de": "Habe ich Grund und Betrag meiner Forderung schriftlich angemeldet?",
+              "en": "Did I register the basis and amount of my claim in writing?"
+            },
+            "angefangene_monate_seit_bekanntmachung": {
+              "de": "Im wievielten Monat nach der Bekanntmachung habe ich angemeldet?",
+              "en": "In which month after the announcement did I register?"
+            },
+            "gefaehrdung_glaubhaft_gemacht": {
+              "de": "Habe ich dargelegt und belegt, warum meine Forderung nun gefährdet ist?",
+              "en": "Did I set out and substantiate why my claim is now at risk?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "uebernehmende_stiftung",
+          "role_de": "Übernehmende Stiftung",
+          "role_en": "Receiving foundation",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "glaeubiger_beteiligte_stiftung": {
+              "de": "Richtet sich die Forderung gegen eine an der Maßnahme beteiligte Stiftung?",
+              "en": "Is the claim directed against a foundation involved in the measure?"
+            },
+            "anspruch_vor_wirkungseintritt": {
+              "de": "Ist die Forderung erst nach dem Wirkungseintritt begründet worden?",
+              "en": "Was the claim created only after the effective date?"
+            },
+            "erfuellung_noch_nicht_verlangbar": {
+              "de": "Könnte der Gläubiger bereits jetzt Zahlung verlangen?",
+              "en": "Could the creditor already demand payment now?"
+            },
+            "schriftliche_anmeldung_grund_hoehe": {
+              "de": "Liegt uns eine schriftliche, bezifferte Anmeldung vor?",
+              "en": "Do we have a written, quantified registration?"
+            },
+            "angefangene_monate_seit_bekanntmachung": {
+              "de": "Ging die Anmeldung erst nach Ablauf von sechs Monaten bei uns ein?",
+              "en": "Did the registration reach us only after six months?"
+            },
+            "gefaehrdung_glaubhaft_gemacht": {
+              "de": "Ist die behauptete Gefährdung der Erfüllung hinreichend glaubhaft?",
+              "en": "Is the alleged risk to performance sufficiently credible?"
             }
           }
         }
@@ -1843,49 +3316,210 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Holds: Der schwebend wirksame Vertrag wird durch Genehmigung (des gesetzlichen Vertreters bzw. nach Abs. 3 des inzwischen unbeschränkt geschäftsfähig Gewordenen) wirksam. Negated: Der Vertrag bleibt schwebend bzw. wird endgültig nicht wirksam; nach Aufforderung gilt eine nicht binnen zwei Wochen erklärte Genehmigung als verweigert.",
+        "consequence_en": "Holds: the provisionally ineffective contract becomes effective by ratification (of the legal representative, or under subs. 3 of the person who has meanwhile attained full capacity). Negated: the contract remains pending or definitively not effective; after a request, ratification not declared within two weeks is deemed refused."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "minderjaehriger_schliesst_vertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Minderjähriger schließt einen Vertrag",
+          "label_en": "A minor concludes a contract",
+          "xml_anchor": "Schließt der Minderjährige einen Vertrag",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_erforderliche_einwilligung",
+          "kind": "BOOL",
+          "label_de": "Ohne die erforderliche Einwilligung des gesetzlichen Vertreters",
+          "label_en": "Without the required consent of the legal representative",
+          "xml_anchor": "ohne die erforderliche Einwilligung des gesetzlichen Vertreters",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "genehmigung_vertreter",
+          "kind": "BOOL",
+          "label_de": "Gesetzlicher Vertreter hat die Genehmigung erklärt",
+          "label_en": "Legal representative declared ratification",
+          "xml_anchor": "von der Genehmigung des Vertreters ab",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unbeschraenkt_geschaeftsfaehig_geworden",
+          "kind": "BOOL",
+          "label_de": "Minderjähriger ist inzwischen unbeschränkt geschäftsfähig geworden",
+          "label_en": "The minor has meanwhile attained full legal capacity",
+          "xml_anchor": "Ist der Minderjährige unbeschränkt geschäftsfähig geworden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigene_genehmigung",
+          "kind": "BOOL",
+          "label_de": "Der unbeschränkt geschäftsfähig Gewordene hat selbst genehmigt",
+          "label_en": "The person who attained full capacity ratified personally",
+          "xml_anchor": "so tritt seine Genehmigung an die Stelle der Genehmigung des Vertreters",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufforderung_anderer_teil",
+          "kind": "BOOL",
+          "label_de": "Der andere Teil hat den Vertreter zur Erklärung über die Genehmigung aufgefordert",
+          "label_en": "The other party requested the representative to declare on ratification",
+          "xml_anchor": "Fordert der andere Teil den Vertreter zur Erklärung über die Genehmigung auf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerung_gegenueber_auffordernden",
+          "kind": "BOOL",
+          "label_de": "Genehmigung wurde nach der Aufforderung dem anderen Teil gegenüber erklärt",
+          "label_en": "Ratification was declared to the other party after the request",
+          "xml_anchor": "so kann die Erklärung nur ihm gegenüber erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_empfang_aufforderung",
+          "kind": "DAYS",
+          "label_de": "Tage vom Empfang der Aufforderung bis zur Genehmigung",
+          "label_en": "Days from receipt of the request to ratification",
+          "xml_anchor": "bis zum Ablauf von zwei Wochen nach dem Empfang der Aufforderung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 365
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "all": [
+          {
+            "var": "minderjaehriger_schliesst_vertrag"
+          },
+          {
+            "var": "ohne_erforderliche_einwilligung"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "genehmigung_vertreter"
+              },
+              {
+                "all": [
+                  {
+                    "var": "unbeschraenkt_geschaeftsfaehig_geworden"
+                  },
+                  {
+                    "var": "eigene_genehmigung"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufforderung_anderer_teil"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "erklaerung_gegenueber_auffordernden"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_nach_empfang_aufforderung"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "minderjaehriger_vertreter",
+          "role_de": "Minderjähriger / gesetzlicher Vertreter",
+          "role_en": "Minor / legal representative",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "minderjaehriger_schliesst_vertrag": {
+              "de": "Hat unser Kind selbst einen Vertrag abgeschlossen?",
+              "en": "Did our child conclude a contract personally?"
+            },
+            "ohne_erforderliche_einwilligung": {
+              "de": "Hatten wir als Eltern dem Geschäft vorher nicht zugestimmt, obwohl es zustimmungsbedürftig war?",
+              "en": "Had we as parents not consented beforehand although consent was needed?"
+            },
+            "genehmigung_vertreter": {
+              "de": "Haben wir das Geschäft nachträglich gebilligt?",
+              "en": "Did we approve the transaction afterwards?"
+            },
+            "unbeschraenkt_geschaeftsfaehig_geworden": {
+              "de": "Ist unser Kind inzwischen volljährig und voll geschäftsfähig?",
+              "en": "Is our child now of age and fully capable?"
+            },
+            "eigene_genehmigung": {
+              "de": "Hat der inzwischen Volljährige den Vertrag selbst bestätigt?",
+              "en": "Has the now-adult person confirmed the contract personally?"
+            },
+            "aufforderung_anderer_teil": {
+              "de": "Hat uns der Vertragspartner zur Stellungnahme über die Genehmigung aufgefordert?",
+              "en": "Did the counterparty ask us to state our position on ratification?"
+            },
+            "erklaerung_gegenueber_auffordernden": {
+              "de": "Haben wir unsere Genehmigung direkt gegenüber dem Vertragspartner erklärt?",
+              "en": "Did we declare our ratification directly to the counterparty?"
+            },
+            "tage_nach_empfang_aufforderung": {
+              "de": "Wie viele Tage nach Erhalt der Aufforderung haben wir genehmigt?",
+              "en": "How many days after receiving the request did we ratify?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "vertragspartner",
+          "role_de": "Anderer Teil (Vertragspartner des Minderjährigen)",
+          "role_en": "Other party (minor's counterparty)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "minderjaehriger_schliesst_vertrag": {
+              "de": "War mein Vertragspartner bei Vertragsschluss minderjährig?",
+              "en": "Was my counterparty a minor at conclusion?"
+            },
+            "ohne_erforderliche_einwilligung": {
+              "de": "Fehlte eine vorherige Zustimmung der Eltern, die nötig gewesen wäre?",
+              "en": "Was a necessary prior parental consent missing?"
+            },
+            "genehmigung_vertreter": {
+              "de": "Liegt mir eine Genehmigung der Eltern vor?",
+              "en": "Do I have the parents' ratification?"
+            },
+            "unbeschraenkt_geschaeftsfaehig_geworden": {
+              "de": "Ist mein früher minderjähriger Vertragspartner jetzt voll geschäftsfähig?",
+              "en": "Has my formerly minor counterparty now attained full capacity?"
+            },
+            "eigene_genehmigung": {
+              "de": "Hat mein Vertragspartner nach Eintritt der Volljährigkeit selbst genehmigt?",
+              "en": "Did my counterparty ratify personally after coming of age?"
+            },
+            "aufforderung_anderer_teil": {
+              "de": "Habe ich die Eltern zur Erklärung über die Genehmigung aufgefordert?",
+              "en": "Did I request the parents to declare on ratification?"
+            },
+            "erklaerung_gegenueber_auffordernden": {
+              "de": "Wurde mir gegenüber und nicht nur dem Minderjährigen gegenüber genehmigt?",
+              "en": "Was ratification declared to me rather than only to the minor?"
+            },
+            "tage_nach_empfang_aufforderung": {
+              "de": "Kam die Genehmigung erst nach Ablauf der Zweiwochenfrist?",
+              "en": "Did ratification arrive only after the two-week period?"
             }
           }
         }
@@ -1905,49 +3539,139 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Holds: Die Anfechtung nach §§ 119, 120 ist rechtzeitig erfolgt. Negated: Die Anfechtung ist verspätet (nicht unverzüglich nach Kenntnis oder nach Ablauf von zehn Jahren seit Abgabe der Willenserklärung).",
+        "consequence_en": "Holds: avoidance under §§ 119, 120 was declared in time. Negated: avoidance is late (not without undue delay after knowledge, or after ten years since the declaration was made)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "anfechtung_119_120",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Anfechtung wegen Irrtums oder falscher Übermittlung (§§ 119, 120)",
+          "label_en": "Avoidance for mistake or incorrect transmission (§§ 119, 120)",
+          "xml_anchor": "in den Fällen der §§ 119, 120",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzueglich_nach_kenntnis",
+          "kind": "BOOL",
+          "label_de": "Anfechtung erfolgte ohne schuldhaftes Zögern (unverzüglich) nach Kenntnis vom Anfechtungsgrund",
+          "label_en": "Avoidance was declared without culpable delay (unverzüglich) after learning of the ground",
+          "xml_anchor": "ohne schuldhaftes Zögern (unverzüglich) erfolgen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anfechtungsgegner_abwesend",
+          "kind": "BOOL",
+          "label_de": "Anfechtung erfolgte einem Abwesenden gegenüber",
+          "label_en": "Avoidance was declared to an absent person",
+          "xml_anchor": "Die einem Abwesenden gegenüber erfolgte Anfechtung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzueglich_abgesendet",
+          "kind": "BOOL",
+          "label_de": "Anfechtungserklärung wurde unverzüglich abgesendet",
+          "label_en": "Declaration of avoidance was dispatched without undue delay",
+          "xml_anchor": "die Anfechtungserklärung unverzüglich abgesendet worden ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "jahre_seit_abgabe",
+          "kind": "YEARS",
+          "label_de": "Vollendete Jahre seit Abgabe der Willenserklärung bis zur Anfechtung",
+          "label_en": "Completed years since the declaration of intent was made until avoidance",
+          "xml_anchor": "seit der Abgabe der Willenserklärung zehn Jahre verstrichen sind",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 50
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "anfechtung_119_120"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "unverzueglich_nach_kenntnis"
+              },
+              {
+                "all": [
+                  {
+                    "var": "anfechtungsgegner_abwesend"
+                  },
+                  {
+                    "var": "unverzueglich_abgesendet"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "lt": [
+              {
+                "var": "jahre_seit_abgabe"
+              },
+              {
+                "int": 10
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "anfechtender",
+          "role_de": "Anfechtungsberechtigter",
+          "role_en": "Person entitled to avoid",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "anfechtung_119_120": {
+              "de": "Fechte ich wegen eines Irrtums oder einer Fehlübermittlung an?",
+              "en": "Am I avoiding for a mistake or a transmission error?"
+            },
+            "unverzueglich_nach_kenntnis": {
+              "de": "Habe ich nach Entdecken des Irrtums ohne vermeidbares Zuwarten angefochten?",
+              "en": "Did I avoid without avoidable waiting after discovering the mistake?"
+            },
+            "anfechtungsgegner_abwesend": {
+              "de": "War mein Gegenüber bei der Anfechtung nicht anwesend?",
+              "en": "Was the other side absent when I avoided?"
+            },
+            "unverzueglich_abgesendet": {
+              "de": "Habe ich die Anfechtungserklärung sofort auf den Weg gebracht?",
+              "en": "Did I dispatch the declaration of avoidance promptly?"
+            },
+            "jahre_seit_abgabe": {
+              "de": "Wie viele Jahre sind seit meiner Erklärung vergangen?",
+              "en": "How many years have passed since my declaration?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anfechtungsgegner",
+          "role_de": "Anfechtungsgegner",
+          "role_en": "Addressee of the avoidance",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "anfechtung_119_120": {
+              "de": "Stützt die Gegenseite die Anfechtung auf §§ 119 oder 120?",
+              "en": "Does the other side base avoidance on §§ 119 or 120?"
+            },
+            "unverzueglich_nach_kenntnis": {
+              "de": "Hat die Gegenseite nach Kenntnis zu lange gezögert?",
+              "en": "Did the other side hesitate too long after gaining knowledge?"
+            },
+            "anfechtungsgegner_abwesend": {
+              "de": "Wurde mir die Anfechtung in meiner Abwesenheit übermittelt?",
+              "en": "Was the avoidance transmitted to me in my absence?"
+            },
+            "unverzueglich_abgesendet": {
+              "de": "Wurde die Erklärung an mich verzögert abgeschickt?",
+              "en": "Was the declaration sent to me with delay?"
+            },
+            "jahre_seit_abgabe": {
+              "de": "Liegt die angefochtene Erklärung zehn Jahre oder länger zurück?",
+              "en": "Was the avoided declaration made ten or more years ago?"
             }
           }
         }
@@ -1968,49 +3692,216 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Holds: Die Anfechtung der nach § 123 anfechtbaren Willenserklärung ist fristgerecht (binnen Jahresfrist ab Entdeckung der Täuschung bzw. Ende der Zwangslage und vor Ablauf von zehn Jahren seit Abgabe). Negated: Die Anfechtung ist verfristet.",
+        "consequence_en": "Holds: avoidance of the declaration voidable under § 123 is timely (within one year from discovery of the deceit or end of the duress, and before ten years since the declaration). Negated: avoidance is out of time."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "nach_123_anfechtbar",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Willenserklärung ist nach § 123 anfechtbar",
+          "label_en": "Declaration is voidable under § 123",
+          "xml_anchor": "einer nach § 123 anfechtbaren Willenserklärung",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fall_drohung",
+          "kind": "BOOL",
+          "label_de": "Anfechtungsgrund ist Drohung (andernfalls Täuschung nach § 123)",
+          "label_en": "Ground of avoidance is duress (otherwise fraudulent deceit)",
+          "xml_anchor": "im Falle der Drohung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "taeuschung_entdeckt",
+          "kind": "BOOL",
+          "label_de": "Anfechtungsberechtigter hat die Täuschung entdeckt",
+          "label_en": "Entitled person discovered the deceit",
+          "xml_anchor": "der Anfechtungsberechtigte die Täuschung entdeckt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_entdeckung",
+          "kind": "YEARS",
+          "label_de": "Vollendete Jahre seit Entdeckung der Täuschung (ohne Hemmungszeiten nach §§ 206, 210, 211)",
+          "label_en": "Completed years since discovery of the deceit (excluding suspension under §§ 206, 210, 211)",
+          "xml_anchor": "binnen Jahresfrist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "zwangslage_beendet",
+          "kind": "BOOL",
+          "label_de": "Die Zwangslage hat aufgehört",
+          "label_en": "The situation of duress has ended",
+          "xml_anchor": "in welchem die Zwangslage aufhört",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_ende_zwangslage",
+          "kind": "YEARS",
+          "label_de": "Vollendete Jahre seit Ende der Zwangslage (ohne Hemmungszeiten nach §§ 206, 210, 211)",
+          "label_en": "Completed years since the end of duress (excluding suspension under §§ 206, 210, 211)",
+          "xml_anchor": "binnen Jahresfrist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "id": "jahre_seit_abgabe_erklaerung",
+          "kind": "YEARS",
+          "label_de": "Vollendete Jahre seit Abgabe der Willenserklärung",
+          "label_en": "Completed years since the declaration of intent was made",
+          "xml_anchor": "wenn seit der Abgabe der Willenserklärung zehn Jahre verstrichen sind",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 50
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "nach_123_anfechtbar"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "fall_drohung"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "taeuschung_entdeckt"
+                        }
+                      },
+                      {
+                        "lt": [
+                          {
+                            "var": "jahre_seit_entdeckung"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "fall_drohung"
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "zwangslage_beendet"
+                        }
+                      },
+                      {
+                        "lt": [
+                          {
+                            "var": "jahre_seit_ende_zwangslage"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "lt": [
+              {
+                "var": "jahre_seit_abgabe_erklaerung"
+              },
+              {
+                "int": 10
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "getaeuschter_bedrohter",
+          "role_de": "Getäuschter / Bedrohter (Anfechtungsberechtigter)",
+          "role_en": "Deceived / coerced party (entitled to avoid)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "nach_123_anfechtbar": {
+              "de": "Wurde ich durch Täuschung oder Drohung zu meiner Erklärung bestimmt?",
+              "en": "Was I induced to my declaration by deceit or threat?"
+            },
+            "fall_drohung": {
+              "de": "Beruht meine Erklärung auf einer Drohung statt einer Täuschung?",
+              "en": "Is my declaration based on a threat rather than deceit?"
+            },
+            "taeuschung_entdeckt": {
+              "de": "Habe ich die Täuschung bereits durchschaut?",
+              "en": "Have I already seen through the deceit?"
+            },
+            "jahre_seit_entdeckung": {
+              "de": "Wie viele volle Jahre sind seit meiner Entdeckung vergangen?",
+              "en": "How many full years have passed since my discovery?"
+            },
+            "zwangslage_beendet": {
+              "de": "Stehe ich nicht mehr unter dem Druck der Drohung?",
+              "en": "Am I no longer under the pressure of the threat?"
+            },
+            "jahre_seit_ende_zwangslage": {
+              "de": "Wie viele volle Jahre sind seit dem Ende der Zwangslage verstrichen?",
+              "en": "How many full years have passed since the duress ended?"
+            },
+            "jahre_seit_abgabe_erklaerung": {
+              "de": "Wie lange liegt meine Erklärung insgesamt zurück?",
+              "en": "How long ago in total did I make my declaration?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "taeuschender_drohender",
+          "role_de": "Erklärungsempfänger (Anfechtungsgegner)",
+          "role_en": "Recipient of the declaration (avoidance addressee)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "nach_123_anfechtbar": {
+              "de": "Wird mir eine arglistige Täuschung oder widerrechtliche Drohung vorgeworfen?",
+              "en": "Am I accused of fraudulent deceit or unlawful threat?"
+            },
+            "fall_drohung": {
+              "de": "Stützt die Gegenseite ihre Anfechtung auf Drohung?",
+              "en": "Does the other side base its avoidance on duress?"
+            },
+            "taeuschung_entdeckt": {
+              "de": "Wusste die Gegenseite schon früher von der Täuschung?",
+              "en": "Did the other side know about the deceit earlier?"
+            },
+            "jahre_seit_entdeckung": {
+              "de": "Ist seit der Entdeckung mehr als ein Jahr vergangen?",
+              "en": "Has more than a year passed since the discovery?"
+            },
+            "zwangslage_beendet": {
+              "de": "War die Zwangslage der Gegenseite längst vorbei?",
+              "en": "Was the other side's duress long over?"
+            },
+            "jahre_seit_ende_zwangslage": {
+              "de": "Hat die Gegenseite nach Ende der Zwangslage die Jahresfrist verstreichen lassen?",
+              "en": "Did the other side let the one-year period lapse after duress ended?"
+            },
+            "jahre_seit_abgabe_erklaerung": {
+              "de": "Sind seit der Erklärung schon zehn Jahre verstrichen?",
+              "en": "Have ten years already passed since the declaration?"
             }
           }
         }
@@ -2029,50 +3920,165 @@
           1,
           2
         ],
-        "verdict_polarity": "positive_consequence",
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Holds: Der Vertrag ist durch Genehmigung für und gegen den Vertretenen wirksam. Negated: Der Vertrag ist für den Vertretenen (noch) nicht wirksam; nach Aufforderung gilt eine nicht binnen zwei Wochen gegenüber dem anderen Teil erklärte Genehmigung als verweigert.",
+        "consequence_en": "Holds: the contract is effective for and against the principal by ratification. Negated: the contract is not (yet) effective for the principal; after a request, ratification not declared to the other party within two weeks is deemed refused.",
+        "verdict_polarity": "positive_consequence"
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "im_namen_eines_anderen_vertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vertrag im Namen eines anderen geschlossen",
+          "label_en": "Contract concluded in the name of another",
+          "xml_anchor": "im Namen eines anderen einen Vertrag",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_vertretungsmacht",
+          "kind": "BOOL",
+          "label_de": "Handelnder hatte keine Vertretungsmacht",
+          "label_en": "Actor lacked authority",
+          "xml_anchor": "Schließt jemand ohne Vertretungsmacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "genehmigung_erklaert",
+          "kind": "BOOL",
+          "label_de": "Vertretener hat die Genehmigung erklärt",
+          "label_en": "Principal declared ratification",
+          "xml_anchor": "von dessen Genehmigung ab",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufforderung_zur_erklaerung",
+          "kind": "BOOL",
+          "label_de": "Der andere Teil fordert den Vertretenen zur Erklärung über die Genehmigung auf",
+          "label_en": "The other party calls on the represented person to declare on ratification",
+          "xml_anchor": "Fordert der andere Teil den Vertretenen zur Erklärung über die Genehmigung auf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "genehmigung_gegenueber_anderem_teil",
+          "kind": "BOOL",
+          "label_de": "Genehmigung gegenüber dem auffordernden anderen Teil erklärt",
+          "label_en": "Ratification declared to the requesting other party",
+          "xml_anchor": "so kann die Erklärung nur ihm gegenüber erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_seit_empfang_aufforderung",
+          "kind": "DAYS",
+          "label_de": "Tage zwischen Empfang der Aufforderung und Genehmigung",
+          "label_en": "Days between receipt of the request and ratification",
+          "xml_anchor": "bis zum Ablauf von zwei Wochen nach dem Empfang der Aufforderung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 365
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "all": [
+          {
+            "var": "im_namen_eines_anderen_vertrag"
+          },
+          {
+            "var": "ohne_vertretungsmacht"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "genehmigung_erklaert"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufforderung_zur_erklaerung"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "genehmigung_gegenueber_anderem_teil"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_seit_empfang_aufforderung"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "vertretener",
+          "role_de": "Vertretener",
+          "role_en": "Principal",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "im_namen_eines_anderen_vertrag": {
+              "de": "Hat jemand in unserem Namen einen Vertrag geschlossen?",
+              "en": "Did someone conclude a contract in our name?"
+            },
+            "ohne_vertretungsmacht": {
+              "de": "Hatten wir dem Handelnden keine Vertretungsmacht eingeräumt?",
+              "en": "Had we granted the actor no authority?"
+            },
+            "genehmigung_erklaert": {
+              "de": "Haben wir den Vertrag nachträglich genehmigt?",
+              "en": "Did we subsequently ratify the contract?"
+            },
+            "aufforderung_zur_erklaerung": {
+              "de": "Hat uns der Vertragspartner zur Erklärung über die Genehmigung aufgefordert?",
+              "en": "Did the counterparty request us to declare on ratification?"
+            },
+            "genehmigung_gegenueber_anderem_teil": {
+              "de": "Haben wir die Genehmigung nach der Aufforderung dem Vertragspartner selbst gegenüber erklärt?",
+              "en": "Did we declare ratification to the counterparty itself after the request?"
+            },
+            "tage_seit_empfang_aufforderung": {
+              "de": "Wie viele Tage nach Empfang der Aufforderung haben wir genehmigt?",
+              "en": "How many days after receiving the request did we ratify?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anderer_teil",
+          "role_de": "Anderer Teil (Vertragspartner)",
+          "role_en": "Other party (counterparty)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "im_namen_eines_anderen_vertrag": {
+              "de": "Trat unser Vertragspartner erkennbar für einen anderen auf?",
+              "en": "Did our counterparty apparently act for someone else?"
+            },
+            "ohne_vertretungsmacht": {
+              "de": "Fehlte dem Vertreter die Vertretungsmacht für dieses Geschäft?",
+              "en": "Did the agent lack authority for this transaction?"
+            },
+            "genehmigung_erklaert": {
+              "de": "Hat der Vertretene seine Genehmigung erklärt?",
+              "en": "Has the principal declared ratification?"
+            },
+            "aufforderung_zur_erklaerung": {
+              "de": "Haben wir den Vertretenen aufgefordert, sich zur Genehmigung zu erklären?",
+              "en": "Did we request the principal to declare on ratification?"
+            },
+            "genehmigung_gegenueber_anderem_teil": {
+              "de": "Ist die Genehmigung uns gegenüber und nicht nur dem Vertreter gegenüber erklärt worden?",
+              "en": "Was ratification declared to us rather than only to the agent?"
+            },
+            "tage_seit_empfang_aufforderung": {
+              "de": "Ging die Genehmigung erst nach Ablauf von zwei Wochen seit Empfang ein?",
+              "en": "Did ratification arrive only after two weeks from receipt?"
             }
           }
         }
