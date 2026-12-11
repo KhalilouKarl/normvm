@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "ifsg_s42_taetigkeits_beschaeftigungsverbote",
+  "law_slug": "ifsg",
+  "sinneinheit_slug": "s42_taetigkeits_beschaeftigungsverbote",
+  "statutory_citation": "IfSG § 42 Abs. 1 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "adf805a010ea86340579dda84192645c4c2253ab17bfb619dc59cdbaa74ddad5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesundheitsamt",
+      "path": "seats/gesundheitsamt.json"
+    },
+    {
+      "party_id": "betroffene_person",
+      "path": "seats/betroffene_person.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "IfSG § 42 Abs. 1 Satz 1 Activity prohibitions for food handling",
+    "title_de": "IfSG § 42 Abs. 1 Satz 1 Tätigkeitsverbote im Lebensmittelbereich",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s42-taetigkeits-beschaeftigungsverbote",
+    "inputs": [
+      {
+        "name": "infection_condition",
+        "unit_kind": "BOOL",
+        "label_en": "The person is affected by a condition or pathogen listed in para. 1 no. 1 to 3 (trigger)",
+        "label_de": "Die Person ist von einer in Abs. 1 Nr. 1 bis 3 genannten Erkrankung oder Ausscheidung betroffen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "food_or_kitchen_activity",
+        "unit_kind": "BOOL",
+        "label_en": "The activity falls under para. 1 sentence 1 letter a or b",
+        "label_de": "Die Tätigkeit fällt unter Abs. 1 Satz 1 Buchstabe a oder b",
+        "default": true
+      },
+      {
+        "name": "private_household_area",
+        "unit_kind": "BOOL",
+        "label_en": "The activity takes place in the private household area (exception in para. 1 sentence 3)",
+        "label_de": "Die Tätigkeit findet im privaten hauswirtschaftlichen Bereich statt (Ausnahme in Abs. 1 Satz 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.IfsgS42.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "infection_condition",
+        "kind": "BOOL",
+        "label_de": "Die Person ist von einer in Abs. 1 Nr. 1 bis 3 genannten Erkrankung oder Ausscheidung betroffen (Auslöser)",
+        "label_en": "The person is affected by a condition or pathogen listed in para. 1 no. 1 to 3 (trigger)"
+      },
+      {
+        "id": "food_or_kitchen_activity",
+        "kind": "BOOL",
+        "label_de": "Die Tätigkeit fällt unter Abs. 1 Satz 1 Buchstabe a oder b",
+        "label_en": "The activity falls under para. 1 sentence 1 letter a or b"
+      },
+      {
+        "id": "private_household_area",
+        "kind": "BOOL",
+        "label_de": "Die Tätigkeit findet im privaten hauswirtschaftlichen Bereich statt (Ausnahme in Abs. 1 Satz 3)",
+        "label_en": "The activity takes place in the private household area (exception in para. 1 sentence 3)"
+      }
+    ],
+    "trigger": {
+      "var": "infection_condition"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "infection_condition"
+        },
+        {
+          "var": "food_or_kitchen_activity"
+        },
+        {
+          "not": {
+            "var": "private_household_area"
+          }
+        }
+      ]
+    }
+  }
+}
