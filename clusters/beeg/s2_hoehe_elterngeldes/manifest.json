@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "beeg_s2_hoehe_elterngeldes",
+  "law_slug": "beeg",
+  "sinneinheit_slug": "s2_hoehe_elterngeldes",
+  "statutory_citation": "BEEG § 2",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "4b4f14b75f9b03433133aa4fc348f1ae753aeb5f92c3fbc44a8b8c857f2bad55",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berechtigte_person",
+      "path": "seats/berechtigte_person.json"
+    },
+    {
+      "party_id": "elterngeldstelle",
+      "path": "seats/elterngeldstelle.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BEEG § 2",
+    "title_de": "BEEG § 2",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s2-hoehe-elterngeldes",
+    "inputs": [
+      {
+        "name": "pre_birth_employment_income",
+        "unit_kind": "BOOL",
+        "label_en": "Employment income existed before the birth (Abs. 2 Satz 1 basis) (E1)",
+        "label_de": "Einkommen aus Erwerbstätigkeit vor der Geburt vorhanden (Abs. 2 Satz 1) (E1)",
+        "default": true
+      },
+      {
+        "name": "pre_birth_income_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Employment income before the birth, in EUR cents (E2)",
+        "label_de": "Einkommen aus Erwerbstätigkeit vor der Geburt, in Eurocent (E2)",
+        "default": 50000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BeegS2.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "pre_birth_employment_income",
+        "kind": "BOOL",
+        "label_de": "Einkommen aus Erwerbstätigkeit vor der Geburt vorhanden (Abs. 2 Satz 1) (E1)",
+        "label_en": "Employment income existed before the birth (Abs. 2 Satz 1) (E1)"
+      },
+      {
+        "id": "pre_birth_income_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Einkommen aus Erwerbstätigkeit vor der Geburt, in Eurocent (E2)",
+        "label_en": "Employment income before the birth, in EUR cents (E2)"
+      }
+    ],
+    "trigger": {
+      "var": "pre_birth_employment_income"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "pre_birth_employment_income"
+        },
+        {
+          "lt": [
+            {
+              "var": "pre_birth_income_cents"
+            },
+            {
+              "int": 100000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
