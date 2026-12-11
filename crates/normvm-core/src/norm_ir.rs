@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 //! Canonical NormVM 2.1 Intermediate Calculus (`NormIR`) Reference Kernel.
 //!
 //! Pure `#![no_std]`, zero floats (`f32`/`f64`), zero heap allocation in hot paths,

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::cluster3_eu_reg::{
     eval_eu_de_regulatory_2026, scan_cluster3_phase_grid, synthesize_compliance_repair_c3,
     ComplianceRepairOutput, EuDeRegulatoryInput, EuDeRegulatoryOutput, PhaseGridCellC3,

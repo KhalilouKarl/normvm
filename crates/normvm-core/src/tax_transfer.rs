@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 pub const ESTG_32A_GRUNDFREIBETRAG_EUR: i64 = 12_348;
 pub const ESTG_32A_Z2_MAX_EUR: i64 = 17_799;
 pub const ESTG_32A_Z3_MAX_EUR: i64 = 69_878;
@@ -170,11 +173,129 @@ pub const fn estg_32a_1_2026(zve_eur: i64) -> i64 {
     }
 }
 
+use crate::domain::{
+    check_range, checked_i128_to_i64, sat_i128_to_i64, DomainError, MAX_ADULTS, MAX_BPS,
+    MAX_CHILDREN_PER_BRACKET, MAX_HOUSEHOLD_CENTS, MAX_KIZ_PER_CHILD_CENTS, MAX_MIETENSTUFE,
+    MAX_PENUMBRA_MODE, MAX_ZVE_EUR, MIN_ADULTS, MIN_MIETENSTUFE,
+};
+
+/// Validate `HouseholdInput2026` against safe domain bounds.
+#[inline]
+pub const fn validate_household_input_2026(input: &HouseholdInput2026) -> Result<(), DomainError> {
+    if let Err(e) = check_range(
+        "monthly_gross_cents",
+        input.monthly_gross_cents,
+        0,
+        MAX_HOUSEHOLD_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("adults", input.adults, MIN_ADULTS, MAX_ADULTS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "children_0_5",
+        input.children_0_5,
+        0,
+        MAX_CHILDREN_PER_BRACKET,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "children_6_13",
+        input.children_6_13,
+        0,
+        MAX_CHILDREN_PER_BRACKET,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "children_14_17",
+        input.children_14_17,
+        0,
+        MAX_CHILDREN_PER_BRACKET,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "mietenstufe",
+        input.mietenstufe,
+        MIN_MIETENSTUFE,
+        MAX_MIETENSTUFE,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "actual_cold_rent_cents",
+        input.actual_cold_rent_cents,
+        0,
+        MAX_HOUSEHOLD_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("heating_cents", input.heating_cents, 0, MAX_HOUSEHOLD_CENTS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("social_sec_bps", input.social_sec_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "kiz_max_per_child_cents",
+        input.kiz_max_per_child_cents,
+        0,
+        MAX_KIZ_PER_CHILD_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "parent_housing_share_bps",
+        input.parent_housing_share_bps,
+        0,
+        MAX_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "wogg_21_3_abuse_penumbra",
+        input.wogg_21_3_abuse_penumbra,
+        0,
+        MAX_PENUMBRA_MODE,
+    ) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validated EStG § 32a Abs. 1 VZ 2026.
+#[inline]
+pub const fn try_estg_32a_1_2026(zve_eur: i64) -> Result<i64, DomainError> {
+    if let Err(e) = check_range("zve_eur", zve_eur, -MAX_ZVE_EUR, MAX_ZVE_EUR) {
+        return Err(e);
+    }
+    Ok(estg_32a_1_2026(zve_eur))
+}
+
+/// Validated EStG § 32a Abs. 5 Splitting-Verfahren VZ 2026.
+#[inline]
+pub const fn try_estg_32a_5_splitting_2026(zve_eur: i64) -> Result<i64, DomainError> {
+    if let Err(e) = check_range("zve_eur", zve_eur, -MAX_ZVE_EUR, MAX_ZVE_EUR) {
+        return Err(e);
+    }
+    let half = nonneg_div(max_i64(0, zve_eur) as i128, 2) as i64;
+    let single = estg_32a_1_2026(half);
+    match single.checked_mul(2) {
+        Some(v) => Ok(v),
+        None => Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.estg_32a_5_splitting_2026",
+        }),
+    }
+}
+
 /// EStG § 32a Abs. 5 Splitting-Verfahren VZ 2026.
 #[inline]
 pub const fn estg_32a_5_splitting_2026(zve_eur: i64) -> i64 {
     let half = nonneg_div(max_i64(0, zve_eur) as i128, 2) as i64;
-    2 * estg_32a_1_2026(half)
+    estg_32a_1_2026(half).saturating_mul(2)
 }
 
 /// SGB II § 11b Abs. 2-3 Erwerbstätigenfreibetrag in cents.
@@ -194,34 +315,48 @@ pub const fn sgb2_11b_freibetrag_cents(monthly_gross_cents: i64, has_child: bool
 }
 
 #[inline]
-const fn wogg_anlage1_eur(hh_size: i64, mietenstufe: i64) -> i64 {
-    let hh = max_i64(1, hh_size);
+const fn wogg_anlage1_eur_i128(hh_size: i64, mietenstufe: i64) -> i128 {
+    let hh = max_i64(1, hh_size) as i128;
     let ms_idx = (clamp_i64(mietenstufe, 1, 7) - 1) as usize;
     if hh <= 5 {
-        ANLAGE_1_EUR[(hh - 1) as usize][ms_idx]
+        ANLAGE_1_EUR[(hh - 1) as usize][ms_idx] as i128
     } else {
-        ANLAGE_1_EUR[4][ms_idx] + (hh - 5) * ANLAGE_1_EXTRA_EUR[ms_idx]
+        (ANLAGE_1_EUR[4][ms_idx] as i128) + (hh - 5) * (ANLAGE_1_EXTRA_EUR[ms_idx] as i128)
     }
 }
 
 #[inline]
-const fn wogg_klima_cents(hh_size: i64) -> i64 {
-    let hh = max_i64(1, hh_size);
+const fn wogg_klima_cents_i128(hh_size: i64) -> i128 {
+    let hh = max_i64(1, hh_size) as i128;
     if hh <= 5 {
-        KLIMA_12_7_CENTS[hh as usize]
+        KLIMA_12_7_CENTS[hh as usize] as i128
     } else {
-        KLIMA_12_7_CENTS[5] + (hh - 5) * KLIMA_EXTRA_CENTS
+        (KLIMA_12_7_CENTS[5] as i128) + (hh - 5) * (KLIMA_EXTRA_CENTS as i128)
     }
 }
 
 #[inline]
-const fn wogg_heiz_cents(hh_size: i64) -> i64 {
-    let hh = max_i64(1, hh_size);
+const fn wogg_heiz_cents_i128(hh_size: i64) -> i128 {
+    let hh = max_i64(1, hh_size) as i128;
     if hh <= 5 {
-        HEIZ_12_6_CENTS[hh as usize]
+        HEIZ_12_6_CENTS[hh as usize] as i128
     } else {
-        HEIZ_12_6_CENTS[5] + (hh - 5) * HEIZ_EXTRA_CENTS
+        (HEIZ_12_6_CENTS[5] as i128) + (hh - 5) * (HEIZ_EXTRA_CENTS as i128)
     }
+}
+
+/// Checked WoGG §§ 12, 12 Abs. 6 & 7, Anlage 1: eligible rent in cents.
+#[inline]
+pub const fn try_wogg_eligible_rent_cents(
+    hh_size: i64,
+    mietenstufe: i64,
+    actual_cold_rent_cents: i64,
+) -> Result<i64, DomainError> {
+    let hh = max_i64(1, hh_size);
+    let cold = max_i64(0, actual_cold_rent_cents) as i128;
+    let cap = wogg_anlage1_eur_i128(hh, mietenstufe) * 100 + wogg_klima_cents_i128(hh);
+    let elig = min_i128(cold, cap) + wogg_heiz_cents_i128(hh);
+    checked_i128_to_i64(elig, "tax_transfer.wogg_eligible_rent_cents")
 }
 
 /// WoGG §§ 12, 12 Abs. 6 & 7, Anlage 1: eligible rent in cents.
@@ -232,9 +367,90 @@ pub const fn wogg_eligible_rent_cents(
     actual_cold_rent_cents: i64,
 ) -> i64 {
     let hh = max_i64(1, hh_size);
-    let cold = max_i64(0, actual_cold_rent_cents);
-    let cap = wogg_anlage1_eur(hh, mietenstufe) * 100 + wogg_klima_cents(hh);
-    min_i64(cold, cap) + wogg_heiz_cents(hh)
+    let cold = max_i64(0, actual_cold_rent_cents) as i128;
+    let cap = wogg_anlage1_eur_i128(hh, mietenstufe) * 100 + wogg_klima_cents_i128(hh);
+    sat_i128_to_i64(min_i128(cold, cap) + wogg_heiz_cents_i128(hh))
+}
+
+/// Checked WoGG §§ 19, 21 & Anlagen 2-3: exact-cent Wohngeld in cents using 1e10-scaled integers.
+#[inline]
+pub const fn try_wogg_19_21_cents(
+    hh_size: i64,
+    eligible_rent_cents: i64,
+    wogg_countable_cents: i64,
+) -> Result<i64, DomainError> {
+    let hh = max_i64(1, hh_size);
+    let hh_t = min_i64(12, hh) as usize;
+    let m_min = ANLAGE_3_M_MIN_EUR[hh_t] as i128;
+    let y_min = ANLAGE_3_Y_MIN_EUR[hh_t] as i128;
+
+    let m_c = max_i128(max_i64(0, eligible_rent_cents) as i128, m_min * 100);
+    let y_c = max_i128(max_i64(0, wogg_countable_cents) as i128, y_min * 100);
+
+    let coeffs = ANLAGE_2_SCALED_1E10[hh_t];
+    let a_s = coeffs[0];
+    let b_c = coeffs[1] / 100;
+    let c_c = coeffs[2] / 100;
+
+    let Some(bm) = b_c.checked_mul(m_c) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.bm",
+        });
+    };
+    let Some(cy) = c_c.checked_mul(y_c) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.cy",
+        });
+    };
+    let Some(z1_a) = a_s.checked_add(bm) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.z1_a",
+        });
+    };
+    let Some(z1) = z1_a.checked_add(cy) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.z1",
+        });
+    };
+    let Some(z1_y) = z1.checked_mul(y_c) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.z2",
+        });
+    };
+    let z2 = z1_y / 100;
+    let Some(m_scaled) = m_c.checked_mul(100_000_000) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.m_scaled",
+        });
+    };
+    let Some(z3) = m_scaled.checked_sub(z2) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.z3",
+        });
+    };
+    if z3 <= 0 {
+        return Ok(0);
+    }
+
+    let Some(z4_num) = z3.checked_mul(115) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.wogg_19_21.z4",
+        });
+    };
+    let z4 = nonneg_div(z4_num, 100);
+    let extra_65 = if hh > 12 { (hh - 12) as i128 * 65 } else { 0 };
+    let rounded_eur = nonneg_div(z4 + 5_000_000_000, 10_000_000_000) + extra_65;
+    let w_eur = min_i128(rounded_eur, nonneg_div(m_c, 100));
+    if w_eur < 10 {
+        Ok(0)
+    } else {
+        match w_eur.checked_mul(100) {
+            Some(cents) => checked_i128_to_i64(cents, "tax_transfer.wogg_19_21.result"),
+            None => Err(DomainError::ArithmeticOverflow {
+                context: "tax_transfer.wogg_19_21.result",
+            }),
+        }
+    }
 }
 
 /// WoGG §§ 19, 21 & Anlagen 2-3: exact-cent Wohngeld in cents using 1e10-scaled integers.
@@ -257,22 +473,86 @@ pub const fn wogg_19_21_cents(
     let b_c = coeffs[1] / 100;
     let c_c = coeffs[2] / 100;
 
-    let z1 = a_s + b_c * m_c + c_c * y_c;
-    let z2 = (z1 * y_c) / 100;
-    let z3 = m_c * 100_000_000 - z2;
+    let Some(bm) = b_c.checked_mul(m_c) else {
+        return 0;
+    };
+    let Some(z1_a) = a_s.checked_add(bm) else {
+        return 0;
+    };
+    let Some(cy) = c_c.checked_mul(y_c) else {
+        return 0;
+    };
+    let Some(z1) = z1_a.checked_add(cy) else {
+        return 0;
+    };
+    let z2 = match z1.checked_mul(y_c) {
+        Some(prod) => prod / 100,
+        None => return 0,
+    };
+    let m_scaled = match m_c.checked_mul(100_000_000) {
+        Some(v) => v,
+        None => return 0,
+    };
+    let z3 = m_scaled.saturating_sub(z2);
     if z3 <= 0 {
         return 0;
     }
 
-    let z4 = nonneg_div(115 * z3, 100);
+    let z4 = match z3.checked_mul(115) {
+        Some(v) => nonneg_div(v, 100),
+        None => return sat_i128_to_i64(nonneg_div(m_c, 100).saturating_mul(100)),
+    };
     let extra_65 = if hh > 12 { (hh - 12) as i128 * 65 } else { 0 };
-    let rounded_eur = nonneg_div(z4 + 5_000_000_000, 10_000_000_000) + extra_65;
+    let rounded_eur = nonneg_div(z4.saturating_add(5_000_000_000), 10_000_000_000)
+        .saturating_add(extra_65);
     let w_eur = min_i128(rounded_eur, nonneg_div(m_c, 100));
     if w_eur < 10 {
         0
     } else {
-        (w_eur * 100) as i64
+        sat_i128_to_i64(w_eur.saturating_mul(100))
     }
+}
+
+#[inline]
+#[allow(clippy::too_many_arguments)]
+const fn eval_regime_checked(
+    w_eff: i64,
+    gross: i64,
+    m_est: i64,
+    soc: i64,
+    kg: i64,
+    fb: i64,
+    sgb2_cnt: i64,
+    t_need: i64,
+    ch: i64,
+    gate: bool,
+    raw_kiz: i64,
+) -> Result<(i64, i64, i64, i64, bool), DomainError> {
+    let resources_i128 = (sgb2_cnt as i128) + (kg as i128) + (w_eff as i128) + (raw_kiz as i128);
+    let sf_i128 = (t_need as i128) - resources_i128;
+    let kiz_elig = gate
+        && (sf_i128 <= 0 || (sf_i128 <= (BKGG_6A_ABS1A_TOLERANCE_CENTS as i128) && fb >= 10_000));
+    let use_wk = (ch > 0 && kiz_elig) || (ch == 0 && (sgb2_cnt as i128) + (w_eff as i128) >= (t_need as i128));
+    let (wogg, kiz, sgb2) = if use_wk {
+        (w_eff, if ch > 0 { raw_kiz } else { 0 }, 0)
+    } else {
+        let sgb2_i128 = max_i128(0, (t_need as i128) - (sgb2_cnt as i128) - (kg as i128));
+        let sgb2 = match checked_i128_to_i64(sgb2_i128, "tax_transfer.eval_regime.sgb2") {
+            Ok(v) => v,
+            Err(e) => return Err(e),
+        };
+        (0, 0, sgb2)
+    };
+    let net_i128 = (gross as i128) - (m_est as i128) - (soc as i128)
+        + (kg as i128)
+        + (sgb2 as i128)
+        + (wogg as i128)
+        + (kiz as i128);
+    let net = match checked_i128_to_i64(net_i128, "tax_transfer.eval_regime.net") {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    Ok((wogg, kiz, sgb2, net, kiz_elig))
 }
 
 #[inline]
@@ -290,46 +570,120 @@ const fn eval_regime(
     gate: bool,
     raw_kiz: i64,
 ) -> (i64, i64, i64, i64, bool) {
-    let sf = t_need - (sgb2_cnt + kg + w_eff + raw_kiz);
-    let kiz_elig = gate && (sf <= 0 || (sf <= BKGG_6A_ABS1A_TOLERANCE_CENTS && fb >= 10_000));
-    let use_wk = (ch > 0 && kiz_elig) || (ch == 0 && sgb2_cnt + w_eff >= t_need);
+    let resources_i128 = (sgb2_cnt as i128) + (kg as i128) + (w_eff as i128) + (raw_kiz as i128);
+    let sf_i128 = (t_need as i128) - resources_i128;
+    let kiz_elig = gate
+        && (sf_i128 <= 0 || (sf_i128 <= (BKGG_6A_ABS1A_TOLERANCE_CENTS as i128) && fb >= 10_000));
+    let use_wk =
+        (ch > 0 && kiz_elig) || (ch == 0 && (sgb2_cnt as i128) + (w_eff as i128) >= (t_need as i128));
     let (wogg, kiz, sgb2) = if use_wk {
         (w_eff, if ch > 0 { raw_kiz } else { 0 }, 0)
     } else {
-        (0, 0, max_i64(0, t_need - sgb2_cnt - kg))
+        (
+            0,
+            0,
+            sat_i128_to_i64(max_i128(
+                0,
+                (t_need as i128) - (sgb2_cnt as i128) - (kg as i128),
+            )),
+        )
     };
-    let net = gross - m_est - soc + kg + sgb2 + wogg + kiz;
+    let net = sat_i128_to_i64(
+        (gross as i128) - (m_est as i128) - (soc as i128)
+            + (kg as i128)
+            + (sgb2 as i128)
+            + (wogg as i128)
+            + (kiz as i128),
+    );
     (wogg, kiz, sgb2, net, kiz_elig)
 }
 
+/// Validated, overflow-checked VZ 2026 household tax-transfer evaluator.
 #[inline]
-pub const fn evaluate_household_2026(input: HouseholdInput2026) -> HouseholdOutput2026 {
+pub const fn try_evaluate_household_2026(
+    input: HouseholdInput2026,
+) -> Result<HouseholdOutput2026, DomainError> {
+    if let Err(e) = validate_household_input_2026(&input) {
+        return Err(e);
+    }
     let gross = max_i64(0, input.monthly_gross_cents);
-    let ad = if input.adults <= 1 { 1 } else { 2 };
+    let ad: i64 = if input.adults <= 1 { 1 } else { 2 };
     let c05 = max_i64(0, input.children_0_5);
     let c613 = max_i64(0, input.children_6_13);
     let c1417 = max_i64(0, input.children_14_17);
-    let ch = c05 + c613 + c1417;
-    let hh = ad + ch;
+    let Some(ch_01) = c05.checked_add(c613) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.children_sum",
+        });
+    };
+    let Some(ch) = ch_01.checked_add(c1417) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.children_sum",
+        });
+    };
+    let Some(hh) = ad.checked_add(ch) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.household_size",
+        });
+    };
 
     let soc_bps = max_i64(0, input.social_sec_bps);
-    let soc = nonneg_div((gross as i128) * (soc_bps as i128), 10_000) as i64;
+    let soc = match checked_i128_to_i64(
+        nonneg_div((gross as i128) * (soc_bps as i128), 10_000),
+        "tax_transfer.soc",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
 
-    let zve_eur = nonneg_div(
-        (gross as i128) * 12 - (soc as i128) * 12 - (ESTG_9A_WERBUNGSKOSTEN_ANNUAL_CENTS as i128),
-        100,
-    ) as i64;
+    let zve_eur = match checked_i128_to_i64(
+        nonneg_div(
+            (gross as i128) * 12
+                - (soc as i128) * 12
+                - (ESTG_9A_WERBUNGSKOSTEN_ANNUAL_CENTS as i128),
+            100,
+        ),
+        "tax_transfer.zve_eur",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
 
     let ann_est_eur = if ad >= 2 {
-        estg_32a_5_splitting_2026(zve_eur)
+        match try_estg_32a_5_splitting_2026(zve_eur) {
+            Ok(v) => v,
+            Err(e) => return Err(e),
+        }
     } else {
-        estg_32a_1_2026(zve_eur)
+        match try_estg_32a_1_2026(zve_eur) {
+            Ok(v) => v,
+            Err(e) => return Err(e),
+        }
     };
-    let m_est = nonneg_div((ann_est_eur as i128) * 100, 12) as i64;
+    let m_est = match checked_i128_to_i64(
+        nonneg_div((ann_est_eur as i128) * 100, 12),
+        "tax_transfer.monthly_est_cents",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
 
-    let kg = ch * ESTG_66_KINDERGELD_CENTS;
+    let Some(kg) = ch.checked_mul(ESTG_66_KINDERGELD_CENTS) else {
+        return Err(DomainError::ArithmeticOverflow {
+            context: "tax_transfer.kindergeld_cents",
+        });
+    };
     let fb = sgb2_11b_freibetrag_cents(gross, ch > 0);
-    let sgb2_cnt = max_i64(0, gross - m_est - soc - fb);
+    let sgb2_cnt = match checked_i128_to_i64(
+        max_i128(
+            0,
+            (gross as i128) - (m_est as i128) - (soc as i128) - (fb as i128),
+        ),
+        "tax_transfer.sgb2_countable_cents",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
 
     let cold = max_i64(0, input.actual_cold_rent_cents);
     let heat = max_i64(0, input.heating_cents);
@@ -340,24 +694,184 @@ pub const fn evaluate_household_2026(input: HouseholdInput2026) -> HouseholdOutp
         2 * SGB2_20_RBS2_PARTNER_CENTS
     };
 
-    let p_need = adult_rbs
-        + nonneg_div(((cold + heat) as i128) * (share_bps as i128), 10_000) as i64;
-    let t_need = adult_rbs
-        + c05 * SGB2_20_CHILD_0_5_CENTS
-        + c613 * SGB2_20_CHILD_6_13_CENTS
-        + c1417 * SGB2_20_CHILD_14_17_CENTS
-        + cold
-        + heat;
+    let housing_sum = (cold as i128) + (heat as i128);
+    let p_need = match checked_i128_to_i64(
+        (adult_rbs as i128) + nonneg_div(housing_sum * (share_bps as i128), 10_000),
+        "tax_transfer.p_need",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let t_need = match checked_i128_to_i64(
+        (adult_rbs as i128)
+            + (c05 as i128) * (SGB2_20_CHILD_0_5_CENTS as i128)
+            + (c613 as i128) * (SGB2_20_CHILD_6_13_CENTS as i128)
+            + (c1417 as i128) * (SGB2_20_CHILD_14_17_CENTS as i128)
+            + housing_sum,
+        "tax_transfer.t_need",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+
+    let wogg_elig_rent = match try_wogg_eligible_rent_cents(hh, input.mietenstufe, cold) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let pct_deduct = (if ann_est_eur > 0 { 10 } else { 0 })
+        + (if input.pays_kv { 10 } else { 0 })
+        + (if input.pays_rv { 10 } else { 0 });
+    let wogg_cnt = match checked_i128_to_i64(
+        nonneg_div(
+            max_i128(
+                0,
+                (gross as i128) - (ESTG_9A_WERBUNGSKOSTEN_MONTHLY_CENTS as i128),
+            ) * ((100 - pct_deduct) as i128),
+            100,
+        ),
+        "tax_transfer.wogg_countable_cents",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+
+    let w_raw = match try_wogg_19_21_cents(hh, wogg_elig_rent, wogg_cnt) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let pen = input.wogg_21_3_abuse_penumbra;
+    let w_low_raw = if pen == 0 { w_raw } else { 0 };
+    let w_high_raw = if pen == 2 { 0 } else { w_raw };
+
+    let gate_threshold = if ad == 1 {
+        BKGG_6A_GATE_SINGLE_CENTS
+    } else {
+        BKGG_6A_GATE_COUPLE_CENTS
+    };
+    let gate = (gross >= gate_threshold) && (ch > 0);
+    let kiz_max = max_i64(0, input.kiz_max_per_child_cents);
+    let kiz_taper = match checked_i128_to_i64(
+        nonneg_div(max_i128(0, (sgb2_cnt as i128) - (p_need as i128)) * 45, 100),
+        "tax_transfer.kiz_taper",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let raw_kiz = match checked_i128_to_i64(
+        max_i128(0, (ch as i128) * (kiz_max as i128) - (kiz_taper as i128)),
+        "tax_transfer.raw_kiz",
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+
+    let (w_lo, kiz_lo, sgb2_lo, net_lo, ke_lo) = match eval_regime_checked(
+        w_low_raw, gross, m_est, soc, kg, fb, sgb2_cnt, t_need, ch, gate, raw_kiz,
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+    let (w_hi, kiz_hi, sgb2_hi, net_hi, ke_hi) = match eval_regime_checked(
+        w_high_raw, gross, m_est, soc, kg, fb, sgb2_cnt, t_need, ch, gate, raw_kiz,
+    ) {
+        Ok(v) => v,
+        Err(e) => return Err(e),
+    };
+
+    Ok(HouseholdOutput2026 {
+        zve_eur,
+        annual_est_eur: ann_est_eur,
+        monthly_est_cents: m_est,
+        monthly_social_sec_cents: soc,
+        kindergeld_cents: kg,
+        sgb2_freibetrag_cents: fb,
+        sgb2_countable_cents: sgb2_cnt,
+        wogg_eligible_rent_cents: wogg_elig_rent,
+        wogg_countable_cents: wogg_cnt,
+        wogg_low_cents: min_i64(w_lo, w_hi),
+        wogg_high_cents: max_i64(w_lo, w_hi),
+        wogg_cents: w_hi,
+        kiz_cents: kiz_hi,
+        sgb2_cents: sgb2_hi,
+        net_disposable_cents: net_hi,
+        kiz_eligible: ke_hi,
+        kiz_low_cents: min_i64(kiz_lo, kiz_hi),
+        kiz_high_cents: max_i64(kiz_lo, kiz_hi),
+        sgb2_low_cents: min_i64(sgb2_lo, sgb2_hi),
+        sgb2_high_cents: max_i64(sgb2_lo, sgb2_hi),
+        net_low_cents: min_i64(net_lo, net_hi),
+        net_high_cents: max_i64(net_lo, net_hi),
+        kiz_eligible_low: ke_lo && ke_hi,
+        kiz_eligible_high: ke_lo || ke_hi,
+    })
+}
+
+#[inline]
+pub const fn evaluate_household_2026(input: HouseholdInput2026) -> HouseholdOutput2026 {
+    let gross = max_i64(0, input.monthly_gross_cents);
+    let ad: i64 = if input.adults <= 1 { 1 } else { 2 };
+    let c05 = max_i64(0, input.children_0_5);
+    let c613 = max_i64(0, input.children_6_13);
+    let c1417 = max_i64(0, input.children_14_17);
+    let ch = c05.saturating_add(c613).saturating_add(c1417);
+    let hh = ad.saturating_add(ch);
+
+    let soc_bps = max_i64(0, input.social_sec_bps);
+    let soc = sat_i128_to_i64(nonneg_div((gross as i128) * (soc_bps as i128), 10_000));
+
+    let zve_eur = sat_i128_to_i64(nonneg_div(
+        (gross as i128) * 12
+            - (soc as i128) * 12
+            - (ESTG_9A_WERBUNGSKOSTEN_ANNUAL_CENTS as i128),
+        100,
+    ));
+
+    let ann_est_eur = if ad >= 2 {
+        estg_32a_5_splitting_2026(zve_eur)
+    } else {
+        estg_32a_1_2026(zve_eur)
+    };
+    let m_est = sat_i128_to_i64(nonneg_div((ann_est_eur as i128) * 100, 12));
+
+    let kg = ch.saturating_mul(ESTG_66_KINDERGELD_CENTS);
+    let fb = sgb2_11b_freibetrag_cents(gross, ch > 0);
+    let sgb2_cnt = sat_i128_to_i64(max_i128(
+        0,
+        (gross as i128) - (m_est as i128) - (soc as i128) - (fb as i128),
+    ));
+
+    let cold = max_i64(0, input.actual_cold_rent_cents);
+    let heat = max_i64(0, input.heating_cents);
+    let share_bps = clamp_i64(input.parent_housing_share_bps, 0, 10_000);
+    let adult_rbs = if ad == 1 {
+        SGB2_20_RBS1_SINGLE_CENTS
+    } else {
+        2 * SGB2_20_RBS2_PARTNER_CENTS
+    };
+
+    let housing_sum = (cold as i128) + (heat as i128);
+    let p_need = sat_i128_to_i64(
+        (adult_rbs as i128) + nonneg_div(housing_sum * (share_bps as i128), 10_000),
+    );
+    let t_need = sat_i128_to_i64(
+        (adult_rbs as i128)
+            + (c05 as i128) * (SGB2_20_CHILD_0_5_CENTS as i128)
+            + (c613 as i128) * (SGB2_20_CHILD_6_13_CENTS as i128)
+            + (c1417 as i128) * (SGB2_20_CHILD_14_17_CENTS as i128)
+            + housing_sum,
+    );
 
     let wogg_elig_rent = wogg_eligible_rent_cents(hh, input.mietenstufe, cold);
     let pct_deduct = (if ann_est_eur > 0 { 10 } else { 0 })
         + (if input.pays_kv { 10 } else { 0 })
         + (if input.pays_rv { 10 } else { 0 });
-    let wogg_cnt = nonneg_div(
-        (max_i64(0, gross - ESTG_9A_WERBUNGSKOSTEN_MONTHLY_CENTS) as i128)
-            * ((100 - pct_deduct) as i128),
+    let wogg_cnt = sat_i128_to_i64(nonneg_div(
+        max_i128(
+            0,
+            (gross as i128) - (ESTG_9A_WERBUNGSKOSTEN_MONTHLY_CENTS as i128),
+        ) * ((100 - pct_deduct) as i128),
         100,
-    ) as i64;
+    ));
 
     let w_raw = wogg_19_21_cents(hh, wogg_elig_rent, wogg_cnt);
     let pen = input.wogg_21_3_abuse_penumbra;
@@ -371,8 +885,14 @@ pub const fn evaluate_household_2026(input: HouseholdInput2026) -> HouseholdOutp
     };
     let gate = (gross >= gate_threshold) && (ch > 0);
     let kiz_max = max_i64(0, input.kiz_max_per_child_cents);
-    let kiz_taper = nonneg_div((max_i64(0, sgb2_cnt - p_need) as i128) * 45, 100) as i64;
-    let raw_kiz = max_i64(0, ch * kiz_max - kiz_taper);
+    let kiz_taper = sat_i128_to_i64(nonneg_div(
+        max_i128(0, (sgb2_cnt as i128) - (p_need as i128)) * 45,
+        100,
+    ));
+    let raw_kiz = sat_i128_to_i64(max_i128(
+        0,
+        (ch as i128) * (kiz_max as i128) - (kiz_taper as i128),
+    ));
 
     let (w_lo, kiz_lo, sgb2_lo, net_lo, ke_lo) = eval_regime(
         w_low_raw, gross, m_est, soc, kg, fb, sgb2_cnt, t_need, ch, gate, raw_kiz,

@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'self';">
   <meta name="description" content="Formale Verifikation (Lean 4, no_std Rust/WASM) und vollständige Strukturanalyse aller 6.153 deutschen Bundesgesetze.">
   <title>NormVM — Formale Verifikation und Strukturanalyse des deutschen Bundesrechts</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_main">Zum Hauptinhalt springen</a>
 
   <nav class="topnav" aria-label="Primary">
     <div class="topnav-inner">
@@ -33,13 +35,13 @@
     </div>
   </nav>
 
-  <main class="editorial">
+  <main id="main-content" class="editorial" tabindex="-1">
     <!-- OPENING ESSAY -->
     <article class="chapter hero-article" id="top">
       <div class="prose-col">
         <p class="kicker" data-i18n="hero_kicker">EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND</p>
         <h1 data-i18n="hero_h1">Wie viel vom deutschen Bundesrecht lässt sich formal verifizieren?</h1>
-        <p class="lede" data-i18n-html="hero_lede">Das geltende Bundesrecht umfasst <strong>6.153 Stammgesetze und Verordnungen</strong>, <strong>102.333 aktive Einzelnormen</strong> und <strong>20.515.364 Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>23 Kerngesetze</strong> (110 geprüfte Einzelvorschriften, 482 Theoreme in Lean 4) sowie alle 16 Landesfeiertagsgesetze — während <strong>6.130 Gesetze</strong> noch offen stehen und bei 28,87 % unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.</p>
+        <p class="lede" data-i18n-html="hero_lede">Das geltende Bundesrecht umfasst <strong>6.153 Stammgesetze und Verordnungen</strong>, <strong>102.333 aktive Einzelnormen</strong> und <strong>20.515.364 Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>32 Kerngesetze</strong> (182 geprüfte Einzelvorschriften, 588 Theoreme in Lean 4) sowie <strong>6/6 EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>6.121 Gesetze</strong> noch offen stehen und bei 28,87 % unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.</p>
       </div>
 
       <div class="hero-ledger" aria-label="Verification Ledger Summary">
@@ -48,8 +50,8 @@
           <div class="ledger-lbl" data-i18n="led1_lbl">Erfasste Bundesgesetze und Verordnungen (SHA-256)</div>
         </div>
         <div class="ledger-cell">
-          <div class="ledger-val ver-ink">23<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6.153</span></div>
-          <div class="ledger-lbl" data-i18n="led2_lbl">Gesetze mit Lean-4-Beweisen (110 Normen, 482 Theoreme)</div>
+          <div class="ledger-val ver-ink" id="heroVerifiedStatutes">32<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6.153</span></div>
+          <div class="ledger-lbl" data-i18n="led2_lbl">Gesetze mit Lean-4-Beweisen (182 Normen, 588 Theoreme)</div>
         </div>
         <div class="ledger-cell">
           <div class="ledger-val def-ink">990</div>
@@ -63,7 +65,7 @@
 
       <div class="join-box" id="heroJoinBox" aria-label="Automated Agent Onboarding">
         <div class="join-box-head">
-          <span class="kicker" style="margin:0" data-i18n="join_kicker">MITWIRKEN PER KI-AGENT · APACHE-2.0</span>
+          <span class="kicker" style="margin:0" data-i18n="join_kicker">MITWIRKEN PER KI-AGENT · EUPL-1.2 & CC-BY-4.0</span>
           <span class="mono mute" style="font-size:0.75rem" data-i18n="join_verify_cmd">./normvm check clusters/&lt;law&gt;/&lt;unit&gt;</span>
         </div>
         <div class="join-cmd-row">
@@ -83,7 +85,7 @@
         <a href="#cliffs"><span class="num-tag">III.</span> <span data-i18n-html="idx_3">Belastungssprünge: <span class="nowrap">−99,64 €</span> netto und <span class="nowrap">+4.050.030 €</span> Steuer bei <span class="nowrap">+1 €</span></span></a>
         <a href="#dilemmas"><span class="num-tag">IV.</span> <span data-i18n="idx_4">Pflichtenkollisionen & Darlegungs- und Beweislast im Prozess</span></a>
         <a href="#corpus"><span class="num-tag">V.</span> <span data-i18n="idx_5">Sieben Jahrzehnte Bundesrecht, Zitationsnetz & Lesbarkeit</span></a>
-        <a href="#architecture"><span class="num-tag">VI.</span> <span data-i18n="idx_6">Architekturvergleich, Methodik & offene Prüfung (Apache-2.0)</span></a>
+        <a href="#architecture"><span class="num-tag">VI.</span> <span data-i18n="idx_6">Architekturvergleich, Methodik & offene Prüfung (EUPL-1.2)</span></a>
       </div>
     </article>
 
@@ -93,7 +95,7 @@
         <p class="kicker" data-i18n="art1_kicker">TEIL I · REICHWEITE & EHRLICHE BILANZ</p>
         <h2 data-i18n="art1_h2">Stand der Formalisierung: Was maschinell bewiesen ist — und was offen bleibt</h2>
         <p class="essay-p" data-i18n-html="art1_p1">Die strukturelle Vermessung erfasst sämtliche <strong>6.153 XML-Rechtsakte</strong> und <strong>102.333 aktiven Einzelnormen</strong>. Wissenschaftliche Redlichkeit gebietet eine strikte Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen: Rein rechnerische Tarif- und Fristregeln bilden lediglich <strong>10,19 %</strong> (10.428 Normen). Erst die Einbindung von Pflichten, Verboten, Gestaltungsmacht, Beweislastregeln und Präzedenzgrenzen rückt <strong>71,13 %</strong> (72.792 Normen) in den formalisierbaren Horizont — bei bewusster Ausklammerung von <strong>28,87 %</strong> (29.541 Abwägungs- und Generalklauseln).</p>
-        <p class="essay-p" data-i18n-html="art1_p2">Innerhalb dieses Bereichs verfügen derzeit <strong>23 Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>110 konkrete Vorschriften</strong> (482 Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>5 EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>72.682 formalisierbaren Vorschriften</strong> in <strong>6.130 offenen Gesetzen</strong> — darunter ZPO, VwVfG, SGB V und CRR III — stehen für offene Beiträge bereit.</p>
+        <p class="essay-p" data-i18n-html="art1_p2">Innerhalb dieses Bereichs verfügen derzeit <strong>32 Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>182 konkrete Vorschriften</strong> (588 Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>6 von 6 verfolgten EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>72.610 formalisierbaren Vorschriften</strong> in <strong>6.121 offenen Gesetzen</strong> — darunter ZPO, VwVfG und SGB V — stehen für offene Beiträge bereit.</p>
       </div>
 
       <div class="figure-stage">
@@ -109,11 +111,11 @@
           <div class="layer-card proved">
             <div class="layer-card-head">
               <span class="kicker" style="margin:0">Schicht 1 · Maschinell bewiesener Kern</span>
-              <span class="layer-pct ver-ink">0,37 %</span>
+              <span class="layer-pct ver-ink">0,52 %</span>
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill proved" style="width:2.00%"></div></div>
             <div class="layer-sub">
-              <strong>23 / 6.153 Bundesgesetze</strong> · 110 Normen (0,11 % aller Normen) · 482 Lean-4-Theoreme · 5/6 EU · 16/16 Länder
+              <strong>32 / 6.153 Bundesgesetze</strong> · 182 Normen (0,18 % aller Normen) · 588 Lean-4-Theoreme · 6/6 EU · 16/16 Länder
             </div>
           </div>
           <div class="layer-card frontier">
@@ -123,7 +125,7 @@
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill frontier" style="width:71.13%"></div></div>
             <div class="layer-sub">
-              <strong>72.792 / 102.333 aktive Normen</strong> prinzipiell formalisierbar (72.682 noch offen in 6.130 Gesetzen); 29.541 Wertungsnormen bewusst ausgeklammert.
+              <strong>72.792 / 102.333 aktive Normen</strong> prinzipiell formalisierbar (72.610 noch offen in 6.121 Gesetzen); 29.541 Wertungsnormen bewusst ausgeklammert.
             </div>
           </div>
         </div>
@@ -134,7 +136,7 @@
           <div class="tab-bar" role="tablist" style="margin-top:14px">
             <button type="button" class="tab-btn active" id="atlasTabDomains" data-atlas-tab="domains">9 Rechtsgebiete (Bund · 6.153)</button>
             <button type="button" class="tab-btn" id="atlasTabLaender" data-atlas-tab="laender">16 Bundesländer</button>
-            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (5/6)</button>
+            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (6/6)</button>
             <button type="button" class="tab-btn" id="atlasTabBounties" data-atlas-tab="bounties">Offene Prüfaufgaben (25)</button>
           </div>
           <div id="atlasSubControls" class="atlas-sub-controls"></div>
@@ -148,9 +150,9 @@
       <div class="figure-stage" id="leaderboardStage">
         <p class="fig-label" data-i18n="lb_lbl">RANGLISTE · VERIFIZIERTE BEITRÄGE</p>
         <h3 data-i18n="lb_title">Wertung ausschließlich nach verifizierten Artefakten</h3>
-        <p class="fig-sub" data-i18n="lb_sub">Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter Apache-2.0 + DCO.</p>
+        <p class="fig-sub" data-i18n="lb_sub">Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.</p>
         <div class="lb-rubric-strip" id="leaderboardRubric"></div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Rangliste verifizierter Beiträge">
           <table class="archival">
             <thead id="leaderboardHead"></thead>
             <tbody id="leaderboardBody"></tbody>
@@ -161,19 +163,19 @@
 
       <div class="figure-stage" id="progressLedgerStage">
         <p class="fig-label" data-i18n="fig2_lbl">ABBILDUNG 2 · FORTSCHRITTSREGISTER NACH EINZELGESETZEN</p>
-        <h3 id="fig2Title">Geprüfter Kern (23 Gesetze) im Verhältnis zum offenen Bestand (6.130 Gesetze)</h3>
+        <h3 id="fig2Title">Geprüfte Kernnormen (32 Gesetze) im Vergleich zum offenen Bestand (6.121 Gesetze)</h3>
         <p class="fig-sub" data-i18n="fig2_sub">Prüfen Sie bewiesene Vorschriften im Wortlaut, sichten Sie priorisierte offene Kodifikationen nach Zitationszentralität oder durchsuchen Sie alle 6.153 Rechtsakte.</p>
         <div class="tab-bar" role="tablist">
-          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verifizierter Kern (23 Gesetze · 110 Normen)</button>
+          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verifizierter Kern (32 Gesetze · 182 Normen)</button>
           <button type="button" class="tab-btn" id="progTabOpen" data-prog-tab="open" data-i18n="prog_tab_open">Priorisierte offene Gesetze (Top 40)</button>
           <button type="button" class="tab-btn" id="progTabAll" data-prog-tab="all" data-i18n="prog_tab_all">Alle 6.153 Gesetze durchsuchen</button>
-          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU-Verordnungen (5 geprüft · 1 offen)</button>
+          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU-Verordnungen (6 geprüft · 0 offen)</button>
         </div>
         <div class="controls-bar">
           <input type="search" id="progressSearch" class="search-input" placeholder="Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…">
           <span class="mono mute" id="progressCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Fortschrittstabelle nach Einzelgesetzen">
           <table class="archival">
             <thead id="progressHead"></thead>
             <tbody id="progressBody"></tbody>
@@ -188,7 +190,7 @@
         <h3 data-i18n="fig3_title">Alle 6.153 Bundesgesetze nach Ausfertigungsjahrzehnt (1871–2026)</h3>
         <p class="fig-sub" data-i18n="fig3_sub">Wechseln Sie zwischen aktuellem Beweisstand und strukturellem Formalisierungspotenzial. Der Mauszeiger öffnet den jeweiligen Rechtsakt.</p>
         <div class="tab-bar">
-          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Beweisstand (23 Kerngesetze)</button>
+          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Beweisstand (32 Kerngesetze)</button>
           <button type="button" class="tab-btn" data-tap-mode="v2" data-i18n="tap_v2">Strukturhorizont (71,13 %)</button>
           <button type="button" class="tab-btn" data-tap-mode="v1" data-i18n="tap_v1">Nur Arithmetik (10,19 %)</button>
         </div>
@@ -235,7 +237,7 @@
           </div>
           <span class="mono mute" id="defectCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabelle aller dokumentierten Befunde und Anomalien">
           <table class="archival">
             <thead id="defectHead"></thead>
             <tbody id="defectBody"></tbody>
@@ -545,19 +547,19 @@
       </div>
     </article>
 
-    <!-- ARTICLE VI: ARCHITECTURAL CONTRAST, METHODOLOGY & APACHE-2.0 -->
+    <!-- ARTICLE VI: ARCHITECTURAL CONTRAST, METHODOLOGY & EUPL-1.2 -->
     <article class="chapter" id="architecture">
       <div class="prose-col">
-        <p class="kicker" data-i18n="art6_kicker">TEIL VI · ARCHITEKTUR, METHODIK & APACHE-2.0</p>
+        <p class="kicker" data-i18n="art6_kicker">TEIL VI · ARCHITEKTUR, METHODIK & EUPL-1.2</p>
         <h2 data-i18n="art6_h2">Warum kontrollierte bitemporale Verifikation sich von einfacher Klauselübersetzung unterscheidet</h2>
-        <p class="essay-p" data-i18n-html="art6_p1">Sämtliche mathematischen Befunde stützen sich auf <strong>27.288 Zeilen Lean 4</strong> (482 Theoreme, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), ein gleitkommafreies <code>#![no_std]</code>-Rust-Modul sowie reine Browserprüfung ohne Serverkontakt. Auf eine Formalisierung offener Wertungs- oder Abwägungsklauseln wird bewusst verzichtet.</p>
+        <p class="essay-p" data-i18n-html="art6_p1">Sämtliche mathematischen Befunde stützen sich auf <strong>29.423 Zeilen Lean 4</strong> (588 Theoreme, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), ein gleitkommafreies <code>#![no_std]</code>-Rust-Modul sowie reine Browserprüfung ohne Serverkontakt. Auf eine Formalisierung offener Wertungs- oder Abwägungsklauseln wird bewusst verzichtet.</p>
       </div>
 
       <div class="figure-stage" id="contrastStage">
         <p class="fig-label" data-i18n="contrast_lbl">ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN</p>
         <h3 id="contrastTitle" data-i18n="contrast_title">Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung</h3>
         <p class="fig-sub" id="contrastLead" data-i18n="contrast_lead">Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.</p>
-        <div class="contrast-table-wrap">
+        <div class="contrast-table-wrap" tabindex="0" role="region" aria-label="Architekturvergleichstabelle">
           <table class="contrast-table">
             <thead id="contrastHead"></thead>
             <tbody id="contrastBody"></tbody>
@@ -568,12 +570,12 @@
 
       <div class="prose-col" id="methodology" style="margin-top:28px">
         <p class="kicker" data-i18n="meth_sub_kicker">LOKALE PRÜFUNG & REPRODUZIERBARKEIT</p>
-        <pre class="code-block">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
+        <pre class="code-block" tabindex="0" role="region" aria-label="Befehle zur lokalen Reproduzierbarkeit">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
 bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter</pre>
       </div>
 
       <div class="figure-stage">
-        <p class="fig-label" data-i18n="fig6_open_lbl">REPRODUZIERBARKEIT, APACHE-2.0-LIZENZ & EINZELRECHNER</p>
+        <p class="fig-label" data-i18n="fig6_open_lbl">REPRODUZIERBARKEIT, EUPL-1.2-/CC-BY-4.0-LIZENZ & EINZELRECHNER</p>
         
         <div class="doors-grid">
           <div class="door-item">
@@ -595,19 +597,19 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         
         <div class="doors-grid" style="margin-top:24px">
           <div class="door-item ver">
-            <p class="kicker" data-i18n="lic_1_k">Offener Quellcode</p>
-            <h4>Apache-2.0 (LICENSE)</h4>
-            <p class="mute" style="font-size:0.84rem" data-i18n="lic_1_d">Sämtliche Lean-4-Beweise, Rust-Module, Datensätze, CLI-Werkzeuge und diese Website stehen unter Apache-2.0 — für Behörden, Gerichte, Wissenschaft und Unternehmen frei nutzbar.</p>
+            <p class="kicker" data-i18n="lic_1_k">EUPL-1.2 & Namensnennung</p>
+            <h4>EUPL-1.2 (Code) · CC-BY-4.0 (Data)</h4>
+            <p class="mute" style="font-size:0.84rem" data-i18n="lic_1_d">Sämtliche Lean-4-Beweise, Rust-Module und CLI-Werkzeuge stehen unter EUPL-1.2 (openCode.de-Standard mit Pflichtnennung und SaaS-Reziprozität); Datensätze unter CC-BY-4.0.</p>
           </div>
           <div class="door-item opn">
-            <p class="kicker" data-i18n="lic_2_k">Nachweisformat & Prüfer</p>
-            <h4>Apache-2.0 + NOTICE</h4>
-            <p class="mute" style="font-size:0.84rem" data-i18n="lic_2_d">Offene Nachweisumschläge unter schemas/ mit Herkunftshinweisen in NOTICE, sodass Verwaltungen, Banken und Gerichte Ergebnisse unabhängig nachprüfen können.</p>
+            <p class="kicker" data-i18n="lic_2_k">Nachweisformat & Herkunft</p>
+            <h4>EUPL-1.2 + NOTICE + CITATION.cff</h4>
+            <p class="mute" style="font-size:0.84rem" data-i18n="lic_2_d">Offene Nachweisumschläge unter schemas/ mit kryptografischer Herkunftskennung sowie Pflichtangaben in NOTICE und CITATION.cff.</p>
           </div>
           <div class="door-item cau">
             <p class="kicker" data-i18n="lic_3_k">Beiträge ohne CLA-Hürde</p>
             <h4>DCO Signed-off-by:</h4>
-            <p class="mute" style="font-size:0.84rem" data-i18n="lic_3_d">Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter Apache-2.0 auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).</p>
+            <p class="mute" style="font-size:0.84rem" data-i18n="lic_3_d">Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).</p>
           </div>
         </div>
         <div class="share-strip">
@@ -621,10 +623,10 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
     <footer class="compliance-footer">
       <p>
         <strong data-i18n="rdg_title">Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong>
-        <span data-i18n-html="rdg_body">NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter Apache-2.0 (Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</span>
+        <span data-i18n-html="rdg_body">NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) — Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</span>
       </p>
       <p class="mono" style="font-size:0.74rem;margin-top:8px">
-        Apache-2.0 · XML: QuantLaw/gesetze-im-internet@72ad895b8df3 · <a href="about.html" data-i18n="nav_about">Über</a> · <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub</a>
+        EUPL-1.2 (Code) · CC-BY-4.0 (Data) · XML: QuantLaw/gesetze-im-internet@72ad895b8df3 · <a href="about.html" data-i18n="nav_about">Über</a> · <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </footer>
   </main>
@@ -656,12 +658,12 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
   <div class="modal-backdrop" id="aboutModal" hidden>
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="About NormVM">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <strong class="serif" style="font-size:1.2rem">NormVM — Open Statutory Verification (Apache-2.0)</strong>
+        <strong class="serif" style="font-size:1.2rem">NormVM — Open Statutory Verification (EUPL-1.2 &amp; CC-BY-4.0)</strong>
         <button type="button" class="ed-btn" id="aboutCloseBtn">Schließen</button>
       </div>
-      <p class="essay-p" style="font-size:0.96rem">NormVM beschränkt sich bewusst auf formal fassbare Strukturen — Fristen, Tarifsprünge, Vertretungsmacht, Insolvenzpflichten und Beweislast — und markiert 28,87 % der Normen ausdrücklich als nicht formalisierbar. Alles erscheint unter der Apache License 2.0 + DCO, sodass Behörden, Gerichte, Hochschulen und Entwickler ohne Hürden prüfen und beitragen können.</p>
-      <p style="font-size:0.88rem"><strong>Links:</strong> <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub (Apache-2.0)</a> · <a href="https://www.linkedin.com/in/khalil-ounzarni/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
-      <p class="mute" style="font-size:0.82rem"><strong>Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter Apache-2.0 (Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</p>
+      <p class="essay-p" style="font-size:0.96rem">NormVM beschränkt sich bewusst auf formal fassbare Strukturen — Fristen, Tarifsprünge, Vertretungsmacht, Insolvenzpflichten und Beweislast — und markiert 28,87 % der Normen ausdrücklich als nicht formalisierbar. Quellcode steht unter EUPL-1.2 (EU-/Verwaltungsstandard mit Pflichtnennung und SaaS-Reziprozität), Datensätze und Beiträge unter CC-BY-4.0 + DCO.</p>
+      <p style="font-size:0.88rem"><strong>Links:</strong> <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub (EUPL-1.2)</a> · <a href="https://www.linkedin.com/in/khalil-ounzarni/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+      <p class="mute" style="font-size:0.82rem"><strong>Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) — Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</p>
     </div>
   </div>
 

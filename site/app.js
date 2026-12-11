@@ -864,13 +864,14 @@
     const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
     const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
     const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
-    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.bund?.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23;
+    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
     const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
     const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
     const dynGg = () => F?.grundgesetz_ring || {};
 
     const I18N = {
       en: {
+        skip_main: "Skip to main content",
         brand_sub: "Federal Law Audit",
         nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_arch: "Architecture", nav_meth: "Methods", nav_about: "About",
         hero_kicker: "EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS",
@@ -880,24 +881,24 @@
         idx_3: 'Step Discontinuities: <span class="nowrap">−€99.64</span> and <span class="nowrap">+€4,050,030</span> on <span class="nowrap">+€1</span>',
         idx_4: "Normative Collisions & Burden of Proof in Court",
         idx_5: "Seven Decades of Statutes, Decrees & § Dependencies",
-        idx_6: "Architectural Contrast, Methods & Apache-2.0 Verification",
-        join_kicker: "DIRECT A CODING AGENT IN ONE LINE · APACHE-2.0",
+        idx_6: "Architectural Contrast, Methods & EUPL-1.2 Verification",
+        join_kicker: "DIRECT A CODING AGENT IN ONE LINE · EUPL-1.2 & CC-BY-4.0",
         join_copy_btn: "Copy Instruction",
         join_lb_link: "Verified-Work Leaderboard ↓",
         lb_lbl: "CONTRIBUTOR LEDGER · VERIFIED WORK ONLY",
         lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
-        lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under Apache-2.0 + DCO.",
+        lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.",
         contrast_lbl: "ARCHITECTURAL CONTRAST · SIX FALSIFIABLE AXES",
         contrast_title: "How Statute-Scoped Bitemporal Semantics Differ From Clause-Translation Pipelines",
         contrast_lead: "Every distinction below is anchored to inspectable repository files rather than naming or evaluating external projects.",
         meth_sub_kicker: "LOCAL REPRODUCIBILITY · ZERO NETWORK",
-        fig6_open_lbl: "REPRODUCIBILITY, APACHE-2.0 GOVERNANCE & STANDALONE EXPLORERS",
-        lic_1_k: "Permissive Open Source",
-        lic_1_d: "All Lean 4 proofs, integer Rust evaluators, XML-audit datasets, CLI tools, and this site ship under Apache-2.0 for public agencies, courts, academia, and industry.",
-        lic_2_k: "Attestation Schemas",
-        lic_2_d: "Open certificate envelopes under schemas/ with provenance attributions in NOTICE so agencies, courts, and counterparties verify outputs independently.",
+        fig6_open_lbl: "REPRODUCIBILITY, EUPL-1.2 / CC-BY-4.0 GOVERNANCE & STANDALONE EXPLORERS",
+        lic_1_k: "EUPL-1.2 Code & Attribution",
+        lic_1_d: "All Lean 4 proofs, integer Rust evaluators, and CLI tools ship under EUPL-1.2 (openCode.de public-sector standard with mandatory attribution and SaaS reciprocity); datasets & essays ship under CC-BY-4.0.",
+        lic_2_k: "Attestation & Provenance",
+        lic_2_d: "Open certificate envelopes under schemas/ with cryptographic provenance and attribution notices in NOTICE + CITATION.cff for independent verification.",
         lic_3_k: "Developer Certificate",
-        lic_3_d: "Contributions follow CONTRIBUTING.md via git commit -s under Apache-2.0 using public-domain official XML texts (§ 5 UrhG).",
+        lic_3_d: "Contributions follow CONTRIBUTING.md via git commit -s under EUPL-1.2 (code) and CC-BY-4.0 (data) using public-domain official XML texts (§ 5 UrhG).",
         art1_kicker: "ARTICLE I · SCOPE & TRANSPARENCY",
         art1_h2: "Formalization Progress: What Is Actually Proved and What Remains Open",
         fig1_lbl: "FIGURE 1 · 3-LEVEL PROGRESS & OPEN QUEUE ATLAS",
@@ -987,6 +988,7 @@
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
       de: {
+        skip_main: "Zum Hauptinhalt springen",
         brand_sub: "Bundesrechtsanalyse",
         nav_prog: "Fortschritt", nav_def: "Befunde", nav_cliff: "Schwellen", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_arch: "Architektur", nav_meth: "Methodik", nav_about: "Über",
         hero_kicker: "EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND",
@@ -996,13 +998,13 @@
         idx_3: 'Belastungssprünge: <span class="nowrap">−99,64\u00A0€</span> netto und <span class="nowrap">+4.050.030\u00A0€</span> Steuer bei <span class="nowrap">+1\u00A0€</span>',
         idx_4: "Pflichtenkollisionen & Darlegungs- und Beweislast im Prozess",
         idx_5: "Sieben Jahrzehnte Bundesrecht, Zitationsnetz & Lesbarkeit",
-        idx_6: "Architekturvergleich, Methodik & offene Prüfung (Apache-2.0)",
-        join_kicker: "MITWIRKEN PER KI-AGENT · APACHE-2.0",
+        idx_6: "Architekturvergleich, Methodik & offene Prüfung (EUPL-1.2)",
+        join_kicker: "MITWIRKEN PER KI-AGENT · EUPL-1.2 & CC-BY-4.0",
         join_copy_btn: "Zeile kopieren",
         join_lb_link: "Rangliste verifizierter Arbeit ↓",
         lb_lbl: "RANGLISTE · VERIFIZIERTE BEITRÄGE",
         lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
-        lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter Apache-2.0 + DCO.",
+        lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.",
         contrast_lbl: "ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN",
         contrast_title: "Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung",
         contrast_lead: "Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.",
@@ -1090,12 +1092,12 @@
         fig11_sub: "Rangliste der Wiener Sachtextformel (WSTF) über acht Kernkodifikationen, Komplexitätsstreifen, widersprüchliche Legaldefinitionen und Landesabweichungen.",
         corp_t_read: "Lesbarkeits-Rangliste (WSTF)", corp_t_dna: "Normkomplexität", corp_t_defs: "Widersprüchliche Definitionen", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historisches Vokabular",
         st_hol: "Landesfeiertagsgesetze 2026 (§ 193 BGB)", st_grest: "Grunderwerbsteuer 2026",
-        art6_kicker: "TEIL VI · ARCHITEKTUR, METHODIK & APACHE-2.0",
+        art6_kicker: "TEIL VI · ARCHITEKTUR, METHODIK & EUPL-1.2",
         art6_h2: "Warum kontrollierte bitemporale Verifikation sich von einfacher Klauselübersetzung unterscheidet",
-        fig6_open_lbl: "REPRODUZIERBARKEIT, APACHE-2.0-LIZENZ & EINZELRECHNER",
-        lic_1_k: "Offener Quellcode", lic_1_d: "Sämtliche Lean-4-Beweise, Rust-Module, Datensätze, CLI-Werkzeuge und diese Website stehen unter Apache-2.0 — für Behörden, Gerichte, Wissenschaft und Unternehmen frei nutzbar.",
-        lic_2_k: "Nachweisformat & Prüfer", lic_2_d: "Offene Nachweisumschläge unter schemas/ mit Herkunftshinweisen in NOTICE, sodass Verwaltungen, Banken und Gerichte Ergebnisse unabhängig nachprüfen können.",
-        lic_3_k: "Beiträge ohne CLA-Hürde", lic_3_d: "Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter Apache-2.0 auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).",
+        fig6_open_lbl: "REPRODUZIERBARKEIT, EUPL-1.2-/CC-BY-4.0-LIZENZ & EINZELRECHNER",
+        lic_1_k: "EUPL-1.2 & Namensnennung", lic_1_d: "Sämtliche Lean-4-Beweise, Rust-Module und CLI-Werkzeuge stehen unter EUPL-1.2 (openCode.de-Standard mit Pflichtnennung und SaaS-Reziprozität); Datensätze unter CC-BY-4.0.",
+        lic_2_k: "Nachweisformat & Herkunft", lic_2_d: "Offene Nachweisumschläge unter schemas/ mit kryptografischer Herkunftskennung sowie Pflichtangaben in NOTICE und CITATION.cff.",
+        lic_3_k: "Beiträge ohne CLA-Hürde", lic_3_d: "Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).",
         export_card_lbl: "Zusammenfassung exportieren:", brief_btn: "2-Seiten-Druckbericht (PDF)",
         rdg_title: "Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
@@ -1212,13 +1214,13 @@
     const lPyr = pyr.level_2_laender || {};
     const progSum = F.progress_ledger?.summary || {};
     const ft = F.totals || {};
-    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 21);
+    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
     const totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
     const oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 104);
+    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
     const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
     const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 470);
+    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
     const euList = F.progress_ledger?.eu_tracked || [];
     const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
     const euTot = Number(euPyr.total ?? euList.length ?? 6);
@@ -1237,7 +1239,7 @@
         art4_p2: () => `Because German appellate courts resolve missing evidence through burden-of-proof rules (<em>Beweislast</em>) and bounded open-textured standards, the simulator below evaluates all 32 adversarial doctrinal combinations simultaneously and computes the lowest-cost sequence proven safe across every world.`,
         art5_p1: () => `Tracking surviving federal codes by original enactment year (<em>Ausfertigungsdatum</em>) reveals two long-term structural shifts: executive ministries now author roughly 60% of surviving federal instruments via <em>Rechtsverordnungen</em>, while statutory cross-references have woven a dense graph of 6,934 inter-law edges.`,
         art6_p1: () => `Every mathematical claim on this site is backed by <strong>${D.lean.total_loc.toLocaleString("en-US")} lines of Lean 4</strong> (${thmTot} public theorems, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), mirrored in integer-only <code>#![no_std]</code> Rust and verified client-side without server calls. NormVM explicitly declines to formalize open constitutional balancing or factual merits evaluations.`,
-        rdg_body: () => `NormVM is an open-source formal verification software and academic <em>research artifact</em> (<em>Forschungsartefakt</em>) maintained by <strong>Khalil Ounzarni</strong> (Frankfurt am Main) under Apache-2.0. Its outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under <code>§ 2 RDG</code> or <code>§§ 2, 5 StBerG</code>, create no confidential professional relationship under <code>§ 203 StGB</code>, and never replace qualified German <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em>, or <em>Insolvenzverwalter</em>. All client explorers execute locally with zero telemetry (<code>connect-src 'none'</code>).`,
+        rdg_body: () => `NormVM is an open-source formal verification software and academic <em>research artifact</em> (<em>Forschungsartefakt</em>) maintained by <strong>Khalil Ounzarni</strong> (Frankfurt am Main) under EUPL-1.2 (code) and CC-BY-4.0 (data/showcase). Its outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under <code>§ 2 RDG</code> or <code>§§ 2, 5 StBerG</code>, create no confidential professional relationship under <code>§ 203 StGB</code>, and never replace qualified German <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em>, or <em>Insolvenzverwalter</em>. All client explorers execute locally with zero telemetry (<code>connect-src 'none'</code>).`,
       },
       de: {
         idx_3: () => I18N.de.idx_3,
@@ -1251,7 +1253,7 @@
         art4_p2: () => `Da im Ernstfall gerichtliche Entscheidungen anhand von Darlegungs- und Beweislastregeln fallen, wertet der Rechner alle 32 Auslegungs- und Beweislagen parallel aus und ermittelt das kostenminimale Handlungsbündel, das unter sämtlichen Konstellationen trägt.`,
         art5_p1: () => `Betrachtet man das 2026 geltende Bundesrecht nach dem Ausfertigungsjahr, treten zwei strukturelle Entwicklungen hervor: Ministerielle Rechtsverordnungen überwiegen mit rund 60\u00A0% die Parlamentsgesetze neuerer Legislaturperioden, während gesetzesübergreifende Zitationen ein dicht vermaschtes Abhängigkeitsnetz spannen.`,
         art6_p1: () => `Sämtliche mathematischen Befunde stützen sich auf <strong>${D.lean.total_loc.toLocaleString("de-DE")} Zeilen Lean 4</strong> (${thmTot} Theoreme, <code>0 sorry</code>, <code>0 Float</code>, <code>0 native_decide</code>), ein gleitkommafreies <code>#![no_std]</code>-Rust-Modul sowie reine Browserprüfung ohne Serverkontakt. Auf eine Formalisierung offener Wertungs- oder Abwägungsklauseln wird bewusst verzichtet.`,
-        rdg_body: () => `NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter Apache-2.0 (Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).`,
+        rdg_body: () => `NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) — Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).`,
       },
     };
 
@@ -1271,6 +1273,10 @@
         const k = el.getAttribute("data-i18n-html");
         if (hDict[k]) el.innerHTML = hDict[k]();
       });
+      const heroVerEl = document.getElementById("heroVerifiedStatutes");
+      if (heroVerEl) {
+        heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
+      }
       const led2 = document.querySelector('[data-i18n="led2_lbl"]');
       if (led2) {
         led2.textContent = isDe()
@@ -1790,12 +1796,21 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
+    const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
+      (d.verified_statutes || []).map((x) => ({
+        ...x,
+        abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
+      }))
+    );
+    const allVerifiedStatutes = atlasVerifiedRows.length
+      ? atlasVerifiedRows
+      : (F.progress_ledger?.verified_statutes || []);
+    const verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
+    const verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
     const openPriorityBySlug = new Map((F.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
     const titleLookup = {};
     (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
     (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
     const fullStatRows = (F.compact_6153?.rows || []).map((r) => {
       const slug = r[0];
@@ -1815,7 +1830,7 @@
       if (!statIdxByJurabkLower.has(r.jurabkLower)) statIdxByJurabkLower.set(r.jurabkLower, idx);
     });
 
-    const verifiedSearchIdx = (F.progress_ledger?.verified_statutes || []).map((x) => ({
+    const verifiedSearchIdx = allVerifiedStatutes.map((x) => ({
       item: x,
       key: `${x.jurabk}\0${x.slug}\0${x.proved_sections_list}\0${x.scope_de || ""}\0${x.scope_en || ""}`.toLowerCase(),
     }));
@@ -1823,7 +1838,10 @@
       item: x,
       key: `${x.jurabk}\0${x.slug}\0${x.title || ""}`.toLowerCase(),
     }));
-    const euTrackedSearchIdx = (F.progress_ledger?.eu_tracked || []).map((x) => ({
+    const allEuRows = (A?.pyramid?.level_0_eu?.instruments?.length
+      ? A.pyramid.level_0_eu.instruments
+      : (F.progress_ledger?.eu_tracked || []));
+    const euTrackedSearchIdx = allEuRows.map((x) => ({
       item: x,
       key: `${x.short_title}\0${x.title}\0${x.citation}`.toLowerCase(),
     }));
@@ -1839,7 +1857,7 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Bewiesene Vorschriften</th><th>Tiefe</th><th class="num">Bewiesen / Formalisierbar</th><th>Abdeckung</th></tr>`
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
-        const allVerRows = F.progress_ledger?.verified_statutes || [];
+        const allVerRows = allVerifiedStatutes;
         const rows = q ? verifiedSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allVerRows;
         if (progNote) progNote.textContent = isDe() ? `${rows.length} von ${allVerRows.length} Kerngesetzen` : `${rows.length} of ${allVerRows.length} verified statutes`;
         progBody.innerHTML = rows.map((x) => {
@@ -1908,7 +1926,6 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>EU-Rechtsakt</th><th>Titel</th><th>Fundstelle</th><th>Status</th></tr>`
           : `<tr><th>EU Instrument</th><th>Title</th><th>Citation</th><th>Status</th></tr>`;
-        const allEuRows = F.progress_ledger?.eu_tracked || [];
         const rows = q ? euTrackedSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allEuRows;
         if (progNote) progNote.textContent = isDe() ? `${euVer} / ${rows.length} EU-Rechtsakte verifiziert` : `${euVer} / ${rows.length} tracked EU instruments verified`;
         progBody.innerHTML = rows.map((x) => {
@@ -4851,17 +4868,17 @@
       const bPyr = A?.pyramid?.level_1_bund || {};
       const euPyr = A?.pyramid?.level_0_eu || {};
       const laPyr = A?.pyramid?.level_2_laender || {};
-      const vStat = Number(bPyr.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23);
-      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 104);
+      const vStat = Number(bPyr.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32);
+      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182);
       const formTot = Number(bPyr.norms_formalizable_total ?? F?.progress_ledger?.summary?.formalizable_norms ?? 72792);
       const abstTot = Math.max(0, totNorms - formTot);
       const openStat = Math.max(0, totStat - vStat);
       const formOpen = Math.max(0, formTot - provTot);
-      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || 470);
-      const euVer = Number(euPyr.verified ?? 5);
-      const euTot = Number(euPyr.total ?? 6);
+      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || F?.progress_ledger?.summary?.lean_public_theorems || 588);
+      const euVer = Number(euPyr.verified ?? (F?.progress_ledger?.eu_tracked || []).filter((x) => x.status === "verified").length ?? 6);
+      const euTot = Number(euPyr.total ?? (F?.progress_ledger?.eu_tracked || []).length ?? 6);
       const laVer = Number(laPyr.laws_verified ?? 16);
-      const laTot = Number(laPyr.laws_total ?? 16);
+      const laTot = Number(laPyr.states_total ?? 16);
 
       const verPct = (100 * vStat) / Math.max(1, totStat);
       const verNormPct = (100 * provTot) / Math.max(1, totNorms);

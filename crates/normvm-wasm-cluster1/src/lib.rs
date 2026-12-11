@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use normvm_core::cluster1_inso::{
     eval_director_insolvency_2026, scan_cluster1_phase_grid, synthesize_survival_plan_c1,
     DirectorInsolvencyInput, DirectorInsolvencyOutput, PhaseGridCell, PhaseGridRequest,

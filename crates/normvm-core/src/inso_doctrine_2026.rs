@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 //! NormVM 2.1 Sprint 2 — Insolvency Doctrine, BGHZ 163/18, § 15b(8) Patch & ErbStG § 13c vs § 28a.
 //! Pure `#![no_std]`, `#[inline(always)]`, exact `i128` / `u64` / `u32`, ZERO `f32`/`f64`,
 //! composing directly on `crate::norm_ir` and `crate::starug_cramdown`.

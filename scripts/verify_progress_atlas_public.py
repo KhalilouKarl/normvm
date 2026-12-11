@@ -1,24 +1,646 @@
 #!/usr/bin/env python3
-"""Verify public progress_atlas artifacts against live Lean, cluster, and bounty sources."""
+"""Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."""
 from __future__ import annotations
 
+import argparse
 import json
 import pathlib
 import re
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ATLAS_JSON = ROOT / "site" / "data" / "progress_atlas.json"
 ATLAS_JS = ROOT / "site" / "data" / "progress_atlas.js"
+FORENSICS_JSON = ROOT / "site" / "data" / "forensics_v2.json"
+FORENSICS_JS = ROOT / "site" / "data" / "forensics_v2.js"
+INDEX_EN = ROOT / "site" / "index.html"
+INDEX_DE = ROOT / "site" / "de" / "index.html"
+ABOUT_EN = ROOT / "site" / "about.html"
+ABOUT_DE = ROOT / "site" / "de" / "about.html"
 BOUNTIES_JSON = ROOT / "bounties" / "BOUNTY_PACKS.json"
 FORKS_JSON = ROOT / "registers" / "forks.json"
 LEAN_THM_RX = re.compile(r"^(?:theorem|lemma)\s+", re.M)
 
+REPO_PATH_PREFIXES: tuple[str, ...] = (
+    "NormCore/",
+    "bounties/",
+    "clusters/",
+    "crates/",
+    "data/",
+    "fixtures/",
+    "lean/",
+    "registers/",
+    "schemas/",
+    "scripts/",
+    "site/",
+    ".github/",
+)
+
+MD_LINK_RX = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+INLINE_CODE_RX = re.compile(r"`([^`\n]+)`")
+FENCED_BLOCK_RX = re.compile(r"```[^\n]*\n(.*?)```", re.S)
+NORMVM_ROOT_PATH_RX = re.compile(r'"?\$ROOT/([A-Za-z0-9._/\-]+)"?')
+
+
+def fmt_en(n: int) -> str:
+    return f"{n:,}"
+
+
+def fmt_de(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def parse_grouped_int(token: str) -> int:
+    return int(token.replace(",", "").replace(".", ""))
+
+
+def scan_lean_stats(root: pathlib.Path) -> dict[str, int]:
+    normvm_files = sorted((root / "lean" / "NormVM").rglob("*.lean"))
+    cluster_files = sorted((root / "clusters").rglob("*.lean"))
+    all_files = normvm_files + cluster_files
+
+    def _measure(files: list[pathlib.Path]) -> tuple[int, int, int]:
+        loc = 0
+        thms = 0
+        for p in files:
+            txt = p.read_text(encoding="utf-8")
+            loc += len(txt.splitlines())
+            thms += len(LEAN_THM_RX.findall(txt))
+        return len(files), loc, thms
+
+    n_files, n_loc, n_thms = _measure(normvm_files)
+    a_files, a_loc, a_thms = _measure(all_files)
+    return {
+        "normvm_files": n_files,
+        "normvm_loc": n_loc,
+        "normvm_theorems": n_thms,
+        "all_files": a_files,
+        "all_loc": a_loc,
+        "all_theorems": a_thms,
+    }
+
+
+def _check_german_separator(raw: str, expected: int, label: str, errors: list[str]) -> None:
+    if expected >= 1000 and raw != fmt_de(expected):
+        errors.append(f"PRESS_KIT.md: {label} expected German-formatted '{fmt_de(expected)}', got '{raw}'")
+    elif expected < 1000 and parse_grouped_int(raw) != expected:
+        errors.append(f"PRESS_KIT.md: {label} expected {expected}, got '{raw}'")
+
+
+def verify_markdown_metrics(
+    readme_text: str,
+    press_kit_text: str,
+    expected: dict[str, int],
+) -> list[str]:
+    errors: list[str] = []
+
+    sv = expected["statutes_verified"]
+    st = expected["statutes_total"]
+    so = expected["statutes_open"]
+    np_ = expected["norms_proved"]
+    vr = expected["verified_rules"]
+    euv = expected["eu_verified"]
+    eut = expected["eu_total"]
+    nf = expected["normvm_files"]
+    nl = expected["normvm_loc"]
+    nt = expected["normvm_theorems"]
+    af = expected["all_files"]
+    al = expected["all_loc"]
+    at = expected["all_theorems"]
+
+    # --- README.md checks ---
+    readme_statute_matches = re.findall(r"`(\d+)\s*/\s*([\d,]+)`\s+federal\s+statutes", readme_text)
+    if not readme_statute_matches:
+        errors.append("README.md: missing verified/total federal statutes ratio")
+    for got_v, got_t in readme_statute_matches:
+        if int(got_v) != sv or parse_grouped_int(got_t) != st:
+            errors.append(f"README.md: federal statutes '{got_v} / {got_t}' != '{sv} / {fmt_en(st)}'")
+
+    readme_open_matches = re.findall(r"`([\d,]+)`\s+open\s+statutes", readme_text)
+    if not readme_open_matches:
+        errors.append("README.md: missing open statutes count")
+    for got in readme_open_matches:
+        if parse_grouped_int(got) != so:
+            errors.append(f"README.md: open statutes '{got}' != '{fmt_en(so)}'")
+
+    readme_norms_matches = re.findall(r"`(\d+)`\s+(?:proved\s+norms|provisions)", readme_text)
+    if not readme_norms_matches:
+        errors.append("README.md: missing proved norms count")
+    for got in readme_norms_matches:
+        if int(got) != np_:
+            errors.append(f"README.md: proved norms '{got}' != {np_}")
+
+    readme_thm_matches = re.findall(r"`(\d+)`\s+public\s+Lean\s+4\s+theorems", readme_text)
+    if not readme_thm_matches:
+        errors.append("README.md: missing public Lean 4 theorems count")
+    for got in readme_thm_matches:
+        if int(got) != at:
+            errors.append(f"README.md: public Lean 4 theorems '{got}' != {at}")
+
+    readme_rules_matches = re.findall(r"`(\d+)`\s+verified\s+rules", readme_text)
+    if not readme_rules_matches:
+        errors.append("README.md: missing verified rules count")
+    for got in readme_rules_matches:
+        if int(got) != vr:
+            errors.append(f"README.md: verified rules '{got}' != {vr}")
+
+    readme_eu_matches = re.findall(r"`(\d+)\s*/\s*(\d+)`\s+tracked\s+EU\s+instruments", readme_text)
+    if not readme_eu_matches:
+        errors.append("README.md: missing tracked EU instruments ratio")
+    for got_v, got_t in readme_eu_matches:
+        if int(got_v) != euv or int(got_t) != eut:
+            errors.append(f"README.md: tracked EU instruments '{got_v}/{got_t}' != '{euv}/{eut}'")
+
+    # --- PRESS_KIT.md checks (English + German) ---
+    pk_ratio_en = re.findall(r"`(\d+)\s*/\s*([\d,]+)`\s+federal\s+statutes", press_kit_text)
+    if not pk_ratio_en:
+        errors.append("PRESS_KIT.md: missing English verified/total federal statutes ratio")
+    for got_v, got_t in pk_ratio_en:
+        if int(got_v) != sv or parse_grouped_int(got_t) != st:
+            errors.append(f"PRESS_KIT.md: federal statutes '{got_v}/{got_t}' != '{sv}/{fmt_en(st)}'")
+
+    pk_bold_verified = re.findall(r"frontier,\s+\*\*`(\d+)`\s+federal\s+statutes\*\*", press_kit_text)
+    if not pk_bold_verified:
+        errors.append("PRESS_KIT.md: missing English summary verified federal statutes count")
+    for got in pk_bold_verified:
+        if int(got) != sv:
+            errors.append(f"PRESS_KIT.md: summary verified statutes '{got}' != {sv}")
+
+    for got in re.findall(r"first\s+`(\d+)`\s+federal\s+laws", press_kit_text):
+        if int(got) != sv:
+            errors.append(f"PRESS_KIT.md: 'first {got} federal laws' != {sv}")
+
+    pk_ratio_de = re.findall(r"`(\d+)`\s+von\s+`([\d.,]+)`\s+Kerngesetzen", press_kit_text)
+    if not pk_ratio_de:
+        errors.append("PRESS_KIT.md: missing German verified/total statutes ratio")
+    for got_v, got_t in pk_ratio_de:
+        if int(got_v) != sv:
+            errors.append(f"PRESS_KIT.md: German verified statutes '{got_v}' != {sv}")
+        _check_german_separator(got_t, st, "German total statutes", errors)
+
+    pk_open_en = re.findall(r"leaving\s+\*\*`([\d,]+)`\s+federal\s+statutes\*\*", press_kit_text) + re.findall(
+        r"`([\d,]+)`\s+federal\s+statutes\s+open", press_kit_text
+    )
+    if not pk_open_en:
+        errors.append("PRESS_KIT.md: missing English open statutes count")
+    for got in pk_open_en:
+        if parse_grouped_int(got) != so:
+            errors.append(f"PRESS_KIT.md: open statutes '{got}' != '{fmt_en(so)}'")
+
+    pk_open_de = re.findall(r"\*\*`([\d.,]+)`\s+Gesetze\*\*\s+bleiben\s+offen", press_kit_text)
+    if not pk_open_de:
+        errors.append("PRESS_KIT.md: missing German open statutes count")
+    for got in pk_open_de:
+        _check_german_separator(got, so, "German open statutes", errors)
+
+    pk_norms = re.findall(
+        r"`(\d+)`\s+(?:proved\s+norms|concrete\s+high-stakes\s+provisions|provisions\s+in\s+Lean\s+4|bewiesene\s+Normen|Einzelnormen)",
+        press_kit_text,
+    )
+    if not pk_norms:
+        errors.append("PRESS_KIT.md: missing proved norms count")
+    for got in pk_norms:
+        if int(got) != np_:
+            errors.append(f"PRESS_KIT.md: proved norms '{got}' != {np_}")
+
+    pk_eu = re.findall(r"`(\d+)\s*/\s*(\d+)`\s+(?:tracked\s+)?EU\s+(?:acts|instruments|Rechtsakte)", press_kit_text)
+    if not pk_eu:
+        errors.append("PRESS_KIT.md: missing EU acts/instruments ratio")
+    for got_v, got_t in pk_eu:
+        if int(got_v) != euv or int(got_t) != eut:
+            errors.append(f"PRESS_KIT.md: EU acts '{got_v}/{got_t}' != '{euv}/{eut}'")
+    if euv == eut and re.search(r"`?CRR\s+III`?\s+open", press_kit_text):
+        errors.append("PRESS_KIT.md: claims 'CRR III open' although all EU acts are verified")
+
+    pk_rules = re.findall(r"`(\d+)`\s+(?:verified\s+rules|verifizierte\s+Regeln)", press_kit_text)
+    if not pk_rules:
+        errors.append("PRESS_KIT.md: missing verified rules count")
+    for got in pk_rules:
+        if int(got) != vr:
+            errors.append(f"PRESS_KIT.md: verified rules '{got}' != {vr}")
+
+    # Scoped lean/NormVM/ checks in PRESS_KIT.md
+    normvm_kernel_rx = re.compile(
+        r"`(\d+)`\s+files\s+in\s+`lean/NormVM/`\s*\(`([\d,]+)`\s+LOC,\s*`(\d+)`\s+public\s+theorems/lemmas\)"
+    )
+    normvm_heise_rx = re.compile(
+        r"`(\d+)`\s+files\s*/\s*`(\d+)`\s+theorems\s*/\s*`([\d,]+)`\s+LOC\s+in\s+`lean/NormVM/`"
+    )
+    normvm_de_rx = re.compile(r"`([\d.,]+)`\s+Zeilen\s+in\s+`lean/NormVM/`")
+
+    nk_matches = normvm_kernel_rx.findall(press_kit_text)
+    if not nk_matches:
+        errors.append("PRESS_KIT.md: missing lean/NormVM/ file/LOC/theorem breakdown")
+    for got_f, got_l, got_t in nk_matches:
+        if int(got_f) != nf or parse_grouped_int(got_l) != nl or int(got_t) != nt:
+            errors.append(
+                f"PRESS_KIT.md: lean/NormVM/ stats ({got_f} files, {got_l} LOC, {got_t} theorems) "
+                f"!= ({nf} files, {fmt_en(nl)} LOC, {nt} theorems)"
+            )
+
+    for got_f, got_t, got_l in normvm_heise_rx.findall(press_kit_text):
+        if int(got_f) != nf or int(got_t) != nt or parse_grouped_int(got_l) != nl:
+            errors.append(
+                f"PRESS_KIT.md: Heise lean/NormVM/ stats ({got_f}/{got_t}/{got_l}) "
+                f"!= ({nf}/{nt}/{fmt_en(nl)})"
+            )
+
+    de_normvm_matches = normvm_de_rx.findall(press_kit_text)
+    if not de_normvm_matches:
+        errors.append("PRESS_KIT.md: missing German lean/NormVM/ LOC count")
+    for got_l in de_normvm_matches:
+        _check_german_separator(got_l, nl, "German lean/NormVM/ LOC", errors)
+
+    # Strip lean/NormVM/-scoped clauses before checking overall Lean counts
+    pk_overall = normvm_kernel_rx.sub("", press_kit_text)
+    pk_overall = normvm_heise_rx.sub("", pk_overall)
+    pk_overall = normvm_de_rx.sub("", pk_overall)
+
+    pk_files = re.findall(r"`(\d+)`\s+(?:`\.lean`\s+|Lean\s+4\s+)files", pk_overall)
+    if not pk_files:
+        errors.append("PRESS_KIT.md: missing overall Lean file count")
+    for got in pk_files:
+        if int(got) != af:
+            errors.append(f"PRESS_KIT.md: overall Lean files '{got}' != {af}")
+
+    pk_loc_en = re.findall(r"`([\d,]+)`\s+LOC", pk_overall)
+    if not pk_loc_en:
+        errors.append("PRESS_KIT.md: missing overall English LOC count")
+    for got in pk_loc_en:
+        if parse_grouped_int(got) != al:
+            errors.append(f"PRESS_KIT.md: overall LOC '{got}' != '{fmt_en(al)}'")
+
+    pk_loc_de = re.findall(r"`([\d.,]+)`\s+Zeilen", pk_overall)
+    if not pk_loc_de:
+        errors.append("PRESS_KIT.md: missing overall German Zeilen count")
+    for got in pk_loc_de:
+        _check_german_separator(got, al, "German overall LOC", errors)
+
+    pk_thms = re.findall(r"`(\d+)`\s+(?:public\s+|Lean\s+4\s+)?theorems(?:/lemmas)?", pk_overall) + re.findall(
+        r"`(\d+)`\s+öffentliche\s+Theoreme", pk_overall
+    )
+    if not pk_thms:
+        errors.append("PRESS_KIT.md: missing overall Lean theorem count")
+    for got in pk_thms:
+        if int(got) != at:
+            errors.append(f"PRESS_KIT.md: overall Lean theorems '{got}' != {at}")
+
+    return errors
+
+
+def _is_excluded_path(candidate: str) -> bool:
+    if not candidate:
+        return True
+    if candidate.startswith(("http://", "https://", "mailto:", "#")):
+        return True
+    if any(ch in candidate for ch in ("<", ">", "*", "$", "{", "}")):
+        return True
+    if "://" in candidate:
+        return True
+    return False
+
+
+def _clean_path_token(raw: str) -> str:
+    token = raw.strip().strip("\"'()[]{}.,;:")
+    if token.startswith("./"):
+        token = token[2:]
+    return token
+
+
+def extract_repo_paths_from_markdown(text: str) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+
+    def _add(candidate: str) -> None:
+        cleaned = _clean_path_token(candidate).split("#", 1)[0]
+        if _is_excluded_path(cleaned):
+            return
+        if cleaned not in seen:
+            seen.add(cleaned)
+            found.append(cleaned)
+
+    for m in MD_LINK_RX.finditer(text):
+        target = m.group(1).strip()
+        if not _is_excluded_path(target):
+            _add(target)
+
+    code_chunks = [m.group(1) for m in INLINE_CODE_RX.finditer(text)]
+    code_chunks.extend(m.group(1) for m in FENCED_BLOCK_RX.finditer(text))
+    for chunk in code_chunks:
+        for raw_tok in re.split(r"[\s,;|]+", chunk):
+            tok = _clean_path_token(raw_tok)
+            if _is_excluded_path(tok):
+                continue
+            if tok.startswith(REPO_PATH_PREFIXES):
+                _add(tok)
+
+    return found
+
+
+def extract_repo_paths_from_codeowners(text: str) -> list[str]:
+    found: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        pattern = line.split()[0].lstrip("/")
+        if _is_excluded_path(pattern) or "?" in pattern:
+            continue
+        found.append(pattern)
+    return found
+
+
+def extract_repo_paths_from_normvm(text: str) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        for m in NORMVM_ROOT_PATH_RX.finditer(line):
+            cand = m.group(1).rstrip("/")
+            if not _is_excluded_path(cand) and cand not in seen:
+                seen.add(cand)
+                found.append(cand)
+        for raw_tok in re.split(r"[\s\"'();]+", line):
+            tok = _clean_path_token(raw_tok)
+            if _is_excluded_path(tok):
+                continue
+            if tok.startswith(REPO_PATH_PREFIXES) and tok not in seen:
+                seen.add(tok)
+                found.append(tok)
+    return found
+
+
+def verify_repo_paths(
+    root: pathlib.Path,
+    file_contents: dict[str, str] | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    overrides = file_contents or {}
+
+    def _read(rel: str) -> str:
+        if rel in overrides:
+            return overrides[rel]
+        return (root / rel).read_text(encoding="utf-8")
+
+    targets: list[tuple[str, list[str]]] = [
+        ("README.md", extract_repo_paths_from_markdown(_read("README.md"))),
+        ("PRESS_KIT.md", extract_repo_paths_from_markdown(_read("PRESS_KIT.md"))),
+        ("AGENTS.md", extract_repo_paths_from_markdown(_read("AGENTS.md"))),
+        ("CODEOWNERS", extract_repo_paths_from_codeowners(_read("CODEOWNERS"))),
+        ("normvm", extract_repo_paths_from_normvm(_read("normvm"))),
+    ]
+
+    for source, paths in targets:
+        for rel_path in paths:
+            if not (root / rel_path).exists():
+                errors.append(f"{source}: missing repo path '{rel_path}'")
+
+    return errors
+
+
+def run_self_test() -> int:
+    expected = {
+        "statutes_verified": 32,
+        "statutes_total": 6153,
+        "statutes_open": 6121,
+        "norms_proved": 182,
+        "verified_rules": 265,
+        "eu_verified": 6,
+        "eu_total": 6,
+        "normvm_files": 30,
+        "normvm_loc": 29179,
+        "normvm_theorems": 576,
+        "all_files": 36,
+        "all_loc": 29423,
+        "all_theorems": 588,
+    }
+
+    clean_readme = (
+        "All `6/6` tracked EU instruments and `32 / 6,153` federal statutes "
+        "(`182` proved norms, `588` public Lean 4 theorems, `265` verified rules) "
+        "with `6,121` open statutes.\n"
+        "Templates: `clusters/<law>/<sinneinheit>` and `seats/*.json` and "
+        "[site](https://khaliloukarl.github.io/normvm/).\n"
+    )
+    clean_press = (
+        "Within that formalizable frontier, **`32` federal statutes** (`182` proved norms), "
+        "**`6 / 6` tracked EU acts**, (`36` `.lean` files, `29,423` LOC, `588` public theorems/lemmas, "
+        "`265` verified rules), leaving **`6,121` federal statutes**.\n"
+        "Bislang sind **`32` von `6.153` Kerngesetzen** (`182` bewiesene Normen, `588` öffentliche Theoreme "
+        "über `29.423` Zeilen insgesamt — davon `29.179` Zeilen in `lean/NormVM/`, `265` verifizierte Regeln), "
+        "**`6 / 6` EU-Rechtsakte**; **`6.121` Gesetze** bleiben offen.\n"
+        "- **Progress View:** `32 / 6,153` federal statutes verified across `182` proved norms in Lean 4 "
+        "(`6,121` federal statutes open); `6 / 6` tracked EU acts proved.\n"
+        "- **Lean 4 Kernel:** `30` files in `lean/NormVM/` (`29,179` LOC, `576` public theorems/lemmas) "
+        "and `36` `.lean` files overall (`29,423` LOC, `588` public theorems/lemmas), `265` verified rules.\n"
+    )
+
+    clean_errs = verify_markdown_metrics(clean_readme, clean_press, expected)
+    assert not clean_errs, f"Expected 0 errors on clean docs, got {clean_errs}"
+
+    # Stale counts check
+    stale_readme = clean_readme.replace("32 / 6,153", "23 / 6,153").replace("482", "482")
+    stale_errs = verify_markdown_metrics(stale_readme, clean_press, expected)
+    assert any("README.md: federal statutes" in e for e in stale_errs), f"Expected stale README error, got {stale_errs}"
+
+    stale_press = clean_press.replace("`588` public theorems/lemmas", "`482` public theorems/lemmas")
+    stale_press_errs = verify_markdown_metrics(clean_readme, stale_press, expected)
+    assert any("overall Lean theorems" in e for e in stale_press_errs), (
+        f"Expected stale theorem error, got {stale_press_errs}"
+    )
+
+    # German separator check (English comma in German text must fail; stale German count must fail)
+    bad_de_sep = clean_press.replace("`29.179` Zeilen in `lean/NormVM/`", "`29,179` Zeilen in `lean/NormVM/`")
+    de_sep_errs = verify_markdown_metrics(clean_readme, bad_de_sep, expected)
+    assert any("German lean/NormVM/ LOC" in e for e in de_sep_errs), (
+        f"Expected German separator error, got {de_sep_errs}"
+    )
+
+    stale_de_open = clean_press.replace("**`6.121` Gesetze**", "**`6.130` Gesetze**")
+    de_open_errs = verify_markdown_metrics(clean_readme, stale_de_open, expected)
+    assert any("German open statutes" in e for e in de_open_errs), (
+        f"Expected stale German open statutes error, got {de_open_errs}"
+    )
+
+    # Path checks (valid + excluded templates/URLs vs missing files)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_root = pathlib.Path(tmp)
+        (tmp_root / "scripts").mkdir(parents=True)
+        (tmp_root / "scripts" / "verify_progress_atlas_public.py").write_text("", encoding="utf-8")
+        (tmp_root / "NormCore").mkdir(parents=True)
+
+        clean_files = {
+            "README.md": (
+                "Use `scripts/verify_progress_atlas_public.py`, `clusters/<law>/<sinneinheit>`, "
+                "`seats/*.json`, and [web](https://example.org/foo).\n"
+            ),
+            "PRESS_KIT.md": "See [NormCore](NormCore/).\n",
+            "AGENTS.md": "Edit `clusters/<law>/<sinneinheit>/` only; do not touch `NormCore/`.\n",
+            "CODEOWNERS": "# owners\n/NormCore/ @owner\n",
+            "normvm": '#!/usr/bin/env bash\nexec python3 "$ROOT/scripts/verify_progress_atlas_public.py"\n',
+        }
+        path_ok = verify_repo_paths(tmp_root, clean_files)
+        assert not path_ok, f"Expected 0 path errors on clean temp repo, got {path_ok}"
+
+        broken_files = dict(clean_files)
+        broken_files["README.md"] += "Run `scripts/normir_codegen.py --verify`.\n"
+        broken_files["CODEOWNERS"] += "/data/verified_statutes_registry.json @owner\n"
+        broken_files["normvm"] += 'if [ -f "$ROOT/scripts/sync_progress_atlas.py" ]; then :; fi\n'
+        path_errs = verify_repo_paths(tmp_root, broken_files)
+        assert any("scripts/normir_codegen.py" in e for e in path_errs), f"Expected missing codegen error, got {path_errs}"
+        assert any("data/verified_statutes_registry.json" in e for e in path_errs), (
+            f"Expected missing registry error, got {path_errs}"
+        )
+        assert any("scripts/sync_progress_atlas.py" in e for e in path_errs), (
+            f"Expected missing sync script error, got {path_errs}"
+        )
+
+    print(
+        json.dumps(
+            {
+                "status": "PUBLIC_PROGRESS_ATLAS_SELFTEST_PASS",
+                "metric_checks": 5,
+                "path_checks": 2,
+            }
+        )
+    )
+    return 0
+
+
+def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
+    v_stat = int(bund["statutes_verified"])
+    tot_stat = int(bund["statutes_total"])
+    o_stat = int(bund["statutes_open"])
+    prov = int(bund["norms_proved"])
+    form_open = int(bund["norms_formalizable_open"])
+    thms = int(bund["lean_public_theorems"])
+    eu_ver = int(eu["verified"])
+    eu_tot = int(eu["total"])
+    eu_open = int(eu["open"])
+    la_ver = int(laender["laws_verified"])
+    la_tot = int(laender["states_total"])
+
+    en_index = INDEX_EN.read_text(encoding="utf-8")
+    for snippet in (
+        f"<strong>{v_stat} core statutes</strong> ({prov} specific provisions, {thms} Lean 4 theorems) alongside <strong>{eu_ver}/{eu_tot} EU acts</strong>",
+        f"<strong>{fmt_en(o_stat)} statutes</strong> transparently open",
+        f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_en(tot_stat)}</span>',
+        f"Statutes with Lean 4 proofs ({prov} provisions, {thms} theorems)",
+        f"<strong>{v_stat} / {fmt_en(tot_stat)} Bund laws</strong> · {prov} provisions",
+        f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
+        f"({fmt_en(form_open)} open across {fmt_en(o_stat)} laws)",
+        f"EU ({eu_ver}/{eu_tot})",
+        f"Verified Core Clauses ({v_stat} Statutes) vs. Open Statutory Backlog ({fmt_en(o_stat)} Statutes)",
+        f"Verified Core ({v_stat} Laws · {prov} Provisions)",
+        f"EU Regulations ({eu_ver} Verified · {eu_open} Open)",
+        f"Verification Progress ({v_stat} Proved Core)",
+    ):
+        assert snippet in en_index, f"site/index.html missing expected synced snippet: {snippet!r}"
+
+    de_index = INDEX_DE.read_text(encoding="utf-8")
+    for snippet in (
+        f"<strong>{v_stat} Kerngesetze</strong> ({prov} geprüfte Einzelvorschriften, {thms} Theoreme in Lean 4) sowie <strong>{eu_ver}/{eu_tot} EU-Rechtsakte</strong>",
+        f"<strong>{fmt_de(o_stat)} Gesetze</strong> noch offen stehen",
+        f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_de(tot_stat)}</span>',
+        f"Gesetze mit Lean-4-Beweisen ({prov} Normen, {thms} Theoreme)",
+        f"<strong>{v_stat} / {fmt_de(tot_stat)} Bundesgesetze</strong> · {prov} Normen",
+        f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
+        f"({fmt_de(form_open)} noch offen in {fmt_de(o_stat)} Gesetzen)",
+        f"EU ({eu_ver}/{eu_tot})",
+        f"Geprüfte Kernnormen ({v_stat} Gesetze) im Vergleich zum offenen Bestand ({fmt_de(o_stat)} Gesetze)",
+        f"Verifizierter Kern ({v_stat} Gesetze · {prov} Normen)",
+        f"EU-Verordnungen ({eu_ver} geprüft · {eu_open} offen)",
+        f"Beweisstand ({v_stat} Kerngesetze)",
+    ):
+        assert snippet in de_index, f"site/de/index.html missing expected synced snippet: {snippet!r}"
+
+    en_about = ABOUT_EN.read_text(encoding="utf-8")
+    for snippet in (
+        f"Current Verified Snapshot ({v_stat} / {fmt_en(tot_stat)} Bund · {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
+        f"{thms} public Lean 4 theorems",
+        f"{prov} verified federal provisions, {eu_ver} of {eu_tot} tracked EU acts",
+        f"Only {v_stat} of {fmt_en(tot_stat)} federal statutes currently have machine-checked Lean 4 proofs, leaving {fmt_en(o_stat)} open.",
+    ):
+        assert snippet in en_about, f"site/about.html missing expected synced snippet: {snippet!r}"
+
+    de_about = ABOUT_DE.read_text(encoding="utf-8")
+    for snippet in (
+        f"Aktueller Projektstand ({v_stat} / {fmt_de(tot_stat)} Bund · {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
+        f"{thms} öffentliche Lean-4-Theoreme",
+        f"{prov} geprüfte Bundesvorschriften, {eu_ver} von {eu_tot} EU-Rechtsakten",
+        f"Von {fmt_de(tot_stat)} Bundesgesetzen verfügen derzeit erst {v_stat} über maschinengeprüfte Lean-4-Beweise.",
+    ):
+        assert snippet in de_about, f"site/de/about.html missing expected synced snippet: {snippet!r}"
+
+
+def verify_forensics_parity(atlas: dict, bund: dict, eu: dict) -> None:
+    fv2 = json.loads(FORENSICS_JSON.read_text(encoding="utf-8"))
+    fv2_js = FORENSICS_JS.read_text(encoding="utf-8")
+    assert fv2_js.startswith("window.NORMVM_FORENSICS = "), "forensics_v2.js prefix mismatch"
+    fv2_js_obj = json.loads(fv2_js[len("window.NORMVM_FORENSICS = "):].rstrip(";\n\r "))
+    assert fv2_js_obj["progress_ledger"] == fv2["progress_ledger"], (
+        "forensics_v2.js progress_ledger out of sync with forensics_v2.json"
+    )
+
+    pl = fv2["progress_ledger"]
+    summary = pl["summary"]
+    assert int(summary["verified_statutes"]) == int(bund["statutes_verified"]), "forensics verified_statutes mismatch"
+    assert int(summary["open_statutes"]) == int(bund["statutes_open"]), "forensics open_statutes mismatch"
+    assert int(summary["proved_sections_total"]) == int(bund["norms_proved"]), "forensics proved_sections_total mismatch"
+    assert int(summary["formalizable_norms_open"]) == int(bund["norms_formalizable_open"]), (
+        "forensics formalizable_norms_open mismatch"
+    )
+    assert int(summary["lean_public_theorems"]) == int(bund["lean_public_theorems"]), (
+        "forensics lean_public_theorems mismatch"
+    )
+    assert int(summary["eu_tracked_open"]) == int(eu["open"]), "forensics eu_tracked_open mismatch"
+
+    atlas_slugs = {
+        vs["slug"]
+        for d in atlas.get("domains", [])
+        for vs in d.get("verified_statutes", [])
+    }
+    fv2_rows = pl.get("verified_statutes", [])
+    fv2_slugs = {x["slug"] for x in fv2_rows}
+    assert len(fv2_rows) == int(bund["statutes_verified"]), (
+        f"forensics verified_statutes row count {len(fv2_rows)} != {bund['statutes_verified']}"
+    )
+    assert fv2_slugs == atlas_slugs, (
+        f"forensics verified_statutes slugs mismatch: diff={atlas_slugs ^ fv2_slugs}"
+    )
+    assert sum(int(x["proved_sections_count"]) for x in fv2_rows) == int(bund["norms_proved"]), (
+        "forensics proved_sections_count sum mismatch"
+    )
+
+    eu_tracked = pl.get("eu_tracked", [])
+    fv2_eu_ver = sum(1 for x in eu_tracked if x.get("status") == "verified")
+    assert fv2_eu_ver == int(eu["verified"]), f"forensics eu_tracked verified {fv2_eu_ver} != {eu['verified']}"
+    crr3 = next((x for x in eu_tracked if x.get("id") == "eu_crr3"), None)
+    assert crr3 is not None and crr3.get("status") == "verified", "forensics eu_crr3 must be marked verified"
+
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."
+    )
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Run built-in self-tests for stale metrics, German separators, and missing repo paths",
+    )
+    args = parser.parse_args()
+
+    if args.self_test:
+        return run_self_test()
+
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
     atlas_js = ATLAS_JS.read_text(encoding="utf-8")
     assert atlas_js.startswith("window.NORMVM_PROGRESS_ATLAS = "), "progress_atlas.js prefix mismatch"
+    atlas_js_obj = json.loads(atlas_js[len("window.NORMVM_PROGRESS_ATLAS = "):].rstrip(";\n\r "))
+    assert atlas_js_obj["pyramid"] == atlas["pyramid"], "progress_atlas.js pyramid out of sync with progress_atlas.json"
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))
@@ -36,23 +658,52 @@ def main() -> int:
     bund = pyr.get("level_1_bund", {})
     laender = pyr.get("level_2_laender", {})
 
-    lean_files = list((ROOT / "lean" / "NormVM").glob("*.lean")) + list((ROOT / "clusters").rglob("*.lean"))
-    live_theorems = sum(len(LEAN_THM_RX.findall(p.read_text(encoding="utf-8"))) for p in lean_files)
-    assert int(bund["lean_public_theorems"]) == live_theorems, (
-        f"Atlas theorems {bund['lean_public_theorems']} != live scanned {live_theorems}"
+    lean_stats = scan_lean_stats(ROOT)
+    assert int(bund["lean_public_theorems"]) == lean_stats["all_theorems"], (
+        f"Atlas theorems {bund['lean_public_theorems']} != live scanned {lean_stats['all_theorems']}"
+    )
+    assert int(bund["lean_total_loc"]) == lean_stats["all_loc"], (
+        f"Atlas LOC {bund['lean_total_loc']} != live scanned {lean_stats['all_loc']}"
     )
 
-    assert len(eu.get("instruments", [])) == 6, "Expected 6 tracked EU instruments"
-    assert int(eu.get("verified", -1)) == 5, f"Expected 5 verified EU acts, got {eu.get('verified')}"
+    eu_insts = eu.get("instruments", [])
+    assert len(eu_insts) == 6, "Expected 6 tracked EU instruments"
+    eu_live_verified = sum(1 for x in eu_insts if x.get("status") == "verified")
+    assert int(eu.get("verified", -1)) == eu_live_verified and 5 <= eu_live_verified <= 6, (
+        f"EU verified mismatch: verified={eu.get('verified')} live={eu_live_verified}"
+    )
     assert len(laender.get("states", [])) == 16, "Expected 16 Bundeslaender states"
     assert int(atlas["bounties"]["total"]) == len(bounties.get("bounties", [])) == 25, "Expected 25 bounties"
     assert len(manifests) >= 3, f"Expected >= 3 seeded clusters, found {len(manifests)}"
     assert len(forks_data.get("forks", [])) >= 10, "Expected >= 10 Streitstand forks"
 
+    verify_forensics_parity(atlas, bund, eu)
+    verify_html_parity(bund, eu, laender)
+
+    expected_metrics = {
+        "statutes_verified": int(bund["statutes_verified"]),
+        "statutes_total": tot_stat,
+        "statutes_open": int(bund["statutes_open"]),
+        "norms_proved": int(bund["norms_proved"]),
+        "verified_rules": int(bund["verified_rules_total"]),
+        "eu_verified": int(eu["verified"]),
+        "eu_total": int(eu["total"]),
+        **lean_stats,
+    }
+    doc_errors = verify_markdown_metrics(
+        (ROOT / "README.md").read_text(encoding="utf-8"),
+        (ROOT / "PRESS_KIT.md").read_text(encoding="utf-8"),
+        expected_metrics,
+    )
+    path_errors = verify_repo_paths(ROOT)
+    all_errors = doc_errors + path_errors
+    assert not all_errors, "Doc/path verification failed:\n  - " + "\n  - ".join(all_errors)
+
     print(
         f"PUBLIC_PROGRESS_ATLAS_VERIFY_PASS bund={bund['statutes_verified']}/{tot_stat} "
-        f"norms={bund['norms_proved']}/{tot_norms} theorems={live_theorems} "
-        f"eu={eu['verified']}/{eu['total']} laender={laender['laws_verified']}/{laender['laws_total']} "
+        f"norms={bund['norms_proved']}/{tot_norms} theorems={lean_stats['all_theorems']} "
+        f"loc={lean_stats['all_loc']} eu={eu['verified']}/{eu['total']} "
+        f"laender={laender['laws_verified']}/{laender['laws_total']} "
         f"clusters={len(manifests)} bounties={len(bounties['bounties'])}"
     )
     return 0
