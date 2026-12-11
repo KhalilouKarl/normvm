@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s312g_widerrufsrecht",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s312g_widerrufsrecht",
+  "statutory_citation": "BGB § 312g Abs. 1, Abs. 2 Satz 1, Abs. 3",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "verbraucher_partei",
+      "path": "seats/verbraucher_partei.json"
+    },
+    {
+      "party_id": "unternehmer",
+      "path": "seats/unternehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 312g Abs. 1 (consumer's right of withdrawal)",
+    "title_de": "BGB § 312g Abs. 1 (Widerrufsrecht des Verbrauchers)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s312g-widerrufsrecht",
+    "inputs": [
+      {
+        "name": "verbraucher",
+        "unit_kind": "BOOL",
+        "label_en": "The party is a consumer (trigger)",
+        "label_de": "Die Vertragspartei ist Verbraucher (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "ausserhalb_geschaeftsraeumen",
+        "unit_kind": "BOOL",
+        "label_en": "Contract concluded away from business premises",
+        "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+        "default": true
+      },
+      {
+        "name": "fernabsatz",
+        "unit_kind": "BOOL",
+        "label_en": "Distance contract",
+        "label_de": "Fernabsatzvertrag",
+        "default": true
+      },
+      {
+        "name": "ausschluss_abs2",
+        "unit_kind": "BOOL",
+        "label_en": "Contract falls under Abs. 2 Nr. 1 to 13 and the parties have not agreed otherwise",
+        "label_de": "Vertrag fällt unter Abs. 2 Nr. 1 bis 13 und die Parteien haben nichts anderes vereinbart",
+        "default": false
+      },
+      {
+        "name": "ausschluss_abs3",
+        "unit_kind": "BOOL",
+        "label_en": "The consumer already has a prior right of withdrawal under Abs. 3",
+        "label_de": "Dem Verbraucher steht bereits ein vorrangiges Widerrufsrecht nach Abs. 3 zu",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS312g.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "verbraucher",
+        "kind": "BOOL",
+        "label_de": "Die Vertragspartei ist Verbraucher (Auslöser)",
+        "label_en": "The party is a consumer (trigger)"
+      },
+      {
+        "id": "ausserhalb_geschaeftsraeumen",
+        "kind": "BOOL",
+        "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+        "label_en": "Contract concluded away from business premises"
+      },
+      {
+        "id": "fernabsatz",
+        "kind": "BOOL",
+        "label_de": "Fernabsatzvertrag",
+        "label_en": "Distance contract"
+      },
+      {
+        "id": "ausschluss_abs2",
+        "kind": "BOOL",
+        "label_de": "Vertrag fällt unter Abs. 2 Nr. 1 bis 13 und die Parteien haben nichts anderes vereinbart",
+        "label_en": "Contract falls under Abs. 2 Nr. 1 to 13 and the parties have not agreed otherwise"
+      },
+      {
+        "id": "ausschluss_abs3",
+        "kind": "BOOL",
+        "label_de": "Dem Verbraucher steht bereits ein vorrangiges Widerrufsrecht nach Abs. 3 zu",
+        "label_en": "The consumer already has a prior right of withdrawal under Abs. 3"
+      }
+    ],
+    "trigger": {
+      "var": "verbraucher"
+    },
+    "holds": {
+      "all": [
+        {
+          "any": [
+            {
+              "var": "ausserhalb_geschaeftsraeumen"
+            },
+            {
+              "var": "fernabsatz"
+            }
+          ]
+        },
+        {
+          "not": {
+            "var": "ausschluss_abs2"
+          }
+        },
+        {
+          "not": {
+            "var": "ausschluss_abs3"
+          }
+        }
+      ]
+    }
+  }
+}

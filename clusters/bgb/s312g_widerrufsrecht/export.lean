@@ -1,32 +1,32 @@
 import NormVM.DeonticCore
 
--- Public verified interface for the BGB § 312g Abs. 1 Widerrufsrecht cluster.
+-- Public verified interface for the BGB § 312g Abs. 1, Abs. 2 Satz 1, Abs. 3 cluster.
 -- Research artifact. Provides no legal or tax advice. Self-contained restatement of core.lean.
 
-namespace NormVM.Clusters.BgbS312gWiderrufsrecht.Export
+namespace NormVM.Clusters.BgbS312g.Export
 
 open NormVM.DeonticCore
 
 def clusterId : String := "bgb_s312g_widerrufsrecht"
-def statutoryCitation : String := "BGB § 312g Abs. 1"
+def statutoryCitation : String := "BGB § 312g Abs. 1, Abs. 2 Satz 1, Abs. 3"
 
-/-- Verdict from the three § 312g Abs. 1 inputs, in the same order as core.lean. -/
-def evalVerdict (consumerParty outsideBusinessPremises distanceContract : Bool) :
+/-- Verdict from the elements, in the same order as manifest.json tatbestand.elements. -/
+def evalVerdict (verbraucher : Bool) (ausserhalbGeschaeftsraeumen : Bool) (fernabsatz : Bool) (ausschlussAbs2 : Bool) (ausschlussAbs3 : Bool) :
     StatutoryVerdict :=
-  if outsideBusinessPremises || distanceContract then
-    (if consumerParty then StatutoryVerdict.holds else StatutoryVerdict.negated)
+  if verbraucher then
+    (if ((ausserhalbGeschaeftsraeumen || fernabsatz) && !(ausschlussAbs2) && !(ausschlussAbs3)) then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
 theorem export_holds_witness :
-    evalVerdict true true false = StatutoryVerdict.holds := by
+    evalVerdict true true true false false = StatutoryVerdict.holds := by
   decide
 
 theorem export_negated_witness :
-    evalVerdict false true false = StatutoryVerdict.negated := by
+    evalVerdict true true true true false = StatutoryVerdict.negated := by
   decide
 
 theorem export_silent_witness :
-    evalVerdict true false false = StatutoryVerdict.silent := by
+    evalVerdict false false false false false = StatutoryVerdict.silent := by
   decide
 
-end NormVM.Clusters.BgbS312gWiderrufsrecht.Export
+end NormVM.Clusters.BgbS312g.Export
