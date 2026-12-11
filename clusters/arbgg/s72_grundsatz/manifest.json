@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "arbgg_s72_grundsatz",
+  "law_slug": "arbgg",
+  "sinneinheit_slug": "s72_grundsatz",
+  "statutory_citation": "ArbGG § 72",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "50e6cb2e74891b81469a2c2cb370d1ac5eda662313436f10939fba74425c21a8",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ArbGG § 72 Abs. 1 Revision admission test",
+    "title_de": "ArbGG § 72 Abs. 1 Revisionszulassung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s72-grundsatz",
+    "inputs": [
+      {
+        "name": "lag_endurteil",
+        "unit_kind": "BOOL",
+        "label_en": "Final judgment of a Landesarbeitsgericht (E1)",
+        "label_de": "Endurteil eines Landesarbeitsgerichts (E1)",
+        "default": true
+      },
+      {
+        "name": "zugelassen_im_lag_urteil",
+        "unit_kind": "BOOL",
+        "label_en": "Admitted in the LAG judgment (E2)",
+        "label_de": "Im LAG-Urteil zugelassen (E2)",
+        "default": false
+      },
+      {
+        "name": "zugelassen_im_bag_beschluss",
+        "unit_kind": "BOOL",
+        "label_en": "Admitted in a BAG decision under § 72a Abs. 5 Satz 2 (E3)",
+        "label_de": "Im BAG-Beschluß nach § 72a Abs. 5 Satz 2 zugelassen (E3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ArbggS72.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "lag_endurteil",
+        "kind": "BOOL",
+        "label_de": "Endurteil eines Landesarbeitsgerichts (Abs. 1 Satz 1)",
+        "label_en": "Final judgment of a Landesarbeitsgericht (para. 1 sentence 1)"
+      },
+      {
+        "id": "zugelassen_im_lag_urteil",
+        "kind": "BOOL",
+        "label_de": "Revision im Urteil des Landesarbeitsgerichts zugelassen (Abs. 1 Satz 1)",
+        "label_en": "Appeal on points of law admitted in the judgment of the Landesarbeitsgericht (para. 1 sentence 1)"
+      },
+      {
+        "id": "zugelassen_im_bag_beschluss",
+        "kind": "BOOL",
+        "label_de": "Revision im Beschluß des Bundesarbeitsgerichts nach § 72a Abs. 5 Satz 2 zugelassen (Abs. 1 Satz 1)",
+        "label_en": "Appeal on points of law admitted in a Bundesarbeitsgericht decision under § 72a para. 5 sentence 2 (para. 1 sentence 1)"
+      }
+    ],
+    "trigger": {
+      "var": "lag_endurteil"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "lag_endurteil"
+        },
+        {
+          "any": [
+            {
+              "var": "zugelassen_im_lag_urteil"
+            },
+            {
+              "var": "zugelassen_im_bag_beschluss"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
