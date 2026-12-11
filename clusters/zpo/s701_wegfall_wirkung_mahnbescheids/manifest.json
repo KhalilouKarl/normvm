@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s701_wegfall_wirkung_mahnbescheids",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s701_wegfall_wirkung_mahnbescheids",
+  "statutory_citation": "ZPO § 701",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "antragsgegner",
+      "path": "seats/antragsgegner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 701 Loss of effect of a payment order",
+    "title_de": "ZPO § 701 Wegfall der Wirkung des Mahnbescheids",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s701-wegfall-wirkung-mahnbescheids",
+    "inputs": [
+      {
+        "name": "widerspruch_nicht_erhoben",
+        "unit_kind": "BOOL",
+        "label_en": "No objection (Widerspruch) has been raised (trigger)",
+        "label_de": "Widerspruch ist nicht erhoben (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "antrag_binnen_sechs_monaten",
+        "unit_kind": "BOOL",
+        "label_en": "The applicant requests the enforcement order within the six-month period",
+        "label_de": "Der Antragsteller beantragt den Erlass des Vollstreckungsbescheids binnen der sechsmonatigen Frist",
+        "default": false
+      },
+      {
+        "name": "antrag_zurueckgewiesen",
+        "unit_kind": "BOOL",
+        "label_en": "The timely application for the enforcement order is rejected",
+        "label_de": "Der rechtzeitig beantragte Vollstreckungsbescheid wird zurückgewiesen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS701.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "widerspruch_nicht_erhoben",
+        "kind": "BOOL",
+        "label_de": "Widerspruch ist nicht erhoben (Auslöser)",
+        "label_en": "No objection (Widerspruch) has been raised (trigger)"
+      },
+      {
+        "id": "antrag_binnen_sechs_monaten",
+        "kind": "BOOL",
+        "label_de": "Der Antragsteller beantragt den Erlass des Vollstreckungsbescheids binnen der sechsmonatigen Frist",
+        "label_en": "The applicant requests the enforcement order within the six-month period"
+      },
+      {
+        "id": "antrag_zurueckgewiesen",
+        "kind": "BOOL",
+        "label_de": "Der rechtzeitig beantragte Vollstreckungsbescheid wird zurückgewiesen",
+        "label_en": "The timely application for the enforcement order is rejected"
+      }
+    ],
+    "trigger": {
+      "var": "widerspruch_nicht_erhoben"
+    },
+    "holds": {
+      "any": [
+        {
+          "not": {
+            "var": "antrag_binnen_sechs_monaten"
+          }
+        },
+        {
+          "all": [
+            {
+              "var": "antrag_binnen_sechs_monaten"
+            },
+            {
+              "var": "antrag_zurueckgewiesen"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
