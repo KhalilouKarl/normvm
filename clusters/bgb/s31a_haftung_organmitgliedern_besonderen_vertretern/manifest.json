@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s31a_haftung_organmitgliedern_besonderen_vertretern",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s31a_haftung_organmitgliedern_besonderen_vertretern",
+  "statutory_citation": "BGB § 31a Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "person",
+      "path": "seats/person.json"
+    },
+    {
+      "party_id": "verein",
+      "path": "seats/verein.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 31a Abs. 2 (claim to be released from liability)",
+    "title_de": "BGB § 31a Abs. 2 (Befreiungsanspruch)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s31a-haftung-organmitgliedern-besonderen",
+    "inputs": [
+      {
+        "name": "organ_oder_vertreter",
+        "unit_kind": "BOOL",
+        "label_en": "Person is a board member or special representative (trigger)",
+        "label_de": "Person ist Organmitglied oder besonderer Vertreter (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "ersatzpflicht",
+        "unit_kind": "BOOL",
+        "label_en": "Liable to a third party for damages (trigger)",
+        "label_de": "Gegenüber einem Dritten zum Schadensersatz verpflichtet (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "bei_pflichtwahrnehmung",
+        "unit_kind": "BOOL",
+        "label_en": "Damage caused while performing their duties",
+        "label_de": "Schaden bei der Wahrnehmung der Pflichten verursacht",
+        "default": true
+      },
+      {
+        "name": "verguetung_cent",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Annual remuneration in cents (0 = unpaid)",
+        "label_de": "Jährliche Vergütung in Cent (0 = unentgeltlich)",
+        "default": 330000
+      },
+      {
+        "name": "vorsatz_grob",
+        "unit_kind": "BOOL",
+        "label_en": "Damage caused intentionally or by gross negligence",
+        "label_de": "Schaden vorsätzlich oder grob fahrlässig verursacht",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS31a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "organ_oder_vertreter",
+        "kind": "BOOL",
+        "label_de": "Person ist Organmitglied oder besonderer Vertreter (Auslöser)",
+        "label_en": "Person is a board member or special representative (trigger)"
+      },
+      {
+        "id": "ersatzpflicht",
+        "kind": "BOOL",
+        "label_de": "Gegenüber einem Dritten zum Schadensersatz verpflichtet (Auslöser)",
+        "label_en": "Liable to a third party for damages (trigger)"
+      },
+      {
+        "id": "bei_pflichtwahrnehmung",
+        "kind": "BOOL",
+        "label_de": "Schaden bei der Wahrnehmung der Pflichten verursacht",
+        "label_en": "Damage caused while performing their duties"
+      },
+      {
+        "id": "verguetung_cent",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Jährliche Vergütung in Cent (0 = unentgeltlich)",
+        "label_en": "Annual remuneration in cents (0 = unpaid)"
+      },
+      {
+        "id": "vorsatz_grob",
+        "kind": "BOOL",
+        "label_de": "Schaden vorsätzlich oder grob fahrlässig verursacht",
+        "label_en": "Damage caused intentionally or by gross negligence"
+      }
+    ],
+    "trigger": {
+      "all": [
+        {
+          "var": "organ_oder_vertreter"
+        },
+        {
+          "var": "ersatzpflicht"
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "bei_pflichtwahrnehmung"
+        },
+        {
+          "le": [
+            {
+              "var": "verguetung_cent"
+            },
+            {
+              "int": 330000
+            }
+          ]
+        },
+        {
+          "not": {
+            "var": "vorsatz_grob"
+          }
+        }
+      ]
+    }
+  }
+}
