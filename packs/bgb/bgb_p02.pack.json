@@ -402,19 +402,70 @@
      "label_en": "Exercise of membership rights is to be left to another person",
      "xml_anchor": "Die Ausübung der Mitgliedschaftsrechte kann nicht einem anderen überlassen werden",
      "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_erlaubt_uebertragung",
+     "kind": "BOOL",
+     "label_de": "Die Satzung lässt die Übertragung der Mitgliedschaft zu (§ 40 Satz 1)",
+     "label_en": "The articles permit transfer of the membership (§ 40 sentence 1)",
+     "xml_anchor": "Die Mitgliedschaft ist nicht übertragbar",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_erlaubt_vererbung",
+     "kind": "BOOL",
+     "label_de": "Die Satzung lässt die Vererbung der Mitgliedschaft zu (§ 40 Satz 1)",
+     "label_en": "The articles permit the membership to be inherited (§ 40 sentence 1)",
+     "xml_anchor": "nicht vererblich",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_erlaubt_ueberlassung",
+     "kind": "BOOL",
+     "label_de": "Die Satzung gestattet, die Ausübung der Mitgliedschaftsrechte einem anderen zu überlassen (§ 40 Satz 1)",
+     "label_en": "The articles permit the exercise of membership rights to be left to another person (§ 40 sentence 1)",
+     "xml_anchor": "kann nicht einem anderen überlassen werden",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": null,
    "holds": {
     "any": [
      {
-      "var": "mitgliedschaft_uebertragen"
+      "all": [
+       {
+        "var": "mitgliedschaft_uebertragen"
+       },
+       {
+        "not": {
+         "var": "satzung_erlaubt_uebertragung"
+        }
+       }
+      ]
      },
      {
-      "var": "mitgliedschaft_vererbt"
+      "all": [
+       {
+        "var": "mitgliedschaft_vererbt"
+       },
+       {
+        "not": {
+         "var": "satzung_erlaubt_vererbung"
+        }
+       }
+      ]
      },
      {
-      "var": "ausuebung_ueberlassen"
+      "all": [
+       {
+        "var": "ausuebung_ueberlassen"
+       },
+       {
+        "not": {
+         "var": "satzung_erlaubt_ueberlassung"
+        }
+       }
+      ]
      }
     ]
    },
@@ -435,6 +486,18 @@
       "ausuebung_ueberlassen": {
        "de": "Üben Sie Stimm- oder sonstige Mitgliedsrechte für ein anderes Mitglied aus?",
        "en": "Do you exercise voting or other membership rights for another member?"
+      },
+      "satzung_erlaubt_uebertragung": {
+       "de": "Erlaubt die Vereinssatzung, dass eine Mitgliedschaft auf eine andere Person übertragen wird?",
+       "en": "Do the association's articles allow a membership to be transferred to another person?"
+      },
+      "satzung_erlaubt_vererbung": {
+       "de": "Sieht die Vereinssatzung vor, dass die Mitgliedschaft beim Tod eines Mitglieds auf dessen Erben übergeht?",
+       "en": "Do the association's articles provide that membership passes to the heirs on a member's death?"
+      },
+      "satzung_erlaubt_ueberlassung": {
+       "de": "Gestattet die Vereinssatzung eine Vertretung bei der Ausübung von Stimm- oder sonstigen Mitgliedsrechten?",
+       "en": "Do the association's articles allow voting or other membership rights to be exercised by a proxy?"
       }
      }
     },
@@ -454,6 +517,18 @@
       "ausuebung_ueberlassen": {
        "de": "Hat das Mitglied die Ausübung seiner Rechte einer anderen Person überlassen?",
        "en": "Did the member leave the exercise of their rights to another person?"
+      },
+      "satzung_erlaubt_uebertragung": {
+       "de": "Enthält Ihre Satzung eine Bestimmung, die die rechtsgeschäftliche Übertragung der Mitgliedschaft gestattet?",
+       "en": "Do your articles contain a provision permitting transfer of membership by agreement?"
+      },
+      "satzung_erlaubt_vererbung": {
+       "de": "Bestimmt Ihre Satzung die Vererblichkeit der Mitgliedschaft?",
+       "en": "Do your articles make the membership inheritable?"
+      },
+      "satzung_erlaubt_ueberlassung": {
+       "de": "Lässt Ihre Satzung die Überlassung der Ausübung von Mitgliedschaftsrechten an Dritte ausdrücklich zu?",
+       "en": "Do your articles expressly allow members to leave the exercise of their rights to third parties?"
       }
      }
     }
@@ -789,6 +864,14 @@
      "max": 10000000
     },
     {
+     "id": "satzung_mehrheit_strikt",
+     "kind": "BOOL",
+     "label_de": "Die Satzungsmehrheit verlangt mehr als den bestimmten Bruchteil (z. B. „mehr als die Hälfte“), nicht nur mindestens diesen",
+     "label_en": "The articles' majority requires more than the stated fraction (e.g. 'more than half'), not merely at least that fraction",
+     "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
+     "epistemic": "tier1_fact"
+    },
+    {
      "id": "yes_votes",
      "kind": "COUNT",
      "label_de": "Ja-Stimmen",
@@ -853,24 +936,68 @@
         "var": "satzung_majority_defined"
        },
        {
-        "ge": [
+        "any": [
          {
-          "mul": [
+          "all": [
            {
-            "var": "yes_votes"
+            "var": "satzung_mehrheit_strikt"
            },
            {
-            "var": "satzung_den"
+            "gt": [
+             {
+              "mul": [
+               {
+                "var": "yes_votes"
+               },
+               {
+                "var": "satzung_den"
+               }
+              ]
+             },
+             {
+              "mul": [
+               {
+                "var": "satzung_num"
+               },
+               {
+                "var": "votes_cast"
+               }
+              ]
+             }
+            ]
            }
           ]
          },
          {
-          "mul": [
+          "all": [
            {
-            "var": "satzung_num"
+            "not": {
+             "var": "satzung_mehrheit_strikt"
+            }
            },
            {
-            "var": "votes_cast"
+            "ge": [
+             {
+              "mul": [
+               {
+                "var": "yes_votes"
+               },
+               {
+                "var": "satzung_den"
+               }
+              ]
+             },
+             {
+              "mul": [
+               {
+                "var": "satzung_num"
+               },
+               {
+                "var": "votes_cast"
+               }
+              ]
+             }
+            ]
            }
           ]
          }
@@ -909,6 +1036,10 @@
       "votes_cast": {
        "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Abgegebene Stimmen?",
        "en": "As proponents of dissolution: is this present, or what is the value – Votes cast?"
+      },
+      "satzung_mehrheit_strikt": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Verlangt die Satzung mehr als den genannten Bruchteil der abgegebenen Stimmen (statt mindestens diesen Bruchteil)?",
+       "en": "As proponents of dissolution: do the articles require more than the stated fraction of votes cast (rather than at least that fraction)?"
       }
      }
     },
@@ -940,6 +1071,10 @@
       "votes_cast": {
        "de": "Welcher Wert gilt nach Ihrer Darstellung für: Abgegebene Stimmen?",
        "en": "On your account, what value applies to: Votes cast?"
+      },
+      "satzung_mehrheit_strikt": {
+       "de": "Trifft nach Ihrer Darstellung zu, dass eine Stimmengleichheit mit dem Satzungsbruchteil nicht genügt, weil die Satzung ihn überschritten sehen will?",
+       "en": "On your account, is a vote exactly at the articles' fraction insufficient because the articles require it to be exceeded?"
       }
      }
     }
