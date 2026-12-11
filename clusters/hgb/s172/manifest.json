@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "hgb_s172",
+  "law_slug": "hgb",
+  "sinneinheit_slug": "s172",
+  "statutory_citation": "HGB § 172 Abs. 5",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "244e928a89182f45c378dfa3daa4f808617f92262ca72b3aa37f60d36f6a7ed1",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "kommanditist",
+      "path": "seats/kommanditist.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "HGB § 172 Abs. 5 Contribution via general-partner shares",
+    "title_de": "HGB § 172 Abs. 5 Einlage in Anteilen an persönlich haftenden Gesellschaftern",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s172",
+    "inputs": [
+      {
+        "name": "partners_no_natural_person",
+        "unit_kind": "BOOL",
+        "label_en": "No general partner of the company is a natural person (trigger)",
+        "label_de": "Kein persönlich haftender Gesellschafter ist eine natürliche Person (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "contribution_via_general_partner_shares",
+        "unit_kind": "BOOL",
+        "label_en": "Contribution made in shares in the general partners",
+        "label_de": "Einlage in Anteilen an den persönlich haftenden Gesellschaftern bewirkt",
+        "default": true
+      },
+      {
+        "name": "general_partner_ohg_kg_with_natural_person",
+        "unit_kind": "BOOL",
+        "label_en": "A general partner is an OHG or KG with a natural-person general partner (exception)",
+        "label_de": "Persönlich haftender Gesellschafter ist eine OHG oder KG mit natürlicher Person als persönlich haftendem Gesellschafter (Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.HgbS172.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "partners_no_natural_person",
+        "kind": "BOOL",
+        "label_de": "Kein persönlich haftender Gesellschafter ist eine natürliche Person (Auslöser)",
+        "label_en": "No general partner of the company is a natural person (trigger)"
+      },
+      {
+        "id": "contribution_via_general_partner_shares",
+        "kind": "BOOL",
+        "label_de": "Einlage in Anteilen an den persönlich haftenden Gesellschaftern bewirkt",
+        "label_en": "Contribution made in shares in the general partners"
+      },
+      {
+        "id": "general_partner_ohg_kg_with_natural_person",
+        "kind": "BOOL",
+        "label_de": "Persönlich haftender Gesellschafter ist eine OHG oder KG mit natürlicher Person als persönlich haftendem Gesellschafter (Ausnahme)",
+        "label_en": "A general partner is an OHG or KG with a natural-person general partner (exception)"
+      }
+    ],
+    "trigger": {
+      "var": "partners_no_natural_person"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "partners_no_natural_person"
+        },
+        {
+          "var": "contribution_via_general_partner_shares"
+        },
+        {
+          "not": {
+            "var": "general_partner_ohg_kg_with_natural_person"
+          }
+        }
+      ]
+    }
+  }
+}
