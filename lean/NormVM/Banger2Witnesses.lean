@@ -1,3 +1,6 @@
+-- SPDX-License-Identifier: EUPL-1.2
+-- SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 import NormVM.ErbStG2026
 import NormVM.CliffMap2026
 import NormVM.TaxTransfer2026

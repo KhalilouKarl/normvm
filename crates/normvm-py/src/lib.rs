@@ -1,7 +1,12 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use std::hint::black_box;
 use std::time::Instant;
 
-use normvm_core::{find_min_cost_cure, step, Action, EinheitsKGState};
+use normvm_core::{
+    step, try_find_min_cost_cure, try_step, validate_einheits_kg_state, Action, EinheitsKGState,
+};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -48,7 +53,8 @@ fn step_ids(
     let action = Action::from_id(action_id)
         .ok_or_else(|| PyValueError::new_err(format!("invalid action_id: {action_id}")))?;
     let state = tuple_to_state(state_tuple);
-    match step(state, action) {
+    let step_res = try_step(state, action).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    match step_res {
         Ok(next) => Ok((true, state_to_tuple(next).into_py(py))),
         Err(err) => Ok((false, err.id().into_py(py))),
     }
@@ -63,10 +69,13 @@ fn run_trace_ids(
     action_ids: Vec<u8>,
 ) -> PyResult<(bool, PyObject)> {
     let mut state = tuple_to_state(state_tuple);
+    validate_einheits_kg_state(&state).map_err(|e| PyValueError::new_err(e.to_string()))?;
     for aid in action_ids {
         let action = Action::from_id(aid)
             .ok_or_else(|| PyValueError::new_err(format!("invalid action_id: {aid}")))?;
-        match step(state, action) {
+        let step_res =
+            try_step(state, action).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        match step_res {
             Ok(next) => state = next,
             Err(err) => return Ok((false, err.id().into_py(py))),
         }
@@ -81,12 +90,14 @@ fn run_trace_ids(
 fn find_cure_ids(
     state_tuple: StateTuple,
     max_depth: usize,
-) -> Option<(Vec<u8>, StateTuple)> {
+) -> PyResult<Option<(Vec<u8>, StateTuple)>> {
     let state = tuple_to_state(state_tuple);
-    find_min_cost_cure(state, max_depth).map(|(seq, len, final_state)| {
+    let cure =
+        try_find_min_cost_cure(state, max_depth).map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok(cure.map(|(seq, len, final_state)| {
         let ids = seq[..len].iter().map(|a| a.id()).collect();
         (ids, state_to_tuple(final_state))
-    })
+    }))
 }
 
 /// Run `n` transition steps in native Rust and return `(elapsed_ns, ok_count)`.

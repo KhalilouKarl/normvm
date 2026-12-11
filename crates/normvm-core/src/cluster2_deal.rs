@@ -1,14 +1,21 @@
-use alloc::vec;
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
 use alloc::vec::Vec;
 
 use crate::deadlines_bgb::{
     add_days, add_months_clamped, bgb_193_shift, days_from_civil, days_in_month, DateYMD,
 };
-use crate::deontic::{
-    eval_deontic_action, eval_deontic_query, BurdenBearer, DeonticQueryInput, EpistemicMode,
-    Modality, NormRule, RuleLayer, RuleOutcome,
+use crate::domain::{
+    check_range, sat_i128_to_i64, DomainError, MAX_AS_OF_YMD, MAX_BPS, MAX_DATE_DAY,
+    MAX_DATE_MONTH, MAX_DATE_YEAR, MAX_HOLIDAY_MASK, MAX_MONETARY_CENTS, MAX_TOLLING_DAYS,
+    MIN_DATE_DAY, MIN_DATE_MONTH, MIN_DATE_YEAR,
 };
-use crate::horty::{eval_horty_query, HortyQueryInput, PrecedentCase};
+use crate::deontic::{
+    eval_static_deontic_action, eval_static_outcomes_ctx, BurdenBearer, EpistemicMode, EvalContext,
+    Modality, RuleLayer, RuleOutcome, StaticNormRule,
+};
+use crate::horty::{eval_horty_slice, PrecedentCase};
 
 pub const MOPEG_EFFECTIVE_YMD: i64 = 20_240_101;
 pub const UMWG_SUPERMAJORITY_BPS: i64 = 7_500;
@@ -225,12 +232,232 @@ const fn norm_date(y: i64, m: i64, d: i64) -> DateYMD {
 
 #[inline]
 const fn ymd(d: DateYMD) -> i64 {
-    d.year * 10_000 + d.month * 100 + d.day
+    sat_i128_to_i64((d.year as i128) * 10_000 + (d.month as i128) * 100 + (d.day as i128))
 }
 
 #[inline]
 const fn date_days(d: DateYMD) -> i64 {
     days_from_civil(d.year, d.month, d.day)
+}
+
+/// Validate `CorporateDealInput` against safe corporate, monetary, and calendar domain bounds.
+pub const fn validate_corporate_deal_input(input: &CorporateDealInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range(
+        "transaction_value_cents",
+        input.transaction_value_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "approval_threshold_cents",
+        input.approval_threshold_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("rep_kind", input.rep_kind, 0, 4) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "counterparty_bad_faith_epistemic",
+        input.counterparty_bad_faith_epistemic,
+        0,
+        3,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("umwg_kind", input.umwg_kind, 0, 3) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("vote_yes_bps", input.vote_yes_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "conflicted_shares_bps",
+        input.conflicted_shares_bps,
+        0,
+        MAX_BPS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "spaltung_operating_unit_cents",
+        input.spaltung_operating_unit_cents,
+        0,
+        MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_year",
+        input.claim_arose_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_month",
+        input.claim_arose_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_arose_day",
+        input.claim_arose_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_year",
+        input.knowledge_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_month",
+        input.knowledge_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "knowledge_day",
+        input.knowledge_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "tolling_start_days",
+        input.tolling_start_days,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "tolling_days_negotiation_203",
+        input.tolling_days_negotiation_203,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "neg_end_year",
+        input.neg_end_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "neg_end_month",
+        input.neg_end_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("neg_end_day", input.neg_end_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "litigation_tolling_days_204",
+        input.litigation_tolling_days_204,
+        0,
+        MAX_TOLLING_DAYS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_year",
+        input.restarted_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_month",
+        input.restarted_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "restarted_day",
+        input.restarted_day,
+        MIN_DATE_DAY,
+        MAX_DATE_DAY,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "action_year",
+        input.action_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "action_month",
+        input.action_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("action_day", input.action_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("holiday_mask", input.holiday_mask, 0, MAX_HOLIDAY_MASK) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("as_of_ymd", input.as_of_ymd, 0, MAX_AS_OF_YMD) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("epistemic_mode", input.epistemic_mode, 0, 1) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validate `PhaseGridRequestC2` against safe domain bounds.
+pub const fn validate_phase_grid_request_c2(req: &PhaseGridRequestC2) -> Result<(), DomainError> {
+    if let Err(e) = validate_corporate_deal_input(&req.base_input) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("max_day_offset", req.max_day_offset, 1, 365) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("day_step", req.day_step, 1, 365) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("min_vote_bps", req.min_vote_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("max_vote_bps", req.max_vote_bps, 0, MAX_BPS) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("bps_step", req.bps_step, 1, MAX_BPS) {
+        return Err(e);
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -415,7 +642,8 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
     let valid_tolling_start = date_days(tol_start_date) <= date_days(base_expiry_date);
     let (ablaufhemmung_203_s2_active, expiry_date) =
         if valid_tolling_start && (tol_neg_203 > 0 || tol_lit_204 > 0) {
-            let tolled_date = add_days(base_expiry_date, tol_neg_203 + tol_lit_204);
+            let tol_total = tol_neg_203.saturating_add(tol_lit_204);
+            let tolled_date = add_days(base_expiry_date, tol_total);
             if tol_neg_203 > 0 {
                 let ablauf_date = add_months_clamped(neg_end_date, BGB_203_S2_ABLAUF_MONTHS);
                 let ablauf_active = date_days(ablauf_date) > date_days(tolled_date);
@@ -434,7 +662,8 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
             (false, base_expiry_date)
         };
     let prescription_expiry_ymd = ymd(expiry_date);
-    let prescription_margin_days = date_days(expiry_date) - date_days(action_date);
+    let prescription_margin_days =
+        sat_i128_to_i64((date_days(expiry_date) as i128) - (date_days(action_date) as i128));
     let prescription_time_barred = prescription_margin_days < 0;
 
     let (
@@ -447,8 +676,10 @@ fn normalize_state(input: &CorporateDealInput) -> NormalizedState {
     ) = if umwg > 0 {
         let raw = add_months_clamped(arose_date, UMWG_14_CHALLENGE_MONTHS);
         let shifted = bgb_193_shift(raw, 0, hmask);
-        let shift_days = date_days(shifted) - date_days(raw);
-        let margin_days = date_days(shifted) - date_days(action_date);
+        let shift_days =
+            sat_i128_to_i64((date_days(shifted) as i128) - (date_days(raw) as i128));
+        let margin_days =
+            sat_i128_to_i64((date_days(shifted) as i128) - (date_days(action_date) as i128));
         (
             raw,
             ymd(raw),
@@ -526,7 +757,8 @@ fn eval_32_corners(input: &CorporateDealInput, st: &NormalizedState) -> CornerSt
         } else {
             30
         };
-        let tolled_strict_203 = add_days(st.base_expiry_date, min_neg + st.tol_lit_204);
+        let tolled_strict_203 =
+            add_days(st.base_expiry_date, min_neg.saturating_add(st.tol_lit_204));
         let ablauf_strict_203 = add_months_clamped(st.neg_end_date, BGB_203_S2_ABLAUF_MONTHS);
         if date_days(ablauf_strict_203) >= date_days(tolled_strict_203) {
             ablauf_strict_203
@@ -536,9 +768,10 @@ fn eval_32_corners(input: &CorporateDealInput, st: &NormalizedState) -> CornerSt
     } else {
         st.expiry_date
     };
-    let prescr_barred_strict_203 = (date_days(expiry_strict_203) - date_days(st.action_date)) < 0;
-    let umwg_14_barred_raw =
-        (st.umwg > 0) && ((date_days(st.umwg_14_raw) - date_days(st.action_date)) < 0);
+    let prescr_barred_strict_203 =
+        ((date_days(expiry_strict_203) as i128) - (date_days(st.action_date) as i128)) < 0;
+    let umwg_14_barred_raw = (st.umwg > 0)
+        && (((date_days(st.umwg_14_raw) as i128) - (date_days(st.action_date) as i128)) < 0);
 
     let base_power_ok = st.has_base_authority
         && !st.prokura_49_2_real_estate_blocked
@@ -624,13 +857,118 @@ fn eval_32_corners(input: &CorporateDealInput, st: &NormalizedState) -> CornerSt
     }
 }
 
-fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<NormRule> {
-    let r1 = NormRule {
+const HORTY_CASES_REPRESENTATION_POWER: [PrecedentCase; 6] = [
+    PrecedentCase {
+        case_id: 101,
+        pro_mask: 31,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 102,
+        pro_mask: 23,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 103,
+        pro_mask: 31,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 104,
+        pro_mask: 31,
+        con_mask: 4,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 105,
+        pro_mask: 31,
+        con_mask: 8,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 106,
+        pro_mask: 31,
+        con_mask: 16,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_FORM_AND_UMWG: [PrecedentCase; 6] = [
+    PrecedentCase {
+        case_id: 201,
+        pro_mask: 31,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 202,
+        pro_mask: 31,
+        con_mask: 1,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 203,
+        pro_mask: 31,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 204,
+        pro_mask: 31,
+        con_mask: 4,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 205,
+        pro_mask: 31,
+        con_mask: 8,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 206,
+        pro_mask: 31,
+        con_mask: 16,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_VERJAEHRUNG: [PrecedentCase; 4] = [
+    PrecedentCase {
+        case_id: 301,
+        pro_mask: 3,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 302,
+        pro_mask: 15,
+        con_mask: 1,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 303,
+        pro_mask: 15,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 304,
+        pro_mask: 15,
+        con_mask: 8,
+        verdict: 1,
+    },
+];
+
+fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> [StaticNormRule; 14] {
+    let r1 = StaticNormRule {
         rule_id: 1,
         modality: Modality::Power.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.has_base_authority { 3 } else { 0 },
         premise_env_id: -1,
@@ -641,15 +979,15 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r2 = NormRule {
+    let r2 = StaticNormRule {
         rule_id: 2,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
         defeats: if st.prokura_49_2_real_estate_blocked {
-            vec![1]
+            &[1]
         } else {
-            Vec::new()
+            &[]
         },
         is_contested_bridge: false,
         premise_kind: if st.prokura_49_2_real_estate_blocked {
@@ -665,16 +1003,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r3 = NormRule {
+    let r3 = StaticNormRule {
         rule_id: 3,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
-        defeats: if st.bgb_181_blocked {
-            vec![1]
-        } else {
-            Vec::new()
-        },
+        defeats: if st.bgb_181_blocked { &[1] } else { &[] },
         is_contested_bridge: false,
         premise_kind: if st.bgb_181_blocked { 3 } else { 0 },
         premise_env_id: -1,
@@ -686,16 +1020,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
     };
 
     let einheits_active = input.einheits_kg_mode && input.kommanditist_voted_approval;
-    let r4 = NormRule {
+    let r4 = StaticNormRule {
         rule_id: 4,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
-        defeats: if einheits_active {
-            vec![1]
-        } else {
-            Vec::new()
-        },
+        defeats: if einheits_active { &[1] } else { &[] },
         is_contested_bridge: false,
         premise_kind: if einheits_active { 3 } else { 0 },
         premise_env_id: -1,
@@ -706,12 +1036,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 20_231_231,
     };
 
-    let r5 = NormRule {
+    let r5 = StaticNormRule {
         rule_id: 5,
         modality: Modality::Power.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if einheits_active { 3 } else { 0 },
         premise_env_id: -1,
@@ -727,12 +1057,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
     } else {
         0
     };
-    let r6 = NormRule {
+    let r6 = StaticNormRule {
         rule_id: 6,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_BIND_EXTERNAL,
         priority_rank: 2500,
-        defeats: if r6_pk != 0 { vec![1] } else { Vec::new() },
+        defeats: if r6_pk != 0 { &[1] } else { &[] },
         is_contested_bridge: false,
         premise_kind: r6_pk,
         premise_env_id: 0,
@@ -743,12 +1073,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r7 = NormRule {
+    let r7 = StaticNormRule {
         rule_id: 7,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_INTERNAL_DUTY,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.internal_duty_forbidden { 3 } else { 0 },
         premise_env_id: -1,
@@ -759,12 +1089,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r8 = NormRule {
+    let r8 = StaticNormRule {
         rule_id: 8,
         modality: Modality::Liability.to_i64(),
         target_action: ACT_INTERNAL_DUTY,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.internal_duty_forbidden { 3 } else { 0 },
         premise_env_id: -1,
@@ -776,12 +1106,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
     };
 
     let r9_active = st.form_defect_15_3 || st.umwg_notarial_failed;
-    let r9 = NormRule {
+    let r9 = StaticNormRule {
         rule_id: 9,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_FORM_AND_UMWG,
         priority_rank: 2500,
-        defeats: if r9_active { vec![14] } else { Vec::new() },
+        defeats: if r9_active { &[14] } else { &[] },
         is_contested_bridge: false,
         premise_kind: if r9_active { 3 } else { 0 },
         premise_env_id: -1,
@@ -792,15 +1122,15 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r10 = NormRule {
+    let r10 = StaticNormRule {
         rule_id: 10,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_FORM_AND_UMWG,
         priority_rank: 2500,
         defeats: if st.side_letter_defect_15_4_139 {
-            vec![14]
+            &[14]
         } else {
-            Vec::new()
+            &[]
         },
         is_contested_bridge: false,
         premise_kind: if st.side_letter_defect_15_4_139 { 3 } else { 0 },
@@ -813,12 +1143,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
     };
 
     let r11_active = st.umwg_supermajority_failed || st.umwg_sonderrechte_failed;
-    let r11 = NormRule {
+    let r11 = StaticNormRule {
         rule_id: 11,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_FORM_AND_UMWG,
         priority_rank: 2500,
-        defeats: if r11_active { vec![14] } else { Vec::new() },
+        defeats: if r11_active { &[14] } else { &[] },
         is_contested_bridge: false,
         premise_kind: if r11_active { 3 } else { 0 },
         premise_env_id: -1,
@@ -831,12 +1161,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
 
     let r12_active = st.anlagegesellschaft_134_triggered
         || ((st.umwg == 2 || st.umwg == 3) && input.pension_obligation_claim);
-    let r12 = NormRule {
+    let r12 = StaticNormRule {
         rule_id: 12,
         modality: Modality::Liability.to_i64(),
         target_action: ACT_CLAIM_ENFORCE,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if r12_active { 3 } else { 0 },
         premise_env_id: -1,
@@ -847,12 +1177,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r13 = NormRule {
+    let r13 = StaticNormRule {
         rule_id: 13,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_CLAIM_ENFORCE,
         priority_rank: 2500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.prescription_time_barred || st.umwg_14_time_barred {
             3
@@ -867,12 +1197,12 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    let r14 = NormRule {
+    let r14 = StaticNormRule {
         rule_id: 14,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_FORM_AND_UMWG,
         priority_rank: 500,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if input.charter_waives_notarial_or_mandatory {
             3
@@ -887,7 +1217,7 @@ fn build_deontic_rules(input: &CorporateDealInput, st: &NormalizedState) -> Vec<
         valid_to_ymd: 99_991_231,
     };
 
-    vec![r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14]
+    [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14]
 }
 
 #[inline]
@@ -899,49 +1229,51 @@ const fn bit(cond: bool, shift: u32) -> i64 {
     }
 }
 
-#[inline]
-const fn rule_outcome_from_i64(v: i64) -> RuleOutcome {
-    match v {
-        1 => RuleOutcome::Defeated,
-        2 => RuleOutcome::ContestedSurvival,
-        3 => RuleOutcome::Undefeated,
-        _ => RuleOutcome::NotTriggered,
-    }
+/// Validated wrapper around `eval_corporate_deal_2026`.
+pub fn try_eval_corporate_deal_2026(
+    input: CorporateDealInput,
+) -> Result<CorporateDealOutput, DomainError> {
+    validate_corporate_deal_input(&input)?;
+    Ok(eval_corporate_deal_2026(input))
+}
+
+/// Validated wrapper around `synthesize_clause_rewrite_c2`.
+pub fn try_synthesize_clause_rewrite_c2(
+    input: CorporateDealInput,
+) -> Result<ClauseRewriteOutput, DomainError> {
+    validate_corporate_deal_input(&input)?;
+    Ok(synthesize_clause_rewrite_c2(input))
+}
+
+/// Validated wrapper around `scan_cluster2_phase_grid`.
+pub fn try_scan_cluster2_phase_grid(
+    req: PhaseGridRequestC2,
+) -> Result<PhaseGridResultC2, DomainError> {
+    validate_phase_grid_request_c2(&req)?;
+    Ok(scan_cluster2_phase_grid(req))
 }
 
 pub fn eval_corporate_deal_2026(input: CorporateDealInput) -> CorporateDealOutput {
     let st = normalize_state(&input);
     let corners = eval_32_corners(&input, &st);
 
-    let ep_mode_enum = EpistemicMode::from_i64(st.ep_mode);
-    let deontic_in = DeonticQueryInput {
-        rules: build_deontic_rules(&input, &st),
-        do_action: ACT_FORM_AND_UMWG,
-        omit_action: ACT_OMIT_DEAL,
-        // rule_outcomes and action statuses do not depend on contested_dim_k; eval_32_corners computes the 32 corners without heap clones.
-        contested_dim_k: 0,
-        epistemic_mode: ep_mode_enum,
+    let ctx = EvalContext {
+        mode: EpistemicMode::from_i64(st.ep_mode),
         as_of_ymd: st.as_of,
         enable_layer_b: input.enable_layer_b,
         enable_layer_c: input.enable_layer_c,
     };
-    let deontic_out = eval_deontic_query(&deontic_in);
-    let mut base_outcomes = [RuleOutcome::NotTriggered; 14];
-    let mut i = 0usize;
-    while i < 14 && i < deontic_out.rule_outcomes.len() {
-        base_outcomes[i] = rule_outcome_from_i64(deontic_out.rule_outcomes[i]);
-        i += 1;
-    }
-    let int_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_INTERNAL_DUTY);
-    let form_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_FORM_AND_UMWG);
-    let claim_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_CLAIM_ENFORCE);
+    let rules = build_deontic_rules(&input, &st);
+    let base_outcomes = eval_static_outcomes_ctx(ctx, &rules);
+    let int_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_INTERNAL_DUTY);
+    let form_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_FORM_AND_UMWG);
+    let claim_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_CLAIM_ENFORCE);
 
-    let r1_outcome = deontic_out.rule_outcomes[0];
-    let deontic_external_power_strict = r1_outcome == RuleOutcome::Undefeated.to_i64();
-    let deontic_external_power_possible = r1_outcome == RuleOutcome::Undefeated.to_i64()
-        || r1_outcome == RuleOutcome::ContestedSurvival.to_i64();
-    let charter_clause_defeated_by_statute =
-        deontic_out.rule_outcomes[13] == RuleOutcome::Defeated.to_i64();
+    let r1_outcome = base_outcomes[0];
+    let deontic_external_power_strict = r1_outcome == RuleOutcome::Undefeated;
+    let deontic_external_power_possible =
+        r1_outcome == RuleOutcome::Undefeated || r1_outcome == RuleOutcome::ContestedSurvival;
+    let charter_clause_defeated_by_statute = base_outcomes[13] == RuleOutcome::Defeated;
 
     // HORTY_SPACE_1_REPRESENTATION_POWER
     let h1_pro = bit(st.has_base_authority, 0)
@@ -960,48 +1292,7 @@ pub fn eval_corporate_deal_2026(input: CorporateDealInput) -> CorporateDealOutpu
         | bit(st.bgb_181_blocked, 2)
         | bit(st.evidenz_abuse_strict, 3)
         | bit(st.einheits_kg_170_blocked, 4);
-    let h1_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 101,
-                pro_mask: 31,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 102,
-                pro_mask: 23,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 103,
-                pro_mask: 31,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 104,
-                pro_mask: 31,
-                con_mask: 4,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 105,
-                pro_mask: 31,
-                con_mask: 8,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 106,
-                pro_mask: 31,
-                con_mask: 16,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h1_pro,
-        query_con_mask: h1_con,
-    });
+    let h1_out = eval_horty_slice(&HORTY_CASES_REPRESENTATION_POWER, h1_pro, h1_con);
 
     // HORTY_SPACE_2_FORM_AND_UMWG
     let h2_pro = bit(
@@ -1026,48 +1317,7 @@ pub fn eval_corporate_deal_2026(input: CorporateDealInput) -> CorporateDealOutpu
         | bit(st.umwg_supermajority_failed, 2)
         | bit(st.umwg_sonderrechte_failed, 3)
         | bit(st.anlagegesellschaft_134_triggered, 4);
-    let h2_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 201,
-                pro_mask: 31,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 202,
-                pro_mask: 31,
-                con_mask: 1,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 203,
-                pro_mask: 31,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 204,
-                pro_mask: 31,
-                con_mask: 4,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 205,
-                pro_mask: 31,
-                con_mask: 8,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 206,
-                pro_mask: 31,
-                con_mask: 16,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h2_pro,
-        query_con_mask: h2_con,
-    });
+    let h2_out = eval_horty_slice(&HORTY_CASES_FORM_AND_UMWG, h2_pro, h2_con);
 
     // HORTY_SPACE_3_VERJAEHRUNG
     let has_tolling = st.tol_neg_203 > 0 || st.tol_lit_204 > 0;
@@ -1082,36 +1332,7 @@ pub fn eval_corporate_deal_2026(input: CorporateDealInput) -> CorporateDealOutpu
             (st.umwg == 2 || st.umwg == 3) && input.pension_obligation_claim,
             3,
         );
-    let h3_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 301,
-                pro_mask: 3,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 302,
-                pro_mask: 15,
-                con_mask: 1,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 303,
-                pro_mask: 15,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 304,
-                pro_mask: 15,
-                con_mask: 8,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h3_pro,
-        query_con_mask: h3_con,
-    });
+    let h3_out = eval_horty_slice(&HORTY_CASES_VERJAEHRUNG, h3_pro, h3_con);
 
     let missing_evidence_mask = bit(st.internal_duty_forbidden && st.bad_faith_ep == 1, 0);
     let missing_evidence_count = (missing_evidence_mask as u64).count_ones() as i64;
@@ -1312,17 +1533,46 @@ pub fn scan_cluster2_phase_grid(req: PhaseGridRequestC2) -> PhaseGridResultC2 {
     let mut supermajority_failed_cells = 0i64;
     let mut time_barred_cells = 0i64;
 
+    let umwg = if (0..=3).contains(&req.base_input.umwg_kind) {
+        req.base_input.umwg_kind
+    } else {
+        0
+    };
+    let conf_bps = req
+        .base_input
+        .conflicted_shares_bps
+        .clamp(0, BPS_FULL_DENOMINATOR);
+    let effective_vote_denominator_bps = (BPS_FULL_DENOMINATOR - conf_bps).max(0);
+
     for &day_offset in &day_offsets {
         let shifted_action = add_days(base_action, day_offset);
         let action_ymd = ymd(shifted_action);
+        let mut cached: [Option<CorporateDealOutput>; 2] = [None; 2];
         for &vote_bps in &vote_bps_values {
-            let mut cell_in = req.base_input;
-            cell_in.action_year = shifted_action.year;
-            cell_in.action_month = shifted_action.month;
-            cell_in.action_day = shifted_action.day;
-            cell_in.vote_yes_bps = vote_bps;
+            let effective_yes = (vote_bps - conf_bps).max(0);
+            let effective_vote_bps = if effective_vote_denominator_bps == 0 {
+                0
+            } else {
+                (((effective_yes as i128) * (BPS_FULL_DENOMINATOR as i128))
+                    / (effective_vote_denominator_bps as i128)) as i64
+            };
+            let umwg_supermajority_failed =
+                (umwg > 0) && (effective_vote_bps < UMWG_SUPERMAJORITY_BPS);
+            let slot = umwg_supermajority_failed as usize;
 
-            let out = eval_corporate_deal_2026(cell_in);
+            let out = match cached[slot] {
+                Some(out) => out,
+                None => {
+                    let mut cell_in = req.base_input;
+                    cell_in.action_year = shifted_action.year;
+                    cell_in.action_month = shifted_action.month;
+                    cell_in.action_day = shifted_action.day;
+                    cell_in.vote_yes_bps = vote_bps;
+                    let evaluated = eval_corporate_deal_2026(cell_in);
+                    cached[slot] = Some(evaluated);
+                    evaluated
+                }
+            };
             if out.universally_safe_all_32_corners {
                 universally_safe_cells += 1;
             }
@@ -1337,7 +1587,7 @@ pub fn scan_cluster2_phase_grid(req: PhaseGridRequestC2) -> PhaseGridResultC2 {
                 day_offset,
                 action_ymd,
                 vote_yes_bps: vote_bps,
-                effective_vote_bps: out.effective_vote_bps,
+                effective_vote_bps,
                 umwg_supermajority_failed: out.umwg_supermajority_failed,
                 deal_valid_strict: out.deal_valid_strict,
                 prescription_time_barred: out.prescription_time_barred,
@@ -2461,5 +2711,195 @@ mod tests {
             synth_us < 50,
             "expected <50 us avg per synth, got {synth_us} us"
         );
+    }
+
+    fn naive_scan_cluster2_phase_grid(req: PhaseGridRequestC2) -> PhaseGridResultC2 {
+        let max_day_offset = req.max_day_offset.clamp(1, 90);
+        let day_step = req.day_step.clamp(1, 15);
+        let min_vote_bps = req.min_vote_bps.clamp(0, BPS_FULL_DENOMINATOR);
+        let max_vote_bps = req
+            .max_vote_bps
+            .clamp(min_vote_bps, BPS_FULL_DENOMINATOR);
+        let bps_step = req.bps_step.clamp(100, 2_500);
+
+        let mut day_offsets = Vec::new();
+        let mut d = 0i64;
+        while d <= max_day_offset {
+            day_offsets.push(d);
+            d += day_step;
+        }
+
+        let mut vote_bps_values = Vec::new();
+        let mut v = min_vote_bps;
+        while v <= max_vote_bps {
+            vote_bps_values.push(v);
+            v += bps_step;
+        }
+
+        let base_action = norm_date(
+            req.base_input.action_year,
+            req.base_input.action_month,
+            req.base_input.action_day,
+        );
+
+        let mut cells = Vec::with_capacity(day_offsets.len() * vote_bps_values.len());
+        let mut universally_safe_cells = 0i64;
+        let mut supermajority_failed_cells = 0i64;
+        let mut time_barred_cells = 0i64;
+
+        for &day_offset in &day_offsets {
+            let shifted_action = add_days(base_action, day_offset);
+            let action_ymd = ymd(shifted_action);
+            for &vote_bps in &vote_bps_values {
+                let mut cell_in = req.base_input;
+                cell_in.action_year = shifted_action.year;
+                cell_in.action_month = shifted_action.month;
+                cell_in.action_day = shifted_action.day;
+                cell_in.vote_yes_bps = vote_bps;
+
+                let out = eval_corporate_deal_2026(cell_in);
+                if out.universally_safe_all_32_corners {
+                    universally_safe_cells += 1;
+                }
+                if out.umwg_supermajority_failed {
+                    supermajority_failed_cells += 1;
+                }
+                if out.prescription_time_barred || out.umwg_14_time_barred {
+                    time_barred_cells += 1;
+                }
+
+                cells.push(PhaseGridCellC2 {
+                    day_offset,
+                    action_ymd,
+                    vote_yes_bps: vote_bps,
+                    effective_vote_bps: out.effective_vote_bps,
+                    umwg_supermajority_failed: out.umwg_supermajority_failed,
+                    deal_valid_strict: out.deal_valid_strict,
+                    prescription_time_barred: out.prescription_time_barred,
+                    umwg_14_time_barred: out.umwg_14_time_barred,
+                    safe_corners_count: out.safe_corners_count,
+                    universally_safe_all_32_corners: out.universally_safe_all_32_corners,
+                    deontic_deal_invalid_strict: out.deontic_deal_invalid_strict,
+                    horty_form_umwg_cls: out.horty_form_umwg_cls,
+                    horty_verjaehrung_cls: out.horty_verjaehrung_cls,
+                });
+            }
+        }
+
+        let base_out = eval_corporate_deal_2026(req.base_input);
+
+        PhaseGridResultC2 {
+            total_cells: cells.len() as i64,
+            day_offsets,
+            vote_bps_values,
+            cells,
+            universally_safe_cells,
+            supermajority_failed_cells,
+            time_barred_cells,
+            cliff_supermajority_bps: UMWG_SUPERMAJORITY_BPS,
+            cliff_umwg_14_margin_days: base_out.umwg_14_margin_days,
+            cliff_prescription_margin_days: base_out.prescription_margin_days,
+        }
+    }
+
+    #[test]
+    fn test_phase_grid_c2_dedup_exact_parity_and_edge_cases() {
+        let base_umwg = CorporateDealInput {
+            share_transfer_deal: false,
+            umwg_kind: 1,
+            vote_yes_bps: 8000,
+            claim_arose_year: 2026,
+            claim_arose_month: 5,
+            claim_arose_day: 15,
+            knowledge_year: 2026,
+            knowledge_month: 5,
+            knowledge_day: 15,
+            action_year: 2026,
+            action_month: 6,
+            action_day: 1,
+            ..base_c2_02()
+        };
+
+        let cases = [
+            // Max grid with conflicted shares shifting effective_vote_bps
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    conflicted_shares_bps: 1500,
+                    ..base_umwg
+                },
+                max_day_offset: 90,
+                day_step: 1,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 100,
+            },
+            // Non-divisible conflicted shares (3333 bps)
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    conflicted_shares_bps: 3333,
+                    ..base_umwg
+                },
+                max_day_offset: 30,
+                day_step: 5,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 100,
+            },
+            // Division-by-zero guard: conflicted_shares_bps == 10_000
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    conflicted_shares_bps: 10_000,
+                    ..base_umwg
+                },
+                max_day_offset: 30,
+                day_step: 5,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 500,
+            },
+            // umwg_kind == 0 (non-UmwG deal, single cached state per day)
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    umwg_kind: 0,
+                    ..base_umwg
+                },
+                max_day_offset: 30,
+                day_step: 5,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 500,
+            },
+            // Out-of-range umwg_kind normalized to 0
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    umwg_kind: 9,
+                    ..base_umwg
+                },
+                max_day_offset: 30,
+                day_step: 5,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 500,
+            },
+            // Spaltung (umwg_kind == 2) with conflicted shares
+            PhaseGridRequestC2 {
+                base_input: CorporateDealInput {
+                    umwg_kind: 2,
+                    conflicted_shares_bps: 2000,
+                    ..base_umwg
+                },
+                max_day_offset: 30,
+                day_step: 5,
+                min_vote_bps: 0,
+                max_vote_bps: 10_000,
+                bps_step: 250,
+            },
+        ];
+
+        for (idx, req) in cases.iter().enumerate() {
+            let opt = scan_cluster2_phase_grid(*req);
+            let naive = naive_scan_cluster2_phase_grid(*req);
+            assert_eq!(opt, naive, "cluster2 phase grid mismatch on case {idx}");
+        }
     }
 }

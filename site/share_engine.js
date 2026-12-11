@@ -176,7 +176,7 @@
       statBig: `${verifiedStat} / ${fmtNum(totalStat, de)}`,
       statLabel: de ? `Kerngesetze verifiziert · ${fmtNum(ledgerCnt, true)} dokumentierte Befunde` : `Verified statutes · ${fmtNum(ledgerCnt, false)} cataloged findings`,
       accent: "#245D44",
-      clause: "QuantLaw/gesetze-im-internet@72ad895b · Apache-2.0",
+      clause: "QuantLaw/gesetze-im-internet@72ad895b · EUPL-1.2 / CC-BY-4.0",
       quote: de
         ? `Klare Trennung zwischen formalisierten Kerngesetzen (${verifiedStat} Gesetze), offenen Bundesgesetzen (${fmtNum(totalStat - verifiedStat, true)}) und bewusster Enthaltung bei Ermessensnormen (28,87 %).`
         : `Clear separation between machine-checked core provisions (${verifiedStat} statutes), open backlog (${fmtNum(totalStat - verifiedStat, false)} statutes), and 28.87% abstention on judicial discretion.`,
