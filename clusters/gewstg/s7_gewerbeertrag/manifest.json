@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "gewstg_s7_gewerbeertrag",
+  "law_slug": "gewstg",
+  "sinneinheit_slug": "s7_gewerbeertrag",
+  "statutory_citation": "GewStG § 7 Satz 2 (Gewinn aus Veräußerung oder Aufgabe)",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "1f4e7ee6607f51658062302ae3837bb486f144b7b148df540529427ce2b1f2a9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gemeinde",
+      "path": "seats/gemeinde.json"
+    },
+    {
+      "party_id": "mitunternehmer",
+      "path": "seats/mitunternehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "GewStG § 7 Satz 2 Trade-Tax Base Test",
+    "title_de": "GewStG § 7 Satz 2 Gewerbeertrag (Veräußerungsgewinn)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#gewstg-s7-gewerbeertrag",
+    "inputs": [
+      {
+        "name": "disposal_or_abandonment",
+        "unit_kind": "BOOL",
+        "label_en": "Gain from disposal or abandonment (§ 7 sentence 2)",
+        "label_de": "Gewinn aus der Veräußerung oder Aufgabe (§ 7 Satz 2)",
+        "default": true
+      },
+      {
+        "name": "listed_object",
+        "unit_kind": "BOOL",
+        "label_en": "Object is one of the cases no. 1 to 3 (business, partial business or interest in a partnership, or interest of a general partner of a KGaA)",
+        "label_de": "Gegenstand ist einer der Fälle Nr. 1 bis 3 (Betrieb, Teilbetrieb oder Anteil einer Mitunternehmerschaft bzw. KGaA-Komplementäranteil)",
+        "default": true
+      },
+      {
+        "name": "natural_person_share",
+        "unit_kind": "BOOL",
+        "label_en": "Gain attributable to a natural person as directly participating co-entrepreneur",
+        "label_de": "Gewinn entfällt auf eine natürliche Person als unmittelbar beteiligter Mitunternehmer",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.GewstgS7.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "disposal_or_abandonment",
+        "kind": "BOOL",
+        "label_de": "Gewinn aus der Veräußerung oder Aufgabe (§ 7 Satz 2)",
+        "label_en": "Gain from disposal or abandonment (§ 7 sentence 2)"
+      },
+      {
+        "id": "listed_object",
+        "kind": "BOOL",
+        "label_de": "Gegenstand ist einer der Fälle Nr. 1 bis 3 (Betrieb, Teilbetrieb oder Anteil einer Mitunternehmerschaft bzw. KGaA-Komplementäranteil)",
+        "label_en": "Object is one of the cases no. 1 to 3 (business, partial business or interest in a partnership, or interest of a general partner of a KGaA)"
+      },
+      {
+        "id": "natural_person_share",
+        "kind": "BOOL",
+        "label_de": "Gewinn entfällt auf eine natürliche Person als unmittelbar beteiligter Mitunternehmer",
+        "label_en": "Gain attributable to a natural person as directly participating co-entrepreneur"
+      }
+    ],
+    "trigger": {
+      "var": "disposal_or_abandonment"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "disposal_or_abandonment"
+        },
+        {
+          "var": "listed_object"
+        },
+        {
+          "not": {
+            "var": "natural_person_share"
+          }
+        }
+      ]
+    }
+  }
+}
