@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s137_abstimmung_ueber_wahlvorschlaege_aktionaeren",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s137_abstimmung_ueber_wahlvorschlaege_aktionaeren",
+  "statutory_citation": "AktG § 137",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragstellender_aktionaer",
+      "path": "seats/antragstellender_aktionaer.json"
+    },
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 137",
+    "title_de": "AktG § 137",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s137-abstimmung-ueber-wahlvorschlaege-ak",
+    "inputs": [
+      {
+        "name": "proposal_under_127_made",
+        "unit_kind": "BOOL",
+        "label_en": "A shareholder has made a proposal for the election of supervisory board members under § 127 (trigger)",
+        "label_de": "Ein Aktionär hat einen Vorschlag zur Wahl von Aufsichtsratsmitgliedern nach § 127 gemacht (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "nominee_election_requested",
+        "unit_kind": "BOOL",
+        "label_en": "The shareholder requests at the shareholders' meeting the election of the person he proposed",
+        "label_de": "Der Aktionär beantragt in der Hauptversammlung die Wahl des von ihm Vorgeschlagenen",
+        "default": true
+      },
+      {
+        "name": "minority_demands_vote_order",
+        "unit_kind": "BOOL",
+        "label_en": "A minority of shareholders demands that the shareholder's motion is voted on first",
+        "label_de": "Eine Minderheit der Aktionäre verlangt dies",
+        "default": true
+      },
+      {
+        "name": "minority_share_bps",
+        "unit_kind": "BPS",
+        "label_en": "The shares of the demanding minority together reach one tenth of the represented share capital (1000 bps)",
+        "label_de": "Die Anteile der verlangenden Minderheit erreichen zusammen den zehnten Teil des vertretenen Grundkapitals (1000 bps)",
+        "default": 1000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS137.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "proposal_under_127_made",
+        "kind": "BOOL",
+        "label_de": "Ein Aktionär hat einen Vorschlag zur Wahl von Aufsichtsratsmitgliedern nach § 127 gemacht (Auslöser)",
+        "label_en": "A shareholder has made a proposal for the election of supervisory board members under § 127 (trigger)"
+      },
+      {
+        "id": "nominee_election_requested",
+        "kind": "BOOL",
+        "label_de": "Der Aktionär beantragt in der Hauptversammlung die Wahl des von ihm Vorgeschlagenen",
+        "label_en": "The shareholder requests at the shareholders' meeting the election of the person he proposed"
+      },
+      {
+        "id": "minority_demands_vote_order",
+        "kind": "BOOL",
+        "label_de": "Eine Minderheit der Aktionäre verlangt dies",
+        "label_en": "A minority of shareholders demands this"
+      },
+      {
+        "id": "minority_share_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Die Anteile der verlangenden Minderheit erreichen zusammen den zehnten Teil des vertretenen Grundkapitals (1000 bps)",
+        "label_en": "The shares of the demanding minority together reach one tenth of the represented share capital (1000 bps)"
+      }
+    ],
+    "trigger": {
+      "var": "proposal_under_127_made"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "proposal_under_127_made"
+        },
+        {
+          "var": "nominee_election_requested"
+        },
+        {
+          "var": "minority_demands_vote_order"
+        },
+        {
+          "ge": [
+            {
+              "var": "minority_share_bps"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
