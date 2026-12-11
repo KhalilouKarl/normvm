@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "jgg_s52a_anrechnung_untersuchungshaft_jugendstrafe",
+  "law_slug": "jgg",
+  "sinneinheit_slug": "s52a_anrechnung_untersuchungshaft_jugendstrafe",
+  "statutory_citation": "JGG § 52a",
+  "jurisdiction": "Bund",
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "5049ffa276569e6e739d22458f55635219f467c2c1d84c2f1c70d6ed332eac85",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "angeklagte_person",
+      "path": "seats/angeklagte_person.json"
+    },
+    {
+      "party_id": "staatsanwaltschaft",
+      "path": "seats/staatsanwaltschaft.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "JGG § 52a Abs. 1 Anrechnung Test",
+    "title_de": "JGG § 52a Abs. 1 Anrechnung von Untersuchungshaft",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s52a-anrechnung-untersuchungshaft-jugend",
+    "inputs": [
+      {
+        "name": "freiheitsentziehung_erlitten",
+        "unit_kind": "BOOL",
+        "label_en": "Accused has suffered pre-trial detention or another deprivation of liberty (Abs. 1 Satz 1, trigger)",
+        "label_de": "Angeklagter hat Untersuchungshaft oder eine andere Freiheitsentziehung erlitten (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "aus_anlass_verfahrenstat",
+        "unit_kind": "BOOL",
+        "label_en": "Deprivation of liberty occurred on account of an offence that is or was the subject of the proceedings (Abs. 1 Satz 1)",
+        "label_de": "Freiheitsentziehung erfolgte aus Anlass einer Tat, die Gegenstand des Verfahrens ist oder gewesen ist (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "anrechnung_nicht_gerechtfertigt",
+        "unit_kind": "BOOL",
+        "label_en": "Crediting is not justified, in view of the accused's conduct after the offence or for educational reasons (Abs. 1 Satz 2)",
+        "label_de": "Anrechnung ist im Hinblick auf das Verhalten des Angeklagten nach der Tat oder aus erzieherischen Gründen nicht gerechtfertigt (Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.JggS52a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "freiheitsentziehung_erlitten",
+        "kind": "BOOL",
+        "label_de": "Angeklagter hat Untersuchungshaft oder eine andere Freiheitsentziehung erlitten (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "Accused has suffered pre-trial detention or another deprivation of liberty (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "aus_anlass_verfahrenstat",
+        "kind": "BOOL",
+        "label_de": "Freiheitsentziehung erfolgte aus Anlass einer Tat, die Gegenstand des Verfahrens ist oder gewesen ist (Abs. 1 Satz 1)",
+        "label_en": "Deprivation of liberty occurred on account of an offence that is or was the subject of the proceedings (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "anrechnung_nicht_gerechtfertigt",
+        "kind": "BOOL",
+        "label_de": "Anrechnung ist im Hinblick auf das Verhalten des Angeklagten nach der Tat oder aus erzieherischen Gründen nicht gerechtfertigt (Abs. 1 Satz 2)",
+        "label_en": "Crediting is not justified, in view of the accused's conduct after the offence or for educational reasons (Abs. 1 Satz 2)"
+      }
+    ],
+    "trigger": {
+      "var": "freiheitsentziehung_erlitten"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "freiheitsentziehung_erlitten"
+        },
+        {
+          "var": "aus_anlass_verfahrenstat"
+        },
+        {
+          "not": {
+            "var": "anrechnung_nicht_gerechtfertigt"
+          }
+        }
+      ]
+    }
+  }
+}
