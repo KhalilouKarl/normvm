@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s75",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s75",
+  "statutory_citation": "VwGO § 75",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 75 Action for failure to decide",
+    "title_de": "VwGO § 75 Untätigkeitsklage",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s75",
+    "inputs": [
+      {
+        "name": "widerspruch_or_antrag_filed",
+        "unit_kind": "BOOL",
+        "label_en": "A Widerspruch or an application for issuing an administrative act was filed (trigger)",
+        "label_de": "Ein Widerspruch oder ein Antrag auf Vornahme eines Verwaltungsakts liegt vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "unentschieden_ohne_zureichenden_grund",
+        "unit_kind": "BOOL",
+        "label_en": "Not decided on substance in reasonable time without sufficient reason",
+        "label_de": "Ohne zureichenden Grund in angemessener Frist sachlich nicht entschieden",
+        "default": true
+      },
+      {
+        "name": "three_months_elapsed",
+        "unit_kind": "BOOL",
+        "label_en": "Three months have elapsed since the Widerspruch was filed or the application was made",
+        "label_de": "Seit Einlegung des Widerspruchs oder seit dem Antrag sind drei Monate abgelaufen",
+        "default": true
+      },
+      {
+        "name": "kuerzere_frist_geboten",
+        "unit_kind": "BOOL",
+        "label_en": "Because of special circumstances of the case a shorter period is required",
+        "label_de": "Wegen besonderer Umstände des Falles ist eine kürzere Frist geboten",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS75.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "widerspruch_or_antrag_filed",
+        "kind": "BOOL",
+        "label_de": "Ein Widerspruch oder ein Antrag auf Vornahme eines Verwaltungsakts liegt vor (Auslöser)",
+        "label_en": "A Widerspruch or an application for issuing an administrative act was filed (trigger)"
+      },
+      {
+        "id": "unentschieden_ohne_zureichenden_grund",
+        "kind": "BOOL",
+        "label_de": "Ohne zureichenden Grund in angemessener Frist sachlich nicht entschieden",
+        "label_en": "Not decided on substance in reasonable time without sufficient reason"
+      },
+      {
+        "id": "three_months_elapsed",
+        "kind": "BOOL",
+        "label_de": "Seit Einlegung des Widerspruchs oder seit dem Antrag sind drei Monate abgelaufen",
+        "label_en": "Three months have elapsed since the Widerspruch was filed or the application was made"
+      },
+      {
+        "id": "kuerzere_frist_geboten",
+        "kind": "BOOL",
+        "label_de": "Wegen besonderer Umstände des Falles ist eine kürzere Frist geboten",
+        "label_en": "Because of special circumstances of the case a shorter period is required"
+      }
+    ],
+    "trigger": {
+      "var": "widerspruch_or_antrag_filed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "widerspruch_or_antrag_filed"
+        },
+        {
+          "var": "unentschieden_ohne_zureichenden_grund"
+        },
+        {
+          "any": [
+            {
+              "var": "three_months_elapsed"
+            },
+            {
+              "var": "kuerzere_frist_geboten"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
