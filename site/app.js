@@ -909,6 +909,7 @@
         get fig2_title() { return `Verified Core Clauses (${dynVer()} Statutes) vs. Open Statutory Backlog (${dynOpen().toLocaleString("en-US")} Statutes)`; },
         fig2_sub: "Switch tabs to audit every verified federal provision, inspect the highest-impact open codes ranked by citation centrality, or search any of the 6,153 federal laws.",
         prog_tab_open: "High-Priority Open (Top 40)", prog_tab_all: "Search All 6,153 Statutes", prog_tab_eu: "EU Regulations Tracked",
+        prog_search_lbl: "Filter statutes",
         prog_search_ph: "Search statute, title, or slug (ZPO, BGB, AI Act)…",
         prog_detail_init: "Select any row above to inspect its verified clause scope, open norm count, and XML provenance.",
         fig3_lbl: "FIGURE 3 · NATIONAL CORPUS TAPESTRY",
@@ -930,6 +931,7 @@
         get def_tab_zomb() { return `Expired Sunsets (${dynZomb()})`; },
         get def_tab_ghost() { return `Ghost Statutes (${dynGhost()})`; },
         get def_tab_cyc() { return `Definitional Loops (${dynCyc()})`; },
+        def_search_lbl: "Filter findings",
         def_search_ph: "Filter statute, §, or amount…",
         def_distinct: "Compact view (max 2 entries per statute on empty search)",
         def_detail_init: "Click any entry to view the verbatim German statutory passage, SHA-256 hash prefix, and citation summary.",
@@ -976,12 +978,14 @@
         era_t1: "Statute Count (6,153)", era_t2: "Active Norms (102,333)", era_t3: "Word Count (20.5M)",
         fig9_lbl: "FIGURE 9 · CONSTITUTIONAL STABILITY (1949–2026)",
         gg_yr_lbl: "Year:",
+        jenga_search_lbl: "Search § or statute",
         jenga_reset: "Rebuild Tower",
         fig11_lbl: "FIGURE 11 · READABILITY, DEFINITIONS & FEDERAL DIVERGENCE",
         fig11_title: "Why Older Codes Read Like Prose While Modern Tax Law Clusters Near 13+ Grade Complexity",
         fig11_sub: "Ranked Wiener Sachtextformel (WSTF) scores across eight core German codes, code complexity bars, conflicting statutory definitions, and 16-state variation.",
         corp_t_read: "Readability Ranking (WSTF)", corp_t_dna: "Norm Complexity DNA", corp_t_defs: "Conflicting Definitions", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historical Terms (Telefax vs. AI)",
         st_hol: "2026 Feiertagsgesetze (BGB § 193)", st_grest: "2026 Real-Estate Transfer Tax (GrESt)",
+        vocab_search_lbl: "Filter terms",
         art6_kicker: "ARTICLE VI · ARCHITECTURE, METHODS & OPEN VERIFICATION",
         art6_h2: "Why Controlled Bitemporal Verification Differs From Clause-Translation Pipelines",
         export_card_lbl: "Export archival summary card:", brief_btn: "2-Page Print Brief (PDF)",
@@ -1019,6 +1023,7 @@
         get fig2_title() { return `Geprüfter Kern (${dynVer()} Gesetze) im Verhältnis zum offenen Bestand (${dynOpen().toLocaleString("de-DE")} Gesetze)`; },
         fig2_sub: "Prüfen Sie bewiesene Vorschriften im Wortlaut, sichten Sie priorisierte offene Kodifikationen nach Zitationszentralität oder durchsuchen Sie alle 6.153 Rechtsakte.",
         prog_tab_open: "Priorisierte offene Gesetze (Top 40)", prog_tab_all: "Alle 6.153 Gesetze durchsuchen", prog_tab_eu: "EU-Verordnungen",
+        prog_search_lbl: "Gesetze filtern",
         prog_search_ph: "Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…",
         prog_detail_init: "Wählen Sie eine Zeile, um geprüften Normumfang, offene Vorschriften und Prüfsummen einzusehen.",
         fig3_lbl: "ABBILDUNG 3 · KORPUS-GESAMTBILD",
@@ -1040,6 +1045,7 @@
         get def_tab_zomb() { return `Abgelaufene Stichtage (${dynZomb()})`; },
         get def_tab_ghost() { return `Isolierte Gesetze (${dynGhost()})`; },
         get def_tab_cyc() { return `Zirkelschlüsse (${dynCyc()})`; },
+        def_search_lbl: "Befunde filtern",
         def_search_ph: "Gesetz, § oder Betrag filtern…",
         def_distinct: "Kompaktansicht (max. 2 Treffer je Gesetz ohne Suchbegriff)",
         def_detail_init: "Klicken Sie auf einen Eintrag, um wörtlichen Normtext und SHA-256-Prüfsumme einzublenden.",
@@ -1086,12 +1092,14 @@
         fig10_lbl: "ABBILDUNG 10 · PARAGRAPHEN- UND GESETZES-JENGA (304.929 VERWEISE)",
         fig10_title: "Einen einzelnen Paragraphen (§) ziehen — oder ein ganzes Bundesgesetz",
         fig10_sub: "Die Standardansicht zerlegt zehn Leitkodifikationen (BGB, StGB, EStG, AO, InsO, GmbHG, SGB II, VwVfG, ZPO, GG) in 36 Paragraphen-Steine und macht direkte wie mittelbare Zitationskaskaden sichtbar.",
+        jenga_search_lbl: "§ oder Gesetz suchen",
         jenga_reset: "Turm aufbauen",
         fig11_lbl: "ABBILDUNG 11 · VERSTÄNDLICHKEIT, LEGALDEFINITIONEN & FÖDERALISMUS",
         fig11_title: "Warum das BGB von 1900 verständlicher bleibt als modernes Steuerrecht",
         fig11_sub: "Rangliste der Wiener Sachtextformel (WSTF) über acht Kernkodifikationen, Komplexitätsstreifen, widersprüchliche Legaldefinitionen und Landesabweichungen.",
         corp_t_read: "Lesbarkeits-Rangliste (WSTF)", corp_t_dna: "Normkomplexität", corp_t_defs: "Widersprüchliche Definitionen", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historisches Vokabular",
         st_hol: "Landesfeiertagsgesetze 2026 (§ 193 BGB)", st_grest: "Grunderwerbsteuer 2026",
+        vocab_search_lbl: "Begriffe filtern",
         art6_kicker: "TEIL VI · ARCHITEKTUR, METHODIK & EUPL-1.2",
         art6_h2: "Warum kontrollierte bitemporale Verifikation sich von einfacher Klauselübersetzung unterscheidet",
         fig6_open_lbl: "REPRODUZIERBARKEIT, EUPL-1.2-/CC-BY-4.0-LIZENZ & EINZELRECHNER",
@@ -2669,7 +2677,7 @@
       if (cliffTab === "bkgg") {
         if (cliffControls) cliffControls.innerHTML = "";
         if (cliffSliderRow) {
-          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
+          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
           document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(); });
         }
         const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
@@ -2747,7 +2755,7 @@
         }
         if (cliffSliderRow) {
           cliffSliderRow.innerHTML = `
-            <div class="ctrl-group"><label><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong>${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
+            <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong>${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
             <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
           document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(); });
           document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(); });
@@ -2826,7 +2834,7 @@
       } else {
         if (cliffControls) cliffControls.innerHTML = "";
         if (cliffSliderRow) {
-          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
+          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
           document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(); });
         }
         const cPts = F.waterfall_curves?.cliff || [];
