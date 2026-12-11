@@ -21,6 +21,38 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    html { scroll-padding-top: 16px; }
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 200;
+      padding: 9px 14px;
+      background: var(--text);
+      color: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 2px solid var(--d4);
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+      transform: translateY(-200%);
+      transition: transform 0.14s ease;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 3px solid var(--d4);
+      outline-offset: 2px;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex="0"]:focus-visible,
+    main#main-content:focus-visible {
+      outline: 2px solid var(--d4);
+      outline-offset: 2px;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -152,12 +184,27 @@
       color: #ffffff;
       border-color: var(--d4);
     }
+    button.flt:focus-visible {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #2563eb;
+    }
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       font-size: 0.78rem;
       align-items: center;
+    }
+    .kb-hint {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
     }
     .leg-item {
       display: inline-flex;
@@ -193,6 +240,13 @@
     .tile-rect:hover {
       stroke: #0f172a;
       stroke-width: 2;
+    }
+    .tile-rect:focus-visible {
+      stroke: #0f172a;
+      stroke-width: 2.5;
+      outline: 2.5px solid #2563eb;
+      outline-offset: 1px;
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 3px #2563eb);
     }
     .inspector {
       background: var(--surface);
@@ -253,7 +307,7 @@
     }
     .b-d4 { background: var(--d4); color: #ffffff; }
     .b-d3 { background: var(--d3); color: #ffffff; }
-    .b-d2 { background: var(--d2); color: #ffffff; }
+    .b-d2 { background: var(--d2); color: #0f172a; }
     .b-d1 { background: #e2e8f0; color: #334155; }
     footer {
       border-top: 1px solid var(--border);
@@ -262,12 +316,74 @@
       color: var(--muted);
     }
     @media (max-width: 720px) {
-      .bar-row { grid-template-columns: 1fr; }
-      .two-col { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: minmax(0, 1fr); }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
     }
+    /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    .kpi-grid > *,
+    .main-grid > *,
+    .two-col > *,
+    .diff-grid > *,
+    .bar-row > * {
+      min-width: 0;
+    }
+    .mono,
+    code,
+    .inspector,
+    .card,
+    .card-title,
+    .pill,
+    .diff-box {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .pill {
+      max-width: 100%;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll table {
+      min-width: 340px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .table-scroll .num {
+      white-space: nowrap;
+    }
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--cyan, #38bdf8);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .share-inp,
+    .fx-sel {
+      max-width: 100%;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr); }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .diff-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* END CANONICAL EXPLORER REFLOW CSS */
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="wrap">
   <header>
     <div>
@@ -281,6 +397,7 @@
     </div>
   </header>
 
+  <main id="main-content" tabindex="-1">
   <section class="grid-cards">
     <div class="card">
       <div class="card-k">Depth 4 · Closed-Loop Urteil</div>
@@ -340,11 +457,12 @@
       <span class="leg-item"><span class="sw" style="background:var(--d3)"></span>D3 Lean + Diff-Fuzz</span>
       <span class="leg-item"><span class="sw" style="background:var(--d2)"></span>D2 Pre-Compiled</span>
       <span class="leg-item"><span class="sw" style="background:var(--d1)"></span>D1 Parsed / Hatched = Manifest</span>
+      <span class="kb-hint" id="treemapKbHint">Keyboard: Tab to chart · Arrow / Home / End to step tiles</span>
     </div>
   </div>
 
   <div class="treemap-shell">
-    <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="img" aria-label="All-Laws Coverage Treemap">
+    <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="group" aria-label="All-Laws Coverage Treemap" aria-describedby="treemapKbHint">
       <defs>
         <pattern id="manifestHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#cbd5e1"/>
@@ -355,13 +473,13 @@
     </svg>
   </div>
 
-  <div class="inspector" id="inspector">
-    <h3>Hover or click any treemap tile to inspect exact verified scope, provenance &amp; norm breakdown</h3>
+  <div class="inspector" id="inspector" role="status" aria-live="polite">
+    <h3>Hover, click, or focus any treemap tile (Arrow keys to navigate) to inspect exact verified scope, provenance &amp; norm breakdown</h3>
     <div class="muted">Cluster #1 statutes (inso, gmbhg, stgb, ao_1977, bgb, hgb) carry DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE milestone shading with explicit paragraph-level scope (17 §§ / 10 bridges / 36 Urteile) distinct from total active XML norms.</div>
   </div>
 
   <div class="two-col">
-    <div class="panel">
+    <div class="panel" tabindex="0" role="region" aria-label="Top-25 Federal Statutes by Power-Law Priority Queue table">
       <h2>Top-25 Federal Statutes by Power-Law Priority Queue</h2>
       <table>
         <thead>
@@ -372,7 +490,7 @@
         </tbody>
       </table>
     </div>
-    <div class="panel">
+    <div class="panel" tabindex="0" role="region" aria-label="Level 2: 16 Bundesländer 2026 Holiday Matrix table">
       <h2>Level 2: 16 Bundesländer × 4 Statutory Families &amp; 2026 Holiday Matrix</h2>
       <table>
         <thead>
@@ -384,9 +502,10 @@
       </table>
     </div>
   </div>
+  </main>
 
   <footer>
-    <strong>RDG / StBerG &amp; Epistemic Transparency Notice:</strong> This air-gapped structural atlas maps deterministic/deontic formalizability across open federal XMLs (QuantLaw/gesetze-im-internet@72ad895b), public BGH/BFH/CJEU dockets, and state Feiertagsgesetze. It provides zero individualized legal or tax advice. Entries marked <code>MANIFEST_REGISTERED</code> (EU regulations &amp; 48 non-holiday Länder codes) are manifest-registered with explicit priority bands pending full XML sync, never represented as parsed full-text.
+    <strong>Mandatory Air-Gapped Non-Advice &amp; Epistemic Transparency Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> This air-gapped structural atlas is a formal legal-informatics research artifact mapping deterministic/deontic formalizability across open federal XMLs (<code>QuantLaw/gesetze-im-internet@72ad895b</code>), public BGH/BFH/CJEU dockets, and state Feiertagsgesetze. It provides <strong>no legal or tax advice</strong> (<em>keine Rechts- oder Steuerberatung</em>) and does <strong>NOT</strong> constitute legal advice (<em>Rechtsdienstleistung</em>, <code>§ 2 RDG</code>), tax advice (<code>§§ 2, 5 StBerG</code>), or privileged counsel (<code>§ 203 StGB</code>). Entries marked <code>MANIFEST_REGISTERED</code> (EU regulations &amp; 48 non-holiday Länder codes) are manifest-registered with explicit priority bands pending full XML sync, never represented as parsed full-text.
   </footer>
 </div>
 
@@ -402,7 +521,7 @@
   const TEXT_LIGHT = {
     DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE: true,
     DEPTH_3_LAYER_A_LEAN_DIFFSAT: true,
-    DEPTH_2_FORMALIZABLE_PRECOMPILED: true,
+    DEPTH_2_FORMALIZABLE_PRECOMPILED: false,
     DEPTH_1_PARSED_OR_REGISTERED: false
   };
 
@@ -410,6 +529,104 @@
   const rootG = document.getElementById("treemap-root");
   const insp = document.getElementById("inspector");
   const ns = svg.namespaceURI;
+
+  // Inlined NormVmA11y helper for air-gapped single-file operation (WCAG 2.2 AA)
+  function bindLiveReadout(element) {
+    if (!element) return element;
+    if (!element.getAttribute("role")) element.setAttribute("role", "status");
+    element.setAttribute("aria-live", "polite");
+    return element;
+  }
+
+  function bindRovingGroup(container, itemSelector, options) {
+    if (!container) return null;
+    const opts = options || {};
+    const pageStep = Number(opts.pageStep || 10);
+    if (container.namespaceURI === "http://www.w3.org/2000/svg" && !container.hasAttribute("tabindex")) {
+      container.setAttribute("tabindex", "-1");
+      container.setAttribute("focusable", "false");
+    }
+    const items = Array.from(container.querySelectorAll(itemSelector));
+    if (!items.length) return null;
+
+    let activeIdx = 0;
+    if (typeof opts.isSelected === "function") {
+      const found = items.findIndex((el, i) => Boolean(opts.isSelected(el, i)));
+      if (found >= 0) activeIdx = found;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      el.setAttribute("tabindex", i === activeIdx ? "0" : "-1");
+      if (el.namespaceURI === "http://www.w3.org/2000/svg") el.setAttribute("focusable", "true");
+      if (el.tagName !== "BUTTON" && !el.getAttribute("role")) el.setAttribute("role", "button");
+    }
+
+    if (container._a11yRovingKeydown) container.removeEventListener("keydown", container._a11yRovingKeydown);
+    if (container._a11yRovingFocusIn) container.removeEventListener("focusin", container._a11yRovingFocusIn);
+
+    const onFocusIn = function (e) {
+      const curItems = Array.from(container.querySelectorAll(itemSelector));
+      const idx = curItems.indexOf(e.target);
+      if (idx < 0) return;
+      activeIdx = idx;
+      for (let i = 0; i < curItems.length; i++) curItems[i].setAttribute("tabindex", i === idx ? "0" : "-1");
+      if (typeof opts.onFocus === "function") opts.onFocus(curItems[idx], idx);
+      if (opts.activateOnFocus && typeof opts.onActivate === "function") opts.onActivate(curItems[idx], idx);
+    };
+
+    const onKeyDown = function (e) {
+      const curItems = Array.from(container.querySelectorAll(itemSelector));
+      if (!curItems.length) return;
+      const curIdx = curItems.indexOf(e.target);
+      if (curIdx < 0) return;
+      let nextIdx = null;
+      switch (e.key) {
+        case "ArrowRight":
+        case "ArrowDown":
+          nextIdx = (curIdx + 1) % curItems.length;
+          break;
+        case "ArrowLeft":
+        case "ArrowUp":
+          nextIdx = (curIdx - 1 + curItems.length) % curItems.length;
+          break;
+        case "Home":
+          nextIdx = 0;
+          break;
+        case "End":
+          nextIdx = curItems.length - 1;
+          break;
+        case "PageDown":
+          nextIdx = Math.min(curItems.length - 1, curIdx + pageStep);
+          break;
+        case "PageUp":
+          nextIdx = Math.max(0, curIdx - pageStep);
+          break;
+        case "Enter":
+        case " ":
+        case "Spacebar":
+          e.preventDefault();
+          if (typeof opts.onActivate === "function") opts.onActivate(curItems[curIdx], curIdx);
+          return;
+        default:
+          return;
+      }
+      if (nextIdx !== null) {
+        e.preventDefault();
+        activeIdx = nextIdx;
+        for (let i = 0; i < curItems.length; i++) curItems[i].setAttribute("tabindex", i === nextIdx ? "0" : "-1");
+        curItems[nextIdx].focus();
+      }
+    };
+
+    container._a11yRovingKeydown = onKeyDown;
+    container._a11yRovingFocusIn = onFocusIn;
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("focusin", onFocusIn);
+    return { getActiveIndex: function () { return activeIdx; } };
+  }
+
+  bindLiveReadout(insp);
 
   function el(tag, attrs, text) {
     const node = document.createElementNS(ns, tag);
@@ -510,8 +727,13 @@
         width: t.w.toFixed(2),
         height: t.h.toFixed(2),
         fill: fill,
-        class: "tile-rect"
+        class: "tile-rect",
+        role: "button",
+        focusable: "true",
+        "data-tile-id": it.id || it.label,
+        "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
       });
+      r._tileItem = it;
       r.addEventListener("mouseenter", function() { showInspector(it); });
       r.addEventListener("click", function() { showInspector(it); });
       g.appendChild(r);
@@ -537,7 +759,7 @@
           g.appendChild(el("text", {
             x: (t.x + 5).toFixed(2),
             y: (t.y + 29).toFixed(2),
-            fill: darkText ? "#334155" : "#e2e8f0",
+            fill: darkText ? "#1e293b" : "#e2e8f0",
             "font-size": "9.5",
             "font-family": "ui-monospace, monospace",
             "pointer-events": "none"
@@ -586,6 +808,12 @@
       }, titles[view]));
       drawTiles(squarify(DATA[view], 8, 26, 1164, 506), view);
     }
+    bindRovingGroup(svg, "rect.tile-rect", {
+      activateOnFocus: true,
+      pageStep: 10,
+      onFocus: function(r) { if (r && r._tileItem) showInspector(r._tileItem); },
+      onActivate: function(r) { if (r && r._tileItem) showInspector(r._tileItem); }
+    });
   }
 
   const btns = document.querySelectorAll("button.flt");

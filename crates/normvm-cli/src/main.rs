@@ -10,9 +10,12 @@ use std::process;
 use std::time::Instant;
 
 use normvm_core::deadlines_bgb::{
-    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, BgbInput, BgbOutput, DateYMD,
+    bgb_192_month_marker, eval_bgb_deadline, is_valid_date, try_eval_bgb_deadline, BgbInput,
+    BgbOutput, DateYMD,
 };
-use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
+use normvm_core::cliffmap_2026::{
+    eval_cliffmap_2026, try_eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output,
+};
 use normvm_core::corp_ebilanz_2026::{
     eval_corp_ebilanz_2026, CorpEBilanzInput, CorpEBilanzOutput,
 };
@@ -22,15 +25,16 @@ use normvm_core::erbstg_2026::{
     VerbundEntityInput,
 };
 use normvm_core::tax_transfer::{
-    estg_32a_1_2026, estg_32a_5_splitting_2026, evaluate_household_2026, HouseholdInput2026,
-    HouseholdOutput2026,
+    evaluate_household_2026, try_estg_32a_1_2026, try_estg_32a_5_splitting_2026,
+    try_evaluate_household_2026, HouseholdInput2026, HouseholdOutput2026,
 };
 use normvm_core::xjustiz_ebnf::{parse_xjustiz_rep_clause, XJustizRepOutput};
 use normvm_core::waterfall_de::{
     eval_gmbhg_governance_2026, eval_waterfall_nash_2026, scan_waterfall_breakpoints_2026,
-    GmbhgGovernanceInput, GmbhgGovernanceOutput, WaterfallBreakpointPoint,
-    WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput, WaterfallInput, WaterfallOutput,
-    WaterfallSeriesInput,
+    try_eval_gmbhg_governance_2026, try_eval_waterfall_nash_2026,
+    try_scan_waterfall_breakpoints_2026, GmbhgGovernanceInput, GmbhgGovernanceOutput,
+    WaterfallBreakpointPoint, WaterfallBreakpointScanInput, WaterfallBreakpointScanOutput,
+    WaterfallInput, WaterfallOutput, WaterfallSeriesInput,
 };
 use normvm_core::deontic::{
     eval_deontic_query, validate_deontic_input, BurdenBearer, DeonticActionStatus,
@@ -47,7 +51,8 @@ use normvm_core::cluster1_inso::{
     PhaseGridResult, SurvivalPlanOutput,
 };
 use normvm_core::cluster2_deal::{
-    eval_corporate_deal_2026, scan_cluster2_phase_grid, synthesize_clause_rewrite_c2,
+    eval_corporate_deal_2026, synthesize_clause_rewrite_c2,
+    try_eval_corporate_deal_2026, try_scan_cluster2_phase_grid, try_synthesize_clause_rewrite_c2,
     ClauseRewriteOutput, CorporateDealInput, CorporateDealOutput, PhaseGridCellC2,
     PhaseGridRequestC2, PhaseGridResultC2,
 };
@@ -56,7 +61,10 @@ use normvm_core::cluster3_eu_reg::{
     ComplianceRepairOutput, EuDeRegulatoryInput, EuDeRegulatoryOutput, PhaseGridCellC3,
     PhaseGridRequestC3, PhaseGridResultC3,
 };
-use normvm_core::{find_min_cost_cure, run_trace, step, Action, EinheitsKGState, MAX_CURE_DEPTH};
+use normvm_core::{
+    find_min_cost_cure, run_trace, try_find_min_cost_cure, try_run_trace, try_step, Action,
+    EinheitsKGState, MAX_CURE_DEPTH,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -588,7 +596,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .ok()
                 .and_then(Action::from_id)
                 .ok_or_else(|| format!("action_id {action_u64} out of range 0..=8"))?;
-            match step(state_dto.into(), aid) {
+            let step_res = try_step(state_dto.into(), aid).map_err(|e| e.to_string())?;
+            match step_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "action": aid.name(),
@@ -628,7 +637,8 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .ok_or_else(|| format!("action_ids[{idx}]={raw} out of range 0..=8"))?;
                 actions.push(act);
             }
-            match run_trace(state_dto.into(), &actions) {
+            let trace_res = try_run_trace(state_dto.into(), &actions).map_err(|e| e.to_string())?;
+            match trace_res {
                 Ok(out) => Ok(json!({
                     "status": "Ok",
                     "state": StateDto::from(out)
@@ -655,7 +665,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map(|d| d as usize)
                 .unwrap_or(MAX_CURE_DEPTH)
                 .clamp(1, MAX_CURE_DEPTH);
-            let resp = match find_min_cost_cure(state_dto.into(), max_depth) {
+            let cure_opt =
+                try_find_min_cost_cure(state_dto.into(), max_depth).map_err(|e| e.to_string())?;
+            let resp = match cure_opt {
                 Some((seq, len, final_state)) => CureResponse {
                     found: true,
                     actions: seq[..len].iter().map(|a| a.name()).collect(),
@@ -683,7 +695,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: BgbInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid BGB input: {e}"))?;
-            let out: BgbOutputDto = eval_bgb_deadline(input_dto.into()).into();
+            let out: BgbOutputDto = try_eval_bgb_deadline(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize BGB output: {e}"))
         }
         "normvm_estg_32a_2026" => {
@@ -701,9 +715,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                     .map_or(false, |a| a >= 2),
             };
             let annual_est_eur = if splitting {
-                estg_32a_5_splitting_2026(zve_eur)
+                try_estg_32a_5_splitting_2026(zve_eur).map_err(|e| e.to_string())?
             } else {
-                estg_32a_1_2026(zve_eur)
+                try_estg_32a_1_2026(zve_eur).map_err(|e| e.to_string())?
             };
             let monthly_est_cents = if annual_est_eur <= 0 {
                 0
@@ -766,7 +780,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: HouseholdInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid household input: {e}"))?;
-            let out: HouseholdOutputDto = evaluate_household_2026(input_dto.into()).into();
+            let out: HouseholdOutputDto = try_evaluate_household_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize household output: {e}"))
         }
         "eval_erbstg_2026" => {
@@ -788,7 +804,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CliffMap2026InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CliffMap2026 input: {e}"))?;
-            let out: CliffMap2026OutputDto = eval_cliffmap_2026(input_dto.into()).into();
+            let out: CliffMap2026OutputDto = try_eval_cliffmap_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CliffMap2026 output: {e}"))
         }
         "scan_erbstg_cliff_2026" => {
@@ -816,15 +834,18 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: WaterfallInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid WaterfallInput: {e}"))?;
-            let out: WaterfallOutputDto = eval_waterfall_nash_2026(input_dto.into()).into();
+            let out: WaterfallOutputDto = try_eval_waterfall_nash_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize Waterfall output: {e}"))
         }
         "eval_gmbhg_governance_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: GmbhgGovernanceInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid GmbhgGovernanceInput: {e}"))?;
-            let out: GmbhgGovernanceOutputDto =
-                eval_gmbhg_governance_2026(input_dto.into()).into();
+            let out: GmbhgGovernanceOutputDto = try_eval_gmbhg_governance_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize GmbhgGovernance output: {e}"))
         }
@@ -834,7 +855,9 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 serde_json::from_value(input_val.clone())
                     .map_err(|e| format!("invalid WaterfallBreakpointScanInput: {e}"))?;
             let out: WaterfallBreakpointScanOutputDto =
-                scan_waterfall_breakpoints_2026(input_dto.into()).into();
+                try_scan_waterfall_breakpoints_2026(input_dto.into())
+                    .map_err(|e| e.to_string())?
+                    .into();
             serde_json::to_value(out)
                 .map_err(|e| format!("serialize WaterfallBreakpointScan output: {e}"))
         }
@@ -884,21 +907,27 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: CorporateDealOutputDto = eval_corporate_deal_2026(input_dto.into()).into();
+            let out: CorporateDealOutputDto = try_eval_corporate_deal_2026(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize CorporateDealOutput: {e}"))
         }
         "synthesize_clause_rewrite_c2" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
-            let out: ClauseRewriteOutputDto = synthesize_clause_rewrite_c2(input_dto.into()).into();
+            let out: ClauseRewriteOutputDto = try_synthesize_clause_rewrite_c2(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize ClauseRewriteOutput: {e}"))
         }
         "scan_cluster2_phase_grid" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let input_dto: PhaseGridRequestC2Dto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
-            let out: PhaseGridResultC2Dto = scan_cluster2_phase_grid(input_dto.into()).into();
+            let out: PhaseGridResultC2Dto = try_scan_cluster2_phase_grid(input_dto.into())
+                .map_err(|e| e.to_string())?
+                .into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
         }
         "eval_eu_de_regulatory_2026" => {
@@ -8284,5 +8313,385 @@ mod tests {
         let err = eval_fixtures_json_in(&fixtures_dir, "fixtures/broken.json")
             .expect_err("invalid JSON must be rejected");
         assert_eq!(err, INVALID_FIXTURE_JSON_MSG);
+    }
+
+    fn load_mcp_tools_schema() -> Value {
+        let schema_path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../schemas/mcp_tools.json");
+        let raw = fs::read_to_string(&schema_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", schema_path.display()));
+        serde_json::from_str(&raw)
+            .unwrap_or_else(|e| panic!("failed to parse {}: {e}", schema_path.display()))
+    }
+
+    fn extract_dispatched_tool_names() -> Vec<String> {
+        let src = include_str!("main.rs");
+        let fn_start = src
+            .find("fn handle_json_request(")
+            .expect("handle_json_request must exist in main.rs");
+        let after_fn = &src[fn_start..];
+        let match_start = after_fn
+            .find("match req.tool.as_str() {")
+            .expect("match req.tool.as_str() must exist in handle_json_request");
+        let body = &after_fn[match_start + "match req.tool.as_str() {".len()..];
+
+        let mut tools = Vec::new();
+        let mut depth: i32 = 1;
+        for line in body.lines() {
+            let trimmed = line.trim();
+            if depth == 1 && trimmed.starts_with('"') {
+                if let Some(end_quote) = trimmed[1..].find('"') {
+                    let after_quote = trimmed[end_quote + 2..].trim_start();
+                    if after_quote.starts_with("=>") {
+                        tools.push(trimmed[1..=end_quote].to_string());
+                    }
+                }
+            }
+            for ch in line.chars() {
+                match ch {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+            }
+            if depth <= 0 {
+                break;
+            }
+        }
+        tools
+    }
+
+    fn collect_schema_refs(val: &Value, path: &str, out: &mut Vec<(String, String)>) {
+        match val {
+            Value::Object(map) => {
+                if let Some(r) = map.get("$ref") {
+                    let ref_str = r
+                        .as_str()
+                        .unwrap_or_else(|| panic!("non-string $ref at {path}: {r}"))
+                        .to_string();
+                    out.push((path.to_string(), ref_str));
+                }
+                for (k, v) in map {
+                    collect_schema_refs(v, &format!("{path}.{k}"), out);
+                }
+            }
+            Value::Array(arr) => {
+                for (i, v) in arr.iter().enumerate() {
+                    collect_schema_refs(v, &format!("{path}[{i}]"), out);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn resolve_schema<'a>(
+        schema: &'a Value,
+        defs: &'a serde_json::Map<String, Value>,
+    ) -> &'a Value {
+        if let Some(ref_str) = schema.get("$ref").and_then(|v| v.as_str()) {
+            let name = ref_str
+                .strip_prefix("#/definitions/")
+                .unwrap_or_else(|| panic!("unsupported $ref '{ref_str}'"));
+            let target = defs
+                .get(name)
+                .unwrap_or_else(|| panic!("unresolved $ref '{ref_str}'"));
+            resolve_schema(target, defs)
+        } else {
+            schema
+        }
+    }
+
+    fn synthesize_value(schema: &Value, defs: &serde_json::Map<String, Value>) -> Value {
+        let s = resolve_schema(schema, defs);
+        if let Some(c) = s.get("const") {
+            return c.clone();
+        }
+        if let Some(d) = s.get("default") {
+            return d.clone();
+        }
+        if let Some(en) = s.get("enum").and_then(|v| v.as_array()) {
+            if let Some(first) = en.first() {
+                return first.clone();
+            }
+        }
+
+        let ty = match s.get("type") {
+            Some(Value::String(t)) => t.as_str(),
+            Some(Value::Array(arr)) => arr
+                .iter()
+                .filter_map(|v| v.as_str())
+                .find(|&t| t != "null")
+                .unwrap_or("null"),
+            _ => {
+                if s.get("properties").is_some() {
+                    "object"
+                } else {
+                    "null"
+                }
+            }
+        };
+
+        match ty {
+            "boolean" => json!(false),
+            "integer" => {
+                let min = s.get("minimum").and_then(|v| v.as_i64());
+                let max = s.get("maximum").and_then(|v| v.as_i64());
+                let v = match (min, max) {
+                    (Some(lo), Some(hi)) => lo.min(hi),
+                    (Some(lo), None) => lo,
+                    (None, Some(hi)) => 0.min(hi),
+                    (None, None) => 0,
+                };
+                json!(v)
+            }
+            "number" => json!(0),
+            "string" => {
+                let min_len = s.get("minLength").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                json!("a".repeat(min_len))
+            }
+            "array" => {
+                let min_items = s.get("minItems").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                let mut items = Vec::with_capacity(min_items);
+                if let Some(item_schema) = s.get("items") {
+                    for _ in 0..min_items {
+                        items.push(synthesize_value(item_schema, defs));
+                    }
+                }
+                Value::Array(items)
+            }
+            "object" => {
+                let mut obj = serde_json::Map::new();
+                if let Some(props) = s.get("properties").and_then(|v| v.as_object()) {
+                    for (k, prop_schema) in props {
+                        obj.insert(k.clone(), synthesize_value(prop_schema, defs));
+                    }
+                }
+                Value::Object(obj)
+            }
+            "null" => Value::Null,
+            other => panic!("unsupported JSON Schema type '{other}'"),
+        }
+    }
+
+    fn assert_conforms_to_schema(
+        val: &Value,
+        schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        path: &str,
+    ) {
+        let s = resolve_schema(schema, defs);
+        if let Some(c) = s.get("const") {
+            assert_eq!(val, c, "{path}: value does not match const");
+        }
+        if let Some(en) = s.get("enum").and_then(|v| v.as_array()) {
+            assert!(en.contains(val), "{path}: value {val} not in enum {en:?}");
+        }
+
+        if let Some(ty_val) = s.get("type") {
+            let allowed: Vec<&str> = match ty_val {
+                Value::String(t) => vec![t.as_str()],
+                Value::Array(arr) => arr.iter().filter_map(|v| v.as_str()).collect(),
+                _ => vec![],
+            };
+            let matches = allowed.iter().any(|&t| match t {
+                "object" => val.is_object(),
+                "array" => val.is_array(),
+                "string" => val.is_string(),
+                "boolean" => val.is_boolean(),
+                "integer" => val.as_i64().is_some() || val.as_u64().is_some(),
+                "number" => val.is_number(),
+                "null" => val.is_null(),
+                _ => false,
+            });
+            assert!(
+                matches,
+                "{path}: value {val} does not match expected type(s) {allowed:?}"
+            );
+        }
+
+        if let Some(n) = val.as_i64() {
+            if let Some(min) = s.get("minimum").and_then(|v| v.as_i64()) {
+                assert!(n >= min, "{path}: {n} < minimum {min}");
+            }
+            if let Some(max) = s.get("maximum").and_then(|v| v.as_i64()) {
+                assert!(n <= max, "{path}: {n} > maximum {max}");
+            }
+        }
+
+        if let Some(arr) = val.as_array() {
+            if let Some(min_items) = s.get("minItems").and_then(|v| v.as_u64()) {
+                assert!(
+                    arr.len() as u64 >= min_items,
+                    "{path}: array len {} < minItems {min_items}",
+                    arr.len()
+                );
+            }
+            if let Some(max_items) = s.get("maxItems").and_then(|v| v.as_u64()) {
+                assert!(
+                    arr.len() as u64 <= max_items,
+                    "{path}: array len {} > maxItems {max_items}",
+                    arr.len()
+                );
+            }
+            if let Some(item_schema) = s.get("items") {
+                for (i, elem) in arr.iter().enumerate() {
+                    assert_conforms_to_schema(elem, item_schema, defs, &format!("{path}[{i}]"));
+                }
+            }
+        }
+
+        if let Some(obj) = val.as_object() {
+            if let Some(req) = s.get("required").and_then(|v| v.as_array()) {
+                for r in req {
+                    let key = r.as_str().expect("required entry must be string");
+                    assert!(
+                        obj.contains_key(key),
+                        "{path}: missing required key '{key}'"
+                    );
+                }
+            }
+            let props = s.get("properties").and_then(|v| v.as_object());
+            if s.get("additionalProperties").and_then(|v| v.as_bool()) == Some(false) {
+                for k in obj.keys() {
+                    assert!(
+                        props.map_or(false, |p| p.contains_key(k)),
+                        "{path}: unexpected additional property '{k}'"
+                    );
+                }
+            }
+            if let Some(props_map) = props {
+                for (k, v) in obj {
+                    if let Some(prop_schema) = props_map.get(k) {
+                        assert_conforms_to_schema(v, prop_schema, defs, &format!("{path}.{k}"));
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_schema_exact_parity_with_dispatch() {
+        use std::collections::BTreeSet;
+
+        let schema = load_mcp_tools_schema();
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+
+        let dispatched_vec = extract_dispatched_tool_names();
+        let mut dispatched_set = BTreeSet::new();
+        for name in &dispatched_vec {
+            assert!(
+                dispatched_set.insert(name.clone()),
+                "duplicate tool arm '{name}' in handle_json_request"
+            );
+        }
+
+        let mut schema_set = BTreeSet::new();
+        for tool in tools_arr {
+            let name = tool["name"]
+                .as_str()
+                .expect("each tool in schemas/mcp_tools.json must have a string 'name'")
+                .to_string();
+            assert!(
+                schema_set.insert(name.clone()),
+                "duplicate tool '{name}' in schemas/mcp_tools.json"
+            );
+        }
+
+        let missing_from_schema: Vec<_> = dispatched_set.difference(&schema_set).collect();
+        let extra_in_schema: Vec<_> = schema_set.difference(&dispatched_set).collect();
+        assert!(
+            missing_from_schema.is_empty() && extra_in_schema.is_empty(),
+            "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
+        );
+        assert_eq!(dispatched_set.len(), 48, "expected 48 dispatched CLI tools");
+        assert!(schema_set.contains("normvm_bgb_192_month_marker"));
+        assert!(schema_set.contains("normvm_bgb_is_valid_date"));
+
+        let err = handle_json_request(JsonToolRequest {
+            tool: "nonexistent_tool_parity_check".to_string(),
+            arguments: json!({}),
+        })
+        .expect_err("unknown tool must be rejected");
+        assert!(err.contains("unknown tool"));
+    }
+
+    #[test]
+    fn test_mcp_tools_schema_all_refs_resolve() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+
+        let mut refs = Vec::new();
+        collect_schema_refs(&schema, "$", &mut refs);
+        assert!(!refs.is_empty(), "expected $ref entries in schemas/mcp_tools.json");
+
+        for (path, ref_str) in refs {
+            let def_name = ref_str.strip_prefix("#/definitions/").unwrap_or_else(|| {
+                panic!("$ref at {path} must start with '#/definitions/', got '{ref_str}'")
+            });
+            assert!(
+                defs.contains_key(def_name),
+                "unresolved $ref '{ref_str}' at {path}: '{def_name}' missing from definitions"
+            );
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_all_48_accept_schema_compliant_payload() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+        assert_eq!(tools_arr.len(), 48);
+
+        for tool in tools_arr {
+            let name = tool["name"].as_str().expect("tool name");
+            let input_schema = &tool["inputSchema"];
+            let mut args = synthesize_value(input_schema, defs);
+
+            // Minimal domain-valid adjustments for tools with cross-field or path preconditions
+            if name == "normvm_einheits_kg_verify_fixtures" {
+                args["fixtures_path"] = json!("fixtures/week_01.json");
+            }
+
+            assert_conforms_to_schema(&args, input_schema, defs, name);
+
+            if name == "normvm_einheits_kg_verify_fixtures" {
+                let fixtures_path = args["fixtures_path"]
+                    .as_str()
+                    .expect("fixtures_path string");
+                let res = eval_fixtures_json_in(&repo_fixtures_dir(), fixtures_path)
+                    .unwrap_or_else(|e| panic!("tool '{name}' failed fixture verification: {e}"));
+                assert_eq!(res["all_passed"], json!(true));
+                // Also confirm handle_json_request recognizes the tool and parses 'fixtures_path'
+                match handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: args,
+                }) {
+                    Ok(v) => assert_eq!(v["all_passed"], json!(true)),
+                    Err(e) => assert_eq!(
+                        e, INVALID_FIXTURE_PATH_MSG,
+                        "unexpected argument/dispatch error for '{name}': {e}"
+                    ),
+                }
+                continue;
+            }
+
+            let res = handle_json_request(JsonToolRequest {
+                tool: name.to_string(),
+                arguments: args.clone(),
+            });
+            assert!(
+                res.is_ok(),
+                "tool '{name}' rejected schema-compliant payload {args}: {:?}",
+                res.err()
+            );
+        }
     }
 }
