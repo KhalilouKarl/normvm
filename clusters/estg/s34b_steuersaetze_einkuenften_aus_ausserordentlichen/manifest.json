@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s34b_steuersaetze_einkuenften_aus_ausserordentlichen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s34b_steuersaetze_einkuenften_aus_ausserordentlichen",
+  "statutory_citation": "EStG § 34b",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 34b Abs. 4 Recognition of extraordinary timber felling income",
+    "title_de": "EStG § 34b Abs. 4 Anerkennung von Einkünften aus außerordentlichen Holznutzungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s34b-steuersaetze-einkuenften-aus-ausser",
+    "inputs": [
+      {
+        "name": "extraordinary_income_claimed",
+        "unit_kind": "BOOL",
+        "label_en": "Income from extraordinary timber felling is present (trigger)",
+        "label_de": "Einkünfte aus außerordentlichen Holznutzungen liegen vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "quantity_proven_separately",
+        "unit_kind": "BOOL",
+        "label_en": "The sold or withdrawn timber is quantity-proven separately for ordinary and extraordinary felling (para. 4 no. 1)",
+        "label_de": "Das veräußerte oder entnommene Holz ist mengenmäßig getrennt nach ordentlichen und außerordentlichen Holznutzungen nachgewiesen (Abs. 4 Nr. 1)",
+        "default": true
+      },
+      {
+        "name": "calamity_damage_present",
+        "unit_kind": "BOOL",
+        "label_en": "Damage from force majeure is present (calamity felling under para. 1 no. 2, excluding damage regularly arising in forestry)",
+        "label_de": "Schäden infolge höherer Gewalt liegen vor (Kalamitätsnutzung nach Abs. 1 Nr. 2, ohne regelmäßig in der Forstwirtschaft entstehende Schäden)",
+        "default": true
+      },
+      {
+        "name": "calamity_damage_reported_and_quantified",
+        "unit_kind": "BOOL",
+        "label_en": "Force-majeure damage was reported to the competent tax authority without delay after the damage was established and quantified after processing (para. 4 no. 2)",
+        "label_de": "Schäden infolge höherer Gewalt sind unverzüglich nach Feststellung der zuständigen Finanzbehörde mitgeteilt und nach der Aufarbeitung mengenmäßig nachgewiesen (Abs. 4 Nr. 2)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS34b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "extraordinary_income_claimed",
+        "kind": "BOOL",
+        "label_de": "Einkünfte aus außerordentlichen Holznutzungen liegen vor (Auslöser)",
+        "label_en": "Income from extraordinary timber felling is present (trigger)"
+      },
+      {
+        "id": "quantity_proven_separately",
+        "kind": "BOOL",
+        "label_de": "Das veräußerte oder entnommene Holz ist mengenmäßig getrennt nach ordentlichen und außerordentlichen Holznutzungen nachgewiesen (Abs. 4 Nr. 1)",
+        "label_en": "The sold or withdrawn timber is quantity-proven separately for ordinary and extraordinary felling (para. 4 no. 1)"
+      },
+      {
+        "id": "calamity_damage_present",
+        "kind": "BOOL",
+        "label_de": "Schäden infolge höherer Gewalt liegen vor (Kalamitätsnutzung nach Abs. 1 Nr. 2, ohne regelmäßig in der Forstwirtschaft entstehende Schäden)",
+        "label_en": "Damage from force majeure is present (calamity felling under para. 1 no. 2, excluding damage regularly arising in forestry)"
+      },
+      {
+        "id": "calamity_damage_reported_and_quantified",
+        "kind": "BOOL",
+        "label_de": "Schäden infolge höherer Gewalt sind unverzüglich nach Feststellung der zuständigen Finanzbehörde mitgeteilt und nach der Aufarbeitung mengenmäßig nachgewiesen (Abs. 4 Nr. 2)",
+        "label_en": "Force-majeure damage was reported to the competent tax authority without delay after the damage was established and quantified after processing (para. 4 no. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "extraordinary_income_claimed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "extraordinary_income_claimed"
+        },
+        {
+          "var": "quantity_proven_separately"
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "var": "calamity_damage_present"
+              }
+            },
+            {
+              "var": "calamity_damage_reported_and_quantified"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
