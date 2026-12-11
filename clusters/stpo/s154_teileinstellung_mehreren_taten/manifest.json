@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stpo_s154_teileinstellung_mehreren_taten",
+  "law_slug": "stpo",
+  "sinneinheit_slug": "s154_teileinstellung_mehreren_taten",
+  "statutory_citation": "StPO § 154",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "c2ee21be59fb0cabc9570e8f5577fa1a105acce6b59e7689a4bb5e324ea393f9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "staatsanwaltschaft",
+      "path": "seats/staatsanwaltschaft.json"
+    },
+    {
+      "party_id": "beschuldigter",
+      "path": "seats/beschuldigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StPO § 154",
+    "title_de": "StPO § 154",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s154-teileinstellung-mehreren-taten",
+    "inputs": [
+      {
+        "name": "other_act_sanction",
+        "unit_kind": "BOOL",
+        "label_en": "Sanction for another act already final or to be expected (trigger)",
+        "label_de": "Strafe oder Maßregel wegen einer anderen Tat rechtskräftig verhängt oder zu erwarten (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "not_considerable",
+        "unit_kind": "BOOL",
+        "label_en": "The sanction for this act does not weigh considerably beside the other sanction (§ 154(1) No. 1)",
+        "label_de": "Die Strafe für diese Tat fällt neben der anderen Sanktion nicht beträchtlich ins Gewicht (§ 154 Abs. 1 Nr. 1)",
+        "default": true
+      },
+      {
+        "name": "no_timely_judgment",
+        "unit_kind": "BOOL",
+        "label_en": "A judgment on this act is not to be expected within a reasonable time (§ 154(1) No. 2)",
+        "label_de": "Ein Urteil wegen dieser Tat ist in angemessener Frist nicht zu erwarten (§ 154 Abs. 1 Nr. 2)",
+        "default": true
+      },
+      {
+        "name": "sufficient_effect",
+        "unit_kind": "BOOL",
+        "label_en": "The sanction appears sufficient for influencing the offender and defending the legal order (§ 154(1) No. 2)",
+        "label_de": "Die Sanktion erscheint zur Einwirkung auf den Täter und zur Verteidigung der Rechtsordnung ausreichend (§ 154 Abs. 1 Nr. 2)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StpoS154.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "other_act_sanction",
+        "kind": "BOOL",
+        "label_de": "Strafe oder Maßregel wegen einer anderen Tat rechtskräftig verhängt oder zu erwarten (Auslöser)",
+        "label_en": "Sanction for another act already final or to be expected (trigger)"
+      },
+      {
+        "id": "not_considerable",
+        "kind": "BOOL",
+        "label_de": "Die Strafe für diese Tat fällt neben der anderen Sanktion nicht beträchtlich ins Gewicht (§ 154 Abs. 1 Nr. 1)",
+        "label_en": "The sanction for this act does not weigh considerably beside the other sanction (§ 154(1) No. 1)"
+      },
+      {
+        "id": "no_timely_judgment",
+        "kind": "BOOL",
+        "label_de": "Ein Urteil wegen dieser Tat ist in angemessener Frist nicht zu erwarten (§ 154 Abs. 1 Nr. 2)",
+        "label_en": "A judgment on this act is not to be expected within a reasonable time (§ 154(1) No. 2)"
+      },
+      {
+        "id": "sufficient_effect",
+        "kind": "BOOL",
+        "label_de": "Die Sanktion erscheint zur Einwirkung auf den Täter und zur Verteidigung der Rechtsordnung ausreichend (§ 154 Abs. 1 Nr. 2)",
+        "label_en": "The sanction appears sufficient for influencing the offender and defending the legal order (§ 154(1) No. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "other_act_sanction"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "other_act_sanction"
+        },
+        {
+          "any": [
+            {
+              "var": "not_considerable"
+            },
+            {
+              "all": [
+                {
+                  "var": "no_timely_judgment"
+                },
+                {
+                  "var": "sufficient_effect"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
