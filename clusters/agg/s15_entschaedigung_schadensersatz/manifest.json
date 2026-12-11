@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "agg_s15_entschaedigung_schadensersatz",
+  "law_slug": "agg",
+  "sinneinheit_slug": "s15_entschaedigung_schadensersatz",
+  "statutory_citation": "AGG § 15",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "28f399667634fbf6e99cf0640fc286ef3c3e5d32ab1b57b45c657c7b35e322b1",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "beschaeftigte",
+      "path": "seats/beschaeftigte.json"
+    },
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AGG § 15 Abs. 1 Damages Test",
+    "title_de": "AGG § 15 Abs. 1 Schadensersatz",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s15-entschaedigung-schadensersatz",
+    "inputs": [
+      {
+        "name": "benachteiligungsverbot_verstossen",
+        "unit_kind": "BOOL",
+        "label_en": "Violation of the prohibition of discrimination (trigger)",
+        "label_de": "Verstoß gegen das Benachteiligungsverbot (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "schaden_entstanden",
+        "unit_kind": "BOOL",
+        "label_en": "Damage arose from the violation",
+        "label_de": "Hierdurch entstandener Schaden",
+        "default": true
+      },
+      {
+        "name": "pflichtverletzung_nicht_zu_vertreten",
+        "unit_kind": "BOOL",
+        "label_en": "Employer is not responsible for the breach of duty",
+        "label_de": "Arbeitgeber hat die Pflichtverletzung nicht zu vertreten",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AggS15.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "benachteiligungsverbot_verstossen",
+        "kind": "BOOL",
+        "label_de": "Verstoß gegen das Benachteiligungsverbot (Auslöser)",
+        "label_en": "Violation of the prohibition of discrimination (trigger)"
+      },
+      {
+        "id": "schaden_entstanden",
+        "kind": "BOOL",
+        "label_de": "Hierdurch entstandener Schaden",
+        "label_en": "Damage arose from the violation"
+      },
+      {
+        "id": "pflichtverletzung_nicht_zu_vertreten",
+        "kind": "BOOL",
+        "label_de": "Arbeitgeber hat die Pflichtverletzung nicht zu vertreten",
+        "label_en": "Employer is not responsible for the breach of duty"
+      }
+    ],
+    "trigger": {
+      "var": "benachteiligungsverbot_verstossen"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "benachteiligungsverbot_verstossen"
+        },
+        {
+          "var": "schaden_entstanden"
+        },
+        {
+          "not": {
+            "var": "pflichtverletzung_nicht_zu_vertreten"
+          }
+        }
+      ]
+    }
+  }
+}
