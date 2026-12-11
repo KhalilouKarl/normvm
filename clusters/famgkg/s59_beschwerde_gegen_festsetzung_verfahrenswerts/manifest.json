@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famgkg_s59_beschwerde_gegen_festsetzung_verfahrenswerts",
+  "law_slug": "famgkg",
+  "sinneinheit_slug": "s59_beschwerde_gegen_festsetzung_verfahrenswerts",
+  "statutory_citation": "FamGKG § 59",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "2e8974b9acf3e4e385f40006eedf66e534651a482eab424d85894f6d456c9cd3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "beschwerdefuehrer",
+      "path": "seats/party_a.json"
+    },
+    {
+      "party_id": "anderer_verfahrensbeteiligter",
+      "path": "seats/party_b.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamGKG § 59 Abs. 1 Beschwerde against value fixing",
+    "title_de": "FamGKG § 59 Abs. 1 Beschwerde gegen die Verfahrenswertfestsetzung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s59-beschwerde-gegen-festsetzung-verfahr",
+    "inputs": [
+      {
+        "name": "festsetzungsbeschluss_familiengericht",
+        "unit_kind": "BOOL",
+        "label_en": "Family court decision fixing the procedural value for court fees exists (Abs. 1 Satz 1, trigger)",
+        "label_de": "Beschluss des Familiengerichts liegt vor, durch den der Verfahrenswert für die Gerichtsgebühren festgesetzt worden ist (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "beschwerdewert_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the appeal subject matter in euro cents (Abs. 1 Satz 1)",
+        "label_de": "Wert des Beschwerdegegenstands in Euro-Cent (Abs. 1 Satz 1)",
+        "default": 0
+      },
+      {
+        "name": "zulassung_grundsatz",
+        "unit_kind": "BOOL",
+        "label_en": "Family court admits the appeal because of the fundamental importance of the question (Abs. 1 Satz 2)",
+        "label_de": "Familiengericht lässt die Beschwerde wegen der grundsätzlichen Bedeutung der Frage zu (Abs. 1 Satz 2)",
+        "default": false
+      },
+      {
+        "name": "fristgerecht_eingelegt",
+        "unit_kind": "BOOL",
+        "label_en": "Appeal was lodged within the period of § 55 Abs. 3 Satz 2 or within the follow-on period (Abs. 1 Satz 3 and 4)",
+        "label_de": "Beschwerde ist innerhalb der Frist des § 55 Abs. 3 Satz 2 oder innerhalb der Nachfrist eingelegt (Abs. 1 Satz 3 und 4)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamgkgS59.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "festsetzungsbeschluss_familiengericht",
+        "kind": "BOOL",
+        "label_de": "Beschluss des Familiengerichts liegt vor, durch den der Verfahrenswert für die Gerichtsgebühren festgesetzt worden ist (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "Family court decision fixing the procedural value for court fees exists (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "beschwerdewert_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Wert des Beschwerdegegenstands in Euro-Cent (Abs. 1 Satz 1)",
+        "label_en": "Value of the appeal subject matter in euro cents (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "zulassung_grundsatz",
+        "kind": "BOOL",
+        "label_de": "Familiengericht lässt die Beschwerde wegen der grundsätzlichen Bedeutung der Frage zu (Abs. 1 Satz 2)",
+        "label_en": "Family court admits the appeal because of the fundamental importance of the question (Abs. 1 Satz 2)"
+      },
+      {
+        "id": "fristgerecht_eingelegt",
+        "kind": "BOOL",
+        "label_de": "Beschwerde ist innerhalb der Frist des § 55 Abs. 3 Satz 2 oder innerhalb der Nachfrist eingelegt (Abs. 1 Satz 3 und 4)",
+        "label_en": "Appeal was lodged within the period of § 55 Abs. 3 Satz 2 or within the follow-on period (Abs. 1 Satz 3 and 4)"
+      }
+    ],
+    "trigger": {
+      "var": "festsetzungsbeschluss_familiengericht"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "festsetzungsbeschluss_familiengericht"
+        },
+        {
+          "any": [
+            {
+              "gt": [
+                {
+                  "var": "beschwerdewert_cents"
+                },
+                {
+                  "int": 30000
+                }
+              ]
+            },
+            {
+              "var": "zulassung_grundsatz"
+            }
+          ]
+        },
+        {
+          "var": "fristgerecht_eingelegt"
+        }
+      ]
+    }
+  }
+}
