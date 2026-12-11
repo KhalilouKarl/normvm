@@ -1355,6 +1355,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("invalid ZpoInput: {e}"))?;
             Ok(eval_zpo_dto_json(&dto))
         }
+        "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
         "eval_vwvfg_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
@@ -8869,5 +8870,191 @@ mod tests {
                 res.err()
             );
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// NormVM Tatbestand Protocol v1 (`eval_tatbestand_v1`): law-agnostic 3-valued evaluator.
+// arguments = { "spec": <manifest.tatbestand>, "input": { "<element_id>": bool|int, ... } }
+// ---------------------------------------------------------------------------
+
+mod tatbestand_cli {
+    use normvm_core::deontic::StatutoryVerdict;
+    use normvm_core::tatbestand::{
+        eval_tatbestand, validate_spec, BoolExpr, CmpOp, FactValue, IntExpr, TatbestandSpec,
+    };
+    use serde_json::{json, Map, Value};
+
+    pub const PROTOCOL: &str = "normvm.tatbestand.v1";
+    const BOOL_KIND: &str = "BOOL";
+    const INT_KINDS: [&str; 5] = ["EUR_CENTS", "BPS", "DAYS", "ISO_DATE", "ENUM"];
+
+    pub struct Element {
+        pub id: String,
+        pub is_bool: bool,
+        pub min: Option<i64>,
+        pub max: Option<i64>,
+    }
+
+    fn single_key(obj: &Map<String, Value>) -> Result<(&String, &Value), String> {
+        if obj.len() != 1 {
+            return Err(format!("expression object must have exactly one key, got {:?}", obj.keys().collect::<Vec<_>>()));
+        }
+        Ok(obj.iter().next().expect("len checked"))
+    }
+
+    fn elem_index(elems: &[Element], id: &str) -> Result<usize, String> {
+        elems.iter().position(|e| e.id == id).ok_or_else(|| format!("unknown element '{id}'"))
+    }
+
+    fn pair<'a>(v: &'a Value, op: &str) -> Result<(&'a Value, &'a Value), String> {
+        match v.as_array() {
+            Some(a) if a.len() == 2 => Ok((&a[0], &a[1])),
+            _ => Err(format!("'{op}' expects an array of exactly 2 operands")),
+        }
+    }
+
+    pub fn parse_int(v: &Value, elems: &[Element]) -> Result<IntExpr, String> {
+        let obj = v.as_object().ok_or("integer expression must be an object")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if elems[i].is_bool {
+                    return Err(format!("element '{id}' is BOOL but used as integer"));
+                }
+                Ok(IntExpr::Var(i))
+            }
+            "int" => arg.as_i64().map(IntExpr::Const).ok_or_else(|| "'int' expects an integer literal (no floats)".to_string()),
+            "add" | "sub" | "mul" => {
+                let (a, b) = pair(arg, k)?;
+                let (a, b) = (Box::new(parse_int(a, elems)?), Box::new(parse_int(b, elems)?));
+                Ok(match k.as_str() {
+                    "add" => IntExpr::Add(a, b),
+                    "sub" => IntExpr::Sub(a, b),
+                    _ => IntExpr::Mul(a, b),
+                })
+            }
+            other => Err(format!("unknown integer operator '{other}' (allowed: var, int, add, sub, mul)")),
+        }
+    }
+
+    pub fn parse_bool(v: &Value, elems: &[Element]) -> Result<BoolExpr, String> {
+        if let Some(b) = v.as_bool() {
+            return Ok(BoolExpr::Const(b));
+        }
+        let obj = v.as_object().ok_or("boolean expression must be an object or true/false")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if !elems[i].is_bool {
+                    return Err(format!("element '{id}' is an integer but used as BOOL (compare it with ge/gt/...)"));
+                }
+                Ok(BoolExpr::Var(i))
+            }
+            "not" => Ok(BoolExpr::Not(Box::new(parse_bool(arg, elems)?))),
+            "all" | "any" => {
+                let xs = arg.as_array().ok_or_else(|| format!("'{k}' expects an array"))?;
+                let parsed = xs.iter().map(|x| parse_bool(x, elems)).collect::<Result<Vec<_>, _>>()?;
+                Ok(if k == "all" { BoolExpr::All(parsed) } else { BoolExpr::Any(parsed) })
+            }
+            "lt" | "le" | "eq" | "ne" | "ge" | "gt" => {
+                let (a, b) = pair(arg, k)?;
+                let op = match k.as_str() {
+                    "lt" => CmpOp::Lt,
+                    "le" => CmpOp::Le,
+                    "eq" => CmpOp::Eq,
+                    "ne" => CmpOp::Ne,
+                    "ge" => CmpOp::Ge,
+                    _ => CmpOp::Gt,
+                };
+                Ok(BoolExpr::Cmp(op, parse_int(a, elems)?, parse_int(b, elems)?))
+            }
+            other => Err(format!(
+                "unknown boolean operator '{other}' (allowed: var, not, all, any, lt, le, eq, ne, ge, gt)"
+            )),
+        }
+    }
+
+    pub fn parse_spec(spec: &Value) -> Result<(Vec<Element>, TatbestandSpec), String> {
+        let obj = spec.as_object().ok_or("'spec' must be the manifest 'tatbestand' object")?;
+        match obj.get("protocol").and_then(|p| p.as_str()) {
+            Some(PROTOCOL) => {}
+            other => return Err(format!("spec.protocol must be '{PROTOCOL}', got {other:?}")),
+        }
+        let raw = obj.get("elements").and_then(|e| e.as_array()).ok_or("spec.elements must be an array")?;
+        let mut elems: Vec<Element> = Vec::with_capacity(raw.len());
+        for e in raw {
+            let id = e.get("id").and_then(|x| x.as_str()).ok_or("element.id must be a string")?;
+            if !id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') || id.is_empty() {
+                return Err(format!("element id '{id}' must match ^[a-z0-9_]+$"));
+            }
+            if elems.iter().any(|x| x.id == id) {
+                return Err(format!("duplicate element id '{id}'"));
+            }
+            let kind = e.get("kind").and_then(|x| x.as_str()).ok_or("element.kind must be a string")?;
+            let is_bool = if kind == BOOL_KIND {
+                true
+            } else if INT_KINDS.contains(&kind) {
+                false
+            } else {
+                return Err(format!("element '{id}': unknown kind '{kind}'"));
+            };
+            let (min, max) = (e.get("min").and_then(|x| x.as_i64()), e.get("max").and_then(|x| x.as_i64()));
+            if !is_bool && (min.is_none() || max.is_none()) {
+                return Err(format!("integer element '{id}' requires integer 'min' and 'max'"));
+            }
+            if let (Some(lo), Some(hi)) = (min, max) {
+                if lo > hi {
+                    return Err(format!("element '{id}': min > max"));
+                }
+            }
+            elems.push(Element { id: id.to_string(), is_bool, min, max });
+        }
+        let trigger = match obj.get("trigger") {
+            None | Some(Value::Null) => None,
+            Some(t) => Some(parse_bool(t, &elems)?),
+        };
+        let holds = parse_bool(obj.get("holds").ok_or("spec.holds is required")?, &elems)?;
+        let spec = TatbestandSpec { element_is_bool: elems.iter().map(|e| e.is_bool).collect(), trigger, holds };
+        validate_spec(&spec).map_err(|e| format!("invalid tatbestand spec: {e:?}"))?;
+        Ok((elems, spec))
+    }
+
+    pub fn eval_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec' (the cluster manifest 'tatbestand' object)")?;
+        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
+        let (elems, spec) = parse_spec(spec_v)?;
+        if input.len() != elems.len() {
+            return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
+        }
+        let mut facts = Vec::with_capacity(elems.len());
+        for e in &elems {
+            let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
+            if e.is_bool {
+                facts.push(FactValue::Bool(val.as_bool().ok_or_else(|| format!("element '{}' must be a boolean", e.id))?));
+            } else {
+                let iv = val.as_i64().ok_or_else(|| format!("element '{}' must be an integer (no floats)", e.id))?;
+                if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
+                    return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
+                }
+                facts.push(FactValue::Int(iv));
+            }
+        }
+        let out = eval_tatbestand(&spec, &facts).map_err(|e| format!("evaluation error: {e:?}"))?;
+        let verdict = match out.verdict {
+            StatutoryVerdict::Holds => "Holds",
+            StatutoryVerdict::Negated => "Negated",
+            StatutoryVerdict::Silent => "Silent",
+        };
+        Ok(json!({
+            "protocol": PROTOCOL,
+            "statutory_verdict": verdict,
+            "engaged": out.engaged,
+            "requirements_met": out.holds,
+        }))
     }
 }
