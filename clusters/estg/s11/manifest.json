@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s11",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s11",
+  "statutory_citation": "EStG § 11",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 11 Abs. 2 Satz 3 Prepaid rental expenses",
+    "title_de": "EStG § 11 Abs. 2 Satz 3 Im Voraus geleistete Ausgaben für Nutzungsüberlassung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s11",
+    "inputs": [
+      {
+        "name": "prepaid_rental_expense",
+        "unit_kind": "BOOL",
+        "label_en": "Expenses for a rental of use are paid in advance (trigger)",
+        "label_de": "Ausgaben für eine Nutzungsüberlassung werden im Voraus geleistet (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "prepayment_exceeds_five_years",
+        "unit_kind": "BOOL",
+        "label_en": "The rental of use covers more than five years (para. 2 sentence 3)",
+        "label_de": "Die Nutzungsüberlassung erstreckt sich über mehr als fünf Jahre (Abs. 2 Satz 3)",
+        "default": true
+      },
+      {
+        "name": "excluded_damnum_disagio_marktueblich",
+        "unit_kind": "BOOL",
+        "label_en": "The expense is a Damnum or Disagio that is market-usual (exception, para. 2 sentence 4)",
+        "label_de": "Die Ausgabe ist ein Damnum oder Disagio, das marktüblich ist (Ausnahme, Abs. 2 Satz 4)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS11.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "prepaid_rental_expense",
+        "kind": "BOOL",
+        "label_de": "Ausgaben für eine Nutzungsüberlassung werden im Voraus geleistet (Auslöser)",
+        "label_en": "Expenses for a rental of use are paid in advance (trigger)"
+      },
+      {
+        "id": "prepayment_exceeds_five_years",
+        "kind": "BOOL",
+        "label_de": "Die Nutzungsüberlassung erstreckt sich über mehr als fünf Jahre (Abs. 2 Satz 3)",
+        "label_en": "The rental of use covers more than five years (para. 2 sentence 3)"
+      },
+      {
+        "id": "excluded_damnum_disagio_marktueblich",
+        "kind": "BOOL",
+        "label_de": "Die Ausgabe ist ein Damnum oder Disagio, das marktüblich ist (Ausnahme, Abs. 2 Satz 4)",
+        "label_en": "The expense is a Damnum or Disagio that is market-usual (exception, para. 2 sentence 4)"
+      }
+    ],
+    "trigger": {
+      "var": "prepaid_rental_expense"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "prepaid_rental_expense"
+        },
+        {
+          "var": "prepayment_exceeds_five_years"
+        },
+        {
+          "not": {
+            "var": "excluded_damnum_disagio_marktueblich"
+          }
+        }
+      ]
+    }
+  }
+}
