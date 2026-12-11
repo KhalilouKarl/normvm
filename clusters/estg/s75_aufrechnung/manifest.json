@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s75_aufrechnung",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s75_aufrechnung",
+  "statutory_citation": "EStG § 75",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "familienkasse",
+      "path": "seats/familienkasse.json"
+    },
+    {
+      "party_id": "leistungsberechtigter",
+      "path": "seats/leistungsberechtigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 75 Abs. 1 Offsetting of Kindergeld refund claims",
+    "title_de": "EStG § 75 Abs. 1 Aufrechnung von Kindergeld-Erstattungsansprüchen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s75-aufrechnung",
+    "inputs": [
+      {
+        "name": "refund_claim_kindergeld",
+        "unit_kind": "BOOL",
+        "label_en": "The Familienkasse has a claim for reimbursement of Kindergeld (trigger)",
+        "label_de": "Die Familienkasse hat einen Anspruch auf Erstattung von Kindergeld (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "offset_target_kindergeld_claim",
+        "unit_kind": "BOOL",
+        "label_en": "A claim to Kindergeld exists against which the offset is made (para. 1)",
+        "label_de": "Ein Anspruch auf Kindergeld besteht, gegen den aufgerechnet wird (Abs. 1)",
+        "default": true
+      },
+      {
+        "name": "beneficiary_proves_hardship",
+        "unit_kind": "BOOL",
+        "label_en": "The beneficiary proves that the offset would make him or her needy (para. 1)",
+        "label_de": "Der Leistungsberechtigte weist nach, dass er durch die Aufrechnung hilfebedürftig wird (Abs. 1)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS75.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "refund_claim_kindergeld",
+        "kind": "BOOL",
+        "label_de": "Die Familienkasse hat einen Anspruch auf Erstattung von Kindergeld (Auslöser)",
+        "label_en": "The Familienkasse has a claim for reimbursement of Kindergeld (trigger)"
+      },
+      {
+        "id": "offset_target_kindergeld_claim",
+        "kind": "BOOL",
+        "label_de": "Ein Anspruch auf Kindergeld besteht, gegen den aufgerechnet wird (Abs. 1)",
+        "label_en": "A claim to Kindergeld exists against which the offset is made (para. 1)"
+      },
+      {
+        "id": "beneficiary_proves_hardship",
+        "kind": "BOOL",
+        "label_de": "Der Leistungsberechtigte weist nach, dass er durch die Aufrechnung hilfebedürftig wird (Abs. 1)",
+        "label_en": "The beneficiary proves that the offset would make him or her needy (para. 1)"
+      }
+    ],
+    "trigger": {
+      "var": "refund_claim_kindergeld"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "refund_claim_kindergeld"
+        },
+        {
+          "var": "offset_target_kindergeld_claim"
+        },
+        {
+          "not": {
+            "var": "beneficiary_proves_hardship"
+          }
+        }
+      ]
+    }
+  }
+}
