@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s57_besondere_anwendungsregeln_aus_anlass",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s57_besondere_anwendungsregeln_aus_anlass",
+  "statutory_citation": "EStG § 57 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtige",
+      "path": "seats/steuerpflichtige.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 57 Abs. 1 Application to realizations in the former GDR area after 1990",
+    "title_de": "EStG § 57 Abs. 1 Anwendung auf Verwirklichungen im Gebiet nach Artikel 3 des Einigungsvertrages nach 1990",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s57-besondere-anwendungsregeln-aus-anlas",
+    "inputs": [
+      {
+        "name": "concerns_listed_provision",
+        "unit_kind": "BOOL",
+        "label_en": "The provision concerned is one of those listed in para. 1 (trigger)",
+        "label_de": "Die betroffene Vorschrift ist eine der in Abs. 1 genannten (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "realized_in_gebiet",
+        "unit_kind": "BOOL",
+        "label_en": "The Tatbestand was realized in the area named in Artikel 3 of the Einigungsvertrag",
+        "label_de": "Der Tatbestand ist im in Artikel 3 des Einigungsvertrages genannten Gebiet verwirklicht worden",
+        "default": true
+      },
+      {
+        "name": "realized_date",
+        "unit_kind": "ISO_DATE",
+        "label_en": "Date of realization (YYYYMMDD)",
+        "label_de": "Datum der Verwirklichung (JJJJMMTT)",
+        "default": 19950615
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS57.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "concerns_listed_provision",
+        "kind": "BOOL",
+        "label_de": "Die betroffene Vorschrift ist eine der in Abs. 1 genannten (Auslöser)",
+        "label_en": "The provision concerned is one of those listed in para. 1 (trigger)"
+      },
+      {
+        "id": "realized_in_gebiet",
+        "kind": "BOOL",
+        "label_de": "Der Tatbestand ist im in Artikel 3 des Einigungsvertrages genannten Gebiet verwirklicht worden",
+        "label_en": "The Tatbestand was realized in the area named in Artikel 3 of the Einigungsvertrag"
+      },
+      {
+        "id": "realized_date",
+        "kind": "ISO_DATE",
+        "min": 19000101,
+        "max": 29991231,
+        "label_de": "Datum der Verwirklichung des Tatbestands (JJJJMMTT)",
+        "label_en": "Date on which the Tatbestand was realized (YYYYMMDD)"
+      }
+    ],
+    "trigger": {
+      "var": "concerns_listed_provision"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "concerns_listed_provision"
+        },
+        {
+          "var": "realized_in_gebiet"
+        },
+        {
+          "gt": [
+            {
+              "var": "realized_date"
+            },
+            {
+              "int": 19901231
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
