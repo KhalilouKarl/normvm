@@ -104,12 +104,12 @@ def align_elements(elems_a: list[dict[str, Any]], elems_b: list[dict[str, Any]])
     return {elems_b[ib]["id"]: elems_a[ia]["id"] for ib, ia in b_to_a.items()}, "ok"
 
 
-def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> dict[str, Any] | None:
+def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
     if z3 is None:
-        return None
+        return None, "no_z3"
     vars_z3: dict[str, Any] = {}
     s = z3.Solver()
-    s.set("timeout", 200)
+    s.set("timeout", 2000)
     for el in spec_a["elements"]:
         eid = el["id"]
         if el["kind"] == "BOOL":
@@ -149,14 +149,17 @@ def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> d
         return z3.If(z3.Not(tr), 0, z3.If(hd, 1, 2))
 
     s.add(zverdict(spec_a) != zverdict(spec_b))
-    if s.check() != z3.sat:
-        return None
+    chk = s.check()
+    if chk == z3.unsat:
+        return None, "unsat"
+    if chk != z3.sat:
+        return None, "unknown"
     m = s.model()
     out: dict[str, Any] = {}
     for el in spec_a["elements"]:
         val = m.eval(vars_z3[el["id"]], model_completion=True)
         out[el["id"]] = bool(z3.is_true(val)) if el["kind"] == "BOOL" else int(val.as_long())
-    return out
+    return out, "sat"
 
 
 def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[str, Any]:
@@ -165,6 +168,10 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     cov_b = sorted(norm_b["scope"].get("covered_absaetze") or [])
     if cov_a != cov_b:
         reasons.append(f"covered_absaetze mismatch: A={cov_a} vs B={cov_b}")
+    pol_a = norm_a["scope"].get("verdict_polarity")
+    pol_b = norm_b["scope"].get("verdict_polarity")
+    if pol_a != pol_b:
+        reasons.append(f"verdict_polarity mismatch: A={pol_a} vs B={pol_b}")
 
     id_map, align_msg = align_elements(norm_a["elements"], norm_b["elements"])
     if id_map is None:
@@ -210,10 +217,12 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
             break
 
     if ce is None:
-        zce = _find_z3_counterexample(spec_a, spec_b_aligned)
+        zce, z3_status = _find_z3_counterexample(spec_a, spec_b_aligned)
         if zce is not None:
             ce = zce
             ver_pair = (eval_spec_python(spec_a, zce), eval_spec_python(spec_b_aligned, zce))
+        elif z3_status == "unknown":
+            reasons.append("Z3 solver timed out (unknown) — equivalence not proved")
 
     if ce is not None and ver_pair is not None:
         reasons.append(f"semantic disagreement at {ce}: verdict_A={ver_pair[0]} vs verdict_B={ver_pair[1]}")
@@ -276,6 +285,7 @@ def render_blind_review_prompt(pack: dict[str, Any]) -> str:
         "Write an independent `normvm.pack.v1` JSON (`blind.pack.json`) directly from the verbatim statutory text below.",
         "You are intentionally NOT shown the author's elements, formulas, or seats.",
         "Requirements: `xml_sha256` = `" + sha + "`, `pinned_commit` = `" + pack["pinned_commit"] + "`, `law_slug` = `" + law + "`.",
+        "Set `scope.verdict_polarity` strictly to `\"positive_consequence\"` (claim/duty/power holds) or `\"bar_or_exclusion\"` (inadmissible/barred/excluded/void).",
         "Use `COUNT` + integer cross-multiplication for ratios/quorums, `MONTHS`/`YEARS`/`DAYS`/`EUR_CENTS` for thresholds,",
         "and tag EVERY open-textured predicate (`wichtiger Grund`, `erforderlich`, `unbefugt`, `verschulden`, ...) as `epistemic: \"tier2_penumbra\"`.",
         "Then compare with: `./normvm diff-review <author.pack.json> blind.pack.json`.",
@@ -318,6 +328,12 @@ def self_test() -> int:
     cmp_bad = compare_packs(bad_a, pack_b_diff)
     assert not cmp_bad["ok"] and cmp_bad["disagreements"] == 1, cmp_bad
     assert cmp_bad["results"][1]["counterexample"] is not None, cmp_bad
+
+    # Test 3: Polarity mismatch must fail even when AST matches
+    bad_pol = copy.deepcopy(pack_b_ok)
+    bad_pol["norms"][0]["scope"]["verdict_polarity"] = "bar_or_exclusion"
+    cmp_pol = compare_packs(pack_a, bad_pol)
+    assert not cmp_pol["ok"] and any("verdict_polarity mismatch" in r for r in cmp_pol["results"][0]["reasons"]), cmp_pol
 
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",
