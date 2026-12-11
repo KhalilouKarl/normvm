@@ -1,0 +1,87 @@
+import NormVM.DeonticCore
+
+-- BGB § 39 Abs. 2 (Halbsatz 2). BGB § 39 Abs. 2 (Höchstdauer der Kündigungsfrist).
+-- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
+
+namespace NormVM.Clusters.BgbS39
+
+open NormVM.DeonticCore
+
+/-- The elements of BGB § 39 Abs. 2 (Halbsatz 2) as facts about one case. -/
+structure Facts where
+  /-- Satzung bestimmt eine Kündigungsfrist für den Austritt (Auslöser) -/
+  kuendigungsfristBestimmt : Bool
+  /-- Länge der Kündigungsfrist in Monaten -/
+  fristMonate : Int
+  deriving DecidableEq, Repr
+
+/-- Trigger of the norm (if false the verdict is Silent). -/
+def trig (f : Facts) : Bool := f.kuendigungsfristBestimmt
+
+/-- Conditions that must all hold once the norm is triggered. -/
+def cond (f : Facts) : Bool := decide (f.fristMonate ≤ 24)
+
+/-- Three-valued verdict: Silent when not triggered; Holds when the conditions are met; otherwise Negated. -/
+def verdict (f : Facts) : StatutoryVerdict :=
+  if trig f then
+    (if cond f then StatutoryVerdict.holds else StatutoryVerdict.negated)
+  else StatutoryVerdict.silent
+
+def factsHolds : Facts := { kuendigungsfristBestimmt := true, fristMonate := 24 }
+def factsNegated : Facts := { kuendigungsfristBestimmt := true, fristMonate := 25 }
+def factsSilent : Facts := { kuendigungsfristBestimmt := false, fristMonate := 24 }
+
+theorem holds_witness : verdict factsHolds = StatutoryVerdict.holds := by
+  decide
+
+theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := by
+  decide
+
+theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := by
+  decide
+
+/-- Boundary on `frist_monate`: one unit away from the Holds witness, all other elements equal. -/
+def factsBoundary : Facts := { kuendigungsfristBestimmt := true, fristMonate := 25 }
+
+theorem boundary_witness :
+    verdict factsHolds = StatutoryVerdict.holds ∧
+    verdict factsBoundary = StatutoryVerdict.negated ∧
+    factsBoundary.kuendigungsfristBestimmt = factsHolds.kuendigungsfristBestimmt := by
+  decide
+
+/-- Holds forces the trigger and every condition. -/
+theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+    trig f = true ∧ cond f = true := by
+  unfold verdict at h
+  split at h
+  · rename_i h1
+    split at h
+    · rename_i h2
+      exact ⟨h1, h2⟩
+    · cases h
+  · cases h
+
+/-- Negated means triggered with at least one condition failing. -/
+theorem negated_means_condition_fails (f : Facts) (h : verdict f = StatutoryVerdict.negated) :
+    trig f = true ∧ cond f = false := by
+  unfold verdict at h
+  split at h
+  · rename_i h1
+    split at h
+    · cases h
+    · rename_i h2
+      exact ⟨h1, Bool.eq_false_iff.mpr h2⟩
+  · cases h
+
+/-- Silent is reached only when the trigger is absent. -/
+theorem silent_requires_no_trigger (f : Facts) (h : verdict f = StatutoryVerdict.silent) :
+    trig f = false := by
+  unfold verdict at h
+  split at h
+  · split at h
+    · cases h
+    · cases h
+  · rename_i h1
+    exact Bool.eq_false_iff.mpr h1
+
+end NormVM.Clusters.BgbS39
