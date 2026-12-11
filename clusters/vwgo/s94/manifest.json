@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s94",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s94",
+  "statutory_citation": "VwGO § 94",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 94 Suspension of proceedings for a dependent legal relationship",
+    "title_de": "VwGO § 94 Aussetzung des Verfahrens bei abhängigem Rechtsverhältnis",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s94",
+    "inputs": [
+      {
+        "name": "decision_depends_on_relation",
+        "unit_kind": "BOOL",
+        "label_en": "The decision of the dispute depends wholly or partly on a legal relationship (trigger)",
+        "label_de": "Die Entscheidung des Rechtsstreits hängt ganz oder zum Teil von einem Rechtsverhältnis ab (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "relation_in_other_pending_case",
+        "unit_kind": "BOOL",
+        "label_en": "The legal relationship is the subject of another pending legal dispute",
+        "label_de": "Das Rechtsverhältnis bildet den Gegenstand eines anderen anhängigen Rechtsstreits",
+        "default": true
+      },
+      {
+        "name": "relation_determined_by_authority",
+        "unit_kind": "BOOL",
+        "label_en": "The legal relationship is to be determined by an administrative authority",
+        "label_de": "Das Rechtsverhältnis ist von einer Verwaltungsbehörde festzustellen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS94.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "decision_depends_on_relation",
+        "kind": "BOOL",
+        "label_de": "Die Entscheidung des Rechtsstreits hängt ganz oder zum Teil vom Bestehen oder Nichtbestehen eines Rechtsverhältnisses ab (Auslöser)",
+        "label_en": "The decision of the dispute depends wholly or partly on the existence or non-existence of a legal relationship (trigger)"
+      },
+      {
+        "id": "relation_in_other_pending_case",
+        "kind": "BOOL",
+        "label_de": "Das Rechtsverhältnis bildet den Gegenstand eines anderen anhängigen Rechtsstreits",
+        "label_en": "The legal relationship is the subject of another pending legal dispute"
+      },
+      {
+        "id": "relation_determined_by_authority",
+        "kind": "BOOL",
+        "label_de": "Das Rechtsverhältnis ist von einer Verwaltungsbehörde festzustellen",
+        "label_en": "The legal relationship is to be determined by an administrative authority"
+      }
+    ],
+    "trigger": {
+      "var": "decision_depends_on_relation"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "decision_depends_on_relation"
+        },
+        {
+          "any": [
+            {
+              "var": "relation_in_other_pending_case"
+            },
+            {
+              "var": "relation_determined_by_authority"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
