@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s182_voraussetzungen",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s182_voraussetzungen",
+  "statutory_citation": "AktG § 182 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 182 Abs. 1 Requirements for a capital increase against contributions",
+    "title_de": "AktG § 182 Abs. 1 Voraussetzungen der Erhöhung des Grundkapitals gegen Einlagen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s182-voraussetzungen",
+    "inputs": [
+      {
+        "name": "capital_increase_against_contributions",
+        "unit_kind": "BOOL",
+        "label_en": "A capital increase against contributions is resolved (trigger)",
+        "label_de": "Eine Erhöhung des Grundkapitals gegen Einlagen wird beschlossen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "three_quarter_majority_represented",
+        "unit_kind": "BOOL",
+        "label_en": "The majority is at least three quarters of the represented share capital",
+        "label_de": "Die Mehrheit umfasst mindestens drei Viertel des bei der Beschlussfassung vertretenen Grundkapitals",
+        "default": true
+      },
+      {
+        "name": "executed_by_new_shares",
+        "unit_kind": "BOOL",
+        "label_en": "The capital increase is carried out by issuing new shares",
+        "label_de": "Die Kapitalerhöhung wird durch Ausgabe neuer Aktien ausgeführt",
+        "default": true
+      },
+      {
+        "name": "no_par_value_shares",
+        "unit_kind": "BOOL",
+        "label_en": "The company has no-par-value shares (Stückaktien)",
+        "label_de": "Die Gesellschaft hat Stückaktien",
+        "default": false
+      },
+      {
+        "name": "share_count_proportional",
+        "unit_kind": "BOOL",
+        "label_en": "The number of shares increases in the same ratio as the share capital",
+        "label_de": "Sich die Zahl der Aktien in demselben Verhältnis wie das Grundkapital erhöht",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS182.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "capital_increase_against_contributions",
+        "kind": "BOOL",
+        "label_de": "Eine Erhöhung des Grundkapitals gegen Einlagen wird beschlossen (Auslöser)",
+        "label_en": "A capital increase against contributions is resolved (trigger)"
+      },
+      {
+        "id": "three_quarter_majority_represented",
+        "kind": "BOOL",
+        "label_de": "Die Mehrheit umfasst mindestens drei Viertel des bei der Beschlussfassung vertretenen Grundkapitals (Abs. 1 Satz 1)",
+        "label_en": "The majority is at least three quarters of the represented share capital (para. 1 sentence 1)"
+      },
+      {
+        "id": "executed_by_new_shares",
+        "kind": "BOOL",
+        "label_de": "Die Kapitalerhöhung wird durch Ausgabe neuer Aktien ausgeführt (Abs. 1 Satz 4)",
+        "label_en": "The capital increase is carried out by issuing new shares (para. 1 sentence 4)"
+      },
+      {
+        "id": "no_par_value_shares",
+        "kind": "BOOL",
+        "label_de": "Die Gesellschaft hat Stückaktien (Abs. 1 Satz 5)",
+        "label_en": "The company has no-par-value shares (para. 1 sentence 5)"
+      },
+      {
+        "id": "share_count_proportional",
+        "kind": "BOOL",
+        "label_de": "Sich die Zahl der Aktien in demselben Verhältnis wie das Grundkapital erhöht (Abs. 1 Satz 5)",
+        "label_en": "The number of shares increases in the same ratio as the share capital (para. 1 sentence 5)"
+      }
+    ],
+    "trigger": {
+      "var": "capital_increase_against_contributions"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "three_quarter_majority_represented"
+        },
+        {
+          "var": "executed_by_new_shares"
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "var": "no_par_value_shares"
+              }
+            },
+            {
+              "var": "share_count_proportional"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
