@@ -26,6 +26,8 @@
   --caution: #7C5210;
   --caution-bg: rgba(124, 82, 16, 0.09);
   --abstain: #9C968C;
+  --focus-ring: #0B4F8A;
+  --focus-ring-halo: #FAF8F3;
 
   /* Explicit button fill & foreground pairs (WCAG F24 / SC 1.4.3) */
   --btn-primary-bg: var(--ink);
@@ -64,6 +66,8 @@ html[data-theme="dark"] {
   --caution: #DEB05F;
   --caution-bg: rgba(222, 176, 95, 0.14);
   --abstain: #7D776E;
+  --focus-ring: #7CC4FF;
+  --focus-ring-halo: #151412;
 
   --btn-primary-bg: #D8D1C4;
   --btn-primary-ink: #161513;
@@ -114,6 +118,18 @@ main#main-content:focus-visible {
 }
 input[type="checkbox"], input[type="range"] { accent-color: var(--verified); }
 .nowrap { white-space: nowrap; }
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -511,6 +527,27 @@ h4 { font-size: 1.0rem; margin-bottom: 6px; }
   align-items: center;
   gap: 6px;
 }
+.controls-bar:has(.search-field),
+.btn-group:has(.search-field),
+.jenga-mode-bar:has(.search-field) {
+  align-items: flex-end;
+}
+.btn-group:has(.search-field) > label {
+  min-height: 33px;
+}
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+}
+.search-field-label {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--mute);
+}
 input.search-input, select.ctrl-select {
   background: var(--bg-elev);
   color: var(--ink);
@@ -521,7 +558,7 @@ input.search-input, select.ctrl-select {
   font-size: 0.84rem;
 }
 input.search-input { min-width: 340px; width: min(390px, 100%); max-width: 100%; }
-input.search-input#jengaSearch { min-width: 240px; width: 280px; }
+input.search-input#jengaSearch { min-width: 260px; width: min(320px, 100%); max-width: 100%; }
 input.search-input:focus, select.ctrl-select:focus {
   border-color: var(--open);
 }
@@ -892,7 +929,8 @@ footer.compliance-footer {
   border-top: 1px solid var(--rule);
   font-size: 0.82rem;
 }
-.modal-backdrop[hidden] { display: none; }
+.modal-backdrop[hidden],
+dialog.modal-backdrop:not([open]) { display: none; }
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -902,6 +940,22 @@ footer.compliance-footer {
   align-items: center;
   justify-content: center;
   padding: 18px;
+}
+dialog.modal-backdrop {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
+dialog.modal-backdrop:modal {
+  background: transparent;
+}
+dialog.modal-backdrop::backdrop {
+  background: rgba(20, 18, 16, 0.72);
 }
 .modal-sheet {
   width: min(760px, 100%);
@@ -926,7 +980,8 @@ footer.compliance-footer {
 .print-brief-sheet { display: none; }
 @media print {
   body { background: #fff !important; color: #111 !important; font-size: 10.5pt; }
-  nav.topnav, .skip-link, main.editorial, .modal-backdrop { display: none !important; }
+  nav.topnav, .skip-link, main.editorial, .modal-backdrop, .lightbox-backdrop, dialog[open] { display: none !important; }
+  dialog::backdrop { display: none !important; }
   .print-brief-sheet { display: block !important; padding: 0; }
   .brief-page { page-break-after: always; padding: 14mm 12mm; }
   .brief-page:last-child { page-break-after: auto; }
@@ -1171,6 +1226,7 @@ footer.compliance-footer {
   .ledger-cell + .ledger-cell { border-left: none; border-top: 1px solid var(--rule); }
   .corners-strip { grid-template-columns: repeat(16, minmax(0, 1fr)); }
   .laender-4x4 { grid-template-columns: 1fr; }
+  .search-field { width: 100%; }
   input.search-input, input.search-input#jengaSearch { min-width: 0; width: 100%; }
 }
 
@@ -1897,8 +1953,25 @@ canvas#jengaCanvas {
   justify-content: center;
   padding: 18px;
 }
-.lightbox-backdrop[hidden] {
+.lightbox-backdrop[hidden],
+dialog.lightbox-backdrop:not([open]) {
   display: none;
+}
+dialog.lightbox-backdrop {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
+dialog.lightbox-backdrop:modal {
+  background: transparent;
+}
+dialog.lightbox-backdrop::backdrop {
+  background: rgba(15, 16, 20, 0.78);
 }
 .lightbox-panel {
   width: min(96vw, 1520px);
@@ -1948,3 +2021,80 @@ canvas#jengaCanvas {
   .join-box { gap: 8px; padding: 10px 12px; }
   .join-actions { width: 100%; justify-content: space-between; margin-left: 0; flex-wrap: wrap; }
 }
+
+/* Shared Accessible Two-Color Focus Indicators (WCAG 2.2 SC 2.4.7 · C40 · C45) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+canvas[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--focus-ring-halo), 0 0 0 4.5px var(--focus-ring);
+}
+
+/* Native semantic trigger inside clickable archival table rows */
+.table-row-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: inline;
+  border-radius: 2px;
+}
+.table-row-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Semantic button reset for book-bar-row in Progress Atlas */
+button.book-bar-row {
+  width: 100%;
+  appearance: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+/* Focus visibility for dense micro-grids (32 corners & DNA barcode segments) */
+.corner-cell:focus-visible {
+  transform: scaleY(1.28);
+  opacity: 1;
+  position: relative;
+  z-index: 4;
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--focus-ring-halo), 0 0 0 4.5px var(--focus-ring);
+}
+.dna-seg:focus-visible {
+  position: relative;
+  z-index: 4;
+  opacity: 1 !important;
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--focus-ring-halo), 0 0 0 4.5px var(--focus-ring);
+}
+
+/* Two-color focus indicators for interactive SVG nodes */
+svg [role="button"]:focus-visible,
+svg [tabindex]:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 2px;
+  filter: drop-shadow(0 0 1.5px var(--focus-ring-halo)) drop-shadow(0 0 3px var(--focus-ring));
+}
+svg .gg-spoke-hit:focus-visible,
+svg .gg-spoke-hit:focus-visible line {
+  stroke: var(--focus-ring) !important;
+  stroke-opacity: 0.92 !important;
+  stroke-width: 5.5px !important;
+  outline: none;
+  filter: drop-shadow(0 0 2px var(--focus-ring-halo)) drop-shadow(0 0 4px var(--focus-ring));
+}
+

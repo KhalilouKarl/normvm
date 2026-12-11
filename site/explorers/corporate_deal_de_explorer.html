@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-3RGvG67ss75eM3jRZjsDqFeu5GHf/BlWU/PvW8kn5Lc=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-7Gu6y3rEquNUoX/sBzUt0p9SBF9vdEZW/sqLPCdAvUU=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>CorporateDeal-DE v2.0 — NormVM Cluster #2 Air-Gapped WASM Explorer</title>
   <style>
     :root {
@@ -205,7 +205,7 @@
       <div class="sub">100% Air-Gapped Zero-Float Rust/WASM Formal Engine · 32-Corner Contested-Doctrine Verification · 16 Bundesländer BGB § 193</div>
     </div>
     <div class="pills">
-      <span id="wasm-status" class="pill warn">WASM: Initializing…</span>
+      <span id="wasm-status" class="pill warn" role="status" aria-live="polite">WASM: Initializing…</span>
       <span id="wasm-ping" class="pill mono">ping: —</span>
       <span id="regime-pill" class="pill indigo">Post-MoPeG (2026-12-09)</span>
       <span id="mode-pill" class="pill cyan">NonLiquetZPO (1)</span>
@@ -216,12 +216,12 @@
   <div class="toolbar">
     <div class="btn-row">
       <span class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
-      <button class="btn active" data-c2-preset="C2-01">C2-01 Trap (§ 37)</button>
-      <button class="btn" data-c2-preset="C2-23">C2-23 Pre-MoPeG</button>
-      <button class="btn" data-c2-preset="C2-09">C2-09 § 15(3) Charter</button>
-      <button class="btn" data-c2-preset="C2-15">C2-15 § 134 Split</button>
-      <button class="btn" data-c2-preset="C2-19">C2-19 § 203 S. 2</button>
-      <button class="btn" data-c2-preset="C2-21">C2-21 Bavaria § 14</button>
+      <button class="btn active" data-c2-preset="C2-01" aria-pressed="true">C2-01 Trap (§ 37)</button>
+      <button class="btn" data-c2-preset="C2-23" aria-pressed="false">C2-23 Pre-MoPeG</button>
+      <button class="btn" data-c2-preset="C2-09" aria-pressed="false">C2-09 § 15(3) Charter</button>
+      <button class="btn" data-c2-preset="C2-15" aria-pressed="false">C2-15 § 134 Split</button>
+      <button class="btn" data-c2-preset="C2-19" aria-pressed="false">C2-19 § 203 S. 2</button>
+      <button class="btn" data-c2-preset="C2-21" aria-pressed="false">C2-21 Bavaria § 14</button>
       <select id="inp-all-fixtures" class="fx-sel" aria-label="All 24 Fixtures"></select>
       <span id="preset-badge" class="pill cyan">C2-01</span>
     </div>
@@ -229,11 +229,11 @@
       <button id="btn-make-deal-safe" class="btn safe-btn">Make Deal Safe (Synthesize 32/32)</button>
       <button id="btn-copy-share-link" class="btn">Copy #scenario= Link</button>
       <input id="share-hash-output" class="share-inp" type="text" readonly placeholder="#scenario=..." aria-label="Offline Scenario Hash">
-      <span id="share-status" class="pill">Local</span>
+      <span id="share-status" class="pill" role="status" aria-live="polite">Local</span>
     </div>
   </div>
 
-  <div id="rewrite-banner" class="banner warn">
+  <div id="rewrite-banner" class="banner warn" role="status" aria-live="polite">
     <span id="rewrite-banner-text">Evaluating 32-corner corporate deal &amp; UmwG lattice…</span>
     <span id="rewrite-plan-pill" class="pill warn">Action Mask: —</span>
   </div>
@@ -821,6 +821,7 @@ async function __wbg_init_once(module_or_path) {
   };
 })();
 </script>
+<script src="../a11y_helpers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1493,9 +1494,20 @@ async function __wbg_init_once(module_or_path) {
     renderHorty(out);
     document.getElementById("c2-raw-json").textContent = JSON.stringify(out, null, 2);
     document.getElementById("c2-synth-json").textContent = JSON.stringify(synth, null, 2);
+    if (hasUserInteracted) {
+      const verdictTxt = out.universally_safe_all_32_corners
+        ? "Safe: 32 of 32 corners satisfied."
+        : (synth.found
+          ? `Unsafe: ${out.safe_corners_count} of 32 corners safe. Clause rewrite available for ${fmtEur(synth.total_cost_cents)}.`
+          : `Unsafe: ${out.safe_corners_count} of 32 corners safe. No unilateral clause rewrite available.`);
+      window.NORMVM_A11Y?.announcePolite(verdictTxt, 300);
+    }
   }
 
+  let hasUserInteracted = false;
+
   function applyClauseRewrite() {
+    hasUserInteracted = true;
     const synth = synthNow(state);
     if (isWasmError(synth) || !synth.found) { renderAll(); return; }
     const m = synth.action_mask;
@@ -1573,15 +1585,25 @@ async function __wbg_init_once(module_or_path) {
 
   function loadPreset(pid) {
     if (!EMBED.presets[pid]) return;
+    hasUserInteracted = true;
     state = clone(EMBED.presets[pid]);
     activePreset = pid;
     selectedState = EMBED.preset_meta[pid].default_state;
-    document.querySelectorAll("[data-c2-preset]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-c2-preset") === pid));
+    const presetBtns = document.querySelectorAll("[data-c2-preset]");
+    let activeBtn = null;
+    presetBtns.forEach((b) => {
+      const isMatch = b.getAttribute("data-c2-preset") === pid;
+      b.classList.toggle("active", isMatch);
+      if (isMatch) activeBtn = b;
+    });
+    window.NORMVM_A11Y?.setPressedGroup(presetBtns, activeBtn);
     document.getElementById("preset-badge").textContent = pid;
     renderAll();
   }
 
   function bindEvents() {
+    const presetBtns = document.querySelectorAll("[data-c2-preset]");
+    window.NORMVM_A11Y?.setPressedGroup(presetBtns, document.querySelector("[data-c2-preset].active"));
     const fxSel = document.getElementById("inp-all-fixtures");
     Object.keys(EMBED.presets).forEach((fid) => {
       const opt = document.createElement("option");
@@ -1591,7 +1613,7 @@ async function __wbg_init_once(module_or_path) {
     });
     fxSel.addEventListener("change", (e) => loadPreset(e.target.value));
 
-    document.querySelectorAll("[data-c2-preset]").forEach((btn) => {
+    presetBtns.forEach((btn) => {
       btn.addEventListener("click", () => loadPreset(btn.getAttribute("data-c2-preset")));
     });
 
@@ -1602,57 +1624,70 @@ async function __wbg_init_once(module_or_path) {
       document.getElementById("share-hash-output").value = hash;
       document.getElementById("share-status").className = "pill ok";
       document.getElementById("share-status").textContent = "Encoded";
+      window.NORMVM_A11Y?.announcePolite("Scenario link encoded.", 100);
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(window.location.href).catch(() => {}); } catch (_e) {}
     });
 
     document.getElementById("inp-bundesland").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       selectedState = e.target.value;
       applyBundeslandMask();
       renderAll();
     });
     document.getElementById("inp-regime").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.as_of_ymd = Number(e.target.value);
       renderAll();
     });
     document.getElementById("inp-epistemic-mode").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.epistemic_mode = Number(e.target.value);
       renderAll();
     });
     document.getElementById("inp-rep-kind").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.rep_kind = Math.trunc(Number(e.target.value) || 0);
       renderAll();
     });
     document.getElementById("inp-umwg-kind").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.umwg_kind = Math.trunc(Number(e.target.value) || 0);
       applyBundeslandMask();
       renderAll();
     });
     document.getElementById("inp-bad-faith").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.counterparty_bad_faith_epistemic = Math.trunc(Number(e.target.value) || 0);
       renderAll();
     });
     document.getElementById("toggle-layer-b").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.enable_layer_b = Boolean(e.target.checked);
       renderAll();
     });
     document.getElementById("toggle-layer-c").addEventListener("change", (e) => {
+      hasUserInteracted = true;
       state.enable_layer_c = Boolean(e.target.checked);
       renderAll();
     });
 
     document.getElementById("rng-tx-val").addEventListener("input", (e) => {
+      hasUserInteracted = true;
       state.transaction_value_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
     document.getElementById("rng-appr-thresh").addEventListener("input", (e) => {
+      hasUserInteracted = true;
       state.approval_threshold_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
     document.getElementById("rng-vote-yes").addEventListener("input", (e) => {
+      hasUserInteracted = true;
       state.vote_yes_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
     });
     document.getElementById("rng-conf-bps").addEventListener("input", (e) => {
+      hasUserInteracted = true;
       state.conflicted_shares_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
     });
@@ -1674,6 +1709,7 @@ async function __wbg_init_once(module_or_path) {
 
     const numBind = (id, key, scale, minV, maxV) => {
       document.getElementById(id).addEventListener("change", (e) => {
+        hasUserInteracted = true;
         const raw = Number(e.target.value);
         let v = clampFieldNumber(key, raw * scale, state[key]);
         if (minV !== null && minV !== undefined) v = Math.max(minV, v);
@@ -1705,7 +1741,7 @@ async function __wbg_init_once(module_or_path) {
     numBind("inp-tol-lit", "litigation_tolling_days_204", 1, 0, MAX_DAYS);
 
     const chkBind = (id, key) => {
-      document.getElementById(id).addEventListener("change", (e) => { state[key] = Boolean(e.target.checked); renderAll(); });
+      document.getElementById(id).addEventListener("change", (e) => { hasUserInteracted = true; state[key] = Boolean(e.target.checked); renderAll(); });
     };
     chkBind("chk-notarial", "notarial_deed_present");
     chkBind("chk-sideletter", "informal_earnout_side_letter");
@@ -1742,10 +1778,12 @@ async function __wbg_init_once(module_or_path) {
       statusEl.textContent = "WASM: Ready (Air-Gapped)";
       pingEl.textContent = pingStr;
       pingEl.className = pingStr.includes("ok") ? "pill ok mono" : "pill warn mono";
+      window.NORMVM_A11Y?.announcePolite("WASM engine ready.", 150);
     } catch (err) {
       window.__normvmWasmReady = false;
       statusEl.className = "pill err";
       statusEl.textContent = "WASM: Init Failed";
+      window.NORMVM_A11Y?.announceAlert("WASM initialization failed.");
       console.error(err);
     }
   }
