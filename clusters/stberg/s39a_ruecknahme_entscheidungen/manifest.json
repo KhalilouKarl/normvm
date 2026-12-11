@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stberg_s39a_ruecknahme_entscheidungen",
+  "law_slug": "stberg",
+  "sinneinheit_slug": "s39a_ruecknahme_entscheidungen",
+  "statutory_citation": "StBerG § 39a",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "90fca87d08696e54c5b5b39f6dc961b890220f051ace6f66d314d3c91e266d37",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    },
+    {
+      "party_id": "beguenstigter",
+      "path": "seats/beguenstigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StBerG § 39a Withdrawal of decisions",
+    "title_de": "StBerG § 39a Rücknahme von Entscheidungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s39a-ruecknahme-entscheidungen",
+    "inputs": [
+      {
+        "name": "admission_or_exemption_granted",
+        "unit_kind": "BOOL",
+        "label_en": "An admission to the examination or an exemption from the examination exists (subject of the withdrawal)",
+        "label_de": "Eine Zulassung zur Prüfung oder eine Befreiung von der Prüfung liegt vor (Gegenstand der Rücknahme)",
+        "default": true
+      },
+      {
+        "name": "obtained_by_unlautere_mittel",
+        "unit_kind": "BOOL",
+        "label_en": "The decision was obtained by unfair means such as fraudulent deception, threat or bribery",
+        "label_de": "Die Entscheidung ist durch unlautere Mittel wie arglistige Täuschung, Drohung oder Bestechung erwirkt worden",
+        "default": true
+      },
+      {
+        "name": "obtained_by_unrichtige_angaben",
+        "unit_kind": "BOOL",
+        "label_en": "The beneficiary obtained the decision by statements that were materially incorrect or incomplete",
+        "label_de": "Der Begünstigte hat die Entscheidung durch Angaben erwirkt, die in wesentlicher Beziehung unrichtig oder unvollständig waren",
+        "default": false
+      },
+      {
+        "name": "unlawfulness_known_or_negligent",
+        "unit_kind": "BOOL",
+        "label_en": "The unlawfulness was known to the beneficiary or unknown to him through gross negligence",
+        "label_de": "Die Rechtswidrigkeit war dem Begünstigten bekannt oder infolge grober Fahrlässigkeit nicht bekannt",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StbergS39a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "admission_or_exemption_granted",
+        "kind": "BOOL",
+        "label_de": "Eine Zulassung zur Prüfung oder eine Befreiung von der Prüfung liegt vor (Gegenstand der Rücknahme)",
+        "label_en": "An admission to the examination or an exemption from the examination exists (subject of the withdrawal)"
+      },
+      {
+        "id": "obtained_by_unlautere_mittel",
+        "kind": "BOOL",
+        "label_de": "Die Entscheidung ist durch unlautere Mittel wie arglistige Täuschung, Drohung oder Bestechung erwirkt worden",
+        "label_en": "The decision was obtained by unfair means such as fraudulent deception, threat or bribery"
+      },
+      {
+        "id": "obtained_by_unrichtige_angaben",
+        "kind": "BOOL",
+        "label_de": "Der Begünstigte hat die Entscheidung durch Angaben erwirkt, die in wesentlicher Beziehung unrichtig oder unvollständig waren",
+        "label_en": "The beneficiary obtained the decision by statements that were materially incorrect or incomplete"
+      },
+      {
+        "id": "unlawfulness_known_or_negligent",
+        "kind": "BOOL",
+        "label_de": "Die Rechtswidrigkeit war dem Begünstigten bekannt oder infolge grober Fahrlässigkeit nicht bekannt",
+        "label_en": "The unlawfulness was known to the beneficiary or unknown to him through gross negligence"
+      }
+    ],
+    "trigger": {
+      "var": "admission_or_exemption_granted"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "admission_or_exemption_granted"
+        },
+        {
+          "any": [
+            {
+              "var": "obtained_by_unlautere_mittel"
+            },
+            {
+              "var": "obtained_by_unrichtige_angaben"
+            },
+            {
+              "var": "unlawfulness_known_or_negligent"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
