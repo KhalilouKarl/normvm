@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s9a_pauschbetraege_werbungskosten",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s9a_pauschbetraege_werbungskosten",
+  "statutory_citation": "EStG § 9a Satz 1 Nr. 1 Buchstabe a",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 9a Satz 1 Nr. 1 Buchst. a Employee lump sum",
+    "title_de": "EStG § 9a Satz 1 Nr. 1 Buchst. a Arbeitnehmer-Pauschbetrag",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s9a-pauschbetraege-werbungskosten",
+    "inputs": [
+      {
+        "name": "employment_income",
+        "unit_kind": "BOOL",
+        "label_en": "The income is income from employment (trigger)",
+        "label_de": "Die Einnahmen sind Einnahmen aus nichtselbständiger Arbeit (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "versorgungsbezuege_19_abs2",
+        "unit_kind": "BOOL",
+        "label_en": "The income is pension income within the meaning of § 19 para. 2 (sub-para. 1 b)",
+        "label_de": "Die Einnahmen sind Versorgungsbezüge im Sinne des § 19 Absatz 2 (Buchstabe b)",
+        "default": false
+      },
+      {
+        "name": "higher_costs_proven",
+        "unit_kind": "BOOL",
+        "label_en": "Higher Werbungskosten are proven",
+        "label_de": "Höhere Werbungskosten werden nachgewiesen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS9a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "employment_income",
+        "kind": "BOOL",
+        "label_de": "Die Einnahmen sind Einnahmen aus nichtselbständiger Arbeit (Auslöser)",
+        "label_en": "The income is income from employment (trigger)"
+      },
+      {
+        "id": "versorgungsbezuege_19_abs2",
+        "kind": "BOOL",
+        "label_de": "Die Einnahmen sind Versorgungsbezüge im Sinne des § 19 Absatz 2 (Buchstabe b)",
+        "label_en": "The income is pension income within the meaning of § 19 para. 2 (sub-para. 1 b)"
+      },
+      {
+        "id": "higher_costs_proven",
+        "kind": "BOOL",
+        "label_de": "Höhere Werbungskosten werden nachgewiesen",
+        "label_en": "Higher Werbungskosten are proven"
+      }
+    ],
+    "trigger": {
+      "var": "employment_income"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "employment_income"
+        },
+        {
+          "not": {
+            "var": "versorgungsbezuege_19_abs2"
+          }
+        },
+        {
+          "not": {
+            "var": "higher_costs_proven"
+          }
+        }
+      ]
+    }
+  }
+}
