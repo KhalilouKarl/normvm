@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "ifsg_s49_anzeigepflichten",
+  "law_slug": "ifsg",
+  "sinneinheit_slug": "s49_anzeigepflichten",
+  "statutory_citation": "IfSG § 49 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "adf805a010ea86340579dda84192645c4c2253ab17bfb619dc59cdbaa74ddad5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "anzeigepflichtige_person",
+      "path": "seats/anzeigepflichtige_person.json"
+    },
+    {
+      "party_id": "zustaendige_behoerde",
+      "path": "seats/zustaendige_behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "IfSG § 49 Abs. 2 Start before the notice period ends with authority consent",
+    "title_de": "IfSG § 49 Abs. 2 Aufnahme vor Ablauf der Frist mit Zustimmung der Behörde",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s49-anzeigepflichten",
+    "inputs": [
+      {
+        "name": "days_notice_to_start",
+        "unit_kind": "DAYS",
+        "label_en": "Days between the notice and the intended start of the activities",
+        "label_de": "Tage zwischen der Anzeige und dem beabsichtigten Beginn der Tätigkeiten",
+        "default": 10
+      },
+      {
+        "name": "authority_consent",
+        "unit_kind": "BOOL",
+        "label_en": "The competent authority has consented to the earlier start",
+        "label_de": "Die zuständige Behörde hat der Aufnahme vor Ablauf der Frist zugestimmt",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.IfsgS49.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "days_notice_to_start",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 3650,
+        "label_de": "Tage zwischen der Anzeige und dem beabsichtigten Beginn der Tätigkeiten",
+        "label_en": "Days between the notice and the intended start of the activities"
+      },
+      {
+        "id": "authority_consent",
+        "kind": "BOOL",
+        "label_de": "Die zuständige Behörde hat der Aufnahme vor Ablauf der Frist zugestimmt",
+        "label_en": "The competent authority has consented to the earlier start"
+      }
+    ],
+    "trigger": {
+      "lt": [
+        {
+          "var": "days_notice_to_start"
+        },
+        {
+          "int": 30
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "authority_consent"
+        }
+      ]
+    }
+  }
+}
