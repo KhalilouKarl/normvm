@@ -29,7 +29,7 @@
           <a class="lang-btn active" href="about.html">EN</a>
           <a class="lang-btn " href="de/about.html">DE</a>
         </div>
-        <button type="button" class="ed-btn" id="themeToggleBtn"><span class="theme-label-desktop">Charcoal Dark</span><span class="theme-label-mobile">Dark</span></button>
+        <button type="button" class="ed-btn" id="themeToggleBtn" aria-pressed="false"><span class="theme-label-desktop">Charcoal Dark</span><span class="theme-label-mobile">Dark</span></button>
         <button type="button" class="ed-btn nav-menu-btn" id="navDrawerToggle" aria-expanded="false" aria-controls="primaryNavLinks" aria-label="Open navigation menu"><svg class="icon-menu" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><svg class="icon-close" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg><span class="nav-menu-label">Menu</span></button>
       </div>
     </div>
@@ -94,30 +94,39 @@
     </footer>
   </main>
 
+  <script src="a11y_helpers.js"></script>
   <script src="nav.js"></script>
   <script>
     (function () {
       const btn = document.getElementById("themeToggleBtn");
       const root = document.documentElement;
       const isDe = root.lang === "de";
-      function apply(t) {
-        if (t === "dark") root.setAttribute("data-theme", "dark");
+      function apply(t, shouldAnnounce) {
+        const isDark = t === "dark";
+        if (isDark) root.setAttribute("data-theme", "dark");
         else root.removeAttribute("data-theme");
         if (btn) {
-          const full = t === "dark" ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
-          const short = t === "dark" ? (isDe ? "Papier" : "Paper") : (isDe ? "Dunkel" : "Dark");
+          const full = isDark ? (isDe ? "Warmes Papier" : "Warm Paper") : (isDe ? "Anthrazit" : "Charcoal Dark");
+          const short = isDark ? (isDe ? "Papier" : "Paper") : (isDe ? "Dunkel" : "Dark");
           const dEl = btn.querySelector(".theme-label-desktop");
           const mEl = btn.querySelector(".theme-label-mobile");
           if (dEl && mEl) { dEl.textContent = full; mEl.textContent = short; }
           else btn.textContent = full;
+          window.NORMVM_A11Y?.setPressed(btn, isDark);
         }
         try { localStorage.setItem("normvm_theme", t); } catch (_) {}
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDark ? (isDe ? "Dunkles Design aktiviert." : "Dark theme enabled.") : (isDe ? "Helles Design aktiviert." : "Light theme enabled."),
+            100
+          );
+        }
       }
       let saved = "light";
       try { saved = localStorage.getItem("normvm_theme") || "light"; } catch (_) {}
-      apply(saved);
+      apply(saved, false);
       btn?.addEventListener("click", function () {
-        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        apply(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true);
       });
     })();
   </script>
