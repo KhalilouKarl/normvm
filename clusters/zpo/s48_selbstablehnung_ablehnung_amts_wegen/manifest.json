@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s48_selbstablehnung_ablehnung_amts_wegen",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s48_selbstablehnung_ablehnung_amts_wegen",
+  "statutory_citation": "ZPO § 48",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "verfahrensbeteiligte",
+      "path": "seats/verfahrensbeteiligte.json"
+    },
+    {
+      "party_id": "gericht",
+      "path": "seats/gericht.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 48 Court decides without a recusal motion",
+    "title_de": "ZPO § 48 Entscheidung des Gerichts ohne Ablehnungsgesuch",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s48-selbstablehnung-ablehnung-amts-wegen",
+    "inputs": [
+      {
+        "name": "no_request_filed",
+        "unit_kind": "BOOL",
+        "label_en": "No recusal motion (Ablehnungsgesuch) has been filed (trigger)",
+        "label_de": "Ein solches Gesuch ist nicht angebracht (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "judge_reports_relationship",
+        "unit_kind": "BOOL",
+        "label_en": "A judge reports a relationship that could justify his rejection",
+        "label_de": "Ein Richter macht von einem Verhältnis Anzeige, das seine Ablehnung rechtfertigen könnte",
+        "default": true
+      },
+      {
+        "name": "doubts_on_statutory_exclusion",
+        "unit_kind": "BOOL",
+        "label_en": "Doubts arise from another occasion whether a judge is excluded by law",
+        "label_de": "Aus anderer Veranlassung entstehen Zweifel, ob ein Richter kraft Gesetzes ausgeschlossen sei",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS48.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "no_request_filed",
+        "kind": "BOOL",
+        "label_de": "Ein solches Gesuch ist nicht angebracht (Auslöser)",
+        "label_en": "No recusal motion (Ablehnungsgesuch) has been filed (trigger)"
+      },
+      {
+        "id": "judge_reports_relationship",
+        "kind": "BOOL",
+        "label_de": "Ein Richter macht von einem Verhältnis Anzeige, das seine Ablehnung rechtfertigen könnte",
+        "label_en": "A judge reports a relationship that could justify his rejection"
+      },
+      {
+        "id": "doubts_on_statutory_exclusion",
+        "kind": "BOOL",
+        "label_de": "Aus anderer Veranlassung entstehen Zweifel, ob ein Richter kraft Gesetzes ausgeschlossen sei",
+        "label_en": "Doubts arise from another occasion whether a judge is excluded by law"
+      }
+    ],
+    "trigger": {
+      "var": "no_request_filed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "no_request_filed"
+        },
+        {
+          "any": [
+            {
+              "var": "judge_reports_relationship"
+            },
+            {
+              "var": "doubts_on_statutory_exclusion"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
