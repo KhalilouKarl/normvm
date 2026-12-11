@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s141_ruecknahme_scheidungsantrags",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s141_ruecknahme_scheidungsantrags",
+  "statutory_citation": "FamFG § 141",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "antragsgegner",
+      "path": "seats/antragsgegner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 141 Withdrawal of the divorce petition",
+    "title_de": "FamFG § 141 Rücknahme des Scheidungsantrags",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s141-ruecknahme-scheidungsantrags",
+    "inputs": [
+      {
+        "name": "scheidungsantrag_zurueckgenommen",
+        "unit_kind": "BOOL",
+        "label_en": "The divorce petition is withdrawn (trigger)",
+        "label_de": "Ein Scheidungsantrag wird zurückgenommen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "folgesache_kindeswohl_sorgerecht",
+        "unit_kind": "BOOL",
+        "label_en": "The Folgesache concerns transfer of parental custody on child-welfare grounds to a parent, guardian or Pfleger (exception, sentence 2)",
+        "label_de": "Die Folgesache betrifft die Übertragung der elterlichen Sorge wegen Gefährdung des Kindeswohls auf einen Elternteil, einen Vormund oder Pfleger (Ausnahme, Satz 2)",
+        "default": false
+      },
+      {
+        "name": "folgesache_fortfuehrung_erklaert",
+        "unit_kind": "BOOL",
+        "label_en": "A party has expressly declared before the withdrawal takes effect that it wants to continue the Folgesache (exception, sentence 2)",
+        "label_de": "Ein Beteiligter hat vor Wirksamwerden der Rücknahme ausdrücklich erklärt, die Folgesache fortführen zu wollen (Ausnahme, Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS141.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "scheidungsantrag_zurueckgenommen",
+        "kind": "BOOL",
+        "label_de": "Ein Scheidungsantrag wird zurückgenommen (Auslöser)",
+        "label_en": "The divorce petition is withdrawn (trigger)"
+      },
+      {
+        "id": "folgesache_kindeswohl_sorgerecht",
+        "kind": "BOOL",
+        "label_de": "Die Folgesache betrifft die Übertragung der elterlichen Sorge wegen Gefährdung des Kindeswohls auf einen Elternteil, einen Vormund oder Pfleger (Ausnahme, Satz 2)",
+        "label_en": "The Folgesache concerns transfer of parental custody on child-welfare grounds to a parent, guardian or Pfleger (exception, sentence 2)"
+      },
+      {
+        "id": "folgesache_fortfuehrung_erklaert",
+        "kind": "BOOL",
+        "label_de": "Ein Beteiligter hat vor Wirksamwerden der Rücknahme ausdrücklich erklärt, die Folgesache fortführen zu wollen (Ausnahme, Satz 2)",
+        "label_en": "A party has expressly declared before the withdrawal takes effect that it wants to continue the Folgesache (exception, sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "scheidungsantrag_zurueckgenommen"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "scheidungsantrag_zurueckgenommen"
+        },
+        {
+          "not": {
+            "var": "folgesache_kindeswohl_sorgerecht"
+          }
+        },
+        {
+          "not": {
+            "var": "folgesache_fortfuehrung_erklaert"
+          }
+        }
+      ]
+    }
+  }
+}
