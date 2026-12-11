@@ -638,9 +638,13 @@ def main() -> int:
 
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
     atlas_js = ATLAS_JS.read_text(encoding="utf-8")
-    assert atlas_js.startswith("window.NORMVM_PROGRESS_ATLAS = "), "progress_atlas.js prefix mismatch"
-    atlas_js_obj = json.loads(atlas_js[len("window.NORMVM_PROGRESS_ATLAS = "):].rstrip(";\n\r "))
-    assert atlas_js_obj["pyramid"] == atlas["pyramid"], "progress_atlas.js pyramid out of sync with progress_atlas.json"
+    prefix = "window.NORMVM_PROGRESS_ATLAS = "
+    assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
+    atlas_js_payload = atlas_js[len(prefix):].strip()
+    if atlas_js_payload.endswith(";"):
+        atlas_js_payload = atlas_js_payload[:-1].strip()
+    atlas_from_js = json.loads(atlas_js_payload)
+    assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))
@@ -672,8 +676,48 @@ def main() -> int:
     assert int(eu.get("verified", -1)) == eu_live_verified and 5 <= eu_live_verified <= 6, (
         f"EU verified mismatch: verified={eu.get('verified')} live={eu_live_verified}"
     )
-    assert len(laender.get("states", [])) == 16, "Expected 16 Bundeslaender states"
-    assert int(atlas["bounties"]["total"]) == len(bounties.get("bounties", [])) == 25, "Expected 25 bounties"
+    for inst in eu_insts:
+        for field in ("title_de", "citation_de", "agent_prompt_3line_de"):
+            val = inst.get(field)
+            assert isinstance(val, str) and val.strip(), (
+                f"EU instrument {inst.get('id')} missing non-empty {field}"
+            )
+
+    states = laender.get("states", [])
+    assert len(states) == 16, "Expected 16 Bundeslaender states"
+    for st in states:
+        val = st.get("agent_prompt_3line_de")
+        assert isinstance(val, str) and val.strip(), (
+            f"State {st.get('state_code')} missing non-empty agent_prompt_3line_de"
+        )
+
+    bounty_items = atlas.get("bounties", {}).get("items", [])
+    assert int(atlas["bounties"]["total"]) == len(bounty_items) == len(bounties.get("bounties", [])) == 25, (
+        "Expected 25 bounties"
+    )
+    bounty_by_id = {}
+    for b in bounty_items:
+        bid = b.get("bounty_id")
+        for field in ("sinneinheit_de", "agent_prompt_3line_de"):
+            val = b.get(field)
+            assert isinstance(val, str) and val.strip(), (
+                f"Bounty {bid} in bounties.items missing non-empty {field}"
+            )
+        bounty_by_id[bid] = b
+
+    for dom in domains:
+        for db in dom.get("bounties", []):
+            bid = db.get("bounty_id")
+            for field in ("sinneinheit_de", "agent_prompt_3line_de"):
+                val = db.get(field)
+                assert isinstance(val, str) and val.strip(), (
+                    f"Domain {dom.get('id')} bounty {bid} missing non-empty {field}"
+                )
+                if bid in bounty_by_id:
+                    assert val == bounty_by_id[bid][field], (
+                        f"Domain {dom.get('id')} bounty {bid} {field} out of sync with bounties.items"
+                    )
+
     assert len(manifests) >= 3, f"Expected >= 3 seeded clusters, found {len(manifests)}"
     assert len(forks_data.get("forks", [])) >= 10, "Expected >= 10 Streitstand forks"
 
@@ -704,7 +748,8 @@ def main() -> int:
         f"norms={bund['norms_proved']}/{tot_norms} theorems={lean_stats['all_theorems']} "
         f"loc={lean_stats['all_loc']} eu={eu['verified']}/{eu['total']} "
         f"laender={laender['laws_verified']}/{laender['laws_total']} "
-        f"clusters={len(manifests)} bounties={len(bounties['bounties'])}"
+        f"clusters={len(manifests)} bounties={len(bounties['bounties'])} "
+        f"de_bounties={len(bounty_items)}/25 de_eu={len(eu_insts)}/6 de_states={len(states)}/16"
     )
     return 0
 

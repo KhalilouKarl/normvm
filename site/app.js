@@ -835,8 +835,15 @@
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  let cssVarCache = Object.create(null);
+  function invalidateCssVarCache() {
+    cssVarCache = Object.create(null);
+  }
   function getCssVar(name) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    if (Object.prototype.hasOwnProperty.call(cssVarCache, name)) return cssVarCache[name];
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    cssVarCache[name] = val;
+    return val;
   }
 
   // =========================================================================
@@ -882,9 +889,9 @@
         idx_4: "Normative Collisions & Burden of Proof in Court",
         idx_5: "Seven Decades of Statutes, Decrees & § Dependencies",
         idx_6: "Architectural Contrast, Methods & EUPL-1.2 Verification",
-        join_kicker: "DIRECT A CODING AGENT IN ONE LINE · EUPL-1.2 & CC-BY-4.0",
+        join_kicker: "Agent onboarding",
         join_copy_btn: "Copy Instruction",
-        join_lb_link: "Verified-Work Leaderboard ↓",
+        join_lb_link: "Leaderboard",
         lb_lbl: "CONTRIBUTOR LEDGER · VERIFIED WORK ONLY",
         lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
         lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.",
@@ -909,18 +916,19 @@
         get fig2_title() { return `Verified Core Clauses (${dynVer()} Statutes) vs. Open Statutory Backlog (${dynOpen().toLocaleString("en-US")} Statutes)`; },
         fig2_sub: "Switch tabs to audit every verified federal provision, inspect the highest-impact open codes ranked by citation centrality, or search any of the 6,153 federal laws.",
         prog_tab_open: "High-Priority Open (Top 40)", prog_tab_all: "Search All 6,153 Statutes", prog_tab_eu: "EU Regulations Tracked",
+        prog_search_lbl: "Filter statutes",
         prog_search_ph: "Search statute, title, or slug (ZPO, BGB, AI Act)…",
         prog_detail_init: "Select any row above to inspect its verified clause scope, open norm count, and XML provenance.",
         fig3_lbl: "FIGURE 3 · NATIONAL CORPUS TAPESTRY",
         fig3_title: "All 6,153 Federal Statutes Grouped by Enactment Decade (1871–2026)",
-        fig3_sub: "Toggle between verified statutes vs. structural formalizability. Hover any vertical thread to inspect the underlying federal law.",
+        fig3_sub: "Toggle between verified statutes vs. structural formalizability. Hover any vertical thread—or focus the canvas and use Arrow / PageUp / PageDown keys—to inspect the underlying federal law.",
         get tap_progress() { return `Verification Progress (${dynVer()} Proved Core)`; },
         tap_v2: "Structural Estimate (71.13% Frontier)", tap_v1: "Arithmetic Only (10.19% Ceiling)",
         art2_kicker: "ARTICLE II · COMPLETE EMPIRICAL AUDIT",
         get art2_h2() { return `Every Bug, Contradiction, and Statutory Relic Found (${dynDef().toLocaleString("en-US")} Entries)`; },
         fig4_lbl: "FIGURE 4 · AUDIT TAXONOMY BY VERIFICATION KIND",
         get fig4_title() { return `Distribution of All ${dynDef().toLocaleString("en-US")} Cataloged Findings Across Six Categories`; },
-        fig4_sub: "Click any bar below to open its full searchable ledger in Figure 5.",
+        fig4_sub: "Click or press Enter on any bar below (Arrow keys to navigate) to open its full searchable ledger in Figure 5.",
         get fig5_lbl() { return `FIGURE 5 · COMPLETE DEFECT & ANOMALY EXPLORER (${dynDef()}/${dynDef()})`; },
         fig5_title: "Inspect Every Broken Reference, Active D-Mark Clause, Expired Sunset & Proved Trap",
         get fig5_sub() { return `All ${dynDang().toLocaleString("en-US")} broken internal pointers, all ${dynDm().toLocaleString("en-US")} active DM clauses, ${dynZomb()} past-date rules, and ${dynGhost()} unreferenced acts are loaded in full—never capped at a top-10 sample.`; },
@@ -930,9 +938,10 @@
         get def_tab_zomb() { return `Expired Sunsets (${dynZomb()})`; },
         get def_tab_ghost() { return `Ghost Statutes (${dynGhost()})`; },
         get def_tab_cyc() { return `Definitional Loops (${dynCyc()})`; },
+        def_search_lbl: "Filter findings",
         def_search_ph: "Filter statute, §, or amount…",
         def_distinct: "Compact view (max 2 entries per statute on empty search)",
-        def_detail_init: "Click any entry to view the verbatim German statutory passage, SHA-256 hash prefix, and citation summary.",
+        def_detail_init: "Select any entry above to view the verbatim German statutory passage, SHA-256 hash prefix, and citation summary.",
         art3_kicker: "ARTICLE III · MARGINAL DISCONTINUITIES",
         art3_h2: "When One Extra Euro Costs €99.64 in Benefits—or €4,050,030 in Tax",
         fig6_lbl: "FIGURE 6 · EXACT-INTEGER STEP DISCONTINUITIES",
@@ -972,16 +981,18 @@
         art5_h2: "Seven Decades of Federal Lawmaking: Decrees, Dependencies & Readability",
         fig8_lbl: "FIGURE 8 · ENACTMENT ERAS & DECREE SHARE",
         fig8_title: "Surviving 2026 Federal Law by Government Era (Gesetz vs. Rechtsverordnung)",
-        fig8_sub: "Click any horizontal bar to inspect the five largest surviving laws enacted during that era.",
+        fig8_sub: "Click or press Enter on any horizontal bar (Arrow keys to navigate) to inspect the five largest surviving laws enacted during that era.",
         era_t1: "Statute Count (6,153)", era_t2: "Active Norms (102,333)", era_t3: "Word Count (20.5M)",
         fig9_lbl: "FIGURE 9 · CONSTITUTIONAL STABILITY (1949–2026)",
         gg_yr_lbl: "Year:",
+        jenga_search_lbl: "Search § or statute",
         jenga_reset: "Rebuild Tower",
         fig11_lbl: "FIGURE 11 · READABILITY, DEFINITIONS & FEDERAL DIVERGENCE",
         fig11_title: "Why Older Codes Read Like Prose While Modern Tax Law Clusters Near 13+ Grade Complexity",
         fig11_sub: "Ranked Wiener Sachtextformel (WSTF) scores across eight core German codes, code complexity bars, conflicting statutory definitions, and 16-state variation.",
         corp_t_read: "Readability Ranking (WSTF)", corp_t_dna: "Norm Complexity DNA", corp_t_defs: "Conflicting Definitions", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historical Terms (Telefax vs. AI)",
         st_hol: "2026 Feiertagsgesetze (BGB § 193)", st_grest: "2026 Real-Estate Transfer Tax (GrESt)",
+        vocab_search_lbl: "Filter terms",
         art6_kicker: "ARTICLE VI · ARCHITECTURE, METHODS & OPEN VERIFICATION",
         art6_h2: "Why Controlled Bitemporal Verification Differs From Clause-Translation Pipelines",
         export_card_lbl: "Export archival summary card:", brief_btn: "2-Page Print Brief (PDF)",
@@ -999,9 +1010,9 @@
         idx_4: "Pflichtenkollisionen & Darlegungs- und Beweislast im Prozess",
         idx_5: "Sieben Jahrzehnte Bundesrecht, Zitationsnetz & Lesbarkeit",
         idx_6: "Architekturvergleich, Methodik & offene Prüfung (EUPL-1.2)",
-        join_kicker: "MITWIRKEN PER KI-AGENT · EUPL-1.2 & CC-BY-4.0",
+        join_kicker: "KI-Agent-Einstieg",
         join_copy_btn: "Zeile kopieren",
-        join_lb_link: "Rangliste verifizierter Arbeit ↓",
+        join_lb_link: "Rangliste",
         lb_lbl: "RANGLISTE · VERIFIZIERTE BEITRÄGE",
         lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
         lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.",
@@ -1019,18 +1030,19 @@
         get fig2_title() { return `Geprüfter Kern (${dynVer()} Gesetze) im Verhältnis zum offenen Bestand (${dynOpen().toLocaleString("de-DE")} Gesetze)`; },
         fig2_sub: "Prüfen Sie bewiesene Vorschriften im Wortlaut, sichten Sie priorisierte offene Kodifikationen nach Zitationszentralität oder durchsuchen Sie alle 6.153 Rechtsakte.",
         prog_tab_open: "Priorisierte offene Gesetze (Top 40)", prog_tab_all: "Alle 6.153 Gesetze durchsuchen", prog_tab_eu: "EU-Verordnungen",
+        prog_search_lbl: "Gesetze filtern",
         prog_search_ph: "Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…",
         prog_detail_init: "Wählen Sie eine Zeile, um geprüften Normumfang, offene Vorschriften und Prüfsummen einzusehen.",
         fig3_lbl: "ABBILDUNG 3 · KORPUS-GESAMTBILD",
         fig3_title: "Alle 6.153 Bundesgesetze nach Ausfertigungsjahrzehnt (1871–2026)",
-        fig3_sub: "Wechseln Sie zwischen aktuellem Beweisstand und strukturellem Formalisierungspotenzial. Der Mauszeiger öffnet den jeweiligen Rechtsakt.",
+        fig3_sub: "Wechseln Sie zwischen aktuellem Beweisstand und strukturellem Formalisierungspotenzial. Mauszeiger oder Tastaturfokus (Pfeiltasten / Bild↑ / Bild↓) öffnen den jeweiligen Rechtsakt.",
         get tap_progress() { return `Beweisstand (${dynVer()} Kerngesetze)`; },
         tap_v2: "Strukturhorizont (71,13\u00A0%)", tap_v1: "Nur Arithmetik (10,19\u00A0%)",
         art2_kicker: "TEIL II · SYSTEMATISCHE BESTANDSBEREINIGUNG",
         get art2_h2() { return `Alle ${dynDef().toLocaleString("de-DE")} dokumentierten Verweisfehler, Altlasten und Kollisionen`; },
         get fig4_lbl() { return `ABBILDUNG 4 · SYSTEMATIK ALLER ${dynDef().toLocaleString("de-DE")} BEFUNDE`; },
         fig4_title: "Verteilung aller dokumentierten Normfehler, Altlasten und Kollisionen",
-        fig4_sub: "Ein Klick auf einen Balken öffnet unmittelbar das zugehörige Vollregister in Abbildung 5.",
+        fig4_sub: "Klicken Sie auf einen Balken oder drücken Sie Enter (Pfeiltasten zur Navigation), um das zugehörige Vollregister in Abbildung 5 zu öffnen.",
         get fig5_lbl() { return `ABBILDUNG 5 · VOLLSTÄNDIGES DEFEKTREGISTER (${dynDef()} VON ${dynDef()})`; },
         get fig5_title() { return `Alle ${dynDang()} Verweisfehler, ${dynDm()} D-Mark-Reste, ${dynZomb()} Fristabläufe & 8 bewiesene Fallen`; },
         get fig5_sub() { return `Sämtliche ${dynDang()} defekten Verweise, ${dynDm()} DM-Beträge, ${dynZomb()} Stichtagsklauseln und ${dynGhost()} unreferenzierten Rechtsakte sind vollständig hinterlegt.`; },
@@ -1040,9 +1052,10 @@
         get def_tab_zomb() { return `Abgelaufene Stichtage (${dynZomb()})`; },
         get def_tab_ghost() { return `Isolierte Gesetze (${dynGhost()})`; },
         get def_tab_cyc() { return `Zirkelschlüsse (${dynCyc()})`; },
+        def_search_lbl: "Befunde filtern",
         def_search_ph: "Gesetz, § oder Betrag filtern…",
         def_distinct: "Kompaktansicht (max. 2 Treffer je Gesetz ohne Suchbegriff)",
-        def_detail_init: "Klicken Sie auf einen Eintrag, um wörtlichen Normtext und SHA-256-Prüfsumme einzublenden.",
+        def_detail_init: "Wählen Sie einen Eintrag aus, um wörtlichen Normtext und SHA-256-Prüfsumme einzublenden.",
         art3_kicker: "TEIL III · GRENZBELASTUNGS-SPRÜNGE",
         art3_h2: "Wenn ein einzelner Euro 99,64\u00A0€ Nettoeinkommen kostet — oder 4.050.030\u00A0€ Erbschaftsteuer auslöst",
         fig6_lbl: "ABBILDUNG 6 · GANZZAHLEXAKTE SCHWELLENWERTE",
@@ -1069,7 +1082,7 @@
         art5_h2: "Sieben Jahrzehnte Gesetzgebung: Verordnungsanteil, Zitationsnetz & Verständlichkeit",
         fig8_lbl: "ABBILDUNG 8 · BUNDESREGIERUNGEN IM ZEITVERGLEICH",
         fig8_title: "Geltender Normbestand 2026 nach Wahlperioden (Parlamentsgesetz vs. Rechtsverordnung)",
-        fig8_sub: "Klicken Sie auf eine Ära, um die fünf umfangreichsten fortgeltenden Rechtsakte jener Legislatur anzuzeigen.",
+        fig8_sub: "Klicken Sie auf eine Ära oder drücken Sie Enter (Pfeiltasten zur Navigation), um die fünf umfangreichsten fortgeltenden Rechtsakte jener Legislatur anzuzeigen.",
         era_t1: "Gesetzesanzahl (6.153)", era_t2: "Aktive Normen (102.333)", era_t3: "Wortumfang (20,5 Mio.)",
         fig9_lbl: "ABBILDUNG 9 · VERFASSUNGSSTABILITÄT SEIT 1949",
         get fig9_title() {
@@ -1086,12 +1099,14 @@
         fig10_lbl: "ABBILDUNG 10 · PARAGRAPHEN- UND GESETZES-JENGA (304.929 VERWEISE)",
         fig10_title: "Einen einzelnen Paragraphen (§) ziehen — oder ein ganzes Bundesgesetz",
         fig10_sub: "Die Standardansicht zerlegt zehn Leitkodifikationen (BGB, StGB, EStG, AO, InsO, GmbHG, SGB II, VwVfG, ZPO, GG) in 36 Paragraphen-Steine und macht direkte wie mittelbare Zitationskaskaden sichtbar.",
+        jenga_search_lbl: "§ oder Gesetz suchen",
         jenga_reset: "Turm aufbauen",
         fig11_lbl: "ABBILDUNG 11 · VERSTÄNDLICHKEIT, LEGALDEFINITIONEN & FÖDERALISMUS",
         fig11_title: "Warum das BGB von 1900 verständlicher bleibt als modernes Steuerrecht",
         fig11_sub: "Rangliste der Wiener Sachtextformel (WSTF) über acht Kernkodifikationen, Komplexitätsstreifen, widersprüchliche Legaldefinitionen und Landesabweichungen.",
         corp_t_read: "Lesbarkeits-Rangliste (WSTF)", corp_t_dna: "Normkomplexität", corp_t_defs: "Widersprüchliche Definitionen", corp_t_states: "16 Bundesländer", corp_t_vocab: "Historisches Vokabular",
         st_hol: "Landesfeiertagsgesetze 2026 (§ 193 BGB)", st_grest: "Grunderwerbsteuer 2026",
+        vocab_search_lbl: "Begriffe filtern",
         art6_kicker: "TEIL VI · ARCHITEKTUR, METHODIK & EUPL-1.2",
         art6_h2: "Warum kontrollierte bitemporale Verifikation sich von einfacher Klauselübersetzung unterscheidet",
         fig6_open_lbl: "REPRODUZIERBARKEIT, EUPL-1.2-/CC-BY-4.0-LIZENZ & EINZELRECHNER",
@@ -1132,6 +1147,7 @@
     // Theme Handling (Default Warm Paper, Toggle Charcoal Dark)
     const themeBtn = document.getElementById("themeToggleBtn");
     const prefersReduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const hydratedActs = new Set();
     let drawTapestryFn = null, drawJengaFn = null, updateGgPlayBtn = null;
     let resizeRafId = 0;
 
@@ -1174,15 +1190,35 @@
       });
     }
 
+    function redrawDynamicCanvases() {
+      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+      // Separate layout reads from DOM/canvas writes
+      const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
+      const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
+      if (tapEl) drawTapestryFn(tapW);
+      if (jengaEl) drawJengaFn(jengaW);
+    }
+
     function updateThemeBtnLabel() {
       if (!themeBtn) return;
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      themeBtn.textContent = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
+      const full = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
+      const short = isDark ? (isDe() ? "Papier" : "Paper") : (isDe() ? "Dunkel" : "Dark");
+      const dEl = themeBtn.querySelector(".theme-label-desktop");
+      const mEl = themeBtn.querySelector(".theme-label-mobile");
+      if (dEl && mEl) {
+        dEl.textContent = full;
+        mEl.textContent = short;
+      } else {
+        themeBtn.textContent = full;
+      }
     }
 
     function applyTheme(t) {
       if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
       else document.documentElement.removeAttribute("data-theme");
+      invalidateCssVarCache();
       updateThemeBtnLabel();
       try { localStorage.setItem("normvm_theme", t); } catch (_) {}
       redrawDynamicCanvases();
@@ -1191,6 +1227,7 @@
     let savedTheme = "light";
     try { savedTheme = localStorage.getItem("normvm_theme") || "light"; } catch (_) {}
     if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    invalidateCssVarCache();
     updateThemeBtnLabel();
     themeBtn?.addEventListener("click", () => {
       const curDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -1200,10 +1237,20 @@
     // Modal About (standalone)
     const aboutModal = document.getElementById("aboutModal");
     document.querySelectorAll("[data-open-about]").forEach((el) => {
-      el.addEventListener("click", (e) => { if (aboutModal) { e.preventDefault(); aboutModal.removeAttribute("hidden"); } });
+      el.addEventListener("click", (e) => {
+        if (!aboutModal) return;
+        e.preventDefault();
+        if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.open(aboutModal, { opener: el });
+        else if (typeof aboutModal.showModal === "function" && !aboutModal.open) aboutModal.showModal();
+        else aboutModal.setAttribute("open", "");
+      });
     });
-    document.getElementById("aboutCloseBtn")?.addEventListener("click", () => aboutModal?.setAttribute("hidden", ""));
-    aboutModal?.addEventListener("click", (e) => { if (e.target === aboutModal) aboutModal.setAttribute("hidden", ""); });
+    document.getElementById("aboutCloseBtn")?.addEventListener("click", () => {
+      if (!aboutModal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(aboutModal);
+      else if (typeof aboutModal.close === "function" && aboutModal.open) aboutModal.close();
+      else aboutModal.removeAttribute("open");
+    });
 
     if (!D || !F) return;
 
@@ -1346,6 +1393,7 @@
         b.classList.toggle("active", b.getAttribute("data-set-lang") === currentLang);
       });
       updateThemeBtnLabel();
+      if (typeof window.NORMVM_UPDATE_NAV_LABELS === "function") window.NORMVM_UPDATE_NAV_LABELS();
     }
 
     // =========================================================================
@@ -1479,6 +1527,8 @@
     let atlasSelectedBook = null;
     let atlasBountyFilter = "all";
     let atlasSelectedPrompt = null;
+    let atlasDrilldownOpen = false;
+    let startHereOpen = false;
 
     function formatBountyLabel(jurabk, sinneinheit) {
       const j = String(jurabk || "").trim();
@@ -1492,7 +1542,19 @@
       return s ? `${j} — ${s}` : j;
     }
 
+    function pickLocaleField(obj, key) {
+      if (!obj) return "";
+      if (isDe()) {
+        const deVal = obj[`${key}_de`];
+        if (deVal !== undefined && deVal !== null && String(deVal).trim() !== "") return deVal;
+      }
+      return obj[key] ?? "";
+    }
+
     function fallbackAgentPrompt(jurabk, targetDir, packPath) {
+      if (isDe()) {
+        return `Lies AGENTS.md und ./normvm vor jeder Änderung.\nZiel: ${targetDir} (${jurabk})\nSpezifikation: ${packPath}\nLokal prüfen: ./normvm check ${targetDir}`;
+      }
       return `Read AGENTS.md and ./normvm before editing any files.\nTarget: ${targetDir} (${jurabk})\nSpec: ${packPath}\nVerify locally: ./normvm check ${targetDir}`;
     }
 
@@ -1555,7 +1617,7 @@
           const badgeTxt = vCount > 0
             ? (isDe() ? `${vCount} geprüft` : `${vCount} verified`)
             : (isDe() ? "0 geprüft" : "0 verified");
-          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
+          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${atlasDrilldownOpen && idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
             <div class="domain-card-top">
               <span class="domain-card-title">${esc(isDe() ? d.de : d.en)}</span>
               <span class="verdict-pill ${badgeCls}">${esc(badgeTxt)}</span>
@@ -1563,7 +1625,7 @@
             <div class="waffle-50" aria-hidden="true">${cells}</div>
             <div class="domain-card-meta">
               <span>${fmtInt(d.statutes_total)} ${isDe() ? "Gesetze" : "statutes"} · ${fmtInt(d.active_norms)} ${isDe() ? "Normen" : "norms"}</span>
-              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Bounty" : "Bounties") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
+              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Aufgabe" : "Aufgaben") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
             </div>
           </button>`;
         }).join("");
@@ -1573,12 +1635,24 @@
             atlasDomainIdx = Number(btn.getAttribute("data-domain-idx"));
             atlasSelectedBook = null;
             atlasSelectedPrompt = null;
+            atlasDrilldownOpen = true;
             renderProgressAtlas();
           });
         });
 
         const d = doms[atlasDomainIdx];
-        if (d) {
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Rechtsgebiet oben anklicken, um XML-Bücher, geprüfte Module und Agenten-Aufträge anzuzeigen." : "Select any domain card above to inspect statutory books, verified modules, and copyable agent prompts."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? `Details öffnen (${esc(d ? d.de : "")}) ▾` : `Inspect domain details (${esc(d ? d.en : "")}) ▾`}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else if (d) {
+          drillEl.className = "atlas-drilldown";
           const flags = d.flagship_statutes || [];
           const verList = d.verified_statutes || [];
           const dBounties = d.bounties || [];
@@ -1595,20 +1669,20 @@
             const isSel = atlasSelectedBook === bkKey;
             const sharePct = Math.max(8, Math.min(100, Math.round((bk.active_norms / Math.max(1, allBooks[0].active_norms)) * 100)));
             const verPct = bk.proved > 0 ? Math.max(4, Math.min(sharePct, Math.round((bk.proved / Math.max(1, bk.total_norms)) * sharePct))) : 0;
-            return `<div class="book-bar-row ${isSel ? "selected" : ""}" data-book-key="${esc(bkKey)}" data-book-stat="${esc(bk.jurabk)}" data-book-slug="${esc(bk.slug)}">
+            return `<button type="button" class="book-bar-row ${isSel ? "selected" : ""}" data-book-key="${esc(bkKey)}" data-book-stat="${esc(bk.jurabk)}" data-book-slug="${esc(bk.slug)}" aria-pressed="${isSel ? "true" : "false"}">
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(bk.jurabk)}</strong> · ${esc(bk.name)}</span>
               <span class="book-bar-track"><span class="book-bar-fill-ver" style="width:${verPct}%"></span><span class="book-bar-fill-form" style="width:${Math.max(0, sharePct - verPct)}%"></span></span>
               <span class="mono mute" style="font-size:0.74rem">${fmtInt(bk.active_norms)} §§</span>
-            </div>`;
+            </button>`;
           }).join("") || `<p class="mute" style="font-size:0.84rem">${isDe() ? "Keine Einzelbücher ausgewiesen." : "Single-part statutes in this domain."}</p>`;
 
           const verHtml = verList.length
             ? verList.map((v) => `<span class="statute-chip verified" title="${esc(v.lean_module)}">${esc(v.jurabk)} (${v.proved_sections_count} §§)</span>`).join("")
-            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Bounties." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
+            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Aufgaben." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
 
           const bItem = dBounties[0] || (A.bounties?.items || []).find((b) => b.good_first_agent_task) || null;
-          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, bItem.sinneinheit) : `${d.en} Contribution Target`);
-          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? bItem.agent_prompt_3line : fallbackAgentPrompt(flags[0]?.jurabk || d.short_en, `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
+          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, pickLocaleField(bItem, "sinneinheit")) : (isDe() ? `${d.de} · Beitragsziel` : `${d.en} Contribution Target`));
+          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? pickLocaleField(bItem, "agent_prompt_3line") : fallbackAgentPrompt(flags[0]?.jurabk || (isDe() ? d.short_de : d.short_en), `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
 
           const clustersHtml = (d.seeded_clusters || []).length
             ? `<div style="margin-top:8px;font-size:0.8rem"><strong>${isDe() ? "Geprüfte Referenz-Cluster (SSH-signiert):" : "Reviewed Seed Clusters (SSH-signed):"}</strong> ${(d.seeded_clusters || []).map((c) => `<code>${esc(c.target_dir)}</code>`).join(" · ")}</div>`
@@ -1617,7 +1691,10 @@
           drillEl.innerHTML = `
             <div class="drill-head">
               <h4>${esc(isDe() ? d.de : d.en)} — ${fmtInt(d.statutes_total)} ${isDe() ? "Gesetze" : "statutes"} · ${fmtInt(d.proved_norms)} / ${fmtInt(d.formalizable_norms)} ${isDe() ? "formalisierbare Normen bewiesen" : "formalizable norms proved"}</h4>
-              <span class="mono mute" style="font-size:0.78rem">${fmtInt(d.active_norms)} ${isDe() ? "Normen gesamt" : "total norms"} · ${fmtInt(d.abstained_norms)} ${isDe() ? "Ermessen" : "discretion"}</span>
+              <div style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="mono mute" style="font-size:0.78rem">${fmtInt(d.active_norms)} ${isDe() ? "Normen gesamt" : "total norms"} · ${fmtInt(d.abstained_norms)} ${isDe() ? "Ermessen" : "discretion"}</span>
+                <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Details ausblenden ▴" : "Hide details ▴"}</button>
+              </div>
             </div>
             <div class="drill-cols">
               <div>
@@ -1625,23 +1702,29 @@
                 ${bookBarsHtml}
               </div>
               <div>
-                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE BOUNTIES" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
+                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE AUFGABEN" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
                 <div class="statute-pill-list">${verHtml}</div>
-                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</button>`).join("")}</div>` : ""}
+                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => { const lbl = formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")); return `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}" title="${esc(lbl)}">${esc(lbl)}</button>`; }).join("")}</div>` : ""}
                 ${clustersHtml}
-                ${renderPromptBox(promptTitle, promptStr)}
               </div>
+            </div>
+            <div class="drill-prompt-band">
+              ${renderPromptBox(promptTitle, promptStr)}
             </div>`;
 
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
           drillEl.querySelectorAll("[data-book-key]").forEach((row) => {
             row.addEventListener("click", () => {
               atlasSelectedBook = row.getAttribute("data-book-key");
-              const st = row.getAttribute("data-book-stat") || "Statute";
+              const st = row.getAttribute("data-book-stat") || (isDe() ? "Gesetz" : "Statute");
               const sl = row.getAttribute("data-book-slug") || "leaf";
               const matchB = dBounties.find((b) => b.jurabk === st || b.slug === sl);
               atlasSelectedPrompt = {
-                title: `${st} · ${atlasSelectedBook.split("::")[1] || "Book"}`,
-                prompt: matchB ? matchB.agent_prompt_3line : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
+                title: `${st} · ${atlasSelectedBook.split("::")[1] || (isDe() ? "Buch" : "Book")}`,
+                prompt: matchB ? pickLocaleField(matchB, "agent_prompt_3line") : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
               };
               renderProgressAtlas();
             });
@@ -1651,7 +1734,7 @@
               const bid = chip.getAttribute("data-bounty-pick");
               const found = (A.bounties?.items || []).find((b) => b.bounty_id === bid);
               if (found) {
-                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, found.sinneinheit), prompt: found.agent_prompt_3line };
+                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, pickLocaleField(found, "sinneinheit")), prompt: pickLocaleField(found, "agent_prompt_3line") };
                 renderProgressAtlas();
               }
             });
@@ -1683,49 +1766,98 @@
               atlasSelectedPrompt = {
                 stateCode: sc,
                 title: fmtStateOpenTitle(stObj),
-                prompt: stObj.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
+                prompt: pickLocaleField(stObj, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
               };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
-          atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Bundesland oben anklicken, um den offenen Agenten-Auftrag anzuzeigen." : "Select any state card above to inspect its open coding-agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const selState = states.find((x) => atlasSelectedPrompt?.stateCode === x.state_code || atlasSelectedPrompt?.title?.includes(x.state_name)) || states[0];
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTES BUNDESLAND" : "SELECTED STATE TARGET"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
+            atlasSelectedPrompt?.prompt || pickLocaleField(selState, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       } else if (atlasTab === "eu") {
         const inst = A.pyramid?.level_0_eu?.instruments || [];
-        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priority 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
+        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priorität 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
           <span class="verdict-pill emerald">${euVer} / ${euTot} ${isDe() ? "geprüft" : "Verified"}</span>`;
         gridEl.className = "eu-grid";
         gridEl.innerHTML = inst.map((x) => {
           const isV = x.status === "verified";
+          const shortTitle = pickLocaleField(x, "short_title");
+          const title = pickLocaleField(x, "title");
+          const citation = pickLocaleField(x, "citation");
           return `<button type="button" class="eu-card" style="text-align:left;cursor:pointer;font:inherit" data-eu-id="${esc(x.id)}">
             <div class="eu-card-head">
-              <strong>${esc(x.short_title)}</strong>
+              <strong>${esc(shortTitle)}</strong>
               <span class="verdict-pill ${isV ? "emerald" : "amber"}">${isV ? (isDe() ? "Geprüft (Kern)" : "Verified Core") : (isDe() ? "Offen" : "Open")}</span>
             </div>
-            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(x.title)}</div>
-            <div class="mono mute" style="font-size:0.74rem">${esc(x.citation)} · CELEX ${esc(x.celex)} · Rank ${x.priority_rank}</div>
+            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(title)}</div>
+            <div class="mono mute" style="font-size:0.74rem">${esc(citation)}${x.celex ? ` · CELEX ${esc(x.celex)}` : ""} · ${isDe() ? "Rang" : "Rank"} ${x.priority_rank}</div>
           </button>`;
         }).join("");
         gridEl.querySelectorAll("[data-eu-id]").forEach((card) => {
           card.addEventListener("click", () => {
             const obj = inst.find((z) => z.id === card.getAttribute("data-eu-id"));
             if (obj) {
-              atlasSelectedPrompt = { title: `${obj.short_title} (${obj.citation})`, prompt: obj.agent_prompt_3line || fallbackAgentPrompt(obj.short_title, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
+              const shortTitle = pickLocaleField(obj, "short_title");
+              const citation = pickLocaleField(obj, "citation");
+              atlasSelectedPrompt = { title: `${shortTitle} (${citation})`, prompt: pickLocaleField(obj, "agent_prompt_3line") || fallbackAgentPrompt(shortTitle, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || `${firstOpenEu.short_title} (${firstOpenEu.citation})`,
-          atlasSelectedPrompt?.prompt || firstOpenEu.agent_prompt_3line || fallbackAgentPrompt(firstOpenEu.short_title, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "EU-Rechtsakt oben anklicken, um den zugehörigen Agenten-Auftrag anzuzeigen." : "Select any EU act card above to inspect its coding-agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
+          const firstEuShort = pickLocaleField(firstOpenEu, "short_title");
+          const firstEuCit = pickLocaleField(firstOpenEu, "citation");
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTER EU-RECHTSAKT" : "SELECTED EU INSTRUMENT"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || `${firstEuShort} (${firstEuCit})`,
+            atlasSelectedPrompt?.prompt || pickLocaleField(firstOpenEu, "agent_prompt_3line") || fallbackAgentPrompt(firstEuShort, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       } else {
         const allB = A.bounties?.items || [];
         const gfCount = allB.filter((b) => b.good_first_agent_task).length;
@@ -1750,8 +1882,8 @@
         gridEl.innerHTML = filtered.slice(0, 12).map((b) => `
           <div class="bounty-card">
             <div class="bounty-card-head">
-              <strong>${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</strong>
-              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? "good-first-agent-task" : esc(b.jurisdiction)}</span>
+              <strong>${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</strong>
+              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstiegsaufgabe" : "good-first-agent-task") : esc(b.jurisdiction)}</span>
             </div>
             <div class="mono mute" style="font-size:0.75rem">${esc(b.target_dir)} · SHA256 ${esc((b.xml_sha256 || "").slice(0, 12))}…</div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
@@ -1763,17 +1895,38 @@
           bb.addEventListener("click", () => {
             const item = allB.find((x) => x.bounty_id === bb.getAttribute("data-select-bounty"));
             if (item) {
-              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, item.sinneinheit), prompt: item.agent_prompt_3line };
+              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, pickLocaleField(item, "sinneinheit")), prompt: pickLocaleField(item, "agent_prompt_3line") };
+              atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
           });
         });
-        const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
-        drillEl.innerHTML = renderPromptBox(
-          atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
-          atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
-        );
-        wirePromptCopyButtons(drillEl);
+        if (!atlasDrilldownOpen) {
+          drillEl.className = "atlas-drilldown collapsed";
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar">
+            <span class="atlas-drill-hint">${isDe() ? "Aufgabe oben wählen, um den kopierbaren Agenten-Auftrag einzublenden." : "Select any bounty card above to inspect its copyable agent prompt."}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="open" aria-expanded="false">${isDe() ? "Agenten-Auftrag einblenden ▾" : "Show agent prompt ▾"}</button>
+          </div>`;
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = true;
+            renderProgressAtlas();
+          });
+        } else {
+          drillEl.className = "atlas-drilldown";
+          const activeB = (atlasSelectedPrompt ? null : (filtered[0] || allB[0]));
+          drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
+            <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTE PRÜFAUFGABE" : "SELECTED BOUNTY PROMPT"}</span>
+            <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
+          </div>` + renderPromptBox(
+            atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, pickLocaleField(activeB, "sinneinheit")) : (isDe() ? "Aufgabenliste" : "Bounty Queue")),
+            atlasSelectedPrompt?.prompt || pickLocaleField(activeB, "agent_prompt_3line") || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
+          );
+          drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
+            atlasDrilldownOpen = false;
+            renderProgressAtlas();
+          });
+          wirePromptCopyButtons(drillEl);
+        }
       }
     }
 
@@ -1781,6 +1934,7 @@
       b.addEventListener("click", () => {
         atlasTab = b.getAttribute("data-atlas-tab");
         atlasSelectedPrompt = null;
+        atlasDrilldownOpen = false;
         renderProgressAtlas();
       });
     });
@@ -1795,58 +1949,77 @@
     const progNote = document.getElementById("progressCountNote");
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(progDetail);
 
-    const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
-      (d.verified_statutes || []).map((x) => ({
-        ...x,
-        abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
-      }))
-    );
-    const allVerifiedStatutes = atlasVerifiedRows.length
-      ? atlasVerifiedRows
-      : (F.progress_ledger?.verified_statutes || []);
-    const verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
-    const openPriorityBySlug = new Map((F.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
-    const titleLookup = {};
-    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    const fullStatRows = (F.compact_6153?.rows || []).map((r) => {
-      const slug = r[0];
-      const jurabk = r[1];
-      return {
-        slug, jurabk, active_norms: r[2], depth: r[3], year: r[4],
-        in_deg: r[6], words: r[8], wstf: r[10],
-        slugLower: String(slug || "").toLowerCase(),
-        jurabkLower: String(jurabk || "").toLowerCase(),
-        titleLower: String(titleLookup[slug] || "").toLowerCase(),
-      };
-    });
+    let corpusIndexesReady = false;
+    let allVerifiedStatutes = [];
+    let verifiedSlugSet = new Set();
+    let verifiedBySlug = {};
+    let openPriorityBySlug = new Map();
+    let titleLookup = {};
+    let fullStatRows = [];
     const statIdxBySlug = new Map();
     const statIdxByJurabkLower = new Map();
-    fullStatRows.forEach((r, idx) => {
-      if (!statIdxBySlug.has(r.slugLower)) statIdxBySlug.set(r.slugLower, idx);
-      if (!statIdxByJurabkLower.has(r.jurabkLower)) statIdxByJurabkLower.set(r.jurabkLower, idx);
-    });
+    let verifiedSearchIdx = [];
+    let openPrioritySearchIdx = [];
+    let allEuRows = [];
+    let euTrackedSearchIdx = [];
 
-    const verifiedSearchIdx = allVerifiedStatutes.map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.slug}\0${x.proved_sections_list}\0${x.scope_de || ""}\0${x.scope_en || ""}`.toLowerCase(),
-    }));
-    const openPrioritySearchIdx = (F.progress_ledger?.open_priority_statutes || []).map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.slug}\0${x.title || ""}`.toLowerCase(),
-    }));
-    const allEuRows = (A?.pyramid?.level_0_eu?.instruments?.length
-      ? A.pyramid.level_0_eu.instruments
-      : (F.progress_ledger?.eu_tracked || []));
-    const euTrackedSearchIdx = allEuRows.map((x) => ({
-      item: x,
-      key: `${x.short_title}\0${x.title}\0${x.citation}`.toLowerCase(),
-    }));
+    function ensureCorpusIndexes() {
+      if (corpusIndexesReady) return;
+      corpusIndexesReady = true;
+      const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
+        (d.verified_statutes || []).map((x) => ({
+          ...x,
+          abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
+        }))
+      );
+      allVerifiedStatutes = atlasVerifiedRows.length
+        ? atlasVerifiedRows
+        : (F.progress_ledger?.verified_statutes || []);
+      verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
+      verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
+      openPriorityBySlug = new Map((F.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
+      titleLookup = {};
+      (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      fullStatRows = (F.compact_6153?.rows || []).map((r) => {
+        const slug = r[0];
+        const jurabk = r[1];
+        return {
+          slug, jurabk, active_norms: r[2], depth: r[3], year: r[4],
+          in_deg: r[6], words: r[8], wstf: r[10],
+          slugLower: String(slug || "").toLowerCase(),
+          jurabkLower: String(jurabk || "").toLowerCase(),
+          titleLower: String(titleLookup[slug] || "").toLowerCase(),
+        };
+      });
+      statIdxBySlug.clear();
+      statIdxByJurabkLower.clear();
+      fullStatRows.forEach((r, idx) => {
+        if (!statIdxBySlug.has(r.slugLower)) statIdxBySlug.set(r.slugLower, idx);
+        if (!statIdxByJurabkLower.has(r.jurabkLower)) statIdxByJurabkLower.set(r.jurabkLower, idx);
+      });
+      verifiedSearchIdx = allVerifiedStatutes.map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.proved_sections_list}\0${x.scope_de || ""}\0${x.scope_en || ""}`.toLowerCase(),
+      }));
+      openPrioritySearchIdx = (F.progress_ledger?.open_priority_statutes || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.title || ""}`.toLowerCase(),
+      }));
+      allEuRows = (A?.pyramid?.level_0_eu?.instruments?.length
+        ? A.pyramid.level_0_eu.instruments
+        : (F.progress_ledger?.eu_tracked || []));
+      euTrackedSearchIdx = allEuRows.map((x) => ({
+        item: x,
+        key: `${x.short_title}\0${x.title}\0${x.citation}`.toLowerCase(),
+      }));
+    }
 
     function renderProgressLedger() {
+      ensureCorpusIndexes();
       if (!progBody || !progHead) return;
       document.querySelectorAll("[data-prog-tab]").forEach((b) =>
         b.classList.toggle("active", b.getAttribute("data-prog-tab") === progTab)
@@ -1857,23 +2030,38 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Bewiesene Vorschriften</th><th>Tiefe</th><th class="num">Bewiesen / Formalisierbar</th><th>Abdeckung</th></tr>`
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
+        const VERIFIED_PAGE_SIZE = 10;
         const allVerRows = allVerifiedStatutes;
         const rows = q ? verifiedSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allVerRows;
-        if (progNote) progNote.textContent = isDe() ? `${rows.length} von ${allVerRows.length} Kerngesetzen` : `${rows.length} of ${allVerRows.length} verified statutes`;
-        progBody.innerHTML = rows.map((x) => {
+        const pages = Math.max(1, Math.ceil(rows.length / VERIFIED_PAGE_SIZE));
+        if (progPage >= pages) progPage = 0;
+        const startIdx = progPage * VERIFIED_PAGE_SIZE;
+        const slice = rows.slice(startIdx, startIdx + VERIFIED_PAGE_SIZE);
+        if (progNote) {
+          if (rows.length > VERIFIED_PAGE_SIZE) {
+            progNote.textContent = isDe()
+              ? `${startIdx + 1}–${startIdx + slice.length} von ${rows.length} Kerngesetzen`
+              : `${startIdx + 1}–${startIdx + slice.length} of ${rows.length} verified statutes`;
+          } else {
+            progNote.textContent = isDe()
+              ? `${rows.length} von ${allVerRows.length} Kerngesetzen`
+              : `${rows.length} of ${allVerRows.length} verified statutes`;
+          }
+        }
+        progBody.innerHTML = slice.map((x) => {
           const pct = x.formalizable_norms > 0 ? Math.min(100, Math.max(1, (100 * x.proved_sections_count / x.formalizable_norms))).toFixed(1) : "0.0";
           const lvlLbl = x.verification_level === "court_checked"
             ? (isDe() ? "Gerichtsfest (Rechtsprechung)" : "Precedent-checked")
             : (isDe() ? "Gesetzestext (Lean 4)" : "Statutory Lean 4");
           return `<tr class="clickable" data-prog-ver="${esc(x.slug)}">
-            <td><strong>${esc(x.jurabk)}</strong> <span class="mono mute">${esc(x.slug)}</span></td>
+            <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong></button> <span class="mono mute">${esc(x.slug)}</span></td>
             <td class="mono" style="font-size:0.79rem">${esc(x.proved_sections_list)}</td>
             <td><span class="tag ver">${esc(lvlLbl)}</span></td>
             <td class="num"><span class="ver-ink">${x.proved_sections_count}</span> / ${fmtInt(x.formalizable_norms)}</td>
             <td><span class="prog-track"><span class="prog-fill-ver" style="width:${pct}%"></span></span> <span class="mono mute" style="font-size:0.74rem">${fmtPct(pct, 1)}</span></td>
           </tr>`;
         }).join("") || `<tr><td colspan="5" class="mute">${isDe() ? "Keine Treffer." : "No matching verified statutes."}</td></tr>`;
-        if (progPager) progPager.innerHTML = "";
+        renderSimplePager(progPager, progPage, pages, (np) => { progPage = np; renderProgressLedger(); });
       } else if (progTab === "open") {
         progHead.innerHTML = isDe()
           ? `<tr><th>Rang</th><th>Gesetz</th><th>Status</th><th class="num">Aktive Normen</th><th class="num">Formalisierbar</th><th class="num">Rückverweise</th></tr>`
@@ -1887,7 +2075,7 @@
         progBody.innerHTML = slice.map((x) => `
           <tr class="clickable" data-prog-open="${esc(x.slug)}">
             <td class="num">#${x.rank}</td>
-            <td><strong>${esc(x.jurabk)}</strong> <span class="mono mute">${esc(x.slug)}</span><br><span class="mute" style="font-size:0.78rem">${esc((x.title || "").slice(0, 72))}</span></td>
+            <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong></button> <span class="mono mute">${esc(x.slug)}</span><br><span class="mute" style="font-size:0.78rem">${esc((x.title || "").slice(0, 72))}</span></td>
             <td><span class="tag opn">${isDe() ? "Offen (0 %)" : "Open (0%)"}</span></td>
             <td class="num">${fmtInt(x.active_norms)}</td>
             <td class="num">${fmtInt(x.formalizable_norms)}</td>
@@ -1913,7 +2101,7 @@
               ? `<span class="tag opn">${isDe() ? "Vor-analysiert · Offen" : "Pre-Compiled · Open"}</span>`
               : `<span class="tag">${isDe() ? "Registriert · Offen" : "Registered · Open"}</span>`);
           return `<tr class="clickable" data-prog-any="${esc(x.slug)}">
-            <td><strong>${esc(x.jurabk)}</strong> <span class="mono mute">${esc(x.slug)}</span></td>
+            <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong></button> <span class="mono mute">${esc(x.slug)}</span></td>
             <td class="mono">${x.year}</td>
             <td>${badge}</td>
             <td class="num">${fmtInt(x.active_norms)}</td>
@@ -1996,11 +2184,11 @@
       container.innerHTML = `
         <span>${isDe() ? "Seite" : "Page"} ${curPage + 1} / ${totalPages}</span>
         <div class="btn-group">
-          <button type="button" class="ed-btn" id="tmpPrevBtn" ${curPage === 0 ? "disabled" : ""}>← ${isDe() ? "Zurück" : "Prev"}</button>
-          <button type="button" class="ed-btn" id="tmpNextBtn" ${curPage + 1 >= totalPages ? "disabled" : ""}>${isDe() ? "Weiter" : "Next"} →</button>
+          <button type="button" class="ed-btn" data-pager="prev" ${curPage === 0 ? "disabled" : ""}>← ${isDe() ? "Zurück" : "Prev"}</button>
+          <button type="button" class="ed-btn" data-pager="next" ${curPage + 1 >= totalPages ? "disabled" : ""}>${isDe() ? "Weiter" : "Next"} →</button>
         </div>`;
-      container.querySelector("#tmpPrevBtn")?.addEventListener("click", () => { if (curPage > 0) onPage(curPage - 1); });
-      container.querySelector("#tmpNextBtn")?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
+      container.querySelector('[data-pager="prev"]')?.addEventListener("click", () => { if (curPage > 0) onPage(curPage - 1); });
+      container.querySelector('[data-pager="next"]')?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
     }
 
     const debouncedProgSearch = debounce(() => { progPage = 0; renderProgressLedger(); }, 120);
@@ -2012,27 +2200,41 @@
     // Figure 3: Compact 6,153-Statute Logarithmic Architectural Skyline
     const tapCanvas = document.getElementById("tapestryCanvas");
     const tapHover = document.getElementById("tapestryHover");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(tapHover);
     let tapMode = "progress";
     let tapBoxes = [];
     let tapHoverSlug = null;
+    let tapKeyFocused = false;
+    let tapCursor = null;
     const decKeys = ["1871-1948", "1949-1969", "1970-1989", "1990-1999", "2000-2009", "2010-2019", "2020-2026"];
     function decOf(y) {
       if (y < 1949) return 0; if (y < 1970) return 1; if (y < 1990) return 2;
       if (y < 2000) return 3; if (y < 2010) return 4; if (y < 2020) return 5;
       return 6;
     }
-    const tapBuckets = decKeys.map(() => []);
-    const maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
-    fullStatRows.forEach((r) => {
-      const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
-      tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
-    });
-    tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    let tapBucketsReady = false;
+    let tapBuckets = decKeys.map(() => []);
+    let maxLogNorms = 4;
+    function ensureTapestryData() {
+      if (tapBucketsReady) return;
+      ensureCorpusIndexes();
+      tapBucketsReady = true;
+      tapBuckets = decKeys.map(() => []);
+      maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
+      fullStatRows.forEach((r) => {
+        const pc = verifiedSlugSet.has(r.slug) ? 2 : (r.depth === "D2" ? 1 : 0);
+        tapBuckets[decOf(r.year)].push({ ...r, tier: pc });
+      });
+      tapBuckets.forEach((b) => b.sort((a, b2) => b2.active_norms - a.active_norms || b2.tier - a.tier));
+    }
 
-    function drawTapestry() {
+    function drawTapestry(measuredWidth) {
       if (!tapCanvas) return;
-      const rect = tapCanvas.getBoundingClientRect();
-      const cssW = Math.max(320, Math.round(rect.width || 1000));
+      ensureTapestryData();
+      const rawW = (typeof measuredWidth === "number" && measuredWidth > 0)
+        ? measuredWidth
+        : tapCanvas.getBoundingClientRect().width;
+      const cssW = Math.max(320, Math.round(rawW || 1000));
       const cssH = 230;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       tapCanvas.width = cssW * dpr;
@@ -2120,18 +2322,29 @@
       });
 
       if (hoverRect) {
+        const focusRing = getCssVar("--focus-ring") || cInk;
+        const focusHalo = getCssVar("--focus-ring-halo") || bg;
         ctx.save();
-        ctx.strokeStyle = cInk;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = tapKeyFocused ? focusRing : cInk;
+        ctx.lineWidth = tapKeyFocused ? 1.8 : 1;
+        ctx.setLineDash(tapKeyFocused ? [] : [3, 3]);
         ctx.beginPath();
         ctx.moveTo(hoverRect.x, topY - 8);
         ctx.lineTo(hoverRect.x, botY);
         ctx.stroke();
         ctx.restore();
+        if (tapKeyFocused) {
+          ctx.beginPath();
+          ctx.arc(hoverRect.x, hoverRect.yTop, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = focusHalo;
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = focusRing;
+          ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(hoverRect.x, hoverRect.yTop, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = cInk;
+        ctx.fillStyle = tapKeyFocused ? focusRing : cInk;
         ctx.fill();
       }
 
@@ -2165,24 +2378,29 @@
       });
     });
     if (tapCanvas && tapHover) {
+      function renderTapReadout(r) {
+        if (!r || !tapHover) return;
+        const stLbl = verifiedSlugSet.has(r.slug) ? (isDe() ? "In Lean 4 verifiziert" : "Verified in Lean 4") : (isDe() ? "Offen (" + r.depth + ")" : "Open (" + r.depth + ")");
+        tapHover.innerHTML = `<strong>${esc(r.jurabk)} (${r.year})</strong> — ${fmtInt(r.active_norms)} ${isDe() ? "Normen" : "norms"} · ${fmtInt(r.words)} ${isDe() ? "Wörter" : "words"} · <span class="mono">${esc(stLbl)}</span>`;
+      }
       tapHover.textContent = isDe()
-        ? "Bewegen Sie den Mauszeiger über eine Spitze oder klicken Sie, um das Gesetz im Jenga-Turm zu ziehen."
-        : "Move across any vertical spire to inspect one of the 6,153 laws, or click to pull it in the Jenga Tower.";
+        ? "Bewegen Sie den Mauszeiger über eine Spitze — oder fokussieren Sie die Grafik (Pfeiltasten / Bild↑ / Bild↓ / Enter) — um das Gesetz im Jenga-Turm zu ziehen."
+        : "Move across any vertical spire—or focus the canvas and use Arrow / PageUp / PageDown / Enter keys—to inspect one of the 6,153 laws and pull it in the Jenga Tower.";
       tapCanvas.addEventListener("mousemove", (e) => {
         const rect = tapCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
-        const hit = tapBoxes.find((b) => mx >= b.x0 && mx <= b.x1);
-        if (!hit) return;
-        const r = hit.item;
+        const hitIdx = tapBoxes.findIndex((b) => mx >= b.x0 && mx <= b.x1);
+        if (hitIdx < 0) return;
+        const r = tapBoxes[hitIdx].item;
+        tapKeyFocused = false;
         if (tapHoverSlug !== r.slug) {
           tapHoverSlug = r.slug;
           drawTapestry();
         }
-        const stLbl = verifiedSlugSet.has(r.slug) ? (isDe() ? "In Lean 4 verifiziert" : "Verified in Lean 4") : (isDe() ? "Offen (" + r.depth + ")" : "Open (" + r.depth + ")");
-        tapHover.innerHTML = `<strong>${esc(r.jurabk)} (${r.year})</strong> — ${fmtInt(r.active_norms)} ${isDe() ? "Normen" : "norms"} · ${fmtInt(r.words)} ${isDe() ? "Wörter" : "words"} · <span class="mono">${esc(stLbl)}</span>`;
+        renderTapReadout(r);
       });
       tapCanvas.addEventListener("mouseleave", () => {
-        if (tapHoverSlug !== null) { tapHoverSlug = null; drawTapestry(); }
+        if (!tapKeyFocused && tapHoverSlug !== null) { tapHoverSlug = null; drawTapestry(); }
       });
       tapCanvas.addEventListener("click", (e) => {
         const rect = tapCanvas.getBoundingClientRect();
@@ -2190,10 +2408,51 @@
         const hit = tapBoxes.find((b) => mx >= b.x0 && mx <= b.x1);
         if (!hit) return;
         if (typeof selectJengaStatute === "function") {
+          ensureActHydrated("corpus");
           selectJengaStatute(hit.item.slug, true);
           document.getElementById("jengaCanvas")?.closest(".figure-stage")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
         }
       });
+      if (window.NormVmA11y) {
+        tapCursor = window.NormVmA11y.bindCanvasKeyboardCursor(tapCanvas, {
+          pageStep: 50,
+          rowStep: 1,
+          roleDescription: isDe() ? "Interaktive Korpus-Grafik (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter)" : "Interactive statute skyline (Arrow keys, PageUp/PageDown, Home/End, Enter)",
+          getCount: () => tapBoxes.length,
+          onFocusChange: (idx) => {
+            const box = tapBoxes[idx];
+            if (!box) return;
+            tapKeyFocused = true;
+            tapHoverSlug = box.item.slug;
+            drawTapestry();
+            renderTapReadout(box.item);
+          },
+          onActivate: (idx) => {
+            const box = tapBoxes[idx];
+            if (!box) return;
+            if (typeof selectJengaStatute === "function") {
+              selectJengaStatute(box.item.slug, true);
+              document.getElementById("jengaCanvas")?.closest(".figure-stage")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
+            }
+          },
+          onBlur: () => {
+            tapKeyFocused = false;
+            if (tapHoverSlug !== null) { tapHoverSlug = null; drawTapestry(); }
+          },
+          getFallbackText: (idx) => {
+            const box = tapBoxes[idx];
+            if (!box) {
+              return isDe()
+                ? "Nationaler Normbestand (6.153 Bundesgesetze nach Jahrzehnt). Pfeiltasten und Bild↑/↓ zur Navigation, Enter zum Ziehen im Jenga-Turm."
+                : "National corpus tapestry of 6,153 federal statutes by enactment decade. Use Arrow keys, PageUp, PageDown, Home, End to inspect and Enter to pull in the Jenga Tower.";
+            }
+            const r = box.item;
+            return isDe()
+              ? `Fokussiert (${idx + 1}/${tapBoxes.length}): ${r.jurabk} (${r.year}), ${fmtInt(r.active_norms)} aktive Normen, ${fmtInt(r.words)} Wörter, Status ${verifiedSlugSet.has(r.slug) ? "Lean 4 verifiziert" : r.depth}.`
+              : `Focused (${idx + 1}/${tapBoxes.length}): ${r.jurabk} (${r.year}), ${fmtInt(r.active_norms)} active norms, ${fmtInt(r.words)} words, status ${verifiedSlugSet.has(r.slug) ? "Verified in Lean 4" : r.depth}.`;
+          },
+        });
+      }
     }
 
     // =========================================================================
@@ -2219,21 +2478,30 @@
         const y = topY + idx * rowH;
         const bw = Math.max(4, (it.cnt / maxC) * plotW);
         const lbl = isDe() ? it.de : it.en;
-        svg += `<g class="def-sum-row" data-jump-def="${it.key}" style="cursor:pointer">`;
+        const ariaLbl = isDe()
+          ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
+          : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
+        svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
         svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
         svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
         svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
         svg += `</g>`;
       });
       defSummarySvg.innerHTML = svg;
+      const activateDefRow = (g) => {
+        defTab = g.getAttribute("data-jump-def");
+        defPage = 0;
+        renderDefectExplorer();
+        document.getElementById("defectLedgerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
       defSummarySvg.querySelectorAll("[data-jump-def]").forEach((g) => {
-        g.addEventListener("click", () => {
-          defTab = g.getAttribute("data-jump-def");
-          defPage = 0;
-          renderDefectExplorer();
-          document.getElementById("defectLedgerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+        g.addEventListener("click", () => activateDefRow(g));
       });
+      if (window.NormVmA11y) {
+        window.NormVmA11y.bindRovingGroup(defSummarySvg, "g.def-sum-row", {
+          onActivate: activateDefRow,
+        });
+      }
     }
 
     let defTab = "traps";
@@ -2246,6 +2514,7 @@
     const defSearch = document.getElementById("defectSearch");
     const defDistinct = document.getElementById("defectDistinctChk");
     const defDetail = document.getElementById("defectDetail");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(defDetail);
 
     const TRAP_LOCALE = {
       day22_double_bind: {
@@ -2421,7 +2690,7 @@
         if (defNote) defNote.textContent = `${rows.length} / ${traps.length}`;
         defBody.innerHTML = rows.map((x) => `
           <tr class="clickable" data-def-kind="trap" data-def-id="${esc(x.id)}">
-            <td class="mono">${esc(x.num)}</td>
+            <td class="mono"><button type="button" class="table-row-btn">${esc(x.num)}</button></td>
             <td class="mono" style="font-size:0.79rem">${esc(x.tag)}</td>
             <td><strong>${esc(x.headline)}</strong></td>
             <td style="font-size:0.81rem">${esc(x.trace)}</td>
@@ -2447,7 +2716,7 @@
             : (isDe() ? "Aufgehoben" : "Repealed");
           return `
             <tr class="clickable" data-def-kind="dang" data-def-idx="${defPage * DEF_PAGE_SIZE + idx}">
-              <td><strong>${esc(x.jurabk)}</strong> <span class="mono">${esc(x.src)}</span></td>
+              <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong> <span class="mono">${esc(x.src)}</span></button></td>
               <td class="mono def-ink">→ ${esc(x.tgt)}</td>
               <td><span class="tag def">${kindLbl}</span></td>
               <td style="font-size:0.81rem">${esc(x.snippet.slice(0, 110))}…</td>
@@ -2474,7 +2743,7 @@
             : (isDe() ? "Vor Euro" : "Pre-Euro");
           return `
             <tr class="clickable" data-def-kind="dm" data-def-idx="${defPage * DEF_PAGE_SIZE + idx}">
-              <td><strong>${esc(x.jurabk)}</strong> <span class="mono mute">${esc(x.slug)}</span></td>
+              <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong></button> <span class="mono mute">${esc(x.slug)}</span></td>
               <td class="mono">${esc(x.enbez)}</td>
               <td class="mono cau-ink"><strong>${esc(x.raw)}</strong></td>
               <td><span class="tag cau">${catLbl}</span></td>
@@ -2499,7 +2768,7 @@
             : (isReunif ? "Reunification Cutoff" : "Obsolete Sunset");
           const catCls = isReunif ? "open" : "defect";
           return `<tr class="clickable" data-def-kind="zomb" data-def-idx="${defPage * DEF_PAGE_SIZE + idx}">
-            <td><strong>${esc(x.jurabk)}</strong> <span class="mono">${esc(x.enbez)}</span></td>
+            <td><button type="button" class="table-row-btn"><strong>${esc(x.jurabk)}</strong> <span class="mono">${esc(x.enbez)}</span></button></td>
             <td><span class="verdict-pill ${catCls}">${esc(catLbl)}</span></td>
             <td class="mono">${esc(x.date)}</td>
             <td class="num def-ink">${x.years_overdue} ${isDe() ? "J." : "yrs"}</td>
@@ -2585,6 +2854,7 @@
     defSearch?.addEventListener("input", debouncedDefSearch);
     defDistinct?.addEventListener("change", () => { debouncedDefSearch.cancel(); defPage = 0; renderDefectExplorer(); });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
+      ensureActHydrated("defects");
       debouncedDefSearch.cancel();
       if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; renderDefectExplorer(); }
       document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
@@ -2744,7 +3014,7 @@
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
-            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
             document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(); });
           }
 
@@ -2840,7 +3110,7 @@
           }
           if (cliffSliderRow) {
             cliffSliderRow.innerHTML = `
-              <div class="ctrl-group"><label><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong id="erbAssetVal">${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
+              <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong id="erbAssetVal">${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
               <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
             document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(); });
             document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(); });
@@ -2923,7 +3193,7 @@
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
-            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
             document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(); });
           }
 
@@ -3054,6 +3324,7 @@
       renderCliffSection();
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
+      ensureActHydrated("cliffs");
       cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
       if (cliffTab === "bkgg") bkggGross = 2008;
       if (cliffTab === "erbstg") erbstgVal = 90000000;
@@ -3067,13 +3338,14 @@
     let dilTab = "insolvency";
     const dilInsoPanel = document.getElementById("dilInsolvencyPanel");
     const dilCorpPanel = document.getElementById("dilCorporatePanel");
+    function switchDilTab(t) {
+      dilTab = t === "corporate" ? "corporate" : "insolvency";
+      document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-dil-tab") === dilTab));
+      if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
+      if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
+    }
     document.querySelectorAll("[data-dil-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        dilTab = b.getAttribute("data-dil-tab");
-        document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x === b));
-        if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
-        if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
-      });
+      b.addEventListener("click", () => switchDilTab(b.getAttribute("data-dil-tab")));
     });
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
@@ -3091,6 +3363,10 @@
     const l1Gutachten = document.getElementById("l1Gutachten");
     const l1ForkSvg = document.getElementById("dilemmaForkSvg");
     const l1CornerHint = document.getElementById("l1CornerHint");
+    if (window.NormVmA11y) {
+      window.NormVmA11y.bindLiveReadout(l1Gutachten);
+      window.NormVmA11y.bindLiveReadout(l1CornerHint);
+    }
 
     function gatherL1Input() {
       const st = l1State?.value || "DE-BY";
@@ -3194,9 +3470,10 @@
       out += `<text x="110" y="106" text-anchor="middle" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="10.8" font-weight="600" font-family="var(--sans)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
       out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
 
+      const hadForkFocus = l1ForkSvg.contains(document.activeElement);
       branches.forEach((br) => {
         const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-        out += `<g class="fork-branch" data-fork-choice="${br.id}" style="cursor:pointer">`;
+        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
         out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
         out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
         out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
@@ -3208,6 +3485,13 @@
       l1ForkSvg.querySelectorAll("[data-fork-choice]").forEach((g) => {
         g.addEventListener("click", () => applyL1Choice(g.getAttribute("data-fork-choice")));
       });
+      if (window.NormVmA11y) {
+        window.NormVmA11y.bindRovingGroup(l1ForkSvg, "g.fork-branch", {
+          isSelected: (g) => g.getAttribute("aria-pressed") === "true",
+          restoreFocus: hadForkFocus,
+          onActivate: (g) => applyL1Choice(g.getAttribute("data-fork-choice")),
+        });
+      }
     }
 
     function renderLab1() {
@@ -3235,17 +3519,32 @@
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Universally Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_sv_count} / 32</div></div>`;
       }
       if (l1Corners) {
-        l1Corners.innerHTML = ev.corners.map((c, idx) => `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" title="${esc(cornerLabelText(idx))}"></div>`).join("");
+        l1Corners.setAttribute("role", "group");
+        l1Corners.setAttribute("aria-label", isDe() ? "32 Beweislast- und Auslegungswelten" : "32 doctrinal and evidentiary worlds");
+        l1Corners.innerHTML = ev.corners.map((c, idx) => {
+          const lbl = cornerLabelText(idx);
+          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
+        }).join("");
+        const showCorner = (cell) => {
+          if (l1CornerHint) l1CornerHint.textContent = cornerLabelText(Number(cell.getAttribute("data-cidx")));
+        };
         l1Corners.querySelectorAll("[data-cidx]").forEach((cell) => {
-          cell.addEventListener("mouseenter", () => {
-            if (l1CornerHint) l1CornerHint.textContent = cornerLabelText(Number(cell.getAttribute("data-cidx")));
-          });
+          cell.addEventListener("mouseenter", () => showCorner(cell));
+          cell.addEventListener("click", () => showCorner(cell));
         });
+        if (window.NormVmA11y) {
+          window.NormVmA11y.bindRovingGroup(l1Corners, ".corner-cell", {
+            activateOnFocus: true,
+            pageStep: 8,
+            onFocus: showCorner,
+            onActivate: showCorner,
+          });
+        }
       }
       if (l1CornerHint) {
         l1CornerHint.textContent = isDe()
-          ? `Zeigen Sie auf eines der 32 Felder (${ev.safe_corners_sv_count}/32 grün = sicher, rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
-          : `Hover any of the 32 world cells (${ev.safe_corners_sv_count}/32 green = compliant, red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
+          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_sv_count}/32 grün = sicher, rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
+          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_sv_count}/32 green = compliant, red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
       }
       if (l1Gutachten) {
         let choiceExpl = "";
@@ -3372,9 +3671,11 @@
     let selEraId = "merkel";
     const eraSvg = document.getElementById("eraChartSvg");
     const eraDetail = document.getElementById("eraDetail");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(eraDetail);
 
     function renderEraChart() {
       if (!eraSvg || !F.era_scorecard) return;
+      const hadEraFocus = eraSvg.contains(document.activeElement);
       const rows = F.era_scorecard;
       const key = eraMetric === "norms" ? "active_norms" : (eraMetric === "words" ? "words" : "statutes");
       const maxVal = Math.max(1, ...rows.map((r) => r[key]));
@@ -3388,13 +3689,14 @@
         const wG = totW * gFrac;
         const wV = totW - wG;
         const isSel = r.id === selEraId;
-        svg += `<g class="era-row" data-era-id="${esc(r.id)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
-        svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
-        svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
         const lblVal = eraMetric === "words"
           ? (isDe() ? `${(r.words / 1e6).toFixed(1).replace(".", ",")} Mio.` : `${(r.words / 1e6).toFixed(1)}M`)
           : fmtInt(r[key]);
+        const eraAria = `${r.label}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
+        svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
+        svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
+        svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
         svg += `<text x="${(padL + totW + 8).toFixed(1)}" y="${y + 16}" fill="var(--ink-2)" font-size="11.5" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
         svg += `</g>`;
       });
@@ -3407,6 +3709,13 @@
       eraSvg.querySelectorAll("[data-era-id]").forEach((g) => {
         g.addEventListener("click", () => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); });
       });
+      if (window.NormVmA11y) {
+        window.NormVmA11y.bindRovingGroup(eraSvg, "g.era-row", {
+          isSelected: (g) => g.getAttribute("data-era-id") === selEraId,
+          restoreFocus: hadEraFocus,
+          onActivate: (g) => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); },
+        });
+      }
       const sel = rows.find((r) => r.id === selEraId) || rows[0];
       if (eraDetail && sel) {
         const normLbl = isDe() ? "Normen" : "norms";
@@ -3434,6 +3743,7 @@
     const ggMiles = document.getElementById("ggMilestones");
     const ggMBox = document.getElementById("ggMilestoneBox");
     const ggDetail = document.getElementById("ggDetail");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(ggDetail);
 
     updateGgPlayBtn = () => {
       if (!ggPlayBtn) return;
@@ -3504,7 +3814,7 @@
         const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
         spokes += `<line data-gg-spoke="${i}" x1="${x1}" y1="${y1}" x2="${x2Def}" y2="${y2Def}" stroke="var(--abstain)" stroke-width="1.35" opacity="0.82" />`;
         const hx2 = (cx + cosA * (rOutMax + 6)).toFixed(1), hy2 = (cy + sinA * (rOutMax + 6)).toFixed(1);
-        hits += `<line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" data-gg="${esc(a.code)}" style="cursor:pointer" />`;
+        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}" role="button" focusable="true" aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
 
         if (a.code === "1" || a.code === "20" || a.code === "79" || a.code === "146") {
           let lx = cx + cosA * (rArc + 18);
@@ -3544,7 +3854,11 @@
       ggSvg.innerHTML = center + arcs + spokes + leaders + hits + legend;
 
       const spokeNodes = ggSvg.querySelectorAll("[data-gg-spoke]");
-      for (let i = 0; i < meta.length; i++) meta[i].el = spokeNodes[i];
+      const hitNodes = ggSvg.querySelectorAll("[data-gg]");
+      for (let i = 0; i < meta.length; i++) {
+        meta[i].el = spokeNodes[i];
+        meta[i].hitEl = hitNodes[i] || null;
+      }
 
       ggSvg.addEventListener("click", (e) => {
         const hit = e.target.closest("[data-gg]");
@@ -3552,6 +3866,13 @@
         ggSel = hit.getAttribute("data-gg");
         renderGgRing();
       });
+      if (window.NormVmA11y) {
+        window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
+          pageStep: 10,
+          isSelected: (el) => el.getAttribute("data-gg") === ggSel,
+          onActivate: (el) => { ggSel = el.getAttribute("data-gg"); renderGgRing(); },
+        });
+      }
 
       ggRingDom = {
         N,
@@ -3605,6 +3926,11 @@
         if (op !== s.lastOp) {
           s.el.setAttribute("opacity", op);
           s.lastOp = op;
+        }
+        const isSel = a.code === ggSel;
+        if (isSel !== s.lastPressed) {
+          if (s.hitEl) s.hitEl.setAttribute("aria-pressed", isSel ? "true" : "false");
+          s.lastPressed = isSel;
         }
       }
 
@@ -3660,11 +3986,16 @@
       }
       updateGgPlayBtn();
     }
-    if (ggMiles && F.grundgesetz_ring?.milestones) {
-      ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
-      ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
-        b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
-      });
+    let ggMilesReady = false;
+    function ensureGgMilestones() {
+      if (ggMilesReady) return;
+      ggMilesReady = true;
+      if (ggMiles && F.grundgesetz_ring?.milestones) {
+        ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
+        ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
+          b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
+        });
+      }
     }
     ggSlider?.addEventListener("input", (e) => { stopGgPlay(); ggYear = Number(e.target.value); renderGgRing(); });
     ggPlayBtn?.addEventListener("click", () => {
@@ -3704,6 +4035,10 @@
     const jengaParaExcerpt = document.getElementById("jengaParaExcerpt");
     const jengaCallersLbl = document.getElementById("jengaCallersLbl");
     const jengaTopCallers = document.getElementById("jengaTopCallers");
+    if (window.NormVmA11y) {
+      window.NormVmA11y.bindLiveReadout(jengaLegendLine);
+      window.NormVmA11y.bindLiveReadout(jengaParaExcerpt);
+    }
 
     const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
     const paraLawBySlug = new Map();
@@ -3718,27 +4053,38 @@
         s._searchText = `${el}\0${String(s.titel || "").toLowerCase()}\0${String(s.excerpt || "").toLowerCase()}`;
       });
     });
-    const revAdj = {};
-    (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
-      if (!revAdj[tgt]) revAdj[tgt] = [];
-      revAdj[tgt].push(src);
-    });
+    let jengaGraphReady = false;
+    let revAdj = {};
+    let inDegRanked = [];
 
     let jengaMode = paraLaws.length ? "para" : "laws";
     let jengaLawSlug = paraLawBySlug.get("bgb")?.slug || paraLaws[0]?.slug || "bgb";
     let jengaParaPos = 0;
-    let jengaSelIdx = statIdxBySlug.has("bgb") ? statIdxBySlug.get("bgb") : 0;
+    let jengaSelIdx = 0;
 
-    // Precompute descending in-degree index list for 54-stone macro statutory tower
-    const inDegRanked = fullStatRows
-      .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
-      .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
-      .map((x) => x.i);
+    function ensureJengaGraph() {
+      if (jengaGraphReady) return;
+      ensureCorpusIndexes();
+      jengaGraphReady = true;
+      revAdj = {};
+      (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
+        if (!revAdj[tgt]) revAdj[tgt] = [];
+        revAdj[tgt].push(src);
+      });
+      jengaSelIdx = statIdxBySlug.has("bgb") ? statIdxBySlug.get("bgb") : 0;
+      // Precompute descending in-degree index list for 54-stone macro statutory tower
+      inDegRanked = fullStatRows
+        .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
+        .sort((a, b) => b.in_deg - a.in_deg || b.active_norms - a.active_norms)
+        .map((x) => x.i);
+    }
 
     let jengaAnimT = 1.0;
     let jengaIsIntact = false;
     let jengaAnimRaf = 0;
     let jengaHoverSlot = -1;
+    let jengaKeyFocused = false;
+    let jengaCursor = null;
     let jengaHitPolys = [];
     let jengaLastBlast = { mode: jengaMode, h1: new Set(), h2: new Set() };
 
@@ -3828,15 +4174,18 @@
       return inside;
     }
 
-    function drawJengaCanvas(h1, h2) {
+    function drawJengaCanvas(h1, h2, measuredWidth) {
       if (!jengaCanvas) return;
+      ensureJengaGraph();
       const isPara = jengaMode === "para" && paraLaws.length > 0;
       const curLaw = isPara ? getActiveParaLaw() : null;
       jengaLastBlast = { mode: jengaMode, h1, h2 };
 
-      const rect = jengaCanvas.getBoundingClientRect();
       const isLightbox = Boolean(jengaCanvas.closest("#chartLightboxBody"));
-      const cssW = Math.max(320, Math.round(rect.width || (isLightbox ? 1160 : 1080)));
+      const rawW = (typeof measuredWidth === "number" && measuredWidth > 0)
+        ? measuredWidth
+        : jengaCanvas.getBoundingClientRect().width;
+      const cssW = Math.max(320, Math.round(rawW || (isLightbox ? 1160 : 1080)));
       const isNarrow = cssW < 720;
       const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -4113,6 +4462,26 @@
       if (jengaHoverSlot >= 0) {
         const hb = blocks.find((b) => b.slot === jengaHoverSlot);
         if (hb) {
+          if (jengaKeyFocused) {
+            const focusRing = getCssVar("--focus-ring") || cInk;
+            const focusHalo = getCssVar("--focus-ring-halo") || (isDark ? "#151412" : "#FAF8F3");
+            const strokePoly = (pts, strokeStyle, lineWidth) => {
+              if (!pts || !pts.length) return;
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              for (let pi = 1; pi < pts.length; pi++) ctx.lineTo(pts[pi].x, pts[pi].y);
+              ctx.closePath();
+              ctx.strokeStyle = strokeStyle;
+              ctx.lineWidth = lineWidth;
+              ctx.stroke();
+            };
+            ctx.save();
+            [hb.topPoly, hb.rightPoly, hb.leftPoly].forEach((pl) => {
+              strokePoly(pl, focusHalo, 5.0);
+              strokePoly(pl, focusRing, 2.6);
+            });
+            ctx.restore();
+          }
           const hovBlast = isPara ? computeParaBlast(curLaw, hb.itemIdx).h1 : new Set(revAdj[hb.itemIdx] || []);
           const deps = blocks.filter((b) => hovBlast.has(b.itemIdx) && b.tier > hb.tier).slice(0, 7);
           ctx.save();
@@ -4400,11 +4769,12 @@
       }
     }
 
-    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false) {
+    function selectParaStone(lawSlug, stonePos = 0, shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
       const law = paraLawBySlug.get(lawSlug) || paraLaws[0];
       if (!law || !law.stones?.length) {
         jengaMode = "laws";
-        selectJengaStatute(lawSlug || "bgb", shouldAnimate);
+        selectJengaStatute(lawSlug || "bgb", shouldAnimate, measuredWidth);
         return;
       }
       jengaMode = "para";
@@ -4416,14 +4786,14 @@
       const st = law.stones[jengaParaPos];
       const { h1, h2 } = computeParaBlast(law, jengaParaPos);
       jengaLastBlast = { mode: "para", h1, h2 };
-      drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+      drawJengaFn = (w) => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2, w);
 
       if (shouldAnimate && !prefersReduced()) {
         jengaAnimT = 0.05;
         animateJenga(false);
       } else {
         jengaAnimT = 1.0;
-        drawJengaCanvas(h1, h2);
+        drawJengaCanvas(h1, h2, measuredWidth);
       }
 
       if (jengaLawPills) {
@@ -4437,8 +4807,8 @@
 
       if (jengaLegendLine) {
         jengaLegendLine.textContent = isDe()
-          ? `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direkte §-Aufrufer (rot) · ${fmtInt(st.intra_2nd_total)} transitive Kaskade (ocker) · ${fmtInt(st.ext_laws_count)} fremde Gesetze · Klicken Sie einen §-Stein im Turm an.`
-          : `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direct § callers (oxblood) · ${fmtInt(st.intra_2nd_total)} transitive cascade (ochre) · ${fmtInt(st.ext_laws_count)} external laws · Click any § stone in the tower.`;
+          ? `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direkte §-Aufrufer (rot) · ${fmtInt(st.intra_2nd_total)} transitive Kaskade (ocker) · ${fmtInt(st.ext_laws_count)} fremde Gesetze · Klicken Sie einen §-Stein an oder nutzen Sie Pfeiltasten + Enter.`
+          : `${law.jurabk} ${st.enbez}: ${fmtInt(st.intra_1st_total)} direct § callers (oxblood) · ${fmtInt(st.intra_2nd_total)} transitive cascade (ochre) · ${fmtInt(st.ext_laws_count)} external laws · Click any § stone or use Arrow keys + Enter.`;
       }
 
       if (jengaMetrics) {
@@ -4496,9 +4866,11 @@
           b.addEventListener("click", () => selectParaStone(law.slug, Number(b.getAttribute("data-jpstone")), true));
         });
       }
+      jengaCursor?.updateFallback();
     }
 
-    function selectJengaStatute(slugOrQuery, shouldAnimate = false) {
+    function selectJengaStatute(slugOrQuery, shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
       jengaMode = "laws";
       syncJengaModeChrome();
       const q = String(slugOrQuery || "").trim().toLowerCase();
@@ -4517,19 +4889,19 @@
       h2.forEach((i) => { normsImpacted += fullStatRows[i].active_norms; });
 
       jengaLastBlast = { mode: "laws", h1, h2 };
-      drawJengaFn = () => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+      drawJengaFn = (w) => drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2, w);
       if (shouldAnimate && !prefersReduced()) {
         jengaAnimT = 0.05;
         animateJenga(false);
       } else {
         jengaAnimT = 1.0;
-        drawJengaCanvas(h1, h2);
+        drawJengaCanvas(h1, h2, measuredWidth);
       }
 
       if (jengaLegendLine) {
         jengaLegendLine.textContent = isDe()
-          ? `${row.jurabk}: ${fmtInt(h1.size)} direkte Aufrufer (rot) · ${fmtInt(h2.size)} transitive Kaskade (ocker) · ${fmtInt(totalBroken)} gesamt (${pct}) · Klicken Sie direkt auf einen Stein im Turm.`
-          : `${row.jurabk}: ${fmtInt(h1.size)} direct callers (oxblood) · ${fmtInt(h2.size)} transitive cascade (ochre) · ${fmtInt(totalBroken)} total (${pct}) · Click any stone directly in the tower to pull it.`;
+          ? `${row.jurabk}: ${fmtInt(h1.size)} direkte Aufrufer (rot) · ${fmtInt(h2.size)} transitive Kaskade (ocker) · ${fmtInt(totalBroken)} gesamt (${pct}) · Klicken Sie einen Stein an oder nutzen Sie Pfeiltasten + Enter.`
+          : `${row.jurabk}: ${fmtInt(h1.size)} direct callers (oxblood) · ${fmtInt(h2.size)} transitive cascade (ochre) · ${fmtInt(totalBroken)} total (${pct}) · Click any stone or use Arrow keys + Enter to pull it.`;
       }
       if (jengaPresets) {
         const picks = ["bgb", "gg", "ao_1977", "zpo", "stgb", "hgb", "inso"];
@@ -4560,6 +4932,7 @@
         jengaTopCallers.innerHTML = top1.map((i) => `<button type="button" class="ed-btn" data-jj="${esc(fullStatRows[i].slug)}">${esc(fullStatRows[i].jurabk)} (${fmtInt(fullStatRows[i].active_norms)})</button>`).join("");
         jengaTopCallers.querySelectorAll("[data-jj]").forEach((b) => b.addEventListener("click", () => selectJengaStatute(b.getAttribute("data-jj"), true)));
       }
+      jengaCursor?.updateFallback();
     }
 
     function searchJenga(query) {
@@ -4588,9 +4961,10 @@
       selectJengaStatute(qRaw, true);
     }
 
-    function renderJengaActive(shouldAnimate = false) {
-      if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate);
-      else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate);
+    function renderJengaActive(shouldAnimate = false, measuredWidth = null) {
+      ensureJengaGraph();
+      if (jengaMode === "para" && paraLaws.length) selectParaStone(jengaLawSlug, jengaParaPos, shouldAnimate, measuredWidth);
+      else selectJengaStatute(fullStatRows[jengaSelIdx]?.slug || "bgb", shouldAnimate, measuredWidth);
     }
 
     jengaModeParaBtn?.addEventListener("click", () => {
@@ -4604,6 +4978,9 @@
     });
 
     if (jengaCanvas) {
+      function getOrderedJengaHits() {
+        return jengaHitPolys.slice().sort((a, b) => a.slot - b.slot);
+      }
       jengaCanvas.addEventListener("mousemove", (e) => {
         const rect = jengaCanvas.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
@@ -4611,13 +4988,14 @@
         const nextSlot = hit ? hit.slot : -1;
         jengaCanvas.style.cursor = nextSlot >= 0 ? "pointer" : "default";
         if (nextSlot !== jengaHoverSlot) {
+          jengaKeyFocused = false;
           jengaHoverSlot = nextSlot;
           drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
         }
       });
       jengaCanvas.addEventListener("mouseleave", () => {
         jengaCanvas.style.cursor = "default";
-        if (jengaHoverSlot !== -1) { jengaHoverSlot = -1; drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2); }
+        if (!jengaKeyFocused && jengaHoverSlot !== -1) { jengaHoverSlot = -1; drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2); }
       });
       jengaCanvas.addEventListener("click", (e) => {
         const rect = jengaCanvas.getBoundingClientRect();
@@ -4630,12 +5008,106 @@
           selectJengaStatute(fullStatRows[hit.itemIdx].slug, true);
         }
       });
+      if (window.NormVmA11y) {
+        jengaCursor = window.NormVmA11y.bindCanvasKeyboardCursor(jengaCanvas, {
+          rowStep: 3,
+          pageStep: 9,
+          roleDescription: isDe() ? "Interaktiver Jenga-Abhängigkeitsturm (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter zum Ziehen)" : "Interactive dependency Jenga tower (Arrow keys, PageUp/PageDown, Home/End, Enter to pull stone)",
+          getCount: () => jengaHitPolys.length,
+          onFocusChange: (idx) => {
+            const ordered = getOrderedJengaHits();
+            const hit = ordered[idx];
+            if (!hit) return;
+            jengaKeyFocused = true;
+            jengaHoverSlot = hit.slot;
+            drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+          },
+          onActivate: (idx) => {
+            const ordered = getOrderedJengaHits();
+            const hit = ordered[idx];
+            if (!hit) return;
+            if (jengaMode === "para" && paraLaws.length) {
+              selectParaStone(jengaLawSlug, hit.itemIdx, true);
+            } else if (fullStatRows[hit.itemIdx]) {
+              selectJengaStatute(fullStatRows[hit.itemIdx].slug, true);
+            }
+          },
+          onBlur: () => {
+            jengaKeyFocused = false;
+            if (jengaHoverSlot !== -1) {
+              jengaHoverSlot = -1;
+              drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+            }
+          },
+          getFallbackText: (idx) => {
+            const ordered = getOrderedJengaHits();
+            const focusedHit = ordered[idx];
+            if (jengaMode === "para" && paraLaws.length) {
+              const law = getActiveParaLaw();
+              const st = law?.stones?.[jengaParaPos];
+              const fSt = focusedHit ? law?.stones?.[focusedHit.itemIdx] : null;
+              const pulledSummary = law && st
+                ? `${law.jurabk} ${st.enbez} (${fmtInt(st.intra_1st_total)} direct callers, ${fmtInt(st.intra_2nd_total)} 2nd-order cascade, ${fmtInt(st.ext_laws_count)} external laws)`
+                : "Paragraph tower";
+              const focusPart = fSt ? ` Focused stone (${idx + 1}/${ordered.length}): ${law.jurabk} ${fSt.enbez}.` : "";
+              return `Pulled: ${pulledSummary}.${focusPart} Use Arrow keys to move between stones and Enter to pull.`;
+            }
+            const row = fullStatRows[jengaSelIdx];
+            const fRow = focusedHit ? fullStatRows[focusedHit.itemIdx] : null;
+            const blast1 = jengaLastBlast?.h1?.size || 0;
+            const blast2 = jengaLastBlast?.h2?.size || 0;
+            const pulledSummary = row
+              ? `${row.jurabk} (${fmtInt(blast1)} direct callers, ${fmtInt(blast2)} 2nd-order cascade)`
+              : "Statute tower";
+            const focusPart = fRow ? ` Focused stone (${idx + 1}/${ordered.length}): ${fRow.jurabk}.` : "";
+            return `Pulled: ${pulledSummary}.${focusPart} Use Arrow keys to move between stones and Enter to pull.`;
+          },
+        });
+      }
     }
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
     jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
+      ensureActHydrated("corpus");
       selectJengaStatute(slug, true);
       document.getElementById("corpus")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.inso = () => {
+      ensureActHydrated("dilemmas");
+      switchDilTab("insolvency");
+      renderLab1();
+      document.getElementById("dilemmas")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.trap = () => {
+      ensureActHydrated("dilemmas");
+      switchDilTab("insolvency");
+      renderLab1();
+      document.getElementById("dilemmas")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.progress = (tab) => {
+      ensureActHydrated("progress");
+      if (["verified", "open", "all", "eu"].includes(tab)) { progTab = tab; progPage = 0; renderProgressLedger(); }
+      document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.phrase = (term) => {
+      ensureActHydrated("corpus");
+      switchCorpTab("vocab");
+      if (term && F.phrase_index) {
+        const match = Object.keys(F.phrase_index).find((k) => k.toLowerCase() === String(term).toLowerCase());
+        if (match) selPhrase = match;
+      }
+      renderVocabPanel();
+      document.getElementById("corpPanelVocab")?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.NORMVM_HASH_HANDLERS.def = (term) => {
+      ensureActHydrated("corpus");
+      switchCorpTab("defs");
+      if (term && F.legal_definitions) {
+        const match = Object.keys(F.legal_definitions).find((k) => k.toLowerCase() === String(term).toLowerCase());
+        if (match) selDef = match;
+      }
+      renderDefsPanel();
+      document.getElementById("corpPanelDefs")?.scrollIntoView({ behavior: "smooth" });
     };
 
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
@@ -4653,8 +5125,10 @@
 
     const readSvg = document.getElementById("readabilitySvg");
     const readDetail = document.getElementById("readabilityDetail");
+    if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(readDetail);
     function renderReadabilityLollipop() {
       if (!readSvg || !F.dna_barcodes) return;
+      const hadReadFocus = readSvg.contains(document.activeElement);
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
       const W = 920, padL = 140, padR = 175, rowH = 27.5, topY = 38;
@@ -4685,7 +5159,8 @@
         const cx = xOf(it.wstf).toFixed(1);
         const col = it.wstf >= 13 ? "var(--defect)" : (it.wstf >= 12 ? "var(--caution)" : "var(--verified)");
         const isSel = it.slug === selReadSlug;
-        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" style="cursor:pointer">`;
+        const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
+        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" style="cursor:pointer">`;
         svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
         svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
         if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
@@ -4697,6 +5172,13 @@
       readSvg.querySelectorAll("[data-lol-slug]").forEach((g) => {
         g.addEventListener("click", () => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); });
       });
+      if (window.NormVmA11y) {
+        window.NormVmA11y.bindRovingGroup(readSvg, "g.lol-row", {
+          isSelected: (g) => g.getAttribute("data-lol-slug") === selReadSlug,
+          restoreFocus: hadReadFocus,
+          onActivate: (g) => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); },
+        });
+      }
       if (readDetail) {
         const hs = F.hardest_sentence || {};
         const selIt = items.find((x) => x.slug === selReadSlug) || items[items.length - 1];
@@ -4711,21 +5193,40 @@
       const insp = document.getElementById("dnaInspector");
       const hardBox = document.getElementById("hardestSentenceBox");
       if (!el || !F.dna_barcodes) return;
+      if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(insp);
       el.innerHTML = Object.entries(F.dna_barcodes).map(([slug, d]) => {
         const segs = (d.bars || []).map((b, bi) => {
           const sc = b[1];
           const col = sc >= 55 ? "var(--defect)" : (sc >= 38 ? "var(--caution)" : (sc >= 24 ? "var(--open)" : "var(--verified)"));
-          return `<div class="dna-seg" data-dslug="${esc(slug)}" data-didx="${bi}" style="background:${col};opacity:${sc >= 38 ? 0.92 : 0.72}"></div>`;
+          const segAria = `${d.jurabk} ${b[0]}: Score ${b[1]}, ${b[2]} ${isDe() ? "Wörter" : "words"}, ${b[4]} ${isDe() ? "Verweise" : "citations"}`;
+          return `<div class="dna-seg" data-dslug="${esc(slug)}" data-didx="${bi}" role="button" aria-label="${esc(segAria)}" style="background:${col};opacity:${sc >= 38 ? 0.92 : 0.72}"></div>`;
         }).join("");
-        return `<div class="dna-row"><div><strong>${esc(d.jurabk)}</strong> <span class="mono mute">${d.year}</span></div><div class="dna-strip">${segs}</div><div class="mono mute" style="text-align:right;font-size:0.78rem">avg ${d.avg_score}</div></div>`;
+        const stripAria = `${d.jurabk} (${d.year}) ${isDe() ? "Normkomplexitäts-Barcode" : "norm complexity barcode"}`;
+        return `<div class="dna-row"><div><strong>${esc(d.jurabk)}</strong> <span class="mono mute">${d.year}</span></div><div class="dna-strip" role="group" aria-label="${esc(stripAria)}">${segs}</div><div class="mono mute" style="text-align:right;font-size:0.78rem">avg ${d.avg_score}</div></div>`;
       }).join("");
-      if (insp) insp.textContent = isDe() ? "Bewegen Sie den Mauszeiger über ein Segment für den genauen Paragraphen." : "Hover or click any segment to inspect the specific statutory clause.";
+      if (insp) {
+        insp.textContent = isDe()
+          ? "Bewegen Sie den Mauszeiger über ein Segment oder nutzen Sie Tab + Pfeiltasten / Bild↑ / Bild↓ für den genauen Paragraphen."
+          : "Hover, click, or focus any segment (Arrow / PageUp / PageDown / Home / End keys) to inspect the specific statutory clause.";
+      }
+      const showDnaSeg = (s) => {
+        const b = F.dna_barcodes[s.getAttribute("data-dslug")]?.bars?.[Number(s.getAttribute("data-didx"))];
+        if (b && insp) insp.innerHTML = `<strong>${esc(b[0])}</strong> — Score ${b[1]} · ${b[2]} words · ${b[3]} Absätze · ${b[4]} citations<br><span class="mute">${esc(b[5])}</span>`;
+      };
       el.querySelectorAll(".dna-seg").forEach((s) => {
-        s.addEventListener("mouseenter", () => {
-          const b = F.dna_barcodes[s.getAttribute("data-dslug")]?.bars?.[Number(s.getAttribute("data-didx"))];
-          if (b && insp) insp.innerHTML = `<strong>${esc(b[0])}</strong> — Score ${b[1]} · ${b[2]} words · ${b[3]} Absätze · ${b[4]} citations<br><span class="mute">${esc(b[5])}</span>`;
-        });
+        s.addEventListener("mouseenter", () => showDnaSeg(s));
+        s.addEventListener("click", () => showDnaSeg(s));
       });
+      if (window.NormVmA11y) {
+        el.querySelectorAll(".dna-strip").forEach((strip) => {
+          window.NormVmA11y.bindRovingGroup(strip, ".dna-seg", {
+            activateOnFocus: true,
+            pageStep: 10,
+            onFocus: showDnaSeg,
+            onActivate: showDnaSeg,
+          });
+        });
+      }
       if (hardBox && F.hardest_sentence) {
         const hs = F.hardest_sentence;
         hardBox.innerHTML = `<strong>${esc(hs.jurabk)} ${esc(hs.enbez)} (${hs.words} words):</strong><blockquote class="statute-quote">${esc(hs.text)}</blockquote>`;
@@ -4752,6 +5253,7 @@
       const grid = document.getElementById("laenderGrid");
       const det = document.getElementById("laenderDetail");
       if (!grid || !F.laender_matrix) return;
+      if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(det);
       document.querySelectorAll("[data-laender-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-laender-mode") === laenderMode));
       grid.innerHTML = F.laender_matrix.map((l) => {
         const val = laenderMode === "hol"
@@ -4810,23 +5312,13 @@
       debouncedDefSearch.cancel();
       debouncedPhraseSearch.cancel();
       applyStaticTranslations();
-      renderProgressStackedSvg();
-      renderProgressAtlas();
-      renderProgressLedger();
-      drawTapestry();
-      renderDefectSummarySvg();
-      renderDefectExplorer();
-      renderCliffSection();
-      renderLab1();
-      renderLab2();
-      renderEraChart();
-      renderGgRing();
-      renderJengaActive(false);
-      renderReadabilityLollipop();
-      renderDnaStrips();
-      renderDefsPanel();
-      renderStatesPanel();
-      renderVocabPanel();
+      bindLightboxGlobals();
+      if (hydratedActs.has("progress")) renderActProgress();
+      if (hydratedActs.has("defects")) renderActDefects();
+      if (hydratedActs.has("cliffs")) renderActCliffs();
+      if (hydratedActs.has("dilemmas")) renderActDilemmas();
+      if (hydratedActs.has("corpus")) renderActCorpus();
+      if (hydratedActs.has("architecture")) renderActArchitecture();
     }
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
@@ -4924,32 +5416,46 @@
       });
       const top4 = ranked.slice(0, 4);
       wrap.innerHTML = `
-        <div class="start-here-head">
-          <strong class="serif" style="font-size:1.05rem">${isDe() ? "Direkt starten · Top-4 offene Aufgaben" : "Start Here · Top 4 Open Agent Tasks"}</strong>
-          <a class="mono mute" style="font-size:0.78rem" href="${isDe() ? "../queue.json" : "queue.json"}" target="_blank" rel="noopener noreferrer">${isDe() ? `Alle ${rawItems.length} Aufgaben (queue.json) →` : `All ${rawItems.length} Tasks (queue.json) →`}</a>
-        </div>
-        <div class="start-here-grid">
-          ${top4.map((b) => {
-            const bid = b.bounty_id;
-            const agentUrl = `https://khaliloukarl.github.io/normvm/b/${bid}/agent.txt`;
-            const promptLine = isDe() ? `Lies ${agentUrl} und führe die Schritte aus.` : `Read ${agentUrl} and follow it.`;
-            const relBrief = isDe() ? `../b/${bid}/agent.txt` : `b/${bid}/agent.txt`;
-            return `<div class="start-card">
-              <div>
-                <div class="start-card-meta">
-                  <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
-                  <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
-                </div>
-                <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
-                <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
-              </div>
-              <div class="start-card-meta" style="margin-top:6px">
-                <button type="button" class="ed-btn" data-start-copy="${esc(promptLine)}" style="padding:4px 9px;font-size:0.75rem">${isDe() ? "Auftrag kopieren" : "Copy Prompt"}</button>
-                <a href="${esc(relBrief)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">agent.txt ↗</a>
-              </div>
-            </div>`;
-          }).join("")}
-        </div>`;
+        <details class="start-here-details" id="startHereDetails"${startHereOpen ? " open" : ""}>
+          <summary class="start-here-summary">
+            <span class="start-here-summary-left">
+              <span class="start-here-chevron" aria-hidden="true">▸</span>
+              <strong class="serif" style="font-size:1.0rem">${isDe() ? "Direkt starten · Top-4 offene Aufgaben" : "Start Here · Top 4 Open Agent Tasks"}</strong>
+            </span>
+            <span class="mono mute" style="font-size:0.76rem">${isDe() ? `4 von ${rawItems.length} offen · aufklappen` : `4 of ${rawItems.length} open · expand`}</span>
+          </summary>
+          <div class="start-here-body">
+            <div class="start-here-head">
+              <span class="mute" style="font-size:0.82rem">${isDe() ? "Isolierte Einstiegs-Bounties mit festem XML-Hash und eigenem Cluster-Ordner." : "Isolated starter bounties pinned to XML hashes with dedicated cluster folders."}</span>
+              <a class="mono mute" style="font-size:0.78rem" href="${isDe() ? "../queue.json" : "queue.json"}" target="_blank" rel="noopener noreferrer">${isDe() ? `Alle ${rawItems.length} Aufgaben (queue.json) →` : `All ${rawItems.length} Tasks (queue.json) →`}</a>
+            </div>
+            <div class="start-here-grid">
+              ${top4.map((b) => {
+                const bid = b.bounty_id;
+                const agentUrl = `https://khaliloukarl.github.io/normvm/b/${bid}/agent.txt`;
+                const promptLine = isDe() ? `Lies ${agentUrl} und führe die Schritte aus.` : `Read ${agentUrl} and follow it.`;
+                const relBrief = isDe() ? `../b/${bid}/agent.txt` : `b/${bid}/agent.txt`;
+                return `<div class="start-card">
+                  <div>
+                    <div class="start-card-meta">
+                      <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
+                      <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
+                    </div>
+                    <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</div>
+                    <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
+                  </div>
+                  <div class="start-card-meta" style="margin-top:6px">
+                    <button type="button" class="ed-btn" data-start-copy="${esc(promptLine)}" style="padding:4px 9px;font-size:0.75rem">${isDe() ? "Auftrag kopieren" : "Copy Prompt"}</button>
+                    <a href="${esc(relBrief)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">agent.txt ↗</a>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        </details>`;
+      wrap.querySelector("#startHereDetails")?.addEventListener("toggle", (ev) => {
+        startHereOpen = Boolean(ev.currentTarget.open);
+      });
       wrap.querySelectorAll("[data-start-copy]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const txt = btn.getAttribute("data-start-copy") || "";
@@ -5001,6 +5507,26 @@
       }
     }
 
+    function summarizeContrastLead(text) {
+      const raw = String(text || "").trim();
+      if (!raw) return "";
+      const colonIdx = raw.indexOf(": ");
+      const hadColon = colonIdx > 24;
+      let lead = hadColon ? raw.slice(0, colonIdx) : raw;
+      if (lead.length > 165) {
+        lead = lead.replace(/\s*\([^()]*\)/g, "").replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").trim();
+      }
+      if (lead.length > 225) {
+        const cut = lead.lastIndexOf(" ", 220);
+        lead = lead.slice(0, cut > 80 ? cut : 220).replace(/[,;:\-–—]+$/, "").trim() + "…";
+      } else if (hadColon && lead.length < 95) {
+        lead += ":";
+      } else if (!/[.!?…:]$/.test(lead)) {
+        lead += ".";
+      }
+      return lead;
+    }
+
     function renderArchitecturalContrast() {
       const cAll = D?.contrast;
       const c = cAll ? (cAll[isDe() ? "de" : "en"] || cAll.en) : null;
@@ -5015,23 +5541,37 @@
       headEl.innerHTML = isDe()
         ? `<tr><th>Entwurfsachse</th><th>Satzweise Übersetzung &amp; reine Arithmetik</th><th>NormVM (Kontrolliertes bitemporales Modell)</th></tr>`
         : `<tr><th>Design Axis</th><th>Clause-by-Clause Translation &amp; Arithmetic-Only Pipelines</th><th>NormVM (Controlled Bitemporal Model)</th></tr>`;
-      bodyEl.innerHTML = (c.axes || []).map((ax) => `
+      bodyEl.innerHTML = (c.axes || []).map((ax) => {
+        const leadSummary = summarizeContrastLead(ax.normvm_approach);
+        const receipts = String(ax.verifiable_receipt || "")
+          .split(/\s*·\s*/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        const toggleLabel = isDe()
+          ? (receipts.length ? `Vollständige Details & ${receipts.length} Nachweise` : "Vollständige Details")
+          : (receipts.length ? `Full breakdown & ${receipts.length} receipts` : "Full breakdown");
+        return `
         <tr>
           <td class="contrast-axis-cell">${esc(ax.axis)}</td>
-          <td>${esc(ax.paradigm_text_calc)}</td>
-          <td>
-            <div>${esc(ax.normvm_approach)}</div>
-            ${ax.verifiable_receipt ? `<div class="receipt-pill">${esc(ax.verifiable_receipt)}</div>` : ""}
+          <td class="contrast-paradigm-cell">${esc(ax.paradigm_text_calc)}</td>
+          <td class="contrast-normvm-cell">
+            <div class="contrast-lead-text">${esc(leadSummary)}</div>
+            <details class="contrast-details">
+              <summary class="contrast-summary">${esc(toggleLabel)}</summary>
+              <div class="contrast-details-body">
+                <p class="contrast-full-prose">${esc(ax.normvm_approach)}</p>
+                ${receipts.length ? `<div class="receipt-pill-list">${receipts.map((r) => `<span class="receipt-pill">${esc(r)}</span>`).join("")}</div>` : ""}
+              </div>
+            </details>
           </td>
-        </tr>`).join("");
+        </tr>`;
+      }).join("");
       if (credEl && c.credit_note) credEl.textContent = c.credit_note;
     }
 
     let activeLightboxRestore = null;
-    function closeChartLightbox() {
-      const lb = document.getElementById("chartLightbox");
+    function restoreChartLightboxStage() {
       const lbBody = document.getElementById("chartLightboxBody");
-      if (!lb || lb.hidden) return;
       if (activeLightboxRestore && lbBody) {
         const { stage, anchor } = activeLightboxRestore;
         while (lbBody.firstChild) {
@@ -5040,12 +5580,29 @@
         anchor.remove();
         activeLightboxRestore = null;
       }
-      lb.hidden = true;
       document.body.style.overflow = "";
       if (typeof window.NORMVM_REDRAW_CHARTS === "function") window.NORMVM_REDRAW_CHARTS();
     }
 
-    function openChartLightbox(stage) {
+    function closeChartLightbox() {
+      const lb = document.getElementById("chartLightbox");
+      const isOpen = lb && (window.NORMVM_DIALOG ? window.NORMVM_DIALOG.isOpen(lb) : Boolean(lb.open));
+      if (!lb || !isOpen) {
+        restoreChartLightboxStage();
+        return;
+      }
+      if (window.NORMVM_DIALOG) {
+        window.NORMVM_DIALOG.close(lb);
+      } else if (typeof lb.close === "function" && lb.open) {
+        lb.close();
+        restoreChartLightboxStage();
+      } else {
+        lb.removeAttribute("open");
+        restoreChartLightboxStage();
+      }
+    }
+
+    function openChartLightbox(stage, opener) {
       const lb = document.getElementById("chartLightbox");
       const lbTitle = document.getElementById("chartLightboxTitle");
       const lbBody = document.getElementById("chartLightboxBody");
@@ -5060,16 +5617,33 @@
         lbBody.appendChild(stage.firstChild);
       }
       activeLightboxRestore = { stage, anchor };
-      lb.hidden = false;
       document.body.style.overflow = "hidden";
+      if (window.NORMVM_DIALOG) {
+        window.NORMVM_DIALOG.open(lb, { opener, onClose: restoreChartLightboxStage });
+      } else if (typeof lb.showModal === "function") {
+        if (!lb.open) lb.showModal();
+      } else {
+        lb.setAttribute("open", "");
+      }
       if (typeof window.NORMVM_REDRAW_CHARTS === "function") {
         requestAnimationFrame(() => window.NORMVM_REDRAW_CHARTS());
       }
     }
 
     let lightboxGlobalBound = false;
-    function initFigureLightboxes() {
-      document.querySelectorAll("main.editorial .figure-stage").forEach((stage) => {
+    function bindLightboxGlobals() {
+      if (!lightboxGlobalBound) {
+        lightboxGlobalBound = true;
+        document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
+      }
+      const closeBtn = document.getElementById("chartLightboxClose");
+      if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
+    }
+
+    function initFigureLightboxes(scopeEl) {
+      const root = scopeEl || document;
+      root.querySelectorAll("main.editorial .figure-stage, .figure-stage").forEach((stage) => {
+        if (scopeEl && !scopeEl.contains(stage)) return;
         if (stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
         let btn = stage.querySelector(".fig-max-btn");
         if (!btn) {
@@ -5078,7 +5652,7 @@
           btn.className = "ed-btn fig-max-btn";
           btn.addEventListener("click", () => {
             if (activeLightboxRestore && activeLightboxRestore.stage === stage) closeChartLightbox();
-            else openChartLightbox(stage);
+            else openChartLightbox(stage, btn);
           });
           const atlasBar = stage.querySelector(".atlas-header-bar");
           if (atlasBar) {
@@ -5106,38 +5680,180 @@
           ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
           : (isDe() ? "⤢ Vollbild" : "⤢ Maximize");
       });
-      if (!lightboxGlobalBound) {
-        lightboxGlobalBound = true;
-        document.getElementById("chartLightboxClose")?.addEventListener("click", closeChartLightbox);
-        document.getElementById("chartLightbox")?.addEventListener("click", (e) => {
-          if (e.target && e.target.id === "chartLightbox") closeChartLightbox();
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closeChartLightbox();
-        });
-      }
-      const closeBtn = document.getElementById("chartLightboxClose");
-      if (closeBtn) closeBtn.textContent = isDe() ? "Vollbild schließen (Esc)" : "Close Fullscreen (Esc)";
+      bindLightboxGlobals();
+    }
+
+    // Per-Act renderers with batched layout reads before DOM writes
+    function renderActProgress() {
+      const actEl = document.getElementById("progress");
+      const tapW = tapCanvas ? tapCanvas.getBoundingClientRect().width : 0;
+      ensureCorpusIndexes();
+      renderDualProgressCard();
+      renderProgressStackedSvg();
+      renderProgressAtlas();
+      renderStartHereQueue();
+      renderLeaderboard();
+      renderProgressLedger();
+      drawTapestry(tapW);
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActDefects() {
+      const actEl = document.getElementById("defects");
+      renderDefectSummarySvg();
+      renderDefectExplorer();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActCliffs() {
+      const actEl = document.getElementById("cliffs");
+      renderCliffSection();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActDilemmas() {
+      const actEl = document.getElementById("dilemmas");
+      renderLab1();
+      renderLab2();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActCorpus() {
+      const actEl = document.getElementById("corpus");
+      const jengaW = jengaCanvas ? jengaCanvas.getBoundingClientRect().width : 0;
+      ensureGgMilestones();
+      ensureJengaGraph();
+      renderEraChart();
+      renderGgRing();
+      renderJengaActive(false, jengaW);
+      renderReadabilityLollipop();
+      renderDnaStrips();
+      renderDefsPanel();
+      renderStatesPanel();
+      renderVocabPanel();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    function renderActArchitecture() {
+      const actEl = document.getElementById("architecture");
+      renderArchitecturalContrast();
+      if (actEl) initFigureLightboxes(actEl);
+    }
+
+    const ACT_IDS = ["progress", "defects", "cliffs", "dilemmas", "corpus", "architecture"];
+    const ACT_RENDERERS = {
+      progress: renderActProgress,
+      defects: renderActDefects,
+      cliffs: renderActCliffs,
+      dilemmas: renderActDilemmas,
+      corpus: renderActCorpus,
+      architecture: renderActArchitecture,
+    };
+
+    let actObserver = null;
+
+    function hydrateAct(actId) {
+      if (!actId || hydratedActs.has(actId)) return;
+      const fn = ACT_RENDERERS[actId];
+      if (!fn) return;
+      hydratedActs.add(actId);
+      const actEl = document.getElementById(actId);
+      if (actObserver && actEl) actObserver.unobserve(actEl);
+      fn();
+    }
+
+    function ensureActHydrated(actId) {
+      hydrateAct(actId);
+    }
+
+    function hydrateAllActs() {
+      for (const id of ACT_IDS) hydrateAct(id);
+    }
+
+    function findOwningActId(targetId) {
+      if (!targetId) return null;
+      if (ACT_RENDERERS[targetId]) return targetId;
+      const el = document.getElementById(targetId);
+      const art = el ? el.closest("article.chapter[id]") : null;
+      return art && ACT_RENDERERS[art.id] ? art.id : null;
     }
 
     function renderV4Components() {
       bindHeroJoinCopy();
-      renderDualProgressCard();
-      renderStartHereQueue();
-      renderLeaderboard();
-      renderArchitecturalContrast();
-      initFigureLightboxes();
+      bindLightboxGlobals();
+      if (hydratedActs.has("progress")) {
+        renderDualProgressCard();
+        renderStartHereQueue();
+        renderLeaderboard();
+      }
+      if (hydratedActs.has("architecture")) {
+        renderArchitecturalContrast();
+      }
+      hydratedActs.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) initFigureLightboxes(el);
+      });
     }
     window.NORMVM_RENDER_V4 = renderV4Components;
     window.NORMVM_REDRAW_CHARTS = redrawDynamicCanvases;
+    window.NORMVM_ENSURE_ACT_HYDRATED = ensureActHydrated;
+    window.NORMVM_HYDRATE_ALL_ACTS = hydrateAllActs;
 
-    const origRenderAll = renderAll;
-    renderAll = function () {
-      origRenderAll();
-      renderV4Components();
-    };
+    // Above-the-fold synchronous boot only
+    applyStaticTranslations();
+    bindHeroJoinCopy();
+    bindLightboxGlobals();
 
-    renderAll();
+    // Hydrate target Act synchronously for plain anchor clicks (top nav, chapter index, join links)
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const rawHash = a.getAttribute("href") || "";
+      const targetId = rawHash.replace(/^#/, "");
+      if (!targetId || targetId.includes("=")) return;
+      const ownerAct = findOwningActId(targetId);
+      if (ownerAct) ensureActHydrated(ownerAct);
+    });
+
+    // Hydrate target Act synchronously for plain fragment URLs (e.g. #corpus, #leaderboardStage)
+    function hydratePlainHashTarget() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw || raw.includes("=")) return;
+      const ownerAct = findOwningActId(raw);
+      if (ownerAct) ensureActHydrated(ownerAct);
+    }
+    hydratePlainHashTarget();
+    window.addEventListener("hashchange", hydratePlainHashTarget);
+
+    // Hydrate all remaining Acts before printing or PDF export
+    window.addEventListener("beforeprint", hydrateAllActs);
+
+    // Lazy-hydrate below-the-fold Acts via IntersectionObserver (or chunked rAF fallback)
+    if (typeof IntersectionObserver === "function") {
+      actObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            hydrateAct(id);
+          }
+        }
+      }, { rootMargin: "800px 0px" });
+      for (const id of ACT_IDS) {
+        if (!hydratedActs.has(id)) {
+          const el = document.getElementById(id);
+          if (el) actObserver.observe(el);
+        }
+      }
+    } else {
+      const queue = ACT_IDS.filter((id) => !hydratedActs.has(id));
+      const pump = () => {
+        const nextId = queue.shift();
+        if (nextId) hydrateAct(nextId);
+        if (queue.length) requestAnimationFrame(pump);
+      };
+      if (queue.length) requestAnimationFrame(pump);
+    }
+
     if (Share.applyCurrentHash) Share.applyCurrentHash();
     window.addEventListener("resize", scheduleResizeRedraw);
   });
