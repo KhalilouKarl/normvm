@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "ustg_1980_s19_besteuerung_kleinunternehmer",
+  "law_slug": "ustg_1980",
+  "sinneinheit_slug": "s19_besteuerung_kleinunternehmer",
+  "statutory_citation": "UStG § 19 Abs. 1 Satz 1, Abs. 3 Satz 1, Abs. 6 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "e22524d9026a5b284b214a524b4b7604ce482a631682e207db0826c0f99f46d0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "unternehmer",
+      "path": "seats/unternehmer.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "UStG § 19 Abs. 1 Satz 1 (small-business exemption)",
+    "title_de": "UStG § 19 Abs. 1 Satz 1 (Steuerbefreiung der Kleinunternehmer)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s19-besteuerung-kleinunternehmer",
+    "inputs": [
+      {
+        "name": "ansaessig",
+        "unit_kind": "BOOL",
+        "label_en": "Entrepreneur is resident in Germany or in the areas named in § 1 Abs. 3 (trigger)",
+        "label_de": "Unternehmer ist im Inland oder in den in § 1 Absatz 3 bezeichneten Gebieten ansässig (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "vorjahr_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Total turnover in the previous calendar year (cents)",
+        "label_de": "Gesamtumsatz im vorangegangenen Kalenderjahr (Cent)",
+        "default": 2500000
+      },
+      {
+        "name": "laufend_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Total turnover in the current calendar year (cents)",
+        "label_de": "Gesamtumsatz im laufenden Kalenderjahr (Cent)",
+        "default": 2500000
+      },
+      {
+        "name": "neue_fahrzeuge",
+        "unit_kind": "BOOL",
+        "label_en": "Intra-Community supply of new vehicles (exception)",
+        "label_de": "Innergemeinschaftliche Lieferung neuer Fahrzeuge (Ausnahme)",
+        "default": false
+      },
+      {
+        "name": "verzicht_abs3",
+        "unit_kind": "BOOL",
+        "label_en": "Effective waiver of Abs. 1 binding for the taxation period (Abs. 3)",
+        "label_de": "Wirksamer, für den Besteuerungszeitraum bindender Verzicht auf die Anwendung des Absatzes 1 (Abs. 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.Ustg1980S19.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "ansaessig",
+        "kind": "BOOL",
+        "label_de": "Unternehmer ist im Inland oder in den in § 1 Absatz 3 bezeichneten Gebieten ansässig (Auslöser)",
+        "label_en": "Entrepreneur is resident in Germany or in the areas named in § 1 Abs. 3 (trigger)"
+      },
+      {
+        "id": "vorjahr_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Gesamtumsatz im vorangegangenen Kalenderjahr (Cent)",
+        "label_en": "Total turnover in the previous calendar year (cents)"
+      },
+      {
+        "id": "laufend_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Gesamtumsatz im laufenden Kalenderjahr (Cent)",
+        "label_en": "Total turnover in the current calendar year (cents)"
+      },
+      {
+        "id": "neue_fahrzeuge",
+        "kind": "BOOL",
+        "label_de": "Innergemeinschaftliche Lieferung neuer Fahrzeuge (Ausnahme)",
+        "label_en": "Intra-Community supply of new vehicles (exception)"
+      },
+      {
+        "id": "verzicht_abs3",
+        "kind": "BOOL",
+        "label_de": "Wirksamer, für den Besteuerungszeitraum bindender Verzicht auf die Anwendung des Absatzes 1 (Abs. 3)",
+        "label_en": "Effective waiver of Abs. 1 binding for the taxation period (Abs. 3)"
+      }
+    ],
+    "trigger": {
+      "var": "ansaessig"
+    },
+    "holds": {
+      "all": [
+        {
+          "le": [
+            {
+              "var": "vorjahr_cents"
+            },
+            {
+              "int": 2500000
+            }
+          ]
+        },
+        {
+          "le": [
+            {
+              "var": "laufend_cents"
+            },
+            {
+              "int": 10000000
+            }
+          ]
+        },
+        {
+          "not": {
+            "var": "neue_fahrzeuge"
+          }
+        },
+        {
+          "not": {
+            "var": "verzicht_abs3"
+          }
+        }
+      ]
+    }
+  }
+}
