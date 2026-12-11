@@ -3,4 +3,5 @@
 #![allow(unused_parens)]
 
 //! Compiled NormIR v2.2 statutory modules (managed by the serialized NormVM build pipeline).
+pub mod registry;
 pub mod ustg_1980;

@@ -3048,6 +3048,70 @@
           "type": "integer"
         }
       }
+    },
+    "Ustg1980InputDto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prev_year_turnover_cents",
+        "curr_year_turnover_cents",
+        "std_taxable_supply_cents",
+        "reduced_taxable_supply_cents",
+        "inbound_13b_net_cents",
+        "input_vat_paid_cents",
+        "improper_invoiced_vat_14c_cents",
+        "opted_out_19_3",
+        "tax_exempt_4_no_option",
+        "prev_year_vat_cents",
+        "period_year",
+        "next_month",
+        "holiday_mask"
+      ],
+      "properties": {
+        "prev_year_turnover_cents": { "type": "integer", "minimum": 0 },
+        "curr_year_turnover_cents": { "type": "integer", "minimum": 0 },
+        "std_taxable_supply_cents": { "type": "integer", "minimum": 0 },
+        "reduced_taxable_supply_cents": { "type": "integer", "minimum": 0 },
+        "inbound_13b_net_cents": { "type": "integer", "minimum": 0 },
+        "input_vat_paid_cents": { "type": "integer", "minimum": 0 },
+        "improper_invoiced_vat_14c_cents": { "type": "integer", "minimum": 0 },
+        "opted_out_19_3": { "type": "boolean" },
+        "tax_exempt_4_no_option": { "type": "boolean" },
+        "prev_year_vat_cents": { "type": "integer", "minimum": 0 },
+        "period_year": { "type": "integer", "minimum": 2025, "maximum": 2035 },
+        "next_month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "holiday_mask": { "type": "integer", "minimum": 0, "maximum": 255 }
+      }
+    },
+    "Sgb2ReformInput2026": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "child_age_months",
+        "beeg_15_elternzeit_active",
+        "childcare_secured_ep",
+        "wichtiger_grund_ep",
+        "exceptional_hardship_31a3_ep",
+        "employer_part_time_available_ep",
+        "duty_breach_type",
+        "cured_or_committed_31a1_s2",
+        "personal_hearing_requested_31a2",
+        "regelsatz_cents",
+        "kdu_cents"
+      ],
+      "properties": {
+        "child_age_months": { "type": "integer", "minimum": 0 },
+        "beeg_15_elternzeit_active": { "type": "boolean" },
+        "childcare_secured_ep": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "wichtiger_grund_ep": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "exceptional_hardship_31a3_ep": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "employer_part_time_available_ep": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "duty_breach_type": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "cured_or_committed_31a1_s2": { "type": "boolean" },
+        "personal_hearing_requested_31a2": { "type": "boolean" },
+        "regelsatz_cents": { "type": "integer", "minimum": 0 },
+        "kdu_cents": { "type": "integer", "minimum": 0 }
+      }
     }
   },
   "tools": [
@@ -3859,6 +3923,43 @@
         "properties": {
           "input": {
             "$ref": "#/definitions/FamfgInput2026"
+          }
+        }
+      }
+    },
+    {
+      "name": "eval_statute_v2",
+      "description": "Dispatch verified registered single-statute evaluators (zero floats, § 5 UrhG XML SHA-256 provenance, strict deny-unverified quarantine).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "input"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "enum": ["ustg_1980"]
+          },
+          "input": {
+            "$ref": "#/definitions/Ustg1980InputDto"
+          }
+        }
+      }
+    },
+    {
+      "name": "eval_sgb2_reform_2026",
+      "description": "Evaluate 13. SGB II-Aenderungsgesetz (§ 10(1) Nr. 3, 5, § 31a, § 31b) x BEEG § 15 Elternzeit collision, § 24/35a VwVfG automation legality, and Z3/Lean-verified statutory patch.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "input"
+        ],
+        "properties": {
+          "input": {
+            "$ref": "#/definitions/Sgb2ReformInput2026"
           }
         }
       }

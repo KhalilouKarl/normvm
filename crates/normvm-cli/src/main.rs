@@ -1373,8 +1373,96 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("invalid FamfgInput: {e}"))?;
             Ok(eval_famfg_dto_json(&dto))
         }
+        "eval_statute_v2" => {
+            let slug = req
+                .arguments
+                .get("slug")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "missing string field 'slug'".to_string())?;
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_str = serde_json::to_string(input_val)
+                .map_err(|e| format!("invalid input JSON: {e}"))?;
+            let out_str =
+                normvm_core::statutes::registry::dispatch_statute_json(slug, &input_str)
+                    .map_err(|e| format!("eval_statute_v2 failed for '{slug}': {e}"))?;
+            serde_json::from_str::<Value>(&out_str)
+                .map_err(|e| format!("invalid internal registry JSON: {e}"))
+        }
+        "eval_sgb2_reform_2026" => {
+            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let dto: Sgb2ReformInputDto = serde_json::from_value(input_val.clone())
+                .map_err(|e| format!("invalid Sgb2ReformInput: {e}"))?;
+            Ok(eval_sgb2_reform_dto_json(&dto))
+        }
         other => Err(format!("unknown tool '{other}'")),
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct Sgb2ReformInputDto {
+    child_age_months: u64,
+    beeg_15_elternzeit_active: bool,
+    childcare_secured_ep: i64,
+    wichtiger_grund_ep: i64,
+    exceptional_hardship_31a3_ep: i64,
+    employer_part_time_available_ep: i64,
+    duty_breach_type: u8,
+    cured_or_committed_31a1_s2: bool,
+    personal_hearing_requested_31a2: bool,
+    regelsatz_cents: i64,
+    kdu_cents: i64,
+}
+
+fn eval_sgb2_reform_dto_json(d: &Sgb2ReformInputDto) -> Value {
+    use normvm_core::deontic::EpistemicVal;
+    use normvm_core::sgb2_reform_2026::{
+        eval_sgb2_reform_2026, eval_sgb2_reform_2026_patched, Sgb2ElternzeitInput,
+        BEEG_XML_SHA256, SGB2_XML_SHA256,
+    };
+    let inp = Sgb2ElternzeitInput {
+        child_age_months: d.child_age_months,
+        beeg_15_elternzeit_active: d.beeg_15_elternzeit_active,
+        childcare_secured_ep: EpistemicVal::from_i64(d.childcare_secured_ep),
+        wichtiger_grund_ep: EpistemicVal::from_i64(d.wichtiger_grund_ep),
+        exceptional_hardship_31a3_ep: EpistemicVal::from_i64(d.exceptional_hardship_31a3_ep),
+        employer_part_time_available_ep: EpistemicVal::from_i64(d.employer_part_time_available_ep),
+        duty_breach_type: d.duty_breach_type.min(2),
+        cured_or_committed_31a1_s2: d.cured_or_committed_31a1_s2,
+        personal_hearing_requested_31a2: d.personal_hearing_requested_31a2,
+        regelsatz_cents: d.regelsatz_cents.max(0),
+        kdu_cents: d.kdu_cents.max(0),
+    };
+    let u = eval_sgb2_reform_2026(inp);
+    let p = eval_sgb2_reform_2026_patched(inp);
+    serde_json::json!({
+        "zumutbarkeit_verdict": u.zumutbarkeit_verdict.to_i64(),
+        "elternzeit_collision": u.elternzeit_collision,
+        "sanction_pct": u.sanction_pct,
+        "sanction_cents": u.sanction_cents,
+        "payable_regelsatz_cents": u.payable_regelsatz_cents,
+        "bridge_grant_euro_100_cents": u.bridge_grant_euro_100_cents,
+        "kdu_payable_cents": u.kdu_payable_cents,
+        "kdu_direct_to_landlord": u.kdu_direct_to_landlord,
+        "vwvfg_35a_automation_allowed": u.vwvfg_35a_automation_allowed,
+        "vwvfg_24_fact_elicitation_required": u.vwvfg_24_fact_elicitation_required,
+        "missing_facts_mask": u.missing_facts_mask,
+        "patched": {
+            "zumutbarkeit_verdict": p.zumutbarkeit_verdict.to_i64(),
+            "elternzeit_collision": p.elternzeit_collision,
+            "sanction_pct": p.sanction_pct,
+            "sanction_cents": p.sanction_cents,
+            "payable_regelsatz_cents": p.payable_regelsatz_cents,
+            "bridge_grant_euro_100_cents": p.bridge_grant_euro_100_cents,
+            "kdu_payable_cents": p.kdu_payable_cents,
+            "kdu_direct_to_landlord": p.kdu_direct_to_landlord,
+            "vwvfg_35a_automation_allowed": p.vwvfg_35a_automation_allowed,
+            "vwvfg_24_fact_elicitation_required": p.vwvfg_24_fact_elicitation_required,
+            "missing_facts_mask": p.missing_facts_mask,
+        },
+        "sgb2_xml_sha256": SGB2_XML_SHA256,
+        "beeg_xml_sha256": BEEG_XML_SHA256,
+    })
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -7568,6 +7656,87 @@ fn run_batch_c5_proc() -> Result<(), String> {
     Ok(())
 }
 
+fn run_batch_sgb2_reform() -> Result<(), String> {
+    use normvm_core::deontic::EpistemicVal;
+    use normvm_core::sgb2_reform_2026::{
+        eval_sgb2_reform_2026, eval_sgb2_reform_2026_patched, Sgb2ElternzeitInput,
+    };
+    let stdin = io::stdin();
+    let stdout = io::stdout();
+    let mut reader = BufReader::with_capacity(64 * 1024, stdin.lock());
+    let mut writer = BufWriter::with_capacity(64 * 1024, stdout.lock());
+    let mut line = String::new();
+
+    loop {
+        line.clear();
+        let bytes = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("stdin read error: {e}"))?;
+        if bytes == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let toks: Vec<&str> = trimmed.split_whitespace().collect();
+        if toks.len() != 12 {
+            return Err(format!("SGB2 expected 12 tokens, got {}", toks.len()));
+        }
+        let pi = |idx: usize| -> Result<i64, String> {
+            toks[idx].parse().map_err(|e| format!("i64[{idx}]: {e}"))
+        };
+        let pu64 = |idx: usize| -> Result<u64, String> {
+            toks[idx].parse().map_err(|e| format!("u64[{idx}]: {e}"))
+        };
+        let pb = |idx: usize| -> Result<bool, String> { parse_bool_01(toks[idx]) };
+        let breach_val = pu64(7)?;
+        let inp = Sgb2ElternzeitInput {
+            child_age_months: pu64(1)?,
+            beeg_15_elternzeit_active: pb(2)?,
+            childcare_secured_ep: EpistemicVal::from_i64(pi(3)?),
+            wichtiger_grund_ep: EpistemicVal::from_i64(pi(4)?),
+            exceptional_hardship_31a3_ep: EpistemicVal::from_i64(pi(5)?),
+            employer_part_time_available_ep: EpistemicVal::from_i64(pi(6)?),
+            duty_breach_type: breach_val.min(255) as u8,
+            cured_or_committed_31a1_s2: pb(8)?,
+            personal_hearing_requested_31a2: pb(9)?,
+            regelsatz_cents: pi(10)?,
+            kdu_cents: pi(11)?,
+        };
+        let o = match toks[0] {
+            "SGB2" => eval_sgb2_reform_2026(inp),
+            "SGB2_PATCHED" => eval_sgb2_reform_2026_patched(inp),
+            other => return Err(format!("unknown SGB2 tag '{other}'")),
+        };
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {} {} {} {}",
+            o.zumutbarkeit_verdict.to_i64(),
+            bool_to_01(o.elternzeit_collision),
+            o.sanction_pct,
+            o.sanction_cents,
+            o.payable_regelsatz_cents,
+            o.bridge_grant_euro_100_cents,
+            o.kdu_payable_cents,
+            bool_to_01(o.kdu_direct_to_landlord),
+            bool_to_01(o.vwvfg_35a_automation_allowed),
+            bool_to_01(o.vwvfg_24_fact_elicitation_required),
+            o.missing_facts_mask
+        )
+        .map_err(|e| format!("stdout write error: {e}"))?;
+        if reader.buffer().is_empty() {
+            writer
+                .flush()
+                .map_err(|e| format!("stdout flush error: {e}"))?;
+        }
+    }
+    writer
+        .flush()
+        .map_err(|e| format!("stdout flush error: {e}"))?;
+    Ok(())
+}
+
 fn run_fixtures_c5_proc(path: &str) -> Result<bool, String> {
     let raw = fs::read_to_string(path).map_err(|e| format!("failed to read {path}: {e}"))?;
     let doc: Value = serde_json::from_str(&raw).map_err(|e| format!("invalid JSON: {e}"))?;
@@ -7641,6 +7810,7 @@ fn print_usage() {
   normvm-cli --batch-c3-eval
   normvm-cli --batch-c4
   normvm-cli --batch-c5-proc
+  normvm-cli --batch-sgb2-reform
   normvm-cli --batch-norm-ir-v21
   normvm-cli --batch-v21-sprint2
   normvm-cli --json
@@ -7781,6 +7951,12 @@ fn main() {
         }
         "--batch-c5-proc" => {
             if let Err(e) = run_batch_c5_proc() {
+                eprintln!("Error: {e}");
+                process::exit(1);
+            }
+        }
+        "--batch-sgb2-reform" => {
+            if let Err(e) = run_batch_sgb2_reform() {
                 eprintln!("Error: {e}");
                 process::exit(1);
             }
@@ -8605,7 +8781,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 48, "expected 48 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 50, "expected 50 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -8648,7 +8824,7 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 48);
+        assert_eq!(tools_arr.len(), 50);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");

@@ -617,9 +617,134 @@ pub fn scan_cliff_curve_json(
     serde_json::to_string(&resp).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Sgb2ReformInputDto {
+    child_age_months: u64,
+    beeg_15_elternzeit_active: bool,
+    childcare_secured_ep: i64,
+    wichtiger_grund_ep: i64,
+    exceptional_hardship_31a3_ep: i64,
+    employer_part_time_available_ep: i64,
+    duty_breach_type: u8,
+    cured_or_committed_31a1_s2: bool,
+    personal_hearing_requested_31a2: bool,
+    regelsatz_cents: i64,
+    kdu_cents: i64,
+}
+
+#[derive(Serialize)]
+struct Sgb2ReformSingleDto {
+    zumutbarkeit_verdict: i64,
+    elternzeit_collision: bool,
+    sanction_pct: u8,
+    sanction_cents: i64,
+    payable_regelsatz_cents: i64,
+    bridge_grant_euro_100_cents: i64,
+    kdu_payable_cents: i64,
+    kdu_direct_to_landlord: bool,
+    vwvfg_35a_automation_allowed: bool,
+    vwvfg_24_fact_elicitation_required: bool,
+    missing_facts_mask: u32,
+}
+
+impl From<normvm_core::sgb2_reform_2026::Sgb2ReformOutput> for Sgb2ReformSingleDto {
+    fn from(o: normvm_core::sgb2_reform_2026::Sgb2ReformOutput) -> Self {
+        Self {
+            zumutbarkeit_verdict: o.zumutbarkeit_verdict.to_i64(),
+            elternzeit_collision: o.elternzeit_collision,
+            sanction_pct: o.sanction_pct,
+            sanction_cents: o.sanction_cents,
+            payable_regelsatz_cents: o.payable_regelsatz_cents,
+            bridge_grant_euro_100_cents: o.bridge_grant_euro_100_cents,
+            kdu_payable_cents: o.kdu_payable_cents,
+            kdu_direct_to_landlord: o.kdu_direct_to_landlord,
+            vwvfg_35a_automation_allowed: o.vwvfg_35a_automation_allowed,
+            vwvfg_24_fact_elicitation_required: o.vwvfg_24_fact_elicitation_required,
+            missing_facts_mask: o.missing_facts_mask,
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Sgb2ReformResponseDto {
+    zumutbarkeit_verdict: i64,
+    elternzeit_collision: bool,
+    sanction_pct: u8,
+    sanction_cents: i64,
+    payable_regelsatz_cents: i64,
+    bridge_grant_euro_100_cents: i64,
+    kdu_payable_cents: i64,
+    kdu_direct_to_landlord: bool,
+    vwvfg_35a_automation_allowed: bool,
+    vwvfg_24_fact_elicitation_required: bool,
+    missing_facts_mask: u32,
+    patched: Sgb2ReformSingleDto,
+    sgb2_xml_sha256: &'static str,
+    beeg_xml_sha256: &'static str,
+}
+
+#[wasm_bindgen]
+pub fn eval_sgb2_reform_2026_json(input_json: &str) -> String {
+    use normvm_core::deontic::EpistemicVal;
+    use normvm_core::sgb2_reform_2026::{
+        eval_sgb2_reform_2026, eval_sgb2_reform_2026_patched, Sgb2ElternzeitInput,
+        BEEG_XML_SHA256, SGB2_XML_SHA256,
+    };
+    let d: Sgb2ReformInputDto = match serde_json::from_str(input_json) {
+        Ok(v) => v,
+        Err(e) => return input_err(format!("invalid Sgb2ReformInputDto JSON: {e}")),
+    };
+    if d.regelsatz_cents < 0 || d.kdu_cents < 0 || d.duty_breach_type > 2 {
+        return input_err("invalid negative benefit cents or breach type (>2)".to_string());
+    }
+    let inp = Sgb2ElternzeitInput {
+        child_age_months: d.child_age_months,
+        beeg_15_elternzeit_active: d.beeg_15_elternzeit_active,
+        childcare_secured_ep: EpistemicVal::from_i64(d.childcare_secured_ep),
+        wichtiger_grund_ep: EpistemicVal::from_i64(d.wichtiger_grund_ep),
+        exceptional_hardship_31a3_ep: EpistemicVal::from_i64(d.exceptional_hardship_31a3_ep),
+        employer_part_time_available_ep: EpistemicVal::from_i64(d.employer_part_time_available_ep),
+        duty_breach_type: d.duty_breach_type,
+        cured_or_committed_31a1_s2: d.cured_or_committed_31a1_s2,
+        personal_hearing_requested_31a2: d.personal_hearing_requested_31a2,
+        regelsatz_cents: d.regelsatz_cents,
+        kdu_cents: d.kdu_cents,
+    };
+    let u = eval_sgb2_reform_2026(inp);
+    let p = eval_sgb2_reform_2026_patched(inp);
+    let resp = Sgb2ReformResponseDto {
+        zumutbarkeit_verdict: u.zumutbarkeit_verdict.to_i64(),
+        elternzeit_collision: u.elternzeit_collision,
+        sanction_pct: u.sanction_pct,
+        sanction_cents: u.sanction_cents,
+        payable_regelsatz_cents: u.payable_regelsatz_cents,
+        bridge_grant_euro_100_cents: u.bridge_grant_euro_100_cents,
+        kdu_payable_cents: u.kdu_payable_cents,
+        kdu_direct_to_landlord: u.kdu_direct_to_landlord,
+        vwvfg_35a_automation_allowed: u.vwvfg_35a_automation_allowed,
+        vwvfg_24_fact_elicitation_required: u.vwvfg_24_fact_elicitation_required,
+        missing_facts_mask: u.missing_facts_mask,
+        patched: p.into(),
+        sgb2_xml_sha256: SGB2_XML_SHA256,
+        beeg_xml_sha256: BEEG_XML_SHA256,
+    };
+    serde_json::to_string(&resp).unwrap_or_else(|e| input_err(e.to_string()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_wasm_sgb2_reform_roundtrip() {
+        let q = r#"{"child_age_months":18,"beeg_15_elternzeit_active":true,"childcare_secured_ep":3,"wichtiger_grund_ep":0,"exceptional_hardship_31a3_ep":0,"employer_part_time_available_ep":0,"duty_breach_type":1,"cured_or_committed_31a1_s2":false,"personal_hearing_requested_31a2":false,"regelsatz_cents":56300,"kdu_cents":75000}"#;
+        let out: serde_json::Value = serde_json::from_str(&eval_sgb2_reform_2026_json(q)).unwrap();
+        assert_eq!(out["elternzeit_collision"], true);
+        assert_eq!(out["sanction_cents"], 16890);
+        assert_eq!(out["patched"]["elternzeit_collision"], false);
+        assert_eq!(out["patched"]["zumutbarkeit_verdict"], -1);
+    }
 
     #[test]
     fn test_wasm_json_roundtrip() {

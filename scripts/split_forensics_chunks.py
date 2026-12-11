@@ -26,6 +26,23 @@ def build_chunks() -> dict[str, int]:
     showcase_raw = json.loads((DATA_DIR / "showcase_data.json").read_text(encoding="utf-8"))
     forensics_raw = json.loads((DATA_DIR / "forensics_v2.json").read_text(encoding="utf-8"))
 
+    atlas_path = DATA_DIR / "progress_atlas.json"
+    atlas_raw = json.loads(atlas_path.read_text(encoding="utf-8")) if atlas_path.is_file() else {}
+    atlas_bund = atlas_raw.get("pyramid", {}).get("level_1_bund", {})
+    feed_top12 = [
+        {
+            "ts_utc": ev.get("ts_utc", ""),
+            "slug": ev.get("slug", ""),
+            "jurabk": ev.get("jurabk", ""),
+            "domain_id": ev.get("domain_id", ""),
+            "sections_count": ev.get("sections_count", 0),
+            "kind": ev.get("kind", "verified_core"),
+            "note_en": ev.get("note_en", ""),
+            "note_de": ev.get("note_de", ""),
+        }
+        for ev in atlas_raw.get("verification_feed", [])[:12]
+    ]
+
     # 1. Pruned showcase_data.js (minimal above-the-fold bootstrap)
     # Removes: schema_version, morphisms_total, remainder, shockwave, tidbits, switcher,
     # unused corpus metadata, unused lean.files, unused holidays_2026 flags.
@@ -49,6 +66,10 @@ def build_chunks() -> dict[str, int]:
         ],
         "totals_summary": forensics_raw["totals"],
         "progress_summary": forensics_raw["progress_ledger"]["summary"],
+        "atlas_synced_utc": atlas_raw.get("generated_utc", ""),
+        "verified_core_count": atlas_bund.get("statutes_verified", forensics_raw["progress_ledger"]["summary"]["verified_statutes"]),
+        "ir_draft_quarantined_count": atlas_bund.get("ir_draft_quarantined_count", 0),
+        "latest_verifications": feed_top12,
     }
 
     # Deferred showcase_data fields merged into window.NORMVM_DATA when forensics_core loads

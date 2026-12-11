@@ -24,6 +24,7 @@ pub mod starug_cramdown;
 pub mod inso_doctrine_2026;
 pub mod cluster4_capital;
 pub mod cluster5_proc;
+pub mod sgb2_reform_2026;
 pub mod provenance;
 pub mod statutes;
 

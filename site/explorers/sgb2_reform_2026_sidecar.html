@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YoP0HAR0wPY/+JT8PPsMEMBTJaP/JS7TtDdnCQRVZQk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>13. SGB II × BEEG § 15 Sidecar — NormVM Rechtsprüfrechner (Offline · connect-src 'none')</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece5;
+      --surface-3: #e5e0d5;
+      --border: #d4cec2;
+      --text: #181a1f;
+      --muted: #525965;
+      --green: #0f766e;
+      --green-dim: rgba(15, 118, 110, 0.11);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --amber: #b45309;
+      --amber-dim: rgba(180, 83, 9, 0.12);
+      --cyan: #0369a1;
+      --cyan-dim: rgba(3, 105, 161, 0.10);
+      --indigo: #4338ca;
+      --indigo-dim: rgba(67, 56, 202, 0.10);
+      --code-bg: #f1ede4;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #101827;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --code-bg: #060a12;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 16px; }
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 200;
+      padding: 9px 14px;
+      background: var(--text);
+      color: var(--bg);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 2px solid var(--cyan);
+      border-radius: 5px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      transform: translateY(-200%);
+      transition: transform 0.14s ease;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    [tabindex="0"]:focus-visible,
+    main#main-content:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.45; font-size: 14px; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 18px 28px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .brand { margin: 0; font-family: var(--serif); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sub { font-size: 0.76rem; color: var(--muted); font-family: var(--mono); margin-top: 3px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-family: var(--mono); font-weight: 600; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); }
+    .pill.ok { color: var(--green); border-color: rgba(16,185,129,0.4); background: var(--green-dim); }
+    .pill.warn { color: var(--amber); border-color: rgba(245,158,11,0.4); background: var(--amber-dim); }
+    .pill.err { color: var(--red); border-color: rgba(239,68,68,0.45); background: var(--red-dim); }
+    .pill.cyan { color: var(--cyan); border-color: rgba(56,189,248,0.4); background: var(--cyan-dim); }
+    .pill.indigo { color: var(--indigo); border-color: rgba(129,140,248,0.4); background: var(--indigo-dim); }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; margin-bottom: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    button:hover, .btn:hover { border-color: var(--cyan); }
+    .btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .kpi-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.2rem; font-weight: 700; font-family: var(--mono); margin: 3px 0 2px; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); }
+    .main-grid { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .diff-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); }
+    .diff-box.err { border-color: rgba(185, 28, 28, 0.45); background: var(--red-dim); }
+    .diff-box.ok { border-color: rgba(15, 118, 110, 0.45); background: var(--green-dim); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 12px; margin-bottom: 12px; }
+    .card-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .card-title { margin: 0; font-size: 0.9rem; font-weight: 700; }
+    .fg { margin-bottom: 9px; }
+    .fl { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-size: 0.78rem; font-family: var(--mono); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 2px 0; }
+    .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; font-size: 0.76rem; margin-bottom: 6px; cursor: pointer; gap: 8px; }
+    .chk-row input { width: auto; accent-color: var(--cyan); }
+    .banner { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+    .banner.ok { border-color: rgba(15,118,110,0.45); background: var(--green-dim); }
+    .banner.warn { border-color: rgba(180,83,9,0.45); background: var(--amber-dim); }
+    .banner.err { border-color: rgba(185,28,28,0.45); background: var(--red-dim); }
+    .svg-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { text-align: left; padding: 6px 7px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-2); }
+    .num { text-align: right; font-family: var(--mono); }
+    .mono { font-family: var(--mono); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-cyan { color: var(--cyan); }
+    .json-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font-family: var(--mono); font-size: 0.72rem; max-height: 240px; overflow: auto; white-space: pre; }
+    .disclaimer { background: var(--amber-dim); border: 1px solid rgba(180,83,9,0.35); border-radius: 8px; padding: 10px 12px; font-size: 0.76rem; color: var(--text); margin-top: 8px; }
+    .share-inp, .fx-sel { width: 100%; }
+    /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    .kpi-grid > *,
+    .main-grid > *,
+    .two-col > *,
+    .diff-grid > *,
+    .bar-row > * {
+      min-width: 0;
+    }
+    .mono,
+    code,
+    .inspector,
+    .card,
+    .card-title,
+    .pill,
+    .diff-box {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .pill {
+      max-width: 100%;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+    .table-scroll table {
+      min-width: 340px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+    .table-scroll .num {
+      white-space: nowrap;
+    }
+    .table-scroll:focus-visible {
+      outline: 2px solid var(--cyan, #38bdf8);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .share-inp,
+    .fx-sel {
+      max-width: 100%;
+    }
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .bar-row { grid-template-columns: minmax(0, 1fr); }
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .diff-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* END CANONICAL EXPLORER REFLOW CSS */
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Zum Hauptinhalt springen</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="brand">
+        <span>13. SGB II × BEEG § 15 Sidecar</span>
+        <span class="pill cyan">§ 10 Abs. 1 Nr. 3, 5 SGB II · § 31a SGB II · § 15 BEEG · §§ 24, 35a VwVfG</span>
+      </h1>
+      <div class="sub">Gleitkommafreies Prüfmodell (Lean 4 + Rust + Z3 · EUPL-1.2 / CC-BY-4.0 · Air-Gapped connect-src 'none')</div>
+    </div>
+    <div class="pills">
+      <a class="btn" href="../index.html#dilemmas">← Zurück zur Übersicht</a>
+      <button type="button" id="theme-toggle" class="btn">Dunkelmodus</button>
+      <span class="pill ok">Bit-exakt 10.000/10.000</span>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="toolbar">
+      <div class="btn-row">
+        <span class="mono" style="font-size:0.74rem;color:var(--muted);">Prüfszenarien:</span>
+        <button type="button" class="btn active" data-preset="collision">Elternzeit-Kollision (18 Mon.)</button>
+        <button type="button" class="btn" data-preset="under14">Vor 14. Monat (13 Mon.)</button>
+        <button type="button" class="btn" data-preset="silent">Fehlende Kita-Tatsache (§ 24 VwVfG)</button>
+        <button type="button" class="btn" data-preset="bridge100">Totalsanktion + 1-€-Brücke (§ 31a VII)</button>
+        <button type="button" class="btn" data-preset="post36">Ab 36. Monat (Ende BEEG § 15)</button>
+      </div>
+      <div class="pills">
+        <span id="xml-pin-pill" class="pill mono">SGB II sha256:cc8dcb90… · BEEG sha256:4b4f14b7…</span>
+      </div>
+    </div>
+
+    <div id="status-banner" class="banner warn" role="status" aria-live="polite">
+      <span><strong>Status:</strong> Initialisierung…</span>
+      <span class="mono">§ 35a VwVfG</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Zumutbarkeit (§ 10 SGB II)</div>
+        <div id="kpi-verdict" class="kpi-val">—</div>
+        <div id="kpi-verdict-sub" class="kpi-sub">Kleene-3-Wert-Urteil</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Elternzeit-Kollision (§ 15 BEEG)</div>
+        <div id="kpi-collision" class="kpi-val">—</div>
+        <div id="kpi-collision-sub" class="kpi-sub">Korridor [14, 36) Monate</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Regelbedarf &amp; Kürzung (§ 31a)</div>
+        <div id="kpi-payout" class="kpi-val">—</div>
+        <div id="kpi-payout-sub" class="kpi-sub">Cent-exakt</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">§ 35a VwVfG Automation</div>
+        <div id="kpi-35a" class="kpi-val">—</div>
+        <div id="kpi-35a-sub" class="kpi-sub">§ 24 Abs. 1 S. 3 Amtsermittlung</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-hd">
+          <h2 class="card-title">Sachverhalt &amp; Beweislage</h2>
+          <span class="pill indigo">Kleene-4-Epistemik</span>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="inp-age">
+            <span>Kindesalter (Monate)</span>
+            <span id="lbl-age" class="mono text-cyan">18 Monate</span>
+          </label>
+          <input id="inp-age" type="range" min="0" max="48" step="1" value="18">
+        </div>
+
+        <label class="chk-row" for="chk-beeg">
+          <span><strong>BEEG § 15 Abs. 2:</strong> Rechtmäßige Elternzeit aktiv (&lt; 36 Mon.)</span>
+          <input id="chk-beeg" type="checkbox" checked>
+        </label>
+
+        <div class="fg">
+          <label class="fl" for="sel-care"><span>Kinderbetreuung gesichert (§ 10 Abs. 1 Nr. 3 SGB II)</span></label>
+          <select id="sel-care" class="fx-sel">
+            <option value="3" selected>3 KnownTrue — Betreuungsplatz nachgewiesen</option>
+            <option value="0">0 KnownFalse — Keine Betreuung (ausdrücklich unzumutbar)</option>
+            <option value="1">1 MissingFact — Noch nicht aufgeklärt (§ 24 VwVfG)</option>
+            <option value="2">2 Contested — Tatsachen streitig (§ 20 SGB X)</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="sel-grund"><span>Sonstiger wichtiger Grund (§ 10 Abs. 1 Nr. 5 SGB II)</span></label>
+          <select id="sel-grund" class="fx-sel">
+            <option value="0" selected>0 KnownFalse — Kein Nr.-5-Grund festgestellt</option>
+            <option value="3">3 KnownTrue — Wichtiger Grund bejaht (unzumutbar)</option>
+            <option value="1">1 MissingFact — Noch nicht ermittelt (§ 24 VwVfG)</option>
+            <option value="2">2 Contested — Streitig</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="sel-parttime"><span>Elternteilzeit beim Arbeitgeber verfügbar (§ 15 Abs. 7 BEEG)</span></label>
+          <select id="sel-parttime" class="fx-sel">
+            <option value="0" selected>0 KnownFalse — Arbeitgeber lehnt ab / unmöglich</option>
+            <option value="3">3 KnownTrue — Arbeitgeber bietet Teilzeit an</option>
+            <option value="1">1 MissingFact — Anfrage beim Arbeitgeber offen</option>
+            <option value="2">2 Contested — Umstritten</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="sel-hardship"><span>Außergewöhnliche Härte im Einzelfall (§ 31a Abs. 3 SGB II)</span></label>
+          <select id="sel-hardship" class="fx-sel">
+            <option value="0" selected>0 KnownFalse — Keine außergewöhnliche Härte</option>
+            <option value="3">3 KnownTrue — Außergewöhnliche Härte liegt vor</option>
+            <option value="1">1 MissingFact — Noch aufzuklären (§ 24 VwVfG)</option>
+            <option value="2">2 Contested — Streitig</option>
+          </select>
+        </div>
+
+        <div class="fg">
+          <label class="fl" for="sel-breach"><span>Pflichtverletzung (§ 31a SGB II ab 01.07.2026)</span></label>
+          <select id="sel-breach" class="fx-sel">
+            <option value="0">0 — Keine Pflichtverletzung</option>
+            <option value="1" selected>1 — § 31 Abs. 1 (30 % Regelbedarfskürzung)</option>
+            <option value="2">2 — § 31a Abs. 7 (100 % Regelbedarf bei beharrlicher Arbeitsverweigerung)</option>
+          </select>
+        </div>
+
+        <label class="chk-row" for="chk-cured">
+          <span><strong>§ 31a Abs. 1 S. 2:</strong> Nachgeholt / ernsthafte Mitwirkungsbereitschaft</span>
+          <input id="chk-cured" type="checkbox">
+        </label>
+        <label class="chk-row" for="chk-hearing">
+          <span><strong>§ 31a Abs. 2:</strong> Persönliche Anhörung / psychische Hinderung (sperrt § 35a)</span>
+          <input id="chk-hearing" type="checkbox">
+        </label>
+
+        <div class="g2">
+          <div class="fg">
+            <label class="fl" for="inp-reg"><span>Regelbedarf (€)</span></label>
+            <input id="inp-reg" type="number" min="0" step="1" value="563">
+          </div>
+          <div class="fg">
+            <label class="fl" for="inp-kdu"><span>KdU / Miete (€)</span></label>
+            <input id="inp-kdu" type="number" min="0" step="1" value="750">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Gesetzeskollision vs. Z3/Lean-geprüfte Bereinigung (§ 10 Abs. 1 Nr. 3 SGB II)</h2>
+            <span class="pill cyan">Entscheidungsgüte 0 Cent Toleranz</span>
+          </div>
+          <div class="diff-grid">
+            <div id="box-unpatched" class="diff-box err">
+              <div class="kpi-lbl">Aktuelle Rechtslage (13. SGB II-ÄndG · 01.07.2026)</div>
+              <div id="unpatched-summary" style="margin-top:6px;font-weight:600;">—</div>
+              <div id="unpatched-detail" class="kpi-sub" style="margin-top:6px;">—</div>
+            </div>
+            <div id="box-patched" class="diff-box ok">
+              <div class="kpi-lbl">Minimaler Gesetzes-Patch (§ 15 BEEG Vorrang)</div>
+              <div id="patched-summary" style="margin-top:6px;font-weight:600;">—</div>
+              <div id="patched-detail" class="kpi-sub" style="margin-top:6px;">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Alters-Phasenraum (0–48 Lebensmonate): § 10 SGB II × § 15 BEEG</h2>
+            <span class="pill mono">Korridor [14, 36) Monate</span>
+          </div>
+          <div class="svg-box">
+            <svg id="phase-svg" viewBox="0 0 720 128" width="100%" role="img" aria-label="Phasenraum Kindesalter 0 bis 48 Monate"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Gegenüberstellung: Leistungsberechnung &amp; Verfahrensrecht</h2>
+            <span class="pill ok">Exakte BigInt-Cent</span>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Gegenüberstellung unbereinigtes SGB II vs. Patch">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prüfmerkmal / Rechtsfolge</th>
+                  <th class="num">Fassung 01.07.2026</th>
+                  <th class="num">Mit Z3/Lean-Patch</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Reproduzierbares CLI/MCP-JSON-Protokoll</h2>
+            <span class="pill mono">eval_sgb2_reform_2026</span>
+          </div>
+          <pre id="raw-json" class="json-box" tabindex="0" role="region" aria-label="JSON Ausgabe eval_sgb2_reform_2026"></pre>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="rdg-disclaimer" class="disclaimer">
+    <strong>Hinweis nach § 2 RDG (§§ 2, 5 StBerG · § 203 StGB) · Forschungsartefakt (research artifact):</strong>
+    Dieser Offline-Prüfrechner (<code>NormVM.Sgb2Reform2026</code>, <code>EUPL-1.2</code>) läuft vollständig lokal im Browser (<code>connect-src 'none'</code>, null Telemetrie) auf Basis der amtlichen XML-Texte von <code>SGB II</code> und <code>BEEG</code> (§ 5 UrhG). Alle Ausgaben stellen <strong>keine Rechtsberatung</strong> und <strong>keine Steuerberatung</strong> dar und ersetzen keine einzelfallbezogene Prüfung durch zugelassene Juristinnen und Juristen.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const verdictLabel = (v) => (v === 1n ? "Holds (Zumutbar)" : v === -1n ? "Negated (Unzumutbar)" : "Silent (§ 24 VwVfG)");
+  const isUnresolvedEp = (ep) => ep === 1 || ep === 2;
+  const formatEur = (cents) => {
+    const neg = cents < 0n;
+    const abs = neg ? -cents : cents;
+    const e = abs / 100n;
+    const c = abs % 100n;
+    const s = e.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + c.toString().padStart(2, "0") + " €";
+    return neg ? "-" + s : s;
+  };
+
+  function evalSgb2Reform2026(inp) {
+    const reg = inp.regelsatz_cents > 0n ? inp.regelsatz_cents : 0n;
+    const kdu = inp.kdu_cents > 0n ? inp.kdu_cents : 0n;
+    if (inp.child_age_months < 14) {
+      return {
+        zumutbarkeit_verdict: -1n,
+        elternzeit_collision: false,
+        sanction_pct: 0n,
+        sanction_cents: 0n,
+        payable_regelsatz_cents: reg,
+        bridge_grant_euro_100_cents: 0n,
+        kdu_payable_cents: kdu,
+        kdu_direct_to_landlord: false,
+        vwvfg_35a_automation_allowed: !inp.personal_hearing_requested_31a2,
+        vwvfg_24_fact_elicitation_required: false,
+        missing_facts_mask: 0n,
+      };
+    }
+    const explicitNegated = inp.childcare_secured_ep === 0 || inp.wichtiger_grund_ep === 3;
+    const mChildcare = isUnresolvedEp(inp.childcare_secured_ep) ? 1n : 0n;
+    const mGrund = isUnresolvedEp(inp.wichtiger_grund_ep) ? 2n : 0n;
+    const mHardship = inp.duty_breach_type > 0 && isUnresolvedEp(inp.exceptional_hardship_31a3_ep) ? 4n : 0n;
+    if (explicitNegated) {
+      return {
+        zumutbarkeit_verdict: -1n,
+        elternzeit_collision: false,
+        sanction_pct: 0n,
+        sanction_cents: 0n,
+        payable_regelsatz_cents: reg,
+        bridge_grant_euro_100_cents: 0n,
+        kdu_payable_cents: kdu,
+        kdu_direct_to_landlord: false,
+        vwvfg_35a_automation_allowed: !inp.personal_hearing_requested_31a2,
+        vwvfg_24_fact_elicitation_required: false,
+        missing_facts_mask: 0n,
+      };
+    }
+    if (mChildcare + mGrund > 0n) {
+      return {
+        zumutbarkeit_verdict: 0n,
+        elternzeit_collision: false,
+        sanction_pct: 0n,
+        sanction_cents: 0n,
+        payable_regelsatz_cents: reg,
+        bridge_grant_euro_100_cents: 0n,
+        kdu_payable_cents: kdu,
+        kdu_direct_to_landlord: false,
+        vwvfg_35a_automation_allowed: false,
+        vwvfg_24_fact_elicitation_required: true,
+        missing_facts_mask: mChildcare + mGrund + mHardship,
+      };
+    }
+    const collision =
+      inp.beeg_15_elternzeit_active &&
+      inp.child_age_months < 36 &&
+      inp.employer_part_time_available_ep !== 3;
+    const mPartTime = collision && isUnresolvedEp(inp.employer_part_time_available_ep) ? 8n : 0n;
+    const rawMask = mHardship + mPartTime;
+
+    if (inp.duty_breach_type === 0 || inp.cured_or_committed_31a1_s2 || inp.exceptional_hardship_31a3_ep === 3) {
+      return {
+        zumutbarkeit_verdict: 1n,
+        elternzeit_collision: collision,
+        sanction_pct: 0n,
+        sanction_cents: 0n,
+        payable_regelsatz_cents: reg,
+        bridge_grant_euro_100_cents: 0n,
+        kdu_payable_cents: kdu,
+        kdu_direct_to_landlord: false,
+        vwvfg_35a_automation_allowed: !collision && !inp.personal_hearing_requested_31a2 && rawMask === 0n,
+        vwvfg_24_fact_elicitation_required: rawMask > 0n,
+        missing_facts_mask: rawMask,
+      };
+    }
+    if (isUnresolvedEp(inp.exceptional_hardship_31a3_ep)) {
+      return {
+        zumutbarkeit_verdict: 1n,
+        elternzeit_collision: collision,
+        sanction_pct: 0n,
+        sanction_cents: 0n,
+        payable_regelsatz_cents: reg,
+        bridge_grant_euro_100_cents: 0n,
+        kdu_payable_cents: kdu,
+        kdu_direct_to_landlord: false,
+        vwvfg_35a_automation_allowed: false,
+        vwvfg_24_fact_elicitation_required: true,
+        missing_facts_mask: rawMask,
+      };
+    }
+    const pct = inp.duty_breach_type === 2 ? 100n : 30n;
+    const cut = inp.duty_breach_type === 2 ? reg : (reg * 30n) / 100n;
+    const payReg = reg - cut;
+    const directLandlord = inp.duty_breach_type === 2 && kdu > 0n;
+    const bridge = pct === 100n && payReg === 0n && kdu === 0n && reg > 0n ? 100n : 0n;
+    return {
+      zumutbarkeit_verdict: 1n,
+      elternzeit_collision: collision,
+      sanction_pct: pct,
+      sanction_cents: cut,
+      payable_regelsatz_cents: payReg,
+      bridge_grant_euro_100_cents: bridge,
+      kdu_payable_cents: kdu,
+      kdu_direct_to_landlord: directLandlord,
+      vwvfg_35a_automation_allowed: !collision && !inp.personal_hearing_requested_31a2 && rawMask === 0n,
+      vwvfg_24_fact_elicitation_required: rawMask > 0n,
+      missing_facts_mask: rawMask,
+    };
+  }
+
+  function evalSgb2Reform2026Patched(rawInp) {
+    const inp = { ...rawInp };
+    if (inp.beeg_15_elternzeit_active && inp.child_age_months < 36) {
+      if (inp.employer_part_time_available_ep === 0) {
+        inp.wichtiger_grund_ep = 3;
+      } else if (isUnresolvedEp(inp.employer_part_time_available_ep) && inp.wichtiger_grund_ep === 0) {
+        inp.wichtiger_grund_ep = inp.employer_part_time_available_ep;
+      }
+    }
+    return evalSgb2Reform2026(inp);
+  }
+
+  const els = {
+    age: document.getElementById("inp-age"),
+    lblAge: document.getElementById("lbl-age"),
+    beeg: document.getElementById("chk-beeg"),
+    care: document.getElementById("sel-care"),
+    grund: document.getElementById("sel-grund"),
+    parttime: document.getElementById("sel-parttime"),
+    hardship: document.getElementById("sel-hardship"),
+    breach: document.getElementById("sel-breach"),
+    cured: document.getElementById("chk-cured"),
+    hearing: document.getElementById("chk-hearing"),
+    reg: document.getElementById("inp-reg"),
+    kdu: document.getElementById("inp-kdu"),
+  };
+
+  function readState() {
+    return {
+      child_age_months: Math.max(0, Math.trunc(Number(els.age.value) || 0)),
+      beeg_15_elternzeit_active: !!els.beeg.checked,
+      childcare_secured_ep: Math.trunc(Number(els.care.value) || 0),
+      wichtiger_grund_ep: Math.trunc(Number(els.grund.value) || 0),
+      employer_part_time_available_ep: Math.trunc(Number(els.parttime.value) || 0),
+      exceptional_hardship_31a3_ep: Math.trunc(Number(els.hardship.value) || 0),
+      duty_breach_type: Math.trunc(Number(els.breach.value) || 0),
+      cured_or_committed_31a1_s2: !!els.cured.checked,
+      personal_hearing_requested_31a2: !!els.hearing.checked,
+      regelsatz_cents: BigInt(Math.max(0, Math.trunc(Number(els.reg.value) || 0))) * 100n,
+      kdu_cents: BigInt(Math.max(0, Math.trunc(Number(els.kdu.value) || 0))) * 100n,
+    };
+  }
+
+  function renderSvg(age) {
+    const svg = document.getElementById("phase-svg");
+    const x = (m) => 24 + (m / 48) * 672;
+    const xCur = x(Math.min(48, Math.max(0, age)));
+    svg.innerHTML = `
+      <rect x="${x(0)}" y="24" width="${x(14) - x(0)}" height="42" rx="4" fill="rgba(15,118,110,0.22)" stroke="#0f766e" stroke-width="1.2"/>
+      <rect x="${x(14)}" y="24" width="${x(36) - x(14)}" height="42" rx="4" fill="rgba(185,28,28,0.18)" stroke="#b91c1c" stroke-width="1.4"/>
+      <rect x="${x(36)}" y="24" width="${x(48) - x(36)}" height="42" rx="4" fill="rgba(3,105,161,0.16)" stroke="#0369a1" stroke-width="1.2"/>
+      <text x="${(x(0) + x(14)) / 2}" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">[0, 14) Mon.: Unzumutbar</text>
+      <text x="${(x(14) + x(36)) / 2}" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">[14, 36) Mon.: Normkollision § 10 SGB II × § 15 BEEG</text>
+      <text x="${(x(14) + x(36)) / 2}" y="58" text-anchor="middle" font-size="10" fill="currentColor">§ 35a-Vollautomation gesperrt</text>
+      <text x="${(x(36) + x(48)) / 2}" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">36+ Mon.: Regulär</text>
+      <line x1="${xCur}" y1="12" x2="${xCur}" y2="96" stroke="#b45309" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <circle cx="${xCur}" cy="45" r="5" fill="#b45309"/>
+      <text x="${xCur}" y="114" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="currentColor">Kindesalter = ${age} Mon.</text>
+    `;
+  }
+
+  function render() {
+    const inp = readState();
+    els.lblAge.textContent = `${inp.child_age_months} Monate`;
+    const u = evalSgb2Reform2026(inp);
+    const p = evalSgb2Reform2026Patched(inp);
+
+    const banner = document.getElementById("status-banner");
+    if (u.zumutbarkeit_verdict === 0n || u.vwvfg_24_fact_elicitation_required) {
+      banner.className = "banner warn";
+      banner.innerHTML = `<span><strong>Kleene Silent / § 24 Abs. 1 S. 3 VwVfG:</strong> Offene Tatsachen (Maske ${u.missing_facts_mask}) erzwingen Amtsermittlung vor Bescheiderlass.</span><span class="mono">§ 35a VwVfG GESPERRT</span>`;
+    } else if (u.elternzeit_collision) {
+      banner.className = "banner err";
+      banner.innerHTML = `<span><strong>Normkollision erkannt (13. SGB II × BEEG § 15):</strong> Ab Monat ${inp.child_age_months} greift § 10 SGB II trotz aktiver BEEG-Elternzeit (ohne Elternteilzeit).</span><span class="mono">Kürzung: ${formatEur(u.sanction_cents)} · § 35a GESPERRT</span>`;
+    } else {
+      banner.className = "banner ok";
+      banner.innerHTML = `<span><strong>Widerspruchsfrei (${verdictLabel(u.zumutbarkeit_verdict)}):</strong> Keine Elternzeit-Normkollision aktiv.</span><span class="mono">§ 35a VwVfG: ${u.vwvfg_35a_automation_allowed ? "ZULÄSSIG" : "GESPERT"}</span>`.replace("GESPERT", "GESPERRT");
+    }
+
+    document.getElementById("kpi-verdict").textContent = verdictLabel(u.zumutbarkeit_verdict);
+    document.getElementById("kpi-verdict-sub").textContent = `Fehlende Tatsachen-Maske: ${u.missing_facts_mask}`;
+    document.getElementById("kpi-collision").textContent = u.elternzeit_collision ? "KOLLISION (SAT)" : "Keine Kollision";
+    document.getElementById("kpi-collision-sub").textContent = p.elternzeit_collision ? "Auch nach Patch aktiv" : "Im Patch vollständig gelöst";
+    document.getElementById("kpi-payout").textContent = formatEur(u.payable_regelsatz_cents + u.bridge_grant_euro_100_cents);
+    document.getElementById("kpi-payout-sub").textContent = `Minderung: ${formatEur(u.sanction_cents)} (${u.sanction_pct} %) · KdU: ${formatEur(u.kdu_payable_cents)}`;
+    document.getElementById("kpi-35a").textContent = u.vwvfg_35a_automation_allowed ? "ZULÄSSIG" : "GESPERRT";
+    document.getElementById("kpi-35a-sub").textContent = u.vwvfg_24_fact_elicitation_required ? "§ 24 VwVfG Amtsermittlung zwingend" : "Sachverhalt ausermittelt";
+
+    document.getElementById("box-unpatched").className = u.elternzeit_collision ? "diff-box err" : "diff-box";
+    document.getElementById("unpatched-summary").textContent = `${verdictLabel(u.zumutbarkeit_verdict)} · Zahlbetrag Regelsatz ${formatEur(u.payable_regelsatz_cents + u.bridge_grant_euro_100_cents)}`;
+    document.getElementById("unpatched-detail").textContent = `Minderung ${u.sanction_pct} % (${formatEur(u.sanction_cents)}) · 1-€-Brücke: ${formatEur(u.bridge_grant_euro_100_cents)} · KdU an Vermieter: ${u.kdu_direct_to_landlord ? "Ja (§ 31a Abs. 4)" : "Nein"}`;
+
+    document.getElementById("box-patched").className = "diff-box ok";
+    document.getElementById("patched-summary").textContent = `${verdictLabel(p.zumutbarkeit_verdict)} · Zahlbetrag Regelsatz ${formatEur(p.payable_regelsatz_cents + p.bridge_grant_euro_100_cents)}`;
+    document.getElementById("patched-detail").textContent = `Kollision: ${p.elternzeit_collision ? "Ja" : "Nein"} · Minderung ${p.sanction_pct} % (${formatEur(p.sanction_cents)}) · § 35a Automation: ${p.vwvfg_35a_automation_allowed ? "Zulässig" : "Gesperrt"}`;
+
+    const rows = [
+      ["Zumutbarkeit (§ 10 SGB II)", verdictLabel(u.zumutbarkeit_verdict), verdictLabel(p.zumutbarkeit_verdict)],
+      ["Elternzeit-Kollision (§ 15 BEEG)", u.elternzeit_collision ? "Ja" : "Nein", p.elternzeit_collision ? "Ja" : "Nein"],
+      ["Minderungssatz (§ 31a)", `${u.sanction_pct} %`, `${p.sanction_pct} %`],
+      ["Minderungsbetrag", formatEur(u.sanction_cents), formatEur(p.sanction_cents)],
+      ["Auszahlung Regelbedarf", formatEur(u.payable_regelsatz_cents), formatEur(p.payable_regelsatz_cents)],
+      ["1-€-Brückenleistung (§ 31a Abs. 4 S. 3)", formatEur(u.bridge_grant_euro_100_cents), formatEur(p.bridge_grant_euro_100_cents)],
+      ["KdU / Miete geschützt (§ 22 / § 31a Abs. 4)", formatEur(u.kdu_payable_cents), formatEur(p.kdu_payable_cents)],
+      ["KdU Direktüberweisung an Vermieter", u.kdu_direct_to_landlord ? "Ja" : "Nein", p.kdu_direct_to_landlord ? "Ja" : "Nein"],
+      ["§ 35a VwVfG Vollautomation", u.vwvfg_35a_automation_allowed ? "Zulässig" : "Gesperrt", p.vwvfg_35a_automation_allowed ? "Zulässig" : "Gesperrt"],
+      ["§ 24 VwVfG Amtsermittlung", u.vwvfg_24_fact_elicitation_required ? "Erforderlich" : "Entbehrlich", p.vwvfg_24_fact_elicitation_required ? "Erforderlich" : "Entbehrlich"],
+    ];
+    document.getElementById("cmp-tbody").innerHTML = rows
+      .map((r) => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`)
+      .join("");
+
+    renderSvg(inp.child_age_months);
+
+    const outObj = {
+      input: {
+        ...inp,
+        regelsatz_cents: Number(inp.regelsatz_cents),
+        kdu_cents: Number(inp.kdu_cents),
+      },
+      unpatched: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, typeof v === "bigint" ? Number(v) : v])),
+      patched: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === "bigint" ? Number(v) : v])),
+    };
+    document.getElementById("raw-json").textContent = JSON.stringify(outObj, null, 2);
+  }
+
+  const PRESETS = {
+    collision: { age: 18, beeg: true, care: 3, grund: 0, parttime: 0, hardship: 0, breach: 1, cured: false, hearing: false, reg: 563, kdu: 750 },
+    under14: { age: 13, beeg: true, care: 3, grund: 0, parttime: 0, hardship: 0, breach: 1, cured: false, hearing: false, reg: 563, kdu: 750 },
+    silent: { age: 24, beeg: false, care: 1, grund: 0, parttime: 3, hardship: 0, breach: 1, cured: false, hearing: false, reg: 563, kdu: 750 },
+    bridge100: { age: 24, beeg: false, care: 3, grund: 0, parttime: 3, hardship: 0, breach: 2, cured: false, hearing: false, reg: 563, kdu: 0 },
+    post36: { age: 36, beeg: true, care: 3, grund: 0, parttime: 0, hardship: 0, breach: 1, cured: false, hearing: false, reg: 563, kdu: 750 },
+  };
+
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = PRESETS[btn.getAttribute("data-preset")];
+      if (!p) return;
+      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+      els.age.value = p.age;
+      els.beeg.checked = p.beeg;
+      els.care.value = String(p.care);
+      els.grund.value = String(p.grund);
+      els.parttime.value = String(p.parttime);
+      els.hardship.value = String(p.hardship);
+      els.breach.value = String(p.breach);
+      els.cured.checked = p.cured;
+      els.hearing.checked = p.hearing;
+      els.reg.value = String(p.reg);
+      els.kdu.value = String(p.kdu);
+      render();
+    });
+  });
+
+  Object.values(els).forEach((el) => {
+    if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    }
+  });
+
+  const themeBtn = document.getElementById("theme-toggle");
+  themeBtn.addEventListener("click", () => {
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    themeBtn.textContent = next === "dark" ? "Hellmodus" : "Dunkelmodus";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

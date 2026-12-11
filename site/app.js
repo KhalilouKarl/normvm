@@ -14,6 +14,7 @@
     graph: "data/forensics_graph.js",
     dna: "data/forensics_dna.js",
     atlas: "data/progress_atlas.js",
+    progress_ui: "progress_explorer.js",
     leaderboard: "data/leaderboard.js",
     share: "share_engine.js",
   };
@@ -1273,13 +1274,14 @@
 
     function redrawDynamicCanvases() {
       if (!F) return;
-      const tapEl = (hydratedActs.has("progress") || sectionState.progress?.rendered) && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
-      const jengaEl = (hydratedActs.has("corpus") || sectionState.corpus?.rendered) && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
       // Separate layout reads from DOM/canvas writes
       const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
       const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
       if (tapEl) drawTapestryFn(tapW);
       if (jengaEl) drawJengaFn(jengaW);
+      window.NORMVM_PROGRESS_EXPLORER?.redraw?.();
     }
 
     function updateThemeBtnLabel() {
@@ -1351,13 +1353,13 @@
     let lPyr = {};
     let progSum = {};
     let ft = {};
-    let vStat = 32;
+    let vStat = Number(D.verified_core_count ?? 33);
     let totStat = 6153;
-    let oStat = 6121;
-    let provTot = 182;
+    let oStat = 6120;
+    let provTot = 187;
     let formTot = 72792;
-    let formOpen = 72610;
-    let thmTot = Number(D.lean?.public_statements || 588);
+    let formOpen = 72605;
+    let thmTot = Number(D.lean?.public_statements || 597);
     let euList = [];
     let euVer = 6;
     let euTot = 6;
@@ -1408,13 +1410,13 @@
       lPyr = pyr.level_2_laender || {};
       progSum = getProgSum();
       ft = getTotals();
-      vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
+      vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? D.verified_core_count ?? 33);
       totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
       oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-      provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
-      formTot = Number(bPyr.norms_formalizable_total ?? 72792);
-      formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-      thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
+      provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 187);
+      formTot = Number(bPyr.norms_formalizable_total ?? progSum.formalizable_norms ?? 72792);
+      formOpen = Number(bPyr.norms_formalizable_open ?? progSum.formalizable_norms_open ?? Math.max(0, formTot - provTot));
+      thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 597);
       euList = F.progress_ledger?.eu_tracked || [];
       euTot = Number(euPyr.total ?? (euList.length || 6));
       euVer = Number(euPyr.verified ?? (euList.length ? euList.filter((x) => x.status === "verified").length : (progSum.eu_tracked_open != null ? Math.max(0, euTot - Number(progSum.eu_tracked_open)) : 6)));
@@ -5769,7 +5771,7 @@
     const hydrated = {};
     function hydrateProgressAtlas() {
       if (hydrated.progressAtlas) return Promise.resolve();
-      return loadChunks(["atlas", "core"]).then(() => {
+      return loadChunks(["atlas", "core", "progress_ui"]).then(() => {
         if (hydrated.progressAtlas) return;
         hydrated.progressAtlas = true;
         hydratedActs.add("progress");
@@ -5778,6 +5780,7 @@
         applyStaticTranslations();
         renderProgressStackedSvg();
         renderDualProgressCard();
+        requestAnimationFrame(() => window.NORMVM_PROGRESS_EXPLORER?.mount(A));
         renderProgressAtlas();
         renderStartHereQueue();
         initFigureLightboxes(document.getElementById("progress"));
@@ -5904,6 +5907,7 @@
       if (hydrated.progressAtlas) {
         renderProgressStackedSvg();
         renderDualProgressCard();
+        window.NORMVM_PROGRESS_EXPLORER?.refresh?.(A);
         renderProgressAtlas();
         renderStartHereQueue();
       }
@@ -5982,13 +5986,13 @@
       const bPyr = A?.pyramid?.level_1_bund || {};
       const euPyr = A?.pyramid?.level_0_eu || {};
       const laPyr = A?.pyramid?.level_2_laender || {};
-      const vStat = Number(bPyr.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32);
-      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182);
+      const vStat = Number(bPyr.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? D?.verified_core_count ?? 33);
+      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 187);
       const formTot = Number(bPyr.norms_formalizable_total ?? F?.progress_ledger?.summary?.formalizable_norms ?? 72792);
       const abstTot = Math.max(0, totNorms - formTot);
       const openStat = Math.max(0, totStat - vStat);
       const formOpen = Math.max(0, formTot - provTot);
-      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || F?.progress_ledger?.summary?.lean_public_theorems || 588);
+      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || F?.progress_ledger?.summary?.lean_public_theorems || 597);
       const euVer = Number(euPyr.verified ?? (F?.progress_ledger?.eu_tracked || []).filter((x) => x.status === "verified").length ?? 6);
       const euTot = Number(euPyr.total ?? (F?.progress_ledger?.eu_tracked || []).length ?? 6);
       const laVer = Number(laPyr.laws_verified ?? 16);
@@ -6571,6 +6575,118 @@
     });
     window.addEventListener("hashchange", dispatchShareHash);
 
+    let tickerPaused = false;
+    let tickerRefreshing = false;
+
+    function renderLiveTicker() {
+      const bar = document.getElementById("liveProofTicker");
+      if (!bar) return;
+      const pill = document.getElementById("tickerStatusPill");
+      const tsEl = document.getElementById("tickerSyncTs");
+      const track = document.getElementById("tickerTrack");
+      const pauseBtn = document.getElementById("tickerPauseBtn");
+      const refreshBtn = document.getElementById("tickerRefreshBtn");
+      const coreCount = Number(D.verified_core_count ?? D.progress_summary?.verified_statutes ?? vStat ?? 33);
+      const irCount = Number(D.ir_draft_quarantined_count ?? 64);
+      if (pill) {
+        const loc = isDe() ? "de-DE" : "en-US";
+        pill.textContent = isDe()
+          ? `${coreCount.toLocaleString(loc)} Verifizierter Kern · ${irCount.toLocaleString(loc)} Quarantäne-Entwürfe`
+          : `${coreCount.toLocaleString(loc)} Verified Core · ${irCount.toLocaleString(loc)} Quarantined Drafts`;
+      }
+      if (tsEl) {
+        const rawTs = String(D.atlas_synced_utc || "").trim();
+        const fmtTs = rawTs ? rawTs.replace("T", " ").replace("Z", " UTC") : "live";
+        tsEl.textContent = isDe() ? `Stand ${fmtTs}` : `Synced ${fmtTs}`;
+      }
+      if (pauseBtn) {
+        pauseBtn.textContent = tickerPaused
+          ? (isDe() ? "Fortsetzen" : "Resume")
+          : "Pause";
+        pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+      }
+      if (refreshBtn) {
+        refreshBtn.textContent = tickerRefreshing
+          ? (isDe() ? "Lädt…" : "Refreshing…")
+          : (isDe() ? "Aktualisieren" : "Refresh");
+      }
+      bar.classList.toggle("paused", tickerPaused);
+      if (!track) return;
+      const events = Array.isArray(D.latest_verifications) ? D.latest_verifications : [];
+      if (!events.length) {
+        track.innerHTML = `<span class="mono mute" style="font-size:0.75rem">${isDe() ? "Keine aktuellen Verifikationsereignisse" : "No recent verification events"}</span>`;
+        return;
+      }
+      const mkChips = (dup) => events.map((ev) => {
+        const isCore = ev.kind === "verified_core";
+        const note = isDe() ? (ev.note_de || ev.note_en || "") : (ev.note_en || ev.note_de || "");
+        const hhmm = String(ev.ts_utc || "").slice(11, 16);
+        const dupAttr = dup ? ' tabindex="-1" aria-hidden="true"' : "";
+        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
+      }).join("");
+      const firstPass = mkChips(false);
+      track.innerHTML = events.length > 3 ? firstPass + mkChips(true) : firstPass;
+    }
+
+    function reloadScriptTagSafe(file) {
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        const sep = file.includes("?") ? "&" : "?";
+        s.src = getDataUrl(file) + sep + "v=" + Date.now();
+        s.async = true;
+        const done = () => { try { s.remove(); } catch (_) {} resolve(); };
+        s.onload = done;
+        s.onerror = done;
+        document.head.appendChild(s);
+      });
+    }
+
+    function refreshLiveProgressData() {
+      if (tickerRefreshing) return Promise.resolve();
+      tickerRefreshing = true;
+      renderLiveTicker();
+      const tasks = [reloadScriptTagSafe("showcase_data.js")];
+      if (hydrated.progressAtlas || window.NORMVM_PROGRESS_ATLAS) {
+        tasks.push(reloadScriptTagSafe("progress_atlas.js"));
+      }
+      return Promise.all(tasks).then(() => {
+        if (window.NORMVM_DATA && window.NORMVM_DATA !== D) Object.assign(D, window.NORMVM_DATA);
+        if (F?.progress_ledger?.summary && D.progress_summary) {
+          Object.assign(F.progress_ledger.summary, D.progress_summary);
+        }
+        refreshSummaryCounters();
+        renderAll();
+      }).finally(() => {
+        tickerRefreshing = false;
+        renderLiveTicker();
+      });
+    }
+
+    document.getElementById("tickerTrack")?.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-ticker-slug]");
+      const slug = chip?.getAttribute("data-ticker-slug");
+      if (!slug) return;
+      hydrateProgressAtlas().then(() => {
+        window.NORMVM_PROGRESS_EXPLORER?.focusStatute?.(slug);
+      });
+    });
+    document.getElementById("tickerPauseBtn")?.addEventListener("click", () => {
+      tickerPaused = !tickerPaused;
+      renderLiveTicker();
+    });
+    document.getElementById("tickerRefreshBtn")?.addEventListener("click", () => {
+      refreshLiveProgressData();
+    });
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => { renderLiveTicker(); });
+    });
+    window.setInterval(() => {
+      if (!tickerPaused && document.visibilityState === "visible") {
+        refreshLiveProgressData();
+      }
+    }, 60000);
+
+    renderLiveTicker();
     renderAll();
     dispatchShareHash();
     hydratePlainHashTarget();

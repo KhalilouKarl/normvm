@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.0.0",
+  "module": "Sgb2Reform2026",
+  "pinned_xml_hashes": {
+    "sgb_2": "cc8dcb90d60d89dd389233629d8051d5fff537907a69e2bbfb6257bda0f3d3df",
+    "beeg": "4b4f14b75f9b03433133aa4fc348f1ae753aeb5f92c3fbc44a8b8c857f2bad55"
+  },
+  "fixtures": [
+    {
+      "id": "SGB2-01",
+      "description": "Under 14 months (§ 10 Abs. 1 Nr. 3 SGB II): unconditionally unzumutbar, 0 sanction",
+      "patched": false,
+      "input": {
+        "child_age_months": 13,
+        "beeg_15_elternzeit_active": true,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 0,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": -1,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-02",
+      "description": "Month 14 sharp cutoff: statutory § 10 SGB II x § 15 BEEG Elternzeit collision + 30% sanction exposure",
+      "patched": false,
+      "input": {
+        "child_age_months": 14,
+        "beeg_15_elternzeit_active": true,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 0,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": true,
+        "sanction_pct": 30,
+        "sanction_cents": 16890,
+        "payable_regelsatz_cents": 39410,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": false,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-03",
+      "description": "Minimal statutory patch resolves Month 14-35 BEEG § 15 collision cleanly",
+      "patched": true,
+      "input": {
+        "child_age_months": 18,
+        "beeg_15_elternzeit_active": true,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 0,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": -1,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-04",
+      "description": "Patched statute escalates unresolved employer part-time inquiry to Kleene Silent (§ 24 VwVfG)",
+      "patched": true,
+      "input": {
+        "child_age_months": 20,
+        "beeg_15_elternzeit_active": true,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 1,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 0,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": false,
+        "vwvfg_24_fact_elicitation_required": true,
+        "missing_facts_mask": 2
+      }
+    },
+    {
+      "id": "SGB2-05",
+      "description": "Missing childcare fact triggers § 24(1) S. 3 VwVfG Kleene Silent and blocks § 35a automation",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 1,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 0,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": false,
+        "vwvfg_24_fact_elicitation_required": true,
+        "missing_facts_mask": 1
+      }
+    },
+    {
+      "id": "SGB2-06",
+      "description": "Kleene absorption: KnownFalse childcare overrides Contested wichtiger Grund -> Negated",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 0,
+        "wichtiger_grund_ep": 2,
+        "exceptional_hardship_31a3_ep": 2,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 2,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": -1,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-07",
+      "description": "Unresolved § 31a(3) exceptional hardship blocks automated sanction and forces inquiry",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 1,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": false,
+        "vwvfg_24_fact_elicitation_required": true,
+        "missing_facts_mask": 4
+      }
+    },
+    {
+      "id": "SGB2-08",
+      "description": "§ 31a(1) S. 2 earnest readiness / cure cancels monetary deduction cleanly",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 2,
+        "cured_or_committed_31a1_s2": true,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 0,
+        "sanction_cents": 0,
+        "payable_regelsatz_cents": 56300,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-09",
+      "description": "§ 31a(2) personal hearing request blocks § 35a VwVfG automation even on clear sanction facts",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": true,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 30,
+        "sanction_cents": 16890,
+        "payable_regelsatz_cents": 39410,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": false,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-10",
+      "description": "§ 31a(7) 100% willful refusal with KdU: Regelbedarf 0, KdU preserved & redirected to landlord",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 2,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 100,
+        "sanction_cents": 56300,
+        "payable_regelsatz_cents": 0,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": true,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-11",
+      "description": "§ 31a(4) S. 3 with zero KdU: 1 Euro (100 cents) bridge grant maintains social insurance continuity",
+      "patched": false,
+      "input": {
+        "child_age_months": 24,
+        "beeg_15_elternzeit_active": false,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 3,
+        "duty_breach_type": 2,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 0
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 100,
+        "sanction_cents": 56300,
+        "payable_regelsatz_cents": 0,
+        "bridge_grant_euro_100_cents": 100,
+        "kdu_payable_cents": 0,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    },
+    {
+      "id": "SGB2-12",
+      "description": "Month 36 boundary under patched statute: parental leave period expired, work duty restores cleanly",
+      "patched": true,
+      "input": {
+        "child_age_months": 36,
+        "beeg_15_elternzeit_active": true,
+        "childcare_secured_ep": 3,
+        "wichtiger_grund_ep": 0,
+        "exceptional_hardship_31a3_ep": 0,
+        "employer_part_time_available_ep": 0,
+        "duty_breach_type": 1,
+        "cured_or_committed_31a1_s2": false,
+        "personal_hearing_requested_31a2": false,
+        "regelsatz_cents": 56300,
+        "kdu_cents": 75000
+      },
+      "expected": {
+        "zumutbarkeit_verdict": 1,
+        "elternzeit_collision": false,
+        "sanction_pct": 30,
+        "sanction_cents": 16890,
+        "payable_regelsatz_cents": 39410,
+        "bridge_grant_euro_100_cents": 0,
+        "kdu_payable_cents": 75000,
+        "kdu_direct_to_landlord": false,
+        "vwvfg_35a_automation_allowed": true,
+        "vwvfg_24_fact_elicitation_required": false,
+        "missing_facts_mask": 0
+      }
+    }
+  ]
+}

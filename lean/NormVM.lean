@@ -28,3 +28,4 @@ import NormVM.Cluster4Witnesses
 import NormVM.ProceduralAdmin2026
 import NormVM.Cluster5ProcWitnesses
 import NormVM.Statutes.Ustg1980
+import NormVM.Sgb2Reform2026

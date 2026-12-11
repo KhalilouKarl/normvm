@@ -25,6 +25,7 @@ import NormVM.CapitalInsurance2026
 import NormVM.Cluster4Witnesses
 import NormVM.ProceduralAdmin2026
 import NormVM.Cluster5ProcWitnesses
+import NormVM.Sgb2Reform2026
 
 open NormVM
 open NormVM.BgbDeadlines
@@ -1612,6 +1613,43 @@ private def processCluster5ProcTokens (tokens : List String) : Except String Str
   | some other => .error s!"unknown Cluster 5-PROC tag '{other}'"
   | none => .error "empty line"
 
+private def processSgb2ReformTokens (tokens : List String) : Except String String :=
+  let arr := tokens.toArray
+  if arr.size != 12 then
+    .error "SGB2 expected 12 tokens"
+  else
+    let tag := arr[0]!
+    if tag != "SGB2" && tag != "SGB2_PATCHED" then
+      .error s!"unknown SGB2 tag '{tag}'"
+    else
+      let inp : NormVM.Sgb2Reform2026.Sgb2ElternzeitInput :=
+        { childAgeMonths := getSp2Nat arr 1
+          beeg15ElternzeitActive := getC1Bool arr 2
+          childcareSecuredEp := EpistemicVal.ofInts (getC1Int arr 3) 1 2
+          wichtigerGrundEp := EpistemicVal.ofInts (getC1Int arr 4) 2 2
+          exceptionalHardship31a3Ep := EpistemicVal.ofInts (getC1Int arr 5) 4 2
+          employerPartTimeAvailableEp := EpistemicVal.ofInts (getC1Int arr 6) 8 2
+          dutyBreachType := getSp2Nat arr 7
+          curedOrCommitted31a1S2 := getC1Bool arr 8
+          personalHearingRequested31a2 := getC1Bool arr 9
+          regelsatzCents := getC1Int arr 10
+          kduCents := getC1Int arr 11 }
+      let o :=
+        if tag == "SGB2_PATCHED" then NormVM.Sgb2Reform2026.evalSgb2Reform2026Patched inp
+        else NormVM.Sgb2Reform2026.evalSgb2Reform2026 inp
+      .ok (String.intercalate " "
+        [ toString o.zumutbarkeitVerdict.toInt
+        , normIrBool01 o.elternzeitCollision
+        , toString o.sanctionPct
+        , toString o.sanctionCents
+        , toString o.payableRegelsatzCents
+        , toString o.bridgeGrantEuro100Cents
+        , toString o.kduPayableCents
+        , normIrBool01 o.kduDirectToLandlord
+        , normIrBool01 o.vwvfg35aAutomationAllowed
+        , normIrBool01 o.vwvfg24FactElicitationRequired
+        , toString o.missingFactsMask ])
+
 private partial def batchLoop (handler : List String → Except String String)
     (stdin stdout stderr : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -1698,6 +1736,13 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln "C5P_VERIFY_FAIL"
       return 1
+  if args.contains "--verify-sgb2" then
+    if NormVM.Sgb2Reform2026.verifySgb2ReformWitnesses then
+      IO.println s!"SGB2_VERIFY_PASS {NormVM.Sgb2Reform2026.sgb2WitnessCount}/{NormVM.Sgb2Reform2026.sgb2WitnessCount} (13. SGB II x BEEG 15 kernel-verified by decide)"
+      return 0
+    else
+      IO.eprintln "SGB2_VERIFY_FAIL"
+      return 1
   let handler? : Option (List String → Except String String) :=
     if args.contains "--batch-b1-bgb" then
       some processBgbTokens
@@ -1727,6 +1772,8 @@ def main (args : List String) : IO UInt32 := do
       some processCluster4Tokens
     else if args.contains "--batch-c5-proc" then
       some processCluster5ProcTokens
+    else if args.contains "--batch-sgb2-reform" then
+      some processSgb2ReformTokens
     else if args.contains "--batch-norm-ir-v21" then
       some processNormIrV21Tokens
     else if args.contains "--batch-v21-sprint2" then
@@ -1744,5 +1791,5 @@ def main (args : List String) : IO UInt32 := do
       stdout.flush
       return 0
   | none =>
-      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b3-xjustiz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --batch-c4 | --batch-c5-proc | --batch-norm-ir-v21 | --batch-v21-sprint2 | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3 | --verify-c4 | --verify-c5-proc | --verify-norm-ir-v21 | --verify-v21-sprint2]"
+      IO.eprintln "Usage: normvm-lean-cli [--batch | --batch-b1-bgb | --batch-b1-tax | --batch-b2-erbstg | --batch-b2-cliffmap | --batch-b3-ebilanz | --batch-b3-xjustiz | --batch-b4-waterfall | --batch-b4-gov | --batch-core-deontic | --batch-core-horty | --batch-c1-eval | --batch-c2-eval | --batch-c3-eval | --batch-c4 | --batch-c5-proc | --batch-sgb2-reform | --batch-norm-ir-v21 | --batch-v21-sprint2 | --verify-b2 | --verify-b3 | --verify-b4 | --verify-core-v2 | --verify-c1 | --verify-c2 | --verify-c3 | --verify-c4 | --verify-c5-proc | --verify-sgb2 | --verify-norm-ir-v21 | --verify-v21-sprint2]"
       return 1

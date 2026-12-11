@@ -22,10 +22,12 @@ EXPLORER_FILES = [
     "pflichtenkollision_de_explorer.html",
     "corporate_deal_de_explorer.html",
     "all_laws_coverage_treemap.html",
+    "sgb2_reform_2026_sidecar.html",
 ]
 TABLE_SCROLL_FILES = [
     "pflichtenkollision_de_explorer.html",
     "corporate_deal_de_explorer.html",
+    "sgb2_reform_2026_sidecar.html",
 ]
 
 START_MARKER = "/* BEGIN CANONICAL EXPLORER REFLOW CSS */"

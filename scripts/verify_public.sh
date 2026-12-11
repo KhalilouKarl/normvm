@@ -30,6 +30,7 @@ echo "==> [5/11] Building Lean 4 kernel and running theorem verifiers"
 ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
+./lean/.lake/build/bin/normvm-lean-cli --verify-sgb2
 
 echo "==> [6/11] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
@@ -62,6 +63,7 @@ pages = [
     pathlib.Path("site/explorers/pflichtenkollision_de_explorer.html"),
     pathlib.Path("site/explorers/corporate_deal_de_explorer.html"),
     pathlib.Path("site/explorers/all_laws_coverage_treemap.html"),
+    pathlib.Path("site/explorers/sgb2_reform_2026_sidecar.html"),
 ]
 for optional in (pathlib.Path("site/de/index.html"), pathlib.Path("site/de/about.html")):
     if optional.exists():
@@ -71,6 +73,7 @@ explorers = {
     pathlib.Path("site/explorers/pflichtenkollision_de_explorer.html"),
     pathlib.Path("site/explorers/corporate_deal_de_explorer.html"),
     pathlib.Path("site/explorers/all_laws_coverage_treemap.html"),
+    pathlib.Path("site/explorers/sgb2_reform_2026_sidecar.html"),
 }
 
 scrollable_pages = {
@@ -79,6 +82,7 @@ scrollable_pages = {
     pathlib.Path("site/explorers/pflichtenkollision_de_explorer.html"),
     pathlib.Path("site/explorers/corporate_deal_de_explorer.html"),
     pathlib.Path("site/explorers/all_laws_coverage_treemap.html"),
+    pathlib.Path("site/explorers/sgb2_reform_2026_sidecar.html"),
 }
 
 violations = []
