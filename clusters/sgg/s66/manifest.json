@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "sgg_s66",
+  "law_slug": "sgg",
+  "sinneinheit_slug": "s66",
+  "statutory_citation": "SGG § 66",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "f02eacbe11a6ac4ae4b8b1f1546296a874552426091276c8187677a4462f39a0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "rechtsbehelfsfuehrer",
+      "path": "seats/rechtsbehelfsfuehrer.json"
+    },
+    {
+      "party_id": "belehrende_stelle",
+      "path": "seats/belehrende_stelle.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "SGG § 66 Abs. 2 Filing Deadline Test",
+    "title_de": "SGG § 66 Abs. 2 Einlegung eines Rechtsbehelfs ohne ordnungsgemäße Belehrung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s66",
+    "inputs": [
+      {
+        "name": "belehrung_fehlerhaft",
+        "unit_kind": "BOOL",
+        "label_en": "Instruction on the remedy, its seat and the time limit was omitted or incorrectly given (Abs. 2 Satz 1, trigger)",
+        "label_de": "Belehrung über Rechtsbehelf, Sitz und Frist ist unterblieben oder unrichtig erteilt (Abs. 2 Satz 1, Auslöser)",
+        "default": true
+      },
+      {
+        "name": "einlegung_innerhalb_jahresfrist",
+        "unit_kind": "BOOL",
+        "label_en": "Filing takes place within one year of service, notification or pronouncement (Abs. 2 Satz 1)",
+        "label_de": "Einlegung erfolgt innerhalb eines Jahres seit Zustellung, Eröffnung oder Verkündung (Abs. 2 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "hoehere_gewalt_unmoeglich",
+        "unit_kind": "BOOL",
+        "label_en": "Filing before the end of the one-year period was impossible due to force majeure (Abs. 2 Satz 1, exception)",
+        "label_de": "Einlegung vor Ablauf der Jahresfrist war infolge höherer Gewalt unmöglich (Abs. 2 Satz 1, Ausnahme)",
+        "default": false
+      },
+      {
+        "name": "belehrung_kein_rechtsbehelf",
+        "unit_kind": "BOOL",
+        "label_en": "A written or electronic instruction was given that no remedy is available (Abs. 2 Satz 1, exception)",
+        "label_de": "Schriftliche oder elektronische Belehrung erfolgte dahin, dass ein Rechtsbehelf nicht gegeben sei (Abs. 2 Satz 1, Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.SggS66.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "belehrung_fehlerhaft",
+        "kind": "BOOL",
+        "label_de": "Belehrung über Rechtsbehelf, Sitz und Frist ist unterblieben oder unrichtig erteilt (Abs. 2 Satz 1, Auslöser)",
+        "label_en": "Instruction on the remedy, its seat and the time limit was omitted or incorrectly given (Abs. 2 Satz 1, trigger)"
+      },
+      {
+        "id": "einlegung_innerhalb_jahresfrist",
+        "kind": "BOOL",
+        "label_de": "Einlegung erfolgt innerhalb eines Jahres seit Zustellung, Eröffnung oder Verkündung (Abs. 2 Satz 1)",
+        "label_en": "Filing takes place within one year of service, notification or pronouncement (Abs. 2 Satz 1)"
+      },
+      {
+        "id": "hoehere_gewalt_unmoeglich",
+        "kind": "BOOL",
+        "label_de": "Einlegung vor Ablauf der Jahresfrist war infolge höherer Gewalt unmöglich (Abs. 2 Satz 1, Ausnahme)",
+        "label_en": "Filing before the end of the one-year period was impossible due to force majeure (Abs. 2 Satz 1, exception)"
+      },
+      {
+        "id": "belehrung_kein_rechtsbehelf",
+        "kind": "BOOL",
+        "label_de": "Schriftliche oder elektronische Belehrung erfolgte dahin, dass ein Rechtsbehelf nicht gegeben sei (Abs. 2 Satz 1, Ausnahme)",
+        "label_en": "A written or electronic instruction was given that no remedy is available (Abs. 2 Satz 1, exception)"
+      }
+    ],
+    "trigger": {
+      "var": "belehrung_fehlerhaft"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "belehrung_fehlerhaft"
+        },
+        {
+          "any": [
+            {
+              "var": "einlegung_innerhalb_jahresfrist"
+            },
+            {
+              "var": "hoehere_gewalt_unmoeglich"
+            },
+            {
+              "var": "belehrung_kein_rechtsbehelf"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
