@@ -334,28 +334,28 @@
         "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          5
+          4,
+          6
         ],
         "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Ausnahmekatalog (inkl. Nr. 12, 40-Euro-Grenze): Einheit s312_abs2_abs5_beschraenkte_anwendung"
+          },
           {
             "abs": 3,
             "reason": "procedural_crossref",
             "note": "Verweisregelung: Zusatzanwendung einzelner Vorschriften bei sozialen Dienstleistungen und Wohnraummiete"
           },
           {
-            "abs": 4,
-            "reason": "procedural_crossref",
-            "note": "Verweisregelung: bei Versicherungsverträgen nur § 312a Abs. 3 bis 6 anwendbar"
-          },
-          {
-            "abs": 6,
-            "reason": "procedural_crossref",
-            "note": "Verweisregelung: bei Pauschalreiseverträgen nur bestimmte Vorschriften anwendbar"
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Finanzdienstleistungs-Folgevorgänge: Einheit s312_abs2_abs5_beschraenkte_anwendung"
           }
         ],
-        "consequence_de": "Die Vorschriften der Kapitel 1 und 2 des Untertitels sind auf den Verbrauchervertrag voll anzuwenden; in den Ausnahmefällen gelten sie nur eingeschränkt.",
-        "consequence_en": "The provisions of chapters 1 and 2 of the subtitle apply in full to the consumer contract; in the exception cases they apply only to a limited extent.",
+        "consequence_de": "Die Vorschriften der Kapitel 1 und 2 des Untertitels sind auf den Verbrauchervertrag nach Absatz 1 oder 1a anzuwenden und nicht nach Absatz 4 (Versicherungsverträge und deren Vermittlung) oder Absatz 6 (Pauschalreiseverträge) auf einzelne Vorschriften beschränkt; ob eine Beschränkung nach Absatz 2 oder 5 hinzutritt, regelt die Einheit s312_abs2_abs5_beschraenkte_anwendung.",
+        "consequence_en": "The provisions of chapters 1 and 2 of the subtitle apply to the consumer contract under paragraph 1 or 1a and are not limited to individual provisions under paragraph 4 (insurance contracts and their brokerage) or paragraph 6 (package travel contracts); whether a limitation under paragraph 2 or 5 additionally applies is governed by unit s312_abs2_abs5_beschraenkte_anwendung.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -392,6 +392,168 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "versicherungsvertrag",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Versicherungen oder über deren Vermittlung",
+          "label_en": "Insurance contract or contract on its brokerage",
+          "xml_anchor": "Auf Verträge über Versicherungen sowie auf Verträge über deren Vermittlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pauschalreisevertrag",
+          "kind": "BOOL",
+          "label_de": "Pauschalreisevertrag nach den §§ 651a und 651c",
+          "label_en": "Package travel contract under §§ 651a and 651c",
+          "xml_anchor": "Auf Pauschalreiseverträge nach den §§ 651a und 651c",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verbrauchervertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verbrauchervertrag"
+          },
+          {
+            "any": [
+              {
+                "var": "preiszahlung"
+              },
+              {
+                "all": [
+                  {
+                    "var": "datenbereitstellung"
+                  },
+                  {
+                    "not": {
+                      "var": "daten_nur_leistungszweck"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "versicherungsvertrag"
+            }
+          },
+          {
+            "not": {
+              "var": "pauschalreisevertrag"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
+          "questions": {
+            "verbrauchervertrag": {
+              "de": "Haben wir als Verbraucher mit einem Unternehmer kontrahiert?",
+              "en": "Did we, as consumer, contract with a trader?"
+            },
+            "preiszahlung": {
+              "de": "Sind wir zur Zahlung eines Preises verpflichtet?",
+              "en": "Are we obliged to pay a price?"
+            },
+            "datenbereitstellung": {
+              "de": "Haben wir personenbezogene Daten bereitgestellt oder dies zugesagt?",
+              "en": "Did we provide personal data or promise to?"
+            },
+            "daten_nur_leistungszweck": {
+              "de": "Nutzt der Unternehmer unsere Daten nur für die Vertragserfüllung?",
+              "en": "Does the trader use our data only for performing the contract?"
+            },
+            "versicherungsvertrag": {
+              "de": "Geht es bei unserem Vertrag um eine Versicherung oder deren Vermittlung?",
+              "en": "Does our contract concern insurance or its brokerage?"
+            },
+            "pauschalreisevertrag": {
+              "de": "Haben wir eine Pauschalreise gebucht?",
+              "en": "Did we book a package holiday?"
+            }
+          }
+        },
+        {
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
+          "questions": {
+            "verbrauchervertrag": {
+              "de": "Handelt der Vertragspartner zu privaten Zwecken, wir gewerblich?",
+              "en": "Does the counterparty act privately while we act commercially?"
+            },
+            "preiszahlung": {
+              "de": "Schuldet der Kunde laut Vertrag einen Preis?",
+              "en": "Does the customer owe a price under the contract?"
+            },
+            "datenbereitstellung": {
+              "de": "Erhalten wir vom Kunden personenbezogene Daten als Gegenleistung?",
+              "en": "Do we receive the customer's personal data in return?"
+            },
+            "daten_nur_leistungszweck": {
+              "de": "Verarbeiten wir die Daten ausschließlich zur eigenen Leistungserbringung oder Rechtspflicht?",
+              "en": "Do we process the data exclusively for our own performance or legal duty?"
+            },
+            "versicherungsvertrag": {
+              "de": "Ist unser Vertrag ein Versicherungsvertrag oder ein Vertrag über die Vermittlung einer Versicherung?",
+              "en": "Is our contract an insurance contract or one for brokering insurance?"
+            },
+            "pauschalreisevertrag": {
+              "de": "Verkaufen wir dem Kunden mit diesem Vertrag eine Pauschalreise?",
+              "en": "Are we selling the customer a package holiday with this contract?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Dies gilt nicht (Abs. 1a S. 2) als not(daten_nur_leistungszweck); Abs. 4 (Versicherungsverträge und deren Vermittlung: nur § 312a Abs. 3 bis 6) und Abs. 6 (Pauschalreiseverträge: nur § 312a Abs. 3 bis 6, §§ 312i, 312j Abs. 2 bis 5, § 312m) als not(...) in holds; Abs. 2 und 5 in der Schwestereinheit s312_abs2_abs5_beschraenkte_anwendung."
+    },
+    {
+      "norm_id": "s312",
+      "enbez": "§ 312",
+      "unit_slug": "s312_abs2_abs5_beschraenkte_anwendung",
+      "citation": "BGB § 312",
+      "byte_start": 349567,
+      "byte_end": 356063,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2,
+          5
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Grundtatbestand (Abs. 1 und 1a): Einheit s312_anwendungsbereich"
+          },
+          {
+            "abs": 3,
+            "reason": "procedural_crossref",
+            "note": "Verweisregelung: Zusatzanwendung einzelner Vorschriften bei sozialen Dienstleistungen und Wohnraummiete"
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Versicherungsverträge: Einheit s312_anwendungsbereich"
+          },
+          {
+            "abs": 6,
+            "reason": "separate_unit_in_pack",
+            "note": "Pauschalreiseverträge: Einheit s312_anwendungsbereich"
+          }
+        ],
+        "consequence_de": "Die Anwendung der Vorschriften der Kapitel 1 und 2 des Untertitels ist weder nach dem Ausnahmekatalog des Absatzes 2 (nur § 312a Absatz 1, 3, 4 und 6) noch nach Absatz 5 (Finanzdienstleistungen: nur erste Vereinbarung bzw. erster Vorgang einer Reihe) beschränkt; ob die Vorschriften überhaupt anwendbar sind, regelt die Einheit s312_anwendungsbereich.",
+        "consequence_en": "Application of the provisions of chapters 1 and 2 of the subtitle is limited neither by the paragraph 2 catalogue (only § 312a(1), (3), (4) and (6)) nor by paragraph 5 (financial services: only the first agreement or first transaction of a series); whether the provisions apply at all is governed by unit s312_anwendungsbereich.",
+        "verdict_polarity": "positive_consequence"
+      },
+      "elements": [
+        {
           "id": "katalogvertrag_abs2",
           "kind": "BOOL",
           "label_de": "Vertrag der Ausnahmekataloge des Absatzes 2 (ohne Nr. 12)",
@@ -400,19 +562,11 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "ausserhalb_vertrag_nr12",
+          "id": "ausserhalb_sofort_erbracht_bezahlt",
           "kind": "BOOL",
-          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
-          "label_en": "Contract concluded outside business premises",
-          "xml_anchor": "außerhalb von Geschäftsräumen geschlossene Verträge, bei denen die Leistung",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "sofort_erbracht_bezahlt",
-          "kind": "BOOL",
-          "label_de": "Leistung wird bei Abschluss der Verhandlungen sofort erbracht und bezahlt",
-          "label_en": "Performance is rendered and paid immediately at conclusion of negotiations",
-          "xml_anchor": "bei Abschluss der Verhandlungen sofort erbracht und bezahlt wird",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag, bei dem die Leistung bei Abschluss der Verhandlungen sofort erbracht und bezahlt wird",
+          "label_en": "Off-premises contract where performance is rendered and paid immediately at the conclusion of negotiations",
+          "xml_anchor": "außerhalb von Geschäftsräumen geschlossene Verträge, bei denen die Leistung bei Abschluss der Verhandlungen sofort erbracht und bezahlt wird",
           "epistemic": "tier1_fact"
         },
         {
@@ -453,32 +607,20 @@
         }
       ],
       "trigger": {
-        "var": "verbrauchervertrag"
+        "any": [
+          {
+            "var": "katalogvertrag_abs2"
+          },
+          {
+            "var": "ausserhalb_sofort_erbracht_bezahlt"
+          },
+          {
+            "var": "finanz_folgevorgang"
+          }
+        ]
       },
       "holds": {
         "all": [
-          {
-            "var": "verbrauchervertrag"
-          },
-          {
-            "any": [
-              {
-                "var": "preiszahlung"
-              },
-              {
-                "all": [
-                  {
-                    "var": "datenbereitstellung"
-                  },
-                  {
-                    "not": {
-                      "var": "daten_nur_leistungszweck"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
           {
             "not": {
               "var": "katalogvertrag_abs2"
@@ -488,10 +630,7 @@
             "not": {
               "all": [
                 {
-                  "var": "ausserhalb_vertrag_nr12"
-                },
-                {
-                  "var": "sofort_erbracht_bezahlt"
+                  "var": "ausserhalb_sofort_erbracht_bezahlt"
                 },
                 {
                   "le": [
@@ -540,33 +679,9 @@
           "role_de": "Verbraucher",
           "role_en": "Consumer",
           "questions": {
-            "verbrauchervertrag": {
-              "de": "Haben wir als Verbraucher mit einem Unternehmer kontrahiert?",
-              "en": "Did we, as consumer, contract with a trader?"
-            },
-            "preiszahlung": {
-              "de": "Sind wir zur Zahlung eines Preises verpflichtet?",
-              "en": "Are we obliged to pay a price?"
-            },
-            "datenbereitstellung": {
-              "de": "Haben wir personenbezogene Daten bereitgestellt oder dies zugesagt?",
-              "en": "Did we provide personal data or promise to?"
-            },
-            "daten_nur_leistungszweck": {
-              "de": "Nutzt der Unternehmer unsere Daten nur für die Vertragserfüllung?",
-              "en": "Does the trader use our data only for performing the contract?"
-            },
             "katalogvertrag_abs2": {
               "de": "Fällt unser Vertrag unter einen der aufgezählten Ausnahmeverträge, etwa Grundstück oder Wohnraumvermietung?",
               "en": "Does our contract fall under an enumerated exception such as land or residential lease?"
-            },
-            "ausserhalb_vertrag_nr12": {
-              "de": "Wurde unser Vertrag außerhalb von Geschäftsräumen geschlossen?",
-              "en": "Was our contract concluded outside business premises?"
-            },
-            "sofort_erbracht_bezahlt": {
-              "de": "Wurde sofort geleistet und gezahlt, als verhandelt wurde?",
-              "en": "Was performance and payment immediate when negotiating ended?"
             },
             "entgelt_cents": {
               "de": "Wie hoch ist das Entgelt, das wir zahlen müssen, in Cent?",
@@ -583,6 +698,10 @@
             "erstmalige_vereinbarung": {
               "de": "Beruhen die Vorgänge auf einer erstmaligen Vereinbarung (Rahmenvertrag), etwa einer Kontoeröffnung?",
               "en": "Do the transactions rest on an initial agreement (framework contract), such as an account opening?"
+            },
+            "ausserhalb_sofort_erbracht_bezahlt": {
+              "de": "Wurde unser Vertrag außerhalb von Geschäftsräumen geschlossen und dabei sofort geleistet und bezahlt, als die Verhandlungen endeten?",
+              "en": "Was our contract concluded off-premises with performance and payment made immediately when negotiations ended?"
             }
           }
         },
@@ -591,33 +710,9 @@
           "role_de": "Unternehmer",
           "role_en": "Trader",
           "questions": {
-            "verbrauchervertrag": {
-              "de": "Handelt der Vertragspartner zu privaten Zwecken, wir gewerblich?",
-              "en": "Does the counterparty act privately while we act commercially?"
-            },
-            "preiszahlung": {
-              "de": "Schuldet der Kunde laut Vertrag einen Preis?",
-              "en": "Does the customer owe a price under the contract?"
-            },
-            "datenbereitstellung": {
-              "de": "Erhalten wir vom Kunden personenbezogene Daten als Gegenleistung?",
-              "en": "Do we receive the customer's personal data in return?"
-            },
-            "daten_nur_leistungszweck": {
-              "de": "Verarbeiten wir die Daten ausschließlich zur eigenen Leistungserbringung oder Rechtspflicht?",
-              "en": "Do we process the data exclusively for our own performance or legal duty?"
-            },
             "katalogvertrag_abs2": {
               "de": "Ist unser Vertragstyp im Ausnahmenkatalog des Absatzes 2 aufgeführt?",
               "en": "Is our contract type listed in the Absatz 2 exclusion catalogue?"
-            },
-            "ausserhalb_vertrag_nr12": {
-              "de": "Haben wir den Vertrag an einem Ort außerhalb unserer Geschäftsräume abgeschlossen?",
-              "en": "Did we conclude the contract at a place outside our business premises?"
-            },
-            "sofort_erbracht_bezahlt": {
-              "de": "Haben wir bei Verhandlungsabschluss unmittelbar geleistet und das Geld erhalten?",
-              "en": "Did we perform and receive the money right at the end of negotiations?"
             },
             "entgelt_cents": {
               "de": "Wie hoch ist unser Entgelt in Cent?",
@@ -634,11 +729,15 @@
             "erstmalige_vereinbarung": {
               "de": "Haben wir mit dem Kunden eine erstmalige Vereinbarung geschlossen, an die die Vorgänge anschließen?",
               "en": "Did we conclude an initial agreement with the customer that the transactions follow?"
+            },
+            "ausserhalb_sofort_erbracht_bezahlt": {
+              "de": "Haben wir außerhalb unserer Geschäftsräume abgeschlossen und bei Verhandlungsende unmittelbar geleistet und das Geld erhalten?",
+              "en": "Did we contract outside our premises and perform and get paid right at the end of negotiations?"
             }
           }
         }
       ],
-      "defeater_note": "Dies gilt nicht (Abs. 1a S. 2) als not(daten_nur_leistungszweck); Ausnahmen des Abs. 2 und 5 als not(...) in holds; Abs. 5: bei erstmaliger Vereinbarung gelten Kapitel 1 und 2 nur für diese (Folgevorgänge ungeachtet zeitlicher Lücken nicht erfasst), ohne Vereinbarung beginnt nach mehr als einem Jahr ohne gleichartigen Vorgang eine neue Reihe (S. 3 und 4)."
+      "defeater_note": "Abs. 2 Katalog (ohne Nr. 12) als not(katalogvertrag_abs2); Nr. 12 als not(außerhalb sofort erbracht und bezahlt und Entgelt <= 4000 Cent); Abs. 5: bei erstmaliger Vereinbarung gelten Kapitel 1 und 2 nur für diese (Folgevorgänge ungeachtet zeitlicher Lücken nicht erfasst), ohne Vereinbarung beginnt nach mehr als einem Jahr ohne gleichartigen Vorgang eine neue Reihe (S. 3 und 4). Trigger: einer der Ausnahmesachverhalte steht im Raum."
     },
     {
       "norm_id": "s312a",
@@ -2238,8 +2337,8 @@
           4,
           5
         ],
-        "consequence_de": "Der Unternehmer hat auf seiner Webseite spätestens bei Beginn des Bestellvorgangs Lieferbeschränkungen und akzeptierte Zahlungsmittel angegeben, und ein Vertrag nach Absatz 2 kommt zustande, weil der Unternehmer die Pflicht aus Absatz 3 erfüllt hat; andernfalls ist die Angabepflicht verletzt bzw. kommt der Vertrag nicht zustande.",
-        "consequence_en": "The trader has stated delivery restrictions and accepted means of payment on his website at the latest when the ordering process begins, and a contract under paragraph 2 comes into being because the trader has fulfilled the duty under paragraph 3; otherwise the duty to state is breached or the contract does not come into being.",
+        "consequence_de": "Der Unternehmer hat seine Angabepflicht nach Absatz 1 und seine Informationspflicht nach Absatz 2 erfüllt, soweit sie nicht wegen Finanzdienstleistungen (Absatz 5 Satz 2) ausgenommen sind, und ein Vertrag nach Absatz 2 kommt zustande, weil der Unternehmer die Pflicht aus Absatz 3 erfüllt hat (auch bei Finanzdienstleistungen); andernfalls ist die jeweilige Pflicht verletzt bzw. kommt der Vertrag nicht zustande.",
+        "consequence_en": "The trader has fulfilled the duty to state under paragraph 1 and the information duty under paragraph 2, insofar as these are not disapplied for financial services (paragraph 5 sentence 2), and a contract under paragraph 2 comes into being because the trader has fulfilled the duty under paragraph 3 (financial services included); otherwise the respective duty is breached or the contract does not come into being.",
         "verdict_polarity": "positive_consequence"
       },
       "elements": [
@@ -2293,6 +2392,15 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "informationen_abs2_hervorgehoben_bereitgestellt",
+          "kind": "BOOL",
+          "label_de": "Informationen nach Art. 246a § 1 Abs. 1 S. 1 Nr. 1, 5 bis 8, 11a, 14 und 15 EGBGB unmittelbar vor Bestellabgabe klar und verständlich in hervorgehobener Weise zur Verfügung gestellt",
+          "label_en": "Information under Art. 246a § 1(1) sentence 1 nos. 1, 5-8, 11a, 14 and 15 EGBGB made available clearly, comprehensibly and prominently immediately before the order",
+          "xml_anchor": "unmittelbar bevor der Verbraucher seine Bestellung abgibt, klar und verständlich in hervorgehobener Weise zur Verfügung stellen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Klarheit, Verständlichkeit und Hervorhebung der Pflichtinformationen"
+        },
+        {
           "id": "ausdrueckliche_bestaetigung_zahlungspflicht",
           "kind": "BOOL",
           "label_de": "Verbraucher bestätigt mit Bestellung ausdrücklich Zahlungsverpflichtung",
@@ -2340,11 +2448,6 @@
                 "not": {
                   "var": "ausschliesslich_individuelle_kommunikation"
                 }
-              },
-              {
-                "not": {
-                  "var": "finanzdienstleistungsvertrag"
-                }
               }
             ]
           }
@@ -2385,17 +2488,22 @@
                       "not": {
                         "var": "ausschliesslich_individuelle_kommunikation"
                       }
-                    },
-                    {
-                      "not": {
-                        "var": "finanzdienstleistungsvertrag"
-                      }
                     }
                   ]
                 }
               },
               {
                 "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "finanzdienstleistungsvertrag"
+                      },
+                      {
+                        "var": "informationen_abs2_hervorgehoben_bereitgestellt"
+                      }
+                    ]
+                  },
                   {
                     "var": "ausdrueckliche_bestaetigung_zahlungspflicht"
                   },
@@ -2458,6 +2566,10 @@
             "schaltflaeche_beschriftung_zahlungspflichtig": {
               "de": "Entspricht unsere Button-Beschriftung der vorgegebenen Formulierung?",
               "en": "Does our button label match the prescribed wording?"
+            },
+            "informationen_abs2_hervorgehoben_bereitgestellt": {
+              "de": "Haben wir die Pflichtinformationen (z. B. wesentliche Eigenschaften, Gesamtpreis, Laufzeit) unmittelbar vor der Bestellung klar und hervorgehoben angezeigt?",
+              "en": "Did we display the mandatory information (e.g. main characteristics, total price, term) clearly and prominently immediately before the order?"
             }
           }
         },
@@ -2501,11 +2613,15 @@
             "schaltflaeche_beschriftung_zahlungspflichtig": {
               "de": "War die Schaltfläche eindeutig mit „zahlungspflichtig bestellen“ beschriftet?",
               "en": "Was the button clearly labelled 'order with obligation to pay'?"
+            },
+            "informationen_abs2_hervorgehoben_bereitgestellt": {
+              "de": "Wurden mir direkt vor dem Absenden der Bestellung die wesentlichen Angaben wie Gesamtpreis und Laufzeit klar und hervorgehoben angezeigt?",
+              "en": "Were the key details such as total price and term shown to me clearly and prominently right before I submitted the order?"
             }
           }
         }
       ],
-      "defeater_note": "Abs. 5 Satz 1 (Abs. 2 bis 4 nicht anzuwenden bei individueller Kommunikation) und Satz 2 (keine Geltung für Webseiten, die Finanzdienstleistungen betreffen, und Verträge über Finanzdienstleistungen) als Negation im jeweiligen trigger-Zweig modelliert."
+      "defeater_note": "Abs. 5 Satz 1 (Abs. 2 bis 4 nicht anzuwenden bei individueller Kommunikation) als Negation im trigger-Zweig für Abs. 2 bis 4; Abs. 5 Satz 2 befreit nur von den Pflichten aus Abs. 1 und 2: not(webseite_betrifft_finanzdienstleistungen) im Abs.-1-Zweig und finanzdienstleistungsvertrag als Alternative zur Informationspflicht nach Abs. 2, während Bestätigungspflicht/Schaltfläche (Abs. 3) und Vertragsschluss (Abs. 4) auch für Finanzdienstleistungen gelten."
     },
     {
       "norm_id": "s312k",
