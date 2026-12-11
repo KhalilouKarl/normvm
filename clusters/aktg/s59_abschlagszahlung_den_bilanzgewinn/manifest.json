@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s59_abschlagszahlung_den_bilanzgewinn",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s59_abschlagszahlung_den_bilanzgewinn",
+  "statutory_citation": "AktG § 59",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    },
+    {
+      "party_id": "vorstand",
+      "path": "seats/vorstand.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 59 Abs. 2 Advance payment on profit",
+    "title_de": "AktG § 59 Abs. 2 Abschlagszahlung auf den Bilanzgewinn",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s59-abschlagszahlung-den-bilanzgewinn",
+    "inputs": [
+      {
+        "name": "advance_payment_made",
+        "unit_kind": "BOOL",
+        "label_en": "The board pays an advance on the expected balance sheet profit (trigger)",
+        "label_de": "Der Vorstand zahlt einen Abschlag auf den voraussichtlichen Bilanzgewinn (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "preliminary_profit_shown",
+        "unit_kind": "BOOL",
+        "label_en": "A preliminary statement for the past financial year shows an annual surplus (Jahresüberschuss)",
+        "label_de": "Ein vorläufiger Abschluss für das vergangene Geschäftsjahr ergibt einen Jahresüberschuss",
+        "default": true
+      },
+      {
+        "name": "advance_amount_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Amount of the advance payment",
+        "label_de": "Betrag des Abschlags",
+        "default": 5000
+      },
+      {
+        "name": "remaining_profit_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Annual surplus remaining after deduction of amounts to be placed in profit reserves",
+        "label_de": "Betrag, der von dem Jahresüberschuss nach Abzug der Gewinnrücklagen verbleibt",
+        "default": 10000
+      },
+      {
+        "name": "prior_year_profit_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Balance sheet profit of the prior financial year",
+        "label_de": "Vorjähriger Bilanzgewinn",
+        "default": 12000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS59.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "advance_payment_made",
+        "kind": "BOOL",
+        "label_de": "Der Vorstand zahlt einen Abschlag auf den voraussichtlichen Bilanzgewinn (Auslöser)",
+        "label_en": "The board pays an advance on the expected balance sheet profit (trigger)"
+      },
+      {
+        "id": "preliminary_profit_shown",
+        "kind": "BOOL",
+        "label_de": "Ein vorläufiger Abschluss für das vergangene Geschäftsjahr ergibt einen Jahresüberschuss (Abs. 2 Satz 1)",
+        "label_en": "A preliminary statement for the past financial year shows an annual surplus (para. 2 sentence 1)"
+      },
+      {
+        "id": "advance_amount_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Betrag des Abschlags",
+        "label_en": "Amount of the advance payment"
+      },
+      {
+        "id": "remaining_profit_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Betrag, der von dem Jahresüberschuss nach Abzug der Gewinnrücklagen verbleibt (Abs. 2 Satz 2)",
+        "label_en": "Annual surplus remaining after deduction of amounts to be placed in profit reserves (para. 2 sentence 2)"
+      },
+      {
+        "id": "prior_year_profit_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Vorjähriger Bilanzgewinn (Abs. 2 Satz 3)",
+        "label_en": "Balance sheet profit of the prior financial year (para. 2 sentence 3)"
+      }
+    ],
+    "trigger": {
+      "var": "advance_payment_made"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "advance_payment_made"
+        },
+        {
+          "var": "preliminary_profit_shown"
+        },
+        {
+          "le": [
+            {
+              "mul": [
+                {
+                  "int": 2
+                },
+                {
+                  "var": "advance_amount_cents"
+                }
+              ]
+            },
+            {
+              "var": "remaining_profit_cents"
+            }
+          ]
+        },
+        {
+          "le": [
+            {
+              "mul": [
+                {
+                  "int": 2
+                },
+                {
+                  "var": "advance_amount_cents"
+                }
+              ]
+            },
+            {
+              "var": "prior_year_profit_cents"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
