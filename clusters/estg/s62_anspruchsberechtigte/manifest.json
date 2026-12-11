@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s62_anspruchsberechtigte",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s62_anspruchsberechtigte",
+  "statutory_citation": "EStG § 62 Abs. 1a Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "familienkasse",
+      "path": "seats/familienkasse.json"
+    },
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 62 Abs. 1a Kindergeld entitlement after EU/EEA residence",
+    "title_de": "EStG § 62 Abs. 1a Kindergeldanspruch nach Begründung eines Wohnsitzes",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s62-anspruchsberechtigte",
+    "inputs": [
+      {
+        "name": "eu_efta_national_establishes_residence",
+        "unit_kind": "BOOL",
+        "label_en": "A national of another EU or EEA state establishes a residence or habitual abode in Germany (trigger)",
+        "label_de": "Ein Staatsangehöriger eines anderen EU- oder EWR-Staates begründet im Inland einen Wohnsitz oder gewöhnlichen Aufenthalt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "within_first_three_months",
+        "unit_kind": "BOOL",
+        "label_en": "The period concerned is the first three months after the residence or habitual abode was established (Satz 1)",
+        "label_de": "Es geht um die ersten drei Monate ab Begründung des Wohnsitzes oder gewöhnlichen Aufenthalts (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "proves_domestic_income",
+        "unit_kind": "BOOL",
+        "label_en": "The person proves domestic income within the meaning of § 2 Abs. 1 Satz 1 Nr. 1 to 4 (excluding § 19 Abs. 1 Satz 1 Nr. 2) (Satz 2)",
+        "label_de": "Die Person weist inländische Einkünfte im Sinne des § 2 Abs. 1 Satz 1 Nr. 1 bis 4 (ohne § 19 Abs. 1 Satz 1 Nr. 2) nach (Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS62.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "eu_efta_national_establishes_residence",
+        "kind": "BOOL",
+        "label_de": "Ein Staatsangehöriger eines anderen EU- oder EWR-Staates begründet im Inland einen Wohnsitz oder gewöhnlichen Aufenthalt (Auslöser)",
+        "label_en": "A national of another EU or EEA state establishes a residence or habitual abode in Germany (trigger)"
+      },
+      {
+        "id": "within_first_three_months",
+        "kind": "BOOL",
+        "label_de": "Es geht um die ersten drei Monate ab Begründung des Wohnsitzes oder gewöhnlichen Aufenthalts (Satz 1)",
+        "label_en": "The period concerned is the first three months after the residence or habitual abode was established (Satz 1)"
+      },
+      {
+        "id": "proves_domestic_income",
+        "kind": "BOOL",
+        "label_de": "Die Person weist inländische Einkünfte im Sinne des § 2 Abs. 1 Satz 1 Nr. 1 bis 4 (ohne § 19 Abs. 1 Satz 1 Nr. 2) nach (Satz 2)",
+        "label_en": "The person proves domestic income within the meaning of § 2 Abs. 1 Satz 1 Nr. 1 to 4 (excluding § 19 Abs. 1 Satz 1 Nr. 2) (Satz 2)"
+      }
+    ],
+    "trigger": {
+      "var": "eu_efta_national_establishes_residence"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "eu_efta_national_establishes_residence"
+        },
+        {
+          "var": "within_first_three_months"
+        },
+        {
+          "not": {
+            "var": "proves_domestic_income"
+          }
+        }
+      ]
+    }
+  }
+}
