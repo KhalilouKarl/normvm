@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s21_mitteilungspflichten_gesellschaft",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s21_mitteilungspflichten_gesellschaft",
+  "statutory_citation": "AktG § 21",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "mitteilungspflichtige_gesellschaft",
+      "path": "seats/mitteilungspflichtige_gesellschaft.json"
+    },
+    {
+      "party_id": "beteiligungsunternehmen",
+      "path": "seats/beteiligungsunternehmen.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 21 Abs. 1 Notification of a shareholding",
+    "title_de": "AktG § 21 Abs. 1 Mitteilung einer Beteiligung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s21-mitteilungspflichten-gesellschaft",
+    "inputs": [
+      {
+        "name": "share_over_quarter",
+        "unit_kind": "BOOL",
+        "label_en": "The company holds more than a quarter of the shares (trigger, para. 1 sentence 1)",
+        "label_de": "Der Gesellschaft gehört mehr als der vierte Teil der Anteile (Auslöser, Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "target_domestic_kapitalgesellschaft",
+        "unit_kind": "BOOL",
+        "label_en": "The other company is a capital company with its seat in Germany (para. 1 sentence 1)",
+        "label_de": "Das andere Unternehmen ist eine Kapitalgesellschaft mit Sitz im Inland (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "excluded_wphg_33_4_issuer",
+        "unit_kind": "BOOL",
+        "label_en": "The shares are shares of an issuer within § 33 para. 4 WpHG (exception, para. 5)",
+        "label_de": "Es handelt sich um Aktien eines Emittenten im Sinne des § 33 Abs. 4 WpHG (Ausnahme, Abs. 5)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS21.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "share_over_quarter",
+        "kind": "BOOL",
+        "label_de": "Der Gesellschaft gehört mehr als der vierte Teil der Anteile (Auslöser, Abs. 1 Satz 1)",
+        "label_en": "The company holds more than a quarter of the shares (trigger, para. 1 sentence 1)"
+      },
+      {
+        "id": "target_domestic_kapitalgesellschaft",
+        "kind": "BOOL",
+        "label_de": "Das andere Unternehmen ist eine Kapitalgesellschaft mit Sitz im Inland (Abs. 1 Satz 1)",
+        "label_en": "The other company is a capital company with its seat in Germany (para. 1 sentence 1)"
+      },
+      {
+        "id": "excluded_wphg_33_4_issuer",
+        "kind": "BOOL",
+        "label_de": "Es handelt sich um Aktien eines Emittenten im Sinne des § 33 Abs. 4 WpHG (Ausnahme, Abs. 5)",
+        "label_en": "The shares are shares of an issuer within § 33 para. 4 WpHG (exception, para. 5)"
+      }
+    ],
+    "trigger": {
+      "var": "share_over_quarter"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "share_over_quarter"
+        },
+        {
+          "var": "target_domestic_kapitalgesellschaft"
+        },
+        {
+          "not": {
+            "var": "excluded_wphg_33_4_issuer"
+          }
+        }
+      ]
+    }
+  }
+}
