@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "streg_s2_entschaedigung_andere_strafverfolgungsmassnahmen",
+  "law_slug": "streg",
+  "sinneinheit_slug": "s2_entschaedigung_andere_strafverfolgungsmassnahmen",
+  "statutory_citation": "StrEG § 2",
+  "jurisdiction": "Bund",
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "20074440838e0afbead91097f581e544964df21a69a8a57aa796e4f2fc58b0b3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "entschaedigungsberechtigte_person",
+      "path": "seats/entschaedigungsberechtigte_person.json"
+    },
+    {
+      "party_id": "staatskasse",
+      "path": "seats/staatskasse.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StrEG § 2 Abs. 1 Compensation for Other Prosecution Measures",
+    "title_de": "StrEG § 2 Abs. 1 Entschädigung für andere Strafverfolgungsmaßnahmen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s2-entschaedigung-andere-strafverfolgung",
+    "inputs": [
+      {
+        "name": "schaden_durch_vollzug",
+        "unit_kind": "BOOL",
+        "label_en": "Person suffered a damage through the execution of pre-trial detention or another prosecution measure (Abs. 1, trigger)",
+        "label_de": "Wer durch den Vollzug der Untersuchungshaft oder einer anderen Strafverfolgungsmaßnahme einen Schaden erlitten hat (Abs. 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "freispruch",
+        "unit_kind": "BOOL",
+        "label_en": "The person is acquitted (Abs. 1, alternative 1)",
+        "label_de": "Die Person wird freigesprochen (Abs. 1, Alternative 1)",
+        "default": true
+      },
+      {
+        "name": "verfahrenseinstellung",
+        "unit_kind": "BOOL",
+        "label_en": "The proceedings against the person are discontinued (Abs. 1, alternative 2)",
+        "label_de": "Das Verfahren gegen die Person wird eingestellt (Abs. 1, Alternative 2)",
+        "default": false
+      },
+      {
+        "name": "ablehnung_hauptverfahren",
+        "unit_kind": "BOOL",
+        "label_en": "The court rejects the opening of the main proceedings against the person (Abs. 1, alternative 3)",
+        "label_de": "Das Gericht lehnt die Eröffnung des Hauptverfahrens gegen die Person ab (Abs. 1, Alternative 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StregS2.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "schaden_durch_vollzug",
+        "kind": "BOOL",
+        "label_de": "Wer durch den Vollzug der Untersuchungshaft oder einer anderen Strafverfolgungsmaßnahme einen Schaden erlitten hat (Abs. 1, Tatbestand)",
+        "label_en": "Person suffered a damage through the execution of pre-trial detention or another prosecution measure (Abs. 1, trigger)"
+      },
+      {
+        "id": "freispruch",
+        "kind": "BOOL",
+        "label_de": "Die Person wird freigesprochen (Abs. 1, Alternative 1)",
+        "label_en": "The person is acquitted (Abs. 1, alternative 1)"
+      },
+      {
+        "id": "verfahrenseinstellung",
+        "kind": "BOOL",
+        "label_de": "Das Verfahren gegen die Person wird eingestellt (Abs. 1, Alternative 2)",
+        "label_en": "The proceedings against the person are discontinued (Abs. 1, alternative 2)"
+      },
+      {
+        "id": "ablehnung_hauptverfahren",
+        "kind": "BOOL",
+        "label_de": "Das Gericht lehnt die Eröffnung des Hauptverfahrens gegen die Person ab (Abs. 1, Alternative 3)",
+        "label_en": "The court rejects the opening of the main proceedings against the person (Abs. 1, alternative 3)"
+      }
+    ],
+    "trigger": {
+      "var": "schaden_durch_vollzug"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "schaden_durch_vollzug"
+        },
+        {
+          "any": [
+            {
+              "var": "freispruch"
+            },
+            {
+              "var": "verfahrenseinstellung"
+            },
+            {
+              "var": "ablehnung_hauptverfahren"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
