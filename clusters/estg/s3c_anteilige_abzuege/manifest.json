@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s3c_anteilige_abzuege",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s3c_anteilige_abzuege",
+  "statutory_citation": "EStG § 3c Abs. 4 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 3c Abs. 4 Non-deductibility after tax-free restructuring gain",
+    "title_de": "EStG § 3c Abs. 4 Nichtabzug bei steuerfreiem Sanierungsertrag",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s3c-anteilige-abzuege",
+    "inputs": [
+      {
+        "name": "tax_free_restructuring_gain",
+        "unit_kind": "BOOL",
+        "label_en": "A tax-free restructuring gain under § 3a exists (trigger)",
+        "label_de": "Ein steuerfreier Sanierungsertrag im Sinne des § 3a liegt vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "direct_economic_link",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses or asset decreases stand in a direct economic connection with that gain (para. 4 sentence 1)",
+        "label_de": "Die Betriebsvermögensminderungen oder Betriebsausgaben stehen mit diesem Sanierungsertrag in unmittelbarem wirtschaftlichem Zusammenhang (Abs. 4 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "lapsing_loss_carryforward_increase",
+        "unit_kind": "BOOL",
+        "label_en": "The expenses increased loss carryforwards that lapse under § 3a para. 3 (exception in para. 4 sentence 2)",
+        "label_de": "Die Betriebsvermögensminderungen oder Betriebsausgaben haben zur Erhöhung von Verlustvorträgen geführt, die nach § 3a Abs. 3 entfallen (Ausnahme in Abs. 4 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS3c.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "tax_free_restructuring_gain",
+        "kind": "BOOL",
+        "label_de": "Ein steuerfreier Sanierungsertrag im Sinne des § 3a liegt vor (Auslöser)",
+        "label_en": "A tax-free restructuring gain under § 3a exists (trigger)"
+      },
+      {
+        "id": "direct_economic_link",
+        "kind": "BOOL",
+        "label_de": "Die Betriebsvermögensminderungen oder Betriebsausgaben stehen mit diesem Sanierungsertrag in unmittelbarem wirtschaftlichem Zusammenhang (Abs. 4 Satz 1)",
+        "label_en": "The expenses or asset decreases stand in a direct economic connection with that gain (para. 4 sentence 1)"
+      },
+      {
+        "id": "lapsing_loss_carryforward_increase",
+        "kind": "BOOL",
+        "label_de": "Die Betriebsvermögensminderungen oder Betriebsausgaben haben zur Erhöhung von Verlustvorträgen geführt, die nach § 3a Abs. 3 entfallen (Ausnahme in Abs. 4 Satz 2)",
+        "label_en": "The expenses increased loss carryforwards that lapse under § 3a para. 3 (exception in para. 4 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "tax_free_restructuring_gain"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "tax_free_restructuring_gain"
+        },
+        {
+          "var": "direct_economic_link"
+        },
+        {
+          "not": {
+            "var": "lapsing_loss_carryforward_increase"
+          }
+        }
+      ]
+    }
+  }
+}
