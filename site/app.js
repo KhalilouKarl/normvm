@@ -864,13 +864,14 @@
     const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
     const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
     const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
-    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.bund?.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23;
+    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
     const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
     const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
     const dynGg = () => F?.grundgesetz_ring || {};
 
     const I18N = {
       en: {
+        skip_main: "Skip to main content",
         brand_sub: "Federal Law Audit",
         nav_prog: "Progress", nav_def: "Defects", nav_cliff: "Cliffs", nav_dil: "Dilemmas", nav_corp: "Corpus", nav_arch: "Architecture", nav_meth: "Methods", nav_about: "About",
         hero_kicker: "EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS",
@@ -987,6 +988,7 @@
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
       },
       de: {
+        skip_main: "Zum Hauptinhalt springen",
         brand_sub: "Bundesrechtsanalyse",
         nav_prog: "Fortschritt", nav_def: "Befunde", nav_cliff: "Schwellen", nav_dil: "Kollisionen", nav_corp: "Korpus", nav_arch: "Architektur", nav_meth: "Methodik", nav_about: "Über",
         hero_kicker: "EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND",
@@ -1173,13 +1175,13 @@
     const lPyr = pyr.level_2_laender || {};
     const progSum = F.progress_ledger?.summary || {};
     const ft = F.totals || {};
-    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 21);
+    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
     const totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
     const oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 104);
+    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
     const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
     const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 470);
+    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
     const euList = F.progress_ledger?.eu_tracked || [];
     const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
     const euTot = Number(euPyr.total ?? euList.length ?? 6);
@@ -1232,6 +1234,10 @@
         const k = el.getAttribute("data-i18n-html");
         if (hDict[k]) el.innerHTML = hDict[k]();
       });
+      const heroVerEl = document.getElementById("heroVerifiedStatutes");
+      if (heroVerEl) {
+        heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
+      }
       const led2 = document.querySelector('[data-i18n="led2_lbl"]');
       if (led2) {
         led2.textContent = isDe()
@@ -1449,7 +1455,19 @@
       return s ? `${j} — ${s}` : j;
     }
 
+    function pickLocaleField(obj, key) {
+      if (!obj) return "";
+      if (isDe()) {
+        const deVal = obj[`${key}_de`];
+        if (deVal !== undefined && deVal !== null && String(deVal).trim() !== "") return deVal;
+      }
+      return obj[key] ?? "";
+    }
+
     function fallbackAgentPrompt(jurabk, targetDir, packPath) {
+      if (isDe()) {
+        return `Lies AGENTS.md und ./normvm vor jeder Änderung.\nZiel: ${targetDir} (${jurabk})\nSpezifikation: ${packPath}\nLokal prüfen: ./normvm check ${targetDir}`;
+      }
       return `Read AGENTS.md and ./normvm before editing any files.\nTarget: ${targetDir} (${jurabk})\nSpec: ${packPath}\nVerify locally: ./normvm check ${targetDir}`;
     }
 
@@ -1520,7 +1538,7 @@
             <div class="waffle-50" aria-hidden="true">${cells}</div>
             <div class="domain-card-meta">
               <span>${fmtInt(d.statutes_total)} ${isDe() ? "Gesetze" : "statutes"} · ${fmtInt(d.active_norms)} ${isDe() ? "Normen" : "norms"}</span>
-              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Bounty" : "Bounties") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
+              <span>${d.open_bounties_count} ${isDe() ? (d.open_bounties_count === 1 ? "Aufgabe" : "Aufgaben") : (d.open_bounties_count === 1 ? "bounty" : "bounties")}</span>
             </div>
           </button>`;
         }).join("");
@@ -1573,11 +1591,11 @@
 
           const verHtml = verList.length
             ? verList.map((v) => `<span class="statute-chip verified" title="${esc(v.lean_module)}">${esc(v.jurabk)} (${v.proved_sections_count} §§)</span>`).join("")
-            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Bounties." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
+            : `<span class="mute" style="font-size:0.84rem">${isDe() ? "Noch kein Kerngesetz in Lean 4 bewiesen — idealer Einstieg für Agenten-Aufgaben." : "No core federal statute proved here yet — open for contributor agents."}</span>`;
 
           const bItem = dBounties[0] || (A.bounties?.items || []).find((b) => b.good_first_agent_task) || null;
-          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, bItem.sinneinheit) : `${d.en} Contribution Target`);
-          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? bItem.agent_prompt_3line : fallbackAgentPrompt(flags[0]?.jurabk || d.short_en, `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
+          const promptTitle = atlasSelectedPrompt?.title || (bItem ? formatBountyLabel(bItem.jurabk, pickLocaleField(bItem, "sinneinheit")) : (isDe() ? `${d.de} · Beitragsziel` : `${d.en} Contribution Target`));
+          const promptStr = atlasSelectedPrompt?.prompt || (bItem ? pickLocaleField(bItem, "agent_prompt_3line") : fallbackAgentPrompt(flags[0]?.jurabk || (isDe() ? d.short_de : d.short_en), `clusters/${flags[0]?.slug || "bounty"}/`, "bounties/BOUNTY_PACKS.json"));
 
           const clustersHtml = (d.seeded_clusters || []).length
             ? `<div style="margin-top:8px;font-size:0.8rem"><strong>${isDe() ? "Geprüfte Referenz-Cluster (SSH-signiert):" : "Reviewed Seed Clusters (SSH-signed):"}</strong> ${(d.seeded_clusters || []).map((c) => `<code>${esc(c.target_dir)}</code>`).join(" · ")}</div>`
@@ -1597,12 +1615,14 @@
                 ${bookBarsHtml}
               </div>
               <div>
-                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE BOUNTIES" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
+                <p class="fig-label" style="margin-bottom:6px">${isDe() ? "VERIFIZIERTE MODULE & OFFENE AUFGABEN" : "VERIFIED STATUTES & AGENT BOUNTIES"}</p>
                 <div class="statute-pill-list">${verHtml}</div>
-                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</button>`).join("")}</div>` : ""}
+                ${dBounties.length ? `<div class="statute-pill-list">${dBounties.slice(0, 6).map((b) => { const lbl = formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")); return `<button type="button" class="statute-chip" data-bounty-pick="${esc(b.bounty_id)}" title="${esc(lbl)}">${esc(lbl)}</button>`; }).join("")}</div>` : ""}
                 ${clustersHtml}
-                ${renderPromptBox(promptTitle, promptStr)}
               </div>
+            </div>
+            <div class="drill-prompt-band">
+              ${renderPromptBox(promptTitle, promptStr)}
             </div>`;
 
           drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
@@ -1612,12 +1632,12 @@
           drillEl.querySelectorAll("[data-book-key]").forEach((row) => {
             row.addEventListener("click", () => {
               atlasSelectedBook = row.getAttribute("data-book-key");
-              const st = row.getAttribute("data-book-stat") || "Statute";
+              const st = row.getAttribute("data-book-stat") || (isDe() ? "Gesetz" : "Statute");
               const sl = row.getAttribute("data-book-slug") || "leaf";
               const matchB = dBounties.find((b) => b.jurabk === st || b.slug === sl);
               atlasSelectedPrompt = {
-                title: `${st} · ${atlasSelectedBook.split("::")[1] || "Book"}`,
-                prompt: matchB ? matchB.agent_prompt_3line : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
+                title: `${st} · ${atlasSelectedBook.split("::")[1] || (isDe() ? "Buch" : "Book")}`,
+                prompt: matchB ? pickLocaleField(matchB, "agent_prompt_3line") : fallbackAgentPrompt(st, `clusters/${sl}/leaf_01/`, `bounties/BOUNTY_PACKS.json`),
               };
               renderProgressAtlas();
             });
@@ -1627,7 +1647,7 @@
               const bid = chip.getAttribute("data-bounty-pick");
               const found = (A.bounties?.items || []).find((b) => b.bounty_id === bid);
               if (found) {
-                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, found.sinneinheit), prompt: found.agent_prompt_3line };
+                atlasSelectedPrompt = { title: formatBountyLabel(found.jurabk, pickLocaleField(found, "sinneinheit")), prompt: pickLocaleField(found, "agent_prompt_3line") };
                 renderProgressAtlas();
               }
             });
@@ -1659,7 +1679,7 @@
               atlasSelectedPrompt = {
                 stateCode: sc,
                 title: fmtStateOpenTitle(stObj),
-                prompt: stObj.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
+                prompt: pickLocaleField(stObj, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", `clusters/${sc.toLowerCase().replace("-", "_")}/lbo_core/`, `bounties/BOUNTY_PACKS.json`),
               };
               atlasDrilldownOpen = true;
               renderProgressAtlas();
@@ -1684,7 +1704,7 @@
             <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
           </div>` + renderPromptBox(
             atlasSelectedPrompt?.title || fmtStateOpenTitle(selState),
-            atlasSelectedPrompt?.prompt || selState?.agent_prompt_3line || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
+            atlasSelectedPrompt?.prompt || pickLocaleField(selState, "agent_prompt_3line") || fallbackAgentPrompt("Landesbauordnung", "clusters/laender/lbo_core/", "bounties/BOUNTY_PACKS.json")
           );
           drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
             atlasDrilldownOpen = false;
@@ -1694,25 +1714,30 @@
         }
       } else if (atlasTab === "eu") {
         const inst = A.pyramid?.level_0_eu?.instruments || [];
-        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priority 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
+        subCtrl.innerHTML = `<span class="mute" style="font-size:0.86rem">${isDe() ? "Ebene 0 · Unmittelbar geltendes Unionsrecht genießt Anwendungsvorrang vor dem Bundes- und Landesrecht (Priorität 3000..3999)." : "Level 0 · Directly applicable EU regulations take priority over Bund & Länder rules in DeonticCore (Priority 3000..3999)."}</span>
           <span class="verdict-pill emerald">${euVer} / ${euTot} ${isDe() ? "geprüft" : "Verified"}</span>`;
         gridEl.className = "eu-grid";
         gridEl.innerHTML = inst.map((x) => {
           const isV = x.status === "verified";
+          const shortTitle = pickLocaleField(x, "short_title");
+          const title = pickLocaleField(x, "title");
+          const citation = pickLocaleField(x, "citation");
           return `<button type="button" class="eu-card" style="text-align:left;cursor:pointer;font:inherit" data-eu-id="${esc(x.id)}">
             <div class="eu-card-head">
-              <strong>${esc(x.short_title)}</strong>
+              <strong>${esc(shortTitle)}</strong>
               <span class="verdict-pill ${isV ? "emerald" : "amber"}">${isV ? (isDe() ? "Geprüft (Kern)" : "Verified Core") : (isDe() ? "Offen" : "Open")}</span>
             </div>
-            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(x.title)}</div>
-            <div class="mono mute" style="font-size:0.74rem">${esc(x.citation)} · CELEX ${esc(x.celex)} · Rank ${x.priority_rank}</div>
+            <div style="font-size:0.82rem;color:var(--ink-2)">${esc(title)}</div>
+            <div class="mono mute" style="font-size:0.74rem">${esc(citation)}${x.celex ? ` · CELEX ${esc(x.celex)}` : ""} · ${isDe() ? "Rang" : "Rank"} ${x.priority_rank}</div>
           </button>`;
         }).join("");
         gridEl.querySelectorAll("[data-eu-id]").forEach((card) => {
           card.addEventListener("click", () => {
             const obj = inst.find((z) => z.id === card.getAttribute("data-eu-id"));
             if (obj) {
-              atlasSelectedPrompt = { title: `${obj.short_title} (${obj.citation})`, prompt: obj.agent_prompt_3line || fallbackAgentPrompt(obj.short_title, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
+              const shortTitle = pickLocaleField(obj, "short_title");
+              const citation = pickLocaleField(obj, "citation");
+              atlasSelectedPrompt = { title: `${shortTitle} (${citation})`, prompt: pickLocaleField(obj, "agent_prompt_3line") || fallbackAgentPrompt(shortTitle, `clusters/eu/${obj.id}/`, "bounties/BOUNTY_PACKS.json") };
               atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
@@ -1731,12 +1756,14 @@
         } else {
           drillEl.className = "atlas-drilldown";
           const firstOpenEu = inst.find((x) => x.status !== "verified") || inst[0];
+          const firstEuShort = pickLocaleField(firstOpenEu, "short_title");
+          const firstEuCit = pickLocaleField(firstOpenEu, "citation");
           drillEl.innerHTML = `<div class="atlas-drill-toggle-bar" style="margin-bottom:8px">
             <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTER EU-RECHTSAKT" : "SELECTED EU INSTRUMENT"}</span>
             <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
           </div>` + renderPromptBox(
-            atlasSelectedPrompt?.title || `${firstOpenEu.short_title} (${firstOpenEu.citation})`,
-            atlasSelectedPrompt?.prompt || firstOpenEu.agent_prompt_3line || fallbackAgentPrompt(firstOpenEu.short_title, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
+            atlasSelectedPrompt?.title || `${firstEuShort} (${firstEuCit})`,
+            atlasSelectedPrompt?.prompt || pickLocaleField(firstOpenEu, "agent_prompt_3line") || fallbackAgentPrompt(firstEuShort, `clusters/eu/${firstOpenEu.id}/`, "bounties/BOUNTY_PACKS.json")
           );
           drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
             atlasDrilldownOpen = false;
@@ -1768,8 +1795,8 @@
         gridEl.innerHTML = filtered.slice(0, 12).map((b) => `
           <div class="bounty-card">
             <div class="bounty-card-head">
-              <strong>${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</strong>
-              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? "good-first-agent-task" : esc(b.jurisdiction)}</span>
+              <strong>${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</strong>
+              <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstiegsaufgabe" : "good-first-agent-task") : esc(b.jurisdiction)}</span>
             </div>
             <div class="mono mute" style="font-size:0.75rem">${esc(b.target_dir)} · SHA256 ${esc((b.xml_sha256 || "").slice(0, 12))}…</div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px">
@@ -1781,7 +1808,7 @@
           bb.addEventListener("click", () => {
             const item = allB.find((x) => x.bounty_id === bb.getAttribute("data-select-bounty"));
             if (item) {
-              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, item.sinneinheit), prompt: item.agent_prompt_3line };
+              atlasSelectedPrompt = { title: formatBountyLabel(item.jurabk, pickLocaleField(item, "sinneinheit")), prompt: pickLocaleField(item, "agent_prompt_3line") };
               atlasDrilldownOpen = true;
               renderProgressAtlas();
             }
@@ -1804,8 +1831,8 @@
             <span class="fig-label" style="margin:0">${isDe() ? "AUSGEWÄHLTE PRÜFAUFGABE" : "SELECTED BOUNTY PROMPT"}</span>
             <button type="button" class="ed-btn" data-atlas-drill-toggle="close" aria-expanded="true">${isDe() ? "Ausblenden ▴" : "Hide ▴"}</button>
           </div>` + renderPromptBox(
-            atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, activeB.sinneinheit) : "Bounty Queue"),
-            atlasSelectedPrompt?.prompt || activeB?.agent_prompt_3line || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
+            atlasSelectedPrompt?.title || (activeB ? formatBountyLabel(activeB.jurabk, pickLocaleField(activeB, "sinneinheit")) : (isDe() ? "Aufgabenliste" : "Bounty Queue")),
+            atlasSelectedPrompt?.prompt || pickLocaleField(activeB, "agent_prompt_3line") || fallbackAgentPrompt("BGB", "clusters/bgb/", "bounties/BOUNTY_PACKS.json")
           );
           drillEl.querySelector("[data-atlas-drill-toggle]")?.addEventListener("click", () => {
             atlasDrilldownOpen = false;
@@ -1836,15 +1863,24 @@
     const progSearch = document.getElementById("progressSearch");
     const progDetail = document.getElementById("progressDetail");
 
-    const verifiedSlugSet = new Set((F.progress_ledger?.verified_statutes || []).map((x) => x.slug));
-    const verifiedBySlug = Object.fromEntries((F.progress_ledger?.verified_statutes || []).map((x) => [x.slug, x]));
+    const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
+      (d.verified_statutes || []).map((x) => ({
+        ...x,
+        abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
+      }))
+    );
+    const allVerifiedStatutes = atlasVerifiedRows.length
+      ? atlasVerifiedRows
+      : (F.progress_ledger?.verified_statutes || []);
+    const verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
+    const verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
     const fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
       slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
       in_deg: r[6], words: r[8], wstf: r[10],
     }));
     const titleLookup = {};
     (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-    (F.progress_ledger?.verified_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+    allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
     (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
 
     function renderProgressLedger() {
@@ -1859,7 +1895,7 @@
           ? `<tr><th>Gesetz</th><th>Bewiesene Vorschriften</th><th>Tiefe</th><th class="num">Bewiesen / Formalisierbar</th><th>Abdeckung</th></tr>`
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
         const VERIFIED_PAGE_SIZE = 10;
-        const allVerRows = F.progress_ledger?.verified_statutes || [];
+        const allVerRows = allVerifiedStatutes;
         const rows = allVerRows.filter((x) =>
           !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.proved_sections_list.toLowerCase().includes(q) || (x.scope_de || "").toLowerCase().includes(q) || (x.scope_en || "").toLowerCase().includes(q)
         );
@@ -1987,7 +2023,10 @@
         progHead.innerHTML = isDe()
           ? `<tr><th>EU-Rechtsakt</th><th>Titel</th><th>Fundstelle</th><th>Status</th></tr>`
           : `<tr><th>EU Instrument</th><th>Title</th><th>Citation</th><th>Status</th></tr>`;
-        const rows = (F.progress_ledger?.eu_tracked || []).filter((x) =>
+        const euRowsSrc = (A?.pyramid?.level_0_eu?.instruments?.length
+          ? A.pyramid.level_0_eu.instruments
+          : (F.progress_ledger?.eu_tracked || []));
+        const rows = euRowsSrc.filter((x) =>
           !q || x.short_title.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || x.citation.toLowerCase().includes(q)
         );
         if (progNote) progNote.textContent = isDe() ? `${euVer} / ${rows.length} EU-Rechtsakte verifiziert` : `${euVer} / ${rows.length} tracked EU instruments verified`;
@@ -4580,17 +4619,17 @@
       const bPyr = A?.pyramid?.level_1_bund || {};
       const euPyr = A?.pyramid?.level_0_eu || {};
       const laPyr = A?.pyramid?.level_2_laender || {};
-      const vStat = Number(bPyr.verified_statutes ?? F?.progress_ledger?.summary?.verified_statutes ?? 23);
-      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 104);
+      const vStat = Number(bPyr.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32);
+      const provTot = Number(bPyr.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182);
       const formTot = Number(bPyr.norms_formalizable_total ?? F?.progress_ledger?.summary?.formalizable_norms ?? 72792);
       const abstTot = Math.max(0, totNorms - formTot);
       const openStat = Math.max(0, totStat - vStat);
       const formOpen = Math.max(0, formTot - provTot);
-      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || 470);
-      const euVer = Number(euPyr.verified ?? 5);
-      const euTot = Number(euPyr.total ?? 6);
+      const thmTot = Number(D?.lean?.public_statements || bPyr.lean_public_theorems || F?.progress_ledger?.summary?.lean_public_theorems || 588);
+      const euVer = Number(euPyr.verified ?? (F?.progress_ledger?.eu_tracked || []).filter((x) => x.status === "verified").length ?? 6);
+      const euTot = Number(euPyr.total ?? (F?.progress_ledger?.eu_tracked || []).length ?? 6);
       const laVer = Number(laPyr.laws_verified ?? 16);
-      const laTot = Number(laPyr.laws_total ?? 16);
+      const laTot = Number(laPyr.states_total ?? 16);
 
       const verPct = (100 * vStat) / Math.max(1, totStat);
       const verNormPct = (100 * provTot) / Math.max(1, totNorms);
@@ -4661,7 +4700,7 @@
                       <span class="verdict-pill ${b.good_first_agent_task ? "emerald" : "open"}">${b.good_first_agent_task ? (isDe() ? "Einstieg" : "Good First") : (isDe() ? "Offen" : "Open")}</span>
                       <span class="mute">${fmtInt(b.active_norms_count || 0)} ${isDe() ? "Normen" : "norms"}</span>
                     </div>
-                    <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, b.sinneinheit))}</div>
+                    <div class="start-card-title" style="margin-top:6px">${esc(formatBountyLabel(b.jurabk, pickLocaleField(b, "sinneinheit")))}</div>
                     <div class="start-card-sub mono" style="margin-top:4px">${esc(b.target_dir)}</div>
                   </div>
                   <div class="start-card-meta" style="margin-top:6px">
