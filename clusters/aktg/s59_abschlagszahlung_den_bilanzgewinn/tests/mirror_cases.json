@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s59_abschlagszahlung_den_bilanzgewinn",
+  "cli_tool": "eval_tatbestand_v1",
+  "note": "Each input carries exactly the five AktG § 59 Abs. 2 elements declared in manifest.tatbestand; amounts in EUR cents. expected_verdict is checked against the trusted kernel (eval_tatbestand_v1) and the Lean export.evalVerdict by scripts/verify_tatbestand.py.",
+  "cases": [
+    {
+      "id": "AKTG59-C1-ALL-CONDITIONS-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 12000
+      }
+    },
+    {
+      "id": "AKTG59-C2-ZERO-ADVANCE-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 0,
+        "remaining_profit_cents": 1000,
+        "prior_year_profit_cents": 0
+      }
+    },
+    {
+      "id": "AKTG59-C3-BOTH-CAPS-AT-EXACT-HALF-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 10000
+      }
+    },
+    {
+      "id": "AKTG59-C4-ADVANCE-ONE-CENT-ABOVE-HALF-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5001,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 12000
+      }
+    },
+    {
+      "id": "AKTG59-C5-PRIOR-PROFIT-ONE-CENT-SHORT-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 9999
+      }
+    },
+    {
+      "id": "AKTG59-C6-REMAINING-PROFIT-ONE-CENT-SHORT-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 9999,
+        "prior_year_profit_cents": 12000
+      }
+    },
+    {
+      "id": "AKTG59-C7-NO-SURPLUS-SHOWN-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": false,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 12000
+      }
+    },
+    {
+      "id": "AKTG59-C8-NO-ADVANCE-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "advance_payment_made": false,
+        "preliminary_profit_shown": true,
+        "advance_amount_cents": 5000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 12000
+      }
+    },
+    {
+      "id": "AKTG59-C9-NO-ADVANCE-ALL-VIOLATED-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "advance_payment_made": false,
+        "preliminary_profit_shown": false,
+        "advance_amount_cents": 9999,
+        "remaining_profit_cents": 0,
+        "prior_year_profit_cents": 0
+      }
+    },
+    {
+      "id": "AKTG59-C10-MULTIPLE-FAILURES-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "advance_payment_made": true,
+        "preliminary_profit_shown": false,
+        "advance_amount_cents": 8000,
+        "remaining_profit_cents": 10000,
+        "prior_year_profit_cents": 12000
+      }
+    }
+  ]
+}
