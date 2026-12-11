@@ -27,49 +27,215 @@
           4,
           5
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Vertrag ist formwirksam (notarielle Beurkundung oder Heilung durch Auflassung und Eintragung); Verträge über künftiges Vermögen und über den Nachlass eines lebenden Dritten sind nichtig, soweit nicht die Ausnahme unter künftigen gesetzlichen Erben mit Beurkundung greift.",
+        "consequence_en": "The contract is formally valid (notarial recording, or cure by conveyance and register entry); contracts on future assets or on a living third party's estate are void unless the exception among future statutory heirs with notarial recording applies."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "grundstuecksvertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vertrag über Verpflichtung zur Übertragung oder zum Erwerb des Eigentums an einem Grundstück",
+          "label_en": "Contract obliging a party to transfer or acquire ownership of a plot of land",
+          "xml_anchor": "Ein Vertrag, durch den sich der eine Teil verpflichtet, das Eigentum an einem Grundstück zu übertragen oder zu erwerben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuenftiges_vermoegen",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Übertragung oder Nießbrauchbelastung des künftigen Vermögens",
+          "label_en": "Contract to transfer or encumber future assets with a usufruct",
+          "xml_anchor": "sein künftiges Vermögen oder einen Bruchteil seines künftigen Vermögens zu übertragen oder mit einem Nießbrauch zu belasten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenwaertiges_vermoegen",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Übertragung oder Nießbrauchbelastung des gegenwärtigen Vermögens",
+          "label_en": "Contract to transfer or encumber present assets with a usufruct",
+          "xml_anchor": "sein gegenwärtiges Vermögen oder einen Bruchteil seines gegenwärtigen Vermögens zu übertragen oder mit einem Nießbrauch zu belasten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "lebender_nachlass",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Nachlass, Pflichtteil oder Vermächtnis eines noch lebenden Dritten",
+          "label_en": "Contract on the estate, compulsory portion or legacy of a living third party",
+          "xml_anchor": "Ein Vertrag über den Nachlass eines noch lebenden Dritten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erbenvertrag",
+          "kind": "BOOL",
+          "label_de": "Vertrag unter künftigen gesetzlichen Erben über gesetzlichen Erbteil oder Pflichtteil",
+          "label_en": "Contract among future statutory heirs on the statutory share or compulsory portion",
+          "xml_anchor": "einen Vertrag, der unter künftigen gesetzlichen Erben über den gesetzlichen Erbteil oder den Pflichtteil eines von ihnen geschlossen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "notarielle_beurkundung",
+          "kind": "BOOL",
+          "label_de": "Der Vertrag ist notariell beurkundet",
+          "label_en": "The contract is notarially recorded",
+          "xml_anchor": "bedarf der notariellen Beurkundung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auflassung_eintragung",
+          "kind": "BOOL",
+          "label_de": "Auflassung und Grundbucheintragung sind erfolgt",
+          "label_en": "Conveyance agreement and land-register entry have occurred",
+          "xml_anchor": "wenn die Auflassung und die Eintragung in das Grundbuch erfolgen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "grundstuecksvertrag"
+          },
+          {
+            "var": "kuenftiges_vermoegen"
+          },
+          {
+            "var": "gegenwaertiges_vermoegen"
+          },
+          {
+            "var": "lebender_nachlass"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "not": {
+              "var": "kuenftiges_vermoegen"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "lebender_nachlass"
+                }
+              },
+              {
+                "var": "erbenvertrag"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "any": [
+                    {
+                      "var": "grundstuecksvertrag"
+                    },
+                    {
+                      "var": "gegenwaertiges_vermoegen"
+                    },
+                    {
+                      "all": [
+                        {
+                          "var": "lebender_nachlass"
+                        },
+                        {
+                          "var": "erbenvertrag"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "any": [
+                  {
+                    "var": "notarielle_beurkundung"
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "grundstuecksvertrag"
+                      },
+                      {
+                        "var": "auflassung_eintragung"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verpflichteter_teil",
+          "role_de": "Vertraglich verpflichteter Teil",
+          "role_en": "Obligated party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "grundstuecksvertrag": {
+              "de": "Haben wir uns zur Übertragung oder zum Erwerb von Grundstückseigentum verpflichtet?",
+              "en": "Did we commit to transfer or acquire land ownership?"
+            },
+            "kuenftiges_vermoegen": {
+              "de": "Haben wir uns zur Übertragung oder Nießbrauchbelastung unseres künftigen Vermögens verpflichtet?",
+              "en": "Did we commit to transfer or encumber our future assets?"
+            },
+            "gegenwaertiges_vermoegen": {
+              "de": "Haben wir uns zur Übertragung oder Nießbrauchbelastung unseres gegenwärtigen Vermögens verpflichtet?",
+              "en": "Did we commit to transfer or encumber our present assets?"
+            },
+            "lebender_nachlass": {
+              "de": "Betrifft unsere Vereinbarung die Erbschaft eines Dritten, der noch lebt?",
+              "en": "Does our agreement concern the inheritance of a third party who is still alive?"
+            },
+            "erbenvertrag": {
+              "de": "Haben nur künftige gesetzliche Erben untereinander über ihren Erb- oder Pflichtteil kontrahiert?",
+              "en": "Was the agreement made solely among future statutory heirs about their shares?"
+            },
+            "notarielle_beurkundung": {
+              "de": "Liegt eine notarielle Urkunde über unsere Vereinbarung vor?",
+              "en": "Is there a notarial deed of our agreement?"
+            },
+            "auflassung_eintragung": {
+              "de": "Sind Auflassung und Grundbucheintragung bereits vollzogen worden?",
+              "en": "Have conveyance and land-register entry already been completed?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "vertragspartner",
+          "role_de": "Vertragspartner / Gegenseite",
+          "role_en": "Counterparty",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "grundstuecksvertrag": {
+              "de": "Steht die Verpflichtung der Gegenseite auf ein Grundstückseigentum im Vertragstext?",
+              "en": "Does the contract text bind the other side regarding land ownership?"
+            },
+            "kuenftiges_vermoegen": {
+              "de": "Erfasst der Vertrag Vermögen, das der Verpflichtete erst künftig erwirbt?",
+              "en": "Does the contract cover assets the obligor will only acquire later?"
+            },
+            "gegenwaertiges_vermoegen": {
+              "de": "Erfasst der Vertrag das gesamte jetzige Vermögen oder einen Bruchteil davon?",
+              "en": "Does the contract cover all current assets or a fraction thereof?"
+            },
+            "lebender_nachlass": {
+              "de": "Ist der Erblasser, auf dessen Nachlass sich der Vertrag bezieht, noch am Leben?",
+              "en": "Is the decedent whose estate the contract concerns still alive?"
+            },
+            "erbenvertrag": {
+              "de": "Gehören alle Vertragsparteien zum Kreis der künftigen gesetzlichen Erben?",
+              "en": "Are all contracting parties among the future statutory heirs?"
+            },
+            "notarielle_beurkundung": {
+              "de": "Ist die gesetzliche Form der notariellen Beurkundung gewahrt worden?",
+              "en": "Has the statutory form of notarial recording been observed?"
+            },
+            "auflassung_eintragung": {
+              "de": "Hat das Grundbuchamt die Eintragung nach erfolgter Auflassung vorgenommen?",
+              "en": "Did the land registry enter the change after the conveyance agreement?"
             }
           }
         }
@@ -85,49 +251,71 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Verpflichtung erstreckt sich im Zweifel auch auf das Zubehör der Sache.",
+        "consequence_en": "In case of doubt the obligation also extends to the accessories of the thing."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "verpflichtung_sache",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Verpflichtung zur Veräußerung oder Belastung einer Sache",
+          "label_en": "Obligation to dispose of or encumber a thing",
+          "xml_anchor": "Verpflichtet sich jemand zur Veräußerung oder Belastung einer Sache",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichende_auslegung",
+          "kind": "BOOL",
+          "label_de": "Nach Auslegung ist ein Zweifel zugunsten des Zubehörs ausgeräumt (abweichender Wille)",
+          "label_en": "Interpretation removes the doubt (contrary intent excluding accessories)",
+          "xml_anchor": "im Zweifel",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Auslegung des Parteiwillens zum Zubehör"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "verpflichtung_sache"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "verpflichtung_sache"
+          },
+          {
+            "not": {
+              "var": "abweichende_auslegung"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "veraeusserer",
+          "role_de": "Veräußerer / Belasteter",
+          "role_en": "Disposing party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "verpflichtung_sache": {
+              "de": "Haben wir uns zur Veräußerung oder Belastung einer Sache verpflichtet?",
+              "en": "Did we undertake to dispose of or encumber a thing?"
+            },
+            "abweichende_auslegung": {
+              "de": "Spricht unser erkennbarer Wille dafür, das Zubehör auszunehmen?",
+              "en": "Does our recognisable intent indicate excluding the accessories?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "erwerber",
+          "role_de": "Erwerber / Begünstigter",
+          "role_en": "Acquirer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "verpflichtung_sache": {
+              "de": "Ist der Gegenstand der Verpflichtung der Gegenseite eine Sache?",
+              "en": "Is the object of the other side's obligation a thing?"
+            },
+            "abweichende_auslegung": {
+              "de": "Bleibt nach Auslegung des Vertrags ein Zweifel über das Zubehör bestehen?",
+              "en": "After interpreting the contract, does doubt about accessories remain?"
             }
           }
         }
@@ -141,62 +329,290 @@
       "byte_start": 349567,
       "byte_end": 356063,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
-          3,
-          4,
-          5,
-          6
+          5
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "procedural_crossref",
+            "note": "Verweisregelung: Zusatzanwendung einzelner Vorschriften bei sozialen Dienstleistungen und Wohnraummiete"
+          },
+          {
+            "abs": 4,
+            "reason": "procedural_crossref",
+            "note": "Verweisregelung: bei Versicherungsverträgen nur § 312a Abs. 3 bis 6 anwendbar"
+          },
+          {
+            "abs": 6,
+            "reason": "procedural_crossref",
+            "note": "Verweisregelung: bei Pauschalreiseverträgen nur bestimmte Vorschriften anwendbar"
+          }
+        ],
+        "consequence_de": "Die Vorschriften der Kapitel 1 und 2 des Untertitels sind auf den Verbrauchervertrag voll anzuwenden; in den Ausnahmefällen gelten sie nur eingeschränkt.",
+        "consequence_en": "The provisions of chapters 1 and 2 of the subtitle apply in full to the consumer contract; in the exception cases they apply only to a limited extent."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "verbrauchervertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vertrag zwischen Verbraucher und Unternehmer (Verbrauchervertrag)",
+          "label_en": "Contract between consumer and trader",
+          "xml_anchor": "Verbraucherverträge anzuwenden",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "preiszahlung",
+          "kind": "BOOL",
+          "label_de": "Verbraucher verpflichtet sich zur Zahlung eines Preises",
+          "label_en": "Consumer undertakes to pay a price",
+          "xml_anchor": "bei denen sich der Verbraucher zu der Zahlung eines Preises verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "datenbereitstellung",
+          "kind": "BOOL",
+          "label_de": "Verbraucher stellt personenbezogene Daten bereit oder verpflichtet sich dazu",
+          "label_en": "Consumer provides personal data or undertakes to do so",
+          "xml_anchor": "bei denen der Verbraucher dem Unternehmer personenbezogene Daten bereitstellt oder sich hierzu verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "daten_nur_leistungszweck",
+          "kind": "BOOL",
+          "label_de": "Daten werden ausschließlich zur Leistungserfüllung oder rechtlichen Anforderungen verarbeitet",
+          "label_en": "Data are processed exclusively to perform the service or meet legal requirements",
+          "xml_anchor": "ausschließlich verarbeitet, um seine Leistungspflicht oder an ihn gestellte rechtliche Anforderungen zu erfüllen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "katalogvertrag_abs2",
+          "kind": "BOOL",
+          "label_de": "Vertrag der Ausnahmekataloge des Absatzes 2 (ohne Nr. 12)",
+          "label_en": "Contract within the Absatz 2 exclusion catalogue (excluding no. 12)",
+          "xml_anchor": "ist nur § 312a Absatz 1, 3, 4 und 6 auf folgende Verträge anzuwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausserhalb_vertrag_nr12",
+          "kind": "BOOL",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+          "label_en": "Contract concluded outside business premises",
+          "xml_anchor": "außerhalb von Geschäftsräumen geschlossene Verträge, bei denen die Leistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sofort_erbracht_bezahlt",
+          "kind": "BOOL",
+          "label_de": "Leistung wird bei Abschluss der Verhandlungen sofort erbracht und bezahlt",
+          "label_en": "Performance is rendered and paid immediately at conclusion of negotiations",
+          "xml_anchor": "bei Abschluss der Verhandlungen sofort erbracht und bezahlt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entgelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vom Verbraucher zu zahlendes Entgelt in Euro-Cent",
+          "label_en": "Remuneration payable by the consumer in euro cents",
+          "xml_anchor": "das vom Verbraucher zu zahlende Entgelt 40 Euro nicht überschreitet",
+          "epistemic": "tier1_fact",
+          "min": 4000,
+          "max": 4001
+        },
+        {
+          "id": "finanz_folgevorgang",
+          "kind": "BOOL",
+          "label_de": "Folgevorgang einer Reihe gleichartiger Vorgänge bei Finanzdienstleistungen",
+          "label_en": "Subsequent transaction in a series under a financial services relationship",
+          "xml_anchor": "die eine erstmalige Vereinbarung mit daran anschließenden aufeinanderfolgenden Vorgängen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_ohne_vorgang",
+          "kind": "MONTHS",
+          "label_de": "Monate ohne Vorgang gleicher Art",
+          "label_en": "Months without a transaction of the same kind",
+          "xml_anchor": "Findet jedoch länger als ein Jahr kein Vorgang der gleichen Art mehr statt",
+          "epistemic": "tier1_fact",
+          "min": 12,
+          "max": 13
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "verbrauchervertrag"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "verbrauchervertrag"
+          },
+          {
+            "any": [
+              {
+                "var": "preiszahlung"
+              },
+              {
+                "all": [
+                  {
+                    "var": "datenbereitstellung"
+                  },
+                  {
+                    "not": {
+                      "var": "daten_nur_leistungszweck"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "katalogvertrag_abs2"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "ausserhalb_vertrag_nr12"
+                },
+                {
+                  "var": "sofort_erbracht_bezahlt"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "entgelt_cents"
+                    },
+                    {
+                      "int": 4000
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "finanz_folgevorgang"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "monate_ohne_vorgang"
+                    },
+                    {
+                      "int": 12
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "verbrauchervertrag": {
+              "de": "Haben wir als Verbraucher mit einem Unternehmer kontrahiert?",
+              "en": "Did we, as consumer, contract with a trader?"
+            },
+            "preiszahlung": {
+              "de": "Sind wir zur Zahlung eines Preises verpflichtet?",
+              "en": "Are we obliged to pay a price?"
+            },
+            "datenbereitstellung": {
+              "de": "Haben wir personenbezogene Daten bereitgestellt oder dies zugesagt?",
+              "en": "Did we provide personal data or promise to?"
+            },
+            "daten_nur_leistungszweck": {
+              "de": "Nutzt der Unternehmer unsere Daten nur für die Vertragserfüllung?",
+              "en": "Does the trader use our data only for performing the contract?"
+            },
+            "katalogvertrag_abs2": {
+              "de": "Fällt unser Vertrag unter einen der aufgezählten Ausnahmeverträge, etwa Grundstück oder Wohnraumvermietung?",
+              "en": "Does our contract fall under an enumerated exception such as land or residential lease?"
+            },
+            "ausserhalb_vertrag_nr12": {
+              "de": "Wurde unser Vertrag außerhalb von Geschäftsräumen geschlossen?",
+              "en": "Was our contract concluded outside business premises?"
+            },
+            "sofort_erbracht_bezahlt": {
+              "de": "Wurde sofort geleistet und gezahlt, als verhandelt wurde?",
+              "en": "Was performance and payment immediate when negotiating ended?"
+            },
+            "entgelt_cents": {
+              "de": "Wie hoch ist das Entgelt, das wir zahlen müssen, in Cent?",
+              "en": "How high is the remuneration we must pay, in cents?"
+            },
+            "finanz_folgevorgang": {
+              "de": "Ist dies ein Folgevorgang aus einer fortlaufenden Finanzdienstleistungsbeziehung?",
+              "en": "Is this a follow-on transaction from an ongoing financial services relationship?"
+            },
+            "monate_ohne_vorgang": {
+              "de": "Wie viele Monate lag der letzte gleichartige Vorgang zurück?",
+              "en": "How many months ago was the last transaction of the same kind?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "verbrauchervertrag": {
+              "de": "Handelt der Vertragspartner zu privaten Zwecken, wir gewerblich?",
+              "en": "Does the counterparty act privately while we act commercially?"
+            },
+            "preiszahlung": {
+              "de": "Schuldet der Kunde laut Vertrag einen Preis?",
+              "en": "Does the customer owe a price under the contract?"
+            },
+            "datenbereitstellung": {
+              "de": "Erhalten wir vom Kunden personenbezogene Daten als Gegenleistung?",
+              "en": "Do we receive the customer's personal data in return?"
+            },
+            "daten_nur_leistungszweck": {
+              "de": "Verarbeiten wir die Daten ausschließlich zur eigenen Leistungserbringung oder Rechtspflicht?",
+              "en": "Do we process the data exclusively for our own performance or legal duty?"
+            },
+            "katalogvertrag_abs2": {
+              "de": "Ist unser Vertragstyp im Ausnahmenkatalog des Absatzes 2 aufgeführt?",
+              "en": "Is our contract type listed in the Absatz 2 exclusion catalogue?"
+            },
+            "ausserhalb_vertrag_nr12": {
+              "de": "Haben wir den Vertrag an einem Ort außerhalb unserer Geschäftsräume abgeschlossen?",
+              "en": "Did we conclude the contract at a place outside our business premises?"
+            },
+            "sofort_erbracht_bezahlt": {
+              "de": "Haben wir bei Verhandlungsabschluss unmittelbar geleistet und das Geld erhalten?",
+              "en": "Did we perform and receive the money right at the end of negotiations?"
+            },
+            "entgelt_cents": {
+              "de": "Übersteigt unser Entgelt die Grenze von 40 Euro, gemessen in Cent?",
+              "en": "Does our fee exceed the 40-euro limit, measured in cents?"
+            },
+            "finanz_folgevorgang": {
+              "de": "Folgt der Vorgang auf eine erste Rahmenvereinbarung bei uns?",
+              "en": "Does the transaction follow an initial framework agreement with us?"
+            },
+            "monate_ohne_vorgang": {
+              "de": "Seit wie vielen Monaten gab es keinen gleichartigen Vorgang mehr?",
+              "en": "For how many months has there been no transaction of the same kind?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Dies gilt nicht (Abs. 1a S. 2) als not(daten_nur_leistungszweck); Ausnahmen des Abs. 2 und 5 als not(...) in holds"
     },
     {
       "norm_id": "s312a",
@@ -206,62 +622,281 @@
       "byte_start": 356603,
       "byte_end": 359814,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2,
           3,
           4,
-          5,
-          6
+          5
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "procedural_crossref",
+            "note": "Offenlegungspflicht bei Anrufen und Aufzeichnungshinweis: eigener Pflichtenkreis, nicht Gegenstand dieser Wirksamkeitsprüfung"
+          },
+          {
+            "abs": 2,
+            "reason": "delegation_verordnung",
+            "note": "Informationspflichten nach Maßgabe von Art. 246 EGBGB"
+          },
+          {
+            "abs": 6,
+            "reason": "consequence_only",
+            "note": "Folge: Vertrag bleibt im Übrigen wirksam"
+          }
+        ],
+        "consequence_de": "Die Zusatzvereinbarung wird Vertragsbestandteil bzw. ist wirksam; andernfalls wird sie nicht Vertragsbestandteil bzw. ist unwirksam und der Vertrag bleibt im Übrigen wirksam.",
+        "consequence_en": "The additional agreement becomes part of the contract and is effective; otherwise it does not become part of the contract or is ineffective, and the contract otherwise remains valid."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "zusatzentgelt_vereinbarung",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vereinbarung über Zahlung über das Entgelt der Hauptleistung hinaus",
+          "label_en": "Agreement on payment beyond the price of the main performance",
+          "xml_anchor": "eine über das vereinbarte Entgelt für die Hauptleistung hinausgehende Zahlung des Verbrauchers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausdrueckliche_vereinbarung",
+          "kind": "BOOL",
+          "label_de": "Die Zusatzzahlung wird ausdrücklich vereinbart",
+          "label_en": "The additional payment is agreed expressly",
+          "xml_anchor": "kann ein Unternehmer mit einem Verbraucher nur ausdrücklich treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elektronischer_geschaeftsverkehr",
+          "kind": "BOOL",
+          "label_de": "Vertragsschluss im elektronischen Geschäftsverkehr",
+          "label_en": "Contract concluded in electronic commerce",
+          "xml_anchor": "Schließen der Unternehmer und der Verbraucher einen Vertrag im elektronischen Geschäftsverkehr",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voreinstellung",
+          "kind": "BOOL",
+          "label_de": "Unternehmer führt die Vereinbarung durch Voreinstellung herbei",
+          "label_en": "Trader brings about the agreement by a default setting",
+          "xml_anchor": "wenn der Unternehmer die Vereinbarung nicht durch eine Voreinstellung herbeiführt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zahlungsmittelentgelt",
+          "kind": "BOOL",
+          "label_de": "Entgelt für die Nutzung eines bestimmten Zahlungsmittels vereinbart",
+          "label_en": "Fee agreed for using a particular means of payment",
+          "xml_anchor": "dafür zu zahlen, dass er für die Erfüllung seiner vertraglichen Pflichten ein bestimmtes Zahlungsmittel nutzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unentgeltliche_zahlungsmoeglichkeit",
+          "kind": "BOOL",
+          "label_de": "Gängige und zumutbare unentgeltliche Zahlungsmöglichkeit besteht",
+          "label_en": "A common and reasonable free payment option exists",
+          "xml_anchor": "gängige und zumutbare unentgeltliche Zahlungsmöglichkeit",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gängigkeit und Zumutbarkeit der Gratis-Zahlungsart"
+        },
+        {
+          "id": "entgelt_ueber_kosten",
+          "kind": "BOOL",
+          "label_de": "Entgelt übersteigt die dem Unternehmer entstehenden Kosten der Zahlungsmittelnutzung",
+          "label_en": "Fee exceeds the costs incurred by the trader through the means of payment",
+          "xml_anchor": "das vereinbarte Entgelt über die Kosten hinausgeht, die dem Unternehmer durch die Nutzung des Zahlungsmittels entstehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hotline_entgeltvereinbarung",
+          "kind": "BOOL",
+          "label_de": "Entgelt für Anrufe des Verbrauchers bei einer Service-Rufnummer zu Fragen zum Vertrag vereinbart",
+          "label_en": "Fee agreed for consumer calls to a service number about the contract",
+          "xml_anchor": "dass der Verbraucher den Unternehmer wegen Fragen oder Erklärungen zu einem zwischen ihnen geschlossenen Vertrag über eine Rufnummer anruft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entgelt_ueber_nutzung",
+          "kind": "BOOL",
+          "label_de": "Vereinbartes Entgelt übersteigt das Entgelt für die bloße Nutzung des Telekommunikationsdienstes",
+          "label_en": "Agreed fee exceeds the charge for mere use of the telecommunications service",
+          "xml_anchor": "wenn das vereinbarte Entgelt das Entgelt für die bloße Nutzung des Telekommunikationsdienstes übersteigt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "zusatzentgelt_vereinbarung"
+          },
+          {
+            "var": "zahlungsmittelentgelt"
+          },
+          {
+            "var": "hotline_entgeltvereinbarung"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "not": {
+                  "var": "zusatzentgelt_vereinbarung"
+                }
+              },
+              {
+                "var": "ausdrueckliche_vereinbarung"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "zusatzentgelt_vereinbarung"
+                    },
+                    {
+                      "var": "elektronischer_geschaeftsverkehr"
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "var": "voreinstellung"
+                }
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zahlungsmittelentgelt"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "unentgeltliche_zahlungsmoeglichkeit"
+                  },
+                  {
+                    "not": {
+                      "var": "entgelt_ueber_kosten"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "hotline_entgeltvereinbarung"
+                }
+              },
+              {
+                "not": {
+                  "var": "entgelt_ueber_nutzung"
+                }
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "zusatzentgelt_vereinbarung": {
+              "de": "Haben wir eine Zahlung über das Hauptleistungsentgelt hinaus zugesagt?",
+              "en": "Did we agree to a payment beyond the main-performance price?"
+            },
+            "ausdrueckliche_vereinbarung": {
+              "de": "Haben wir dieser Zusatzzahlung ausdrücklich zugestimmt?",
+              "en": "Did we expressly consent to this additional payment?"
+            },
+            "elektronischer_geschaeftsverkehr": {
+              "de": "Haben wir online bestellt?",
+              "en": "Did we order online?"
+            },
+            "voreinstellung": {
+              "de": "War die Zusatzleistung schon vorausgewählt, bevor wir etwas ausgewählt haben?",
+              "en": "Was the extra pre-selected before we chose anything?"
+            },
+            "zahlungsmittelentgelt": {
+              "de": "Wird uns für die gewählte Zahlungsart ein Entgelt berechnet?",
+              "en": "Are we charged a fee for the chosen means of payment?"
+            },
+            "unentgeltliche_zahlungsmoeglichkeit": {
+              "de": "Hatten wir eine übliche kostenlose Zahlungsmöglichkeit, die uns zuzumuten war?",
+              "en": "Did we have a usual free payment option that we could reasonably be expected to use?"
+            },
+            "entgelt_ueber_kosten": {
+              "de": "Ist die Zahlungsmittelgebühr höher als die Kosten des Händlers?",
+              "en": "Is the payment fee higher than the merchant's costs?"
+            },
+            "hotline_entgeltvereinbarung": {
+              "de": "Müssen wir für Vertragsanfragen bei der Service-Nummer zahlen?",
+              "en": "Must we pay for contract enquiries on the service number?"
+            },
+            "entgelt_ueber_nutzung": {
+              "de": "Kostet der Anruf mehr als die reine Telefonverbindung?",
+              "en": "Does the call cost more than the bare telephone connection?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "zusatzentgelt_vereinbarung": {
+              "de": "Verlangen wir neben dem Preis der Hauptleistung eine weitere Zahlung?",
+              "en": "Do we demand a further payment besides the main-performance price?"
+            },
+            "ausdrueckliche_vereinbarung": {
+              "de": "Können wir eine ausdrückliche Erklärung des Kunden zur Zusatzzahlung belegen?",
+              "en": "Can we prove an express declaration by the customer for the extra payment?"
+            },
+            "elektronischer_geschaeftsverkehr": {
+              "de": "Läuft unser Vertragsschluss über unseren Webshop?",
+              "en": "Does our contract conclusion run through our web shop?"
+            },
+            "voreinstellung": {
+              "de": "Haben wir die Zusatzoption im Bestellformular voreingestellt?",
+              "en": "Did we pre-set the extra option in the order form?"
+            },
+            "zahlungsmittelentgelt": {
+              "de": "Berechnen wir für ein bestimmtes Zahlungsmittel eine Gebühr?",
+              "en": "Do we charge a fee for a particular payment method?"
+            },
+            "unentgeltliche_zahlungsmoeglichkeit": {
+              "de": "Bieten wir mindestens eine verbreitete kostenfreie Zahlungsart an?",
+              "en": "Do we offer at least one widespread free payment method?"
+            },
+            "entgelt_ueber_kosten": {
+              "de": "Übersteigt unsere Gebühr die uns vom Zahlungsdienst berechneten Kosten?",
+              "en": "Does our fee exceed the costs charged to us by the payment service?"
+            },
+            "hotline_entgeltvereinbarung": {
+              "de": "Betreiben wir eine Hotline für Vertragsfragen, die Entgelt kostet?",
+              "en": "Do we run a contract-support hotline that carries a charge?"
+            },
+            "entgelt_ueber_nutzung": {
+              "de": "Enthält der Anrufpreis einen Aufschlag über die Telekommunikationskosten hinaus?",
+              "en": "Does the call price include a surcharge above the telecom costs?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Unwirksamkeitsgründe der Abs. 4 und 5 als not(...) in holds"
     },
     {
       "norm_id": "s312b",
@@ -276,49 +911,200 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Vertrag ist ein außerhalb von Geschäftsräumen geschlossener Vertrag im Sinne des Gesetzes.",
+        "consequence_en": "The contract qualifies as a contract concluded outside business premises within the meaning of the Act."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "verbraucher_unternehmer_vertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vertrag zwischen Verbraucher und Unternehmer",
+          "label_en": "Contract between consumer and trader",
+          "xml_anchor": "Außerhalb von Geschäftsräumen geschlossene Verträge sind Verträge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gleichzeitige_anwesenheit",
+          "kind": "BOOL",
+          "label_de": "Gleichzeitige körperliche Anwesenheit von Verbraucher und Unternehmer an einem Ort",
+          "label_en": "Simultaneous physical presence of consumer and trader at one place",
+          "xml_anchor": "bei gleichzeitiger körperlicher Anwesenheit des Verbrauchers und des Unternehmers an einem Ort",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ort_ist_geschaeftsraum",
+          "kind": "BOOL",
+          "label_de": "Der Ort ist Geschäftsraum des Unternehmers",
+          "label_en": "The place is business premises of the trader",
+          "xml_anchor": "unbewegliche Gewerberäume, in denen der Unternehmer seine Tätigkeit dauerhaft ausübt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertrag_am_ort_geschlossen",
+          "kind": "BOOL",
+          "label_de": "Der Vertrag wird an diesem Ort geschlossen",
+          "label_en": "The contract is concluded at that place",
+          "xml_anchor": "an einem Ort geschlossen werden, der kein Geschäftsraum des Unternehmers ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angebot_am_ort_abgegeben",
+          "kind": "BOOL",
+          "label_de": "Der Verbraucher gab unter diesen Umständen ein Angebot ab",
+          "label_en": "The consumer made an offer under these circumstances",
+          "xml_anchor": "für die der Verbraucher unter den in Nummer 1 genannten Umständen ein Angebot abgegeben hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschlossen_in_raeumen_oder_fernkommunikation",
+          "kind": "BOOL",
+          "label_de": "Vertragsschluss in Geschäftsräumen oder durch Fernkommunikationsmittel",
+          "label_en": "Contract concluded on business premises or by distance communication",
+          "xml_anchor": "die in den Geschäftsräumen des Unternehmers oder durch Fernkommunikationsmittel geschlossen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unmittelbar_zuvor_angesprochen",
+          "kind": "BOOL",
+          "label_de": "Verbraucher wurde unmittelbar zuvor außerhalb der Geschäftsräume persönlich und individuell angesprochen",
+          "label_en": "Consumer was personally and individually addressed immediately before outside the premises",
+          "xml_anchor": "unmittelbar zuvor außerhalb der Geschäftsräume des Unternehmers bei gleichzeitiger körperlicher Anwesenheit des Verbrauchers und des Unternehmers persönlich und individuell angesprochen wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "werbeausflug",
+          "kind": "BOOL",
+          "label_de": "Vertrag auf einem vom Unternehmer organisierten Werbeausflug geschlossen",
+          "label_en": "Contract concluded on a trader-organised promotional excursion",
+          "xml_anchor": "die auf einem Ausflug geschlossen werden, der von dem Unternehmer oder mit seiner Hilfe organisiert wurde",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "verbraucher_unternehmer_vertrag"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "verbraucher_unternehmer_vertrag"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "gleichzeitige_anwesenheit"
+                  },
+                  {
+                    "not": {
+                      "var": "ort_ist_geschaeftsraum"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "vertrag_am_ort_geschlossen"
+                      },
+                      {
+                        "var": "angebot_am_ort_abgegeben"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "geschlossen_in_raeumen_oder_fernkommunikation"
+                  },
+                  {
+                    "var": "unmittelbar_zuvor_angesprochen"
+                  }
+                ]
+              },
+              {
+                "var": "werbeausflug"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "verbraucher_unternehmer_vertrag": {
+              "de": "Haben wir als Verbraucher mit einem Unternehmer einen Vertrag geschlossen?",
+              "en": "Did we, as consumer, conclude a contract with a trader?"
+            },
+            "gleichzeitige_anwesenheit": {
+              "de": "Waren wir und der Unternehmer körperlich zusammen am selben Ort?",
+              "en": "Were we and the trader physically together at the same place?"
+            },
+            "ort_ist_geschaeftsraum": {
+              "de": "War dieser Ort ein Laden oder Büro des Unternehmers?",
+              "en": "Was this place a shop or office of the trader?"
+            },
+            "vertrag_am_ort_geschlossen": {
+              "de": "Haben wir den Vertrag dort unterschrieben oder zugesagt?",
+              "en": "Did we sign or accept the contract there?"
+            },
+            "angebot_am_ort_abgegeben": {
+              "de": "Haben wir dort unser Angebot abgegeben, auch wenn später woanders angenommen wurde?",
+              "en": "Did we make our offer there, even if it was accepted elsewhere later?"
+            },
+            "geschlossen_in_raeumen_oder_fernkommunikation": {
+              "de": "Haben wir später im Geschäft oder per Telefon, Mail oder Ähnlichem abgeschlossen?",
+              "en": "Did we conclude later in the shop or by phone, mail or similar?"
+            },
+            "unmittelbar_zuvor_angesprochen": {
+              "de": "Hat man uns kurz davor außerhalb des Geschäfts persönlich angesprochen?",
+              "en": "Were we approached personally just before, outside the shop?"
+            },
+            "werbeausflug": {
+              "de": "Haben wir den Vertrag auf einer Verkaufs- oder Werbefahrt geschlossen?",
+              "en": "Did we conclude the contract on a sales or promotional trip?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "verbraucher_unternehmer_vertrag": {
+              "de": "Ist unser Kunde Verbraucher und wir gewerblich Handelnde?",
+              "en": "Is our customer a consumer and are we acting commercially?"
+            },
+            "gleichzeitige_anwesenheit": {
+              "de": "Waren wir und der Kunde zeitgleich vor Ort?",
+              "en": "Were we and the customer present on site at the same time?"
+            },
+            "ort_ist_geschaeftsraum": {
+              "de": "Üben wir an diesem Ort dauerhaft oder gewöhnlich unsere Tätigkeit aus?",
+              "en": "Do we carry on our business at this place permanently or habitually?"
+            },
+            "vertrag_am_ort_geschlossen": {
+              "de": "Kam der Vertrag am Ort der Begegnung zustande?",
+              "en": "Did the contract come into being at the place of the meeting?"
+            },
+            "angebot_am_ort_abgegeben": {
+              "de": "Stammt das Vertragsangebot des Kunden aus der Begegnung außerhalb unserer Räume?",
+              "en": "Does the customer's offer stem from the meeting outside our premises?"
+            },
+            "geschlossen_in_raeumen_oder_fernkommunikation": {
+              "de": "Ist der Vertragsschluss in unserem Geschäft oder über Fernkommunikation erfolgt?",
+              "en": "Was the contract concluded in our shop or via distance communication?"
+            },
+            "unmittelbar_zuvor_angesprochen": {
+              "de": "Haben unsere Mitarbeiter den Kunden zuvor außerhalb der Räume individuell angesprochen?",
+              "en": "Did our staff individually approach the customer beforehand outside the premises?"
+            },
+            "werbeausflug": {
+              "de": "Haben wir die Fahrt organisiert, um Waren oder Dienste zu bewerben?",
+              "en": "Did we organise the trip to promote goods or services?"
             }
           }
         }
@@ -337,53 +1123,113 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Vertrag ist ein Fernabsatzvertrag im Sinne des Gesetzes.",
+        "consequence_en": "The contract is a distance contract within the meaning of the Act."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "vertrag_verbraucher_unternehmer",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Vertrag zwischen Unternehmer (oder Beauftragtem) und Verbraucher",
+          "label_en": "Contract between trader (or agent) and consumer",
+          "xml_anchor": "Fernabsatzverträge sind Verträge, bei denen der Unternehmer oder eine in seinem Namen oder Auftrag handelnde Person und der Verbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslich_fernkommunikation",
+          "kind": "BOOL",
+          "label_de": "Verhandlung und Abschluss erfolgen ausschließlich mit Fernkommunikationsmitteln",
+          "label_en": "Negotiation and conclusion use exclusively distance communication means",
+          "xml_anchor": "für die Vertragsverhandlungen und den Vertragsschluss ausschließlich Fernkommunikationsmittel verwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mittel_ohne_koerperliche_anwesenheit",
+          "kind": "BOOL",
+          "label_de": "Eingesetztes Mittel ist ohne gleichzeitige körperliche Anwesenheit der Parteien nutzbar",
+          "label_en": "Means used works without simultaneous physical presence of the parties",
+          "xml_anchor": "ohne dass die Vertragsparteien gleichzeitig körperlich anwesend sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_fernabsatzsystem",
+          "kind": "BOOL",
+          "label_de": "Vertragsschluss erfolgt nicht im Rahmen eines für den Fernabsatz organisierten Systems",
+          "label_en": "Conclusion does not occur within a distance-selling system",
+          "xml_anchor": "dass der Vertragsschluss nicht im Rahmen eines für den Fernabsatz organisierten Vertriebs- oder Dienstleistungssystems erfolgt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "vertrag_verbraucher_unternehmer"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "vertrag_verbraucher_unternehmer"
+          },
+          {
+            "var": "ausschliesslich_fernkommunikation"
+          },
+          {
+            "var": "mittel_ohne_koerperliche_anwesenheit"
+          },
+          {
+            "not": {
+              "var": "kein_fernabsatzsystem"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "vertrag_verbraucher_unternehmer": {
+              "de": "Haben wir als Verbraucher mit einem Unternehmer kontrahiert?",
+              "en": "Did we, as consumer, contract with a trader?"
+            },
+            "ausschliesslich_fernkommunikation": {
+              "de": "Lief alles von Verhandlung bis Abschluss nur über Brief, Telefon, Mail oder Ähnliches?",
+              "en": "Did everything from negotiation to conclusion run only by letter, phone, mail or similar?"
+            },
+            "mittel_ohne_koerperliche_anwesenheit": {
+              "de": "Konnten wir mit diesen Mitteln verhandeln, ohne uns zu treffen?",
+              "en": "Could we negotiate with these means without meeting?"
+            },
+            "kein_fernabsatzsystem": {
+              "de": "War der Anbieter erkennbar nur zufällig und ohne Fernabsatzorganisation tätig?",
+              "en": "Was the provider apparently acting only by chance, without a distance-selling organisation?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "vertrag_verbraucher_unternehmer": {
+              "de": "Ist der Kunde bei uns Verbraucher, und handeln wir oder Beauftragte für uns?",
+              "en": "Is the customer a consumer with us, and do we or our agents act for us?"
+            },
+            "ausschliesslich_fernkommunikation": {
+              "de": "Haben wir ausschließlich Fernkommunikationsmittel für Verhandlung und Abschluss genutzt?",
+              "en": "Did we use distance communication exclusively for negotiation and conclusion?"
+            },
+            "mittel_ohne_koerperliche_anwesenheit": {
+              "de": "Setzen unsere Kommunikationskanäle keine gleichzeitige Anwesenheit voraus?",
+              "en": "Do our communication channels not require simultaneous presence?"
+            },
+            "kein_fernabsatzsystem": {
+              "de": "Fehlt uns ein organisiertes Vertriebssystem für den Fernabsatz?",
+              "en": "Do we lack an organised sales system for distance selling?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "es sei denn (Abs. 1) als not(kein_fernabsatzsystem)"
     },
     {
       "norm_id": "s312d",
@@ -398,53 +1244,179 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Unternehmer genügt seinen Informations- und Gestaltungspflichten; die gemachten Angaben werden Vertragsinhalt, sofern nicht ausdrücklich etwas anderes vereinbart ist.",
+        "consequence_en": "The trader satisfies the information and design duties; the information given becomes part of the contract unless expressly agreed otherwise."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "aussen_vertrag",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+          "label_en": "Contract concluded outside business premises",
+          "xml_anchor": "Bei außerhalb von Geschäftsräumen geschlossenen Verträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fernabsatzvertrag",
+          "kind": "BOOL",
+          "label_de": "Fernabsatzvertrag",
+          "label_en": "Distance contract",
+          "xml_anchor": "und bei Fernabsatzverträgen ist der Unternehmer verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "finanzdienstleistung",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Finanzdienstleistungen",
+          "label_en": "Contract on financial services",
+          "xml_anchor": "bei Fernabsatzverträgen über Finanzdienstleistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "information_art246a",
+          "kind": "BOOL",
+          "label_de": "Unternehmer hat nach Maßgabe des Art. 246a EGBGB informiert",
+          "label_en": "Trader informed in accordance with Art. 246a EGBGB",
+          "xml_anchor": "den Verbraucher nach Maßgabe des Artikels 246a des Einführungsgesetzes zum Bürgerlichen Gesetzbuche zu informieren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "information_art246b",
+          "kind": "BOOL",
+          "label_de": "Unternehmer hat nach Maßgabe des Art. 246b §§ 1 bis 3 EGBGB informiert",
+          "label_en": "Trader informed in accordance with Art. 246b §§ 1 to 3 EGBGB",
+          "xml_anchor": "nach Maßgabe des Artikels 246b §§ 1 bis 3 des Einführungsgesetzes zum Bürgerlichen Gesetzbuche zu informieren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "online_oberflaeche_art246b",
+          "kind": "BOOL",
+          "label_de": "Online-Benutzeroberfläche nach Art. 246b § 4 EGBGB konzipiert, organisiert und betrieben",
+          "label_en": "Online interface designed, organised and operated per Art. 246b § 4 EGBGB",
+          "xml_anchor": "seine Online-Benutzeroberfläche nach Maßgabe des Artikels 246b § 4 des Einführungsgesetzes zum Bürgerlichen Gesetzbuche zu konzipieren, zu organisieren und zu betreiben",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "aussen_vertrag"
+          },
+          {
+            "var": "fernabsatzvertrag"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "finanzdienstleistung"
+              },
+              {
+                "var": "information_art246a"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "finanzdienstleistung"
+                }
+              },
+              {
+                "var": "information_art246b"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "finanzdienstleistung"
+                    },
+                    {
+                      "var": "fernabsatzvertrag"
+                    }
+                  ]
+                }
+              },
+              {
+                "var": "online_oberflaeche_art246b"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "aussen_vertrag": {
+              "de": "Haben wir den Vertrag außerhalb der Geschäftsräume des Unternehmers geschlossen?",
+              "en": "Did we conclude the contract outside the trader's premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Haben wir ihn ausschließlich über Fernkommunikation geschlossen?",
+              "en": "Did we conclude it exclusively via distance communication?"
+            },
+            "finanzdienstleistung": {
+              "de": "Geht es um Bank-, Kredit-, Versicherungs- oder Anlageleistungen?",
+              "en": "Does it concern banking, credit, insurance or investment services?"
+            },
+            "information_art246a": {
+              "de": "Haben wir vor Vertragsschluss die vorgeschriebenen Informationen erhalten?",
+              "en": "Did we receive the prescribed information before conclusion?"
+            },
+            "information_art246b": {
+              "de": "Haben wir die besonderen Finanzdienstleistungs-Informationen erhalten?",
+              "en": "Did we receive the special financial-services information?"
+            },
+            "online_oberflaeche_art246b": {
+              "de": "Ist die Online-Oberfläche so gestaltet, dass wir die Pflichtangaben finden und verstehen?",
+              "en": "Is the online interface designed so that we can find and understand the mandatory information?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "aussen_vertrag": {
+              "de": "Haben wir den Kunden außerhalb unserer Geschäftsräume zum Vertrag gebracht?",
+              "en": "Did we contract with the customer outside our premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Lief unser Geschäft vollständig über Fernkommunikationsmittel?",
+              "en": "Did our deal run entirely through distance communication means?"
+            },
+            "finanzdienstleistung": {
+              "de": "Ist unser Produkt eine Finanzdienstleistung im Sinne des Gesetzes?",
+              "en": "Is our product a financial service within the meaning of the Act?"
+            },
+            "information_art246a": {
+              "de": "Haben wir die Muster- und Pflichtangaben nach Artikel 246a erteilt?",
+              "en": "Did we provide the standard and mandatory information under Article 246a?"
+            },
+            "information_art246b": {
+              "de": "Haben wir die Angaben nach Artikel 246b §§ 1 bis 3 erteilt?",
+              "en": "Did we provide the information under Article 246b §§ 1 to 3?"
+            },
+            "online_oberflaeche_art246b": {
+              "de": "Entspricht unsere Benutzeroberfläche den Gestaltungsvorgaben des Artikels 246b § 4?",
+              "en": "Does our user interface meet the design requirements of Article 246b § 4?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "abweichend von Abs. 1 (Abs. 2) als Alternative: not(finanzdienstleistung) oder Art. 246a; ausdrückliche anderweitige Vereinbarung (S. 2 Abs. 1) betrifft nur die Vertragsinhalts-Folge"
     },
     {
       "norm_id": "s312e",
@@ -456,53 +1428,73 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Unternehmer kann diese Kosten vom Verbraucher verlangen, soweit er über sie ordnungsgemäß informiert hat; andernfalls nicht.",
+        "consequence_en": "The trader may claim these costs from the consumer only to the extent that he informed about them properly."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "kosten_verlangt",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Unternehmer verlangt Fracht-, Liefer- oder Versandkosten oder sonstige Kosten",
+          "label_en": "Trader demands freight, delivery, shipping or other costs",
+          "xml_anchor": "Der Unternehmer kann von dem Verbraucher Fracht-, Liefer- oder Versandkosten und sonstige Kosten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueber_kosten_informiert",
+          "kind": "BOOL",
+          "label_de": "Verbraucher wurde über diese Kosten nach § 312d Abs. 1 i.V.m. Art. 246a EGBGB informiert",
+          "label_en": "Consumer was informed of these costs per § 312d(1) with Art. 246a EGBGB",
+          "xml_anchor": "den Verbraucher über diese Kosten entsprechend den Anforderungen aus § 312d Absatz 1",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "kosten_verlangt"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "kosten_verlangt"
+          },
+          {
+            "var": "ueber_kosten_informiert"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "kosten_verlangt": {
+              "de": "Werden uns Fracht-, Liefer- oder Sonderkosten in Rechnung gestellt?",
+              "en": "Are freight, delivery or special costs being billed to us?"
+            },
+            "ueber_kosten_informiert": {
+              "de": "Wurden wir vor Vertragsschluss deutlich über genau diese Kosten informiert?",
+              "en": "Were we clearly informed of exactly these costs before conclusion?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "kosten_verlangt": {
+              "de": "Machen wir Versand- oder Zusatzkosten gegenüber dem Kunden geltend?",
+              "en": "Do we claim shipping or additional costs from the customer?"
+            },
+            "ueber_kosten_informiert": {
+              "de": "Können wir nachweisen, dass wir die Kosten gemäß den Vorgaben des Art. 246a angegeben haben?",
+              "en": "Can we prove that we stated the costs as required by Art. 246a?"
             }
           }
         }
-      ]
+      ],
+      "soweit_verified": true
     },
     {
       "norm_id": "s312f",
@@ -512,60 +1504,127 @@
       "byte_start": 365750,
       "byte_end": 368386,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
-          3,
           4
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "consequence_only",
+            "note": "Abs. 3 regelt nur den Inhalt der Abschrift/Bestätigung bei digitalen Inhalten, nicht das Entstehen der Pflicht."
+          }
+        ],
+        "consequence_de": "Der Unternehmer ist verpflichtet, dem Verbraucher eine Abschrift oder Bestätigung des Vertrags zur Verfügung zu stellen.",
+        "consequence_en": "The trader must provide the consumer with a copy or confirmation of the contract."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "ausserhalb_geschaeftsraeumen",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+          "label_en": "Contract concluded off-premises",
+          "xml_anchor": "Bei außerhalb von Geschäftsräumen geschlossenen Verträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fernabsatzvertrag",
+          "kind": "BOOL",
+          "label_de": "Fernabsatzvertrag",
+          "label_en": "Distance contract",
+          "xml_anchor": "Bei Fernabsatzverträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unternehmer_verbraucher_vertrag",
+          "kind": "BOOL",
+          "label_de": "Vertrag zwischen Unternehmer und Verbraucher",
+          "label_en": "Contract between trader and consumer",
+          "xml_anchor": "ist der Unternehmer verpflichtet, dem Verbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "finanzdienstleistungsvertrag",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Finanzdienstleistungen",
+          "label_en": "Contract on financial services",
+          "xml_anchor": "Verträge über Finanzdienstleistungen",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "ausserhalb_geschaeftsraeumen"
+          },
+          {
+            "var": "fernabsatzvertrag"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "unternehmer_verbraucher_vertrag"
+          },
+          {
+            "not": {
+              "var": "finanzdienstleistungsvertrag"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "ausserhalb_geschaeftsraeumen": {
+              "de": "Wurde der Vertrag nach unserer Darstellung doch in Geschäftsräumen geschlossen?",
+              "en": "Was the contract, on our account, concluded on business premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Fehlte es an einem für den Fernabsatz organisierten Vertriebssystem?",
+              "en": "Was there no organised distance-sales scheme?"
+            },
+            "unternehmer_verbraucher_vertrag": {
+              "de": "Handelte die Gegenseite nicht als Verbraucher?",
+              "en": "Did the counterparty not act as a consumer?"
+            },
+            "finanzdienstleistungsvertrag": {
+              "de": "Ist der Vertrag eine Finanzdienstleistung, sodass die Vorschrift entfällt?",
+              "en": "Is the contract a financial service so the provision falls away?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "ausserhalb_geschaeftsraeumen": {
+              "de": "Wurde ich außerhalb der Geschäftsräume des Unternehmers zum Vertragsschluss gebracht?",
+              "en": "Was I brought to contract away from the trader's premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Kam der Vertrag ausschließlich über Fernkommunikationsmittel zustande?",
+              "en": "Was the contract concluded exclusively by means of distance communication?"
+            },
+            "unternehmer_verbraucher_vertrag": {
+              "de": "Habe ich als Verbraucher mit einem Unternehmer kontrahiert?",
+              "en": "Did I contract as a consumer with a trader?"
+            },
+            "finanzdienstleistungsvertrag": {
+              "de": "Betrifft der Vertrag keine Finanzdienstleistung?",
+              "en": "Does the contract not concern a financial service?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 4: Vorschrift nicht anwendbar auf Finanzdienstleistungen, als Negation in holds modelliert."
     },
     {
       "norm_id": "s312g",
@@ -581,53 +1640,245 @@
           2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Dem Verbraucher steht ein Widerrufsrecht gemäß § 355 zu.",
+        "consequence_en": "The consumer has a right of withdrawal under section 355."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "ausserhalb_geschaeftsraeumen",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Außerhalb von Geschäftsräumen geschlossener Vertrag",
+          "label_en": "Contract concluded off-premises",
+          "xml_anchor": "bei außerhalb von Geschäftsräumen geschlossenen Verträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fernabsatzvertrag",
+          "kind": "BOOL",
+          "label_de": "Fernabsatzvertrag",
+          "label_en": "Distance contract",
+          "xml_anchor": "bei Fernabsatzverträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "parteien_abweichend_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Parteien haben etwas anderes vereinbart",
+          "label_en": "Parties agreed otherwise",
+          "xml_anchor": "soweit die Parteien nichts anderes vereinbart haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alkohol_preis_bei_vertragsschluss_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Preis alkoholischer Getränke bei Vertragsschluss vereinbart",
+          "label_en": "Price of alcoholic drinks fixed at conclusion",
+          "xml_anchor": "deren Preis bei Vertragsschluss vereinbart wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alkohol_lieferfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Frühestmögliche Lieferung nach Vertragsschluss (Tage)",
+          "label_en": "Earliest possible delivery after conclusion (days)",
+          "xml_anchor": "frühestens 30 Tage nach Vertragsschluss geliefert werden können",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 365
+        },
+        {
+          "id": "alkohol_wert_marktabhaengig",
+          "kind": "BOOL",
+          "label_de": "Aktueller Wert von nicht beeinflussbaren Marktschwankungen abhängig",
+          "label_en": "Current value depends on market fluctuations beyond trader's influence",
+          "xml_anchor": "deren aktueller Wert von Schwankungen auf dem Markt abhängt, auf die der Unternehmer keinen Einfluss hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebriger_ausnahmetatbestand_abs2",
+          "kind": "BOOL",
+          "label_de": "Vertrag fällt unter einen übrigen Ausnahmetatbestand des Absatzes 2",
+          "label_en": "Contract falls under another exception of paragraph 2",
+          "xml_anchor": "Verträge zur Lieferung von Waren, die schnell verderben können",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerrufsrecht_nach_anderen_vorschriften",
+          "kind": "BOOL",
+          "label_de": "Widerrufsrecht bereits nach §§ 495, 506 bis 513",
+          "label_en": "Withdrawal right already under sections 495, 506 to 513",
+          "xml_anchor": "bei Verträgen, bei denen dem Verbraucher bereits aufgrund der §§ 495, 506 bis 513 ein Widerrufsrecht nach § 355 zusteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerrufsrecht_kapitalanlage_vermoegensanlage",
+          "kind": "BOOL",
+          "label_de": "Widerrufsrecht bereits nach KAGB oder VermAnlG",
+          "label_en": "Withdrawal right already under investment-law provisions",
+          "xml_anchor": "bereits nach § 305 Absatz 1 bis 6 des Kapitalanlagegesetzbuchs oder § 2d Absatz 1 bis 5 des Vermögensanlagengesetzes ein Widerrufsrecht zusteht",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "any": [
+          {
+            "var": "ausserhalb_geschaeftsraeumen"
+          },
+          {
+            "var": "fernabsatzvertrag"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "not": {
+              "all": [
+                {
+                  "not": {
+                    "var": "parteien_abweichend_vereinbart"
+                  }
+                },
+                {
+                  "any": [
+                    {
+                      "all": [
+                        {
+                          "var": "alkohol_preis_bei_vertragsschluss_vereinbart"
+                        },
+                        {
+                          "ge": [
+                            {
+                              "var": "alkohol_lieferfrist_tage"
+                            },
+                            {
+                              "int": 30
+                            }
+                          ]
+                        },
+                        {
+                          "var": "alkohol_wert_marktabhaengig"
+                        }
+                      ]
+                    },
+                    {
+                      "var": "uebriger_ausnahmetatbestand_abs2"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "var": "widerrufsrecht_nach_anderen_vorschriften"
+                },
+                {
+                  "all": [
+                    {
+                      "var": "ausserhalb_geschaeftsraeumen"
+                    },
+                    {
+                      "var": "widerrufsrecht_kapitalanlage_vermoegensanlage"
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "ausserhalb_geschaeftsraeumen": {
+              "de": "Wurde der Vertrag in unseren Geschäftsräumen geschlossen?",
+              "en": "Was the contract concluded on our premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Fehlt es an einem Fernabsatzsystem?",
+              "en": "Is there no distance-sales system?"
+            },
+            "parteien_abweichend_vereinbart": {
+              "de": "Fehlt eine Abrede, die das Widerrufsrecht trotz Ausnahme erhält?",
+              "en": "Is there no agreement preserving withdrawal despite an exception?"
+            },
+            "alkohol_preis_bei_vertragsschluss_vereinbart": {
+              "de": "Wurde der Getränkepreis schon bei Vertragsschluss festgelegt?",
+              "en": "Was the drinks price fixed already at conclusion?"
+            },
+            "alkohol_lieferfrist_tage": {
+              "de": "Können wir frühestens nach mindestens 30 Tagen liefern?",
+              "en": "Can we deliver at the earliest only after at least 30 days?"
+            },
+            "alkohol_wert_marktabhaengig": {
+              "de": "Hängt der Wert von Marktschwankungen außerhalb unseres Einflusses ab?",
+              "en": "Does the value depend on market swings outside our influence?"
+            },
+            "uebriger_ausnahmetatbestand_abs2": {
+              "de": "Fällt die Ware oder Leistung unter einen der übrigen Katalogfälle?",
+              "en": "Does the item or service fall within one of the other catalogue cases?"
+            },
+            "widerrufsrecht_nach_anderen_vorschriften": {
+              "de": "Besteht schon anderweitig ein Widerrufsrecht nach §§ 495, 506 ff.?",
+              "en": "Does a withdrawal right already exist elsewhere under sections 495, 506 et seq.?"
+            },
+            "widerrufsrecht_kapitalanlage_vermoegensanlage": {
+              "de": "Besteht bereits ein Widerrufsrecht nach Kapitalanlage- oder Vermögensanlagenrecht?",
+              "en": "Is there already a withdrawal right under investment law?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "ausserhalb_geschaeftsraeumen": {
+              "de": "Bin ich außerhalb von Geschäftsräumen zum Vertrag gelangt?",
+              "en": "Did I come to the contract outside business premises?"
+            },
+            "fernabsatzvertrag": {
+              "de": "Wurde alles per Fernkommunikation abgeschlossen?",
+              "en": "Was everything concluded by distance communication?"
+            },
+            "parteien_abweichend_vereinbart": {
+              "de": "Haben wir vereinbart, dass es trotz Ausnahme beim Widerrufsrecht bleibt?",
+              "en": "Did we agree that withdrawal stays despite an exception?"
+            },
+            "alkohol_preis_bei_vertragsschluss_vereinbart": {
+              "de": "Blieb der Preis der Getränke bei Vertragsschluss offen?",
+              "en": "Was the drinks price left open at conclusion?"
+            },
+            "alkohol_lieferfrist_tage": {
+              "de": "Ist eine Lieferung schon vor Ablauf von 30 Tagen möglich?",
+              "en": "Is delivery possible before 30 days have passed?"
+            },
+            "alkohol_wert_marktabhaengig": {
+              "de": "Ist der Wert unabhängig von Marktschwankungen, auf die der Unternehmer keinen Einfluss hat?",
+              "en": "Is the value independent of market swings beyond the trader's influence?"
+            },
+            "uebriger_ausnahmetatbestand_abs2": {
+              "de": "Betrifft der Vertrag keinen der anderen aufgezählten Ausnahmefälle?",
+              "en": "Does the contract concern none of the other listed exceptions?"
+            },
+            "widerrufsrecht_nach_anderen_vorschriften": {
+              "de": "Steht mir ein Widerruf nur über § 312g zu und nicht schon nach §§ 495, 506 ff.?",
+              "en": "Does withdrawal arise only via section 312g and not already under sections 495, 506 et seq.?"
+            },
+            "widerrufsrecht_kapitalanlage_vermoegensanlage": {
+              "de": "Fehlt ein spezielles Widerrufsrecht des Anlagerechts?",
+              "en": "Is a special withdrawal right under investment law absent?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 2 und 3 (Widerrufsausschlüsse) als Negation in holds modelliert; Katalog Nr. 1-4 und 6-13 als ein aggregiertes Element, Nr. 5 mit 30-Tage-Schwelle als DAYS."
     },
     {
       "norm_id": "s312h",
@@ -639,49 +1890,84 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Kündigung des Verbrauchers oder die Vollmacht zur Kündigung bedarf der Textform.",
+        "consequence_en": "The consumer's termination or the authorisation to terminate requires text form."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "ersetzendes_dauerschuldverhaeltnis",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Neues Dauerschuldverhältnis soll bestehendes ersetzen",
+          "label_en": "New continuing obligation is to replace an existing one",
+          "xml_anchor": "ein Dauerschuldverhältnis begründet, das ein zwischen dem Verbraucher und einem anderen Unternehmer bestehendes Dauerschuldverhältnis ersetzen soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_erklaert_uebermittlung_beauftragt",
+          "kind": "BOOL",
+          "label_de": "Kündigung erklärt und Unternehmer oder Dritter mit Übermittlung beauftragt",
+          "label_en": "Termination declared and trader or third party tasked with transmitting it",
+          "xml_anchor": "die Kündigung des bestehenden Dauerschuldverhältnisses erklärt und der Unternehmer oder ein von ihm beauftragter Dritter zur Übermittlung der Kündigung an den bisherigen Vertragspartner des Verbrauchers beauftragt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vollmacht_zur_kuendigung_erteilt",
+          "kind": "BOOL",
+          "label_de": "Unternehmer oder Dritter zur Kündigungserklärung bevollmächtigt",
+          "label_en": "Trader or third party authorised to declare termination",
+          "xml_anchor": "der Unternehmer oder ein von ihm beauftragter Dritter zur Erklärung der Kündigung gegenüber dem bisherigen Vertragspartner des Verbrauchers bevollmächtigt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "ersetzendes_dauerschuldverhaeltnis"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "todo_trigger"
+            "var": "kuendigung_erklaert_uebermittlung_beauftragt"
+          },
+          {
+            "var": "vollmacht_zur_kuendigung_erteilt"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "ersetzendes_dauerschuldverhaeltnis": {
+              "de": "Ersetzt der neue Vertrag keinen bestehenden Vertrag mit einem anderen Unternehmer?",
+              "en": "Does the new contract not replace an existing contract with another trader?"
+            },
+            "kuendigung_erklaert_uebermittlung_beauftragt": {
+              "de": "Wurde uns keine Übermittlung der Kündigung aufgetragen?",
+              "en": "Were we not tasked with transmitting the termination?"
+            },
+            "vollmacht_zur_kuendigung_erteilt": {
+              "de": "Fehlt eine Vollmacht für uns, die Kündigung zu erklären?",
+              "en": "Is there no authorisation for us to declare the termination?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "ersetzendes_dauerschuldverhaeltnis": {
+              "de": "Sollte der neue Vertrag meinen bisherigen Dauervertrag ablösen?",
+              "en": "Was the new contract meant to replace my existing continuing contract?"
+            },
+            "kuendigung_erklaert_uebermittlung_beauftragt": {
+              "de": "Habe ich gekündigt und den neuen Unternehmer mit der Weiterleitung betraut?",
+              "en": "Did I terminate and entrust the new trader with forwarding it?"
+            },
+            "vollmacht_zur_kuendigung_erteilt": {
+              "de": "Habe ich dem neuen Unternehmer Vollmacht zur Kündigung gegeben?",
+              "en": "Did I give the new trader authority to terminate?"
             }
           }
         }
@@ -695,59 +1981,128 @@
       "byte_start": 375726,
       "byte_end": 377533,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          3
+          2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "procedural_crossref",
+            "note": "Abs. 3 stellt nur klar, dass weitergehende Informationspflichten anderer Vorschriften unberührt bleiben."
+          }
+        ],
+        "consequence_de": "Den Unternehmer treffen die Pflichten nach Absatz 1 Satz 1 Nummer 1 bis 3 gegenüber dem Kunden.",
+        "consequence_en": "The trader is bound by the duties under paragraph 1 sentence 1 numbers 1 to 3 towards the customer."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "vertrag_elektronischer_geschaeftsverkehr",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Unternehmer bedient sich digitaler Dienste zum Vertragsschluss über Waren oder Dienstleistungen",
+          "label_en": "Trader uses digital services to conclude a contract on goods or services",
+          "xml_anchor": "Bedient sich ein Unternehmer zum Zwecke des Abschlusses eines Vertrags über die Lieferung von Waren oder über die Erbringung von Dienstleistungen digitaler Dienste nach § 1 Absatz 4 Nummer 1 des Digitale-Dienste-Gesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslich_individuelle_kommunikation",
+          "kind": "BOOL",
+          "label_de": "Vertrag ausschließlich durch individuelle Kommunikation geschlossen",
+          "label_en": "Contract concluded exclusively by individual communication",
+          "xml_anchor": "wenn der Vertrag ausschließlich durch individuelle Kommunikation geschlossen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "parteien_keine_verbraucher",
+          "kind": "BOOL",
+          "label_de": "Vertragsparteien sind keine Verbraucher",
+          "label_en": "Parties are not consumers",
+          "xml_anchor": "zwischen Vertragsparteien, die nicht Verbraucher sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anderes_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Etwas anderes wurde vereinbart",
+          "label_en": "Something different was agreed",
+          "xml_anchor": "etwas anderes vereinbart wird",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "vertrag_elektronischer_geschaeftsverkehr"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "not": {
+              "var": "ausschliesslich_individuelle_kommunikation"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "parteien_keine_verbraucher"
+                },
+                {
+                  "var": "anderes_vereinbart"
+                }
+              ]
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "vertrag_elektronischer_geschaeftsverkehr": {
+              "de": "Haben wir keine digitalen Dienste zum Vertragsschluss genutzt?",
+              "en": "Did we not use digital services to conclude the contract?"
+            },
+            "ausschliesslich_individuelle_kommunikation": {
+              "de": "Kam der Vertrag allein durch individuelle Kommunikation zustande?",
+              "en": "Was the contract formed solely through individual communication?"
+            },
+            "parteien_keine_verbraucher": {
+              "de": "Sind beide Parteien Unternehmer?",
+              "en": "Are both parties businesses?"
+            },
+            "anderes_vereinbart": {
+              "de": "Haben wir mit der Gegenseite die Pflichten abbedungen?",
+              "en": "Did we agree with the counterparty to exclude the duties?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "kunde",
+          "role_de": "Kunde",
+          "role_en": "Customer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "vertrag_elektronischer_geschaeftsverkehr": {
+              "de": "Wurde meine Bestellung über einen digitalen Dienst des Unternehmers aufgegeben?",
+              "en": "Was my order placed through the trader's digital service?"
+            },
+            "ausschliesslich_individuelle_kommunikation": {
+              "de": "Lief der Abschluss auch über Eingabemasken statt nur über persönliche Nachrichten?",
+              "en": "Did the conclusion also run through input forms and not only personal messages?"
+            },
+            "parteien_keine_verbraucher": {
+              "de": "Bin ich Verbraucher?",
+              "en": "Am I a consumer?"
+            },
+            "anderes_vereinbart": {
+              "de": "Fehlt eine Vereinbarung, die die Pflichten für mich ausschließt?",
+              "en": "Is there no agreement excluding the duties for me?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 2 (Nichtanwendbarkeit) als Negation in holds modelliert; Modell betrifft die Pflichten Nr. 1 bis 3."
     },
     {
       "norm_id": "s312j",
@@ -757,61 +2112,174 @@
       "byte_start": 377842,
       "byte_end": 379511,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
           2,
           3,
           4,
           5
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "consequence_only",
+            "note": "Abs. 1 regelt eine eigenständige Angabepflicht (Lieferbeschränkungen, Zahlungsmittel) mit anderer Rechtsfolge; hier wird das Zustandekommen nach Abs. 2 bis 4 modelliert."
+          }
+        ],
+        "consequence_de": "Ein Vertrag nach Absatz 2 kommt zustande, weil der Unternehmer die Pflicht aus Absatz 3 erfüllt hat; andernfalls kommt er nicht zustande.",
+        "consequence_en": "A contract under paragraph 2 comes into being because the trader has fulfilled the duty under paragraph 3; otherwise it does not come into being."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "zahlungspflichtiger_verbrauchervertrag_elektronisch",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Verbrauchervertrag im elektronischen Geschäftsverkehr mit Zahlungspflicht",
+          "label_en": "Electronic consumer contract obliging payment",
+          "xml_anchor": "Bei einem Verbrauchervertrag im elektronischen Geschäftsverkehr, der den Verbraucher zur Zahlung verpflichtet",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslich_individuelle_kommunikation",
+          "kind": "BOOL",
+          "label_de": "Vertrag ausschließlich durch individuelle Kommunikation geschlossen",
+          "label_en": "Contract concluded exclusively by individual communication",
+          "xml_anchor": "wenn der Vertrag ausschließlich durch individuelle Kommunikation geschlossen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "finanzdienstleistungsvertrag",
+          "kind": "BOOL",
+          "label_de": "Vertrag über Finanzdienstleistungen",
+          "label_en": "Contract on financial services",
+          "xml_anchor": "noch für Verträge über Finanzdienstleistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausdrueckliche_bestaetigung_zahlungspflicht",
+          "kind": "BOOL",
+          "label_de": "Verbraucher bestätigt mit Bestellung ausdrücklich Zahlungsverpflichtung",
+          "label_en": "Consumer expressly confirms payment obligation with the order",
+          "xml_anchor": "ausdrücklich bestätigt, dass er sich zu einer Zahlung verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestellung_ueber_schaltflaeche",
+          "kind": "BOOL",
+          "label_de": "Bestellung erfolgt über eine Schaltfläche",
+          "label_en": "Order is placed via a button",
+          "xml_anchor": "Erfolgt die Bestellung über eine Schaltfläche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schaltflaeche_beschriftung_zahlungspflichtig",
+          "kind": "BOOL",
+          "label_de": "Schaltfläche gut lesbar nur mit „zahlungspflichtig bestellen“ oder entsprechend eindeutig beschriftet",
+          "label_en": "Button legibly labelled only with the prescribed payment wording or clearly equivalent",
+          "xml_anchor": "gut lesbar mit nichts anderem als den Wörtern „zahlungspflichtig bestellen“ oder mit einer entsprechenden eindeutigen Formulierung beschriftet ist",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "all": [
+          {
+            "var": "zahlungspflichtiger_verbrauchervertrag_elektronisch"
+          },
+          {
+            "not": {
+              "var": "ausschliesslich_individuelle_kommunikation"
+            }
+          },
+          {
+            "not": {
+              "var": "finanzdienstleistungsvertrag"
+            }
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "ausdrueckliche_bestaetigung_zahlungspflicht"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "bestellung_ueber_schaltflaeche"
+                }
+              },
+              {
+                "var": "schaltflaeche_beschriftung_zahlungspflichtig"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "zahlungspflichtiger_verbrauchervertrag_elektronisch": {
+              "de": "Begründet der Vertrag keine Zahlungspflicht des Verbrauchers im Onlinehandel?",
+              "en": "Does the contract not create a payment duty for the consumer online?"
+            },
+            "ausschliesslich_individuelle_kommunikation": {
+              "de": "Wurde der Vertrag allein individuell kommuniziert, etwa per persönlicher E-Mail?",
+              "en": "Was the contract concluded purely individually, e.g. by personal email?"
+            },
+            "finanzdienstleistungsvertrag": {
+              "de": "Geht es um eine Finanzdienstleistung?",
+              "en": "Is a financial service concerned?"
+            },
+            "ausdrueckliche_bestaetigung_zahlungspflicht": {
+              "de": "Zeigt unsere Bestellstrecke die Zahlungspflicht ausdrücklich an?",
+              "en": "Does our order flow expressly show the payment duty?"
+            },
+            "bestellung_ueber_schaltflaeche": {
+              "de": "Läuft die Bestellung bei uns über einen Button?",
+              "en": "Does ordering with us run via a button?"
+            },
+            "schaltflaeche_beschriftung_zahlungspflichtig": {
+              "de": "Entspricht unsere Button-Beschriftung der vorgegebenen Formulierung?",
+              "en": "Does our button label match the prescribed wording?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "zahlungspflichtiger_verbrauchervertrag_elektronisch": {
+              "de": "Sollte ich mit der Online-Bestellung etwas bezahlen müssen?",
+              "en": "Was I to pay something by placing the online order?"
+            },
+            "ausschliesslich_individuelle_kommunikation": {
+              "de": "Lief der Abschluss über die Bestellseite statt über Einzelabsprache?",
+              "en": "Did the conclusion run through the order page rather than an individual arrangement?"
+            },
+            "finanzdienstleistungsvertrag": {
+              "de": "Betrifft der Vertrag keine Finanzdienstleistung?",
+              "en": "Does the contract not concern a financial service?"
+            },
+            "ausdrueckliche_bestaetigung_zahlungspflicht": {
+              "de": "Habe ich ausdrücklich bestätigt, mich zur Zahlung zu verpflichten?",
+              "en": "Did I expressly confirm that I commit to pay?"
+            },
+            "bestellung_ueber_schaltflaeche": {
+              "de": "Habe ich per Klick auf eine Schaltfläche bestellt?",
+              "en": "Did I order by clicking a button?"
+            },
+            "schaltflaeche_beschriftung_zahlungspflichtig": {
+              "de": "War die Schaltfläche missverständlich oder anders beschriftet?",
+              "en": "Was the button labelled ambiguously or differently?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 5 (Abs. 2 bis 4 nicht anzuwenden bei individueller Kommunikation; Finanzdienstleistungen) als Negation im trigger modelliert."
     },
     {
       "norm_id": "s312k",
@@ -821,62 +2289,217 @@
       "byte_start": 379813,
       "byte_end": 383622,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
-          3,
-          4,
-          5,
           6
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "consequence_only",
+            "note": "Speicherbarkeit der Kündigungserklärung; nicht Voraussetzung des Absatzes 6."
+          },
+          {
+            "abs": 4,
+            "reason": "consequence_only",
+            "note": "Bestätigungspflicht und Zugangsvermutung; nicht Voraussetzung des Absatzes 6."
+          },
+          {
+            "abs": 5,
+            "reason": "consequence_only",
+            "note": "Auslegungsregel zum Beendigungszeitpunkt; nicht Voraussetzung des Absatzes 6."
+          }
+        ],
+        "consequence_de": "Der Verbraucher kann den Vertrag jederzeit und ohne Einhaltung einer Kündigungsfrist kündigen.",
+        "consequence_en": "The consumer may terminate the contract at any time without observing a notice period."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "webseite_dauerschuldverhaeltnis_entgeltlich",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Webseite ermöglicht Vertragsschluss über entgeltliches Dauerschuldverhältnis",
+          "label_en": "Website permits conclusion of a paid continuing contract",
+          "xml_anchor": "Wird Verbrauchern über eine Webseite ermöglicht, einen Vertrag im elektronischen Geschäftsverkehr zu schließen, der auf die Begründung eines Dauerschuldverhältnisses gerichtet ist, das einen Unternehmer zu einer entgeltlichen Leistung verpflichtet",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "strengere_form_ausschliesslich",
+          "kind": "BOOL",
+          "label_de": "Für Kündigung gesetzlich ausschließlich strengere Form als Textform vorgesehen",
+          "label_en": "Law prescribes exclusively a stricter form than text form for termination",
+          "xml_anchor": "für Verträge, für deren Kündigung gesetzlich ausschließlich eine strengere Form als die Textform vorgesehen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "finanzdienstleistungen",
+          "kind": "BOOL",
+          "label_de": "Webseite oder Vertrag betrifft Finanzdienstleistungen",
+          "label_en": "Website or contract concerns financial services",
+          "xml_anchor": "in Bezug auf Webseiten, die Finanzdienstleistungen betreffen, oder für Verträge über Finanzdienstleistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigungsschaltflaeche_beschriftet",
+          "kind": "BOOL",
+          "label_de": "Kündigungsschaltfläche gut lesbar nur mit „Verträge hier kündigen“ oder entsprechend eindeutig beschriftet",
+          "label_en": "Termination button legibly labelled only with the prescribed wording or clearly equivalent",
+          "xml_anchor": "gut lesbar mit nichts anderem als den Wörtern „Verträge hier kündigen“ oder mit einer entsprechenden eindeutigen Formulierung beschriftet sein",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fuehrt_unmittelbar_zu_bestaetigungsseite",
+          "kind": "BOOL",
+          "label_de": "Kündigungsschaltfläche führt unmittelbar zur Bestätigungsseite",
+          "label_en": "Termination button leads directly to the confirmation page",
+          "xml_anchor": "Sie muss den Verbraucher unmittelbar zu einer Bestätigungsseite führen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestaetigungsseite_aufforderung_angaben",
+          "kind": "BOOL",
+          "label_de": "Bestätigungsseite fordert zu Angaben auf und ermöglicht sie",
+          "label_en": "Confirmation page requests and enables the particulars",
+          "xml_anchor": "den Verbraucher auffordert und ihm ermöglicht Angaben zu machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestaetigungsschaltflaeche_beschriftet",
+          "kind": "BOOL",
+          "label_de": "Bestätigungsschaltfläche gut lesbar nur mit „jetzt kündigen“ oder entsprechend eindeutig beschriftet",
+          "label_en": "Confirm button legibly labelled only with the prescribed wording or clearly equivalent",
+          "xml_anchor": "eine Bestätigungsschaltfläche enthält, über deren Betätigung der Verbraucher die Kündigungserklärung abgeben kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schaltflaechen_staendig_leicht_zugaenglich",
+          "kind": "BOOL",
+          "label_de": "Schaltflächen und Bestätigungsseite ständig verfügbar sowie unmittelbar und leicht zugänglich",
+          "label_en": "Buttons and confirmation page permanently available and directly and easily accessible",
+          "xml_anchor": "ständig verfügbar sowie unmittelbar und leicht zugänglich sein",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "webseite_dauerschuldverhaeltnis_entgeltlich"
+          },
+          {
+            "not": {
+              "var": "strengere_form_ausschliesslich"
+            }
+          },
+          {
+            "not": {
+              "var": "finanzdienstleistungen"
+            }
           }
         ]
       },
+      "holds": {
+        "not": {
+          "all": [
+            {
+              "var": "kuendigungsschaltflaeche_beschriftet"
+            },
+            {
+              "var": "fuehrt_unmittelbar_zu_bestaetigungsseite"
+            },
+            {
+              "var": "bestaetigungsseite_aufforderung_angaben"
+            },
+            {
+              "var": "bestaetigungsschaltflaeche_beschriftet"
+            },
+            {
+              "var": "schaltflaechen_staendig_leicht_zugaenglich"
+            }
+          ]
+        }
+      },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "webseite_dauerschuldverhaeltnis_entgeltlich": {
+              "de": "Bieten wir über die Webseite keinen entgeltlichen Dauervertrag an?",
+              "en": "Do we not offer a paid continuing contract via the website?"
+            },
+            "strengere_form_ausschliesslich": {
+              "de": "Schreibt das Gesetz für die Kündigung allein eine strengere Form vor?",
+              "en": "Does the law require only a stricter form for termination?"
+            },
+            "finanzdienstleistungen": {
+              "de": "Betrifft unser Angebot Finanzdienstleistungen?",
+              "en": "Does our offering concern financial services?"
+            },
+            "kuendigungsschaltflaeche_beschriftet": {
+              "de": "Trägt unser Button die vorgeschriebene Aufschrift oder eine gleichwertige?",
+              "en": "Does our button bear the prescribed label or an equivalent one?"
+            },
+            "fuehrt_unmittelbar_zu_bestaetigungsseite": {
+              "de": "Führt der Button ohne Zwischenschritte zur Bestätigungsseite?",
+              "en": "Does the button lead to the confirmation page without detours?"
+            },
+            "bestaetigungsseite_aufforderung_angaben": {
+              "de": "Enthält die Seite die geforderten Eingabefelder?",
+              "en": "Does the page contain the required input fields?"
+            },
+            "bestaetigungsschaltflaeche_beschriftet": {
+              "de": "Ist unser Bestätigungsbutton vorschriftsgemäß beschriftet?",
+              "en": "Is our confirm button labelled as prescribed?"
+            },
+            "schaltflaechen_staendig_leicht_zugaenglich": {
+              "de": "Sind Button und Seite jederzeit leicht auffindbar?",
+              "en": "Are button and page easy to find at all times?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "webseite_dauerschuldverhaeltnis_entgeltlich": {
+              "de": "Konnte ich über die Webseite einen kostenpflichtigen Dauervertrag schließen?",
+              "en": "Could I conclude a paid continuing contract via the website?"
+            },
+            "strengere_form_ausschliesslich": {
+              "de": "Genügt für meine Kündigung die Textform?",
+              "en": "Is text form sufficient for my termination?"
+            },
+            "finanzdienstleistungen": {
+              "de": "Geht es nicht um eine Finanzdienstleistung?",
+              "en": "Is it not about a financial service?"
+            },
+            "kuendigungsschaltflaeche_beschriftet": {
+              "de": "War der Kündigungsbutton falsch oder missverständlich beschriftet?",
+              "en": "Was the termination button labelled wrongly or ambiguously?"
+            },
+            "fuehrt_unmittelbar_zu_bestaetigungsseite": {
+              "de": "Musste ich mich erst durch weitere Seiten klicken?",
+              "en": "Did I first have to click through further pages?"
+            },
+            "bestaetigungsseite_aufforderung_angaben": {
+              "de": "Fehlten auf der Bestätigungsseite Eingabemöglichkeiten für meine Angaben?",
+              "en": "Did the confirmation page lack ways to enter my particulars?"
+            },
+            "bestaetigungsschaltflaeche_beschriftet": {
+              "de": "Fehlte dem Bestätigungsbutton die vorgeschriebene Aufschrift?",
+              "en": "Did the confirm button lack the prescribed label?"
+            },
+            "schaltflaechen_staendig_leicht_zugaenglich": {
+              "de": "War die Kündigungsmöglichkeit versteckt oder zeitweise nicht verfügbar?",
+              "en": "Was the termination option hidden or at times unavailable?"
             }
           }
         }
-      ]
+      ],
+      "defeater_note": "Abs. 1 Satz 2 (Dies gilt nicht ...) als Negation im trigger modelliert; Abs. 6 als Negation der Bereitstellung in holds."
     },
     {
       "norm_id": "s312l",
@@ -892,49 +2515,61 @@
           2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Betreiber ist verpflichtet, den Verbraucher nach Maßgabe des Artikels 246d EGBGB zu informieren.",
+        "consequence_en": "The operator must inform the consumer in accordance with Article 246d EGBGB."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "online_marktplatz_dienst",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Dienst ermöglicht Verbrauchern per Software Fernabsatzverträge mit anderen Unternehmern oder Verbrauchern",
+          "label_en": "Service lets consumers conclude distance contracts with others via software",
+          "xml_anchor": "Dienst, der es Verbrauchern ermöglicht, durch die Verwendung von Software, die vom Unternehmer oder im Namen des Unternehmers betrieben wird, einschließlich einer Webseite, eines Teils einer Webseite oder einer Anwendung, Fernabsatzverträge mit anderen Unternehmern oder Verbrauchern abzuschließen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unternehmer_stellt_marktplatz_fuer_verbraucher_bereit",
+          "kind": "BOOL",
+          "label_de": "Unternehmer stellt Online-Marktplatz für Verbraucher zur Verfügung",
+          "label_en": "Trader provides the online marketplace for consumers",
+          "xml_anchor": "Unternehmer, der einen Online-Marktplatz für Verbraucher zur Verfügung stellt",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "online_marktplatz_dienst"
       },
       "holds": {
-        "all": [
-          {
-            "var": "todo_trigger"
-          }
-        ]
+        "var": "unternehmer_stellt_marktplatz_fuer_verbraucher_bereit"
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "betreiber",
+          "role_de": "Betreiber des Online-Marktplatzes",
+          "role_en": "Marketplace operator",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "online_marktplatz_dienst": {
+              "de": "Ist unser Angebot kein Dienst zum Abschluss von Fernabsatzverträgen?",
+              "en": "Is our offering not a service for concluding distance contracts?"
+            },
+            "unternehmer_stellt_marktplatz_fuer_verbraucher_bereit": {
+              "de": "Stellen nicht wir, sondern ein Dritter den Marktplatz bereit?",
+              "en": "Is the marketplace provided not by us but by a third party?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "online_marktplatz_dienst": {
+              "de": "Konnte ich über die Plattform Verträge mit Dritten abschließen?",
+              "en": "Could I conclude contracts with third parties via the platform?"
+            },
+            "unternehmer_stellt_marktplatz_fuer_verbraucher_bereit": {
+              "de": "Wird die Plattform für Verbraucher von einem Unternehmer bereitgestellt?",
+              "en": "Is the platform provided for consumers by a trader?"
             }
           }
         }
@@ -948,54 +2583,97 @@
       "byte_start": 385248,
       "byte_end": 385734,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "consequence_only",
+            "note": "Abs. 2 ist eine eigenständige Beweislastregel für Informationspflichten, nicht Teil des Abweichungsverbots."
+          }
+        ],
+        "consequence_de": "Von den Vorschriften des Untertitels darf nicht zum Nachteil des Verbrauchers oder Kunden abgewichen werden; sie gelten auch bei Umgehung.",
+        "consequence_en": "The provisions of the subtitle may not be departed from to the detriment of the consumer or customer; they also apply where circumvented."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "abweichung_zum_nachteil",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Abweichung vom Untertitel zum Nachteil des Verbrauchers oder Kunden",
+          "label_en": "Departure from the subtitle to the detriment of consumer or customer",
+          "xml_anchor": "nicht zum Nachteil des Verbrauchers oder Kunden abgewichen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umgehung_durch_gestaltung",
+          "kind": "BOOL",
+          "label_de": "Vorschriften werden durch anderweitige Gestaltungen umgangen",
+          "label_en": "Provisions are circumvented by other arrangements",
+          "xml_anchor": "wenn sie durch anderweitige Gestaltungen umgangen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anderes_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Gesetz bestimmt etwas anderes",
+          "label_en": "The law provides otherwise",
+          "xml_anchor": "soweit nichts anderes bestimmt ist",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
-      },
-      "holds": {
-        "all": [
+        "any": [
           {
-            "var": "todo_trigger"
+            "var": "abweichung_zum_nachteil"
+          },
+          {
+            "var": "umgehung_durch_gestaltung"
           }
         ]
       },
+      "holds": {
+        "not": {
+          "var": "anderes_bestimmt"
+        }
+      },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer",
+          "role_en": "Trader",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "abweichung_zum_nachteil": {
+              "de": "Bleibt die Vereinbarung für den Verbraucher ohne Nachteil?",
+              "en": "Does the agreement leave the consumer without disadvantage?"
+            },
+            "umgehung_durch_gestaltung": {
+              "de": "Ist unsere Gestaltung ein eigenständiges Modell ohne Umgehungszweck?",
+              "en": "Is our arrangement an independent model without circumvention purpose?"
+            },
+            "anderes_bestimmt": {
+              "de": "Lässt eine Vorschrift hier ausdrücklich Abweichungen zu?",
+              "en": "Does a provision expressly permit departures here?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher",
+          "role_en": "Consumer",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "abweichung_zum_nachteil": {
+              "de": "Stellt mich die Abrede schlechter als das Gesetz?",
+              "en": "Does the arrangement leave me worse off than the statute?"
+            },
+            "umgehung_durch_gestaltung": {
+              "de": "Dient die Konstruktion dazu, die Schutzvorschriften zu umgehen?",
+              "en": "Does the construction serve to evade the protective provisions?"
+            },
+            "anderes_bestimmt": {
+              "de": "Fehlt eine gesetzliche Zulassung der Abweichung?",
+              "en": "Is a statutory permission of the departure absent?"
             }
           }
         }
@@ -1009,59 +2687,143 @@
       "byte_start": 386417,
       "byte_end": 387366,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          3
+          2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "consequence_only",
+            "note": "Sekundärbehelf Rücktritt/Kündigung, wenn Anpassung unmöglich oder unzumutbar"
+          }
+        ],
+        "consequence_de": "Anpassung des Vertrags kann verlangt werden, soweit das Festhalten am unveränderten Vertrag unzumutbar ist; ersatzweise Rücktritt bzw. Kündigung (Abs. 3).",
+        "consequence_en": "Adaptation of the contract may be demanded to the extent that holding the party to the unchanged contract is unreasonable; failing that, withdrawal or termination (para. 3)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "basis_circumstances",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Umstände sind zur Grundlage des Vertrags geworden",
+          "label_en": "Circumstances have become the basis of the contract",
+          "xml_anchor": "Umstände, die zur Grundlage des Vertrags geworden sind",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "serious_change_after_conclusion",
+          "kind": "BOOL",
+          "label_de": "Umstände haben sich nach Vertragsschluss schwerwiegend verändert",
+          "label_en": "Circumstances changed seriously after conclusion",
+          "xml_anchor": "nach Vertragsschluss schwerwiegend verändert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "essential_ideas_false",
+          "kind": "BOOL",
+          "label_de": "Wesentliche Vorstellungen der Vertragsgrundlage erweisen sich als falsch",
+          "label_en": "Essential ideas forming the basis prove false",
+          "xml_anchor": "wesentliche Vorstellungen, die zur Grundlage des Vertrags geworden sind, sich als falsch herausstellen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "parties_would_not_have_contracted",
+          "kind": "BOOL",
+          "label_de": "Parteien hätten bei Voraussicht nicht oder anders abgeschlossen",
+          "label_en": "Parties would not have contracted, or differently, had they foreseen it",
+          "xml_anchor": "hätten die Parteien den Vertrag nicht oder mit anderem Inhalt geschlossen, wenn sie diese Veränderung vorausgesehen hätten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "holding_to_contract_unreasonable",
+          "kind": "BOOL",
+          "label_de": "Festhalten am unveränderten Vertrag ist einem Teil nicht zumutbar",
+          "label_en": "Holding a party to the unchanged contract is unreasonable",
+          "xml_anchor": "das Festhalten am unveränderten Vertrag nicht zugemutet werden kann",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "basis_circumstances"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "any": [
+              {
+                "var": "serious_change_after_conclusion"
+              },
+              {
+                "var": "essential_ideas_false"
+              }
+            ]
+          },
+          {
+            "var": "parties_would_not_have_contracted"
+          },
+          {
+            "var": "holding_to_contract_unreasonable"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "benachteiligter_teil",
+          "role_de": "Benachteiligter Vertragsteil",
+          "role_en": "Disadvantaged contracting party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "basis_circumstances": {
+              "de": "Sind die betroffenen Umstände zur gemeinsamen Vertragsgrundlage geworden?",
+              "en": "Did the affected circumstances become part of the shared contractual basis?"
+            },
+            "serious_change_after_conclusion": {
+              "de": "Haben sich die Umstände nach Vertragsschluss gravierend gewandelt?",
+              "en": "Did the circumstances change gravely after conclusion?"
+            },
+            "essential_ideas_false": {
+              "de": "Haben sich wesentliche gemeinsame Vorstellungen als unzutreffend erwiesen?",
+              "en": "Did essential shared ideas turn out to be wrong?"
+            },
+            "parties_would_not_have_contracted": {
+              "de": "Hätten beide bei Kenntnis der Entwicklung anders oder gar nicht abgeschlossen?",
+              "en": "Would both have contracted differently or not at all had they known?"
+            },
+            "holding_to_contract_unreasonable": {
+              "de": "Ist mir das Festhalten am Vertrag unter Abwägung der Risikoverteilung nicht mehr zuzumuten?",
+              "en": "Can I no longer be expected to stay bound, given the risk allocation?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anderer_teil",
+          "role_de": "Anderer Vertragsteil",
+          "role_en": "Other contracting party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "basis_circumstances": {
+              "de": "War die Umstandslage nur Motiv einer Seite und nicht Vertragsgrundlage?",
+              "en": "Was the circumstance merely one side's motive rather than the basis?"
+            },
+            "serious_change_after_conclusion": {
+              "de": "Liegt nur eine hinzunehmende Schwankung innerhalb des Vertragsrisikos vor?",
+              "en": "Is it merely a tolerable fluctuation within the contract risk?"
+            },
+            "essential_ideas_false": {
+              "de": "Beruht die Fehlvorstellung auf einem Risiko, das die Gegenseite trägt?",
+              "en": "Does the misconception stem from a risk borne by the counterparty?"
+            },
+            "parties_would_not_have_contracted": {
+              "de": "Hätten die Parteien den Vertrag trotz Voraussicht unverändert geschlossen?",
+              "en": "Would the parties have concluded the contract unchanged despite foresight?"
+            },
+            "holding_to_contract_unreasonable": {
+              "de": "Bleibt das Festhalten am Vertrag trotz der Änderung zumutbar?",
+              "en": "Does holding to the contract remain reasonable despite the change?"
             }
           }
         }
-      ]
+      ],
+      "soweit_verified": true
     },
     {
       "norm_id": "s314",
@@ -1071,56 +2833,198 @@
       "byte_start": 387755,
       "byte_end": 389045,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
-          3,
-          4
+          3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 4,
+            "reason": "consequence_only",
+            "note": "Schadensersatzberechtigung bleibt von der Kündigung unberührt"
+          }
+        ],
+        "consequence_de": "Jeder Vertragsteil kann das Dauerschuldverhältnis ohne Einhaltung einer Kündigungsfrist kündigen; Schadensersatzansprüche bleiben unberührt (Abs. 4).",
+        "consequence_en": "Either party may terminate the continuing obligation without observing a notice period; damages claims remain unaffected (para. 4)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "continuing_obligation",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es liegt ein Dauerschuldverhältnis vor",
+          "label_en": "A continuing obligation exists",
+          "xml_anchor": "Dauerschuldverhältnisse kann jeder Vertragsteil",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "important_reason",
+          "kind": "BOOL",
+          "label_de": "Fortsetzung bis zur Beendigung ist dem Kündigenden unzumutbar (wichtiger Grund)",
+          "label_en": "Continuation until the end is unreasonable for the terminating party (important reason)",
+          "xml_anchor": "Fortsetzung des Vertragsverhältnisses bis zur vereinbarten Beendigung oder bis zum Ablauf einer Kündigungsfrist nicht zugemutet werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "reason_is_breach_of_duty",
+          "kind": "BOOL",
+          "label_de": "Der Kündigungsgrund liegt in einer Vertragspflichtverletzung",
+          "label_en": "The ground lies in breach of a contractual duty",
+          "xml_anchor": "Verletzung einer Pflicht aus dem Vertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "remedy_period_expired_unsuccessfully",
+          "kind": "BOOL",
+          "label_de": "Eine Abhilfefrist ist erfolglos abgelaufen",
+          "label_en": "A cure period expired without success",
+          "xml_anchor": "nach erfolglosem Ablauf einer zur Abhilfe bestimmten Frist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "warning_unsuccessful",
+          "kind": "BOOL",
+          "label_de": "Eine Abmahnung blieb erfolglos",
+          "label_en": "A warning notice remained unsuccessful",
+          "xml_anchor": "nach erfolgloser Abmahnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dispensable_per_323",
+          "kind": "BOOL",
+          "label_de": "Frist bzw. Abmahnung entbehrlich nach § 323 Abs. 2 Nr. 1 und 2",
+          "label_en": "Period or warning dispensable per § 323(2) nos. 1 and 2",
+          "xml_anchor": "Für die Entbehrlichkeit der Bestimmung einer Frist zur Abhilfe und für die Entbehrlichkeit einer Abmahnung findet § 323 Absatz 2 Nummer 1 und 2 entsprechende Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "special_circumstances_justify_immediate",
+          "kind": "BOOL",
+          "label_de": "Besondere Umstände rechtfertigen die sofortige Kündigung",
+          "label_en": "Special circumstances justify immediate termination",
+          "xml_anchor": "wenn besondere Umstände vorliegen, die unter Abwägung der beiderseitigen Interessen die sofortige Kündigung rechtfertigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "notice_within_reasonable_time",
+          "kind": "BOOL",
+          "label_de": "Kündigung innerhalb angemessener Frist nach Kenntnis vom Grund",
+          "label_en": "Termination within a reasonable time after learning of the reason",
+          "xml_anchor": "nur innerhalb einer angemessenen Frist kündigen, nachdem er vom Kündigungsgrund Kenntnis erlangt hat",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "continuing_obligation"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "important_reason"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "reason_is_breach_of_duty"
+                }
+              },
+              {
+                "var": "remedy_period_expired_unsuccessfully"
+              },
+              {
+                "var": "warning_unsuccessful"
+              },
+              {
+                "var": "dispensable_per_323"
+              },
+              {
+                "var": "special_circumstances_justify_immediate"
+              }
+            ]
+          },
+          {
+            "var": "notice_within_reasonable_time"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "kuendigender",
+          "role_de": "Kündigender Vertragsteil",
+          "role_en": "Terminating party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "continuing_obligation": {
+              "de": "Handelt es sich um ein auf Dauer angelegtes Schuldverhältnis?",
+              "en": "Is this an obligation designed to run continuously?"
+            },
+            "important_reason": {
+              "de": "Ist mir die Fortsetzung bis zum regulären Ende nach Interessenabwägung nicht mehr zuzumuten?",
+              "en": "After balancing interests, can I no longer be expected to continue until the regular end?"
+            },
+            "reason_is_breach_of_duty": {
+              "de": "Beruht mein Kündigungsgrund auf einer Pflichtverletzung der Gegenseite?",
+              "en": "Is my reason based on a breach of duty by the other side?"
+            },
+            "remedy_period_expired_unsuccessfully": {
+              "de": "Habe ich eine Abhilfefrist gesetzt, die fruchtlos verstrichen ist?",
+              "en": "Did I set a cure period that lapsed without result?"
+            },
+            "warning_unsuccessful": {
+              "de": "Habe ich abgemahnt, ohne dass sich das Verhalten geändert hat?",
+              "en": "Did I issue a warning without any change in conduct?"
+            },
+            "dispensable_per_323": {
+              "de": "Greift ein Entbehrlichkeitsgrund wie ernsthafte Erfüllungsverweigerung?",
+              "en": "Does a dispensing ground such as serious refusal to perform apply?"
+            },
+            "special_circumstances_justify_immediate": {
+              "de": "Rechtfertigen besondere Umstände die sofortige Beendigung?",
+              "en": "Do special circumstances justify immediate ending?"
+            },
+            "notice_within_reasonable_time": {
+              "de": "Habe ich zeitnah nach Kenntnis vom Grund gekündigt?",
+              "en": "Did I terminate promptly after learning of the reason?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "gekuendigter",
+          "role_de": "Gekündigter Vertragsteil",
+          "role_en": "Terminated party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "continuing_obligation": {
+              "de": "Ist es nur ein einmaliger Leistungsaustausch ohne fortlaufende Pflichten?",
+              "en": "Is it merely a one-off exchange without ongoing duties?"
+            },
+            "important_reason": {
+              "de": "Ist die Fortsetzung bis zum Vertragsende für den Kündigenden weiterhin tragbar?",
+              "en": "Does continuation until the contract end remain tolerable for the terminating party?"
+            },
+            "reason_is_breach_of_duty": {
+              "de": "Fehlt es an einer Vertragsverletzung, sodass keine Abhilfefrist nötig wäre?",
+              "en": "Is there no breach, so that no cure period would be needed?"
+            },
+            "remedy_period_expired_unsuccessfully": {
+              "de": "Wurde mir keine oder keine hinreichende Gelegenheit zur Abhilfe gegeben?",
+              "en": "Was I given no or insufficient opportunity to cure?"
+            },
+            "warning_unsuccessful": {
+              "de": "Fehlt eine vorherige Abmahnung oder hat sie Wirkung gezeigt?",
+              "en": "Is a prior warning missing or did it take effect?"
+            },
+            "dispensable_per_323": {
+              "de": "Liegt keiner der Fälle vor, in denen Frist oder Abmahnung entfallen?",
+              "en": "Is none of the cases present in which a period or warning falls away?"
+            },
+            "special_circumstances_justify_immediate": {
+              "de": "Fehlen Umstände, die ein sofortiges Vorgehen rechtfertigen würden?",
+              "en": "Are there no circumstances that would justify immediate action?"
+            },
+            "notice_within_reasonable_time": {
+              "de": "Hat der Kündigende nach Kenntnis zu lange zugewartet?",
+              "en": "Did the terminating party wait too long after learning of the reason?"
             }
           }
         }
@@ -1140,49 +3044,109 @@
           2,
           3
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Bestimmung ist für den anderen Teil verbindlich; andernfalls (unbillig oder verzögert) wird die Bestimmung durch Urteil getroffen.",
+        "consequence_en": "The determination binds the other party; otherwise (inequitable or delayed) it is made by judgment."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "performance_determined_by_party",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Die Leistung soll durch einen Vertragschließenden bestimmt werden",
+          "label_en": "The performance is to be determined by one contracting party",
+          "xml_anchor": "Soll die Leistung durch einen der Vertragschließenden bestimmt werden",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "equitable_discretion_standard",
+          "kind": "BOOL",
+          "label_de": "Bestimmung ist im Zweifel nach billigem Ermessen zu treffen",
+          "label_en": "Determination is, in case of doubt, to be made at equitable discretion",
+          "xml_anchor": "im Zweifel anzunehmen, dass die Bestimmung nach billigem Ermessen zu treffen ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "declared_to_other_party",
+          "kind": "BOOL",
+          "label_de": "Bestimmung erfolgte durch Erklärung gegenüber dem anderen Teil",
+          "label_en": "Determination made by declaration to the other party",
+          "xml_anchor": "Die Bestimmung erfolgt durch Erklärung gegenüber dem anderen Teil",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "determination_equitable",
+          "kind": "BOOL",
+          "label_de": "Die getroffene Bestimmung entspricht der Billigkeit",
+          "label_en": "The determination accords with equity",
+          "xml_anchor": "der Billigkeit entspricht",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "performance_determined_by_party"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "declared_to_other_party"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "equitable_discretion_standard"
+                }
+              },
+              {
+                "var": "determination_equitable"
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "bestimmender",
+          "role_de": "Bestimmungsberechtigter Vertragsteil",
+          "role_en": "Determining contracting party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "performance_determined_by_party": {
+              "de": "Ist mir die Bestimmung der Leistung vertraglich überlassen?",
+              "en": "Has the contract left the determination of performance to me?"
+            },
+            "equitable_discretion_standard": {
+              "de": "Steht mir die Bestimmung frei, ohne Billigkeitsbindung?",
+              "en": "Is the determination free of any equity constraint for me?"
+            },
+            "declared_to_other_party": {
+              "de": "Habe ich meine Bestimmung dem Vertragspartner erklärt?",
+              "en": "Did I declare my determination to the counterparty?"
+            },
+            "determination_equitable": {
+              "de": "Wahrt meine Bestimmung die Interessen beider Seiten angemessen?",
+              "en": "Does my determination fairly respect both sides' interests?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anderer_teil",
+          "role_de": "Anderer Vertragsteil",
+          "role_en": "Other contracting party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "performance_determined_by_party": {
+              "de": "Wurde die Bestimmung gar nicht der Gegenseite überlassen?",
+              "en": "Was the determination not left to the counterparty at all?"
+            },
+            "equitable_discretion_standard": {
+              "de": "Ist die Bestimmung im Zweifel an billiges Ermessen gebunden?",
+              "en": "Is the determination, in doubt, bound to equitable discretion?"
+            },
+            "declared_to_other_party": {
+              "de": "Ist mir keine Erklärung der Bestimmung zugegangen?",
+              "en": "Did no declaration of the determination reach me?"
+            },
+            "determination_equitable": {
+              "de": "Weicht die Bestimmung spürbar von dem ab, was billig wäre?",
+              "en": "Does the determination deviate noticeably from what would be equitable?"
             }
           }
         }
@@ -1198,49 +3162,103 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Bestimmung des Umfangs der Gegenleistung steht im Zweifel demjenigen Teil zu, der die Gegenleistung zu fordern hat.",
+        "consequence_en": "In case of doubt, the right to determine the extent of the consideration belongs to the party entitled to demand it."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "consideration_promised_for_performance",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Für eine Leistung wurde eine Gegenleistung versprochen",
+          "label_en": "A consideration was promised for a performance",
+          "xml_anchor": "für eine Leistung versprochenen Gegenleistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "extent_not_determined",
+          "kind": "BOOL",
+          "label_de": "Der Umfang der Gegenleistung ist nicht bestimmt",
+          "label_en": "The extent of the consideration is not determined",
+          "xml_anchor": "Ist der Umfang der für eine Leistung versprochenen Gegenleistung nicht bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "no_contrary_doubt_resolution",
+          "kind": "BOOL",
+          "label_de": "Es besteht Zweifel, nicht aber eine abweichende Regelung der Bestimmungsbefugnis",
+          "label_en": "There is doubt, but no differing arrangement on who determines",
+          "xml_anchor": "im Zweifel",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "party_entitled_to_demand",
+          "kind": "BOOL",
+          "label_de": "Die Partei ist diejenige, die die Gegenleistung zu fordern hat",
+          "label_en": "The party is the one entitled to demand the consideration",
+          "xml_anchor": "welcher die Gegenleistung zu fordern hat",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "consideration_promised_for_performance"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "extent_not_determined"
+          },
+          {
+            "var": "no_contrary_doubt_resolution"
+          },
+          {
+            "var": "party_entitled_to_demand"
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "forderungsberechtigter",
+          "role_de": "Zur Gegenleistung Berechtigter",
+          "role_en": "Party entitled to the consideration",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "consideration_promised_for_performance": {
+              "de": "Wurde mir für meine Leistung eine Gegenleistung zugesagt?",
+              "en": "Was a consideration promised to me for my performance?"
+            },
+            "extent_not_determined": {
+              "de": "Blieb die Höhe oder Menge der Gegenleistung offen?",
+              "en": "Did the amount or quantity of the consideration remain open?"
+            },
+            "no_contrary_doubt_resolution": {
+              "de": "Besteht im Zweifel keine andere Abrede über die Bestimmungsbefugnis?",
+              "en": "In case of doubt, is there no other agreement on determination power?"
+            },
+            "party_entitled_to_demand": {
+              "de": "Bin ich derjenige, der die Gegenleistung fordern darf?",
+              "en": "Am I the one who may demand the consideration?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "leistungsverpflichteter",
+          "role_de": "Zur Gegenleistung Verpflichteter",
+          "role_en": "Party owing the consideration",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "consideration_promised_for_performance": {
+              "de": "Fehlt es an einem Austausch von Leistung und Gegenleistung?",
+              "en": "Is there no exchange of performance and counter-performance?"
+            },
+            "extent_not_determined": {
+              "de": "War der Umfang bereits durch Vertrag oder Umstände festgelegt?",
+              "en": "Was the extent already fixed by contract or circumstances?"
+            },
+            "no_contrary_doubt_resolution": {
+              "de": "Wurde vereinbart, dass jemand anderes den Umfang festlegt?",
+              "en": "Was it agreed that someone else fixes the extent?"
+            },
+            "party_entitled_to_demand": {
+              "de": "Bin ich selbst der Schuldner und nicht der Forderungsberechtigte?",
+              "en": "Am I the debtor rather than the party entitled to demand?"
             }
           }
         }
@@ -1259,49 +3277,170 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Bestimmung durch den Dritten ist im Zweifel nach billigem Ermessen zu treffen; bei mehreren Dritten ist Übereinstimmung aller nötig, bei verschiedenen Summen gilt die Durchschnittssumme.",
+        "consequence_en": "In case of doubt the third party determines at equitable discretion; several third parties must agree unanimously, and for differing sums the average applies."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "determination_left_to_third",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Die Bestimmung der Leistung ist einem Dritten überlassen",
+          "label_en": "Determination of performance is left to a third party",
+          "xml_anchor": "Ist die Bestimmung der Leistung einem Dritten überlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "no_contrary_agreement_in_doubt",
+          "kind": "BOOL",
+          "label_de": "Es besteht Zweifel ohne abweichende Abrede",
+          "label_en": "There is doubt without a deviating agreement",
+          "xml_anchor": "im Zweifel anzunehmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "third_determines_equitably",
+          "kind": "BOOL",
+          "label_de": "Der Dritte bestimmt nach billigem Ermessen",
+          "label_en": "The third party determines at equitable discretion",
+          "xml_anchor": "nach billigem Ermessen zu treffen ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "several_third_parties",
+          "kind": "BOOL",
+          "label_de": "Die Bestimmung soll durch mehrere Dritte erfolgen",
+          "label_en": "The determination is to be made by several third parties",
+          "xml_anchor": "Soll die Bestimmung durch mehrere Dritte erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "all_third_parties_agree",
+          "kind": "BOOL",
+          "label_de": "Alle Dritten stimmen überein",
+          "label_en": "All third parties agree",
+          "xml_anchor": "Übereinstimmung aller erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sum_to_be_determined",
+          "kind": "BOOL",
+          "label_de": "Es soll eine Summe bestimmt werden",
+          "label_en": "A sum is to be determined",
+          "xml_anchor": "soll eine Summe bestimmt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "different_sums_determined",
+          "kind": "BOOL",
+          "label_de": "Es werden verschiedene Summen bestimmt",
+          "label_en": "Different sums are determined",
+          "xml_anchor": "wenn verschiedene Summen bestimmt werden",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "determination_left_to_third"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "no_contrary_agreement_in_doubt"
+          },
+          {
+            "var": "third_determines_equitably"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "several_third_parties"
+                }
+              },
+              {
+                "var": "all_third_parties_agree"
+              },
+              {
+                "all": [
+                  {
+                    "var": "sum_to_be_determined"
+                  },
+                  {
+                    "var": "different_sums_determined"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "vertragsparteien",
+          "role_de": "Vertragschließende (Auslegungsregel anrufend)",
+          "role_en": "Contracting parties invoking the default rule",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "determination_left_to_third": {
+              "de": "Haben wir die Bestimmung der Leistung einem Dritten übertragen?",
+              "en": "Did we hand the determination of performance to a third party?"
+            },
+            "no_contrary_agreement_in_doubt": {
+              "de": "Ist unsere Abrede unklar und nicht abweichend geregelt?",
+              "en": "Is our arrangement unclear and not otherwise regulated?"
+            },
+            "third_determines_equitably": {
+              "de": "Ist der Dritte an billiges Ermessen gebunden?",
+              "en": "Is the third party bound to equitable discretion?"
+            },
+            "several_third_parties": {
+              "de": "Sind mehrere Personen mit der Bestimmung betraut?",
+              "en": "Are several persons entrusted with the determination?"
+            },
+            "all_third_parties_agree": {
+              "de": "Haben alle Bestimmenden dasselbe Ergebnis festgelegt?",
+              "en": "Have all determiners fixed the same result?"
+            },
+            "sum_to_be_determined": {
+              "de": "Geht es um die Festlegung eines Geldbetrags?",
+              "en": "Is the matter fixing a sum of money?"
+            },
+            "different_sums_determined": {
+              "de": "Haben die Dritten unterschiedliche Beträge genannt?",
+              "en": "Did the third parties name different amounts?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "dritter_bestimmer",
+          "role_de": "Bestimmender Dritter / Gegenposition",
+          "role_en": "Determining third party / opposing view",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "determination_left_to_third": {
+              "de": "Wurde mir die Bestimmung gar nicht überlassen?",
+              "en": "Was the determination not left to me at all?"
+            },
+            "no_contrary_agreement_in_doubt": {
+              "de": "Besteht eine ausdrückliche Abrede über meinen Maßstab?",
+              "en": "Is there an express agreement on my standard?"
+            },
+            "third_determines_equitably": {
+              "de": "Durfte ich nach freiem Belieben entscheiden?",
+              "en": "Was I allowed to decide at free will?"
+            },
+            "several_third_parties": {
+              "de": "Bin ich allein zur Bestimmung berufen?",
+              "en": "Am I alone appointed to determine?"
+            },
+            "all_third_parties_agree": {
+              "de": "Fehlt die einhellige Entscheidung aller Bestimmenden?",
+              "en": "Is the unanimous decision of all determiners missing?"
+            },
+            "sum_to_be_determined": {
+              "de": "Betrifft die Bestimmung etwas anderes als eine Summe?",
+              "en": "Does the determination concern something other than a sum?"
+            },
+            "different_sums_determined": {
+              "de": "Liegt nur ein einziger Betrag vor, kein Durchschnitt?",
+              "en": "Is there only a single amount, so no average?"
             }
           }
         }
@@ -1320,49 +3459,150 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Die Anfechtung der Bestimmung des Dritten durch einen Vertragschließenden gegenüber dem anderen Teil ist wirksam möglich; nach 30 Jahren ist sie ausgeschlossen.",
+        "consequence_en": "A contracting party may avoid the third party's determination by declaration to the other party; it is excluded after 30 years."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "determination_declared_by_third",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Die Bestimmung des Dritten erfolgte durch Erklärung gegenüber einem Vertragschließenden",
+          "label_en": "The third party's determination was declared to a contracting party",
+          "xml_anchor": "erfolgt durch Erklärung gegenüber einem der Vertragschließenden",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "avoider_is_contracting_party",
+          "kind": "BOOL",
+          "label_de": "Anfechtender ist ein Vertragschließender",
+          "label_en": "The avoider is a contracting party",
+          "xml_anchor": "steht nur den Vertragschließenden zu",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ground_error_threat_or_deceit",
+          "kind": "BOOL",
+          "label_de": "Anfechtungsgrund: Irrtum, Drohung oder arglistige Täuschung",
+          "label_en": "Ground for avoidance: error, duress or fraudulent deceit",
+          "xml_anchor": "wegen Irrtums, Drohung oder arglistiger Täuschung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "declared_against_other_party",
+          "kind": "BOOL",
+          "label_de": "Anfechtung gegenüber dem anderen Teil erklärt",
+          "label_en": "Avoidance declared against the other party",
+          "xml_anchor": "Anfechtungsgegner ist der andere Teil",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "avoidance_without_undue_delay",
+          "kind": "BOOL",
+          "label_de": "Anfechtung unverzüglich nach Kenntnis vom Grund",
+          "label_en": "Avoidance without undue delay after learning the ground",
+          "xml_anchor": "Die Anfechtung muss unverzüglich erfolgen, nachdem der Anfechtungsberechtigte von dem Anfechtungsgrund Kenntnis erlangt hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "years_since_determination",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Treffen der Bestimmung",
+          "label_en": "Years since the determination was made",
+          "xml_anchor": "30 Jahre verstrichen sind, nachdem die Bestimmung getroffen worden ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "determination_declared_by_third"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "avoider_is_contracting_party"
+          },
+          {
+            "var": "ground_error_threat_or_deceit"
+          },
+          {
+            "var": "declared_against_other_party"
+          },
+          {
+            "var": "avoidance_without_undue_delay"
+          },
+          {
+            "lt": [
+              {
+                "var": "years_since_determination"
+              },
+              {
+                "int": 30
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "anfechtender",
+          "role_de": "Anfechtender Vertragschließender",
+          "role_en": "Avoiding contracting party",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "determination_declared_by_third": {
+              "de": "Wurde die Bestimmung des Dritten mir oder der Gegenseite erklärt?",
+              "en": "Was the third party's determination declared to me or the other side?"
+            },
+            "avoider_is_contracting_party": {
+              "de": "Bin ich selbst Vertragspartei und damit anfechtungsberechtigt?",
+              "en": "Am I a contracting party myself and thus entitled to avoid?"
+            },
+            "ground_error_threat_or_deceit": {
+              "de": "Beruhte die Bestimmung auf Irrtum, Drohung oder Täuschung?",
+              "en": "Was the determination based on error, duress or deceit?"
+            },
+            "declared_against_other_party": {
+              "de": "Richtet sich meine Anfechtung an den Vertragspartner?",
+              "en": "Is my avoidance addressed to the contract partner?"
+            },
+            "avoidance_without_undue_delay": {
+              "de": "Habe ich ohne schuldhaftes Zögern nach Kenntnis angefochten?",
+              "en": "Did I avoid without culpable hesitation after learning of the ground?"
+            },
+            "years_since_determination": {
+              "de": "Wie viele Jahre liegen seit der Bestimmung zurück?",
+              "en": "How many years have passed since the determination?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anfechtungsgegner",
+          "role_de": "Anfechtungsgegner (anderer Teil)",
+          "role_en": "Opposing party to avoidance",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "determination_declared_by_third": {
+              "de": "Ist keine wirksame Bestimmungserklärung des Dritten ergangen?",
+              "en": "Has no effective determination declaration by the third party been made?"
+            },
+            "avoider_is_contracting_party": {
+              "de": "Ficht ein Außenstehender statt einer Vertragspartei an?",
+              "en": "Is an outsider rather than a contracting party avoiding?"
+            },
+            "ground_error_threat_or_deceit": {
+              "de": "Fehlt ein anerkannter Anfechtungsgrund?",
+              "en": "Is a recognised ground for avoidance missing?"
+            },
+            "declared_against_other_party": {
+              "de": "Wurde die Anfechtung an die falsche Stelle gerichtet?",
+              "en": "Was the avoidance addressed to the wrong recipient?"
+            },
+            "avoidance_without_undue_delay": {
+              "de": "Wurde nach Kenntnis zu lange gewartet?",
+              "en": "Was there too much waiting after knowledge?"
+            },
+            "years_since_determination": {
+              "de": "Ist die Dreißigjahresgrenze seit der Bestimmung erreicht?",
+              "en": "Has the thirty-year limit since the determination been reached?"
             }
           }
         }
@@ -1381,49 +3621,111 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Ist die Bestimmung offenbar unbillig oder trifft der Dritte sie nicht, erfolgt sie durch Urteil (Abs. 1); bei freiem Belieben ist der Vertrag dann unwirksam (Abs. 2).",
+        "consequence_en": "If the determination is manifestly inequitable or not made, it is made by judgment (para. 1); under free discretion the contract is then ineffective (para. 2)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "third_to_determine_performance",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Ein Dritter soll die Leistung bestimmen",
+          "label_en": "A third party is to determine the performance",
+          "xml_anchor": "Soll der Dritte die Leistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "free_discretion_standard",
+          "kind": "BOOL",
+          "label_de": "Der Dritte bestimmt nach freiem Belieben",
+          "label_en": "The third party determines at free discretion",
+          "xml_anchor": "nach freiem Belieben treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "manifestly_inequitable",
+          "kind": "BOOL",
+          "label_de": "Die getroffene Bestimmung ist offenbar unbillig",
+          "label_en": "The determination is manifestly inequitable",
+          "xml_anchor": "wenn sie offenbar unbillig ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "third_does_not_determine",
+          "kind": "BOOL",
+          "label_de": "Der Dritte kann oder will nicht bestimmen oder verzögert",
+          "label_en": "The third party cannot or will not determine, or delays",
+          "xml_anchor": "wenn der Dritte die Bestimmung nicht treffen kann oder will oder wenn er sie verzögert",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "third_to_determine_performance"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "not": {
+              "var": "third_does_not_determine"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "free_discretion_standard"
+              },
+              {
+                "not": {
+                  "var": "manifestly_inequitable"
+                }
+              }
+            ]
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "vertragschliessende",
+          "role_de": "Vertragschließende",
+          "role_en": "Contracting parties",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "third_to_determine_performance": {
+              "de": "Haben wir die Leistungsbestimmung einem Dritten anvertraut?",
+              "en": "Did we entrust the determination of performance to a third party?"
+            },
+            "free_discretion_standard": {
+              "de": "Sollte der Dritte völlig frei entscheiden dürfen?",
+              "en": "Was the third party meant to decide entirely freely?"
+            },
+            "manifestly_inequitable": {
+              "de": "Liegt die Bestimmung offensichtlich neben dem Angemessenen?",
+              "en": "Is the determination obviously beyond what is reasonable?"
+            },
+            "third_does_not_determine": {
+              "de": "Hat der Dritte keine Bestimmung getroffen oder sie verschleppt?",
+              "en": "Has the third party made no determination or dragged it out?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "bestimmung_verteidiger",
+          "role_de": "Verteidiger der Bestimmung",
+          "role_en": "Defender of the determination",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "third_to_determine_performance": {
+              "de": "Ist die Bestimmung dem Dritten nicht überlassen worden?",
+              "en": "Was the determination not left to the third party?"
+            },
+            "free_discretion_standard": {
+              "de": "War der Dritte an billiges Ermessen gebunden?",
+              "en": "Was the third party bound to equitable discretion?"
+            },
+            "manifestly_inequitable": {
+              "de": "Ist die Bestimmung noch im Rahmen des Vertretbaren?",
+              "en": "Is the determination still within the defensible range?"
+            },
+            "third_does_not_determine": {
+              "de": "Hat der Dritte die Bestimmung rechtzeitig getroffen?",
+              "en": "Did the third party make the determination in time?"
             }
           }
         }
@@ -1442,49 +3744,132 @@
           1,
           2
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "consequence_de": "Der Verpflichtete kann seine Leistung bis zur Bewirkung der Gegenleistung verweigern (bei mehreren Empfängern den gebührenden Teil bis zur ganzen Gegenleistung); § 273 Abs. 3 findet keine Anwendung.",
+        "consequence_en": "The obligor may refuse his performance until the counter-performance is rendered (per recipient until the whole counter-performance); § 273(3) does not apply."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "reciprocal_contract",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Verpflichtung aus einem gegenseitigen Vertrag",
+          "label_en": "Obligation under a reciprocal contract",
+          "xml_anchor": "aus einem gegenseitigen Vertrag verpflichtet ist",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "counter_performance_rendered",
+          "kind": "BOOL",
+          "label_de": "Die Gegenleistung ist bewirkt",
+          "label_en": "The counter-performance has been rendered",
+          "xml_anchor": "bis zur Bewirkung der Gegenleistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "obliged_to_perform_first",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete ist zur Vorleistung verpflichtet",
+          "label_en": "The obligor must perform first",
+          "xml_anchor": "es sei denn, dass er vorzuleisten verpflichtet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "partial_performance_made",
+          "kind": "BOOL",
+          "label_de": "Von der einen Seite wurde teilweise geleistet",
+          "label_en": "One side has partly performed",
+          "xml_anchor": "Ist von der einen Seite teilweise geleistet worden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "refusal_against_good_faith",
+          "kind": "BOOL",
+          "label_de": "Verweigerung verstieße nach den Umständen gegen Treu und Glauben",
+          "label_en": "Refusal would, given the circumstances, violate good faith",
+          "xml_anchor": "gegen Treu und Glauben verstoßen würde",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "reciprocal_contract"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "not": {
+              "var": "counter_performance_rendered"
+            }
+          },
+          {
+            "not": {
+              "var": "obliged_to_perform_first"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "partial_performance_made"
+                },
+                {
+                  "var": "refusal_against_good_faith"
+                }
+              ]
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "verweigernder",
+          "role_de": "Zur Leistung Verpflichteter (Verweigernder)",
+          "role_en": "Obligor refusing performance",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "reciprocal_contract": {
+              "de": "Beruht meine Pflicht auf einem Austauschvertrag?",
+              "en": "Does my duty arise from an exchange contract?"
+            },
+            "counter_performance_rendered": {
+              "de": "Hat die Gegenseite ihre Leistung noch nicht erbracht?",
+              "en": "Has the other side not yet rendered its performance?"
+            },
+            "obliged_to_perform_first": {
+              "de": "Bin ich nicht zur Vorleistung verpflichtet?",
+              "en": "Am I not bound to perform first?"
+            },
+            "partial_performance_made": {
+              "de": "Wurde nur ein Teil der Gegenleistung bewirkt?",
+              "en": "Was only part of the counter-performance rendered?"
+            },
+            "refusal_against_good_faith": {
+              "de": "Bleibt meine Zurückhaltung trotz der Teilleistung billig?",
+              "en": "Does my withholding stay fair despite the partial performance?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "gegenseite",
+          "role_de": "Gegenseite (Leistungsbegehrender)",
+          "role_en": "Counterparty demanding performance",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "reciprocal_contract": {
+              "de": "Ist die Pflicht unabhängig vom Gegenseitigkeitsverhältnis entstanden?",
+              "en": "Did the duty arise independently of the reciprocal relationship?"
+            },
+            "counter_performance_rendered": {
+              "de": "Habe ich meine Leistung vollständig erbracht?",
+              "en": "Have I rendered my performance in full?"
+            },
+            "obliged_to_perform_first": {
+              "de": "Muss der andere nach der Vertragsabrede zuerst leisten?",
+              "en": "Must the other party perform first under the contract?"
+            },
+            "partial_performance_made": {
+              "de": "Habe ich bereits einen erheblichen Teil geleistet?",
+              "en": "Have I already performed a substantial part?"
+            },
+            "refusal_against_good_faith": {
+              "de": "Wäre die Zurückhaltung wegen des geringen Rückstands überzogen?",
+              "en": "Would withholding be excessive given the small remainder?"
             }
           }
         }
@@ -1498,54 +3883,116 @@
       "byte_start": 394833,
       "byte_end": 395594,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "TODO: Rechtsfolge aus dem Normtext",
-        "consequence_en": "TODO: Statutory consequence"
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "consequence_only",
+            "note": "Folgerecht: Fristsetzung und Rücktritt nach erfolglosem Fristablauf (§ 323 entsprechend)"
+          }
+        ],
+        "consequence_de": "Der Vorleistungspflichtige kann seine Leistung verweigern; das Recht entfällt bei Bewirkung der Gegenleistung oder Sicherheitsleistung; nach erfolglos gesetzter Frist ist Rücktritt möglich (Abs. 2).",
+        "consequence_en": "The party obliged to perform first may refuse performance; the right lapses once the counter-performance is rendered or security given; after an unsuccessful period withdrawal is possible (para. 2)."
       },
       "elements": [
         {
-          "id": "todo_trigger",
+          "id": "reciprocal_contract_exists",
           "kind": "BOOL",
-          "label_de": "TODO",
-          "label_en": "TODO",
-          "xml_anchor": "TODO verbatim substring from xml-slice",
+          "label_de": "Es besteht ein gegenseitiger Vertrag",
+          "label_en": "A reciprocal contract exists",
+          "xml_anchor": "aus einem gegenseitigen Vertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "obliged_to_perform_first",
+          "kind": "BOOL",
+          "label_de": "Die Partei ist zur Vorleistung verpflichtet",
+          "label_en": "The party is obliged to perform first",
+          "xml_anchor": "vorzuleisten verpflichtet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "counter_claim_endangered_after_conclusion",
+          "kind": "BOOL",
+          "label_de": "Nach Vertragsschluss wird erkennbar, dass der Gegenanspruch durch mangelnde Leistungsfähigkeit gefährdet wird",
+          "label_en": "After conclusion it becomes apparent that the counter-claim is endangered by lack of ability to perform",
+          "xml_anchor": "nach Abschluss des Vertrags erkennbar wird, dass sein Anspruch auf die Gegenleistung durch mangelnde Leistungsfähigkeit des anderen Teils gefährdet wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "counter_performed_or_secured",
+          "kind": "BOOL",
+          "label_de": "Gegenleistung bewirkt oder Sicherheit dafür geleistet",
+          "label_en": "Counter-performance rendered or security furnished",
+          "xml_anchor": "wenn die Gegenleistung bewirkt oder Sicherheit für sie geleistet wird",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "todo_trigger"
+        "var": "reciprocal_contract_exists"
       },
       "holds": {
         "all": [
           {
-            "var": "todo_trigger"
+            "var": "obliged_to_perform_first"
+          },
+          {
+            "var": "counter_claim_endangered_after_conclusion"
+          },
+          {
+            "not": {
+              "var": "counter_performed_or_secured"
+            }
           }
         ]
       },
       "seats": [
         {
-          "party_id": "partei_a",
-          "role_de": "Anspruchsteller / Behörde",
-          "role_en": "Claimant / Authority",
+          "party_id": "vorleistungspflichtiger",
+          "role_de": "Vorleistungspflichtiger",
+          "role_en": "Party obliged to perform first",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei A Frage",
-              "en": "TODO party A question"
+            "reciprocal_contract_exists": {
+              "de": "Liegt ein Vertrag mit wechselseitigen Hauptpflichten vor?",
+              "en": "Is there a contract with mutual main obligations?"
+            },
+            "obliged_to_perform_first": {
+              "de": "Muss ich nach dem Vertrag zuerst leisten?",
+              "en": "Must I perform first under the contract?"
+            },
+            "counter_claim_endangered_after_conclusion": {
+              "de": "Zeigt sich erst jetzt, dass der Partner voraussichtlich nicht zahlen kann?",
+              "en": "Does it only now show that the partner probably cannot perform?"
+            },
+            "counter_performed_or_secured": {
+              "de": "Fehlt bisher jede Leistung oder Sicherheit des Partners?",
+              "en": "Is any performance or security from the partner still lacking?"
             }
           }
         },
         {
-          "party_id": "partei_b",
-          "role_de": "Anspruchsgegner / Betroffener",
-          "role_en": "Respondent / Affected party",
+          "party_id": "anderer_teil",
+          "role_de": "Anderer Teil (Gegenleistungsschuldner)",
+          "role_en": "Other party (owing the counter-performance)",
           "questions": {
-            "todo_trigger": {
-              "de": "TODO Partei B Frage",
-              "en": "TODO party B question"
+            "reciprocal_contract_exists": {
+              "de": "Fehlt es an einem Austauschverhältnis?",
+              "en": "Is there no exchange relationship?"
+            },
+            "obliged_to_perform_first": {
+              "de": "Bin ich selbst zuerst leistungspflichtig oder gleichzeitig?",
+              "en": "Am I myself obliged first, or simultaneously?"
+            },
+            "counter_claim_endangered_after_conclusion": {
+              "de": "War meine Leistungsfähigkeit schon bei Vertragsschluss erkennbar so oder ist sie unbedenklich?",
+              "en": "Was my capacity visible at conclusion or is it unproblematic?"
+            },
+            "counter_performed_or_secured": {
+              "de": "Habe ich geleistet oder eine Sicherheit gestellt?",
+              "en": "Have I performed or provided security?"
             }
           }
         }
