@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s15b_verluste_zusammenhang_steuerstundungsmodellen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s15b_verluste_zusammenhang_steuerstundungsmodellen",
+  "statutory_citation": "EStG § 15b",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 15b Abs. 3 Application threshold for loss offset restriction",
+    "title_de": "EStG § 15b Abs. 3 Anwendungsschwelle des Verlustausgleichsverbots",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s15b-verluste-zusammenhang-steuerstundun",
+    "inputs": [
+      {
+        "name": "loss_in_tax_shelter_model",
+        "unit_kind": "BOOL",
+        "label_en": "The losses arise in connection with a tax shelter model (trigger)",
+        "label_de": "Die Verluste stehen im Zusammenhang mit einem Steuerstundungsmodell (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "within_initial_phase",
+        "unit_kind": "BOOL",
+        "label_en": "The ratio is examined within the initial phase (para. 3)",
+        "label_de": "Das Verhältnis wird innerhalb der Anfangsphase betrachtet (Abs. 3)",
+        "default": true
+      },
+      {
+        "name": "loss_to_capital_ratio_bps",
+        "unit_kind": "BPS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Ratio of the forecast losses to the subscribed capital or the equity used, in basis points (para. 3)",
+        "label_de": "Verhältnis der prognostizierten Verluste zum gezeichneten Kapital bzw. eingesetzten Eigenkapital, in Basispunkten (Abs. 3)",
+        "default": 0
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS15b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "loss_in_tax_shelter_model",
+        "kind": "BOOL",
+        "label_de": "Die Verluste stehen im Zusammenhang mit einem Steuerstundungsmodell (Auslöser)",
+        "label_en": "The losses arise in connection with a tax shelter model (trigger)"
+      },
+      {
+        "id": "within_initial_phase",
+        "kind": "BOOL",
+        "label_de": "Das Verhältnis wird innerhalb der Anfangsphase betrachtet (Abs. 3)",
+        "label_en": "The ratio is examined within the initial phase (para. 3)"
+      },
+      {
+        "id": "loss_to_capital_ratio_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Verhältnis der prognostizierten Verluste zum gezeichneten Kapital bzw. eingesetzten Eigenkapital, in Basispunkten (Abs. 3)",
+        "label_en": "Ratio of the forecast losses to the subscribed capital or the equity used, in basis points (para. 3)"
+      }
+    ],
+    "trigger": {
+      "var": "loss_in_tax_shelter_model"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "loss_in_tax_shelter_model"
+        },
+        {
+          "var": "within_initial_phase"
+        },
+        {
+          "gt": [
+            {
+              "var": "loss_to_capital_ratio_bps"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
