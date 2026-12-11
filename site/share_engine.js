@@ -34,8 +34,11 @@
     if (p.repeal && handlers.repeal) handlers.repeal(p.repeal);
     if (p.cliff && handlers.cliff) handlers.cliff(p.cliff);
     if (p.inso && handlers.inso) handlers.inso(p.inso);
+    if (p.trap && handlers.trap) handlers.trap(p.trap);
     if (p.defect && handlers.defect) handlers.defect(p.defect);
     if (p.progress && handlers.progress) handlers.progress(p.progress);
+    if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
+    if (p.def && handlers.def) handlers.def(p.def);
   }
 
   function getLang() {
@@ -50,7 +53,14 @@
     return Number(n).toLocaleString(de ? "de-DE" : "en-US");
   }
 
+  function ensureStateForShareKind(kind) {
+    if (typeof window.NORMVM_ENSURE_ACT_HYDRATED !== "function") return;
+    if (kind === "cliff") window.NORMVM_ENSURE_ACT_HYDRATED("cliffs");
+    else if (kind === "inso") window.NORMVM_ENSURE_ACT_HYDRATED("dilemmas");
+  }
+
   function getShareContext(kind) {
+    ensureStateForShareKind(kind);
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
@@ -495,6 +505,7 @@
   }
 
   function triggerBrief(kind) {
+    if (typeof window.NORMVM_HYDRATE_ALL_ACTS === "function") window.NORMVM_HYDRATE_ALL_ACTS();
     const info = getShareContext(kind || activeCtxKey);
     populateBriefSheet(info);
     try { window.print(); } catch (_) {}
