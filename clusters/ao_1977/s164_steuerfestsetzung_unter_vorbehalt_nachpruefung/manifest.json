@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "ao_1977_s164_steuerfestsetzung_unter_vorbehalt_nachpruefung",
+  "law_slug": "ao_1977",
+  "sinneinheit_slug": "s164_steuerfestsetzung_unter_vorbehalt_nachpruefung",
+  "statutory_citation": "AO 1977 § 164",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "01215acde0a41fa75fe49924f03ef2d69f217f69e699f48668562076d0c8c597",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    },
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AO 1977 § 164 (Abs. 3 Satz 3) Vorbehalt",
+    "title_de": "AO 1977 § 164 Abs. 3 Satz 3 Aufhebung des Vorbehalts",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#ao-1977-s164",
+    "inputs": [
+      {
+        "name": "vorbehalt_besteht",
+        "unit_kind": "BOOL",
+        "label_en": "A reservation of review (Vorbehalt der Nachprüfung) exists (trigger)",
+        "label_de": "Ein Vorbehalt der Nachprüfung besteht (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "aussenpruefung_erfolgt",
+        "unit_kind": "BOOL",
+        "label_en": "An external audit (Außenprüfung) has taken place",
+        "label_de": "Nach einer Außenprüfung",
+        "default": true
+      },
+      {
+        "name": "aenderungen_ergeben_sich",
+        "unit_kind": "BOOL",
+        "label_en": "Changes to the assessment result from the audit",
+        "label_de": "Änderungen gegenüber der Steuerfestsetzung ergeben sich",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.Ao1977S164.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "vorbehalt_besteht",
+        "kind": "BOOL",
+        "label_de": "Ein Vorbehalt der Nachprüfung besteht (Auslöser)",
+        "label_en": "A reservation of review exists (trigger)"
+      },
+      {
+        "id": "aussenpruefung_erfolgt",
+        "kind": "BOOL",
+        "label_de": "Nach einer Außenprüfung",
+        "label_en": "After an external audit"
+      },
+      {
+        "id": "aenderungen_ergeben_sich",
+        "kind": "BOOL",
+        "label_de": "Änderungen gegenüber der Steuerfestsetzung ergeben sich",
+        "label_en": "Changes to the assessment result arise"
+      }
+    ],
+    "trigger": {
+      "var": "vorbehalt_besteht"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "vorbehalt_besteht"
+        },
+        {
+          "var": "aussenpruefung_erfolgt"
+        },
+        {
+          "not": {
+            "var": "aenderungen_ergeben_sich"
+          }
+        }
+      ]
+    }
+  }
+}
