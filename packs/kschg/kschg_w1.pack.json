@@ -1,0 +1,3103 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "kschg",
+  "jurabk": "KSchG",
+  "batch_id": "kschg_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "e4d9da79504ba8cda7ac849b01fd4e55232223ed2c5e40d982e670cfca3abdb5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@antigravity",
+  "agent_badge": "Antigravity NormVM Agent",
+  "skip_norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s19",
+      "enbez": "§ 19",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s22",
+      "enbez": "§ 22",
+      "reason": "delegation_vo"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_sozial_ungerechtfertigte_kuendigungen",
+      "citation": "KSchG § 1",
+      "byte_start": 1752,
+      "byte_end": 6473,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Kündigung des Arbeitsverhältnisses ist sozial ungerechtfertigt und rechtsunwirksam.",
+        "consequence_en": "Termination of the employment relationship is socially unjustified and legally void."
+      },
+      "elements": [
+        {
+          "id": "beschaeftigungsdauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Ununterbrochene Dauer des Arbeitsverhältnisses in demselben Betrieb/Unternehmen in Monaten (Wartezeit > 6 Monate)",
+          "label_en": "Uninterrupted duration of employment in same business/enterprise in months (> 6 months)",
+          "xml_anchor": "ohne Unterbrechung länger als sechs Monate bestanden hat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "kuendigung_durch_gruende_bedingt",
+          "kind": "BOOL",
+          "label_de": "Kündigung ist durch Gründe in Person/Verhalten oder dringende betriebliche Erfordernisse bedingt (bzw. Vermutung Abs. 5)",
+          "label_en": "Termination is justified by personal, conduct, or urgent operational reasons (or § 1(5) presumption)",
+          "xml_anchor": "durch dringende betriebliche Erfordernisse",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "weiterbeschaeftigung_oder_richtlinienverstoss_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Verstoß gegen Auswahlrichtlinie oder mögliche (ggf. nach zumutbarer Umschulung) Weiterbeschäftigung bei fristgerechtem BR-/PR-Widerspruch",
+          "label_en": "Breach of selection guideline or possible alternative employment (incl. reasonable retraining) with timely works council objection",
+          "xml_anchor": "nach zumutbaren Umschulungs- oder Fortbildungsmaßnahmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sozialauswahl_ausreichend",
+          "kind": "BOOL",
+          "label_de": "Bei betriebsbedingter Kündigung ausreichende Sozialauswahl (Dauer, Alter, Unterhalt, Schwerbehinderung) bzw. nicht grob fehlerhaft",
+          "label_en": "For operational dismissal, sufficient social selection (tenure, age, dependents, disability) or not grossly erroneous",
+          "xml_anchor": "nicht oder nicht ausreichend berücksichtigt hat",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "beschaeftigungsdauer_monate"
+          },
+          {
+            "int": 6
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "beschaeftigungsdauer_monate"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "kuendigung_durch_gruende_bedingt"
+                }
+              },
+              {
+                "var": "weiterbeschaeftigung_oder_richtlinienverstoss_widerspruch"
+              },
+              {
+                "not": {
+                  "var": "sozialauswahl_ausreichend"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "beschaeftigungsdauer_monate": {
+              "de": "Bestätigt Arbeitnehmer: Ununterbrochene Dauer des Arbeitsverhältnisses in demselben Betrieb/Unternehmen in Monaten (Wartezeit > 6 Monate)?",
+              "en": "Does Employee confirm: Uninterrupted duration of employment in same business/enterprise in months (> 6 months)?"
+            },
+            "kuendigung_durch_gruende_bedingt": {
+              "de": "Bestätigt Arbeitnehmer: Kündigung ist durch Gründe in Person/Verhalten oder dringende betriebliche Erfordernisse bedingt (bzw. Vermutung Abs. 5)?",
+              "en": "Does Employee confirm: Termination is justified by personal, conduct, or urgent operational reasons (or § 1(5) presumption)?"
+            },
+            "weiterbeschaeftigung_oder_richtlinienverstoss_widerspruch": {
+              "de": "Bestätigt Arbeitnehmer: Verstoß gegen Auswahlrichtlinie oder mögliche (ggf. nach zumutbarer Umschulung) Weiterbeschäftigung bei fristgerechtem BR-/PR-Widerspruch?",
+              "en": "Does Employee confirm: Breach of selection guideline or possible alternative employment (incl. reasonable retraining) with timely works council objection?"
+            },
+            "sozialauswahl_ausreichend": {
+              "de": "Bestätigt Arbeitnehmer: Bei betriebsbedingter Kündigung ausreichende Sozialauswahl (Dauer, Alter, Unterhalt, Schwerbehinderung) bzw. nicht grob fehlerhaft?",
+              "en": "Does Employee confirm: For operational dismissal, sufficient social selection (tenure, age, dependents, disability) or not grossly erroneous?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "beschaeftigungsdauer_monate": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Ununterbrochene Dauer des Arbeitsverhältnisses in demselben Betrieb/Unternehmen in Monaten (Wartezeit > 6 Monate)?",
+              "en": "Does Employer verify or contest: Uninterrupted duration of employment in same business/enterprise in months (> 6 months)?"
+            },
+            "kuendigung_durch_gruende_bedingt": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Kündigung ist durch Gründe in Person/Verhalten oder dringende betriebliche Erfordernisse bedingt (bzw. Vermutung Abs. 5)?",
+              "en": "Does Employer verify or contest: Termination is justified by personal, conduct, or urgent operational reasons (or § 1(5) presumption)?"
+            },
+            "weiterbeschaeftigung_oder_richtlinienverstoss_widerspruch": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Verstoß gegen Auswahlrichtlinie oder mögliche (ggf. nach zumutbarer Umschulung) Weiterbeschäftigung bei fristgerechtem BR-/PR-Widerspruch?",
+              "en": "Does Employer verify or contest: Breach of selection guideline or possible alternative employment (incl. reasonable retraining) with timely works council objection?"
+            },
+            "sozialauswahl_ausreichend": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Bei betriebsbedingter Kündigung ausreichende Sozialauswahl (Dauer, Alter, Unterhalt, Schwerbehinderung) bzw. nicht grob fehlerhaft?",
+              "en": "Does Employer verify or contest: For operational dismissal, sufficient social selection (tenure, age, dependents, disability) or not grossly erroneous?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1a",
+      "enbez": "§ 1a",
+      "unit_slug": "s1a_abfindungsanspruch_betriebsbedingter_kuendigung",
+      "citation": "KSchG § 1a",
+      "byte_start": 6760,
+      "byte_end": 7676,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Arbeitnehmer hat mit Ablauf der Kündigungsfrist Anspruch auf Abfindung in Höhe von 0,5 Monatsverdiensten je Beschäftigungsjahr.",
+        "consequence_en": "Upon expiry of the notice period the employee is entitled to severance of 0.5 monthly earnings per year of service."
+      },
+      "elements": [
+        {
+          "id": "betriebsbedingte_kuendigung_mit_hinweis",
+          "kind": "BOOL",
+          "label_de": "Arbeitgeber kündigt wegen dringender betrieblicher Erfordernisse mit gesetzlichem Abfindungshinweis nach Abs. 1 S. 2",
+          "label_en": "Employer terminates for urgent operational reasons with statutory severance notice under Abs. 1 s. 2",
+          "xml_anchor": "dringende betriebliche Erfordernisse gestützt ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "klage_binnen_frist_erhoben",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer hat bis zum Ablauf der 3-Wochen-Frist des § 4 S. 1 Kündigungsschutzklage erhoben",
+          "label_en": "Employee filed unfair dismissal action before expiry of § 4 s. 1 deadline",
+          "xml_anchor": "bis zum Ablauf der Frist des § 4 Satz 1 keine Klage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigungsfrist_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Die Kündigungsfrist ist abgelaufen",
+          "label_en": "The termination notice period has expired",
+          "xml_anchor": "mit dem Ablauf der Kündigungsfrist Anspruch auf eine Abfindung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "volle_beschaeftigungsjahre",
+          "kind": "COUNT",
+          "label_de": "Volle Beschäftigungsjahre des Arbeitsverhältnisses",
+          "label_en": "Completed years of employment service",
+          "xml_anchor": "für jedes Jahr des Bestehens des Arbeitsverhältnisses",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "restmonate_ueber_jahre",
+          "kind": "MONTHS",
+          "label_de": "Über die vollen Jahre hinausgehende Monate (Aufrundung ab > 6 Monate)",
+          "label_en": "Remaining months beyond full years (rounded up if > 6 months)",
+          "xml_anchor": "Zeitraum von mehr als sechs Monaten auf ein volles Jahr aufzurunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 11
+        },
+        {
+          "id": "aufrundung_volljahr_angesetzt",
+          "kind": "BOOL",
+          "label_de": "Ein Restzeitraum wird bei der Berechnung auf ein volles Jahr aufgerundet",
+          "label_en": "Remaining period is rounded up to a full year in calculation",
+          "xml_anchor": "auf ein volles Jahr aufzurunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatsverdienst_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Monatsverdienst (Geld und Sachbezüge) nach § 10 Abs. 3 in Cent",
+          "label_en": "Relevant monthly earnings (cash and kind) under § 10(3) in cents",
+          "xml_anchor": "0,5 Monatsverdienste für jedes Jahr",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "abfindung_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Beanspruchte Abfindung in Cent (0,5 Monatsverdienste je Jahr; Aufrundung bei > 6 Restmonaten)",
+          "label_en": "Claimed severance in cents (0.5 monthly earnings per year; rounded up if > 6 remaining months)",
+          "xml_anchor": "Anspruch auf eine Abfindung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 305000000
+        }
+      ],
+      "trigger": {
+        "var": "betriebsbedingte_kuendigung_mit_hinweis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebsbedingte_kuendigung_mit_hinweis"
+          },
+          {
+            "not": {
+              "var": "klage_binnen_frist_erhoben"
+            }
+          },
+          {
+            "var": "kuendigungsfrist_abgelaufen"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "restmonate_ueber_jahre"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "aufrundung_volljahr_angesetzt"
+                  },
+                  {
+                    "le": [
+                      {
+                        "mul": [
+                          {
+                            "var": "abfindung_cent"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "monatsverdienst_cent"
+                          },
+                          {
+                            "add": [
+                              {
+                                "var": "volle_beschaeftigungsjahre"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "restmonate_ueber_jahre"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "aufrundung_volljahr_angesetzt"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "mul": [
+                          {
+                            "var": "abfindung_cent"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "monatsverdienst_cent"
+                          },
+                          {
+                            "var": "volle_beschaeftigungsjahre"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "betriebsbedingte_kuendigung_mit_hinweis": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitgeber kündigt wegen dringender betrieblicher Erfordernisse mit gesetzlichem Abfindungshinweis nach Abs. 1 S. 2?",
+              "en": "Does Employee confirm: Employer terminates for urgent operational reasons with statutory severance notice under Abs. 1 s. 2?"
+            },
+            "klage_binnen_frist_erhoben": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer hat bis zum Ablauf der 3-Wochen-Frist des § 4 S. 1 Kündigungsschutzklage erhoben?",
+              "en": "Does Employee confirm: Employee filed unfair dismissal action before expiry of § 4 s. 1 deadline?"
+            },
+            "kuendigungsfrist_abgelaufen": {
+              "de": "Bestätigt Arbeitnehmer: Die Kündigungsfrist ist abgelaufen?",
+              "en": "Does Employee confirm: The termination notice period has expired?"
+            },
+            "volle_beschaeftigungsjahre": {
+              "de": "Bestätigt Arbeitnehmer: Volle Beschäftigungsjahre des Arbeitsverhältnisses?",
+              "en": "Does Employee confirm: Completed years of employment service?"
+            },
+            "restmonate_ueber_jahre": {
+              "de": "Bestätigt Arbeitnehmer: Über die vollen Jahre hinausgehende Monate (Aufrundung ab > 6 Monate)?",
+              "en": "Does Employee confirm: Remaining months beyond full years (rounded up if > 6 months)?"
+            },
+            "aufrundung_volljahr_angesetzt": {
+              "de": "Bestätigt Arbeitnehmer: Ein Restzeitraum wird bei der Berechnung auf ein volles Jahr aufgerundet?",
+              "en": "Does Employee confirm: Remaining period is rounded up to a full year in calculation?"
+            },
+            "monatsverdienst_cent": {
+              "de": "Bestätigt Arbeitnehmer: Maßgeblicher Monatsverdienst (Geld und Sachbezüge) nach § 10 Abs. 3 in Cent?",
+              "en": "Does Employee confirm: Relevant monthly earnings (cash and kind) under § 10(3) in cents?"
+            },
+            "abfindung_cent": {
+              "de": "Bestätigt Arbeitnehmer: Beanspruchte Abfindung in Cent (0,5 Monatsverdienste je Jahr; Aufrundung bei > 6 Restmonaten)?",
+              "en": "Does Employee confirm: Claimed severance in cents (0.5 monthly earnings per year; rounded up if > 6 remaining months)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "betriebsbedingte_kuendigung_mit_hinweis": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitgeber kündigt wegen dringender betrieblicher Erfordernisse mit gesetzlichem Abfindungshinweis nach Abs. 1 S. 2?",
+              "en": "Does Employer verify or contest: Employer terminates for urgent operational reasons with statutory severance notice under Abs. 1 s. 2?"
+            },
+            "klage_binnen_frist_erhoben": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitnehmer hat bis zum Ablauf der 3-Wochen-Frist des § 4 S. 1 Kündigungsschutzklage erhoben?",
+              "en": "Does Employer verify or contest: Employee filed unfair dismissal action before expiry of § 4 s. 1 deadline?"
+            },
+            "kuendigungsfrist_abgelaufen": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Die Kündigungsfrist ist abgelaufen?",
+              "en": "Does Employer verify or contest: The termination notice period has expired?"
+            },
+            "volle_beschaeftigungsjahre": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Volle Beschäftigungsjahre des Arbeitsverhältnisses?",
+              "en": "Does Employer verify or contest: Completed years of employment service?"
+            },
+            "restmonate_ueber_jahre": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Über die vollen Jahre hinausgehende Monate (Aufrundung ab > 6 Monate)?",
+              "en": "Does Employer verify or contest: Remaining months beyond full years (rounded up if > 6 months)?"
+            },
+            "aufrundung_volljahr_angesetzt": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Ein Restzeitraum wird bei der Berechnung auf ein volles Jahr aufgerundet?",
+              "en": "Does Employer verify or contest: Remaining period is rounded up to a full year in calculation?"
+            },
+            "monatsverdienst_cent": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Maßgeblicher Monatsverdienst (Geld und Sachbezüge) nach § 10 Abs. 3 in Cent?",
+              "en": "Does Employer verify or contest: Relevant monthly earnings (cash and kind) under § 10(3) in cents?"
+            },
+            "abfindung_cent": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Beanspruchte Abfindung in Cent (0,5 Monatsverdienste je Jahr; Aufrundung bei > 6 Restmonaten)?",
+              "en": "Does Employer verify or contest: Claimed severance in cents (0.5 monthly earnings per year; rounded up if > 6 remaining months)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_anderungskuendigung",
+      "citation": "KSchG § 2",
+      "byte_start": 7928,
+      "byte_end": 8512,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Annahme des Änderungsangebots unter dem Vorbehalt sozialer Rechtfertigung ist wirksam.",
+        "consequence_en": "Conditional acceptance of the modified employment terms subject to social justification is effective."
+      },
+      "elements": [
+        {
+          "id": "aenderungskuendigung_mit_angebot",
+          "kind": "BOOL",
+          "label_de": "Arbeitgeber kündigt und bietet zugleich Fortsetzung zu geänderten Arbeitsbedingungen an",
+          "label_en": "Employer terminates and simultaneously offers continued employment on modified terms",
+          "xml_anchor": "Fortsetzung des Arbeitsverhältnisses zu geänderten Arbeitsbedingungen an",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorbehalt_gegenueber_ag_erklaert",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer erklärt Annahme des Änderungsangebots unter dem Vorbehalt nach § 2",
+          "label_en": "Employee declares acceptance of modified offer subject to the § 2 condition",
+          "xml_anchor": "unter dem Vorbehalt annehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Länge der maßgeblichen Kündigungsfrist in Tagen",
+          "label_en": "Length of applicable notice period in days",
+          "xml_anchor": "innerhalb der Kündigungsfrist",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 365
+        },
+        {
+          "id": "tage_seit_zugang_kuendigung",
+          "kind": "DAYS",
+          "label_de": "Tage seit Zugang der Kündigung bis zur Vorbehaltserklärung (spätestens 3 Wochen = 21 Tage)",
+          "label_en": "Days since receipt of notice until conditional acceptance declaration (max 3 weeks = 21 days)",
+          "xml_anchor": "innerhalb von drei Wochen nach Zugang der Kündigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        }
+      ],
+      "trigger": {
+        "var": "aenderungskuendigung_mit_angebot"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aenderungskuendigung_mit_angebot"
+          },
+          {
+            "var": "vorbehalt_gegenueber_ag_erklaert"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_seit_zugang_kuendigung"
+              },
+              {
+                "var": "kuendigungsfrist_tage"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "tage_seit_zugang_kuendigung"
+              },
+              {
+                "int": 21
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "aenderungskuendigung_mit_angebot": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitgeber kündigt und bietet zugleich Fortsetzung zu geänderten Arbeitsbedingungen an?",
+              "en": "Does Employee confirm: Employer terminates and simultaneously offers continued employment on modified terms?"
+            },
+            "vorbehalt_gegenueber_ag_erklaert": {
+              "de": "Hat der Arbeitnehmer die Annahme unter dem Vorbehalt nach § 2 gegenüber dem Arbeitgeber erklärt?",
+              "en": "Did the employee declare acceptance subject to the § 2 reservation to the employer?"
+            },
+            "kuendigungsfrist_tage": {
+              "de": "Bestätigt Arbeitnehmer: Länge der maßgeblichen Kündigungsfrist in Tagen?",
+              "en": "Does Employee confirm: Length of applicable notice period in days?"
+            },
+            "tage_seit_zugang_kuendigung": {
+              "de": "Bestätigt Arbeitnehmer: Tage seit Zugang der Kündigung bis zur Vorbehaltserklärung (spätestens 3 Wochen = 21 Tage)?",
+              "en": "Does Employee confirm: Days since receipt of notice until conditional acceptance declaration (max 3 weeks = 21 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "aenderungskuendigung_mit_angebot": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitgeber kündigt und bietet zugleich Fortsetzung zu geänderten Arbeitsbedingungen an?",
+              "en": "Does Employer verify or contest: Employer terminates and simultaneously offers continued employment on modified terms?"
+            },
+            "vorbehalt_gegenueber_ag_erklaert": {
+              "de": "Bestreitet der Arbeitgeber den Zugang oder Inhalt einer Vorbehaltserklärung nach § 2?",
+              "en": "Does the employer dispute receipt or content of a § 2 reservation declaration?"
+            },
+            "kuendigungsfrist_tage": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Länge der maßgeblichen Kündigungsfrist in Tagen?",
+              "en": "Does Employer verify or contest: Length of applicable notice period in days?"
+            },
+            "tage_seit_zugang_kuendigung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage seit Zugang der Kündigung bis zur Vorbehaltserklärung (spätestens 3 Wochen = 21 Tage)?",
+              "en": "Does Employer verify or contest: Days since receipt of notice until conditional acceptance declaration (max 3 weeks = 21 days)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_kuendigungseinspruch",
+      "citation": "KSchG § 3",
+      "byte_start": 8763,
+      "byte_end": 9201,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Einspruch beim Betriebsrat ist fristgerecht eingelegt und löst die Verständigungs- und Stellungnahmepflicht des Betriebsrats aus.",
+        "consequence_en": "Objection with the works council is timely filed and triggers the council's mediation and statement duties."
+      },
+      "elements": [
+        {
+          "id": "fuer_sozial_ungerechtfertigt_gehalten",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer hält die Kündigung für sozial ungerechtfertigt",
+          "label_en": "Employee considers the dismissal socially unjustified",
+          "xml_anchor": "Hält der Arbeitnehmer eine Kündigung für sozial ungerechtfertigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "betriebsrat_im_betrieb",
+          "kind": "BOOL",
+          "label_de": "Ein zuständiger Betriebsrat besteht im Betrieb",
+          "label_en": "A competent works council exists in the establishment",
+          "xml_anchor": "Einspruch beim Betriebsrat einlegen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_kuendigung",
+          "kind": "DAYS",
+          "label_de": "Tage nach Kündigung bis Einlegung des Einspruchs beim Betriebsrat (Frist: 1 Woche = 7 Tage)",
+          "label_en": "Days after termination until filing objection with works council (1-week limit = 7 days)",
+          "xml_anchor": "binnen einer Woche nach der Kündigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "trigger": {
+        "var": "betriebsrat_im_betrieb"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fuer_sozial_ungerechtfertigt_gehalten"
+          },
+          {
+            "var": "betriebsrat_im_betrieb"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_nach_kuendigung"
+              },
+              {
+                "int": 7
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "fuer_sozial_ungerechtfertigt_gehalten": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer hält die Kündigung für sozial ungerechtfertigt?",
+              "en": "Does Employee confirm: Employee considers the dismissal socially unjustified?"
+            },
+            "betriebsrat_im_betrieb": {
+              "de": "Bestätigt Arbeitnehmer: Ein zuständiger Betriebsrat besteht im Betrieb?",
+              "en": "Does Employee confirm: A competent works council exists in the establishment?"
+            },
+            "tage_nach_kuendigung": {
+              "de": "Bestätigt Arbeitnehmer: Tage nach Kündigung bis Einlegung des Einspruchs beim Betriebsrat (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Employee confirm: Days after termination until filing objection with works council (1-week limit = 7 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "betriebsrat_arbeitgeber",
+          "role_de": "Betriebsrat / Arbeitgeber",
+          "role_en": "Works council / Employer",
+          "questions": {
+            "fuer_sozial_ungerechtfertigt_gehalten": {
+              "de": "Prüft oder bestreitet Betriebsrat / Arbeitgeber: Arbeitnehmer hält die Kündigung für sozial ungerechtfertigt?",
+              "en": "Does Works council / Employer verify or contest: Employee considers the dismissal socially unjustified?"
+            },
+            "betriebsrat_im_betrieb": {
+              "de": "Prüft oder bestreitet Betriebsrat / Arbeitgeber: Ein zuständiger Betriebsrat besteht im Betrieb?",
+              "en": "Does Works council / Employer verify or contest: A competent works council exists in the establishment?"
+            },
+            "tage_nach_kuendigung": {
+              "de": "Prüft oder bestreitet Betriebsrat / Arbeitgeber: Tage nach Kündigung bis Einlegung des Einspruchs beim Betriebsrat (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Works council / Employer verify or contest: Days after termination until filing objection with works council (1-week limit = 7 days)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_anrufung_arbeitsgerichts",
+      "citation": "KSchG § 4",
+      "byte_start": 9448,
+      "byte_end": 10300,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Kündigungsschutzklage beim Arbeitsgericht ist fristgerecht innerhalb der dreiwöchigen Klagefrist erhoben.",
+        "consequence_en": "The unfair dismissal action before the labor court is timely filed within the three-week deadline."
+      },
+      "elements": [
+        {
+          "id": "schriftliche_kuendigung_und_klage",
+          "kind": "BOOL",
+          "label_de": "Schriftliche Kündigung (oder § 2-Änderung) ist zugegangen und Feststellungsklage beim Arbeitsgericht wurde erhoben",
+          "label_en": "Written termination (or § 2 modification) received and declaratory action filed at labor court",
+          "xml_anchor": "Zugang der schriftlichen Kündigung Klage beim Arbeitsgericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdenzustimmung_vorgeschrieben",
+          "kind": "BOOL",
+          "label_de": "Die Kündigung bedarf nach Gesetz der Zustimmung einer Behörde (Fristbeginn erst ab Bekanntgabe der Behördenentscheidung an AN)",
+          "label_en": "Dismissal statutorily requires prior authority consent (deadline runs from notification of authority decision)",
+          "xml_anchor": "Zustimmung einer Behörde bedarf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_seit_zugang_kuendigung",
+          "kind": "DAYS",
+          "label_de": "Tage seit Zugang der schriftlichen Kündigung bis Klageerhebung (3 Wochen = 21 Tage)",
+          "label_en": "Days since receipt of written notice until action filing (3 weeks = 21 days)",
+          "xml_anchor": "innerhalb von drei Wochen nach Zugang der schriftlichen Kündigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "tage_seit_bekanntgabe_behoerde",
+          "kind": "DAYS",
+          "label_de": "Tage seit Bekanntgabe der Behördenentscheidung an Arbeitnehmer bis Klageerhebung (3 Wochen = 21 Tage)",
+          "label_en": "Days since notification of authority decision to employee until filing (3 weeks = 21 days)",
+          "xml_anchor": "Bekanntgabe der Entscheidung der Behörde an den Arbeitnehmer ab",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        }
+      ],
+      "trigger": {
+        "var": "schriftliche_kuendigung_und_klage"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schriftliche_kuendigung_und_klage"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "behoerdenzustimmung_vorgeschrieben"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_seit_zugang_kuendigung"
+                      },
+                      {
+                        "int": 21
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "behoerdenzustimmung_vorgeschrieben"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_seit_bekanntgabe_behoerde"
+                      },
+                      {
+                        "int": 21
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "schriftliche_kuendigung_und_klage": {
+              "de": "Bestätigt Arbeitnehmer: Schriftliche Kündigung (oder § 2-Änderung) ist zugegangen und Feststellungsklage beim Arbeitsgericht wurde erhoben?",
+              "en": "Does Employee confirm: Written termination (or § 2 modification) received and declaratory action filed at labor court?"
+            },
+            "behoerdenzustimmung_vorgeschrieben": {
+              "de": "Bestätigt Arbeitnehmer: Die Kündigung bedarf nach Gesetz der Zustimmung einer Behörde (Fristbeginn erst ab Bekanntgabe der Behördenentscheidung an AN)?",
+              "en": "Does Employee confirm: Dismissal statutorily requires prior authority consent (deadline runs from notification of authority decision)?"
+            },
+            "tage_seit_zugang_kuendigung": {
+              "de": "Bestätigt Arbeitnehmer: Tage seit Zugang der schriftlichen Kündigung bis Klageerhebung (3 Wochen = 21 Tage)?",
+              "en": "Does Employee confirm: Days since receipt of written notice until action filing (3 weeks = 21 days)?"
+            },
+            "tage_seit_bekanntgabe_behoerde": {
+              "de": "Bestätigt Arbeitnehmer: Tage seit Bekanntgabe der Behördenentscheidung an Arbeitnehmer bis Klageerhebung (3 Wochen = 21 Tage)?",
+              "en": "Does Employee confirm: Days since notification of authority decision to employee until filing (3 weeks = 21 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "schriftliche_kuendigung_und_klage": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Schriftliche Kündigung (oder § 2-Änderung) ist zugegangen und Feststellungsklage beim Arbeitsgericht wurde erhoben?",
+              "en": "Does Employer verify or contest: Written termination (or § 2 modification) received and declaratory action filed at labor court?"
+            },
+            "behoerdenzustimmung_vorgeschrieben": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Die Kündigung bedarf nach Gesetz der Zustimmung einer Behörde (Fristbeginn erst ab Bekanntgabe der Behördenentscheidung an AN)?",
+              "en": "Does Employer verify or contest: Dismissal statutorily requires prior authority consent (deadline runs from notification of authority decision)?"
+            },
+            "tage_seit_zugang_kuendigung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage seit Zugang der schriftlichen Kündigung bis Klageerhebung (3 Wochen = 21 Tage)?",
+              "en": "Does Employer verify or contest: Days since receipt of written notice until action filing (3 weeks = 21 days)?"
+            },
+            "tage_seit_bekanntgabe_behoerde": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage seit Bekanntgabe der Behördenentscheidung an Arbeitnehmer bis Klageerhebung (3 Wochen = 21 Tage)?",
+              "en": "Does Employer verify or contest: Days since notification of authority decision to employee until filing (3 weeks = 21 days)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_zulassung_verspaeteter_klagen",
+      "citation": "KSchG § 5",
+      "byte_start": 10558,
+      "byte_end": 12150,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die verspätete Kündigungsschutzklage ist auf Antrag nachträglich zuzulassen.",
+        "consequence_en": "The belated unfair dismissal action must be admitted retroactively upon application."
+      },
+      "elements": [
+        {
+          "id": "verhindert_trotz_zumutbarer_sorgfalt",
+          "kind": "BOOL",
+          "label_de": "AN war trotz zuzumutender Sorgfalt verhindert oder Frau erfuhr erst nach Fristablauf unverschuldet von Schwangerschaft",
+          "label_en": "Employee prevented despite reasonable care or woman learned of pregnancy after deadline without fault",
+          "xml_anchor": "aller ihm nach Lage der Umstände zuzumutenden Sorgfalt verhindert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "antrag_mit_klage_und_glaubhaftmachung",
+          "kind": "BOOL",
+          "label_de": "Antrag ist mit Klageerhebung (oder Bezugnahme) verbunden und enthält Tatsachen sowie Mittel der Glaubhaftmachung",
+          "label_en": "Application includes action filing/reference, facts, and means of prima facie substantiation",
+          "xml_anchor": "Mittel für deren Glaubhaftmachung enthalten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "tage_nach_hindernisbehebung",
+          "kind": "DAYS",
+          "label_de": "Tage nach Behebung des Hindernisses bis Antragstellung (Frist: 2 Wochen = 14 Tage)",
+          "label_en": "Days after removal of obstacle until application (deadline: 2 weeks = 14 days)",
+          "xml_anchor": "innerhalb von zwei Wochen nach Behebung des Hindernisses",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "monate_seit_fristende",
+          "kind": "MONTHS",
+          "label_de": "Monate vom Ende der versäumten Frist bis Antragstellung (Ausschluss nach 6 Monaten)",
+          "label_en": "Months from expiry of missed deadline until application (6-month cutoff)",
+          "xml_anchor": "Nach Ablauf von sechs Monaten, vom Ende der versäumten Frist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 24
+        }
+      ],
+      "trigger": {
+        "var": "verhindert_trotz_zumutbarer_sorgfalt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verhindert_trotz_zumutbarer_sorgfalt"
+          },
+          {
+            "var": "antrag_mit_klage_und_glaubhaftmachung"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_nach_hindernisbehebung"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "monate_seit_fristende"
+              },
+              {
+                "int": 6
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "verhindert_trotz_zumutbarer_sorgfalt": {
+              "de": "Bestätigt Arbeitnehmer: AN war trotz zuzumutender Sorgfalt verhindert oder Frau erfuhr erst nach Fristablauf unverschuldet von Schwangerschaft?",
+              "en": "Does Employee confirm: Employee prevented despite reasonable care or woman learned of pregnancy after deadline without fault?"
+            },
+            "antrag_mit_klage_und_glaubhaftmachung": {
+              "de": "Bestätigt Arbeitnehmer: Antrag ist mit Klageerhebung (oder Bezugnahme) verbunden und enthält Tatsachen sowie Mittel der Glaubhaftmachung?",
+              "en": "Does Employee confirm: Application includes action filing/reference, facts, and means of prima facie substantiation?"
+            },
+            "tage_nach_hindernisbehebung": {
+              "de": "Bestätigt Arbeitnehmer: Tage nach Behebung des Hindernisses bis Antragstellung (Frist: 2 Wochen = 14 Tage)?",
+              "en": "Does Employee confirm: Days after removal of obstacle until application (deadline: 2 weeks = 14 days)?"
+            },
+            "monate_seit_fristende": {
+              "de": "Bestätigt Arbeitnehmer: Monate vom Ende der versäumten Frist bis Antragstellung (Ausschluss nach 6 Monaten)?",
+              "en": "Does Employee confirm: Months from expiry of missed deadline until application (6-month cutoff)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "verhindert_trotz_zumutbarer_sorgfalt": {
+              "de": "Prüft oder bestreitet Arbeitgeber: AN war trotz zuzumutender Sorgfalt verhindert oder Frau erfuhr erst nach Fristablauf unverschuldet von Schwangerschaft?",
+              "en": "Does Employer verify or contest: Employee prevented despite reasonable care or woman learned of pregnancy after deadline without fault?"
+            },
+            "antrag_mit_klage_und_glaubhaftmachung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Antrag ist mit Klageerhebung (oder Bezugnahme) verbunden und enthält Tatsachen sowie Mittel der Glaubhaftmachung?",
+              "en": "Does Employer verify or contest: Application includes action filing/reference, facts, and means of prima facie substantiation?"
+            },
+            "tage_nach_hindernisbehebung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage nach Behebung des Hindernisses bis Antragstellung (Frist: 2 Wochen = 14 Tage)?",
+              "en": "Does Employer verify or contest: Days after removal of obstacle until application (deadline: 2 weeks = 14 days)?"
+            },
+            "monate_seit_fristende": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Monate vom Ende der versäumten Frist bis Antragstellung (Ausschluss nach 6 Monaten)?",
+              "en": "Does Employer verify or contest: Months from expiry of missed deadline until application (6-month cutoff)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_verlaengerte_anrufungsfrist",
+      "citation": "KSchG § 6",
+      "byte_start": 12408,
+      "byte_end": 12868,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Arbeitnehmer kann bis zum Schluss der mündlichen Verhandlung erster Instanz auch innerhalb der Klagefrist nicht geltend gemachte Unwirksamkeitsgründe vorbringen.",
+        "consequence_en": "Until close of first-instance oral hearing the employee may invoke additional grounds of invalidity not raised within the initial deadline."
+      },
+      "elements": [
+        {
+          "id": "tage_erstklage_nach_zugang",
+          "kind": "DAYS",
+          "label_de": "Tage seit Zugang der schriftlichen Kündigung bis Erhebung der ursprünglichen Unwirksamkeitsklage (Frist: 3 Wochen = 21 Tage)",
+          "label_en": "Days from notice receipt until initial action filing (deadline: 3 weeks = 21 days)",
+          "xml_anchor": "innerhalb von drei Wochen nach Zugang der schriftlichen Kündigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "vor_schluss_mv_erster_instanz",
+          "kind": "BOOL",
+          "label_de": "Weitere Unwirksamkeitsgründe werden bis zum Schluss der mündlichen Verhandlung erster Instanz geltend gemacht",
+          "label_en": "Additional invalidity grounds are raised before close of first-instance oral hearing",
+          "xml_anchor": "bis zum Schluss der mündlichen Verhandlung erster Instanz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftliche_kuendigung_angegriffen",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer hat im Klageweg geltend gemacht, dass keine rechtswirksame Kündigung vorliege",
+          "label_en": "Employee challenged legal validity of termination via lawsuit",
+          "xml_anchor": "dass eine rechtswirksame Kündigung nicht vorliege",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schriftliche_kuendigung_angegriffen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schriftliche_kuendigung_angegriffen"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_erstklage_nach_zugang"
+              },
+              {
+                "int": 21
+              }
+            ]
+          },
+          {
+            "var": "vor_schluss_mv_erster_instanz"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "tage_erstklage_nach_zugang": {
+              "de": "Bestätigt Arbeitnehmer: Tage seit Zugang der schriftlichen Kündigung bis Erhebung der ursprünglichen Unwirksamkeitsklage (Frist: 3 Wochen = 21 Tage)?",
+              "en": "Does Employee confirm: Days from notice receipt until initial action filing (deadline: 3 weeks = 21 days)?"
+            },
+            "vor_schluss_mv_erster_instanz": {
+              "de": "Bestätigt Arbeitnehmer: Weitere Unwirksamkeitsgründe werden bis zum Schluss der mündlichen Verhandlung erster Instanz geltend gemacht?",
+              "en": "Does Employee confirm: Additional invalidity grounds are raised before close of first-instance oral hearing?"
+            },
+            "schriftliche_kuendigung_angegriffen": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer hat im Klageweg geltend gemacht, dass keine rechtswirksame Kündigung vorliege?",
+              "en": "Does Employee confirm: Employee challenged legal validity of termination via lawsuit?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "tage_erstklage_nach_zugang": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage seit Zugang der schriftlichen Kündigung bis Erhebung der ursprünglichen Unwirksamkeitsklage (Frist: 3 Wochen = 21 Tage)?",
+              "en": "Does Employer verify or contest: Days from notice receipt until initial action filing (deadline: 3 weeks = 21 days)?"
+            },
+            "vor_schluss_mv_erster_instanz": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Weitere Unwirksamkeitsgründe werden bis zum Schluss der mündlichen Verhandlung erster Instanz geltend gemacht?",
+              "en": "Does Employer verify or contest: Additional invalidity grounds are raised before close of first-instance oral hearing?"
+            },
+            "schriftliche_kuendigung_angegriffen": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitnehmer hat im Klageweg geltend gemacht, dass keine rechtswirksame Kündigung vorliege?",
+              "en": "Does Employer verify or contest: Employee challenged legal validity of termination via lawsuit?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_hoehe_abfindung",
+      "citation": "KSchG § 10",
+      "byte_start": 15356,
+      "byte_end": 16334,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Abfindung hält den gesetzlichen Höchstbetrag von 12, 15 oder 18 Monatsverdiensten ein.",
+        "consequence_en": "The severance award complies with the statutory cap of 12, 15, or 18 monthly earnings."
+      },
+      "elements": [
+        {
+          "id": "alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Vollendetes Lebensalter des Arbeitnehmers (Schwellen: 50 bzw. 55 Jahre)",
+          "label_en": "Completed age of employee in years (thresholds: 50 / 55 years)",
+          "xml_anchor": "das fünfzigste Lebensjahr vollendet",
+          "epistemic": "tier1_fact",
+          "min": 16,
+          "max": 90
+        },
+        {
+          "id": "betriebszugehoerigkeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Dauer des Arbeitsverhältnisses in Jahren (Schwellen: 15 bzw. 20 Jahre)",
+          "label_en": "Duration of employment in years (thresholds: 15 / 20 years)",
+          "xml_anchor": "mindestens fünfzehn Jahre bestanden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "regelaltersrentenalter_erreicht",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer hat im Auflösungszeitpunkt (§ 9(2)) das SGB-VI-Regelaltersrentenalter erreicht (Deckel bleibt bei 12)",
+          "label_en": "Employee has reached statutory standard retirement age at dissolution date (cap remains 12)",
+          "xml_anchor": "Lebensalter erreicht hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatsverdienst_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Regelmäßiger Monatsverdienst (Geld und Sachbezüge) im Auflösungsmonat nach Abs. 3 in Cent",
+          "label_en": "Regular monthly earnings (cash and kind) in dissolution month under Abs. 3 in cents",
+          "xml_anchor": "an Geld und Sachbezügen zusteht",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "abfindung_monatsfaktor",
+          "kind": "COUNT",
+          "label_de": "Zugrunde gelegter Höchstfaktor in Monatsverdiensten (12, 15 oder 18)",
+          "label_en": "Applied statutory cap multiplier in monthly earnings (12, 15, or 18)",
+          "xml_anchor": "bis zu zwölf Monatsverdiensten",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 20
+        },
+        {
+          "id": "abfindung_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzter Abfindungsbetrag in Cent (max. 12 / 15 / 18 Monatsverdienste)",
+          "label_en": "Awarded severance amount in cents (max 12 / 15 / 18 monthly earnings)",
+          "xml_anchor": "bis zu achtzehn Monatsverdiensten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 180000000
+        }
+      ],
+      "trigger": null,
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "abfindung_cent"
+              },
+              {
+                "mul": [
+                  {
+                    "var": "monatsverdienst_cent"
+                  },
+                  {
+                    "var": "abfindung_monatsfaktor"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "regelaltersrentenalter_erreicht"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "alter_jahre"
+                      },
+                      {
+                        "int": 55
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "betriebszugehoerigkeit_jahre"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "abfindung_monatsfaktor"
+                      },
+                      {
+                        "int": 18
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "regelaltersrentenalter_erreicht"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "alter_jahre"
+                      },
+                      {
+                        "int": 50
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "betriebszugehoerigkeit_jahre"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "abfindung_monatsfaktor"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "abfindung_monatsfaktor"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "alter_jahre": {
+              "de": "Bestätigt Arbeitnehmer: Vollendetes Lebensalter des Arbeitnehmers (Schwellen: 50 bzw. 55 Jahre)?",
+              "en": "Does Employee confirm: Completed age of employee in years (thresholds: 50 / 55 years)?"
+            },
+            "betriebszugehoerigkeit_jahre": {
+              "de": "Bestätigt Arbeitnehmer: Dauer des Arbeitsverhältnisses in Jahren (Schwellen: 15 bzw. 20 Jahre)?",
+              "en": "Does Employee confirm: Duration of employment in years (thresholds: 15 / 20 years)?"
+            },
+            "regelaltersrentenalter_erreicht": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer hat im Auflösungszeitpunkt (§ 9(2)) das SGB-VI-Regelaltersrentenalter erreicht (Deckel bleibt bei 12)?",
+              "en": "Does Employee confirm: Employee has reached statutory standard retirement age at dissolution date (cap remains 12)?"
+            },
+            "monatsverdienst_cent": {
+              "de": "Bestätigt Arbeitnehmer: Regelmäßiger Monatsverdienst (Geld und Sachbezüge) im Auflösungsmonat nach Abs. 3 in Cent?",
+              "en": "Does Employee confirm: Regular monthly earnings (cash and kind) in dissolution month under Abs. 3 in cents?"
+            },
+            "abfindung_monatsfaktor": {
+              "de": "Bestätigt Arbeitnehmer: Zugrunde gelegter Höchstfaktor in Monatsverdiensten (12, 15 oder 18)?",
+              "en": "Does Employee confirm: Applied statutory cap multiplier in monthly earnings (12, 15, or 18)?"
+            },
+            "abfindung_cent": {
+              "de": "Bestätigt Arbeitnehmer: Festgesetzter Abfindungsbetrag in Cent (max. 12 / 15 / 18 Monatsverdienste)?",
+              "en": "Does Employee confirm: Awarded severance amount in cents (max 12 / 15 / 18 monthly earnings)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "alter_jahre": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Vollendetes Lebensalter des Arbeitnehmers (Schwellen: 50 bzw. 55 Jahre)?",
+              "en": "Does Employer verify or contest: Completed age of employee in years (thresholds: 50 / 55 years)?"
+            },
+            "betriebszugehoerigkeit_jahre": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Dauer des Arbeitsverhältnisses in Jahren (Schwellen: 15 bzw. 20 Jahre)?",
+              "en": "Does Employer verify or contest: Duration of employment in years (thresholds: 15 / 20 years)?"
+            },
+            "regelaltersrentenalter_erreicht": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitnehmer hat im Auflösungszeitpunkt (§ 9(2)) das SGB-VI-Regelaltersrentenalter erreicht (Deckel bleibt bei 12)?",
+              "en": "Does Employer verify or contest: Employee has reached statutory standard retirement age at dissolution date (cap remains 12)?"
+            },
+            "monatsverdienst_cent": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Regelmäßiger Monatsverdienst (Geld und Sachbezüge) im Auflösungsmonat nach Abs. 3 in Cent?",
+              "en": "Does Employer verify or contest: Regular monthly earnings (cash and kind) in dissolution month under Abs. 3 in cents?"
+            },
+            "abfindung_monatsfaktor": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Zugrunde gelegter Höchstfaktor in Monatsverdiensten (12, 15 oder 18)?",
+              "en": "Does Employer verify or contest: Applied statutory cap multiplier in monthly earnings (12, 15, or 18)?"
+            },
+            "abfindung_cent": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Festgesetzter Abfindungsbetrag in Cent (max. 12 / 15 / 18 Monatsverdienste)?",
+              "en": "Does Employer verify or contest: Awarded severance amount in cents (max 12 / 15 / 18 monthly earnings)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "unit_slug": "s12_neues_arbeitsverhaeltnis_arbeitnehmers_aufloesung",
+      "citation": "KSchG § 12",
+      "byte_start": 17891,
+      "byte_end": 18656,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mit Zugang der rechtzeitigen Verweigerungserklärung ist das alte Arbeitsverhältnis beendet (mit begrenztem Zwischenverdienstausgleich).",
+        "consequence_en": "Upon receipt of timely refusal declaration the former employment ends (with backpay limited until start of new employment)."
+      },
+      "elements": [
+        {
+          "id": "fortbestand_gerichtlich_festgestellt",
+          "kind": "BOOL",
+          "label_de": "Nach Entscheidung des Gerichts besteht das bisherige Arbeitsverhältnis fort",
+          "label_en": "Court decision establishes continuation of old employment relationship",
+          "xml_anchor": "Besteht nach der Entscheidung des Gerichts das Arbeitsverhältnis fort",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neues_arbeitsverhaeltnis_eingegangen",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer ist inzwischen ein neues Arbeitsverhältnis eingegangen",
+          "label_en": "Employee has entered into a new employment relationship in the meantime",
+          "xml_anchor": "ein neues Arbeitsverhältnis eingegangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verweigerung_gegenueber_ag_erklaert",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmer erklärt dem alten Arbeitgeber, die Fortsetzung zu verweigern",
+          "label_en": "Employee declares to old employer refusal to continue employment",
+          "xml_anchor": "Fortsetzung des Arbeitsverhältnisses bei diesem verweigern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_rechtskraft",
+          "kind": "DAYS",
+          "label_de": "Tage nach Rechtskraft des Urteils bis Erklärungsabgabe/-aufgabe zur Post (Frist: 1 Woche = 7 Tage)",
+          "label_en": "Days after judgment finality until declaration sent/mailed (1-week limit = 7 days)",
+          "xml_anchor": "binnen einer Woche nach der Rechtskraft des Urteils",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "fortbestand_gerichtlich_festgestellt"
+          },
+          {
+            "var": "neues_arbeitsverhaeltnis_eingegangen"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fortbestand_gerichtlich_festgestellt"
+          },
+          {
+            "var": "neues_arbeitsverhaeltnis_eingegangen"
+          },
+          {
+            "var": "verweigerung_gegenueber_ag_erklaert"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_nach_rechtskraft"
+              },
+              {
+                "int": 7
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "fortbestand_gerichtlich_festgestellt": {
+              "de": "Bestätigt Arbeitnehmer: Nach Entscheidung des Gerichts besteht das bisherige Arbeitsverhältnis fort?",
+              "en": "Does Employee confirm: Court decision establishes continuation of old employment relationship?"
+            },
+            "neues_arbeitsverhaeltnis_eingegangen": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer ist inzwischen ein neues Arbeitsverhältnis eingegangen?",
+              "en": "Does Employee confirm: Employee has entered into a new employment relationship in the meantime?"
+            },
+            "verweigerung_gegenueber_ag_erklaert": {
+              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer erklärt dem alten Arbeitgeber, die Fortsetzung zu verweigern?",
+              "en": "Does Employee confirm: Employee declares to old employer refusal to continue employment?"
+            },
+            "tage_nach_rechtskraft": {
+              "de": "Bestätigt Arbeitnehmer: Tage nach Rechtskraft des Urteils bis Erklärungsabgabe/-aufgabe zur Post (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Employee confirm: Days after judgment finality until declaration sent/mailed (1-week limit = 7 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Alter Arbeitgeber",
+          "role_en": "Former employer",
+          "questions": {
+            "fortbestand_gerichtlich_festgestellt": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Nach Entscheidung des Gerichts besteht das bisherige Arbeitsverhältnis fort?",
+              "en": "Does Former employer verify or contest: Court decision establishes continuation of old employment relationship?"
+            },
+            "neues_arbeitsverhaeltnis_eingegangen": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Arbeitnehmer ist inzwischen ein neues Arbeitsverhältnis eingegangen?",
+              "en": "Does Former employer verify or contest: Employee has entered into a new employment relationship in the meantime?"
+            },
+            "verweigerung_gegenueber_ag_erklaert": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Arbeitnehmer erklärt dem alten Arbeitgeber, die Fortsetzung zu verweigern?",
+              "en": "Does Former employer verify or contest: Employee declares to old employer refusal to continue employment?"
+            },
+            "tage_nach_rechtskraft": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Tage nach Rechtskraft des Urteils bis Erklärungsabgabe/-aufgabe zur Post (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Former employer verify or contest: Days after judgment finality until declaration sent/mailed (1-week limit = 7 days)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "unit_slug": "s15_unzulaessigkeit_kuendigung",
+      "citation": "KSchG § 15",
+      "byte_start": 22082,
+      "byte_end": 27521,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Kündigung des besonders geschützten Mandatsträgers, Wahlvorstands, Wahlbewerbers oder Wahlinitiators ist unzulässig.",
+        "consequence_en": "Dismissal of the specially protected representative, election board member, candidate, or initiator is inadmissible."
+      },
+      "elements": [
+        {
+          "id": "status_besonderer_kuendigungsschutz",
+          "kind": "BOOL",
+          "label_de": "Person fällt unter Abs. 1–3b (BR/PR/JAV/Bord-/Seebetriebsrat, Wahlvorstand, Wahlbewerber, erste 6 Einladende / erste 3 Antragsteller, Vorbereiter mit beglaubigter Erklärung)",
+          "label_en": "Person holds protected status under Abs. 1-3b (works/staff/youth council, election board/candidate, first 6/3 initiators, certified prep)",
+          "xml_anchor": "Die Kündigung eines Mitglieds eines Betriebsrats",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "monate_schutzfrist_oder_nachwirkung",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate seit Amtsende/Wahlergebnis/Erklärung bei nachwirkendem oder Initiatorschutz (12 Mon. BR/PR, 6 Mon. Bord/Wahl, 3 Mon. Nichtwahl/Vorfeld)",
+          "label_en": "Elapsed months since term end/election/declaration (12m council, 6m board/election, 3m non-election/prep)",
+          "xml_anchor": "innerhalb eines Jahres, die Kündigung eines Mitglieds einer Bordvertretung innerhalb von sechs Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 36
+        },
+        {
+          "id": "wichtiger_grund_und_ggf_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Tatsachen für außerordentliche Kündigung aus wichtigem Grund liegen vor und ggf. erforderliche § 103 BetrVG/PersVG-Zustimmung bzw. Ersetzung existiert",
+          "label_en": "Facts justifying summary dismissal for compelling cause exist and any required § 103 BetrVG/PersVG consent or court replacement is obtained",
+          "xml_anchor": "zur Kündigung aus wichtigem Grund ohne Einhaltung einer Kündigungsfrist berechtigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "betriebsstilllegung_oder_vorzeitige_zwingende_gruende",
+          "kind": "BOOL",
+          "label_de": "Betrieb (oder nicht umsetzbare Abteilung) wird zum Kündigungszeitpunkt stillgelegt oder zwingende betriebliche Erfordernisse greifen",
+          "label_en": "Establishment (or non-transferable department) closes at termination date or compelling operational grounds apply",
+          "xml_anchor": "zu einem früheren Zeitpunkt durch zwingende betriebliche Erfordernisse bedingt ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "status_besonderer_kuendigungsschutz"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "status_besonderer_kuendigungsschutz"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_schutzfrist_oder_nachwirkung"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "wichtiger_grund_und_ggf_zustimmung"
+            }
+          },
+          {
+            "not": {
+              "var": "betriebsstilllegung_oder_vorzeitige_zwingende_gruende"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschuetzter_arbeitnehmer",
+          "role_de": "Geschützter Mandatsträger / Initiator",
+          "role_en": "Protected representative / initiator",
+          "questions": {
+            "status_besonderer_kuendigungsschutz": {
+              "de": "Bestätigt Geschützter Mandatsträger / Initiator: Person fällt unter Abs. 1–3b (BR/PR/JAV/Bord-/Seebetriebsrat, Wahlvorstand, Wahlbewerber, erste 6 Einladende / erste 3 Antragsteller, Vorbereiter mit beglaubigter Erklärung)?",
+              "en": "Does Protected representative / initiator confirm: Person holds protected status under Abs. 1-3b (works/staff/youth council, election board/candidate, first 6/3 initiators, certified prep)?"
+            },
+            "monate_schutzfrist_oder_nachwirkung": {
+              "de": "Bestätigt Geschützter Mandatsträger / Initiator: Verstrichene Monate seit Amtsende/Wahlergebnis/Erklärung bei nachwirkendem oder Initiatorschutz (12 Mon. BR/PR, 6 Mon. Bord/Wahl, 3 Mon. Nichtwahl/Vorfeld)?",
+              "en": "Does Protected representative / initiator confirm: Elapsed months since term end/election/declaration (12m council, 6m board/election, 3m non-election/prep)?"
+            },
+            "wichtiger_grund_und_ggf_zustimmung": {
+              "de": "Bestätigt Geschützter Mandatsträger / Initiator: Tatsachen für außerordentliche Kündigung aus wichtigem Grund liegen vor und ggf. erforderliche § 103 BetrVG/PersVG-Zustimmung bzw. Ersetzung existiert?",
+              "en": "Does Protected representative / initiator confirm: Facts justifying summary dismissal for compelling cause exist and any required § 103 BetrVG/PersVG consent or court replacement is obtained?"
+            },
+            "betriebsstilllegung_oder_vorzeitige_zwingende_gruende": {
+              "de": "Bestätigt Geschützter Mandatsträger / Initiator: Betrieb (oder nicht umsetzbare Abteilung) wird zum Kündigungszeitpunkt stillgelegt oder zwingende betriebliche Erfordernisse greifen?",
+              "en": "Does Protected representative / initiator confirm: Establishment (or non-transferable department) closes at termination date or compelling operational grounds apply?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "status_besonderer_kuendigungsschutz": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Person fällt unter Abs. 1–3b (BR/PR/JAV/Bord-/Seebetriebsrat, Wahlvorstand, Wahlbewerber, erste 6 Einladende / erste 3 Antragsteller, Vorbereiter mit beglaubigter Erklärung)?",
+              "en": "Does Employer verify or contest: Person holds protected status under Abs. 1-3b (works/staff/youth council, election board/candidate, first 6/3 initiators, certified prep)?"
+            },
+            "monate_schutzfrist_oder_nachwirkung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Verstrichene Monate seit Amtsende/Wahlergebnis/Erklärung bei nachwirkendem oder Initiatorschutz (12 Mon. BR/PR, 6 Mon. Bord/Wahl, 3 Mon. Nichtwahl/Vorfeld)?",
+              "en": "Does Employer verify or contest: Elapsed months since term end/election/declaration (12m council, 6m board/election, 3m non-election/prep)?"
+            },
+            "wichtiger_grund_und_ggf_zustimmung": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tatsachen für außerordentliche Kündigung aus wichtigem Grund liegen vor und ggf. erforderliche § 103 BetrVG/PersVG-Zustimmung bzw. Ersetzung existiert?",
+              "en": "Does Employer verify or contest: Facts justifying summary dismissal for compelling cause exist and any required § 103 BetrVG/PersVG consent or court replacement is obtained?"
+            },
+            "betriebsstilllegung_oder_vorzeitige_zwingende_gruende": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Betrieb (oder nicht umsetzbare Abteilung) wird zum Kündigungszeitpunkt stillgelegt oder zwingende betriebliche Erfordernisse greifen?",
+              "en": "Does Employer verify or contest: Establishment (or non-transferable department) closes at termination date or compelling operational grounds apply?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_neues_arbeitsverhaeltnis_aufloesung_alten",
+      "citation": "KSchG § 16",
+      "byte_start": 27819,
+      "byte_end": 28289,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die nach § 15 Abs. 1 bis 3b geschützte Person kann die Weiterbeschäftigung beim alten Arbeitgeber durch rechtzeitige Erklärung wirksam verweigern.",
+        "consequence_en": "A person protected under § 15(1)-(3b) may effectively refuse continued employment with the former employer by timely declaration."
+      },
+      "elements": [
+        {
+          "id": "unwirksamkeit_nach_15_festgestellt",
+          "kind": "BOOL",
+          "label_de": "Gericht stellt Unwirksamkeit der Kündigung einer in § 15 Abs. 1 bis 3b genannten Person fest",
+          "label_en": "Court declares termination of person under § 15(1)-(3b) legally invalid",
+          "xml_anchor": "Unwirksamkeit der Kündigung einer der in § 15 Absatz 1 bis 3b genannten Personen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neues_arbeitsverhaeltnis_eingegangen",
+          "kind": "BOOL",
+          "label_de": "Person ist inzwischen ein neues Arbeitsverhältnis eingegangen",
+          "label_en": "Person has entered a new employment relationship in the meantime",
+          "xml_anchor": "ein neues Arbeitsverhältnis eingegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_rechtskraft",
+          "kind": "DAYS",
+          "label_de": "Tage nach Rechtskraft des Urteils bis Verweigerungserklärung (Frist: 1 Woche = 7 Tage)",
+          "label_en": "Days after judgment finality until refusal declaration (1-week limit = 7 days)",
+          "xml_anchor": "binnen einer Woche nach Rechtskraft des Urteils",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "unwirksamkeit_nach_15_festgestellt"
+          },
+          {
+            "var": "neues_arbeitsverhaeltnis_eingegangen"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unwirksamkeit_nach_15_festgestellt"
+          },
+          {
+            "var": "neues_arbeitsverhaeltnis_eingegangen"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_nach_rechtskraft"
+              },
+              {
+                "int": 7
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mandatstraeger",
+          "role_de": "Geschützte Person (§ 15)",
+          "role_en": "Protected person (§ 15)",
+          "questions": {
+            "unwirksamkeit_nach_15_festgestellt": {
+              "de": "Bestätigt Geschützte Person (§ 15): Gericht stellt Unwirksamkeit der Kündigung einer in § 15 Abs. 1 bis 3b genannten Person fest?",
+              "en": "Does Protected person (§ 15) confirm: Court declares termination of person under § 15(1)-(3b) legally invalid?"
+            },
+            "neues_arbeitsverhaeltnis_eingegangen": {
+              "de": "Bestätigt Geschützte Person (§ 15): Person ist inzwischen ein neues Arbeitsverhältnis eingegangen?",
+              "en": "Does Protected person (§ 15) confirm: Person has entered a new employment relationship in the meantime?"
+            },
+            "tage_nach_rechtskraft": {
+              "de": "Bestätigt Geschützte Person (§ 15): Tage nach Rechtskraft des Urteils bis Verweigerungserklärung (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Protected person (§ 15) confirm: Days after judgment finality until refusal declaration (1-week limit = 7 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Alter Arbeitgeber",
+          "role_en": "Former employer",
+          "questions": {
+            "unwirksamkeit_nach_15_festgestellt": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Gericht stellt Unwirksamkeit der Kündigung einer in § 15 Abs. 1 bis 3b genannten Person fest?",
+              "en": "Does Former employer verify or contest: Court declares termination of person under § 15(1)-(3b) legally invalid?"
+            },
+            "neues_arbeitsverhaeltnis_eingegangen": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Person ist inzwischen ein neues Arbeitsverhältnis eingegangen?",
+              "en": "Does Former employer verify or contest: Person has entered a new employment relationship in the meantime?"
+            },
+            "tage_nach_rechtskraft": {
+              "de": "Prüft oder bestreitet Alter Arbeitgeber: Tage nach Rechtskraft des Urteils bis Verweigerungserklärung (Frist: 1 Woche = 7 Tage)?",
+              "en": "Does Former employer verify or contest: Days after judgment finality until refusal declaration (1-week limit = 7 days)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_anzeigepflicht",
+      "citation": "KSchG § 17",
+      "byte_start": 28932,
+      "byte_end": 33673,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Arbeitgeber ist verpflichtet, den Betriebsrat rechtzeitig zu unterrichten/beraten und der Agentur für Arbeit schriftlich Massenentlassungsanzeige zu erstatten.",
+        "consequence_en": "The employer is obliged to consult the works council in due time and file written collective redundancy notice with the employment agency."
+      },
+      "elements": [
+        {
+          "id": "regulaer_beschaeftigte_ohne_organe",
+          "kind": "COUNT",
+          "label_de": "In der Regel beschäftigte Arbeitnehmer im Betrieb (ohne Organmitglieder/leitende Einstellungsberechtigte nach Abs. 5)",
+          "label_en": "Regularly employed staff excluding corporate officers/executives under Abs. 5",
+          "xml_anchor": "in der Regel mindestens 60 und weniger als 500 Arbeitnehmern",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "entlassungen_ohne_fristlose",
+          "kind": "COUNT",
+          "label_de": "Beabsichtigte arbeitgeberveranlasste Beendigungen ohne fristlose Entlassungen (Abs. 4)",
+          "label_en": "Planned employer-initiated terminations excluding summary dismissals (Abs. 4)",
+          "xml_anchor": "Fristlose Entlassungen werden bei Berechnung der Mindestzahl der Entlassungen nach Absatz 1 nicht mitgerechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5000
+        },
+        {
+          "id": "zeitraum_kalendertage",
+          "kind": "DAYS",
+          "label_de": "Zeitraum der Entlassungen in Kalendertagen (Schwellenfenster: 30 Kalendertage)",
+          "label_en": "Period over which dismissals occur in calendar days (30-day window)",
+          "xml_anchor": "innerhalb von 30 Kalendertagen entläßt",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 90
+        },
+        {
+          "id": "br_unterrichtung_tage_vor_anzeige",
+          "kind": "DAYS",
+          "label_de": "Tage der Betriebsratsunterrichtung vor Anzeige (mind. 14 Tage / 2 Wochen ohne BR-Stellungnahme nach Abs. 3 S. 3)",
+          "label_en": "Days works council informed prior to filing (at least 14 days / 2 weeks if no opinion under Abs. 3 s. 3)",
+          "xml_anchor": "mindestens zwei Wochen vor Erstattung der Anzeige",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "br_stellungnahme_beigefuegt",
+          "kind": "BOOL",
+          "label_de": "Schriftliche Anzeige unter Beifügung der Stellungnahme des Betriebsrats erstattet (Abs. 3 S. 2)",
+          "label_en": "Written notice filed with works council opinion attached (Abs. 3 s. 2)",
+          "xml_anchor": "unter Beifügung der Stellungnahme des Betriebsrats",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beratungsstand_glaubhaft_dargelegt",
+          "kind": "BOOL",
+          "label_de": "Ohne Stellungnahme: Arbeitgeber macht rechtzeitige Unterrichtung (Abs. 2 S. 1) glaubhaft und legt Stand der Beratungen dar (Abs. 3 S. 3)",
+          "label_en": "Absent opinion: employer substantiates timely information (Abs. 2 s. 1) and states consultation status (Abs. 3 s. 3)",
+          "xml_anchor": "wenn der Arbeitgeber glaubhaft macht",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "zeitraum_kalendertage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "mul": [
+                              {
+                                "var": "entlassungen_ohne_fristlose"
+                              },
+                              {
+                                "int": 10
+                              }
+                            ]
+                          },
+                          {
+                            "var": "regulaer_beschaeftigte_ohne_organe"
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "entlassungen_ohne_fristlose"
+                          },
+                          {
+                            "int": 25
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 30
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "zeitraum_kalendertage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "br_stellungnahme_beigefuegt"
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "br_unterrichtung_tage_vor_anzeige"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  },
+                  {
+                    "var": "beratungsstand_glaubhaft_dargelegt"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "mul": [
+                              {
+                                "var": "entlassungen_ohne_fristlose"
+                              },
+                              {
+                                "int": 10
+                              }
+                            ]
+                          },
+                          {
+                            "var": "regulaer_beschaeftigte_ohne_organe"
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "entlassungen_ohne_fristlose"
+                          },
+                          {
+                            "int": 25
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 30
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betriebsrat_agentur",
+          "role_de": "Betriebsrat / Agentur für Arbeit",
+          "role_en": "Works council / Employment agency",
+          "questions": {
+            "regulaer_beschaeftigte_ohne_organe": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: In der Regel beschäftigte Arbeitnehmer im Betrieb (ohne Organmitglieder/leitende Einstellungsberechtigte nach Abs. 5)?",
+              "en": "Does Works council / Employment agency confirm: Regularly employed staff excluding corporate officers/executives under Abs. 5?"
+            },
+            "entlassungen_ohne_fristlose": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: Beabsichtigte arbeitgeberveranlasste Beendigungen ohne fristlose Entlassungen (Abs. 4)?",
+              "en": "Does Works council / Employment agency confirm: Planned employer-initiated terminations excluding summary dismissals (Abs. 4)?"
+            },
+            "zeitraum_kalendertage": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: Zeitraum der Entlassungen in Kalendertagen (Schwellenfenster: 30 Kalendertage)?",
+              "en": "Does Works council / Employment agency confirm: Period over which dismissals occur in calendar days (30-day window)?"
+            },
+            "br_unterrichtung_tage_vor_anzeige": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: Tage der Betriebsratsunterrichtung vor Anzeige (mind. 14 Tage / 2 Wochen ohne BR-Stellungnahme nach Abs. 3 S. 3)?",
+              "en": "Does Works council / Employment agency confirm: Days works council informed prior to filing (at least 14 days / 2 weeks if no opinion under Abs. 3 s. 3)?"
+            },
+            "br_stellungnahme_beigefuegt": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: Schriftliche Anzeige unter Beifügung der Stellungnahme des Betriebsrats erstattet (Abs. 3 S. 2)?",
+              "en": "Does Works council / Employment agency confirm: Written notice filed with works council opinion attached (Abs. 3 s. 2)?"
+            },
+            "beratungsstand_glaubhaft_dargelegt": {
+              "de": "Bestätigt Betriebsrat / Agentur für Arbeit: Ohne Stellungnahme macht Arbeitgeber rechtzeitige Unterrichtung (Abs. 2 S. 1) glaubhaft und legt Beratungsstand dar (Abs. 3 S. 3)?",
+              "en": "Does Works council / Employment agency confirm: Absent opinion, employer substantiates timely information (Abs. 2 s. 1) and states consultation status (Abs. 3 s. 3)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "regulaer_beschaeftigte_ohne_organe": {
+              "de": "Prüft oder bestreitet Arbeitgeber: In der Regel beschäftigte Arbeitnehmer im Betrieb (ohne Organmitglieder/leitende Einstellungsberechtigte nach Abs. 5)?",
+              "en": "Does Employer verify or contest: Regularly employed staff excluding corporate officers/executives under Abs. 5?"
+            },
+            "entlassungen_ohne_fristlose": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Beabsichtigte arbeitgeberveranlasste Beendigungen ohne fristlose Entlassungen (Abs. 4)?",
+              "en": "Does Employer verify or contest: Planned employer-initiated terminations excluding summary dismissals (Abs. 4)?"
+            },
+            "zeitraum_kalendertage": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Zeitraum der Entlassungen in Kalendertagen (Schwellenfenster: 30 Kalendertage)?",
+              "en": "Does Employer verify or contest: Period over which dismissals occur in calendar days (30-day window)?"
+            },
+            "br_unterrichtung_tage_vor_anzeige": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Tage der Betriebsratsunterrichtung vor Anzeige (mind. 14 Tage / 2 Wochen ohne BR-Stellungnahme nach Abs. 3 S. 3)?",
+              "en": "Does Employer verify or contest: Days works council informed prior to filing (at least 14 days / 2 weeks if no opinion under Abs. 3 s. 3)?"
+            },
+            "br_stellungnahme_beigefuegt": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Schriftliche Anzeige unter Beifügung der Stellungnahme des Betriebsrats erstattet (Abs. 3 S. 2)?",
+              "en": "Does Employer verify or contest: Written notice filed with works council opinion attached (Abs. 3 s. 2)?"
+            },
+            "beratungsstand_glaubhaft_dargelegt": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Ohne Stellungnahme macht Arbeitgeber rechtzeitige Unterrichtung (Abs. 2 S. 1) glaubhaft und legt Beratungsstand dar (Abs. 3 S. 3)?",
+              "en": "Does Employer verify or contest: Absent opinion, employer substantiates timely information (Abs. 2 s. 1) and states consultation status (Abs. 3 s. 3)?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_entlassungssperre",
+      "citation": "KSchG § 18 Abs. 1, 2, 4",
+      "byte_start": 33922,
+      "byte_end": 34633,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          2,
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "transitional"
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die nach § 17 angezeigten Entlassungen sind nach Ablauf der Sperrfrist (bzw. mit Zustimmung der Agentur) innerhalb der 90-Tage-Durchführungsfrist wirksam.",
+        "consequence_en": "Dismissals notified under § 17 become effective after the waiting period (or with agency consent) within the 90-day implementation window."
+      },
+      "elements": [
+        {
+          "id": "anzeigepflichtige_entlassung_17",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um nach § 17 anzuzeigende Entlassungen",
+          "label_en": "Dismissals are notifiable under § 17",
+          "xml_anchor": "Entlassungen, die nach § 17 anzuzeigen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_agentur_fuer_arbeit",
+          "kind": "BOOL",
+          "label_de": "Agentur für Arbeit hat der vorzeitigen Wirksamkeit (ggf. rückwirkend ab Antragstellung) zugestimmt",
+          "label_en": "Employment agency consented to earlier effectiveness (possibly retroactively from application date)",
+          "xml_anchor": "nur mit deren Zustimmung wirksam",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sperrfrist_verlaengert_2_monate",
+          "kind": "BOOL",
+          "label_de": "Agentur für Arbeit hat Sperrfrist im Einzelfall auf bis zu zwei Monate verlängert (Abs. 2)",
+          "label_en": "Agency extended waiting period in individual case up to 2 months (Abs. 2)",
+          "xml_anchor": "längstens zwei Monaten nach Eingang der Anzeige",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_eingang_anzeige",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate seit Eingang der Anzeige bei der Agentur für Arbeit (1 bzw. 2 Monate)",
+          "label_en": "Months elapsed since receipt of notice at agency (1 or 2 months)",
+          "xml_anchor": "vor Ablauf eines Monats nach Eingang der Anzeige",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "tage_seit_zulaessigkeit_bis_durchfuehrung",
+          "kind": "DAYS",
+          "label_de": "Tage ab Zulässigkeitszeitpunkt bis Durchführung der Entlassung (Verfall nach 90 Tagen nach Abs. 4)",
+          "label_en": "Days from permissibility date until carrying out dismissal (new notice after 90 days under Abs. 4)",
+          "xml_anchor": "nicht innerhalb von 90 Tagen nach dem Zeitpunkt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 180
+        }
+      ],
+      "trigger": {
+        "var": "anzeigepflichtige_entlassung_17"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anzeigepflichtige_entlassung_17"
+          },
+          {
+            "le": [
+              {
+                "var": "tage_seit_zulaessigkeit_bis_durchfuehrung"
+              },
+              {
+                "int": 90
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "zustimmung_agentur_fuer_arbeit"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "sperrfrist_verlaengert_2_monate"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "monate_seit_eingang_anzeige"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "sperrfrist_verlaengert_2_monate"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "monate_seit_eingang_anzeige"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "anzeigepflichtige_entlassung_17": {
+              "de": "Bestätigt Arbeitgeber: Es handelt sich um nach § 17 anzuzeigende Entlassungen?",
+              "en": "Does Employer confirm: Dismissals are notifiable under § 17?"
+            },
+            "zustimmung_agentur_fuer_arbeit": {
+              "de": "Bestätigt Arbeitgeber: Agentur für Arbeit hat der vorzeitigen Wirksamkeit (ggf. rückwirkend ab Antragstellung) zugestimmt?",
+              "en": "Does Employer confirm: Employment agency consented to earlier effectiveness (possibly retroactively from application date)?"
+            },
+            "sperrfrist_verlaengert_2_monate": {
+              "de": "Bestätigt Arbeitgeber: Agentur für Arbeit hat Sperrfrist im Einzelfall auf bis zu zwei Monate verlängert (Abs. 2)?",
+              "en": "Does Employer confirm: Agency extended waiting period in individual case up to 2 months (Abs. 2)?"
+            },
+            "monate_seit_eingang_anzeige": {
+              "de": "Bestätigt Arbeitgeber: Verstrichene Monate seit Eingang der Anzeige bei der Agentur für Arbeit (1 bzw. 2 Monate)?",
+              "en": "Does Employer confirm: Months elapsed since receipt of notice at agency (1 or 2 months)?"
+            },
+            "tage_seit_zulaessigkeit_bis_durchfuehrung": {
+              "de": "Bestätigt Arbeitgeber: Tage ab Zulässigkeitszeitpunkt bis Durchführung der Entlassung (Verfall nach 90 Tagen nach Abs. 4)?",
+              "en": "Does Employer confirm: Days from permissibility date until carrying out dismissal (new notice after 90 days under Abs. 4)?"
+            }
+          }
+        },
+        {
+          "party_id": "agentur_arbeitnehmer",
+          "role_de": "Agentur für Arbeit / Arbeitnehmer",
+          "role_en": "Employment agency / Employee",
+          "questions": {
+            "anzeigepflichtige_entlassung_17": {
+              "de": "Prüft oder bestreitet Agentur für Arbeit / Arbeitnehmer: Es handelt sich um nach § 17 anzuzeigende Entlassungen?",
+              "en": "Does Employment agency / Employee verify or contest: Dismissals are notifiable under § 17?"
+            },
+            "zustimmung_agentur_fuer_arbeit": {
+              "de": "Prüft oder bestreitet Agentur für Arbeit / Arbeitnehmer: Agentur für Arbeit hat der vorzeitigen Wirksamkeit (ggf. rückwirkend ab Antragstellung) zugestimmt?",
+              "en": "Does Employment agency / Employee verify or contest: Employment agency consented to earlier effectiveness (possibly retroactively from application date)?"
+            },
+            "sperrfrist_verlaengert_2_monate": {
+              "de": "Prüft oder bestreitet Agentur für Arbeit / Arbeitnehmer: Agentur für Arbeit hat Sperrfrist im Einzelfall auf bis zu zwei Monate verlängert (Abs. 2)?",
+              "en": "Does Employment agency / Employee verify or contest: Agency extended waiting period in individual case up to 2 months (Abs. 2)?"
+            },
+            "monate_seit_eingang_anzeige": {
+              "de": "Prüft oder bestreitet Agentur für Arbeit / Arbeitnehmer: Verstrichene Monate seit Eingang der Anzeige bei der Agentur für Arbeit (1 bzw. 2 Monate)?",
+              "en": "Does Employment agency / Employee verify or contest: Months elapsed since receipt of notice at agency (1 or 2 months)?"
+            },
+            "tage_seit_zulaessigkeit_bis_durchfuehrung": {
+              "de": "Prüft oder bestreitet Agentur für Arbeit / Arbeitnehmer: Tage ab Zulässigkeitszeitpunkt bis Durchführung der Entlassung (Verfall nach 90 Tagen nach Abs. 4)?",
+              "en": "Does Employment agency / Employee verify or contest: Days from permissibility date until carrying out dismissal (new notice after 90 days under Abs. 4)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_entscheidungen_agentur_arbeit",
+      "citation": "KSchG § 20",
+      "byte_start": 35965,
+      "byte_end": 37302,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Agentur für Arbeit entscheidet nach § 18 Abs. 1, 2 durch die Geschäftsführung (< 50 Entlassungen) oder den paritätisch besetzten Ausschuss.",
+        "consequence_en": "The employment agency decides under § 18(1)-(2) via its management (< 50 dismissals) or the tripartite committee."
+      },
+      "elements": [
+        {
+          "id": "entlassungen_anzahl",
+          "kind": "COUNT",
+          "label_de": "Zahl der angezeigten Entlassungen (Geschäftsführung darf nur bei < 50 entscheiden)",
+          "label_en": "Number of notified dismissals (management competent only if < 50)",
+          "xml_anchor": "wenn die Zahl der Entlassungen weniger als 50 beträgt",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 5000
+        },
+        {
+          "id": "entscheidung_durch_geschaeftsfuehrung",
+          "kind": "BOOL",
+          "label_de": "Entscheidung wird durch die Geschäftsführung (statt des Ausschusses) getroffen",
+          "label_en": "Decision is made by agency management (instead of committee)",
+          "xml_anchor": "trifft deren Geschäftsführung oder ein Ausschuß",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertreter_je_gruppe_anzahl",
+          "kind": "COUNT",
+          "label_de": "Vertreter jeder Gruppe (AN, AG, öffentliche Körperschaften) im Ausschuss nach Abs. 2 (zwingend je 2)",
+          "label_en": "Representatives per group (employees, employers, public bodies) on committee under Abs. 2 (2 each)",
+          "xml_anchor": "je zwei Vertretern der Arbeitnehmer, der Arbeitgeber",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "anhoerung_und_interessenabwaegung",
+          "kind": "BOOL",
+          "label_de": "Arbeitgeber/Betriebsrat angehört, erforderliche Auskünfte erteilt und Interessen inkl. öffentlichem Interesse berücksichtigt",
+          "label_en": "Employer/works council heard, required info obtained, and interests incl. public interest weighed",
+          "xml_anchor": "das öffentliche Interesse und die Lage des gesamten Arbeitsmarktes",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": null,
+      "holds": {
+        "all": [
+          {
+            "var": "anhoerung_und_interessenabwaegung"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "entscheidung_durch_geschaeftsfuehrung"
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "entlassungen_anzahl"
+                      },
+                      {
+                        "int": 50
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "entscheidung_durch_geschaeftsfuehrung"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "vertreter_je_gruppe_anzahl"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "agentur",
+          "role_de": "Agentur für Arbeit / Ausschuss",
+          "role_en": "Employment agency / Committee",
+          "questions": {
+            "entlassungen_anzahl": {
+              "de": "Bestätigt Agentur für Arbeit / Ausschuss: Zahl der angezeigten Entlassungen (Geschäftsführung darf nur bei < 50 entscheiden)?",
+              "en": "Does Employment agency / Committee confirm: Number of notified dismissals (management competent only if < 50)?"
+            },
+            "entscheidung_durch_geschaeftsfuehrung": {
+              "de": "Bestätigt Agentur für Arbeit / Ausschuss: Entscheidung wird durch die Geschäftsführung (statt des Ausschusses) getroffen?",
+              "en": "Does Employment agency / Committee confirm: Decision is made by agency management (instead of committee)?"
+            },
+            "vertreter_je_gruppe_anzahl": {
+              "de": "Bestätigt Agentur für Arbeit / Ausschuss: Vertreter jeder Gruppe (AN, AG, öffentliche Körperschaften) im Ausschuss nach Abs. 2 (zwingend je 2)?",
+              "en": "Does Employment agency / Committee confirm: Representatives per group (employees, employers, public bodies) on committee under Abs. 2 (2 each)?"
+            },
+            "anhoerung_und_interessenabwaegung": {
+              "de": "Bestätigt Agentur für Arbeit / Ausschuss: Arbeitgeber/Betriebsrat angehört, erforderliche Auskünfte erteilt und Interessen inkl. öffentlichem Interesse berücksichtigt?",
+              "en": "Does Employment agency / Committee confirm: Employer/works council heard, required info obtained, and interests incl. public interest weighed?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligte",
+          "role_de": "Arbeitgeber / Betriebsrat",
+          "role_en": "Employer / Works council",
+          "questions": {
+            "entlassungen_anzahl": {
+              "de": "Prüft oder bestreitet Arbeitgeber / Betriebsrat: Zahl der angezeigten Entlassungen (Geschäftsführung darf nur bei < 50 entscheiden)?",
+              "en": "Does Employer / Works council verify or contest: Number of notified dismissals (management competent only if < 50)?"
+            },
+            "entscheidung_durch_geschaeftsfuehrung": {
+              "de": "Prüft oder bestreitet Arbeitgeber / Betriebsrat: Entscheidung wird durch die Geschäftsführung (statt des Ausschusses) getroffen?",
+              "en": "Does Employer / Works council verify or contest: Decision is made by agency management (instead of committee)?"
+            },
+            "vertreter_je_gruppe_anzahl": {
+              "de": "Prüft oder bestreitet Arbeitgeber / Betriebsrat: Vertreter jeder Gruppe (AN, AG, öffentliche Körperschaften) im Ausschuss nach Abs. 2 (zwingend je 2)?",
+              "en": "Does Employer / Works council verify or contest: Representatives per group (employees, employers, public bodies) on committee under Abs. 2 (2 each)?"
+            },
+            "anhoerung_und_interessenabwaegung": {
+              "de": "Prüft oder bestreitet Arbeitgeber / Betriebsrat: Arbeitgeber/Betriebsrat angehört, erforderliche Auskünfte erteilt und Interessen inkl. öffentlichem Interesse berücksichtigt?",
+              "en": "Does Employer / Works council verify or contest: Employer/works council heard, required info obtained, and interests incl. public interest weighed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_entscheidungen_zentrale_bundesagentur_arbeit",
+      "citation": "KSchG § 21",
+      "byte_start": 37594,
+      "byte_end": 38219,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein Ausschuss bei der Zentrale der Bundesagentur für Arbeit trifft die Entscheidungen nach § 18 Abs. 1, 2 (mit bis zu 2 beratenden Ministeriumsvertretern).",
+        "consequence_en": "A committee at the Federal Employment Agency headquarters makes the § 18(1)-(2) decisions (with up to 2 advisory ministry representatives)."
+      },
+      "elements": [
+        {
+          "id": "betrieb_verkehr_oder_post_telekom",
+          "kind": "BOOL",
+          "label_de": "Betrieb gehört zum Geschäftsbereich des Bundesministers für Verkehr oder für Post und Telekommunikation",
+          "label_en": "Establishment falls under Federal Ministry of Transport or Post & Telecommunications",
+          "xml_anchor": "Geschäftsbereich des Bundesministers für Verkehr",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zu_entlassende_arbeitnehmer",
+          "kind": "COUNT",
+          "label_de": "Zahl der zu entlassenden Arbeitnehmer (Schwelle: > 500)",
+          "label_en": "Number of employees to be dismissed (threshold: > 500)",
+          "xml_anchor": "wenn mehr als 500 Arbeitnehmer entlassen werden sollen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "beratende_ministervertreter",
+          "kind": "COUNT",
+          "label_de": "Vom zuständigen Bundesminister mit beratender Stimme entsandte Vertreter (max. 2)",
+          "label_en": "Representatives sent by competent Federal Minister with advisory vote (max 2)",
+          "xml_anchor": "kann zwei Vertreter mit beratender Stimme",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "anzeige_an_zentrale_ba",
+          "kind": "BOOL",
+          "label_de": "Anzeigen nach § 17 werden an die Zentrale der Bundesagentur für Arbeit erstattet",
+          "label_en": "Notifications under § 17 are submitted to Federal Employment Agency headquarters",
+          "xml_anchor": "an die Zentrale der Bundesagentur für Arbeit zu erstatten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "betrieb_verkehr_oder_post_telekom"
+          },
+          {
+            "gt": [
+              {
+                "var": "zu_entlassende_arbeitnehmer"
+              },
+              {
+                "int": 500
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betrieb_verkehr_oder_post_telekom"
+          },
+          {
+            "gt": [
+              {
+                "var": "zu_entlassende_arbeitnehmer"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "beratende_ministervertreter"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "anzeige_an_zentrale_ba"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zentrale_ba",
+          "role_de": "Zentrale der Bundesagentur / Minister",
+          "role_en": "BA Headquarters / Minister",
+          "questions": {
+            "betrieb_verkehr_oder_post_telekom": {
+              "de": "Bestätigt Zentrale der Bundesagentur / Minister: Betrieb gehört zum Geschäftsbereich des Bundesministers für Verkehr oder für Post und Telekommunikation?",
+              "en": "Does BA Headquarters / Minister confirm: Establishment falls under Federal Ministry of Transport or Post & Telecommunications?"
+            },
+            "zu_entlassende_arbeitnehmer": {
+              "de": "Bestätigt Zentrale der Bundesagentur / Minister: Zahl der zu entlassenden Arbeitnehmer (Schwelle: > 500)?",
+              "en": "Does BA Headquarters / Minister confirm: Number of employees to be dismissed (threshold: > 500)?"
+            },
+            "beratende_ministervertreter": {
+              "de": "Bestätigt Zentrale der Bundesagentur / Minister: Vom zuständigen Bundesminister mit beratender Stimme entsandte Vertreter (max. 2)?",
+              "en": "Does BA Headquarters / Minister confirm: Representatives sent by competent Federal Minister with advisory vote (max 2)?"
+            },
+            "anzeige_an_zentrale_ba": {
+              "de": "Bestätigt Zentrale der Bundesagentur / Minister: Anzeigen nach § 17 werden an die Zentrale der Bundesagentur für Arbeit erstattet?",
+              "en": "Does BA Headquarters / Minister confirm: Notifications under § 17 are submitted to Federal Employment Agency headquarters?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "betrieb_verkehr_oder_post_telekom": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Betrieb gehört zum Geschäftsbereich des Bundesministers für Verkehr oder für Post und Telekommunikation?",
+              "en": "Does Employer verify or contest: Establishment falls under Federal Ministry of Transport or Post & Telecommunications?"
+            },
+            "zu_entlassende_arbeitnehmer": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Zahl der zu entlassenden Arbeitnehmer (Schwelle: > 500)?",
+              "en": "Does Employer verify or contest: Number of employees to be dismissed (threshold: > 500)?"
+            },
+            "beratende_ministervertreter": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Vom zuständigen Bundesminister mit beratender Stimme entsandte Vertreter (max. 2)?",
+              "en": "Does Employer verify or contest: Representatives sent by competent Federal Minister with advisory vote (max 2)?"
+            },
+            "anzeige_an_zentrale_ba": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Anzeigen nach § 17 werden an die Zentrale der Bundesagentur für Arbeit erstattet?",
+              "en": "Does Employer verify or contest: Notifications under § 17 are submitted to Federal Employment Agency headquarters?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s23",
+      "enbez": "§ 23",
+      "unit_slug": "s23_geltungsbereich",
+      "citation": "KSchG § 23",
+      "byte_start": 39684,
+      "byte_end": 41293,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Erste Abschnitt (allgemeiner Kündigungsschutz) findet auf das Arbeitsverhältnis im Betrieb Anwendung.",
+        "consequence_en": "Division 1 (general unfair dismissal protection) applies to the employment relationship in the establishment."
+      },
+      "elements": [
+        {
+          "id": "betrieb_im_geltungsbereich",
+          "kind": "BOOL",
+          "label_de": "Betrieb/Verwaltung des privaten oder öffentlichen Rechts (vorbehaltlich § 24)",
+          "label_en": "Private or public establishment/administration (subject to § 24)",
+          "xml_anchor": "Betriebe und Verwaltungen des privaten und des öffentlichen Rechts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arbeitsverhaeltnis_beginn",
+          "kind": "ISO_DATE",
+          "label_de": "Beginn des Arbeitsverhältnisses des betroffenen Arbeitnehmers (Stichtag: 31.12.2003, YYYYMMDD)",
+          "label_en": "Start date of affected employee's employment (cutoff: Dec 31, 2003, YYYYMMDD)",
+          "xml_anchor": "nach dem 31. Dezember 2003 begonnen hat",
+          "epistemic": "tier1_fact",
+          "min": 19700101,
+          "max": 20351231
+        },
+        {
+          "id": "vollzeit_ueber_30h",
+          "kind": "COUNT",
+          "label_de": "In der Regel beschäftigte Arbeitnehmer (ohne Azubis) mit > 30 Wochenstunden (Faktor 1,0 = 4/4)",
+          "label_en": "Regular employees (excl. trainees) working > 30 h/week (weight 1.0 = 4/4)",
+          "xml_anchor": "nicht mehr als 30 Stunden mit 0,75 zu berücksichtigen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "id": "teilzeit_21_bis_30h",
+          "kind": "COUNT",
+          "label_de": "Teilzeitbeschäftigte (ohne Azubis) mit > 20 bis 30 Wochenstunden (Faktor 0,75 = 3/4)",
+          "label_en": "Part-time employees working > 20 to 30 h/week (weight 0.75 = 3/4)",
+          "xml_anchor": "nicht mehr als 30 Stunden mit 0,75 zu berücksichtigen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "id": "teilzeit_bis_20h",
+          "kind": "COUNT",
+          "label_de": "Teilzeitbeschäftigte (ohne Azubis) mit bis zu 20 Wochenstunden (Faktor 0,5 = 2/4)",
+          "label_en": "Part-time employees working <= 20 h/week (weight 0.5 = 2/4)",
+          "xml_anchor": "nicht mehr als 20 Stunden mit 0,5",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500
+        },
+        {
+          "id": "alt_an_viertel_koepfe",
+          "kind": "COUNT",
+          "label_de": "Gewichtete Alt-Arbeitnehmer (Beginn <= 31.12.2003) in Viertel-Einheiten (Schwelle > 5 = > 20 Viertel)",
+          "label_en": "Weighted pre-2004 employees in quarter units (threshold > 5 = > 20 quarters)",
+          "xml_anchor": "in der Regel fünf oder weniger Arbeitnehmer",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2000
+        }
+      ],
+      "trigger": {
+        "var": "betrieb_im_geltungsbereich"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betrieb_im_geltungsbereich"
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "add": [
+                      {
+                        "mul": [
+                          {
+                            "var": "vollzeit_ueber_30h"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "var": "teilzeit_21_bis_30h"
+                              },
+                              {
+                                "int": 3
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "var": "teilzeit_bis_20h"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "int": 40
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "arbeitsverhaeltnis_beginn"
+                      },
+                      {
+                        "int": 20031231
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "alt_an_viertel_koepfe"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "betrieb_im_geltungsbereich": {
+              "de": "Bestätigt Arbeitnehmer: Betrieb/Verwaltung des privaten oder öffentlichen Rechts (vorbehaltlich § 24)?",
+              "en": "Does Employee confirm: Private or public establishment/administration (subject to § 24)?"
+            },
+            "arbeitsverhaeltnis_beginn": {
+              "de": "Bestätigt Arbeitnehmer: Beginn des Arbeitsverhältnisses des betroffenen Arbeitnehmers (Stichtag: 31.12.2003, YYYYMMDD)?",
+              "en": "Does Employee confirm: Start date of affected employee's employment (cutoff: Dec 31, 2003, YYYYMMDD)?"
+            },
+            "vollzeit_ueber_30h": {
+              "de": "Bestätigt Arbeitnehmer: In der Regel beschäftigte Arbeitnehmer (ohne Azubis) mit > 30 Wochenstunden (Faktor 1,0 = 4/4)?",
+              "en": "Does Employee confirm: Regular employees (excl. trainees) working > 30 h/week (weight 1.0 = 4/4)?"
+            },
+            "teilzeit_21_bis_30h": {
+              "de": "Bestätigt Arbeitnehmer: Teilzeitbeschäftigte (ohne Azubis) mit > 20 bis 30 Wochenstunden (Faktor 0,75 = 3/4)?",
+              "en": "Does Employee confirm: Part-time employees working > 20 to 30 h/week (weight 0.75 = 3/4)?"
+            },
+            "teilzeit_bis_20h": {
+              "de": "Bestätigt Arbeitnehmer: Teilzeitbeschäftigte (ohne Azubis) mit bis zu 20 Wochenstunden (Faktor 0,5 = 2/4)?",
+              "en": "Does Employee confirm: Part-time employees working <= 20 h/week (weight 0.5 = 2/4)?"
+            },
+            "alt_an_viertel_koepfe": {
+              "de": "Bestätigt Arbeitnehmer: Gewichtete Alt-Arbeitnehmer (Beginn <= 31.12.2003) in Viertel-Einheiten (Schwelle > 5 = > 20 Viertel)?",
+              "en": "Does Employee confirm: Weighted pre-2004 employees in quarter units (threshold > 5 = > 20 quarters)?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "betrieb_im_geltungsbereich": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Betrieb/Verwaltung des privaten oder öffentlichen Rechts (vorbehaltlich § 24)?",
+              "en": "Does Employer verify or contest: Private or public establishment/administration (subject to § 24)?"
+            },
+            "arbeitsverhaeltnis_beginn": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Beginn des Arbeitsverhältnisses des betroffenen Arbeitnehmers (Stichtag: 31.12.2003, YYYYMMDD)?",
+              "en": "Does Employer verify or contest: Start date of affected employee's employment (cutoff: Dec 31, 2003, YYYYMMDD)?"
+            },
+            "vollzeit_ueber_30h": {
+              "de": "Prüft oder bestreitet Arbeitgeber: In der Regel beschäftigte Arbeitnehmer (ohne Azubis) mit > 30 Wochenstunden (Faktor 1,0 = 4/4)?",
+              "en": "Does Employer verify or contest: Regular employees (excl. trainees) working > 30 h/week (weight 1.0 = 4/4)?"
+            },
+            "teilzeit_21_bis_30h": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Teilzeitbeschäftigte (ohne Azubis) mit > 20 bis 30 Wochenstunden (Faktor 0,75 = 3/4)?",
+              "en": "Does Employer verify or contest: Part-time employees working > 20 to 30 h/week (weight 0.75 = 3/4)?"
+            },
+            "teilzeit_bis_20h": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Teilzeitbeschäftigte (ohne Azubis) mit bis zu 20 Wochenstunden (Faktor 0,5 = 2/4)?",
+              "en": "Does Employer verify or contest: Part-time employees working <= 20 h/week (weight 0.5 = 2/4)?"
+            },
+            "alt_an_viertel_koepfe": {
+              "de": "Prüft oder bestreitet Arbeitgeber: Gewichtete Alt-Arbeitnehmer (Beginn <= 31.12.2003) in Viertel-Einheiten (Schwelle > 5 = > 20 Viertel)?",
+              "en": "Does Employer verify or contest: Weighted pre-2004 employees in quarter units (threshold > 5 = > 20 quarters)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_anwendung_gesetzes_betriebe_schifffahrt",
+      "citation": "KSchG § 24",
+      "byte_start": 41595,
+      "byte_end": 43854,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Kündigungsschutzklage des Besatzungsmitglieds in Schifffahrt/Luftverkehr ist nach erfüllter Wartezeit fristgerecht erhoben.",
+        "consequence_en": "The crew member's unfair dismissal action in shipping/aviation is timely filed after satisfying the waiting period."
+      },
+      "elements": [
+        {
+          "id": "besatzung_schiff_oder_luftfahrzeug",
+          "kind": "BOOL",
+          "label_de": "Arbeitsverhältnis als Besatzungsmitglied von Seeschiffen, Binnenschiffen oder Luftfahrzeugen",
+          "label_en": "Employment as crew member of seagoing vessels, inland vessels, or aircraft",
+          "xml_anchor": "Besatzung von Seeschiffen, Binnenschiffen und Luftfahrzeugen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erste_reise_ueber_6_monate",
+          "kind": "BOOL",
+          "label_de": "Erste Reise eines Schiffsbesatzungsmitglieds dauert länger als 6 Monate (Wartezeit verlängert bis 3 Tage nach Reiseende)",
+          "label_en": "First voyage of ship crew member lasts > 6 months (waiting period extended to 3 days after voyage end)",
+          "xml_anchor": "länger als sechs Monate, so verlängert sich die Sechsmonatsfrist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_erster_reise",
+          "kind": "DAYS",
+          "label_de": "Tage seit Beendigung der >6-monatigen ersten Reise bis Zugang der Kündigung (Schwelle: > 3 Tage)",
+          "label_en": "Days since end of >6m first voyage until notice receipt (threshold: > 3 days)",
+          "xml_anchor": "bis drei Tage nach Beendigung dieser Reise",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "id": "zugang_an_land",
+          "kind": "BOOL",
+          "label_de": "Kündigung ist dem Besatzungsmitglied an Land ohne Seeräuberei-Gefangenschaft zugegangen (Frist 3 Wochen; sonst 6 Wochen ab Dienstende/Freilassung)",
+          "label_en": "Notice received ashore without piracy captivity (3-week limit; else 6 weeks from service end/release)",
+          "xml_anchor": "dem Besatzungsmitglied an Land zugegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_bis_klage",
+          "kind": "DAYS",
+          "label_de": "Tage seit Zugang (an Land) bzw. Dienstende an Bord/Freilassung bis Klageerhebung (21 bzw. 42 Tage)",
+          "label_en": "Days since ashore receipt or end of onboard duty/release until action filing (21 or 42 days)",
+          "xml_anchor": "innerhalb von sechs Wochen nach dem Dienstende an Bord",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        }
+      ],
+      "trigger": {
+        "var": "besatzung_schiff_oder_luftfahrzeug"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "besatzung_schiff_oder_luftfahrzeug"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "erste_reise_ueber_6_monate"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "tage_nach_erster_reise"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "zugang_an_land"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_bis_klage"
+                      },
+                      {
+                        "int": 21
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "zugang_an_land"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_bis_klage"
+                      },
+                      {
+                        "int": 42
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besatzungsmitglied",
+          "role_de": "Besatzungsmitglied",
+          "role_en": "Crew member",
+          "questions": {
+            "besatzung_schiff_oder_luftfahrzeug": {
+              "de": "Bestätigt Besatzungsmitglied: Arbeitsverhältnis als Besatzungsmitglied von Seeschiffen, Binnenschiffen oder Luftfahrzeugen?",
+              "en": "Does Crew member confirm: Employment as crew member of seagoing vessels, inland vessels, or aircraft?"
+            },
+            "erste_reise_ueber_6_monate": {
+              "de": "Bestätigt Besatzungsmitglied: Erste Reise eines Schiffsbesatzungsmitglieds dauert länger als 6 Monate (Wartezeit verlängert bis 3 Tage nach Reiseende)?",
+              "en": "Does Crew member confirm: First voyage of ship crew member lasts > 6 months (waiting period extended to 3 days after voyage end)?"
+            },
+            "tage_nach_erster_reise": {
+              "de": "Bestätigt Besatzungsmitglied: Tage seit Beendigung der >6-monatigen ersten Reise bis Zugang der Kündigung (Schwelle: > 3 Tage)?",
+              "en": "Does Crew member confirm: Days since end of >6m first voyage until notice receipt (threshold: > 3 days)?"
+            },
+            "zugang_an_land": {
+              "de": "Bestätigt Besatzungsmitglied: Kündigung ist dem Besatzungsmitglied an Land ohne Seeräuberei-Gefangenschaft zugegangen (Frist 3 Wochen; sonst 6 Wochen ab Dienstende/Freilassung)?",
+              "en": "Does Crew member confirm: Notice received ashore without piracy captivity (3-week limit; else 6 weeks from service end/release)?"
+            },
+            "tage_bis_klage": {
+              "de": "Bestätigt Besatzungsmitglied: Tage seit Zugang (an Land) bzw. Dienstende an Bord/Freilassung bis Klageerhebung (21 bzw. 42 Tage)?",
+              "en": "Does Crew member confirm: Days since ashore receipt or end of onboard duty/release until action filing (21 or 42 days)?"
+            }
+          }
+        },
+        {
+          "party_id": "reederei_luftverkehrsbetrieb",
+          "role_de": "Schifffahrts-/Luftverkehrsbetrieb",
+          "role_en": "Shipping / Aviation operator",
+          "questions": {
+            "besatzung_schiff_oder_luftfahrzeug": {
+              "de": "Prüft oder bestreitet Schifffahrts-/Luftverkehrsbetrieb: Arbeitsverhältnis als Besatzungsmitglied von Seeschiffen, Binnenschiffen oder Luftfahrzeugen?",
+              "en": "Does Shipping / Aviation operator verify or contest: Employment as crew member of seagoing vessels, inland vessels, or aircraft?"
+            },
+            "erste_reise_ueber_6_monate": {
+              "de": "Prüft oder bestreitet Schifffahrts-/Luftverkehrsbetrieb: Erste Reise eines Schiffsbesatzungsmitglieds dauert länger als 6 Monate (Wartezeit verlängert bis 3 Tage nach Reiseende)?",
+              "en": "Does Shipping / Aviation operator verify or contest: First voyage of ship crew member lasts > 6 months (waiting period extended to 3 days after voyage end)?"
+            },
+            "tage_nach_erster_reise": {
+              "de": "Prüft oder bestreitet Schifffahrts-/Luftverkehrsbetrieb: Tage seit Beendigung der >6-monatigen ersten Reise bis Zugang der Kündigung (Schwelle: > 3 Tage)?",
+              "en": "Does Shipping / Aviation operator verify or contest: Days since end of >6m first voyage until notice receipt (threshold: > 3 days)?"
+            },
+            "zugang_an_land": {
+              "de": "Prüft oder bestreitet Schifffahrts-/Luftverkehrsbetrieb: Kündigung ist dem Besatzungsmitglied an Land ohne Seeräuberei-Gefangenschaft zugegangen (Frist 3 Wochen; sonst 6 Wochen ab Dienstende/Freilassung)?",
+              "en": "Does Shipping / Aviation operator verify or contest: Notice received ashore without piracy captivity (3-week limit; else 6 weeks from service end/release)?"
+            },
+            "tage_bis_klage": {
+              "de": "Prüft oder bestreitet Schifffahrts-/Luftverkehrsbetrieb: Tage seit Zugang (an Land) bzw. Dienstende an Bord/Freilassung bis Klageerhebung (21 bzw. 42 Tage)?",
+              "en": "Does Shipping / Aviation operator verify or contest: Days since ashore receipt or end of onboard duty/release until action filing (21 or 42 days)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
