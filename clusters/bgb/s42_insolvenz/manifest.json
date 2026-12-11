@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s42_insolvenz",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s42_insolvenz",
+  "statutory_citation": "BGB § 42 Abs. 2 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "vorstand",
+      "path": "seats/vorstand.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 42 para. 2 sentence 2 (liability for delayed insolvency filing)",
+    "title_de": "BGB § 42 Abs. 2 (Haftung bei verzögertem Insolvenzantrag)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s42-insolvenz",
+    "inputs": [
+      {
+        "name": "zahlungsunfaehig",
+        "unit_kind": "BOOL",
+        "label_en": "Association is insolvent (trigger, alternative)",
+        "label_de": "Zahlungsunfähigkeit des Vereins (Auslöser, alternativ)",
+        "default": true
+      },
+      {
+        "name": "ueberschuldet",
+        "unit_kind": "BOOL",
+        "label_en": "Association is over-indebted (trigger, alternative)",
+        "label_de": "Überschuldung des Vereins (Auslöser, alternativ)",
+        "default": true
+      },
+      {
+        "name": "antrag_verzoegert",
+        "unit_kind": "BOOL",
+        "label_en": "Insolvency filing is delayed (trigger)",
+        "label_de": "Stellung des Insolvenzantrags wird verzögert (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "verschulden",
+        "unit_kind": "BOOL",
+        "label_en": "Board member is at fault",
+        "label_de": "Dem Vorstandsmitglied fällt ein Verschulden zur Last",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS42.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "zahlungsunfaehig",
+        "kind": "BOOL",
+        "label_de": "Zahlungsunfähigkeit des Vereins (Auslöser, alternativ)",
+        "label_en": "Association is insolvent (trigger, alternative)"
+      },
+      {
+        "id": "ueberschuldet",
+        "kind": "BOOL",
+        "label_de": "Überschuldung des Vereins (Auslöser, alternativ)",
+        "label_en": "Association is over-indebted (trigger, alternative)"
+      },
+      {
+        "id": "antrag_verzoegert",
+        "kind": "BOOL",
+        "label_de": "Stellung des Insolvenzantrags wird verzögert (Auslöser)",
+        "label_en": "Insolvency filing is delayed (trigger)"
+      },
+      {
+        "id": "verschulden",
+        "kind": "BOOL",
+        "label_de": "Dem Vorstandsmitglied fällt ein Verschulden zur Last",
+        "label_en": "Board member is at fault"
+      }
+    ],
+    "trigger": {
+      "any": [
+        {
+          "var": "zahlungsunfaehig"
+        },
+        {
+          "var": "ueberschuldet"
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "antrag_verzoegert"
+        },
+        {
+          "var": "verschulden"
+        }
+      ]
+    }
+  }
+}
