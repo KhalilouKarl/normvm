@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s22_antragsruecknahme_beendigungserklaerung",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s22_antragsruecknahme_beendigungserklaerung",
+  "statutory_citation": "FamFG § 22",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "anderer_beteiligter",
+      "path": "seats/anderer_beteiligter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 22",
+    "title_de": "FamFG § 22",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s22-antragsruecknahme-beendigungserklaer",
+    "inputs": [
+      {
+        "name": "application_withdrawn",
+        "unit_kind": "BOOL",
+        "label_en": "An application is withdrawn (trigger)",
+        "label_de": "Ein Antrag wird zurückgenommen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "withdrawn_before_rechtskraft",
+        "unit_kind": "BOOL",
+        "label_en": "The withdrawal occurs before the final decision becomes legally binding (para. 1 sentence 1)",
+        "label_de": "Die Rücknahme erfolgt bis zur Rechtskraft der Endentscheidung (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "decision_issued",
+        "unit_kind": "BOOL",
+        "label_en": "The final decision has already been issued (para. 1 sentence 2)",
+        "label_de": "Die Endentscheidung ist bereits erlassen (Abs. 1 Satz 2)",
+        "default": true
+      },
+      {
+        "name": "other_parties_consented",
+        "unit_kind": "BOOL",
+        "label_en": "The other parties consent to the withdrawal (para. 1 sentence 2)",
+        "label_de": "Die übrigen Beteiligten stimmen der Rücknahme zu (Abs. 1 Satz 2)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS22.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "application_withdrawn",
+        "kind": "BOOL",
+        "label_de": "Ein Antrag wird zurückgenommen (Auslöser)",
+        "label_en": "An application is withdrawn (trigger)"
+      },
+      {
+        "id": "withdrawn_before_rechtskraft",
+        "kind": "BOOL",
+        "label_de": "Die Rücknahme erfolgt bis zur Rechtskraft der Endentscheidung (Abs. 1 Satz 1)",
+        "label_en": "The withdrawal occurs before the final decision becomes legally binding (para. 1 sentence 1)"
+      },
+      {
+        "id": "decision_issued",
+        "kind": "BOOL",
+        "label_de": "Die Endentscheidung ist bereits erlassen (Abs. 1 Satz 2)",
+        "label_en": "The final decision has already been issued (para. 1 sentence 2)"
+      },
+      {
+        "id": "other_parties_consented",
+        "kind": "BOOL",
+        "label_de": "Die übrigen Beteiligten stimmen der Rücknahme zu (Abs. 1 Satz 2)",
+        "label_en": "The other parties consent to the withdrawal (para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "application_withdrawn"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "application_withdrawn"
+        },
+        {
+          "var": "withdrawn_before_rechtskraft"
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "var": "decision_issued"
+              }
+            },
+            {
+              "var": "other_parties_consented"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
