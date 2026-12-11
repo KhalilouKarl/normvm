@@ -51,6 +51,8 @@ jobs:
           if [ "$MISSING_DCO" -ne 0 ]; then
             exit 1
           fi
+          python3 scripts/check_prose_accretion.py --self-test
+          python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
           DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
 
@@ -106,26 +108,51 @@ jobs:
 
   gate6-blind-oracle:
     if: github.event_name == 'pull_request'
-    needs: [gate2-to-5-deterministic]
+    needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check secret availability
-        id: check_key
-        run: |
-          if [ -n "${OPENROUTER_API_KEY:-}" ]; then
-            echo "has_key=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_key=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping blind oracle: OPENROUTER_API_KEY secret is not configured."
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.check_key.outputs.has_key == 'true'
+      - name: Checkout trusted base.sha (official XML & manifest.schema.json)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
-      - name: Run Black-Box XML Oracle Against PR WASM Binary
-        if: steps.check_key.outputs.has_key == 'true'
+          path: base_repo
+      - name: Checkout PR head (evaluator binary & structural manifests only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr_repo
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+      - name: Build PR normvm-cli evaluator
+        run: cargo build --release --manifest-path pr_repo/crates/Cargo.toml -p normvm-cli
+      - name: Run Black-Box XML Oracle Against PR Evaluator
+        env:
+          CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
         run: |
-          echo "Blind oracle strictly reads official XML from main + NormCore/manifest.schema.json (never PR text) to synthesize edge-case JSON vectors."
+          if [ -f base_repo/scripts/run_blind_oracle.py ]; then
+            ORACLE_SCRIPT="base_repo/scripts/run_blind_oracle.py"
+          else
+            ORACLE_SCRIPT="pr_repo/scripts/run_blind_oracle.py"
+          fi
+          python3 "$ORACLE_SCRIPT" --self-test
+          if [ -n "${CLUSTER_DIRS// /}" ]; then
+            python3 "$ORACLE_SCRIPT" \
+              --base-dir base_repo \
+              --pr-dir pr_repo \
+              --cli-bin pr_repo/crates/target/release/normvm-cli \
+              --clusters $CLUSTER_DIRS \
+              --tamper-test
+          else
+            python3 "$ORACLE_SCRIPT" \
+              --base-dir base_repo \
+              --pr-dir pr_repo \
+              --cli-bin pr_repo/crates/target/release/normvm-cli \
+              --tamper-test
+          fi
 
