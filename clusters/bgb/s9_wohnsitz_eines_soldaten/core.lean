@@ -1,6 +1,6 @@
 import NormVM.DeonticCore
 
--- BGB § 9 Abs. 1 Satz 2 und Abs. 2. BGB § 9 Abs. 1 Satz 2 (Wohnsitz eines Soldaten ohne inländischen Standort).
+-- BGB § 9 Abs. 1 Satz 2 (Wohnsitz eines Soldaten ohne inländischen Standort).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS9
@@ -42,8 +42,8 @@ theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := by
 theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h
