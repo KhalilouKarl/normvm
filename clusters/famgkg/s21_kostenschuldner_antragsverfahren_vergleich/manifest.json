@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famgkg_s21_kostenschuldner_antragsverfahren_vergleich",
+  "law_slug": "famgkg",
+  "sinneinheit_slug": "s21_kostenschuldner_antragsverfahren_vergleich",
+  "statutory_citation": "FamGKG § 21",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "2e8974b9acf3e4e385f40006eedf66e534651a482eab424d85894f6d456c9cd3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "gegenseite",
+      "path": "seats/gegenseite.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamGKG § 21 Abs. 1 Cost debtor in application procedures",
+    "title_de": "FamGKG § 21 Abs. 1 Kostenschuldner in Antragsverfahren",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s21-kostenschuldner-antragsverfahren-ver",
+    "inputs": [
+      {
+        "name": "nur_durch_antrag_eingeleitet",
+        "unit_kind": "BOOL",
+        "label_en": "Procedure is initiated only by application (Abs. 1 Satz 1, trigger)",
+        "label_de": "Verfahren wird nur durch Antrag eingeleitet (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "verfahren_beantragt",
+        "unit_kind": "BOOL",
+        "label_en": "The person has applied for the procedure of the court instance (Abs. 1 Satz 1)",
+        "label_de": "Die Person hat das Verfahren des Rechtszugs beantragt (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "ausnahme_nr_1_bis_4",
+        "unit_kind": "BOOL",
+        "label_en": "An exception of Abs. 1 Satz 2 Nr. 1 to 4 applies (Gewaltschutz, Kindesrückgabe or Umgang, Minderjähriger, Verfahrensbeistand)",
+        "label_de": "Eine Ausnahme nach Abs. 1 Satz 2 Nr. 1 bis 4 liegt vor (Gewaltschutzsachen, Rückgabe des Kindes bzw. Umgang, Minderjähriger, Verfahrensbeistand)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamgkgS21.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "nur_durch_antrag_eingeleitet",
+        "kind": "BOOL",
+        "label_de": "Verfahren wird nur durch Antrag eingeleitet (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "Procedure is initiated only by application (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "verfahren_beantragt",
+        "kind": "BOOL",
+        "label_de": "Die Person hat das Verfahren des Rechtszugs beantragt (Abs. 1 Satz 1)",
+        "label_en": "The person has applied for the procedure of the court instance (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "ausnahme_nr_1_bis_4",
+        "kind": "BOOL",
+        "label_de": "Eine Ausnahme nach Abs. 1 Satz 2 Nr. 1 bis 4 liegt vor (Gewaltschutzsachen, Rückgabe des Kindes bzw. Umgang, Minderjähriger, Verfahrensbeistand)",
+        "label_en": "An exception of Abs. 1 Satz 2 Nr. 1 to 4 applies (Gewaltschutz, Kindesrückgabe or Umgang, Minderjähriger, Verfahrensbeistand)"
+      }
+    ],
+    "trigger": {
+      "var": "nur_durch_antrag_eingeleitet"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "verfahren_beantragt"
+        },
+        {
+          "not": {
+            "var": "ausnahme_nr_1_bis_4"
+          }
+        }
+      ]
+    }
+  }
+}
