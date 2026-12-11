@@ -7765,12 +7765,26 @@
     }
    ],
    "trigger": {
-    "gt": [
+    "all": [
      {
-      "var": "saldo_entnahmen_einlagen_cents"
+      "gt": [
+       {
+        "var": "saldo_entnahmen_einlagen_cents"
+       },
+       {
+        "int": 0
+       }
+      ]
      },
      {
-      "var": "gewinn_cents"
+      "gt": [
+       {
+        "var": "saldo_entnahmen_einlagen_cents"
+       },
+       {
+        "var": "gewinn_cents"
+       }
+      ]
      }
     ]
    },
@@ -12241,18 +12255,10 @@
    },
    "elements": [
     {
-     "id": "mehrere_einzelmassnahmen_oder_eigentuemer",
-     "kind": "BOOL",
-     "label_de": "Für das Objekt wurden bereits Ermäßigungen (für andere Einzelmaßnahmen, Jahre oder Miteigentümer) in Anspruch genommen",
-     "label_en": "Reductions have already been claimed for the property (other measures, years or co-owners)",
-     "xml_anchor": "Die Förderung kann für mehrere Einzelmaßnahmen an einem begünstigten Objekt in Anspruch genommen werden",
-     "epistemic": "tier1_fact"
-    },
-    {
      "id": "bisherige_ermaessigungen_objekt_cents",
      "kind": "EUR_CENTS",
-     "label_de": "Summe der für das Objekt bereits gewährten Ermäßigungen aller Eigentümer (Cent)",
-     "label_en": "Total reductions already granted for the property for all owners (cents)",
+     "label_de": "Summe der für dasselbe Objekt bereits gewährten Ermäßigungen aller Eigentümer, 0 beim ersten Anspruch (Cent)",
+     "label_en": "Total reductions already granted for the same object to all owners, 0 for the first claim (cents)",
      "xml_anchor": "je begünstigtes Objekt beträgt der Höchstbetrag der Steuerermäßigung 40 000 Euro",
      "epistemic": "tier1_fact",
      "min": 0,
@@ -12270,7 +12276,14 @@
     }
    ],
    "trigger": {
-    "var": "mehrere_einzelmassnahmen_oder_eigentuemer"
+    "gt": [
+     {
+      "var": "ermaessigung_neu_cents"
+     },
+     {
+      "int": 0
+     }
+    ]
    },
    "holds": {
     "le": [
@@ -12295,13 +12308,9 @@
      "role_de": "Steuerpflichtiger",
      "role_en": "Taxpayer",
      "questions": {
-      "mehrere_einzelmassnahmen_oder_eigentuemer": {
-       "de": "Wurden für Ihr Objekt bereits Ermäßigungen nach § 35c (für andere Maßnahmen, Jahre oder durch Miteigentümer) in Anspruch genommen?",
-       "en": "Have § 35c reductions already been claimed for your property (other measures, years or by co-owners)?"
-      },
       "bisherige_ermaessigungen_objekt_cents": {
-       "de": "Wie hoch ist die Summe der für Ihr Objekt bereits gewährten Ermäßigungen aller Eigentümer (in Cent)?",
-       "en": "What is the total of reductions already granted for your property for all owners (in cents)?"
+       "de": "Wie hoch ist die Summe der für dasselbe Objekt bereits gewährten Ermäßigungen aller Eigentümer in Cent (beim ersten Anspruch 0)?",
+       "en": "What is the total of reductions already granted for the same object to all owners, in cents (0 for the first claim)?"
       },
       "ermaessigung_neu_cents": {
        "de": "Welche Ermäßigung machen Sie jetzt für das Objekt geltend (in Cent)?",
@@ -12314,13 +12323,9 @@
      "role_de": "Finanzamt",
      "role_en": "Tax office",
      "questions": {
-      "mehrere_einzelmassnahmen_oder_eigentuemer": {
-       "de": "Wurden für das Objekt des Steuerpflichtigen bereits Ermäßigungen nach § 35c (für andere Maßnahmen, Jahre oder durch Miteigentümer) in Anspruch genommen?",
-       "en": "Have § 35c reductions already been claimed for the taxpayer's property (other measures, years or by co-owners)?"
-      },
       "bisherige_ermaessigungen_objekt_cents": {
-       "de": "Wie hoch ist die Summe der für das Objekt des Steuerpflichtigen bereits gewährten Ermäßigungen aller Eigentümer (in Cent)?",
-       "en": "What is the total of reductions already granted for the taxpayer's property for all owners (in cents)?"
+       "de": "Welche Ermäßigungen nach § 35c sind für dieses Objekt bisher insgesamt gewährt worden, in Cent (noch keine: 0)?",
+       "en": "What reductions under § 35c have so far been granted in total for this object, in cents (none yet: 0)?"
       },
       "ermaessigung_neu_cents": {
        "de": "Welche Ermäßigung macht der Steuerpflichtige jetzt für das Objekt geltend (in Cent)?",
@@ -12896,10 +12901,18 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "ausser_ansatz_ohne_erstattung",
+     "id": "ausser_ansatz_bezuege",
      "kind": "BOOL",
-     "label_de": "Die Abzugsteuer entfällt auf nach § 3 Nr. 40, § 8b KStG oder DBA außer Ansatz bleibende Bezüge, ohne dass Erstattung beantragt oder durchgeführt wurde",
-     "label_en": "The withheld tax relates to receipts left out under § 3 no. 40, § 8b KStG or a treaty, with no refund applied for or made",
+     "label_de": "Die Abzugsteuer entfällt auf nach § 3 Nr. 40, § 8b KStG oder DBA außer Ansatz bleibende Bezüge",
+     "label_en": "The withholding tax relates to receipts left out of account under § 3 no. 40, § 8b KStG or a tax treaty",
+     "xml_anchor": "keine Erstattung beantragt oder durchgeführt worden ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "erstattung_beantragt_oder_durchgefuehrt",
+     "kind": "BOOL",
+     "label_de": "Eine Erstattung der Abzugsteuer wurde beantragt oder durchgeführt",
+     "label_en": "A refund of the withholding tax has been applied for or made",
      "xml_anchor": "keine Erstattung beantragt oder durchgeführt worden ist",
      "epistemic": "tier1_fact"
     },
@@ -12938,12 +12951,21 @@
    "holds": {
     "all": [
      {
-      "any": [
+      "all": [
        {
-        "var": "auf_erfasste_einkuenfte"
+        "any": [
+         {
+          "var": "auf_erfasste_einkuenfte"
+         },
+         {
+          "var": "ausser_ansatz_bezuege"
+         }
+        ]
        },
        {
-        "var": "ausser_ansatz_ohne_erstattung"
+        "not": {
+         "var": "erstattung_beantragt_oder_durchgefuehrt"
+        }
        }
       ]
      },
@@ -13007,10 +13029,6 @@
        "de": "Entfällt die Abzugsteuer auf Einkünfte, die bei Ihrer Veranlagung erfasst sind?",
        "en": "Does the withheld tax relate to income included in your assessment?"
       },
-      "ausser_ansatz_ohne_erstattung": {
-       "de": "Entfällt die Abzugsteuer auf nach § 3 Nr. 40, § 8b KStG oder DBA außer Ansatz bleibende Bezüge, ohne dass Sie eine Erstattung beantragt oder erhalten haben?",
-       "en": "Does the withheld tax relate to receipts left out under § 3 no. 40, § 8b KStG or a treaty, without you having applied for or received a refund?"
-      },
       "bescheinigung_vorgelegt": {
        "de": "Haben Sie die Steuerbescheinigung nach § 45a vorgelegt bzw. wurden die Angaben übermittelt (bei Antrag nach § 32d Abs. 4/6: auf Verlangen vorgelegt)?",
        "en": "Did you present the § 45a tax certificate or was the data transmitted (for a § 32d(4)/(6) application: presented on request)?"
@@ -13022,6 +13040,14 @@
       "angerechnet_euro": {
        "de": "Welcher Betrag in vollen Euro wird Ihnen angerechnet?",
        "en": "What amount in full euros is credited to you?"
+      },
+      "ausser_ansatz_bezuege": {
+       "de": "Entfällt die Abzugsteuer auf Bezüge, die nach § 3 Nr. 40 EStG, § 8b KStG oder einem DBA bei der Einkommensermittlung außer Ansatz bleiben?",
+       "en": "Does the withholding tax relate to receipts left out of account under § 3 no. 40 EStG, § 8b KStG or a tax treaty when determining income?"
+      },
+      "erstattung_beantragt_oder_durchgefuehrt": {
+       "de": "Wurde für diese Abzugsteuer eine Erstattung beantragt oder bereits durchgeführt?",
+       "en": "Has a refund of this withholding tax been applied for or already made?"
       }
      }
     },
@@ -13038,10 +13064,6 @@
        "de": "Entfällt die Abzugsteuer auf Einkünfte, die bei der Veranlagung des Steuerpflichtigen erfasst sind?",
        "en": "Does the withheld tax relate to income included in the taxpayer's assessment?"
       },
-      "ausser_ansatz_ohne_erstattung": {
-       "de": "Entfällt die Abzugsteuer auf nach § 3 Nr. 40, § 8b KStG oder DBA außer Ansatz bleibende Bezüge, ohne dass der Steuerpflichtige eine Erstattung beantragt oder erhalten hat?",
-       "en": "Does the withheld tax relate to receipts left out under § 3 no. 40, § 8b KStG or a treaty, without the taxpayer having applied for or received a refund?"
-      },
       "bescheinigung_vorgelegt": {
        "de": "Hat der Steuerpflichtige die Steuerbescheinigung nach § 45a vorgelegt bzw. wurden die Angaben übermittelt (bei Antrag nach § 32d Abs. 4/6: auf Verlangen vorgelegt)?",
        "en": "Did the taxpayer present the § 45a tax certificate or was the data transmitted (for a § 32d(4)/(6) application: presented on request)?"
@@ -13053,6 +13075,14 @@
       "angerechnet_euro": {
        "de": "Welchen Betrag in vollen Euro rechnet das Finanzamt dem Steuerpflichtigen an?",
        "en": "What amount in full euros does the tax office credit to the taxpayer?"
+      },
+      "ausser_ansatz_bezuege": {
+       "de": "Betrifft der Steuerabzug Bezüge, die wegen § 3 Nr. 40 EStG, § 8b KStG oder eines DBA bei der Ermittlung des Einkommens unberücksichtigt bleiben?",
+       "en": "Does the withholding concern receipts disregarded in determining income because of § 3 no. 40 EStG, § 8b KStG or a tax treaty?"
+      },
+      "erstattung_beantragt_oder_durchgefuehrt": {
+       "de": "Liegt hinsichtlich dieser Abzugsteuer ein Erstattungsantrag vor oder ist die Erstattung schon erfolgt?",
+       "en": "Is there a refund application for this withholding tax, or has the refund already been made?"
       }
      }
     }
@@ -13884,18 +13914,33 @@
      "max": 100000000000
     },
     {
-     "id": "tag_im_folgemonat",
-     "kind": "DAYS",
-     "label_de": "Tag des auf den Ablauf des Wirtschafts- bzw. Kalenderjahres folgenden Monats, an dem Anzeige, Anmeldung und Entrichtung erfolgten (später: > 31)",
-     "label_en": "Day of the month following the end of the financial/calendar year on which notification, filing and payment occurred (later: > 31)",
+     "id": "ausnahme_abs5",
+     "kind": "BOOL",
+     "label_de": "Ausnahme nach § 36a Abs. 5 greift (Kapitalerträge im VZ nicht mehr als 20 000 Euro oder mindestens ein Jahr ununterbrochenes wirtschaftliches Eigentum)",
+     "label_en": "The § 36a(5) exception applies (relevant capital income in the period not above EUR 20,000, or at least one year of uninterrupted beneficial ownership)",
+     "xml_anchor": "Die Absätze 1 bis 4 sind nicht anzuwenden",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "frist_10_tag_folgemonat_gewahrt",
+     "kind": "BOOL",
+     "label_de": "Anzeige, Anmeldung und Entrichtung erfolgten bis zum 10. Tag des auf das Wirtschafts- bzw. Kalenderjahresende folgenden Monats (Fristende ggf. nach § 108 Abs. 3 AO auf den nächsten Werktag verschoben)",
+     "label_en": "Notification, filing and payment were made by the 10th day of the month following the end of the financial or calendar year (deadline moved to the next working day under § 108(3) AO where applicable)",
      "xml_anchor": "bis zum 10. Tag des auf den Ablauf des Wirtschaftsjahres folgenden Monats",
-     "epistemic": "tier1_fact",
-     "min": 1,
-     "max": 36500
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "ohne_abzug_nicht_anrechenbar"
+    "all": [
+     {
+      "var": "ohne_abzug_nicht_anrechenbar"
+     },
+     {
+      "not": {
+       "var": "ausnahme_abs5"
+      }
+     }
+    ]
    },
    "holds": {
     "all": [
@@ -13927,14 +13972,7 @@
       ]
      },
      {
-      "le": [
-       {
-        "var": "tag_im_folgemonat"
-       },
-       {
-        "int": 10
-       }
-      ]
+      "var": "frist_10_tag_folgemonat_gewahrt"
      }
     ]
    },
@@ -13960,9 +13998,13 @@
        "de": "Wie viel Kapitalertragsteuer haben Sie elektronisch angemeldet und entrichtet (in Cent)?",
        "en": "How much capital gains tax did you file electronically and pay (in cents)?"
       },
-      "tag_im_folgemonat": {
-       "de": "An welchem Tag des auf das Wirtschafts- bzw. Kalenderjahresende folgenden Monats haben Sie angezeigt, angemeldet und entrichtet (später als dieser Monat: Wert über 31)?",
-       "en": "On which day of the month following the year end did you notify, file and pay (later than that month: value above 31)?"
+      "ausnahme_abs5": {
+       "de": "Greift die Ausnahme nach § 36a Abs. 5 (Kapitalerträge im Veranlagungszeitraum höchstens 20 000 Euro oder mindestens ein Jahr ununterbrochenes wirtschaftliches Eigentum an den Aktien/Genussscheinen)?",
+       "en": "Does the § 36a(5) exception apply (relevant capital income in the period at most EUR 20,000, or at least one year of uninterrupted beneficial ownership of the shares/profit-participation rights)?"
+      },
+      "frist_10_tag_folgemonat_gewahrt": {
+       "de": "Erfolgten Anzeige, Anmeldung und Entrichtung bis zum 10. Tag des auf das Wirtschafts- bzw. Kalenderjahresende folgenden Monats, bzw. bis zum nächsten Werktag, wenn dieser Tag nach § 108 Abs. 3 AO auf einen Samstag, Sonntag oder Feiertag fällt?",
+       "en": "Were notification, filing and payment made by the 10th day of the month following the end of the financial or calendar year, or by the next working day where that day falls on a Saturday, Sunday or public holiday (§ 108(3) AO)?"
       }
      }
     },
@@ -13987,9 +14029,13 @@
        "de": "Wie viel Kapitalertragsteuer hat der Steuerpflichtige elektronisch angemeldet und entrichtet (in Cent)?",
        "en": "How much capital gains tax did the taxpayer file electronically and pay (in cents)?"
       },
-      "tag_im_folgemonat": {
-       "de": "An welchem Tag des auf das Wirtschafts- bzw. Kalenderjahresende folgenden Monats hat der Steuerpflichtige angezeigt, angemeldet und entrichtet (später als dieser Monat: Wert über 31)?",
-       "en": "On which day of the month following the year end did the taxpayer notify, file and pay (later than that month: value above 31)?"
+      "ausnahme_abs5": {
+       "de": "Sind die Absätze 1 bis 4 nach § 36a Abs. 5 unanwendbar, weil die Erträge 20 000 Euro im Veranlagungszeitraum nicht übersteigen oder das wirtschaftliche Eigentum seit mindestens einem Jahr ununterbrochen besteht?",
+       "en": "Are subsections 1 to 4 disapplied by § 36a(5) because the income does not exceed EUR 20,000 in the period or beneficial ownership has existed uninterruptedly for at least one year?"
+      },
+      "frist_10_tag_folgemonat_gewahrt": {
+       "de": "Lagen Anzeige, Anmeldung und Entrichtung innerhalb der Frist bis zum 10. Tag des Folgemonats nach Jahresende, unter Berücksichtigung der Verschiebung auf den nächsten Werktag nach § 108 Abs. 3 AO?",
+       "en": "Were notification, filing and payment within the deadline of the 10th day of the month after year end, taking into account the shift to the next working day under § 108(3) AO?"
       }
      }
     }
@@ -14067,6 +14113,16 @@
      "epistemic": "tier1_fact",
      "min": 1,
      "max": 366
+    },
+    {
+     "id": "fristverschiebung_108_ao_tage",
+     "kind": "DAYS",
+     "min": 0,
+     "max": 4,
+     "label_de": "Tage, um die sich das Fristende nach § 108 Abs. 3 AO verschiebt, weil der zehnte Tag auf einen Samstag, Sonntag oder gesetzlichen Feiertag fällt (sonst 0)",
+     "label_en": "Days by which the deadline is extended under § 108(3) AO because the tenth day falls on a Saturday, Sunday or public holiday (otherwise 0)",
+     "xml_anchor": "am 10. März, 10. Juni",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -14124,7 +14180,14 @@
         "var": "zahltag"
        },
        {
-        "int": 10
+        "add": [
+         {
+          "int": 10
+         },
+         {
+          "var": "fristverschiebung_108_ao_tage"
+         }
+        ]
        }
       ]
      }
@@ -14147,6 +14210,10 @@
       "zahltag": {
        "de": "An welchem Tag dieses Monats haben Sie gezahlt (bei Zahlung in einem späteren Monat: Wert über 31)?",
        "en": "On which day of that month did you pay (if paid in a later month: value above 31)?"
+      },
+      "fristverschiebung_108_ao_tage": {
+       "de": "Um wie viele Tage verschiebt sich das Fristende nach § 108 Abs. 3 AO, weil der zehnte Tag auf einen Samstag, Sonntag oder Feiertag fällt (sonst 0)?",
+       "en": "By how many days is the deadline extended under § 108(3) AO because the tenth day falls on a Saturday, Sunday or public holiday (otherwise 0)?"
       }
      }
     },
@@ -14166,6 +14233,10 @@
       "zahltag": {
        "de": "An welchem Tag dieses Monats hat der Steuerpflichtige gezahlt (bei Zahlung in einem späteren Monat: Wert über 31)?",
        "en": "On which day of that month did the taxpayer pay (if paid in a later month: value above 31)?"
+      },
+      "fristverschiebung_108_ao_tage": {
+       "de": "Welche Verschiebung des Fristendes in Tagen ergibt sich aus § 108 Abs. 3 AO, wenn der zehnte Tag kein Werktag ist (fällt er auf einen Werktag: 0)?",
+       "en": "What extension of the deadline in days follows from § 108(3) AO where the tenth day is not a working day (if it is a working day: 0)?"
       }
      }
     }
@@ -14966,6 +15037,16 @@
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 36500
+    },
+    {
+     "id": "fristverschiebung_108_ao_tage",
+     "kind": "DAYS",
+     "min": 0,
+     "max": 4,
+     "label_de": "Tage, um die sich das Fristende nach § 108 Abs. 3 AO verschiebt, weil der zehnte Tag auf einen Samstag, Sonntag oder gesetzlichen Feiertag fällt (sonst 0)",
+     "label_en": "Days by which the deadline is extended under § 108(3) AO because the tenth day falls on a Saturday, Sunday or public holiday (otherwise 0)",
+     "xml_anchor": "spätestens am zehnten Tag nach Ablauf",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
@@ -14982,7 +15063,14 @@
         "var": "tage_nach_anmeldungszeitraum"
        },
        {
-        "int": 10
+        "add": [
+         {
+          "int": 10
+         },
+         {
+          "var": "fristverschiebung_108_ao_tage"
+         }
+        ]
        }
       ]
      }
@@ -15005,6 +15093,10 @@
       "tage_nach_anmeldungszeitraum": {
        "de": "Am wievielten Tag nach Ablauf des Lohnsteuer-Anmeldungszeitraums hat Ihr Unternehmen die pauschale Steuer abgeführt?",
        "en": "On which day after the end of the wage tax return period did your company pay the flat-rate tax?"
+      },
+      "fristverschiebung_108_ao_tage": {
+       "de": "Um wie viele Tage verschiebt sich das Fristende nach § 108 Abs. 3 AO, weil der zehnte Tag auf einen Samstag, Sonntag oder Feiertag fällt (sonst 0)?",
+       "en": "By how many days is the deadline extended under § 108(3) AO because the tenth day falls on a Saturday, Sunday or public holiday (otherwise 0)?"
       }
      }
     },
@@ -15024,6 +15116,10 @@
       "tage_nach_anmeldungszeitraum": {
        "de": "Am wievielten Tag nach Ablauf des Lohnsteuer-Anmeldungszeitraums hat das Unternehmen die pauschale Steuer abgeführt?",
        "en": "On which day after the end of the wage tax return period did the company pay the flat-rate tax?"
+      },
+      "fristverschiebung_108_ao_tage": {
+       "de": "Welche Verschiebung des Fristendes in Tagen ergibt sich aus § 108 Abs. 3 AO, wenn der zehnte Tag kein Werktag ist (fällt er auf einen Werktag: 0)?",
+       "en": "What extension of the deadline in days follows from § 108(3) AO where the tenth day is not a working day (if it is a working day: 0)?"
       }
      }
     }
