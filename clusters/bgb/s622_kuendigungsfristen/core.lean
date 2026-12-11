@@ -61,4 +61,10 @@ theorem boundary_witness :
     kuendigungsfristVerdict factsFourWeeks = StatutoryVerdict.holds := by
   decide
 
+/-- A notice period longer than four weeks (35 days) to a month end still holds. -/
+theorem longer_notice_holds :
+    kuendigungsfristVerdict { employmentRelationship := true, noticeDays := 35, endsOn15thOrMonthEnd := true }
+      = StatutoryVerdict.holds := by
+  decide
+
 end NormVM.Clusters.BgbS622Kuendigungsfristen

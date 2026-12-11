@@ -14,7 +14,7 @@ def statutoryCitation : String := "BGB § 622 Abs. 1"
 def evalVerdict (employmentRelationship : Bool) (noticeDays : Int) (endsOn15thOrMonthEnd : Bool) :
     StatutoryVerdict :=
   if employmentRelationship then
-    (if noticeDays = 28 ∧ endsOn15thOrMonthEnd = true
+    (if 28 ≤ noticeDays ∧ endsOn15thOrMonthEnd = true
      then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
@@ -28,6 +28,11 @@ theorem export_negated_witness :
 
 theorem export_silent_witness :
     evalVerdict false 14 false = StatutoryVerdict.silent := by
+  decide
+
+/-- A notice period longer than four weeks still meets the minimum. -/
+theorem export_longer_notice_holds :
+    evalVerdict true 35 true = StatutoryVerdict.holds := by
   decide
 
 end NormVM.Clusters.BgbS622Kuendigungsfristen.Export
