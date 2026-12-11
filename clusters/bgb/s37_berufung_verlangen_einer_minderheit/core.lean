@@ -1,6 +1,6 @@
 import NormVM.DeonticCore
 
--- BGB § 37 Abs. 1. BGB § 37 Abs. 1 (Berufung auf Verlangen einer Minderheit).
+-- BGB § 37 Abs. 1 (Berufung auf Verlangen einer Minderheit).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS37
@@ -61,8 +61,8 @@ theorem boundary_witness :
     factsBoundary.zweckGruende = factsHolds.zweckGruende := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h
@@ -72,6 +72,17 @@ theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdic
       exact ⟨h1, h2⟩
     · cases h
   · cases h
+
+/-- Holds forces the trigger and each listed condition separately. -/
+theorem holds_requires_each_condition (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+    (f.verlangenGestellt) = true ∧ ((((((f.satzungTeilBestimmt && decide (f.verlangendeBps ≥ f.satzungTeilBps)) || (!(f.satzungTeilBestimmt) && decide (f.verlangendeBps ≥ 1000)))) = true) ∧ (f.schriftlich) = true) ∧ (f.zweckGruende) = true) := by
+  have h12 := holds_requires_trigger_and_conditions f h
+  have h1 := h12.1
+  have h2 := h12.2
+  unfold trig at h1
+  unfold cond at h2
+  repeat rw [Bool.and_eq_true] at h2
+  exact ⟨h1, h2⟩
 
 /-- Negated means triggered with at least one condition failing. -/
 theorem negated_means_condition_fails (f : Facts) (h : verdict f = StatutoryVerdict.negated) :
