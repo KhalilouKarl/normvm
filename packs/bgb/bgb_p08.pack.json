@@ -10,6 +10,13 @@
   "contributor_handle": "@KhalilouKarl",
   "agent_badge": "NormVM Batch Agent",
   "skip_norms": [],
+  "review": {
+    "reviewer_agent": "blind-subagent (fresh context, statute-only prompt)",
+    "method": "blind_diff_sat",
+    "agreed_count": 2,
+    "adjudicated_count": 23,
+    "notes": "Author pack corrected for §§ 163, 167, 168, 169, 171-179, 181-186 (presupposed/consequence-object elements removed, oder-alternatives split, negative-consequence convention for §§ 169, 173, 174 aligned, § 184 Abs. 2 now covered) and partly for § 180 (trigger limited to acting without authority). Author model upheld for §§ 164 (incl. Abs. 2/3 coverage), 165 and 166, with the blind pack adjusted."
+  },
   "norms": [
     {
       "norm_id": "s163",
@@ -21,60 +28,35 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Für den Anfangstermin gelten die Vorschriften der §§ 158, 160, 161 über die aufschiebende, für den Endtermin die über die auflösende Bedingung entsprechend.",
-        "consequence_en": "Provisions on suspensive conditions (§§ 158, 160, 161) apply by analogy to a start date, those on resolutive conditions to an end date."
+        "consequence_de": "Holds: Für einen Anfangstermin gelten die §§ 158, 160, 161 über die aufschiebende, für einen Endtermin die über die auflösende Bedingung entsprechend. Negated: Es wurde bei Vornahme kein Anfangs- oder Endtermin bestimmt.",
+        "consequence_en": "Holds: for a commencement date §§ 158, 160, 161 on conditions precedent apply mutatis mutandis, for an end date those on conditions subsequent. Negated: no commencement or end date was fixed at conclusion."
       },
       "elements": [
         {
-          "id": "rechtsgeschaeft_wirkung_zeitlich_gebunden",
+          "id": "anfangstermin_bestimmt",
           "kind": "BOOL",
-          "label_de": "Wirkung eines Rechtsgeschäfts zeitlich an einen Termin geknüpft",
-          "label_en": "Effect of a transaction tied to a point in time",
-          "xml_anchor": "Ist für die Wirkung eines Rechtsgeschäfts",
+          "label_de": "Anfangstermin für die Wirkung bei Vornahme bestimmt",
+          "label_en": "Commencement date for the effect fixed at conclusion",
+          "xml_anchor": "Ist für die Wirkung eines Rechtsgeschäfts bei dessen Vornahme ein Anfangs-",
           "epistemic": "tier1_fact"
         },
         {
-          "id": "termin_bei_vornahme_bestimmt",
+          "id": "endtermin_bestimmt",
           "kind": "BOOL",
-          "label_de": "Termin bei der Vornahme des Rechtsgeschäfts bestimmt",
-          "label_en": "Date fixed when the transaction was performed",
-          "xml_anchor": "bei dessen Vornahme",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "anfangstermin_gesetzt",
-          "kind": "BOOL",
-          "label_de": "Ein Anfangstermin ist gesetzt",
-          "label_en": "A start date is set",
-          "xml_anchor": "Anfangs-",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "endtermin_gesetzt",
-          "kind": "BOOL",
-          "label_de": "Ein Endtermin ist gesetzt",
-          "label_en": "An end date is set",
-          "xml_anchor": "Endtermin",
+          "label_de": "Endtermin für die Wirkung bei Vornahme bestimmt",
+          "label_en": "End date for the effect fixed at conclusion",
+          "xml_anchor": "ein Endtermin bestimmt worden",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "rechtsgeschaeft_wirkung_zeitlich_gebunden"
-      },
+      "trigger": null,
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "termin_bei_vornahme_bestimmt"
+            "var": "anfangstermin_bestimmt"
           },
           {
-            "any": [
-              {
-                "var": "anfangstermin_gesetzt"
-              },
-              {
-                "var": "endtermin_gesetzt"
-              }
-            ]
+            "var": "endtermin_bestimmt"
           }
         ]
       },
@@ -82,46 +64,30 @@
         {
           "party_id": "vertragspartei_a",
           "role_de": "Vertragspartei mit Terminvorteil",
-          "role_en": "Party relying on the date",
+          "role_en": "Party benefiting from the date",
           "questions": {
-            "rechtsgeschaeft_wirkung_zeitlich_gebunden": {
-              "de": "Haben wir die Wirkung des Geschäfts an einen Zeitpunkt geknüpft?",
-              "en": "Did we tie the effect of the transaction to a point in time?"
+            "anfangstermin_bestimmt": {
+              "de": "Haben wir bei Abschluss vereinbart, dass die Wirkung erst ab einem festen Termin eintritt?",
+              "en": "Did we agree at conclusion that the effect only starts at a fixed date?"
             },
-            "termin_bei_vornahme_bestimmt": {
-              "de": "Wurde der Termin schon beim Abschluss des Geschäfts vereinbart?",
-              "en": "Was the date already agreed when the transaction was concluded?"
-            },
-            "anfangstermin_gesetzt": {
-              "de": "Soll die Wirkung erst ab einem Anfangstermin eintreten?",
-              "en": "Is the effect meant to start only from a start date?"
-            },
-            "endtermin_gesetzt": {
-              "de": "Soll die Wirkung mit einem Endtermin enden?",
-              "en": "Is the effect meant to end at an end date?"
+            "endtermin_bestimmt": {
+              "de": "Haben wir bei Abschluss vereinbart, dass die Wirkung an einem festen Termin endet?",
+              "en": "Did we agree at conclusion that the effect ends at a fixed date?"
             }
           }
         },
         {
           "party_id": "vertragspartei_b",
           "role_de": "Vertragspartei ohne Terminvorteil",
-          "role_en": "Party contesting the date",
+          "role_en": "Party not benefiting from the date",
           "questions": {
-            "rechtsgeschaeft_wirkung_zeitlich_gebunden": {
-              "de": "Beruht die behauptete Zeitbindung wirklich auf einer Bestimmung der Wirkung?",
-              "en": "Does the alleged time limit really concern the effect of the transaction?"
+            "anfangstermin_bestimmt": {
+              "de": "War der behauptete Anfangstermin schon bei Vornahme festgelegt oder erst nachträglich?",
+              "en": "Was the alleged start date already fixed at conclusion or only afterwards?"
             },
-            "termin_bei_vornahme_bestimmt": {
-              "de": "Fehlt es an einer Terminbestimmung zum Zeitpunkt der Vornahme?",
-              "en": "Was no date fixed at the time of performance?"
-            },
-            "anfangstermin_gesetzt": {
-              "de": "Ist der behauptete Anfangstermin nicht belegbar?",
-              "en": "Is the alleged start date unproven?"
-            },
-            "endtermin_gesetzt": {
-              "de": "Ist der behauptete Endtermin nicht belegbar?",
-              "en": "Is the alleged end date unproven?"
+            "endtermin_bestimmt": {
+              "de": "Lässt sich belegen, dass ein Endtermin bei Vornahme tatsächlich bestimmt wurde?",
+              "en": "Can it be shown that an end date was actually fixed at conclusion?"
             }
           }
         }
@@ -141,8 +107,8 @@
           2,
           3
         ],
-        "consequence_de": "Die Willenserklärung wirkt unmittelbar für und gegen den Vertretenen; ein nicht erkennbarer Fremdwille bleibt unbeachtlich (Abs. 2), und die Regel gilt für den Empfang gegenüber dem Vertreter entsprechend (Abs. 3).",
-        "consequence_en": "The declaration takes effect directly for and against the principal; an unrecognisable intention to act for another is disregarded (para. 2) and the rule applies to receipt by the agent (para. 3)."
+        "consequence_de": "Holds: Die Willenserklärung wirkt unmittelbar für und gegen den Vertretenen (Abs. 1; über Abs. 3 auch für Erklärungen gegenüber dem Vertreter). Negated: keine Fremdwirkung; tritt der Wille, in fremdem Namen zu handeln, nicht erkennbar hervor, kommt der Mangel des Eigenwillens nicht in Betracht (Abs. 2).",
+        "consequence_en": "Holds: the declaration binds the principal directly (subs. 1; via subs. 3 also for declarations made to the agent). Negated: no effect for the principal; where the intent to act in another's name is not apparent, the lack of intent to act in one's own name is disregarded (subs. 2)."
       },
       "elements": [
         {
@@ -280,8 +246,8 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Die Wirksamkeit der Erklärung wird durch die beschränkte Geschäftsfähigkeit des Vertreters nicht beeinträchtigt.",
-        "consequence_en": "The validity of the declaration is not impaired by the agent's limited legal capacity."
+        "consequence_de": "Holds: Die Wirksamkeit der von oder gegenüber dem Vertreter abgegebenen Willenserklärung wird durch dessen beschränkte Geschäftsfähigkeit nicht beeinträchtigt. Negated: Die Erklärung des beschränkt Geschäftsfähigen erfolgt nicht als Vertreter, § 165 schützt ihre Wirksamkeit nicht.",
+        "consequence_en": "Holds: the effectiveness of a declaration made by or to the agent is not impaired by the agent's limited capacity. Negated: the person of limited capacity does not act as agent, so § 165 does not protect the declaration."
       },
       "elements": [
         {
@@ -357,8 +323,8 @@
           1,
           2
         ],
-        "consequence_de": "Bei Willensmängeln und Kenntnis oder Kennenmüssen kommt es auf die Person des Vertreters an (Abs. 1); bei weisungsgemäßem Handeln kann sich der Vollmachtgeber nicht auf die Unkenntnis des Vertreters berufen, soweit er selbst kannte oder (bei Gleichstellung) kennen musste (Abs. 2).",
-        "consequence_en": "Defects of intent and knowledge or negligent ignorance are assessed in the agent's person (para. 1); where the agent followed instructions the principal cannot rely on the agent's ignorance as to what he knew or, if equated, ought to have known (para. 2)."
+        "consequence_de": "Holds: Bei Handeln nach bestimmten Weisungen kann sich der Vollmachtgeber hinsichtlich selbst gekannter (oder bei Gleichstellung kennen gemusster) Umstände nicht auf die Unkenntnis des Vertreters berufen (Abs. 2). Negated: Für Willensmängel, Kenntnis und Kennenmüssen kommt allein die Person des Vertreters in Betracht (Abs. 1).",
+        "consequence_en": "Holds: where the agent acted on specific instructions, the principal cannot rely on the agent's ignorance of circumstances the principal knew (or, where equivalent, ought to have known) (subs. 2). Negated: only the agent's person is relevant for defects of intent, knowledge and constructive knowledge (subs. 1)."
       },
       "elements": [
         {
@@ -517,8 +483,8 @@
         "covered_absaetze": [
           1
         ],
-        "consequence_de": "Die Vollmacht ist erteilt; die Erklärung bedarf nicht der Form des Hauptgeschäfts (Abs. 2).",
-        "consequence_en": "The power of attorney is granted; the declaration needs not take the form of the underlying transaction (para. 2).",
+        "consequence_de": "Holds: Die Vollmacht ist durch Erklärung gegenüber dem Bevollmächtigten oder dem Dritten erteilt; die Erklärung bedarf nicht der Form des Hauptgeschäfts (Abs. 2). Negated: keine Vollmachtserteilung mangels Erklärung an einen tauglichen Empfänger.",
+        "consequence_en": "Holds: authority has been granted by declaration to the agent or the third party; the declaration does not require the form of the main transaction (subs. 2). Negated: no grant of authority for lack of a declaration to a proper addressee.",
         "omitted_absaetze": [
           {
             "abs": 2,
@@ -529,33 +495,23 @@
       },
       "elements": [
         {
-          "id": "vollmachterteilung_gewollt",
-          "kind": "BOOL",
-          "label_de": "Erteilung einer Vollmacht soll erfolgen",
-          "label_en": "A power of attorney is to be granted",
-          "xml_anchor": "Die Erteilung der Vollmacht",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "erklaerung_gegenueber_bevollmaechtigtem",
           "kind": "BOOL",
-          "label_de": "Erklärung gegenüber dem zu Bevollmächtigenden",
-          "label_en": "Declaration to the person to be authorised",
-          "xml_anchor": "gegenüber dem zu Bevollmächtigenden",
+          "label_de": "Vollmachtserklärung gegenüber dem zu Bevollmächtigenden (Innenvollmacht)",
+          "label_en": "Declaration of authority to the prospective agent (internal authority)",
+          "xml_anchor": "Erklärung gegenüber dem zu Bevollmächtigenden",
           "epistemic": "tier1_fact"
         },
         {
           "id": "erklaerung_gegenueber_drittem",
           "kind": "BOOL",
-          "label_de": "Erklärung gegenüber dem Dritten, dem gegenüber vertreten wird",
-          "label_en": "Declaration to the third party to be dealt with",
+          "label_de": "Vollmachtserklärung gegenüber dem Dritten (Außenvollmacht)",
+          "label_en": "Declaration of authority to the third party (external authority)",
           "xml_anchor": "dem Dritten, dem gegenüber die Vertretung stattfinden soll",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "vollmachterteilung_gewollt"
-      },
+      "trigger": null,
       "holds": {
         "any": [
           {
@@ -570,19 +526,15 @@
         {
           "party_id": "vollmachtgeber",
           "role_de": "Vollmachtgeber",
-          "role_en": "Grantor of the power",
+          "role_en": "Principal",
           "questions": {
-            "vollmachterteilung_gewollt": {
-              "de": "Wollten wir tatsächlich Vollmacht erteilen?",
-              "en": "Did we in fact intend to grant a power of attorney?"
-            },
             "erklaerung_gegenueber_bevollmaechtigtem": {
-              "de": "Haben wir dem Bevollmächtigten die Vollmacht erklärt?",
-              "en": "Did we declare the power to the authorised person?"
+              "de": "Haben wir unserem Vertreter gegenüber erklärt, dass er uns vertreten darf?",
+              "en": "Did we declare to our agent that he may represent us?"
             },
             "erklaerung_gegenueber_drittem": {
-              "de": "Haben wir die Vollmacht dem Geschäftspartner gegenüber erklärt?",
-              "en": "Did we declare the power to the business counterpart?"
+              "de": "Haben wir dem Geschäftspartner direkt erklärt, dass der Vertreter für uns handeln darf?",
+              "en": "Did we tell the business partner directly that the agent may act for us?"
             }
           }
         },
@@ -591,17 +543,13 @@
           "role_de": "Bestreitender Dritter",
           "role_en": "Disputing third party",
           "questions": {
-            "vollmachterteilung_gewollt": {
-              "de": "Fehlte ein Wille zur Vollmachterteilung?",
-              "en": "Was there no intent to grant a power?"
-            },
             "erklaerung_gegenueber_bevollmaechtigtem": {
-              "de": "Wurde dem Vertreter nichts erklärt?",
-              "en": "Was nothing declared to the representative?"
+              "de": "Wurde die Bevollmächtigung dem Vertreter gegenüber überhaupt erklärt?",
+              "en": "Was authority ever actually declared to the agent?"
             },
             "erklaerung_gegenueber_drittem": {
-              "de": "Wurde dem Dritten nichts erklärt?",
-              "en": "Was nothing declared to the third party?"
+              "de": "Haben wir selbst vom Vollmachtgeber eine Erklärung über die Vollmacht erhalten?",
+              "en": "Did we ourselves receive a declaration of authority from the principal?"
             }
           }
         }
@@ -617,46 +565,36 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Die Vollmacht erlischt nach dem Grundverhältnis oder durch Widerruf, der durch Erklärung entsprechend § 167 Abs. 1 erfolgt, sofern das Grundverhältnis nichts anderes ergibt.",
-        "consequence_en": "The power of attorney lapses under the underlying relationship or by revocation declared as under § 167(1), unless the relationship provides otherwise."
+        "consequence_de": "Holds: Die Vollmacht ist erloschen (Beendigung des Grundverhältnisses oder wirksamer Widerruf entsprechend § 167 Abs. 1). Negated: Die Vollmacht besteht fort.",
+        "consequence_en": "Holds: the authority has expired (end of the underlying relationship or effective revocation by declaration under § 167(1)). Negated: the authority continues."
       },
       "elements": [
         {
-          "id": "vollmacht_besteht",
-          "kind": "BOOL",
-          "label_de": "Eine Vollmacht besteht",
-          "label_en": "A power of attorney exists",
-          "xml_anchor": "Die Vollmacht ist",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "erloeschensgrund_im_grundverhaeltnis",
           "kind": "BOOL",
-          "label_de": "Erlöschensgrund nach dem zugrunde liegenden Rechtsverhältnis",
-          "label_en": "Ground for lapse under the underlying legal relationship",
+          "label_de": "Grundverhältnis der Vollmacht ist beendet",
+          "label_en": "Underlying relationship of the authority has ended",
           "xml_anchor": "nach dem ihrer Erteilung zugrunde liegenden Rechtsverhältnis",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "grundverhaeltnis_schliesst_widerruf_aus",
-          "kind": "BOOL",
-          "label_de": "Grundverhältnis ergibt etwas anderes als Widerruflichkeit",
-          "label_en": "Underlying relationship provides otherwise than revocability",
-          "xml_anchor": "sofern sich nicht aus diesem ein anderes ergibt",
           "epistemic": "tier1_fact"
         },
         {
           "id": "widerruf_nach_167_erklaert",
           "kind": "BOOL",
-          "label_de": "Widerruf nach § 167 Abs. 1 erklärt",
-          "label_en": "Revocation declared as under § 167(1)",
+          "label_de": "Widerruf gegenüber Bevollmächtigtem oder Drittem erklärt",
+          "label_en": "Revocation declared to agent or third party",
           "xml_anchor": "Auf die Erklärung des Widerrufs findet die Vorschrift des § 167 Abs. 1 entsprechende Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundverhaeltnis_schliesst_widerruf_aus",
+          "kind": "BOOL",
+          "label_de": "Grundverhältnis schließt den Widerruf aus",
+          "label_en": "Underlying relationship excludes revocation",
+          "xml_anchor": "sofern sich nicht aus diesem ein anderes ergibt",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "vollmacht_besteht"
-      },
+      "trigger": null,
       "holds": {
         "any": [
           {
@@ -665,12 +603,12 @@
           {
             "all": [
               {
+                "var": "widerruf_nach_167_erklaert"
+              },
+              {
                 "not": {
                   "var": "grundverhaeltnis_schliesst_widerruf_aus"
                 }
-              },
-              {
-                "var": "widerruf_nach_167_erklaert"
               }
             ]
           }
@@ -680,46 +618,38 @@
         {
           "party_id": "vollmachtgeber",
           "role_de": "Vollmachtgeber",
-          "role_en": "Grantor",
+          "role_en": "Principal",
           "questions": {
-            "vollmacht_besteht": {
-              "de": "Haben wir eine Vollmacht erteilt, die noch besteht?",
-              "en": "Have we granted a power that still exists?"
-            },
             "erloeschensgrund_im_grundverhaeltnis": {
-              "de": "Endet die Vollmacht nach dem Auftrag oder Vertrag dahinter?",
-              "en": "Does the power end under the underlying contract?"
-            },
-            "grundverhaeltnis_schliesst_widerruf_aus": {
-              "de": "Lässt das Grundverhältnis den Widerruf unberührt zu?",
-              "en": "Does the underlying relationship leave revocation open?"
+              "de": "Ist der Auftrag oder Dienstvertrag, auf dem die Vollmacht beruht, beendet?",
+              "en": "Has the mandate or service contract underlying the authority ended?"
             },
             "widerruf_nach_167_erklaert": {
-              "de": "Haben wir den Widerruf gegenüber dem richtigen Adressaten erklärt?",
-              "en": "Did we declare the revocation to the proper addressee?"
+              "de": "Haben wir den Widerruf dem Vertreter oder dem Geschäftspartner gegenüber erklärt?",
+              "en": "Did we declare the revocation to the agent or the business partner?"
+            },
+            "grundverhaeltnis_schliesst_widerruf_aus": {
+              "de": "Haben wir im Grundvertrag auf das Widerrufsrecht verzichtet?",
+              "en": "Did we waive the right of revocation in the underlying contract?"
             }
           }
         },
         {
           "party_id": "bevollmaechtigter",
           "role_de": "Bevollmächtigter",
-          "role_en": "Authorised person",
+          "role_en": "Agent",
           "questions": {
-            "vollmacht_besteht": {
-              "de": "Ist die Vollmacht nie wirksam geworden?",
-              "en": "Did the power never become effective?"
-            },
             "erloeschensgrund_im_grundverhaeltnis": {
-              "de": "Dauert das Grundverhältnis ungestört fort?",
-              "en": "Does the underlying relationship continue undisturbed?"
-            },
-            "grundverhaeltnis_schliesst_widerruf_aus": {
-              "de": "Schließt das Grundverhältnis den Widerruf aus?",
-              "en": "Does the underlying relationship exclude revocation?"
+              "de": "Läuft das Rechtsverhältnis, für das ich bevollmächtigt wurde, noch?",
+              "en": "Is the relationship for which I was authorised still running?"
             },
             "widerruf_nach_167_erklaert": {
-              "de": "Erreichte uns der Widerruf nicht in der vorgesehenen Weise?",
-              "en": "Did the revocation not reach us in the prescribed way?"
+              "de": "Ist mir oder dem Dritten ein Widerruf tatsächlich zugegangen?",
+              "en": "Was a revocation actually received by me or the third party?"
+            },
+            "grundverhaeltnis_schliesst_widerruf_aus": {
+              "de": "Ergibt sich aus unserem Vertrag, dass die Vollmacht unwiderruflich sein soll?",
+              "en": "Does our contract show that the authority is meant to be irrevocable?"
             }
           }
         }
@@ -735,8 +665,8 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Die als fortbestehend geltende Vollmacht wirkt nicht zugunsten eines Dritten, der das Erlöschen kennt oder kennen muss.",
-        "consequence_en": "The power deemed to continue does not operate in favour of a third party who knows or ought to know of its lapse."
+        "consequence_de": "Holds: Die nach §§ 674, 729 als fortbestehend geltende Vollmacht wirkt nicht zugunsten des Dritten, der das Erlöschen kennt oder kennen muss. Negated: Der gutgläubige Dritte kann sich auf die Fortbestehensfiktion berufen.",
+        "consequence_en": "Holds: the authority deemed to continue under §§ 674, 729 does not operate in favour of a third party who knows or ought to know of its expiry. Negated: the third party in good faith may rely on the deemed continuation."
       },
       "elements": [
         {
@@ -768,16 +698,14 @@
         "var": "fortbestehensfiktion_674_729"
       },
       "holds": {
-        "not": {
-          "any": [
-            {
-              "var": "dritter_kennt_erloeschen"
-            },
-            {
-              "var": "dritter_muss_erloeschen_kennen"
-            }
-          ]
-        }
+        "any": [
+          {
+            "var": "dritter_kennt_erloeschen"
+          },
+          {
+            "var": "dritter_muss_erloeschen_kennen"
+          }
+        ]
       },
       "seats": [
         {
@@ -905,32 +833,32 @@
           1,
           2
         ],
-        "consequence_de": "Der Bevollmächtigte ist dem Dritten bzw. jedem Dritten gegenüber zur Vertretung befugt, solange die Kundgebung nicht in gleicher Weise widerrufen ist.",
-        "consequence_en": "The named agent is authorised to represent towards that third party or any third party until the notice is revoked in the same manner."
+        "consequence_de": "Holds: Der als bevollmächtigt Kundgegebene ist dem Mitteilungsempfänger bzw. bei öffentlicher Bekanntmachung jedem Dritten gegenüber zur Vertretung befugt, bis die Kundgebung in derselben Weise widerrufen wird. Negated: keine Vertretungsbefugnis aus der Kundgebung.",
+        "consequence_en": "Holds: the person announced as agent is authorised towards the notified third party, or towards any third party after public notice, until the notice is revoked in the same manner. Negated: no authority arises from the notice."
       },
       "elements": [
         {
-          "id": "bevollmaechtigung_kundgegeben",
+          "id": "besondere_mitteilung_an_dritten",
           "kind": "BOOL",
-          "label_de": "Bevollmächtigung eines anderen wurde kundgegeben",
-          "label_en": "Authorisation of another was announced",
-          "xml_anchor": "kundgegeben, dass er einen anderen bevollmächtigt habe",
+          "label_de": "Bevollmächtigung durch besondere Mitteilung an einen Dritten kundgegeben",
+          "label_en": "Authorisation announced by special notice to a third party",
+          "xml_anchor": "durch besondere Mitteilung an einen Dritten",
           "epistemic": "tier1_fact"
         },
         {
-          "id": "besondere_mitteilung_an_dritten",
+          "id": "dritter_ist_mitteilungsempfaenger",
           "kind": "BOOL",
-          "label_de": "Besondere Mitteilung an einen Dritten",
-          "label_en": "Special notice to a third party",
-          "xml_anchor": "besondere Mitteilung an einen Dritten",
+          "label_de": "Geschäftspartner ist Empfänger der besonderen Mitteilung",
+          "label_en": "Business partner is the recipient of the special notice",
+          "xml_anchor": "im ersteren Falle dem Dritten gegenüber",
           "epistemic": "tier1_fact"
         },
         {
           "id": "oeffentliche_bekanntmachung",
           "kind": "BOOL",
-          "label_de": "Öffentliche Bekanntmachung der Bevollmächtigung",
-          "label_en": "Public announcement of the authorisation",
-          "xml_anchor": "öffentliche Bekanntmachung",
+          "label_de": "Bevollmächtigung durch öffentliche Bekanntmachung kundgegeben",
+          "label_en": "Authorisation announced by public notice",
+          "xml_anchor": "durch öffentliche Bekanntmachung kundgegeben",
           "epistemic": "tier1_fact"
         },
         {
@@ -942,15 +870,20 @@
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "bevollmaechtigung_kundgegeben"
-      },
+      "trigger": null,
       "holds": {
         "all": [
           {
             "any": [
               {
-                "var": "besondere_mitteilung_an_dritten"
+                "all": [
+                  {
+                    "var": "besondere_mitteilung_an_dritten"
+                  },
+                  {
+                    "var": "dritter_ist_mitteilungsempfaenger"
+                  }
+                ]
               },
               {
                 "var": "oeffentliche_bekanntmachung"
@@ -970,13 +903,13 @@
           "role_de": "Vollmachtgeber",
           "role_en": "Principal",
           "questions": {
-            "bevollmaechtigung_kundgegeben": {
-              "de": "Haben wir die Bevollmächtigung nach außen kundgetan?",
-              "en": "Did we announce the authorisation externally?"
-            },
             "besondere_mitteilung_an_dritten": {
-              "de": "Haben wir dem Dritten persönlich mitgeteilt, wen wir bevollmächtigt haben?",
-              "en": "Did we personally tell the third party whom we authorised?"
+              "de": "Haben wir einem bestimmten Dritten mitgeteilt, dass wir jemanden bevollmächtigt haben?",
+              "en": "Did we tell a specific third party that we authorised someone?"
+            },
+            "dritter_ist_mitteilungsempfaenger": {
+              "de": "Ist der jetzige Geschäftspartner derselbe, dem wir die Mitteilung gemacht haben?",
+              "en": "Is the present business partner the same person we notified?"
             },
             "oeffentliche_bekanntmachung": {
               "de": "Haben wir die Bevollmächtigung öffentlich bekannt gemacht?",
@@ -991,23 +924,23 @@
         {
           "party_id": "dritter",
           "role_de": "Dritter als Geschäftspartner",
-          "role_en": "Third party counterpart",
+          "role_en": "Third party as business partner",
           "questions": {
-            "bevollmaechtigung_kundgegeben": {
-              "de": "Wurde uns gegenüber nie eine Bevollmächtigung verlautbart?",
-              "en": "Was no authorisation ever made known to us?"
-            },
             "besondere_mitteilung_an_dritten": {
-              "de": "Erhielten wir keine eigene Mitteilung?",
-              "en": "Did we receive no individual notice?"
+              "de": "Hat der Vollmachtgeber uns gesondert über die Bevollmächtigung informiert?",
+              "en": "Did the principal inform us separately of the authorisation?"
+            },
+            "dritter_ist_mitteilungsempfaenger": {
+              "de": "Waren gerade wir die Adressaten dieser Mitteilung?",
+              "en": "Were we ourselves the addressees of that notice?"
             },
             "oeffentliche_bekanntmachung": {
-              "de": "Fehlt jede öffentliche Bekanntgabe?",
-              "en": "Is any public announcement missing?"
+              "de": "Gab es eine öffentliche Bekanntmachung, auf die wir uns stützen können?",
+              "en": "Was there a public announcement we can rely on?"
             },
             "kundgebung_gleichartig_widerrufen": {
-              "de": "Blieb die Kundgabe unwiderrufen bestehen?",
-              "en": "Did the notice remain unrevoked?"
+              "de": "Ist uns ein Widerruf in derselben Form wie die Kundgabe zugegangen?",
+              "en": "Did we receive a revocation in the same form as the notice?"
             }
           }
         }
@@ -1026,8 +959,8 @@
           1,
           2
         ],
-        "consequence_de": "Die Vorlage der ausgehändigten Vollmachtsurkunde steht der besonderen Mitteilung der Bevollmächtigung gleich; die Vertretungsmacht bleibt bis zur Rückgabe der Urkunde an den Vollmachtgeber oder bis zu ihrer Kraftloserklärung bestehen.",
-        "consequence_en": "Presenting the delivered power-of-attorney document equals a special notice of the authorisation; the authority persists until the document is returned to the principal or declared void."
+        "consequence_de": "Holds: Die Vorlage der vom Vollmachtgeber ausgehändigten Vollmachtsurkunde steht der besonderen Mitteilung gleich; die Vertretungsmacht bleibt bis zur Rückgabe oder Kraftloserklärung der Urkunde bestehen. Negated: keine Vertretungsmacht kraft Urkunde.",
+        "consequence_en": "Holds: presenting the power-of-attorney document handed over by the principal equals special notice; the authority continues until the document is returned or declared void. Negated: no authority by virtue of the document."
       },
       "elements": [
         {
@@ -1063,11 +996,12 @@
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "urkunde_ausgehaendigt"
-      },
+      "trigger": null,
       "holds": {
         "all": [
+          {
+            "var": "urkunde_ausgehaendigt"
+          },
           {
             "var": "urkunde_dem_dritten_vorgelegt"
           },
@@ -1142,8 +1076,8 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Die Rechtsscheinvorschriften der §§ 170, 171 Abs. 2 und 172 Abs. 2 finden keine Anwendung, wenn der Dritte das Erlöschen der Vertretungsmacht kennt oder kennen muss.",
-        "consequence_en": "The apparent-authority rules of §§ 170, 171(2) and 172(2) do not apply if the third party knows or ought to know of the expiry of authority."
+        "consequence_de": "Holds: Die §§ 170, 171 Abs. 2 und 172 Abs. 2 finden keine Anwendung, weil der Dritte das Erlöschen der Vertretungsmacht bei Vornahme kennt oder kennen muss. Negated: Der Dritte bleibt durch die Rechtsscheinvorschriften geschützt.",
+        "consequence_en": "Holds: §§ 170, 171(2) and 172(2) do not apply because the third party knows or ought to know of the expiry when the transaction is made. Negated: the third party remains protected by the apparent-authority rules."
       },
       "elements": [
         {
@@ -1175,16 +1109,14 @@
         "var": "rechtsschein_vorschrift_einschlaegig"
       },
       "holds": {
-        "not": {
-          "any": [
-            {
-              "var": "dritter_kennt_erloeschen"
-            },
-            {
-              "var": "dritter_muss_erloeschen_kennen"
-            }
-          ]
-        }
+        "any": [
+          {
+            "var": "dritter_kennt_erloeschen"
+          },
+          {
+            "var": "dritter_muss_erloeschen_kennen"
+          }
+        ]
       },
       "seats": [
         {
@@ -1237,39 +1169,47 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Das einseitige Rechtsgeschäft des Bevollmächtigten ist unwirksam.",
-        "consequence_en": "The unilateral legal act of the agent is ineffective."
+        "consequence_de": "Holds: Das einseitige Rechtsgeschäft des Bevollmächtigten ist unwirksam. Negated: Das Rechtsgeschäft ist nicht nach § 174 unwirksam.",
+        "consequence_en": "Holds: the agent's unilateral act is ineffective. Negated: the act is not ineffective under § 174."
       },
       "elements": [
         {
           "id": "einseitiges_rechtsgeschaeft_vorgenommen",
           "kind": "BOOL",
-          "label_de": "Bevollmächtigter nimmt einem anderen gegenüber ein einseitiges Rechtsgeschäft vor",
-          "label_en": "Agent performs a unilateral legal act towards another person",
+          "label_de": "Einseitiges Rechtsgeschäft durch Bevollmächtigten gegenüber einem anderen",
+          "label_en": "Unilateral act by an authorised agent towards another",
           "xml_anchor": "Ein einseitiges Rechtsgeschäft, das ein Bevollmächtigter einem anderen gegenüber vornimmt",
           "epistemic": "tier1_fact"
         },
         {
-          "id": "vollmachtsurkunde_vorgelegt",
+          "id": "vollmachtsurkunde_nicht_vorgelegt",
           "kind": "BOOL",
-          "label_de": "Bevollmächtigter legt eine Vollmachtsurkunde vor",
-          "label_en": "Agent presents a power-of-attorney document",
-          "xml_anchor": "wenn der Bevollmächtigte eine Vollmachtsurkunde nicht vorlegt",
+          "label_de": "Bevollmächtigter legt keine Vollmachtsurkunde vor",
+          "label_en": "Agent does not present a power-of-attorney document",
+          "xml_anchor": "der Bevollmächtigte eine Vollmachtsurkunde nicht vorlegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zurueckweisung_aus_diesem_grunde",
+          "kind": "BOOL",
+          "label_de": "Empfänger weist wegen fehlender Urkunde zurück",
+          "label_en": "Recipient rejects for lack of the document",
+          "xml_anchor": "der andere das Rechtsgeschäft aus diesem Grunde",
           "epistemic": "tier1_fact"
         },
         {
           "id": "zurueckweisung_unverzueglich",
           "kind": "BOOL",
-          "label_de": "Der andere weist das Rechtsgeschäft aus diesem Grund unverzüglich zurück",
-          "label_en": "The other party rejects the act on that ground without undue delay",
-          "xml_anchor": "das Rechtsgeschäft aus diesem Grunde unverzüglich zurückweist",
+          "label_de": "Zurückweisung erfolgt unverzüglich",
+          "label_en": "Rejection is made without undue delay",
+          "xml_anchor": "unverzüglich zurückweist",
           "epistemic": "tier2_penumbra"
         },
         {
           "id": "vollmachtgeber_hat_kenntnis_gesetzt",
           "kind": "BOOL",
-          "label_de": "Vollmachtgeber hat den anderen von der Bevollmächtigung in Kenntnis gesetzt",
-          "label_en": "Principal had informed the other party of the authorisation",
+          "label_de": "Vollmachtgeber hatte den Empfänger von der Bevollmächtigung in Kenntnis gesetzt",
+          "label_en": "Principal had informed the recipient of the authorisation",
           "xml_anchor": "wenn der Vollmachtgeber den anderen von der Bevollmächtigung in Kenntnis gesetzt hatte",
           "epistemic": "tier1_fact"
         }
@@ -1280,9 +1220,10 @@
       "holds": {
         "all": [
           {
-            "not": {
-              "var": "vollmachtsurkunde_vorgelegt"
-            }
+            "var": "vollmachtsurkunde_nicht_vorgelegt"
+          },
+          {
+            "var": "zurueckweisung_aus_diesem_grunde"
           },
           {
             "var": "zurueckweisung_unverzueglich"
@@ -1301,20 +1242,24 @@
           "role_en": "Recipient of the act",
           "questions": {
             "einseitiges_rechtsgeschaeft_vorgenommen": {
-              "de": "Hat mir gegenüber ein Bevollmächtigter eine einseitige Erklärung abgegeben?",
-              "en": "Did an agent make a unilateral declaration towards me?"
+              "de": "Hat uns gegenüber ein Bevollmächtigter einseitig gekündigt, angefochten oder Ähnliches erklärt?",
+              "en": "Did an agent make a unilateral declaration (e.g. termination) towards us?"
             },
-            "vollmachtsurkunde_vorgelegt": {
-              "de": "Blieb die Vorlage einer Vollmachtsurkunde aus?",
-              "en": "Was no power-of-attorney document presented?"
+            "vollmachtsurkunde_nicht_vorgelegt": {
+              "de": "Fehlte bei der Erklärung eine Vollmachtsurkunde im Original?",
+              "en": "Was no original power-of-attorney document presented with the declaration?"
+            },
+            "zurueckweisung_aus_diesem_grunde": {
+              "de": "Haben wir die Erklärung gerade wegen der fehlenden Urkunde zurückgewiesen?",
+              "en": "Did we reject the declaration precisely because the document was missing?"
             },
             "zurueckweisung_unverzueglich": {
-              "de": "Habe ich die Erklärung wegen der fehlenden Urkunde ohne schuldhaftes Zögern zurückgewiesen?",
-              "en": "Did I reject the declaration for lack of the document without culpable delay?"
+              "de": "Haben wir ohne schuldhaftes Zögern zurückgewiesen?",
+              "en": "Did we reject without culpable delay?"
             },
             "vollmachtgeber_hat_kenntnis_gesetzt": {
-              "de": "Hat mich der Vollmachtgeber nie über die Bevollmächtigung informiert?",
-              "en": "Was I never informed of the authorisation by the principal?"
+              "de": "Hatte uns der Vollmachtgeber selbst über die Bevollmächtigung informiert?",
+              "en": "Had the principal himself informed us of the authorisation?"
             }
           }
         },
@@ -1324,20 +1269,24 @@
           "role_en": "Agent / principal",
           "questions": {
             "einseitiges_rechtsgeschaeft_vorgenommen": {
-              "de": "Habe ich als Bevollmächtigter eine einseitige Erklärung gegenüber dem anderen abgegeben?",
-              "en": "Did I as agent make a unilateral declaration to the other person?"
+              "de": "Haben wir als Bevollmächtigte ein einseitiges Rechtsgeschäft gegenüber dem anderen vorgenommen?",
+              "en": "Did we, as agent, perform a unilateral act towards the other party?"
             },
-            "vollmachtsurkunde_vorgelegt": {
-              "de": "Habe ich die Vollmachtsurkunde bei der Erklärung vorgelegt?",
-              "en": "Did I present the power-of-attorney document with the declaration?"
+            "vollmachtsurkunde_nicht_vorgelegt": {
+              "de": "Haben wir die Vollmachtsurkunde bei der Erklärung nicht beigefügt?",
+              "en": "Did we fail to enclose the power-of-attorney document?"
+            },
+            "zurueckweisung_aus_diesem_grunde": {
+              "de": "Stützt der andere seine Zurückweisung ausdrücklich auf die fehlende Urkunde?",
+              "en": "Does the other party base the rejection expressly on the missing document?"
             },
             "zurueckweisung_unverzueglich": {
-              "de": "Kam die Zurückweisung verspätet oder aus anderem Grund?",
-              "en": "Did the rejection come late or for another reason?"
+              "de": "Hat der andere mit der Zurückweisung zu lange gewartet?",
+              "en": "Did the other party wait too long before rejecting?"
             },
             "vollmachtgeber_hat_kenntnis_gesetzt": {
-              "de": "Wurde der andere vom Vollmachtgeber über die Vollmacht unterrichtet?",
-              "en": "Was the other party notified of the authority by the principal?"
+              "de": "Haben wir als Vollmachtgeber den anderen vorab über die Bevollmächtigung unterrichtet?",
+              "en": "Did we as principal inform the other party in advance of the authorisation?"
             }
           }
         }
@@ -1353,30 +1302,20 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Der Bevollmächtigte hat die Vollmachtsurkunde dem Vollmachtgeber zurückzugeben; ein Zurückbehaltungsrecht steht ihm nicht zu.",
-        "consequence_en": "The agent must return the power-of-attorney document to the principal; no right of retention exists."
+        "consequence_de": "Holds: Der Bevollmächtigte hat die Vollmachtsurkunde dem Vollmachtgeber zurückzugeben; ein Zurückbehaltungsrecht steht ihm nicht zu. Negated: Solange die Vollmacht besteht, besteht keine Rückgabepflicht nach § 175.",
+        "consequence_en": "Holds: the agent must return the power-of-attorney document to the principal without any right of retention. Negated: while the authority subsists there is no duty of return under § 175."
       },
       "elements": [
         {
-          "id": "vollmachtsurkunde_ausgestellt",
-          "kind": "BOOL",
-          "label_de": "Über die Vollmacht besteht eine Vollmachtsurkunde",
-          "label_en": "A power-of-attorney document exists for the authority",
-          "xml_anchor": "die Vollmachtsurkunde",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "vollmacht_erloschen",
           "kind": "BOOL",
-          "label_de": "Die Vollmacht ist erloschen",
-          "label_en": "The authority has expired",
+          "label_de": "Vollmacht ist erloschen",
+          "label_en": "Authority has expired",
           "xml_anchor": "Nach dem Erlöschen der Vollmacht",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "vollmachtsurkunde_ausgestellt"
-      },
+      "trigger": null,
       "holds": {
         "var": "vollmacht_erloschen"
       },
@@ -1386,13 +1325,9 @@
           "role_de": "Vollmachtgeber",
           "role_en": "Principal",
           "questions": {
-            "vollmachtsurkunde_ausgestellt": {
-              "de": "Habe ich über die Vollmacht eine Urkunde ausgestellt?",
-              "en": "Did I issue a document for the authority?"
-            },
             "vollmacht_erloschen": {
-              "de": "Ist die Vollmacht inzwischen erloschen, sodass ich die Urkunde zurückfordern kann?",
-              "en": "Has the authority expired so that I may demand the document back?"
+              "de": "Ist die Vollmacht, für die wir die Urkunde ausgestellt haben, inzwischen erloschen?",
+              "en": "Has the authority for which we issued the document since expired?"
             }
           }
         },
@@ -1401,13 +1336,9 @@
           "role_de": "Bevollmächtigter",
           "role_en": "Agent",
           "questions": {
-            "vollmachtsurkunde_ausgestellt": {
-              "de": "Befindet sich eine Vollmachtsurkunde in meinem Besitz?",
-              "en": "Do I hold a power-of-attorney document?"
-            },
             "vollmacht_erloschen": {
-              "de": "Besteht meine Vollmacht noch fort, etwa weil sie nicht erloschen ist?",
-              "en": "Does my authority continue because it has not expired?"
+              "de": "Besteht meine Vollmacht noch, sodass ich die Urkunde behalten darf?",
+              "en": "Does my authority still subsist so that I may keep the document?"
             }
           }
         }
@@ -1433,16 +1364,16 @@
             "note": "Örtliche Zuständigkeit des Amtsgerichts für die Bewilligung der Veröffentlichung; reine Zuständigkeitsregel."
           }
         ],
-        "consequence_de": "Die Kraftloserklärung der Vollmachtsurkunde wird mit Ablauf eines Monats nach der letzten Einrückung wirksam; sie ist unwirksam, wenn der Vollmachtgeber die Vollmacht nicht widerrufen kann.",
-        "consequence_en": "The voiding declaration of the power-of-attorney document becomes effective one month after the last publication; it is ineffective if the principal cannot revoke the authority."
+        "consequence_de": "Holds: Die Kraftloserklärung der Vollmachtsurkunde ist wirksam (Ablauf eines Monats nach der letzten Einrückung, Vollmacht widerruflich). Negated: Die Kraftloserklärung ist (noch) nicht wirksam oder nach Abs. 3 unwirksam.",
+        "consequence_en": "Holds: the declaration voiding the power-of-attorney document is effective (one month after the last insertion, authority revocable). Negated: the declaration is not (yet) effective or is ineffective under subs. 3."
       },
       "elements": [
         {
-          "id": "oeffentliche_bekanntmachung",
+          "id": "kraftloserklaerung_durch_bekanntmachung",
           "kind": "BOOL",
           "label_de": "Vollmachtgeber erklärt die Urkunde durch öffentliche Bekanntmachung für kraftlos",
           "label_en": "Principal declares the document void by public notice",
-          "xml_anchor": "Der Vollmachtgeber kann die Vollmachtsurkunde durch eine öffentliche Bekanntmachung für kraftlos erklären",
+          "xml_anchor": "durch eine öffentliche Bekanntmachung für kraftlos erklären",
           "epistemic": "tier1_fact"
         },
         {
@@ -1461,22 +1392,23 @@
           "xml_anchor": "Mit dem Ablauf eines Monats nach der letzten Einrückung in die öffentlichen Blätter",
           "epistemic": "tier1_fact",
           "min": 0,
-          "max": 24
+          "max": 120
         },
         {
-          "id": "vollmacht_widerruflich",
+          "id": "vollmacht_nicht_widerruflich",
           "kind": "BOOL",
-          "label_de": "Der Vollmachtgeber kann die Vollmacht widerrufen",
-          "label_en": "Principal can revoke the authority",
+          "label_de": "Vollmachtgeber kann die Vollmacht nicht widerrufen",
+          "label_en": "Principal cannot revoke the authority",
           "xml_anchor": "wenn der Vollmachtgeber die Vollmacht nicht widerrufen kann",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "oeffentliche_bekanntmachung"
-      },
+      "trigger": null,
       "holds": {
         "all": [
+          {
+            "var": "kraftloserklaerung_durch_bekanntmachung"
+          },
           {
             "var": "veroeffentlichung_nach_zpo"
           },
@@ -1491,7 +1423,9 @@
             ]
           },
           {
-            "var": "vollmacht_widerruflich"
+            "not": {
+              "var": "vollmacht_nicht_widerruflich"
+            }
           }
         ]
       },
@@ -1501,21 +1435,21 @@
           "role_de": "Vollmachtgeber",
           "role_en": "Principal",
           "questions": {
-            "oeffentliche_bekanntmachung": {
-              "de": "Habe ich die Urkunde durch öffentliche Bekanntmachung für kraftlos erklärt?",
-              "en": "Did I declare the document void by public notice?"
+            "kraftloserklaerung_durch_bekanntmachung": {
+              "de": "Haben wir die Urkunde öffentlich für kraftlos erklärt?",
+              "en": "Did we publicly declare the document void?"
             },
             "veroeffentlichung_nach_zpo": {
-              "de": "Wurde nach den ZPO-Vorschriften zur öffentlichen Zustellung veröffentlicht?",
-              "en": "Was publication made per the ZPO rules on public service?"
+              "de": "Wurde die Bekanntmachung nach den ZPO-Regeln zur öffentlichen Zustellung veröffentlicht?",
+              "en": "Was the notice published under the ZPO rules on public service?"
             },
             "monate_seit_letzter_einrueckung": {
-              "de": "Ist seit der letzten Einrückung mindestens ein Monat abgelaufen?",
-              "en": "Has at least one month passed since the last insertion?"
+              "de": "Wie viele volle Monate sind seit der letzten Einrückung vergangen?",
+              "en": "How many full months have passed since the last insertion?"
             },
-            "vollmacht_widerruflich": {
-              "de": "Kann ich die Vollmacht widerrufen?",
-              "en": "Am I able to revoke the authority?"
+            "vollmacht_nicht_widerruflich": {
+              "de": "Ist unsere Vollmacht etwa unwiderruflich erteilt worden?",
+              "en": "Was our authority perhaps granted irrevocably?"
             }
           }
         },
@@ -1524,21 +1458,21 @@
           "role_de": "Vertreter / Dritter im Vertrauen auf die Urkunde",
           "role_en": "Agent / third party relying on the document",
           "questions": {
-            "oeffentliche_bekanntmachung": {
-              "de": "Wurde mir gegenüber nur eine förmliche Bekanntmachung geltend gemacht?",
-              "en": "Is only a formal public notice asserted against me?"
+            "kraftloserklaerung_durch_bekanntmachung": {
+              "de": "Wurde die Kraftloserklärung tatsächlich öffentlich bekannt gemacht?",
+              "en": "Was the voiding actually publicly announced?"
             },
             "veroeffentlichung_nach_zpo": {
-              "de": "Weicht die Veröffentlichung von den ZPO-Formvorgaben ab?",
-              "en": "Does the publication deviate from the ZPO formalities?"
+              "de": "Hält die Veröffentlichung die Vorschriften über die öffentliche Zustellung einer Ladung ein?",
+              "en": "Does the publication comply with the rules on public service of a summons?"
             },
             "monate_seit_letzter_einrueckung": {
-              "de": "Lief die Monatsfrist nach der letzten Einrückung noch?",
-              "en": "Was the one-month period after the last insertion still running?"
+              "de": "War zum maßgeblichen Zeitpunkt die Monatsfrist seit der letzten Einrückung schon abgelaufen?",
+              "en": "Had the one-month period since the last insertion expired at the relevant time?"
             },
-            "vollmacht_widerruflich": {
-              "de": "War die Vollmacht unwiderruflich, sodass die Kraftloserklärung nicht greift?",
-              "en": "Was the authority irrevocable so that the voiding fails?"
+            "vollmacht_nicht_widerruflich": {
+              "de": "Kann sich der Vollmachtgeber auf einen Widerruf gar nicht berufen, weil die Vollmacht unwiderruflich ist?",
+              "en": "Is the principal barred from revoking because the authority is irrevocable?"
             }
           }
         }
@@ -1557,23 +1491,31 @@
           1,
           2
         ],
-        "consequence_de": "Die Wirksamkeit des Vertrags für und gegen den Vertretenen hängt von dessen Genehmigung ab; wird sie nicht rechtzeitig und gegenüber dem Richtigen erklärt, gilt sie als verweigert.",
-        "consequence_en": "The contract's effectiveness for and against the represented person depends on that person's ratification; if not timely and properly declared it is deemed refused."
+        "consequence_de": "Holds: Der Vertrag ist durch Genehmigung für und gegen den Vertretenen wirksam. Negated: Der Vertrag ist für den Vertretenen (noch) nicht wirksam; nach Aufforderung gilt eine nicht binnen zwei Wochen gegenüber dem anderen Teil erklärte Genehmigung als verweigert.",
+        "consequence_en": "Holds: the contract is effective for and against the principal by ratification. Negated: the contract is not (yet) effective for the principal; after a request, ratification not declared to the other party within two weeks is deemed refused."
       },
       "elements": [
         {
-          "id": "vertrag_ohne_vertretungsmacht",
+          "id": "im_namen_eines_anderen_vertrag",
           "kind": "BOOL",
-          "label_de": "Jemand schließt ohne Vertretungsmacht im Namen eines anderen einen Vertrag",
-          "label_en": "Someone concludes a contract in another's name without authority",
-          "xml_anchor": "Schließt jemand ohne Vertretungsmacht im Namen eines anderen einen Vertrag",
+          "label_de": "Vertrag im Namen eines anderen geschlossen",
+          "label_en": "Contract concluded in the name of another",
+          "xml_anchor": "im Namen eines anderen einen Vertrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ohne_vertretungsmacht",
+          "kind": "BOOL",
+          "label_de": "Handelnder hatte keine Vertretungsmacht",
+          "label_en": "Actor lacked authority",
+          "xml_anchor": "Schließt jemand ohne Vertretungsmacht",
           "epistemic": "tier1_fact"
         },
         {
           "id": "genehmigung_erklaert",
           "kind": "BOOL",
-          "label_de": "Der Vertretene hat den Vertrag genehmigt",
-          "label_en": "The represented person ratified the contract",
+          "label_de": "Vertretener hat die Genehmigung erklärt",
+          "label_en": "Principal declared ratification",
           "xml_anchor": "von dessen Genehmigung ab",
           "epistemic": "tier1_fact"
         },
@@ -1586,34 +1528,33 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "erklaerung_gegenueber_vertretenem",
+          "id": "genehmigung_gegenueber_anderem_teil",
           "kind": "BOOL",
-          "label_de": "Genehmigung wurde dem Vertretenen gegenüber erklärt",
-          "label_en": "Ratification was declared to the represented person",
-          "xml_anchor": "kann die Erklärung nur ihm gegenüber erfolgen",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "nur_vor_aufforderung_gegenueber_vertreter",
-          "kind": "BOOL",
-          "label_de": "Genehmigung wurde nur vor der Aufforderung dem Vertreter gegenüber erklärt",
-          "label_en": "Ratification was only declared to the agent before the call",
-          "xml_anchor": "eine vor der Aufforderung dem Vertreter gegenüber erklärte Genehmigung oder Verweigerung der Genehmigung wird unwirksam",
+          "label_de": "Genehmigung gegenüber dem auffordernden anderen Teil erklärt",
+          "label_en": "Ratification declared to the requesting other party",
+          "xml_anchor": "so kann die Erklärung nur ihm gegenüber erfolgen",
           "epistemic": "tier1_fact"
         },
         {
           "id": "tage_seit_empfang_aufforderung",
           "kind": "DAYS",
-          "label_de": "Tage zwischen Empfang der Aufforderung und Genehmigungserklärung",
-          "label_en": "Days between receipt of the call and the ratification declaration",
+          "label_de": "Tage zwischen Empfang der Aufforderung und Genehmigung",
+          "label_en": "Days between receipt of the request and ratification",
           "xml_anchor": "bis zum Ablauf von zwei Wochen nach dem Empfang der Aufforderung",
           "epistemic": "tier1_fact",
           "min": 0,
-          "max": 60
+          "max": 365
         }
       ],
       "trigger": {
-        "var": "vertrag_ohne_vertretungsmacht"
+        "all": [
+          {
+            "var": "im_namen_eines_anderen_vertrag"
+          },
+          {
+            "var": "ohne_vertretungsmacht"
+          }
+        ]
       },
       "holds": {
         "all": [
@@ -1630,12 +1571,7 @@
               {
                 "all": [
                   {
-                    "var": "erklaerung_gegenueber_vertretenem"
-                  },
-                  {
-                    "not": {
-                      "var": "nur_vor_aufforderung_gegenueber_vertreter"
-                    }
+                    "var": "genehmigung_gegenueber_anderem_teil"
                   },
                   {
                     "le": [
@@ -1657,31 +1593,31 @@
         {
           "party_id": "vertretener",
           "role_de": "Vertretener",
-          "role_en": "Represented person",
+          "role_en": "Principal",
           "questions": {
-            "vertrag_ohne_vertretungsmacht": {
-              "de": "Wurde in meinem Namen ohne meine Vollmacht ein Vertrag geschlossen?",
-              "en": "Was a contract made in my name without my authorisation?"
+            "im_namen_eines_anderen_vertrag": {
+              "de": "Hat jemand in unserem Namen einen Vertrag geschlossen?",
+              "en": "Did someone conclude a contract in our name?"
+            },
+            "ohne_vertretungsmacht": {
+              "de": "Hatten wir dem Handelnden keine Vertretungsmacht eingeräumt?",
+              "en": "Had we granted the actor no authority?"
             },
             "genehmigung_erklaert": {
-              "de": "Habe ich den Vertrag genehmigt?",
-              "en": "Did I ratify the contract?"
+              "de": "Haben wir den Vertrag nachträglich genehmigt?",
+              "en": "Did we subsequently ratify the contract?"
             },
             "aufforderung_zur_erklaerung": {
-              "de": "Wurde ich vom Vertragspartner zur Erklärung aufgefordert?",
-              "en": "Was I called on by the counterparty to declare?"
+              "de": "Hat uns der Vertragspartner zur Erklärung über die Genehmigung aufgefordert?",
+              "en": "Did the counterparty request us to declare on ratification?"
             },
-            "erklaerung_gegenueber_vertretenem": {
-              "de": "Habe ich die Erklärung ihm gegenüber abgegeben, der mich aufgefordert hat?",
-              "en": "Did I make the declaration to the party who called on me?"
-            },
-            "nur_vor_aufforderung_gegenueber_vertreter": {
-              "de": "Habe ich nur vorab gegenüber dem Vertreter gesprochen?",
-              "en": "Did I only speak to the agent beforehand?"
+            "genehmigung_gegenueber_anderem_teil": {
+              "de": "Haben wir die Genehmigung nach der Aufforderung dem Vertragspartner selbst gegenüber erklärt?",
+              "en": "Did we declare ratification to the counterparty itself after the request?"
             },
             "tage_seit_empfang_aufforderung": {
-              "de": "Wie viele Tage nach Empfang der Aufforderung habe ich erklärt?",
-              "en": "How many days after receiving the call did I declare?"
+              "de": "Wie viele Tage nach Empfang der Aufforderung haben wir genehmigt?",
+              "en": "How many days after receiving the request did we ratify?"
             }
           }
         },
@@ -1690,29 +1626,29 @@
           "role_de": "Anderer Teil (Vertragspartner)",
           "role_en": "Other party (counterparty)",
           "questions": {
-            "vertrag_ohne_vertretungsmacht": {
-              "de": "Hat der Vertreter bei Vertragsschluss keine Vertretungsmacht gehabt?",
-              "en": "Did the agent lack authority at conclusion?"
+            "im_namen_eines_anderen_vertrag": {
+              "de": "Trat unser Vertragspartner erkennbar für einen anderen auf?",
+              "en": "Did our counterparty apparently act for someone else?"
+            },
+            "ohne_vertretungsmacht": {
+              "de": "Fehlte dem Vertreter die Vertretungsmacht für dieses Geschäft?",
+              "en": "Did the agent lack authority for this transaction?"
             },
             "genehmigung_erklaert": {
-              "de": "Liegt mir eine Genehmigung des Vertretenen vor?",
-              "en": "Do I have a ratification from the represented person?"
+              "de": "Hat der Vertretene seine Genehmigung erklärt?",
+              "en": "Has the principal declared ratification?"
             },
             "aufforderung_zur_erklaerung": {
-              "de": "Habe ich den Vertretenen zur Erklärung aufgefordert?",
-              "en": "Did I call on the represented person to declare?"
+              "de": "Haben wir den Vertretenen aufgefordert, sich zur Genehmigung zu erklären?",
+              "en": "Did we request the principal to declare on ratification?"
             },
-            "erklaerung_gegenueber_vertretenem": {
-              "de": "Ging die Genehmigung bei mir als Auffordernden ein?",
-              "en": "Did the ratification reach me as the caller?"
-            },
-            "nur_vor_aufforderung_gegenueber_vertreter": {
-              "de": "Beschränkte sich die Genehmigung auf eine frühere Erklärung an den Vertreter?",
-              "en": "Was the ratification limited to an earlier statement to the agent?"
+            "genehmigung_gegenueber_anderem_teil": {
+              "de": "Ist die Genehmigung uns gegenüber und nicht nur dem Vertreter gegenüber erklärt worden?",
+              "en": "Was ratification declared to us rather than only to the agent?"
             },
             "tage_seit_empfang_aufforderung": {
-              "de": "Endeten die zwei Wochen nach Zugang der Aufforderung vor der Erklärung?",
-              "en": "Did the two weeks after receipt end before the declaration?"
+              "de": "Ging die Genehmigung erst nach Ablauf von zwei Wochen seit Empfang ein?",
+              "en": "Did ratification arrive only after two weeks from receipt?"
             }
           }
         }
@@ -1728,38 +1664,28 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Der andere Teil ist bis zur Genehmigung zum Widerruf berechtigt, es sei denn, er kannte den Mangel der Vertretungsmacht; der Widerruf kann auch dem Vertreter gegenüber erklärt werden.",
-        "consequence_en": "The other party may revoke until ratification unless it knew of the lack of authority; revocation may also be declared to the agent."
+        "consequence_de": "Holds: Der andere Teil ist zum Widerruf berechtigt (auch gegenüber dem Vertreter erklärbar). Negated: kein Widerrufsrecht (Vertrag genehmigt oder Mangel bei Abschluss gekannt).",
+        "consequence_en": "Holds: the other party is entitled to revoke (also by declaration to the agent). Negated: no right of revocation (contract ratified or lack of authority known at conclusion)."
       },
       "elements": [
         {
-          "id": "widerruf_erklaert",
-          "kind": "BOOL",
-          "label_de": "Der andere Teil erklärt den Widerruf (auch gegenüber dem Vertreter)",
-          "label_en": "The other party declares revocation (also to the agent)",
-          "xml_anchor": "Der Widerruf kann auch dem Vertreter gegenüber erklärt werden",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "vertrag_genehmigt",
           "kind": "BOOL",
-          "label_de": "Der Vertrag ist bereits genehmigt",
-          "label_en": "The contract has already been ratified",
+          "label_de": "Vertrag ist bereits genehmigt",
+          "label_en": "Contract has already been ratified",
           "xml_anchor": "Bis zur Genehmigung des Vertrags",
           "epistemic": "tier1_fact"
         },
         {
           "id": "mangel_bei_abschluss_gekannt",
           "kind": "BOOL",
-          "label_de": "Der andere Teil kannte bei Abschluss den Mangel der Vertretungsmacht",
-          "label_en": "The other party knew of the lack of authority at conclusion",
+          "label_de": "Anderer Teil kannte den Mangel der Vertretungsmacht bei Abschluss",
+          "label_en": "Other party knew of the lack of authority at conclusion",
           "xml_anchor": "den Mangel der Vertretungsmacht bei dem Abschluss des Vertrags gekannt hat",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "widerruf_erklaert"
-      },
+      "trigger": null,
       "holds": {
         "all": [
           {
@@ -1780,36 +1706,28 @@
           "role_de": "Anderer Teil (Widerrufender)",
           "role_en": "Other party (revoking)",
           "questions": {
-            "widerruf_erklaert": {
-              "de": "Habe ich den Widerruf erklärt, notfalls dem Vertreter gegenüber?",
-              "en": "Did I declare revocation, if need be to the agent?"
-            },
             "vertrag_genehmigt": {
-              "de": "Fehlt bislang jede Genehmigung des Vertretenen?",
-              "en": "Is any ratification by the represented person still missing?"
+              "de": "Hat der Vertretene den Vertrag schon genehmigt, bevor wir widerrufen haben?",
+              "en": "Had the principal already ratified before we revoked?"
             },
             "mangel_bei_abschluss_gekannt": {
-              "de": "Wusste ich bei Abschluss nichts vom fehlenden Vertretungsmangel?",
-              "en": "Was I unaware of the lack of authority at conclusion?"
+              "de": "Wussten wir bei Vertragsschluss, dass der Vertreter keine Vertretungsmacht hatte?",
+              "en": "Did we know at conclusion that the agent lacked authority?"
             }
           }
         },
         {
           "party_id": "vertretener",
           "role_de": "Vertretener / Vertreter",
-          "role_en": "Represented person / agent",
+          "role_en": "Principal / agent",
           "questions": {
-            "widerruf_erklaert": {
-              "de": "Ist ein Widerruf überhaupt bei mir oder dem Vertreter eingegangen?",
-              "en": "Has any revocation been received by me or the agent?"
-            },
             "vertrag_genehmigt": {
-              "de": "Habe ich den Vertrag vor dem Widerruf genehmigt?",
-              "en": "Did I ratify the contract before the revocation?"
+              "de": "Haben wir die Genehmigung erklärt, bevor der Widerruf einging?",
+              "en": "Did we declare ratification before the revocation arrived?"
             },
             "mangel_bei_abschluss_gekannt": {
-              "de": "Kannte der andere Teil den Mangel bereits bei Abschluss?",
-              "en": "Did the other party already know of the defect at conclusion?"
+              "de": "Lässt sich zeigen, dass der Vertragspartner den Vollmachtsmangel bei Abschluss kannte?",
+              "en": "Can it be shown that the counterparty knew of the defect at conclusion?"
             }
           }
         }
@@ -1866,9 +1784,17 @@
         {
           "id": "anderer_teil_kannte_mangel",
           "kind": "BOOL",
-          "label_de": "Der andere Teil kannte den Mangel der Vertretungsmacht oder musste ihn kennen",
-          "label_en": "The other party knew or ought to have known of the lack of authority",
-          "xml_anchor": "der andere Teil den Mangel der Vertretungsmacht kannte oder kennen musste",
+          "label_de": "Anderer Teil kannte den Mangel der Vertretungsmacht",
+          "label_en": "Other party knew of the lack of authority",
+          "xml_anchor": "der andere Teil den Mangel der Vertretungsmacht kannte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anderer_teil_musste_mangel_kennen",
+          "kind": "BOOL",
+          "label_de": "Anderer Teil musste den Mangel der Vertretungsmacht kennen",
+          "label_en": "Other party ought to have known of the lack of authority",
+          "xml_anchor": "kannte oder kennen musste",
           "epistemic": "tier2_penumbra"
         },
         {
@@ -1908,17 +1834,20 @@
           },
           {
             "not": {
-              "all": [
-                {
-                  "var": "vertreter_beschraenkt_geschaeftsfaehig"
-                },
-                {
-                  "not": {
-                    "var": "zustimmung_gesetzlicher_vertreter"
-                  }
-                }
-              ]
+              "var": "anderer_teil_musste_mangel_kennen"
             }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "vertreter_beschraenkt_geschaeftsfaehig"
+                }
+              },
+              {
+                "var": "zustimmung_gesetzlicher_vertreter"
+              }
+            ]
           }
         ]
       },
@@ -1941,8 +1870,12 @@
               "en": "Has the represented person refused ratification?"
             },
             "anderer_teil_kannte_mangel": {
-              "de": "Durfte ich ohne Fahrlässigkeit auf die Vertretungsmacht vertrauen?",
-              "en": "Could I rely on the authority without negligence?"
+              "de": "Wusste ich bei Vertragsschluss sicher, dass die Vertretungsmacht fehlte?",
+              "en": "Did I know for certain at conclusion that authority was lacking?"
+            },
+            "anderer_teil_musste_mangel_kennen": {
+              "de": "Hätte ich den Vollmachtsmangel bei gebotener Sorgfalt erkennen müssen?",
+              "en": "Ought I to have recognised the lack of authority with due care?"
             },
             "vertreter_beschraenkt_geschaeftsfaehig": {
               "de": "War der Vertreter voll geschäftsfähig?",
@@ -1972,8 +1905,12 @@
               "en": "Is the refusal of ratification already settled?"
             },
             "anderer_teil_kannte_mangel": {
-              "de": "Hat der Vertragspartner den Mangel gekannt oder erkennen müssen?",
-              "en": "Did the counterparty know or have to recognise the defect?"
+              "de": "Hatte der Vertragspartner positive Kenntnis vom Vollmachtsmangel?",
+              "en": "Did the counterparty have actual knowledge of the lack of authority?"
+            },
+            "anderer_teil_musste_mangel_kennen": {
+              "de": "Gab es Anzeichen, bei denen der Vertragspartner den Mangel hätte erkennen müssen?",
+              "en": "Were there signs from which the counterparty ought to have recognised the defect?"
             },
             "vertreter_beschraenkt_geschaeftsfaehig": {
               "de": "War ich bei Vertragsschluss in meiner Geschäftsfähigkeit beschränkt?",
@@ -1997,8 +1934,8 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Bei einseitigen Rechtsgeschäften ist Vertretung ohne Vertretungsmacht grundsätzlich unzulässig; die Vorschriften über Verträge finden entsprechende Anwendung, wenn der Erklärungsempfänger die behauptete Vertretungsmacht nicht beanstandet oder mit dem Handeln ohne Vertretungsmacht einverstanden war, oder wenn das Rechtsgeschäft mit Einverständnis des Vertreters ohne Vertretungsmacht ihm gegenüber vorgenommen wird.",
-        "consequence_en": "For unilateral legal acts, agency without authority is in principle inadmissible; the rules on contracts apply by analogy where the recipient did not object to the asserted authority or consented to the unauthorised agency, or where the act is performed towards an unauthorised agent with that agent's consent."
+        "consequence_de": "Holds: Auf das einseitige Rechtsgeschäft ohne Vertretungsmacht finden die Vorschriften über Verträge (§§ 177 ff.) entsprechende Anwendung (S. 2, 3). Negated: Die Vertretung ohne Vertretungsmacht ist unzulässig (S. 1).",
+        "consequence_en": "Holds: the rules on contracts (§§ 177 et seq.) apply mutatis mutandis to the unilateral act without authority (sent. 2, 3). Negated: representation without authority is inadmissible (sent. 1)."
       },
       "elements": [
         {
@@ -2051,7 +1988,21 @@
         }
       ],
       "trigger": {
-        "var": "einseitiges_rechtsgeschaeft"
+        "all": [
+          {
+            "var": "einseitiges_rechtsgeschaeft"
+          },
+          {
+            "any": [
+              {
+                "var": "vertretung_ohne_vertretungsmacht"
+              },
+              {
+                "var": "rg_gegenueber_vertreter_ohne_vm"
+              }
+            ]
+          }
+        ]
       },
       "holds": {
         "any": [
@@ -2159,37 +2110,52 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Der Vertreter kann im Namen des Vertretenen ein Rechtsgeschäft mit sich im eigenen Namen oder als Vertreter eines Dritten nicht vornehmen (Verbot des Insichgeschäfts), außer es ist ihm gestattet oder das Rechtsgeschäft besteht ausschließlich in der Erfüllung einer Verbindlichkeit.",
-        "consequence_en": "An agent cannot conclude a legal transaction in the principal's name with himself in his own name or as agent of a third party (prohibition of self-dealing), unless permitted or the transaction consists exclusively in the performance of an obligation."
+        "consequence_de": "Holds: Der Vertreter kann das Insichgeschäft im Namen des Vertretenen nicht vornehmen. Negated: Das Insichgeschäft ist gestattet oder besteht ausschließlich in der Erfüllung einer Verbindlichkeit.",
+        "consequence_en": "Holds: the agent cannot perform the self-dealing transaction in the principal's name. Negated: self-dealing is permitted or consists solely in performing an obligation."
       },
       "elements": [
         {
-          "id": "insichgeschaeft",
+          "id": "selbstkontrahieren",
           "kind": "BOOL",
-          "label_de": "Vertreter nimmt im Namen des Vertretenen ein Rechtsgeschäft mit sich selbst oder als Vertreter eines Dritten vor",
-          "label_en": "Agent concludes transaction in principal's name with himself or as agent of a third party",
-          "xml_anchor": "mit sich im eigenen Namen oder als Vertreter eines Dritten ein Rechtsgeschäft",
+          "label_de": "Vertreter handelt mit sich im eigenen Namen",
+          "label_en": "Agent contracts with himself in his own name",
+          "xml_anchor": "mit sich im eigenen Namen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrvertretung",
+          "kind": "BOOL",
+          "label_de": "Vertreter handelt zugleich als Vertreter eines Dritten",
+          "label_en": "Agent acts at the same time as agent of a third party",
+          "xml_anchor": "als Vertreter eines Dritten ein Rechtsgeschäft",
           "epistemic": "tier1_fact"
         },
         {
           "id": "anderes_gestattet",
           "kind": "BOOL",
-          "label_de": "Dem Vertreter ist ein anderes gestattet",
-          "label_en": "Agent is permitted otherwise",
+          "label_de": "Insichgeschäft ist dem Vertreter gestattet",
+          "label_en": "Self-dealing is permitted to the agent",
           "xml_anchor": "soweit nicht ein anderes ihm gestattet ist",
           "epistemic": "tier1_fact"
         },
         {
           "id": "ausschliesslich_erfuellung",
           "kind": "BOOL",
-          "label_de": "Rechtsgeschäft besteht ausschließlich in der Erfüllung einer Verbindlichkeit",
-          "label_en": "Transaction consists exclusively in performing an obligation",
+          "label_de": "Geschäft besteht ausschließlich in der Erfüllung einer Verbindlichkeit",
+          "label_en": "Transaction consists solely in performing an obligation",
           "xml_anchor": "ausschließlich in der Erfüllung einer Verbindlichkeit besteht",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "insichgeschaeft"
+        "any": [
+          {
+            "var": "selbstkontrahieren"
+          },
+          {
+            "var": "mehrvertretung"
+          }
+        ]
       },
       "holds": {
         "all": [
@@ -2211,36 +2177,44 @@
           "role_de": "Vertretener / Geschäftsherr",
           "role_en": "Principal",
           "questions": {
-            "insichgeschaeft": {
-              "de": "Hat mein Vertreter für mich ein Geschäft mit sich selbst oder einem von ihm Vertretenen geschlossen?",
-              "en": "Did my agent conclude a deal for me with himself or another principal of his?"
+            "selbstkontrahieren": {
+              "de": "Hat unser Vertreter in unserem Namen mit sich selbst abgeschlossen?",
+              "en": "Did our agent conclude in our name with himself?"
+            },
+            "mehrvertretung": {
+              "de": "Hat unser Vertreter auf der Gegenseite zugleich einen Dritten vertreten?",
+              "en": "Did our agent at the same time represent a third party on the other side?"
             },
             "anderes_gestattet": {
-              "de": "Habe ich meinem Vertreter das Selbstkontrahieren gestattet?",
-              "en": "Did I permit my agent to self-contract?"
+              "de": "Haben wir dem Vertreter Insichgeschäfte ausdrücklich erlaubt?",
+              "en": "Did we expressly allow the agent to self-deal?"
             },
             "ausschliesslich_erfuellung": {
-              "de": "Diente das Geschäft allein der Erfüllung einer bereits bestehenden Schuld?",
-              "en": "Did the transaction serve solely to perform an existing obligation?"
+              "de": "Diente das Geschäft nur dazu, eine bestehende Schuld zu erfüllen?",
+              "en": "Did the transaction only serve to perform an existing debt?"
             }
           }
         },
         {
           "party_id": "vertreter",
           "role_de": "Vertreter / Gegenseite des Vertretenen",
-          "role_en": "Agent / counterparty",
+          "role_en": "Agent / principal's counterparty",
           "questions": {
-            "insichgeschaeft": {
-              "de": "Stand ich auf beiden Seiten des Geschäfts?",
-              "en": "Did I stand on both sides of the transaction?"
+            "selbstkontrahieren": {
+              "de": "Stand ich bei dem Geschäft auf beiden Seiten, einmal im eigenen Namen?",
+              "en": "Was I on both sides of the transaction, once in my own name?"
+            },
+            "mehrvertretung": {
+              "de": "Habe ich bei dem Geschäft auch für die andere Partei gehandelt?",
+              "en": "Did I also act for the other party in the transaction?"
             },
             "anderes_gestattet": {
-              "de": "Durfte ich nach Vollmacht oder Gestattung auf beiden Seiten handeln?",
-              "en": "Was I allowed under my authorisation to act on both sides?"
+              "de": "Liegt mir eine Befreiung von den Beschränkungen des § 181 vor?",
+              "en": "Do I hold an exemption from the restrictions of § 181?"
             },
             "ausschliesslich_erfuellung": {
-              "de": "Erschöpfte sich mein Handeln darin, eine fällige Verbindlichkeit zu erfüllen?",
-              "en": "Did my act consist only in discharging an owed obligation?"
+              "de": "Habe ich mit dem Geschäft lediglich eine fällige Verbindlichkeit beglichen?",
+              "en": "Did I merely settle an outstanding obligation with it?"
             }
           }
         }
@@ -2270,8 +2244,8 @@
             "note": "Verweis auf § 111 Satz 2, 3 BGB."
           }
         ],
-        "consequence_de": "Die Erteilung wie die Verweigerung der Zustimmung kann sowohl dem einen als dem anderen Teil gegenüber erklärt werden.",
-        "consequence_en": "Both the granting and the refusal of consent may be declared to either party."
+        "consequence_de": "Holds: Die Erteilung oder Verweigerung der Zustimmung ist wirksam gegenüber einem der beiden Teile erklärt; die Zustimmung bedarf nicht der Form des Rechtsgeschäfts (Abs. 2). Negated: Die Zustimmungserklärung ist keinem der Beteiligten gegenüber erklärt.",
+        "consequence_en": "Holds: grant or refusal of consent has been validly declared to one of the two parties; consent does not need the form of the transaction (subs. 2). Negated: the declaration on consent was made to neither party."
       },
       "elements": [
         {
@@ -2280,14 +2254,6 @@
           "label_de": "Wirksamkeit eines Vertrags oder empfangsbedürftigen einseitigen Rechtsgeschäfts hängt von der Zustimmung eines Dritten ab",
           "label_en": "Validity of a contract or receipt-requiring unilateral act depends on a third party's consent",
           "xml_anchor": "Hängt die Wirksamkeit eines Vertrags oder eines einseitigen Rechtsgeschäfts, das einem anderen gegenüber vorzunehmen ist, von der Zustimmung eines Dritten ab",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "zustimmung_erteilt_oder_verweigert",
-          "kind": "BOOL",
-          "label_de": "Zustimmung wird erteilt oder verweigert",
-          "label_en": "Consent is granted or refused",
-          "xml_anchor": "die Erteilung sowie die Verweigerung der Zustimmung",
           "epistemic": "tier1_fact"
         },
         {
@@ -2303,14 +2269,7 @@
         "var": "wirksamkeit_haengt_von_zustimmung_dritter"
       },
       "holds": {
-        "all": [
-          {
-            "var": "zustimmung_erteilt_oder_verweigert"
-          },
-          {
-            "var": "erklaert_gegenueber_einem_teil"
-          }
-        ]
+        "var": "erklaert_gegenueber_einem_teil"
       },
       "seats": [
         {
@@ -2321,10 +2280,6 @@
             "wirksamkeit_haengt_von_zustimmung_dritter": {
               "de": "Hängt das Geschäft von meiner Zustimmung ab?",
               "en": "Does the transaction depend on my consent?"
-            },
-            "zustimmung_erteilt_oder_verweigert": {
-              "de": "Habe ich meine Zustimmung ausdrücklich erteilt oder verweigert?",
-              "en": "Did I expressly grant or refuse consent?"
             },
             "erklaert_gegenueber_einem_teil": {
               "de": "Habe ich meine Erklärung an einen der Geschäftsbeteiligten gerichtet?",
@@ -2340,10 +2295,6 @@
             "wirksamkeit_haengt_von_zustimmung_dritter": {
               "de": "Ist unser Geschäft ohne die Zustimmung eines Dritten schwebend unwirksam?",
               "en": "Is our transaction pending without a third party's consent?"
-            },
-            "zustimmung_erteilt_oder_verweigert": {
-              "de": "Liegt eine Erklärung des Dritten zu unserem Geschäft vor?",
-              "en": "Is there a declaration by the third party on our transaction?"
             },
             "erklaert_gegenueber_einem_teil": {
               "de": "Ist die Erklärung mir oder meinem Geschäftspartner zugegangen?",
@@ -2363,8 +2314,8 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Die Einwilligung ist bis zur Vornahme des Rechtsgeschäfts widerruflich, soweit sich nicht aus dem zugrunde liegenden Rechtsverhältnis anderes ergibt; der Widerruf kann dem einen wie dem anderen Teil gegenüber erklärt werden.",
-        "consequence_en": "Prior consent is revocable until the legal act is performed unless the underlying legal relationship provides otherwise; revocation may be declared to either party."
+        "consequence_de": "Holds: Die Einwilligung ist widerruflich; der Widerruf kann dem einen wie dem anderen Teil gegenüber erklärt werden. Negated: Die Einwilligung ist nicht (mehr) widerruflich (Rechtsgeschäft vorgenommen oder Grundverhältnis ergibt anderes).",
+        "consequence_en": "Holds: the prior consent is revocable; revocation may be declared to either party. Negated: the consent is no longer revocable (transaction performed or underlying relationship provides otherwise)."
       },
       "elements": [
         {
@@ -2390,14 +2341,6 @@
           "label_en": "Underlying legal relationship provides otherwise",
           "xml_anchor": "soweit nicht aus dem ihrer Erteilung zugrunde liegenden Rechtsverhältnis sich ein anderes ergibt",
           "epistemic": "tier1_fact"
-        },
-        {
-          "id": "widerruf_gegenueber_einem_teil",
-          "kind": "BOOL",
-          "label_de": "Widerruf wird einem der beiden Teile gegenüber erklärt",
-          "label_en": "Revocation is declared to one of the two parties",
-          "xml_anchor": "Der Widerruf kann sowohl dem einen als dem anderen Teil gegenüber erklärt werden",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -2414,9 +2357,6 @@
             "not": {
               "var": "anderes_aus_rechtsverhaeltnis"
             }
-          },
-          {
-            "var": "widerruf_gegenueber_einem_teil"
           }
         ]
       },
@@ -2437,10 +2377,6 @@
             "anderes_aus_rechtsverhaeltnis": {
               "de": "Schließt das zugrunde liegende Verhältnis (z. B. Auftrag) den Widerruf aus?",
               "en": "Does the underlying relationship (e.g. mandate) exclude revocation?"
-            },
-            "widerruf_gegenueber_einem_teil": {
-              "de": "Habe ich den Widerruf einem der Beteiligten erklärt?",
-              "en": "Did I declare the revocation to one of the parties?"
             }
           }
         },
@@ -2460,10 +2396,6 @@
             "anderes_aus_rechtsverhaeltnis": {
               "de": "Folgt aus der Abrede mit dem Einwilligenden eine Bindung an die Einwilligung?",
               "en": "Does the arrangement with the consenting person bind him to the consent?"
-            },
-            "widerruf_gegenueber_einem_teil": {
-              "de": "Ist der Widerruf bei mir oder beim anderen Teil eingegangen?",
-              "en": "Did the revocation reach me or the other party?"
             }
           }
         }
@@ -2477,19 +2409,13 @@
       "byte_start": 204372,
       "byte_end": 204838,
       "scope": {
-        "mode": "subsections",
+        "mode": "full_norm",
         "covered_absaetze": [
-          1
+          1,
+          2
         ],
-        "omitted_absaetze": [
-          {
-            "abs": 2,
-            "reason": "consequence_only",
-            "note": "Abs. 2 begrenzt die Rückwirkung zugunsten bestimmter Zwischenverfügungen; als Schranke der in Abs. 1 modellierten Rechtsfolge hier nicht als eigener Tatbestand modelliert."
-          }
-        ],
-        "consequence_de": "Die nachträgliche Zustimmung (Genehmigung) wirkt auf den Zeitpunkt der Vornahme des Rechtsgeschäfts zurück, soweit nicht ein anderes bestimmt ist.",
-        "consequence_en": "Subsequent consent (Genehmigung) takes retroactive effect to the time the act was performed unless otherwise provided."
+        "consequence_de": "Holds: Die Genehmigung wirkt uneingeschränkt auf den Zeitpunkt der Vornahme des Rechtsgeschäfts zurück. Negated: keine Rückwirkung, weil ein anderes bestimmt ist, oder die Rückwirkung lässt eine geschützte Zwischenverfügung (des Genehmigenden, durch Zwangsvollstreckung, Arrestvollziehung oder Insolvenzverwalter) unberührt (Abs. 2).",
+        "consequence_en": "Holds: ratification relates back without restriction to the time the transaction was made. Negated: no retroactivity because otherwise provided, or retroactivity leaves a protected interim disposition (by the ratifying person, by execution, attachment or the insolvency administrator) intact (subs. 2)."
       },
       "elements": [
         {
@@ -2507,15 +2433,84 @@
           "label_en": "Otherwise provided",
           "xml_anchor": "soweit nicht ein anderes bestimmt ist",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwischenverfuegung_vor_genehmigung",
+          "kind": "BOOL",
+          "label_de": "Vor der Genehmigung wurde über den Gegenstand verfügt",
+          "label_en": "A disposition over the object was made before ratification",
+          "xml_anchor": "Verfügungen nicht unwirksam, die vor der Genehmigung über den Gegenstand des Rechtsgeschäfts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfuegung_durch_genehmigenden",
+          "kind": "BOOL",
+          "label_de": "Zwischenverfügung stammt vom Genehmigenden",
+          "label_en": "Interim disposition was made by the ratifying person",
+          "xml_anchor": "von dem Genehmigenden getroffen worden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfuegung_zwangsvollstreckung",
+          "kind": "BOOL",
+          "label_de": "Zwischenverfügung im Wege der Zwangsvollstreckung",
+          "label_en": "Interim disposition by way of execution",
+          "xml_anchor": "im Wege der Zwangsvollstreckung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfuegung_arrestvollziehung",
+          "kind": "BOOL",
+          "label_de": "Zwischenverfügung im Wege der Arrestvollziehung",
+          "label_en": "Interim disposition by way of enforcing an attachment",
+          "xml_anchor": "der Arrestvollziehung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfuegung_insolvenzverwalter",
+          "kind": "BOOL",
+          "label_de": "Zwischenverfügung durch den Insolvenzverwalter",
+          "label_en": "Interim disposition by the insolvency administrator",
+          "xml_anchor": "durch den Insolvenzverwalter erfolgt",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
         "var": "nachtraegliche_zustimmung"
       },
       "holds": {
-        "not": {
-          "var": "anderes_bestimmt"
-        }
+        "all": [
+          {
+            "not": {
+              "var": "anderes_bestimmt"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "zwischenverfuegung_vor_genehmigung"
+                },
+                {
+                  "any": [
+                    {
+                      "var": "verfuegung_durch_genehmigenden"
+                    },
+                    {
+                      "var": "verfuegung_zwangsvollstreckung"
+                    },
+                    {
+                      "var": "verfuegung_arrestvollziehung"
+                    },
+                    {
+                      "var": "verfuegung_insolvenzverwalter"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       },
       "seats": [
         {
@@ -2530,6 +2525,26 @@
             "anderes_bestimmt": {
               "de": "Ist für meine Genehmigung eine Wirkung nur für die Zukunft bestimmt worden?",
               "en": "Has a different effect, e.g. only for the future, been provided for my approval?"
+            },
+            "zwischenverfuegung_vor_genehmigung": {
+              "de": "Haben wir vor der Genehmigung schon anderweitig über den Gegenstand verfügt?",
+              "en": "Did we already dispose of the object otherwise before ratifying?"
+            },
+            "verfuegung_durch_genehmigenden": {
+              "de": "Stammte diese Zwischenverfügung von uns als Genehmigenden?",
+              "en": "Was this interim disposition made by us as the ratifying party?"
+            },
+            "verfuegung_zwangsvollstreckung": {
+              "de": "Wurde der Gegenstand zwischenzeitlich bei uns gepfändet?",
+              "en": "Was the object seized from us by execution in the meantime?"
+            },
+            "verfuegung_arrestvollziehung": {
+              "de": "Wurde gegen uns zwischenzeitlich ein Arrest in den Gegenstand vollzogen?",
+              "en": "Was an attachment enforced against the object in the meantime?"
+            },
+            "verfuegung_insolvenzverwalter": {
+              "de": "Hat unser Insolvenzverwalter zwischenzeitlich über den Gegenstand verfügt?",
+              "en": "Did our insolvency administrator dispose of the object in the meantime?"
             }
           }
         },
@@ -2545,6 +2560,26 @@
             "anderes_bestimmt": {
               "de": "Gibt es Gesetz oder Abrede, die die Rückwirkung ausschließen?",
               "en": "Is there a statute or agreement excluding retroactivity?"
+            },
+            "zwischenverfuegung_vor_genehmigung": {
+              "de": "Wurde vor der Genehmigung bereits über den Gegenstand verfügt, der uns zustehen soll?",
+              "en": "Was the object due to us disposed of before ratification?"
+            },
+            "verfuegung_durch_genehmigenden": {
+              "de": "Hat gerade der Genehmigende selbst zwischenzeitlich verfügt?",
+              "en": "Did the ratifying party itself dispose in the meantime?"
+            },
+            "verfuegung_zwangsvollstreckung": {
+              "de": "Erfolgte zwischenzeitlich eine Zwangsvollstreckung in den Gegenstand?",
+              "en": "Was there execution against the object in the meantime?"
+            },
+            "verfuegung_arrestvollziehung": {
+              "de": "Hat ein Gläubiger in der Zwischenzeit einen Arrest in den Gegenstand vollzogen?",
+              "en": "Did a creditor enforce an attachment against the object in the meantime?"
+            },
+            "verfuegung_insolvenzverwalter": {
+              "de": "Hat ein Insolvenzverwalter vor der Genehmigung über den Gegenstand verfügt?",
+              "en": "Did an insolvency administrator dispose of the object before ratification?"
             }
           }
         }
@@ -2563,8 +2598,8 @@
           1,
           2
         ],
-        "consequence_de": "Die Verfügung eines Nichtberechtigten ist wirksam bei Einwilligung des Berechtigten; sie wird wirksam bei Genehmigung, Erwerb des Gegenstands durch den Verfügenden oder Beerbung des Verfügenden durch den unbeschränkt haftenden Berechtigten, wobei bei mehreren unvereinbaren Verfügungen in den beiden letzten Fällen nur die frühere wirksam wird.",
-        "consequence_en": "A disposition by a non-entitled person is effective with the entitled person's consent; it becomes effective upon approval, acquisition of the object by the disposing person, or inheritance by the entitled person with unlimited liability, where among several inconsistent dispositions only the earlier takes effect in the last two cases."
+        "consequence_de": "Holds: Die Verfügung des Nichtberechtigten ist wirksam (Einwilligung) bzw. wird wirksam (Genehmigung, Erwerb oder Beerbung bei unbeschränkter Nachlasshaftung; in den beiden letzten Fällen nur, wenn keine frühere unvereinbare Verfügung vorgeht). Negated: Die Verfügung bleibt unwirksam.",
+        "consequence_en": "Holds: the non-entitled person's disposition is effective (consent) or becomes effective (ratification, acquisition, or succession with unlimited estate liability; in the latter two cases only if no earlier conflicting disposition prevails). Negated: the disposition remains ineffective."
       },
       "elements": [
         {
@@ -2616,19 +2651,11 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "mehrere_unvereinbare_verfuegungen",
+          "id": "fruehere_unvereinbare_verfuegung_vorhanden",
           "kind": "BOOL",
-          "label_de": "Über den Gegenstand sind mehrere miteinander nicht in Einklang stehende Verfügungen getroffen worden",
-          "label_en": "Several mutually inconsistent dispositions were made over the object",
+          "label_de": "Frühere, mit dieser unvereinbare Verfügung über den Gegenstand liegt vor",
+          "label_en": "An earlier conflicting disposition over the object exists",
           "xml_anchor": "mehrere miteinander nicht in Einklang stehende Verfügungen getroffen worden sind",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "ist_fruehere_verfuegung",
-          "kind": "BOOL",
-          "label_de": "Die Verfügung ist die frühere der unvereinbaren Verfügungen",
-          "label_en": "The disposition is the earlier of the inconsistent ones",
-          "xml_anchor": "nur die frühere Verfügung wirksam",
           "epistemic": "tier1_fact"
         }
       ],
@@ -2663,16 +2690,9 @@
                 ]
               },
               {
-                "any": [
-                  {
-                    "not": {
-                      "var": "mehrere_unvereinbare_verfuegungen"
-                    }
-                  },
-                  {
-                    "var": "ist_fruehere_verfuegung"
-                  }
-                ]
+                "not": {
+                  "var": "fruehere_unvereinbare_verfuegung_vorhanden"
+                }
               }
             ]
           }
@@ -2708,13 +2728,9 @@
               "de": "Haftet der Eigentümer als Erbe unbeschränkt für Nachlassschulden?",
               "en": "Is the owner as heir unlimitedly liable for estate debts?"
             },
-            "mehrere_unvereinbare_verfuegungen": {
-              "de": "Wurde derselbe Gegenstand auch an andere übertragen?",
-              "en": "Was the same object also transferred to others?"
-            },
-            "ist_fruehere_verfuegung": {
-              "de": "War meine Übertragung die zeitlich erste?",
-              "en": "Was my transfer the first in time?"
+            "fruehere_unvereinbare_verfuegung_vorhanden": {
+              "de": "Hat der Verfügende vor unserer Verfügung bereits anderweitig unvereinbar über den Gegenstand verfügt?",
+              "en": "Did the disposer already make a conflicting disposition before ours?"
             }
           }
         },
@@ -2747,13 +2763,9 @@
               "de": "Kann ich meine Haftung für Nachlassverbindlichkeiten noch beschränken?",
               "en": "Can I still limit my liability for estate debts?"
             },
-            "mehrere_unvereinbare_verfuegungen": {
-              "de": "Stehen weitere Verfügungen über den Gegenstand zu dieser in Widerspruch?",
-              "en": "Do further dispositions over the object conflict with this one?"
-            },
-            "ist_fruehere_verfuegung": {
-              "de": "Ging eine andere Verfügung dieser zeitlich voraus?",
-              "en": "Did another disposition precede this one in time?"
+            "fruehere_unvereinbare_verfuegung_vorhanden": {
+              "de": "Gibt es eine ältere, mit dieser kollidierende Verfügung über unseren Gegenstand?",
+              "en": "Is there an older disposition over our object that conflicts with this one?"
             }
           }
         }
@@ -2769,46 +2781,36 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "consequence_de": "Auf Frist- und Terminsbestimmungen in Gesetzen, gerichtlichen Verfügungen und Rechtsgeschäften sind die Auslegungsvorschriften der §§ 187 bis 193 BGB anzuwenden.",
-        "consequence_en": "The interpretive rules of sections 187 to 193 BGB apply to time-limit and date provisions in statutes, judicial orders and legal transactions."
+        "consequence_de": "Holds: Für die Frist- oder Terminsbestimmung gelten die Auslegungsvorschriften der §§ 187 bis 193. Negated: Die Bestimmung ist weder in einem Gesetz noch in einer gerichtlichen Verfügung oder einem Rechtsgeschäft enthalten; § 186 ordnet die Geltung nicht an.",
+        "consequence_en": "Holds: the interpretation rules of §§ 187 to 193 apply to the period or date provision. Negated: the provision is contained in neither a statute, a court order nor a legal transaction; § 186 does not extend them."
       },
       "elements": [
         {
-          "id": "frist_oder_terminsbestimmung",
-          "kind": "BOOL",
-          "label_de": "Es liegt eine Frist- oder Terminsbestimmung vor",
-          "label_en": "A time-limit or date provision exists",
-          "xml_anchor": "Frist- und Terminsbestimmungen",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "in_gesetz",
           "kind": "BOOL",
-          "label_de": "Die Bestimmung ist in einem Gesetz enthalten",
-          "label_en": "Provision is contained in a statute",
+          "label_de": "Frist- oder Terminsbestimmung in einem Gesetz",
+          "label_en": "Period or date provision in a statute",
           "xml_anchor": "in Gesetzen",
           "epistemic": "tier1_fact"
         },
         {
           "id": "in_gerichtlicher_verfuegung",
           "kind": "BOOL",
-          "label_de": "Die Bestimmung ist in einer gerichtlichen Verfügung enthalten",
-          "label_en": "Provision is contained in a judicial order",
+          "label_de": "Frist- oder Terminsbestimmung in einer gerichtlichen Verfügung",
+          "label_en": "Period or date provision in a court order",
           "xml_anchor": "gerichtlichen Verfügungen",
           "epistemic": "tier1_fact"
         },
         {
           "id": "in_rechtsgeschaeft",
           "kind": "BOOL",
-          "label_de": "Die Bestimmung ist in einem Rechtsgeschäft enthalten",
-          "label_en": "Provision is contained in a legal transaction",
-          "xml_anchor": "Rechtsgeschäften",
+          "label_de": "Frist- oder Terminsbestimmung in einem Rechtsgeschäft",
+          "label_en": "Period or date provision in a legal transaction",
+          "xml_anchor": "Rechtsgeschäften enthaltenen",
           "epistemic": "tier1_fact"
         }
       ],
-      "trigger": {
-        "var": "frist_oder_terminsbestimmung"
-      },
+      "trigger": null,
       "holds": {
         "any": [
           {
@@ -2828,10 +2830,6 @@
           "role_de": "Fristberechnende Person",
           "role_en": "Person computing the period",
           "questions": {
-            "frist_oder_terminsbestimmung": {
-              "de": "Muss ich eine Frist oder einen Termin berechnen?",
-              "en": "Must I compute a period or a date?"
-            },
             "in_gesetz": {
               "de": "Ergibt sich die Frist aus einer gesetzlichen Vorschrift?",
               "en": "Does the period arise from a statutory provision?"
@@ -2851,10 +2849,6 @@
           "role_de": "Fristbetroffener",
           "role_en": "Person affected by the period",
           "questions": {
-            "frist_oder_terminsbestimmung": {
-              "de": "Läuft gegen mich eine Frist oder ein Termin?",
-              "en": "Does a period or date run against me?"
-            },
             "in_gesetz": {
               "de": "Beruht die gegen mich laufende Frist auf einem Gesetz?",
               "en": "Is the period against me based on a statute?"
