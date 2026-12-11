@@ -499,9 +499,14 @@
       : window.location.href.split("#")[0];
     if (urlOut) urlOut.textContent = shareUrl;
 
-    document.querySelectorAll("[data-share-fmt]").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-share-fmt") === activeFmt);
+    const fmtBtns = document.querySelectorAll("[data-share-fmt]");
+    let activeFmtBtn = null;
+    fmtBtns.forEach((b) => {
+      const isMatch = b.getAttribute("data-share-fmt") === activeFmt;
+      b.classList.toggle("active", isMatch);
+      if (isMatch) activeFmtBtn = b;
     });
+    window.NORMVM_A11Y?.setPressedGroup(fmtBtns, activeFmtBtn);
   }
 
   function triggerBrief(kind) {
