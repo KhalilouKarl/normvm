@@ -3,70 +3,89 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
+import copy
 import json
 import pathlib
 import random
-import re
 import subprocess
 import sys
 from typing import Any
+
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    print(
+        "MIRROR_SEATS_FAIL: Python package 'jsonschema' is not installed.\n"
+        "Install the pinned validator with:\n"
+        "  python3 -m pip install jsonschema==4.23.0",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMA_PATH = ROOT / "NormCore" / "manifest.schema.json"
 RDG_PATH = ROOT / "NormCore" / "rdg_banner.json"
 CLI_BIN = ROOT / "crates" / "target" / "release" / "normvm-cli"
 
-REQUIRED_MANIFEST_KEYS = {
-    "schema_version",
-    "cluster_id",
-    "law_slug",
-    "sinneinheit_slug",
-    "statutory_citation",
-    "jurisdiction",
-    "domain_id",
-    "xml_sha256",
-    "pinned_commit",
-    "units_policy",
-    "verdict_type",
-    "status",
-    "verdict_outcome",
-    "contributor_handle",
-    "agent_badge",
-    "seats",
-    "rdg_banner_required",
-    "ui_calculator",
-}
+
+def format_json_path(path_parts: list[Any]) -> str:
+    if not path_parts:
+        return "$"
+    out = "$"
+    for part in path_parts:
+        if isinstance(part, int):
+            out += f"[{part}]"
+        else:
+            out += f".{part}"
+    return out
 
 
-def validate_manifest(cdir: pathlib.Path, forbidden_terms: list[str]) -> dict[str, Any]:
-    mpath = cdir / "manifest.json"
-    m = json.loads(mpath.read_text(encoding="utf-8"))
-    missing = REQUIRED_MANIFEST_KEYS - set(m.keys())
-    assert not missing, f"{mpath}: missing keys {sorted(missing)}"
-    assert m["schema_version"] == "1.0.0", f"{mpath}: invalid schema_version"
-    assert m["units_policy"] == "EUR_CENTS_AND_ISO8601_ONLY", f"{mpath}: invalid units_policy"
-    assert m["verdict_type"] == "StatutoryVerdict", f"{mpath}: invalid verdict_type"
-    assert m["rdg_banner_required"] is True, f"{mpath}: rdg_banner_required must be true"
-    assert m["jurisdiction"] in {"EU", "Bund", "Land"}, f"{mpath}: invalid jurisdiction"
-    assert m["status"] in {"draft", "verified-auto", "lawyer-reviewed"}, f"{mpath}: invalid status"
-    assert m["verdict_outcome"] in {"emerald", "crimson"}, f"{mpath}: invalid verdict_outcome"
-    assert re.fullmatch(r"[0-9a-f]{64}", m["xml_sha256"]), f"{mpath}: invalid xml_sha256"
-    assert re.fullmatch(r"[0-9a-f]{40}", m["pinned_commit"]), f"{mpath}: invalid pinned_commit"
-    assert len(m["seats"]) >= 2, f"{mpath}: must define >= 2 opposing party seats"
+def load_manifest_validator() -> Draft202012Validator:
+    assert SCHEMA_PATH.is_file(), f"Missing {SCHEMA_PATH}"
+    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema)
+
+
+def validate_manifest_data(
+    m: dict[str, Any],
+    mpath: pathlib.Path | str,
+    forbidden_terms: list[str],
+    validator: Draft202012Validator,
+    raw_text: str | None = None,
+) -> dict[str, Any]:
+    errors = sorted(validator.iter_errors(m), key=lambda e: [str(p) for p in e.absolute_path])
+    if errors:
+        details = "; ".join(
+            f"{format_json_path(list(err.absolute_path))}: {err.message}" for err in errors
+        )
+        raise AssertionError(f"{mpath}: Draft 2020-12 manifest schema violation: {details}")
 
     calc = m["ui_calculator"]
-    allowed_units = {"EUR_CENTS", "BPS", "DAYS", "ISO_DATE", "BOOL", "ENUM"}
     for inp in calc["inputs"]:
-        assert inp["unit_kind"] in allowed_units, f"{mpath}: invalid unit_kind {inp['unit_kind']}"
         for v in (inp.get("min"), inp.get("max"), inp.get("default")):
             if isinstance(v, float):
                 raise AssertionError(f"{mpath}: floating-point forbidden in ui_calculator: {v}")
 
-    raw_text = mpath.read_text(encoding="utf-8").lower()
+    text_to_scan = (
+        raw_text.lower()
+        if raw_text is not None
+        else json.dumps(m, ensure_ascii=False).lower()
+    )
     for term in forbidden_terms:
-        assert term.lower() not in raw_text, f"{mpath}: forbidden advice phrase '{term}'"
+        assert term.lower() not in text_to_scan, f"{mpath}: forbidden advice phrase '{term}'"
     return m
+
+
+def validate_manifest(
+    cdir: pathlib.Path,
+    forbidden_terms: list[str],
+    validator: Draft202012Validator,
+) -> dict[str, Any]:
+    mpath = cdir / "manifest.json"
+    raw_text = mpath.read_text(encoding="utf-8")
+    m = json.loads(raw_text)
+    return validate_manifest_data(m, mpath, forbidden_terms, validator, raw_text=raw_text)
 
 
 def project_via_seat(raw_input: dict[str, Any], seat_doc: dict[str, Any]) -> dict[str, Any]:
@@ -104,8 +123,12 @@ def run_cli_batch(tool: str, inputs: list[dict[str, Any]]) -> list[dict[str, Any
     return out
 
 
-def verify_cluster(cdir: pathlib.Path, forbidden_terms: list[str]) -> tuple[str, int]:
-    manifest = validate_manifest(cdir, forbidden_terms)
+def verify_cluster(
+    cdir: pathlib.Path,
+    forbidden_terms: list[str],
+    validator: Draft202012Validator,
+) -> tuple[str, int]:
+    manifest = validate_manifest(cdir, forbidden_terms, validator)
     seats_meta = manifest["seats"]
     seat_a = json.loads((cdir / seats_meta[0]["path"]).read_text(encoding="utf-8"))
     seat_b = json.loads((cdir / seats_meta[1]["path"]).read_text(encoding="utf-8"))
@@ -177,19 +200,40 @@ def main() -> int:
 
     rdg = json.loads(RDG_PATH.read_text(encoding="utf-8"))
     forbidden_terms = list(rdg.get("forbidden_advice_terms", []))
-    assert SCHEMA_PATH.is_file(), f"Missing {SCHEMA_PATH}"
+    validator = load_manifest_validator()
     assert CLI_BIN.is_file(), f"Missing {CLI_BIN}"
 
     cdirs = [pathlib.Path(args.cluster).resolve()] if args.cluster else discover_clusters()
     assert cdirs, "No cluster manifests discovered under clusters/"
     summary = []
     for cdir in cdirs:
-        cid, count = verify_cluster(cdir, forbidden_terms)
+        cid, count = verify_cluster(cdir, forbidden_terms, validator)
         summary.append(f"{cid}:{count}")
 
     if args.tamper_test:
         c0 = cdirs[0]
         m = json.loads((c0 / "manifest.json").read_text(encoding="utf-8"))
+
+        # Negative schema fixture 1: unknown top-level property must be rejected
+        m_unknown = copy.deepcopy(m)
+        m_unknown["unexpected_top_level_property"] = "tamper"
+        try:
+            validate_manifest_data(m_unknown, "<tamper:unknown_property>", forbidden_terms, validator)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("Tamper test failed: unknown top-level property was not rejected")
+
+        # Negative schema fixture 2: invalid domain_id must be rejected
+        m_bad_domain = copy.deepcopy(m)
+        m_bad_domain["domain_id"] = "invalid_domain_id_tamper"
+        try:
+            validate_manifest_data(m_bad_domain, "<tamper:invalid_domain_id>", forbidden_terms, validator)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("Tamper test failed: invalid domain_id was not rejected")
+
         sa = json.loads((c0 / m["seats"][0]["path"]).read_text(encoding="utf-8"))
         sb = json.loads((c0 / m["seats"][1]["path"]).read_text(encoding="utf-8"))
         mc = json.loads((c0 / "tests" / "mirror_cases.json").read_text(encoding="utf-8"))

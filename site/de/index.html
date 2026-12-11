@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'self';">
   <meta name="description" content="Formale Verifikation (Lean 4, no_std Rust/WASM) und vollständige Strukturanalyse aller 6.153 deutschen Bundesgesetze.">
   <title>NormVM — Formale Verifikation und Strukturanalyse des deutschen Bundesrechts</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_main">Zum Hauptinhalt springen</a>
 
-  <nav class="topnav" aria-label="Primary">
+  <nav class="topnav" aria-label="Hauptnavigation">
     <div class="topnav-inner">
       <div class="brand-group">
         <a href="#top" class="brand">NormVM</a>
         <span class="brand-sub" data-i18n="brand_sub">Bundesrechtsanalyse</span>
       </div>
-      <div class="nav-links">
+      <div class="nav-links" id="primaryNavLinks">
         <a href="#progress" data-i18n="nav_prog">Fortschritt</a>
         <a href="#defects" data-i18n="nav_def">Befunde</a>
         <a href="#cliffs" data-i18n="nav_cliff">Schwellen</a>
@@ -27,29 +29,30 @@
         <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language"><button type="button" class="lang-btn " id="langEnBtn" data-set-lang="en" data-alt-href="../index.html">EN</button><button type="button" class="lang-btn active" id="langDeBtn" data-set-lang="de" data-alt-href="index.html">DE</button></div>
-        <button type="button" class="ed-btn" id="themeToggleBtn">Anthrazit</button>
+        <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" class="lang-btn " id="langEnBtn" data-set-lang="en" data-alt-href="../index.html">EN</button><button type="button" class="lang-btn active" id="langDeBtn" data-set-lang="de" data-alt-href="index.html">DE</button></div>
+        <button type="button" class="ed-btn" id="themeToggleBtn"><span class="theme-label-desktop">Anthrazit</span><span class="theme-label-mobile">Dunkel</span></button>
+        <button type="button" class="ed-btn nav-menu-btn" id="navDrawerToggle" aria-expanded="false" aria-controls="primaryNavLinks" aria-label="Navigationsmenü öffnen"><svg class="icon-menu" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><svg class="icon-close" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg><span class="nav-menu-label">Menü</span></button>
       </div>
     </div>
   </nav>
 
-  <main class="editorial">
+  <main id="main-content" class="editorial" tabindex="-1">
     <!-- OPENING ESSAY -->
     <article class="chapter hero-article" id="top">
       <div class="prose-col">
         <p class="kicker" data-i18n="hero_kicker">EMPIRISCHE RECHTSANALYSE & FORMALE VERIFIKATION · HASH-VERANKERTER XML-BESTAND</p>
         <h1 data-i18n="hero_h1">Wie viel vom deutschen Bundesrecht lässt sich formal verifizieren?</h1>
-        <p class="lede" data-i18n-html="hero_lede">Das geltende Bundesrecht umfasst <strong>6.153 Stammgesetze und Verordnungen</strong>, <strong>102.333 aktive Einzelnormen</strong> und <strong>20.515.364 Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>23 Kerngesetze</strong> (110 geprüfte Einzelvorschriften, 588 Theoreme in Lean 4) sowie alle 16 Landesfeiertagsgesetze — während <strong>6.130 Gesetze</strong> noch offen stehen und bei 28,87 % unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.</p>
+        <p class="lede" data-i18n-html="hero_lede">Das geltende Bundesrecht umfasst <strong>6.153 Stammgesetze und Verordnungen</strong>, <strong>102.333 aktive Einzelnormen</strong> und <strong>20.515.364 Wörter</strong>. Diese Untersuchung wertet den gesamten XML-Bestand aus und formalisiert bislang <strong>32 Kerngesetze</strong> (182 geprüfte Einzelvorschriften, 588 Theoreme in Lean 4) sowie <strong>6/6 EU-Rechtsakte</strong> und alle 16 Landesfeiertagsgesetze — während <strong>6.121 Gesetze</strong> noch offen stehen und bei 28,87 % unbestimmter Wertungsnormen bewusst auf eine Formalisierung verzichtet wird.</p>
       </div>
 
-      <div class="hero-ledger" aria-label="Verification Ledger Summary">
+      <div class="hero-ledger" aria-label="Übersicht des Verifikationsregisters">
         <div class="ledger-cell">
           <div class="ledger-val">6.153</div>
           <div class="ledger-lbl" data-i18n="led1_lbl">Erfasste Bundesgesetze und Verordnungen (SHA-256)</div>
         </div>
         <div class="ledger-cell">
-          <div class="ledger-val ver-ink">23<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6.153</span></div>
-          <div class="ledger-lbl" data-i18n="led2_lbl">Gesetze mit Lean-4-Beweisen (110 Normen, 588 Theoreme)</div>
+          <div class="ledger-val ver-ink" id="heroVerifiedStatutes">32<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6.153</span></div>
+          <div class="ledger-lbl" data-i18n="led2_lbl">Gesetze mit Lean-4-Beweisen (182 Normen, 588 Theoreme)</div>
         </div>
         <div class="ledger-cell">
           <div class="ledger-val def-ink">990</div>
@@ -61,23 +64,20 @@
         </div>
       </div>
 
-      <div class="join-box" id="heroJoinBox" aria-label="Automated Agent Onboarding">
-        <div class="join-box-head">
-          <span class="kicker" style="margin:0" data-i18n="join_kicker">MITWIRKEN PER KI-AGENT · EUPL-1.2 & CC-BY-4.0</span>
-          <span class="mono mute" style="font-size:0.75rem" data-i18n="join_verify_cmd">./normvm check clusters/&lt;law&gt;/&lt;unit&gt;</span>
-        </div>
-        <div class="join-cmd-row">
-          <code class="join-cmd" id="heroJoinCmd">Lies https://khaliloukarl.github.io/normvm/de/join.txt und führe die Schritte aus.</code>
+      <div class="join-box" id="heroJoinBox" aria-label="Einstieg für KI-Agenten">
+        <span class="join-label" data-i18n="join_kicker">KI-Agent-Einstieg</span>
+        <code class="join-cmd" id="heroJoinCmd">Lies https://khaliloukarl.github.io/normvm/de/join.txt und führe die Schritte aus.</code>
+        <div class="join-actions">
           <button type="button" class="ed-btn primary join-copy-btn" id="heroJoinCopyBtn" data-i18n="join_copy_btn">Zeile kopieren</button>
-        </div>
-        <div class="join-links">
-          <a href="https://khaliloukarl.github.io/normvm/de/join.txt" target="_blank" rel="noopener noreferrer">Anleitung (join.txt)</a>
-          <a href="https://khaliloukarl.github.io/normvm/queue.json" target="_blank" rel="noopener noreferrer">Offene Aufgaben (queue.json)</a>
-          <a href="#leaderboardStage" data-i18n="join_lb_link">Rangliste verifizierter Arbeit ↓</a>
+          <div class="join-links">
+            <a href="https://khaliloukarl.github.io/normvm/de/join.txt" target="_blank" rel="noopener noreferrer">join.txt</a>
+            <a href="https://khaliloukarl.github.io/normvm/queue.json" target="_blank" rel="noopener noreferrer">queue.json</a>
+            <a href="#leaderboardStage" data-i18n="join_lb_link">Rangliste</a>
+          </div>
         </div>
       </div>
 
-      <div class="chapter-index" aria-label="Contents">
+      <div class="chapter-index" aria-label="Inhaltsverzeichnis">
         <a href="#progress"><span class="num-tag">I.</span> <span data-i18n="idx_1">Stand der Formalisierung: Bewiesener Kern vs. Offener Bestand</span></a>
         <a href="#defects"><span class="num-tag">II.</span> <span data-i18n="idx_2">Vollständiges Register aller 990 Befunde und Altlasten</span></a>
         <a href="#cliffs"><span class="num-tag">III.</span> <span data-i18n-html="idx_3">Belastungssprünge: <span class="nowrap">−99,64 €</span> netto und <span class="nowrap">+4.050.030 €</span> Steuer bei <span class="nowrap">+1 €</span></span></a>
@@ -93,7 +93,7 @@
         <p class="kicker" data-i18n="art1_kicker">TEIL I · REICHWEITE & EHRLICHE BILANZ</p>
         <h2 data-i18n="art1_h2">Stand der Formalisierung: Was maschinell bewiesen ist — und was offen bleibt</h2>
         <p class="essay-p" data-i18n-html="art1_p1">Die strukturelle Vermessung erfasst sämtliche <strong>6.153 XML-Rechtsakte</strong> und <strong>102.333 aktiven Einzelnormen</strong>. Wissenschaftliche Redlichkeit gebietet eine strikte Trennung zwischen automatisierter Klassifikation und echten mathematischen Beweisen: Rein rechnerische Tarif- und Fristregeln bilden lediglich <strong>10,19 %</strong> (10.428 Normen). Erst die Einbindung von Pflichten, Verboten, Gestaltungsmacht, Beweislastregeln und Präzedenzgrenzen rückt <strong>71,13 %</strong> (72.792 Normen) in den formalisierbaren Horizont — bei bewusster Ausklammerung von <strong>28,87 %</strong> (29.541 Abwägungs- und Generalklauseln).</p>
-        <p class="essay-p" data-i18n-html="art1_p2">Innerhalb dieses Bereichs verfügen derzeit <strong>23 Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>110 konkrete Vorschriften</strong> (588 Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>5 EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>72.682 formalisierbaren Vorschriften</strong> in <strong>6.130 offenen Gesetzen</strong> — darunter ZPO, VwVfG, SGB V und CRR III — stehen für offene Beiträge bereit.</p>
+        <p class="essay-p" data-i18n-html="art1_p2">Innerhalb dieses Bereichs verfügen derzeit <strong>32 Kerngesetze des Bundes</strong> über maschinengeprüfte Lean-4-Beweise und gleitkommafreie Rust-Referenzmodule für <strong>182 konkrete Vorschriften</strong> (588 Theoreme, 0 <code>sorry</code>, 0 Gleitkommazahlen) zuzüglich <strong>6 von 6 verfolgten EU-Rechtsakten</strong> und aller 16 Landesfeiertagsgesetze. Die verbleibenden <strong>72.610 formalisierbaren Vorschriften</strong> in <strong>6.121 offenen Gesetzen</strong> — darunter ZPO, VwVfG und SGB V — stehen für offene Beiträge bereit.</p>
       </div>
 
       <div class="figure-stage">
@@ -105,15 +105,15 @@
         </div>
         <p class="fig-sub" data-i18n="fig1_sub">Die Kennzahlen synchronisieren sich direkt aus lean/NormVM/, clusters/*/* und bounties/. Oben der zweischichtige Gesamtausbau, darunter 9 Rechtsgebiete, 16 Bundesländer, EU-Verordnungen und offene Prüfaufgaben.</p>
 
-        <div id="dualProgressCard" class="dual-progress-grid" aria-label="Dual-Layer Progress Summary">
+        <div id="dualProgressCard" class="dual-progress-grid" aria-label="Zweischichtige Fortschrittsübersicht">
           <div class="layer-card proved">
             <div class="layer-card-head">
               <span class="kicker" style="margin:0">Schicht 1 · Maschinell bewiesener Kern</span>
-              <span class="layer-pct ver-ink">0,37 %</span>
+              <span class="layer-pct ver-ink">0,52 %</span>
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill proved" style="width:2.00%"></div></div>
             <div class="layer-sub">
-              <strong>23 / 6.153 Bundesgesetze</strong> · 110 Normen (0,11 % aller Normen) · 588 Lean-4-Theoreme · 5/6 EU · 16/16 Länder
+              <strong>32 / 6.153 Bundesgesetze</strong> · 182 Normen (0,18 % aller Normen) · 588 Lean-4-Theoreme · 6/6 EU · 16/16 Länder
             </div>
           </div>
           <div class="layer-card frontier">
@@ -123,18 +123,18 @@
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill frontier" style="width:71.13%"></div></div>
             <div class="layer-sub">
-              <strong>72.792 / 102.333 aktive Normen</strong> prinzipiell formalisierbar (72.682 noch offen in 6.130 Gesetzen); 29.541 Wertungsnormen bewusst ausgeklammert.
+              <strong>72.792 / 102.333 aktive Normen</strong> prinzipiell formalisierbar (72.610 noch offen in 6.121 Gesetzen); 29.541 Wertungsnormen bewusst ausgeklammert.
             </div>
           </div>
         </div>
 
-        <div class="svg-frame"><svg id="progressStackedSvg" class="chart" viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-Level Formalization Progress"></svg></div>
+        <div class="svg-frame"><svg id="progressStackedSvg" class="chart" viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dreistufiger Formalisierungsfortschritt"></svg></div>
 
         <div id="progressAtlasStage">
           <div class="tab-bar" role="tablist" style="margin-top:14px">
             <button type="button" class="tab-btn active" id="atlasTabDomains" data-atlas-tab="domains">9 Rechtsgebiete (Bund · 6.153)</button>
             <button type="button" class="tab-btn" id="atlasTabLaender" data-atlas-tab="laender">16 Bundesländer</button>
-            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (5/6)</button>
+            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (6/6)</button>
             <button type="button" class="tab-btn" id="atlasTabBounties" data-atlas-tab="bounties">Offene Prüfaufgaben (25)</button>
           </div>
           <div id="atlasSubControls" class="atlas-sub-controls"></div>
@@ -150,7 +150,7 @@
         <h3 data-i18n="lb_title">Wertung ausschließlich nach verifizierten Artefakten</h3>
         <p class="fig-sub" data-i18n="lb_sub">Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.</p>
         <div class="lb-rubric-strip" id="leaderboardRubric"></div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Rangliste verifizierter Beiträge">
           <table class="archival">
             <thead id="leaderboardHead"></thead>
             <tbody id="leaderboardBody"></tbody>
@@ -161,19 +161,22 @@
 
       <div class="figure-stage" id="progressLedgerStage">
         <p class="fig-label" data-i18n="fig2_lbl">ABBILDUNG 2 · FORTSCHRITTSREGISTER NACH EINZELGESETZEN</p>
-        <h3 id="fig2Title">Geprüfter Kern (23 Gesetze) im Verhältnis zum offenen Bestand (6.130 Gesetze)</h3>
+        <h3 id="fig2Title">Geprüfte Kernnormen (32 Gesetze) im Vergleich zum offenen Bestand (6.121 Gesetze)</h3>
         <p class="fig-sub" data-i18n="fig2_sub">Prüfen Sie bewiesene Vorschriften im Wortlaut, sichten Sie priorisierte offene Kodifikationen nach Zitationszentralität oder durchsuchen Sie alle 6.153 Rechtsakte.</p>
         <div class="tab-bar" role="tablist">
-          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verifizierter Kern (23 Gesetze · 110 Normen)</button>
+          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verifizierter Kern (32 Gesetze · 182 Normen)</button>
           <button type="button" class="tab-btn" id="progTabOpen" data-prog-tab="open" data-i18n="prog_tab_open">Priorisierte offene Gesetze (Top 40)</button>
           <button type="button" class="tab-btn" id="progTabAll" data-prog-tab="all" data-i18n="prog_tab_all">Alle 6.153 Gesetze durchsuchen</button>
-          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU-Verordnungen (5 geprüft · 1 offen)</button>
+          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU-Verordnungen (6 geprüft · 0 offen)</button>
         </div>
         <div class="controls-bar">
-          <input type="search" id="progressSearch" class="search-input" placeholder="Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…">
+          <div class="search-field">
+            <label class="search-field-label" for="progressSearch" data-i18n="prog_search_lbl">Gesetze filtern</label>
+            <input type="search" id="progressSearch" class="search-input" placeholder="Gesetz oder Kurztitel suchen (ZPO, BGB, AI Act)…">
+          </div>
           <span class="mono mute" id="progressCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Fortschrittstabelle nach Einzelgesetzen">
           <table class="archival">
             <thead id="progressHead"></thead>
             <tbody id="progressBody"></tbody>
@@ -188,11 +191,11 @@
         <h3 data-i18n="fig3_title">Alle 6.153 Bundesgesetze nach Ausfertigungsjahrzehnt (1871–2026)</h3>
         <p class="fig-sub" data-i18n="fig3_sub">Wechseln Sie zwischen aktuellem Beweisstand und strukturellem Formalisierungspotenzial. Der Mauszeiger öffnet den jeweiligen Rechtsakt.</p>
         <div class="tab-bar">
-          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Beweisstand (23 Kerngesetze)</button>
+          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Beweisstand (32 Kerngesetze)</button>
           <button type="button" class="tab-btn" data-tap-mode="v2" data-i18n="tap_v2">Strukturhorizont (71,13 %)</button>
           <button type="button" class="tab-btn" data-tap-mode="v1" data-i18n="tap_v1">Nur Arithmetik (10,19 %)</button>
         </div>
-        <canvas id="tapestryCanvas" class="data-canvas" height="270" aria-label="6,153-Statute National Tapestry"></canvas>
+        <canvas id="tapestryCanvas" class="data-canvas" height="270" aria-label="Gesamtbild aller 6.153 Bundesgesetze"></canvas>
         <div class="hover-readout" id="tapestryHover"></div>
       </div>
     </article>
@@ -210,7 +213,7 @@
         <p class="fig-label" data-i18n="fig4_lbl">ABBILDUNG 4 · SYSTEMATIK ALLER 990 BEFUNDE</p>
         <h3 data-i18n="fig4_title">Verteilung aller dokumentierten Normfehler, Altlasten und Kollisionen</h3>
         <p class="fig-sub" data-i18n="fig4_sub">Ein Klick auf einen Balken öffnet unmittelbar das zugehörige Vollregister in Abbildung 5.</p>
-        <div class="svg-frame"><svg id="defectSummarySvg" class="chart" viewBox="0 0 940 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Summary of All 990 Findings"></svg></div>
+        <div class="svg-frame"><svg id="defectSummarySvg" class="chart" viewBox="0 0 940 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Übersicht aller 990 Befunde"></svg></div>
       </div>
 
       <div class="figure-stage" id="defectLedgerStage">
@@ -227,7 +230,10 @@
         </div>
         <div class="controls-bar">
           <div class="btn-group">
-            <input type="search" id="defectSearch" class="search-input" placeholder="Gesetz, § oder Betrag filtern…">
+            <div class="search-field">
+              <label class="search-field-label" for="defectSearch" data-i18n="def_search_lbl">Befunde filtern</label>
+              <input type="search" id="defectSearch" class="search-input" placeholder="Gesetz, § oder Betrag filtern…">
+            </div>
             <label style="font-size:0.82rem;color:var(--mute);display:inline-flex;align-items:center;gap:5px">
               <input type="checkbox" id="defectDistinctChk">
               <span data-i18n="def_distinct">Kompaktansicht (max. 2 Treffer je Gesetz ohne Suchbegriff)</span>
@@ -235,7 +241,7 @@
           </div>
           <span class="mono mute" id="defectCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabelle aller dokumentierten Befunde und Anomalien">
           <table class="archival">
             <thead id="defectHead"></thead>
             <tbody id="defectBody"></tbody>
@@ -271,7 +277,7 @@
           </div>
         </div>
         <div id="cliffSliderRow" class="lab-controls"></div>
-        <div class="svg-frame"><svg id="cliffChartSvg" class="chart" viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exact Step Discontinuity Chart"></svg></div>
+        <div class="svg-frame"><svg id="cliffChartSvg" class="chart" viewBox="0 0 940 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagramm der exakten Schwellenwertsprünge"></svg></div>
         <div class="metric-strip" id="cliffMetrics"></div>
         <div class="inset-note" id="cliffDetail"></div>
         <div class="share-strip">
@@ -309,18 +315,18 @@
             </div>
             <button type="button" class="ed-btn safe-outline" id="l1MakeSafeBtn" data-i18n="l1_safe">Sicherheitsminimum berechnen</button>
           </div>
-          <div class="svg-frame" style="margin-bottom:14px"><svg id="dilemmaForkSvg" class="chart" viewBox="0 0 940 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Insolvency Double-Bind Decision Diagram"></svg></div>
+          <div class="svg-frame" style="margin-bottom:14px"><svg id="dilemmaForkSvg" class="chart" viewBox="0 0 940 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entscheidungsdiagramm zur Insolvenz-Pflichtenkollision"></svg></div>
           <div class="lab-controls">
             <div class="ctrl-group">
-              <label><span data-i18n="l1_days_lbl">Tage seit Zahlungsunfähigkeit</span> <strong id="l1DaysVal">22 d</strong></label>
+              <label for="l1DaysSlider"><span data-i18n="l1_days_lbl">Tage seit Zahlungsunfähigkeit</span> <strong id="l1DaysVal">22 d</strong></label>
               <input type="range" id="l1DaysSlider" min="0" max="42" value="22">
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l1_liq_lbl">Liquide Mittel (ggü. 100.000 € fällig)</span> <strong id="l1LiqVal">€90,000.00</strong></label>
+              <label for="l1LiqSlider"><span data-i18n="l1_liq_lbl">Liquide Mittel (ggü. 100.000 € fällig)</span> <strong id="l1LiqVal">€90,000.00</strong></label>
               <input type="range" id="l1LiqSlider" min="8800000" max="9200000" step="1" value="9000000">
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l1_state_lbl">Bundesland-Feiertagsrecht (§ 193 BGB)</span></label>
+              <label for="l1State"><span data-i18n="l1_state_lbl">Bundesland-Feiertagsrecht (§ 193 BGB)</span></label>
               <select id="l1State" class="ctrl-select">
                 <option value="DE-BY">Bayern (Fronleichnam +1d)</option>
                 <option value="DE-BE">Berlin (Werktag 4. Juni)</option>
@@ -328,14 +334,14 @@
               </select>
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l1_reg_lbl">Gesetzesstand</span></label>
+              <label for="l1Regime"><span data-i18n="l1_reg_lbl">Gesetzesstand</span></label>
               <select id="l1Regime" class="ctrl-select">
                 <option value="post">Post-SanInsFoG (§ 15b InsO)</option>
                 <option value="pre">Pre-SanInsFoG (§ 64 GmbHG a.F.)</option>
               </select>
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l1_ep_lbl">Beweislast-Regel</span></label>
+              <label for="l1Epistemic"><span data-i18n="l1_ep_lbl">Beweislast-Regel</span></label>
               <select id="l1Epistemic" class="ctrl-select">
                 <option value="1">Non Liquet (ZPO · Strenge Beweislast)</option>
                 <option value="0">Hinweismodus</option>
@@ -371,15 +377,15 @@
           </div>
           <div class="lab-controls">
             <div class="ctrl-group">
-              <label><span data-i18n="l2_yes_lbl">Ja-Stimmen</span> <strong id="l2VoteYesVal">8,500 bps</strong></label>
+              <label for="l2VoteYes"><span data-i18n="l2_yes_lbl">Ja-Stimmen</span> <strong id="l2VoteYesVal">8,500 bps</strong></label>
               <input type="range" id="l2VoteYes" min="0" max="10000" step="100" value="8500">
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l2_conf_lbl">Stimmverbot (§ 47 Abs. 4)</span> <strong id="l2ConflictedVal">4,000 bps</strong></label>
+              <label for="l2Conflicted"><span data-i18n="l2_conf_lbl">Stimmverbot (§ 47 Abs. 4)</span> <strong id="l2ConflictedVal">4,000 bps</strong></label>
               <input type="range" id="l2Conflicted" min="0" max="9000" step="100" value="4000">
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l2_rep_lbl">Vertretungsmacht</span></label>
+              <label for="l2RepKind"><span data-i18n="l2_rep_lbl">Vertretungsmacht</span></label>
               <select id="l2RepKind" class="ctrl-select">
                 <option value="0">Allein-GF (§ 37 GmbHG)</option>
                 <option value="1">Gesamtvertretung</option>
@@ -388,7 +394,7 @@
               </select>
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l2_umwg_lbl">Umwandlung (UmwG)</span></label>
+              <label for="l2UmwgKind"><span data-i18n="l2_umwg_lbl">Umwandlung (UmwG)</span></label>
               <select id="l2UmwgKind" class="ctrl-select">
                 <option value="0">Share Deal</option>
                 <option value="1">Verschmelzung (§ 50 UmwG)</option>
@@ -397,7 +403,7 @@
               </select>
             </div>
             <div class="ctrl-group">
-              <label><span data-i18n="l2_mopeg_lbl">MoPeG-Stichtag</span></label>
+              <label for="l2Regime"><span data-i18n="l2_mopeg_lbl">MoPeG-Stichtag</span></label>
               <select id="l2Regime" class="ctrl-select">
                 <option value="post">Post-MoPeG (2026 · § 170(2) HGB)</option>
                 <option value="pre">Pre-MoPeG (2023 · a.F.)</option>
@@ -440,7 +446,7 @@
           <button type="button" class="tab-btn" data-era-metric="words" data-i18n="era_t3">Wortumfang (20,5 Mio.)</button>
         </div>
         <div class="split-fig">
-          <div class="svg-frame"><svg id="eraChartSvg" class="chart" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Surviving Federal Laws by Chancellor Era"></svg></div>
+          <div class="svg-frame"><svg id="eraChartSvg" class="chart" viewBox="0 0 960 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fortgeltende Bundesgesetze nach Kanzler-Ära"></svg></div>
           <div class="inset-note" id="eraDetail"></div>
         </div>
       </div>
@@ -453,12 +459,12 @@
         <div class="split-even">
           <div>
             <div class="controls-bar">
-              <label style="font-size:0.84rem"><span data-i18n="gg_yr_lbl">Jahr:</span> <strong class="mono" id="ggYearLabel">2026</strong></label>
+              <label for="ggYearSlider" style="font-size:0.84rem"><span data-i18n="gg_yr_lbl">Jahr:</span> <strong class="mono" id="ggYearLabel">2026</strong></label>
               <input type="range" id="ggYearSlider" min="1949" max="2026" value="2026" style="flex:1;min-width:120px;accent-color:var(--ink)">
               <button type="button" class="ed-btn" id="ggPlayBtn">▶ 1949–2026 abspielen</button>
             </div>
             <div class="btn-group" id="ggMilestones" style="margin-bottom:10px"></div>
-            <div class="svg-frame"><svg id="ggRingSvg" class="chart" viewBox="0 0 480 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grundgesetz Amendment Ring"></svg></div>
+            <div class="svg-frame"><svg id="ggRingSvg" class="chart" viewBox="0 0 480 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Änderungsring des Grundgesetzes"></svg></div>
           </div>
           <div>
             <div class="inset-note" id="ggMilestoneBox" style="margin-bottom:12px"></div>
@@ -478,7 +484,10 @@
             <button type="button" class="tab-btn" id="jengaModeLaws" data-jenga-mode="laws" data-i18n="jenga_mode_laws">Alle 6.153 Bundesgesetze</button>
           </div>
           <div class="btn-group">
-            <input type="search" id="jengaSearch" class="search-input" placeholder="§ oder Gesetz (z. B. § 281, BGB)…">
+            <div class="search-field">
+              <label class="search-field-label" for="jengaSearch" data-i18n="jenga_search_lbl">§ oder Gesetz suchen</label>
+              <input type="search" id="jengaSearch" class="search-input" placeholder="§ oder Gesetz (z. B. § 281, BGB)…">
+            </div>
             <button type="button" class="ed-btn" id="jengaResetBtn" data-i18n="jenga_reset">Turm aufbauen</button>
           </div>
         </div>
@@ -487,7 +496,7 @@
           <div class="btn-group" id="jengaPresets"></div>
         </div>
         <div class="fig-source" id="jengaLegendLine" style="margin:0 0 8px 0"></div>
-        <canvas id="jengaCanvas" class="data-canvas" height="540" aria-label="Interactive Paragraph and Statute Dependency Jenga Tower"></canvas>
+        <canvas id="jengaCanvas" class="data-canvas" height="540" aria-label="Interaktiver Paragraphen- und Gesetzes-Jenga-Turm"></canvas>
         <div class="metric-strip" id="jengaMetrics"></div>
         <div class="inset-note jenga-excerpt-box" id="jengaParaExcerpt"></div>
         <div class="fig-source" id="jengaCallersLbl" style="margin:12px 0 4px 0"></div>
@@ -508,7 +517,7 @@
         </div>
 
         <div id="corpPanelRead">
-          <div class="svg-frame"><svg id="readabilitySvg" class="chart" viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ranked Wiener Sachtextformel Scores"></svg></div>
+          <div class="svg-frame"><svg id="readabilitySvg" class="chart" viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rangliste der Wiener-Sachtextformel-Werte"></svg></div>
           <div class="inset-note" id="readabilityDetail"></div>
         </div>
 
@@ -536,10 +545,13 @@
 
         <div id="corpPanelVocab" hidden>
           <div class="controls-bar">
-            <input type="search" id="phraseSearchInput" class="search-input" placeholder="Begriff filtern (Telefax, Telegramm, KI, Fräulein)…">
+            <div class="search-field">
+              <label class="search-field-label" for="phraseSearchInput" data-i18n="vocab_search_lbl">Begriffe filtern</label>
+              <input type="search" id="phraseSearchInput" class="search-input" placeholder="Begriff filtern (Telefax, Telegramm, KI, Fräulein)…">
+            </div>
           </div>
           <div class="phrase-grid" id="phraseGrid"></div>
-          <div class="svg-frame"><svg id="phraseTimelineSvg" class="chart" viewBox="0 0 920 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Phrase Occurrence by Enactment Decade"></svg></div>
+          <div class="svg-frame"><svg id="phraseTimelineSvg" class="chart" viewBox="0 0 920 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Begriffshäufigkeit nach Ausfertigungsjahrzehnt"></svg></div>
           <div id="phraseExamples" style="margin-top:10px"></div>
         </div>
       </div>
@@ -557,7 +569,7 @@
         <p class="fig-label" data-i18n="contrast_lbl">ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN</p>
         <h3 id="contrastTitle" data-i18n="contrast_title">Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung</h3>
         <p class="fig-sub" id="contrastLead" data-i18n="contrast_lead">Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.</p>
-        <div class="contrast-table-wrap">
+        <div class="contrast-table-wrap" tabindex="0" role="region" aria-label="Architekturvergleichstabelle">
           <table class="contrast-table">
             <thead id="contrastHead"></thead>
             <tbody id="contrastBody"></tbody>
@@ -568,7 +580,7 @@
 
       <div class="prose-col" id="methodology" style="margin-top:28px">
         <p class="kicker" data-i18n="meth_sub_kicker">LOKALE PRÜFUNG & REPRODUZIERBARKEIT</p>
-        <pre class="code-block">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
+        <pre class="code-block" tabindex="0" role="region" aria-label="Befehle zur lokalen Reproduzierbarkeit">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
 bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter</pre>
       </div>
 
@@ -596,7 +608,7 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         <div class="doors-grid" style="margin-top:24px">
           <div class="door-item ver">
             <p class="kicker" data-i18n="lic_1_k">EUPL-1.2 & Namensnennung</p>
-            <h4>EUPL-1.2 (Code) · CC-BY-4.0 (Data)</h4>
+            <h4>EUPL-1.2 (Code) · CC-BY-4.0 (Daten)</h4>
             <p class="mute" style="font-size:0.84rem" data-i18n="lic_1_d">Sämtliche Lean-4-Beweise, Rust-Module und CLI-Werkzeuge stehen unter EUPL-1.2 (openCode.de-Standard mit Pflichtnennung und SaaS-Reziprozität); Datensätze unter CC-BY-4.0.</p>
           </div>
           <div class="door-item opn">
@@ -624,14 +636,14 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         <span data-i18n-html="rdg_body">NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) — Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</span>
       </p>
       <p class="mono" style="font-size:0.74rem;margin-top:8px">
-        EUPL-1.2 (Code) · CC-BY-4.0 (Data) · XML: QuantLaw/gesetze-im-internet@72ad895b8df3 · <a href="about.html" data-i18n="nav_about">Über</a> · <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub</a>
+        EUPL-1.2 (Code) · CC-BY-4.0 (Daten) · XML: QuantLaw/gesetze-im-internet@72ad895b8df3 · <a href="about.html" data-i18n="nav_about">Über</a> · <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
     </footer>
   </main>
 
   <!-- Share Card Modal -->
-  <div class="modal-backdrop" id="shareModal" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Export Archival Summary Card">
+  <dialog class="modal-backdrop" id="shareModal" aria-label="Übersichtskarte exportieren">
+    <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
         <strong class="serif" id="shareModalTitle">Karte exportieren</strong>
         <button type="button" class="ed-btn" id="shareCloseBtn">Schließen</button>
@@ -641,7 +653,7 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         <button type="button" class="ed-btn" data-share-fmt="story">Hochformat (1080×1920)</button>
         <button type="button" class="ed-btn" id="shareOpenBriefBtn">2-Seiten-Druckbericht</button>
       </div>
-      <img id="sharePreviewImg" class="share-preview-img" alt="Exported editorial summary card">
+      <img id="sharePreviewImg" class="share-preview-img" alt="Exportierte Übersichtskarte">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px">
         <span class="mono mute" id="shareHashUrl" style="font-size:0.75rem;overflow-wrap:anywhere"></span>
         <div class="btn-group">
@@ -650,31 +662,31 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Inline About Modal (Standalone fallback) -->
-  <div class="modal-backdrop" id="aboutModal" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="About NormVM">
+  <dialog class="modal-backdrop" id="aboutModal" aria-label="Über NormVM">
+    <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <strong class="serif" style="font-size:1.2rem">NormVM — Open Statutory Verification (EUPL-1.2 &amp; CC-BY-4.0)</strong>
+        <strong class="serif" style="font-size:1.2rem">NormVM — Offene Gesetzesverifikation (EUPL-1.2 &amp; CC-BY-4.0)</strong>
         <button type="button" class="ed-btn" id="aboutCloseBtn">Schließen</button>
       </div>
       <p class="essay-p" style="font-size:0.96rem">NormVM beschränkt sich bewusst auf formal fassbare Strukturen — Fristen, Tarifsprünge, Vertretungsmacht, Insolvenzpflichten und Beweislast — und markiert 28,87 % der Normen ausdrücklich als nicht formalisierbar. Quellcode steht unter EUPL-1.2 (EU-/Verwaltungsstandard mit Pflichtnennung und SaaS-Reziprozität), Datensätze und Beiträge unter CC-BY-4.0 + DCO.</p>
       <p style="font-size:0.88rem"><strong>Links:</strong> <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub (EUPL-1.2)</a> · <a href="https://www.linkedin.com/in/khalil-ounzarni/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
       <p class="mute" style="font-size:0.82rem"><strong>Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> NormVM ist ein quelloffenes Verifikationswerkzeug und wissenschaftliches <em>Forschungsartefakt</em> unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) — Betreuung: <strong>Khalil Ounzarni</strong>, Frankfurt am Main. Alle Ausgaben stellen <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong> und keine individuelle Rechts- oder Steuerdienstleistung gemäß <code>§ 2 RDG</code> bzw. <code>§§ 2, 5 StBerG</code> dar, begründen kein Mandats- oder Geheimnisverhältnis nach <code>§ 203 StGB</code> und ersetzen keine Prüfung durch zugelassene <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em> oder <em>Insolvenzverwalter</em>. Alle Rechner laufen lokal ohne Telemetrie (<code>connect-src 'none'</code>).</p>
     </div>
-  </div>
+  </dialog>
 
   <!-- Universal Interactive Chart Lightbox Modal -->
-  <div class="lightbox-backdrop" id="chartLightbox" hidden>
-    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="chartLightboxTitle">
+  <dialog class="lightbox-backdrop" id="chartLightbox" aria-labelledby="chartLightboxTitle">
+    <div class="lightbox-panel">
       <div class="lightbox-head">
-        <strong class="serif" id="chartLightboxTitle" style="font-size:1.15rem">Chart View</strong>
+        <strong class="serif" id="chartLightboxTitle" style="font-size:1.15rem">Diagrammansicht</strong>
         <button type="button" class="ed-btn" id="chartLightboxClose">Vollbild schließen (Esc)</button>
       </div>
       <div class="lightbox-body" id="chartLightboxBody"></div>
     </div>
-  </div>
+  </dialog>
 
   <div class="print-brief-sheet" id="printBriefSheet" aria-hidden="true"></div>
 
@@ -682,7 +694,9 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
   <script src="../data/forensics_v2.js"></script>
   <script src="../data/progress_atlas.js"></script>
   <script src="../data/leaderboard.js"></script>
+  <script src="../dialog_manager.js"></script>
   <script src="../share_engine.js"></script>
+  <script src="../nav.js"></script>
   <script src="../app.js"></script>
 </body>
 </html>
