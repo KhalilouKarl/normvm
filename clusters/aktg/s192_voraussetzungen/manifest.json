@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s192_voraussetzungen",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s192_voraussetzungen",
+  "statutory_citation": "AktG § 192 Abs. 3 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 192 Abs. 3 Satz 1 Conditional capital cap",
+    "title_de": "AktG § 192 Abs. 3 Satz 1 Höchstbetrag des bedingten Kapitals",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s192-voraussetzungen",
+    "inputs": [
+      {
+        "name": "conditional_capital_resolution",
+        "unit_kind": "BOOL",
+        "label_en": "The general meeting resolves a conditional capital increase (trigger)",
+        "label_de": "Die Hauptversammlung beschließt eine bedingte Kapitalerhöhung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "exception_satz2_or_3",
+        "unit_kind": "BOOL",
+        "label_en": "An exception under para. 3 sentence 2 or sentence 3 applies",
+        "label_de": "Eine Ausnahme nach Abs. 3 Satz 2 oder Satz 3 liegt vor",
+        "default": false
+      },
+      {
+        "name": "conditional_nominal_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Nominal amount of the conditional capital (EUR cents)",
+        "label_de": "Nennbetrag des bedingten Kapitals (Euro-Cent)",
+        "min": 0,
+        "max": 100000000,
+        "default": 6000
+      },
+      {
+        "name": "grundkapital_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Share capital at the time of the resolution (EUR cents)",
+        "label_de": "Grundkapital zur Zeit der Beschlussfassung (Euro-Cent)",
+        "min": 0,
+        "max": 100000000,
+        "default": 10000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS192.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "conditional_capital_resolution",
+        "kind": "BOOL",
+        "label_de": "Die Hauptversammlung beschließt eine bedingte Kapitalerhöhung (Auslöser)",
+        "label_en": "The general meeting resolves a conditional capital increase (trigger)"
+      },
+      {
+        "id": "exception_satz2_or_3",
+        "kind": "BOOL",
+        "label_de": "Eine Ausnahme nach Abs. 3 Satz 2 oder Satz 3 liegt vor",
+        "label_en": "An exception under para. 3 sentence 2 or sentence 3 applies"
+      },
+      {
+        "id": "conditional_nominal_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Nennbetrag des bedingten Kapitals (Euro-Cent)",
+        "label_en": "Nominal amount of the conditional capital (EUR cents)"
+      },
+      {
+        "id": "grundkapital_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Grundkapital zur Zeit der Beschlussfassung (Euro-Cent)",
+        "label_en": "Share capital at the time of the resolution (EUR cents)"
+      }
+    ],
+    "trigger": {
+      "var": "conditional_capital_resolution"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "conditional_capital_resolution"
+        },
+        {
+          "any": [
+            {
+              "var": "exception_satz2_or_3"
+            },
+            {
+              "le": [
+                {
+                  "mul": [
+                    {
+                      "var": "conditional_nominal_cents"
+                    },
+                    {
+                      "int": 100
+                    }
+                  ]
+                },
+                {
+                  "mul": [
+                    {
+                      "var": "grundkapital_cents"
+                    },
+                    {
+                      "int": 60
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
