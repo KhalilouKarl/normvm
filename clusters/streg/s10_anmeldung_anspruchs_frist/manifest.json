@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "streg_s10_anmeldung_anspruchs_frist",
+  "law_slug": "streg",
+  "sinneinheit_slug": "s10_anmeldung_anspruchs_frist",
+  "statutory_citation": "StrEG § 10",
+  "jurisdiction": "Bund",
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "20074440838e0afbead91097f581e544964df21a69a8a57aa796e4f2fc58b0b3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berechtigte_person",
+      "path": "seats/berechtigte_person.json"
+    },
+    {
+      "party_id": "staatskasse",
+      "path": "seats/staatskasse.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StrEG § 10 Abs. 1 Claim Deadline Test",
+    "title_de": "StrEG § 10 Abs. 1 Anmeldefrist",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s10-anmeldung-anspruchs-frist",
+    "inputs": [
+      {
+        "name": "entschaedigungspflicht_festgestellt",
+        "unit_kind": "BOOL",
+        "label_en": "Entschädigungspflicht der Staatskasse rechtskräftig festgestellt (Abs. 1 Satz 1, trigger)",
+        "label_de": "Entschädigungspflicht der Staatskasse rechtskräftig festgestellt (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "innerhalb_frist_geltend_gemacht",
+        "unit_kind": "BOOL",
+        "label_en": "Claim filed within the period of six months (Abs. 1 Satz 1)",
+        "label_de": "Anspruch innerhalb von sechs Monaten geltend gemacht (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "schuldhaft_versaeumt",
+        "unit_kind": "BOOL",
+        "label_en": "Claimant culpably failed to file the claim within the period (Abs. 1 Satz 2)",
+        "label_de": "Berechtigter hat es schuldhaft versäumt, den Anspruch innerhalb der Frist zu stellen (Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StregS10.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "entschaedigungspflicht_festgestellt",
+        "kind": "BOOL",
+        "label_de": "Entschädigungspflicht der Staatskasse rechtskräftig festgestellt (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "Entschädigungspflicht der Staatskasse rechtskräftig festgestellt (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "innerhalb_frist_geltend_gemacht",
+        "kind": "BOOL",
+        "label_de": "Anspruch innerhalb von sechs Monaten geltend gemacht (Abs. 1 Satz 1)",
+        "label_en": "Claim filed within the period of six months (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "schuldhaft_versaeumt",
+        "kind": "BOOL",
+        "label_de": "Berechtigter hat es schuldhaft versäumt, den Anspruch innerhalb der Frist zu stellen (Abs. 1 Satz 2)",
+        "label_en": "Claimant culpably failed to file the claim within the period (Abs. 1 Satz 2)"
+      }
+    ],
+    "trigger": {
+      "var": "entschaedigungspflicht_festgestellt"
+    },
+    "holds": {
+      "all": [
+        {
+          "not": {
+            "var": "innerhalb_frist_geltend_gemacht"
+          }
+        },
+        {
+          "var": "schuldhaft_versaeumt"
+        }
+      ]
+    }
+  }
+}
