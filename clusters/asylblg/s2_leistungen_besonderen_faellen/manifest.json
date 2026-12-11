@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "asylblg_s2_leistungen_besonderen_faellen",
+  "law_slug": "asylblg",
+  "sinneinheit_slug": "s2_leistungen_besonderen_faellen",
+  "statutory_citation": "AsylbLG § 2 Absatz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "942669b883762001bc835d73d8c2b07430f0bb70ea13d9156dab9f6a2463b1e3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "leistungsberechtigte",
+      "path": "seats/leistungsberechtigte.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AsylbLG § 2 Absatz 1 Test",
+    "title_de": "AsylbLG § 2 Absatz 1",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s2-leistungen-besonderen-faellen",
+    "inputs": [
+      {
+        "name": "leistungsberechtigt",
+        "unit_kind": "BOOL",
+        "label_en": "Entitled person under the AsylbLG (E1)",
+        "label_de": "Leistungsberechtigte Person nach dem AsylbLG (E1)",
+        "default": true
+      },
+      {
+        "name": "aufenthalt_36_monate",
+        "unit_kind": "BOOL",
+        "label_en": "Stay in the federal territory for 36 months (E2, trigger)",
+        "label_de": "Aufenthalt im Bundesgebiet seit 36 Monaten (E2, Auslöser)",
+        "default": true
+      },
+      {
+        "name": "ohne_wesentliche_unterbrechung",
+        "unit_kind": "BOOL",
+        "label_en": "Stay without substantial interruption (E3)",
+        "label_de": "Aufenthalt ohne wesentliche Unterbrechung (E3)",
+        "default": true
+      },
+      {
+        "name": "aufenthalt_rechtsmissbraeuchlich_beeinflusst",
+        "unit_kind": "BOOL",
+        "label_en": "Duration of stay abusively influenced by the person (E4)",
+        "label_de": "Dauer des Aufenthalts rechtsmissbräuchlich selbst beeinflusst (E4)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AsylblgS2.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "leistungsberechtigt",
+        "kind": "BOOL",
+        "label_de": "Leistungsberechtigte Person nach dem AsylbLG (E1)",
+        "label_en": "Entitled person under the AsylbLG (E1)"
+      },
+      {
+        "id": "aufenthalt_36_monate",
+        "kind": "BOOL",
+        "label_de": "Aufenthalt im Bundesgebiet seit 36 Monaten (E2, Auslöser)",
+        "label_en": "Stay in the federal territory for 36 months (E2, trigger)"
+      },
+      {
+        "id": "ohne_wesentliche_unterbrechung",
+        "kind": "BOOL",
+        "label_de": "Aufenthalt ohne wesentliche Unterbrechung (E3)",
+        "label_en": "Stay without substantial interruption (E3)"
+      },
+      {
+        "id": "aufenthalt_rechtsmissbraeuchlich_beeinflusst",
+        "kind": "BOOL",
+        "label_de": "Dauer des Aufenthalts rechtsmissbräuchlich selbst beeinflusst (E4)",
+        "label_en": "Duration of stay abusively influenced by the person (E4)"
+      }
+    ],
+    "trigger": {
+      "var": "aufenthalt_36_monate"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "leistungsberechtigt"
+        },
+        {
+          "var": "aufenthalt_36_monate"
+        },
+        {
+          "var": "ohne_wesentliche_unterbrechung"
+        },
+        {
+          "not": {
+            "var": "aufenthalt_rechtsmissbraeuchlich_beeinflusst"
+          }
+        }
+      ]
+    }
+  }
+}
