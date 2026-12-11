@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "gewstg_s11_steuermesszahl_steuermessbetrag",
+  "law_slug": "gewstg",
+  "sinneinheit_slug": "s11_steuermesszahl_steuermessbetrag",
+  "statutory_citation": "GewStG § 11 Abs. 3 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "1f4e7ee6607f51658062302ae3837bb486f144b7b148df540529427ce2b1f2a9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "GewStG § 11 Abs. 3 (reduced Steuermesszahl for home-based tradespeople)",
+    "title_de": "GewStG § 11 Abs. 3 (Ermäßigung der Steuermesszahl für Hausgewerbetreibende)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s11-steuermesszahl-steuermessbetrag",
+    "inputs": [
+      {
+        "name": "hausgewerbetreibende",
+        "unit_kind": "BOOL",
+        "label_en": "Home-based tradesperson or person equated under § 1 Abs. 2 lit. b and d HeimArbG (trigger)",
+        "label_de": "Hausgewerbetreibender oder nach § 1 Abs. 2 Buchstabe b und d HeimArbG gleichgestellte Person (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "gleichgestellt_buchstabe_c",
+        "unit_kind": "BOOL",
+        "label_en": "Person equated under § 1 Abs. 2 lit. c HeimArbG (trigger)",
+        "label_de": "Nach § 1 Abs. 2 Buchstabe c HeimArbG gleichgestellte Person (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "entgelte_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Remuneration from work directly for the market in the assessment period (cents)",
+        "label_de": "Entgelte aus der Tätigkeit unmittelbar für den Absatzmarkt im Erhebungszeitraum (Cent)",
+        "default": 2500000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.GewstgS11.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "hausgewerbetreibende",
+        "kind": "BOOL",
+        "label_de": "Hausgewerbetreibender oder nach § 1 Abs. 2 Buchstabe b und d HeimArbG gleichgestellte Person (Auslöser)",
+        "label_en": "Home-based tradesperson or person equated under § 1 Abs. 2 lit. b and d HeimArbG (trigger)"
+      },
+      {
+        "id": "gleichgestellt_buchstabe_c",
+        "kind": "BOOL",
+        "label_de": "Nach § 1 Abs. 2 Buchstabe c HeimArbG gleichgestellte Person (Auslöser)",
+        "label_en": "Person equated under § 1 Abs. 2 lit. c HeimArbG (trigger)"
+      },
+      {
+        "id": "entgelte_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Entgelte aus der Tätigkeit unmittelbar für den Absatzmarkt im Erhebungszeitraum (Cent)",
+        "label_en": "Remuneration from work directly for the market in the assessment period (cents)"
+      }
+    ],
+    "trigger": {
+      "any": [
+        {
+          "var": "hausgewerbetreibende"
+        },
+        {
+          "var": "gleichgestellt_buchstabe_c"
+        }
+      ]
+    },
+    "holds": {
+      "any": [
+        {
+          "var": "hausgewerbetreibende"
+        },
+        {
+          "le": [
+            {
+              "var": "entgelte_cents"
+            },
+            {
+              "int": 2500000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
