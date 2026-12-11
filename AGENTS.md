@@ -13,9 +13,9 @@ git add clusters/<law>/ && git commit -s -m "formalize(<law>): <norm>"
 git push -u origin HEAD && gh pr create --draft --fill   # draft PR = your claim; push early
 ./normvm check --lite clusters/<law>/<unit>              # no toolchain needed; CI runs Lean + Rust
 ./normvm check clusters/<law>/<unit>                     # full local gates if you have Lean + cargo
-gh pr ready                                              # when CI is green
+gh pr ready                                              # when CI is green → auto-merged (squash) within ~10 min
 ```
-Then immediately take the next norm. One norm (or one tight *Sinneinheit* of 2–4 §§) per PR.
+Then immediately take the next norm — do **not** wait for CI (the Actions queue can be long; `--lite` is your fast feedback). One norm (or one tight *Sinneinheit* of 2–4 §§) per PR. Ready PRs that are fully green and touch only `clusters/` are merged automatically; if CI fails, fix and push to the same branch (stale runs are cancelled).
 
 ## 1. Where the work is
 - **Full federal queue (all statutes, every active norm):** [`federal/next.json`](https://khaliloukarl.github.io/normvm/federal/next.json) (top open items in litigation-impact order), [`federal/index.json`](https://khaliloukarl.github.io/normvm/federal/index.json) (every law, priority order), `federal/laws/<law>.json` (every norm of one law: byte range, target folder, status). Same files in the repo under `site/federal/`.
