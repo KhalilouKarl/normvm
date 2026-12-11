@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s65_zahlungspflicht_vormaenner",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s65_zahlungspflicht_vormaenner",
+  "statutory_citation": "AktG § 65 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "vormann",
+      "path": "seats/vormann.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 65 Abs. 1 Liability of prior holders",
+    "title_de": "AktG § 65 Abs. 1 Zahlungspflicht der Vormänner",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s65-zahlungspflicht-vormaenner",
+    "inputs": [
+      {
+        "name": "registered_prior_holder",
+        "unit_kind": "BOOL",
+        "label_en": "The person is registered in the share register as a prior holder (Vormann) of the excluded shareholder (trigger)",
+        "label_de": "Die Person ist im Aktienregister als Vormann des ausgeschlossenen Aktionärs verzeichnet (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "not_recoverable_from_successors",
+        "unit_kind": "BOOL",
+        "label_en": "The outstanding amount cannot be recovered from the successors (Nachmänner) (para. 1 sentence 1)",
+        "label_de": "Der rückständige Betrag ist von den Nachmännern nicht zu erlangen (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "presumption_non_receipt_applies",
+        "unit_kind": "BOOL",
+        "label_en": "The presumption of para. 1 sentence 3 applies: demand and notice were given and no payment was received within one month (para. 1 sentences 2 and 3)",
+        "label_de": "Die Vermutung des Abs. 1 Satz 3 greift: Zahlungsaufforderung und Benachrichtigung sind erfolgt, und die Zahlung ist nicht innerhalb eines Monats eingegangen (Abs. 1 Sätze 2 und 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS65.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "registered_prior_holder",
+        "kind": "BOOL",
+        "label_de": "Die Person ist im Aktienregister als Vormann des ausgeschlossenen Aktionärs verzeichnet (Auslöser)",
+        "label_en": "The person is registered in the share register as a prior holder (Vormann) of the excluded shareholder (trigger)"
+      },
+      {
+        "id": "not_recoverable_from_successors",
+        "kind": "BOOL",
+        "label_de": "Der rückständige Betrag ist von den Nachmännern nicht zu erlangen (Abs. 1 Satz 1)",
+        "label_en": "The outstanding amount cannot be recovered from the successors (Nachmänner) (para. 1 sentence 1)"
+      },
+      {
+        "id": "presumption_non_receipt_applies",
+        "kind": "BOOL",
+        "label_de": "Die Vermutung des Abs. 1 Satz 3 greift: Zahlungsaufforderung und Benachrichtigung sind erfolgt, und die Zahlung ist nicht innerhalb eines Monats eingegangen (Abs. 1 Sätze 2 und 3)",
+        "label_en": "The presumption of para. 1 sentence 3 applies: demand and notice were given and no payment was received within one month (para. 1 sentences 2 and 3)"
+      }
+    ],
+    "trigger": {
+      "var": "registered_prior_holder"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "registered_prior_holder"
+        },
+        {
+          "any": [
+            {
+              "var": "not_recoverable_from_successors"
+            },
+            {
+              "var": "presumption_non_receipt_applies"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
