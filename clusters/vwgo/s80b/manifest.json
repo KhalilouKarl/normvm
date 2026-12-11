@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s80b",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s80b",
+  "statutory_citation": "VwGO § 80b Abs. 1 Satz 1 (zweite Alternative)",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 80b Abs. 1 End of suspensive effect after dismissal",
+    "title_de": "VwGO § 80b Abs. 1 Ende der aufschiebenden Wirkung nach Klageabweisung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s80b",
+    "inputs": [
+      {
+        "name": "suspensive_effect_pending",
+        "unit_kind": "BOOL",
+        "label_en": "The suspensive effect of the objection and the action for annulment is in place (trigger)",
+        "label_de": "Die aufschiebende Wirkung des Widerspruchs und der Anfechtungsklage ist gegeben (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "klage_abgewiesen_erster_rechtszug",
+        "unit_kind": "BOOL",
+        "label_en": "The action for annulment has been dismissed in the first instance (para. 1 sentence 1)",
+        "label_de": "Die Anfechtungsklage ist im ersten Rechtszug abgewiesen worden (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "drei_monate_nach_begruendungsfrist",
+        "unit_kind": "BOOL",
+        "label_en": "Three months have passed since the statutory deadline for grounds of the appeal against the dismissing decision expired (para. 1 sentence 1)",
+        "label_de": "Drei Monate nach Ablauf der gesetzlichen Begründungsfrist des gegen die abweisende Entscheidung gegebenen Rechtsmittels sind verstrichen (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "vollziehung_bis_unanfechtbarkeit_ausgesetzt",
+        "unit_kind": "BOOL",
+        "label_en": "The authority has suspended enforcement until the decision is final (exception in para. 1 sentence 2)",
+        "label_de": "Die Behörde hat die Vollziehung bis zur Unanfechtbarkeit ausgesetzt (Ausnahme in Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS80b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "suspensive_effect_pending",
+        "kind": "BOOL",
+        "label_de": "Die aufschiebende Wirkung des Widerspruchs und der Anfechtungsklage ist gegeben (Auslöser)",
+        "label_en": "The suspensive effect of the objection and the action for annulment is in place (trigger)"
+      },
+      {
+        "id": "klage_abgewiesen_erster_rechtszug",
+        "kind": "BOOL",
+        "label_de": "Die Anfechtungsklage ist im ersten Rechtszug abgewiesen worden (Abs. 1 Satz 1)",
+        "label_en": "The action for annulment has been dismissed in the first instance (para. 1 sentence 1)"
+      },
+      {
+        "id": "drei_monate_nach_begruendungsfrist",
+        "kind": "BOOL",
+        "label_de": "Drei Monate nach Ablauf der gesetzlichen Begründungsfrist des gegen die abweisende Entscheidung gegebenen Rechtsmittels sind verstrichen (Abs. 1 Satz 1)",
+        "label_en": "Three months have passed since the statutory deadline for grounds of the appeal against the dismissing decision expired (para. 1 sentence 1)"
+      },
+      {
+        "id": "vollziehung_bis_unanfechtbarkeit_ausgesetzt",
+        "kind": "BOOL",
+        "label_de": "Die Behörde hat die Vollziehung bis zur Unanfechtbarkeit ausgesetzt (Ausnahme in Abs. 1 Satz 2)",
+        "label_en": "The authority has suspended enforcement until the decision is final (exception in para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "suspensive_effect_pending"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "suspensive_effect_pending"
+        },
+        {
+          "var": "klage_abgewiesen_erster_rechtszug"
+        },
+        {
+          "var": "drei_monate_nach_begruendungsfrist"
+        },
+        {
+          "not": {
+            "var": "vollziehung_bis_unanfechtbarkeit_ausgesetzt"
+          }
+        }
+      ]
+    }
+  }
+}
