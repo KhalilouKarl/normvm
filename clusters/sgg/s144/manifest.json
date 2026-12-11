@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "sgg_s144",
+  "law_slug": "sgg",
+  "sinneinheit_slug": "s144",
+  "statutory_citation": "SGG § 144",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "f02eacbe11a6ac4ae4b8b1f1546296a874552426091276c8187677a4462f39a0",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "SGG § 144 Abs. 1 Berufungszulassung",
+    "title_de": "SGG § 144 Abs. 1 Berufungszulassung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s144",
+    "inputs": [
+      {
+        "name": "sozialgericht_urteil",
+        "unit_kind": "BOOL",
+        "label_en": "Appeal against a judgment of the Sozialgericht (E1)",
+        "label_de": "Berufung gegen ein Urteil des Sozialgerichts (E1)",
+        "default": true
+      },
+      {
+        "name": "geld_dienst_sach_klage",
+        "unit_kind": "BOOL",
+        "label_en": "Action concerns a money, service or in-kind benefit, or an administrative act directed at one (E2, Nr. 1)",
+        "label_de": "Klage betrifft Geld-, Dienst- oder Sachleistung oder einen hierauf gerichteten Verwaltungsakt (E2, Nr. 1)",
+        "default": true
+      },
+      {
+        "name": "erstattungsstreit_public",
+        "unit_kind": "BOOL",
+        "label_en": "Reimbursement dispute between legal persons under public law or authorities (E3, Nr. 2)",
+        "label_de": "Erstattungsstreitigkeit zwischen juristischen Personen des öffentlichen Rechts oder Behörden (E3, Nr. 2)",
+        "default": false
+      },
+      {
+        "name": "beschwerde_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the subject of the appeal in euro cents (E4)",
+        "label_de": "Wert des Beschwerdegegenstandes in Euro-Cent (E4)",
+        "default": 75000
+      },
+      {
+        "name": "wiederkehrend_ueber_ein_jahr",
+        "unit_kind": "BOOL",
+        "label_en": "Appeal concerns recurring or ongoing benefits for more than one year (E5, exception)",
+        "label_de": "Berufung betrifft wiederkehrende oder laufende Leistungen für mehr als ein Jahr (E5, Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.SggS144.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "sozialgericht_urteil",
+        "kind": "BOOL",
+        "label_de": "Berufung gegen ein Urteil des Sozialgerichts (E1)",
+        "label_en": "Appeal against a judgment of the Sozialgericht (E1)"
+      },
+      {
+        "id": "geld_dienst_sach_klage",
+        "kind": "BOOL",
+        "label_de": "Klage betrifft Geld-, Dienst- oder Sachleistung oder einen hierauf gerichteten Verwaltungsakt (E2, Nr. 1)",
+        "label_en": "Action concerns a money, service or in-kind benefit, or an administrative act directed at one (E2, Nr. 1)"
+      },
+      {
+        "id": "erstattungsstreit_public",
+        "kind": "BOOL",
+        "label_de": "Erstattungsstreitigkeit zwischen juristischen Personen des öffentlichen Rechts oder Behörden (E3, Nr. 2)",
+        "label_en": "Reimbursement dispute between legal persons under public law or authorities (E3, Nr. 2)"
+      },
+      {
+        "id": "beschwerde_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 1000000000,
+        "label_de": "Wert des Beschwerdegegenstandes in Euro-Cent (E4)",
+        "label_en": "Value of the subject of the appeal in euro cents (E4)"
+      },
+      {
+        "id": "wiederkehrend_ueber_ein_jahr",
+        "kind": "BOOL",
+        "label_de": "Berufung betrifft wiederkehrende oder laufende Leistungen für mehr als ein Jahr (E5, Ausnahme)",
+        "label_en": "Appeal concerns recurring or ongoing benefits for more than one year (E5, exception)"
+      }
+    ],
+    "trigger": {
+      "var": "sozialgericht_urteil"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "sozialgericht_urteil"
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "var": "geld_dienst_sach_klage"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "beschwerde_cents"
+                    },
+                    {
+                      "int": 75000
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "var": "erstattungsstreit_public"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "beschwerde_cents"
+                    },
+                    {
+                      "int": 1000000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "not": {
+            "var": "wiederkehrend_ueber_ein_jahr"
+          }
+        }
+      ]
+    }
+  }
+}
