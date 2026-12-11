@@ -1030,11 +1030,27 @@
      "epistemic": "tier1_fact"
     },
     {
+     "id": "gemeinschaftlich_verwaltet",
+     "kind": "BOOL",
+     "label_de": "Die Ehegatten haben das Gesamtgut während der Gütergemeinschaft gemeinschaftlich verwaltet",
+     "label_en": "The spouses administered the joint property jointly",
+     "xml_anchor": "Haben die Ehegatten das Gesamtgut während der Gütergemeinschaft gemeinschaftlich verwaltet",
+     "epistemic": "tier1_fact"
+    },
+    {
      "id": "verbindlichkeit_faellt_gegner_zur_last",
      "kind": "BOOL",
      "label_de": "Die Verbindlichkeit fällt im Innenverhältnis dem anderen Ehegatten allein zur Last",
      "label_en": "Internally the debt is borne by the other spouse alone",
      "xml_anchor": "Fällt die Verbindlichkeit im Verhältnis der Ehegatten zueinander einem der Ehegatten zur Last",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "verbindlichkeit_faellt_anspruchsteller_zur_last",
+     "kind": "BOOL",
+     "label_de": "Die Verbindlichkeit fällt im Innenverhältnis dem Anspruchsteller allein zur Last",
+     "label_en": "Internally the debt is borne by the claimant alone",
+     "xml_anchor": "einem der Ehegatten zur Last",
      "epistemic": "tier1_fact"
     },
     {
@@ -1091,34 +1107,80 @@
       ]
      },
      {
-      "gt": [
-       {
-        "mul": [
-         {
-          "var": "inanspruchnahme_cents"
-         },
-         {
-          "int": 2
-         }
-        ]
-       },
-       {
-        "var": "verbindlichkeit_cents"
-       }
-      ]
-     },
-     {
       "all": [
        {
-        "var": "anspruchsgegner_allein_verwaltet"
+        "not": {
+         "var": "verbindlichkeit_faellt_gegner_zur_last"
+        }
        },
        {
-        "gt": [
+        "not": {
+         "var": "verbindlichkeit_faellt_anspruchsteller_zur_last"
+        }
+       },
+       {
+        "any": [
          {
-          "var": "inanspruchnahme_cents"
+          "all": [
+           {
+            "var": "gemeinschaftlich_verwaltet"
+           },
+           {
+            "gt": [
+             {
+              "mul": [
+               {
+                "var": "inanspruchnahme_cents"
+               },
+               {
+                "int": 2
+               }
+              ]
+             },
+             {
+              "var": "verbindlichkeit_cents"
+             }
+            ]
+           }
+          ]
          },
          {
-          "var": "aus_gesamtgut_erlangt_cents"
+          "all": [
+           {
+            "var": "anspruchsgegner_allein_verwaltet"
+           },
+           {
+            "any": [
+             {
+              "gt": [
+               {
+                "mul": [
+                 {
+                  "var": "inanspruchnahme_cents"
+                 },
+                 {
+                  "int": 2
+                 }
+                ]
+               },
+               {
+                "var": "verbindlichkeit_cents"
+               }
+              ]
+             },
+             {
+              "gt": [
+               {
+                "var": "inanspruchnahme_cents"
+               },
+               {
+                "var": "aus_gesamtgut_erlangt_cents"
+               }
+              ]
+             }
+            ]
+           }
+          ]
          }
         ]
        }
@@ -1155,6 +1217,14 @@
       "aus_gesamtgut_erlangt_cents": {
        "de": "Welchen Wert hat das, was Sie bei der Teilung aus dem Gesamtgut erlangt haben?",
        "en": "What is the value of what you obtained from the community property on division?"
+      },
+      "verbindlichkeit_faellt_anspruchsteller_zur_last": {
+       "de": "Fällt die Schuld im Verhältnis zwischen Ihnen beiden allein Ihnen zur Last?",
+       "en": "Is the debt, as between the two of you, borne by you alone?"
+      },
+      "gemeinschaftlich_verwaltet": {
+       "de": "Haben Sie und der andere das Gesamtgut gemeinsam verwaltet?",
+       "en": "Did you and the other spouse manage the joint property together?"
       }
      }
     },
@@ -1186,11 +1256,20 @@
       "aus_gesamtgut_erlangt_cents": {
        "de": "Welchen Wert hat der andere aus dem Gesamtgut erlangt?",
        "en": "What value did the other obtain?"
+      },
+      "verbindlichkeit_faellt_anspruchsteller_zur_last": {
+       "de": "Hat im Innenverhältnis allein der Anspruchsteller die Schuld zu tragen?",
+       "en": "Must the claimant alone bear the debt internally?"
+      },
+      "gemeinschaftlich_verwaltet": {
+       "de": "Wurde das Gesamtgut von beiden Ehegatten gemeinschaftlich verwaltet?",
+       "en": "Was the joint property administered jointly by both spouses?"
       }
      }
     }
    ],
-   "soweit_verified": true
+   "soweit_verified": true,
+   "defeater_note": "Abs. 3 verdrängt Abs. 1/2: Fällt die Schuld intern einem Ehegatten zur Last, haftet nur dieser; dem Anspruchsteller allein zur Last fallende Schulden lösen keine Einstandspflicht aus. Abs. 1 nur bei Alleinverwaltung des Anspruchsgegners, Abs. 2 bei gemeinschaftlicher Verwaltung."
   },
   {
    "norm_id": "s1501",
@@ -1611,11 +1690,31 @@
      "epistemic": "tier1_fact"
     },
     {
+     "id": "anteilswert_ohne_schenkung_cents",
+     "kind": "EUR_CENTS",
+     "label_de": "Wert des dem Abkömmling bei Beendigung gebührenden Anteils am Gesamtgut ohne Hinzurechnung der Schenkung (Cent)",
+     "label_en": "Value of the descendant's share of the joint property at termination, without adding back the gift (cents)",
+     "xml_anchor": "als gesetzlicher Erbteil gilt der dem Abkömmling zur Zeit der Beendigung gebührende Anteil",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 100000000
+    },
+    {
      "id": "anteilserhoehung_durch_schenkung_cents",
      "kind": "EUR_CENTS",
      "label_de": "Erhöhung des Anteilswerts bei Hinzurechnung der Schenkung (Cent)",
      "label_en": "Increase of the share value when the gift is added (cents)",
      "xml_anchor": "der dem Abkömmling zur Zeit der Beendigung gebührende Anteil an dem Gesamtgut",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 100000000
+    },
+    {
+     "id": "erhaltener_anteil_cents",
+     "kind": "EUR_CENTS",
+     "label_de": "Wert dessen, was der Abkömmling bei der Auseinandersetzung tatsächlich aus dem Gesamtgut erhält (Cent)",
+     "label_en": "Value the descendant actually receives from the joint property on division (cents)",
+     "xml_anchor": "Anteil an dem Gesamtgut",
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 100000000
@@ -1655,6 +1754,44 @@
         "var": "anteilserhoehung_durch_schenkung_cents"
        }
       ]
+     },
+     {
+      "le": [
+       {
+        "add": [
+         {
+          "mul": [
+           {
+            "var": "verlangte_ergaenzung_cents"
+           },
+           {
+            "int": 2
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
+            "var": "erhaltener_anteil_cents"
+           },
+           {
+            "int": 2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "add": [
+         {
+          "var": "anteilswert_ohne_schenkung_cents"
+         },
+         {
+          "var": "anteilserhoehung_durch_schenkung_cents"
+         }
+        ]
+       }
+      ]
      }
     ]
    },
@@ -1679,6 +1816,14 @@
       "verlangte_ergaenzung_cents": {
        "de": "Welche Ergänzung verlangen Sie?",
        "en": "What supplement do you claim?"
+      },
+      "anteilswert_ohne_schenkung_cents": {
+       "de": "Welchen Wert hat der Ihnen bei Beendigung gebührende Anteil am Gesamtgut ohne die Schenkung?",
+       "en": "What is the value of the share of the joint property due to you at termination, without the gift?"
+      },
+      "erhaltener_anteil_cents": {
+       "de": "Welchen Wert erhalten Sie bei der Auseinandersetzung tatsächlich aus dem Gesamtgut?",
+       "en": "What value do you actually receive from the joint property on division?"
       }
      }
     },
@@ -1702,10 +1847,19 @@
       "verlangte_ergaenzung_cents": {
        "de": "Welcher Ergänzungsbetrag wird gefordert?",
        "en": "What supplement is demanded?"
+      },
+      "anteilswert_ohne_schenkung_cents": {
+       "de": "Wie hoch ist der dem Abkömmling zustehende Gesamtgutsanteil ohne Hinzurechnung der Schenkung?",
+       "en": "How high is the descendant's share of the joint property without adding back the gift?"
+      },
+      "erhaltener_anteil_cents": {
+       "de": "Was bekommt der Abkömmling bei der Teilung des Gesamtguts tatsächlich zugeteilt (Wert)?",
+       "en": "What value is the descendant actually allotted on division of the joint property?"
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "§ 1505 i.V.m. § 2326: Ergänzung höchstens die Hälfte der schenkungsbedingten Anteilserhöhung und nur soweit das tatsächlich Erhaltene hinter der Hälfte des um die Schenkung erhöhten Anteils zurückbleibt: 2*verlangt <= Erhöhung und 2*verlangt + 2*erhalten <= Anteil + Erhöhung."
   },
   {
    "norm_id": "s1512",
@@ -2113,7 +2267,7 @@
      "label_de": "Es geht um Sonderbedarf (§ 1613 Abs. 2)",
      "label_en": "It concerns special needs",
      "xml_anchor": "Wegen eines Sonderbedarfs (§ 1613 Abs. 2)",
-     "epistemic": "tier1_fact"
+     "epistemic": "tier2_penumbra"
     },
     {
      "id": "voraussetzungen_1613_abs1",
@@ -2334,7 +2488,7 @@
           ]
          },
          {
-          "lt": [
+          "le": [
            {
             "var": "tage_geburt_nach_aufloesung"
            },
@@ -2906,12 +3060,36 @@
     {
      "id": "jahre_seit_eintragung",
      "kind": "YEARS",
-     "label_de": "Jahre seit Eintragung in ein deutsches Personenstandsregister bzw. Beurkundung",
-     "label_en": "Years since entry in a German civil register or notarisation",
-     "xml_anchor": "fünf Jahre verstrichen",
+     "label_de": "Jahre seit Eintragung in ein deutsches Personenstandsregister (0, wenn keine Eintragung)",
+     "label_en": "Years since entry in a German civil-status register (0 if not entered)",
+     "xml_anchor": "Sind seit der Eintragung in ein deutsches Personenstandsregister fünf Jahre verstrichen",
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 200
+    },
+    {
+     "id": "ausland_beurkundet_ohne_eintrag",
+     "kind": "BOOL",
+     "label_de": "Die Anerkennung oder Zustimmung der Mutter wurde in einer deutschen Auslandsvertretung beurkundet, als noch kein Eintrag in einem deutschen Personenstandsregister existierte",
+     "label_en": "The acknowledgment or the mother's consent was notarised at a German mission abroad while no German civil-status entry existed",
+     "xml_anchor": "Existiert noch kein Eintrag in einem deutschen Personenstandsregister",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "zustimmung_fehlerhaft_vermerkt",
+     "kind": "BOOL",
+     "label_de": "In der Urkunde ist fehlerhaft vermerkt, dass die Zustimmung der Ausländerbehörde erteilt wurde",
+     "label_en": "The deed wrongly records that the immigration authority's consent was given",
+     "xml_anchor": "in der Urkunde fehlerhaft vermerkt ist, dass die Zustimmung der Ausländerbehörde zur Anerkennung der Vaterschaft erteilt wurde",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "nicht_belehrt_auslaenderbehoerde",
+     "kind": "BOOL",
+     "label_de": "Die Beteiligten wurden von der Ausländerbehörde nicht darüber belehrt, dass deren Zustimmung nötig ist",
+     "label_en": "The parties were not informed by the immigration authority that its consent was required",
+     "xml_anchor": "nicht von der Ausländerbehörde belehrt wurde",
+     "epistemic": "tier1_fact"
     },
     {
      "id": "frist_gehemmt_ruecknahme",
@@ -2920,6 +3098,16 @@
      "label_en": "The period is suspended due to withdrawal under § 85d AufenthG",
      "xml_anchor": "wird die Frist nach Satz 1 gehemmt",
      "epistemic": "tier1_fact"
+    },
+    {
+     "id": "jahre_seit_beurkundung_ausland",
+     "kind": "YEARS",
+     "label_de": "Jahre seit der Beurkundung in der deutschen Auslandsvertretung",
+     "label_en": "Years since notarisation at the German mission abroad",
+     "xml_anchor": "so beginnt die Frist nach Satz 1 mit der Beurkundung",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 200
     }
    ],
    "trigger": {
@@ -2942,19 +3130,50 @@
      {
       "all": [
        {
-        "ge": [
-         {
-          "var": "jahre_seit_eintragung"
-         },
-         {
-          "int": 5
-         }
-        ]
-       },
-       {
         "not": {
          "var": "frist_gehemmt_ruecknahme"
         }
+       },
+       {
+        "any": [
+         {
+          "ge": [
+           {
+            "var": "jahre_seit_eintragung"
+           },
+           {
+            "int": 5
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "var": "ausland_beurkundet_ohne_eintrag"
+           },
+           {
+            "any": [
+             {
+              "var": "zustimmung_fehlerhaft_vermerkt"
+             },
+             {
+              "var": "nicht_belehrt_auslaenderbehoerde"
+             }
+            ]
+           },
+           {
+            "ge": [
+             {
+              "var": "jahre_seit_beurkundung_ausland"
+             },
+             {
+              "int": 5
+             }
+            ]
+           }
+          ]
+         }
+        ]
        }
       ]
      }
@@ -2979,12 +3198,28 @@
        "en": "Was the consent of the immigration authority required under section 85a AufenthG not granted?"
       },
       "jahre_seit_eintragung": {
-       "de": "Wie viele Jahre ist die Eintragung im Register her?",
-       "en": "How many years ago was the register entry?"
+       "de": "Wie viele Jahre ist die Eintragung im deutschen Personenstandsregister her (0, falls keine)?",
+       "en": "How many years ago was the entry in the German civil-status register (0 if none)?"
+      },
+      "ausland_beurkundet_ohne_eintrag": {
+       "de": "Wurde die Anerkennung oder die Zustimmung der Mutter bei einer deutschen Auslandsvertretung beurkundet, bevor es einen deutschen Registereintrag gab?",
+       "en": "Was the acknowledgment or the mother's consent notarised at a German mission abroad before any German register entry existed?"
+      },
+      "zustimmung_fehlerhaft_vermerkt": {
+       "de": "Steht in der Urkunde fälschlich, dass die Ausländerbehörde zugestimmt hat?",
+       "en": "Does the deed incorrectly state that the immigration authority consented?"
+      },
+      "nicht_belehrt_auslaenderbehoerde": {
+       "de": "Wurden Sie von der Ausländerbehörde nicht darüber belehrt, dass deren Zustimmung erforderlich ist?",
+       "en": "Were you not informed by the immigration authority that its consent was required?"
       },
       "frist_gehemmt_ruecknahme": {
        "de": "Ist die Frist wegen Rücknahme der Zustimmung nach § 85d AufenthG gehemmt?",
        "en": "Is the period suspended due to withdrawal of consent under section 85d AufenthG?"
+      },
+      "jahre_seit_beurkundung_ausland": {
+       "de": "Wie viele Jahre liegt die Beurkundung in der Auslandsvertretung zurück?",
+       "en": "How many years ago was the notarisation at the mission abroad?"
       }
      }
     },
@@ -3006,16 +3241,33 @@
        "en": "Is the immigration consent missing?"
       },
       "jahre_seit_eintragung": {
-       "de": "Wie viele Jahre liegt die Eintragung der Anerkennung zurück?",
-       "en": "How many years ago was the acknowledgment registered?"
+       "de": "Wie viele Jahre liegt die Eintragung der Anerkennung in ein deutsches Register zurück (0, falls nicht eingetragen)?",
+       "en": "How many years ago was the acknowledgment entered in a German register (0 if not entered)?"
+      },
+      "ausland_beurkundet_ohne_eintrag": {
+       "de": "Erfolgte die Beurkundung in einer deutschen Auslandsvertretung zu einem Zeitpunkt ohne Eintrag in einem deutschen Personenstandsregister?",
+       "en": "Was the notarisation done at a German mission abroad at a time with no entry in a German civil-status register?"
+      },
+      "zustimmung_fehlerhaft_vermerkt": {
+       "de": "Enthält die Urkunde einen unzutreffenden Vermerk über eine erteilte Zustimmung der Ausländerbehörde?",
+       "en": "Does the deed contain an inaccurate note that the immigration authority's consent was given?"
+      },
+      "nicht_belehrt_auslaenderbehoerde": {
+       "de": "Hat die Ausländerbehörde die Beteiligten nicht über das Zustimmungserfordernis belehrt?",
+       "en": "Did the immigration authority fail to inform the parties of the consent requirement?"
       },
       "frist_gehemmt_ruecknahme": {
        "de": "Wurde die Zustimmung nach § 85d AufenthG zurückgenommen?",
        "en": "Was consent withdrawn under § 85d AufenthG?"
+      },
+      "jahre_seit_beurkundung_ausland": {
+       "de": "Vor wie vielen Jahren wurde bei der deutschen Auslandsvertretung beurkundet?",
+       "en": "How many years ago was the deed executed at the German mission?"
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "Abs. 2 Satz 4: Fristbeginn mit Beurkundung in der Auslandsvertretung nur, wenn noch kein Registereintrag bestand und die Urkunde die Zustimmung fehlerhaft vermerkt oder keine Belehrung erfolgte."
   },
   {
    "norm_id": "s1600",
@@ -3100,6 +3352,14 @@
      "max": 1200
     },
     {
+     "id": "regelvermutung_widerlegt",
+     "kind": "BOOL",
+     "label_de": "Die Regelvermutung des Abs. 5 Satz 3 ist widerlegt: trotz Vaterschaft unter einem Jahr trägt der rechtliche Vater bereits tatsächliche Verantwortung",
+     "label_en": "The rebuttable presumption of para. 5 sentence 3 is rebutted: despite paternity of under one year the legal father already bears actual responsibility",
+     "xml_anchor": "In der Regel liegt noch keine sozial-familiäre Beziehung nach Absatz 3 Satz 1 vor",
+     "epistemic": "tier2_penumbra"
+    },
+    {
      "id": "rueckausnahme_satz2",
      "kind": "BOOL",
      "label_de": "Eine Rückausnahme nach Abs. 3 Satz 2 Nr. 1–4 greift (eigene, frühere oder vereitelte sozial-familiäre Beziehung oder grobe Unbilligkeit)",
@@ -3154,12 +3414,19 @@
                "var": "sfb_rechtlicher_vater"
               },
               {
-               "ge": [
+               "any": [
                 {
-                 "var": "monate_seit_vaterschaftsbegruendung"
+                 "ge": [
+                  {
+                   "var": "monate_seit_vaterschaftsbegruendung"
+                  },
+                  {
+                   "int": 12
+                  }
+                 ]
                 },
                 {
-                 "int": 12
+                 "var": "regelvermutung_widerlegt"
                 }
                ]
               }
@@ -3223,6 +3490,10 @@
       "fortbestand_kindeswohl_erforderlich": {
        "de": "Ist es für das Kindeswohl erforderlich, dass die bisherige rechtliche Vaterschaft bestehen bleibt?",
        "en": "Is it necessary for the child's welfare that the existing legal paternity continues?"
+      },
+      "regelvermutung_widerlegt": {
+       "de": "Trägt der rechtliche Vater trotz Vaterschaft von weniger als einem Jahr ausnahmsweise schon tatsächliche Verantwortung für das Kind?",
+       "en": "Does the legal father, despite paternity of under one year, exceptionally already bear actual responsibility for the child?"
       }
      }
     },
@@ -3262,11 +3533,15 @@
       "fortbestand_kindeswohl_erforderlich": {
        "de": "Braucht das Kind für sein Wohl den Fortbestand der rechtlichen Vaterschaft?",
        "en": "Does the child need the legal paternity to continue for its welfare?"
+      },
+      "regelvermutung_widerlegt": {
+       "de": "Haben Sie schon vor Ablauf eines Jahres seit Begründung Ihrer Vaterschaft tatsächlich Verantwortung für das Kind übernommen?",
+       "en": "Did you already take on actual responsibility for the child before a year had passed since your paternity was established?"
       }
      }
     }
    ],
-   "defeater_note": "Abs. 5 Satz 3 Regelvermutung (keine sozial-familiäre Beziehung bei Vaterschaft unter einem Jahr) als ge(monate_seit_vaterschaftsbegruendung, 12) innerhalb der sfb-Prüfung."
+   "defeater_note": "Abs. 5 Satz 3 ist nur Regelvermutung: unter einem Jahr Vaterschaft gilt keine sozial-familiäre Beziehung, es sei denn die Vermutung ist im Einzelfall widerlegt (regelvermutung_widerlegt)."
   },
   {
    "norm_id": "s1600",
@@ -3586,6 +3861,14 @@
      "epistemic": "tier1_fact"
     },
     {
+     "id": "vertreterin_nach_1600_abs6_ausgeschlossene_mutter",
+     "kind": "BOOL",
+     "label_de": "Vertreterin ist die Mutter, die nach § 1600 Abs. 6 Satz 2 selbst nicht anfechten kann (Kenntnis der Nichtabstammung bei Zustimmung oder Samenspende mit Einwilligung) und das Kind daher nach § 1600 Abs. 6 Satz 3 nicht vertreten kann",
+     "label_en": "The representative is the mother who cannot challenge herself under § 1600(6) sentence 2 and therefore cannot represent the child under § 1600(6) sentence 3",
+     "xml_anchor": "Die Anfechtung durch den gesetzlichen Vertreter",
+     "epistemic": "tier1_fact"
+    },
+    {
      "id": "dient_wohl_des_vertretenen",
      "kind": "BOOL",
      "label_de": "Die Anfechtung durch den Vertreter dient dem Wohl des Vertretenen",
@@ -3627,6 +3910,11 @@
          },
          {
           "var": "gesetzlicher_vertreter_erklaert"
+         },
+         {
+          "not": {
+           "var": "vertreterin_nach_1600_abs6_ausgeschlossene_mutter"
+          }
          },
          {
           "var": "dient_wohl_des_vertretenen"
@@ -3692,6 +3980,10 @@
       "dient_wohl_des_vertretenen": {
        "de": "Liegt die Anfechtung im Interesse des Vertretenen?",
        "en": "Is the challenge in the represented person's interest?"
+      },
+      "vertreterin_nach_1600_abs6_ausgeschlossene_mutter": {
+       "de": "Wird das Kind von der Mutter vertreten, obwohl sie bei ihrer Zustimmung zur Anerkennung wusste, dass das Kind nicht vom Anerkennenden abstammt, oder der Samenspende zugestimmt hat?",
+       "en": "Is the child represented by the mother although she knew at her consent to the acknowledgment that the child was not the acknowledger's, or consented to donor insemination?"
       }
      }
     },
@@ -3727,10 +4019,15 @@
       "dient_wohl_des_vertretenen": {
        "de": "Dient die Anfechtung durch den Vertreter dem Wohl des Vertretenen?",
        "en": "Does the contestation by the representative serve the represented person's welfare?"
+      },
+      "vertreterin_nach_1600_abs6_ausgeschlossene_mutter": {
+       "de": "Ist die vertretende Person die Mutter, der selbst die Anfechtung nach § 1600 Abs. 6 Satz 2 verwehrt ist?",
+       "en": "Is the representative the mother who is herself barred from challenging under § 1600(6) sentence 2?"
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "§ 1600 Abs. 6 Satz 3: Die nach Satz 2 von der Anfechtung ausgeschlossene Mutter kann das Kind bei der Anfechtung nicht vertreten."
   },
   {
    "norm_id": "s1600b",
@@ -3804,6 +4101,16 @@
      "label_en": "The child learned of circumstances making paternity unreasonable (restart)",
      "xml_anchor": "auf Grund derer die Folgen der Vaterschaft für es unzumutbar werden",
      "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "monate_seit_neubeginn",
+     "kind": "MONTHS",
+     "label_de": "Monate seit Kenntnis des Kindes von den Unzumutbarkeitsumständen (Neubeginn der Frist nach Abs. 5)",
+     "label_en": "Months since the child learned of the circumstances making paternity unreasonable (restart under para. 5)",
+     "xml_anchor": "so beginnt für das Kind mit diesem Zeitpunkt die Frist des Absatzes 1 Satz 1 erneut",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1200
     }
    ],
    "trigger": {
@@ -3827,9 +4134,23 @@
       }
      },
      {
-      "not": {
-       "var": "kind_unzumutbarkeit_neubeginn"
-      }
+      "any": [
+       {
+        "not": {
+         "var": "kind_unzumutbarkeit_neubeginn"
+        }
+       },
+       {
+        "gt": [
+         {
+          "var": "monate_seit_neubeginn"
+         },
+         {
+          "int": 24
+         }
+        ]
+       }
+      ]
      },
      {
       "any": [
@@ -3879,6 +4200,10 @@
       "kind_unzumutbarkeit_neubeginn": {
        "de": "Hat das Kind von Umständen erfahren, die die Folgen der Vaterschaft für es unzumutbar machen?",
        "en": "Has the child learned of circumstances that make the consequences of paternity unreasonable for it?"
+      },
+      "monate_seit_neubeginn": {
+       "de": "Wie viele Monate ist es her, dass das Kind von den Umständen erfuhr, die die Vaterschaftsfolgen für es unzumutbar machen?",
+       "en": "How many months ago did the child learn of the circumstances making the consequences of paternity unreasonable for it?"
       }
      }
     },
@@ -3910,11 +4235,16 @@
       "kind_unzumutbarkeit_neubeginn": {
        "de": "Haben Sie von Umständen erfahren, die die Folgen der Vaterschaft für Sie unzumutbar machen?",
        "en": "Have you learned of circumstances that make the consequences of paternity unreasonable for you?"
+      },
+      "monate_seit_neubeginn": {
+       "de": "Vor wie vielen Monaten haben Sie von den Umständen erfahren, die die Folgen der Vaterschaft für Sie unzumutbar machen?",
+       "en": "How many months ago did you learn of the circumstances making the consequences of paternity unreasonable for you?"
       }
      }
     }
    ],
-   "non_numeric_reason": "Fristbeginnregeln (Abs. 2, 3) sind in monate_seit_fristbeginn eingerechnet; Abs. 1a ist weggefallen."
+   "non_numeric_reason": "Fristbeginnregeln (Abs. 2, 3) sind in monate_seit_fristbeginn eingerechnet; Abs. 1a ist weggefallen.",
+   "defeater_note": "Abs. 5: Neubeginn der Zweijahresfrist für das Kind ab Kenntnis der Unzumutbarkeitsumstände; nach Neubeginn ist auch die neu laufende Frist (monate_seit_neubeginn > 24) abzulaufen."
   },
   {
    "norm_id": "s1605",
@@ -4087,12 +4417,12 @@
     {
      "id": "alter_kind_jahre",
      "kind": "YEARS",
-     "label_de": "Vollendete Lebensjahre des Kindes zu Beginn des Monats",
-     "label_en": "Completed years of the child at the start of the month",
-     "xml_anchor": "bis zur Vollendung des sechsten Lebensjahrs",
+     "label_de": "Lebensjahre, die das Kind bis zum Ende des betreffenden Monats vollendet hat (Abs. 3: höhere Altersstufe ab Beginn des Geburtstagsmonats)",
+     "label_en": "Years of age the child has completed by the end of the relevant month (para. 3: higher bracket from the start of the birthday month)",
+     "xml_anchor": "ab dem Beginn des Monats maßgebend, in dem das Kind das betreffende Lebensjahr vollendet",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 17
+     "max": 18
     },
     {
      "id": "existenzminimum_cents",
@@ -4278,8 +4608,8 @@
        "en": "Does the minor live with the other parent?"
       },
       "alter_kind_jahre": {
-       "de": "Wie viele Lebensjahre hat das Kind vollendet?",
-       "en": "How many years has the child completed?"
+       "de": "Welches Lebensjahr vollendet das Kind spätestens im betreffenden Monat (Alter am Monatsende)?",
+       "en": "Which year of age does the child complete by the end of the relevant month (age at month end)?"
       },
       "existenzminimum_cents": {
        "de": "Welches sächliche Existenzminimum gilt monatlich?",
@@ -4301,8 +4631,8 @@
        "en": "Does the child not live in your household?"
       },
       "alter_kind_jahre": {
-       "de": "Wie viele Lebensjahre hat das Kind zu Monatsbeginn vollendet?",
-       "en": "How many years of age has the child completed at the start of the month?"
+       "de": "Wie alt ist das Kind am letzten Tag des Unterhaltsmonats in vollendeten Jahren?",
+       "en": "How old is the child, in completed years, on the last day of the maintenance month?"
       },
       "existenzminimum_cents": {
        "de": "Welchen Wert des Existenzminimums legen Sie zugrunde?",
@@ -4315,7 +4645,7 @@
      }
     }
    ],
-   "defeater_note": "Aufrundung auf volle Euro (Abs. 2 S. 2) exakt: (verlangt - 100) * 100 < Existenzminimum * Prozentsatz bei Beträgen in vollen Euro."
+   "defeater_note": "Aufrundung auf volle Euro (Abs. 2 S. 2) exakt: (verlangt - 100) * 100 < Existenzminimum * Prozentsatz bei Beträgen in vollen Euro. Abs. 3: Alter wird zum Monatsende gemessen, sodass die höhere Altersstufe ab Beginn des Geburtstagsmonats greift."
   },
   {
    "norm_id": "s1612b",
@@ -4695,8 +5025,8 @@
      2
     ],
     "verdict_polarity": "positive_consequence",
-    "consequence_de": "Der Vater schuldet der Mutter Unterhalt für den betreffenden Zeitpunkt.",
-    "consequence_en": "The father owes the mother maintenance for the relevant time.",
+    "consequence_de": "Der Vater schuldet der Mutter Unterhalt bzw. die schwangerschafts- oder entbindungsbedingten Kosten für den betreffenden Zeitpunkt.",
+    "consequence_en": "The father owes the mother maintenance or the pregnancy- or delivery-related costs for the relevant time.",
     "omitted_absaetze": [
      {
       "abs": 3,
@@ -4728,6 +5058,14 @@
      "epistemic": "tier1_fact",
      "min": -200,
      "max": 2000
+    },
+    {
+     "id": "kosten_schwangerschaft_entbindung",
+     "kind": "BOOL",
+     "label_de": "Verlangt werden Kosten, die infolge der Schwangerschaft oder der Entbindung entstehen (auch außerhalb des Zeitraums nach Abs. 1 Satz 1)",
+     "label_en": "The claim concerns costs arising from the pregnancy or delivery (also outside the period of para. 1 sentence 1)",
+     "xml_anchor": "Dies gilt auch hinsichtlich der Kosten, die infolge der Schwangerschaft oder der Entbindung außerhalb dieses Zeitraums entstehen",
+     "epistemic": "tier1_fact"
     },
     {
      "id": "monate_relativ_zur_geburt",
@@ -4792,6 +5130,9 @@
         ]
        }
       ]
+     },
+     {
+      "var": "kosten_schwangerschaft_entbindung"
      },
      {
       "all": [
@@ -4865,6 +5206,10 @@
       "verlaengerung_billigkeit": {
        "de": "Gibt es kindbezogene Gründe für Unterhalt über drei Jahre hinaus?",
        "en": "Are there child-related reasons for maintenance beyond three years?"
+      },
+      "kosten_schwangerschaft_entbindung": {
+       "de": "Verlangen Sie Ersatz von Kosten, die Ihnen durch die Schwangerschaft oder die Entbindung entstanden sind?",
+       "en": "Are you claiming costs you incurred because of the pregnancy or the delivery?"
       }
      }
     },
@@ -4896,6 +5241,10 @@
       "verlaengerung_billigkeit": {
        "de": "Entspricht eine Verlängerung des Unterhalts über drei Jahre hinaus der Billigkeit?",
        "en": "Is extending maintenance beyond three years equitable?"
+      },
+      "kosten_schwangerschaft_entbindung": {
+       "de": "Betrifft die Forderung Kosten, die der Mutter infolge Schwangerschaft oder Entbindung entstanden sind?",
+       "en": "Does the claim concern costs the mother incurred as a result of pregnancy or delivery?"
       }
      }
     }
