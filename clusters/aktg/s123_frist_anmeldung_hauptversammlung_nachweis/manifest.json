@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s123_frist_anmeldung_hauptversammlung_nachweis",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s123_frist_anmeldung_hauptversammlung_nachweis",
+  "statutory_citation": "AktG § 123 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 123 Abs. 2 Registration before the meeting",
+    "title_de": "AktG § 123 Abs. 2 Anmeldung zur Hauptversammlung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s123-frist-anmeldung-hauptversammlung-na",
+    "inputs": [
+      {
+        "name": "satzung_registration_required",
+        "unit_kind": "BOOL",
+        "label_en": "The articles of association make participation or voting conditional on prior registration (trigger)",
+        "label_de": "Die Satzung macht Teilnahme oder Stimmrechtsausübung von vorheriger Anmeldung abhängig (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "registration_at_notified_address",
+        "unit_kind": "BOOL",
+        "label_en": "The registration reaches the company at the address notified in the convocation",
+        "label_de": "Die Anmeldung geht der Gesellschaft unter der in der Einberufung mitgeteilten Adresse zu",
+        "default": true
+      },
+      {
+        "name": "registration_days_before_meeting",
+        "unit_kind": "DAYS",
+        "label_en": "Days between receipt of the registration and the meeting (day of receipt not counted)",
+        "label_de": "Tage zwischen Zugang der Anmeldung und Versammlung (Tag des Zugangs nicht mitgerechnet)",
+        "min": 0,
+        "max": 365,
+        "default": 6
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS123.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "satzung_registration_required",
+        "kind": "BOOL",
+        "label_de": "Die Satzung macht Teilnahme oder Stimmrechtsausübung von vorheriger Anmeldung abhängig (Auslöser)",
+        "label_en": "The articles of association make participation or voting conditional on prior registration (trigger)"
+      },
+      {
+        "id": "registration_at_notified_address",
+        "kind": "BOOL",
+        "label_de": "Die Anmeldung geht der Gesellschaft unter der in der Einberufung mitgeteilten Adresse zu",
+        "label_en": "The registration reaches the company at the address notified in the convocation"
+      },
+      {
+        "id": "registration_days_before_meeting",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 365,
+        "label_de": "Tage zwischen Zugang der Anmeldung und Versammlung (Tag des Zugangs nicht mitgerechnet)",
+        "label_en": "Days between receipt of the registration and the meeting (day of receipt not counted)"
+      }
+    ],
+    "trigger": {
+      "var": "satzung_registration_required"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "satzung_registration_required"
+        },
+        {
+          "var": "registration_at_notified_address"
+        },
+        {
+          "ge": [
+            {
+              "var": "registration_days_before_meeting"
+            },
+            {
+              "int": 6
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
