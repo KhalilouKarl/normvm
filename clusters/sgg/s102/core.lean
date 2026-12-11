@@ -13,7 +13,7 @@ structure Sgg102Facts where
   verfahrenNichtBetrieben : Bool
   /-- Trotz Aufforderung des Gerichts. -/
   trotzAufforderung : Bool
-  /-- Länger als drei Monate. -/
+  /-- Länger als drei Monate seit der Aufforderung des Gerichts nicht betrieben. -/
   laengerAlsDreiMonate : Bool
   deriving DecidableEq, Repr
 

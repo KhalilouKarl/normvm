@@ -17,7 +17,7 @@ Modelled subsection: **§ 102 Abs. 2 Satz 1** (fiktive Klagerücknahme: „Die K
 |---|---|---|---|
 | `verfahren_nicht_betrieben` | „der Kläger das Verfahren … nicht betreibt“ | BOOL | `trigger` |
 | `trotz_aufforderung_des_gerichts` | „trotz Aufforderung des Gerichts“ | BOOL | condition in `holds` |
-| `laenger_als_drei_monate` | „länger als drei Monate“ | BOOL | condition in `holds` |
+| `laenger_als_drei_monate` | „länger als drei Monate“ (period runs from the court's „Aufforderung“; total inactivity before the request does not count) | BOOL | condition in `holds` |
 
 The period is stated in months, so per the protocol it is modelled as one Boolean element (`laenger_als_drei_monate`), not as an integer. No integer element is used.
 
