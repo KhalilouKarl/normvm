@@ -17,11 +17,14 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
+import os
 import pathlib
 import random
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +44,132 @@ LEAN_KEYWORDS = frozenset({
     "structure", "inductive", "namespace", "open", "import", "fun", "return", "have",
     "show", "from", "rec", "mut", "partial", "unsafe", "noncomputable", "private", "protected",
 })
+
+PACK_LEAN_HELPERS = """import NormVM.DeonticCore
+set_option linter.unusedVariables false
+open NormVM.DeonticCore
+
+private def iEq (x y : Int) : Bool := match x, y with
+  | .ofNat a, .ofNat b => Nat.beq a b
+  | .negSucc a, .negSucc b => Nat.beq a b
+  | _, _ => false
+
+private def iNe (x y : Int) : Bool := !(iEq x y)
+
+private def iLe (x y : Int) : Bool := match x, y with
+  | .ofNat a, .ofNat b => Nat.ble a b
+  | .negSucc _, .ofNat _ => true
+  | .ofNat _, .negSucc _ => false
+  | .negSucc a, .negSucc b => Nat.ble b a
+
+private def iLt (x y : Int) : Bool := match x, y with
+  | .ofNat a, .ofNat b => Nat.ble (Nat.succ a) b
+  | .negSucc _, .ofNat _ => true
+  | .ofNat _, .negSucc _ => false
+  | .negSucc a, .negSucc b => Nat.ble (Nat.succ b) a
+
+private def iGe (x y : Int) : Bool := iLe y x
+private def iGt (x y : Int) : Bool := iLt y x
+
+private def svEq : StatutoryVerdict → StatutoryVerdict → Bool
+  | .holds, .holds => true
+  | .negated, .negated => true
+  | .silent, .silent => true
+  | _, _ => false
+
+private def c16 (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : Bool) : Bool :=
+  a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8 && a9 && a10 && a11 && a12 && a13 && a14 && a15 && a16
+
+private theorem gen_holds_iff (t c : Bool) :
+    (if t then (if c then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent) = StatutoryVerdict.holds ↔
+    t = true ∧ c = true := by
+  cases t <;> cases c <;> simp
+
+private theorem gen_negated_iff (t c : Bool) :
+    (if t then (if c then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent) = StatutoryVerdict.negated ↔
+    t = true ∧ c = false := by
+  cases t <;> cases c <;> simp
+
+private theorem gen_silent_iff (t c : Bool) :
+    (if t then (if c then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent) = StatutoryVerdict.silent ↔
+    t = false := by
+  cases t <;> cases c <;> simp
+
+private def H := StatutoryVerdict.holds
+private def N := StatutoryVerdict.negated
+private def S := StatutoryVerdict.silent
+"""
+
+_LEAN_ENV_CACHE: dict[str, tuple[str, str]] = {}
+
+
+def resolve_lean_env(lean_dir: pathlib.Path) -> tuple[str, str]:
+    key = str(lean_dir.resolve())
+    cached = _LEAN_ENV_CACHE.get(key)
+    if cached is not None:
+        return cached
+    proc = subprocess.run(
+        ["lake", "env", "sh", "-c", 'which lean; printf "%s" "$LEAN_PATH"'],
+        cwd=lean_dir,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    lines = proc.stdout.splitlines()
+    if len(lines) < 2:
+        raise RuntimeError(f"unexpected lake env output: {proc.stdout!r}")
+    res = (lines[0].strip(), lines[1].strip())
+    _LEAN_ENV_CACHE[key] = res
+    return res
+
+
+def run_lean_sources(sources: list[str], lean_dir: pathlib.Path, label: str = "pack", timeout: int = 120) -> None:
+    if not sources:
+        return
+    lean_bin, lean_path = resolve_lean_env(lean_dir)
+    lean_env = dict(os.environ)
+    lean_env["LEAN_PATH"] = lean_path
+
+    def _run_one(code: str) -> tuple[int, str]:
+        with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=lean_dir, delete=False, encoding="utf-8") as fh:
+            fh.write(code)
+            tmp = pathlib.Path(fh.name)
+        try:
+            proc = subprocess.Popen(
+                [lean_bin, tmp.name],
+                cwd=lean_dir,
+                env=lean_env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
+            try:
+                out, err = proc.communicate(timeout=timeout)
+            except BaseException:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                proc.wait()
+                raise
+            return proc.returncode, (out + err).strip()
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    workers = min(len(sources), max(1, os.cpu_count() or 2))
+    if workers == 1:
+        rc, msg = _run_one(sources[0])
+        if rc != 0:
+            raise AssertionError(f"{label}: batched Lean check failed:\n  " + "\n  ".join(msg.splitlines()[:30]))
+        return
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(_run_one, sources))
+    for rc, msg in results:
+        if rc != 0:
+            raise AssertionError(f"{label}: batched Lean check failed:\n  " + "\n  ".join(msg.splitlines()[:30]))
+
 
 DOMAIN_DEFAULT_BY_LAW = {
     "bgb": "civil_commercial", "hgb": "civil_commercial", "gmbhg": "civil_commercial",
@@ -80,46 +209,63 @@ def lean_int_lit(v: int) -> str:
     return f"({v} : Int)" if v >= 0 else f"(({v}) : Int)"
 
 
-def lean_val(el: dict[str, Any], v: Any) -> str:
+def lean_int_lit_fast(v: int) -> str:
+    return f"(Int.ofNat (nat_lit {v}))" if v >= 0 else f"(Int.negSucc (nat_lit {-v - 1}))"
+
+
+def lean_val(el: dict[str, Any], v: Any, *, fast: bool = False) -> str:
     if el["kind"] == "BOOL":
         return "true" if v else "false"
-    return lean_int_lit(int(v))
+    iv = int(v)
+    return lean_int_lit_fast(iv) if fast else lean_int_lit(iv)
 
 
-def int_expr_to_lean(expr: Any, field_ref: dict[str, str]) -> str:
+def int_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast: bool = False) -> str:
     k, a = next(iter(expr.items()))
     if k == "var":
         return field_ref[a]
     if k == "int":
-        return lean_int_lit(int(a))
+        iv = int(a)
+        return lean_int_lit_fast(iv) if fast else lean_int_lit(iv)
     if k in ("add", "sub", "mul"):
         op = {"add": "+", "sub": "-", "mul": "*"}[k]
-        return f"({int_expr_to_lean(a[0], field_ref)} {op} {int_expr_to_lean(a[1], field_ref)})"
+        return f"({int_expr_to_lean(a[0], field_ref, fast=fast)} {op} {int_expr_to_lean(a[1], field_ref, fast=fast)})"
     raise ValueError(f"unknown int operator '{k}'")
 
 
-def bool_expr_to_lean(expr: Any, field_ref: dict[str, str]) -> str:
+def bool_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast_cmp: bool = False) -> str:
     if isinstance(expr, bool):
         return "true" if expr else "false"
     k, a = next(iter(expr.items()))
     if k == "var":
         return field_ref[a]
     if k == "not":
-        return f"(!({bool_expr_to_lean(a, field_ref)}))"
+        return f"(!({bool_expr_to_lean(a, field_ref, fast_cmp=fast_cmp)}))"
     if k in ("all", "any"):
         op = " && " if k == "all" else " || "
-        return "(" + op.join(f"({bool_expr_to_lean(x, field_ref)})" for x in a) + ")"
+        return "(" + op.join(f"({bool_expr_to_lean(x, field_ref, fast_cmp=fast_cmp)})" for x in a) + ")"
     if k in ("lt", "le", "eq", "ne", "ge", "gt"):
+        lhs = int_expr_to_lean(a[0], field_ref, fast=fast_cmp)
+        rhs = int_expr_to_lean(a[1], field_ref, fast=fast_cmp)
+        if fast_cmp:
+            fn = {"lt": "iLt", "le": "iLe", "eq": "iEq", "ne": "iNe", "ge": "iGe", "gt": "iGt"}[k]
+            return f"({fn} {lhs} {rhs})"
         sym = {"lt": "<", "le": "≤", "eq": "=", "ne": "≠", "ge": "≥", "gt": ">"}[k]
-        lhs = int_expr_to_lean(a[0], field_ref)
-        rhs = int_expr_to_lean(a[1], field_ref)
         return f"(decide ({lhs} {sym} {rhs}))"
     raise ValueError(f"unknown bool operator '{k}'")
 
 
-def find_witnesses(spec: dict[str, Any], vectors: list[dict[str, Any]]) -> dict[str, Any]:
+def find_witnesses(
+    spec: dict[str, Any],
+    vectors: list[dict[str, Any]],
+    *,
+    verdicts: list[str] | None = None,
+) -> dict[str, Any]:
     elems = spec["elements"]
-    evaluated = [(v, eval_spec_python(spec, v)) for v in vectors]
+    if verdicts is not None and len(verdicts) == len(vectors):
+        evaluated = list(zip(vectors, verdicts))
+    else:
+        evaluated = [(v, eval_spec_python(spec, v)) for v in vectors]
     holds_vec = next((v for v, out in evaluated if out == "Holds"), None)
     neg_vec = next((v for v, out in evaluated if out == "Negated"), None)
     silent_vec = next((v for v, out in evaluated if out == "Silent"), None)
@@ -130,7 +276,7 @@ def find_witnesses(spec: dict[str, Any], vectors: list[dict[str, Any]]) -> dict[
     b_holds, b_neg = None, None
     best_dist = None
     vec_lookup = {tuple(v[el["id"]] for el in elems): out for v, out in evaluated}
-    for i, el in enumerate(elems):
+    for el in elems:
         eid = el["id"]
         dom = sorted({v[eid] for v in vectors})
         for v, out in evaluated:
@@ -141,7 +287,9 @@ def find_witnesses(spec: dict[str, Any], vectors: list[dict[str, Any]]) -> dict[
                     continue
                 v2 = dict(v)
                 v2[eid] = alt
-                out2 = vec_lookup.get(tuple(v2[x["id"]] for x in elems)) or eval_spec_python(spec, v2)
+                out2 = vec_lookup.get(tuple(v2[x["id"]] for x in elems))
+                if out2 is None:
+                    out2 = eval_spec_python(spec, v2)
                 if out2 == "Negated":
                     dist = 0 if el["kind"] == "BOOL" else abs(int(v[eid]) - int(alt))
                     if best_dist is None or dist < best_dist:
@@ -172,7 +320,8 @@ def find_witnesses(spec: dict[str, Any], vectors: list[dict[str, Any]]) -> dict[
             if key in seen_inputs:
                 continue
             seen_inputs.add(key)
-            cases.append((f"C{idx}-FLIP-{eid.upper()}", eval_spec_python(spec, cand), cand))
+            out_c = vec_lookup.get(key) or eval_spec_python(spec, cand)
+            cases.append((f"C{idx}-FLIP-{eid.upper()}", out_c, cand))
             idx += 1
             if len(cases) >= 8:
                 break
@@ -204,11 +353,17 @@ def render_norm_lean_block(
     header_comment: str,
     vectors_and_verdicts: list[tuple[dict[str, Any], str]] | None = None,
     export_only: bool = False,
+    fast_pack: bool = False,
 ) -> str:
     validate_ast_structure(spec)
     elems = spec["elements"]
-    vectors = [v for v, _ in vectors_and_verdicts] if vectors_and_verdicts else generate_vectors(spec)
-    w = find_witnesses(spec, vectors)
+    if vectors_and_verdicts:
+        vectors = [v for v, _ in vectors_and_verdicts]
+        verdicts = [vd for _, vd in vectors_and_verdicts]
+    else:
+        vectors = generate_vectors(spec)
+        verdicts = None
+    w = find_witnesses(spec, vectors, verdicts=verdicts)
 
     field_names = {el["id"]: to_lean_ident(el["id"]) for el in elems}
     field_ref = {el["id"]: f"f.{field_names[el['id']]}" for el in elems}
@@ -216,10 +371,10 @@ def render_norm_lean_block(
     param_ref = {el["id"]: param_names[el["id"]] for el in elems}
 
     trig_expr = spec.get("trigger")
-    trig_f_lean = bool_expr_to_lean(trig_expr, field_ref) if trig_expr is not None else "true"
-    cond_f_lean = bool_expr_to_lean(spec["holds"], field_ref)
-    trig_p_lean = bool_expr_to_lean(trig_expr, param_ref) if trig_expr is not None else "true"
-    cond_p_lean = bool_expr_to_lean(spec["holds"], param_ref)
+    trig_f_lean = bool_expr_to_lean(trig_expr, field_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
+    cond_f_lean = bool_expr_to_lean(spec["holds"], field_ref, fast_cmp=fast_pack)
+    trig_p_lean = bool_expr_to_lean(trig_expr, param_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
+    cond_p_lean = bool_expr_to_lean(spec["holds"], param_ref, fast_cmp=fast_pack)
 
     params_sig = " ".join(
         f"({param_names[el['id']]} : {'Bool' if el['kind'] == 'BOOL' else 'Int'})" for el in elems
@@ -257,6 +412,98 @@ def render_norm_lean_block(
                 "  decide",
                 "",
             ]
+        lines.append(f"end {namespace}")
+        out = "\n".join(lines) + "\n"
+        assert not FORBIDDEN_LEAN_RX.search(out), f"forbidden token in generated Lean {namespace}"
+        return out
+
+    if fast_pack:
+        def mk_lit(vec: dict[str, Any]) -> str:
+            return "(Facts.mk " + " ".join(lean_val(el, vec[el["id"]], fast=True) for el in elems) + ")"
+
+        lines = [
+            f"-- {header_comment}",
+            f"namespace {namespace}",
+            "structure Facts where",
+        ]
+        for el in elems:
+            lines.append(f"  {field_names[el['id']]} : {'Bool' if el['kind'] == 'BOOL' else 'Int'}")
+        lines += [
+            f"def trig (f : Facts) : Bool := {trig_f_lean}",
+            f"def cond (f : Facts) : Bool := {cond_f_lean}",
+            "def verdict (f : Facts) : StatutoryVerdict :=",
+            "  if trig f then (if cond f then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent",
+            f"def evalVerdict {params_sig} : StatutoryVerdict :=",
+            f"  if {trig_p_lean} then (if {cond_p_lean} then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent",
+            f"def factsHolds : Facts := {mk_lit(w['holds'])}",
+            f"def factsNegated : Facts := {mk_lit(w['negated'])}",
+            f"def factsBoundaryHolds : Facts := {mk_lit(w['boundary_holds'])}",
+            f"def factsBoundaryNegated : Facts := {mk_lit(w['boundary_negated'])}",
+            "theorem holds_witness : verdict factsHolds = StatutoryVerdict.holds := rfl",
+            "theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := rfl",
+        ]
+        if w["silent"] is not None:
+            lines += [
+                f"def factsSilent : Facts := {mk_lit(w['silent'])}",
+                "theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := rfl",
+            ]
+        lines += [
+            "theorem boundary_witness : verdict factsBoundaryHolds = StatutoryVerdict.holds ∧ verdict factsBoundaryNegated = StatutoryVerdict.negated := ⟨rfl, rfl⟩",
+            "theorem holds_iff (f : Facts) : verdict f = StatutoryVerdict.holds ↔ trig f = true ∧ cond f = true := gen_holds_iff (trig f) (cond f)",
+            "theorem negated_iff (f : Facts) : verdict f = StatutoryVerdict.negated ↔ trig f = true ∧ cond f = false := gen_negated_iff (trig f) (cond f)",
+            "theorem silent_iff (f : Facts) : verdict f = StatutoryVerdict.silent ↔ trig f = false := gen_silent_iff (trig f) (cond f)",
+        ]
+        if vectors_and_verdicts:
+            bool_els = [el for el in elems if el["kind"] == "BOOL"]
+            int_els = [el for el in elems if el["kind"] != "BOOL"]
+            nonneg_ids = {
+                el["id"] for el in int_els
+                if el.get("min") is not None and int(el["min"]) >= 0
+                and all(int(vec[el["id"]]) >= 0 for vec, _ in vectors_and_verdicts)
+            }
+            ck_sig_parts = (["(bm : Nat)"] if bool_els else []) + [
+                f"({param_names[el['id']]} : {'Nat' if el['id'] in nonneg_ids else 'Int'})" for el in int_els
+            ] + ["(e : StatutoryVerdict)"]
+            b_map = {
+                el["id"]: f"(Nat.beq (Nat.land bm (nat_lit {1 << bi})) (nat_lit {1 << bi}))"
+                for bi, el in enumerate(bool_els)
+            }
+            fwd_args = []
+            for el in elems:
+                if el["kind"] == "BOOL":
+                    fwd_args.append(b_map[el["id"]])
+                elif el["id"] in nonneg_ids:
+                    fwd_args.append(f"(Int.ofNat {param_names[el['id']]})")
+                else:
+                    fwd_args.append(param_names[el["id"]])
+            lines.append(
+                f"private def ck {' '.join(ck_sig_parts)} : Bool := svEq (evalVerdict {' '.join(fwd_args)}) e"
+            )
+            vtag = {"Holds": "H", "Negated": "N", "Silent": "S"}
+            bool_idx = [(1 << bi, el["id"]) for bi, el in enumerate(bool_els)]
+            for ci in range(0, len(vectors_and_verdicts), 16):
+                sub = vectors_and_verdicts[ci : ci + 16]
+                cks: list[str] = []
+                for vec, verd in sub:
+                    parts: list[str] = []
+                    if bool_idx:
+                        bm = 0
+                        for bit, bid in bool_idx:
+                            if vec[bid]:
+                                bm |= bit
+                        parts.append(f"(nat_lit {bm})")
+                    for el in int_els:
+                        iv = int(vec[el["id"]])
+                        if el["id"] in nonneg_ids:
+                            parts.append(f"(nat_lit {iv})")
+                        else:
+                            parts.append(lean_int_lit_fast(iv))
+                    parts.append(vtag[verd])
+                    cks.append(f"(ck {' '.join(parts)})")
+                if len(sub) == 16:
+                    lines.append(f"theorem vectors_equiv_{ci // 16} : c16 {' '.join(cks)} = true := rfl")
+                else:
+                    lines.append(f"theorem vectors_equiv_{ci // 16} : ({' && '.join(cks)}) = true := rfl")
         lines.append(f"end {namespace}")
         out = "\n".join(lines) + "\n"
         assert not FORBIDDEN_LEAN_RX.search(out), f"forbidden token in generated Lean {namespace}"
@@ -350,31 +597,65 @@ def render_norm_lean_block(
     return out
 
 
+def render_pack_lean_shards(
+    pack_items: list[tuple[str, dict[str, Any], list[tuple[dict[str, Any], str]] | None]],
+    *,
+    num_shards: int = 1,
+) -> list[str]:
+    """Render `(law_slug, item, vlist)` norms across `num_shards` load-balanced Lean sources."""
+    if not pack_items:
+        return []
+    n_shards = max(1, min(num_shards, len(pack_items)))
+    # Render each norm block, then balance across shards by vector count
+    rendered: list[tuple[int, str]] = []
+    for law, item, vlist in pack_items:
+        uid = item["unit_slug"]
+        ns = f"NormVM.Pack.{to_pascal(law)}.{to_pascal(uid)}"
+        spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        block = render_norm_lean_block(
+            namespace=ns,
+            spec=spec,
+            header_comment=item["citation"],
+            vectors_and_verdicts=vlist,
+            export_only=False,
+            fast_pack=True,
+        )
+        rendered.append((len(vlist) if vlist else 1, block))
+
+    if n_shards == 1:
+        text = PACK_LEAN_HELPERS + "\n" + "\n".join(blk for _, blk in rendered)
+        assert not FORBIDDEN_LEAN_RX.search(text), "forbidden Lean token in pack Lean output"
+        return [text]
+
+    rendered.sort(key=lambda x: x[0], reverse=True)
+    buckets: list[list[str]] = [[] for _ in range(n_shards)]
+    loads = [0] * n_shards
+    for weight, blk in rendered:
+        bi = min(range(n_shards), key=lambda idx: loads[idx])
+        buckets[bi].append(blk)
+        loads[bi] += weight
+    out_sources: list[str] = []
+    for b in buckets:
+        if not b:
+            continue
+        text = PACK_LEAN_HELPERS + "\n" + "\n".join(b)
+        assert not FORBIDDEN_LEAN_RX.search(text), "forbidden Lean token in pack Lean output"
+        out_sources.append(text)
+    return out_sources
+
+
 def emit_pack_lean(
     pack: dict[str, Any],
     out_lean: pathlib.Path,
     verdicts_by_unit: dict[str, list[tuple[dict[str, Any], str]]] | None = None,
 ) -> pathlib.Path:
     law = pack["law_slug"]
-    law_ns = to_pascal(law)
-    chunks = ["import NormVM.DeonticCore", ""]
-    for item in pack["norms"]:
-        uid = item["unit_slug"]
-        ns = f"NormVM.Pack.{law_ns}.{to_pascal(uid)}"
-        spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
-        vlist = (verdicts_by_unit or {}).get(uid)
-        chunks.append(
-            render_norm_lean_block(
-                namespace=ns,
-                spec=spec,
-                header_comment=item["citation"],
-                vectors_and_verdicts=vlist,
-                export_only=False,
-            )
-        )
+    items = [
+        (law, item, (verdicts_by_unit or {}).get(item["unit_slug"]))
+        for item in pack["norms"]
+    ]
+    text = render_pack_lean_shards(items, num_shards=1)[0]
     out_lean.parent.mkdir(parents=True, exist_ok=True)
-    text = "\n".join(chunks)
-    assert not FORBIDDEN_LEAN_RX.search(text), "forbidden Lean token in pack Lean output"
     out_lean.write_text(text, encoding="utf-8")
     return out_lean
 
@@ -611,7 +892,7 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
         ]},
     }
 
-    lean_chunks = ["import NormVM.DeonticCore", ""]
+    lean_chunks = [PACK_LEAN_HELPERS, ""]
     total_vecs = 0
     for i, sp in enumerate(specs):
         vecs = generate_vectors(sp, cap=32, seed=1000 + i)
@@ -620,13 +901,14 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
         total_vecs += len(vecs)
         try:
             # Ensure holds and negated are both present before witness emission; fall back safely for random tautologies
-            _ = find_witnesses(sp, vecs)
+            _ = find_witnesses(sp, vecs, verdicts=verds)
             lean_chunks.append(render_norm_lean_block(
                 namespace=f"NormVM.Fuzz.Spec{i}",
                 spec=sp,
                 header_comment=f"Fuzz spec {i}",
                 vectors_and_verdicts=list(zip(vecs, verds)),
                 export_only=False,
+                fast_pack=True,
             ))
         except ValueError:
             # Random AST may happen to be tautological/contradictory; still test Lean equivalence directly
@@ -634,30 +916,30 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
             fmap = {e["id"]: to_lean_ident(e["id"]) for e in elems}
             pref = {e["id"]: f"p_{fmap[e['id']]}" for e in elems}
             psig = " ".join(f"({pref[e['id']]} : {'Bool' if e['kind'] == 'BOOL' else 'Int'})" for e in elems)
-            trig_l = bool_expr_to_lean(sp["trigger"], pref) if sp.get("trigger") is not None else "true"
-            cond_l = bool_expr_to_lean(sp["holds"], pref)
+            trig_l = bool_expr_to_lean(sp["trigger"], pref, fast_cmp=True) if sp.get("trigger") is not None else "true"
+            cond_l = bool_expr_to_lean(sp["holds"], pref, fast_cmp=True)
+            vtag = {"Holds": "H", "Negated": "N", "Silent": "S"}
             block = [
                 f"namespace NormVM.Fuzz.Spec{i}",
-                "open NormVM.DeonticCore",
-                f"def evalVerdict {psig} : StatutoryVerdict := if {trig_l} then (if {cond_l} then .holds else .negated) else .silent",
+                f"def evalVerdict {psig} : StatutoryVerdict := if {trig_l} then (if {cond_l} then H else N) else S",
             ]
-            for vec, verd in zip(vecs, verds):
-                args = " ".join(lean_val(el, vec[el["id"]]) for el in elems)
-                block.append(f"example : evalVerdict {args} = StatutoryVerdict.{VERDICT_LEAN[verd]} := by decide")
+            vlist = list(zip(vecs, verds))
+            for ci in range(0, len(vlist), 16):
+                sub = vlist[ci : ci + 16]
+                cks = [
+                    f"(svEq (evalVerdict {' '.join(lean_val(el, vec[el['id']], fast=True) for el in elems)}) {vtag[verd]})"
+                    for vec, verd in sub
+                ]
+                if len(sub) == 16:
+                    block.append(f"theorem v_{ci // 16} : c16 {' '.join(cks)} = true := rfl")
+                else:
+                    block.append(f"theorem v_{ci // 16} : ({' && '.join(cks)}) = true := rfl")
             block.append(f"end NormVM.Fuzz.Spec{i}\n")
             lean_chunks.append("\n".join(block))
 
     code = "\n".join(lean_chunks)
     assert not FORBIDDEN_LEAN_RX.search(code), "forbidden token in fuzz Lean"
-    with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=lean_dir, delete=False, encoding="utf-8") as fh:
-        fh.write(code)
-        tmp = pathlib.Path(fh.name)
-    try:
-        proc = subprocess.run(["lake", "env", "lean", tmp.name], cwd=lean_dir, capture_output=True, text=True)
-        if proc.returncode != 0:
-            raise AssertionError("Fuzz Lean compile failed:\n" + "\n".join((proc.stdout + proc.stderr).splitlines()[:30]))
-    finally:
-        tmp.unlink(missing_ok=True)
+    run_lean_sources([code], lean_dir, label="fuzz")
     print(json.dumps({"status": "COMPILE_TATBESTAND_FUZZ_PASS", "specs": len(specs), "vectors": total_vecs}))
     return 0
 
