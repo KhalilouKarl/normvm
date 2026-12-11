@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s95_sonderfaelle_rueckzahlung",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s95_sonderfaelle_rueckzahlung",
+  "statutory_citation": "EStG § 95",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zulageberechtigter",
+      "path": "seats/zulageberechtigter.json"
+    },
+    {
+      "party_id": "finanzverwaltung",
+      "path": "seats/finanzverwaltung.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 95",
+    "title_de": "EStG § 95",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s95-sonderfaelle-rueckzahlung",
+    "inputs": [
+      {
+        "name": "residence_outside_eu_ewr",
+        "unit_kind": "BOOL",
+        "label_en": "From the start of the payout phase, residence or habitual abode outside the EU/EEA states, or treated as resident outside under a double taxation agreement (trigger)",
+        "label_de": "Wohnsitz oder gewöhnlicher Aufenthalt ab Beginn der Auszahlungsphase außerhalb der EU/EWR-Staaten, oder Ansässigkeit außerhalb nach einem Doppelbesteuerungsabkommen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "uk_residence_since_2016_06_22",
+        "unit_kind": "BOOL",
+        "label_en": "Residence or habitual abode continuously in the United Kingdom since 22 June 2016 (para. 1 sentence 2)",
+        "label_de": "Wohnsitz oder gewöhnlicher Aufenthalt bereits seit dem 22. Juni 2016 ununterbrochen im Vereinigten Königreich (Satz 2)",
+        "default": false
+      },
+      {
+        "name": "contract_before_2016_06_23",
+        "unit_kind": "BOOL",
+        "label_en": "The contract was concluded before 23 June 2016 (para. 1 sentence 2)",
+        "label_de": "Der Vertrag ist vor dem 23. Juni 2016 abgeschlossen worden (Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS95.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "residence_outside_eu_ewr",
+        "kind": "BOOL",
+        "label_de": "Wohnsitz oder gewöhnlicher Aufenthalt ab Beginn der Auszahlungsphase außerhalb der EU/EWR-Staaten, oder Ansässigkeit außerhalb nach einem Doppelbesteuerungsabkommen (Auslöser)",
+        "label_en": "Residence or habitual abode outside the EU/EEA states from the start of the payout phase, or treated as resident outside under a double taxation agreement (trigger)"
+      },
+      {
+        "id": "uk_residence_since_2016_06_22",
+        "kind": "BOOL",
+        "label_de": "Wohnsitz oder gewöhnlicher Aufenthalt bereits seit dem 22. Juni 2016 ununterbrochen im Vereinigten Königreich (Satz 2)",
+        "label_en": "Residence or habitual abode continuously in the United Kingdom since 22 June 2016 (sentence 2)"
+      },
+      {
+        "id": "contract_before_2016_06_23",
+        "kind": "BOOL",
+        "label_de": "Der Vertrag ist vor dem 23. Juni 2016 abgeschlossen worden (Satz 2)",
+        "label_en": "The contract was concluded before 23 June 2016 (sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "residence_outside_eu_ewr"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "residence_outside_eu_ewr"
+        },
+        {
+          "not": {
+            "all": [
+              {
+                "var": "uk_residence_since_2016_06_22"
+              },
+              {
+                "var": "contract_before_2016_06_23"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
