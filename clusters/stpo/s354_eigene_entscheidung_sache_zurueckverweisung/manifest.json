@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stpo_s354_eigene_entscheidung_sache_zurueckverweisung",
+  "law_slug": "stpo",
+  "sinneinheit_slug": "s354_eigene_entscheidung_sache_zurueckverweisung",
+  "statutory_citation": "StPO § 354 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "c2ee21be59fb0cabc9570e8f5577fa1a105acce6b59e7689a4bb5e324ea393f9",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "staatsanwaltschaft",
+      "path": "seats/staatsanwaltschaft.json"
+    },
+    {
+      "party_id": "angeklagte",
+      "path": "seats/angeklagte.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StPO § 354 Abs. 1 Own decision on the merits",
+    "title_de": "StPO § 354 Abs. 1 Eigene Entscheidung in der Sache",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s354-eigene-entscheidung-sache-zurueckve",
+    "inputs": [
+      {
+        "name": "quashed_for_law_violation_only",
+        "unit_kind": "BOOL",
+        "label_en": "Judgment quashed only for violation of law in applying the law to the findings (trigger)",
+        "label_de": "Aufhebung nur wegen Gesetzesverletzung bei Anwendung des Gesetzes auf die Feststellungen (Trigger)",
+        "default": true
+      },
+      {
+        "name": "no_further_factual_discussion",
+        "unit_kind": "BOOL",
+        "label_en": "Decision possible without further factual discussion",
+        "label_de": "Ohne weitere tatsächliche Erörterungen zu erkennen",
+        "default": true
+      },
+      {
+        "name": "outcome_acquittal_discontinuance_or_fixed_penalty",
+        "unit_kind": "BOOL",
+        "label_en": "Decision is acquittal, discontinuance, or an absolutely fixed penalty",
+        "label_de": "Freisprechung, Einstellung oder absolut bestimmte Strafe",
+        "default": true
+      },
+      {
+        "name": "prosecution_motion_lowest_or_no_penalty",
+        "unit_kind": "BOOL",
+        "label_en": "In line with the prosecution motion, the court deems the lowest statutory penalty or no punishment appropriate",
+        "label_de": "In Übereinstimmung mit dem Antrag der Staatsanwaltschaft die gesetzlich niedrigste Strafe oder Absehen von Strafe für angemessen erachtet",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StpoS354.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "quashed_for_law_violation_only",
+        "kind": "BOOL",
+        "label_de": "Aufhebung nur wegen Gesetzesverletzung bei Anwendung des Gesetzes auf die Feststellungen (Trigger)",
+        "label_en": "Judgment quashed only for violation of law in applying the law to the findings (trigger)"
+      },
+      {
+        "id": "no_further_factual_discussion",
+        "kind": "BOOL",
+        "label_de": "Ohne weitere tatsächliche Erörterungen zu erkennen",
+        "label_en": "Decision possible without further factual discussion"
+      },
+      {
+        "id": "outcome_acquittal_discontinuance_or_fixed_penalty",
+        "kind": "BOOL",
+        "label_de": "Freisprechung, Einstellung oder absolut bestimmte Strafe",
+        "label_en": "Decision is acquittal, discontinuance, or an absolutely fixed penalty"
+      },
+      {
+        "id": "prosecution_motion_lowest_or_no_penalty",
+        "kind": "BOOL",
+        "label_de": "In Übereinstimmung mit dem Antrag der Staatsanwaltschaft die gesetzlich niedrigste Strafe oder Absehen von Strafe für angemessen erachtet",
+        "label_en": "In line with the prosecution motion, the court deems the lowest statutory penalty or no punishment appropriate"
+      }
+    ],
+    "trigger": {
+      "var": "quashed_for_law_violation_only"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "quashed_for_law_violation_only"
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "var": "no_further_factual_discussion"
+                },
+                {
+                  "var": "outcome_acquittal_discontinuance_or_fixed_penalty"
+                }
+              ]
+            },
+            {
+              "var": "prosecution_motion_lowest_or_no_penalty"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
