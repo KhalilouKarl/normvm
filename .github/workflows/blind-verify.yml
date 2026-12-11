@@ -1,0 +1,160 @@
+name: Zero-Cost Blind Z3 Pack Verifier
+
+on:
+  workflow_run:
+    workflows: ["Zero-Trust 6-Gate CI Judge"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to verify"
+        required: true
+        type: string
+      model:
+        description: "GitHub Models identifier"
+        required: false
+        default: "openai/gpt-4o-mini"
+        type: string
+
+permissions:
+  contents: read
+  models: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: blind-verify-${{ github.event.inputs.pr_number || github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  blind-z3-verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted main repository only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
+
+      - name: Run 12-Gate Semantic Audit + Free GitHub Models + Z3 Equivalence Proof
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PR: ${{ github.event.inputs.pr_number }}
+          WR_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MODEL: ${{ github.event.inputs.model || 'openai/gpt-4o-mini' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, sys
+
+          repo = os.environ["REPO"]
+          model = os.environ["MODEL"] or "openai/gpt-4o-mini"
+          pack_rx = re.compile(r"^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$")
+          allowed_rx = re.compile(r"^(?:packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json|registers/forks\.json)$")
+
+          def gh_json(*args: str):
+              p = subprocess.run(["gh", *args], text=True, capture_output=True, check=False)
+              if p.returncode != 0:
+                  raise RuntimeError(p.stderr.strip())
+              return json.loads(p.stdout)
+
+          pr_num = (os.environ.get("INPUT_PR") or os.environ.get("WR_PR") or "").strip()
+          if not pr_num and os.environ.get("WR_HEAD_SHA"):
+              pulls = gh_json("api", f"repos/{repo}/pulls?state=open&per_page=50")
+              for p in pulls:
+                  if (p.get("head") or {}).get("sha") == os.environ["WR_HEAD_SHA"]:
+                      pr_num = str(p["number"])
+                      break
+          if not pr_num:
+              print("No target open PR number found; skipping cleanly.")
+              sys.exit(0)
+
+          pr = gh_json("api", f"repos/{repo}/pulls/{pr_num}")
+          if pr.get("state") != "open" or pr.get("draft"):
+              print(f"PR #{pr_num} is closed or draft; skipping.")
+              sys.exit(0)
+
+          labels = {l["name"] for l in (pr.get("labels") or [])}
+          if "blind-verified" in labels and os.environ.get("EVENT_NAME") != "workflow_dispatch":
+              print(f"PR #{pr_num} already has label blind-verified; skipping.")
+              sys.exit(0)
+
+          head_sha = (pr.get("head") or {}).get("sha", "")
+          files = gh_json("api", "--paginate", f"repos/{repo}/pulls/{pr_num}/files?per_page=100")
+          paths = [f["filename"] for f in files]
+          if not paths or any(not allowed_rx.match(p) for p in paths):
+              print(f"PR #{pr_num} touches non-pack or disallowed paths {paths[:5]}; skipping.")
+              sys.exit(0)
+          pack_paths = [p for p in paths if pack_rx.match(p)]
+          if not pack_paths:
+              print(f"PR #{pr_num} modifies 0 .pack.json files; skipping.")
+              sys.exit(0)
+
+          tmp_dir = pathlib.Path("/tmp/pr_packs")
+          tmp_dir.mkdir(parents=True, exist_ok=True)
+          local_packs = []
+          for rel in pack_paths:
+              raw = subprocess.run(
+                  ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                   f"repos/{repo}/contents/{rel}?ref={head_sha}"],
+                  capture_output=True, check=True,
+              ).stdout
+              dest = tmp_dir / pathlib.Path(rel).name
+              dest.write_bytes(raw)
+              local_packs.append(dest)
+
+          # 1. Always enforce strict 12-gate semantic audit on trusted main code
+          aud = subprocess.run(
+              ["python3", "scripts/audit_tatbestand_semantic.py", "--strict", "--json", "--pack", *(str(p) for p in local_packs)],
+              text=True, capture_output=True, check=False,
+          )
+          if aud.returncode != 0:
+              subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "needs-fix"], check=False)
+              subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
+              body = (
+                  f"### Automated 12-Gate Semantic Check Failed (`{head_sha[:12]}`)\n\n"
+                  f"```text\n{(aud.stdout or aud.stderr)[-1800:]}\n```"
+              )
+              subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
+              sys.exit(1)
+
+          # 2. Blind verification via free GitHub Models (GITHUB_TOKEN + models:read) + Z3 SMT
+          failures = []
+          for p in local_packs:
+              vp = subprocess.run(
+                  ["python3", "scripts/blind_verify_pack.py", "--pack", str(p),
+                   "--github-models", "--model", model, "--chunk-size", "3", "--json"],
+                  text=True, capture_output=True, check=False,
+              )
+              if vp.returncode == 2:
+                  print(f"RATE_LIMITED_OR_UNAVAILABLE on {p.name}; leaving unlabeled for retry: {vp.stdout[-400:]}")
+                  sys.exit(0)
+              if vp.returncode != 0:
+                  failures.append((p.name, (vp.stdout or vp.stderr)[-1500:]))
+
+          if failures:
+              subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "needs-fix"], check=False)
+              subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
+              msg = "\n\n".join(f"**{name}**\n```json\n{err}\n```" for name, err in failures)
+              body = f"### Blind Z3 Equivalence Disagreement (`{head_sha[:12]}`, `{model}`)\n\n{msg[:3000]}"
+              subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
+              sys.exit(1)
+
+          subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "blind-verified"], check=True)
+          subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "needs-fix"], check=False)
+          body = (
+              f"`Z3_EQUIVALENCE_PROVED` — All {len(local_packs)} pack(s) passed the 12-gate semantic audit "
+              f"and blind Z3 equivalence verification at commit `{head_sha}` using `{model}`."
+          )
+          subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=True)
+          print(f"BLIND_VERIFIED PR #{pr_num} ({head_sha[:12]})")
+          PY
