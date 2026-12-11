@@ -1149,6 +1149,46 @@
     const prefersReduced = () => Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const hydratedActs = new Set();
     let drawTapestryFn = null, drawJengaFn = null, updateGgPlayBtn = null;
+    let resizeRafId = 0;
+
+    function debounce(fn, waitMs) {
+      let timerId = 0;
+      const wrapped = (...args) => {
+        if (timerId) clearTimeout(timerId);
+        timerId = setTimeout(() => {
+          timerId = 0;
+          fn(...args);
+        }, waitMs);
+      };
+      wrapped.cancel = () => {
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = 0;
+        }
+      };
+      return wrapped;
+    }
+
+    function cancelPendingResizeRedraw() {
+      if (resizeRafId) {
+        cancelAnimationFrame(resizeRafId);
+        resizeRafId = 0;
+      }
+    }
+
+    function redrawDynamicCanvases() {
+      cancelPendingResizeRedraw();
+      if (drawTapestryFn) drawTapestryFn();
+      if (drawJengaFn) drawJengaFn();
+    }
+
+    function scheduleResizeRedraw() {
+      if (resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0;
+        redrawDynamicCanvases();
+      });
+    }
 
     function redrawDynamicCanvases() {
       const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
@@ -1173,6 +1213,7 @@
       } else {
         themeBtn.textContent = full;
       }
+      window.NORMVM_A11Y?.setPressed(themeBtn, isDark);
     }
 
     function applyTheme(t) {
@@ -1191,7 +1232,14 @@
     updateThemeBtnLabel();
     themeBtn?.addEventListener("click", () => {
       const curDark = document.documentElement.getAttribute("data-theme") === "dark";
-      applyTheme(curDark ? "light" : "dark");
+      const next = curDark ? "light" : "dark";
+      applyTheme(next);
+      window.NORMVM_A11Y?.announcePolite(
+        next === "dark"
+          ? (isDe() ? "Farbschema: Anthrazit aktiviert." : "Theme switched to Charcoal Dark.")
+          : (isDe() ? "Farbschema: Warmes Papier aktiviert." : "Theme switched to Warm Paper."),
+        0
+      );
     });
 
     // Modal About (standalone)
@@ -1349,9 +1397,14 @@
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
 
-      document.querySelectorAll("[data-set-lang]").forEach((b) => {
-        b.classList.toggle("active", b.getAttribute("data-set-lang") === currentLang);
+      const langBtns = document.querySelectorAll("[data-set-lang]");
+      let activeLangBtn = null;
+      langBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-set-lang") === currentLang;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeLangBtn = b;
       });
+      window.NORMVM_A11Y?.setPressedGroup(langBtns, activeLangBtn);
       updateThemeBtnLabel();
       if (typeof window.NORMVM_UPDATE_NAV_LABELS === "function") window.NORMVM_UPDATE_NAV_LABELS();
     }
@@ -1553,9 +1606,14 @@
       const drillEl = document.getElementById("atlasDrilldown");
       if (!subCtrl || !gridEl || !drillEl || !A) return;
 
-      document.querySelectorAll("[data-atlas-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-atlas-tab") === atlasTab)
-      );
+      const atlasTabBtns = document.querySelectorAll("[data-atlas-tab]");
+      let activeAtlasBtn = null;
+      atlasTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-atlas-tab") === atlasTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeAtlasBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(atlasTabBtns, activeAtlasBtn);
 
       if (atlasTab === "domains") {
         const doms = A.domains || [];
@@ -1577,7 +1635,8 @@
           const badgeTxt = vCount > 0
             ? (isDe() ? `${vCount} geprüft` : `${vCount} verified`)
             : (isDe() ? "0 geprüft" : "0 verified");
-          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${atlasDrilldownOpen && idx === atlasDomainIdx ? "selected" : ""}" data-domain-idx="${idx}">
+          const selDom = atlasDrilldownOpen && idx === atlasDomainIdx;
+          return `<button type="button" class="domain-card ${vCount > 0 ? "has-verified" : ""} ${selDom ? "selected" : ""}" aria-pressed="${selDom ? "true" : "false"}" data-domain-idx="${idx}">
             <div class="domain-card-top">
               <span class="domain-card-title">${esc(isDe() ? d.de : d.en)}</span>
               <span class="verdict-pill ${badgeCls}">${esc(badgeTxt)}</span>
@@ -1829,10 +1888,10 @@
           return true;
         });
         subCtrl.innerHTML = `<div class="btn-group">
-            <button type="button" class="ed-btn ${atlasBountyFilter === "all" ? "primary" : ""}" data-bf="all">${isDe() ? `Alle (${allB.length})` : `All (${allB.length})`}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "good_first" ? "primary" : ""}" data-bf="good_first">${isDe() ? `Einstieg (${gfCount})` : `Good First Tasks (${gfCount})`}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "bund" ? "primary" : ""}" data-bf="bund">${isDe() ? "Bund-Blätter" : "Federal Leaves"}</button>
-            <button type="button" class="ed-btn ${atlasBountyFilter === "other" ? "primary" : ""}" data-bf="other">${isDe() ? "Länder & Kollisionen" : "State & Bridges"}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "all" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "all" ? "true" : "false"}" data-bf="all">${isDe() ? `Alle (${allB.length})` : `All (${allB.length})`}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "good_first" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "good_first" ? "true" : "false"}" data-bf="good_first">${isDe() ? `Einstieg (${gfCount})` : `Good First Tasks (${gfCount})`}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "bund" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "bund" ? "true" : "false"}" data-bf="bund">${isDe() ? "Bund-Blätter" : "Federal Leaves"}</button>
+            <button type="button" class="ed-btn ${atlasBountyFilter === "other" ? "primary" : ""}" aria-pressed="${atlasBountyFilter === "other" ? "true" : "false"}" data-bf="other">${isDe() ? "Länder & Kollisionen" : "State & Bridges"}</button>
           </div>
           <span class="mono mute" style="font-size:0.78rem">${filtered.length} ${isDe() ? "gezeigt · 1 Sinneinheit = 1 Verzeichnis" : "shown · 1 unit = 1 isolated folder"}</span>`;
         subCtrl.querySelectorAll("[data-bf]").forEach((fb) => {
@@ -1890,14 +1949,19 @@
       }
     }
 
-    document.querySelectorAll("[data-atlas-tab]").forEach((b) => {
-      b.addEventListener("click", () => {
-        atlasTab = b.getAttribute("data-atlas-tab");
-        atlasSelectedPrompt = null;
-        atlasDrilldownOpen = false;
-        renderProgressAtlas();
-      });
+    const atlasTabsAll = document.querySelectorAll("[data-atlas-tab]");
+    const selectAtlasTab = (b) => {
+      atlasTab = b.getAttribute("data-atlas-tab");
+      atlasSelectedPrompt = null;
+      atlasDrilldownOpen = false;
+      renderProgressAtlas();
+    };
+    atlasTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectAtlasTab(b));
     });
+    if (atlasTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, selectAtlasTab);
+    }
 
     // Figure 2: Progress Ledger Table (Verified / Top 40 Open / All 6153 / EU Tracked)
     let progTab = "verified";
@@ -1915,8 +1979,15 @@
     let allVerifiedStatutes = [];
     let verifiedSlugSet = new Set();
     let verifiedBySlug = {};
-    let fullStatRows = [];
+    let openPriorityBySlug = new Map();
     let titleLookup = {};
+    let fullStatRows = [];
+    const statIdxBySlug = new Map();
+    const statIdxByJurabkLower = new Map();
+    let verifiedSearchIdx = [];
+    let openPrioritySearchIdx = [];
+    let allEuRows = [];
+    let euTrackedSearchIdx = [];
 
     function ensureCorpusIndexes() {
       if (corpusIndexesReady) return;
@@ -1932,22 +2003,56 @@
         : (F.progress_ledger?.verified_statutes || []);
       verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
       verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
-      fullStatRows = (F.compact_6153?.rows || []).map((r) => ({
-        slug: r[0], jurabk: r[1], active_norms: r[2], depth: r[3], year: r[4],
-        in_deg: r[6], words: r[8], wstf: r[10],
-      }));
+      openPriorityBySlug = new Map((F.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
       titleLookup = {};
       (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
       allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
       (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      fullStatRows = (F.compact_6153?.rows || []).map((r) => {
+        const slug = r[0];
+        const jurabk = r[1];
+        return {
+          slug, jurabk, active_norms: r[2], depth: r[3], year: r[4],
+          in_deg: r[6], words: r[8], wstf: r[10],
+          slugLower: String(slug || "").toLowerCase(),
+          jurabkLower: String(jurabk || "").toLowerCase(),
+          titleLower: String(titleLookup[slug] || "").toLowerCase(),
+        };
+      });
+      statIdxBySlug.clear();
+      statIdxByJurabkLower.clear();
+      fullStatRows.forEach((r, idx) => {
+        if (!statIdxBySlug.has(r.slugLower)) statIdxBySlug.set(r.slugLower, idx);
+        if (!statIdxByJurabkLower.has(r.jurabkLower)) statIdxByJurabkLower.set(r.jurabkLower, idx);
+      });
+      verifiedSearchIdx = allVerifiedStatutes.map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.proved_sections_list}\0${x.scope_de || ""}\0${x.scope_en || ""}`.toLowerCase(),
+      }));
+      openPrioritySearchIdx = (F.progress_ledger?.open_priority_statutes || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.title || ""}`.toLowerCase(),
+      }));
+      allEuRows = (A?.pyramid?.level_0_eu?.instruments?.length
+        ? A.pyramid.level_0_eu.instruments
+        : (F.progress_ledger?.eu_tracked || []));
+      euTrackedSearchIdx = allEuRows.map((x) => ({
+        item: x,
+        key: `${x.short_title}\0${x.title}\0${x.citation}`.toLowerCase(),
+      }));
     }
 
     function renderProgressLedger() {
       ensureCorpusIndexes();
       if (!progBody || !progHead) return;
-      document.querySelectorAll("[data-prog-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-prog-tab") === progTab)
-      );
+      const progTabBtns = document.querySelectorAll("[data-prog-tab]");
+      let activeProgBtn = null;
+      progTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-prog-tab") === progTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeProgBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(progTabBtns, activeProgBtn);
       const q = (progSearch?.value || "").trim().toLowerCase();
 
       if (progTab === "verified") {
@@ -1956,9 +2061,7 @@
           : `<tr><th>Statute</th><th>Verified Provisions</th><th>Depth</th><th class="num">Proved / Formalizable</th><th>Share</th></tr>`;
         const VERIFIED_PAGE_SIZE = 10;
         const allVerRows = allVerifiedStatutes;
-        const rows = allVerRows.filter((x) =>
-          !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.proved_sections_list.toLowerCase().includes(q) || (x.scope_de || "").toLowerCase().includes(q) || (x.scope_en || "").toLowerCase().includes(q)
-        );
+        const rows = q ? verifiedSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allVerRows;
         const pages = Math.max(1, Math.ceil(rows.length / VERIFIED_PAGE_SIZE));
         if (progPage >= pages) progPage = 0;
         const startIdx = progPage * VERIFIED_PAGE_SIZE;
@@ -1988,29 +2091,12 @@
           </tr>`;
         }).join("") || `<tr><td colspan="5" class="mute">${isDe() ? "Keine Treffer." : "No matching verified statutes."}</td></tr>`;
         renderSimplePager(progPager, progPage, pages, (np) => { progPage = np; renderProgressLedger(); });
-        progBody.querySelectorAll("[data-prog-ver]").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const x = verifiedBySlug[tr.getAttribute("data-prog-ver")];
-            if (!x || !progDetail) return;
-            const remain = Math.max(0, x.formalizable_norms - x.proved_sections_count);
-            progDetail.innerHTML = isDe()
-              ? `<strong>${esc(x.jurabk)} — ${esc(x.title)}</strong><br>` +
-                `<span><strong>Bewiesener Umfang (${x.proved_sections_count} Normen):</strong> ${esc(x.proved_sections_list)}</span><br>` +
-                `<span><strong>Abgedeckte Logik:</strong> ${esc(x.scope_de)}</span><br>` +
-                `<span class="mono mute" style="font-size:0.78rem">Lean-Modul: ${esc(x.lean_module)} · Formalisierbar offen: ${fmtInt(remain)} Normen · Bewusster Verzicht (Ermessen): ${fmtInt(x.abstained_norms)} Normen</span>`
-              : `<strong>${esc(x.jurabk)} — ${esc(x.title)}</strong><br>` +
-                `<span><strong>Proved Clauses (${x.proved_sections_count}):</strong> ${esc(x.proved_sections_list)}</span><br>` +
-                `<span><strong>Scope:</strong> ${esc(x.scope_en)}</span><br>` +
-                `<span class="mono mute" style="font-size:0.78rem">Lean module: ${esc(x.lean_module)} · Remaining open formalizable norms: ${fmtInt(remain)} · Abstained discretionary norms: ${fmtInt(x.abstained_norms)}</span>`;
-          });
-        });
       } else if (progTab === "open") {
         progHead.innerHTML = isDe()
           ? `<tr><th>Rang</th><th>Gesetz</th><th>Status</th><th class="num">Aktive Normen</th><th class="num">Formalisierbar</th><th class="num">Rückverweise</th></tr>`
           : `<tr><th>Rank</th><th>Statute</th><th>Status</th><th class="num">Active Norms</th><th class="num">Formalizable</th><th class="num">Incoming Citations</th></tr>`;
-        const rows = (F.progress_ledger?.open_priority_statutes || []).filter((x) =>
-          !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || (x.title || "").toLowerCase().includes(q)
-        );
+        const allOpenRows = F.progress_ledger?.open_priority_statutes || [];
+        const rows = q ? openPrioritySearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allOpenRows;
         const pages = Math.max(1, Math.ceil(rows.length / PROG_PAGE_SIZE));
         if (progPage >= pages) progPage = 0;
         const slice = rows.slice(progPage * PROG_PAGE_SIZE, (progPage + 1) * PROG_PAGE_SIZE);
@@ -2025,28 +2111,13 @@
             <td class="num">${fmtInt(x.cites_in)}</td>
           </tr>`).join("");
         renderSimplePager(progPager, progPage, pages, (np) => { progPage = np; renderProgressLedger(); });
-        progBody.querySelectorAll("[data-prog-open]").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const x = rows.find((r) => r.slug === tr.getAttribute("data-prog-open"));
-            if (!x || !progDetail) return;
-            progDetail.innerHTML = isDe()
-              ? `<strong>${esc(x.jurabk)} (${esc(x.slug)}) — Noch nicht formalisiert</strong><br>` +
-                `<span>${esc(x.title)}</span><br>` +
-                `<span class="mono mute" style="font-size:0.78rem">Prioritätsrang #${x.rank} · ${fmtInt(x.cites_in)} eingehende Gesetzesverweise · ${fmtInt(x.formalizable_norms)} strukturell formalisierbare Normen warten auf Lean-4-Umsetzung.</span>`
-              : `<strong>${esc(x.jurabk)} (${esc(x.slug)}) — Not Yet Formalized</strong><br>` +
-                `<span>${esc(x.title)}</span><br>` +
-                `<span class="mono mute" style="font-size:0.78rem">Priority rank #${x.rank} · ${fmtInt(x.cites_in)} incoming statutory callers · ${fmtInt(x.formalizable_norms)} formalizable norms awaiting Lean 4 mechanization.</span>`;
-          });
-        });
       } else if (progTab === "all") {
         progHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Jahr</th><th>Verifikationsstatus</th><th class="num">Normen</th><th class="num">Wörter</th><th class="num">Verweise</th></tr>`
           : `<tr><th>Statute</th><th>Year</th><th>Verification Status</th><th class="num">Norms</th><th class="num">Words</th><th class="num">In-Links</th></tr>`;
-        const matched = fullStatRows.filter((x) => {
-          if (!q) return true;
-          const t = (titleLookup[x.slug] || "").toLowerCase();
-          return x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || t.includes(q);
-        });
+        const matched = q
+          ? fullStatRows.filter((x) => x.jurabkLower.includes(q) || x.slugLower.includes(q) || x.titleLower.includes(q))
+          : fullStatRows;
         const pages = Math.max(1, Math.ceil(matched.length / PROG_PAGE_SIZE));
         if (progPage >= pages) progPage = 0;
         const slice = matched.slice(progPage * PROG_PAGE_SIZE, (progPage + 1) * PROG_PAGE_SIZE);
@@ -2068,27 +2139,11 @@
           </tr>`;
         }).join("");
         renderSimplePager(progPager, progPage, pages, (np) => { progPage = np; renderProgressLedger(); });
-        progBody.querySelectorAll("[data-prog-any]").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const sl = tr.getAttribute("data-prog-any");
-            const r = fullStatRows.find((x) => x.slug === sl);
-            const v = verifiedBySlug[sl];
-            if (!r || !progDetail) return;
-            progDetail.innerHTML = v
-              ? `<strong>${esc(r.jurabk)} (${r.year})</strong> — <span class="ver-ink">${esc(v.proved_sections_list)}</span><br><span class="mute">${esc(isDe() ? v.scope_de : v.scope_en)}</span>`
-              : `<strong>${esc(r.jurabk)} (${r.year})</strong> — ${esc(titleLookup[sl] || r.jurabk)}<br><span class="mono mute">${r.active_norms} ${isDe() ? "Normen" : "norms"} · ${fmtInt(r.words)} ${isDe() ? "Wörter" : "words"} · WSTF ${r.wstf} · ${isDe() ? "Noch offen für formale Beweise." : "Open for Lean 4 mechanization."}</span>`;
-          });
-        });
       } else {
         progHead.innerHTML = isDe()
           ? `<tr><th>EU-Rechtsakt</th><th>Titel</th><th>Fundstelle</th><th>Status</th></tr>`
           : `<tr><th>EU Instrument</th><th>Title</th><th>Citation</th><th>Status</th></tr>`;
-        const euRowsSrc = (A?.pyramid?.level_0_eu?.instruments?.length
-          ? A.pyramid.level_0_eu.instruments
-          : (F.progress_ledger?.eu_tracked || []));
-        const rows = euRowsSrc.filter((x) =>
-          !q || x.short_title.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || x.citation.toLowerCase().includes(q)
-        );
+        const rows = q ? euTrackedSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : allEuRows;
         if (progNote) progNote.textContent = isDe() ? `${euVer} / ${rows.length} EU-Rechtsakte verifiziert` : `${euVer} / ${rows.length} tracked EU instruments verified`;
         progBody.innerHTML = rows.map((x) => {
           const isVer = x.status === "verified";
@@ -2106,6 +2161,52 @@
       }
     }
 
+    if (progBody) {
+      progBody.addEventListener("click", (e) => {
+        const tr = e.target.closest("tr[data-prog-ver], tr[data-prog-open], tr[data-prog-any]");
+        if (!tr || !progDetail) return;
+        const verSlug = tr.getAttribute("data-prog-ver");
+        if (verSlug) {
+          const x = verifiedBySlug[verSlug];
+          if (!x) return;
+          const remain = Math.max(0, x.formalizable_norms - x.proved_sections_count);
+          progDetail.innerHTML = isDe()
+            ? `<strong>${esc(x.jurabk)} — ${esc(x.title)}</strong><br>` +
+              `<span><strong>Bewiesener Umfang (${x.proved_sections_count} Normen):</strong> ${esc(x.proved_sections_list)}</span><br>` +
+              `<span><strong>Abgedeckte Logik:</strong> ${esc(x.scope_de)}</span><br>` +
+              `<span class="mono mute" style="font-size:0.78rem">Lean-Modul: ${esc(x.lean_module)} · Formalisierbar offen: ${fmtInt(remain)} Normen · Bewusster Verzicht (Ermessen): ${fmtInt(x.abstained_norms)} Normen</span>`
+            : `<strong>${esc(x.jurabk)} — ${esc(x.title)}</strong><br>` +
+              `<span><strong>Proved Clauses (${x.proved_sections_count}):</strong> ${esc(x.proved_sections_list)}</span><br>` +
+              `<span><strong>Scope:</strong> ${esc(x.scope_en)}</span><br>` +
+              `<span class="mono mute" style="font-size:0.78rem">Lean module: ${esc(x.lean_module)} · Remaining open formalizable norms: ${fmtInt(remain)} · Abstained discretionary norms: ${fmtInt(x.abstained_norms)}</span>`;
+          return;
+        }
+        const openSlug = tr.getAttribute("data-prog-open");
+        if (openSlug) {
+          const x = openPriorityBySlug.get(openSlug);
+          if (!x) return;
+          progDetail.innerHTML = isDe()
+            ? `<strong>${esc(x.jurabk)} (${esc(x.slug)}) — Noch nicht formalisiert</strong><br>` +
+              `<span>${esc(x.title)}</span><br>` +
+              `<span class="mono mute" style="font-size:0.78rem">Prioritätsrang #${x.rank} · ${fmtInt(x.cites_in)} eingehende Gesetzesverweise · ${fmtInt(x.formalizable_norms)} strukturell formalisierbare Normen warten auf Lean-4-Umsetzung.</span>`
+            : `<strong>${esc(x.jurabk)} (${esc(x.slug)}) — Not Yet Formalized</strong><br>` +
+              `<span>${esc(x.title)}</span><br>` +
+              `<span class="mono mute" style="font-size:0.78rem">Priority rank #${x.rank} · ${fmtInt(x.cites_in)} incoming statutory callers · ${fmtInt(x.formalizable_norms)} formalizable norms awaiting Lean 4 mechanization.</span>`;
+          return;
+        }
+        const anySlug = tr.getAttribute("data-prog-any");
+        if (anySlug) {
+          const idx = statIdxBySlug.get(anySlug.toLowerCase());
+          const r = idx != null ? fullStatRows[idx] : null;
+          const v = verifiedBySlug[anySlug];
+          if (!r) return;
+          progDetail.innerHTML = v
+            ? `<strong>${esc(r.jurabk)} (${r.year})</strong> — <span class="ver-ink">${esc(v.proved_sections_list)}</span><br><span class="mute">${esc(isDe() ? v.scope_de : v.scope_en)}</span>`
+            : `<strong>${esc(r.jurabk)} (${r.year})</strong> — ${esc(titleLookup[anySlug] || r.jurabk)}<br><span class="mono mute">${r.active_norms} ${isDe() ? "Normen" : "norms"} · ${fmtInt(r.words)} ${isDe() ? "Wörter" : "words"} · WSTF ${r.wstf} · ${isDe() ? "Noch offen für formale Beweise." : "Open for Lean 4 mechanization."}</span>`;
+        }
+      });
+    }
+
     function renderSimplePager(container, curPage, totalPages, onPage) {
       if (!container) return;
       if (totalPages <= 1) { container.innerHTML = ""; return; }
@@ -2119,10 +2220,20 @@
       container.querySelector('[data-pager="next"]')?.addEventListener("click", () => { if (curPage + 1 < totalPages) onPage(curPage + 1); });
     }
 
-    document.querySelectorAll("[data-prog-tab]").forEach((b) => {
-      b.addEventListener("click", () => { progTab = b.getAttribute("data-prog-tab"); progPage = 0; renderProgressLedger(); });
+    const debouncedProgSearch = debounce(() => {
+      progPage = 0;
+      renderProgressLedger();
+      if (progNote?.textContent) window.NORMVM_A11Y?.announcePolite(progNote.textContent, 300);
+    }, 120);
+    const progTabsAll = document.querySelectorAll("[data-prog-tab]");
+    const selectProgTab = (b) => { debouncedProgSearch.cancel(); progTab = b.getAttribute("data-prog-tab"); progPage = 0; renderProgressLedger(); };
+    progTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectProgTab(b));
     });
-    progSearch?.addEventListener("input", () => { progPage = 0; renderProgressLedger(); });
+    if (progTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, selectProgTab);
+    }
+    progSearch?.addEventListener("input", debouncedProgSearch);
 
     // Figure 3: Compact 6,153-Statute Logarithmic Architectural Skyline
     const tapCanvas = document.getElementById("tapestryCanvas");
@@ -2297,10 +2408,12 @@
       ctx.textAlign = "left";
     }
     drawTapestryFn = drawTapestry;
-    document.querySelectorAll("[data-tap-mode]").forEach((b) => {
+    const tapModeBtns = document.querySelectorAll("[data-tap-mode]");
+    tapModeBtns.forEach((b) => {
       b.addEventListener("click", () => {
         tapMode = b.getAttribute("data-tap-mode");
-        document.querySelectorAll("[data-tap-mode]").forEach((x) => x.classList.toggle("active", x === b));
+        tapModeBtns.forEach((x) => x.classList.toggle("active", x === b));
+        window.NORMVM_A11Y?.setPressedGroup(tapModeBtns, b);
         drawTapestry();
       });
     });
@@ -2550,38 +2663,75 @@
       },
     };
 
+    const trapsList = D.traps || [];
+    const trapById = new Map(trapsList.map((t) => [t.id, t]));
+    const dangSearchIdx = (F.dangling_findings || []).map((x) => ({
+      item: x,
+      key: `${x.jurabk}\0${x.slug}\0${x.src}\0${x.tgt}\0${x.snippet}`.toLowerCase(),
+    }));
+    const dmSearchIdx = (F.dm_residues || []).map((x) => ({
+      item: x,
+      key: `${x.jurabk}\0${x.slug}\0${x.raw}\0${x.snippet}`.toLowerCase(),
+    }));
+    const zombSearchIdx = (F.zombie_sunsets || []).map((x) => ({
+      item: x,
+      key: `${x.jurabk}\0${x.enbez}\0${x.category || ""}\0${x.snippet}`.toLowerCase(),
+    }));
+    const ghostSearchIdx = (F.ghost_cemetery || []).map((x) => ({
+      item: x,
+      key: `${x.jurabk}\0${x.title}\0${x.role || ""}`.toLowerCase(),
+    }));
+    const locTrap = (x) => {
+      const ov = (TRAP_LOCALE[x.id] && TRAP_LOCALE[x.id][isDe() ? "de" : "en"]) || {};
+      return {
+        ...x,
+        tag: ov.tag || x.tag,
+        headline: ov.headline || x.headline,
+        trace: ov.trace || x.trace,
+        summary: ov.summary || x.summary,
+        cure: ov.cure || x.cure,
+      };
+    };
+    const trapSearchCache = { en: null, de: null };
+    const getTrapSearchIdx = () => {
+      const lang = isDe() ? "de" : "en";
+      if (!trapSearchCache[lang]) {
+        trapSearchCache[lang] = trapsList.map((raw) => {
+          const item = locTrap(raw);
+          return { item, key: `${item.tag}\0${item.headline}\0${item.summary}`.toLowerCase() };
+        });
+      }
+      return trapSearchCache[lang];
+    };
+    let defLastRows = [];
+
     function renderDefectExplorer() {
       if (!defBody || !defHead) return;
-      document.querySelectorAll("[data-def-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-def-tab") === defTab)
-      );
+      const defTabBtns = document.querySelectorAll("[data-def-tab]");
+      let activeDefBtn = null;
+      defTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-def-tab") === defTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeDefBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(defTabBtns, activeDefBtn);
       const q = (defSearch?.value || "").trim().toLowerCase();
       const useDistinct = Boolean(defDistinct?.checked) && !q;
 
-      const traps = (D.traps || []);
+      const traps = trapsList;
       const dang = (F.dangling_findings || []);
       const dms = (F.dm_residues || []);
       const zombs = (F.zombie_sunsets || []);
       const ghosts = (F.ghost_cemetery || []);
       const cycs = (F.definitional_cycles || []);
 
-      const locTrap = (x) => {
-        const ov = (TRAP_LOCALE[x.id] && TRAP_LOCALE[x.id][isDe() ? "de" : "en"]) || {};
-        return {
-          ...x,
-          tag: ov.tag || x.tag,
-          headline: ov.headline || x.headline,
-          trace: ov.trace || x.trace,
-          summary: ov.summary || x.summary,
-          cure: ov.cure || x.cure,
-        };
-      };
-
       if (defTab === "traps") {
         defHead.innerHTML = isDe()
           ? `<tr><th>#</th><th>Vorschriften</th><th>Befund</th><th>Lean-4-Beweis / Ergebnis</th></tr>`
           : `<tr><th>#</th><th>Statutes</th><th>Finding</th><th>Proof / Measured Effect</th></tr>`;
-        const rows = traps.map(locTrap).filter((x) => !q || x.tag.toLowerCase().includes(q) || x.headline.toLowerCase().includes(q) || x.summary.toLowerCase().includes(q));
+        const idxList = getTrapSearchIdx();
+        const rows = q ? idxList.filter((e) => e.key.includes(q)).map((e) => e.item) : idxList.map((e) => e.item);
+        defLastRows = rows;
         if (defNote) defNote.textContent = `${rows.length} / ${traps.length}`;
         defBody.innerHTML = rows.map((x) => `
           <tr class="clickable" data-def-kind="trap" data-def-id="${esc(x.id)}">
@@ -2591,23 +2741,16 @@
             <td style="font-size:0.81rem">${esc(x.trace)}</td>
           </tr>`).join("");
         if (defPager) defPager.innerHTML = "";
-        defBody.querySelectorAll("[data-def-kind='trap']").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const raw = traps.find((t) => t.id === tr.getAttribute("data-def-id"));
-            if (!raw || !defDetail) return;
-            const x = locTrap(raw);
-            defDetail.innerHTML = `<strong>${esc(x.headline)}</strong> (${esc(x.tag)})<br>${esc(x.summary)}<blockquote class="statute-quote">${esc(x.statute_quote)}</blockquote><span class="mono mute">${esc(x.lean_theorem)} · ${esc(x.cure)}</span>`;
-          });
-        });
       } else if (defTab === "dangling") {
         defHead.innerHTML = isDe()
           ? `<tr><th>Fundstelle</th><th>Zielverweis</th><th>Typ</th><th>Wortlaut</th></tr>`
           : `<tr><th>Source</th><th>Broken Target</th><th>Kind</th><th>Statutory Snippet</th></tr>`;
-        let rows = dang.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.src.toLowerCase().includes(q) || x.tgt.toLowerCase().includes(q) || x.snippet.toLowerCase().includes(q));
+        let rows = q ? dangSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : dang;
         if (useDistinct) {
           const seen = {};
           rows = rows.filter((x) => { seen[x.jurabk] = (seen[x.jurabk] || 0) + 1; return seen[x.jurabk] <= 2; });
         }
+        defLastRows = rows;
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
@@ -2625,22 +2768,16 @@
             </tr>`;
         }).join("");
         renderSimplePager(defPager, defPage, pages, (np) => { defPage = np; renderDefectExplorer(); });
-        defBody.querySelectorAll("[data-def-kind='dang']").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const x = rows[Number(tr.getAttribute("data-def-idx"))];
-            if (!x || !defDetail) return;
-            defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.src)} → ${esc(x.tgt)}</strong> (<span class="mono">${esc(x.type)}</span>)<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">${esc(x.reason)} · XML SHA-256: ${esc(x.sha)}</span>`;
-          });
-        });
       } else if (defTab === "dm") {
         defHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Norm</th><th>DM-Betrag</th><th>Kategorie</th><th>Jahr</th></tr>`
           : `<tr><th>Statute</th><th>Provision</th><th>D-Mark Amount</th><th>Category</th><th>Year</th></tr>`;
-        let rows = dms.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.slug.toLowerCase().includes(q) || x.raw.toLowerCase().includes(q) || x.snippet.toLowerCase().includes(q));
+        let rows = q ? dmSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : dms;
         if (useDistinct) {
           const seen = {};
           rows = rows.filter((x) => { seen[x.jurabk] = (seen[x.jurabk] || 0) + 1; return seen[x.jurabk] <= 2; });
         }
+        defLastRows = rows;
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
@@ -2659,18 +2796,12 @@
             </tr>`;
         }).join("");
         renderSimplePager(defPager, defPage, pages, (np) => { defPage = np; renderDefectExplorer(); });
-        defBody.querySelectorAll("[data-def-kind='dm']").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const x = rows[Number(tr.getAttribute("data-def-idx"))];
-            if (!x || !defDetail) return;
-            defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)} — ${esc(x.raw)}</strong><blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">${esc(x.cat)} · XML SHA-256: ${esc(x.sha)}</span>`;
-          });
-        });
       } else if (defTab === "zombies") {
         defHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Kategorie</th><th>Fristdatum</th><th class="num">Überfällig</th><th>Wortlaut</th></tr>`
           : `<tr><th>Statute</th><th>Category</th><th>Sunset Date</th><th class="num">Overdue</th><th>Context Excerpt</th></tr>`;
-        const rows = zombs.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.enbez.toLowerCase().includes(q) || (x.category || "").toLowerCase().includes(q) || x.snippet.toLowerCase().includes(q));
+        const rows = q ? zombSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : zombs;
+        defLastRows = rows;
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
@@ -2690,21 +2821,12 @@
           </tr>`;
         }).join("");
         renderSimplePager(defPager, defPage, pages, (np) => { defPage = np; renderDefectExplorer(); });
-        defBody.querySelectorAll("[data-def-kind='zomb']").forEach((tr) => {
-          tr.addEventListener("click", () => {
-            const x = rows[Number(tr.getAttribute("data-def-idx"))];
-            const isReunif = x && x.category === "reunification_cutoff";
-            const catLbl = isDe()
-              ? (isReunif ? "Wiedervereinigungs-Stichtag (Einigungsvertrag/Übergang)" : "Abgelaufene Fristklausel")
-              : (isReunif ? "Reunification Cutoff" : "Obsolete Sunset");
-            if (x && defDetail) defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> · <span class="mono">${esc(catLbl)}</span> (${isDe() ? "Stichtag" : "date"} ${esc(x.date)})<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">XML SHA-256: ${esc(x.sha)}</span>`;
-          });
-        });
       } else if (defTab === "ghosts") {
         defHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Einordnung</th><th>Titel</th><th class="num">Jahr</th><th class="num">Normen</th><th class="num">Wörter</th></tr>`
           : `<tr><th>Statute</th><th>Classification</th><th>Title</th><th class="num">Year</th><th class="num">Norms</th><th class="num">Words</th></tr>`;
-        const rows = ghosts.filter((x) => !q || x.jurabk.toLowerCase().includes(q) || x.title.toLowerCase().includes(q) || (x.role || "").toLowerCase().includes(q));
+        const rows = q ? ghostSearchIdx.filter((e) => e.key.includes(q)).map((e) => e.item) : ghosts;
+        defLastRows = rows;
         const pages = Math.max(1, Math.ceil(rows.length / DEF_PAGE_SIZE));
         if (defPage >= pages) defPage = 0;
         const slice = rows.slice(defPage * DEF_PAGE_SIZE, (defPage + 1) * DEF_PAGE_SIZE);
@@ -2729,6 +2851,7 @@
         defHead.innerHTML = isDe()
           ? `<tr><th>Gesetz</th><th>Beteiligte Normen</th><th>Typ</th><th>Auszug</th></tr>`
           : `<tr><th>Statute</th><th>Cycle Nodes</th><th>Type</th><th>Excerpt</th></tr>`;
+        defLastRows = cycs;
         if (defNote) defNote.textContent = `${cycs.length} / ${cycs.length}`;
         defBody.innerHTML = cycs.map((x) => `
           <tr>
@@ -2740,13 +2863,58 @@
         if (defPager) defPager.innerHTML = "";
       }
     }
-    document.querySelectorAll("[data-def-tab]").forEach((b) => {
-      b.addEventListener("click", () => { defTab = b.getAttribute("data-def-tab"); defPage = 0; renderDefectExplorer(); });
+    if (defBody) {
+      defBody.addEventListener("click", (e) => {
+        const tr = e.target.closest("tr[data-def-kind]");
+        if (!tr || !defDetail) return;
+        const kind = tr.getAttribute("data-def-kind");
+        if (kind === "trap") {
+          const raw = trapById.get(tr.getAttribute("data-def-id"));
+          if (!raw) return;
+          const x = locTrap(raw);
+          defDetail.innerHTML = `<strong>${esc(x.headline)}</strong> (${esc(x.tag)})<br>${esc(x.summary)}<blockquote class="statute-quote">${esc(x.statute_quote)}</blockquote><span class="mono mute">${esc(x.lean_theorem)} · ${esc(x.cure)}</span>`;
+        } else if (kind === "dang") {
+          const x = defLastRows[Number(tr.getAttribute("data-def-idx"))];
+          if (!x) return;
+          defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.src)} → ${esc(x.tgt)}</strong> (<span class="mono">${esc(x.type)}</span>)<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">${esc(x.reason)} · XML SHA-256: ${esc(x.sha)}</span>`;
+        } else if (kind === "dm") {
+          const x = defLastRows[Number(tr.getAttribute("data-def-idx"))];
+          if (!x) return;
+          defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)} — ${esc(x.raw)}</strong><blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">${esc(x.cat)} · XML SHA-256: ${esc(x.sha)}</span>`;
+        } else if (kind === "zomb") {
+          const x = defLastRows[Number(tr.getAttribute("data-def-idx"))];
+          if (!x) return;
+          const isReunif = x.category === "reunification_cutoff";
+          const catLbl = isDe()
+            ? (isReunif ? "Wiedervereinigungs-Stichtag (Einigungsvertrag/Übergang)" : "Abgelaufene Fristklausel")
+            : (isReunif ? "Reunification Cutoff" : "Obsolete Sunset");
+          defDetail.innerHTML = `<strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> · <span class="mono">${esc(catLbl)}</span> (${isDe() ? "Stichtag" : "date"} ${esc(x.date)})<blockquote class="statute-quote">${esc(x.snippet)}</blockquote><span class="mono mute">XML SHA-256: ${esc(x.sha)}</span>`;
+        }
+      });
+    }
+    const debouncedDefSearch = debounce(() => {
+      defPage = 0;
+      renderDefectExplorer();
+      if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
+    }, 120);
+    const defTabsAll = document.querySelectorAll("[data-def-tab]");
+    const selectDefTab = (b) => { debouncedDefSearch.cancel(); defTab = b.getAttribute("data-def-tab"); defPage = 0; renderDefectExplorer(); };
+    defTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectDefTab(b));
     });
-    defSearch?.addEventListener("input", () => { defPage = 0; renderDefectExplorer(); });
-    defDistinct?.addEventListener("change", () => { defPage = 0; renderDefectExplorer(); });
+    if (defTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, selectDefTab);
+    }
+    defSearch?.addEventListener("input", debouncedDefSearch);
+    defDistinct?.addEventListener("change", () => {
+      debouncedDefSearch.cancel();
+      defPage = 0;
+      renderDefectExplorer();
+      if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
+    });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
       ensureActHydrated("defects");
+      debouncedDefSearch.cancel();
       if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; renderDefectExplorer(); }
       document.getElementById("defects")?.scrollIntoView({ behavior: "smooth" });
     };
@@ -2767,10 +2935,124 @@
     const cliffMetrics = document.getElementById("cliffMetrics");
     const cliffDetail = document.getElementById("cliffDetail");
 
-    function renderCliffSection() {
-      document.querySelectorAll("[data-cliff-tab]").forEach((b) =>
-        b.classList.toggle("active", b.getAttribute("data-cliff-tab") === cliffTab)
-      );
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const erbCurveCache = new Map();
+    let bkggCurveCache = null;
+    let wfCurveCache = null;
+    let cliffMountKey = "";
+    let cliffDom = null;
+
+    function getBkggCurveData() {
+      if (bkggCurveCache) return bkggCurveCache;
+      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
+      const byGross = new Map(pts.map((p) => [p.gross_eur, p]));
+      const xOf = (g) => padL + ((g - 1500) / 1100) * plotW;
+      const ys = pts.map((p) => p.net_cents / 100);
+      const yMin = Math.floor(Math.min(...ys) / 100) * 100 - 100;
+      const yMax = Math.ceil(Math.max(...ys) / 100) * 100 + 80;
+      const yOf = (y) => padT + plotH - ((y - yMin) / Math.max(1, yMax - yMin)) * plotH;
+      let polyD = "", pathD = "";
+      if (pts.length > 1) {
+        const firstX = xOf(pts[0].gross_eur).toFixed(1), lastX = xOf(pts[pts.length - 1].gross_eur).toFixed(1);
+        const baseY = (padT + plotH).toFixed(1);
+        polyD = `M${firstX},${baseY} ` + pts.map((p) => `L${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ") + ` L${lastX},${baseY} Z`;
+        pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ");
+      }
+      bkggCurveCache = { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD };
+      return bkggCurveCache;
+    }
+
+    function getErbCurveData(opt, scen) {
+      const key = `${opt ? 1 : 0}:${scen}`;
+      const hit = erbCurveCache.get(key);
+      if (hit) return hit;
+      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (m) => padL + ((m - 26) / 70) * plotW;
+      const yMax = 30;
+      const yOf = (ym) => padT + plotH - (Math.min(yMax, ym) / yMax) * plotH;
+      const grid = [];
+      for (let m = 26; m <= 95; m += 2) {
+        const r = evalErbStG2026({ gemeiner_wert_cents: BigInt(m) * 1000000n * 100n, optionsverschonung: opt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: scen });
+        grid.push({ m, taxM: Number(r.final_tax_cents) / 1e8 });
+        if (m === 88) {
+          const rPre = evalErbStG2026({ gemeiner_wert_cents: 8999999900n, optionsverschonung: opt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: scen });
+          grid.push({ m: 89.9999, taxM: Number(rPre.final_tax_cents) / 1e8 });
+        }
+      }
+      const pathD = grid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ");
+      let areaD = "", diffPoly = "", ghostD = "";
+      if (scen > 0) {
+        const base = getErbCurveData(opt, 0);
+        const baseGrid = base.grid;
+        if (baseGrid.length === grid.length) {
+          diffPoly = baseGrid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") +
+            " " + [...grid].reverse().map((g) => `L${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") + " Z";
+          ghostD = base.pathD;
+        }
+      } else if (grid.length > 1) {
+        const baseY = yOf(0).toFixed(1);
+        areaD = `M${xOf(grid[0].m).toFixed(1)},${baseY} ` + grid.map((g) => `L${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") + ` L${xOf(grid[grid.length - 1].m).toFixed(1)},${baseY} Z`;
+      }
+      const entry = { grid, xOf, yOf, pathD, areaD, diffPoly, ghostD };
+      erbCurveCache.set(key, entry);
+      return entry;
+    }
+
+    function getWfCurveData() {
+      if (wfCurveCache) return wfCurveCache;
+      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const cPts = F.waterfall_curves?.cliff || [];
+      const gPts = F.waterfall_curves?.gessi || [];
+      const xOf = (e) => padL + ((e - 36) / 14) * plotW;
+      const yOf = (m) => padT + plotH - ((m - 27) / 14) * plotH;
+      const gGap = gPts.filter((p) => p.exit_m >= 44);
+      const cGap = cPts.filter((p) => p.exit_m >= 44);
+      let polyGap = "";
+      if (gGap.length && cGap.length) {
+        polyGap = gGap.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") +
+          " " + [...cGap].reverse().map((p) => `L${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") + " Z";
+      }
+      const dG = gPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ");
+      const dC = cPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
+      wfCurveCache = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
+      return wfCurveCache;
+    }
+
+    function syncCliffPulse(dotX, dotY, doPulse, beforeEl) {
+      if (!cliffSvg || !cliffDom) return;
+      if (cliffDom.pulseEl && cliffDom.pulseEl.parentNode) {
+        cliffDom.pulseEl.parentNode.removeChild(cliffDom.pulseEl);
+      }
+      if (!doPulse) {
+        cliffDom.pulseEl = null;
+        return;
+      }
+      const c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("cx", dotX);
+      c.setAttribute("cy", dotY);
+      c.setAttribute("r", "6");
+      c.setAttribute("fill", "none");
+      c.setAttribute("stroke", "var(--defect)");
+      c.setAttribute("stroke-width", "2");
+      c.setAttribute("class", "cliff-pulse");
+      if (beforeEl && beforeEl.parentNode === cliffSvg) cliffSvg.insertBefore(c, beforeEl);
+      else cliffSvg.appendChild(c);
+      cliffDom.pulseEl = c;
+    }
+
+    function renderCliffSection(shouldAnnounce = false) {
+      const cliffTabBtns = document.querySelectorAll("[data-cliff-tab]");
+      let activeCliffBtn = null;
+      cliffTabBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-cliff-tab") === cliffTab;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeCliffBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(cliffTabBtns, activeCliffBtn);
       if (!cliffSvg) return;
       const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
       const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -2788,226 +3070,303 @@
         </linearGradient>
       </defs>`;
 
+      const mountKey = `${cliffTab}:${currentLang}:${cliffTab === "erbstg" ? `${erbOpt ? 1 : 0}:${erbScen}` : ""}`;
+      const needsMount = mountKey !== cliffMountKey || !cliffDom;
+
       if (cliffTab === "bkgg") {
-        if (cliffControls) cliffControls.innerHTML = "";
-        if (cliffSliderRow) {
-          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
-          document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(); });
-        }
-        const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
-        const xOf = (g) => padL + ((g - 1500) / 1100) * plotW;
-        const ys = pts.map((p) => p.net_cents / 100);
-        const yMin = Math.floor(Math.min(...ys) / 100) * 100 - 100;
-        const yMax = Math.ceil(Math.max(...ys) / 100) * 100 + 80;
-        const yOf = (y) => padT + plotH - ((y - yMin) / Math.max(1, yMax - yMin)) * plotH;
+        const { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD } = getBkggCurveData();
+        if (needsMount) {
+          if (cliffControls) cliffControls.innerHTML = "";
+          if (cliffSliderRow) {
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
+            document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
+          }
 
-        let svg = areaDefs;
-        for (let t = 0; t <= 4; t++) {
-          const val = Math.round(yMin + (t / 4) * (yMax - yMin));
-          const y = yOf(val).toFixed(1);
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-          svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
-        }
-        [1500, 1800, 2008, 2200, 2500].forEach((gx) => {
-          const x = xOf(gx).toFixed(1);
-          svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
-        });
+          let svg = areaDefs;
+          for (let t = 0; t <= 4; t++) {
+            const val = Math.round(yMin + (t / 4) * (yMax - yMin));
+            const y = yOf(val).toFixed(1);
+            svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
+          }
+          [1500, 1800, 2008, 2200, 2500].forEach((gx) => {
+            const x = xOf(gx).toFixed(1);
+            svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
+          });
 
-        const cx = xOf(2008);
-        svg += `<rect x="${(cx - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
+          const cx = xOf(2008);
+          svg += `<rect x="${(cx - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
 
-        if (pts.length > 1) {
-          const firstX = xOf(pts[0].gross_eur).toFixed(1), lastX = xOf(pts[pts.length - 1].gross_eur).toFixed(1);
-          const baseY = (padT + plotH).toFixed(1);
-          const polyD = `M${firstX},${baseY} ` + pts.map((p) => `L${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ") + ` L${lastX},${baseY} Z`;
-          svg += `<path d="${polyD}" fill="url(#cliffAreaGrad)" />`;
-          const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ");
-          svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
-        }
+          if (pts.length > 1) {
+            svg += `<path d="${polyD}" fill="url(#cliffAreaGrad)" />`;
+            svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
+          }
 
-        // Discontinuity bracket at €2,007 -> €2,008
-        const p2007 = pts.find((p) => p.gross_eur === 2007);
-        const p2008 = pts.find((p) => p.gross_eur === 2008);
-        if (p2007 && p2008) {
-          const yA = yOf(p2007.net_cents / 100), yB = yOf(p2008.net_cents / 100);
-          const bx = cx - 9;
-          svg += `<path d="M${(bx + 5).toFixed(1)},${yA.toFixed(1)} H${bx.toFixed(1)} V${yB.toFixed(1)} H${(bx + 5).toFixed(1)}" fill="none" stroke="var(--defect)" stroke-width="1.5" />`;
-        }
-        svg += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-        svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          // Discontinuity bracket at €2,007 -> €2,008
+          const p2007 = byGross.get(2007);
+          const p2008 = byGross.get(2008);
+          if (p2007 && p2008) {
+            const yA = yOf(p2007.net_cents / 100), yB = yOf(p2008.net_cents / 100);
+            const bx = cx - 9;
+            svg += `<path d="M${(bx + 5).toFixed(1)},${yA.toFixed(1)} H${bx.toFixed(1)} V${yB.toFixed(1)} H${(bx + 5).toFixed(1)}" fill="none" stroke="var(--defect)" stroke-width="1.5" />`;
+          }
+          svg += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
+          svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
+          cliffSvg.innerHTML = svg;
 
-        const pCur = pts.find((p) => p.gross_eur === bkggGross) || pts.reduce((a, b) => Math.abs(b.gross_eur - bkggGross) < Math.abs(a.gross_eur - bkggGross) ? b : a, pts[0]);
-        if (pCur) {
-          const dotX = xOf(bkggGross).toFixed(1), dotY = yOf(pCur.net_cents / 100).toFixed(1);
-          if (doPulse) svg += `<circle cx="${dotX}" cy="${dotY}" r="6" fill="none" stroke="var(--defect)" stroke-width="2" class="cliff-pulse" />`;
-          svg += `<circle cx="${dotX}" cy="${dotY}" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           if (cliffMetrics) {
             cliffMetrics.innerHTML = `
-              <div class="metric-cell"><div class="lbl">${isDe() ? "Bruttolohn" : "Gross Wage"}</div><div class="val">${esc(fmtEurWhole(bkggGross))}</div></div>
-              <div class="metric-cell"><div class="lbl">${isDe() ? "Verfügbares Netto" : "Net Disposable"}</div><div class="val ${bkggGross >= 2008 ? "def" : "ver"}">${esc(fmtEurLoc(pCur.net_cents))}</div></div>
-              <div class="metric-cell"><div class="lbl">Kinderzuschlag (KiZ)</div><div class="val">${esc(fmtEurLoc(pCur.kiz_cents))}</div></div>
-              <div class="metric-cell"><div class="lbl">Wohngeld (WoGG)</div><div class="val">${esc(fmtEurLoc(pCur.wogg_cents))}</div></div>
-              <div class="metric-cell"><div class="lbl">${isDe() ? "+1-€-Schwellenwert" : "+€1 Edge Delta"}</div><div class="val def">${bkggGross >= 2008 ? (isDe() ? "−99,64\u00A0€" : "−€99.64") : (isDe() ? "Vor Klippe (2.007\u00A0€)" : "Pre-cliff (€2,007)")}</div></div>`;
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Bruttolohn" : "Gross Wage"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Verfügbares Netto" : "Net Disposable"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">Bürgergeld (SGB II)</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">Kinderzuschlag (KiZ)</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">Wohngeld (WoGG)</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "+1-€-Schwellenwert" : "+€1 Edge Delta"}</div><div class="val def"></div></div>`;
           }
+          if (cliffDetail) {
+            cliffDetail.textContent = isDe()
+              ? "BKGG § 6a + SGB II + WoGG: Steigt das Monatsbrutto von 2.007\u00A0€ auf 2.008\u00A0€, qualifiziert sich der Haushalt für KiZ (297,00\u00A0€) und WoGG (498,00\u00A0€), wodurch 895,43\u00A0€ SGB II entfallen und das Netto um 99,64\u00A0€ für +1\u00A0€ brutto sinkt. Ziehen Sie direkt im Diagramm."
+              : "BKGG § 6a + SGB II + WoGG: Moving from €2,007 to €2,008 monthly gross qualifies the household for KiZ (€297.00) and WoGG (€498.00), ending €895.43 SGB II and cutting net income by €99.64 on +€1 gross. Drag directly along the chart to scrub.";
+          }
+          cliffDom = {
+            slider: document.getElementById("bkggSlider"),
+            valLbl: document.getElementById("bkggWageVal"),
+            dot: cliffSvg.querySelector("#cliffPrimaryDot"),
+            pulseEl: null,
+            metricVals: cliffMetrics ? Array.from(cliffMetrics.querySelectorAll(".val")) : [],
+          };
+          cliffMountKey = mountKey;
+        } else {
+          if (cliffDom.slider && cliffDom.slider.value !== String(bkggGross)) cliffDom.slider.value = String(bkggGross);
+          if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(bkggGross);
         }
-        cliffSvg.innerHTML = svg;
-        if (cliffDetail) {
-          cliffDetail.textContent = isDe()
-            ? "BKGG § 6a + SGB II + WoGG: Steigt das Monatsbrutto von 2.007\u00A0€ auf 2.008\u00A0€, entfällt der Kinderzuschlag vollständig (−99,64\u00A0€ netto für +1\u00A0€ brutto). Ziehen Sie direkt im Diagramm."
-            : "BKGG § 6a + SGB II + WoGG: Moving from €2,007 to €2,008 monthly gross triggers binary Kinderzuschlag disqualification (−€99.64 net loss on +€1 gross wage). Drag directly along the chart to scrub.";
+
+        const pCur = byGross.get(bkggGross) || pts.reduce((a, b) => Math.abs(b.gross_eur - bkggGross) < Math.abs(a.gross_eur - bkggGross) ? b : a, pts[0]);
+        if (pCur) {
+          const dotX = xOf(bkggGross).toFixed(1), dotY = yOf(pCur.net_cents / 100).toFixed(1);
+          if (cliffDom.dot) {
+            cliffDom.dot.setAttribute("cx", dotX);
+            cliffDom.dot.setAttribute("cy", dotY);
+          }
+          syncCliffPulse(dotX, dotY, doPulse, cliffDom.dot);
+          const mv = cliffDom.metricVals;
+          if (mv.length >= 6) {
+            mv[0].textContent = fmtEurWhole(bkggGross);
+            mv[1].textContent = fmtEurLoc(pCur.net_cents);
+            mv[1].className = `val ${bkggGross >= 2008 ? "def" : "ver"}`;
+            mv[2].textContent = fmtEurLoc(pCur.sgb2_cents ?? 0);
+            mv[3].textContent = fmtEurLoc(pCur.kiz_cents);
+            mv[4].textContent = fmtEurLoc(pCur.wogg_cents);
+            mv[5].textContent = bkggGross >= 2008 ? (isDe() ? "−99,64\u00A0€" : "−€99.64") : (isDe() ? "Vor Klippe (2.007\u00A0€)" : "Pre-cliff (€2,007)");
+          }
         }
         window.NORMVM_STATE.cliff = { mode: "bkgg" };
+        if (shouldAnnounce && pCur) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Brutto ${fmtEurWhole(bkggGross)}, Netto ${fmtEurLoc(pCur.net_cents)}${bkggGross >= 2008 ? ", Klippe −99,64 €" : ""}`
+              : `Gross ${fmtEurWhole(bkggGross)}, net ${fmtEurLoc(pCur.net_cents)}${bkggGross >= 2008 ? ", cliff −€99.64" : ""}`,
+            300
+          );
+        }
       } else if (cliffTab === "erbstg") {
-        if (cliffControls) {
-          const scens = isDe()
-            ? ["Geltendes Recht (§ 13c)", "5-Mio.-Deckel + 30\u00A0%", "10\u00A0% Einheitssteuer", "26-Mio.-Kappung"]
-            : ["Current Law (§ 13c)", "€5M Cap + 30%", "10% Flat", "€26M Hard Cap"];
-          cliffControls.innerHTML = scens.map((lbl, idx) => `<button type="button" class="ed-btn ${erbScen === idx ? "active" : ""}" data-erb-s="${idx}">${esc(lbl)}</button>`).join("");
-          cliffControls.querySelectorAll("[data-erb-s]").forEach((b) => {
-            b.addEventListener("click", () => { erbScen = Number(b.getAttribute("data-erb-s")); renderCliffSection(); });
-          });
-        }
-        if (cliffSliderRow) {
-          cliffSliderRow.innerHTML = `
-            <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong>${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
-            <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
-          document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(); });
-          document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(); });
-        }
-        const grid = [];
-        const baseGrid = [];
-        for (let m = 26; m <= 95; m += 2) {
-          const r = evalErbStG2026({ gemeiner_wert_cents: BigInt(m) * 1000000n * 100n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: erbScen });
-          grid.push({ m, taxM: Number(r.final_tax_cents) / 1e8 });
-          if (erbScen > 0) {
-            const rb = evalErbStG2026({ gemeiner_wert_cents: BigInt(m) * 1000000n * 100n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: 0 });
-            baseGrid.push({ m, taxM: Number(rb.final_tax_cents) / 1e8 });
+        const { xOf, yOf, pathD, areaD, diffPoly, ghostD } = getErbCurveData(erbOpt, erbScen);
+        if (needsMount) {
+          if (cliffControls) {
+            const scens = isDe()
+              ? ["Geltendes Recht (§ 13c)", "5-Mio.-Deckel + 30\u00A0%", "10\u00A0% Einheitssteuer", "26-Mio.-Kappung"]
+              : ["Current Law (§ 13c)", "€5M Cap + 30%", "10% Flat", "€26M Hard Cap"];
+            cliffControls.innerHTML = scens.map((lbl, idx) => `<button type="button" class="ed-btn ${erbScen === idx ? "active" : ""}" aria-pressed="${erbScen === idx ? "true" : "false"}" data-erb-s="${idx}">${esc(lbl)}</button>`).join("");
+            cliffControls.querySelectorAll("[data-erb-s]").forEach((b) => {
+              b.addEventListener("click", () => { erbScen = Number(b.getAttribute("data-erb-s")); renderCliffSection(true); });
+            });
           }
-          if (m === 88) {
-            const rPre = evalErbStG2026({ gemeiner_wert_cents: 8999999900n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: erbScen });
-            grid.push({ m: 89.9999, taxM: Number(rPre.final_tax_cents) / 1e8 });
-            if (erbScen > 0) {
-              const rbPre = evalErbStG2026({ gemeiner_wert_cents: 8999999900n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: 0 });
-              baseGrid.push({ m: 89.9999, taxM: Number(rbPre.final_tax_cents) / 1e8 });
-            }
+          if (cliffSliderRow) {
+            cliffSliderRow.innerHTML = `
+              <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong id="erbAssetVal">${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
+              <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
+            document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
+            document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(true); });
           }
-        }
-        const xOf = (m) => padL + ((m - 26) / 70) * plotW;
-        const yMax = 30;
-        const yOf = (ym) => padT + plotH - (Math.min(yMax, ym) / yMax) * plotH;
-        let svg = areaDefs;
-        [0, 10, 20, 30].forEach((ym) => {
-          const y = yOf(ym).toFixed(1);
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-          svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
-        });
-        [26, 45, 60, 75, 90].forEach((mx) => {
-          svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
-        });
-        const c90 = xOf(90);
-        svg += `<rect x="${(c90 - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
 
-        if (erbScen > 0 && baseGrid.length === grid.length) {
-          const diffPoly = baseGrid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") +
-            " " + [...grid].reverse().map((g) => `L${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") + " Z";
-          svg += `<path d="${diffPoly}" fill="var(--open)" opacity="0.11" />`;
-          const ghostD = baseGrid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ");
-          svg += `<path d="${ghostD}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4,3" />`;
-          svg += `<line x1="${padL + 12}" y1="${padT + 11}" x2="${padL + 38}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
-          svg += `<text x="${padL + 44}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
-        } else if (grid.length > 1) {
-          const baseY = yOf(0).toFixed(1);
-          const areaD = `M${xOf(grid[0].m).toFixed(1)},${baseY} ` + grid.map((g) => `L${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") + ` L${xOf(grid[grid.length - 1].m).toFixed(1)},${baseY} Z`;
-          svg += `<path d="${areaD}" fill="url(#cliffAreaGrad)" />`;
+          let svg = areaDefs;
+          [0, 10, 20, 30].forEach((ym) => {
+            const y = yOf(ym).toFixed(1);
+            svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+          });
+          [26, 45, 60, 75, 90].forEach((mx) => {
+            svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
+          });
+          const c90 = xOf(90);
+          svg += `<rect x="${(c90 - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
+
+          if (erbScen > 0 && diffPoly) {
+            svg += `<path d="${diffPoly}" fill="var(--open)" opacity="0.11" />`;
+            svg += `<path d="${ghostD}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4,3" />`;
+            svg += `<line x1="${padL + 12}" y1="${padT + 11}" x2="${padL + 38}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
+            svg += `<text x="${padL + 44}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
+          } else if (areaD) {
+            svg += `<path d="${areaD}" fill="url(#cliffAreaGrad)" />`;
+          }
+          svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
+          svg += `<line x1="${c90.toFixed(1)}" y1="${padT}" x2="${c90.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
+          svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
+          cliffSvg.innerHTML = svg;
+
+          if (cliffMetrics) {
+            cliffMetrics.innerHTML = `
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Erwerbswert" : "Asset Value"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">Verschonung</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Erbschaftsteuer" : "Final Tax"}</div><div class="val def"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Effektivsatz" : "Effective Rate"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "+1-€-Grenzdifferenz" : "+€1 Marginal Delta"}</div><div class="val"></div></div>`;
+          }
+          if (cliffDetail) {
+            cliffDetail.textContent = isDe()
+              ? "ErbStG § 13c Abs. 1 S. 2 (BVerfG 1 BvR 804/22): Bei 90.000.000\u00A0€ fällt der Restabschlag von 15\u00A0% schlagartig auf 0\u00A0% (+4.050.030\u00A0€). Reformmodelle zeigen die Differenz zum geltenden Recht als Schattenfläche."
+              : "ErbStG § 13c(1) S. 2 (pending BVerfG 1 BvR 804/22): Crossing €90,000,000 cuts Optionsverschonung relief from 15% to 0%, jumping tax by +€4,050,030. Reform tabs overlay Current Law as a dashed comparison curve.";
+          }
+          cliffDom = {
+            slider: document.getElementById("erbSlider"),
+            valLbl: document.getElementById("erbAssetVal"),
+            dot: cliffSvg.querySelector("#cliffPrimaryDot"),
+            pulseEl: null,
+            metricVals: cliffMetrics ? Array.from(cliffMetrics.querySelectorAll(".val")) : [],
+          };
+          cliffMountKey = mountKey;
+        } else {
+          if (cliffDom.slider && cliffDom.slider.value !== String(erbstgVal)) cliffDom.slider.value = String(erbstgVal);
+          if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(erbstgVal);
         }
-        const pathD = grid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ");
-        svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
-        svg += `<line x1="${c90.toFixed(1)}" y1="${padT}" x2="${c90.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-        svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+
         const cur = evalErbStG2026({ gemeiner_wert_cents: BigInt(erbstgVal) * 100n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: erbScen });
         const prev = evalErbStG2026({ gemeiner_wert_cents: BigInt(erbstgVal - 1) * 100n, optionsverschonung: erbOpt, steuerklasse: 1, personal_exemption_kind: 1, reform_scenario: erbScen });
         const d1 = cur.final_tax_cents - prev.final_tax_cents;
         const dotX = xOf(erbstgVal / 1e6).toFixed(1), dotY = yOf(Number(cur.final_tax_cents) / 1e8).toFixed(1);
-        if (doPulse) svg += `<circle cx="${dotX}" cy="${dotY}" r="6" fill="none" stroke="var(--defect)" stroke-width="2" class="cliff-pulse" />`;
-        svg += `<circle cx="${dotX}" cy="${dotY}" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
-        cliffSvg.innerHTML = svg;
-        if (cliffMetrics) {
-          cliffMetrics.innerHTML = `
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Erwerbswert" : "Asset Value"}</div><div class="val">${esc(fmtEurWhole(erbstgVal))}</div></div>
-            <div class="metric-cell"><div class="lbl">Verschonung</div><div class="val ${cur.verschonung_bps === 0n ? "def" : "ver"}">${esc(fmtBpsLoc(cur.verschonung_bps))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Erbschaftsteuer" : "Final Tax"}</div><div class="val def">${esc(fmtEurLoc(cur.final_tax_cents))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Effektivsatz" : "Effective Rate"}</div><div class="val">${esc(fmtBpsLoc(cur.effective_tax_rate_bps))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "+1-€-Grenzdifferenz" : "+€1 Marginal Delta"}</div><div class="val ${d1 > 1000000n ? "def" : "ver"}">+${esc(fmtEurLoc(d1))}</div></div>`;
+        if (cliffDom.dot) {
+          cliffDom.dot.setAttribute("cx", dotX);
+          cliffDom.dot.setAttribute("cy", dotY);
         }
-        if (cliffDetail) {
-          cliffDetail.textContent = isDe()
-            ? "ErbStG § 13c Abs. 1 S. 2 (BVerfG 1 BvR 804/22): Bei 90.000.000\u00A0€ fällt der Restabschlag von 15\u00A0% schlagartig auf 0\u00A0% (+4.050.030\u00A0€). Reformmodelle zeigen die Differenz zum geltenden Recht als Schattenfläche."
-            : "ErbStG § 13c(1) S. 2 (pending BVerfG 1 BvR 804/22): Crossing €90,000,000 cuts Optionsverschonung relief from 15% to 0%, jumping tax by +€4,050,030. Reform tabs overlay Current Law as a dashed comparison curve.";
+        syncCliffPulse(dotX, dotY, doPulse, cliffDom.dot);
+        const mv = cliffDom.metricVals;
+        if (mv.length >= 5) {
+          mv[0].textContent = fmtEurWhole(erbstgVal);
+          mv[1].textContent = fmtBpsLoc(cur.verschonung_bps);
+          mv[1].className = `val ${cur.verschonung_bps === 0n ? "def" : "ver"}`;
+          mv[2].textContent = fmtEurLoc(cur.final_tax_cents);
+          mv[3].textContent = fmtBpsLoc(cur.effective_tax_rate_bps);
+          mv[4].textContent = `+${fmtEurLoc(d1)}`;
+          mv[4].className = `val ${d1 > 1000000n ? "def" : "ver"}`;
         }
         window.NORMVM_STATE.cliff = { mode: "erbstg", valFormatted: fmtEurWhole(erbstgVal), taxFormatted: fmtEurLoc(cur.final_tax_cents) };
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Betriebsvermögen ${fmtEurWhole(erbstgVal)}, Erbschaftsteuer ${fmtEurLoc(cur.final_tax_cents)}`
+              : `Business value ${fmtEurWhole(erbstgVal)}, inheritance tax ${fmtEurLoc(cur.final_tax_cents)}`,
+            300
+          );
+        }
       } else {
-        if (cliffControls) cliffControls.innerHTML = "";
-        if (cliffSliderRow) {
-          cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
-          document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(); });
-        }
-        const cPts = F.waterfall_curves?.cliff || [];
-        const gPts = F.waterfall_curves?.gessi || [];
-        const xOf = (e) => padL + ((e - 36) / 14) * plotW;
-        const yOf = (m) => padT + plotH - ((m - 27) / 14) * plotH;
-        let svg = areaDefs;
-        [28, 32, 36, 40].forEach((ym) => {
-          const y = yOf(ym).toFixed(1);
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-          svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
-        });
-        [36, 38, 40, 42, 44, 46, 48, 50].forEach((em) => {
-          svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
-        });
+        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData();
+        if (needsMount) {
+          if (cliffControls) cliffControls.innerHTML = "";
+          if (cliffSliderRow) {
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
+            document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
+          }
 
-        // Shade Founder Loss Gap between GESSI and Binary VSOP beyond €44M hurdle
-        const gGap = gPts.filter((p) => p.exit_m >= 44);
-        const cGap = cPts.filter((p) => p.exit_m >= 44);
-        if (gGap.length && cGap.length) {
-          const polyGap = gGap.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") +
-            " " + [...cGap].reverse().map((p) => `L${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") + " Z";
-          svg += `<path d="${polyGap}" fill="url(#wfGapGrad)" />`;
-        }
-        const c44 = xOf(44);
-        svg += `<line x1="${c44.toFixed(1)}" y1="${padT}" x2="${c44.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
+          let svg = areaDefs;
+          [28, 32, 36, 40].forEach((ym) => {
+            const y = yOf(ym).toFixed(1);
+            svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
+            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+          });
+          [36, 38, 40, 42, 44, 46, 48, 50].forEach((em) => {
+            svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
+          });
 
-        const dG = gPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ");
-        const dC = cPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
-        svg += `<path d="${dG}" fill="none" stroke="var(--verified)" stroke-width="2.3" stroke-dasharray="5,3" />`;
-        svg += `<path d="${dC}" fill="none" stroke="var(--defect)" stroke-width="2.5" />`;
+          if (polyGap) svg += `<path d="${polyGap}" fill="url(#wfGapGrad)" />`;
+          const c44 = xOf(44);
+          svg += `<line x1="${c44.toFixed(1)}" y1="${padT}" x2="${c44.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
+          svg += `<path d="${dG}" fill="none" stroke="var(--verified)" stroke-width="2.3" stroke-dasharray="5,3" />`;
+          svg += `<path d="${dC}" fill="none" stroke="var(--defect)" stroke-width="2.5" />`;
+          svg += `<line id="cliffWfHairline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1" opacity="0.32" />`;
+          svg += `<circle id="cliffWfGessiDot" cx="0" cy="0" r="5" fill="var(--verified)" stroke="var(--bg)" stroke-width="1.5" />`;
+          svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
+          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
+          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
+          cliffSvg.innerHTML = svg;
+
+          if (cliffMetrics) {
+            cliffMetrics.innerHTML = `
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Exit-Bewertung" : "Selected Exit"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Stammanteil (Binär)" : "Common Equity (Binary)"}</div><div class="val"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "Stammanteil (GESSI)" : "Common Equity (GESSI)"}</div><div class="val ver"></div></div>
+              <div class="metric-cell"><div class="lbl">${isDe() ? "VSOP-Klippenverlust" : "Gap vs. GESSI"}</div><div class="val"></div></div>`;
+          }
+          if (cliffDetail) {
+            cliffDetail.textContent = isDe()
+              ? "Eine diskrete 15-%-VSOP-Schwelle bei 44 Mio.\u00A0€ mindert den Gründeranteil bei 45 Mio.\u00A0€ Exit um 2,20 Mio.\u00A0€ gegenüber einem 41-Mio.-\u00A0€-Exit."
+              : "A binary 15% VSOP bonus hurdle at €44M causes founder common equity to fall by −€2,200,000 when exit valuation grows from €41M to €45M; GESSI monotonic tapering eliminates the dip.";
+          }
+          cliffDom = {
+            slider: document.getElementById("wfExitSlider"),
+            valLbl: document.getElementById("wfExitVal"),
+            hairline: cliffSvg.querySelector("#cliffWfHairline"),
+            gessiDot: cliffSvg.querySelector("#cliffWfGessiDot"),
+            dot: cliffSvg.querySelector("#cliffPrimaryDot"),
+            pulseEl: null,
+            metricVals: cliffMetrics ? Array.from(cliffMetrics.querySelectorAll(".val")) : [],
+          };
+          cliffMountKey = mountKey;
+        } else {
+          if (cliffDom.slider && cliffDom.slider.value !== String(wfExitM)) cliffDom.slider.value = String(wfExitM);
+          if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtMio(wfExitM);
+        }
 
         const nearPoint = (arr, targetM) => arr.reduce((a, b) => Math.abs(b.exit_m - targetM) < Math.abs(a.exit_m - targetM) ? b : a, arr[0] || { exit_m: targetM, common_cents: 0 });
         const curG = nearPoint(gPts, wfExitM);
         const curC = nearPoint(cPts, wfExitM);
         const mx = xOf(wfExitM).toFixed(1);
-        svg += `<line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1" opacity="0.32" />`;
-        if (doPulse) svg += `<circle cx="${mx}" cy="${yOf(curC.common_cents / 1e8).toFixed(1)}" r="6" fill="none" stroke="var(--defect)" stroke-width="2" class="cliff-pulse" />`;
-        svg += `<circle cx="${mx}" cy="${yOf(curG.common_cents / 1e8).toFixed(1)}" r="5" fill="var(--verified)" stroke="var(--bg)" stroke-width="1.5" />`;
-        svg += `<circle cx="${mx}" cy="${yOf(curC.common_cents / 1e8).toFixed(1)}" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
-
-        svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
-        svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
-        cliffSvg.innerHTML = svg;
+        const gy = yOf(curG.common_cents / 1e8).toFixed(1);
+        const cy = yOf(curC.common_cents / 1e8).toFixed(1);
+        if (cliffDom.hairline) {
+          cliffDom.hairline.setAttribute("x1", mx);
+          cliffDom.hairline.setAttribute("x2", mx);
+        }
+        if (cliffDom.gessiDot) {
+          cliffDom.gessiDot.setAttribute("cx", mx);
+          cliffDom.gessiDot.setAttribute("cy", gy);
+        }
+        if (cliffDom.dot) {
+          cliffDom.dot.setAttribute("cx", mx);
+          cliffDom.dot.setAttribute("cy", cy);
+        }
+        syncCliffPulse(mx, cy, doPulse, cliffDom.gessiDot);
 
         const gapCents = BigInt(Math.round(curC.common_cents)) - BigInt(Math.round(curG.common_cents));
-        if (cliffMetrics) {
-          cliffMetrics.innerHTML = `
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Exit-Bewertung" : "Selected Exit"}</div><div class="val">${esc(fmtMio(wfExitM))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Stammanteil (Binär)" : "Common Equity (Binary)"}</div><div class="val ${wfExitM >= 44 ? "def" : "ver"}">${esc(fmtEurLoc(BigInt(Math.round(curC.common_cents))))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "Stammanteil (GESSI)" : "Common Equity (GESSI)"}</div><div class="val ver">${esc(fmtEurLoc(BigInt(Math.round(curG.common_cents))))}</div></div>
-            <div class="metric-cell"><div class="lbl">${isDe() ? "VSOP-Klippenverlust" : "Gap vs. GESSI"}</div><div class="val ${gapCents < 0n ? "def" : "ver"}">${esc(fmtEurLoc(gapCents))}</div></div>`;
-        }
-        if (cliffDetail) {
-          cliffDetail.textContent = isDe()
-            ? "Eine diskrete 15-%-VSOP-Schwelle bei 44 Mio.\u00A0€ mindert den Gründeranteil bei 45 Mio.\u00A0€ Exit um 2,20 Mio.\u00A0€ gegenüber einem 41-Mio.-\u00A0€-Exit."
-            : "A binary 15% VSOP bonus hurdle at €44M causes founder common equity to fall by −€2,200,000 when exit valuation grows from €41M to €45M; GESSI monotonic tapering eliminates the dip.";
+        const mv = cliffDom.metricVals;
+        if (mv.length >= 4) {
+          mv[0].textContent = fmtMio(wfExitM);
+          mv[1].textContent = fmtEurLoc(BigInt(Math.round(curC.common_cents)));
+          mv[1].className = `val ${wfExitM >= 44 ? "def" : "ver"}`;
+          mv[2].textContent = fmtEurLoc(BigInt(Math.round(curG.common_cents)));
+          mv[3].textContent = fmtEurLoc(gapCents);
+          mv[3].className = `val ${gapCents < 0n ? "def" : "ver"}`;
         }
         window.NORMVM_STATE.cliff = { mode: "waterfall", exitM: wfExitM };
+        if (shouldAnnounce) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe()
+              ? `Exit ${fmtMio(wfExitM)}, Stammanteil Binär ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, Differenz ${fmtEurLoc(gapCents)}`
+              : `Exit ${fmtMio(wfExitM)}, binary common equity ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, gap ${fmtEurLoc(gapCents)}`,
+            300
+          );
+        }
       }
     }
 
@@ -3038,21 +3397,26 @@
       window.addEventListener("pointerup", () => { cliffDragging = false; });
     }
 
-    document.querySelectorAll("[data-cliff-tab]").forEach((b) => {
-      b.addEventListener("click", () => { cliffTab = b.getAttribute("data-cliff-tab"); renderCliffSection(); });
+    const cliffTabsAll = document.querySelectorAll("[data-cliff-tab]");
+    const selectCliffTab = (b) => { cliffTab = b.getAttribute("data-cliff-tab"); renderCliffSection(false); };
+    cliffTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectCliffTab(b));
     });
+    if (cliffTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, selectCliffTab);
+    }
     document.getElementById("cliffPreBtn")?.addEventListener("click", () => {
       if (cliffTab === "bkgg") bkggGross = 2007;
       else if (cliffTab === "erbstg") erbstgVal = 89999999;
       else wfExitM = 41;
-      renderCliffSection();
+      renderCliffSection(true);
     });
     document.getElementById("cliffPlus1Btn")?.addEventListener("click", () => {
       cliffPulseAnim = true;
       if (cliffTab === "bkgg") bkggGross = 2008;
       else if (cliffTab === "erbstg") erbstgVal = 90000000;
       else wfExitM = 45;
-      renderCliffSection();
+      renderCliffSection(true);
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
       ensureActHydrated("cliffs");
@@ -3069,15 +3433,26 @@
     let dilTab = "insolvency";
     const dilInsoPanel = document.getElementById("dilInsolvencyPanel");
     const dilCorpPanel = document.getElementById("dilCorporatePanel");
+    const dilTabsAll = document.querySelectorAll("[data-dil-tab]");
     function switchDilTab(t) {
       dilTab = t === "corporate" ? "corporate" : "insolvency";
-      document.querySelectorAll("[data-dil-tab]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-dil-tab") === dilTab));
+      let activeBtn = null;
+      dilTabsAll.forEach((x) => {
+        const isAct = x.getAttribute("data-dil-tab") === dilTab;
+        x.classList.toggle("active", isAct);
+        if (isAct) activeBtn = x;
+      });
+      window.NORMVM_A11Y?.setTabSelected(dilTabsAll, activeBtn);
       if (dilInsoPanel) dilInsoPanel.hidden = dilTab !== "insolvency";
       if (dilCorpPanel) dilCorpPanel.hidden = dilTab !== "corporate";
     }
-    document.querySelectorAll("[data-dil-tab]").forEach((b) => {
-      b.addEventListener("click", () => switchDilTab(b.getAttribute("data-dil-tab")));
+    const selectDilTab = (b) => switchDilTab(b.getAttribute("data-dil-tab"));
+    dilTabsAll.forEach((b) => {
+      b.addEventListener("click", () => selectDilTab(b));
     });
+    if (dilTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, selectDilTab);
+    }
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
     const l1Days = document.getElementById("l1DaysSlider");
@@ -3152,7 +3527,7 @@
         if (l1Admin) l1Admin.checked = Boolean(m & 2);
         if (l1Disc) l1Disc.checked = Boolean(m & 4);
       }
-      renderLab1();
+      renderLab1(true);
     }
 
     function renderDilemmaForkSvg(inp, ev, plan) {
@@ -3225,7 +3600,7 @@
       }
     }
 
-    function renderLab1() {
+    function renderLab1(shouldAnnounce = false) {
       const inp = gatherL1Input();
       const ev = evalDirectorInsolvency2026(inp);
       const plan = synthesizeSurvivalPlanC1(inp);
@@ -3235,9 +3610,15 @@
       if (lEl) lEl.textContent = fmtEurLoc(inp.liquid_assets_3w_cents);
 
       const effChoice = ev.universally_safe_all_32_corners ? "cure" : (l1Choice === "cure" ? "pay" : l1Choice);
-      document.getElementById("l1PaySvBtn")?.classList.toggle("active", effChoice === "pay");
-      document.getElementById("l1WithholdBtn")?.classList.toggle("active", effChoice === "withhold");
-      document.getElementById("l1MakeSafeBtn")?.classList.toggle("active", effChoice === "cure");
+      const l1PayBtn = document.getElementById("l1PaySvBtn");
+      const l1WithBtn = document.getElementById("l1WithholdBtn");
+      const l1SafeBtn = document.getElementById("l1MakeSafeBtn");
+      l1PayBtn?.classList.toggle("active", effChoice === "pay");
+      l1WithBtn?.classList.toggle("active", effChoice === "withhold");
+      l1SafeBtn?.classList.toggle("active", effChoice === "cure");
+      window.NORMVM_A11Y?.setPressed(l1PayBtn, effChoice === "pay");
+      window.NORMVM_A11Y?.setPressed(l1WithBtn, effChoice === "withhold");
+      window.NORMVM_A11Y?.setPressed(l1SafeBtn, effChoice === "cure");
 
       renderDilemmaForkSvg(inp, ev, plan);
 
@@ -3298,9 +3679,17 @@
         l1Gutachten.innerHTML = choiceExpl + sTxt;
       }
       window.NORMVM_STATE.inso = { gapLabel: fmtBpsLoc(ev.liquidity_gap_bps), safeCount: String(ev.safe_corners_sv_count) };
+      if (shouldAnnounce) {
+        window.NORMVM_A11Y?.announcePolite(
+          isDe()
+            ? `Insolvenzrechner: ${ev.safe_corners_sv_count} von 32 Welten sicher, Liquiditätslücke ${fmtBpsLoc(ev.liquidity_gap_bps)}.`
+            : `Insolvency calculator: ${ev.safe_corners_sv_count} of 32 worlds safe, liquidity gap ${fmtBpsLoc(ev.liquidity_gap_bps)}.`,
+          300
+        );
+      }
     }
-    [l1Days, l1Liq].forEach((x) => x?.addEventListener("input", renderLab1));
-    [l1State, l1Regime, l1Ep, l1Filed, l1Disc, l1Admin].forEach((x) => x?.addEventListener("change", renderLab1));
+    [l1Days, l1Liq].forEach((x) => x?.addEventListener("input", () => renderLab1(true)));
+    [l1State, l1Regime, l1Ep, l1Filed, l1Disc, l1Admin].forEach((x) => x?.addEventListener("change", () => renderLab1(true)));
     document.getElementById("l1PaySvBtn")?.addEventListener("click", () => applyL1Choice("pay"));
     document.getElementById("l1WithholdBtn")?.addEventListener("click", () => applyL1Choice("withhold"));
     document.getElementById("l1MakeSafeBtn")?.addEventListener("click", () => applyL1Choice("cure"));
@@ -3348,7 +3737,7 @@
       };
     }
 
-    function renderLab2() {
+    function renderLab2(shouldAnnounce = false) {
       const inp = gatherL2Input();
       const ev = evalCorporateDeal2026(inp);
       const rew = synthesizeClauseRewriteC2(inp);
@@ -3381,18 +3770,26 @@
           (rew.found ? `${isDe() ? "Geringste Abhilfekosten" : "Minimal cure cost"}: ${esc(fmtEurLoc(rew.total_cost_cents))}` : (isDe() ? "Unter aktuellen Annahmen nicht heilbar." : "UNSAT under current authority/form constraints.")) +
           bghzNote;
       }
+      if (shouldAnnounce) {
+        window.NORMVM_A11Y?.announcePolite(
+          isDe()
+            ? `Gesellschaftsrecht: ${ev.safe_corners_count} von 32 Welten sicher, Außenwirkung ${ev.external_power_valid ? "wirksam" : "unwirksam"}.`
+            : `Corporate deal: ${ev.safe_corners_count} of 32 worlds safe, external power ${ev.external_power_valid ? "valid" : "void"}.`,
+          300
+        );
+      }
     }
-    [l2Vote, l2Conf].forEach((x) => x?.addEventListener("input", renderLab2));
-    [l2Rep, l2Umwg, l2Reg, l2App, l2Deed, l2Side, l2Re, l2Ekg].forEach((x) => x?.addEventListener("change", renderLab2));
-    document.getElementById("l2TrapAgencyBtn")?.addEventListener("click", () => { if (l2App) l2App.checked = false; if (l2Re) l2Re.checked = false; if (l2Rep) l2Rep.value = "0"; renderLab2(); });
-    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "0"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(); });
+    [l2Vote, l2Conf].forEach((x) => x?.addEventListener("input", () => renderLab2(true)));
+    [l2Rep, l2Umwg, l2Reg, l2App, l2Deed, l2Side, l2Re, l2Ekg].forEach((x) => x?.addEventListener("change", () => renderLab2(true)));
+    document.getElementById("l2TrapAgencyBtn")?.addEventListener("click", () => { if (l2App) l2App.checked = false; if (l2Re) l2Re.checked = false; if (l2Rep) l2Rep.value = "0"; renderLab2(true); });
+    document.getElementById("l2TrapVoteBtn")?.addEventListener("click", () => { if (l2Umwg) l2Umwg.value = "0"; if (l2Vote) l2Vote.value = "7500"; if (l2Conf) l2Conf.value = "2000"; if (l2App) l2App.checked = true; renderLab2(true); });
     document.getElementById("l2MakeSafeBtn")?.addEventListener("click", () => {
       const rew = synthesizeClauseRewriteC2(gatherL2Input());
       const m = Number(rew.action_mask);
       if (m & 1 && l2Deed) l2Deed.checked = true;
       if (m & 2 && l2App) l2App.checked = true;
       if (m & 4 && l2Side) l2Side.checked = false;
-      renderLab2();
+      renderLab2(true);
     });
 
     // =========================================================================
@@ -3455,10 +3852,12 @@
         eraDetail.innerHTML = `<strong>${esc(sel.label)}</strong><br><span class="mute">${fmtInt(sel.gesetze)} Gesetze · ${fmtInt(sel.verordnungen)} Verordnungen (${fmtPct(sel.verordnung_pct, 1)} VO)</span><ul style="margin:8px 0 0 0;padding-left:18px">${t5}</ul>`;
       }
     }
-    document.querySelectorAll("[data-era-metric]").forEach((b) => {
+    const eraMetricBtns = document.querySelectorAll("[data-era-metric]");
+    eraMetricBtns.forEach((b) => {
       b.addEventListener("click", () => {
         eraMetric = b.getAttribute("data-era-metric");
-        document.querySelectorAll("[data-era-metric]").forEach((x) => x.classList.toggle("active", x === b));
+        eraMetricBtns.forEach((x) => x.classList.toggle("active", x === b));
+        window.NORMVM_A11Y?.setPressedGroup(eraMetricBtns, b);
         renderEraChart();
       });
     });
@@ -3481,9 +3880,11 @@
       if (ggPlayTimer) {
         ggPlayBtn.textContent = isDe() ? "⏸ Pause" : "⏸ Pause";
         ggPlayBtn.classList.add("active");
+        window.NORMVM_A11Y?.setPressed(ggPlayBtn, true);
       } else {
         ggPlayBtn.textContent = isDe() ? "▶ 1949–2026 abspielen" : "▶ Play 1949–2026";
         ggPlayBtn.classList.remove("active");
+        window.NORMVM_A11Y?.setPressed(ggPlayBtn, false);
       }
     };
 
@@ -3503,20 +3904,19 @@
       2025: ["Sondervermögen & Verteidigungsausgaben (Art. 109, 115, 143h)", "Grundgesetzänderung vom 22.03.2025 (BGBl. I Nr. 94) mit Ausnahmen für Verteidigung und 500-Mrd.-€-Sondervermögen."],
     };
 
-    function renderGgRing() {
-      const ring = F.grundgesetz_ring;
-      if (!ggSvg || !ring) return;
-      const hadGgFocus = ggSvg.contains(document.activeElement);
+    let ggRingDom = null;
+    const ggArticleByCode = new Map();
+    let ggLastLang = "";
+    let ggLastMilestoneKey = "";
+    let ggLastDetailKey = "";
+
+    function initGgRingDom(ring) {
+      if (ggRingDom || !ggSvg || !ring) return;
       const arts = ring.articles || [];
       const N = arts.length || 201;
       const cx = 240, cy = 236, rIn = 78, rOutMax = 148, rArc = 158;
-      let untouched = 0, amended = 0, repealedShown = 0;
-      let arcs = "";
-      let spokes = "";
-      let hits = "";
-      let leaders = "";
 
-      // Subtle outer constitutional chapter brackets
+      let arcs = "";
       [
         [0.01, 0.14],
         [0.16, 0.42],
@@ -3530,96 +3930,198 @@
         arcs += `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${rArc},${rArc} 0 0,1 ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="var(--rule-strong)" stroke-width="1.2" opacity="0.55" />`;
       });
 
+      let spokes = "";
+      let hits = "";
+      let leaders = "";
+      const meta = [];
+
       arts.forEach((a, i) => {
+        ggArticleByCode.set(a.code, a);
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
-        const modBy = a.mod_years && a.mod_years.some((y) => y <= ggYear);
-        const modExact = ggPlayTimer && ((a.mod_years && a.mod_years.includes(ggYear)) || a.first_mod_year === ggYear);
-        const isRepealed = a.origin === "repealed" && (!a.first_mod_year || a.first_mod_year <= ggYear);
-        const touched = !a.untouched && (a.first_mod_year ? a.first_mod_year <= ggYear : (ggYear >= 1990 && a.rev_count > 0));
-        if (isRepealed) repealedShown++;
-        else if (touched || modBy) amended++;
-        else untouched++;
-        const len = isRepealed ? (rIn + 20) : (rIn + 28 + Math.min(40, (a.rev_count || 0) * 6));
-        const x1 = cx + Math.cos(ang) * rIn, y1 = cy + Math.sin(ang) * rIn;
-        const x2 = cx + Math.cos(ang) * len, y2 = cy + Math.sin(ang) * len;
-        const stroke = modExact ? "var(--caution)" : (a.eternity ? "var(--verified)" : (isRepealed ? "var(--defect)" : (touched || modBy ? "var(--open)" : "var(--abstain)")));
-        const sw = a.code === ggSel ? 3.4 : (modExact ? 2.8 : (a.eternity ? 2.4 : 1.35));
-        spokes += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" opacity="${a.eternity || a.code === ggSel || modExact || isRepealed ? 1 : 0.82}" />`;
-        const hx2 = cx + Math.cos(ang) * (rOutMax + 6), hy2 = cy + Math.sin(ang) * (rOutMax + 6);
-        const statusLbl = a.eternity
-          ? (isDe() ? "Ewigkeitsgarantie Art. 79 Abs. 3" : "Eternity Clause Art. 79(3)")
-          : (isRepealed ? (isDe() ? "Aufgehoben" : "Repealed") : (touched || modBy ? (isDe() ? "Geändert oder neu" : "Amended or inserted") : (isDe() ? "Unverändert" : "Unchanged")));
-        const ggAria = `${a.art} GG (${a.section || ""}): ${statusLbl}, ${a.words || 0} ${isDe() ? "Wörter" : "words"}`;
-        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}" role="button" focusable="true" aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(ggAria)}" style="cursor:pointer"><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx2.toFixed(1)}" y2="${hy2.toFixed(1)}" stroke="transparent" stroke-width="6" /></g>`;
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const lenDef = rIn + 28 + Math.min(40, (a.rev_count || 0) * 6);
+        const lenRep = rIn + 20;
+        const x1 = (cx + cosA * rIn).toFixed(1), y1 = (cy + sinA * rIn).toFixed(1);
+        const x2Def = (cx + cosA * lenDef).toFixed(1), y2Def = (cy + sinA * lenDef).toFixed(1);
+        const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
+        spokes += `<line data-gg-spoke="${i}" x1="${x1}" y1="${y1}" x2="${x2Def}" y2="${y2Def}" stroke="var(--abstain)" stroke-width="1.35" opacity="0.82" />`;
+        const hx2 = (cx + cosA * (rOutMax + 6)).toFixed(1), hy2 = (cy + sinA * (rOutMax + 6)).toFixed(1);
+        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}" role="button" focusable="true" aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
 
         if (a.code === "1" || a.code === "20" || a.code === "79" || a.code === "146") {
-          let lx = cx + Math.cos(ang) * (rArc + 18);
-          let ly = cy + Math.sin(ang) * (rArc + 18);
+          let lx = cx + cosA * (rArc + 18);
+          let ly = cy + sinA * (rArc + 18);
           let anc = "middle";
           if (a.code === "1") { lx = 278; ly = 34; anc = "start"; }
           else if (a.code === "146") { lx = 202; ly = 34; anc = "end"; }
           else if (a.code === "20") { lx += 10; anc = "start"; }
           else if (a.code === "79") {
-            lx = cx + Math.cos(ang) * (rArc + 18) - 8;
-            ly = Math.min(432, cy + Math.sin(ang) * (rArc + 18) + 6);
+            lx = cx + cosA * (rArc + 18) - 8;
+            ly = Math.min(432, cy + sinA * (rArc + 18) + 6);
             anc = "end";
           }
           const txEdge = anc === "start" ? lx - 4 : (anc === "end" ? lx + 4 : lx);
           const tyEdge = ly - 3;
-          leaders += `<line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${txEdge.toFixed(1)}" y2="${tyEdge.toFixed(1)}" stroke="${a.eternity ? "var(--verified)" : "var(--rule-strong)"}" stroke-width="1" />`;
+          leaders += `<line x1="${x2Def}" y1="${y2Def}" x2="${txEdge.toFixed(1)}" y2="${tyEdge.toFixed(1)}" stroke="${a.eternity ? "var(--verified)" : "var(--rule-strong)"}" stroke-width="1" />`;
           leaders += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" fill="${a.eternity ? "var(--verified)" : "var(--ink-2)"}" font-size="10.5" font-weight="700" font-family="var(--mono)">${esc(a.art)}</text>`;
         }
+        meta.push({ a, x2Def, y2Def, x2Rep, y2Rep, el: null, lastStroke: "var(--abstain)", lastSw: "1.35", lastOp: "0.82", lastRep: false });
       });
-      const selArt = arts.find((x) => x.code === ggSel) || arts[0];
-      const secShort = selArt ? String(selArt.section || "").slice(0, 26) : "";
-      const baseNote = ggYear >= 1976
-        ? (isDe() ? `XML ≥ 1976 · ${repealedShown} aufgehoben` : `XML ≥ 1976 · ${repealedShown} repealed`)
-        : (isDe() ? `Stand ${ggYear}` : `As of ${ggYear}`);
+
       const center = `<circle cx="${cx}" cy="${cy}" r="${rIn - 8}" fill="none" stroke="var(--verified)" stroke-width="1.6" stroke-dasharray="4,3" />` +
         `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--bg-elev)" stroke="var(--rule)" />` +
         `<text x="${cx}" y="${cy - 22}" text-anchor="middle" fill="var(--verified)" font-size="9.8" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
-        `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-size="21" font-weight="700" font-family="var(--serif)">${untouched} / ${N}</text>` +
-        `<text x="${cx}" y="${cy + 23}" text-anchor="middle" fill="var(--mute)" font-size="9.8" font-family="var(--sans)">${esc(baseNote)}</text>` +
-        `<text x="${cx}" y="${cy + 39}" text-anchor="middle" fill="var(--open)" font-size="9.4" font-weight="600" font-family="var(--mono)">${esc(selArt ? selArt.art : "Art 1")}: ${esc(secShort)}</text>`;
+        `<text id="ggCenterCount" x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-size="21" font-weight="700" font-family="var(--serif)"></text>` +
+        `<text id="ggCenterNote" x="${cx}" y="${cy + 23}" text-anchor="middle" fill="var(--mute)" font-size="9.8" font-family="var(--sans)"></text>` +
+        `<text id="ggCenterSel" x="${cx}" y="${cy + 39}" text-anchor="middle" fill="var(--open)" font-size="9.4" font-weight="600" font-family="var(--mono)"></text>`;
 
       let legend = `<line x1="20" y1="444" x2="460" y2="444" stroke="var(--rule)" stroke-width="1" />`;
-      const lgItems = isDe()
-        ? [[20, "var(--verified)", "Art. 79 III"], [118, "var(--open)", "Geändert/Neu"], [236, "var(--defect)", "Aufgehoben"], [342, "var(--abstain)", "Unverändert (XML ≥ 76)"]]
-        : [[20, "var(--verified)", "Art. 79 III"], [118, "var(--open)", "Amended/New"], [236, "var(--defect)", "Repealed"], [332, "var(--abstain)", "Unchanged (XML ≥ 76)"]];
-      lgItems.forEach(([lx, col, lbl]) => {
-        legend += `<rect x="${lx}" y="456" width="9" height="9" fill="${col}" />`;
-        legend += `<text x="${lx + 13}" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)">${esc(lbl)}</text>`;
+      const lgCols = ["var(--verified)", "var(--open)", "var(--defect)", "var(--abstain)"];
+      lgCols.forEach((col, idx) => {
+        legend += `<rect data-gg-lgr="${idx}" x="20" y="456" width="9" height="9" fill="${col}" />`;
+        legend += `<text data-gg-lgt="${idx}" x="33" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)"></text>`;
       });
-      legend += `<text x="${cx}" y="486" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)">${isDe() ? "Strichlänge = Änderungshäufigkeit je Vorschrift" : "Spoke height = revision count per constitutional provision"}</text>`;
+      legend += `<text id="ggLegendCap" x="${cx}" y="486" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)"></text>`;
 
       ggSvg.innerHTML = center + arcs + spokes + leaders + hits + legend;
-      ggSvg.querySelectorAll("[data-gg]").forEach((el) => {
-        el.addEventListener("click", () => { ggSel = el.getAttribute("data-gg"); renderGgRing(); });
+
+      const spokeNodes = ggSvg.querySelectorAll("[data-gg-spoke]");
+      const hitNodes = ggSvg.querySelectorAll("[data-gg]");
+      for (let i = 0; i < meta.length; i++) {
+        meta[i].el = spokeNodes[i];
+        meta[i].hitEl = hitNodes[i] || null;
+      }
+
+      ggSvg.addEventListener("click", (e) => {
+        const hit = e.target.closest("[data-gg]");
+        if (!hit) return;
+        ggSel = hit.getAttribute("data-gg");
+        renderGgRing();
       });
       if (window.NormVmA11y) {
         window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
           pageStep: 10,
           isSelected: (el) => el.getAttribute("data-gg") === ggSel,
-          restoreFocus: hadGgFocus,
           onActivate: (el) => { ggSel = el.getAttribute("data-gg"); renderGgRing(); },
         });
       }
+
+      ggRingDom = {
+        N,
+        spokes: meta,
+        countEl: ggSvg.querySelector("#ggCenterCount"),
+        noteEl: ggSvg.querySelector("#ggCenterNote"),
+        selEl: ggSvg.querySelector("#ggCenterSel"),
+        lgRects: Array.from(ggSvg.querySelectorAll("[data-gg-lgr]")),
+        lgTexts: Array.from(ggSvg.querySelectorAll("[data-gg-lgt]")),
+        lgCap: ggSvg.querySelector("#ggLegendCap"),
+      };
+    }
+
+    function renderGgRing() {
+      const ring = F.grundgesetz_ring;
+      if (!ggSvg || !ring) return;
+      initGgRingDom(ring);
+      if (!ggRingDom) return;
+
+      const { N, spokes, countEl, noteEl, selEl, lgRects, lgTexts, lgCap } = ggRingDom;
+      let untouched = 0, amended = 0, repealedShown = 0;
+
+      for (let i = 0; i < spokes.length; i++) {
+        const s = spokes[i];
+        const a = s.a;
+        const modBy = a.mod_years && a.mod_years.some((y) => y <= ggYear);
+        const modExact = Boolean(ggPlayTimer) && ((a.mod_years && a.mod_years.includes(ggYear)) || a.first_mod_year === ggYear);
+        const isRepealed = a.origin === "repealed" && (!a.first_mod_year || a.first_mod_year <= ggYear);
+        const touched = !a.untouched && (a.first_mod_year ? a.first_mod_year <= ggYear : (ggYear >= 1990 && a.rev_count > 0));
+        if (isRepealed) repealedShown++;
+        else if (touched || modBy) amended++;
+        else untouched++;
+
+        const stroke = modExact ? "var(--caution)" : (a.eternity ? "var(--verified)" : (isRepealed ? "var(--defect)" : (touched || modBy ? "var(--open)" : "var(--abstain)")));
+        const sw = String(a.code === ggSel ? 3.4 : (modExact ? 2.8 : (a.eternity ? 2.4 : 1.35)));
+        const op = (a.eternity || a.code === ggSel || modExact || isRepealed) ? "1" : "0.82";
+
+        if (isRepealed !== s.lastRep) {
+          s.el.setAttribute("x2", isRepealed ? s.x2Rep : s.x2Def);
+          s.el.setAttribute("y2", isRepealed ? s.y2Rep : s.y2Def);
+          s.lastRep = isRepealed;
+        }
+        if (stroke !== s.lastStroke) {
+          s.el.setAttribute("stroke", stroke);
+          s.lastStroke = stroke;
+        }
+        if (sw !== s.lastSw) {
+          s.el.setAttribute("stroke-width", sw);
+          s.lastSw = sw;
+        }
+        if (op !== s.lastOp) {
+          s.el.setAttribute("opacity", op);
+          s.lastOp = op;
+        }
+        const isSel = a.code === ggSel;
+        if (isSel !== s.lastPressed) {
+          if (s.hitEl) s.hitEl.setAttribute("aria-pressed", isSel ? "true" : "false");
+          s.lastPressed = isSel;
+        }
+      }
+
+      const selArt = ggArticleByCode.get(ggSel) || (ring.articles && ring.articles[0]);
+      const secShort = selArt ? String(selArt.section || "").slice(0, 26) : "";
+      const baseNote = ggYear >= 1976
+        ? (isDe() ? `XML ≥ 1976 · ${repealedShown} aufgehoben` : `XML ≥ 1976 · ${repealedShown} repealed`)
+        : (isDe() ? `Stand ${ggYear}` : `As of ${ggYear}`);
+
+      if (countEl) countEl.textContent = `${untouched} / ${N}`;
+      if (noteEl) noteEl.textContent = baseNote;
+      if (selEl) selEl.textContent = `${selArt ? selArt.art : "Art 1"}: ${secShort}`;
+
+      if (ggLastLang !== currentLang) {
+        ggLastLang = currentLang;
+        const lgItems = isDe()
+          ? [[20, "Art. 79 III"], [118, "Geändert/Neu"], [236, "Aufgehoben"], [342, "Unverändert (XML ≥ 76)"]]
+          : [[20, "Art. 79 III"], [118, "Amended/New"], [236, "Repealed"], [332, "Unchanged (XML ≥ 76)"]];
+        lgItems.forEach(([lx, lbl], idx) => {
+          if (lgRects[idx]) lgRects[idx].setAttribute("x", String(lx));
+          if (lgTexts[idx]) {
+            lgTexts[idx].setAttribute("x", String(lx + 13));
+            lgTexts[idx].textContent = lbl;
+          }
+        });
+        if (lgCap) lgCap.textContent = isDe() ? "Strichlänge = Änderungshäufigkeit je Vorschrift" : "Spoke height = revision count per constitutional provision";
+      }
+
       if (ggYearLbl) ggYearLbl.textContent = String(ggYear);
-      if (ggSlider) ggSlider.value = String(ggYear);
+      if (ggSlider && ggSlider.value !== String(ggYear)) ggSlider.value = String(ggYear);
       if (ggMiles) {
-        ggMiles.querySelectorAll("[data-ggy]").forEach((b) => b.classList.toggle("active", Number(b.getAttribute("data-ggy")) === ggYear));
+        const ggBtns = ggMiles.querySelectorAll("[data-ggy]");
+        let activeGgBtn = null;
+        ggBtns.forEach((b) => {
+          const isAct = Number(b.getAttribute("data-ggy")) === ggYear;
+          b.classList.toggle("active", isAct);
+          if (isAct) activeGgBtn = b;
+        });
+        window.NORMVM_A11Y?.setPressedGroup(ggBtns, activeGgBtn);
       }
       if (ggMBox && ring.milestones) {
         const ms = [...ring.milestones].reverse().find((m) => m.year <= ggYear) || ring.milestones[0];
-        const dePair = isDe() ? GG_MILESTONE_DE[ms.year] : null;
-        const mLbl = dePair ? dePair[0] : ms.label;
-        const mNote = dePair ? dePair[1] : ms.note;
-        ggMBox.innerHTML = `<strong>${ms.year} · ${esc(mLbl)}</strong><br><span class="mute">${esc(mNote)}</span>`;
+        const mKey = `${ms.year}:${currentLang}`;
+        if (mKey !== ggLastMilestoneKey) {
+          ggLastMilestoneKey = mKey;
+          const dePair = isDe() ? GG_MILESTONE_DE[ms.year] : null;
+          const mLbl = dePair ? dePair[0] : ms.label;
+          const mNote = dePair ? dePair[1] : ms.note;
+          ggMBox.innerHTML = `<strong>${ms.year} · ${esc(mLbl)}</strong><br><span class="mute">${esc(mNote)}</span>`;
+        }
       }
       if (selArt && ggDetail) {
-        const cleanBody = String(selArt.excerpt || "").replace(/([.!?:;])\((\d+)\)/g, "$1 ($2)");
-        const trail = cleanBody.length >= 990 ? "…" : "";
-        ggDetail.innerHTML = `<strong>${esc(selArt.art)} GG</strong> (${esc(selArt.section)}) · <span class="mono">${selArt.words} ${isDe() ? "Wörter" : "words"}</span><blockquote class="statute-quote">${esc(cleanBody)}${trail}</blockquote>`;
+        const dKey = `${selArt.code}:${currentLang}`;
+        if (dKey !== ggLastDetailKey) {
+          ggLastDetailKey = dKey;
+          const cleanBody = String(selArt.excerpt || "").replace(/([.!?:;])\((\d+)\)/g, "$1 ($2)");
+          const trail = cleanBody.length >= 990 ? "…" : "";
+          ggDetail.innerHTML = `<strong>${esc(selArt.art)} GG</strong> (${esc(selArt.section)}) · <span class="mono">${selArt.words} ${isDe() ? "Wörter" : "words"}</span><blockquote class="statute-quote">${esc(cleanBody)}${trail}</blockquote>`;
+        }
       }
       updateGgPlayBtn();
     }
@@ -3628,7 +4130,7 @@
       if (ggMilesReady) return;
       ggMilesReady = true;
       if (ggMiles && F.grundgesetz_ring?.milestones) {
-        ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" data-ggy="${m.year}">${m.year}</button>`).join("");
+        ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" aria-pressed="${m.year === 2025 ? "true" : "false"}" data-ggy="${m.year}">${m.year}</button>`).join("");
         ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
           b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
         });
@@ -3678,12 +4180,24 @@
     }
 
     const paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
+    const paraLawBySlug = new Map();
+    const paraLawByJurabkLower = new Map();
+    paraLaws.forEach((l) => {
+      paraLawBySlug.set(l.slug, l);
+      paraLawByJurabkLower.set(String(l.jurabk || "").toLowerCase(), l);
+      (l.stones || []).forEach((s) => {
+        const el = String(s.enbez || "").toLowerCase();
+        s._enbezLower = el;
+        s._enbezNorm = el.replace(/^[§\s]+/, "");
+        s._searchText = `${el}\0${String(s.titel || "").toLowerCase()}\0${String(s.excerpt || "").toLowerCase()}`;
+      });
+    });
     let jengaGraphReady = false;
     let revAdj = {};
     let inDegRanked = [];
 
     let jengaMode = paraLaws.length ? "para" : "laws";
-    let jengaLawSlug = paraLaws.find((l) => l.slug === "bgb")?.slug || paraLaws[0]?.slug || "bgb";
+    let jengaLawSlug = paraLawBySlug.get("bgb")?.slug || paraLaws[0]?.slug || "bgb";
     let jengaParaPos = getDefaultParaPos(getActiveParaLaw());
     let jengaSelIdx = 0;
 
@@ -3696,8 +4210,7 @@
         if (!revAdj[tgt]) revAdj[tgt] = [];
         revAdj[tgt].push(src);
       });
-      jengaSelIdx = fullStatRows.findIndex((r) => r.slug === "bgb");
-      if (jengaSelIdx < 0) jengaSelIdx = 0;
+      jengaSelIdx = statIdxBySlug.has("bgb") ? statIdxBySlug.get("bgb") : 0;
       // Precompute descending in-degree index list for 54-stone macro statutory tower
       inDegRanked = fullStatRows
         .map((r, i) => ({ i, in_deg: r.in_deg || 0, active_norms: r.active_norms || 0 }))
@@ -3715,7 +4228,7 @@
     let jengaLastBlast = { mode: jengaMode, h1: new Set(), h2: new Set() };
 
     function getActiveParaLaw() {
-      return paraLaws.find((l) => l.slug === jengaLawSlug) || paraLaws[0] || null;
+      return paraLawBySlug.get(jengaLawSlug) || paraLaws[0] || null;
     }
 
     function computeLawBlast(rootIdx) {
@@ -4403,12 +4916,14 @@
       const isPara = jengaMode === "para" && paraLaws.length > 0;
       if (jengaModeParaBtn) {
         jengaModeParaBtn.classList.toggle("active", isPara);
+        window.NORMVM_A11Y?.setPressed(jengaModeParaBtn, isPara);
         jengaModeParaBtn.textContent = isDe()
           ? `§-für-§ im Gesetz (${paraLaws.length} Kerncodes)`
           : `Paragraph-by-Paragraph (${paraLaws.length} Core Laws)`;
       }
       if (jengaModeLawsBtn) {
         jengaModeLawsBtn.classList.toggle("active", !isPara);
+        window.NORMVM_A11Y?.setPressed(jengaModeLawsBtn, !isPara);
         jengaModeLawsBtn.textContent = isDe() ? "Alle 6.153 Bundesgesetze" : "All 6,153 Federal Laws";
       }
       if (jengaLawPills) jengaLawPills.hidden = !isPara;
@@ -4423,7 +4938,7 @@
 
     function selectParaStone(lawSlug, stonePos = null, shouldAnimate = false, measuredWidth = null) {
       ensureJengaGraph();
-      const law = paraLaws.find((l) => l.slug === lawSlug) || paraLaws[0];
+      const law = paraLawBySlug.get(lawSlug) || paraLaws[0];
       if (!law || !law.stones?.length) {
         jengaMode = "laws";
         selectJengaStatute(lawSlug || "bgb", shouldAnimate, measuredWidth);
@@ -4451,7 +4966,7 @@
 
       if (jengaLawPills) {
         jengaLawPills.innerHTML = paraLaws.map((l) =>
-          `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
+          `<button type="button" class="ed-btn ${l.slug === law.slug ? "active" : ""}" aria-pressed="${l.slug === law.slug ? "true" : "false"}" data-jenga-law="${esc(l.slug)}">${esc(l.jurabk)} (${fmtInt(l.active_norms)})</button>`
         ).join("");
         jengaLawPills.querySelectorAll("[data-jenga-law]").forEach((b) => {
           b.addEventListener("click", () => selectParaStone(b.getAttribute("data-jenga-law"), null, true));
@@ -4481,7 +4996,8 @@
           ? `<span class="badge-chip ok" style="font-size:0.75rem">${isDe() ? "✓ Lean 4 verifiziert" : "✓ Lean 4 Verified"}</span>`
           : `<span class="badge-chip" style="font-size:0.75rem">${isDe() ? "Offener Kern" : "Open Corpus"}</span>`;
         const extLinks = (st.ext_sample || []).slice(0, 8).map((sl) => {
-          const lr = fullStatRows.find((r) => r.slug === sl);
+          const lrIdx = statIdxBySlug.get(String(sl || "").toLowerCase());
+          const lr = lrIdx != null ? fullStatRows[lrIdx] : null;
           return `<button type="button" class="ed-btn" style="padding:2px 7px;font-size:0.74rem" data-jext="${esc(sl)}">${esc(lr ? lr.jurabk : sl.toUpperCase())}</button>`;
         }).join(" ");
         const cleanEx = String(st.excerpt || "").replace(/([.!?:;])\((\d+)\)/g, "$1 ($2)");
@@ -4496,7 +5012,7 @@
         jengaParaExcerpt.querySelectorAll("[data-jext]").forEach((b) => {
           b.addEventListener("click", () => {
             const targetSlug = b.getAttribute("data-jext");
-            if (paraLaws.some((l) => l.slug === targetSlug)) selectParaStone(targetSlug, null, true);
+            if (paraLawBySlug.has(targetSlug)) selectParaStone(targetSlug, null, true);
             else selectJengaStatute(targetSlug, true);
           });
         });
@@ -4526,8 +5042,8 @@
       jengaMode = "laws";
       syncJengaModeChrome();
       const q = String(slugOrQuery || "").trim().toLowerCase();
-      let idx = fullStatRows.findIndex((r) => r.slug === q || r.jurabk.toLowerCase() === q);
-      if (idx < 0 && q) idx = fullStatRows.findIndex((r) => r.jurabk.toLowerCase().includes(q) || r.slug.includes(q));
+      let idx = statIdxBySlug.has(q) ? statIdxBySlug.get(q) : (statIdxByJurabkLower.has(q) ? statIdxByJurabkLower.get(q) : -1);
+      if (idx < 0 && q) idx = fullStatRows.findIndex((r) => r.jurabkLower.includes(q) || r.slugLower.includes(q));
       if (idx < 0) idx = jengaSelIdx;
       jengaSelIdx = idx;
       jengaIsIntact = false;
@@ -4558,7 +5074,8 @@
       if (jengaPresets) {
         const picks = ["bgb", "gg", "ao_1977", "zpo", "stgb", "hgb", "inso"];
         jengaPresets.innerHTML = picks.map((sl) => {
-          const r2 = fullStatRows.find((x) => x.slug === sl);
+          const r2Idx = statIdxBySlug.get(sl);
+          const r2 = r2Idx != null ? fullStatRows[r2Idx] : null;
           return r2 ? `<button type="button" class="ed-btn ${r2.slug === row.slug ? "active" : ""}" data-jp="${esc(r2.slug)}">${esc(r2.jurabk)} (${fmtInt(r2.in_deg)})</button>` : "";
         }).join("");
         jengaPresets.querySelectorAll("[data-jp]").forEach((b) => {
@@ -4595,14 +5112,14 @@
         const curLaw = getActiveParaLaw();
         const matchInLaw = (law) => {
           const stones = law?.stones || [];
-          let p = stones.findIndex((s) => s.enbez.toLowerCase() === qLower || s.enbez.toLowerCase().replace(/^[§\s]+/, "") === qNorm);
+          let p = stones.findIndex((s) => s._enbezLower === qLower || s._enbezNorm === qNorm);
           if (p >= 0) return p;
-          p = stones.findIndex((s) => s.enbez.toLowerCase().includes(qNorm) || String(s.titel || "").toLowerCase().includes(qLower) || String(s.excerpt || "").toLowerCase().includes(qLower));
+          p = stones.findIndex((s) => s._enbezLower.includes(qNorm) || s._searchText.includes(qLower));
           return p;
         };
         const pCur = matchInLaw(curLaw);
         if (pCur >= 0) { selectParaStone(curLaw.slug, pCur, true); return; }
-        const lawHit = paraLaws.find((l) => l.slug === qLower || l.jurabk.toLowerCase() === qLower);
+        const lawHit = paraLawBySlug.get(qLower) || paraLawByJurabkLower.get(qLower);
         if (lawHit) { selectParaStone(lawHit.slug, null, true); return; }
         for (const l of paraLaws) {
           const pOther = matchInLaw(l);
@@ -4717,7 +5234,12 @@
       }
     }
     jengaResetBtn?.addEventListener("click", () => animateJenga(true));
-    jengaSearch?.addEventListener("keydown", (e) => { if (e.key === "Enter") searchJenga(jengaSearch.value); });
+    jengaSearch?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        searchJenga(jengaSearch.value);
+        if (jengaLegendLine?.textContent) window.NORMVM_A11Y?.announcePolite(jengaLegendLine.textContent, 300);
+      }
+    });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
       ensureActHydrated("corpus");
       selectJengaStatute(slug, true);
@@ -4764,15 +5286,25 @@
     // Fig 11: Ranked Horizontal Lollipop Readability + DNA + Defs + 16 States + Vocabulary
     let corpTab = "read";
     let selReadSlug = "hgb";
+    const corpTabsAll = document.querySelectorAll("[data-corp-tab]");
     function switchCorpTab(t) {
       corpTab = t;
-      document.querySelectorAll("[data-corp-tab]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-corp-tab") === t));
+      let activeCorpBtn = null;
+      corpTabsAll.forEach((b) => {
+        const isAct = b.getAttribute("data-corp-tab") === t;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeCorpBtn = b;
+      });
+      window.NORMVM_A11Y?.setTabSelected(corpTabsAll, activeCorpBtn);
       ["read", "dna", "defs", "states", "vocab"].forEach((k) => {
         const panel = document.getElementById("corpPanel" + k.charAt(0).toUpperCase() + k.slice(1));
         if (panel) panel.hidden = k !== t;
       });
     }
-    document.querySelectorAll("[data-corp-tab]").forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
+    corpTabsAll.forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
+    if (corpTabsAll.length) {
+      window.NORMVM_A11Y?.initTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, (b) => switchCorpTab(b.getAttribute("data-corp-tab")));
+    }
 
     const readSvg = document.getElementById("readabilitySvg");
     const readDetail = document.getElementById("readabilityDetail");
@@ -4889,9 +5421,17 @@
       const tabsEl = document.getElementById("defTabs");
       const gridEl = document.getElementById("defCardsGrid");
       if (!tabsEl || !gridEl || !F.legal_definitions) return;
+      const hadFocusInTabs = tabsEl.contains(document.activeElement);
       const keys = Object.keys(F.legal_definitions);
-      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
-      tabsEl.querySelectorAll("[data-def]").forEach((b) => b.addEventListener("click", () => { selDef = b.getAttribute("data-def"); renderDefsPanel(); }));
+      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
+      const defBtns = tabsEl.querySelectorAll("[data-def]");
+      const selectDef = (b) => { selDef = b.getAttribute("data-def"); renderDefsPanel(); };
+      defBtns.forEach((b) => b.addEventListener("click", () => selectDef(b)));
+      window.NORMVM_A11Y?.initTablist(tabsEl, defBtns, selectDef);
+      if (hadFocusInTabs) {
+        const activeBtn = Array.from(defBtns).find((b) => b.getAttribute("data-def") === selDef);
+        activeBtn?.focus();
+      }
       gridEl.innerHTML = (F.legal_definitions[selDef] || []).slice(0, 6).map((x) => `
         <div class="def-card">
           <strong>${esc(x.jurabk)} ${esc(x.enbez)}</strong> <span class="mono mute">(${x.year})</span>
@@ -4905,7 +5445,14 @@
       const det = document.getElementById("laenderDetail");
       if (!grid || !F.laender_matrix) return;
       if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(det);
-      document.querySelectorAll("[data-laender-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-laender-mode") === laenderMode));
+      const laenderBtns = document.querySelectorAll("[data-laender-mode]");
+      let activeLaenderBtn = null;
+      laenderBtns.forEach((b) => {
+        const isAct = b.getAttribute("data-laender-mode") === laenderMode;
+        b.classList.toggle("active", isAct);
+        if (isAct) activeLaenderBtn = b;
+      });
+      window.NORMVM_A11Y?.setPressedGroup(laenderBtns, activeLaenderBtn);
       grid.innerHTML = F.laender_matrix.map((l) => {
         const val = laenderMode === "hol"
           ? `${l.holiday_count} ${isDe() ? "Feiertage" : "holidays"}`
@@ -4931,8 +5478,8 @@
       const q = (inp?.value || "").trim().toLowerCase();
       const keys = Object.keys(F.phrase_index).filter((k) => !q || k.toLowerCase().includes(q));
       if (!keys.includes(selPhrase) && keys.length) selPhrase = keys[0];
-      grid.innerHTML = keys.map((k) => `<button type="button" class="phrase-tile ${k === selPhrase ? "active" : ""}" data-ph="${esc(k)}"><strong>${esc(k)}</strong><div class="mono mute" style="font-size:0.78rem">${fmtInt(F.phrase_index[k].statute_count)} ${isDe() ? "Gesetze" : "statutes"}</div></button>`).join("");
-      grid.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => { selPhrase = b.getAttribute("data-ph"); renderVocabPanel(); }));
+      grid.innerHTML = keys.map((k) => `<button type="button" class="phrase-tile ${k === selPhrase ? "active" : ""}" aria-pressed="${k === selPhrase ? "true" : "false"}" data-ph="${esc(k)}"><strong>${esc(k)}</strong><div class="mono mute" style="font-size:0.78rem">${fmtInt(F.phrase_index[k].statute_count)} ${isDe() ? "Gesetze" : "statutes"}</div></button>`).join("");
+      grid.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => { debouncedPhraseSearch.cancel(); selPhrase = b.getAttribute("data-ph"); renderVocabPanel(); }));
       const p = F.phrase_index[selPhrase];
       if (svg && p) {
         const decs = Object.keys(p.decade_hits || {}).sort();
@@ -4955,9 +5502,20 @@
         exOut.innerHTML = (p.examples || []).slice(0, 4).map((e) => `<div class="inset-note" style="margin-bottom:8px"><strong>${esc(e.jurabk)} ${esc(e.enbez)} (${e.year})</strong> — ${esc(e.snippet)}</div>`).join("");
       }
     }
-    document.getElementById("phraseSearchInput")?.addEventListener("input", renderVocabPanel);
+    const debouncedPhraseSearch = debounce(() => {
+      renderVocabPanel();
+      const count = document.querySelectorAll("#phraseGrid [data-ph]").length;
+      window.NORMVM_A11Y?.announcePolite(
+        isDe() ? `${count} Rechtsbegriffe gefunden.` : `${count} statutory phrases shown.`,
+        300
+      );
+    }, 120);
+    document.getElementById("phraseSearchInput")?.addEventListener("input", debouncedPhraseSearch);
 
     function renderAll() {
+      debouncedProgSearch.cancel();
+      debouncedDefSearch.cancel();
+      debouncedPhraseSearch.cancel();
       applyStaticTranslations();
       bindLightboxGlobals();
       if (hydratedActs.has("progress")) renderActProgress();
@@ -5502,6 +6060,6 @@
     }
 
     if (Share.applyCurrentHash) Share.applyCurrentHash();
-    window.addEventListener("resize", redrawDynamicCanvases);
+    window.addEventListener("resize", scheduleResizeRedraw);
   });
 })();
