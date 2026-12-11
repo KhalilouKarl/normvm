@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s2_umfang_besteuerung_begriffsbestimmungen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s2_umfang_besteuerung_begriffsbestimmungen",
+  "statutory_citation": "EStG § 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    },
+    {
+      "party_id": "steuerpflichtige",
+      "path": "seats/steuerpflichtige.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 2 Abs. 1 Satz 1 Income Tax Scope Test",
+    "title_de": "EStG § 2 Abs. 1 Satz 1 Umfang der Einkommensteuer",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s2-umfang-besteuerung-begriffsbestimmung",
+    "inputs": [
+      {
+        "name": "listed_income_kind",
+        "unit_kind": "BOOL",
+        "label_en": "Income belongs to one of the kinds in Nr. 1 to 7 (E1)",
+        "label_de": "Einkünfte gehören zu einer der Nummern 1 bis 7 (E1)",
+        "default": true
+      },
+      {
+        "name": "realised_unbeschraenkt",
+        "unit_kind": "BOOL",
+        "label_en": "Realised during unlimited income tax liability (E2)",
+        "label_de": "Während unbeschränkter Einkommensteuerpflicht erzielt (E2)",
+        "default": true
+      },
+      {
+        "name": "inlaendisch_beschraenkt",
+        "unit_kind": "BOOL",
+        "label_en": "Domestic income realised during limited income tax liability (E3)",
+        "label_de": "Inländische Einkünfte während beschränkter Einkommensteuerpflicht (E3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS2.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "listed_income_kind",
+        "kind": "BOOL",
+        "label_de": "Einkünfte gehören zu einer der Nummern 1 bis 7 (E1)",
+        "label_en": "Income belongs to one of the kinds in Nr. 1 to 7 (E1)"
+      },
+      {
+        "id": "realised_unbeschraenkt",
+        "kind": "BOOL",
+        "label_de": "Während unbeschränkter Einkommensteuerpflicht erzielt (E2)",
+        "label_en": "Realised during unlimited income tax liability (E2)"
+      },
+      {
+        "id": "inlaendisch_beschraenkt",
+        "kind": "BOOL",
+        "label_de": "Inländische Einkünfte während beschränkter Einkommensteuerpflicht (E3)",
+        "label_en": "Domestic income realised during limited income tax liability (E3)"
+      }
+    ],
+    "trigger": {
+      "var": "listed_income_kind"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "listed_income_kind"
+        },
+        {
+          "any": [
+            {
+              "var": "realised_unbeschraenkt"
+            },
+            {
+              "var": "inlaendisch_beschraenkt"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
