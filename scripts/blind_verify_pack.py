@@ -148,6 +148,7 @@ def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 9
     payload = json.dumps({
         "model": model,
         "temperature": 0,
+        "max_tokens": 1800,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": BLIND_SYSTEM_PROMPT},
@@ -167,9 +168,27 @@ def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 9
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        content = body["choices"][0]["message"]["content"]
-        return _extract_json_object(content), "ok"
+            raw_body = resp.read().decode("utf-8", errors="replace")
+        if not raw_body.strip():
+            return None, "MODEL_INFRA_ERR: empty HTTP body"
+        try:
+            body = json.loads(raw_body)
+        except Exception as exc:
+            return None, f"MODEL_INFRA_ERR: non-JSON HTTP response: {exc}"
+        choices = body.get("choices") or []
+        if not choices or not isinstance(choices[0], dict):
+            return None, "MODEL_INFRA_ERR: missing choices in response"
+        choice = choices[0]
+        finish_reason = choice.get("finish_reason")
+        msg = choice.get("message") or {}
+        content = msg.get("content") or ""
+        refusal = msg.get("refusal")
+        if not isinstance(content, str) or not content.strip():
+            return None, f"MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})"
+        try:
+            return _extract_json_object(content), "ok"
+        except Exception as exc:
+            return None, f"MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}"
     except urllib.error.HTTPError as exc:
         detail = ""
         try:
@@ -182,7 +201,7 @@ def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 9
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return None, f"NET_ERR: {exc}"
     except Exception as exc:
-        return None, f"PARSE_ERR: {exc}"
+        return None, f"MODEL_INFRA_ERR: {exc}"
 
 
 def verify_with_github_models(
@@ -218,15 +237,13 @@ def verify_with_github_models(
         prompt = render_blind_review_prompt(chunk_pack)
         raw_obj, st = _call_github_models(prompt, model=model, token=token)
         if raw_obj is None:
-            if st.startswith(("HTTP ", "NET_ERR")):
-                return 2, {
-                    "status": "RATE_LIMITED_OR_UNAVAILABLE",
-                    "ok": False,
-                    "chunk": idx,
-                    "chunks": len(chunks),
-                    "reason": st,
-                }
-            return 1, {"status": "BLIND_MODEL_PARSE_FAIL", "ok": False, "chunk": idx, "errors": [st]}
+            return 2, {
+                "status": "RATE_LIMITED_OR_UNAVAILABLE",
+                "ok": False,
+                "chunk": idx,
+                "chunks": len(chunks),
+                "reason": st,
+            }
         blind_norms.extend(_align_blind_chunk_metadata(chunk_pack, raw_obj))
 
     blind_pack = {
@@ -288,11 +305,23 @@ def self_test() -> int:
     bnd_res = evaluate_pack_pair(pack_a, bad_bound, xml_bytes=xml_bytes)
     assert not bnd_res["ok"] and bnd_res["comparison"]["results"][0]["counterexample"] is not None, bnd_res
 
+    # 5. Model infra errors (missing token OR empty/truncated model JSON) must return exit 2, NEVER false exit 1
+    rc_tok, out_tok = verify_with_github_models(pack_a, model="openai/gpt-4o-mini", chunk_size=1, token="")
+    assert rc_tok == 2 and out_tok["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_tok, out_tok)
+    orig_call = globals()["_call_github_models"]
+    try:
+        globals()["_call_github_models"] = lambda prompt, *, model, token, timeout=90: (None, "MODEL_INFRA_ERR: empty content (finish_reason=length, refusal=None)")
+        rc_trunc, out_trunc = verify_with_github_models(pack_a, model="openai/gpt-4o-mini", chunk_size=1, token="dummy")
+        assert rc_trunc == 2 and out_trunc["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_trunc, out_trunc)
+    finally:
+        globals()["_call_github_models"] = orig_call
+
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",
         "chunks_7_by_3": [len(c) for c in chunks],
         "agreed_clean": ok_res["comparison"]["agreed"],
         "boundary_counterexample": bnd_res["comparison"]["results"][0]["counterexample"],
+        "infra_err_exit_code": rc_trunc,
     }))
     return 0
 
@@ -305,7 +334,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--blind", type=pathlib.Path, help="Independent blind pack JSON path")
     ap.add_argument("--github-models", action="store_true", help="Run blind reviewer via GitHub Models (GITHUB_TOKEN)")
     ap.add_argument("--model", default="openai/gpt-4o-mini")
-    ap.add_argument("--chunk-size", type=int, default=3)
+    ap.add_argument("--chunk-size", type=int, default=1)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
