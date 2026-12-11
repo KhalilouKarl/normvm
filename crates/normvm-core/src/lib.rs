@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 #![no_std]
+#![deny(clippy::float_arithmetic)]
 extern crate alloc;
 
+pub mod domain;
 pub mod deadlines_bgb;
 pub mod tax_transfer;
 pub mod erbstg_2026;
@@ -24,6 +26,8 @@ pub mod cluster4_capital;
 pub mod cluster5_proc;
 pub mod provenance;
 pub mod statutes;
+
+pub use domain::DomainError;
 
 pub const COST_ENTKOPPLUNG_PREVENTIVE_CENTS: i64 = 50_000;
 pub const COST_NOTGF_29BGB_CENTS: i64 = 250_000;
@@ -300,7 +304,7 @@ pub const fn step(s: EinheitsKGState, a: Action) -> Result<EinheitsKGState, Lega
         Action::AppointGFViaVollmacht => {
             if s.kg_kommanditist_vollmacht {
                 Ok(EinheitsKGState {
-                    gf_count: s.gf_count + 1,
+                    gf_count: s.gf_count.saturating_add(1),
                     gf_cooperative: true,
                     ..s
                 })
@@ -320,7 +324,9 @@ pub const fn step(s: EinheitsKGState, a: Action) -> Result<EinheitsKGState, Lega
                     kg_kommanditist_vollmacht: true,
                     gf_exempt_181_gmbh: true,
                     gmbh_exempt_181_kg: true,
-                    total_cost_cents: s.total_cost_cents + COST_ENTKOPPLUNG_PREVENTIVE_CENTS,
+                    total_cost_cents: s
+                        .total_cost_cents
+                        .saturating_add(COST_ENTKOPPLUNG_PREVENTIVE_CENTS),
                     ..s
                 })
             }
@@ -333,7 +339,7 @@ pub const fn step(s: EinheitsKGState, a: Action) -> Result<EinheitsKGState, Lega
             } else {
                 Ok(EinheitsKGState {
                     notgf_active: true,
-                    total_cost_cents: s.total_cost_cents + COST_NOTGF_29BGB_CENTS,
+                    total_cost_cents: s.total_cost_cents.saturating_add(COST_NOTGF_29BGB_CENTS),
                     ..s
                 })
             }
@@ -345,6 +351,121 @@ pub const fn step(s: EinheitsKGState, a: Action) -> Result<EinheitsKGState, Lega
             ..s
         }),
     }
+}
+
+#[inline]
+pub const fn validate_einheits_kg_state(s: &EinheitsKGState) -> Result<(), DomainError> {
+    if let Err(e) = domain::check_range("gf_count", s.gf_count, domain::MIN_GF_COUNT, domain::MAX_GF_COUNT) {
+        return Err(e);
+    }
+    if let Err(e) = domain::check_range(
+        "pending_deal_cents",
+        s.pending_deal_cents,
+        0,
+        domain::MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = domain::check_range(
+        "total_cost_cents",
+        s.total_cost_cents,
+        0,
+        domain::MAX_MONETARY_CENTS,
+    ) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Validated, overflow-checked transition step for the Einheits-KG state machine.
+#[inline]
+pub const fn try_step(
+    s: EinheitsKGState,
+    a: Action,
+) -> Result<Result<EinheitsKGState, LegalError>, DomainError> {
+    if let Err(e) = validate_einheits_kg_state(&s) {
+        return Err(e);
+    }
+    match a {
+        Action::AppointGFViaVollmacht if s.kg_kommanditist_vollmacht => {
+            let Some(next_gf) = s.gf_count.checked_add(1) else {
+                return Err(DomainError::ArithmeticOverflow {
+                    context: "einheits_kg.gf_count",
+                });
+            };
+            if let Err(e) = domain::check_range("gf_count", next_gf, domain::MIN_GF_COUNT, domain::MAX_GF_COUNT) {
+                return Err(e);
+            }
+            Ok(Ok(EinheitsKGState {
+                gf_count: next_gf,
+                gf_cooperative: true,
+                ..s
+            }))
+        }
+        Action::InstallEntkopplungsklausel
+            if !(s.gf_count <= 0 && !s.notgf_active) && (s.gf_cooperative || s.notgf_active) =>
+        {
+            let Some(next_cost) = s.total_cost_cents.checked_add(COST_ENTKOPPLUNG_PREVENTIVE_CENTS) else {
+                return Err(DomainError::ArithmeticOverflow {
+                    context: "einheits_kg.total_cost_cents",
+                });
+            };
+            if let Err(e) = domain::check_range("total_cost_cents", next_cost, 0, domain::MAX_MONETARY_CENTS) {
+                return Err(e);
+            }
+            Ok(Ok(EinheitsKGState {
+                kg_kommanditist_vollmacht: true,
+                gf_exempt_181_gmbh: true,
+                gmbh_exempt_181_kg: true,
+                total_cost_cents: next_cost,
+                ..s
+            }))
+        }
+        Action::PetitionNotgeschaeftsfuehrer29BGB
+            if !(s.gf_count > 0 && s.gf_cooperative) && !s.notgf_active =>
+        {
+            let Some(next_cost) = s.total_cost_cents.checked_add(COST_NOTGF_29BGB_CENTS) else {
+                return Err(DomainError::ArithmeticOverflow {
+                    context: "einheits_kg.total_cost_cents",
+                });
+            };
+            if let Err(e) = domain::check_range("total_cost_cents", next_cost, 0, domain::MAX_MONETARY_CENTS) {
+                return Err(e);
+            }
+            Ok(Ok(EinheitsKGState {
+                notgf_active: true,
+                total_cost_cents: next_cost,
+                ..s
+            }))
+        }
+        _ => Ok(step(s, a)),
+    }
+}
+
+/// Validated, overflow-checked trace execution for the Einheits-KG state machine.
+#[inline]
+pub fn try_run_trace(
+    mut s: EinheitsKGState,
+    actions: &[Action],
+) -> Result<Result<EinheitsKGState, LegalError>, DomainError> {
+    validate_einheits_kg_state(&s)?;
+    for &a in actions {
+        match try_step(s, a)? {
+            Ok(next) => s = next,
+            Err(err) => return Ok(Err(err)),
+        }
+    }
+    Ok(Ok(s))
+}
+
+/// Validated wrapper around `find_min_cost_cure` that rejects out-of-domain states.
+#[inline]
+pub fn try_find_min_cost_cure(
+    s: EinheitsKGState,
+    max_depth: usize,
+) -> Result<Option<([Action; 6], usize, EinheitsKGState)>, DomainError> {
+    validate_einheits_kg_state(&s)?;
+    Ok(find_min_cost_cure(s, max_depth))
 }
 
 #[inline]

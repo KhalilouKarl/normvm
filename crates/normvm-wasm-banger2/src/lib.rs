@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
-use normvm_core::cliffmap_2026::{eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
+use normvm_core::cliffmap_2026::{try_eval_cliffmap_2026, CliffMap2026Input, CliffMap2026Output};
 use normvm_core::erbstg_2026::{
     eval_erbstg_2026, eval_verbund_13b9, scan_erbstg_cliff_2026, ErbStGCliffEvent, ErbStGInput,
     ErbStGOutput, ErbStGScanPoint, ErbStGSweepField, Verbund13b9Input, Verbund13b9Output,
@@ -517,7 +517,10 @@ pub fn eval_cliffmap_2026_json(input_json: &str) -> String {
         Ok(d) => d,
         Err(e) => return input_err(format!("invalid CliffMap2026Input JSON: {e}")),
     };
-    let out: CliffMap2026OutputDto = eval_cliffmap_2026(dto.into()).into();
+    let out: CliffMap2026OutputDto = match try_eval_cliffmap_2026(dto.into()) {
+        Ok(o) => o.into(),
+        Err(e) => return input_err(e.to_string()),
+    };
     serde_json::to_string(&out).unwrap_or_else(|e| input_err(e.to_string()))
 }
 
