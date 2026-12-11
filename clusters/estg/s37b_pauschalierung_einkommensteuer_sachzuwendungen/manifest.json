@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s37b_pauschalierung_einkommensteuer_sachzuwendungen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s37b_pauschalierung_einkommensteuer_sachzuwendungen",
+  "statutory_citation": "EStG § 37b",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zuwendender_steuerpflichtiger",
+      "path": "seats/zuwendender_steuerpflichtiger.json"
+    },
+    {
+      "party_id": "betriebsstaettenfinanzamt",
+      "path": "seats/betriebsstaettenfinanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 37b Abs. 1 flat-rate income tax on in-kind benefits",
+    "title_de": "EStG § 37b Abs. 1 Pauschalierung der Einkommensteuer bei Sachzuwendungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s37b-pauschalierung-einkommensteuer-sach",
+    "inputs": [
+      {
+        "name": "in_kind_business_benefit",
+        "unit_kind": "BOOL",
+        "label_en": "Non-cash business-related benefit, or gift under § 4 para. 5 sentence 1 no. 1 (trigger)",
+        "label_de": "Nicht in Geld bestehende betrieblich veranlasste Zuwendung oder Geschenk nach § 4 Abs. 5 Satz 1 Nr. 1 (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "recipient_year_expenses_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Expenses per recipient and fiscal year, in cents (para. 1 sentence 3 no. 1)",
+        "label_de": "Aufwendungen je Empfänger und Wirtschaftsjahr, in Cent (Abs. 1 Satz 3 Nr. 1)",
+        "default": 500000
+      },
+      {
+        "name": "single_gift_expenses_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Expenses for the single benefit, in cents (para. 1 sentence 3 no. 2)",
+        "label_de": "Aufwendungen für die einzelne Zuwendung, in Cent (Abs. 1 Satz 3 Nr. 2)",
+        "default": 100000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS37b.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "in_kind_business_benefit",
+        "kind": "BOOL",
+        "label_de": "Nicht in Geld bestehende betrieblich veranlasste Zuwendung oder Geschenk nach § 4 Abs. 5 Satz 1 Nr. 1 (Auslöser)",
+        "label_en": "Non-cash business-related benefit, or gift under § 4 para. 5 sentence 1 no. 1 (trigger)"
+      },
+      {
+        "id": "recipient_year_expenses_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Aufwendungen je Empfänger und Wirtschaftsjahr, in Cent (Abs. 1 Satz 3 Nr. 1)",
+        "label_en": "Expenses per recipient and fiscal year, in cents (para. 1 sentence 3 no. 1)"
+      },
+      {
+        "id": "single_gift_expenses_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Aufwendungen für die einzelne Zuwendung, in Cent (Abs. 1 Satz 3 Nr. 2)",
+        "label_en": "Expenses for the single benefit, in cents (para. 1 sentence 3 no. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "in_kind_business_benefit"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "in_kind_business_benefit"
+        },
+        {
+          "le": [
+            {
+              "var": "recipient_year_expenses_cents"
+            },
+            {
+              "int": 1000000
+            }
+          ]
+        },
+        {
+          "le": [
+            {
+              "var": "single_gift_expenses_cents"
+            },
+            {
+              "int": 1000000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
