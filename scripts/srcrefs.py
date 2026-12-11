@@ -87,6 +87,17 @@ def check_file(md_path: pathlib.Path) -> int:
     for m in matches:
         law, norm, s, e, sha, body = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6)
         xmls = sorted((ROOT / law).glob("*.xml"))
+        if not xmls:
+            # Fetch the byte-exact official XML from the pinned public mirror (data/federal_corpus_pins.json).
+            try:
+                sys.path.insert(0, str(REPO_ROOT / "scripts"))
+                from xml_pins import ensure_xml
+
+                fetched = ensure_xml(law, sha, xml_root=ROOT, quiet=True)
+                if fetched is not None:
+                    xmls = [fetched]
+            except Exception as exc:  # fall through to BOUNTY_PACKS.json evidence
+                print(f"SRCREFS_WARN: pinned XML fetch unavailable for {law}: {exc}", file=sys.stderr)
         if len(xmls) == 1:
             raw = xmls[0].read_bytes()
             actual_sha = hashlib.sha256(raw).hexdigest()

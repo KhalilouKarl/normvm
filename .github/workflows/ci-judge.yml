@@ -10,6 +10,10 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   gate1-path-dco-guard:
     if: github.event_name == 'pull_request'
@@ -103,6 +107,11 @@ jobs:
           python3 scripts/verify_mirror_seats.py --tamper-test
           python3 scripts/verify_forks_register.py
           bash scripts/verify_ssh_gate.sh
+      - name: Gate 4b — Tatbestand Protocol v1 Lean<->Rust Equivalence & expected_verdict
+        run: |
+          python3 scripts/verify_tatbestand.py --self-test
+          python3 scripts/xml_pins.py --self-test
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_tatbestand.py
       - name: Verify Public Progress Atlas Consistency
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 
@@ -121,7 +130,8 @@ jobs:
       - name: Checkout PR head (evaluator binary & structural manifests only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          # Test the post-merge state (base + PR): contributor clusters run against the current trusted kernel.
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
           path: pr_repo
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

@@ -113,6 +113,28 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
 
     xml_dir = base_dir / "data" / "statutes_full" / "items" / law_slug
     xml_files = sorted(xml_dir.glob("*.xml"))
+    if not xml_files:
+        # Trusted fetch: pins come from base_dir (never the PR), bytes are SHA-verified against the pin.
+        sys.path.insert(0, str(base_dir / "scripts"))
+        try:
+            import xml_pins  # type: ignore
+
+            xml_pins.PINS_PATH = base_dir / "data" / "federal_corpus_pins.json"
+            xml_pins._PINS = None
+            fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=base_dir / "data" / "statutes_full" / "items")
+            if fetched is not None:
+                xml_files = [fetched]
+        except Exception as exc:
+            print(f"BLIND_ORACLE_WARN: pinned XML fetch failed for {law_slug}: {exc}", file=sys.stderr)
+    if not xml_files:
+        # Last resort: the maintainer-pinned verbatim slice in base_dir/bounties/BOUNTY_PACKS.json
+        packs_path = base_dir / "bounties" / "BOUNTY_PACKS.json"
+        packs = json.loads(packs_path.read_text(encoding="utf-8")).get("bounties", []) if packs_path.is_file() else []
+        slices = [b.get("verbatim_xml_slice", "") for b in packs
+                  if b.get("law_slug") == law_slug and b.get("xml_sha256") == expected_sha256]
+        if slices:
+            print(f"BLIND_ORACLE_WARN: using BOUNTY_PACKS.json verbatim slice for {law_slug}", file=sys.stderr)
+            return "\n".join(slices)[:8000], schema_doc["properties"]["ui_calculator"]
     if len(xml_files) != 1:
         raise FileNotFoundError(f"Expected 1 official XML under {xml_dir}, found {len(xml_files)}")
     raw_bytes = xml_files[0].read_bytes()
@@ -327,8 +349,12 @@ def project_via_seat(raw_input: dict[str, Any], seat_doc: dict[str, Any]) -> dic
     return {reverse_map[sf]: seat_payload[sf] for sf in seat_payload}
 
 
-def run_cli_batch(cli_bin: pathlib.Path, tool: str, inputs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    payload = "\n".join(json.dumps({"tool": tool, "arguments": {"input": x}}) for x in inputs) + "\n"
+def run_cli_batch(cli_bin: pathlib.Path, tool: str, inputs: list[dict[str, Any]],
+                  spec: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def _args(x: dict[str, Any]) -> dict[str, Any]:
+        return {"spec": spec, "input": x} if spec is not None else {"input": x}
+
+    payload = "\n".join(json.dumps({"tool": tool, "arguments": _args(x)}) for x in inputs) + "\n"
     proc = subprocess.run([str(cli_bin), "--json"], input=payload, text=True, capture_output=True, check=True)
     results: list[dict[str, Any]] = []
     for line in proc.stdout.strip().splitlines():
@@ -365,6 +391,13 @@ def verify_cluster_oracle(
     cli_tool = manifest["ui_calculator"]["cli_tool"]
 
     det_vectors = synthesize_deterministic_vectors(ui_inputs, seat_template)
+    tb_spec = manifest.get("tatbestand") if isinstance(manifest.get("tatbestand"), dict) else None
+    if tb_spec is not None:
+        # Tatbestand Protocol v1: add the exhaustive Boolean x integer-boundary sweep (base_dir judge code).
+        sys.path.insert(0, str(base_dir / "scripts"))
+        import verify_tatbestand  # type: ignore
+
+        det_vectors = det_vectors + [v for v in verify_tatbestand.generate_vectors(tb_spec) if v not in det_vectors]
     mode = "deterministic_fallback"
     vectors = list(det_vectors)
 
@@ -377,8 +410,8 @@ def verify_cluster_oracle(
     proj_a = [project_via_seat(v, seat_a) for v in vectors]
     proj_b = [project_via_seat(v, seat_b) for v in vectors]
 
-    res_a = run_cli_batch(cli_bin, cli_tool, proj_a)
-    res_b = run_cli_batch(cli_bin, cli_tool, proj_b)
+    res_a = run_cli_batch(cli_bin, cli_tool, proj_a, tb_spec)
+    res_b = run_cli_batch(cli_bin, cli_tool, proj_b, tb_spec)
 
     verdict_counts: dict[str, int] = {"Holds": 0, "Negated": 0, "Silent": 0}
     for idx, (ra, rb) in enumerate(zip(res_a, res_b)):
@@ -439,7 +472,7 @@ def run_tamper_tests(pr_dir: pathlib.Path, cluster_rel: pathlib.Path, cli_bin: p
         first_key = manifest["ui_calculator"]["inputs"][0]["name"]
         pb[first_key] = int(pb[first_key]) + 100000
 
-    ra, rb = run_cli_batch(cli_bin, manifest["ui_calculator"]["cli_tool"], [pa, pb])
+    ra, rb = run_cli_batch(cli_bin, manifest["ui_calculator"]["cli_tool"], [pa, pb], manifest.get("tatbestand"))
     if ra == rb and pa == pb:
         raise AssertionError("Tamper test 3 failed: tampered seat vector did not diverge")
 
