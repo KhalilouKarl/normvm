@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s64_zusammentreffen_mehrerer_ansprueche",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s64_zusammentreffen_mehrerer_ansprueche",
+  "statutory_citation": "EStG § 64 Abs. 3 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berechtigter_a",
+      "path": "seats/party_a.json"
+    },
+    {
+      "party_id": "berechtigter_b",
+      "path": "seats/party_b.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 64 Abs. 3 Kindergeld with maintenance pensions",
+    "title_de": "EStG § 64 Abs. 3 Kindergeld bei Unterhaltsrenten",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s64-zusammentreffen-mehrerer-ansprueche",
+    "inputs": [
+      {
+        "name": "child_outside_household",
+        "unit_kind": "BOOL",
+        "label_en": "The child is not taken into the household of an entitled person (trigger, para. 3 sentence 1)",
+        "label_de": "Das Kind ist nicht in den Haushalt eines Berechtigten aufgenommen (Auslöser, Abs. 3 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "own_rente_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Maintenance pension (in EUR cents) paid to the child by this entitled person (0 if none)",
+        "label_de": "Unterhaltsrente (in Eurocent), die diese berechtigte Person dem Kind zahlt (0 bei keiner Zahlung)",
+        "default": 50000
+      },
+      {
+        "name": "highest_other_rente_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Highest maintenance pension (in EUR cents) paid to the child by any other entitled person (0 if none)",
+        "label_de": "Höchste Unterhaltsrente (in Eurocent), die eine andere berechtigte Person dem Kind zahlt (0 bei keiner Zahlung)",
+        "default": 30000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS64.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "child_outside_household",
+        "kind": "BOOL",
+        "label_de": "Das Kind ist nicht in den Haushalt eines Berechtigten aufgenommen (Auslöser, Abs. 3 Satz 1)",
+        "label_en": "The child is not taken into the household of an entitled person (trigger, para. 3 sentence 1)"
+      },
+      {
+        "id": "own_rente_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Unterhaltsrente (in Eurocent), die diese berechtigte Person dem Kind zahlt (0 bei keiner Zahlung)",
+        "label_en": "Maintenance pension (in EUR cents) paid to the child by this entitled person (0 if none)"
+      },
+      {
+        "id": "highest_other_rente_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Höchste Unterhaltsrente (in Eurocent), die eine andere berechtigte Person dem Kind zahlt (0 bei keiner Zahlung)",
+        "label_en": "Highest maintenance pension (in EUR cents) paid to the child by any other entitled person (0 if none)"
+      }
+    ],
+    "trigger": {
+      "all": [
+        {
+          "var": "child_outside_household"
+        },
+        {
+          "not": {
+            "eq": [
+              {
+                "var": "own_rente_cents"
+              },
+              {
+                "var": "highest_other_rente_cents"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "holds": {
+      "gt": [
+        {
+          "var": "own_rente_cents"
+        },
+        {
+          "var": "highest_other_rente_cents"
+        }
+      ]
+    }
+  }
+}
