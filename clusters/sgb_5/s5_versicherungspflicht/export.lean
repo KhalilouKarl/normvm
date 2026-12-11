@@ -10,10 +10,11 @@ open NormVM.DeonticCore
 def clusterId : String := "sgb_5_s5_versicherungspflicht"
 def statutoryCitation : String := "SGB 5 § 5 Abs. 1 Nr. 1 und Nr. 2"
 
-/-- Verdict from the three visible elements, in the same order as core.lean. -/
-def evalVerdict (employedWorker paidForRemuneration unemploymentBenefitReceipt : Bool) :
+/-- Verdict from the four visible elements, in the same order as core.lean. -/
+def evalVerdict (employedWorker paidForRemuneration unemploymentBenefitReceipt
+    benefitSuspendedOnlyBySperrzeitOrUrlaubsabgeltung : Bool) :
     StatutoryVerdict :=
-  if unemploymentBenefitReceipt then
+  if unemploymentBenefitReceipt || benefitSuspendedOnlyBySperrzeitOrUrlaubsabgeltung then
     StatutoryVerdict.holds
   else if employedWorker then
     (if paidForRemuneration then StatutoryVerdict.holds else StatutoryVerdict.negated)
@@ -21,15 +22,19 @@ def evalVerdict (employedWorker paidForRemuneration unemploymentBenefitReceipt :
     StatutoryVerdict.silent
 
 theorem export_holds_witness :
-    evalVerdict true true false = StatutoryVerdict.holds := by
+    evalVerdict true true false false = StatutoryVerdict.holds := by
   decide
 
 theorem export_negated_witness :
-    evalVerdict true false false = StatutoryVerdict.negated := by
+    evalVerdict true false false false = StatutoryVerdict.negated := by
   decide
 
 theorem export_silent_witness :
-    evalVerdict false false false = StatutoryVerdict.silent := by
+    evalVerdict false false false false = StatutoryVerdict.silent := by
+  decide
+
+theorem export_suspension_holds_witness :
+    evalVerdict false false false true = StatutoryVerdict.holds := by
   decide
 
 end NormVM.Clusters.SgbFiveS5Versicherungspflicht.Export
