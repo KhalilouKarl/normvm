@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s74_zahlung_kindergeldes_sonderfaellen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s74_zahlung_kindergeldes_sonderfaellen",
+  "statutory_citation": "EStG § 74 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "kind",
+      "path": "seats/kind.json"
+    },
+    {
+      "party_id": "kindergeldberechtigter",
+      "path": "seats/kindergeldberechtigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 74 Abs. 1 Payment of child benefit to the child",
+    "title_de": "EStG § 74 Abs. 1 Auszahlung des Kindergeldes an das Kind",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s74-zahlung-kindergeldes-sonderfaellen",
+    "inputs": [
+      {
+        "name": "kindergeld_festgesetzt",
+        "unit_kind": "BOOL",
+        "label_en": "Child benefit has been fixed for the child under § 66 para. 1 (trigger)",
+        "label_de": "Für das Kind ist Kindergeld nach § 66 Abs. 1 festgesetzt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "unterhalt_nicht_erfuellt",
+        "unit_kind": "BOOL",
+        "label_en": "The entitled person does not meet the statutory maintenance obligation towards the child (para. 1 sentence 1)",
+        "label_de": "Der Kindergeldberechtigte kommt seiner gesetzlichen Unterhaltspflicht gegenüber dem Kind nicht nach (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "mangels_leistungsfaehigkeit_oder_geringerer_unterhalt",
+        "unit_kind": "BOOL",
+        "label_en": "The entitled person is not obliged to maintain for lack of capacity, or only has to pay maintenance below the child benefit amount (para. 1 sentence 2)",
+        "label_de": "Der Kindergeldberechtigte ist mangels Leistungsfähigkeit nicht unterhaltspflichtig oder braucht nur Unterhalt in geringerer Höhe als das Kindergeld zu leisten (Abs. 1 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS74.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "kindergeld_festgesetzt",
+        "kind": "BOOL",
+        "label_de": "Für das Kind ist Kindergeld nach § 66 Abs. 1 festgesetzt (Auslöser)",
+        "label_en": "Child benefit has been fixed for the child under § 66 para. 1 (trigger)"
+      },
+      {
+        "id": "unterhalt_nicht_erfuellt",
+        "kind": "BOOL",
+        "label_de": "Der Kindergeldberechtigte kommt seiner gesetzlichen Unterhaltspflicht gegenüber dem Kind nicht nach (Abs. 1 Satz 1)",
+        "label_en": "The entitled person does not meet the statutory maintenance obligation towards the child (para. 1 sentence 1)"
+      },
+      {
+        "id": "mangels_leistungsfaehigkeit_oder_geringerer_unterhalt",
+        "kind": "BOOL",
+        "label_de": "Der Kindergeldberechtigte ist mangels Leistungsfähigkeit nicht unterhaltspflichtig oder braucht nur Unterhalt in geringerer Höhe als das Kindergeld zu leisten (Abs. 1 Satz 2)",
+        "label_en": "The entitled person is not obliged to maintain for lack of capacity, or only has to pay maintenance below the child benefit amount (para. 1 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "kindergeld_festgesetzt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "kindergeld_festgesetzt"
+        },
+        {
+          "any": [
+            {
+              "var": "unterhalt_nicht_erfuellt"
+            },
+            {
+              "var": "mangels_leistungsfaehigkeit_oder_geringerer_unterhalt"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
