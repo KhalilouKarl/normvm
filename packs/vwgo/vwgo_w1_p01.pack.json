@@ -2548,47 +2548,23 @@
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 10000000
-    },
-    {
-     "id": "jahre_seit_letzter_liste",
-     "kind": "YEARS",
-     "label_de": "Jahre seit Aufstellung der letzten Vorschlagsliste",
-     "label_en": "Years since the last list",
-     "xml_anchor": "in jedem fünften Jahr eine Vorschlagsliste",
-     "epistemic": "tier1_fact",
-     "min": 0,
-     "max": 100
     }
    ],
    "trigger": {
     "var": "listenzahl_bestimmt"
    },
    "holds": {
-    "all": [
+    "eq": [
      {
-      "eq": [
-       {
-        "var": "listenplaetze_gesamt"
-       },
-       {
-        "mul": [
-         {
-          "var": "erforderliche_ehrenamtliche_27"
-         },
-         {
-          "int": 2
-         }
-        ]
-       }
-      ]
+      "var": "listenplaetze_gesamt"
      },
      {
-      "ge": [
+      "mul": [
        {
-        "var": "jahre_seit_letzter_liste"
+        "var": "erforderliche_ehrenamtliche_27"
        },
        {
-        "int": 5
+        "int": 2
        }
       ]
      }
@@ -2611,10 +2587,6 @@
       "erforderliche_ehrenamtliche_27": {
        "de": "Wie viele ehrenamtliche Richter sind nach § 27 erforderlich?",
        "en": "How many lay judges are required under § 27?"
-      },
-      "jahre_seit_letzter_liste": {
-       "de": "Wie viele Jahre ist die letzte Vorschlagsliste her?",
-       "en": "How many years ago was the last list?"
       }
      }
     },
@@ -2634,14 +2606,11 @@
       "erforderliche_ehrenamtliche_27": {
        "de": "Welche Zahl nach § 27 haben Sie zugrunde gelegt?",
        "en": "What § 27 number did you use?"
-      },
-      "jahre_seit_letzter_liste": {
-       "de": "Vor wie vielen Jahren wurde die vorige Liste aufgestellt?",
-       "en": "How many years ago was the previous list drawn up?"
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "Die fünfjährige Aufstellungspflicht der Kreise (S. 1) ist eine Pflicht der Kreise und keine Voraussetzung der Listenbemessung durch den Ausschuss."
   },
   {
    "norm_id": "s29",
@@ -4402,17 +4371,13 @@
     "mode": "subsections",
     "covered_absaetze": [
      1,
-     2
+     2,
+     3
     ],
     "verdict_polarity": "positive_consequence",
     "consequence_de": "Wiedereinsetzung in den vorigen Stand ist zu gewähren.",
     "consequence_en": "Restitution to the prior position must be granted.",
     "omitted_absaetze": [
-     {
-      "abs": 3,
-      "reason": "separate_unit_in_pack",
-      "note": "Abs. 3 ist in der Einheit s60_jahresfrist modelliert."
-     },
      {
       "abs": 4,
       "reason": "procedural_crossref",
@@ -4459,14 +4424,30 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "tage_seit_wegfall_hindernis",
-     "kind": "DAYS",
-     "label_de": "Tage seit Wegfall des Hindernisses bei Antragstellung",
-     "label_en": "Days since the impediment ceased at application",
+     "id": "zweiwochenfrist_gewahrt",
+     "kind": "BOOL",
+     "label_de": "Der Antrag wurde binnen zwei Wochen nach Wegfall des Hindernisses gestellt (fällt das Fristende auf einen Sonnabend, Sonntag oder Feiertag, endet die Frist mit dem nächsten Werktag, § 57 Abs. 2 VwGO, § 222 Abs. 2 ZPO)",
+     "label_en": "The application was made within two weeks of the impediment ceasing (if the last day is a Saturday, Sunday or holiday, the period ends on the next working day, § 57(2) VwGO, § 222(2) ZPO)",
      "xml_anchor": "binnen zwei Wochen nach Wegfall des Hindernisses",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "monate_seit_fristende",
+     "kind": "MONTHS",
+     "label_de": "Monatsfristen seit Ende der versäumten Frist bis zum Antrag (vollständig abgelaufene Monatsfristen)",
+     "label_en": "Month periods since the missed deadline ended until the application (fully expired month periods)",
+     "xml_anchor": "Nach einem Jahr seit dem Ende der versäumten Frist",
      "epistemic": "tier1_fact",
      "min": 0,
-     "max": 36500
+     "max": 1200
+    },
+    {
+     "id": "hoehere_gewalt_jahresfrist",
+     "kind": "BOOL",
+     "label_de": "Der Antrag war vor Ablauf der Jahresfrist infolge höherer Gewalt unmöglich",
+     "label_en": "The application was impossible within the year due to force majeure",
+     "xml_anchor": "infolge höherer Gewalt unmöglich war",
+     "epistemic": "tier2_penumbra"
     },
     {
      "id": "monatsfrist_seit_wegfall_gewahrt",
@@ -4498,14 +4479,7 @@
           }
          },
          {
-          "le": [
-           {
-            "var": "tage_seit_wegfall_hindernis"
-           },
-           {
-            "int": 14
-           }
-          ]
+          "var": "zweiwochenfrist_gewahrt"
          }
         ]
        },
@@ -4518,6 +4492,23 @@
           "var": "monatsfrist_seit_wegfall_gewahrt"
          }
         ]
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "lt": [
+         {
+          "var": "monate_seit_fristende"
+         },
+         {
+          "int": 12
+         }
+        ]
+       },
+       {
+        "var": "hoehere_gewalt_jahresfrist"
        }
       ]
      }
@@ -4545,9 +4536,17 @@
        "de": "Betraf die Versäumung eine Rechtsmittelbegründungsfrist?",
        "en": "Did it concern a deadline for grounds of appeal?"
       },
-      "tage_seit_wegfall_hindernis": {
-       "de": "Wie viele Tage nach Wegfall des Hindernisses haben Sie den Antrag gestellt?",
-       "en": "How many days after the impediment ended did you apply?"
+      "zweiwochenfrist_gewahrt": {
+       "de": "Haben Sie den Antrag binnen zwei Wochen nach Wegfall des Hindernisses gestellt (bei Fristende an einem Wochenende oder Feiertag: bis zum nächsten Werktag)?",
+       "en": "Did you apply within two weeks of the impediment ending (if the last day is a weekend or holiday: by the next working day)?"
+      },
+      "monate_seit_fristende": {
+       "de": "Wie viele Monatsfristen seit Ende der versäumten Frist waren bei Antragstellung vollständig abgelaufen?",
+       "en": "How many month periods since the missed deadline had fully expired when you applied?"
+      },
+      "hoehere_gewalt_jahresfrist": {
+       "de": "Hat höhere Gewalt den Antrag innerhalb eines Jahres nach Fristende unmöglich gemacht?",
+       "en": "Did force majeure make the application within a year of the deadline impossible?"
       },
       "monatsfrist_seit_wegfall_gewahrt": {
        "de": "Haben Sie den Antrag binnen eines Monats nach Wegfall des Hindernisses gestellt?",
@@ -4576,9 +4575,17 @@
        "de": "Handelt es sich um eine versäumte Begründungsfrist?",
        "en": "Is it a missed grounds deadline?"
       },
-      "tage_seit_wegfall_hindernis": {
-       "de": "Wie viele Tage lagen zwischen Wegfall des Hindernisses und Antrag?",
-       "en": "How many days between end of impediment and application?"
+      "zweiwochenfrist_gewahrt": {
+       "de": "Ging der Antrag innerhalb der Zweiwochenfrist nach Wegfall des Hindernisses ein (einschließlich Verlängerung auf den nächsten Werktag)?",
+       "en": "Was the application received within the two-week period after the impediment ended (including extension to the next working day)?"
+      },
+      "monate_seit_fristende": {
+       "de": "Wie viele vollständig abgelaufene Monatsfristen liegen zwischen Ende der versäumten Frist und Antragseingang?",
+       "en": "How many fully expired month periods lie between the end of the missed deadline and receipt of the application?"
+      },
+      "hoehere_gewalt_jahresfrist": {
+       "de": "War der Antrag binnen Jahresfrist infolge höherer Gewalt unmöglich?",
+       "en": "Was the application within the year impossible due to force majeure?"
       },
       "monatsfrist_seit_wegfall_gewahrt": {
        "de": "Ging der Antrag innerhalb eines Monats nach Wegfall des Hindernisses ein?",
