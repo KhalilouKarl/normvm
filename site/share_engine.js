@@ -464,13 +464,20 @@
   let activeCtxKey = "hero";
   let activeFmt = "landscape";
 
-  function openShareModal(kind, fmt) {
+  function openShareModal(kind, fmt, opener) {
     activeCtxKey = kind || "hero";
     activeFmt = fmt || "landscape";
     const modal = document.getElementById("shareModal");
     if (!modal) return;
     renderModalPreview();
-    modal.removeAttribute("hidden");
+    if (window.NORMVM_DIALOG) {
+      window.NORMVM_DIALOG.open(modal, { opener });
+    } else if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.removeAttribute("hidden");
+      modal.setAttribute("open", "");
+    }
   }
 
   function renderModalPreview() {
@@ -510,8 +517,8 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      if (action === "card") openShareModal(ctx, "landscape");
-      else if (action === "story") openShareModal(ctx, "story");
+      if (action === "card") openShareModal(ctx, "landscape", btn);
+      else if (action === "story") openShareModal(ctx, "story", btn);
       else if (action === "brief") triggerBrief(ctx);
     });
 
@@ -537,12 +544,12 @@
     });
 
     document.getElementById("shareOpenBriefBtn")?.addEventListener("click", () => triggerBrief(activeCtxKey));
-    document.getElementById("shareCloseBtn")?.addEventListener("click", () => document.getElementById("shareModal")?.setAttribute("hidden", ""));
-    document.getElementById("shareModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "shareModal") e.target.setAttribute("hidden", "");
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
+    document.getElementById("shareCloseBtn")?.addEventListener("click", () => {
+      const modal = document.getElementById("shareModal");
+      if (!modal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(modal);
+      else if (typeof modal.close === "function" && modal.open) modal.close();
+      else modal.removeAttribute("open");
     });
     window.addEventListener("hashchange", applyCurrentHash);
   });
