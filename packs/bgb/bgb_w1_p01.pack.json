@@ -1190,8 +1190,8 @@
           2
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Die Satzungsänderung ist wirksam beschlossen: Dreiviertelmehrheit der abgegebenen Stimmen, bei Zweckänderung Zustimmung aller Mitglieder (nicht erschienene in Textform), bei verliehener Rechtsfähigkeit zusätzlich behördliche Genehmigung.",
-        "consequence_en": "The amendment of the articles is validly resolved: three-quarters majority of votes cast, for a change of purpose consent of all members (absent members in text form), and where legal capacity rests on a grant also approval by the competent authority."
+        "consequence_de": "Die Satzungsänderung ist wirksam beschlossen: Dreiviertelmehrheit der abgegebenen Stimmen bzw. die nach § 40 in der Satzung bestimmte Mehrheit, bei Zweckänderung Zustimmung aller Mitglieder (nicht erschienene in Textform) bzw. das abweichende Satzungserfordernis, bei verliehener Rechtsfähigkeit zusätzlich behördliche Genehmigung.",
+        "consequence_en": "The amendment of the articles is validly resolved: three-quarters majority of votes cast or the majority laid down in the articles under s. 40, for a change of purpose consent of all members (absent members in text form) or the deviating requirement of the articles, and where legal capacity rests on a grant also approval by the competent authority."
       },
       "elements": [
         {
@@ -1247,6 +1247,22 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "satzung_bestimmt_anderes",
+          "kind": "BOOL",
+          "label_de": "Die Satzung bestimmt nach § 40 für Mehrheit oder Zustimmung zu dieser Satzungsänderung etwas anderes als § 33 Absatz 1",
+          "label_en": "The articles provide under s. 40 a majority or consent rule for this amendment that differs from s. 33(1)",
+          "xml_anchor": "eine Mehrheit von drei Vierteln der abgegebenen Stimmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzungsmaessige_mehrheit_zustimmung_erreicht",
+          "kind": "BOOL",
+          "label_de": "Die nach der Satzung bestimmte Mehrheit bzw. Zustimmung für diese Änderung ist erreicht",
+          "label_en": "The majority or consent laid down in the articles for this amendment has been reached",
+          "xml_anchor": "Zu einem Beschluss, der eine Änderung der Satzung enthält",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "rechtsfaehigkeit_durch_verleihung",
           "kind": "BOOL",
           "label_de": "Rechtsfähigkeit des Vereins beruht auf Verleihung",
@@ -1269,43 +1285,66 @@
       "holds": {
         "all": [
           {
-            "ge": [
-              {
-                "mul": [
-                  {
-                    "var": "ja_stimmen_satzungsaenderung"
-                  },
-                  {
-                    "int": 4
-                  }
-                ]
-              },
-              {
-                "mul": [
-                  {
-                    "var": "abgegebene_stimmen_satzungsaenderung"
-                  },
-                  {
-                    "int": 3
-                  }
-                ]
-              }
-            ]
-          },
-          {
             "any": [
               {
-                "not": {
-                  "var": "aenderung_des_zwecks"
-                }
+                "all": [
+                  {
+                    "not": {
+                      "var": "satzung_bestimmt_anderes"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "mul": [
+                          {
+                            "var": "ja_stimmen_satzungsaenderung"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "abgegebene_stimmen_satzungsaenderung"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "aenderung_des_zwecks"
+                        }
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "zustimmung_aller_mitglieder"
+                          },
+                          {
+                            "var": "zustimmung_nicht_erschienener_textform"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "all": [
                   {
-                    "var": "zustimmung_aller_mitglieder"
+                    "var": "satzung_bestimmt_anderes"
                   },
                   {
-                    "var": "zustimmung_nicht_erschienener_textform"
+                    "var": "satzungsmaessige_mehrheit_zustimmung_erreicht"
                   }
                 ]
               }
@@ -1355,6 +1394,14 @@
               "de": "Liegen uns die Zustimmungen abwesender Mitglieder in Textform vor?",
               "en": "Do we hold the absent members' consents in text form?"
             },
+            "satzung_bestimmt_anderes": {
+              "de": "Enthält unsere Satzung für diese Änderung eine eigene, von § 33 Absatz 1 abweichende Mehrheits- oder Zustimmungsregel?",
+              "en": "Do our articles contain their own majority or consent rule for this amendment, differing from s. 33(1)?"
+            },
+            "satzungsmaessige_mehrheit_zustimmung_erreicht": {
+              "de": "Haben wir die in unserer Satzung bestimmte Mehrheit bzw. Zustimmung erreicht?",
+              "en": "Did we reach the majority or consent laid down in our articles?"
+            },
             "rechtsfaehigkeit_durch_verleihung": {
               "de": "Wurde unserem Verein die Rechtsfähigkeit staatlich verliehen?",
               "en": "Was legal capacity conferred on our association by the state?"
@@ -1393,6 +1440,14 @@
             "zustimmung_nicht_erschienener_textform": {
               "de": "Haben die nicht erschienenen Mitglieder ihre Zustimmung tatsächlich in Textform abgegeben?",
               "en": "Did the members who did not attend actually give their consent in text form?"
+            },
+            "satzung_bestimmt_anderes": {
+              "de": "Weicht die Satzung für diese Änderung wirklich wirksam von der gesetzlichen Mehrheits- bzw. Zustimmungsregel ab?",
+              "en": "Do the articles really and validly deviate from the statutory majority or consent rule for this amendment?"
+            },
+            "satzungsmaessige_mehrheit_zustimmung_erreicht": {
+              "de": "Ist die satzungsmäßige Mehrheit bzw. Zustimmung nach meiner Nachprüfung tatsächlich erreicht?",
+              "en": "Has the majority or consent required by the articles actually been reached on my check?"
             },
             "rechtsfaehigkeit_durch_verleihung": {
               "de": "Beruht die Rechtsfähigkeit auf behördlicher Verleihung statt auf Eintragung?",
@@ -1957,9 +2012,9 @@
       "scope": {
         "mode": "full_norm",
         "covered_absaetze": [],
-        "verdict_polarity": "positive_consequence",
-        "consequence_de": "Die Eintragung des Vereins in das Vereinsregister soll erfolgen (Mindestmitgliederzahl sieben erreicht).",
-        "consequence_en": "The association should be entered in the register (minimum membership of seven reached)."
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Eintragung des Vereins soll nicht erfolgen und ist zu versagen, weil die Zahl der Mitglieder weniger als sieben beträgt (§ 56 ist nur notwendige Voraussetzung, kein Eintragungsanspruch).",
+        "consequence_en": "Registration of the association should not be made and is to be refused (barred) because the membership is below seven (s. 56 is only a necessary condition, not an entitlement to registration)."
       },
       "elements": [
         {
@@ -1975,7 +2030,7 @@
       ],
       "trigger": null,
       "holds": {
-        "ge": [
+        "lt": [
           {
             "var": "mitgliederzahl_bei_eintragung"
           },
@@ -2665,9 +2720,17 @@
         {
           "id": "vereinbarung_vermoegensuebertragung",
           "kind": "BOOL",
-          "label_de": "Vertrag enthält die Vereinbarung der Übertragung des Stiftungsvermögens als Ganzes samt Grundstockvermögen",
-          "label_en": "Agreement contains the stipulation transferring the foundation assets as a whole incl. endowment capital",
+          "label_de": "Vertrag enthält die Vereinbarung, dass das Stiftungsvermögen der übertragenden Stiftung als Ganzes übertragen werden soll",
+          "label_en": "Agreement stipulates that the transferring foundation's assets are to be transferred as a whole",
           "xml_anchor": "die Vereinbarung, dass das Stiftungsvermögen der übertragenden Stiftung als Ganzes auf die übernehmende Stiftung übertragen werden soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarung_grundstock_wird_teil",
+          "kind": "BOOL",
+          "label_de": "Vertrag vereinbart, dass mit der Vermögensübertragung das Grundstockvermögen der übertragenden Stiftung Teil des Grundstockvermögens der übernehmenden Stiftung wird",
+          "label_en": "Agreement stipulates that upon transfer the transferring foundation's endowment becomes part of the receiving foundation's endowment",
+          "xml_anchor": "mit der Vermögensübertragung das Grundstockvermögen der übertragenden Stiftung Teil des Grundstockvermögens der übernehmenden Stiftung wird",
           "epistemic": "tier1_fact"
         },
         {
@@ -2721,6 +2784,9 @@
           },
           {
             "var": "vereinbarung_vermoegensuebertragung"
+          },
+          {
+            "var": "vereinbarung_grundstock_wird_teil"
           },
           {
             "any": [
@@ -2780,8 +2846,12 @@
               "en": "Did we include names and seats of all participants in the agreement?"
             },
             "vereinbarung_vermoegensuebertragung": {
-              "de": "Regelt unser Vertrag die Gesamtübertragung des Vermögens und des Grundstocks?",
-              "en": "Does our agreement provide for transfer of the entire assets and endowment?"
+              "de": "Regelt unser Vertrag, dass das Vermögen der übertragenden Stiftung als Ganzes übergeht?",
+              "en": "Does our agreement provide that the transferring foundation's assets pass as a whole?"
+            },
+            "vereinbarung_grundstock_wird_teil": {
+              "de": "Haben wir vereinbart, dass der übertragene Grundstock Teil des Grundstockvermögens der übernehmenden Stiftung wird?",
+              "en": "Did we agree that the transferred endowment becomes part of the receiving foundation's endowment?"
             },
             "satzungsmaessige_leistungsansprueche": {
               "de": "Sieht unsere Satzung Leistungsansprüche bestimmter Personen vor?",
@@ -2819,8 +2889,12 @@
               "en": "Can I tell from the agreement which foundations with which seats are involved?"
             },
             "vereinbarung_vermoegensuebertragung": {
-              "de": "Enthält der Vertrag eine klare Abrede über die Übertragung des gesamten Vermögens samt Grundstock?",
-              "en": "Does the agreement contain a clear stipulation on transfer of the entire assets including the endowment?"
+              "de": "Enthält der Vertrag eine klare Abrede, dass das gesamte Vermögen übertragen wird?",
+              "en": "Does the agreement contain a clear stipulation that the entire assets are transferred?"
+            },
+            "vereinbarung_grundstock_wird_teil": {
+              "de": "Stellt der Vertrag sicher, dass der Grundstock der übertragenden Stiftung als Grundstockvermögen der übernehmenden Stiftung erhalten bleibt?",
+              "en": "Does the agreement ensure that the transferring foundation's endowment remains endowment capital of the receiving foundation?"
             },
             "satzungsmaessige_leistungsansprueche": {
               "de": "Stehen mir nach der Satzung Leistungen der übertragenden Stiftung zu?",
@@ -3316,8 +3390,8 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Holds: Der schwebend wirksame Vertrag wird durch Genehmigung (des gesetzlichen Vertreters bzw. nach Abs. 3 des inzwischen unbeschränkt geschäftsfähig Gewordenen) wirksam. Negated: Der Vertrag bleibt schwebend bzw. wird endgültig nicht wirksam; nach Aufforderung gilt eine nicht binnen zwei Wochen erklärte Genehmigung als verweigert.",
-        "consequence_en": "Holds: the provisionally ineffective contract becomes effective by ratification (of the legal representative, or under subs. 3 of the person who has meanwhile attained full capacity). Negated: the contract remains pending or definitively not effective; after a request, ratification not declared within two weeks is deemed refused."
+        "consequence_de": "Holds: Der schwebend wirksame Vertrag wird durch Genehmigung (des gesetzlichen Vertreters, solange der Minderjährige noch nicht unbeschränkt geschäftsfähig ist, bzw. nach Abs. 3 des inzwischen unbeschränkt geschäftsfähig Gewordenen) wirksam. Negated: Der Vertrag bleibt schwebend bzw. wird endgültig nicht wirksam; nach Aufforderung gilt eine nicht binnen zwei Wochen erklärte Genehmigung als verweigert.",
+        "consequence_en": "Holds: the provisionally ineffective contract becomes effective by ratification (of the legal representative while the minor lacks full capacity, or under subs. 3 of the person who has meanwhile attained full capacity). Negated: the contract remains pending or definitively not effective; after a request, ratification not declared within two weeks is deemed refused."
       },
       "elements": [
         {
@@ -3339,8 +3413,8 @@
         {
           "id": "genehmigung_vertreter",
           "kind": "BOOL",
-          "label_de": "Gesetzlicher Vertreter hat die Genehmigung erklärt",
-          "label_en": "Legal representative declared ratification",
+          "label_de": "Gesetzlicher Vertreter hat die Genehmigung erklärt, bevor der Minderjährige unbeschränkt geschäftsfähig geworden ist",
+          "label_en": "Legal representative declared ratification before the minor attained full legal capacity",
           "xml_anchor": "von der Genehmigung des Vertreters ab",
           "epistemic": "tier1_fact"
         },
@@ -3459,8 +3533,8 @@
               "en": "Had we as parents not consented beforehand although consent was needed?"
             },
             "genehmigung_vertreter": {
-              "de": "Haben wir das Geschäft nachträglich gebilligt?",
-              "en": "Did we approve the transaction afterwards?"
+              "de": "Haben wir als Eltern das Geschäft nachträglich gebilligt, solange unser Kind noch nicht voll geschäftsfähig war?",
+              "en": "Did we as parents approve the transaction afterwards while our child was not yet fully capable?"
             },
             "unbeschraenkt_geschaeftsfaehig_geworden": {
               "de": "Ist unser Kind inzwischen volljährig und voll geschäftsfähig?",
@@ -3498,8 +3572,8 @@
               "en": "Was a necessary prior parental consent missing?"
             },
             "genehmigung_vertreter": {
-              "de": "Liegt mir eine Genehmigung der Eltern vor?",
-              "en": "Do I have the parents' ratification?"
+              "de": "Liegt mir eine Genehmigung der Eltern vor, die sie vor der Volljährigkeit meines Vertragspartners erklärt haben?",
+              "en": "Do I have the parents' ratification, declared before my counterparty came of age?"
             },
             "unbeschraenkt_geschaeftsfaehig_geworden": {
               "de": "Ist mein früher minderjähriger Vertragspartner jetzt voll geschäftsfähig?",
@@ -3692,8 +3766,8 @@
           3
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Holds: Die Anfechtung der nach § 123 anfechtbaren Willenserklärung ist fristgerecht (binnen Jahresfrist ab Entdeckung der Täuschung bzw. Ende der Zwangslage und vor Ablauf von zehn Jahren seit Abgabe). Negated: Die Anfechtung ist verfristet.",
-        "consequence_en": "Holds: avoidance of the declaration voidable under § 123 is timely (within one year from discovery of the deceit or end of the duress, and before ten years since the declaration). Negated: avoidance is out of time."
+        "consequence_de": "Holds: Die Anfechtung der nach § 123 anfechtbaren Willenserklärung ist fristgerecht (binnen Jahresfrist ab Entdeckung der Täuschung bzw. Ende der Zwangslage, unter entsprechender Anwendung der §§ 206, 210 und 211, und vor Ablauf von zehn Jahren seit Abgabe). Negated: Die Anfechtung ist verfristet.",
+        "consequence_en": "Holds: avoidance of the declaration voidable under § 123 is timely (within one year from discovery of the deceit or end of the duress, applying §§ 206, 210 and 211 by analogy, and before ten years since the declaration). Negated: avoidance is out of time."
       },
       "elements": [
         {
@@ -3723,8 +3797,8 @@
         {
           "id": "jahre_seit_entdeckung",
           "kind": "YEARS",
-          "label_de": "Vollendete Jahre seit Entdeckung der Täuschung (ohne Hemmungszeiten nach §§ 206, 210, 211)",
-          "label_en": "Completed years since discovery of the deceit (excluding suspension under §§ 206, 210, 211)",
+          "label_de": "Vollendete Jahre seit Entdeckung der Täuschung (ohne Hemmungszeiten nach §§ 206, 211)",
+          "label_en": "Completed years since discovery of the deceit (excluding suspension periods under §§ 206, 211)",
           "xml_anchor": "binnen Jahresfrist",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -3741,12 +3815,20 @@
         {
           "id": "jahre_seit_ende_zwangslage",
           "kind": "YEARS",
-          "label_de": "Vollendete Jahre seit Ende der Zwangslage (ohne Hemmungszeiten nach §§ 206, 210, 211)",
-          "label_en": "Completed years since the end of duress (excluding suspension under §§ 206, 210, 211)",
+          "label_de": "Vollendete Jahre seit Ende der Zwangslage (ohne Hemmungszeiten nach §§ 206, 211)",
+          "label_en": "Completed years since the end of duress (excluding suspension periods under §§ 206, 211)",
           "xml_anchor": "binnen Jahresfrist",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 20
+        },
+        {
+          "id": "ablaufhemmung_210_greift",
+          "kind": "BOOL",
+          "label_de": "Ablaufhemmung entsprechend § 210: Anfechtungsberechtigter ist geschäftsunfähig oder beschränkt geschäftsfähig ohne gesetzlichen Vertreter, oder seit Behebung dieses Mangels sind noch keine sechs Monate vergangen",
+          "label_en": "Suspension of expiry by analogy to s. 210: the person entitled lacks (full) capacity and has no legal representative, or six months have not yet passed since that was remedied",
+          "xml_anchor": "der §§ 206, 210 und 211 entsprechende Anwendung",
+          "epistemic": "tier1_fact"
         },
         {
           "id": "jahre_seit_abgabe_erklaerung",
@@ -3767,52 +3849,59 @@
           {
             "any": [
               {
-                "all": [
+                "var": "ablaufhemmung_210_greift"
+              },
+              {
+                "any": [
                   {
-                    "not": {
-                      "var": "fall_drohung"
-                    }
-                  },
-                  {
-                    "any": [
+                    "all": [
                       {
                         "not": {
-                          "var": "taeuschung_entdeckt"
+                          "var": "fall_drohung"
                         }
                       },
                       {
-                        "lt": [
+                        "any": [
                           {
-                            "var": "jahre_seit_entdeckung"
+                            "not": {
+                              "var": "taeuschung_entdeckt"
+                            }
                           },
                           {
-                            "int": 1
+                            "lt": [
+                              {
+                                "var": "jahre_seit_entdeckung"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
                           }
                         ]
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                "all": [
-                  {
-                    "var": "fall_drohung"
                   },
                   {
-                    "any": [
+                    "all": [
                       {
-                        "not": {
-                          "var": "zwangslage_beendet"
-                        }
+                        "var": "fall_drohung"
                       },
                       {
-                        "lt": [
+                        "any": [
                           {
-                            "var": "jahre_seit_ende_zwangslage"
+                            "not": {
+                              "var": "zwangslage_beendet"
+                            }
                           },
                           {
-                            "int": 1
+                            "lt": [
+                              {
+                                "var": "jahre_seit_ende_zwangslage"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
                           }
                         ]
                       }
@@ -3853,16 +3942,20 @@
               "en": "Have I already seen through the deceit?"
             },
             "jahre_seit_entdeckung": {
-              "de": "Wie viele volle Jahre sind seit meiner Entdeckung vergangen?",
-              "en": "How many full years have passed since my discovery?"
+              "de": "Wie viele volle Jahre sind seit meiner Entdeckung vergangen, ohne Zeiten, in denen die Frist nach §§ 206, 211 gehemmt war?",
+              "en": "How many full years have passed since my discovery, excluding periods in which the time limit was suspended under §§ 206, 211?"
             },
             "zwangslage_beendet": {
               "de": "Stehe ich nicht mehr unter dem Druck der Drohung?",
               "en": "Am I no longer under the pressure of the threat?"
             },
             "jahre_seit_ende_zwangslage": {
-              "de": "Wie viele volle Jahre sind seit dem Ende der Zwangslage verstrichen?",
-              "en": "How many full years have passed since the duress ended?"
+              "de": "Wie viele volle Jahre sind seit dem Ende der Zwangslage verstrichen, ohne Hemmungszeiten nach §§ 206, 211?",
+              "en": "How many full years have passed since the duress ended, excluding suspension periods under §§ 206, 211?"
+            },
+            "ablaufhemmung_210_greift": {
+              "de": "War ich geschäftsunfähig oder beschränkt geschäftsfähig ohne gesetzlichen Vertreter, oder ist dieser Zustand erst vor weniger als sechs Monaten entfallen?",
+              "en": "Was I without (full) capacity and without a legal representative, or did that situation end less than six months ago?"
             },
             "jahre_seit_abgabe_erklaerung": {
               "de": "Wie lange liegt meine Erklärung insgesamt zurück?",
@@ -3888,16 +3981,20 @@
               "en": "Did the other side know about the deceit earlier?"
             },
             "jahre_seit_entdeckung": {
-              "de": "Wie viele volle Jahre sind seit der Entdeckung durch die Gegenseite vergangen?",
-              "en": "How many full years have passed since the other side's discovery?"
+              "de": "Wie viele volle Jahre sind seit der Entdeckung durch die Gegenseite vergangen, abzüglich Hemmungszeiten nach §§ 206, 211?",
+              "en": "How many full years have passed since the other side's discovery, less suspension periods under §§ 206, 211?"
             },
             "zwangslage_beendet": {
               "de": "War die Zwangslage der Gegenseite längst vorbei?",
               "en": "Was the other side's duress long over?"
             },
             "jahre_seit_ende_zwangslage": {
-              "de": "Wie viele volle Jahre sind seit dem Ende der Zwangslage der Gegenseite verstrichen?",
-              "en": "How many full years have passed since the other side's duress ended?"
+              "de": "Wie viele volle Jahre sind seit dem Ende der Zwangslage der Gegenseite verstrichen, abzüglich Hemmungszeiten nach §§ 206, 211?",
+              "en": "How many full years have passed since the other side's duress ended, less suspension periods under §§ 206, 211?"
+            },
+            "ablaufhemmung_210_greift": {
+              "de": "Fehlte der Gegenseite trotz mangelnder Geschäftsfähigkeit ein gesetzlicher Vertreter, oder liegt dessen Bestellung bzw. ihre volle Geschäftsfähigkeit weniger als sechs Monate zurück?",
+              "en": "Did the other side, lacking full capacity, have no legal representative, or was one appointed (or full capacity attained) less than six months ago?"
             },
             "jahre_seit_abgabe_erklaerung": {
               "de": "Wie viele volle Jahre sind seit Abgabe der Erklärung verstrichen?",
