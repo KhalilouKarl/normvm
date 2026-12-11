@@ -426,6 +426,15 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
         errors.append("Gate 8: trigger is declared but 'Silent' verdict is unreachable")
 
     # Fast exact sensitivity check on sampled/exhaustive vectors + single-variable probes
+    probe_indices: list[int] = []
+    for want in ("Holds", "Negated", "Silent"):
+        taken = 0
+        for vi, vd in enumerate(verdicts):
+            if vd == want:
+                probe_indices.append(vi)
+                taken += 1
+                if taken >= 32:
+                    break
     for idx, e in enumerate(elems):
         eid = e["id"]
         dom = sorted({vals[idx] for vals in vals_list})
@@ -444,7 +453,8 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
                 found = True
                 break
         if not found:
-            for vi, v in enumerate(vectors[:64]):
+            for vi in probe_indices:
+                v = vectors[vi]
                 v0 = verdicts[vi]
                 probe = dict(v)
                 orig = probe[eid]
