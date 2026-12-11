@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s708_vorlaeufige_vollstreckbarkeit_ohne_sicherheitsleistung",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s708_vorlaeufige_vollstreckbarkeit_ohne_sicherheitsleistung",
+  "statutory_citation": "ZPO § 708",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 708",
+    "title_de": "ZPO § 708",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s708-vorlaeufige-vollstreckbarkeit-ohne-",
+    "inputs": [
+      {
+        "name": "vermoegensrechtlich",
+        "unit_kind": "BOOL",
+        "label_en": "Judgment in a dispute of a pecuniary nature (item 11)",
+        "label_de": "Urteil in einer vermögensrechtlichen Streitigkeit (Nr. 11)",
+        "default": true
+      },
+      {
+        "name": "nicht_nr_1_bis_10",
+        "unit_kind": "BOOL",
+        "label_en": "Judgment is not covered by items 1 to 10 (\"other judgments\")",
+        "label_de": "Urteil fällt nicht unter Nr. 1 bis 10 (\"andere Urteile\")",
+        "default": true
+      },
+      {
+        "name": "hauptsache_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the subject of the judgment in the main claim (cents)",
+        "label_de": "Wert des Gegenstands der Verurteilung in der Hauptsache (Cent)",
+        "default": 0
+      },
+      {
+        "name": "nur_kosten_vollstreckbar",
+        "unit_kind": "BOOL",
+        "label_en": "Only the decision on costs is enforceable",
+        "label_de": "Nur die Entscheidung über die Kosten ist vollstreckbar",
+        "default": true
+      },
+      {
+        "name": "vollstreckungswert_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Value of the enforcement made possible (cents)",
+        "label_de": "Wert der ermöglichten Vollstreckung (Cent)",
+        "default": 0
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS708.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "vermoegensrechtlich",
+        "kind": "BOOL",
+        "label_de": "Urteil in einer vermögensrechtlichen Streitigkeit (Nr. 11)",
+        "label_en": "Judgment in a dispute of a pecuniary nature (item 11)"
+      },
+      {
+        "id": "nicht_nr_1_bis_10",
+        "kind": "BOOL",
+        "label_de": "Urteil fällt nicht unter Nr. 1 bis 10 (\"andere Urteile\")",
+        "label_en": "Judgment is not covered by items 1 to 10 (\"other judgments\")"
+      },
+      {
+        "id": "hauptsache_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Wert des Gegenstands der Verurteilung in der Hauptsache (Cent)",
+        "label_en": "Value of the subject of the judgment in the main claim (cents)"
+      },
+      {
+        "id": "nur_kosten_vollstreckbar",
+        "kind": "BOOL",
+        "label_de": "Nur die Entscheidung über die Kosten ist vollstreckbar",
+        "label_en": "Only the decision on costs is enforceable"
+      },
+      {
+        "id": "vollstreckungswert_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Wert der ermöglichten Vollstreckung (Cent)",
+        "label_en": "Value of the enforcement made possible (cents)"
+      }
+    ],
+    "trigger": {
+      "var": "vermoegensrechtlich"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "nicht_nr_1_bis_10"
+        },
+        {
+          "any": [
+            {
+              "le": [
+                {
+                  "var": "hauptsache_cents"
+                },
+                {
+                  "int": 125000
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "var": "nur_kosten_vollstreckbar"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "vollstreckungswert_cents"
+                    },
+                    {
+                      "int": 150000
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
