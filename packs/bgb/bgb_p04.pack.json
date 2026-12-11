@@ -226,6 +226,14 @@
           "label_en": "The statutes deviate from majority representation under Abs. 2 Satz 2",
           "xml_anchor": "Durch die Satzung kann von Absatz 1 Satz 2 und Absatz 2 Satz 2 abgewichen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschaeft_ausserhalb_beschraenkter_vertretungsmacht",
+          "kind": "BOOL",
+          "label_de": "Das Geschäft liegt außerhalb einer satzungsmäßigen Beschränkung der Vertretungsmacht des Vorstands",
+          "label_en": "The transaction lies outside a statutory restriction of the board's power of representation",
+          "xml_anchor": "der Umfang der Vertretungsmacht des Vorstands mit Wirkung gegen Dritte beschränkt werden",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -265,6 +273,11 @@
                 "var": "anzahl_vorstandsmitglieder"
               }
             ]
+          },
+          {
+            "not": {
+              "var": "geschaeft_ausserhalb_beschraenkter_vertretungsmacht"
+            }
           }
         ]
       },
@@ -285,6 +298,10 @@
             "satzung_regelt_vertretung_abweichend": {
               "de": "Ist Ihnen eine Satzungsregelung bekannt, die eine andere Vertretung als durch die Mehrheit vorsieht?",
               "en": "Are you aware of a statutory provision prescribing representation other than by the majority?"
+            },
+            "geschaeft_ausserhalb_beschraenkter_vertretungsmacht": {
+              "de": "Ist Ihnen bekannt, dass die Satzung die Vertretungsmacht des Vorstands für dieses Geschäft beschränkt?",
+              "en": "Are you aware that the statutes restrict the board's authority for this transaction?"
             }
           }
         },
@@ -304,6 +321,10 @@
             "satzung_regelt_vertretung_abweichend": {
               "de": "Bestimmt Ihre Satzung eine von Absatz 2 Satz 2 abweichende Vertretungsregel?",
               "en": "Do your statutes lay down a representation rule deviating from Abs. 2 Satz 2?"
+            },
+            "geschaeft_ausserhalb_beschraenkter_vertretungsmacht": {
+              "de": "Fällt das Geschäft unter eine Beschränkung der Vertretungsmacht in Ihrer Satzung?",
+              "en": "Does the transaction fall under a restriction of authority in your statutes?"
             }
           }
         }
@@ -785,34 +806,49 @@
         {
           "id": "stifter_hat_zweckaenderung_ausgeschlossen",
           "kind": "BOOL",
-          "label_de": "Der Stifter hat solche Satzungsänderungen im Stiftungsgeschäft ausgeschlossen oder beschränkt",
-          "label_en": "The founder excluded or restricted such amendments in the act of establishment",
+          "label_de": "Der Stifter hat diese Satzungsänderung im Stiftungsgeschäft ausgeschlossen oder in einer Weise beschränkt, die die Änderung nicht einhält",
+          "label_en": "The founder excluded this amendment in the act of establishment, or restricted it in a way the amendment does not comply with",
           "xml_anchor": "Im Stiftungsgeschäft kann der Stifter Satzungsänderungen nach den Absätzen 1 bis 3 ausschließen oder beschränken",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stifter_ermaechtigung_zweckaenderung_zweckbeschraenkung",
+          "kind": "BOOL",
+          "label_de": "Der Stifter hat im Stiftungsgeschäft Satzungsänderungen durch Organe abweichend von den Absätzen 1 bis 3 zugelassen und Inhalt und Ausmaß der Ermächtigung hinreichend bestimmt festgelegt; die Änderung hält sich in diesem Rahmen",
+          "label_en": "The founder authorised amendments by organs departing from Abs. 1-3 in the act of establishment, with sufficiently specified content and extent, and the amendment stays within it",
+          "xml_anchor": "Satzungsänderungen durch Organe der Stiftung kann der Stifter im Stiftungsgeschäft auch abweichend von den Absätzen 1 bis 3 zulassen",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
         "var": "zweckaenderung_oder_erhebliche_beschraenkung"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "any": [
+            "all": [
               {
-                "var": "zweck_nicht_mehr_dauernd_erfuellbar"
+                "any": [
+                  {
+                    "var": "zweck_nicht_mehr_dauernd_erfuellbar"
+                  },
+                  {
+                    "var": "zweck_gefaehrdet_gemeinwohl"
+                  }
+                ]
               },
               {
-                "var": "zweck_gefaehrdet_gemeinwohl"
+                "var": "neuer_zweck_gesichert_erfuellbar"
+              },
+              {
+                "not": {
+                  "var": "stifter_hat_zweckaenderung_ausgeschlossen"
+                }
               }
             ]
           },
           {
-            "var": "neuer_zweck_gesichert_erfuellbar"
-          },
-          {
-            "not": {
-              "var": "stifter_hat_zweckaenderung_ausgeschlossen"
-            }
+            "var": "stifter_ermaechtigung_zweckaenderung_zweckbeschraenkung"
           }
         ]
       },
@@ -839,8 +875,12 @@
               "en": "Is it foreseeably assured that the foundation can permanently fulfil the new or narrowed purpose?"
             },
             "stifter_hat_zweckaenderung_ausgeschlossen": {
-              "de": "Hat der Stifter im Stiftungsgeschäft solche Änderungen ausgeschlossen oder beschränkt?",
-              "en": "Did the founder exclude or restrict such changes in the act of establishment?"
+              "de": "Schließt das Stiftungsgeschäft diese Änderung aus oder verletzt die Änderung eine dort festgelegte Beschränkung?",
+              "en": "Does the act of establishment exclude this change, or does the change breach a restriction laid down there?"
+            },
+            "stifter_ermaechtigung_zweckaenderung_zweckbeschraenkung": {
+              "de": "Erlaubt das Stiftungsgeschäft Ihren Organen genau diese Änderung ausdrücklich und hinreichend bestimmt, auch ohne die gesetzlichen Voraussetzungen?",
+              "en": "Does the act of establishment expressly and specifically allow your organs this very change, even without the statutory requirements?"
             }
           }
         },
@@ -866,8 +906,12 @@
               "en": "Is sustainable fulfilment of the new purpose sufficiently secured by documents?"
             },
             "stifter_hat_zweckaenderung_ausgeschlossen": {
-              "de": "Enthält das Stiftungsgeschäft einen Ausschluss oder eine Beschränkung dieser Änderung?",
-              "en": "Does the act of establishment contain an exclusion or restriction of this change?"
+              "de": "Steht der Änderung ein Ausschluss oder eine nicht eingehaltene Beschränkung im Stiftungsgeschäft entgegen?",
+              "en": "Is the change barred by an exclusion or an unmet restriction in the act of establishment?"
+            },
+            "stifter_ermaechtigung_zweckaenderung_zweckbeschraenkung": {
+              "de": "Beruht die Änderung auf einer hinreichend bestimmten Änderungsermächtigung des Stifters, deren Rahmen eingehalten ist?",
+              "en": "Is the change based on a sufficiently specific authorisation by the founder whose limits are respected?"
             }
           }
         }
@@ -930,27 +974,42 @@
         {
           "id": "stifter_hat_aenderung_praegender_bestimmungen_ausgeschlossen",
           "kind": "BOOL",
-          "label_de": "Der Stifter hat Änderungen prägender Bestimmungen im Stiftungsgeschäft ausgeschlossen oder beschränkt",
-          "label_en": "The founder excluded or restricted amendments of formative provisions in the act of establishment",
+          "label_de": "Der Stifter hat diese Satzungsänderung im Stiftungsgeschäft ausgeschlossen oder in einer Weise beschränkt, die die Änderung nicht einhält",
+          "label_en": "The founder excluded this amendment in the act of establishment, or restricted it in a way the amendment does not comply with",
           "xml_anchor": "kann der Stifter Satzungsänderungen nach den Absätzen 1 bis 3 ausschließen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stifter_ermaechtigung_aenderung_praegender_bestimmungen",
+          "kind": "BOOL",
+          "label_de": "Der Stifter hat im Stiftungsgeschäft Satzungsänderungen durch Organe abweichend von den Absätzen 1 bis 3 zugelassen und Inhalt und Ausmaß der Ermächtigung hinreichend bestimmt festgelegt; die Änderung hält sich in diesem Rahmen",
+          "label_en": "The founder authorised amendments by organs departing from Abs. 1-3 in the act of establishment, with sufficiently specified content and extent, and the amendment stays within it",
+          "xml_anchor": "Satzungsänderungen durch Organe der Stiftung kann der Stifter im Stiftungsgeschäft auch abweichend von den Absätzen 1 bis 3 zulassen",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
         "var": "aenderung_praegender_bestimmung"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "verhaeltnisse_seit_errichtung_wesentlich_veraendert"
+            "all": [
+              {
+                "var": "verhaeltnisse_seit_errichtung_wesentlich_veraendert"
+              },
+              {
+                "var": "anpassung_erforderlich"
+              },
+              {
+                "not": {
+                  "var": "stifter_hat_aenderung_praegender_bestimmungen_ausgeschlossen"
+                }
+              }
+            ]
           },
           {
-            "var": "anpassung_erforderlich"
-          },
-          {
-            "not": {
-              "var": "stifter_hat_aenderung_praegender_bestimmungen_ausgeschlossen"
-            }
+            "var": "stifter_ermaechtigung_aenderung_praegender_bestimmungen"
           }
         ]
       },
@@ -973,8 +1032,12 @@
               "en": "Is the change needed for the foundation to cope with the new circumstances?"
             },
             "stifter_hat_aenderung_praegender_bestimmungen_ausgeschlossen": {
-              "de": "Hat der Stifter solche Änderungen im Stiftungsgeschäft untersagt oder begrenzt?",
-              "en": "Did the founder prohibit or limit such changes in the act of establishment?"
+              "de": "Schließt das Stiftungsgeschäft diese Änderung aus oder verletzt die Änderung eine dort festgelegte Beschränkung?",
+              "en": "Does the act of establishment exclude this change, or does the change breach a restriction laid down there?"
+            },
+            "stifter_ermaechtigung_aenderung_praegender_bestimmungen": {
+              "de": "Erlaubt das Stiftungsgeschäft Ihren Organen genau diese Änderung ausdrücklich und hinreichend bestimmt, auch ohne die gesetzlichen Voraussetzungen?",
+              "en": "Does the act of establishment expressly and specifically allow your organs this very change, even without the statutory requirements?"
             }
           }
         },
@@ -996,8 +1059,12 @@
               "en": "Could adaptation to the changed circumstances not be achieved without this amendment?"
             },
             "stifter_hat_aenderung_praegender_bestimmungen_ausgeschlossen": {
-              "de": "Steht dem Beschluss ein Ausschluss oder eine Beschränkung im Stiftungsgeschäft entgegen?",
-              "en": "Does an exclusion or restriction in the act of establishment stand in the way of the resolution?"
+              "de": "Steht der Änderung ein Ausschluss oder eine nicht eingehaltene Beschränkung im Stiftungsgeschäft entgegen?",
+              "en": "Is the change barred by an exclusion or an unmet restriction in the act of establishment?"
+            },
+            "stifter_ermaechtigung_aenderung_praegender_bestimmungen": {
+              "de": "Beruht die Änderung auf einer hinreichend bestimmten Änderungsermächtigung des Stifters, deren Rahmen eingehalten ist?",
+              "en": "Is the change based on a sufficiently specific authorisation by the founder whose limits are respected?"
             }
           }
         }
@@ -1052,24 +1119,39 @@
         {
           "id": "stifter_hat_sonstige_aenderungen_ausgeschlossen",
           "kind": "BOOL",
-          "label_de": "Der Stifter hat Änderungen sonstiger Satzungsbestimmungen im Stiftungsgeschäft ausgeschlossen oder beschränkt",
-          "label_en": "The founder excluded or restricted amendments of other provisions in the act of establishment",
+          "label_de": "Der Stifter hat diese Satzungsänderung im Stiftungsgeschäft ausgeschlossen oder in einer Weise beschränkt, die die Änderung nicht einhält",
+          "label_en": "The founder excluded this amendment in the act of establishment, or restricted it in a way the amendment does not comply with",
           "xml_anchor": "Im Stiftungsgeschäft kann der Stifter Satzungsänderungen",
           "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stifter_ermaechtigung_aenderung_sonstiger_bestimmungen",
+          "kind": "BOOL",
+          "label_de": "Der Stifter hat im Stiftungsgeschäft Satzungsänderungen durch Organe abweichend von den Absätzen 1 bis 3 zugelassen und Inhalt und Ausmaß der Ermächtigung hinreichend bestimmt festgelegt; die Änderung hält sich in diesem Rahmen",
+          "label_en": "The founder authorised amendments by organs departing from Abs. 1-3 in the act of establishment, with sufficiently specified content and extent, and the amendment stays within it",
+          "xml_anchor": "Satzungsänderungen durch Organe der Stiftung kann der Stifter im Stiftungsgeschäft auch abweichend von den Absätzen 1 bis 3 zulassen",
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
         "var": "aenderung_sonstiger_bestimmung"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "aenderung_dient_zweckerfuellung"
+            "all": [
+              {
+                "var": "aenderung_dient_zweckerfuellung"
+              },
+              {
+                "not": {
+                  "var": "stifter_hat_sonstige_aenderungen_ausgeschlossen"
+                }
+              }
+            ]
           },
           {
-            "not": {
-              "var": "stifter_hat_sonstige_aenderungen_ausgeschlossen"
-            }
+            "var": "stifter_ermaechtigung_aenderung_sonstiger_bestimmungen"
           }
         ]
       },
@@ -1088,8 +1170,12 @@
               "en": "In your assessment, does the change promote fulfilment of the purpose?"
             },
             "stifter_hat_sonstige_aenderungen_ausgeschlossen": {
-              "de": "Verbietet oder begrenzt das Stiftungsgeschäft solche Änderungen?",
-              "en": "Does the act of establishment prohibit or limit such changes?"
+              "de": "Schließt das Stiftungsgeschäft diese Änderung aus oder verletzt die Änderung eine dort festgelegte Beschränkung?",
+              "en": "Does the act of establishment exclude this change, or does the change breach a restriction laid down there?"
+            },
+            "stifter_ermaechtigung_aenderung_sonstiger_bestimmungen": {
+              "de": "Erlaubt das Stiftungsgeschäft Ihren Organen genau diese Änderung ausdrücklich und hinreichend bestimmt, auch ohne die gesetzlichen Voraussetzungen?",
+              "en": "Does the act of establishment expressly and specifically allow your organs this very change, even without the statutory requirements?"
             }
           }
         },
@@ -1107,8 +1193,12 @@
               "en": "Has it been shown that the change serves fulfilment of the purpose?"
             },
             "stifter_hat_sonstige_aenderungen_ausgeschlossen": {
-              "de": "Liegt ein Änderungsausschluss oder eine Beschränkung durch den Stifter vor?",
-              "en": "Is there an exclusion or restriction of changes by the founder?"
+              "de": "Steht der Änderung ein Ausschluss oder eine nicht eingehaltene Beschränkung im Stiftungsgeschäft entgegen?",
+              "en": "Is the change barred by an exclusion or an unmet restriction in the act of establishment?"
+            },
+            "stifter_ermaechtigung_aenderung_sonstiger_bestimmungen": {
+              "de": "Beruht die Änderung auf einer hinreichend bestimmten Änderungsermächtigung des Stifters, deren Rahmen eingehalten ist?",
+              "en": "Is the change based on a sufficiently specific authorisation by the founder whose limits are respected?"
             }
           }
         }
@@ -1297,7 +1387,7 @@
           "label_de": "Eine Satzungsänderung nach § 85 ist der Sache nach zulässig",
           "label_en": "An amendment under § 85 is admissible on the merits",
           "xml_anchor": "Die Behörde kann die Satzung nach § 85 ändern",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "satzungsaenderung_notwendig",
@@ -1428,8 +1518,8 @@
         {
           "id": "zweckerfuellung_uebernehmende_gesichert",
           "kind": "BOOL",
-          "label_de": "Es erscheint gesichert, dass die übernehmende Stiftung ihren Zweck auch nach der Zulegung dauernd und nachhaltig erfüllen kann",
-          "label_en": "It appears assured that the absorbing foundation can still fulfil its purpose permanently after the merger",
+          "label_de": "Es erscheint gesichert, dass die übernehmende Stiftung ihren Zweck auch nach der Zulegung im Wesentlichen in gleicher Weise dauernd und nachhaltig erfüllen kann",
+          "label_en": "It appears assured that the absorbing foundation can, after the merger, still fulfil its purpose permanently and sustainably in essentially the same manner",
           "xml_anchor": "gesichert erscheint, dass die übernehmende Stiftung ihren Zweck auch nach der Zulegung im Wesentlichen in gleicher Weise dauernd und nachhaltig erfüllen kann",
           "epistemic": "tier2_penumbra"
         },
@@ -1502,8 +1592,8 @@
               "en": "Does the absorbing foundation essentially pursue the same purpose as yours?"
             },
             "zweckerfuellung_uebernehmende_gesichert": {
-              "de": "Kann die aufnehmende Stiftung ihren Zweck nach der Zulegung weiter dauerhaft erfüllen?",
-              "en": "Can the absorbing foundation keep fulfilling its purpose permanently after the merger?"
+              "de": "Kann die aufnehmende Stiftung ihren Zweck nach der Zulegung im Wesentlichen auf dieselbe Art weiter dauerhaft erfüllen?",
+              "en": "Can the absorbing foundation keep fulfilling its purpose permanently in essentially the same way after the merger?"
             },
             "rechte_leistungsberechtigter_uebertragende_gewahrt": {
               "de": "Bleiben die Ansprüche Ihrer satzungsmäßigen Leistungsempfänger gesichert?",
@@ -1537,8 +1627,8 @@
               "en": "Does one of your purposes essentially coincide with that of the transferring foundation?"
             },
             "zweckerfuellung_uebernehmende_gesichert": {
-              "de": "Bleibt Ihre eigene Zweckerfüllung nach der Aufnahme im Wesentlichen unverändert gesichert?",
-              "en": "Does your own purpose fulfilment remain essentially secured after the takeover?"
+              "de": "Bleibt Ihre eigene Zweckerfüllung nach der Aufnahme im Wesentlichen in gleicher Art und Weise dauerhaft gesichert?",
+              "en": "Does your own purpose fulfilment remain permanently secured in essentially the same manner after the takeover?"
             },
             "rechte_leistungsberechtigter_uebertragende_gewahrt": {
               "de": "Können Sie die Leistungsansprüche der Berechtigten der abgebenden Stiftung erfüllen?",
@@ -1608,8 +1698,8 @@
         {
           "id": "neue_stiftung_erfuellt_zwecke_gesichert",
           "kind": "BOOL",
-          "label_de": "Es erscheint gesichert, dass die neue Stiftung die Zwecke der übertragenden Stiftungen dauernd und nachhaltig erfüllen kann",
-          "label_en": "It appears assured that the new foundation can fulfil the transferring foundations' purposes permanently",
+          "label_de": "Es erscheint gesichert, dass die neue Stiftung die Zwecke der übertragenden Stiftungen im Wesentlichen in gleicher Weise dauernd und nachhaltig erfüllen kann",
+          "label_en": "It appears assured that the new foundation can fulfil the transferring foundations' purposes permanently and sustainably in essentially the same manner",
           "xml_anchor": "gesichert erscheint, dass die neue übernehmende Stiftung die Zwecke der übertragenden Stiftungen im Wesentlichen in gleicher Weise dauernd und nachhaltig erfüllen kann",
           "epistemic": "tier2_penumbra"
         },
@@ -1689,8 +1779,8 @@
               "en": "Did a ground for dissolution exist for the foundations since establishment?"
             },
             "neue_stiftung_erfuellt_zwecke_gesichert": {
-              "de": "Kann die neue Stiftung die bisherigen Zwecke im Wesentlichen gleich und dauerhaft weiterverfolgen?",
-              "en": "Can the new foundation pursue the previous purposes essentially unchanged and permanently?"
+              "de": "Kann die neue Stiftung die bisherigen Zwecke im Wesentlichen auf dieselbe Art dauerhaft weiterverfolgen?",
+              "en": "Can the new foundation pursue the previous purposes permanently in essentially the same way?"
             },
             "rechte_destinatare_aller_stiftungen_gewahrt": {
               "de": "Bleiben die Ansprüche aller satzungsmäßigen Leistungsempfänger gewahrt?",
@@ -1724,8 +1814,8 @@
               "en": "Was fulfilment of the foundations' purposes permanently impossible from the outset?"
             },
             "neue_stiftung_erfuellt_zwecke_gesichert": {
-              "de": "Ist gesichert, dass die neue Stiftung auch Ihren Stiftungszweck dauerhaft weiterverfolgt?",
-              "en": "Is it assured that the new foundation will permanently pursue your foundation's purpose too?"
+              "de": "Ist gesichert, dass die neue Stiftung auch Ihren Stiftungszweck im Wesentlichen in gleicher Weise dauerhaft weiterverfolgt?",
+              "en": "Is it assured that the new foundation will permanently pursue your foundation's purpose in essentially the same manner?"
             },
             "rechte_destinatare_aller_stiftungen_gewahrt": {
               "de": "Bleiben Ihre Ansprüche auf Stiftungsleistungen nach der Zusammenlegung gewahrt?",
@@ -2081,8 +2171,8 @@
         {
           "id": "vereinbarung_gesamtuebertragung",
           "kind": "BOOL",
-          "label_de": "Der Vertrag vereinbart die Übertragung des Stiftungsvermögens als Ganzes samt Übergang des Grundstockvermögens",
-          "label_en": "The agreement provides for transfer of the assets as a whole including the endowment capital",
+          "label_de": "Der Vertrag vereinbart die Übertragung des Stiftungsvermögens als Ganzes und dass das Grundstockvermögen der übertragenden Stiftung mit der Übertragung Teil des Grundstockvermögens der übernehmenden Stiftung wird",
+          "label_en": "The agreement provides for transfer of the assets as a whole and that the transferring foundation's endowment capital becomes part of the absorbing foundation's endowment capital",
           "xml_anchor": "die Vereinbarung, dass das Stiftungsvermögen der übertragenden Stiftung als Ganzes auf die übernehmende Stiftung übertragen werden soll",
           "epistemic": "tier1_fact"
         },
@@ -2171,8 +2261,8 @@
               "en": "Does the agreement name all participating foundations and their seats?"
             },
             "vereinbarung_gesamtuebertragung": {
-              "de": "Regelt der Vertrag den Übergang des gesamten Vermögens einschließlich des Grundstockvermögens?",
-              "en": "Does the agreement provide for transfer of all assets including the endowment capital?"
+              "de": "Regelt der Vertrag die Gesamtübertragung und dass das übertragene Grundstockvermögen beim Empfänger Grundstockvermögen wird?",
+              "en": "Does the agreement provide for the transfer as a whole and that the transferred endowment becomes endowment capital of the recipient?"
             },
             "satzungsmaessige_leistungsansprueche": {
               "de": "Gewährt die Satzung der abgebenden Stiftung bestimmten Personen Ansprüche auf Leistungen?",
@@ -2206,8 +2296,8 @@
               "en": "Are no details on the foundations' names and seats missing from the agreement?"
             },
             "vereinbarung_gesamtuebertragung": {
-              "de": "Ist die Gesamtübertragung des Vermögens ausdrücklich vereinbart?",
-              "en": "Is the transfer of the assets as a whole expressly agreed?"
+              "de": "Ist vereinbart, dass das Vermögen als Ganzes übergeht und das Grundstockvermögen beim Empfänger Grundstockvermögen bleibt?",
+              "en": "Is it agreed that the assets pass as a whole and the endowment capital remains endowment capital with the recipient?"
             },
             "satzungsmaessige_leistungsansprueche": {
               "de": "Haben Sie nach der Satzung der abgebenden Stiftung Anspruch auf Stiftungsleistungen?",
@@ -2678,6 +2768,14 @@
           "label_en": "With the notification the creditor substantiated that performance is endangered by the merger or consolidation",
           "xml_anchor": "glaubhaft macht, dass die Erfüllung des Anspruchs aufgrund der Zulegung oder Zusammenlegung gefährdet ist",
           "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anmeldung_am_nach_193_verschobenen_fristende",
+          "kind": "BOOL",
+          "label_de": "Die Anmeldung erfolgte am nächsten Werktag, auf den das auf einen Samstag, Sonntag oder Feiertag fallende Fristende nach § 193 verschoben ist",
+          "label_en": "The notification was made on the next working day to which a deadline falling on a Saturday, Sunday or holiday is moved under § 193",
+          "xml_anchor": "binnen sechs Monaten nach dem Tag",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -2696,12 +2794,19 @@
             "var": "schriftliche_anmeldung_nach_grund_und_hoehe"
           },
           {
-            "le": [
+            "any": [
               {
-                "var": "angefangene_monate_seit_bekanntmachung"
+                "le": [
+                  {
+                    "var": "angefangene_monate_seit_bekanntmachung"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
               },
               {
-                "int": 6
+                "var": "anmeldung_am_nach_193_verschobenen_fristende"
               }
             ]
           },
@@ -2735,6 +2840,10 @@
             "gefaehrdung_glaubhaft_gemacht": {
               "de": "Haben Sie bei der Anmeldung glaubhaft dargelegt, dass Ihre Forderung durch die Zulegung oder Zusammenlegung gefährdet ist?",
               "en": "Did you credibly show, when notifying, that your claim is endangered by the merger or consolidation?"
+            },
+            "anmeldung_am_nach_193_verschobenen_fristende": {
+              "de": "Fiel das Fristende auf ein Wochenende oder einen Feiertag und haben Sie am nächsten Werktag angemeldet?",
+              "en": "Did the deadline fall on a weekend or holiday, and did you notify on the next working day?"
             }
           }
         },
@@ -2762,6 +2871,10 @@
             "gefaehrdung_glaubhaft_gemacht": {
               "de": "Hat der Gläubiger die Gefährdung seiner Forderung durch die Umstrukturierung glaubhaft gemacht?",
               "en": "Has the creditor substantiated the endangerment of the claim by the restructuring?"
+            },
+            "anmeldung_am_nach_193_verschobenen_fristende": {
+              "de": "Ging die Anmeldung am nächsten Werktag nach einem auf Wochenende oder Feiertag fallenden Fristende ein?",
+              "en": "Did the notification arrive on the next working day after a deadline falling on a weekend or holiday?"
             }
           }
         }
@@ -3047,6 +3160,6 @@
     "method": "blind_diff_sat",
     "agreed_count": 13,
     "adjudicated_count": 15,
-    "notes": "diff-review vs untouched blind pack: 13/28 AUTO_APPROVED after author fix (s85: dropped Regelbeispiel element 'keine ausreichenden Mittel' as redundant with Abs. 1 Satz 1 Nr. 1; Abs. 4 defeater scoped into all three s85 units). 15 disagreements adjudicated in favour of the author spec, reason per unit: s83c_verbrauch, s87_aufloesung_zweckerfuellung, s87a_aufhebung_bei_untaetigkeit, s87a_pflicht_zur_aufhebung, s87b, s87c, s86c_zuleitung, s84a: blind pack splits a single statutory fact into two elements (e.g. 'endgueltig' vs 'nicht mehr erfuellbar', 'erforderlich, weil ... nicht rechtzeitig', 'Abweisung mangels Masse' vs its Rechtskraft, 'durch oder aufgrund der Satzung'); s84c: blind adds 'auf Antrag oder von Amts wegen' alternatives that are jointly exhaustive (not a condition); s84: blind adds an invented 'Satzungsregel eingehalten' branch; author treats a Satzung deviation as not engaging Abs. 2 Satz 2 (Silent); s85a_durch_organ: author keeps 'Beschluss durch zustaendiges Organ' as a condition (incompetent organ -> Negated) instead of a trigger; s86f: blind splits the trigger into Genehmigung / Entscheidung alternatives (same set, one fact); s86, s86a: 'Rechte ... gewahrt' is evaluative -> tier2_penumbra (blind: tier1_fact); s86h: author counts begun months <= 6 per §§ 187, 188 Abs. 2 (end day inclusive; blind full months < 6 excludes it) and keeps 'Erfuellung noch nicht verlangbar' in the trigger (already-due claims are outside § 86h -> Silent). | Post-review restructure for Gates 6/11/12 (main d74e5e1d): verdict_polarity added; s83c Abs. 2 and s87 Abs. 2 units dropped (trivial), s86d/s86f moved to skip_norms (trivial), s87a Abs. 1 merged into the Abs. 2 unit as a fourth alternative, new unit s84a_unentgeltlichkeit_organtaetigkeit (Abs. 1), s86e Abs. 1 accounted as definition_only. These changes were not blind-reviewed."
+    "notes": "diff-review vs untouched blind pack: 13/28 AUTO_APPROVED after author fix (s85: dropped Regelbeispiel element 'keine ausreichenden Mittel' as redundant with Abs. 1 Satz 1 Nr. 1; Abs. 4 defeater scoped into all three s85 units). 15 disagreements adjudicated in favour of the author spec, reason per unit: s83c_verbrauch, s87_aufloesung_zweckerfuellung, s87a_aufhebung_bei_untaetigkeit, s87a_pflicht_zur_aufhebung, s87b, s87c, s86c_zuleitung, s84a: blind pack splits a single statutory fact into two elements (e.g. 'endgueltig' vs 'nicht mehr erfuellbar', 'erforderlich, weil ... nicht rechtzeitig', 'Abweisung mangels Masse' vs its Rechtskraft, 'durch oder aufgrund der Satzung'); s84c: blind adds 'auf Antrag oder von Amts wegen' alternatives that are jointly exhaustive (not a condition); s84: blind adds an invented 'Satzungsregel eingehalten' branch; author treats a Satzung deviation as not engaging Abs. 2 Satz 2 (Silent); s85a_durch_organ: author keeps 'Beschluss durch zustaendiges Organ' as a condition (incompetent organ -> Negated) instead of a trigger; s86f: blind splits the trigger into Genehmigung / Entscheidung alternatives (same set, one fact); s86, s86a: 'Rechte ... gewahrt' is evaluative -> tier2_penumbra (blind: tier1_fact); s86h: author counts begun months <= 6 per §§ 187, 188 Abs. 2 (end day inclusive; blind full months < 6 excludes it) and keeps 'Erfuellung noch nicht verlangbar' in the trigger (already-due claims are outside § 86h -> Silent). | Post-review restructure for Gates 6/11/12 (main d74e5e1d): verdict_polarity added; s83c Abs. 2 and s87 Abs. 2 units dropped (trivial), s86d/s86f moved to skip_norms (trivial), s87a Abs. 1 merged into the Abs. 2 unit as a fourth alternative, new unit s84a_unentgeltlichkeit_organtaetigkeit (Abs. 1), s86e Abs. 1 accounted as definition_only. These changes were not blind-reviewed. | Codex review on #777 addressed: § 84 Abs. 3 restriction of authority; § 85 Abs. 4 Satz 1 exclusion vs. unmet restriction and Satz 2-3 founder authorisation as alternative route in all three § 85 units; § 85a aggregate tier2; §§ 86 Nr. 3 / 86a Nr. 2 'im Wesentlichen in gleicher Weise'; § 86c Abs. 1 Nr. 2 Grundstock classification; § 86h § 193 extension."
   }
 }
