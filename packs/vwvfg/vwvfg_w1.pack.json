@@ -1160,7 +1160,7 @@
           "label_de": "Beteiligung im gleichen Interesse ohne Vertretung",
           "label_en": "Participation with same interest without representation",
           "xml_anchor": "im gleichen Interesse beteiligt, ohne vertreten zu sein",
-          "epistemic": "tier2_penumbra"
+          "epistemic": "tier1_fact"
         },
         {
           "id": "beteiligte_anzahl",
@@ -1485,16 +1485,7 @@
             ]
           },
           {
-            "all": [
-              {
-                "not": {
-                  "var": "onlinekonsultation_gewaehlt"
-                }
-              },
-              {
-                "var": "einwilligung_video_telefon"
-              }
-            ]
+            "var": "einwilligung_video_telefon"
           }
         ]
       },
@@ -1631,14 +1622,7 @@
       "holds": {
         "any": [
           {
-            "all": [
-              {
-                "var": "stundenfrist"
-              },
-              {
-                "var": "naechster_werktag_abgelaufen"
-              }
-            ]
+            "var": "stundenfrist"
           },
           {
             "all": [
@@ -1803,16 +1787,14 @@
         "var": "behoerdenfrist_oder_termin"
       },
       "holds": {
-        "all": [
+        "any": [
           {
             "var": "termin_oder_zeitraum_eingehalten"
           },
           {
-            "any": [
+            "all": [
               {
-                "not": {
-                  "var": "bereits_abgelaufen"
-                }
+                "var": "bereits_abgelaufen"
               },
               {
                 "var": "bestehenlassen_unbillig"
@@ -1925,7 +1907,7 @@
           "label_de": "Nachholung der versäumten Handlung innerhalb der Frist",
           "label_en": "Omitted procedural act performed within motion period",
           "xml_anchor": "Innerhalb der Antragsfrist ist die versäumte Handlung nachzuholen",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "monate_seit_fristende",
@@ -2652,31 +2634,42 @@
         "var": "rechtswidriger_va_ruecknahme"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "any": [
+            "all": [
+              {
+                "var": "beguenstigende_geld_sachleistung"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "vertrauen_schutzwuerdig"
+                    }
+                  },
+                  {
+                    "var": "vertrauensausschluss_nr1_bis_3"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
               {
                 "not": {
                   "var": "beguenstigende_geld_sachleistung"
                 }
               },
               {
-                "not": {
-                  "var": "vertrauen_schutzwuerdig"
-                }
-              },
-              {
-                "var": "vertrauensausschluss_nr1_bis_3"
-              }
-            ]
-          },
-          {
-            "le": [
-              {
-                "var": "ausgleichsfrist_monate_3"
-              },
-              {
-                "int": 12
+                "le": [
+                  {
+                    "var": "ausgleichsfrist_monate_3"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
               }
             ]
           }
@@ -3644,8 +3637,8 @@
           }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Ordnungsgemäße Auslegung und vorherige öffentliche Bekanntmachung des Plans",
-        "consequence_en": "Compliant plan display and prior public notification in planning-approval hearing"
+        "consequence_de": "Ordnungsgemäße Planauslegung (mit vorheriger Bekanntmachung) oder zulässiger Auslegungsverzicht im Anhörungsverfahren",
+        "consequence_en": "Compliant plan display with prior public notice or permissible waiver of display in hearing procedure"
       },
       "elements": [
         {
@@ -4632,8 +4625,16 @@
         {
           "id": "zustellung_oder_auslegung_erfolgt",
           "kind": "BOOL",
-          "label_de": "Einzelzustellung oder bei >50 entsprechende Auslegung nach § 74 Abs. 4–5 erfolgt",
-          "label_en": "Individual service or § 74(4)-(5) display if >50 performed",
+          "label_de": "Einzelzustellung an Träger, Einwender und Vereinigungen erfolgt (Abs. 2 S. 3)",
+          "label_en": "Individual service on developer, objectors, and associations performed (Abs. 2 s. 3)",
+          "xml_anchor": "Die Plangenehmigung ist dem Träger des Vorhabens, denjenigen, über deren Einwendungen entschieden worden ist, und den Vereinigungen, über deren Stellungnahmen entschieden worden ist, zuzustellen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bekanntmachung_auslegung_ueber_50",
+          "kind": "BOOL",
+          "label_de": "Bei >50 Zustellungen öffentliche Bekanntmachung/Auslegung nach § 74 Abs. 4–5 erfolgt (Abs. 2 S. 4)",
+          "label_en": "For >50 services, public notice and display under § 74(4)-(5) performed (Abs. 2 s. 4)",
           "xml_anchor": "so gilt § 74 Absatz 4 Satz 1 bis 3 und Absatz 5 entsprechend",
           "epistemic": "tier1_fact"
         }
@@ -4657,17 +4658,24 @@
           {
             "any": [
               {
-                "le": [
-                  {
-                    "var": "zustellungen_anzahl"
-                  },
-                  {
-                    "int": 50
-                  }
-                ]
+                "var": "zustellung_oder_auslegung_erfolgt"
               },
               {
-                "var": "zustellung_oder_auslegung_erfolgt"
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "zustellungen_anzahl"
+                      },
+                      {
+                        "int": 50
+                      }
+                    ]
+                  },
+                  {
+                    "var": "bekanntmachung_auslegung_ueber_50"
+                  }
+                ]
               }
             ]
           }
@@ -4700,8 +4708,12 @@
               "en": "What facts establish 'Number of required services excluding developer'?"
             },
             "zustellung_oder_auslegung_erfolgt": {
-              "de": "Welche Tatsachen begründen 'Einzelzustellung oder bei >50 entsprechende Auslegung nach § 74 Abs. 4–5 erfolgt'?",
-              "en": "What facts establish 'Individual service or § 74(4)-(5) display if >50 performed'?"
+              "de": "Welche Tatsachen begründen 'Einzelzustellung an Träger, Einwender und Vereinigungen erfolgt (Abs. 2 S. 3)'?",
+              "en": "What facts establish 'Individual service on developer, objectors, and associations performed (Abs. 2 s. 3)'?"
+            },
+            "bekanntmachung_auslegung_ueber_50": {
+              "de": "Welche Tatsachen begründen 'Bei >50 Zustellungen öffentliche Bekanntmachung/Auslegung nach § 74 Abs. 4–5 erfolgt (Abs. 2 S. 4)'?",
+              "en": "What facts establish 'For >50 services, public notice and display under § 74(4)-(5) performed (Abs. 2 s. 4)'?"
             }
           }
         },
@@ -4731,8 +4743,12 @@
               "en": "What facts negate or refute 'Number of required services excluding developer'?"
             },
             "zustellung_oder_auslegung_erfolgt": {
-              "de": "Welche Einwendungen widerlegen 'Einzelzustellung oder bei >50 entsprechende Auslegung nach § 74 Abs. 4–5 erfolgt'?",
-              "en": "What facts negate or refute 'Individual service or § 74(4)-(5) display if >50 performed'?"
+              "de": "Welche Einwendungen widerlegen 'Einzelzustellung an Träger, Einwender und Vereinigungen erfolgt (Abs. 2 S. 3)'?",
+              "en": "What facts negate or refute 'Individual service on developer, objectors, and associations performed (Abs. 2 s. 3)'?"
+            },
+            "bekanntmachung_auslegung_ueber_50": {
+              "de": "Welche Einwendungen widerlegen 'Bei >50 Zustellungen öffentliche Bekanntmachung/Auslegung nach § 74 Abs. 4–5 erfolgt (Abs. 2 S. 4)'?",
+              "en": "What facts negate or refute 'For >50 services, public notice and display under § 74(4)-(5) performed (Abs. 2 s. 4)'?"
             }
           }
         }
@@ -4764,9 +4780,9 @@
             "note": "in s75_duldung_nachbesserung"
           }
         ],
-        "verdict_polarity": "bar_or_exclusion",
-        "consequence_de": "Die Aufhebung des Planfeststellungsbeschlusses wegen Abwägungs- oder Verfahrensmangels ist ausgeschlossen",
-        "consequence_en": "Annulment of planning approval for balancing or procedural defect is barred"
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Erheblicher Abwägungs- oder Verfahrensmangel führt zur Aufhebung des Planfeststellungsbeschlusses oder der Plangenehmigung",
+        "consequence_en": "Material defect warrants annulment of the planning approval or permit"
       },
       "elements": [
         {
@@ -4798,14 +4814,14 @@
         "var": "mangel_im_planfeststellungsbeschluss"
       },
       "holds": {
-        "any": [
+        "all": [
           {
-            "not": {
-              "var": "mangel_offensichtlich_und_einfluss"
-            }
+            "var": "mangel_offensichtlich_und_einfluss"
           },
           {
-            "var": "durch_planergaenzung_behebbar"
+            "not": {
+              "var": "durch_planergaenzung_behebbar"
+            }
           }
         ]
       },
@@ -4892,7 +4908,7 @@
           "label_de": "Erst nach Unanfechtbarkeit auftretende nicht voraussehbare nachteilige Wirkungen",
           "label_en": "Unforeseeable adverse effects arising post-finality",
           "xml_anchor": "Treten nicht voraussehbare Wirkungen des Vorhabens oder der dem festgestellten Plan entsprechenden Anlagen auf das Recht eines anderen erst nach Unanfechtbarkeit des Plans auf",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "jahre_seit_kenntnis",
@@ -5019,9 +5035,9 @@
           3
         ],
         "omitted_absaetze": [],
-        "verdict_polarity": "bar_or_exclusion",
-        "consequence_de": "Der Plan tritt außer Kraft und wird unwirksam nach Ablauf der Zehnjahres- bzw. verlängerten Frist",
-        "consequence_en": "Plan lapses and becomes invalid after ten years (or extended term) without commencement"
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Außerkrafttreten des Plans nach Ablauf der Zehnjahres- bzw. verlängerten Frist",
+        "consequence_en": "Lapse of the planning decision after ten years (or extended term) without commencement"
       },
       "elements": [
         {
@@ -5089,7 +5105,7 @@
                     }
                   },
                   {
-                    "ge": [
+                    "gt": [
                       {
                         "var": "jahre_seit_unanfechtbarkeit"
                       },
@@ -5116,7 +5132,7 @@
                     ]
                   },
                   {
-                    "ge": [
+                    "gt": [
                       {
                         "var": "jahre_seit_unanfechtbarkeit"
                       },
@@ -5278,29 +5294,40 @@
                 "var": "alle_mitglieder_geladen"
               },
               {
-                "gt": [
+                "any": [
                   {
-                    "mul": [
+                    "all": [
                       {
-                        "int": 2
+                        "gt": [
+                          {
+                            "mul": [
+                              {
+                                "int": 2
+                              },
+                              {
+                                "var": "anwesende_stimmberechtigte"
+                              }
+                            ]
+                          },
+                          {
+                            "var": "gesamt_stimmberechtigte"
+                          }
+                        ]
                       },
                       {
-                        "var": "anwesende_stimmberechtigte"
+                        "ge": [
+                          {
+                            "var": "anwesende_stimmberechtigte"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
                       }
                     ]
                   },
                   {
-                    "var": "gesamt_stimmberechtigte"
-                  }
-                ]
-              },
-              {
-                "ge": [
-                  {
-                    "var": "anwesende_stimmberechtigte"
-                  },
-                  {
-                    "int": 3
+                    "var": "erneute_ladung_mit_hinweis"
                   }
                 ]
               }
@@ -5308,9 +5335,6 @@
           },
           {
             "var": "schriftlich_ohne_widerspruch"
-          },
-          {
-            "var": "erneute_ladung_mit_hinweis"
           }
         ]
       },
