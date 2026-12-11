@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "burlg_s7_zeitpunkt_ubertragbarkeit_abgeltung_urlaubs",
+  "law_slug": "burlg",
+  "sinneinheit_slug": "s7_zeitpunkt_ubertragbarkeit_abgeltung_urlaubs",
+  "statutory_citation": "BUrlG § 7",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "2d9b4283d7e3a3197923c9a79712b952873646699b8965ad7daa8e92b7bc2170",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    },
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BUrlG § 7",
+    "title_de": "BUrlG § 7",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s7-zeitpunkt-ubertragbarkeit-abgeltung-u",
+    "inputs": [
+      {
+        "name": "not_continuous_for_reasons",
+        "unit_kind": "BOOL",
+        "label_en": "Leave cannot be granted in one piece for these reasons (C1)",
+        "label_de": "Urlaub kann aus diesen Gründen nicht zusammenhängend gewährt werden (C1)",
+        "default": true
+      },
+      {
+        "name": "urgent_reasons",
+        "unit_kind": "BOOL",
+        "label_en": "Urgent operational or employee-specific reasons exist (C2)",
+        "label_de": "Dringende betriebliche oder in der Person liegende Gründe bestehen (C2)",
+        "default": true
+      },
+      {
+        "name": "entitlement_workdays",
+        "unit_kind": "DAYS",
+        "min": 0,
+        "max": 366,
+        "label_en": "Leave entitlement in working days (C3)",
+        "label_de": "Urlaubsanspruch in Werktagen (C3)",
+        "default": 13
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BurlgS7.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "not_continuous_for_reasons",
+        "kind": "BOOL",
+        "label_de": "Kann der Urlaub aus diesen Gründen nicht zusammenhängend gewährt werden (Abs. 2 Satz 2) (C1)",
+        "label_en": "The leave cannot be granted in one piece for these reasons (para. 2 sentence 2) (C1)"
+      },
+      {
+        "id": "urgent_reasons",
+        "kind": "BOOL",
+        "label_de": "Dringende betriebliche oder in der Person des Arbeitnehmers liegende Gründe bestehen (Abs. 2 Satz 1) (C2)",
+        "label_en": "Urgent operational or employee-specific reasons exist (para. 2 sentence 1) (C2)"
+      },
+      {
+        "id": "entitlement_workdays",
+        "kind": "DAYS",
+        "min": 0,
+        "max": 366,
+        "label_de": "Urlaubsanspruch in Werktagen, mehr als zwölf (C3)",
+        "label_en": "Leave entitlement in working days, more than twelve (C3)"
+      }
+    ],
+    "trigger": {
+      "var": "not_continuous_for_reasons"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "not_continuous_for_reasons"
+        },
+        {
+          "var": "urgent_reasons"
+        },
+        {
+          "gt": [
+            {
+              "var": "entitlement_workdays"
+            },
+            {
+              "int": 12
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
