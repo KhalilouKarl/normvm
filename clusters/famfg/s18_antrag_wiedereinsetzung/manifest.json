@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s18_antrag_wiedereinsetzung",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s18_antrag_wiedereinsetzung",
+  "statutory_citation": "FamFG § 18 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "gegenseite",
+      "path": "seats/gegenseite.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 18 Abs. 1 Time limit for an application for restoration",
+    "title_de": "FamFG § 18 Abs. 1 Frist für den Antrag auf Wiedereinsetzung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s18-antrag-wiedereinsetzung",
+    "inputs": [
+      {
+        "name": "obstacle_ceased",
+        "unit_kind": "BOOL",
+        "label_en": "The obstacle has ceased to exist (trigger)",
+        "label_de": "Das Hindernis ist weggefallen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "rb_begruendung_obstacle",
+        "unit_kind": "BOOL",
+        "label_en": "The party is prevented from keeping the time limit for the grounds of the Rechtsbeschwerde (sentence 2)",
+        "label_de": "Der Beteiligte ist verhindert, die Frist zur Begründung der Rechtsbeschwerde einzuhalten (Satz 2)",
+        "default": false
+      },
+      {
+        "name": "filed_within_two_weeks",
+        "unit_kind": "BOOL",
+        "label_en": "The application is filed within two weeks after the obstacle ceased (sentence 1)",
+        "label_de": "Der Antrag wird binnen zwei Wochen nach Wegfall des Hindernisses gestellt (Satz 1)",
+        "default": true
+      },
+      {
+        "name": "filed_within_one_month",
+        "unit_kind": "BOOL",
+        "label_en": "The application is filed within one month, the period under sentence 2",
+        "label_de": "Der Antrag wird innerhalb eines Monats gestellt, der Frist nach Satz 2",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS18.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "obstacle_ceased",
+        "kind": "BOOL",
+        "label_de": "Das Hindernis ist weggefallen (Auslöser)",
+        "label_en": "The obstacle has ceased to exist (trigger)"
+      },
+      {
+        "id": "rb_begruendung_obstacle",
+        "kind": "BOOL",
+        "label_de": "Der Beteiligte ist verhindert, die Frist zur Begründung der Rechtsbeschwerde einzuhalten (Satz 2)",
+        "label_en": "The party is prevented from keeping the time limit for the grounds of the Rechtsbeschwerde (sentence 2)"
+      },
+      {
+        "id": "filed_within_two_weeks",
+        "kind": "BOOL",
+        "label_de": "Der Antrag wird binnen zwei Wochen nach Wegfall des Hindernisses gestellt (Satz 1)",
+        "label_en": "The application is filed within two weeks after the obstacle ceased (sentence 1)"
+      },
+      {
+        "id": "filed_within_one_month",
+        "kind": "BOOL",
+        "label_de": "Der Antrag wird innerhalb eines Monats gestellt, der Frist nach Satz 2",
+        "label_en": "The application is filed within one month, the period under sentence 2"
+      }
+    ],
+    "trigger": {
+      "var": "obstacle_ceased"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "obstacle_ceased"
+        },
+        {
+          "any": [
+            {
+              "all": [
+                {
+                  "not": {
+                    "var": "rb_begruendung_obstacle"
+                  }
+                },
+                {
+                  "var": "filed_within_two_weeks"
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "var": "rb_begruendung_obstacle"
+                },
+                {
+                  "var": "filed_within_one_month"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
