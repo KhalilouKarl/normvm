@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s20_mitteilungspflichten",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s20_mitteilungspflichten",
+  "statutory_citation": "AktG § 20 Abs. 7",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "aktiengesellschaft",
+      "path": "seats/aktiengesellschaft.json"
+    },
+    {
+      "party_id": "meldepflichtiges_unternehmen",
+      "path": "seats/meldepflichtiges_unternehmen.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 20 Abs. 7 Suspension of rights",
+    "title_de": "AktG § 20 Abs. 7 Ruhen der Rechte aus Aktien",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s20-mitteilungspflichten",
+    "inputs": [
+      {
+        "name": "held_by_disclosure_subject",
+        "unit_kind": "BOOL",
+        "label_en": "The shares belong to a company subject to a disclosure duty under para. 1 or 4 (trigger)",
+        "label_de": "Die Aktien gehören einem nach Absatz 1 oder 4 mitteilungspflichtigen Unternehmen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "disclosure_duty_unfulfilled",
+        "unit_kind": "BOOL",
+        "label_en": "The company does not fulfil the disclosure duty (para. 7 sentence 1)",
+        "label_de": "Das Unternehmen erfüllt die Mitteilungspflicht nicht (Abs. 7 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "exception_late_disclosure",
+        "unit_kind": "BOOL",
+        "label_en": "The disclosure was not omitted intentionally and was made later (para. 7 sentence 2 exception)",
+        "label_de": "Die Mitteilung wurde nicht vorsätzlich unterlassen und nachgeholt (Abs. 7 Satz 2 Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS20.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "held_by_disclosure_subject",
+        "kind": "BOOL",
+        "label_de": "Die Aktien gehören einem nach Absatz 1 oder 4 mitteilungspflichtigen Unternehmen (Auslöser)",
+        "label_en": "The shares belong to a company subject to a disclosure duty under para. 1 or 4 (trigger)"
+      },
+      {
+        "id": "disclosure_duty_unfulfilled",
+        "kind": "BOOL",
+        "label_de": "Das Unternehmen erfüllt die Mitteilungspflicht nicht (Abs. 7 Satz 1)",
+        "label_en": "The company does not fulfil the disclosure duty (para. 7 sentence 1)"
+      },
+      {
+        "id": "exception_late_disclosure",
+        "kind": "BOOL",
+        "label_de": "Die Mitteilung wurde nicht vorsätzlich unterlassen und nachgeholt (Abs. 7 Satz 2 Ausnahme)",
+        "label_en": "The disclosure was not omitted intentionally and was made later (para. 7 sentence 2 exception)"
+      }
+    ],
+    "trigger": {
+      "var": "held_by_disclosure_subject"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "held_by_disclosure_subject"
+        },
+        {
+          "var": "disclosure_duty_unfulfilled"
+        },
+        {
+          "not": {
+            "var": "exception_late_disclosure"
+          }
+        }
+      ]
+    }
+  }
+}
