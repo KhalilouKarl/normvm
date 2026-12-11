@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s62_haftung_aktionaere_beim_empfang",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s62_haftung_aktionaere_beim_empfang",
+  "statutory_citation": "AktG § 62 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gesellschaft",
+      "path": "seats/gesellschaft.json"
+    },
+    {
+      "party_id": "aktionaer",
+      "path": "seats/aktionaer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 62 Abs. 1 Return of unlawful benefits by shareholders",
+    "title_de": "AktG § 62 Abs. 1 Rückgewähr verbotener Leistungen durch Aktionäre",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s62-haftung-aktionaere-beim-empfang",
+    "inputs": [
+      {
+        "name": "received_benefit_from_company",
+        "unit_kind": "BOOL",
+        "label_en": "The shareholder received a benefit from the company (trigger)",
+        "label_de": "Der Aktionär hat von der Gesellschaft Leistungen empfangen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "benefit_contrary_to_aktg",
+        "unit_kind": "BOOL",
+        "label_en": "The benefit was received contrary to the provisions of this Act",
+        "label_de": "Die Leistungen wurden entgegen den Vorschriften dieses Gesetzes empfangen",
+        "default": true
+      },
+      {
+        "name": "received_as_profit_share",
+        "unit_kind": "BOOL",
+        "label_en": "The amounts were received as profit shares (Gewinnanteile)",
+        "label_de": "Beträge wurden als Gewinnanteile bezogen",
+        "default": true
+      },
+      {
+        "name": "knew_or_negligently_unaware",
+        "unit_kind": "BOOL",
+        "label_en": "The shareholder knew, or through negligence did not know, of the lack of entitlement",
+        "label_de": "Der Aktionär wusste oder wusste infolge von Fahrlässigkeit nicht, dass er zum Bezug nicht berechtigt war",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS62.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "received_benefit_from_company",
+        "kind": "BOOL",
+        "label_de": "Der Aktionär hat von der Gesellschaft Leistungen empfangen (Auslöser)",
+        "label_en": "The shareholder received a benefit from the company (trigger)"
+      },
+      {
+        "id": "benefit_contrary_to_aktg",
+        "kind": "BOOL",
+        "label_de": "Die Leistungen wurden entgegen den Vorschriften dieses Gesetzes empfangen",
+        "label_en": "The benefit was received contrary to the provisions of this Act"
+      },
+      {
+        "id": "received_as_profit_share",
+        "kind": "BOOL",
+        "label_de": "Beträge wurden als Gewinnanteile bezogen",
+        "label_en": "The amounts were received as profit shares (Gewinnanteile)"
+      },
+      {
+        "id": "knew_or_negligently_unaware",
+        "kind": "BOOL",
+        "label_de": "Der Aktionär wusste oder wusste infolge von Fahrlässigkeit nicht, dass er zum Bezug nicht berechtigt war",
+        "label_en": "The shareholder knew, or through negligence did not know, of the lack of entitlement"
+      }
+    ],
+    "trigger": {
+      "var": "received_benefit_from_company"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "received_benefit_from_company"
+        },
+        {
+          "var": "benefit_contrary_to_aktg"
+        },
+        {
+          "any": [
+            {
+              "not": {
+                "var": "received_as_profit_share"
+              }
+            },
+            {
+              "var": "knew_or_negligently_unaware"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
