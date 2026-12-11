@@ -39,6 +39,7 @@
     if (p.progress && handlers.progress) handlers.progress(p.progress);
     if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
     if (p.def && handlers.def) handlers.def(p.def);
+    if (p.pr && handlers.pr) handlers.pr(p.pr);
   }
 
   function getLang() {
@@ -64,8 +65,8 @@
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
-    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
-    const st = F.totals || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || D.progress_summary || {};
+    const st = F.totals || D.totals_summary || {};
     const de = isDe();
 
     if (kind === "cliff") {
@@ -166,8 +167,8 @@
 
     const totalStat = st.statutes || 6153;
     const totalNorms = st.active_norms || 102333;
-    const verifiedStat = prog.verified_statutes || 23;
-    const provedSec = prog.proved_sections_total || 110;
+    const verifiedStat = prog.verified_statutes || 32;
+    const provedSec = prog.proved_sections_total || 182;
     const thmCnt = Number((D.lean && D.lean.public_statements) || prog.lean_public_theorems || 470);
     const thmFmt = fmtNum(thmCnt, de);
     const ledgerCnt = st.total_defect_ledger_count || 0;
@@ -424,8 +425,8 @@
     const D = window.NORMVM_DATA || {};
     const A = window.NORMVM_PROGRESS_ATLAS || {};
     const F = window.NORMVM_FORENSICS || {};
-    const st = F.totals || {};
-    const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
+    const st = F.totals || D.totals_summary || {};
+    const prog = (F.progress_ledger && F.progress_ledger.summary) || D.progress_summary || {};
     const bPyr = (A.pyramid && A.pyramid.level_1_bund) || {};
     const de = getLang() === "de";
     const stamp = new Date().toISOString().slice(0, 10);
@@ -530,15 +531,22 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initShareDom() {
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-share-action]");
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      if (action === "card") openShareModal(ctx, "landscape", btn);
-      else if (action === "story") openShareModal(ctx, "story", btn);
-      else if (action === "brief") triggerBrief(ctx);
+      const run = () => {
+        if (action === "card") openShareModal(ctx, "landscape", btn);
+        else if (action === "story") openShareModal(ctx, "story", btn);
+        else if (action === "brief") triggerBrief(ctx);
+      };
+      if (typeof window.NORMVM_ENSURE_CHUNK === "function") {
+        window.NORMVM_ENSURE_CHUNK("core").then(run, run);
+      } else {
+        run();
+      }
     });
 
     document.querySelectorAll("[data-share-fmt]").forEach((b) => {
@@ -574,7 +582,12 @@
       if (typeof window.NORMVM_APPLY_HASH === "function") window.NORMVM_APPLY_HASH();
       else applyCurrentHash();
     });
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initShareDom);
+  } else {
+    initShareDom();
+  }
 
   window.NORMVM_SHARE = {
     setHashParam,
