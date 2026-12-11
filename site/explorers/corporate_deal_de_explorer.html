@@ -941,17 +941,93 @@ async function __wbg_init_once(module_or_path) {
   let phaseGridOverlay = null;
   let renderRafId = 0;
 
-  function evalNow(inp) { return JSON.parse(wasmApi.eval_corporate_deal_2026_json(JSON.stringify(inp))); }
-  function synthNow(inp) { return JSON.parse(wasmApi.synthesize_clause_rewrite_c2_json(JSON.stringify(inp))); }
+  const MAX_CENTS = 100000000000000; // €1 trillion in cents, safely within Number.MAX_SAFE_INTEGER and i64 arithmetic
+  const MAX_DAYS = 365000;
+  const FIELD_BOUNDS = {
+    transaction_value_cents: [0, MAX_CENTS],
+    approval_threshold_cents: [0, MAX_CENTS],
+    rep_kind: [0, 4],
+    counterparty_bad_faith_epistemic: [0, 3],
+    umwg_kind: [0, 3],
+    vote_yes_bps: [0, 10000],
+    conflicted_shares_bps: [0, 10000],
+    spaltung_operating_unit_cents: [0, MAX_CENTS],
+    claim_arose_year: [1900, 2400],
+    claim_arose_month: [1, 12],
+    claim_arose_day: [1, 31],
+    knowledge_year: [1900, 2400],
+    knowledge_month: [1, 12],
+    knowledge_day: [1, 31],
+    tolling_start_days: [0, MAX_DAYS],
+    tolling_days_negotiation_203: [0, MAX_DAYS],
+    neg_end_year: [1900, 2400],
+    neg_end_month: [1, 12],
+    neg_end_day: [1, 31],
+    litigation_tolling_days_204: [0, MAX_DAYS],
+    restarted_year: [1900, 2400],
+    restarted_month: [1, 12],
+    restarted_day: [1, 31],
+    action_year: [1900, 2400],
+    action_month: [1, 12],
+    action_day: [1, 31],
+    holiday_mask: [0, 255],
+    as_of_ymd: [19000101, 24001231],
+    epistemic_mode: [0, 1]
+  };
+
+  function getFieldBounds(key) {
+    const b = FIELD_BOUNDS[key];
+    if (!b) return [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+    return [Math.max(Number.MIN_SAFE_INTEGER, b[0]), Math.min(Number.MAX_SAFE_INTEGER, b[1])];
+  }
+  function isValidFieldNumber(key, val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return false;
+    const tv = Math.trunc(val);
+    if (!Number.isSafeInteger(tv)) return false;
+    const [minV, maxV] = getFieldBounds(key);
+    return tv >= minV && tv <= maxV;
+  }
+  function clampFieldNumber(key, val, fallback) {
+    const [minV, maxV] = getFieldBounds(key);
+    if (typeof val !== "number" || Number.isNaN(val)) {
+      const fb = typeof fallback === "number" && Number.isFinite(fallback) ? Math.trunc(fallback) : 0;
+      return Math.min(maxV, Math.max(minV, fb));
+    }
+    if (val >= maxV) return maxV;
+    if (val <= minV) return minV;
+    const rounded = Math.round(val);
+    if (!Number.isSafeInteger(rounded)) return rounded > 0 ? maxV : minV;
+    return Math.min(maxV, Math.max(minV, rounded));
+  }
+  function isWasmError(res) {
+    return !res || typeof res !== "object" || res.ok === false || res.status === "Err";
+  }
+  function wasmErrorMessage(res) {
+    if (res && typeof res === "object" && typeof res.message === "string" && res.message) return res.message;
+    return "Invalid scenario input or WASM evaluation error.";
+  }
+
+  function evalNow(inp) {
+    try { return JSON.parse(wasmApi.eval_corporate_deal_2026_json(JSON.stringify(inp))); }
+    catch (err) { return { status: "Err", ok: false, error_name: "WasmError", message: String(err) }; }
+  }
+  function synthNow(inp) {
+    try { return JSON.parse(wasmApi.synthesize_clause_rewrite_c2_json(JSON.stringify(inp))); }
+    catch (err) { return { status: "Err", ok: false, error_name: "WasmError", message: String(err) }; }
+  }
   function scanGridNow(inp) {
-    return JSON.parse(wasmApi.scan_cluster2_phase_grid_json(JSON.stringify({
-      base_input: inp,
-      max_day_offset: 30,
-      day_step: 2,
-      min_vote_bps: 5000,
-      max_vote_bps: 10000,
-      bps_step: 500
-    })));
+    try {
+      return JSON.parse(wasmApi.scan_cluster2_phase_grid_json(JSON.stringify({
+        base_input: inp,
+        max_day_offset: 30,
+        day_step: 2,
+        min_vote_bps: 5000,
+        max_vote_bps: 10000,
+        bps_step: 500
+      })));
+    } catch (err) {
+      return { status: "Err", ok: false, error_name: "WasmError", message: String(err) };
+    }
   }
   function phaseGridCacheKey(inp) {
     return JSON.stringify(
@@ -964,10 +1040,16 @@ async function __wbg_init_once(module_or_path) {
   function getPhaseGrid(inp) {
     const key = phaseGridCacheKey(inp);
     if (key !== cachedGridKey || !cachedGrid) {
-      cachedGrid = scanGridNow(inp);
+      const res = scanGridNow(inp);
+      if (isWasmError(res)) {
+        cachedGrid = null;
+        cachedGridKey = null;
+        return { grid: res, key: null };
+      }
+      cachedGrid = res;
       cachedGridKey = key;
     }
-    return { grid: cachedGrid, key };
+    return { grid: cachedGrid, key: cachedGridKey };
   }
   function scheduleRender() {
     if (typeof requestAnimationFrame !== "function") {
@@ -984,6 +1066,7 @@ async function __wbg_init_once(module_or_path) {
   function applyBundeslandMask() {
     if (selectedState === "CUSTOM") return;
     const probe = evalNow(state);
+    if (isWasmError(probe) || typeof probe.umwg_14_raw_deadline_ymd !== "number") return;
     state.holiday_mask = computeHolidayMask8d(selectedState, probe.umwg_14_raw_deadline_ymd);
   }
 
@@ -1069,11 +1152,18 @@ async function __wbg_init_once(module_or_path) {
   }
 
   function renderPhaseGrid(grid, gridKey) {
-    if (gridKey === renderedGridKey && phaseGridOverlay) {
+    const svg = document.getElementById("phase-grid-svg");
+    if (isWasmError(grid) || !Array.isArray(grid.day_offsets) || !Array.isArray(grid.vote_bps_values) || !Array.isArray(grid.cells) || grid.day_offsets.length === 0 || grid.vote_bps_values.length === 0) {
+      svg.innerHTML = `<text x="280" y="162" text-anchor="middle" fill="#fca5a5" font-size="12" font-family="monospace">Phase grid unavailable: ${esc(wasmErrorMessage(grid))}</text>`;
+      document.getElementById("phase-grid-meta").textContent = "WASM Error";
+      phaseGridOverlay = null;
+      renderedGridKey = null;
+      return;
+    }
+    if (gridKey && gridKey === renderedGridKey && phaseGridOverlay) {
       updatePhaseGridOverlay(grid);
       return;
     }
-    const svg = document.getElementById("phase-grid-svg");
     const W = 560, H = 325, padL = 52, padR = 14, padT = 18, padB = 34;
     const days = grid.day_offsets, bps = grid.vote_bps_values;
     const cols = days.length, rows = bps.length;
@@ -1239,6 +1329,11 @@ async function __wbg_init_once(module_or_path) {
   function renderLayerDiff(out, altB) {
     const litOnly = state.enable_layer_b ? altB : out;
     const withB = state.enable_layer_b ? out : altB;
+    if (isWasmError(litOnly) || isWasmError(withB)) {
+      document.getElementById("diff-badge").textContent = "WASM Error";
+      document.getElementById("layer-diff-panel").innerHTML = `<div class="kpi-sub">${esc(wasmErrorMessage(isWasmError(litOnly) ? litOnly : withB))}</div>`;
+      return;
+    }
     const dSafe = withB.safe_corners_count - litOnly.safe_corners_count;
     const dPow = withB.power_valid_corners_count - litOnly.power_valid_corners_count;
     const dDeal = withB.deal_valid_corners_count - litOnly.deal_valid_corners_count;
@@ -1318,12 +1413,31 @@ async function __wbg_init_once(module_or_path) {
     const synth = synthNow(state);
     const { grid, key: gridKey } = getPhaseGrid(state);
 
+    const outOk = !isWasmError(out);
+    const synthOk = !isWasmError(synth);
+    const gridOk = !isWasmError(grid) && Array.isArray(grid.day_offsets) && Array.isArray(grid.vote_bps_values);
+    if (!outOk || !synthOk || !gridOk) {
+      const errObj = !outOk ? out : (!synthOk ? synth : grid);
+      const errMsg = wasmErrorMessage(errObj);
+      const banner = document.getElementById("rewrite-banner");
+      const bTxt = document.getElementById("rewrite-banner-text");
+      const bPill = document.getElementById("rewrite-plan-pill");
+      banner.className = "banner err";
+      bTxt.innerHTML = `<strong>WASM Evaluation Error:</strong> ${esc(errMsg)}`;
+      bPill.className = "pill err";
+      bPill.textContent = "WASM Error";
+      renderPhaseGrid(grid);
+      document.getElementById("c2-raw-json").textContent = JSON.stringify(out, null, 2);
+      document.getElementById("c2-synth-json").textContent = JSON.stringify(synth, null, 2);
+      return;
+    }
+
     const altB = evalNow(Object.assign({}, state, { enable_layer_b: !state.enable_layer_b }));
     const altC = evalNow(Object.assign({}, state, { enable_layer_c: !state.enable_layer_c }));
-    const dB = out.safe_corners_count - altB.safe_corners_count;
-    const dC = out.charter_clause_defeated_by_statute !== altC.charter_clause_defeated_by_statute ? "Statute defeats Charter" : (out.charter_clause_defeated_by_statute ? "Charter defeated" : "No change");
+    const dB = isWasmError(altB) ? 0 : (out.safe_corners_count - altB.safe_corners_count);
+    const dC = isWasmError(altC) ? "Unavailable" : (out.charter_clause_defeated_by_statute !== altC.charter_clause_defeated_by_statute ? "Statute defeats Charter" : (out.charter_clause_defeated_by_statute ? "Charter defeated" : "No change"));
     document.getElementById("layer-delta-readout").textContent =
-      `Layer-B (${state.enable_layer_b ? "ON" : "OFF"}): ${dB >= 0 ? "+" : ""}${dB} corners (${altB.safe_corners_count}→${out.safe_corners_count}) · Layer-C: ${dC}`;
+      `Layer-B (${state.enable_layer_b ? "ON" : "OFF"}): ${dB >= 0 ? "+" : ""}${dB} corners (${isWasmError(altB) ? "?" : altB.safe_corners_count}→${out.safe_corners_count}) · Layer-C: ${dC}`;
 
     document.getElementById("regime-pill").textContent = out.pre_mopeg_regime ? "Pre-MoPeG (HGB § 170 a.F.)" : "Post-MoPeG (HGB § 170(2) n.F.)";
     document.getElementById("mode-pill").textContent = state.epistemic_mode === 1 ? "NonLiquetZPO (1)" : "Advisory (0)";
@@ -1383,7 +1497,7 @@ async function __wbg_init_once(module_or_path) {
 
   function applyClauseRewrite() {
     const synth = synthNow(state);
-    if (!synth.found) { renderAll(); return; }
+    if (isWasmError(synth) || !synth.found) { renderAll(); return; }
     const m = synth.action_mask;
     if ((m & 1) !== 0) state.notarial_deed_present = true;
     if ((m & 2) !== 0) {
@@ -1410,28 +1524,51 @@ async function __wbg_init_once(module_or_path) {
     return "#scenario=" + toB64Url(JSON.stringify({ v: 2, preset: activePreset, bundesland: selectedState, state }));
   }
 
+  function markHashRejected(h) {
+    document.getElementById("share-hash-output").value = h;
+    document.getElementById("share-status").className = "pill err";
+    document.getElementById("share-status").textContent = "Rejected";
+  }
+
   function hydrateFromHash() {
     const h = window.location.hash || "";
     if (!h.startsWith("#scenario=")) return false;
     try {
       const p = JSON.parse(fromB64Url(h.slice("#scenario=".length).split("&")[0]));
-      if (!p || typeof p !== "object" || !p.state) return false;
+      if (!p || typeof p !== "object" || !p.state || typeof p.state !== "object" || Array.isArray(p.state)) {
+        markHashRejected(h);
+        return false;
+      }
       const base = clone(EMBED.presets["C2-01"]);
+      let invalid = false;
       Object.keys(base).forEach((k) => {
-        if (typeof base[k] === "boolean" && typeof p.state[k] === "boolean") base[k] = p.state[k];
-        else if (typeof base[k] === "number" && typeof p.state[k] === "number" && Number.isFinite(p.state[k])) base[k] = Math.trunc(p.state[k]);
+        if (!Object.prototype.hasOwnProperty.call(p.state, k) || p.state[k] === undefined) return;
+        if (typeof base[k] === "boolean") {
+          if (typeof p.state[k] === "boolean") base[k] = p.state[k];
+          else invalid = true;
+        } else if (typeof base[k] === "number") {
+          if (isValidFieldNumber(k, p.state[k])) base[k] = Math.trunc(p.state[k]);
+          else invalid = true;
+        }
       });
+      if (invalid) {
+        markHashRejected(h);
+        return false;
+      }
       state = base;
       if (typeof p.bundesland === "string" && (STATE_STATUTES[p.bundesland] || p.bundesland === "CUSTOM")) {
         selectedState = p.bundesland;
       }
-      activePreset = p.preset || "URL Hash";
+      activePreset = (typeof p.preset === "string" && p.preset) ? p.preset : "URL Hash";
       document.getElementById("preset-badge").textContent = "URL Hash";
       document.getElementById("share-hash-output").value = h;
       document.getElementById("share-status").className = "pill ok";
       document.getElementById("share-status").textContent = "Hydrated";
       return true;
-    } catch (_e) { return false; }
+    } catch (_e) {
+      markHashRejected(h);
+      return false;
+    }
   }
 
   function loadPreset(pid) {
@@ -1537,20 +1674,21 @@ async function __wbg_init_once(module_or_path) {
 
     const numBind = (id, key, scale, minV, maxV) => {
       document.getElementById(id).addEventListener("change", (e) => {
-        let v = Math.round((Number(e.target.value) || 0) * scale);
-        if (minV !== null) v = Math.max(minV, v);
-        if (maxV !== null) v = Math.min(maxV, v);
+        const raw = Number(e.target.value);
+        let v = clampFieldNumber(key, raw * scale, state[key]);
+        if (minV !== null && minV !== undefined) v = Math.max(minV, v);
+        if (maxV !== null && maxV !== undefined) v = Math.min(maxV, v);
         state[key] = v;
         if (key === "holiday_mask") selectedState = "CUSTOM";
         else if (key.startsWith("claim_arose_")) applyBundeslandMask();
         renderAll();
       });
     };
-    numBind("inp-tx-eur", "transaction_value_cents", 100, 0, null);
-    numBind("inp-thresh-eur", "approval_threshold_cents", 100, 0, null);
+    numBind("inp-tx-eur", "transaction_value_cents", 100, 0, MAX_CENTS);
+    numBind("inp-thresh-eur", "approval_threshold_cents", 100, 0, MAX_CENTS);
     numBind("inp-vote-bps", "vote_yes_bps", 1, 0, 10000);
     numBind("inp-conf-bps", "conflicted_shares_bps", 1, 0, 10000);
-    numBind("inp-spalt-eur", "spaltung_operating_unit_cents", 100, 0, null);
+    numBind("inp-spalt-eur", "spaltung_operating_unit_cents", 100, 0, MAX_CENTS);
     numBind("inp-hmask", "holiday_mask", 1, 0, 255);
     numBind("inp-asof", "as_of_ymd", 1, 19000101, 24001231);
     numBind("inp-arose-y", "claim_arose_year", 1, 1900, 2400);
@@ -1562,9 +1700,9 @@ async function __wbg_init_once(module_or_path) {
     numBind("inp-act-y", "action_year", 1, 1900, 2400);
     numBind("inp-act-m", "action_month", 1, 1, 12);
     numBind("inp-act-d", "action_day", 1, 1, 31);
-    numBind("inp-tol-start", "tolling_start_days", 1, 0, null);
-    numBind("inp-tol-neg", "tolling_days_negotiation_203", 1, 0, null);
-    numBind("inp-tol-lit", "litigation_tolling_days_204", 1, 0, null);
+    numBind("inp-tol-start", "tolling_start_days", 1, 0, MAX_DAYS);
+    numBind("inp-tol-neg", "tolling_days_negotiation_203", 1, 0, MAX_DAYS);
+    numBind("inp-tol-lit", "litigation_tolling_days_204", 1, 0, MAX_DAYS);
 
     const chkBind = (id, key) => {
       document.getElementById(id).addEventListener("change", (e) => { state[key] = Boolean(e.target.checked); renderAll(); });
