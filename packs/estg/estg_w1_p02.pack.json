@@ -9708,14 +9708,6 @@
           "max": 100000000000
         },
         {
-          "id": "zusammenveranlagt_26b",
-          "kind": "BOOL",
-          "label_de": "Die Ehegatten werden nach § 26b zusammen veranlagt",
-          "label_en": "The spouses are jointly assessed under § 26b",
-          "xml_anchor": "bei nach § 26b zusammenveranlagten Ehegatten 122 710 Euro nicht übersteigt",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "ehegatten_26_abs1",
           "kind": "BOOL",
           "label_de": "Bei den Ehegatten liegen die Voraussetzungen des § 26 Abs. 1 vor",
@@ -9743,6 +9735,11 @@
             "not": {
               "var": "folgeobjekt_fall"
             }
+          },
+          {
+            "not": {
+              "var": "ehegatten_26_abs1"
+            }
           }
         ]
       },
@@ -9757,82 +9754,22 @@
             }
           },
           {
-            "any": [
+            "le": [
               {
-                "all": [
-                  {
-                    "not": {
-                      "var": "zusammenveranlagt_26b"
-                    }
-                  },
-                  {
-                    "le": [
-                      {
-                        "var": "gesamtbetrag_einkuenfte_cent"
-                      },
-                      {
-                        "int": 6135500
-                      }
-                    ]
-                  }
-                ]
+                "var": "gesamtbetrag_einkuenfte_cent"
               },
               {
-                "all": [
-                  {
-                    "var": "zusammenveranlagt_26b"
-                  },
-                  {
-                    "le": [
-                      {
-                        "var": "gesamtbetrag_einkuenfte_cent"
-                      },
-                      {
-                        "int": 12271000
-                      }
-                    ]
-                  }
-                ]
+                "int": 6135500
               }
             ]
           },
           {
-            "any": [
+            "lt": [
               {
-                "all": [
-                  {
-                    "not": {
-                      "var": "ehegatten_26_abs1"
-                    }
-                  },
-                  {
-                    "lt": [
-                      {
-                        "var": "objekte_bereits_verbraucht"
-                      },
-                      {
-                        "int": 1
-                      }
-                    ]
-                  }
-                ]
+                "var": "objekte_bereits_verbraucht"
               },
               {
-                "all": [
-                  {
-                    "var": "ehegatten_26_abs1"
-                  },
-                  {
-                    "lt": [
-                      {
-                        "var": "objekte_bereits_verbraucht"
-                      },
-                      {
-                        "int": 2
-                      }
-                    ]
-                  }
-                ]
+                "int": 1
               }
             ]
           }
@@ -9863,10 +9800,6 @@
             "gesamtbetrag_einkuenfte_cent": {
               "de": "Wie hoch ist der Gesamtbetrag Ihrer Einkünfte in diesem Jahr (in Cent)?",
               "en": "What is your total income this year (in cents)?"
-            },
-            "zusammenveranlagt_26b": {
-              "de": "Werden Sie mit Ihrem Ehegatten zusammen veranlagt?",
-              "en": "Are you jointly assessed with your spouse?"
             },
             "ehegatten_26_abs1": {
               "de": "Sind Sie verheiratet, leben nicht dauernd getrennt und sind beide unbeschränkt steuerpflichtig?",
@@ -9903,10 +9836,6 @@
               "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Gesamtbetrag der Einkünfte des Veranlagungszeitraums (in Cent)?",
               "en": "From the tax office's perspective: which value do the records establish for: Total income of the assessment period (in cents)?"
             },
-            "zusammenveranlagt_26b": {
-              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Ehegatten werden nach § 26b zusammen veranlagt?",
-              "en": "From the tax office's perspective: do the records establish the following - The spouses are jointly assessed under § 26b?"
-            },
             "ehegatten_26_abs1": {
               "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Bei den Ehegatten liegen die Voraussetzungen des § 26 Abs. 1 vor?",
               "en": "From the tax office's perspective: do the records establish the following - The spouses meet the requirements of § 26(1)?"
@@ -9914,6 +9843,478 @@
             "objekte_bereits_verbraucht": {
               "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Zahl anderer Objekte (bzw. Miteigentumsanteile, Abs. 5), für die der Steuerpflichtige (bei § 26-Ehegatten: einer der Ehegatten) bereits Abzugsbeträge nach Abs. 1/2 oder gleichgestellte erhöhte Absetzungen (Abs. 4 Satz 3) in Anspruch genommen hat?",
               "en": "From the tax office's perspective: which value do the records establish for: Number of other properties (or co-ownership shares, Abs. 5) for which the taxpayer (for § 26 spouses: either spouse) has already claimed Abs. 1/2 deductions or equivalent increased depreciation (Abs. 4 sentence 3)?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Follow-on properties (Abs. 4 Satz 4) are excluded by the trigger and modelled in s10e_folgeobjekt; the Beitrittsgebiet extra object of Abs. 4 Satz 8-10 (pre-1995 objects) is not modelled."
+    },
+    {
+      "norm_id": "s10e",
+      "enbez": "§ 10e",
+      "unit_slug": "s10e_abzugsbetraege_ehegatten_einzelveranlagung",
+      "citation": "EStG § 10e Abs. 1-5a",
+      "byte_start": 432335,
+      "byte_end": 443778,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Steuerpflichtige kann von der Bemessungsgrundlage im Abzugszeitraum jährlich bis zu 6 Prozent (höchstens 10 124 Euro) bzw. 5 Prozent (höchstens 8 437 Euro) wie Sonderausgaben abziehen; nicht ausgenutzte Beträge sind bis zum Ende des Abzugszeitraums nachholbar (Abs. 1-5a).",
+        "consequence_en": "The taxpayer may deduct up to 6 percent (at most 10 124 euros) or 5 percent (at most 8 437 euros) of the basis per year in the deduction period like special expenses; unused amounts may be caught up until the end of that period (Abs. 1-5a).",
+        "omitted_absaetze": [
+          {
+            "abs": 6,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 6 is modelled in units s10e_vorbezugskosten / s10e_schuldzinsen_altobjekte."
+          },
+          {
+            "abs": 7,
+            "reason": "procedural_crossref",
+            "note": "Abs. 7 allows separate and uniform determination for co-owners (procedure)."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "eigene_wohnung_inland",
+          "kind": "BOOL",
+          "label_de": "Der Steuerpflichtige hat eine Wohnung in einem im Inland belegenen eigenen Haus oder eine im Inland belegene eigene Eigentumswohnung (bzw. einen Ausbau oder eine Erweiterung, Abs. 2) hergestellt oder angeschafft",
+          "label_en": "The taxpayer constructed or acquired a dwelling in an own house in Germany or an own condominium in Germany (or an extension, Abs. 2)",
+          "xml_anchor": "einer Wohnung in einem im Inland belegenen eigenen Haus oder einer im Inland belegenen eigenen Eigentumswohnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ehegatten_26_ohne_zusammenveranlagung",
+          "kind": "BOOL",
+          "label_de": "Bei den Ehegatten liegen die Voraussetzungen des § 26 Abs. 1 vor, sie werden aber nicht nach § 26b zusammen veranlagt",
+          "label_en": "The spouses meet the conditions of § 26(1) but are not jointly assessed under § 26b",
+          "xml_anchor": "Ehegatten, bei denen die Voraussetzungen des § 26 Absatz 1 vorliegen, können die Abzugsbeträge nach den Absätzen 1 und 2 für insgesamt zwei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "folgeobjekt_fall",
+          "kind": "BOOL",
+          "label_de": "Die Wohnung wird als Folgeobjekt nach Abs. 4 Satz 4 beansprucht",
+          "label_en": "The dwelling is claimed as a follow-on property under Abs. 4 sentence 4",
+          "xml_anchor": "bei einer weiteren Wohnung im Sinne des Absatzes 1 Satz 1 (Folgeobjekt)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigene_wohnzwecke_im_jahr",
+          "kind": "BOOL",
+          "label_de": "Der Steuerpflichtige nutzt die Wohnung im jeweiligen Jahr des Abzugszeitraums zu eigenen Wohnzwecken (auch bei unentgeltlicher Überlassung von Teilen zu Wohnzwecken)",
+          "label_en": "The taxpayer uses the dwelling for own residential purposes in the year concerned of the deduction period (also where parts are provided free of charge for residential use)",
+          "xml_anchor": "in dem jeweiligen Jahr des Zeitraums nach Satz 1 (Abzugszeitraum) zu eigenen Wohnzwecken genutzt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ferien_oder_wochenendwohnung",
+          "kind": "BOOL",
+          "label_de": "Die Wohnung ist eine Ferienwohnung oder Wochenendwohnung",
+          "label_en": "The dwelling is a holiday or weekend home",
+          "xml_anchor": "die Wohnung keine Ferienwohnung oder Wochenendwohnung ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtbetrag_einkuenfte_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbetrag der Einkünfte des Veranlagungszeitraums (in Cent)",
+          "label_en": "Total income of the assessment period (in cents)",
+          "xml_anchor": "in denen der Gesamtbetrag der Einkünfte 61 355 Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "objekte_bereits_verbraucht",
+          "kind": "COUNT",
+          "label_de": "Zahl anderer Objekte (bzw. Miteigentumsanteile, Abs. 5), für die der Steuerpflichtige (bei § 26-Ehegatten: einer der Ehegatten) bereits Abzugsbeträge nach Abs. 1/2 oder gleichgestellte erhöhte Absetzungen (Abs. 4 Satz 3) in Anspruch genommen hat",
+          "label_en": "Number of other properties (or co-ownership shares, Abs. 5) for which the taxpayer (for § 26 spouses: either spouse) has already claimed Abs. 1/2 deductions or equivalent increased depreciation (Abs. 4 sentence 3)",
+          "xml_anchor": "nur für eine Wohnung oder für einen Ausbau oder eine Erweiterung abziehen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "zwei_raeumlich_verbundene_objekte_gleichzeitig",
+          "kind": "BOOL",
+          "label_de": "Die Ehegatten beanspruchen die Abzugsbeträge gleichzeitig für zwei in räumlichem Zusammenhang belegene Objekte, und im Zeitpunkt der Herstellung oder Anschaffung der Objekte lagen bei ihnen die Voraussetzungen des § 26 Abs. 1 vor",
+          "label_en": "The spouses claim the deductions simultaneously for two spatially connected properties, and at the time of construction or acquisition of the properties the conditions of § 26(1) were met for them",
+          "xml_anchor": "jedoch nicht gleichzeitig für zwei in räumlichem Zusammenhang belegene Objekte",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "eigene_wohnung_inland"
+          },
+          {
+            "not": {
+              "var": "folgeobjekt_fall"
+            }
+          },
+          {
+            "var": "ehegatten_26_ohne_zusammenveranlagung"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigene_wohnzwecke_im_jahr"
+          },
+          {
+            "not": {
+              "var": "ferien_oder_wochenendwohnung"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "gesamtbetrag_einkuenfte_cent"
+              },
+              {
+                "int": 6135500
+              }
+            ]
+          },
+          {
+            "lt": [
+              {
+                "var": "objekte_bereits_verbraucht"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "zwei_raeumlich_verbundene_objekte_gleichzeitig"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "steuerpflichtiger",
+          "role_de": "Steuerpflichtiger",
+          "role_en": "Taxpayer",
+          "questions": {
+            "eigene_wohnung_inland": {
+              "de": "Haben Sie im Inland ein eigenes Haus bzw. eine eigene Eigentumswohnung (oder einen Ausbau) hergestellt oder gekauft?",
+              "en": "Did you build or buy an own house or condominium (or an extension) in Germany?"
+            },
+            "folgeobjekt_fall": {
+              "de": "Beanspruchen Sie die Wohnung als Folgeobjekt eines vorzeitig aufgegebenen Erstobjekts?",
+              "en": "Are you claiming the dwelling as a follow-on property of a first property given up early?"
+            },
+            "eigene_wohnzwecke_im_jahr": {
+              "de": "Bewohnen Sie die Wohnung in diesem Jahr selbst?",
+              "en": "Do you live in the dwelling yourself this year?"
+            },
+            "ferien_oder_wochenendwohnung": {
+              "de": "Handelt es sich um eine Ferien- oder Wochenendwohnung?",
+              "en": "Is it a holiday or weekend home?"
+            },
+            "gesamtbetrag_einkuenfte_cent": {
+              "de": "Wie hoch ist der Gesamtbetrag Ihrer Einkünfte in diesem Jahr (in Cent)?",
+              "en": "What is your total income this year (in cents)?"
+            },
+            "objekte_bereits_verbraucht": {
+              "de": "Für wie viele andere Objekte haben Sie (bzw. Ihr Ehegatte) bereits § 10e- oder gleichgestellte Abzüge in Anspruch genommen?",
+              "en": "For how many other properties have you (or your spouse) already claimed § 10e or equivalent deductions?"
+            },
+            "zwei_raeumlich_verbundene_objekte_gleichzeitig": {
+              "de": "Machen Sie und Ihr Ehegatte die Förderung gleichzeitig für zwei räumlich zusammenhängende Objekte geltend, und lagen bei Herstellung oder Anschaffung bereits die Voraussetzungen des § 26 Abs. 1 vor?",
+              "en": "Are you and your spouse claiming the relief simultaneously for two spatially connected properties, and were the § 26(1) conditions already met at construction or acquisition?"
+            },
+            "ehegatten_26_ohne_zusammenveranlagung": {
+              "de": "Erfüllen Sie und Ihr Ehegatte die Voraussetzungen des § 26 Abs. 1, ohne nach § 26b zusammen veranlagt zu werden?",
+              "en": "Do you and your spouse meet § 26(1) without being jointly assessed under § 26b?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt",
+          "role_de": "Finanzamt",
+          "role_en": "Tax office",
+          "questions": {
+            "eigene_wohnung_inland": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Der Steuerpflichtige hat eine Wohnung in einem im Inland belegenen eigenen Haus oder eine im Inland belegene eigene Eigentumswohnung (bzw. einen Ausbau oder eine Erweiterung, Abs. 2) hergestellt oder angeschafft?",
+              "en": "From the tax office's perspective: do the records establish the following - The taxpayer constructed or acquired a dwelling in an own house in Germany or an own condominium in Germany (or an extension, Abs. 2)?"
+            },
+            "folgeobjekt_fall": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Wohnung wird als Folgeobjekt nach Abs. 4 Satz 4 beansprucht?",
+              "en": "From the tax office's perspective: do the records establish the following - The dwelling is claimed as a follow-on property under Abs. 4 sentence 4?"
+            },
+            "eigene_wohnzwecke_im_jahr": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Der Steuerpflichtige nutzt die Wohnung im jeweiligen Jahr des Abzugszeitraums zu eigenen Wohnzwecken (auch bei unentgeltlicher Überlassung von Teilen zu Wohnzwecken)?",
+              "en": "From the tax office's perspective: do the records establish the following - The taxpayer uses the dwelling for own residential purposes in the year concerned of the deduction period (also where parts are provided free of charge for residential use)?"
+            },
+            "ferien_oder_wochenendwohnung": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Wohnung ist eine Ferienwohnung oder Wochenendwohnung?",
+              "en": "From the tax office's perspective: do the records establish the following - The dwelling is a holiday or weekend home?"
+            },
+            "gesamtbetrag_einkuenfte_cent": {
+              "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Gesamtbetrag der Einkünfte des Veranlagungszeitraums (in Cent)?",
+              "en": "From the tax office's perspective: which value do the records establish for: Total income of the assessment period (in cents)?"
+            },
+            "objekte_bereits_verbraucht": {
+              "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Zahl anderer Objekte (bzw. Miteigentumsanteile, Abs. 5), für die der Steuerpflichtige (bei § 26-Ehegatten: einer der Ehegatten) bereits Abzugsbeträge nach Abs. 1/2 oder gleichgestellte erhöhte Absetzungen (Abs. 4 Satz 3) in Anspruch genommen hat?",
+              "en": "From the tax office's perspective: which value do the records establish for: Number of other properties (or co-ownership shares, Abs. 5) for which the taxpayer (for § 26 spouses: either spouse) has already claimed Abs. 1/2 deductions or equivalent increased depreciation (Abs. 4 sentence 3)?"
+            },
+            "zwei_raeumlich_verbundene_objekte_gleichzeitig": {
+              "de": "Werden die Abzugsbeträge zugleich für zwei in räumlichem Zusammenhang belegene Objekte beansprucht, bei deren Herstellung oder Anschaffung die Ehegatten die Voraussetzungen des § 26 Abs. 1 erfüllten?",
+              "en": "Are deductions claimed at the same time for two spatially connected properties at whose construction or acquisition the spouses met § 26(1)?"
+            },
+            "ehegatten_26_ohne_zusammenveranlagung": {
+              "de": "Liegen bei den Ehegatten die Voraussetzungen des § 26 Abs. 1 vor, während keine Zusammenveranlagung nach § 26b erfolgt?",
+              "en": "Do the spouses meet § 26(1) while no joint assessment under § 26b takes place?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Follow-on properties (Abs. 4 Satz 4) are excluded by the trigger and modelled in s10e_folgeobjekt; the Beitrittsgebiet extra object of Abs. 4 Satz 8-10 (pre-1995 objects) is not modelled."
+    },
+    {
+      "norm_id": "s10e",
+      "enbez": "§ 10e",
+      "unit_slug": "s10e_abzugsbetraege_ehegatten_zusammenveranlagung",
+      "citation": "EStG § 10e Abs. 1-5a",
+      "byte_start": 432335,
+      "byte_end": 443778,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Steuerpflichtige kann von der Bemessungsgrundlage im Abzugszeitraum jährlich bis zu 6 Prozent (höchstens 10 124 Euro) bzw. 5 Prozent (höchstens 8 437 Euro) wie Sonderausgaben abziehen; nicht ausgenutzte Beträge sind bis zum Ende des Abzugszeitraums nachholbar (Abs. 1-5a).",
+        "consequence_en": "The taxpayer may deduct up to 6 percent (at most 10 124 euros) or 5 percent (at most 8 437 euros) of the basis per year in the deduction period like special expenses; unused amounts may be caught up until the end of that period (Abs. 1-5a).",
+        "omitted_absaetze": [
+          {
+            "abs": 6,
+            "reason": "separate_unit_in_pack",
+            "note": "Abs. 6 is modelled in units s10e_vorbezugskosten / s10e_schuldzinsen_altobjekte."
+          },
+          {
+            "abs": 7,
+            "reason": "procedural_crossref",
+            "note": "Abs. 7 allows separate and uniform determination for co-owners (procedure)."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "eigene_wohnung_inland",
+          "kind": "BOOL",
+          "label_de": "Der Steuerpflichtige hat eine Wohnung in einem im Inland belegenen eigenen Haus oder eine im Inland belegene eigene Eigentumswohnung (bzw. einen Ausbau oder eine Erweiterung, Abs. 2) hergestellt oder angeschafft",
+          "label_en": "The taxpayer constructed or acquired a dwelling in an own house in Germany or an own condominium in Germany (or an extension, Abs. 2)",
+          "xml_anchor": "einer Wohnung in einem im Inland belegenen eigenen Haus oder einer im Inland belegenen eigenen Eigentumswohnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "folgeobjekt_fall",
+          "kind": "BOOL",
+          "label_de": "Die Wohnung wird als Folgeobjekt nach Abs. 4 Satz 4 beansprucht",
+          "label_en": "The dwelling is claimed as a follow-on property under Abs. 4 sentence 4",
+          "xml_anchor": "bei einer weiteren Wohnung im Sinne des Absatzes 1 Satz 1 (Folgeobjekt)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigene_wohnzwecke_im_jahr",
+          "kind": "BOOL",
+          "label_de": "Der Steuerpflichtige nutzt die Wohnung im jeweiligen Jahr des Abzugszeitraums zu eigenen Wohnzwecken (auch bei unentgeltlicher Überlassung von Teilen zu Wohnzwecken)",
+          "label_en": "The taxpayer uses the dwelling for own residential purposes in the year concerned of the deduction period (also where parts are provided free of charge for residential use)",
+          "xml_anchor": "in dem jeweiligen Jahr des Zeitraums nach Satz 1 (Abzugszeitraum) zu eigenen Wohnzwecken genutzt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ferien_oder_wochenendwohnung",
+          "kind": "BOOL",
+          "label_de": "Die Wohnung ist eine Ferienwohnung oder Wochenendwohnung",
+          "label_en": "The dwelling is a holiday or weekend home",
+          "xml_anchor": "die Wohnung keine Ferienwohnung oder Wochenendwohnung ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtbetrag_einkuenfte_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbetrag der Einkünfte des Veranlagungszeitraums (in Cent)",
+          "label_en": "Total income of the assessment period (in cents)",
+          "xml_anchor": "in denen der Gesamtbetrag der Einkünfte 61 355 Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "zusammenveranlagt_26b",
+          "kind": "BOOL",
+          "label_de": "Die Ehegatten werden nach § 26b zusammen veranlagt (setzt die Voraussetzungen des § 26 Abs. 1 voraus)",
+          "label_en": "The spouses are jointly assessed under § 26b (which presupposes the conditions of § 26(1))",
+          "xml_anchor": "bei nach § 26b zusammenveranlagten Ehegatten 122 710 Euro nicht übersteigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "objekte_bereits_verbraucht",
+          "kind": "COUNT",
+          "label_de": "Zahl anderer Objekte (bzw. Miteigentumsanteile, Abs. 5), für die der Steuerpflichtige (bei § 26-Ehegatten: einer der Ehegatten) bereits Abzugsbeträge nach Abs. 1/2 oder gleichgestellte erhöhte Absetzungen (Abs. 4 Satz 3) in Anspruch genommen hat",
+          "label_en": "Number of other properties (or co-ownership shares, Abs. 5) for which the taxpayer (for § 26 spouses: either spouse) has already claimed Abs. 1/2 deductions or equivalent increased depreciation (Abs. 4 sentence 3)",
+          "xml_anchor": "nur für eine Wohnung oder für einen Ausbau oder eine Erweiterung abziehen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "zwei_raeumlich_verbundene_objekte_gleichzeitig",
+          "kind": "BOOL",
+          "label_de": "Die Ehegatten beanspruchen die Abzugsbeträge gleichzeitig für zwei in räumlichem Zusammenhang belegene Objekte, und im Zeitpunkt der Herstellung oder Anschaffung der Objekte lagen bei ihnen die Voraussetzungen des § 26 Abs. 1 vor",
+          "label_en": "The spouses claim the deductions simultaneously for two spatially connected properties, and at the time of construction or acquisition of the properties the conditions of § 26(1) were met for them",
+          "xml_anchor": "jedoch nicht gleichzeitig für zwei in räumlichem Zusammenhang belegene Objekte",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "eigene_wohnung_inland"
+          },
+          {
+            "not": {
+              "var": "folgeobjekt_fall"
+            }
+          },
+          {
+            "var": "zusammenveranlagt_26b"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigene_wohnzwecke_im_jahr"
+          },
+          {
+            "not": {
+              "var": "ferien_oder_wochenendwohnung"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "gesamtbetrag_einkuenfte_cent"
+              },
+              {
+                "int": 12271000
+              }
+            ]
+          },
+          {
+            "lt": [
+              {
+                "var": "objekte_bereits_verbraucht"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "zwei_raeumlich_verbundene_objekte_gleichzeitig"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "steuerpflichtiger",
+          "role_de": "Steuerpflichtiger",
+          "role_en": "Taxpayer",
+          "questions": {
+            "eigene_wohnung_inland": {
+              "de": "Haben Sie im Inland ein eigenes Haus bzw. eine eigene Eigentumswohnung (oder einen Ausbau) hergestellt oder gekauft?",
+              "en": "Did you build or buy an own house or condominium (or an extension) in Germany?"
+            },
+            "folgeobjekt_fall": {
+              "de": "Beanspruchen Sie die Wohnung als Folgeobjekt eines vorzeitig aufgegebenen Erstobjekts?",
+              "en": "Are you claiming the dwelling as a follow-on property of a first property given up early?"
+            },
+            "eigene_wohnzwecke_im_jahr": {
+              "de": "Bewohnen Sie die Wohnung in diesem Jahr selbst?",
+              "en": "Do you live in the dwelling yourself this year?"
+            },
+            "ferien_oder_wochenendwohnung": {
+              "de": "Handelt es sich um eine Ferien- oder Wochenendwohnung?",
+              "en": "Is it a holiday or weekend home?"
+            },
+            "gesamtbetrag_einkuenfte_cent": {
+              "de": "Wie hoch ist der Gesamtbetrag Ihrer Einkünfte in diesem Jahr (in Cent)?",
+              "en": "What is your total income this year (in cents)?"
+            },
+            "zusammenveranlagt_26b": {
+              "de": "Werden Sie mit Ihrem Ehegatten zusammen veranlagt?",
+              "en": "Are you jointly assessed with your spouse?"
+            },
+            "objekte_bereits_verbraucht": {
+              "de": "Für wie viele andere Objekte haben Sie (bzw. Ihr Ehegatte) bereits § 10e- oder gleichgestellte Abzüge in Anspruch genommen?",
+              "en": "For how many other properties have you (or your spouse) already claimed § 10e or equivalent deductions?"
+            },
+            "zwei_raeumlich_verbundene_objekte_gleichzeitig": {
+              "de": "Machen Sie und Ihr Ehegatte die Förderung gleichzeitig für zwei räumlich zusammenhängende Objekte geltend, und lagen bei Herstellung oder Anschaffung bereits die Voraussetzungen des § 26 Abs. 1 vor?",
+              "en": "Are you and your spouse claiming the relief simultaneously for two spatially connected properties, and were the § 26(1) conditions already met at construction or acquisition?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt",
+          "role_de": "Finanzamt",
+          "role_en": "Tax office",
+          "questions": {
+            "eigene_wohnung_inland": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Der Steuerpflichtige hat eine Wohnung in einem im Inland belegenen eigenen Haus oder eine im Inland belegene eigene Eigentumswohnung (bzw. einen Ausbau oder eine Erweiterung, Abs. 2) hergestellt oder angeschafft?",
+              "en": "From the tax office's perspective: do the records establish the following - The taxpayer constructed or acquired a dwelling in an own house in Germany or an own condominium in Germany (or an extension, Abs. 2)?"
+            },
+            "folgeobjekt_fall": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Wohnung wird als Folgeobjekt nach Abs. 4 Satz 4 beansprucht?",
+              "en": "From the tax office's perspective: do the records establish the following - The dwelling is claimed as a follow-on property under Abs. 4 sentence 4?"
+            },
+            "eigene_wohnzwecke_im_jahr": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Der Steuerpflichtige nutzt die Wohnung im jeweiligen Jahr des Abzugszeitraums zu eigenen Wohnzwecken (auch bei unentgeltlicher Überlassung von Teilen zu Wohnzwecken)?",
+              "en": "From the tax office's perspective: do the records establish the following - The taxpayer uses the dwelling for own residential purposes in the year concerned of the deduction period (also where parts are provided free of charge for residential use)?"
+            },
+            "ferien_oder_wochenendwohnung": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Wohnung ist eine Ferienwohnung oder Wochenendwohnung?",
+              "en": "From the tax office's perspective: do the records establish the following - The dwelling is a holiday or weekend home?"
+            },
+            "gesamtbetrag_einkuenfte_cent": {
+              "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Gesamtbetrag der Einkünfte des Veranlagungszeitraums (in Cent)?",
+              "en": "From the tax office's perspective: which value do the records establish for: Total income of the assessment period (in cents)?"
+            },
+            "zusammenveranlagt_26b": {
+              "de": "Aus Sicht des Finanzamts: Steht nach den vorliegenden Unterlagen fest, dass Folgendes zutrifft - Die Ehegatten werden nach § 26b zusammen veranlagt?",
+              "en": "From the tax office's perspective: do the records establish the following - The spouses are jointly assessed under § 26b?"
+            },
+            "objekte_bereits_verbraucht": {
+              "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Zahl anderer Objekte (bzw. Miteigentumsanteile, Abs. 5), für die der Steuerpflichtige (bei § 26-Ehegatten: einer der Ehegatten) bereits Abzugsbeträge nach Abs. 1/2 oder gleichgestellte erhöhte Absetzungen (Abs. 4 Satz 3) in Anspruch genommen hat?",
+              "en": "From the tax office's perspective: which value do the records establish for: Number of other properties (or co-ownership shares, Abs. 5) for which the taxpayer (for § 26 spouses: either spouse) has already claimed Abs. 1/2 deductions or equivalent increased depreciation (Abs. 4 sentence 3)?"
+            },
+            "zwei_raeumlich_verbundene_objekte_gleichzeitig": {
+              "de": "Werden die Abzugsbeträge zugleich für zwei in räumlichem Zusammenhang belegene Objekte beansprucht, bei deren Herstellung oder Anschaffung die Ehegatten die Voraussetzungen des § 26 Abs. 1 erfüllten?",
+              "en": "Are deductions claimed at the same time for two spatially connected properties at whose construction or acquisition the spouses met § 26(1)?"
             }
           }
         }
@@ -12157,6 +12558,22 @@
           "epistemic": "tier1_fact",
           "min": 1,
           "max": 10
+        },
+        {
+          "id": "mehrere_eigentuemer_baudenkmal",
+          "kind": "BOOL",
+          "label_de": "Das Gebäude steht im Eigentum mehrerer Personen (§ 11a Abs. 3 entsprechend)",
+          "label_en": "The building is owned by several persons (§ 11a(3) applied mutatis mutandis)",
+          "xml_anchor": "§ 11a Absatz 2 und 3 sind entsprechend anzuwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gleicher_verteilungszeitraum_aller_eigentuemer",
+          "kind": "BOOL",
+          "label_de": "Alle Eigentümer verteilen den Erhaltungsaufwand auf den gleichen Zeitraum (§ 11a Abs. 3 entsprechend)",
+          "label_en": "All owners spread the maintenance expenditure over the same period (§ 11a(3) applied mutatis mutandis)",
+          "xml_anchor": "§ 11a Absatz 2 und 3 sind entsprechend anzuwenden",
+          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -12223,6 +12640,18 @@
                 "int": 5
               }
             ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "mehrere_eigentuemer_baudenkmal"
+                }
+              },
+              {
+                "var": "gleicher_verteilungszeitraum_aller_eigentuemer"
+              }
+            ]
           }
         ]
       },
@@ -12263,6 +12692,14 @@
             "verteilungszeitraum_jahre": {
               "de": "Über wie viele Jahre wollen Sie den Erhaltungsaufwand verteilen?",
               "en": "Over how many years do you want to spread the maintenance expenditure?"
+            },
+            "mehrere_eigentuemer_baudenkmal": {
+              "de": "Gehört das Denkmalgebäude mehreren Eigentümern?",
+              "en": "Is the listed building owned by several owners?"
+            },
+            "gleicher_verteilungszeitraum_aller_eigentuemer": {
+              "de": "Wählen alle Miteigentümer des Denkmals denselben Verteilungszeitraum?",
+              "en": "Do all co-owners of the listed building choose the same distribution period?"
             }
           }
         },
@@ -12302,11 +12739,19 @@
             "verteilungszeitraum_jahre": {
               "de": "Aus Sicht des Finanzamts: Welcher Wert ist nach den vorliegenden Unterlagen anzusetzen für: Gewählter Verteilungszeitraum in Jahren?",
               "en": "From the tax office's perspective: which value do the records establish for: Chosen distribution period in years?"
+            },
+            "mehrere_eigentuemer_baudenkmal": {
+              "de": "Haben an dem Baudenkmal mehrere Personen Eigentum?",
+              "en": "Do several persons hold ownership of the listed building?"
+            },
+            "gleicher_verteilungszeitraum_aller_eigentuemer": {
+              "de": "Verteilen sämtliche Eigentümer des Baudenkmals den Aufwand über identische Zeiträume?",
+              "en": "Do all owners of the listed building spread the expenditure over identical periods?"
             }
           }
         }
       ],
-      "defeater_note": "Satz 3 cross-references (§ 11a Abs. 2 and 3: remaining deduction on sale; same period for co-owners) are not modelled in this unit."
+      "defeater_note": "Satz 3: § 11a Abs. 3 (same distribution period for all co-owners) is modelled as a defeater; § 11a Abs. 2 (remaining deduction on sale) is not modelled in this unit."
     },
     {
       "norm_id": "s13",
