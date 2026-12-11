@@ -46,7 +46,11 @@
     },
     "jurisdiction": {
       "type": "string",
-      "enum": ["EU", "Bund", "Land"]
+      "enum": [
+        "EU",
+        "Bund",
+        "Land"
+      ]
     },
     "domain_id": {
       "type": "string",
@@ -88,20 +92,33 @@
     "verdict_states": {
       "type": "array",
       "prefixItems": [
-        { "const": "Silent" },
-        { "const": "Holds" },
-        { "const": "Negated" }
+        {
+          "const": "Silent"
+        },
+        {
+          "const": "Holds"
+        },
+        {
+          "const": "Negated"
+        }
       ],
       "minItems": 3,
       "maxItems": 3
     },
     "status": {
       "type": "string",
-      "enum": ["draft", "verified-auto", "lawyer-reviewed"]
+      "enum": [
+        "draft",
+        "verified-auto",
+        "lawyer-reviewed"
+      ]
     },
     "verdict_outcome": {
       "type": "string",
-      "enum": ["emerald", "crimson"]
+      "enum": [
+        "emerald",
+        "crimson"
+      ]
     },
     "contributor_handle": {
       "type": "string",
@@ -113,7 +130,10 @@
     },
     "fork_ids": {
       "type": "array",
-      "items": { "type": "string", "pattern": "^FORK-" }
+      "items": {
+        "type": "string",
+        "pattern": "^FORK-"
+      }
     },
     "seats": {
       "type": "array",
@@ -121,10 +141,19 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["party_id", "path"],
+        "required": [
+          "party_id",
+          "path"
+        ],
         "properties": {
-          "party_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-          "path": { "type": "string", "pattern": "^seats/[a-z0-9_]+\\.json$" }
+          "party_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^seats/[a-z0-9_]+\\.json$"
+          }
         }
       }
     },
@@ -134,33 +163,171 @@
     "ui_calculator": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title_en", "title_de", "cli_tool", "inputs", "output_verdict", "showcase_anchor"],
+      "required": [
+        "title_en",
+        "title_de",
+        "cli_tool",
+        "inputs",
+        "output_verdict",
+        "showcase_anchor"
+      ],
       "properties": {
-        "title_en": { "type": "string", "minLength": 3 },
-        "title_de": { "type": "string", "minLength": 3 },
-        "cli_tool": { "type": "string", "minLength": 3 },
-        "output_verdict": { "const": "StatutoryVerdict" },
-        "showcase_anchor": { "type": "string", "pattern": "^#[a-z0-9_-]+$" },
+        "title_en": {
+          "type": "string",
+          "minLength": 3
+        },
+        "title_de": {
+          "type": "string",
+          "minLength": 3
+        },
+        "cli_tool": {
+          "type": "string",
+          "minLength": 3
+        },
+        "output_verdict": {
+          "const": "StatutoryVerdict"
+        },
+        "showcase_anchor": {
+          "type": "string",
+          "pattern": "^#[a-z0-9_-]+$"
+        },
         "inputs": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name", "unit_kind", "label_en", "label_de"],
+            "required": [
+              "name",
+              "unit_kind",
+              "label_en",
+              "label_de"
+            ],
             "properties": {
-              "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
               "unit_kind": {
                 "type": "string",
-                "enum": ["EUR_CENTS", "BPS", "DAYS", "ISO_DATE", "BOOL", "ENUM"]
+                "enum": [
+                  "EUR_CENTS",
+                  "BPS",
+                  "DAYS",
+                  "ISO_DATE",
+                  "BOOL",
+                  "ENUM"
+                ]
               },
-              "label_en": { "type": "string" },
-              "label_de": { "type": "string" },
-              "min": { "type": "integer" },
-              "max": { "type": "integer" },
-              "default": { "type": ["integer", "boolean", "string"] }
+              "label_en": {
+                "type": "string"
+              },
+              "label_de": {
+                "type": "string"
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              },
+              "default": {
+                "type": [
+                  "integer",
+                  "boolean",
+                  "string"
+                ]
+              }
             }
           }
+        }
+      }
+    },
+    "tatbestand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "lean_verdict_fn",
+        "elements",
+        "holds"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "normvm.tatbestand.v1"
+        },
+        "lean_verdict_fn": {
+          "type": "string",
+          "pattern": "^NormVM\\.Clusters\\.[A-Za-z0-9_.]+$"
+        },
+        "lean_file": {
+          "type": "string",
+          "enum": [
+            "export.lean",
+            "core.lean"
+          ]
+        },
+        "elements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "label_de",
+              "label_en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "kind": {
+                "enum": [
+                  "BOOL",
+                  "EUR_CENTS",
+                  "BPS",
+                  "DAYS",
+                  "ISO_DATE",
+                  "ENUM"
+                ]
+              },
+              "label_de": {
+                "type": "string",
+                "minLength": 3
+              },
+              "label_en": {
+                "type": "string",
+                "minLength": 3
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              },
+              "xml_anchor": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "trigger": {
+          "description": "Tatbestand expression (normvm.tatbestand.v1): {var}, {not}, {all:[..]}, {any:[..]}, {lt|le|eq|ne|ge|gt:[int,int]}, int exprs {var}|{int}|{add|sub|mul:[a,b]}, or true/false.",
+          "type": [
+            "object",
+            "boolean"
+          ]
+        },
+        "holds": {
+          "description": "Tatbestand expression (normvm.tatbestand.v1): {var}, {not}, {all:[..]}, {any:[..]}, {lt|le|eq|ne|ge|gt:[int,int]}, int exprs {var}|{int}|{add|sub|mul:[a,b]}, or true/false.",
+          "type": [
+            "object",
+            "boolean"
+          ]
         }
       }
     }
