@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s193_erfordernisse_beschlusses",
+  "law_slug": "aktg",
+  "sinneinheit_slug": "s193_erfordernisse_beschlusses",
+  "statutory_citation": "AktG § 193 Abs. 1 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "e0f7c614e975f2359f99ce98a47785bd9a09806b0726c777762ab4de0f560ca6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "befuerworter",
+      "path": "seats/befuerworter.json"
+    },
+    {
+      "party_id": "widersprechender",
+      "path": "seats/widersprechender.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "AktG § 193 Abs. 1 Satz 1 Majority for a conditional capital increase",
+    "title_de": "AktG § 193 Abs. 1 Satz 1 Mehrheit für die bedingte Kapitalerhöhung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s193-erfordernisse-beschlusses",
+    "inputs": [
+      {
+        "name": "conditional_capital_resolution",
+        "unit_kind": "BOOL",
+        "label_en": "The resolution concerns a conditional capital increase (trigger)",
+        "label_de": "Der Beschluss betrifft die bedingte Kapitalerhöhung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "represented_capital_bps",
+        "unit_kind": "BPS",
+        "label_en": "Share of the capital stock represented at the resolution, in basis points (10000 = 100%)",
+        "label_de": "Anteil des bei der Beschlussfassung vertretenen Grundkapitals in Basispunkten (10000 = 100 %)",
+        "default": 7500
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.AktgS193.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "conditional_capital_resolution",
+        "kind": "BOOL",
+        "label_de": "Der Beschluss betrifft die bedingte Kapitalerhöhung (Auslöser)",
+        "label_en": "The resolution concerns a conditional capital increase (trigger)"
+      },
+      {
+        "id": "represented_capital_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Anteil des bei der Beschlussfassung vertretenen Grundkapitals in Basispunkten (10000 = 100 %)",
+        "label_en": "Share of the capital stock represented at the resolution, in basis points (10000 = 100%)"
+      }
+    ],
+    "trigger": {
+      "var": "conditional_capital_resolution"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "conditional_capital_resolution"
+        },
+        {
+          "ge": [
+            {
+              "var": "represented_capital_bps"
+            },
+            {
+              "int": 7500
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
