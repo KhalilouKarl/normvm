@@ -850,13 +850,102 @@
   // DOM Hydration (Browser Only)
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
-    const D = window.NORMVM_DATA;
-    const F = window.NORMVM_FORENSICS;
+    const D = window.NORMVM_DATA || {};
+    let F = window.NORMVM_FORENSICS || null;
+    let A = window.NORMVM_PROGRESS_ATLAS || null;
     const Share = window.NORMVM_SHARE || {};
     window.NORMVM_STATE = window.NORMVM_STATE || {};
     window.NORMVM_HASH_HANDLERS = window.NORMVM_HASH_HANDLERS || {};
 
-    let currentLang = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    const DATA_PREFIX = (document.querySelector('script[src*="../app.js"]') || /\/de(\/|$)/.test(window.location.pathname))
+      ? "../data/"
+      : "data/";
+    function getDataUrl(file) { return DATA_PREFIX + file; }
+
+    let progressAtlasPromise = null;
+    let forensicsPromise = null;
+    let forensicsIndexed = false;
+
+    function loadDataScript(file, globalKey) {
+      return new Promise((resolve, reject) => {
+        if (window[globalKey]) {
+          resolve(window[globalKey]);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = getDataUrl(file);
+        script.async = true;
+        script.onload = () => {
+          const data = window[globalKey];
+          if (data) resolve(data);
+          else reject(new Error(`Script ${file} loaded without setting window.${globalKey}`));
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Failed to load ${file}`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function ensureProgressAtlas() {
+      if (A) return Promise.resolve(A);
+      if (window.NORMVM_PROGRESS_ATLAS) {
+        A = window.NORMVM_PROGRESS_ATLAS;
+        syncDatasetMetrics();
+        return Promise.resolve(A);
+      }
+      if (!progressAtlasPromise) {
+        progressAtlasPromise = loadDataScript("progress_atlas.js", "NORMVM_PROGRESS_ATLAS")
+          .then((data) => {
+            window.NORMVM_PROGRESS_ATLAS = data;
+            A = data;
+            syncDatasetMetrics();
+            return data;
+          })
+          .catch((err) => {
+            progressAtlasPromise = null;
+            throw err;
+          });
+      }
+      return progressAtlasPromise;
+    }
+
+    function ensureForensics() {
+      if (F) {
+        initForensicsIndices();
+        return Promise.resolve(F);
+      }
+      if (window.NORMVM_FORENSICS) {
+        F = window.NORMVM_FORENSICS;
+        syncDatasetMetrics();
+        initForensicsIndices();
+        return Promise.resolve(F);
+      }
+      if (!forensicsPromise) {
+        forensicsPromise = loadDataScript("forensics_v2.js", "NORMVM_FORENSICS")
+          .then((data) => {
+            window.NORMVM_FORENSICS = data;
+            F = data;
+            syncDatasetMetrics();
+            initForensicsIndices();
+            return data;
+          })
+          .catch((err) => {
+            forensicsPromise = null;
+            throw err;
+          });
+      }
+      return forensicsPromise;
+    }
+
+    function ensureAllData() {
+      return Promise.all([ensureProgressAtlas(), ensureForensics()]);
+    }
+    window.NORMVM_LOADERS = { ensureProgressAtlas, ensureForensics, ensureAllData, getDataUrl };
+
+    const initialDocLang = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+    let currentLang = initialDocLang;
     try {
       const savedL = localStorage.getItem("normvm_lang");
       if (document.documentElement.getAttribute("data-lock-lang") !== "1" && (savedL === "en" || savedL === "de")) {
@@ -865,15 +954,15 @@
     } catch (_) {}
 
     const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
-    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 0;
-    const dynDang = () => F?.totals?.dangling_total ?? 0;
-    const dynDm = () => F?.totals?.dm_residues_total ?? 0;
-    const dynZomb = () => F?.totals?.expired_sunsets ?? 0;
-    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 0;
-    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 0;
-    const dynVer = () => window.NORMVM_PROGRESS_ATLAS?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
+    const dynDef = () => F?.totals?.total_defect_ledger_count ?? 990;
+    const dynDang = () => F?.totals?.dangling_total ?? 519;
+    const dynDm = () => F?.totals?.dm_residues_total ?? 365;
+    const dynZomb = () => F?.totals?.expired_sunsets ?? 57;
+    const dynGhost = () => F?.totals?.verified_pure_ghost_count ?? 40;
+    const dynCyc = () => F?.totals?.definitional_cycles_total ?? 1;
+    const dynVer = () => A?.pyramid?.level_1_bund?.statutes_verified ?? window.NORMVM_PROGRESS_ATLAS?.pyramid?.level_1_bund?.statutes_verified ?? F?.progress_ledger?.summary?.verified_statutes ?? 32;
     const dynOpen = () => (F?.totals?.statutes ?? 6153) - dynVer();
-    const dynSecs = () => F?.progress_ledger?.summary?.proved_sections_total ?? 0;
+    const dynSecs = () => A?.pyramid?.level_1_bund?.norms_proved ?? F?.progress_ledger?.summary?.proved_sections_total ?? 182;
     const dynGg = () => F?.grundgesetz_ring || {};
 
     const I18N = {
@@ -1191,8 +1280,9 @@
     }
 
     function redrawDynamicCanvases() {
-      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
-      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+      if (!F) return;
+      const tapEl = (hydratedActs.has("progress") || sectionState.progress?.rendered) && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+      const jengaEl = (hydratedActs.has("corpus") || sectionState.corpus?.rendered) && drawJengaFn ? document.getElementById("jengaCanvas") : null;
       // Separate layout reads from DOM/canvas writes
       const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
       const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
@@ -1260,26 +1350,80 @@
       else aboutModal.removeAttribute("open");
     });
 
-    if (!D || !F) return;
+    let pyr = {};
+    let bPyr = {};
+    let euPyr = {};
+    let lPyr = {};
+    let progSum = {};
+    let ft = {};
+    let vStat = 32;
+    let totStat = 6153;
+    let oStat = 6121;
+    let provTot = 182;
+    let formTot = 72792;
+    let formOpen = 72610;
+    let thmTot = Number(D.lean?.public_statements || 588);
+    let euList = [];
+    let euVer = 6;
+    let euTot = 6;
+    let euOpen = 0;
 
-    const A = window.NORMVM_PROGRESS_ATLAS || null;
-    const pyr = A?.pyramid || {};
-    const bPyr = pyr.level_1_bund || {};
-    const euPyr = pyr.level_0_eu || {};
-    const lPyr = pyr.level_2_laender || {};
-    const progSum = F.progress_ledger?.summary || {};
-    const ft = F.totals || {};
-    const vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
-    const totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
-    const oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
-    const provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
-    const formTot = Number(bPyr.norms_formalizable_total ?? 72792);
-    const formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
-    const thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
-    const euList = F.progress_ledger?.eu_tracked || [];
-    const euVer = Number(euPyr.verified ?? euList.filter((x) => x.status === "verified").length);
-    const euTot = Number(euPyr.total ?? euList.length ?? 6);
-    const euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+    let corpusIndexesReady = false;
+    let allVerifiedStatutes = [];
+    const verifiedSlugSet = new Set();
+    let verifiedBySlug = {};
+    let openPriorityBySlug = new Map();
+    let fullStatRows = [];
+    let titleLookup = {};
+    const statIdxBySlug = new Map();
+    const statIdxByJurabkLower = new Map();
+    let verifiedSearchIdx = [];
+    let openPrioritySearchIdx = [];
+    let allEuRows = [];
+    let euTrackedSearchIdx = [];
+    (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+
+    function syncVerifiedStatutes() {
+      const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
+        (d.verified_statutes || []).map((x) => ({
+          ...x,
+          abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
+        }))
+      );
+      allVerifiedStatutes = atlasVerifiedRows.length
+        ? atlasVerifiedRows
+        : (F?.progress_ledger?.verified_statutes || []);
+      verifiedSlugSet.clear();
+      verifiedBySlug = {};
+      allVerifiedStatutes.forEach((x) => {
+        verifiedSlugSet.add(x.slug);
+        verifiedBySlug[x.slug] = x;
+        titleLookup[x.slug] = x.title || x.jurabk;
+      });
+    }
+
+    function syncDatasetMetrics() {
+      pyr = A?.pyramid || {};
+      bPyr = pyr.level_1_bund || {};
+      euPyr = pyr.level_0_eu || {};
+      lPyr = pyr.level_2_laender || {};
+      progSum = F?.progress_ledger?.summary || {};
+      ft = F?.totals || {};
+      vStat = Number(bPyr.statutes_verified ?? progSum.verified_statutes ?? 32);
+      totStat = Number(bPyr.statutes_total ?? ft.statutes ?? 6153);
+      oStat = Number(bPyr.statutes_open ?? progSum.open_statutes ?? Math.max(0, totStat - vStat));
+      provTot = Number(bPyr.norms_proved ?? progSum.proved_sections_total ?? 182);
+      formTot = Number(bPyr.norms_formalizable_total ?? 72792);
+      formOpen = Number(bPyr.norms_formalizable_open ?? Math.max(0, formTot - provTot));
+      thmTot = Number(D.lean?.public_statements || bPyr.lean_public_theorems || progSum.lean_public_theorems || 588);
+      euList = F?.progress_ledger?.eu_tracked || [];
+      euVer = Number(euPyr.verified ?? (euList.length ? euList.filter((x) => x.status === "verified").length : 6));
+      euTot = Number(euPyr.total ?? (euList.length || 6));
+      euOpen = Number(euPyr.open ?? Math.max(0, euTot - euVer));
+      corpusIndexesReady = false;
+      if (typeof syncVerifiedStatutes === "function") syncVerifiedStatutes();
+    }
+    syncDatasetMetrics();
 
     const HTML_PROSE = {
       en: {
@@ -1975,40 +2119,16 @@
     const progDetail = document.getElementById("progressDetail");
     if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(progDetail);
 
-    let corpusIndexesReady = false;
-    let allVerifiedStatutes = [];
-    let verifiedSlugSet = new Set();
-    let verifiedBySlug = {};
-    let openPriorityBySlug = new Map();
-    let titleLookup = {};
-    let fullStatRows = [];
-    const statIdxBySlug = new Map();
-    const statIdxByJurabkLower = new Map();
-    let verifiedSearchIdx = [];
-    let openPrioritySearchIdx = [];
-    let allEuRows = [];
-    let euTrackedSearchIdx = [];
-
     function ensureCorpusIndexes() {
-      if (corpusIndexesReady) return;
+      if (corpusIndexesReady || (!F && !A)) return;
       corpusIndexesReady = true;
-      const atlasVerifiedRows = (A?.domains || []).flatMap((d) =>
-        (d.verified_statutes || []).map((x) => ({
-          ...x,
-          abstained_norms: x.abstained_norms ?? Math.max(0, Number(x.active_norms || 0) - Number(x.formalizable_norms || 0)),
-        }))
-      );
-      allVerifiedStatutes = atlasVerifiedRows.length
-        ? atlasVerifiedRows
-        : (F.progress_ledger?.verified_statutes || []);
-      verifiedSlugSet = new Set(allVerifiedStatutes.map((x) => x.slug));
-      verifiedBySlug = Object.fromEntries(allVerifiedStatutes.map((x) => [x.slug, x]));
-      openPriorityBySlug = new Map((F.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
+      syncVerifiedStatutes();
+      openPriorityBySlug = new Map((F?.progress_ledger?.open_priority_statutes || []).map((x) => [x.slug, x]));
       titleLookup = {};
       (D.statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
       allVerifiedStatutes.forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-      (F.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
-      fullStatRows = (F.compact_6153?.rows || []).map((r) => {
+      (F?.progress_ledger?.open_priority_statutes || []).forEach((s) => { titleLookup[s.slug] = s.title || s.jurabk; });
+      fullStatRows = (F?.compact_6153?.rows || []).map((r) => {
         const slug = r[0];
         const jurabk = r[1];
         return {
@@ -2029,13 +2149,13 @@
         item: x,
         key: `${x.jurabk}\0${x.slug}\0${x.proved_sections_list}\0${x.scope_de || ""}\0${x.scope_en || ""}`.toLowerCase(),
       }));
-      openPrioritySearchIdx = (F.progress_ledger?.open_priority_statutes || []).map((x) => ({
+      openPrioritySearchIdx = (F?.progress_ledger?.open_priority_statutes || []).map((x) => ({
         item: x,
         key: `${x.jurabk}\0${x.slug}\0${x.title || ""}`.toLowerCase(),
       }));
       allEuRows = (A?.pyramid?.level_0_eu?.instruments?.length
         ? A.pyramid.level_0_eu.instruments
-        : (F.progress_ledger?.eu_tracked || []));
+        : (F?.progress_ledger?.eu_tracked || []));
       euTrackedSearchIdx = allEuRows.map((x) => ({
         item: x,
         key: `${x.short_title}\0${x.title}\0${x.citation}`.toLowerCase(),
@@ -2044,7 +2164,7 @@
 
     function renderProgressLedger() {
       ensureCorpusIndexes();
-      if (!progBody || !progHead) return;
+      if (!progBody || !progHead || !F) return;
       const progTabBtns = document.querySelectorAll("[data-prog-tab]");
       let activeProgBtn = null;
       progTabBtns.forEach((b) => {
@@ -2254,8 +2374,9 @@
     let tapBuckets = decKeys.map(() => []);
     let maxLogNorms = 4;
     function ensureTapestryData() {
-      if (tapBucketsReady) return;
+      if (tapBucketsReady || !F) return;
       ensureCorpusIndexes();
+      if (!fullStatRows.length) return;
       tapBucketsReady = true;
       tapBuckets = decKeys.map(() => []);
       maxLogNorms = Math.max(4, Math.log2(1 + Math.max(100, ...fullStatRows.map((r) => r.active_norms || 1))));
@@ -2267,8 +2388,9 @@
     }
 
     function drawTapestry(measuredWidth) {
-      if (!tapCanvas) return;
+      if (!tapCanvas || !F) return;
       ensureTapestryData();
+      if (!fullStatRows.length) return;
       const rawW = (typeof measuredWidth === "number" && measuredWidth > 0)
         ? measuredWidth
         : tapCanvas.getBoundingClientRect().width;
@@ -2500,7 +2622,7 @@
     // =========================================================================
     const defSummarySvg = document.getElementById("defectSummarySvg");
     function renderDefectSummarySvg() {
-      if (!defSummarySvg) return;
+      if (!defSummarySvg || !F) return;
       const ghostW = Number(F?.totals?.pure_ghost_min_words ?? 0);
       const items = [
         { key: "dangling", cnt: (F.dangling_findings || []).length, color: "var(--defect)", en: "Broken Internal References (Dangling / Repealed)", de: "Ins Leere führende Binnenverweise" },
@@ -2665,22 +2787,31 @@
 
     const trapsList = D.traps || [];
     const trapById = new Map(trapsList.map((t) => [t.id, t]));
-    const dangSearchIdx = (F.dangling_findings || []).map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.slug}\0${x.src}\0${x.tgt}\0${x.snippet}`.toLowerCase(),
-    }));
-    const dmSearchIdx = (F.dm_residues || []).map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.slug}\0${x.raw}\0${x.snippet}`.toLowerCase(),
-    }));
-    const zombSearchIdx = (F.zombie_sunsets || []).map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.enbez}\0${x.category || ""}\0${x.snippet}`.toLowerCase(),
-    }));
-    const ghostSearchIdx = (F.ghost_cemetery || []).map((x) => ({
-      item: x,
-      key: `${x.jurabk}\0${x.title}\0${x.role || ""}`.toLowerCase(),
-    }));
+    let defSearchIndexesReady = false;
+    let dangSearchIdx = [];
+    let dmSearchIdx = [];
+    let zombSearchIdx = [];
+    let ghostSearchIdx = [];
+    function ensureDefSearchIndexes() {
+      if (defSearchIndexesReady || !F) return;
+      defSearchIndexesReady = true;
+      dangSearchIdx = (F.dangling_findings || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.src}\0${x.tgt}\0${x.snippet}`.toLowerCase(),
+      }));
+      dmSearchIdx = (F.dm_residues || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.slug}\0${x.raw}\0${x.snippet}`.toLowerCase(),
+      }));
+      zombSearchIdx = (F.zombie_sunsets || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.enbez}\0${x.category || ""}\0${x.snippet}`.toLowerCase(),
+      }));
+      ghostSearchIdx = (F.ghost_cemetery || []).map((x) => ({
+        item: x,
+        key: `${x.jurabk}\0${x.title}\0${x.role || ""}`.toLowerCase(),
+      }));
+    }
     const locTrap = (x) => {
       const ov = (TRAP_LOCALE[x.id] && TRAP_LOCALE[x.id][isDe() ? "de" : "en"]) || {};
       return {
@@ -2706,7 +2837,8 @@
     let defLastRows = [];
 
     function renderDefectExplorer() {
-      if (!defBody || !defHead) return;
+      if (!defBody || !defHead || !F) return;
+      ensureDefSearchIndexes();
       const defTabBtns = document.querySelectorAll("[data-def-tab]");
       let activeDefBtn = null;
       defTabBtns.forEach((b) => {
@@ -3053,7 +3185,7 @@
         if (isAct) activeCliffBtn = b;
       });
       window.NORMVM_A11Y?.setTabSelected(cliffTabBtns, activeCliffBtn);
-      if (!cliffSvg) return;
+      if (!cliffSvg || (cliffTab !== "erbstg" && !F)) return;
       const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const doPulse = cliffPulseAnim && !prefersReduced();
@@ -3802,7 +3934,7 @@
     if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(eraDetail);
 
     function renderEraChart() {
-      if (!eraSvg || !F.era_scorecard) return;
+      if (!eraSvg || !F?.era_scorecard) return;
       const hadEraFocus = eraSvg.contains(document.activeElement);
       const rows = F.era_scorecard;
       const key = eraMetric === "norms" ? "active_norms" : (eraMetric === "words" ? "words" : "statutes");
@@ -4019,7 +4151,7 @@
     }
 
     function renderGgRing() {
-      const ring = F.grundgesetz_ring;
+      const ring = F?.grundgesetz_ring;
       if (!ggSvg || !ring) return;
       initGgRingDom(ring);
       if (!ggRingDom) return;
@@ -4127,20 +4259,18 @@
     }
     let ggMilesReady = false;
     function ensureGgMilestones() {
-      if (ggMilesReady) return;
+      if (ggMilesReady || !ggMiles || !F?.grundgesetz_ring?.milestones) return;
       ggMilesReady = true;
-      if (ggMiles && F.grundgesetz_ring?.milestones) {
-        ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" aria-pressed="${m.year === 2025 ? "true" : "false"}" data-ggy="${m.year}">${m.year}</button>`).join("");
-        ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
-          b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
-        });
-      }
+      ggMiles.innerHTML = F.grundgesetz_ring.milestones.map((m) => `<button type="button" class="ed-btn ${m.year === 2025 ? "active" : ""}" aria-pressed="${m.year === 2025 ? "true" : "false"}" data-ggy="${m.year}">${m.year}</button>`).join("");
+      ggMiles.querySelectorAll("[data-ggy]").forEach((b) => {
+        b.addEventListener("click", () => { stopGgPlay(); ggYear = Number(b.getAttribute("data-ggy")); renderGgRing(); });
+      });
     }
     ggSlider?.addEventListener("input", (e) => { stopGgPlay(); ggYear = Number(e.target.value); renderGgRing(); });
     ggPlayBtn?.addEventListener("click", () => {
       if (ggPlayTimer) { stopGgPlay(); renderGgRing(); return; }
       if (prefersReduced()) {
-        const ys = (F.grundgesetz_ring?.milestones || []).map((m) => m.year).concat([2026]);
+        const ys = (F?.grundgesetz_ring?.milestones || []).map((m) => m.year).concat([2026]);
         const nxt = ys.find((y) => y > ggYear) ?? 1949;
         ggYear = nxt;
         renderGgRing();
@@ -4206,7 +4336,7 @@
       ensureCorpusIndexes();
       jengaGraphReady = true;
       revAdj = {};
-      (F.compact_6153?.edges || []).forEach(([src, tgt]) => {
+      (F?.compact_6153?.edges || []).forEach(([src, tgt]) => {
         if (!revAdj[tgt]) revAdj[tgt] = [];
         revAdj[tgt].push(src);
       });
@@ -5310,7 +5440,7 @@
     const readDetail = document.getElementById("readabilityDetail");
     if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(readDetail);
     function renderReadabilityLollipop() {
-      if (!readSvg || !F.dna_barcodes) return;
+      if (!readSvg || !F?.dna_barcodes) return;
       const hadReadFocus = readSvg.contains(document.activeElement);
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
@@ -5375,7 +5505,7 @@
       const el = document.getElementById("dnaList");
       const insp = document.getElementById("dnaInspector");
       const hardBox = document.getElementById("hardestSentenceBox");
-      if (!el || !F.dna_barcodes) return;
+      if (!el || !F?.dna_barcodes) return;
       if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(insp);
       el.innerHTML = Object.entries(F.dna_barcodes).map(([slug, d]) => {
         const segs = (d.bars || []).map((b, bi) => {
@@ -5420,7 +5550,7 @@
     function renderDefsPanel() {
       const tabsEl = document.getElementById("defTabs");
       const gridEl = document.getElementById("defCardsGrid");
-      if (!tabsEl || !gridEl || !F.legal_definitions) return;
+      if (!tabsEl || !gridEl || !F?.legal_definitions) return;
       const hadFocusInTabs = tabsEl.contains(document.activeElement);
       const keys = Object.keys(F.legal_definitions);
       tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
@@ -5443,7 +5573,7 @@
     function renderStatesPanel() {
       const grid = document.getElementById("laenderGrid");
       const det = document.getElementById("laenderDetail");
-      if (!grid || !F.laender_matrix) return;
+      if (!grid || !F?.laender_matrix) return;
       if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(det);
       const laenderBtns = document.querySelectorAll("[data-laender-mode]");
       let activeLaenderBtn = null;
@@ -5474,7 +5604,7 @@
       const svg = document.getElementById("phraseTimelineSvg");
       const exOut = document.getElementById("phraseExamples");
       const inp = document.getElementById("phraseSearchInput");
-      if (!grid || !F.phrase_index) return;
+      if (!grid || !F?.phrase_index) return;
       const q = (inp?.value || "").trim().toLowerCase();
       const keys = Object.keys(F.phrase_index).filter((k) => !q || k.toLowerCase().includes(q));
       if (!keys.includes(selPhrase) && keys.length) selPhrase = keys[0];
@@ -5512,18 +5642,120 @@
     }, 120);
     document.getElementById("phraseSearchInput")?.addEventListener("input", debouncedPhraseSearch);
 
+    function initForensicsIndices() {
+      if (forensicsIndexed || !F) return;
+      forensicsIndexed = true;
+      corpusIndexesReady = false;
+      tapBucketsReady = false;
+      jengaGraphReady = false;
+      defSearchIndexesReady = false;
+      ensureCorpusIndexes();
+    }
+
+    const SECTION_CONFIG = {
+      progress: {
+        needs: ["atlas", "forensics"],
+        render() { renderActProgress(); },
+      },
+      defects: {
+        needs: ["forensics"],
+        render() { renderActDefects(); },
+      },
+      cliffs: {
+        needs: ["forensics"],
+        render() { renderActCliffs(); },
+      },
+      dilemmas: {
+        needs: [],
+        render() { renderActDilemmas(); },
+      },
+      corpus: {
+        needs: ["forensics"],
+        render() { renderActCorpus(); },
+      },
+      architecture: {
+        needs: [],
+        render() { renderActArchitecture(); },
+      },
+    };
+
+    const sectionState = {};
+    Object.keys(SECTION_CONFIG).forEach((id) => {
+      sectionState[id] = { rendered: false, loading: false, pendingLang: false };
+    });
+
+    function setSectionLoadingNotice(id, show) {
+      const sec = document.getElementById(id);
+      if (!sec) return;
+      let badge = sec.querySelector(".lazy-load-status");
+      if (show) {
+        if (!badge) {
+          badge = document.createElement("p");
+          badge.className = "mono mute lazy-load-status";
+          badge.style.cssText = "font-size:0.8rem;margin:8px 0;";
+          badge.setAttribute("role", "status");
+          const stage = sec.querySelector(".figure-stage") || sec;
+          stage.insertBefore(badge, stage.firstChild);
+        }
+        badge.textContent = isDe() ? "Lade Datensatz…" : "Loading dataset…";
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    let activeHashTargetId = null;
+    let activeHashTargetUntil = 0;
+
+    function loadAndRenderSection(id) {
+      const cfg = SECTION_CONFIG[id];
+      const st = sectionState[id];
+      if (!cfg || !st) return Promise.resolve();
+      if (st.rendered && !st.pendingLang) return Promise.resolve();
+      if (st.loadingPromise) return st.loadingPromise;
+
+      const loaders = [];
+      const needsFetch = (cfg.needs.includes("atlas") && !A) || (cfg.needs.includes("forensics") && !F);
+      if (cfg.needs.includes("atlas")) loaders.push(ensureProgressAtlas());
+      if (cfg.needs.includes("forensics")) loaders.push(ensureForensics());
+
+      if (needsFetch) setSectionLoadingNotice(id, true);
+      st.loading = true;
+      st.loadingPromise = Promise.all(loaders)
+        .then(() => {
+          setSectionLoadingNotice(id, false);
+          hydratedActs.add(id);
+          cfg.render();
+          st.rendered = true;
+          st.pendingLang = false;
+          if (activeHashTargetId && id !== activeHashTargetId && Date.now() < activeHashTargetUntil) {
+            document.getElementById(activeHashTargetId)?.scrollIntoView({ behavior: "auto", block: "start" });
+          }
+        })
+        .catch(() => {
+          setSectionLoadingNotice(id, false);
+        })
+        .finally(() => {
+          st.loading = false;
+          st.loadingPromise = null;
+        });
+      return st.loadingPromise;
+    }
+
     function renderAll() {
       debouncedProgSearch.cancel();
       debouncedDefSearch.cancel();
       debouncedPhraseSearch.cancel();
       applyStaticTranslations();
       bindLightboxGlobals();
-      if (hydratedActs.has("progress")) renderActProgress();
-      if (hydratedActs.has("defects")) renderActDefects();
-      if (hydratedActs.has("cliffs")) renderActCliffs();
-      if (hydratedActs.has("dilemmas")) renderActDilemmas();
-      if (hydratedActs.has("corpus")) renderActCorpus();
-      if (hydratedActs.has("architecture")) renderActArchitecture();
+      Object.keys(SECTION_CONFIG).forEach((id) => {
+        const st = sectionState[id];
+        if (st.rendered) {
+          SECTION_CONFIG[id].render();
+          st.pendingLang = false;
+        } else {
+          st.pendingLang = true;
+        }
+      });
     }
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
@@ -5986,12 +6218,12 @@
     function renderV4Components() {
       bindHeroJoinCopy();
       bindLightboxGlobals();
-      if (hydratedActs.has("progress")) {
+      if (sectionState.progress.rendered || hydratedActs.has("progress")) {
         renderDualProgressCard();
         renderStartHereQueue();
         renderLeaderboard();
       }
-      if (hydratedActs.has("architecture")) {
+      if (sectionState.architecture.rendered || hydratedActs.has("architecture")) {
         renderArchitecturalContrast();
       }
       hydratedActs.forEach((id) => {
@@ -6001,65 +6233,136 @@
     }
     window.NORMVM_RENDER_V4 = renderV4Components;
     window.NORMVM_REDRAW_CHARTS = redrawDynamicCanvases;
-    window.NORMVM_ENSURE_ACT_HYDRATED = ensureActHydrated;
-    window.NORMVM_HYDRATE_ALL_ACTS = hydrateAllActs;
+    window.NORMVM_ENSURE_ACT_HYDRATED = (id) => loadAndRenderSection(id);
+    window.NORMVM_HYDRATE_ALL_ACTS = () => Promise.all(ACT_IDS.map((id) => loadAndRenderSection(id)));
 
-    // Above-the-fold synchronous boot only
-    applyStaticTranslations();
+    window.NORMVM_HASH_HANDLERS.progress = (tab) => {
+      loadAndRenderSection("progress").then(() => {
+        if (["domains", "laender", "bounties"].includes(tab)) {
+          atlasTab = tab;
+          renderProgressAtlas();
+        } else if (["verified", "open", "all"].includes(tab)) {
+          progTab = tab;
+          progPage = 0;
+          renderProgressLedger();
+        } else if (tab === "eu") {
+          atlasTab = "eu";
+          progTab = "eu";
+          progPage = 0;
+          renderProgressAtlas();
+          renderProgressLedger();
+        }
+        document.getElementById("progress")?.scrollIntoView({ behavior: "smooth" });
+      });
+    };
+
+    function resolveSectionFromHash() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw || raw === "top") return null;
+      if (raw.includes("=")) {
+        const params = {};
+        for (const part of raw.split("&")) {
+          const idx = part.indexOf("=");
+          if (idx > 0) params[decodeURIComponent(part.slice(0, idx))] = decodeURIComponent(part.slice(idx + 1));
+        }
+        const sections = [];
+        if (params.progress || params.pr) sections.push("progress");
+        if (params.defect) sections.push("defects");
+        if (params.cliff) sections.push("cliffs");
+        if (params.inso || params.trap) sections.push("dilemmas");
+        if (params.repeal || params.phrase || params.def) sections.push("corpus");
+        return { params, sections, targetId: null };
+      }
+      const owner = findOwningActId(raw);
+      if (owner && SECTION_CONFIG[owner]) return { params: null, sections: [owner], targetId: raw };
+      return null;
+    }
+
+    function applyHashLazy() {
+      const info = resolveSectionFromHash();
+      if (!info || !info.sections.length) return Promise.resolve();
+      activeHashTargetId = info.targetId || info.sections[0];
+      activeHashTargetUntil = Date.now() + 1500;
+      return Promise.all(info.sections.map((id) => loadAndRenderSection(id))).then(() => {
+        if (info.params && Share.applyCurrentHash) Share.applyCurrentHash();
+        const targetSec = document.getElementById(activeHashTargetId);
+        if (targetSec) targetSec.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+    window.NORMVM_APPLY_HASH = applyHashLazy;
+
+    // Above-the-fold synchronous boot only (no lazy data fetch)
+    if (currentLang !== initialDocLang) {
+      applyStaticTranslations();
+    }
     bindHeroJoinCopy();
     bindLightboxGlobals();
 
-    // Hydrate target Act synchronously for plain anchor clicks (top nav, chapter index, join links)
+    // Intercept chapter/section jump links to eagerly load their dataset
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]');
       if (!a) return;
-      const rawHash = a.getAttribute("href") || "";
-      const targetId = rawHash.replace(/^#/, "");
-      if (!targetId || targetId.includes("=")) return;
-      const ownerAct = findOwningActId(targetId);
-      if (ownerAct) ensureActHydrated(ownerAct);
+      const hash = (a.getAttribute("href") || "").slice(1);
+      if (!hash || hash === "top" || hash.includes("=")) return;
+      const ownerAct = findOwningActId(hash);
+      if (ownerAct && SECTION_CONFIG[ownerAct]) loadAndRenderSection(ownerAct);
     });
 
-    // Hydrate target Act synchronously for plain fragment URLs (e.g. #corpus, #leaderboardStage)
     function hydratePlainHashTarget() {
       const raw = (window.location.hash || "").replace(/^#/, "");
       if (!raw || raw.includes("=")) return;
       const ownerAct = findOwningActId(raw);
-      if (ownerAct) ensureActHydrated(ownerAct);
+      if (ownerAct && SECTION_CONFIG[ownerAct]) loadAndRenderSection(ownerAct);
     }
-    hydratePlainHashTarget();
     window.addEventListener("hashchange", hydratePlainHashTarget);
+    window.addEventListener("beforeprint", () => {
+      ACT_IDS.forEach((id) => loadAndRenderSection(id));
+    });
 
-    // Hydrate all remaining Acts before printing or PDF export
-    window.addEventListener("beforeprint", hydrateAllActs);
+    // Section-level IntersectionObserver (600px rootMargin)
+    const deferredOnColdLoad = new Set();
+    let userScrolled = window.scrollY > 0;
 
-    // Lazy-hydrate below-the-fold Acts via IntersectionObserver (or chunked rAF fallback)
-    if (typeof IntersectionObserver === "function") {
-      actObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            hydrateAct(id);
+    if ("IntersectionObserver" in window) {
+      const secObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          if (!SECTION_CONFIG[id]) return;
+          // On cold load at scrollY === 0, do not pre-fetch below-the-fold sections until user scrolls
+          if (!userScrolled && window.scrollY === 0 && entry.boundingClientRect.top >= window.innerHeight) {
+            deferredOnColdLoad.add(id);
+            secObserver.unobserve(entry.target);
+            return;
           }
+          secObserver.unobserve(entry.target);
+          loadAndRenderSection(id);
+        });
+      }, { rootMargin: "600px 0px" });
+
+      Object.keys(SECTION_CONFIG).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) secObserver.observe(el);
+      });
+
+      const onFirstScroll = () => {
+        if (window.scrollY > 0) {
+          userScrolled = true;
+          window.removeEventListener("scroll", onFirstScroll);
+          deferredOnColdLoad.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el && !sectionState[id]?.rendered) secObserver.observe(el);
+          });
+          deferredOnColdLoad.clear();
         }
-      }, { rootMargin: "800px 0px" });
-      for (const id of ACT_IDS) {
-        if (!hydratedActs.has(id)) {
-          const el = document.getElementById(id);
-          if (el) actObserver.observe(el);
-        }
-      }
-    } else {
-      const queue = ACT_IDS.filter((id) => !hydratedActs.has(id));
-      const pump = () => {
-        const nextId = queue.shift();
-        if (nextId) hydrateAct(nextId);
-        if (queue.length) requestAnimationFrame(pump);
       };
-      if (queue.length) requestAnimationFrame(pump);
+      window.addEventListener("scroll", onFirstScroll, { passive: true });
+    } else {
+      Object.keys(SECTION_CONFIG).forEach((id) => loadAndRenderSection(id));
     }
 
-    if (Share.applyCurrentHash) Share.applyCurrentHash();
+    // Deep links on initial load
+    applyHashLazy();
     window.addEventListener("resize", scheduleResizeRedraw);
   });
 })();
