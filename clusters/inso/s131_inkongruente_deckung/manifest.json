@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "inso_s131_inkongruente_deckung",
+  "law_slug": "inso",
+  "sinneinheit_slug": "s131_inkongruente_deckung",
+  "statutory_citation": "InsO § 131 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "0d9d8900a42f7a597979a82f32652bf8ffb6f2c5c52ad03c0f3c75ac8582e9e7",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "insolvenzverwalter",
+      "path": "seats/insolvenzverwalter.json"
+    },
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "InsO § 131 Abs. 1 Incongruent Coverage Test",
+    "title_de": "InsO § 131 Abs. 1 Inkongruente Deckung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s131-inkongruente-deckung",
+    "inputs": [
+      {
+        "name": "inkongruente_gewaehrung",
+        "unit_kind": "BOOL",
+        "label_en": "Act granted or enabled a security or satisfaction the creditor could not claim, or not in that kind or not at that time (E1)",
+        "label_de": "Handlung gewährt oder ermöglicht eine Sicherung oder Befriedigung, die nicht oder nicht in der Art oder nicht zu der Zeit zu beanspruchen war (E1)",
+        "default": true
+      },
+      {
+        "name": "im_letzten_monat",
+        "unit_kind": "BOOL",
+        "label_en": "Act performed in the last month before the opening application or after it (E2)",
+        "label_de": "Handlung im letzten Monat vor dem Antrag auf Eröffnung oder nach diesem Antrag vorgenommen (E2)",
+        "default": true
+      },
+      {
+        "name": "im_zweiten_oder_dritten_monat",
+        "unit_kind": "BOOL",
+        "label_en": "Act performed within the second or third month before the opening application (E3)",
+        "label_de": "Handlung innerhalb des zweiten oder dritten Monats vor dem Eröffnungsantrag vorgenommen (E3)",
+        "default": true
+      },
+      {
+        "name": "zahlungsunfaehigkeit_oder_kenntnis",
+        "unit_kind": "BOOL",
+        "label_en": "Debtor insolvent at the time of the act, or creditor knew of the disadvantage to creditors (E4)",
+        "label_de": "Schuldner zur Zeit der Handlung zahlungsunfähig oder Gläubiger zur Zeit der Handlung bekannt, dass die Insolvenzgläubiger benachteiligt wurden (E4)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.InsoS131.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "inkongruente_gewaehrung",
+        "kind": "BOOL",
+        "label_de": "Handlung gewährt oder ermöglicht eine Sicherung oder Befriedigung, die nicht oder nicht in der Art oder nicht zu der Zeit zu beanspruchen war (E1)",
+        "label_en": "Act granted or enabled a security or satisfaction the creditor could not claim, or not in that kind or not at that time (E1)"
+      },
+      {
+        "id": "im_letzten_monat",
+        "kind": "BOOL",
+        "label_de": "Handlung im letzten Monat vor dem Antrag auf Eröffnung oder nach diesem Antrag vorgenommen (E2)",
+        "label_en": "Act performed in the last month before the opening application or after it (E2)"
+      },
+      {
+        "id": "im_zweiten_oder_dritten_monat",
+        "kind": "BOOL",
+        "label_de": "Handlung innerhalb des zweiten oder dritten Monats vor dem Eröffnungsantrag vorgenommen (E3)",
+        "label_en": "Act performed within the second or third month before the opening application (E3)"
+      },
+      {
+        "id": "zahlungsunfaehigkeit_oder_kenntnis",
+        "kind": "BOOL",
+        "label_de": "Schuldner zur Zeit der Handlung zahlungsunfähig oder Gläubiger zur Zeit der Handlung bekannt, dass die Insolvenzgläubiger benachteiligt wurden (E4)",
+        "label_en": "Debtor insolvent at the time of the act, or creditor knew of the disadvantage to creditors (E4)"
+      }
+    ],
+    "trigger": {
+      "var": "inkongruente_gewaehrung"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "inkongruente_gewaehrung"
+        },
+        {
+          "any": [
+            {
+              "var": "im_letzten_monat"
+            },
+            {
+              "all": [
+                {
+                  "var": "im_zweiten_oder_dritten_monat"
+                },
+                {
+                  "var": "zahlungsunfaehigkeit_oder_kenntnis"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
