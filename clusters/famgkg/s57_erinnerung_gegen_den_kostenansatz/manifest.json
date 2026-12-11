@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famgkg_s57_erinnerung_gegen_den_kostenansatz",
+  "law_slug": "famgkg",
+  "sinneinheit_slug": "s57_erinnerung_gegen_den_kostenansatz",
+  "statutory_citation": "FamGKG § 57",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "2e8974b9acf3e4e385f40006eedf66e534651a482eab424d85894f6d456c9cd3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "beschwerdefuehrer",
+      "path": "seats/beschwerdefuehrer.json"
+    },
+    {
+      "party_id": "familiengericht",
+      "path": "seats/familiengericht.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamGKG § 57 Abs. 2 Satz 1-2 Beschwerde Test",
+    "title_de": "FamGKG § 57 Abs. 2 Satz 1-2 Beschwerde",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s57-erinnerung-gegen-den-kostenansatz",
+    "inputs": [
+      {
+        "name": "entscheidung_familiengericht_erinnerung",
+        "unit_kind": "BOOL",
+        "label_en": "A decision of the family court on the Erinnerung exists (Abs. 2 Satz 1, trigger)",
+        "label_de": "Entscheidung des Familiengerichts über die Erinnerung liegt vor (Abs. 2 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "beschwerdewert_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Value of the subject of the appeal in euro cents (Abs. 2 Satz 1)",
+        "label_de": "Wert des Beschwerdegegenstands in Euro-Cent (Abs. 2 Satz 1)",
+        "default": 30001
+      },
+      {
+        "name": "zulassung_durch_familiengericht",
+        "unit_kind": "BOOL",
+        "label_en": "The family court admits the appeal in its decision because of the fundamental importance of the question (Abs. 2 Satz 2)",
+        "label_de": "Das Familiengericht lässt die Beschwerde im Beschluss wegen der grundsätzlichen Bedeutung der Frage zu (Abs. 2 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamgkgS57.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "entscheidung_familiengericht_erinnerung",
+        "kind": "BOOL",
+        "label_de": "Entscheidung des Familiengerichts über die Erinnerung liegt vor (Abs. 2 Satz 1, Tatbestand)",
+        "label_en": "A decision of the family court on the Erinnerung exists (Abs. 2 Satz 1, trigger)"
+      },
+      {
+        "id": "beschwerdewert_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Wert des Beschwerdegegenstands in Euro-Cent (Abs. 2 Satz 1)",
+        "label_en": "Value of the subject of the appeal in euro cents (Abs. 2 Satz 1)"
+      },
+      {
+        "id": "zulassung_durch_familiengericht",
+        "kind": "BOOL",
+        "label_de": "Das Familiengericht lässt die Beschwerde im Beschluss wegen der grundsätzlichen Bedeutung der Frage zu (Abs. 2 Satz 2)",
+        "label_en": "The family court admits the appeal in its decision because of the fundamental importance of the question (Abs. 2 Satz 2)"
+      }
+    ],
+    "trigger": {
+      "var": "entscheidung_familiengericht_erinnerung"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "entscheidung_familiengericht_erinnerung"
+        },
+        {
+          "any": [
+            {
+              "gt": [
+                {
+                  "var": "beschwerdewert_cents"
+                },
+                {
+                  "int": 30000
+                }
+              ]
+            },
+            {
+              "var": "zulassung_durch_familiengericht"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
