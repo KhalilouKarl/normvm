@@ -123,87 +123,131 @@
     "covered_absaetze": [
      1
     ],
-    "consequence_de": "Die Mitgliederversammlung ist auf das Minderheitsverlangen hin zu berufen.",
-    "consequence_en": "The general meeting must be convened upon the minority demand.",
+    "consequence_de": "Die Mitgliederversammlung ist auf Verlangen der Minderheit zu berufen.",
+    "consequence_en": "The general meeting must be convened at the minority's request.",
     "omitted_absaetze": [
      {
       "abs": 2,
-      "reason": "procedural_crossref",
-      "note": "Gerichtliche Ermächtigung bei Nichtentsprechung; Folgeverfahren ohne eigenes Zahlenkriterium."
+      "reason": "consequence_only",
+      "note": "Gerichtliche Ermaechtigung als Rechtsfolge der Nichtentsprechung (Ermessen des Amtsgerichts)."
      }
     ]
    },
    "elements": [
     {
-     "id": "berufung_verlangt",
+     "id": "request_made",
      "kind": "BOOL",
-     "label_de": "Mitglieder verlangen die Berufung der Mitgliederversammlung",
-     "label_en": "Members demand that the general meeting be convened",
-     "xml_anchor": "der Mitglieder die Berufung",
+     "label_de": "Mitglieder verlangen die Berufung",
+     "label_en": "Members request convening",
+     "xml_anchor": "die Berufung schriftlich unter Angabe des Zweckes und der Gründe verlangt",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "schriftlich_mit_zweck_und_gruenden",
+     "id": "in_writing",
      "kind": "BOOL",
-     "label_de": "Das Verlangen ist schriftlich unter Angabe des Zwecks und der Gründe gestellt",
-     "label_en": "The demand is in writing and states purpose and reasons",
-     "xml_anchor": "schriftlich unter Angabe des Zweckes und der Gründe",
+     "label_de": "Verlangen schriftlich gestellt",
+     "label_en": "Request made in writing",
+     "xml_anchor": "schriftlich",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "satzung_bestimmt_quorum",
+     "id": "purpose_and_reasons",
      "kind": "BOOL",
-     "label_de": "Die Satzung legt eine eigene Mitgliederquote für das Verlangen fest",
-     "label_en": "The articles specify the required share of members",
+     "label_de": "Zweck und Gründe angegeben",
+     "label_en": "Purpose and reasons stated",
+     "xml_anchor": "unter Angabe des Zweckes und der Gründe",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_quorum_defined",
+     "kind": "BOOL",
+     "label_de": "Satzung legt eine eigene Mitgliederquote für das Verlangen fest",
+     "label_en": "Articles determine the required portion",
      "xml_anchor": "der durch die Satzung bestimmte Teil",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "satzungsquorum_erreicht",
-     "kind": "BOOL",
-     "label_de": "Der satzungsmäßig bestimmte Teil der Mitglieder stellt das Verlangen",
-     "label_en": "The share of members specified in the articles makes the demand",
-     "xml_anchor": "durch die Satzung bestimmte Teil oder",
-     "epistemic": "tier1_fact"
+     "id": "satzung_quorum_num",
+     "kind": "COUNT",
+     "label_de": "Satzungsquorum Zähler",
+     "label_en": "Articles quorum numerator",
+     "xml_anchor": "der durch die Satzung bestimmte Teil",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1000
     },
     {
-     "id": "verlangende_mitglieder",
+     "id": "satzung_quorum_den",
      "kind": "COUNT",
-     "label_de": "Anzahl der Mitglieder, die das Verlangen stellen",
-     "label_en": "Number of members making the demand",
+     "label_de": "Satzungsquorum Nenner",
+     "label_en": "Articles quorum denominator",
+     "xml_anchor": "der durch die Satzung bestimmte Teil",
+     "epistemic": "tier1_fact",
+     "min": 1,
+     "max": 1000
+    },
+    {
+     "id": "requesting_members",
+     "kind": "COUNT",
+     "label_de": "Zahl der verlangenden Mitglieder",
+     "label_en": "Number of requesting members",
      "xml_anchor": "der zehnte Teil der Mitglieder",
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 1000
     },
     {
-     "id": "mitglieder_gesamt",
+     "id": "total_members",
      "kind": "COUNT",
-     "label_de": "Gesamtzahl der Mitglieder des Vereins",
-     "label_en": "Total number of members of the association",
-     "xml_anchor": "in Ermangelung einer Bestimmung der zehnte Teil",
+     "label_de": "Gesamtzahl der Mitglieder",
+     "label_en": "Total number of members",
+     "xml_anchor": "der Mitglieder",
      "epistemic": "tier1_fact",
-     "min": 1,
+     "min": 0,
      "max": 1000
     }
    ],
    "trigger": {
-    "var": "berufung_verlangt"
+    "var": "request_made"
    },
    "holds": {
     "all": [
      {
-      "var": "schriftlich_mit_zweck_und_gruenden"
+      "var": "in_writing"
+     },
+     {
+      "var": "purpose_and_reasons"
      },
      {
       "any": [
        {
         "all": [
          {
-          "var": "satzung_bestimmt_quorum"
+          "var": "satzung_quorum_defined"
          },
          {
-          "var": "satzungsquorum_erreicht"
+          "ge": [
+           {
+            "mul": [
+             {
+              "var": "requesting_members"
+             },
+             {
+              "var": "satzung_quorum_den"
+             }
+            ]
+           },
+           {
+            "mul": [
+             {
+              "var": "satzung_quorum_num"
+             },
+             {
+              "var": "total_members"
+             }
+            ]
+           }
+          ]
          }
         ]
        },
@@ -211,7 +255,7 @@
         "all": [
          {
           "not": {
-           "var": "satzung_bestimmt_quorum"
+           "var": "satzung_quorum_defined"
           }
          },
          {
@@ -219,7 +263,7 @@
            {
             "mul": [
              {
-              "var": "verlangende_mitglieder"
+              "var": "requesting_members"
              },
              {
               "int": 10
@@ -227,7 +271,7 @@
             ]
            },
            {
-            "var": "mitglieder_gesamt"
+            "var": "total_members"
            }
           ]
          }
@@ -240,63 +284,79 @@
    "seats": [
     {
      "party_id": "minderheit",
-     "role_de": "Minderheit, die die Berufung verlangt",
-     "role_en": "Minority demanding the meeting",
+     "role_de": "Verlangende Minderheit",
+     "role_en": "requesting minority",
      "questions": {
-      "berufung_verlangt": {
-       "de": "Haben Sie gemeinsam mit anderen Mitgliedern die Berufung verlangt?",
-       "en": "Did you, together with other members, demand a meeting?"
+      "request_made": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Mitglieder verlangen die Berufung?",
+       "en": "As requesting minority: is this present, or what is the value – Members request convening?"
       },
-      "schriftlich_mit_zweck_und_gruenden": {
-       "de": "Haben Sie das Verlangen schriftlich mit Zweck und Gründen eingereicht?",
-       "en": "Did you submit the demand in writing with purpose and reasons?"
+      "in_writing": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Verlangen schriftlich gestellt?",
+       "en": "As requesting minority: is this present, or what is the value – Request made in writing?"
       },
-      "satzung_bestimmt_quorum": {
-       "de": "Enthält die Satzung nach Ihrer Kenntnis eine eigene Quote für Minderheitsverlangen?",
-       "en": "To your knowledge, do the articles set their own quota for minority demands?"
+      "purpose_and_reasons": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Zweck und Gründe angegeben?",
+       "en": "As requesting minority: is this present, or what is the value – Purpose and reasons stated?"
       },
-      "satzungsquorum_erreicht": {
-       "de": "Erreichen die Unterzeichnenden die in der Satzung festgelegte Quote?",
-       "en": "Do the signatories reach the quota fixed in the articles?"
+      "satzung_quorum_defined": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Satzung bestimmt den erforderlichen Teil?",
+       "en": "As requesting minority: is this present, or what is the value – Articles determine the required portion?"
       },
-      "verlangende_mitglieder": {
-       "de": "Wie viele Mitglieder haben das Verlangen unterzeichnet?",
-       "en": "How many members signed the demand?"
+      "satzung_quorum_num": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Satzungsquorum Zähler?",
+       "en": "As requesting minority: is this present, or what is the value – Articles quorum numerator?"
       },
-      "mitglieder_gesamt": {
-       "de": "Wie viele Mitglieder hatte der Verein zum Zeitpunkt des Verlangens nach Ihrer Kenntnis?",
-       "en": "To your knowledge, how many members did the association have when the demand was made?"
+      "satzung_quorum_den": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Satzungsquorum Nenner?",
+       "en": "As requesting minority: is this present, or what is the value – Articles quorum denominator?"
+      },
+      "requesting_members": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Zahl der verlangenden Mitglieder?",
+       "en": "As requesting minority: is this present, or what is the value – Number of requesting members?"
+      },
+      "total_members": {
+       "de": "Aus Ihrer Sicht als Verlangende Minderheit: Liegt vor bzw. welcher Wert gilt – Gesamtzahl der Mitglieder?",
+       "en": "As requesting minority: is this present, or what is the value – Total number of members?"
       }
      }
     },
     {
      "party_id": "vorstand",
-     "role_de": "Vereinsvorstand",
-     "role_en": "Association board",
+     "role_de": "Vorstand",
+     "role_en": "board",
      "questions": {
-      "berufung_verlangt": {
-       "de": "Ist beim Vorstand überhaupt ein Berufungsverlangen eingegangen?",
-       "en": "Did the board actually receive a demand to convene?"
+      "request_made": {
+       "de": "Als Vorstand: Bestreiten Sie 'Mitglieder verlangen die Berufung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Members request convening'? Which facts speak against it?"
       },
-      "schriftlich_mit_zweck_und_gruenden": {
-       "de": "Fehlt dem eingegangenen Verlangen die Schriftform oder die Angabe von Zweck und Gründen?",
-       "en": "Does the demand received lack written form or a statement of purpose and reasons?"
+      "in_writing": {
+       "de": "Als Vorstand: Bestreiten Sie 'Verlangen schriftlich gestellt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Request made in writing'? Which facts speak against it?"
       },
-      "satzung_bestimmt_quorum": {
-       "de": "Auf welche Satzungsbestimmung zur Minderheitsquote stützt sich der Vorstand?",
-       "en": "Which provision of the articles on the minority quota does the board rely on?"
+      "purpose_and_reasons": {
+       "de": "Als Vorstand: Bestreiten Sie 'Zweck und Gründe angegeben'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Purpose and reasons stated'? Which facts speak against it?"
       },
-      "satzungsquorum_erreicht": {
-       "de": "Bleibt die Zahl der Unterzeichnenden unter der satzungsmäßigen Quote?",
-       "en": "Does the number of signatories fall short of the quota in the articles?"
+      "satzung_quorum_defined": {
+       "de": "Als Vorstand: Bestreiten Sie 'Satzung bestimmt den erforderlichen Teil'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Articles determine the required portion'? Which facts speak against it?"
       },
-      "verlangende_mitglieder": {
-       "de": "Wie viele gültige Unterschriften von Mitgliedern hat der Vorstand gezählt?",
-       "en": "How many valid member signatures did the board count?"
+      "satzung_quorum_num": {
+       "de": "Als Vorstand: Bestreiten Sie 'Satzungsquorum Zähler'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Articles quorum numerator'? Which facts speak against it?"
       },
-      "mitglieder_gesamt": {
-       "de": "Welche Mitgliederzahl weist die Mitgliederliste des Vorstands zu diesem Zeitpunkt aus?",
-       "en": "What membership count does the board's register show at that time?"
+      "satzung_quorum_den": {
+       "de": "Als Vorstand: Bestreiten Sie 'Satzungsquorum Nenner'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Articles quorum denominator'? Which facts speak against it?"
+      },
+      "requesting_members": {
+       "de": "Als Vorstand: Bestreiten Sie 'Zahl der verlangenden Mitglieder'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Number of requesting members'? Which facts speak against it?"
+      },
+      "total_members": {
+       "de": "Als Vorstand: Bestreiten Sie 'Gesamtzahl der Mitglieder'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board: do you dispute 'Total number of members'? Which facts speak against it?"
       }
      }
     }
@@ -317,11 +377,19 @@
    },
    "elements": [
     {
-     "id": "mitgliedschaft_uebertragen_oder_vererbt",
+     "id": "mitgliedschaft_uebertragen",
      "kind": "BOOL",
-     "label_de": "Die Mitgliedschaft soll übertragen oder vererbt werden",
-     "label_en": "The membership is to be transferred or inherited",
-     "xml_anchor": "Die Mitgliedschaft ist nicht übertragbar und nicht vererblich",
+     "label_de": "Die Mitgliedschaft soll rechtsgeschäftlich übertragen werden",
+     "label_en": "The membership is to be transferred",
+     "xml_anchor": "Die Mitgliedschaft ist nicht übertragbar",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "mitgliedschaft_vererbt",
+     "kind": "BOOL",
+     "label_de": "Die Mitgliedschaft soll im Erbfall übergehen",
+     "label_en": "The membership is to pass on death",
+     "xml_anchor": "nicht vererblich",
      "epistemic": "tier1_fact"
     },
     {
@@ -337,7 +405,10 @@
    "holds": {
     "any": [
      {
-      "var": "mitgliedschaft_uebertragen_oder_vererbt"
+      "var": "mitgliedschaft_uebertragen"
+     },
+     {
+      "var": "mitgliedschaft_vererbt"
      },
      {
       "var": "ausuebung_ueberlassen"
@@ -350,13 +421,17 @@
      "role_de": "Erwerber oder Erbe",
      "role_en": "Acquirer or heir",
      "questions": {
-      "mitgliedschaft_uebertragen_oder_vererbt": {
-       "de": "Leiten Sie Ihre Mitgliedschaft aus einer Übertragung oder einem Erbfall ab?",
-       "en": "Do you derive your membership from a transfer or a succession?"
+      "mitgliedschaft_uebertragen": {
+       "de": "Haben Sie die Mitgliedschaft durch Vereinbarung von einem Mitglied erworben?",
+       "en": "Did you acquire the membership by agreement from a member?"
+      },
+      "mitgliedschaft_vererbt": {
+       "de": "Leiten Sie die Mitgliedschaft aus einer Erbschaft ab?",
+       "en": "Do you derive the membership from an inheritance?"
       },
       "ausuebung_ueberlassen": {
        "de": "Üben Sie Stimm- oder sonstige Mitgliedsrechte für ein anderes Mitglied aus?",
-       "en": "Do you exercise voting or other membership rights on behalf of another member?"
+       "en": "Do you exercise voting or other membership rights for another member?"
       }
      }
     },
@@ -365,9 +440,13 @@
      "role_de": "Verein",
      "role_en": "Association",
      "questions": {
-      "mitgliedschaft_uebertragen_oder_vererbt": {
-       "de": "Beruft sich die Person auf eine fremde Mitgliedschaft, die ihr übertragen oder vererbt wurde?",
-       "en": "Does the person rely on another's membership transferred or bequeathed to them?"
+      "mitgliedschaft_uebertragen": {
+       "de": "Beruft sich die Person auf eine vertraglich übertragene Mitgliedschaft?",
+       "en": "Does the person rely on a membership transferred by contract?"
+      },
+      "mitgliedschaft_vererbt": {
+       "de": "Macht die Person geltend, als Erbe in die Mitgliedschaft eingerückt zu sein?",
+       "en": "Does the person claim to have succeeded to the membership as heir?"
       },
       "ausuebung_ueberlassen": {
        "de": "Hat das Mitglied die Ausübung seiner Rechte einer anderen Person überlassen?",
@@ -385,34 +464,62 @@
    "byte_start": 67682,
    "byte_end": 67998,
    "scope": {
-    "mode": "subsections",
+    "mode": "full_norm",
     "covered_absaetze": [
+     1,
      2
     ],
-    "consequence_de": "Die satzungsmäßige Austrittsbeschränkung ist zulässig.",
-    "consequence_en": "The restriction on withdrawal in the articles is permissible.",
-    "omitted_absaetze": [
-     {
-      "abs": 1,
-      "reason": "consequence_only",
-      "note": "Abs. 1 gewährt das Austrittsrecht als Rechtsfolge ohne eigene Tatbestandsmerkmale."
-     }
-    ]
+    "consequence_de": "Der Austritt ist zum gewählten Zeitpunkt wirksam/zulässig.",
+    "consequence_en": "The resignation is effective/admissible at the chosen time."
    },
    "elements": [
     {
-     "id": "satzung_beschraenkt_austritt",
+     "id": "is_member",
      "kind": "BOOL",
-     "label_de": "Die Satzung beschränkt den Austritt auf das Geschäftsjahresende oder eine Kündigungsfrist",
-     "label_en": "The articles restrict withdrawal to the end of the financial year or a notice period",
-     "xml_anchor": "Durch die Satzung kann bestimmt werden, dass der Austritt",
+     "label_de": "Austretende Person ist Mitglied",
+     "label_en": "Resigning person is a member",
+     "xml_anchor": "Die Mitglieder",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "kuendigungsfrist_monate",
+     "id": "exit_declared",
+     "kind": "BOOL",
+     "label_de": "Austritt erklärt",
+     "label_en": "Resignation declared",
+     "xml_anchor": "zum Austritt aus dem Verein berechtigt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_fy_end",
+     "kind": "BOOL",
+     "label_de": "Satzung: Austritt nur zum Schluss des Geschäftsjahrs",
+     "label_en": "Articles: resignation only at end of financial year",
+     "xml_anchor": "nur am Schluss eines Geschäftsjahrs",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "exit_at_fy_end",
+     "kind": "BOOL",
+     "label_de": "Austritt zum Schluss eines Geschäftsjahrs",
+     "label_en": "Resignation at end of a financial year",
+     "xml_anchor": "am Schluss eines Geschäftsjahrs",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_notice_months",
      "kind": "MONTHS",
-     "label_de": "Länge der satzungsmäßigen Kündigungsfrist in Monaten",
-     "label_en": "Length of the notice period in the articles, in months",
+     "label_de": "Satzungsmäßige Kündigungsfrist (Monate)",
+     "label_en": "Notice period under articles (months)",
+     "xml_anchor": "nach dem Ablauf einer Kündigungsfrist",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 60
+    },
+    {
+     "id": "notice_observed_months",
+     "kind": "MONTHS",
+     "label_de": "Eingehaltene Frist (Monate)",
+     "label_en": "Notice period observed (months)",
      "xml_anchor": "die Kündigungsfrist kann höchstens zwei Jahre betragen",
      "epistemic": "tier1_fact",
      "min": 0,
@@ -420,46 +527,111 @@
     }
    ],
    "trigger": {
-    "var": "satzung_beschraenkt_austritt"
+    "var": "is_member"
    },
    "holds": {
-    "le": [
+    "all": [
      {
-      "var": "kuendigungsfrist_monate"
+      "var": "exit_declared"
      },
      {
-      "int": 24
+      "any": [
+       {
+        "not": {
+         "var": "satzung_fy_end"
+        }
+       },
+       {
+        "var": "exit_at_fy_end"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "ge": [
+         {
+          "var": "notice_observed_months"
+         },
+         {
+          "var": "satzung_notice_months"
+         }
+        ]
+       },
+       {
+        "ge": [
+         {
+          "var": "notice_observed_months"
+         },
+         {
+          "int": 24
+         }
+        ]
+       }
+      ]
      }
     ]
    },
    "seats": [
     {
      "party_id": "mitglied",
-     "role_de": "Austrittswilliges Mitglied",
-     "role_en": "Member wishing to withdraw",
+     "role_de": "Austretendes Mitglied",
+     "role_en": "resigning member",
      "questions": {
-      "satzung_beschraenkt_austritt": {
-       "de": "Hält Ihnen der Verein eine Satzungsklausel entgegen, die den Austritt zeitlich beschränkt?",
-       "en": "Does the association invoke a clause in the articles restricting the timing of withdrawal?"
+      "is_member": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Austretende Person ist Mitglied?",
+       "en": "As resigning member: is this present, or what is the value – Resigning person is a member?"
       },
-      "kuendigungsfrist_monate": {
-       "de": "Wie viele Monate Kündigungsfrist verlangt die Klausel von Ihnen?",
-       "en": "How many months' notice does the clause require of you?"
+      "exit_declared": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Austritt erklärt?",
+       "en": "As resigning member: is this present, or what is the value – Resignation declared?"
+      },
+      "satzung_fy_end": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Satzung: Austritt nur zum Schluss des Geschäftsjahrs?",
+       "en": "As resigning member: is this present, or what is the value – Articles: resignation only at end of financial year?"
+      },
+      "exit_at_fy_end": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Austritt zum Schluss eines Geschäftsjahrs?",
+       "en": "As resigning member: is this present, or what is the value – Resignation at end of a financial year?"
+      },
+      "satzung_notice_months": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Satzungsmäßige Kündigungsfrist (Monate)?",
+       "en": "As resigning member: is this present, or what is the value – Notice period under articles (months)?"
+      },
+      "notice_observed_months": {
+       "de": "Aus Ihrer Sicht als Austretendes Mitglied: Liegt vor bzw. welcher Wert gilt – Eingehaltene Frist (Monate)?",
+       "en": "As resigning member: is this present, or what is the value – Notice period observed (months)?"
       }
      }
     },
     {
      "party_id": "verein",
      "role_de": "Verein",
-     "role_en": "Association",
+     "role_en": "association",
      "questions": {
-      "satzung_beschraenkt_austritt": {
-       "de": "Auf welche Satzungsregel zum Austrittszeitpunkt oder zur Kündigungsfrist stützt sich der Verein?",
-       "en": "Which rule of the articles on the withdrawal date or notice period does the association rely on?"
+      "is_member": {
+       "de": "Als Verein: Bestreiten Sie 'Austretende Person ist Mitglied'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Resigning person is a member'? Which facts speak against it?"
       },
-      "kuendigungsfrist_monate": {
-       "de": "Welche Kündigungsfrist in Monaten setzt die Satzung fest?",
-       "en": "What notice period in months do the articles fix?"
+      "exit_declared": {
+       "de": "Als Verein: Bestreiten Sie 'Austritt erklärt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Resignation declared'? Which facts speak against it?"
+      },
+      "satzung_fy_end": {
+       "de": "Als Verein: Bestreiten Sie 'Satzung: Austritt nur zum Schluss des Geschäftsjahrs'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Articles: resignation only at end of financial year'? Which facts speak against it?"
+      },
+      "exit_at_fy_end": {
+       "de": "Als Verein: Bestreiten Sie 'Austritt zum Schluss eines Geschäftsjahrs'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Resignation at end of a financial year'? Which facts speak against it?"
+      },
+      "satzung_notice_months": {
+       "de": "Als Verein: Bestreiten Sie 'Satzungsmäßige Kündigungsfrist (Monate)'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Notice period under articles (months)'? Which facts speak against it?"
+      },
+      "notice_observed_months": {
+       "de": "Als Verein: Bestreiten Sie 'Eingehaltene Frist (Monate)'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Notice period observed (months)'? Which facts speak against it?"
       }
      }
     }
@@ -475,68 +647,90 @@
    "scope": {
     "mode": "full_norm",
     "covered_absaetze": [],
-    "consequence_de": "Die gesetzliche Vorschrift ist anzuwenden.",
-    "consequence_en": "The statutory provision applies."
+    "consequence_de": "Die betreffende gesetzliche Vorschrift findet keine Anwendung (Satzung geht vor).",
+    "consequence_en": "The statutory provision concerned does not apply (articles prevail)."
    },
    "elements": [
     {
-     "id": "nachgiebige_vorschrift_betroffen",
+     "id": "satzung_deviates",
      "kind": "BOOL",
-     "label_de": "Es geht um eine der in Satz 1 aufgezählten Vorschriften (§ 26 Abs. 2 S. 1, § 27 Abs. 1 und 3, §§ 28, 31a Abs. 1 S. 2, 32, 33, 38)",
-     "label_en": "The issue concerns one of the provisions listed in sentence 1",
-     "xml_anchor": "Die Vorschriften des § 26 Absatz 2 Satz 1",
+     "label_de": "Satzung bestimmt ein anderes",
+     "label_en": "Articles provide otherwise",
+     "xml_anchor": "als die Satzung ein anderes bestimmt",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "satzung_bestimmt_anderes",
+     "id": "provision_listed",
      "kind": "BOOL",
-     "label_de": "Die Satzung trifft insoweit eine abweichende Bestimmung",
-     "label_en": "The articles provide otherwise to that extent",
-     "xml_anchor": "als die Satzung ein anderes bestimmt",
+     "label_de": "Betroffene Vorschrift ist in § 40 S. 1 genannt",
+     "label_en": "Provision concerned is listed in § 40 sentence 1",
+     "xml_anchor": "sowie der §§ 32, 33 und 38",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "concerns_s34",
+     "kind": "BOOL",
+     "label_de": "Abweichung betrifft § 34 (Stimmrechtsausschluss)",
+     "label_en": "Deviation concerns § 34 (voting exclusion)",
+     "xml_anchor": "Von § 34 kann auch für die Beschlussfassung des Vorstands durch die Satzung nicht abgewichen werden",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "nachgiebige_vorschrift_betroffen"
+    "var": "satzung_deviates"
    },
    "holds": {
-    "not": {
-     "var": "satzung_bestimmt_anderes"
-    }
+    "all": [
+     {
+      "var": "provision_listed"
+     },
+     {
+      "not": {
+       "var": "concerns_s34"
+      }
+     }
+    ]
    },
    "seats": [
     {
-     "party_id": "gesetzespartei",
-     "role_de": "Partei, die sich auf das Gesetz beruft",
-     "role_en": "Party relying on the statute",
+     "party_id": "verein",
+     "role_de": "Verein",
+     "role_en": "association",
      "questions": {
-      "nachgiebige_vorschrift_betroffen": {
-       "de": "Stützen Sie sich auf eine der in § 40 Satz 1 genannten Vorschriften?",
-       "en": "Do you rely on one of the provisions named in § 40 sentence 1?"
+      "satzung_deviates": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Satzung bestimmt ein anderes?",
+       "en": "As association: is this present, or what is the value – Articles provide otherwise?"
       },
-      "satzung_bestimmt_anderes": {
-       "de": "Fehlt in der Satzung eine abweichende Regel zu dieser Frage?",
-       "en": "Do the articles lack a deviating rule on this question?"
+      "provision_listed": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Betroffene Vorschrift ist in § 40 S. 1 genannt?",
+       "en": "As association: is this present, or what is the value – Provision concerned is listed in § 40 sentence 1?"
+      },
+      "concerns_s34": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Abweichung betrifft § 34 (Stimmrechtsausschluss)?",
+       "en": "As association: is this present, or what is the value – Deviation concerns § 34 (voting exclusion)?"
       }
      }
     },
     {
-     "party_id": "satzungspartei",
-     "role_de": "Partei, die sich auf die Satzung beruft",
-     "role_en": "Party relying on the articles",
+     "party_id": "mitglied",
+     "role_de": "Mitglied",
+     "role_en": "member",
      "questions": {
-      "nachgiebige_vorschrift_betroffen": {
-       "de": "Betrifft der Streit eine Vorschrift, die in § 40 Satz 1 nicht genannt ist?",
-       "en": "Does the dispute concern a provision not named in § 40 sentence 1?"
+      "satzung_deviates": {
+       "de": "Als Mitglied: Bestreiten Sie 'Satzung bestimmt ein anderes'? Welche Tatsachen sprechen dagegen?",
+       "en": "As member: do you dispute 'Articles provide otherwise'? Which facts speak against it?"
       },
-      "satzung_bestimmt_anderes": {
-       "de": "Welche Satzungsbestimmung regelt die Frage abweichend vom Gesetz?",
-       "en": "Which provision of the articles regulates the question differently from the statute?"
+      "provision_listed": {
+       "de": "Als Mitglied: Bestreiten Sie 'Betroffene Vorschrift ist in § 40 S. 1 genannt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As member: do you dispute 'Provision concerned is listed in § 40 sentence 1'? Which facts speak against it?"
+      },
+      "concerns_s34": {
+       "de": "Als Mitglied: Bestreiten Sie 'Abweichung betrifft § 34 (Stimmrechtsausschluss)'? Welche Tatsachen sprechen dagegen?",
+       "en": "As member: do you dispute 'Deviation concerns § 34 (voting exclusion)'? Which facts speak against it?"
       }
      }
     }
-   ],
-   "defeater_note": "Satz 1 'insoweit keine Anwendung als die Satzung ein anderes bestimmt' modelled by not(satzung_bestimmt_anderes); Satz 2 (§ 34 nicht abdingbar) is outside the list and therefore never engages the trigger."
+   ]
   },
   {
    "norm_id": "s41",
@@ -548,57 +742,69 @@
    "scope": {
     "mode": "full_norm",
     "covered_absaetze": [],
-    "consequence_de": "Der Verein ist durch den Beschluss aufgelöst.",
-    "consequence_en": "The association is dissolved by the resolution."
+    "consequence_de": "Der Verein ist durch Beschluss der Mitgliederversammlung aufgelöst.",
+    "consequence_en": "The association is dissolved by resolution of the general meeting."
    },
    "elements": [
     {
-     "id": "aufloesungsbeschluss_gefasst",
+     "id": "mv_resolution",
      "kind": "BOOL",
-     "label_de": "Die Mitgliederversammlung beschließt über die Auflösung",
-     "label_en": "The general meeting votes on dissolution",
-     "xml_anchor": "durch Beschluss der Mitgliederversammlung aufgelöst werden",
+     "label_de": "Beschluss der Mitgliederversammlung über Auflösung",
+     "label_en": "General meeting resolution on dissolution",
+     "xml_anchor": "durch Beschluss der Mitgliederversammlung aufgelöst",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "ja_stimmen",
+     "id": "satzung_majority_defined",
+     "kind": "BOOL",
+     "label_de": "Satzung bestimmt andere Mehrheit",
+     "label_en": "Articles provide a different majority",
+     "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "satzung_num",
      "kind": "COUNT",
-     "label_de": "Anzahl der Ja-Stimmen für die Auflösung",
-     "label_en": "Number of votes in favour of dissolution",
-     "xml_anchor": "eine Mehrheit von drei Vierteln der abgegebenen Stimmen",
+     "label_de": "Satzungsmehrheit Zähler",
+     "label_en": "Articles majority numerator",
+     "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 1000
     },
     {
-     "id": "abgegebene_stimmen",
+     "id": "satzung_den",
      "kind": "COUNT",
-     "label_de": "Anzahl der abgegebenen Stimmen",
-     "label_en": "Number of votes cast",
-     "xml_anchor": "der abgegebenen Stimmen",
+     "label_de": "Satzungsmehrheit Nenner",
+     "label_en": "Articles majority denominator",
+     "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
      "epistemic": "tier1_fact",
      "min": 1,
      "max": 1000
     },
     {
-     "id": "satzung_abweichende_mehrheit",
-     "kind": "BOOL",
-     "label_de": "Die Satzung bestimmt eine andere Mehrheit",
-     "label_en": "The articles provide for a different majority",
-     "xml_anchor": "wenn nicht die Satzung ein anderes bestimmt",
-     "epistemic": "tier1_fact"
+     "id": "yes_votes",
+     "kind": "COUNT",
+     "label_de": "Ja-Stimmen",
+     "label_en": "Votes in favour",
+     "xml_anchor": "eine Mehrheit von drei Vierteln",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1000
     },
     {
-     "id": "satzungsmehrheit_erreicht",
-     "kind": "BOOL",
-     "label_de": "Die satzungsmäßig bestimmte Mehrheit ist erreicht",
-     "label_en": "The majority set by the articles is reached",
-     "xml_anchor": "die Satzung ein anderes bestimmt",
-     "epistemic": "tier1_fact"
+     "id": "votes_cast",
+     "kind": "COUNT",
+     "label_de": "Abgegebene Stimmen",
+     "label_en": "Votes cast",
+     "xml_anchor": "der abgegebenen Stimmen",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1000
     }
    ],
    "trigger": {
-    "var": "aufloesungsbeschluss_gefasst"
+    "var": "mv_resolution"
    },
    "holds": {
     "any": [
@@ -606,7 +812,7 @@
       "all": [
        {
         "not": {
-         "var": "satzung_abweichende_mehrheit"
+         "var": "satzung_majority_defined"
         }
        },
        {
@@ -614,7 +820,7 @@
          {
           "mul": [
            {
-            "var": "ja_stimmen"
+            "var": "yes_votes"
            },
            {
             "int": 4
@@ -624,7 +830,7 @@
          {
           "mul": [
            {
-            "var": "abgegebene_stimmen"
+            "var": "votes_cast"
            },
            {
             "int": 3
@@ -638,10 +844,31 @@
      {
       "all": [
        {
-        "var": "satzung_abweichende_mehrheit"
+        "var": "satzung_majority_defined"
        },
        {
-        "var": "satzungsmehrheit_erreicht"
+        "ge": [
+         {
+          "mul": [
+           {
+            "var": "yes_votes"
+           },
+           {
+            "var": "satzung_den"
+           }
+          ]
+         },
+         {
+          "mul": [
+           {
+            "var": "satzung_num"
+           },
+           {
+            "var": "votes_cast"
+           }
+          ]
+         }
+        ]
        }
       ]
      }
@@ -651,59 +878,66 @@
     {
      "party_id": "befuerworter",
      "role_de": "Befürworter der Auflösung",
-     "role_en": "Supporters of dissolution",
+     "role_en": "proponents of dissolution",
      "questions": {
-      "aufloesungsbeschluss_gefasst": {
-       "de": "Hat die Mitgliederversammlung über die Auflösung abgestimmt?",
-       "en": "Did the general meeting vote on dissolution?"
+      "mv_resolution": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Beschluss der Mitgliederversammlung über Auflösung?",
+       "en": "As proponents of dissolution: is this present, or what is the value – General meeting resolution on dissolution?"
       },
-      "ja_stimmen": {
-       "de": "Wie viele Ja-Stimmen wurden für die Auflösung gezählt?",
-       "en": "How many yes votes were counted for dissolution?"
+      "satzung_majority_defined": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Satzung bestimmt andere Mehrheit?",
+       "en": "As proponents of dissolution: is this present, or what is the value – Articles provide a different majority?"
       },
-      "abgegebene_stimmen": {
-       "de": "Wie viele Stimmen wurden insgesamt abgegeben?",
-       "en": "How many votes were cast in total?"
+      "satzung_num": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Satzungsmehrheit Zähler?",
+       "en": "As proponents of dissolution: is this present, or what is the value – Articles majority numerator?"
       },
-      "satzung_abweichende_mehrheit": {
-       "de": "Enthält die Satzung eine eigene Mehrheitsregel für die Auflösung?",
-       "en": "Do the articles contain their own majority rule for dissolution?"
+      "satzung_den": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Satzungsmehrheit Nenner?",
+       "en": "As proponents of dissolution: is this present, or what is the value – Articles majority denominator?"
       },
-      "satzungsmehrheit_erreicht": {
-       "de": "Wurde die in der Satzung verlangte Mehrheit erreicht?",
-       "en": "Was the majority required by the articles reached?"
+      "yes_votes": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Ja-Stimmen?",
+       "en": "As proponents of dissolution: is this present, or what is the value – Votes in favour?"
+      },
+      "votes_cast": {
+       "de": "Aus Ihrer Sicht als Befürworter der Auflösung: Liegt vor bzw. welcher Wert gilt – Abgegebene Stimmen?",
+       "en": "As proponents of dissolution: is this present, or what is the value – Votes cast?"
       }
      }
     },
     {
      "party_id": "gegner",
      "role_de": "Gegner der Auflösung",
-     "role_en": "Opponents of dissolution",
+     "role_en": "opponents of dissolution",
      "questions": {
-      "aufloesungsbeschluss_gefasst": {
-       "de": "Wurde über die Auflösung tatsächlich in einer Mitgliederversammlung abgestimmt?",
-       "en": "Was dissolution actually put to a vote in a general meeting?"
+      "mv_resolution": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Beschluss der Mitgliederversammlung über Auflösung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'General meeting resolution on dissolution'? Which facts speak against it?"
       },
-      "ja_stimmen": {
-       "de": "Wie viele der gezählten Ja-Stimmen halten Sie für gültig?",
-       "en": "How many of the counted yes votes do you consider valid?"
+      "satzung_majority_defined": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Satzung bestimmt andere Mehrheit'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'Articles provide a different majority'? Which facts speak against it?"
       },
-      "abgegebene_stimmen": {
-       "de": "Welche Gesamtzahl abgegebener Stimmen ergibt sich aus dem Protokoll?",
-       "en": "What total of votes cast does the minutes show?"
+      "satzung_num": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Satzungsmehrheit Zähler'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'Articles majority numerator'? Which facts speak against it?"
       },
-      "satzung_abweichende_mehrheit": {
-       "de": "Gilt mangels Satzungsregel die gesetzliche Dreiviertelmehrheit?",
-       "en": "In the absence of a rule in the articles, does the statutory three-quarter majority apply?"
+      "satzung_den": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Satzungsmehrheit Nenner'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'Articles majority denominator'? Which facts speak against it?"
       },
-      "satzungsmehrheit_erreicht": {
-       "de": "Verfehlt das Ergebnis die in der Satzung verlangte Mehrheit?",
-       "en": "Does the result miss the majority required by the articles?"
+      "yes_votes": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Ja-Stimmen'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'Votes in favour'? Which facts speak against it?"
+      },
+      "votes_cast": {
+       "de": "Als Gegner der Auflösung: Bestreiten Sie 'Abgegebene Stimmen'? Welche Tatsachen sprechen dagegen?",
+       "en": "As opponents of dissolution: do you dispute 'Votes cast'? Which facts speak against it?"
       }
      }
     }
-   ],
-   "defeater_note": "'wenn nicht die Satzung ein anderes bestimmt' modelled as branch on satzung_abweichende_mehrheit."
+   ]
   },
   {
    "norm_id": "s42",
@@ -717,52 +951,115 @@
     "covered_absaetze": [
      1
     ],
-    "consequence_de": "Der Verein ist aufgelöst.",
-    "consequence_en": "The association is dissolved."
+    "consequence_de": "Der Verein ist (als rechtsfähiger Verein) aufgelöst.",
+    "consequence_en": "The association is dissolved (as an association with legal capacity).",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "separate_unit_in_pack",
+      "note": "s42_insolvenzantrag_haftung"
+     }
+    ]
    },
    "elements": [
     {
-     "id": "insolvenzverfahren_eroeffnet",
+     "id": "insolvency_opened",
      "kind": "BOOL",
-     "label_de": "Das Insolvenzverfahren über das Vereinsvermögen ist eröffnet",
-     "label_en": "Insolvency proceedings over the association's assets have been opened",
+     "label_de": "Eröffnung des Insolvenzverfahrens",
+     "label_en": "Opening of insolvency proceedings",
      "xml_anchor": "durch die Eröffnung des Insolvenzverfahrens",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "abweisung_mangels_masse_rechtskraeftig",
+     "id": "rejection_final",
      "kind": "BOOL",
-     "label_de": "Die Eröffnung ist mangels Masse rechtskräftig abgewiesen",
-     "label_en": "Opening has been finally refused for lack of assets",
-     "xml_anchor": "mangels Masse abgewiesen worden ist",
+     "label_de": "Rechtskräftige Abweisung mangels Masse",
+     "label_en": "Final rejection for lack of assets",
+     "xml_anchor": "mit Rechtskraft des Beschlusses, durch den die Eröffnung des Insolvenzverfahrens mangels Masse abgewiesen worden ist",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "satzung_fortbestand_nicht_rechtsfaehig",
+     "id": "satzung_nrv_continuation",
      "kind": "BOOL",
-     "label_de": "Die Satzung sieht bei Insolvenzeröffnung den Fortbestand als nicht rechtsfähiger Verein vor",
-     "label_en": "The articles provide for continuation as an association without legal capacity upon opening",
+     "label_de": "Satzung: Fortbestand als nicht rechtsfähiger Verein",
+     "label_en": "Articles: continuation as unincorporated association",
      "xml_anchor": "als nicht rechtsfähiger Verein fortbesteht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "terminated_on_debtor_motion",
+     "kind": "BOOL",
+     "label_de": "Einstellung auf Antrag des Schuldners",
+     "label_en": "Termination on debtor's motion",
+     "xml_anchor": "auf Antrag des Schuldners eingestellt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "plan_continuance_confirmed",
+     "kind": "BOOL",
+     "label_de": "Aufhebung nach Bestätigung eines Fortbestands-Insolvenzplans",
+     "label_en": "Lifted after confirmation of continuance insolvency plan",
+     "xml_anchor": "nach der Bestätigung eines Insolvenzplans, der den Fortbestand des Vereins vorsieht, aufgehoben",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "continuation_resolved",
+     "kind": "BOOL",
+     "label_de": "Fortsetzungsbeschluss der Mitgliederversammlung",
+     "label_en": "Continuation resolution of general meeting",
+     "xml_anchor": "so kann die Mitgliederversammlung die Fortsetzung des Vereins beschließen",
      "epistemic": "tier1_fact"
     }
    ],
-   "trigger": null,
-   "holds": {
+   "trigger": {
     "any": [
      {
-      "all": [
+      "var": "insolvency_opened"
+     },
+     {
+      "var": "rejection_final"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
        {
-        "var": "insolvenzverfahren_eroeffnet"
+        "var": "rejection_final"
        },
        {
-        "not": {
-         "var": "satzung_fortbestand_nicht_rechtsfaehig"
-        }
+        "all": [
+         {
+          "var": "insolvency_opened"
+         },
+         {
+          "not": {
+           "var": "satzung_nrv_continuation"
+          }
+         }
+        ]
        }
       ]
      },
      {
-      "var": "abweisung_mangels_masse_rechtskraeftig"
+      "not": {
+       "all": [
+        {
+         "var": "continuation_resolved"
+        },
+        {
+         "any": [
+          {
+           "var": "terminated_on_debtor_motion"
+          },
+          {
+           "var": "plan_continuance_confirmed"
+          }
+         ]
+        }
+       ]
+      }
      }
     ]
    },
@@ -770,43 +1067,66 @@
     {
      "party_id": "glaeubiger",
      "role_de": "Gläubiger",
-     "role_en": "Creditor",
+     "role_en": "creditors",
      "questions": {
-      "insolvenzverfahren_eroeffnet": {
-       "de": "Ist über das Vermögen des Vereins das Insolvenzverfahren eröffnet worden?",
-       "en": "Have insolvency proceedings been opened over the association's assets?"
+      "insolvency_opened": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Eröffnung des Insolvenzverfahrens?",
+       "en": "As creditors: is this present, or what is the value – Opening of insolvency proceedings?"
       },
-      "abweisung_mangels_masse_rechtskraeftig": {
-       "de": "Ist die Abweisung mangels Masse bereits rechtskräftig?",
-       "en": "Has the refusal for lack of assets become final?"
+      "rejection_final": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Rechtskräftige Abweisung mangels Masse?",
+       "en": "As creditors: is this present, or what is the value – Final rejection for lack of assets?"
       },
-      "satzung_fortbestand_nicht_rechtsfaehig": {
-       "de": "Fehlt in der Satzung eine Fortbestandsklausel für den Insolvenzfall?",
-       "en": "Do the articles lack a continuation clause for insolvency?"
+      "satzung_nrv_continuation": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Satzung: Fortbestand als nicht rechtsfähiger Verein?",
+       "en": "As creditors: is this present, or what is the value – Articles: continuation as unincorporated association?"
+      },
+      "terminated_on_debtor_motion": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Einstellung auf Antrag des Schuldners?",
+       "en": "As creditors: is this present, or what is the value – Termination on debtor's motion?"
+      },
+      "plan_continuance_confirmed": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Aufhebung nach Bestätigung eines Fortbestands-Insolvenzplans?",
+       "en": "As creditors: is this present, or what is the value – Lifted after confirmation of continuance insolvency plan?"
+      },
+      "continuation_resolved": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Fortsetzungsbeschluss der Mitgliederversammlung?",
+       "en": "As creditors: is this present, or what is the value – Continuation resolution of general meeting?"
       }
      }
     },
     {
      "party_id": "verein",
      "role_de": "Verein",
-     "role_en": "Association",
+     "role_en": "association",
      "questions": {
-      "insolvenzverfahren_eroeffnet": {
-       "de": "Liegt bislang nur ein Insolvenzantrag ohne Eröffnungsbeschluss vor?",
-       "en": "Is there so far only an insolvency petition without an opening order?"
+      "insolvency_opened": {
+       "de": "Als Verein: Bestreiten Sie 'Eröffnung des Insolvenzverfahrens'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Opening of insolvency proceedings'? Which facts speak against it?"
       },
-      "abweisung_mangels_masse_rechtskraeftig": {
-       "de": "Ist gegen die Abweisung mangels Masse noch ein Rechtsmittel anhängig?",
-       "en": "Is an appeal against the refusal for lack of assets still pending?"
+      "rejection_final": {
+       "de": "Als Verein: Bestreiten Sie 'Rechtskräftige Abweisung mangels Masse'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Final rejection for lack of assets'? Which facts speak against it?"
       },
-      "satzung_fortbestand_nicht_rechtsfaehig": {
-       "de": "Bestimmt die Satzung, dass der Verein im Insolvenzfall als nicht rechtsfähiger Verein fortbesteht?",
-       "en": "Do the articles provide that the association continues without legal capacity in insolvency?"
+      "satzung_nrv_continuation": {
+       "de": "Als Verein: Bestreiten Sie 'Satzung: Fortbestand als nicht rechtsfähiger Verein'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Articles: continuation as unincorporated association'? Which facts speak against it?"
+      },
+      "terminated_on_debtor_motion": {
+       "de": "Als Verein: Bestreiten Sie 'Einstellung auf Antrag des Schuldners'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Termination on debtor's motion'? Which facts speak against it?"
+      },
+      "plan_continuance_confirmed": {
+       "de": "Als Verein: Bestreiten Sie 'Aufhebung nach Bestätigung eines Fortbestands-Insolvenzplans'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Lifted after confirmation of continuance insolvency plan'? Which facts speak against it?"
+      },
+      "continuation_resolved": {
+       "de": "Als Verein: Bestreiten Sie 'Fortsetzungsbeschluss der Mitgliederversammlung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Continuation resolution of general meeting'? Which facts speak against it?"
       }
      }
     }
-   ],
-   "defeater_note": "Satz 3 Satzungsklausel (Fortbestand als nicht rechtsfähiger Verein) modelled as not(satzung_fortbestand_nicht_rechtsfaehig) on the opening branch; Satz 2 Fortsetzungsbeschluss is a later option, not a condition of dissolution."
+   ]
   },
   {
    "norm_id": "s42",
@@ -820,84 +1140,152 @@
     "covered_absaetze": [
      2
     ],
-    "consequence_de": "Die schuldhaft säumigen Vorstandsmitglieder haften den Gläubigern als Gesamtschuldner.",
-    "consequence_en": "Board members at fault are jointly and severally liable to creditors."
+    "consequence_de": "Schuldhaft säumige Vorstandsmitglieder haften den Gläubigern als Gesamtschuldner.",
+    "consequence_en": "Culpably delaying board members are jointly and severally liable to creditors.",
+    "omitted_absaetze": [
+     {
+      "abs": 1,
+      "reason": "separate_unit_in_pack",
+      "note": "s42_insolvenz_aufloesung"
+     }
+    ]
    },
    "elements": [
     {
-     "id": "zahlungsunfaehig_oder_ueberschuldet",
+     "id": "zahlungsunfaehig",
      "kind": "BOOL",
-     "label_de": "Der Verein ist zahlungsunfähig oder überschuldet",
-     "label_en": "The association is insolvent or over-indebted",
-     "xml_anchor": "im Falle der Zahlungsunfähigkeit oder der Überschuldung",
+     "label_de": "Zahlungsunfähigkeit",
+     "label_en": "Illiquidity",
+     "xml_anchor": "Zahlungsunfähigkeit",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "insolvenzantrag_verzoegert",
+     "id": "ueberschuldet",
      "kind": "BOOL",
-     "label_de": "Die Stellung des Insolvenzantrags wurde verzögert",
-     "label_en": "Filing of the insolvency petition was delayed",
+     "label_de": "Überschuldung",
+     "label_en": "Over-indebtedness",
+     "xml_anchor": "Überschuldung",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "is_board_member",
+     "kind": "BOOL",
+     "label_de": "Anspruchsgegner ist Vorstandsmitglied",
+     "label_en": "Defendant is a board member",
+     "xml_anchor": "so sind die Vorstandsmitglieder",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "filing_delayed",
+     "kind": "BOOL",
+     "label_de": "Stellung des Insolvenzantrags verzögert",
+     "label_en": "Filing of insolvency petition delayed",
      "xml_anchor": "Wird die Stellung des Antrags verzögert",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "vorstand_verschulden",
+     "id": "fault",
      "kind": "BOOL",
-     "label_de": "Dem Vorstandsmitglied fällt an der Verzögerung ein Verschulden zur Last",
-     "label_en": "The board member is at fault for the delay",
+     "label_de": "Verschulden fällt zur Last",
+     "label_en": "Fault attributable",
      "xml_anchor": "denen ein Verschulden zur Last fällt",
      "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "damage_caused",
+     "kind": "BOOL",
+     "label_de": "Daraus entstehender Schaden der Gläubiger",
+     "label_en": "Resulting damage to creditors",
+     "xml_anchor": "für den daraus entstehenden Schaden",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "zahlungsunfaehig_oder_ueberschuldet"
+    "any": [
+     {
+      "var": "zahlungsunfaehig"
+     },
+     {
+      "var": "ueberschuldet"
+     }
+    ]
    },
    "holds": {
     "all": [
      {
-      "var": "insolvenzantrag_verzoegert"
+      "var": "is_board_member"
      },
      {
-      "var": "vorstand_verschulden"
+      "var": "filing_delayed"
+     },
+     {
+      "var": "fault"
+     },
+     {
+      "var": "damage_caused"
      }
     ]
    },
    "seats": [
     {
      "party_id": "glaeubiger",
-     "role_de": "Geschädigter Gläubiger",
-     "role_en": "Injured creditor",
+     "role_de": "Gläubiger",
+     "role_en": "creditor",
      "questions": {
-      "zahlungsunfaehig_oder_ueberschuldet": {
-       "de": "War der Verein zum maßgeblichen Zeitpunkt zahlungsunfähig oder überschuldet?",
-       "en": "Was the association insolvent or over-indebted at the relevant time?"
+      "zahlungsunfaehig": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Zahlungsunfähigkeit?",
+       "en": "As creditor: is this present, or what is the value – Illiquidity?"
       },
-      "insolvenzantrag_verzoegert": {
-       "de": "Wurde der Insolvenzantrag erst verspätet gestellt?",
-       "en": "Was the insolvency petition filed late?"
+      "ueberschuldet": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Überschuldung?",
+       "en": "As creditor: is this present, or what is the value – Over-indebtedness?"
       },
-      "vorstand_verschulden": {
-       "de": "Hätte das Vorstandsmitglied die Antragspflicht erkennen und erfüllen müssen?",
-       "en": "Should the board member have recognised and met the duty to file?"
+      "is_board_member": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Anspruchsgegner ist Vorstandsmitglied?",
+       "en": "As creditor: is this present, or what is the value – Defendant is a board member?"
+      },
+      "filing_delayed": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Stellung des Insolvenzantrags verzögert?",
+       "en": "As creditor: is this present, or what is the value – Filing of insolvency petition delayed?"
+      },
+      "fault": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Verschulden fällt zur Last?",
+       "en": "As creditor: is this present, or what is the value – Fault attributable?"
+      },
+      "damage_caused": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Daraus entstehender Schaden der Gläubiger?",
+       "en": "As creditor: is this present, or what is the value – Resulting damage to creditors?"
       }
      }
     },
     {
      "party_id": "vorstandsmitglied",
-     "role_de": "In Anspruch genommenes Vorstandsmitglied",
-     "role_en": "Board member held liable",
+     "role_de": "Vorstandsmitglied",
+     "role_en": "board member",
      "questions": {
-      "zahlungsunfaehig_oder_ueberschuldet": {
-       "de": "Konnte der Verein seine fälligen Verbindlichkeiten damals noch erfüllen?",
-       "en": "Could the association still meet its due liabilities at that time?"
+      "zahlungsunfaehig": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Zahlungsunfähigkeit'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Illiquidity'? Which facts speak against it?"
       },
-      "insolvenzantrag_verzoegert": {
-       "de": "Wurde der Antrag ohne vermeidbares Zögern gestellt?",
-       "en": "Was the petition filed without avoidable hesitation?"
+      "ueberschuldet": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Überschuldung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Over-indebtedness'? Which facts speak against it?"
       },
-      "vorstand_verschulden": {
-       "de": "Welche Umstände entlasten das Vorstandsmitglied vom Vorwurf des Verschuldens?",
-       "en": "Which circumstances exonerate the board member from fault?"
+      "is_board_member": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Anspruchsgegner ist Vorstandsmitglied'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Defendant is a board member'? Which facts speak against it?"
+      },
+      "filing_delayed": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Stellung des Insolvenzantrags verzögert'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Filing of insolvency petition delayed'? Which facts speak against it?"
+      },
+      "fault": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Verschulden fällt zur Last'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Fault attributable'? Which facts speak against it?"
+      },
+      "damage_caused": {
+       "de": "Als Vorstandsmitglied: Bestreiten Sie 'Daraus entstehender Schaden der Gläubiger'? Welche Tatsachen sprechen dagegen?",
+       "en": "As board member: do you dispute 'Resulting damage to creditors'? Which facts speak against it?"
       }
      }
     }
@@ -913,61 +1301,61 @@
    "scope": {
     "mode": "full_norm",
     "covered_absaetze": [],
-    "consequence_de": "Dem Verein kann die Rechtsfähigkeit entzogen werden.",
-    "consequence_en": "The association's legal capacity may be withdrawn."
+    "consequence_de": "Die Rechtsfähigkeit kann entzogen werden.",
+    "consequence_en": "Legal capacity may be withdrawn."
    },
    "elements": [
     {
-     "id": "rechtsfaehigkeit_durch_verleihung",
+     "id": "capacity_by_conferral",
      "kind": "BOOL",
-     "label_de": "Die Rechtsfähigkeit des Vereins beruht auf Verleihung",
-     "label_en": "The association's legal capacity rests on a grant",
+     "label_de": "Rechtsfähigkeit beruht auf Verleihung",
+     "label_en": "Legal capacity rests on conferral",
      "xml_anchor": "dessen Rechtsfähigkeit auf Verleihung beruht",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "satzungsfremder_zweck",
+     "id": "other_purpose_pursued",
      "kind": "BOOL",
-     "label_de": "Der Verein verfolgt einen anderen als den in der Satzung bestimmten Zweck",
-     "label_en": "The association pursues a purpose other than the one in its articles",
+     "label_de": "Verfolgung eines satzungsfremden Zwecks",
+     "label_en": "Pursuit of a purpose other than the statutory one",
      "xml_anchor": "einen anderen als den in der Satzung bestimmten Zweck verfolgt",
-     "epistemic": "tier1_fact"
+     "epistemic": "tier2_penumbra"
     }
    ],
    "trigger": {
-    "var": "rechtsfaehigkeit_durch_verleihung"
+    "var": "capacity_by_conferral"
    },
    "holds": {
-    "var": "satzungsfremder_zweck"
+    "var": "other_purpose_pursued"
    },
    "seats": [
     {
      "party_id": "behoerde",
      "role_de": "Zuständige Behörde",
-     "role_en": "Competent authority",
+     "role_en": "competent authority",
      "questions": {
-      "rechtsfaehigkeit_durch_verleihung": {
-       "de": "Wurde dem Verein die Rechtsfähigkeit durch staatliche Verleihung erteilt?",
-       "en": "Was the association granted legal capacity by the state?"
+      "capacity_by_conferral": {
+       "de": "Aus Ihrer Sicht als Zuständige Behörde: Liegt vor bzw. welcher Wert gilt – Rechtsfähigkeit beruht auf Verleihung?",
+       "en": "As competent authority: is this present, or what is the value – Legal capacity rests on conferral?"
       },
-      "satzungsfremder_zweck": {
-       "de": "Welche Tätigkeiten belegen einen von der Satzung abweichenden Zweck?",
-       "en": "Which activities show a purpose deviating from the articles?"
+      "other_purpose_pursued": {
+       "de": "Aus Ihrer Sicht als Zuständige Behörde: Liegt vor bzw. welcher Wert gilt – Verfolgung eines satzungsfremden Zwecks?",
+       "en": "As competent authority: is this present, or what is the value – Pursuit of a purpose other than the statutory one?"
       }
      }
     },
     {
      "party_id": "verein",
      "role_de": "Verein",
-     "role_en": "Association",
+     "role_en": "association",
      "questions": {
-      "rechtsfaehigkeit_durch_verleihung": {
-       "de": "Hat der Verein seine Rechtsfähigkeit durch Eintragung statt durch Verleihung erlangt?",
-       "en": "Did the association acquire legal capacity by registration rather than by grant?"
+      "capacity_by_conferral": {
+       "de": "Als Verein: Bestreiten Sie 'Rechtsfähigkeit beruht auf Verleihung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Legal capacity rests on conferral'? Which facts speak against it?"
       },
-      "satzungsfremder_zweck": {
-       "de": "Bewegen sich alle Tätigkeiten des Vereins im satzungsmäßigen Zweck?",
-       "en": "Do all of the association's activities stay within its statutory purpose?"
+      "other_purpose_pursued": {
+       "de": "Als Verein: Bestreiten Sie 'Verfolgung eines satzungsfremden Zwecks'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Pursuit of a purpose other than the statutory one'? Which facts speak against it?"
       }
      }
     }
@@ -984,95 +1372,160 @@
     "mode": "subsections",
     "covered_absaetze": [
      1,
-     3
+     2
     ],
-    "consequence_de": "Das Vermögen fällt an die vorhandenen Mitglieder zu gleichen Teilen.",
-    "consequence_en": "The assets pass to the existing members in equal shares.",
+    "consequence_de": "Das Vermögen fällt an die nach Satzung/Beschluss bestimmten Anfallberechtigten.",
+    "consequence_en": "Assets pass to the beneficiaries designated by the articles or by resolution.",
     "omitted_absaetze": [
      {
-      "abs": 2,
+      "abs": 3,
       "reason": "consequence_only",
-      "note": "Abs. 2 erweitert nur die Bestimmungsbefugnis (Organbeschluss, Zuweisung an öffentliche Stiftung); kein eigener Anfalltatbestand."
+      "note": "Auffangregel bei fehlender Bestimmung (Mitglieder zu gleichen Teilen oder Landesfiskus) = Negated-Zweig."
      }
     ]
    },
    "elements": [
     {
-     "id": "aufloesung_oder_entziehung",
+     "id": "dissolved_or_withdrawn",
      "kind": "BOOL",
-     "label_de": "Der Verein ist aufgelöst oder ihm ist die Rechtsfähigkeit entzogen",
-     "label_en": "The association is dissolved or its legal capacity withdrawn",
+     "label_de": "Auflösung oder Entziehung der Rechtsfähigkeit",
+     "label_en": "Dissolution or withdrawal of legal capacity",
      "xml_anchor": "Mit der Auflösung des Vereins oder der Entziehung der Rechtsfähigkeit",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "anfallberechtigte_bestimmt",
+     "id": "satzung_designates",
      "kind": "BOOL",
-     "label_de": "Die Anfallberechtigten sind bestimmt",
-     "label_en": "The persons entitled to the assets have been designated",
-     "xml_anchor": "Fehlt es an einer Bestimmung der Anfallberechtigten",
+     "label_de": "Satzung bestimmt Anfallberechtigte",
+     "label_en": "Articles designate beneficiaries",
+     "xml_anchor": "an die in der Satzung bestimmten Personen",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "ausschliesslich_mitgliederinteressen",
+     "id": "satzung_delegates_to_organ",
      "kind": "BOOL",
-     "label_de": "Der Verein diente nach der Satzung ausschließlich den Interessen seiner Mitglieder",
-     "label_en": "Under its articles the association served exclusively its members' interests",
-     "xml_anchor": "ausschließlich den Interessen seiner Mitglieder diente",
+     "label_de": "Satzung überträgt Bestimmung auf Vereinsorgan",
+     "label_en": "Articles delegate designation to an organ",
+     "xml_anchor": "durch Beschluss der Mitgliederversammlung oder eines anderen Vereinsorgans bestimmt werden",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "organ_resolution_designates",
+     "kind": "BOOL",
+     "label_de": "Organbeschluss bestimmt Anfallberechtigte",
+     "label_en": "Organ resolution designates beneficiaries",
+     "xml_anchor": "durch Beschluss der Mitgliederversammlung oder eines anderen Vereinsorgans",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "economic_purpose",
+     "kind": "BOOL",
+     "label_de": "Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet",
+     "label_en": "Purpose directed at an economic business operation",
+     "xml_anchor": "auf einen wirtschaftlichen Geschäftsbetrieb gerichtet",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "mv_assigns_public_entity",
+     "kind": "BOOL",
+     "label_de": "MV weist Vermögen öffentlicher Stiftung/Anstalt zu",
+     "label_en": "General meeting assigns assets to public foundation/institution",
+     "xml_anchor": "das Vermögen einer öffentlichen Stiftung oder Anstalt zuweisen",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "aufloesung_oder_entziehung"
+    "var": "dissolved_or_withdrawn"
    },
    "holds": {
-    "all": [
+    "any": [
      {
-      "not": {
-       "var": "anfallberechtigte_bestimmt"
-      }
+      "var": "satzung_designates"
      },
      {
-      "var": "ausschliesslich_mitgliederinteressen"
+      "all": [
+       {
+        "var": "satzung_delegates_to_organ"
+       },
+       {
+        "var": "organ_resolution_designates"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "not": {
+         "var": "economic_purpose"
+        }
+       },
+       {
+        "var": "mv_assigns_public_entity"
+       }
+      ]
      }
     ]
    },
    "seats": [
     {
-     "party_id": "mitglied",
-     "role_de": "Mitglied bei Auflösung",
-     "role_en": "Member at dissolution",
+     "party_id": "anfallberechtigter",
+     "role_de": "Anfallberechtigter",
+     "role_en": "designated beneficiary",
      "questions": {
-      "aufloesung_oder_entziehung": {
-       "de": "Ist der Verein aufgelöst oder seine Rechtsfähigkeit entzogen worden?",
-       "en": "Has the association been dissolved or its legal capacity withdrawn?"
+      "dissolved_or_withdrawn": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – Auflösung oder Entziehung der Rechtsfähigkeit?",
+       "en": "As designated beneficiary: is this present, or what is the value – Dissolution or withdrawal of legal capacity?"
       },
-      "anfallberechtigte_bestimmt": {
-       "de": "Benennt weder die Satzung noch ein Organbeschluss einen Anfallberechtigten?",
-       "en": "Do neither the articles nor an organ resolution name an entitled recipient?"
+      "satzung_designates": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – Satzung bestimmt Anfallberechtigte?",
+       "en": "As designated beneficiary: is this present, or what is the value – Articles designate beneficiaries?"
       },
-      "ausschliesslich_mitgliederinteressen": {
-       "de": "Diente der Verein laut Satzung allein den Interessen seiner Mitglieder?",
-       "en": "According to its articles, did the association serve only its members' interests?"
+      "satzung_delegates_to_organ": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – Satzung überträgt Bestimmung auf Vereinsorgan?",
+       "en": "As designated beneficiary: is this present, or what is the value – Articles delegate designation to an organ?"
+      },
+      "organ_resolution_designates": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – Organbeschluss bestimmt Anfallberechtigte?",
+       "en": "As designated beneficiary: is this present, or what is the value – Organ resolution designates beneficiaries?"
+      },
+      "economic_purpose": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet?",
+       "en": "As designated beneficiary: is this present, or what is the value – Purpose directed at an economic business operation?"
+      },
+      "mv_assigns_public_entity": {
+       "de": "Aus Ihrer Sicht als Anfallberechtigter: Liegt vor bzw. welcher Wert gilt – MV weist Vermögen öffentlicher Stiftung/Anstalt zu?",
+       "en": "As designated beneficiary: is this present, or what is the value – General meeting assigns assets to public foundation/institution?"
       }
      }
     },
     {
      "party_id": "fiskus",
-     "role_de": "Landesfiskus",
-     "role_en": "State treasury",
+     "role_de": "Fiskus / Mitglieder (Auffanganfall)",
+     "role_en": "state treasury / members (fallback)",
      "questions": {
-      "aufloesung_oder_entziehung": {
-       "de": "Besteht der Verein noch als rechtsfähiger Verein fort?",
-       "en": "Does the association still continue with legal capacity?"
+      "dissolved_or_withdrawn": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'Auflösung oder Entziehung der Rechtsfähigkeit'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'Dissolution or withdrawal of legal capacity'? Which facts speak against it?"
       },
-      "anfallberechtigte_bestimmt": {
-       "de": "Ist ein Anfallberechtigter durch Satzung oder Beschluss bestimmt worden?",
-       "en": "Has an entitled recipient been designated by the articles or by resolution?"
+      "satzung_designates": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'Satzung bestimmt Anfallberechtigte'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'Articles designate beneficiaries'? Which facts speak against it?"
       },
-      "ausschliesslich_mitgliederinteressen": {
-       "de": "Verfolgte der Verein satzungsgemäß auch Zwecke außerhalb des Mitgliederkreises?",
-       "en": "Did the association, under its articles, also pursue purposes beyond its members?"
+      "satzung_delegates_to_organ": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'Satzung überträgt Bestimmung auf Vereinsorgan'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'Articles delegate designation to an organ'? Which facts speak against it?"
+      },
+      "organ_resolution_designates": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'Organbeschluss bestimmt Anfallberechtigte'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'Organ resolution designates beneficiaries'? Which facts speak against it?"
+      },
+      "economic_purpose": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'Purpose directed at an economic business operation'? Which facts speak against it?"
+      },
+      "mv_assigns_public_entity": {
+       "de": "Als Fiskus / Mitglieder (Auffanganfall): Bestreiten Sie 'MV weist Vermögen öffentlicher Stiftung/Anstalt zu'? Welche Tatsachen sprechen dagegen?",
+       "en": "As state treasury / members (fallback): do you dispute 'General meeting assigns assets to public foundation/institution'? Which facts speak against it?"
       }
      }
     }
@@ -1089,69 +1542,87 @@
     "mode": "full_norm",
     "covered_absaetze": [],
     "consequence_de": "Es muss eine Liquidation stattfinden.",
-    "consequence_en": "A liquidation must take place."
+    "consequence_en": "Liquidation must take place."
    },
    "elements": [
     {
-     "id": "vermoegen_faellt_an_fiskus",
+     "id": "dissolved_or_withdrawn",
      "kind": "BOOL",
-     "label_de": "Das Vereinsvermögen fällt an den Fiskus",
-     "label_en": "The association's assets pass to the treasury",
-     "xml_anchor": "Fällt das Vereinsvermögen nicht an den Fiskus",
+     "label_de": "Vermögensanfall ausgelöst (Auflösung/Entziehung)",
+     "label_en": "Devolution of assets triggered (dissolution/withdrawal)",
+     "xml_anchor": "Fällt das Vereinsvermögen",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "insolvenz_ueber_vereinsvermoegen",
+     "id": "assets_to_fiskus",
      "kind": "BOOL",
-     "label_de": "Über das Vermögen des Vereins ist das Insolvenzverfahren eröffnet",
-     "label_en": "Insolvency proceedings have been opened over the association's assets",
+     "label_de": "Vermögen fällt an den Fiskus",
+     "label_en": "Assets pass to the state treasury",
+     "xml_anchor": "an den Fiskus",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "insolvency_opened",
+     "kind": "BOOL",
+     "label_de": "Insolvenzverfahren eröffnet",
+     "label_en": "Insolvency proceedings opened",
      "xml_anchor": "über das Vermögen des Vereins das Insolvenzverfahren eröffnet ist",
      "epistemic": "tier1_fact"
     }
    ],
-   "trigger": null,
+   "trigger": {
+    "var": "dissolved_or_withdrawn"
+   },
    "holds": {
     "all": [
      {
       "not": {
-       "var": "vermoegen_faellt_an_fiskus"
+       "var": "assets_to_fiskus"
       }
      },
      {
       "not": {
-       "var": "insolvenz_ueber_vereinsvermoegen"
+       "var": "insolvency_opened"
       }
      }
     ]
    },
    "seats": [
     {
-     "party_id": "anfallberechtigter",
-     "role_de": "Anfallberechtigter",
-     "role_en": "Entitled recipient",
+     "party_id": "glaeubiger",
+     "role_de": "Gläubiger",
+     "role_en": "creditors",
      "questions": {
-      "vermoegen_faellt_an_fiskus": {
-       "de": "Geht das Vermögen an Sie oder andere Private statt an den Fiskus?",
-       "en": "Do the assets pass to you or other private persons rather than the treasury?"
+      "dissolved_or_withdrawn": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Vermögensanfall ausgelöst (Auflösung/Entziehung)?",
+       "en": "As creditors: is this present, or what is the value – Devolution of assets triggered (dissolution/withdrawal)?"
       },
-      "insolvenz_ueber_vereinsvermoegen": {
-       "de": "Ist über das Vereinsvermögen kein Insolvenzverfahren eröffnet?",
-       "en": "Have no insolvency proceedings been opened over the association's assets?"
+      "assets_to_fiskus": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Vermögen fällt an den Fiskus?",
+       "en": "As creditors: is this present, or what is the value – Assets pass to the state treasury?"
+      },
+      "insolvency_opened": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Insolvenzverfahren eröffnet?",
+       "en": "As creditors: is this present, or what is the value – Insolvency proceedings opened?"
       }
      }
     },
     {
-     "party_id": "vorstand",
-     "role_de": "Bisheriger Vorstand",
-     "role_en": "Former board",
+     "party_id": "verein",
+     "role_de": "Verein",
+     "role_en": "association",
      "questions": {
-      "vermoegen_faellt_an_fiskus": {
-       "de": "Fällt das Vermögen mangels anderer Bestimmung an den Landesfiskus?",
-       "en": "Do the assets pass to the state treasury for want of other designation?"
+      "dissolved_or_withdrawn": {
+       "de": "Als Verein: Bestreiten Sie 'Vermögensanfall ausgelöst (Auflösung/Entziehung)'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Devolution of assets triggered (dissolution/withdrawal)'? Which facts speak against it?"
       },
-      "insolvenz_ueber_vereinsvermoegen": {
-       "de": "Wird das Vereinsvermögen bereits im eröffneten Insolvenzverfahren verwertet?",
-       "en": "Are the association's assets already being realised in opened insolvency proceedings?"
+      "assets_to_fiskus": {
+       "de": "Als Verein: Bestreiten Sie 'Vermögen fällt an den Fiskus'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Assets pass to the state treasury'? Which facts speak against it?"
+      },
+      "insolvency_opened": {
+       "de": "Als Verein: Bestreiten Sie 'Insolvenzverfahren eröffnet'? Welche Tatsachen sprechen dagegen?",
+       "en": "As association: do you dispute 'Insolvency proceedings opened'? Which facts speak against it?"
       }
      }
     }
@@ -1167,103 +1638,149 @@
    "scope": {
     "mode": "subsections",
     "covered_absaetze": [
+     1,
      3
     ],
-    "consequence_de": "Vertretungshandlung oder Beschluss der Liquidatoren ist wirksam.",
-    "consequence_en": "The representation act or resolution of the liquidators is effective.",
+    "consequence_de": "Handlung/Beschluss der Liquidatoren ist wirksam (Vertretungs- und Beschlussbefugnis gegeben).",
+    "consequence_en": "Act/resolution of liquidators is effective (representation and decision power present).",
     "omitted_absaetze": [
-     {
-      "abs": 1,
-      "reason": "procedural_crossref",
-      "note": "Bestimmung der Liquidatoren und Verweis auf die Vorstandsbestellung."
-     },
      {
       "abs": 2,
       "reason": "tier3_balancing",
-      "note": "Rechtsstellung 'soweit sich nicht aus dem Zwecke der Liquidation ein anderes ergibt' — offene Zweckabwägung."
+      "note": "Rechtsstellung des Vorstands, soweit nicht Liquidationszweck entgegensteht."
      }
     ]
    },
    "elements": [
     {
-     "id": "mehrere_liquidatoren",
+     "id": "in_liquidation",
      "kind": "BOOL",
-     "label_de": "Es sind mehrere Liquidatoren vorhanden",
-     "label_en": "There are several liquidators",
+     "label_de": "Verein in Liquidation",
+     "label_en": "Association in liquidation",
+     "xml_anchor": "Die Liquidation erfolgt durch den Vorstand",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "is_board_or_appointed",
+     "kind": "BOOL",
+     "label_de": "Handelnde sind Vorstand oder bestellte Liquidatoren",
+     "label_en": "Actors are board or appointed liquidators",
+     "xml_anchor": "Zu Liquidatoren können auch andere Personen bestellt werden",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "liquidator_count",
+     "kind": "COUNT",
+     "label_de": "Anzahl der Liquidatoren",
+     "label_en": "Number of liquidators",
      "xml_anchor": "Sind mehrere Liquidatoren vorhanden",
+     "epistemic": "tier1_fact",
+     "min": 1,
+     "max": 10
+    },
+    {
+     "id": "all_acted_jointly",
+     "kind": "BOOL",
+     "label_de": "Alle Liquidatoren gemeinschaftlich/einstimmig",
+     "label_en": "All liquidators acted jointly/unanimously",
+     "xml_anchor": "nur gemeinschaftlich zur Vertretung befugt und können Beschlüsse nur einstimmig fassen",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "alle_liquidatoren_mitgewirkt",
+     "id": "otherwise_determined",
      "kind": "BOOL",
-     "label_de": "Alle Liquidatoren haben gemeinschaftlich gehandelt bzw. einstimmig beschlossen",
-     "label_en": "All liquidators acted jointly or resolved unanimously",
-     "xml_anchor": "nur gemeinschaftlich zur Vertretung befugt",
-     "epistemic": "tier1_fact"
-    },
-    {
-     "id": "abweichend_bestimmt",
-     "kind": "BOOL",
-     "label_de": "Für die Vertretung oder Beschlussfassung ist ein anderes bestimmt",
-     "label_en": "Something else has been provided for representation or resolutions",
+     "label_de": "Ein anderes ist bestimmt",
+     "label_en": "Otherwise determined",
      "xml_anchor": "sofern nicht ein anderes bestimmt ist",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "mehrere_liquidatoren"
+    "var": "in_liquidation"
    },
    "holds": {
-    "any": [
+    "all": [
      {
-      "var": "alle_liquidatoren_mitgewirkt"
+      "var": "is_board_or_appointed"
      },
      {
-      "var": "abweichend_bestimmt"
+      "any": [
+       {
+        "le": [
+         {
+          "var": "liquidator_count"
+         },
+         {
+          "int": 1
+         }
+        ]
+       },
+       {
+        "var": "all_acted_jointly"
+       },
+       {
+        "var": "otherwise_determined"
+       }
+      ]
      }
     ]
    },
    "seats": [
     {
-     "party_id": "vertragspartner",
-     "role_de": "Vertragspartner des Vereins",
-     "role_en": "Counterparty of the association",
+     "party_id": "liquidator",
+     "role_de": "Liquidator",
+     "role_en": "liquidator",
      "questions": {
-      "mehrere_liquidatoren": {
-       "de": "Waren für den Verein mehrere Liquidatoren bestellt?",
-       "en": "Were several liquidators appointed for the association?"
+      "in_liquidation": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Verein in Liquidation?",
+       "en": "As liquidator: is this present, or what is the value – Association in liquidation?"
       },
-      "alle_liquidatoren_mitgewirkt": {
-       "de": "Haben sämtliche Liquidatoren am Geschäft oder Beschluss mitgewirkt?",
-       "en": "Did all liquidators take part in the transaction or resolution?"
+      "is_board_or_appointed": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Handelnde sind Vorstand oder bestellte Liquidatoren?",
+       "en": "As liquidator: is this present, or what is the value – Actors are board or appointed liquidators?"
       },
-      "abweichend_bestimmt": {
-       "de": "Erlaubt eine besondere Bestimmung die Einzelvertretung oder Mehrheitsbeschlüsse?",
-       "en": "Does a special provision permit sole representation or majority resolutions?"
+      "liquidator_count": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Anzahl der Liquidatoren?",
+       "en": "As liquidator: is this present, or what is the value – Number of liquidators?"
+      },
+      "all_acted_jointly": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Alle Liquidatoren gemeinschaftlich/einstimmig?",
+       "en": "As liquidator: is this present, or what is the value – All liquidators acted jointly/unanimously?"
+      },
+      "otherwise_determined": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Ein anderes ist bestimmt?",
+       "en": "As liquidator: is this present, or what is the value – Otherwise determined?"
       }
      }
     },
     {
-     "party_id": "liquidator",
-     "role_de": "Nicht beteiligter Liquidator",
-     "role_en": "Liquidator not involved",
+     "party_id": "dritter",
+     "role_de": "Geschäftspartner / Gläubiger",
+     "role_en": "counterparty / creditor",
      "questions": {
-      "mehrere_liquidatoren": {
-       "de": "Wie viele Liquidatoren waren zum Zeitpunkt der Handlung im Amt?",
-       "en": "How many liquidators were in office at the time of the act?"
+      "in_liquidation": {
+       "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Verein in Liquidation'? Welche Tatsachen sprechen dagegen?",
+       "en": "As counterparty / creditor: do you dispute 'Association in liquidation'? Which facts speak against it?"
       },
-      "alle_liquidatoren_mitgewirkt": {
-       "de": "Wurden Sie bei dem Geschäft oder Beschluss übergangen?",
-       "en": "Were you bypassed in the transaction or resolution?"
+      "is_board_or_appointed": {
+       "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Handelnde sind Vorstand oder bestellte Liquidatoren'? Welche Tatsachen sprechen dagegen?",
+       "en": "As counterparty / creditor: do you dispute 'Actors are board or appointed liquidators'? Which facts speak against it?"
       },
-      "abweichend_bestimmt": {
-       "de": "Fehlt jede Bestimmung, die vom Gemeinschaftlichkeitsgrundsatz abweicht?",
-       "en": "Is there no provision at all deviating from the joint-action principle?"
+      "liquidator_count": {
+       "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Anzahl der Liquidatoren'? Welche Tatsachen sprechen dagegen?",
+       "en": "As counterparty / creditor: do you dispute 'Number of liquidators'? Which facts speak against it?"
+      },
+      "all_acted_jointly": {
+       "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Alle Liquidatoren gemeinschaftlich/einstimmig'? Welche Tatsachen sprechen dagegen?",
+       "en": "As counterparty / creditor: do you dispute 'All liquidators acted jointly/unanimously'? Which facts speak against it?"
+      },
+      "otherwise_determined": {
+       "de": "Als Geschäftspartner / Gläubiger: Bestreiten Sie 'Ein anderes ist bestimmt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As counterparty / creditor: do you dispute 'Otherwise determined'? Which facts speak against it?"
       }
      }
     }
-   ],
-   "defeater_note": "'sofern nicht ein anderes bestimmt ist' modelled as alternative abweichend_bestimmt in any()."
+   ]
   },
   {
    "norm_id": "s49",
@@ -1277,100 +1794,95 @@
     "covered_absaetze": [
      1
     ],
-    "consequence_de": "Die Einziehung der Forderungen und die Umsetzung des übrigen Vermögens in Geld dürfen unterbleiben.",
-    "consequence_en": "Collection of claims and conversion of the remaining assets into money may be omitted.",
+    "consequence_de": "Liquidatoren müssen Forderungen einziehen und übriges Vermögen in Geld umsetzen.",
+    "consequence_en": "Liquidators must collect claims and convert remaining assets into money.",
     "omitted_absaetze": [
      {
       "abs": 2,
-      "reason": "tier3_balancing",
-      "note": "Fortbestandsfiktion 'soweit der Zweck der Liquidation es erfordert' — offene Zweckabwägung."
+      "reason": "consequence_only",
+      "note": "Fortbestandsfiktion, soweit Liquidationszweck es erfordert."
      }
     ]
    },
    "elements": [
     {
-     "id": "liquidation_laeuft",
+     "id": "in_liquidation",
      "kind": "BOOL",
-     "label_de": "Die Liquidatoren wickeln den Verein ab",
-     "label_en": "The liquidators are winding up the association",
+     "label_de": "Verein in Liquidation",
+     "label_en": "Association in liquidation",
      "xml_anchor": "Die Liquidatoren haben die laufenden Geschäfte zu beendigen",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "erforderlich_fuer_glaeubigerbefriedigung",
+     "id": "needed_for_creditors",
      "kind": "BOOL",
-     "label_de": "Einziehung bzw. Umsetzung ist zur Befriedigung der Gläubiger erforderlich",
-     "label_en": "Collection or conversion is required to satisfy creditors",
-     "xml_anchor": "nicht zur Befriedigung der Gläubiger",
+     "label_de": "Erforderlich zur Befriedigung der Gläubiger",
+     "label_en": "Necessary to satisfy creditors",
+     "xml_anchor": "zur Befriedigung der Gläubiger",
      "epistemic": "tier2_penumbra"
     },
     {
-     "id": "erforderlich_fuer_ueberschussverteilung",
+     "id": "needed_for_distribution",
      "kind": "BOOL",
-     "label_de": "Einziehung bzw. Umsetzung ist zur Verteilung des Überschusses erforderlich",
-     "label_en": "Collection or conversion is required to distribute the surplus",
+     "label_de": "Erforderlich zur Verteilung des Überschusses",
+     "label_en": "Necessary to distribute surplus",
      "xml_anchor": "zur Verteilung des Überschusses unter die Anfallberechtigten erforderlich",
      "epistemic": "tier2_penumbra"
     }
    ],
    "trigger": {
-    "var": "liquidation_laeuft"
+    "var": "in_liquidation"
    },
    "holds": {
-    "all": [
+    "any": [
      {
-      "not": {
-       "var": "erforderlich_fuer_glaeubigerbefriedigung"
-      }
+      "var": "needed_for_creditors"
      },
      {
-      "not": {
-       "var": "erforderlich_fuer_ueberschussverteilung"
-      }
+      "var": "needed_for_distribution"
      }
     ]
    },
    "seats": [
     {
-     "party_id": "liquidator",
-     "role_de": "Liquidator",
-     "role_en": "Liquidator",
+     "party_id": "glaeubiger",
+     "role_de": "Gläubiger / Anfallberechtigte",
+     "role_en": "creditors / beneficiaries",
      "questions": {
-      "liquidation_laeuft": {
-       "de": "Sind Sie als Liquidator mit der Abwicklung des Vereins befasst?",
-       "en": "Are you, as liquidator, handling the winding-up of the association?"
+      "in_liquidation": {
+       "de": "Aus Ihrer Sicht als Gläubiger / Anfallberechtigte: Liegt vor bzw. welcher Wert gilt – Verein in Liquidation?",
+       "en": "As creditors / beneficiaries: is this present, or what is the value – Association in liquidation?"
       },
-      "erforderlich_fuer_glaeubigerbefriedigung": {
-       "de": "Können alle Gläubiger auch ohne Einziehung oder Verwertung befriedigt werden?",
-       "en": "Can all creditors be satisfied without collection or realisation?"
+      "needed_for_creditors": {
+       "de": "Aus Ihrer Sicht als Gläubiger / Anfallberechtigte: Liegt vor bzw. welcher Wert gilt – Erforderlich zur Befriedigung der Gläubiger?",
+       "en": "As creditors / beneficiaries: is this present, or what is the value – Necessary to satisfy creditors?"
       },
-      "erforderlich_fuer_ueberschussverteilung": {
-       "de": "Lässt sich der Überschuss auch in Natur an die Anfallberechtigten verteilen?",
-       "en": "Can the surplus be distributed in kind to the entitled recipients?"
+      "needed_for_distribution": {
+       "de": "Aus Ihrer Sicht als Gläubiger / Anfallberechtigte: Liegt vor bzw. welcher Wert gilt – Erforderlich zur Verteilung des Überschusses?",
+       "en": "As creditors / beneficiaries: is this present, or what is the value – Necessary to distribute surplus?"
       }
      }
     },
     {
-     "party_id": "anfallberechtigter",
-     "role_de": "Anfallberechtigter",
-     "role_en": "Entitled recipient",
+     "party_id": "liquidator",
+     "role_de": "Liquidator",
+     "role_en": "liquidator",
      "questions": {
-      "liquidation_laeuft": {
-       "de": "Befindet sich der Verein überhaupt im Liquidationsstadium?",
-       "en": "Is the association actually in the liquidation stage?"
+      "in_liquidation": {
+       "de": "Als Liquidator: Bestreiten Sie 'Verein in Liquidation'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Association in liquidation'? Which facts speak against it?"
       },
-      "erforderlich_fuer_glaeubigerbefriedigung": {
-       "de": "Reicht das vorhandene Geld ohne Verwertung nicht für die Gläubiger aus?",
-       "en": "Is the available cash insufficient for creditors without realisation?"
+      "needed_for_creditors": {
+       "de": "Als Liquidator: Bestreiten Sie 'Erforderlich zur Befriedigung der Gläubiger'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Necessary to satisfy creditors'? Which facts speak against it?"
       },
-      "erforderlich_fuer_ueberschussverteilung": {
-       "de": "Ist eine gerechte Verteilung des Überschusses nur nach Umsetzung in Geld möglich?",
-       "en": "Is a fair distribution of the surplus possible only after conversion into money?"
+      "needed_for_distribution": {
+       "de": "Als Liquidator: Bestreiten Sie 'Erforderlich zur Verteilung des Überschusses'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Necessary to distribute surplus'? Which facts speak against it?"
       }
      }
     }
-   ],
-   "defeater_note": "Satz 3 'darf unterbleiben, soweit ... nicht ... erforderlich' modelled as all(not, not)."
+   ]
   },
   {
    "norm_id": "s50",
@@ -1380,50 +1892,92 @@
    "byte_start": 75817,
    "byte_end": 76362,
    "scope": {
-    "mode": "subsections",
+    "mode": "full_norm",
     "covered_absaetze": [
-     1
+     1,
+     2
     ],
-    "consequence_de": "Die Bekanntmachung gilt als bewirkt.",
-    "consequence_en": "The publication is deemed effected.",
-    "omitted_absaetze": [
-     {
-      "abs": 2,
-      "reason": "consequence_only",
-      "note": "Abs. 2 ordnet nur die zusätzliche Einzelmitteilung an bekannte Gläubiger an."
-     }
-    ]
+    "consequence_de": "Die Bekanntmachung ist ordnungsgemäß bewirkt; Aufforderungspflichten erfüllt.",
+    "consequence_en": "The announcement is duly effected; notification duties fulfilled."
    },
    "elements": [
     {
-     "id": "bekanntmachung_eingerueckt",
+     "id": "dissolved_or_withdrawn",
      "kind": "BOOL",
-     "label_de": "Die Bekanntmachung der Liquidatoren ist im Satzungsblatt eingerückt",
-     "label_en": "The liquidators' publication has been inserted in the designated gazette",
-     "xml_anchor": "nach der Einrückung oder der ersten Einrückung",
+     "label_de": "Auflösung oder Entziehung der Rechtsfähigkeit",
+     "label_en": "Dissolution or withdrawal of legal capacity",
+     "xml_anchor": "Die Auflösung des Vereins oder die Entziehung der Rechtsfähigkeit",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "volle_tage_seit_einrueckung",
+     "id": "by_liquidators",
+     "kind": "BOOL",
+     "label_de": "Bekanntmachung durch die Liquidatoren",
+     "label_en": "Announcement by liquidators",
+     "xml_anchor": "durch die Liquidatoren öffentlich bekannt zu machen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "creditors_called",
+     "kind": "BOOL",
+     "label_de": "Gläubiger zur Anmeldung aufgefordert",
+     "label_en": "Creditors called to file claims",
+     "xml_anchor": "die Gläubiger zur Anmeldung ihrer Ansprüche aufzufordern",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "in_satzung_blatt",
+     "kind": "BOOL",
+     "label_de": "Im satzungsmäßigen Blatt veröffentlicht",
+     "label_en": "Published in the paper designated by the articles",
+     "xml_anchor": "durch das in der Satzung für Veröffentlichungen bestimmte Blatt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "days_since_insertion",
      "kind": "DAYS",
-     "label_de": "Anzahl der seit dem Tag der (ersten) Einrückung vollständig abgelaufenen Tage",
-     "label_en": "Number of full days elapsed after the day of the (first) insertion",
-     "xml_anchor": "mit dem Ablauf des zweiten Tages",
+     "label_de": "Volle Tage seit (erster) Einrückung",
+     "label_en": "Full days since (first) insertion",
+     "xml_anchor": "mit dem Ablauf des zweiten Tages nach der Einrückung",
      "epistemic": "tier1_fact",
      "min": 0,
      "max": 30
+    },
+    {
+     "id": "known_creditors_notified",
+     "kind": "BOOL",
+     "label_de": "Bekannte Gläubiger besonders aufgefordert",
+     "label_en": "Known creditors specially notified",
+     "xml_anchor": "Bekannte Gläubiger sind durch besondere Mitteilung zur Anmeldung aufzufordern",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "bekanntmachung_eingerueckt"
+    "var": "dissolved_or_withdrawn"
    },
    "holds": {
-    "ge": [
+    "all": [
      {
-      "var": "volle_tage_seit_einrueckung"
+      "var": "by_liquidators"
      },
      {
-      "int": 2
+      "var": "creditors_called"
+     },
+     {
+      "var": "in_satzung_blatt"
+     },
+     {
+      "ge": [
+       {
+        "var": "days_since_insertion"
+       },
+       {
+        "int": 2
+       }
+      ]
+     },
+     {
+      "var": "known_creditors_notified"
      }
     ]
    },
@@ -1431,30 +1985,62 @@
     {
      "party_id": "liquidator",
      "role_de": "Liquidator",
-     "role_en": "Liquidator",
+     "role_en": "liquidator",
      "questions": {
-      "bekanntmachung_eingerueckt": {
-       "de": "Haben Sie die Bekanntmachung im satzungsmäßigen Blatt veröffentlichen lassen?",
-       "en": "Did you have the notice published in the gazette named in the articles?"
+      "dissolved_or_withdrawn": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Auflösung oder Entziehung der Rechtsfähigkeit?",
+       "en": "As liquidator: is this present, or what is the value – Dissolution or withdrawal of legal capacity?"
       },
-      "volle_tage_seit_einrueckung": {
-       "de": "Wie viele volle Tage waren seit der ersten Einrückung vergangen?",
-       "en": "How many full days had passed since the first insertion?"
+      "by_liquidators": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Bekanntmachung durch die Liquidatoren?",
+       "en": "As liquidator: is this present, or what is the value – Announcement by liquidators?"
+      },
+      "creditors_called": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Gläubiger zur Anmeldung aufgefordert?",
+       "en": "As liquidator: is this present, or what is the value – Creditors called to file claims?"
+      },
+      "in_satzung_blatt": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Im satzungsmäßigen Blatt veröffentlicht?",
+       "en": "As liquidator: is this present, or what is the value – Published in the paper designated by the articles?"
+      },
+      "days_since_insertion": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Volle Tage seit (erster) Einrückung?",
+       "en": "As liquidator: is this present, or what is the value – Full days since (first) insertion?"
+      },
+      "known_creditors_notified": {
+       "de": "Aus Ihrer Sicht als Liquidator: Liegt vor bzw. welcher Wert gilt – Bekannte Gläubiger besonders aufgefordert?",
+       "en": "As liquidator: is this present, or what is the value – Known creditors specially notified?"
       }
      }
     },
     {
      "party_id": "glaeubiger",
-     "role_de": "Spät anmeldender Gläubiger",
-     "role_en": "Late-registering creditor",
+     "role_de": "Gläubiger",
+     "role_en": "creditor",
      "questions": {
-      "bekanntmachung_eingerueckt": {
-       "de": "Ist die Bekanntmachung im richtigen Blatt erschienen?",
-       "en": "Did the notice appear in the correct gazette?"
+      "dissolved_or_withdrawn": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Auflösung oder Entziehung der Rechtsfähigkeit'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Dissolution or withdrawal of legal capacity'? Which facts speak against it?"
       },
-      "volle_tage_seit_einrueckung": {
-       "de": "Wie viele Tage nach der Einrückung haben Sie Ihre Forderung angemeldet?",
-       "en": "How many days after the insertion did you register your claim?"
+      "by_liquidators": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Bekanntmachung durch die Liquidatoren'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Announcement by liquidators'? Which facts speak against it?"
+      },
+      "creditors_called": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Gläubiger zur Anmeldung aufgefordert'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Creditors called to file claims'? Which facts speak against it?"
+      },
+      "in_satzung_blatt": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Im satzungsmäßigen Blatt veröffentlicht'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Published in the paper designated by the articles'? Which facts speak against it?"
+      },
+      "days_since_insertion": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Volle Tage seit (erster) Einrückung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Full days since (first) insertion'? Which facts speak against it?"
+      },
+      "known_creditors_notified": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Bekannte Gläubiger besonders aufgefordert'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Known creditors specially notified'? Which facts speak against it?"
       }
      }
     }
@@ -1470,66 +2056,84 @@
    "scope": {
     "mode": "full_norm",
     "covered_absaetze": [],
-    "consequence_de": "Bekanntmachungen sind im Blatt des Amtsgerichts zu veröffentlichen.",
-    "consequence_en": "Notices must be published in the local court's gazette."
+    "consequence_de": "Bekanntmachung ordnungsgemäß im Blatt des Amtsgerichts veröffentlicht.",
+    "consequence_en": "Announcement duly published in the local court's gazette."
    },
    "elements": [
     {
-     "id": "kein_bekanntmachungsblatt_bestimmt",
+     "id": "no_blatt_designated",
      "kind": "BOOL",
-     "label_de": "Die Satzung bestimmt kein Bekanntmachungsblatt",
-     "label_en": "The articles designate no gazette for notices",
+     "label_de": "Kein Bekanntmachungsblatt in der Satzung",
+     "label_en": "No gazette designated in articles",
      "xml_anchor": "in der Satzung kein Blatt für Bekanntmachungen bestimmt",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "bestimmtes_blatt_eingestellt",
+     "id": "blatt_ceased",
      "kind": "BOOL",
-     "label_de": "Das bestimmte Bekanntmachungsblatt hat sein Erscheinen eingestellt",
-     "label_en": "The designated gazette has ceased publication",
-     "xml_anchor": "hat das bestimmte Bekanntmachungsblatt sein Erscheinen eingestellt",
+     "label_de": "Bestimmtes Blatt hat Erscheinen eingestellt",
+     "label_en": "Designated gazette ceased publication",
+     "xml_anchor": "sein Erscheinen eingestellt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "published_in_court_blatt",
+     "kind": "BOOL",
+     "label_de": "Veröffentlicht im Blatt des Sitz-Amtsgerichts",
+     "label_en": "Published in the gazette of the seat's local court",
+     "xml_anchor": "in dem Blatt zu veröffentlichen, welches für Bekanntmachungen des Amtsgerichts bestimmt ist",
      "epistemic": "tier1_fact"
     }
    ],
-   "trigger": null,
-   "holds": {
+   "trigger": {
     "any": [
      {
-      "var": "kein_bekanntmachungsblatt_bestimmt"
+      "var": "no_blatt_designated"
      },
      {
-      "var": "bestimmtes_blatt_eingestellt"
+      "var": "blatt_ceased"
      }
     ]
+   },
+   "holds": {
+    "var": "published_in_court_blatt"
    },
    "seats": [
     {
      "party_id": "verein",
      "role_de": "Verein",
-     "role_en": "Association",
+     "role_en": "association",
      "questions": {
-      "kein_bekanntmachungsblatt_bestimmt": {
-       "de": "Enthält Ihre Satzung keine Angabe eines Veröffentlichungsblatts?",
-       "en": "Do your articles name no publication gazette?"
+      "no_blatt_designated": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Kein Bekanntmachungsblatt in der Satzung?",
+       "en": "As association: is this present, or what is the value – No gazette designated in articles?"
       },
-      "bestimmtes_blatt_eingestellt": {
-       "de": "Erscheint das in der Satzung genannte Blatt nicht mehr?",
-       "en": "Has the gazette named in the articles stopped appearing?"
+      "blatt_ceased": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Bestimmtes Blatt hat Erscheinen eingestellt?",
+       "en": "As association: is this present, or what is the value – Designated gazette ceased publication?"
+      },
+      "published_in_court_blatt": {
+       "de": "Aus Ihrer Sicht als Verein: Liegt vor bzw. welcher Wert gilt – Veröffentlicht im Blatt des Sitz-Amtsgerichts?",
+       "en": "As association: is this present, or what is the value – Published in the gazette of the seat's local court?"
       }
      }
     },
     {
      "party_id": "glaeubiger",
-     "role_de": "Gläubiger, der die Bekanntmachung rügt",
-     "role_en": "Creditor challenging the notice",
+     "role_de": "Gläubiger",
+     "role_en": "creditor",
      "questions": {
-      "kein_bekanntmachungsblatt_bestimmt": {
-       "de": "Benennt die Satzung ein bestimmtes Blatt, das hätte genutzt werden müssen?",
-       "en": "Do the articles name a specific gazette that should have been used?"
+      "no_blatt_designated": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Kein Bekanntmachungsblatt in der Satzung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'No gazette designated in articles'? Which facts speak against it?"
       },
-      "bestimmtes_blatt_eingestellt": {
-       "de": "Wird das Satzungsblatt weiterhin herausgegeben?",
-       "en": "Is the gazette in the articles still being published?"
+      "blatt_ceased": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Bestimmtes Blatt hat Erscheinen eingestellt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Designated gazette ceased publication'? Which facts speak against it?"
+      },
+      "published_in_court_blatt": {
+       "de": "Als Gläubiger: Bestreiten Sie 'Veröffentlicht im Blatt des Sitz-Amtsgerichts'? Welche Tatsachen sprechen dagegen?",
+       "en": "As creditor: do you dispute 'Published in the gazette of the seat's local court'? Which facts speak against it?"
       }
      }
     }
@@ -1627,60 +2231,90 @@
      1
     ],
     "consequence_de": "Der geschuldete Betrag ist für den Gläubiger zu hinterlegen.",
-    "consequence_en": "The amount owed must be deposited for the creditor."
+    "consequence_en": "The amount owed must be deposited for the creditor.",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "separate_unit_in_pack",
+      "note": "s52_sicherheitsleistung"
+     }
+    ]
    },
    "elements": [
     {
-     "id": "bekannter_glaeubiger_meldet_sich_nicht",
+     "id": "known_creditor",
      "kind": "BOOL",
-     "label_de": "Ein bekannter Gläubiger meldet sich nicht",
-     "label_en": "A known creditor does not come forward",
+     "label_de": "Bekannter Gläubiger",
+     "label_en": "Known creditor",
+     "xml_anchor": "ein bekannter Gläubiger",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "creditor_not_reported",
+     "kind": "BOOL",
+     "label_de": "Gläubiger meldet sich nicht",
+     "label_en": "Creditor does not come forward",
      "xml_anchor": "Meldet sich ein bekannter Gläubiger nicht",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "hinterlegungsberechtigung",
+     "id": "deposit_entitlement",
      "kind": "BOOL",
-     "label_de": "Die Berechtigung zur Hinterlegung ist vorhanden",
-     "label_en": "There is an entitlement to deposit",
+     "label_de": "Berechtigung zur Hinterlegung vorhanden",
+     "label_en": "Entitlement to deposit exists",
      "xml_anchor": "wenn die Berechtigung zur Hinterlegung vorhanden ist",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "bekannter_glaeubiger_meldet_sich_nicht"
+    "all": [
+     {
+      "var": "known_creditor"
+     },
+     {
+      "var": "creditor_not_reported"
+     }
+    ]
    },
    "holds": {
-    "var": "hinterlegungsberechtigung"
+    "var": "deposit_entitlement"
    },
    "seats": [
     {
-     "party_id": "liquidator",
-     "role_de": "Liquidator",
-     "role_en": "Liquidator",
+     "party_id": "glaeubiger",
+     "role_de": "Gläubiger",
+     "role_en": "creditor",
      "questions": {
-      "bekannter_glaeubiger_meldet_sich_nicht": {
-       "de": "Hat sich ein Ihnen bekannter Gläubiger trotz Aufforderung nicht gemeldet?",
-       "en": "Has a creditor known to you failed to come forward despite the request?"
+      "known_creditor": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Bekannter Gläubiger?",
+       "en": "As creditor: is this present, or what is the value – Known creditor?"
       },
-      "hinterlegungsberechtigung": {
-       "de": "Liegen die Voraussetzungen für eine Hinterlegung des Betrags vor?",
-       "en": "Are the requirements for depositing the amount met?"
+      "creditor_not_reported": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Gläubiger meldet sich nicht?",
+       "en": "As creditor: is this present, or what is the value – Creditor does not come forward?"
+      },
+      "deposit_entitlement": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Berechtigung zur Hinterlegung vorhanden?",
+       "en": "As creditor: is this present, or what is the value – Entitlement to deposit exists?"
       }
      }
     },
     {
-     "party_id": "glaeubiger",
-     "role_de": "Abwesender Gläubiger",
-     "role_en": "Absent creditor",
+     "party_id": "liquidator",
+     "role_de": "Liquidator",
+     "role_en": "liquidator",
      "questions": {
-      "bekannter_glaeubiger_meldet_sich_nicht": {
-       "de": "Haben Sie sich auf die Aufforderung hin beim Liquidator gemeldet?",
-       "en": "Did you contact the liquidator after the request?"
+      "known_creditor": {
+       "de": "Als Liquidator: Bestreiten Sie 'Bekannter Gläubiger'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Known creditor'? Which facts speak against it?"
       },
-      "hinterlegungsberechtigung": {
-       "de": "Fehlt es an einem Hinterlegungsgrund für Ihre Forderung?",
-       "en": "Is there no ground for depositing in respect of your claim?"
+      "creditor_not_reported": {
+       "de": "Als Liquidator: Bestreiten Sie 'Gläubiger meldet sich nicht'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Creditor does not come forward'? Which facts speak against it?"
+      },
+      "deposit_entitlement": {
+       "de": "Als Liquidator: Bestreiten Sie 'Berechtigung zur Hinterlegung vorhanden'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Entitlement to deposit exists'? Which facts speak against it?"
       }
      }
     }
@@ -1791,84 +2425,126 @@
    "scope": {
     "mode": "full_norm",
     "covered_absaetze": [],
-    "consequence_de": "Die Liquidatoren haften den Gläubigern als Gesamtschuldner.",
-    "consequence_en": "The liquidators are jointly and severally liable to creditors."
+    "consequence_de": "Liquidatoren haften den Gläubigern als Gesamtschuldner auf Schadensersatz.",
+    "consequence_en": "Liquidators are jointly and severally liable to creditors for damages."
    },
    "elements": [
     {
-     "id": "liquidatorpflicht_verletzt",
+     "id": "is_liquidator",
      "kind": "BOOL",
-     "label_de": "Der Liquidator verletzt Pflichten aus § 42 Abs. 2, §§ 50, 51 oder 52",
-     "label_en": "The liquidator breaches duties under § 42(2), §§ 50, 51 or 52",
-     "xml_anchor": "die ihnen nach dem § 42 Abs. 2 und den §§ 50, 51 und 52 obliegenden Verpflichtungen verletzen",
+     "label_de": "Anspruchsgegner ist Liquidator",
+     "label_en": "Defendant is a liquidator",
+     "xml_anchor": "Liquidatoren",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "vorzeitige_ausantwortung",
+     "id": "duty_breached",
      "kind": "BOOL",
-     "label_de": "Der Liquidator antwortet vor Befriedigung der Gläubiger Vermögen aus",
-     "label_en": "The liquidator hands over assets before creditors are satisfied",
+     "label_de": "Verletzung der Pflichten aus § 42 Abs. 2, §§ 50, 51, 52",
+     "label_en": "Breach of duties under § 42(2), §§ 50, 51, 52",
+     "xml_anchor": "nach dem § 42 Abs. 2 und den §§ 50, 51 und 52 obliegenden Verpflichtungen verletzen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "premature_distribution",
+     "kind": "BOOL",
+     "label_de": "Ausantwortung vor Befriedigung der Gläubiger",
+     "label_en": "Distribution before creditors satisfied",
      "xml_anchor": "vor der Befriedigung der Gläubiger Vermögen den Anfallberechtigten ausantworten",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "liquidator_verschulden",
+     "id": "fault",
      "kind": "BOOL",
-     "label_de": "Dem Liquidator fällt ein Verschulden zur Last",
-     "label_en": "The liquidator is at fault",
+     "label_de": "Verschulden fällt zur Last",
+     "label_en": "Fault attributable",
      "xml_anchor": "wenn ihnen ein Verschulden zur Last fällt",
      "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "damage_caused",
+     "kind": "BOOL",
+     "label_de": "Daraus entstehender Schaden",
+     "label_en": "Resulting damage",
+     "xml_anchor": "für den daraus entstehenden Schaden",
+     "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "any": [
-     {
-      "var": "liquidatorpflicht_verletzt"
-     },
-     {
-      "var": "vorzeitige_ausantwortung"
-     }
-    ]
+    "var": "is_liquidator"
    },
    "holds": {
-    "var": "liquidator_verschulden"
+    "all": [
+     {
+      "any": [
+       {
+        "var": "duty_breached"
+       },
+       {
+        "var": "premature_distribution"
+       }
+      ]
+     },
+     {
+      "var": "fault"
+     },
+     {
+      "var": "damage_caused"
+     }
+    ]
    },
    "seats": [
     {
      "party_id": "glaeubiger",
-     "role_de": "Gläubiger des Vereins",
-     "role_en": "Creditor of the association",
+     "role_de": "Gläubiger",
+     "role_en": "creditor",
      "questions": {
-      "liquidatorpflicht_verletzt": {
-       "de": "Welche Bekanntmachungs-, Sperr- oder Sicherungspflicht hat der Liquidator verletzt?",
-       "en": "Which publication, waiting or security duty did the liquidator breach?"
+      "is_liquidator": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Anspruchsgegner ist Liquidator?",
+       "en": "As creditor: is this present, or what is the value – Defendant is a liquidator?"
       },
-      "vorzeitige_ausantwortung": {
-       "de": "Wurde Vermögen verteilt, bevor Ihre Forderung befriedigt war?",
-       "en": "Were assets distributed before your claim was satisfied?"
+      "duty_breached": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Verletzung der Pflichten aus § 42 Abs. 2, §§ 50, 51, 52?",
+       "en": "As creditor: is this present, or what is the value – Breach of duties under § 42(2), §§ 50, 51, 52?"
       },
-      "liquidator_verschulden": {
-       "de": "Hätte der Liquidator die Pflichtverletzung bei gebotener Sorgfalt vermeiden können?",
-       "en": "Could the liquidator have avoided the breach with due care?"
+      "premature_distribution": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Ausantwortung vor Befriedigung der Gläubiger?",
+       "en": "As creditor: is this present, or what is the value – Distribution before creditors satisfied?"
+      },
+      "fault": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Verschulden fällt zur Last?",
+       "en": "As creditor: is this present, or what is the value – Fault attributable?"
+      },
+      "damage_caused": {
+       "de": "Aus Ihrer Sicht als Gläubiger: Liegt vor bzw. welcher Wert gilt – Daraus entstehender Schaden?",
+       "en": "As creditor: is this present, or what is the value – Resulting damage?"
       }
      }
     },
     {
      "party_id": "liquidator",
-     "role_de": "In Anspruch genommener Liquidator",
-     "role_en": "Liquidator held liable",
+     "role_de": "Liquidator",
+     "role_en": "liquidator",
      "questions": {
-      "liquidatorpflicht_verletzt": {
-       "de": "Haben Sie Bekanntmachung, Sperrjahr und Sicherungspflichten eingehalten?",
-       "en": "Did you comply with publication, the waiting year and the security duties?"
+      "is_liquidator": {
+       "de": "Als Liquidator: Bestreiten Sie 'Anspruchsgegner ist Liquidator'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Defendant is a liquidator'? Which facts speak against it?"
       },
-      "vorzeitige_ausantwortung": {
-       "de": "Waren alle Gläubiger befriedigt, bevor Sie Vermögen ausgekehrt haben?",
-       "en": "Were all creditors satisfied before you paid out assets?"
+      "duty_breached": {
+       "de": "Als Liquidator: Bestreiten Sie 'Verletzung der Pflichten aus § 42 Abs. 2, §§ 50, 51, 52'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Breach of duties under § 42(2), §§ 50, 51, 52'? Which facts speak against it?"
       },
-      "liquidator_verschulden": {
-       "de": "Welche Umstände schließen ein Verschulden auf Ihrer Seite aus?",
-       "en": "Which circumstances rule out fault on your part?"
+      "premature_distribution": {
+       "de": "Als Liquidator: Bestreiten Sie 'Ausantwortung vor Befriedigung der Gläubiger'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Distribution before creditors satisfied'? Which facts speak against it?"
+      },
+      "fault": {
+       "de": "Als Liquidator: Bestreiten Sie 'Verschulden fällt zur Last'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Fault attributable'? Which facts speak against it?"
+      },
+      "damage_caused": {
+       "de": "Als Liquidator: Bestreiten Sie 'Daraus entstehender Schaden'? Welche Tatsachen sprechen dagegen?",
+       "en": "As liquidator: do you dispute 'Resulting damage'? Which facts speak against it?"
       }
      }
     }
@@ -1886,65 +2562,113 @@
     "covered_absaetze": [
      1
     ],
-    "consequence_de": "Auf den Verein sind die §§ 24 bis 53 entsprechend anzuwenden (sonst Gesellschaftsrecht).",
-    "consequence_en": "§§ 24 to 53 apply mutatis mutandis to the association (otherwise partnership law)."
+    "consequence_de": "Die §§ 24 bis 53 sind entsprechend anzuwenden (sonst Gesellschaftsrecht).",
+    "consequence_en": "§§ 24 to 53 apply mutatis mutandis (otherwise partnership law).",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "separate_unit_in_pack",
+      "note": "s54_handelndenhaftung"
+     }
+    ]
    },
    "elements": [
     {
-     "id": "rechtspersoenlichkeit_erlangt",
+     "id": "economic_purpose",
      "kind": "BOOL",
-     "label_de": "Der Verein hat durch Eintragung bzw. Verleihung Rechtspersönlichkeit erlangt",
-     "label_en": "The association has acquired legal personality by registration or grant",
-     "xml_anchor": "Rechtspersönlichkeit erlangt haben",
+     "label_de": "Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet",
+     "label_en": "Purpose directed at an economic business operation",
+     "xml_anchor": "auf einen wirtschaftlichen Geschäftsbetrieb gerichtet",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "registered",
+     "kind": "BOOL",
+     "label_de": "Rechtspersönlichkeit durch Eintragung im Vereinsregister",
+     "label_en": "Legal personality by registration",
+     "xml_anchor": "durch Eintragung in das Vereinsregister Rechtspersönlichkeit erlangt",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "wirtschaftlicher_geschaeftsbetrieb",
+     "id": "state_conferral",
      "kind": "BOOL",
-     "label_de": "Der Zweck des Vereins ist auf einen wirtschaftlichen Geschäftsbetrieb gerichtet",
-     "label_en": "The association's purpose is directed at a commercial business operation",
-     "xml_anchor": "deren Zweck auf einen wirtschaftlichen Geschäftsbetrieb gerichtet ist",
+     "label_de": "Rechtspersönlichkeit durch staatliche Verleihung",
+     "label_en": "Legal personality by state conferral",
+     "xml_anchor": "durch staatliche Verleihung Rechtspersönlichkeit erlangt",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "not": {
-     "var": "rechtspersoenlichkeit_erlangt"
-    }
+    "any": [
+     {
+      "all": [
+       {
+        "not": {
+         "var": "economic_purpose"
+        }
+       },
+       {
+        "not": {
+         "var": "registered"
+        }
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "economic_purpose"
+       },
+       {
+        "not": {
+         "var": "state_conferral"
+        }
+       }
+      ]
+     }
+    ]
    },
    "holds": {
     "not": {
-     "var": "wirtschaftlicher_geschaeftsbetrieb"
+     "var": "economic_purpose"
     }
    },
    "seats": [
     {
-     "party_id": "mitglied",
-     "role_de": "Vereinsmitglied",
-     "role_en": "Association member",
+     "party_id": "verein",
+     "role_de": "Verein ohne Rechtspersönlichkeit",
+     "role_en": "unincorporated association",
      "questions": {
-      "rechtspersoenlichkeit_erlangt": {
-       "de": "Ist der Verein im Vereinsregister eingetragen oder staatlich verliehen?",
-       "en": "Is the association registered or granted legal capacity by the state?"
+      "economic_purpose": {
+       "de": "Aus Ihrer Sicht als Verein ohne Rechtspersönlichkeit: Liegt vor bzw. welcher Wert gilt – Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet?",
+       "en": "As unincorporated association: is this present, or what is the value – Purpose directed at an economic business operation?"
       },
-      "wirtschaftlicher_geschaeftsbetrieb": {
-       "de": "Verfolgt der Verein ideelle Zwecke ohne eigenen Geschäftsbetrieb?",
-       "en": "Does the association pursue non-commercial aims without its own business operation?"
+      "registered": {
+       "de": "Aus Ihrer Sicht als Verein ohne Rechtspersönlichkeit: Liegt vor bzw. welcher Wert gilt – Rechtspersönlichkeit durch Eintragung im Vereinsregister?",
+       "en": "As unincorporated association: is this present, or what is the value – Legal personality by registration?"
+      },
+      "state_conferral": {
+       "de": "Aus Ihrer Sicht als Verein ohne Rechtspersönlichkeit: Liegt vor bzw. welcher Wert gilt – Rechtspersönlichkeit durch staatliche Verleihung?",
+       "en": "As unincorporated association: is this present, or what is the value – Legal personality by state conferral?"
       }
      }
     },
     {
-     "party_id": "glaeubiger",
-     "role_de": "Gläubiger des Vereins",
-     "role_en": "Creditor of the association",
+     "party_id": "dritter",
+     "role_de": "Dritter / Mitglied",
+     "role_en": "third party / member",
      "questions": {
-      "rechtspersoenlichkeit_erlangt": {
-       "de": "Fehlt dem Verein sowohl die Eintragung als auch eine Verleihung?",
-       "en": "Does the association lack both registration and a grant?"
+      "economic_purpose": {
+       "de": "Als Dritter / Mitglied: Bestreiten Sie 'Zweck auf wirtschaftlichen Geschäftsbetrieb gerichtet'? Welche Tatsachen sprechen dagegen?",
+       "en": "As third party / member: do you dispute 'Purpose directed at an economic business operation'? Which facts speak against it?"
       },
-      "wirtschaftlicher_geschaeftsbetrieb": {
-       "de": "Betreibt der Verein als Hauptzweck einen wirtschaftlichen Geschäftsbetrieb?",
-       "en": "Is the association's main purpose a commercial business operation?"
+      "registered": {
+       "de": "Als Dritter / Mitglied: Bestreiten Sie 'Rechtspersönlichkeit durch Eintragung im Vereinsregister'? Welche Tatsachen sprechen dagegen?",
+       "en": "As third party / member: do you dispute 'Legal personality by registration'? Which facts speak against it?"
+      },
+      "state_conferral": {
+       "de": "Als Dritter / Mitglied: Bestreiten Sie 'Rechtspersönlichkeit durch staatliche Verleihung'? Welche Tatsachen sprechen dagegen?",
+       "en": "As third party / member: do you dispute 'Legal personality by state conferral'? Which facts speak against it?"
       }
      }
     }
@@ -1963,60 +2687,128 @@
      2
     ],
     "consequence_de": "Der Handelnde haftet persönlich (mehrere als Gesamtschuldner).",
-    "consequence_en": "The person acting is personally liable (several jointly and severally)."
+    "consequence_en": "The acting person is personally liable (several jointly and severally).",
+    "omitted_absaetze": [
+     {
+      "abs": 1,
+      "reason": "separate_unit_in_pack",
+      "note": "s54_anwendbares_recht"
+     }
+    ]
    },
    "elements": [
     {
-     "id": "rechtsgeschaeft_im_vereinsnamen",
+     "id": "verein_without_personality",
      "kind": "BOOL",
-     "label_de": "Ein Rechtsgeschäft wird im Namen eines Vereins ohne Rechtspersönlichkeit einem Dritten gegenüber vorgenommen",
-     "label_en": "A legal transaction is concluded towards a third party in the name of an association without legal personality",
-     "xml_anchor": "das im Namen eines Vereins ohne Rechtspersönlichkeit einem Dritten gegenüber vorgenommen wird",
+     "label_de": "Verein ohne Rechtspersönlichkeit",
+     "label_en": "Association without legal personality",
+     "xml_anchor": "eines Vereins ohne Rechtspersönlichkeit",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "person_hat_gehandelt",
+     "id": "legal_transaction",
      "kind": "BOOL",
-     "label_de": "Die in Anspruch genommene Person hat bei dem Rechtsgeschäft selbst gehandelt",
-     "label_en": "The person held liable acted personally in the transaction",
+     "label_de": "Rechtsgeschäft vorgenommen",
+     "label_en": "Legal transaction concluded",
+     "xml_anchor": "Aus einem Rechtsgeschäft",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "in_name_of_verein",
+     "kind": "BOOL",
+     "label_de": "Im Namen des Vereins",
+     "label_en": "In the name of the association",
+     "xml_anchor": "im Namen eines Vereins",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "toward_third_party",
+     "kind": "BOOL",
+     "label_de": "Einem Dritten gegenüber",
+     "label_en": "Toward a third party",
+     "xml_anchor": "einem Dritten gegenüber vorgenommen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "defendant_acted",
+     "kind": "BOOL",
+     "label_de": "Anspruchsgegner ist der Handelnde",
+     "label_en": "Defendant is the acting person",
      "xml_anchor": "haftet der Handelnde persönlich",
      "epistemic": "tier1_fact"
     }
    ],
    "trigger": {
-    "var": "rechtsgeschaeft_im_vereinsnamen"
+    "var": "verein_without_personality"
    },
    "holds": {
-    "var": "person_hat_gehandelt"
+    "all": [
+     {
+      "var": "legal_transaction"
+     },
+     {
+      "var": "in_name_of_verein"
+     },
+     {
+      "var": "toward_third_party"
+     },
+     {
+      "var": "defendant_acted"
+     }
+    ]
    },
    "seats": [
     {
      "party_id": "dritter",
-     "role_de": "Vertragspartner (Dritter)",
-     "role_en": "Contracting third party",
+     "role_de": "Dritter (Gläubiger)",
+     "role_en": "third party (creditor)",
      "questions": {
-      "rechtsgeschaeft_im_vereinsnamen": {
-       "de": "Wurde der Vertrag mit Ihnen im Namen des nicht eingetragenen Vereins geschlossen?",
-       "en": "Was the contract with you concluded in the name of the unregistered association?"
+      "verein_without_personality": {
+       "de": "Aus Ihrer Sicht als Dritter (Gläubiger): Liegt vor bzw. welcher Wert gilt – Verein ohne Rechtspersönlichkeit?",
+       "en": "As third party (creditor): is this present, or what is the value – Association without legal personality?"
       },
-      "person_hat_gehandelt": {
-       "de": "Hat die Person Ihnen gegenüber selbst für den Verein aufgetreten?",
-       "en": "Did the person deal with you personally on behalf of the association?"
+      "legal_transaction": {
+       "de": "Aus Ihrer Sicht als Dritter (Gläubiger): Liegt vor bzw. welcher Wert gilt – Rechtsgeschäft vorgenommen?",
+       "en": "As third party (creditor): is this present, or what is the value – Legal transaction concluded?"
+      },
+      "in_name_of_verein": {
+       "de": "Aus Ihrer Sicht als Dritter (Gläubiger): Liegt vor bzw. welcher Wert gilt – Im Namen des Vereins?",
+       "en": "As third party (creditor): is this present, or what is the value – In the name of the association?"
+      },
+      "toward_third_party": {
+       "de": "Aus Ihrer Sicht als Dritter (Gläubiger): Liegt vor bzw. welcher Wert gilt – Einem Dritten gegenüber?",
+       "en": "As third party (creditor): is this present, or what is the value – Toward a third party?"
+      },
+      "defendant_acted": {
+       "de": "Aus Ihrer Sicht als Dritter (Gläubiger): Liegt vor bzw. welcher Wert gilt – Anspruchsgegner ist der Handelnde?",
+       "en": "As third party (creditor): is this present, or what is the value – Defendant is the acting person?"
       }
      }
     },
     {
      "party_id": "handelnder",
-     "role_de": "In Anspruch genommene Person",
-     "role_en": "Person held liable",
+     "role_de": "Handelnder",
+     "role_en": "acting person",
      "questions": {
-      "rechtsgeschaeft_im_vereinsnamen": {
-       "de": "Wurde das Geschäft im eigenen Namen statt im Vereinsnamen abgeschlossen?",
-       "en": "Was the transaction concluded in a personal name rather than the association's?"
+      "verein_without_personality": {
+       "de": "Als Handelnder: Bestreiten Sie 'Verein ohne Rechtspersönlichkeit'? Welche Tatsachen sprechen dagegen?",
+       "en": "As acting person: do you dispute 'Association without legal personality'? Which facts speak against it?"
       },
-      "person_hat_gehandelt": {
-       "de": "Waren Sie an Verhandlung und Abschluss des Geschäfts unbeteiligt?",
-       "en": "Were you uninvolved in negotiating and concluding the transaction?"
+      "legal_transaction": {
+       "de": "Als Handelnder: Bestreiten Sie 'Rechtsgeschäft vorgenommen'? Welche Tatsachen sprechen dagegen?",
+       "en": "As acting person: do you dispute 'Legal transaction concluded'? Which facts speak against it?"
+      },
+      "in_name_of_verein": {
+       "de": "Als Handelnder: Bestreiten Sie 'Im Namen des Vereins'? Welche Tatsachen sprechen dagegen?",
+       "en": "As acting person: do you dispute 'In the name of the association'? Which facts speak against it?"
+      },
+      "toward_third_party": {
+       "de": "Als Handelnder: Bestreiten Sie 'Einem Dritten gegenüber'? Welche Tatsachen sprechen dagegen?",
+       "en": "As acting person: do you dispute 'Toward a third party'? Which facts speak against it?"
+      },
+      "defendant_acted": {
+       "de": "Als Handelnder: Bestreiten Sie 'Anspruchsgegner ist der Handelnde'? Welche Tatsachen sprechen dagegen?",
+       "en": "As acting person: do you dispute 'Defendant is the acting person'? Which facts speak against it?"
       }
      }
     }
@@ -2114,141 +2906,141 @@
      1,
      2
     ],
-    "consequence_de": "Die Satzung genügt den Mindesterfordernissen für die Eintragung.",
-    "consequence_en": "The articles meet the minimum requirements for registration."
+    "consequence_de": "Die Satzung genügt den Mindesterfordernissen (Eintragung möglich).",
+    "consequence_en": "The articles meet the minimum requirements (registration possible)."
    },
    "elements": [
     {
-     "id": "satzung_zur_eintragung_vorgelegt",
+     "id": "registration_sought",
      "kind": "BOOL",
-     "label_de": "Eine Vereinssatzung wird zur Eintragung geprüft",
-     "label_en": "Articles of association are examined for registration",
-     "xml_anchor": "Die Satzung muss",
+     "label_de": "Eintragung angestrebt",
+     "label_en": "Registration sought",
+     "xml_anchor": "dass der Verein eingetragen werden soll",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "zweck_enthalten",
+     "id": "has_purpose",
      "kind": "BOOL",
-     "label_de": "Die Satzung enthält den Zweck des Vereins",
-     "label_en": "The articles state the association's purpose",
-     "xml_anchor": "den Zweck",
+     "label_de": "Satzung enthält den Zweck",
+     "label_en": "Articles state the purpose",
+     "xml_anchor": "Die Satzung muss den Zweck",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "name_enthalten",
+     "id": "has_name",
      "kind": "BOOL",
-     "label_de": "Die Satzung enthält den Namen des Vereins",
-     "label_en": "The articles state the association's name",
+     "label_de": "Satzung enthält den Namen",
+     "label_en": "Articles state the name",
      "xml_anchor": "den Namen",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "sitz_enthalten",
+     "id": "has_seat",
      "kind": "BOOL",
-     "label_de": "Die Satzung enthält den Sitz des Vereins",
-     "label_en": "The articles state the association's seat",
-     "xml_anchor": "den Sitz des Vereins",
+     "label_de": "Satzung enthält den Sitz",
+     "label_en": "Articles state the seat",
+     "xml_anchor": "den Sitz des Vereins enthalten",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "eintragungswille_ersichtlich",
+     "id": "states_registration_intent",
      "kind": "BOOL",
-     "label_de": "Die Satzung ergibt, dass der Verein eingetragen werden soll",
-     "label_en": "The articles show that the association is to be registered",
+     "label_de": "Satzung ergibt Eintragungswillen",
+     "label_en": "Articles show intent to register",
      "xml_anchor": "ergeben, dass der Verein eingetragen werden soll",
      "epistemic": "tier1_fact"
     },
     {
-     "id": "name_deutlich_unterscheidbar",
+     "id": "name_clearly_distinct",
      "kind": "BOOL",
-     "label_de": "Der Name unterscheidet sich deutlich von Namen eingetragener Vereine am selben Ort",
-     "label_en": "The name clearly differs from names of registered associations in the same place",
+     "label_de": "Name unterscheidet sich deutlich von örtlichen e.V.",
+     "label_en": "Name clearly distinct from local registered associations",
      "xml_anchor": "deutlich unterscheiden",
      "epistemic": "tier2_penumbra"
     }
    ],
    "trigger": {
-    "var": "satzung_zur_eintragung_vorgelegt"
+    "var": "registration_sought"
    },
    "holds": {
     "all": [
      {
-      "var": "zweck_enthalten"
+      "var": "has_purpose"
      },
      {
-      "var": "name_enthalten"
+      "var": "has_name"
      },
      {
-      "var": "sitz_enthalten"
+      "var": "has_seat"
      },
      {
-      "var": "eintragungswille_ersichtlich"
+      "var": "states_registration_intent"
      },
      {
-      "var": "name_deutlich_unterscheidbar"
+      "var": "name_clearly_distinct"
      }
     ]
    },
    "seats": [
     {
-     "party_id": "gruendungsvorstand",
-     "role_de": "Gründungsvorstand",
-     "role_en": "Founding board",
+     "party_id": "verein",
+     "role_de": "Verein (Anmelder)",
+     "role_en": "association (applicant)",
      "questions": {
-      "satzung_zur_eintragung_vorgelegt": {
-       "de": "Haben Sie die Satzung mit der Anmeldung eingereicht?",
-       "en": "Did you file the articles with the application?"
+      "registration_sought": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Eintragung angestrebt?",
+       "en": "As association (applicant): is this present, or what is the value – Registration sought?"
       },
-      "zweck_enthalten": {
-       "de": "In welcher Bestimmung nennt die Satzung den Vereinszweck?",
-       "en": "Which provision of the articles states the purpose?"
+      "has_purpose": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Satzung enthält den Zweck?",
+       "en": "As association (applicant): is this present, or what is the value – Articles state the purpose?"
       },
-      "name_enthalten": {
-       "de": "Welchen Namen führt der Verein laut Satzung?",
-       "en": "What name does the association bear under the articles?"
+      "has_name": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Satzung enthält den Namen?",
+       "en": "As association (applicant): is this present, or what is the value – Articles state the name?"
       },
-      "sitz_enthalten": {
-       "de": "Welchen Ort bestimmt die Satzung als Sitz?",
-       "en": "Which place do the articles designate as the seat?"
+      "has_seat": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Satzung enthält den Sitz?",
+       "en": "As association (applicant): is this present, or what is the value – Articles state the seat?"
       },
-      "eintragungswille_ersichtlich": {
-       "de": "Lässt die Satzung den Willen zur Eintragung erkennen?",
-       "en": "Do the articles show the intention to register?"
+      "states_registration_intent": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Satzung ergibt Eintragungswillen?",
+       "en": "As association (applicant): is this present, or what is the value – Articles show intent to register?"
       },
-      "name_deutlich_unterscheidbar": {
-       "de": "Unterscheidet sich der Name klar von den eingetragenen Vereinen am Ort?",
-       "en": "Does the name clearly differ from registered associations in the locality?"
+      "name_clearly_distinct": {
+       "de": "Aus Ihrer Sicht als Verein (Anmelder): Liegt vor bzw. welcher Wert gilt – Name unterscheidet sich deutlich von örtlichen e.V.?",
+       "en": "As association (applicant): is this present, or what is the value – Name clearly distinct from local registered associations?"
       }
      }
     },
     {
      "party_id": "registergericht",
      "role_de": "Registergericht",
-     "role_en": "Registry court",
+     "role_en": "registry court",
      "questions": {
-      "satzung_zur_eintragung_vorgelegt": {
-       "de": "Liegt dem Gericht eine Satzung zur Prüfung vor?",
-       "en": "Does the court have articles before it for examination?"
+      "registration_sought": {
+       "de": "Als Registergericht: Bestreiten Sie 'Eintragung angestrebt'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Registration sought'? Which facts speak against it?"
       },
-      "zweck_enthalten": {
-       "de": "Fehlt in der Satzung eine Zweckbestimmung?",
-       "en": "Do the articles lack a statement of purpose?"
+      "has_purpose": {
+       "de": "Als Registergericht: Bestreiten Sie 'Satzung enthält den Zweck'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Articles state the purpose'? Which facts speak against it?"
       },
-      "name_enthalten": {
-       "de": "Fehlt in der Satzung eine Namensangabe?",
-       "en": "Do the articles lack a name?"
+      "has_name": {
+       "de": "Als Registergericht: Bestreiten Sie 'Satzung enthält den Namen'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Articles state the name'? Which facts speak against it?"
       },
-      "sitz_enthalten": {
-       "de": "Fehlt in der Satzung eine Sitzangabe?",
-       "en": "Do the articles lack a seat?"
+      "has_seat": {
+       "de": "Als Registergericht: Bestreiten Sie 'Satzung enthält den Sitz'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Articles state the seat'? Which facts speak against it?"
       },
-      "eintragungswille_ersichtlich": {
-       "de": "Bleibt nach der Satzung offen, ob der Verein eingetragen werden soll?",
-       "en": "Do the articles leave open whether the association is to be registered?"
+      "states_registration_intent": {
+       "de": "Als Registergericht: Bestreiten Sie 'Satzung ergibt Eintragungswillen'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Articles show intent to register'? Which facts speak against it?"
       },
-      "name_deutlich_unterscheidbar": {
-       "de": "Ist der Name mit dem eines eingetragenen Vereins am Ort verwechselbar?",
-       "en": "Can the name be confused with that of a registered local association?"
+      "name_clearly_distinct": {
+       "de": "Als Registergericht: Bestreiten Sie 'Name unterscheidet sich deutlich von örtlichen e.V.'? Welche Tatsachen sprechen dagegen?",
+       "en": "As registry court: do you dispute 'Name clearly distinct from local registered associations'? Which facts speak against it?"
       }
      }
     }
@@ -2386,5 +3178,12 @@
    ],
    "soweit_verified": true
   }
- ]
+ ],
+ "review": {
+  "reviewer_agent": "Claude Code blind-review subagent (fresh context, no access to author pack)",
+  "method": "blind_diff_sat",
+  "agreed_count": 20,
+  "adjudicated_count": 4,
+  "notes": "Round 1: 19/24 disagreements; author adopted the blind formulation for 18 units (COUNT fraction quorums incl. satzungsmäßige Zähler/Nenner in §§ 37, 41; Fortsetzungsbeschluss in § 42 Abs. 1; Vorstands-/Schadenselemente in § 42 Abs. 2 and § 53; full Liquidator/Bekanntmachung models in §§ 48–50a; § 54 trigger split). Adjudicated: § 39, § 50, § 57 — blind pack left covered_absaetze empty under full_norm (Gate 6 violation), author lists [1, 2]; § 38 — blind holds=true makes Negated unreachable (Gate 8 violation), author keeps trigger=null/holds=any over the same three acts (Übertragung, Vererbung, Überlassung der Ausübung)."
+ }
 }
