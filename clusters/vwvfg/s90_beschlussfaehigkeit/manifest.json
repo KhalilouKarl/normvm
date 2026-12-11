@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwvfg_s90_beschlussfaehigkeit",
+  "law_slug": "vwvfg",
+  "sinneinheit_slug": "s90_beschlussfaehigkeit",
+  "statutory_citation": "VwVfG § 90 Abs. 1 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "312cfa3f96f6be9af207a875bc0495140f696fadb0615e5076beef5ae5617a9e",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "ausschussvorsitz",
+      "path": "seats/ausschussvorsitz.json"
+    },
+    {
+      "party_id": "ausschussmitglied",
+      "path": "seats/ausschussmitglied.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwVfG § 90 Abs. 1 Committee quorum",
+    "title_de": "VwVfG § 90 Abs. 1 Beschlussfähigkeit der Ausschüsse",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s90-beschlussfaehigkeit",
+    "inputs": [
+      {
+        "name": "is_committee",
+        "unit_kind": "BOOL",
+        "label_en": "The body is a committee (Ausschuss) to which § 90 Abs. 1 applies (trigger)",
+        "label_de": "Das Gremium ist ein Ausschuss, auf den § 90 Abs. 1 anwendbar ist (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "all_members_summoned",
+        "unit_kind": "BOOL",
+        "label_en": "All members were summoned (geladen)",
+        "label_de": "Alle Mitglieder sind geladen",
+        "default": true
+      },
+      {
+        "name": "voting_members_total",
+        "unit_kind": "ENUM",
+        "min": 0,
+        "max": 1000,
+        "label_en": "Number of voting members (stimmberechtigte Mitglieder)",
+        "label_de": "Anzahl der stimmberechtigten Mitglieder",
+        "default": 6
+      },
+      {
+        "name": "voting_members_present",
+        "unit_kind": "ENUM",
+        "min": 0,
+        "max": 1000,
+        "label_en": "Number of voting members present (anwesend)",
+        "label_de": "Anzahl der anwesenden stimmberechtigten Mitglieder",
+        "default": 4
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwvfgS90.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "is_committee",
+        "kind": "BOOL",
+        "label_de": "Das Gremium ist ein Ausschuss, auf den § 90 Abs. 1 anwendbar ist (Auslöser)",
+        "label_en": "The body is a committee (Ausschuss) to which § 90 Abs. 1 applies (trigger)"
+      },
+      {
+        "id": "all_members_summoned",
+        "kind": "BOOL",
+        "label_de": "Alle Mitglieder sind geladen",
+        "label_en": "All members were summoned (geladen)"
+      },
+      {
+        "id": "voting_members_total",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000,
+        "label_de": "Anzahl der stimmberechtigten Mitglieder",
+        "label_en": "Number of voting members (stimmberechtigte Mitglieder)"
+      },
+      {
+        "id": "voting_members_present",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000,
+        "label_de": "Anzahl der anwesenden stimmberechtigten Mitglieder",
+        "label_en": "Number of voting members present (anwesend)"
+      }
+    ],
+    "trigger": {
+      "var": "is_committee"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "is_committee"
+        },
+        {
+          "var": "all_members_summoned"
+        },
+        {
+          "gt": [
+            {
+              "mul": [
+                {
+                  "int": 2
+                },
+                {
+                  "var": "voting_members_present"
+                }
+              ]
+            },
+            {
+              "var": "voting_members_total"
+            }
+          ]
+        },
+        {
+          "ge": [
+            {
+              "var": "voting_members_present"
+            },
+            {
+              "int": 3
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
