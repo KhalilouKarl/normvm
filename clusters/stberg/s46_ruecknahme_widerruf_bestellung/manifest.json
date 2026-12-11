@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "stberg_s46_ruecknahme_widerruf_bestellung",
+  "law_slug": "stberg",
+  "sinneinheit_slug": "s46_ruecknahme_widerruf_bestellung",
+  "statutory_citation": "StBerG § 46",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "90fca87d08696e54c5b5b39f6dc961b890220f051ace6f66d314d3c91e266d37",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerberaterkammer",
+      "path": "seats/steuerberaterkammer.json"
+    },
+    {
+      "party_id": "steuerberater",
+      "path": "seats/steuerberater.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "StBerG § 46",
+    "title_de": "StBerG § 46",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s46-ruecknahme-widerruf-bestellung",
+    "inputs": [
+      {
+        "name": "later_known_facts",
+        "unit_kind": "BOOL",
+        "label_en": "Facts become known afterwards (trigger)",
+        "label_de": "Tatsachen werden nachträglich bekannt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "would_have_barred_appointment",
+        "unit_kind": "BOOL",
+        "label_en": "Had these facts been known, the appointment would have had to be refused",
+        "label_de": "Bei Kenntnis dieser Tatsachen hätte die Bestellung versagt werden müssen",
+        "default": true
+      },
+      {
+        "name": "barring_grounds_no_longer_exist",
+        "unit_kind": "BOOL",
+        "label_en": "The grounds on which the appointment would have had to be refused no longer exist",
+        "label_de": "Die Gründe, aus denen die Bestellung hätte versagt werden müssen, bestehen nicht mehr",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.StbergS46.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "later_known_facts",
+        "kind": "BOOL",
+        "label_de": "Tatsachen werden nachträglich bekannt (Auslöser)",
+        "label_en": "Facts become known afterwards (trigger)"
+      },
+      {
+        "id": "would_have_barred_appointment",
+        "kind": "BOOL",
+        "label_de": "Bei Kenntnis dieser Tatsachen hätte die Bestellung versagt werden müssen",
+        "label_en": "Had these facts been known, the appointment would have had to be refused"
+      },
+      {
+        "id": "barring_grounds_no_longer_exist",
+        "kind": "BOOL",
+        "label_de": "Die Gründe, aus denen die Bestellung hätte versagt werden müssen, bestehen nicht mehr",
+        "label_en": "The grounds on which the appointment would have had to be refused no longer exist"
+      }
+    ],
+    "trigger": {
+      "var": "later_known_facts"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "later_known_facts"
+        },
+        {
+          "var": "would_have_barred_appointment"
+        },
+        {
+          "not": {
+            "var": "barring_grounds_no_longer_exist"
+          }
+        }
+      ]
+    }
+  }
+}
