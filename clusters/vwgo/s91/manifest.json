@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s91",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s91",
+  "statutory_citation": "VwGO § 91",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 91 Amendment of the action",
+    "title_de": "VwGO § 91 Änderung der Klage",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s91",
+    "inputs": [
+      {
+        "name": "klage_aenderung_vorliegt",
+        "unit_kind": "BOOL",
+        "label_en": "An amendment of the action is at issue (trigger)",
+        "label_de": "Eine Änderung der Klage liegt vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "einwilligung_uebrige_beteiligte",
+        "unit_kind": "BOOL",
+        "label_en": "The other parties consent to the amendment (para. 1, first alternative)",
+        "label_de": "Die übrigen Beteiligten willigen in die Änderung ein (Abs. 1, erste Alternative)",
+        "default": true
+      },
+      {
+        "name": "sachdienlichkeit_gericht",
+        "unit_kind": "BOOL",
+        "label_en": "The court considers the amendment expedient (para. 1, second alternative)",
+        "label_de": "Das Gericht hält die Änderung für sachdienlich (Abs. 1, zweite Alternative)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS91.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "klage_aenderung_vorliegt",
+        "kind": "BOOL",
+        "label_de": "Eine Änderung der Klage liegt vor (Auslöser)",
+        "label_en": "An amendment of the action is at issue (trigger)"
+      },
+      {
+        "id": "einwilligung_uebrige_beteiligte",
+        "kind": "BOOL",
+        "label_de": "Die übrigen Beteiligten willigen in die Änderung ein (Abs. 1, erste Alternative)",
+        "label_en": "The other parties consent to the amendment (para. 1, first alternative)"
+      },
+      {
+        "id": "sachdienlichkeit_gericht",
+        "kind": "BOOL",
+        "label_de": "Das Gericht hält die Änderung für sachdienlich (Abs. 1, zweite Alternative)",
+        "label_en": "The court considers the amendment expedient (para. 1, second alternative)"
+      }
+    ],
+    "trigger": {
+      "var": "klage_aenderung_vorliegt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "klage_aenderung_vorliegt"
+        },
+        {
+          "any": [
+            {
+              "var": "einwilligung_uebrige_beteiligte"
+            },
+            {
+              "var": "sachdienlichkeit_gericht"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
