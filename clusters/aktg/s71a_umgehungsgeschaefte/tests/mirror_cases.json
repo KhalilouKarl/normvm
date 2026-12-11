@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "aktg_s71a_umgehungsgeschaefte",
+  "cli_tool": "eval_tatbestand_v1",
+  "note": "Each input carries exactly the five AktG § 71a Abs. 1 elements declared in manifest.tatbestand; expected_verdict is checked against the trusted kernel (eval_tatbestand_v1) and the Lean export.evalVerdict by scripts/verify_tatbestand.py. The vector TRUE,TRUE,FALSE,TRUE,FALSE is the single isolated boundary case for both exception_privileged_business_or_employee (flipped from HOLDS-BASE) and reserve_not_formable_without_capital_reduction (flipped from HOLDS-EXCEPTION-RESERVE); the two flips produce the same vector, so one case covers both.",
+  "cases": [
+    {
+      "id": "AKTG71A-C1-HOLDS-BASE",
+      "expected_verdict": "Holds",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": false,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C2-HOLDS-EXCEPTION-RESERVE-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": true,
+        "reserve_not_formable_without_capital_reduction": true
+      }
+    },
+    {
+      "id": "AKTG71A-C3-LOAN-ABSENT-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "loan_or_security_by_company": false,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": false,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C4-ALL-FALSE-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "loan_or_security_by_company": false,
+        "purpose_acquire_company_shares": false,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": false,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C5-PURPOSE-ABSENT-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": false,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": false,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C6-CONTROL-AGREEMENT-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": true,
+        "exception_privileged_business_or_employee": false,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C7-EXCEPTION-WITHOUT-RESERVE-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": false,
+        "exception_privileged_business_or_employee": true,
+        "reserve_not_formable_without_capital_reduction": false
+      }
+    },
+    {
+      "id": "AKTG71A-C8-MULTIPLE-FAILURES-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "loan_or_security_by_company": true,
+        "purpose_acquire_company_shares": false,
+        "control_or_profit_transfer_agreement": true,
+        "exception_privileged_business_or_employee": true,
+        "reserve_not_formable_without_capital_reduction": true
+      }
+    },
+    {
+      "id": "AKTG71A-C9-TRIGGER-ABSENT-OTHERS-TRUE-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "loan_or_security_by_company": false,
+        "purpose_acquire_company_shares": true,
+        "control_or_profit_transfer_agreement": true,
+        "exception_privileged_business_or_employee": true,
+        "reserve_not_formable_without_capital_reduction": true
+      }
+    }
+  ]
+}
