@@ -1,6 +1,6 @@
 # MiLoG § 1 — Gesetzlicher Mindestlohn (Formal Specification)
 
-Formal specification of `MiLoG § 1 Abs. 1` in the three-valued `StatutoryVerdict::{Silent, Holds, Negated}`. The kernel decides whether an Arbeitnehmer is paid by the employer at least the statutory minimum wage. `core.lean` proves non-empty Silent, Negated and Holds witnesses and a boundary transition at 1 versus 2 satisfied elements.
+Formal specification of `MiLoG § 1 Abs. 1` in the three-valued `StatutoryVerdict::{Silent, Holds, Negated}`. The kernel decides whether an Arbeitnehmer is paid by the employer at least the statutory minimum wage. `core.lean` proves non-empty Silent, Negated and Holds witnesses and a boundary transition where the hourly wage moves from 999 to 1000 cents against a minimum of 1000 cents.
 
 ## Official Statutory Text (`§ 5 UrhG`)
 
@@ -12,28 +12,33 @@ Formal specification of `MiLoG § 1 Abs. 1` in the three-valued `StatutoryVerdic
 
 ## Inputs
 
-| Element | Statutory anchor | Lean field |
-|---|---|---|
-| Scope gate: Arbeitnehmerin oder Arbeitnehmer | § 1 Abs. 1 (Anspruch des Arbeitnehmers) | `isEmployee` |
-| E1: Zahlung des Arbeitsentgelts durch den Arbeitgeber | § 1 Abs. 1 | `employerPaysWage` |
-| E2: Arbeitsentgelt mindestens in Höhe des Mindestlohns | § 1 Abs. 1 | `wageAtLeastMinimum` |
+| Element | Statutory anchor | Lean field | Type |
+|---|---|---|---|
+| Scope gate: Arbeitnehmerin oder Arbeitnehmer | § 1 Abs. 1 (Anspruch des Arbeitnehmers) | `isEmployee` | `Bool` |
+| E1: Zahlung des Arbeitsentgelts durch den Arbeitgeber | § 1 Abs. 1 | `employerPaysWage` | `Bool` |
+| Arbeitsentgelt, gezahlt (EUR cents) | § 1 Abs. 1 (Arbeitsentgelt) | `hourlyWageCents` | `Int` |
+| Mindestlohn, vom Aufrufer geliefert (EUR cents) | § 1 Abs. 1 (Mindestlohn) | `minimumWageCents` | `Int` |
 
-The slice states the entitlement without a euro amount. No numeric minimum is therefore an input of this cluster. The threshold is the count of satisfied operative elements (E1 and E2).
+E2 ("Arbeitsentgelt mindestens in Höhe des Mindestlohns") is not a separate Boolean. It is the comparison `minimumWageCents ≤ hourlyWageCents`, evaluated in `core.lean` with `decide`.
+
+The slice states the entitlement without a euro amount. The Mindestlohn is therefore supplied by the caller as `minimumWageCents`, because the amount is set outside this slice. This cluster does not contain a statutory amount.
+
+Test values in this cluster: `minimumWageCents := 1000` is an **arbitrary illustrative test value, not the statutory amount**. It appears only in the witnesses and the boundary example. Any real evaluation must pass the amount in force for the relevant period.
 
 ## Three-Valued Verdict
 
-- **`Holds`:** `isEmployee` is true, and both E1 and E2 hold. The § 1 Abs. 1 entitlement is satisfied.
-- **`Negated`:** `isEmployee` is true, and at least one of E1 or E2 fails. Example: the employer pays, but below the minimum wage (1 of 2 elements).
-- **`Silent`:** `isEmployee` is false. § 1 Abs. 1 is not engaged.
+- **`Holds`:** `isEmployee` is true, `employerPaysWage` is true, and `minimumWageCents ≤ hourlyWageCents`. The § 1 Abs. 1 entitlement is satisfied.
+- **`Negated`:** `isEmployee` is true, and either `employerPaysWage` is false or `hourlyWageCents < minimumWageCents`. Example: the employer pays 999 cents against a minimum of 1000 cents.
+- **`Silent`:** `isEmployee` is false. § 1 Abs. 1 is not engaged. The wage inputs are not read.
 
 ## Verified Witnesses
 
-`core.lean` (imports `NormVM.DeonticCore`):
-- `silent_witness`, `negated_witness`, `holds_witness` (non-empty, decided by kernel evaluation).
-- `boundary_witness`: 1 of 2 elements (below the minimum, `Negated`) versus 2 of 2 elements (at least the minimum, `Holds`), with the count rising by exactly one.
+`core.lean` (imports `NormVM.DeonticCore`), with `minimumWageCents := 1000` as an illustrative test value:
+- `silent_witness`, `negated_witness`, `holds_witness` (non-empty, decided by kernel evaluation). Negated uses 999 cents; Holds uses 1000 cents.
+- `boundary_witness`: adjacent hourly wages 999 and 1000 cents, with the minimum fixed at 1000 cents. The verdict flips from `Negated` to `Holds`.
 - `holds_requires_all_elements` and `silent_requires_not_employee` as general lemmas.
 
-`export.lean`: restated verdict with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`.
+`export.lean`: `evalVerdict` takes the same four inputs in the same order and restates the same rule. It has `export_holds_witness`, `export_negated_witness`, `export_negated_unpaid_witness` and `export_silent_witness`.
 
 ## Scope Note
 
@@ -41,6 +46,13 @@ The slice quoted here is § 1 Abs. 1 only. The sinneinheit label also refers to 
 
 ## Contested Doctrine (*Streitstand*)
 
-The slice does not define the Arbeitsentgelt that counts toward the minimum wage, nor how it is measured. This cluster takes E2 as a Boolean input and does not decide that question. No appellate split is recorded here.
+The slice does not define the Arbeitsentgelt that counts toward the minimum wage, nor how it is measured (for example per hour, per month, or which components count). This cluster takes `hourlyWageCents` as an already-measured input and does not decide that question. No appellate split is recorded here.
+
+## Limits
+
+- The Mindestlohn amount is not in this slice. `minimumWageCents` is a caller-supplied `Int`. The model contains no statutory amount, and `1000` appears only as an illustrative test value.
+- The slice does not say how the wage is measured or which pay components count. The model compares the two supplied amounts and makes no claim about the measurement itself.
+- The model has no period, no working-time, and no exemption or transition rules, because none are in this slice.
+- Amounts are integers in EUR cents. Fractional cents and currency conversion are not modelled.
 
 > **Verification Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):** Scientific *research artifact* providing **no legal or tax advice** (keine Rechtsberatung, keine Steuerberatung) and creating no confidentiality obligation under § 203 StGB. Verbatim statutory slice quoted under § 5 UrhG.
