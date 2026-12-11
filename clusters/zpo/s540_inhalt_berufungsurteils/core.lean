@@ -9,7 +9,7 @@ open NormVM.DeonticCore
 
 /-- The three § 540 Abs. 1 Satz 1 elements as Boolean facts about one judgment. -/
 structure Section540Facts where
-  /-- Trigger: a Berufungsurteil that contains the statements instead of Tatbestand and Entscheidungsgründe. -/
+  /-- Trigger: the judgment is a Berufungsurteil (applicability only; content is checked by the two conditions). -/
   isBerufungsurteil : Bool
   /-- Nr. 1: Bezugnahme auf die tatsächlichen Feststellungen im angefochtenen Urteil. -/
   bezugnahmeFeststellungen : Bool
