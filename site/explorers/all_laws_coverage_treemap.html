@@ -184,12 +184,27 @@
       color: #ffffff;
       border-color: var(--d4);
     }
+    button.flt:focus-visible {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #2563eb;
+    }
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       font-size: 0.78rem;
       align-items: center;
+    }
+    .kb-hint {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
     }
     .leg-item {
       display: inline-flex;
@@ -225,6 +240,13 @@
     .tile-rect:hover {
       stroke: #0f172a;
       stroke-width: 2;
+    }
+    .tile-rect:focus-visible {
+      stroke: #0f172a;
+      stroke-width: 2.5;
+      outline: 2.5px solid #2563eb;
+      outline-offset: 1px;
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 3px #2563eb);
     }
     .inspector {
       background: var(--surface);
@@ -435,11 +457,12 @@
       <span class="leg-item"><span class="sw" style="background:var(--d3)"></span>D3 Lean + Diff-Fuzz</span>
       <span class="leg-item"><span class="sw" style="background:var(--d2)"></span>D2 Pre-Compiled</span>
       <span class="leg-item"><span class="sw" style="background:var(--d1)"></span>D1 Parsed / Hatched = Manifest</span>
+      <span class="kb-hint" id="treemapKbHint">Keyboard: Tab to chart · Arrow / Home / End to step tiles</span>
     </div>
   </div>
 
   <div class="treemap-shell">
-    <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="img" aria-label="All-Laws Coverage Treemap">
+    <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="group" aria-label="All-Laws Coverage Treemap" aria-describedby="treemapKbHint">
       <defs>
         <pattern id="manifestHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#cbd5e1"/>
@@ -451,7 +474,7 @@
   </div>
 
   <div class="inspector" id="inspector" role="status" aria-live="polite">
-    <h3>Hover or click any treemap tile to inspect exact verified scope, provenance &amp; norm breakdown</h3>
+    <h3>Hover, click, or focus any treemap tile (Arrow keys to navigate) to inspect exact verified scope, provenance &amp; norm breakdown</h3>
     <div class="muted">Cluster #1 statutes (inso, gmbhg, stgb, ao_1977, bgb, hgb) carry DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE milestone shading with explicit paragraph-level scope (17 §§ / 10 bridges / 36 Urteile) distinct from total active XML norms.</div>
   </div>
 
@@ -507,6 +530,104 @@
   const rootG = document.getElementById("treemap-root");
   const insp = document.getElementById("inspector");
   const ns = svg.namespaceURI;
+
+  // Inlined NormVmA11y helper for air-gapped single-file operation (WCAG 2.2 AA)
+  function bindLiveReadout(element) {
+    if (!element) return element;
+    if (!element.getAttribute("role")) element.setAttribute("role", "status");
+    element.setAttribute("aria-live", "polite");
+    return element;
+  }
+
+  function bindRovingGroup(container, itemSelector, options) {
+    if (!container) return null;
+    const opts = options || {};
+    const pageStep = Number(opts.pageStep || 10);
+    if (container.namespaceURI === "http://www.w3.org/2000/svg" && !container.hasAttribute("tabindex")) {
+      container.setAttribute("tabindex", "-1");
+      container.setAttribute("focusable", "false");
+    }
+    const items = Array.from(container.querySelectorAll(itemSelector));
+    if (!items.length) return null;
+
+    let activeIdx = 0;
+    if (typeof opts.isSelected === "function") {
+      const found = items.findIndex((el, i) => Boolean(opts.isSelected(el, i)));
+      if (found >= 0) activeIdx = found;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      el.setAttribute("tabindex", i === activeIdx ? "0" : "-1");
+      if (el.namespaceURI === "http://www.w3.org/2000/svg") el.setAttribute("focusable", "true");
+      if (el.tagName !== "BUTTON" && !el.getAttribute("role")) el.setAttribute("role", "button");
+    }
+
+    if (container._a11yRovingKeydown) container.removeEventListener("keydown", container._a11yRovingKeydown);
+    if (container._a11yRovingFocusIn) container.removeEventListener("focusin", container._a11yRovingFocusIn);
+
+    const onFocusIn = function (e) {
+      const curItems = Array.from(container.querySelectorAll(itemSelector));
+      const idx = curItems.indexOf(e.target);
+      if (idx < 0) return;
+      activeIdx = idx;
+      for (let i = 0; i < curItems.length; i++) curItems[i].setAttribute("tabindex", i === idx ? "0" : "-1");
+      if (typeof opts.onFocus === "function") opts.onFocus(curItems[idx], idx);
+      if (opts.activateOnFocus && typeof opts.onActivate === "function") opts.onActivate(curItems[idx], idx);
+    };
+
+    const onKeyDown = function (e) {
+      const curItems = Array.from(container.querySelectorAll(itemSelector));
+      if (!curItems.length) return;
+      const curIdx = curItems.indexOf(e.target);
+      if (curIdx < 0) return;
+      let nextIdx = null;
+      switch (e.key) {
+        case "ArrowRight":
+        case "ArrowDown":
+          nextIdx = (curIdx + 1) % curItems.length;
+          break;
+        case "ArrowLeft":
+        case "ArrowUp":
+          nextIdx = (curIdx - 1 + curItems.length) % curItems.length;
+          break;
+        case "Home":
+          nextIdx = 0;
+          break;
+        case "End":
+          nextIdx = curItems.length - 1;
+          break;
+        case "PageDown":
+          nextIdx = Math.min(curItems.length - 1, curIdx + pageStep);
+          break;
+        case "PageUp":
+          nextIdx = Math.max(0, curIdx - pageStep);
+          break;
+        case "Enter":
+        case " ":
+        case "Spacebar":
+          e.preventDefault();
+          if (typeof opts.onActivate === "function") opts.onActivate(curItems[curIdx], curIdx);
+          return;
+        default:
+          return;
+      }
+      if (nextIdx !== null) {
+        e.preventDefault();
+        activeIdx = nextIdx;
+        for (let i = 0; i < curItems.length; i++) curItems[i].setAttribute("tabindex", i === nextIdx ? "0" : "-1");
+        curItems[nextIdx].focus();
+      }
+    };
+
+    container._a11yRovingKeydown = onKeyDown;
+    container._a11yRovingFocusIn = onFocusIn;
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("focusin", onFocusIn);
+    return { getActiveIndex: function () { return activeIdx; } };
+  }
+
+  bindLiveReadout(insp);
 
   function el(tag, attrs, text) {
     const node = document.createElementNS(ns, tag);
@@ -608,8 +729,13 @@
         width: t.w.toFixed(2),
         height: t.h.toFixed(2),
         fill: fill,
-        class: "tile-rect"
+        class: "tile-rect",
+        role: "button",
+        focusable: "true",
+        "data-tile-id": it.id || it.label,
+        "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
       });
+      r._tileItem = it;
       r.addEventListener("mouseenter", function() { showInspector(it); });
       r.addEventListener("click", function() { showInspector(it); });
       g.appendChild(r);
@@ -684,6 +810,12 @@
       }, titles[view]));
       drawTiles(squarify(DATA[view], 8, 26, 1164, 506), view);
     }
+    bindRovingGroup(svg, "rect.tile-rect", {
+      activateOnFocus: true,
+      pageStep: 10,
+      onFocus: function(r) { if (r && r._tileItem) showInspector(r._tileItem); },
+      onActivate: function(r) { if (r && r._tileItem) showInspector(r._tileItem); }
+    });
   }
 
   const btns = document.querySelectorAll("button.flt");

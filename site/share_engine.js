@@ -34,8 +34,11 @@
     if (p.repeal && handlers.repeal) handlers.repeal(p.repeal);
     if (p.cliff && handlers.cliff) handlers.cliff(p.cliff);
     if (p.inso && handlers.inso) handlers.inso(p.inso);
+    if (p.trap && handlers.trap) handlers.trap(p.trap);
     if (p.defect && handlers.defect) handlers.defect(p.defect);
     if (p.progress && handlers.progress) handlers.progress(p.progress);
+    if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
+    if (p.def && handlers.def) handlers.def(p.def);
   }
 
   function getLang() {
@@ -50,7 +53,14 @@
     return Number(n).toLocaleString(de ? "de-DE" : "en-US");
   }
 
+  function ensureStateForShareKind(kind) {
+    if (typeof window.NORMVM_ENSURE_ACT_HYDRATED !== "function") return;
+    if (kind === "cliff") window.NORMVM_ENSURE_ACT_HYDRATED("cliffs");
+    else if (kind === "inso") window.NORMVM_ENSURE_ACT_HYDRATED("dilemmas");
+  }
+
   function getShareContext(kind) {
+    ensureStateForShareKind(kind);
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
@@ -411,6 +421,7 @@
   function populateBriefSheet(ctxInfo) {
     const el = document.getElementById("printBriefSheet");
     if (!el) return;
+    const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const st = F.totals || {};
     const prog = (F.progress_ledger && F.progress_ledger.summary) || {};
@@ -453,13 +464,20 @@
   let activeCtxKey = "hero";
   let activeFmt = "landscape";
 
-  function openShareModal(kind, fmt) {
+  function openShareModal(kind, fmt, opener) {
     activeCtxKey = kind || "hero";
     activeFmt = fmt || "landscape";
     const modal = document.getElementById("shareModal");
     if (!modal) return;
     renderModalPreview();
-    modal.removeAttribute("hidden");
+    if (window.NORMVM_DIALOG) {
+      window.NORMVM_DIALOG.open(modal, { opener });
+    } else if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.removeAttribute("hidden");
+      modal.setAttribute("open", "");
+    }
   }
 
   function renderModalPreview() {
@@ -492,6 +510,7 @@
   }
 
   function triggerBrief(kind) {
+    if (typeof window.NORMVM_HYDRATE_ALL_ACTS === "function") window.NORMVM_HYDRATE_ALL_ACTS();
     const info = getShareContext(kind || activeCtxKey);
     populateBriefSheet(info);
     try { window.print(); } catch (_) {}
@@ -503,8 +522,8 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      if (action === "card") openShareModal(ctx, "landscape");
-      else if (action === "story") openShareModal(ctx, "story");
+      if (action === "card") openShareModal(ctx, "landscape", btn);
+      else if (action === "story") openShareModal(ctx, "story", btn);
       else if (action === "brief") triggerBrief(ctx);
     });
 
@@ -530,12 +549,12 @@
     });
 
     document.getElementById("shareOpenBriefBtn")?.addEventListener("click", () => triggerBrief(activeCtxKey));
-    document.getElementById("shareCloseBtn")?.addEventListener("click", () => document.getElementById("shareModal")?.setAttribute("hidden", ""));
-    document.getElementById("shareModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "shareModal") e.target.setAttribute("hidden", "");
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
+    document.getElementById("shareCloseBtn")?.addEventListener("click", () => {
+      const modal = document.getElementById("shareModal");
+      if (!modal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(modal);
+      else if (typeof modal.close === "function" && modal.open) modal.close();
+      else modal.removeAttribute("open");
     });
     window.addEventListener("hashchange", applyCurrentHash);
   });
