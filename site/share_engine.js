@@ -34,8 +34,11 @@
     if (p.repeal && handlers.repeal) handlers.repeal(p.repeal);
     if (p.cliff && handlers.cliff) handlers.cliff(p.cliff);
     if (p.inso && handlers.inso) handlers.inso(p.inso);
+    if (p.trap && handlers.trap) handlers.trap(p.trap);
     if (p.defect && handlers.defect) handlers.defect(p.defect);
     if (p.progress && handlers.progress) handlers.progress(p.progress);
+    if (p.phrase && handlers.phrase) handlers.phrase(p.phrase);
+    if (p.def && handlers.def) handlers.def(p.def);
   }
 
   function getLang() {
@@ -50,7 +53,14 @@
     return Number(n).toLocaleString(de ? "de-DE" : "en-US");
   }
 
+  function ensureStateForShareKind(kind) {
+    if (typeof window.NORMVM_ENSURE_ACT_HYDRATED !== "function") return;
+    if (kind === "cliff") window.NORMVM_ENSURE_ACT_HYDRATED("cliffs");
+    else if (kind === "inso") window.NORMVM_ENSURE_ACT_HYDRATED("dilemmas");
+  }
+
   function getShareContext(kind) {
+    ensureStateForShareKind(kind);
     const D = window.NORMVM_DATA || {};
     const F = window.NORMVM_FORENSICS || {};
     const S = window.NORMVM_STATE || {};
@@ -112,8 +122,8 @@
         kicker: de ? "NORMVM · TRANSFERENTZUG BKGG § 6A" : "NORMVM · BKGG § 6A BENEFIT CLIFF",
         title: de ? "+1 € mehr Bruttolohn kostet 99,64 € netto." : "Earning +€1 Gross Costs a Family €99.64 Net.",
         subtitle: de
-          ? "Bei einem Paar mit einem Kind fällt das verfügbare Einkommen zwischen 2.007 € und 2.008 € brutto durch Wegfall des Kinderzuschlags von 2.750,00 € auf 2.650,36 €."
-          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, losing Kinderzuschlag cuts disposable net income from €2,750.00 to €2,650.36.",
+          ? "Bei einem Paar mit einem Kind qualifizieren 2.008 € brutto für KiZ (297,00 €) und WoGG (498,00 €), beenden 895,43 € SGB II und senken das verfügbare Netto von 2.750,00 € auf 2.650,36 €."
+          : "For a couple with one child moving from €2,007 to €2,008 monthly gross, qualifying for KiZ (€297.00) and WoGG (€498.00) ends €895.43 SGB II and cuts net income from €2,750.00 to €2,650.36.",
         statBig: de ? "−99,64 €" : "−€99.64",
         statLabel: de ? "Nettoverlust durch 1 € Bruttozuwachs" : "Net household income delta on +€1 gross wage",
         accent: "#9B2C2C",
@@ -464,12 +474,19 @@
     return Promise.resolve();
   }
 
-  function openShareModal(kind, fmt) {
+  function openShareModal(kind, fmt, opener) {
     activeCtxKey = kind || "hero";
     activeFmt = fmt || "landscape";
     const modal = document.getElementById("shareModal");
     if (!modal) return;
-    modal.removeAttribute("hidden");
+    if (window.NORMVM_DIALOG) {
+      window.NORMVM_DIALOG.open(modal, { opener });
+    } else if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else {
+      modal.removeAttribute("hidden");
+      modal.setAttribute("open", "");
+    }
     return ensureShareData().then(() => {
       renderModalPreview();
     });
@@ -494,13 +511,19 @@
       : window.location.href.split("#")[0];
     if (urlOut) urlOut.textContent = shareUrl;
 
-    document.querySelectorAll("[data-share-fmt]").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-share-fmt") === activeFmt);
+    const fmtBtns = document.querySelectorAll("[data-share-fmt]");
+    let activeFmtBtn = null;
+    fmtBtns.forEach((b) => {
+      const isMatch = b.getAttribute("data-share-fmt") === activeFmt;
+      b.classList.toggle("active", isMatch);
+      if (isMatch) activeFmtBtn = b;
     });
+    window.NORMVM_A11Y?.setPressedGroup(fmtBtns, activeFmtBtn);
   }
 
   function triggerBrief(kind) {
     return ensureShareData().then(() => {
+      if (typeof window.NORMVM_HYDRATE_ALL_ACTS === "function") window.NORMVM_HYDRATE_ALL_ACTS();
       const info = getShareContext(kind || activeCtxKey);
       populateBriefSheet(info);
       try { window.print(); } catch (_) {}
@@ -513,8 +536,8 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      if (action === "card") openShareModal(ctx, "landscape");
-      else if (action === "story") openShareModal(ctx, "story");
+      if (action === "card") openShareModal(ctx, "landscape", btn);
+      else if (action === "story") openShareModal(ctx, "story", btn);
       else if (action === "brief") triggerBrief(ctx);
     });
 
@@ -540,12 +563,12 @@
     });
 
     document.getElementById("shareOpenBriefBtn")?.addEventListener("click", () => triggerBrief(activeCtxKey));
-    document.getElementById("shareCloseBtn")?.addEventListener("click", () => document.getElementById("shareModal")?.setAttribute("hidden", ""));
-    document.getElementById("shareModal")?.addEventListener("click", (e) => {
-      if (e.target.id === "shareModal") e.target.setAttribute("hidden", "");
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.getElementById("shareModal")?.setAttribute("hidden", "");
+    document.getElementById("shareCloseBtn")?.addEventListener("click", () => {
+      const modal = document.getElementById("shareModal");
+      if (!modal) return;
+      if (window.NORMVM_DIALOG) window.NORMVM_DIALOG.close(modal);
+      else if (typeof modal.close === "function" && modal.open) modal.close();
+      else modal.removeAttribute("open");
     });
     window.addEventListener("hashchange", () => {
       if (typeof window.NORMVM_APPLY_HASH === "function") window.NORMVM_APPLY_HASH();
