@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "sgb_11_s56_beitragsfreiheit",
+  "law_slug": "sgb_11",
+  "sinneinheit_slug": "s56_beitragsfreiheit",
+  "statutory_citation": "SGB 11 § 56 Abs. 4",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "3ea35ac49ff03b68a865d16303a7a95995f5e3ade770873f17e9d43496108965",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "entscheidende_stelle",
+      "path": "seats/entscheidende_stelle.json"
+    },
+    {
+      "party_id": "betroffene_person",
+      "path": "seats/betroffene_person.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "SGB 11 § 56 Abs. 4 Beitragsfreiheit bei stationärer Pflege",
+    "title_de": "SGB XI § 56 Abs. 4 Beitragsfreiheit bei stationärer Pflege",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s56-beitragsfreiheit",
+    "inputs": [
+      {
+        "name": "stationaer_gepflegt_unabsehbar",
+        "unit_kind": "BOOL",
+        "label_en": "Member is in inpatient care for an indefinite period (Abs. 4, trigger)",
+        "label_de": "Mitglied befindet sich auf nicht absehbare Dauer in stationärer Pflege (Abs. 4, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "antrag_gestellt",
+        "unit_kind": "BOOL",
+        "label_en": "Exemption is applied for (auf Antrag) (Abs. 4)",
+        "label_de": "Beitragsfreiheit wird auf Antrag beantragt (Abs. 4)",
+        "default": true
+      },
+      {
+        "name": "pflegeleistungen_bezogen",
+        "unit_kind": "BOOL",
+        "label_en": "Member already receives care benefits under one of the statutory alternatives named in Abs. 4 (Abs. 4)",
+        "label_de": "Mitglied erhält bereits Leistungen bei Pflegebedürftigkeit nach einer der in Abs. 4 genannten Vorschriften (Abs. 4)",
+        "default": true
+      },
+      {
+        "name": "familienangehoerige_mit_versicherung",
+        "unit_kind": "BOOL",
+        "label_en": "Member has family members for whom an insurance under § 25 exists (Abs. 4, negated in the holds condition)",
+        "label_de": "Mitglied hat Familienangehörige, für die eine Versicherung nach § 25 besteht (Abs. 4, in holds verneint)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.Sgb11S56.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "stationaer_gepflegt_unabsehbar",
+        "kind": "BOOL",
+        "label_de": "Mitglied befindet sich auf nicht absehbare Dauer in stationärer Pflege (Abs. 4, Tatbestand)",
+        "label_en": "Member is in inpatient care for an indefinite period (Abs. 4, trigger)"
+      },
+      {
+        "id": "antrag_gestellt",
+        "kind": "BOOL",
+        "label_de": "Beitragsfreiheit wird auf Antrag beantragt (Abs. 4)",
+        "label_en": "Exemption is applied for (auf Antrag) (Abs. 4)"
+      },
+      {
+        "id": "pflegeleistungen_bezogen",
+        "kind": "BOOL",
+        "label_de": "Mitglied erhält bereits Leistungen bei Pflegebedürftigkeit nach einer der in Abs. 4 genannten Vorschriften (Abs. 4)",
+        "label_en": "Member already receives care benefits under one of the statutory alternatives named in Abs. 4 (Abs. 4)"
+      },
+      {
+        "id": "familienangehoerige_mit_versicherung",
+        "kind": "BOOL",
+        "label_de": "Mitglied hat Familienangehörige, für die eine Versicherung nach § 25 besteht (Abs. 4, in holds verneint)",
+        "label_en": "Member has family members for whom an insurance under § 25 exists (Abs. 4, negated in the holds condition)"
+      }
+    ],
+    "trigger": {
+      "var": "stationaer_gepflegt_unabsehbar"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "stationaer_gepflegt_unabsehbar"
+        },
+        {
+          "var": "antrag_gestellt"
+        },
+        {
+          "var": "pflegeleistungen_bezogen"
+        },
+        {
+          "not": {
+            "var": "familienangehoerige_mit_versicherung"
+          }
+        }
+      ]
+    }
+  }
+}
