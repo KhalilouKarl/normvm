@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s9_wohnsitz_eines_soldaten",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s9_wohnsitz_eines_soldaten",
+  "statutory_citation": "BGB § 9 Abs. 1 Satz 2 und Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "soldat",
+      "path": "seats/soldat.json"
+    },
+    {
+      "party_id": "dritter",
+      "path": "seats/dritter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 9 Abs. 1 Satz 2 (domicile of a soldier without a domestic garrison)",
+    "title_de": "BGB § 9 Abs. 1 Satz 2 (Wohnsitz eines Soldaten ohne inländischen Standort)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s9-wohnsitz-eines-soldaten",
+    "inputs": [
+      {
+        "name": "kein_inlandsstandort",
+        "unit_kind": "BOOL",
+        "label_en": "Soldier has no domestic garrison (trigger)",
+        "label_de": "Soldat hat im Inland keinen Standort (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "nur_wehrpflicht",
+        "unit_kind": "BOOL",
+        "label_en": "Service only on the basis of conscription",
+        "label_de": "Wehrdienst nur auf Grund der Wehrpflicht",
+        "default": false
+      },
+      {
+        "name": "nicht_wohnsitzfaehig",
+        "unit_kind": "BOOL",
+        "label_en": "Cannot independently establish a domicile",
+        "label_de": "Kann nicht selbständig einen Wohnsitz begründen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS9.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "kein_inlandsstandort",
+        "kind": "BOOL",
+        "label_de": "Soldat hat im Inland keinen Standort (Auslöser)",
+        "label_en": "Soldier has no domestic garrison (trigger)"
+      },
+      {
+        "id": "nur_wehrpflicht",
+        "kind": "BOOL",
+        "label_de": "Wehrdienst nur auf Grund der Wehrpflicht",
+        "label_en": "Service only on the basis of conscription"
+      },
+      {
+        "id": "nicht_wohnsitzfaehig",
+        "kind": "BOOL",
+        "label_de": "Kann nicht selbständig einen Wohnsitz begründen",
+        "label_en": "Cannot independently establish a domicile"
+      }
+    ],
+    "trigger": {
+      "var": "kein_inlandsstandort"
+    },
+    "holds": {
+      "not": {
+        "any": [
+          {
+            "var": "nur_wehrpflicht"
+          },
+          {
+            "var": "nicht_wohnsitzfaehig"
+          }
+        ]
+      }
+    }
+  }
+}
