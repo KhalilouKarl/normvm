@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Validate all cluster manifests and bounty packs against NormCore Draft 2020-12 JSON Schemas."""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+from typing import Any
+
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    print(
+        "SCHEMA_VALIDATION_FAIL: Python package 'jsonschema' is not installed.\n"
+        "Install the pinned validator with:\n"
+        "  python3 -m pip install jsonschema==4.23.0",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MANIFEST_SCHEMA_PATH = ROOT / "NormCore" / "manifest.schema.json"
+BOUNTY_SCHEMA_PATH = ROOT / "NormCore" / "bounty_pack.schema.json"
+
+
+def format_path(path_parts: Any) -> str:
+    if not path_parts:
+        return "$"
+    out = "$"
+    for part in path_parts:
+        if isinstance(part, int):
+            out += f"[{part}]"
+        else:
+            out += f".{part}"
+    return out
+
+
+def load_validator(schema_path: pathlib.Path) -> Draft202012Validator:
+    if not schema_path.is_file():
+        raise FileNotFoundError(f"Missing schema file: {schema_path}")
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema)
+
+
+def validate_glob(
+    schema_path: pathlib.Path,
+    pattern: str,
+    label: str,
+) -> int:
+    validator = load_validator(schema_path)
+    files = sorted(ROOT.glob(pattern))
+    if not files:
+        raise AssertionError(f"No {label} files matched pattern '{pattern}'")
+
+    failures: list[str] = []
+    for path in files:
+        rel = path.relative_to(ROOT).as_posix()
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            failures.append(f"{rel}: invalid JSON: {exc}")
+            continue
+
+        errors = sorted(validator.iter_errors(doc), key=lambda e: [str(p) for p in e.absolute_path])
+        for err in errors:
+            failures.append(f"{rel} at {format_path(list(err.absolute_path))}: {err.message}")
+
+    if failures:
+        raise AssertionError(
+            f"{label} Draft 2020-12 schema validation failed ({len(failures)} error(s)):\n  "
+            + "\n  ".join(failures)
+        )
+    return len(files)
+
+
+def main() -> int:
+    manifest_count = validate_glob(
+        MANIFEST_SCHEMA_PATH,
+        "clusters/*/*/manifest.json",
+        "cluster manifest",
+    )
+    bounty_count = validate_glob(
+        BOUNTY_SCHEMA_PATH,
+        "bounties/*/BOUNTY_PACK.json",
+        "bounty pack",
+    )
+    print(f"SCHEMA_VALIDATION_PASS manifests={manifest_count} bounties={bounty_count}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"SCHEMA_VALIDATION_FAIL: {exc}", file=sys.stderr)
+        raise SystemExit(1)

@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'self';">
   <meta name="description" content="Formal verification (Lean 4, no_std Rust/WASM) and empirical structural audit of all 6,153 German federal statutes.">
   <title>NormVM — Formal Verification &amp; Structural Audit of German Federal Law</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_main">Skip to main content</a>
 
   <nav class="topnav" aria-label="Primary">
     <div class="topnav-inner">
@@ -15,7 +17,7 @@
         <a href="#top" class="brand">NormVM</a>
         <span class="brand-sub" data-i18n="brand_sub">Federal Law Audit</span>
       </div>
-      <div class="nav-links">
+      <div class="nav-links" id="primaryNavLinks">
         <a href="#progress" data-i18n="nav_prog">Progress</a>
         <a href="#defects" data-i18n="nav_def">Defects</a>
         <a href="#cliffs" data-i18n="nav_cliff">Cliffs</a>
@@ -28,18 +30,19 @@
       </div>
       <div class="nav-actions">
         <div class="lang-switch" role="group" aria-label="Language"><button type="button" class="lang-btn active" id="langEnBtn" data-set-lang="en" data-alt-href="index.html">EN</button><button type="button" class="lang-btn " id="langDeBtn" data-set-lang="de" data-alt-href="de/index.html">DE</button></div>
-        <button type="button" class="ed-btn" id="themeToggleBtn">Charcoal Dark</button>
+        <button type="button" class="ed-btn" id="themeToggleBtn"><span class="theme-label-desktop">Charcoal Dark</span><span class="theme-label-mobile">Dark</span></button>
+        <button type="button" class="ed-btn nav-menu-btn" id="navDrawerToggle" aria-expanded="false" aria-controls="primaryNavLinks" aria-label="Open navigation menu"><svg class="icon-menu" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><svg class="icon-close" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg><span class="nav-menu-label">Menu</span></button>
       </div>
     </div>
   </nav>
 
-  <main class="editorial">
+  <main id="main-content" class="editorial" tabindex="-1">
     <!-- OPENING ESSAY -->
     <article class="chapter hero-article" id="top">
       <div class="prose-col">
         <p class="kicker" data-i18n="hero_kicker">EMPIRICAL LEGAL METRICS & FORMAL VERIFICATION · PINNED XML CORPUS</p>
         <h1 data-i18n="hero_h1">How Much of German Federal Law Can Be Formally Verified?</h1>
-        <p class="lede" data-i18n-html="hero_lede">Germany’s active federal statute book comprises <strong>6,153 statutes</strong>, <strong>102,333 active norms</strong>, and <strong>20,515,364 words</strong>. We audited every file in the repository and formally mechanized <strong>23 core statutes</strong> (110 specific provisions, 588 Lean 4 theorems) alongside all 16 state holiday acts—while leaving the remaining <strong>6,130 statutes</strong> transparently open and deliberately abstaining on 28.87% of norms reserved for judicial discretion.</p>
+        <p class="lede" data-i18n-html="hero_lede">Germany’s active federal statute book comprises <strong>6,153 statutes</strong>, <strong>102,333 active norms</strong>, and <strong>20,515,364 words</strong>. We audited every file in the repository and formally mechanized <strong>32 core statutes</strong> (182 specific provisions, 588 Lean 4 theorems) alongside <strong>6/6 EU acts</strong> and all 16 state holiday acts—while leaving the remaining <strong>6,121 statutes</strong> transparently open and deliberately abstaining on 28.87% of norms reserved for judicial discretion.</p>
       </div>
 
       <div class="hero-ledger" aria-label="Verification Ledger Summary">
@@ -48,8 +51,8 @@
           <div class="ledger-lbl" data-i18n="led1_lbl">Federal statutes indexed (SHA-256 XML snapshot)</div>
         </div>
         <div class="ledger-cell">
-          <div class="ledger-val ver-ink">23<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6,153</span></div>
-          <div class="ledger-lbl" data-i18n="led2_lbl">Statutes with Lean 4 proofs (110 provisions, 588 theorems)</div>
+          <div class="ledger-val ver-ink" id="heroVerifiedStatutes">32<span class="mute" style="font-size:1.05rem;font-weight:400"> / 6,153</span></div>
+          <div class="ledger-lbl" data-i18n="led2_lbl">Statutes with Lean 4 proofs (182 provisions, 588 theorems)</div>
         </div>
         <div class="ledger-cell">
           <div class="ledger-val def-ink">990</div>
@@ -62,18 +65,15 @@
       </div>
 
       <div class="join-box" id="heroJoinBox" aria-label="Automated Agent Onboarding">
-        <div class="join-box-head">
-          <span class="kicker" style="margin:0" data-i18n="join_kicker">DIRECT A CODING AGENT IN ONE LINE · EUPL-1.2 & CC-BY-4.0</span>
-          <span class="mono mute" style="font-size:0.75rem" data-i18n="join_verify_cmd">./normvm check clusters/&lt;law&gt;/&lt;unit&gt;</span>
-        </div>
-        <div class="join-cmd-row">
-          <code class="join-cmd" id="heroJoinCmd">Read https://khaliloukarl.github.io/normvm/join.txt and follow it.</code>
+        <span class="join-label" data-i18n="join_kicker">Agent onboarding</span>
+        <code class="join-cmd" id="heroJoinCmd">Read https://khaliloukarl.github.io/normvm/join.txt and follow it.</code>
+        <div class="join-actions">
           <button type="button" class="ed-btn primary join-copy-btn" id="heroJoinCopyBtn" data-i18n="join_copy_btn">Copy Instruction</button>
-        </div>
-        <div class="join-links">
-          <a href="https://khaliloukarl.github.io/normvm/join.txt" target="_blank" rel="noopener noreferrer">Agent Guide (join.txt)</a>
-          <a href="https://khaliloukarl.github.io/normvm/queue.json" target="_blank" rel="noopener noreferrer">Open Queue (queue.json)</a>
-          <a href="#leaderboardStage" data-i18n="join_lb_link">Verified-Work Leaderboard ↓</a>
+          <div class="join-links">
+            <a href="https://khaliloukarl.github.io/normvm/join.txt" target="_blank" rel="noopener noreferrer">join.txt</a>
+            <a href="https://khaliloukarl.github.io/normvm/queue.json" target="_blank" rel="noopener noreferrer">queue.json</a>
+            <a href="#leaderboardStage" data-i18n="join_lb_link">Leaderboard</a>
+          </div>
         </div>
       </div>
 
@@ -93,7 +93,7 @@
         <p class="kicker" data-i18n="art1_kicker">ARTICLE I · SCOPE & TRANSPARENCY</p>
         <h2 data-i18n="art1_h2">Formalization Progress: What Is Actually Proved and What Remains Open</h2>
         <p class="essay-p" data-i18n-html="art1_p1">Structural analysis of the federal corpus spans all <strong>6,153 XML documents</strong> and <strong>102,333 active norms</strong>. Honest engineering separates automated structural classification from actual mathematical proof: purely arithmetic rules cover only <strong>10.19%</strong> (10,428 norms). Adding structured obligations, prohibitions, powers, civil burden of proof (<em>Beweislast</em>), and precedent envelopes places <strong>71.13%</strong> (72,792 norms) inside the formalizable frontier—while leaving <strong>28.87%</strong> (29,541 norms) outside formal claim for judicial balancing.</p>
-        <p class="essay-p" data-i18n-html="art1_p2">Inside that frontier, <strong>23 federal statutes</strong> currently carry machine-checked Lean 4 proofs and matching integer-only Rust evaluators covering <strong>110 specific provisions</strong> (588 public theorems, 0 <code>sorry</code>, 0 floating point) plus <strong>5 EU instruments</strong> and all 16 state holiday acts (<em>Feiertagsgesetze</em>). Across the remaining <strong>72,682 formalizable provisions</strong> in <strong>6,130 open statutes</strong>—including high-traffic codes such as ZPO, VwVfG, SGB V, and EU CRR III—formalization remains open for contributor agents.</p>
+        <p class="essay-p" data-i18n-html="art1_p2">Inside that modelable frontier, <strong>32 federal statutes</strong> currently have machine-checked Lean 4 proofs and matching integer-only Rust modules covering <strong>182 high-stakes provisions</strong> (588 public theorems, 0 <code>sorry</code>, 0 floating point) alongside <strong>6 of 6 tracked EU acts</strong> and all 16 state holiday acts (<em>Feiertagsgesetze</em>). Across the remaining <strong>72,610 formalizable provisions</strong> in <strong>6,121 open statutes</strong>—including high-traffic codes such as ZPO, VwVfG, SGB V, and remaining EU rules—formalization proceeds continuously via the 25-bounty open agent queue below.</p>
       </div>
 
       <div class="figure-stage">
@@ -109,11 +109,11 @@
           <div class="layer-card proved">
             <div class="layer-card-head">
               <span class="kicker" style="margin:0">Layer 1 · Machine-Checked Core</span>
-              <span class="layer-pct ver-ink">0.37%</span>
+              <span class="layer-pct ver-ink">0.52%</span>
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill proved" style="width:2.00%"></div></div>
             <div class="layer-sub">
-              <strong>23 / 6,153 Bund laws</strong> · 110 provisions (0.11% of active norms) · 588 Lean 4 theorems · 5/6 EU · 16/16 states
+              <strong>32 / 6,153 Bund laws</strong> · 182 provisions (0.18% of active norms) · 588 Lean 4 theorems · 6/6 EU · 16/16 states
             </div>
           </div>
           <div class="layer-card frontier">
@@ -123,7 +123,7 @@
             </div>
             <div class="layer-bar-track"><div class="layer-bar-fill frontier" style="width:71.13%"></div></div>
             <div class="layer-sub">
-              <strong>72,792 / 102,333 active norms</strong> modelable in principle (72,682 open across 6,130 laws); 29,541 judgment clauses explicitly abstained.
+              <strong>72,792 / 102,333 active norms</strong> modelable in principle (72,610 open across 6,121 laws); 29,541 judgment clauses explicitly abstained.
             </div>
           </div>
         </div>
@@ -134,7 +134,7 @@
           <div class="tab-bar" role="tablist" style="margin-top:14px">
             <button type="button" class="tab-btn active" id="atlasTabDomains" data-atlas-tab="domains">9 Law Domains (Bund · 6,153)</button>
             <button type="button" class="tab-btn" id="atlasTabLaender" data-atlas-tab="laender">16 Bundesländer</button>
-            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (5/6)</button>
+            <button type="button" class="tab-btn" id="atlasTabEu" data-atlas-tab="eu">EU (6/6)</button>
             <button type="button" class="tab-btn" id="atlasTabBounties" data-atlas-tab="bounties">Open Agent Queue (25)</button>
           </div>
           <div id="atlasSubControls" class="atlas-sub-controls"></div>
@@ -150,7 +150,7 @@
         <h3 data-i18n="lb_title">Verified-Work Leaderboard (Zero Points for Empty PR Volume)</h3>
         <p class="fig-sub" data-i18n="lb_sub">Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.</p>
         <div class="lb-rubric-strip" id="leaderboardRubric"></div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Verified-Work Leaderboard table">
           <table class="archival">
             <thead id="leaderboardHead"></thead>
             <tbody id="leaderboardBody"></tbody>
@@ -161,13 +161,13 @@
 
       <div class="figure-stage" id="progressLedgerStage">
         <p class="fig-label" data-i18n="fig2_lbl">FIGURE 2 · STATUTE-BY-STATUTE PROGRESS LEDGER</p>
-        <h3 id="fig2Title">Verified Core Clauses (23 Statutes) vs. Open Statutory Backlog (6,130 Statutes)</h3>
+        <h3 id="fig2Title">Verified Core Clauses (32 Statutes) vs. Open Statutory Backlog (6,121 Statutes)</h3>
         <p class="fig-sub" data-i18n="fig2_sub">Switch tabs to audit every verified federal provision, inspect the highest-impact open codes ranked by citation centrality, or search any of the 6,153 federal laws.</p>
         <div class="tab-bar" role="tablist">
-          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verified Core (23 Laws · 110 Provisions)</button>
+          <button type="button" class="tab-btn active" id="progTabVerified" data-prog-tab="verified">Verified Core (32 Laws · 182 Provisions)</button>
           <button type="button" class="tab-btn" id="progTabOpen" data-prog-tab="open" data-i18n="prog_tab_open">High-Priority Open (Top 40)</button>
           <button type="button" class="tab-btn" id="progTabAll" data-prog-tab="all" data-i18n="prog_tab_all">Search All 6,153 Statutes</button>
-          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU Regulations (5 Verified · 1 Open)</button>
+          <button type="button" class="tab-btn" id="progTabEu" data-prog-tab="eu">EU Regulations (6 Verified · 0 Open)</button>
         </div>
         <div class="controls-bar">
           <div class="search-field">
@@ -176,7 +176,7 @@
           </div>
           <span class="mono mute" id="progressCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Statute-by-statute progress ledger table">
           <table class="archival">
             <thead id="progressHead"></thead>
             <tbody id="progressBody"></tbody>
@@ -191,7 +191,7 @@
         <h3 data-i18n="fig3_title">All 6,153 Federal Statutes Grouped by Enactment Decade (1871–2026)</h3>
         <p class="fig-sub" data-i18n="fig3_sub">Toggle between verified statutes vs. structural formalizability. Hover any vertical thread to inspect the underlying federal law.</p>
         <div class="tab-bar">
-          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Verification Progress (23 Proved Core)</button>
+          <button type="button" class="tab-btn active" id="tapProgressBtn" data-tap-mode="progress">Verification Progress (32 Proved Core)</button>
           <button type="button" class="tab-btn" data-tap-mode="v2" data-i18n="tap_v2">Structural Estimate (71.13% Frontier)</button>
           <button type="button" class="tab-btn" data-tap-mode="v1" data-i18n="tap_v1">Arithmetic Only (10.19% Ceiling)</button>
         </div>
@@ -241,7 +241,7 @@
           </div>
           <span class="mono mute" id="defectCountNote" style="font-size:0.78rem"></span>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Defect and anomaly ledger table">
           <table class="archival">
             <thead id="defectHead"></thead>
             <tbody id="defectBody"></tbody>
@@ -569,7 +569,7 @@
         <p class="fig-label" data-i18n="contrast_lbl">ARCHITECTURAL CONTRAST · SIX FALSIFIABLE AXES</p>
         <h3 id="contrastTitle" data-i18n="contrast_title">How Statute-Scoped Bitemporal Semantics Differ From Clause-Translation Pipelines</h3>
         <p class="fig-sub" id="contrastLead" data-i18n="contrast_lead">Every distinction below is anchored to inspectable repository files rather than naming or evaluating external projects.</p>
-        <div class="contrast-table-wrap">
+        <div class="contrast-table-wrap" tabindex="0" role="region" aria-label="Architectural contrast table">
           <table class="contrast-table">
             <thead id="contrastHead"></thead>
             <tbody id="contrastBody"></tbody>
@@ -580,7 +580,7 @@
 
       <div class="prose-col" id="methodology" style="margin-top:28px">
         <p class="kicker" data-i18n="meth_sub_kicker">LOCAL REPRODUCIBILITY · ZERO NETWORK</p>
-        <pre class="code-block">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
+        <pre class="code-block" tabindex="0" role="region" aria-label="Local reproducibility verification commands">git clone https://github.com/KhalilouKarl/normvm.git &amp;&amp; cd normvm
 bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter</pre>
       </div>
 
@@ -642,8 +642,8 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
   </main>
 
   <!-- Share Card Modal -->
-  <div class="modal-backdrop" id="shareModal" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Export Archival Summary Card">
+  <dialog class="modal-backdrop" id="shareModal" aria-label="Export Archival Summary Card">
+    <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
         <strong class="serif" id="shareModalTitle">Export Summary Card</strong>
         <button type="button" class="ed-btn" id="shareCloseBtn">Close</button>
@@ -662,11 +662,11 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Inline About Modal (Standalone fallback) -->
-  <div class="modal-backdrop" id="aboutModal" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="About NormVM">
+  <dialog class="modal-backdrop" id="aboutModal" aria-label="About NormVM">
+    <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
         <strong class="serif" style="font-size:1.2rem">NormVM — Open Statutory Verification (EUPL-1.2 &amp; CC-BY-4.0)</strong>
         <button type="button" class="ed-btn" id="aboutCloseBtn">Close</button>
@@ -675,18 +675,18 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
       <p style="font-size:0.88rem"><strong>Links:</strong> <a href="https://github.com/KhalilouKarl/normvm" target="_blank" rel="noopener noreferrer">GitHub (EUPL-1.2)</a> · <a href="https://www.linkedin.com/in/khalil-ounzarni/" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
       <p class="mute" style="font-size:0.82rem"><strong>Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong> NormVM is an open-source formal verification software and academic <em>research artifact</em> (<em>Forschungsartefakt</em>) maintained by <strong>Khalil Ounzarni</strong> (Frankfurt am Main) under EUPL-1.2 (code) and CC-BY-4.0 (data/showcase). Its outputs constitute <strong>keine Rechtsberatung</strong>, <strong>keine Steuerberatung</strong>, and <strong>no individualized legal or tax advice</strong> under <code>§ 2 RDG</code> or <code>§§ 2, 5 StBerG</code>, create no confidential professional relationship under <code>§ 203 StGB</code>, and never replace qualified German <em>Rechtsanwälte</em>, <em>Notare</em>, <em>Steuerberater</em>, or <em>Insolvenzverwalter</em>. All client explorers execute locally with zero telemetry (<code>connect-src 'none'</code>).</p>
     </div>
-  </div>
+  </dialog>
 
   <!-- Universal Interactive Chart Lightbox Modal -->
-  <div class="lightbox-backdrop" id="chartLightbox" hidden>
-    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="chartLightboxTitle">
+  <dialog class="lightbox-backdrop" id="chartLightbox" aria-labelledby="chartLightboxTitle">
+    <div class="lightbox-panel">
       <div class="lightbox-head">
         <strong class="serif" id="chartLightboxTitle" style="font-size:1.15rem">Chart View</strong>
         <button type="button" class="ed-btn" id="chartLightboxClose">Close Fullscreen (Esc)</button>
       </div>
       <div class="lightbox-body" id="chartLightboxBody"></div>
     </div>
-  </div>
+  </dialog>
 
   <div class="print-brief-sheet" id="printBriefSheet" aria-hidden="true"></div>
 
@@ -694,7 +694,9 @@ bash scripts/verify_public.sh   # cargo test, fixtures, Lean 4 build, RDG linter
   <script src="data/forensics_v2.js"></script>
   <script src="data/progress_atlas.js"></script>
   <script src="data/leaderboard.js"></script>
+  <script src="dialog_manager.js"></script>
   <script src="share_engine.js"></script>
+  <script src="nav.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
