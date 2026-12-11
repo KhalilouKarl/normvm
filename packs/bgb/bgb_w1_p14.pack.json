@@ -4069,14 +4069,12 @@
      "max": 1200
     },
     {
-     "id": "alter_anfechtender_jahre",
-     "kind": "YEARS",
-     "label_de": "Alter des Anfechtungsberechtigten in vollendeten Jahren",
-     "label_en": "Age of the challenger in completed years",
+     "id": "lebensjahr_21_vollendet",
+     "kind": "BOOL",
+     "label_de": "Der Anfechtungsberechtigte hat das 21. Lebensjahr vollendet",
+     "label_en": "The challenger has completed their 21st year",
      "xml_anchor": "Sie endet nicht vor der Vollendung des 21. Lebensjahres",
-     "epistemic": "tier1_fact",
-     "min": 0,
-     "max": 99
+     "epistemic": "tier1_fact"
     },
     {
      "id": "anfechtung_durch_vertreter_minderjaehriger",
@@ -4087,12 +4085,14 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "frist_gehemmt",
-     "kind": "BOOL",
-     "label_de": "Die Frist ist gehemmt (Verfahren nach § 1598a Abs. 2 oder § 1600, Drohung, §§ 204, 206, 210)",
-     "label_en": "The period is suspended",
+     "id": "monate_hemmung",
+     "kind": "MONTHS",
+     "label_de": "Summe der Monate, in denen der Fristlauf gehemmt war (Verfahren nach § 1598a Abs. 2 oder § 1600, Drohung, §§ 204, 206, 210); bei andauernder Hemmung bis heute",
+     "label_en": "Total months during which the period was suspended (proceedings under § 1598a(2) or § 1600, threat, §§ 204, 206, 210); if ongoing, up to today",
      "xml_anchor": "Die Frist wird durch die Einleitung eines Verfahrens nach § 1598a Absatz 2 oder § 1600 gehemmt",
-     "epistemic": "tier1_fact"
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 1200
     },
     {
      "id": "kind_unzumutbarkeit_neubeginn",
@@ -4121,17 +4121,19 @@
      {
       "gt": [
        {
-        "var": "monate_seit_fristbeginn"
+        "sub": [
+         {
+          "var": "monate_seit_fristbeginn"
+         },
+         {
+          "var": "monate_hemmung"
+         }
+        ]
        },
        {
         "int": 24
        }
       ]
-     },
-     {
-      "not": {
-       "var": "frist_gehemmt"
-      }
      },
      {
       "any": [
@@ -4143,7 +4145,14 @@
        {
         "gt": [
          {
-          "var": "monate_seit_neubeginn"
+          "sub": [
+           {
+            "var": "monate_seit_neubeginn"
+           },
+           {
+            "var": "monate_hemmung"
+           }
+          ]
          },
          {
           "int": 24
@@ -4155,14 +4164,7 @@
      {
       "any": [
        {
-        "ge": [
-         {
-          "var": "alter_anfechtender_jahre"
-         },
-         {
-          "int": 21
-         }
-        ]
+        "var": "lebensjahr_21_vollendet"
        },
        {
         "var": "anfechtung_durch_vertreter_minderjaehriger"
@@ -4185,17 +4187,9 @@
        "de": "Wie viele Monate sind seit Kenntnis der maßgeblichen Umstände vergangen?",
        "en": "How many months have passed since knowledge of the relevant circumstances?"
       },
-      "alter_anfechtender_jahre": {
-       "de": "Wie alt ist der Anfechtende?",
-       "en": "How old is the challenger?"
-      },
       "anfechtung_durch_vertreter_minderjaehriger": {
        "de": "Hat für einen Minderjährigen der Vertreter angefochten?",
        "en": "Did a representative challenge for a minor?"
-      },
-      "frist_gehemmt": {
-       "de": "War die Frist zeitweise gehemmt?",
-       "en": "Was the period suspended at some point?"
       },
       "kind_unzumutbarkeit_neubeginn": {
        "de": "Hat das Kind von Umständen erfahren, die die Folgen der Vaterschaft für es unzumutbar machen?",
@@ -4204,6 +4198,14 @@
       "monate_seit_neubeginn": {
        "de": "Wie viele Monate ist es her, dass das Kind von den Umständen erfuhr, die die Vaterschaftsfolgen für es unzumutbar machen?",
        "en": "How many months ago did the child learn of the circumstances making the consequences of paternity unreasonable for it?"
+      },
+      "monate_hemmung": {
+       "de": "Wie viele Monate war der Fristlauf insgesamt gehemmt?",
+       "en": "For how many months in total was the period suspended?"
+      },
+      "lebensjahr_21_vollendet": {
+       "de": "Hat der Anfechtende das 21. Lebensjahr vollendet?",
+       "en": "Has the challenger completed their 21st year?"
       }
      }
     },
@@ -4220,17 +4222,9 @@
        "de": "Wie viele Monate sind seit Ihrer ersten Kenntnis der Umstände vergangen?",
        "en": "How many months have passed since you first learned of the circumstances?"
       },
-      "alter_anfechtender_jahre": {
-       "de": "Wie viele Lebensjahre haben Sie vollendet?",
-       "en": "How many years of age have you completed?"
-      },
       "anfechtung_durch_vertreter_minderjaehriger": {
        "de": "Ficht Ihr gesetzlicher Vertreter für Sie als Minderjährigen an?",
        "en": "Is your legal representative contesting on your behalf as a minor?"
-      },
-      "frist_gehemmt": {
-       "de": "Lief ein Klärungsverfahren oder wurden Sie bedroht?",
-       "en": "Was a clarification procedure pending or were you threatened?"
       },
       "kind_unzumutbarkeit_neubeginn": {
        "de": "Haben Sie von Umständen erfahren, die die Folgen der Vaterschaft für Sie unzumutbar machen?",
@@ -4239,6 +4233,14 @@
       "monate_seit_neubeginn": {
        "de": "Vor wie vielen Monaten haben Sie von den Umständen erfahren, die die Folgen der Vaterschaft für Sie unzumutbar machen?",
        "en": "How many months ago did you learn of the circumstances making the consequences of paternity unreasonable for you?"
+      },
+      "monate_hemmung": {
+       "de": "Wie viele Monate liefen Klärungsverfahren oder waren Sie durch Drohung an der Anfechtung gehindert?",
+       "en": "For how many months were clarification proceedings pending or were you prevented by threats?"
+      },
+      "lebensjahr_21_vollendet": {
+       "de": "Haben Sie das 21. Lebensjahr bereits vollendet?",
+       "en": "Have you already completed your 21st year?"
       }
      }
     }
