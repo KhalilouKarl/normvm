@@ -1,6 +1,6 @@
 import NormVM.DeonticCore
 
--- BGB § 39 Abs. 2 (Halbsatz 2). BGB § 39 Abs. 2 (Höchstdauer der Kündigungsfrist).
+-- BGB § 39 Abs. 2 (Höchstdauer der Kündigungsfrist).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS39
@@ -49,8 +49,8 @@ theorem boundary_witness :
     factsBoundary.kuendigungsfristBestimmt = factsHolds.kuendigungsfristBestimmt := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h
