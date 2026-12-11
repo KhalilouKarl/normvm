@@ -27,6 +27,7 @@ pub mod cluster5_proc;
 pub mod sgb2_reform_2026;
 pub mod provenance;
 pub mod statutes;
+pub mod tatbestand;
 
 pub use domain::DomainError;
 
