@@ -168,7 +168,7 @@
           "label_en": "Number of dwellings in other residential building (<= 2 dwellings)",
           "xml_anchor": "nicht mehr als zwei Wohnungen",
           "epistemic": "tier1_fact",
-          "min": 0,
+          "min": 1,
           "max": 100
         },
         {
@@ -212,16 +212,6 @@
                         "all": [
                           {
                             "var": "sonstiges_wohngebaeude_ausnahme"
-                          },
-                          {
-                            "ge": [
-                              {
-                                "var": "wohnungen_anzahl"
-                              },
-                              {
-                                "int": 1
-                              }
-                            ]
                           },
                           {
                             "le": [
@@ -470,7 +460,7 @@
           "label_de": "Vorhaben ist ein Einkaufszentrum oder großflächiger Einzelhandels-/Handelsbetrieb nach Abs. 3 S. 1",
           "label_en": "Project is a shopping center or large-scale retail/commercial enterprise under Abs. 3 s. 1",
           "xml_anchor": "großflächige Einzelhandelsbetriebe, die sich nach Art, Lage oder Umfang",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "einkaufszentrum",
@@ -516,12 +506,26 @@
         }
       ],
       "trigger": {
-        "var": "einkaufszentrum_oder_grossbetrieb"
+        "any": [
+          {
+            "var": "einkaufszentrum_oder_grossbetrieb"
+          },
+          {
+            "var": "einkaufszentrum"
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "einkaufszentrum_oder_grossbetrieb"
+            "any": [
+              {
+                "var": "einkaufszentrum_oder_grossbetrieb"
+              },
+              {
+                "var": "einkaufszentrum"
+              }
+            ]
           },
           {
             "any": [
@@ -754,7 +758,7 @@
           "label_de": "Bebauungsplan untersagt oder beschränkt Stellplätze/Garagen wirksam ohne entgegenstehendes Landesrecht (Abs. 6)",
           "label_en": "Development plan excludes or restricts parking without conflicting state law (Abs. 6)",
           "xml_anchor": "Stellplätze und Garagen unzulässig oder nur in beschränktem Umfang zulässig sind, soweit landesrechtliche Vorschriften nicht entgegenstehen",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
@@ -1141,28 +1145,14 @@
       },
       "elements": [
         {
-          "id": "bauweise_festgesetzt",
-          "kind": "BOOL",
-          "label_de": "Im Bebauungsplan ist eine Bauweise festgesetzt (Abs. 1, 4)",
-          "label_en": "A building-layout mode is designated in the development plan (Abs. 1, 4)",
+          "id": "bauweise_typ",
+          "kind": "ENUM",
+          "label_de": "Festgesetzte Bauweise im Bebauungsplan (0=keine Festsetzung, 1=offene Bauweise Abs. 2, 2=geschlossene Bauweise Abs. 3, 3=abweichende Bauweise Abs. 4)",
+          "label_en": "Designated building-layout mode in development plan (0=none, 1=open Abs. 2, 2=closed Abs. 3, 3=deviating Abs. 4)",
           "xml_anchor": "Im Bebauungsplan kann die Bauweise als offene oder geschlossene Bauweise festgesetzt werden",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "offene_bauweise",
-          "kind": "BOOL",
-          "label_de": "Es ist offene Bauweise festgesetzt (Abs. 2)",
-          "label_en": "Open building mode is designated (Abs. 2)",
-          "xml_anchor": "In der offenen Bauweise werden die Gebäude mit seitlichem Grenzabstand",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "geschlossene_bauweise",
-          "kind": "BOOL",
-          "label_de": "Es ist geschlossene Bauweise festgesetzt (Abs. 3)",
-          "label_en": "Closed building mode is designated (Abs. 3)",
-          "xml_anchor": "In der geschlossenen Bauweise werden die Gebäude ohne seitlichen Grenzabstand errichtet",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3
         },
         {
           "id": "mit_seitlichem_grenzabstand",
@@ -1208,24 +1198,40 @@
         }
       ],
       "trigger": {
-        "var": "bauweise_festgesetzt"
+        "gt": [
+          {
+            "var": "bauweise_typ"
+          },
+          {
+            "int": 0
+          }
+        ]
       },
       "holds": {
         "all": [
           {
-            "var": "bauweise_festgesetzt"
+            "gt": [
+              {
+                "var": "bauweise_typ"
+              },
+              {
+                "int": 0
+              }
+            ]
           },
           {
             "any": [
               {
                 "all": [
                   {
-                    "var": "offene_bauweise"
-                  },
-                  {
-                    "not": {
-                      "var": "geschlossene_bauweise"
-                    }
+                    "eq": [
+                      {
+                        "var": "bauweise_typ"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
                   },
                   {
                     "var": "mit_seitlichem_grenzabstand"
@@ -1248,12 +1254,14 @@
               {
                 "all": [
                   {
-                    "var": "geschlossene_bauweise"
-                  },
-                  {
-                    "not": {
-                      "var": "offene_bauweise"
-                    }
+                    "eq": [
+                      {
+                        "var": "bauweise_typ"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
                   },
                   {
                     "any": [
@@ -1272,14 +1280,14 @@
               {
                 "all": [
                   {
-                    "not": {
-                      "var": "offene_bauweise"
-                    }
-                  },
-                  {
-                    "not": {
-                      "var": "geschlossene_bauweise"
-                    }
+                    "eq": [
+                      {
+                        "var": "bauweise_typ"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
                   },
                   {
                     "var": "abweichende_bauweise_eingehalten"
@@ -1296,17 +1304,9 @@
           "role_de": "Bauherr / Antragsteller",
           "role_en": "Developer / Applicant",
           "questions": {
-            "bauweise_festgesetzt": {
-              "de": "Macht der Antragsteller geltend, dass Folgendes zutrifft: Im Bebauungsplan ist eine Bauweise festgesetzt (Abs. 1, 4)?",
-              "en": "Does the applicant contend that the following applies: A building-layout mode is designated in the development plan (Abs. 1, 4)?"
-            },
-            "offene_bauweise": {
-              "de": "Macht der Antragsteller geltend, dass Folgendes zutrifft: Es ist offene Bauweise festgesetzt (Abs. 2)?",
-              "en": "Does the applicant contend that the following applies: Open building mode is designated (Abs. 2)?"
-            },
-            "geschlossene_bauweise": {
-              "de": "Macht der Antragsteller geltend, dass Folgendes zutrifft: Es ist geschlossene Bauweise festgesetzt (Abs. 3)?",
-              "en": "Does the applicant contend that the following applies: Closed building mode is designated (Abs. 3)?"
+            "bauweise_typ": {
+              "de": "Macht der Antragsteller geltend, welche Bauweise im Bebauungsplan festgesetzt ist (0=keine, 1=offen, 2=geschlossen, 3=abweichend)?",
+              "en": "Which building-layout mode does the applicant contend is designated (0=none, 1=open, 2=closed, 3=deviating)?"
             },
             "mit_seitlichem_grenzabstand": {
               "de": "Macht der Antragsteller geltend, dass Folgendes zutrifft: Gebäude wird mit seitlichem Grenzabstand errichtet (Abs. 2, 3)?",
@@ -1335,17 +1335,9 @@
           "role_de": "Bauaufsichtsbehörde / Nachbar",
           "role_en": "Building Authority / Neighbor",
           "questions": {
-            "bauweise_festgesetzt": {
-              "de": "Hält die Bauaufsichtsbehörde bzw. Nachbarschaft entgegen oder bestreitet sie: Im Bebauungsplan ist eine Bauweise festgesetzt (Abs. 1, 4)?",
-              "en": "Does the building authority or neighbor contest or raise against the project: A building-layout mode is designated in the development plan (Abs. 1, 4)?"
-            },
-            "offene_bauweise": {
-              "de": "Hält die Bauaufsichtsbehörde bzw. Nachbarschaft entgegen oder bestreitet sie: Es ist offene Bauweise festgesetzt (Abs. 2)?",
-              "en": "Does the building authority or neighbor contest or raise against the project: Open building mode is designated (Abs. 2)?"
-            },
-            "geschlossene_bauweise": {
-              "de": "Hält die Bauaufsichtsbehörde bzw. Nachbarschaft entgegen oder bestreitet sie: Es ist geschlossene Bauweise festgesetzt (Abs. 3)?",
-              "en": "Does the building authority or neighbor contest or raise against the project: Closed building mode is designated (Abs. 3)?"
+            "bauweise_typ": {
+              "de": "Hält die Bauaufsichtsbehörde bzw. Nachbarschaft entgegen, welche Bauweise im Bebauungsplan festgesetzt ist (0=keine, 1=offen, 2=geschlossen, 3=abweichend)?",
+              "en": "Which building-layout mode does the building authority or neighbor contend applies (0=none, 1=open, 2=closed, 3=deviating)?"
             },
             "mit_seitlichem_grenzabstand": {
               "de": "Hält die Bauaufsichtsbehörde bzw. Nachbarschaft entgegen oder bestreitet sie: Gebäude wird mit seitlichem Grenzabstand errichtet (Abs. 2, 3)?",
