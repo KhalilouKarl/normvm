@@ -1137,7 +1137,16 @@
     function updateThemeBtnLabel() {
       if (!themeBtn) return;
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      themeBtn.textContent = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
+      const full = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
+      const short = isDark ? (isDe() ? "Papier" : "Paper") : (isDe() ? "Dunkel" : "Dark");
+      const dEl = themeBtn.querySelector(".theme-label-desktop");
+      const mEl = themeBtn.querySelector(".theme-label-mobile");
+      if (dEl && mEl) {
+        dEl.textContent = full;
+        mEl.textContent = short;
+      } else {
+        themeBtn.textContent = full;
+      }
     }
 
     function applyTheme(t) {
@@ -1307,6 +1316,7 @@
         b.classList.toggle("active", b.getAttribute("data-set-lang") === currentLang);
       });
       updateThemeBtnLabel();
+      if (typeof window.NORMVM_UPDATE_NAV_LABELS === "function") window.NORMVM_UPDATE_NAV_LABELS();
     }
 
     // =========================================================================
