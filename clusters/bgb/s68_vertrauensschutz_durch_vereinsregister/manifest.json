@@ -3,7 +3,7 @@
   "cluster_id": "bgb_s68_vertrauensschutz_durch_vereinsregister",
   "law_slug": "bgb",
   "sinneinheit_slug": "s68_vertrauensschutz_durch_vereinsregister",
-  "statutory_citation": "BGB § 68 Satz 1",
+  "statutory_citation": "BGB § 68 Satz 1 und 2",
   "jurisdiction": "Bund",
   "domain_id": "civil_commercial",
   "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
@@ -47,15 +47,22 @@
       {
         "name": "eingetragen",
         "unit_kind": "BOOL",
-        "label_en": "Change was registered at the time of the transaction",
-        "label_de": "Änderung war zur Zeit der Vornahme im Vereinsregister eingetragen",
+        "label_en": "Change registered at the time of the transaction",
+        "label_de": "Änderung bei Vornahme im Vereinsregister eingetragen",
         "default": true
       },
       {
         "name": "dem_dritten_bekannt",
         "unit_kind": "BOOL",
-        "label_en": "Change was known to the third party",
-        "label_de": "Änderung war dem Dritten bekannt",
+        "label_en": "Change known to the third party at the time of the transaction",
+        "label_de": "Änderung dem Dritten bei Vornahme bekannt",
+        "default": true
+      },
+      {
+        "name": "unkenntnis_fahrlaessig",
+        "unit_kind": "BOOL",
+        "label_en": "The third party's lack of knowledge is due to negligence",
+        "label_de": "Unkenntnis des Dritten beruht auf Fahrlässigkeit",
         "default": true
       }
     ]
@@ -74,14 +81,20 @@
       {
         "id": "eingetragen",
         "kind": "BOOL",
-        "label_de": "Änderung war zur Zeit der Vornahme im Vereinsregister eingetragen",
-        "label_en": "Change was registered at the time of the transaction"
+        "label_de": "Änderung bei Vornahme im Vereinsregister eingetragen",
+        "label_en": "Change registered at the time of the transaction"
       },
       {
         "id": "dem_dritten_bekannt",
         "kind": "BOOL",
-        "label_de": "Änderung war dem Dritten bekannt",
-        "label_en": "Change was known to the third party"
+        "label_de": "Änderung dem Dritten bei Vornahme bekannt",
+        "label_en": "Change known to the third party at the time of the transaction"
+      },
+      {
+        "id": "unkenntnis_fahrlaessig",
+        "kind": "BOOL",
+        "label_de": "Unkenntnis des Dritten beruht auf Fahrlässigkeit",
+        "label_en": "The third party's lack of knowledge is due to negligence"
       }
     ],
     "trigger": {
@@ -90,10 +103,17 @@
     "holds": {
       "any": [
         {
-          "var": "eingetragen"
+          "var": "dem_dritten_bekannt"
         },
         {
-          "var": "dem_dritten_bekannt"
+          "all": [
+            {
+              "var": "eingetragen"
+            },
+            {
+              "var": "unkenntnis_fahrlaessig"
+            }
+          ]
         }
       ]
     }

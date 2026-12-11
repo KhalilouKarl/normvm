@@ -1,27 +1,29 @@
 import NormVM.DeonticCore
 
--- BGB § 68 Satz 1. BGB § 68 Satz 1 (Vertrauensschutz durch das Vereinsregister).
+-- BGB § 68 Satz 1 (Vertrauensschutz durch das Vereinsregister).
 -- Scientific research artifact. Provides no legal or tax advice. See literate.norm.md.
 
 namespace NormVM.Clusters.BgbS68
 
 open NormVM.DeonticCore
 
-/-- The elements of BGB § 68 Satz 1 as facts about one case. -/
+/-- The elements of BGB § 68 Satz 1 und 2 as facts about one case. -/
 structure Facts where
   /-- Rechtsgeschäft zwischen den bisherigen Vorstandsmitgliedern und einem Dritten (Auslöser) -/
   geschaeftMitBisherigemVorstand : Bool
-  /-- Änderung war zur Zeit der Vornahme im Vereinsregister eingetragen -/
+  /-- Änderung bei Vornahme im Vereinsregister eingetragen -/
   eingetragen : Bool
-  /-- Änderung war dem Dritten bekannt -/
+  /-- Änderung dem Dritten bei Vornahme bekannt -/
   demDrittenBekannt : Bool
+  /-- Unkenntnis des Dritten beruht auf Fahrlässigkeit -/
+  unkenntnisFahrlaessig : Bool
   deriving DecidableEq, Repr
 
 /-- Trigger of the norm (if false the verdict is Silent). -/
 def trig (f : Facts) : Bool := f.geschaeftMitBisherigemVorstand
 
 /-- Conditions that must all hold once the norm is triggered. -/
-def cond (f : Facts) : Bool := (f.eingetragen || f.demDrittenBekannt)
+def cond (f : Facts) : Bool := (f.demDrittenBekannt || (f.eingetragen && f.unkenntnisFahrlaessig))
 
 /-- Three-valued verdict: Silent when not triggered; Holds when the conditions are met; otherwise Negated. -/
 def verdict (f : Facts) : StatutoryVerdict :=
@@ -29,9 +31,9 @@ def verdict (f : Facts) : StatutoryVerdict :=
     (if cond f then StatutoryVerdict.holds else StatutoryVerdict.negated)
   else StatutoryVerdict.silent
 
-def factsHolds : Facts := { geschaeftMitBisherigemVorstand := true, eingetragen := true, demDrittenBekannt := true }
-def factsNegated : Facts := { geschaeftMitBisherigemVorstand := true, eingetragen := false, demDrittenBekannt := false }
-def factsSilent : Facts := { geschaeftMitBisherigemVorstand := false, eingetragen := false, demDrittenBekannt := false }
+def factsHolds : Facts := { geschaeftMitBisherigemVorstand := true, eingetragen := true, demDrittenBekannt := true, unkenntnisFahrlaessig := true }
+def factsNegated : Facts := { geschaeftMitBisherigemVorstand := true, eingetragen := false, demDrittenBekannt := false, unkenntnisFahrlaessig := false }
+def factsSilent : Facts := { geschaeftMitBisherigemVorstand := false, eingetragen := false, demDrittenBekannt := false, unkenntnisFahrlaessig := false }
 
 theorem holds_witness : verdict factsHolds = StatutoryVerdict.holds := by
   decide
@@ -42,8 +44,8 @@ theorem negated_witness : verdict factsNegated = StatutoryVerdict.negated := by
 theorem silent_witness : verdict factsSilent = StatutoryVerdict.silent := by
   decide
 
-/-- Holds forces the trigger and every condition. -/
-theorem holds_requires_all_elements (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
+/-- Holds forces the trigger and the conjunction of conditions. -/
+theorem holds_requires_trigger_and_conditions (f : Facts) (h : verdict f = StatutoryVerdict.holds) :
     trig f = true ∧ cond f = true := by
   unfold verdict at h
   split at h

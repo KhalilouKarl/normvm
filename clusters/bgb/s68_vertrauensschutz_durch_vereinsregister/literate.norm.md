@@ -11,7 +11,7 @@
 
 ## Modelled subsection
 
-This cluster models **§ 68 Satz 1** only: where a transaction is made between the former board members and a third party, a change of the board can be asserted against the third party only if it was registered at the time or known to the third party. Satz 2 is left out.
+This cluster models **§ 68 Satz 1 und 2** together: a change of the board can be set up against a third party who transacted with the former board members only if it was registered or known at the time of the transaction (Satz 1), and a registered change does not bind a third party whose unawareness is not negligent (Satz 2).
 
 ## Tatbestand → elements
 
@@ -20,22 +20,23 @@ The statutory words are quoted from the slice above. Each element is a condition
 | Element id | Kind | Statutory words in the slice | Meaning |
 |---|---|---|---|
 | `geschaeft_mit_bisherigem_vorstand` (trigger) | BOOL | "Wird zwischen den bisherigen Mitgliedern des Vorstands und einem Dritten ein Rechtsgeschäft vorgenommen" | If false the verdict is `Silent`. |
-| `eingetragen` | BOOL | "im Vereinsregister eingetragen" | First alternative of the holds condition. |
-| `dem_dritten_bekannt` | BOOL | "dem Dritten bekannt ist" | Second alternative of the holds condition. |
+| `eingetragen` | BOOL | "zur Zeit der Vornahme des Rechtsgeschäfts im Vereinsregister eingetragen" | Change registered at the time of the transaction |
+| `dem_dritten_bekannt` | BOOL | "dem Dritten bekannt ist" | Change known to the third party at the time of the transaction |
+| `unkenntnis_fahrlaessig` | BOOL | "seine Unkenntnis auch nicht auf Fahrlässigkeit beruht" | Satz 2: a registered change does not bind an unaware third party whose unawareness is not negligent. Holds therefore needs knowledge, or registration plus negligent unawareness. |
 
 ## Verdict rule
 
 - **`Silent`:** the trigger `geschaeft_mit_bisherigem_vorstand` is false. The norm is not engaged.
-- **`Holds`:** the trigger is true and (`eingetragen` or `dem_dritten_bekannt`) is true.
+- **`Holds`:** the trigger is true and (`dem_dritten_bekannt` or (`eingetragen` and `unkenntnis_fahrlaessig`)) is true.
 - **`Negated`:** the trigger is true and the condition above fails.
 
 ## Verified witnesses
 
-`core.lean` (imports `NormVM.DeonticCore`) proves non-empty `holds_witness`, `negated_witness` and `silent_witness`, and the general lemmas `holds_requires_all_elements`, `negated_means_condition_fails` and `silent_requires_no_trigger` for every input. `export.lean` restates the verdict as `evalVerdict` with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`. `tests/mirror_cases.json` holds 6 cases, including an isolated flip of each element from the `Holds` base.
+`core.lean` (imports `NormVM.DeonticCore`) proves non-empty `holds_witness`, `negated_witness` and `silent_witness`, and the general lemmas `holds_requires_trigger_and_conditions`, `negated_means_condition_fails` and `silent_requires_no_trigger` for every input. `export.lean` restates the verdict as `evalVerdict` with `export_holds_witness`, `export_negated_witness` and `export_silent_witness`. `tests/mirror_cases.json` holds 7 cases, including an isolated flip of each element from the `Holds` base.
 
 ## Opposing seats
 
-`seats/dritter.json` (Third party) and `seats/verein.json` (Association) map the same 3 core fields.
+`seats/dritter.json` (Third party) and `seats/verein.json` (Association) map the same 4 core fields.
 
 ## Scope limits
 
