@@ -1,0 +1,219 @@
+/* NormVM Shared ARIA State & Live-Region Helpers (Zero-Dependency)
+ * Exports window.NORMVM_A11Y for WCAG 2.2 SC 4.1.2 (Name, Role, Value)
+ * and SC 4.1.3 (Status Messages) across all NormVM pages and explorers.
+ */
+(function () {
+  "use strict";
+
+  const SR_STYLE_ID = "normvm-a11y-sr-only-style";
+  const POLITE_ID = "normvm-a11y-polite";
+  const ALERT_ID = "normvm-a11y-alert";
+
+  let politeTimer = null;
+  let politeRaf = null;
+  let alertRaf = null;
+  const tablistRegistry = new WeakMap();
+
+  function ensureSrOnlyStyle() {
+    if (document.getElementById(SR_STYLE_ID)) return;
+    const style = document.createElement("style");
+    style.id = SR_STYLE_ID;
+    style.textContent =
+      ".sr-only{position:absolute!important;width:1px!important;height:1px!important;" +
+      "padding:0!important;margin:-1px!important;overflow:hidden!important;" +
+      "clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;" +
+      "white-space:nowrap!important;border:0!important;}";
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function ensureLiveRegion(id, role, politeness) {
+    let el = document.getElementById(id);
+    if (el) return el;
+    if (!document.body) return null;
+    ensureSrOnlyStyle();
+    el = document.createElement("div");
+    el.id = id;
+    el.className = "sr-only";
+    el.setAttribute("role", role);
+    el.setAttribute("aria-live", politeness);
+    el.setAttribute("aria-atomic", "true");
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function ensureLiveRegions() {
+    ensureSrOnlyStyle();
+    ensureLiveRegion(POLITE_ID, "status", "polite");
+    ensureLiveRegion(ALERT_ID, "alert", "assertive");
+  }
+
+  function writeLiveText(el, text, kind) {
+    if (!el) return;
+    const msg = String(text || "").replace(/\s+/g, " ").trim();
+    if (!msg) return;
+    const schedule = typeof window.requestAnimationFrame === "function"
+      ? window.requestAnimationFrame.bind(window)
+      : function (cb) { return window.setTimeout(cb, 16); };
+    const cancel = typeof window.cancelAnimationFrame === "function"
+      ? window.cancelAnimationFrame.bind(window)
+      : window.clearTimeout.bind(window);
+
+    if (kind === "polite" && politeRaf !== null) {
+      cancel(politeRaf);
+      politeRaf = null;
+    } else if (kind === "alert" && alertRaf !== null) {
+      cancel(alertRaf);
+      alertRaf = null;
+    }
+
+    el.textContent = "";
+    const handle = schedule(function () {
+      if (kind === "polite") politeRaf = null;
+      else alertRaf = null;
+      el.textContent = msg;
+    });
+    if (kind === "polite") politeRaf = handle;
+    else alertRaf = handle;
+  }
+
+  function announcePolite(text, debounceMs) {
+    const msg = String(text || "").replace(/\s+/g, " ").trim();
+    if (!msg) return;
+    const delay = typeof debounceMs === "number" && Number.isFinite(debounceMs) && debounceMs >= 0
+      ? debounceMs
+      : 300;
+    if (politeTimer !== null) {
+      window.clearTimeout(politeTimer);
+      politeTimer = null;
+    }
+    const emit = function () {
+      politeTimer = null;
+      const el = ensureLiveRegion(POLITE_ID, "status", "polite");
+      writeLiveText(el, msg, "polite");
+    };
+    if (delay === 0) emit();
+    else politeTimer = window.setTimeout(emit, delay);
+  }
+
+  function announceAlert(text) {
+    const msg = String(text || "").replace(/\s+/g, " ").trim();
+    if (!msg) return;
+    const el = ensureLiveRegion(ALERT_ID, "alert", "assertive");
+    writeLiveText(el, msg, "alert");
+  }
+
+  function toArray(list) {
+    if (!list) return [];
+    return Array.isArray(list) ? list.filter(Boolean) : Array.prototype.slice.call(list).filter(Boolean);
+  }
+
+  function setPressed(button, isPressed) {
+    if (!button || typeof button.setAttribute !== "function") return;
+    button.setAttribute("aria-pressed", isPressed ? "true" : "false");
+  }
+
+  function setPressedGroup(buttons, activeButton) {
+    const arr = toArray(buttons);
+    for (let i = 0; i < arr.length; i++) {
+      setPressed(arr[i], arr[i] === activeButton);
+    }
+  }
+
+  function setDisclosure(button, panel, isExpanded) {
+    const expanded = Boolean(isExpanded);
+    if (button && typeof button.setAttribute === "function") {
+      button.setAttribute("aria-expanded", expanded ? "true" : "false");
+      if (panel && panel.id) {
+        button.setAttribute("aria-controls", panel.id);
+      }
+    }
+    if (panel) {
+      panel.hidden = !expanded;
+    }
+  }
+
+  function setTabSelected(tabButtons, activeButton) {
+    const arr = toArray(tabButtons);
+    for (let i = 0; i < arr.length; i++) {
+      const btn = arr[i];
+      const isSelected = btn === activeButton;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+    }
+  }
+
+  function initTablist(container, tabButtons, onSelect) {
+    const arr = toArray(tabButtons);
+    if (!arr.length) return null;
+    if (container && typeof container.setAttribute === "function") {
+      container.setAttribute("role", "tablist");
+    }
+
+    let activeBtn = arr.find(function (b) {
+      return b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
+    }) || arr[0];
+
+    setTabSelected(arr, activeBtn);
+
+    const state = { tabs: arr, onSelect: typeof onSelect === "function" ? onSelect : null };
+    const keyTarget = container || arr[0].parentElement;
+
+    if (keyTarget) {
+      const existing = tablistRegistry.get(keyTarget);
+      if (existing) {
+        existing.tabs = state.tabs;
+        existing.onSelect = state.onSelect;
+      } else {
+        tablistRegistry.set(keyTarget, state);
+        keyTarget.addEventListener("keydown", function (e) {
+          const entry = tablistRegistry.get(keyTarget);
+          if (!entry || !entry.tabs.length) return;
+          const idx = entry.tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+
+          let nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % entry.tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + entry.tabs.length) % entry.tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = entry.tabs.length - 1;
+          else return;
+
+          e.preventDefault();
+          const target = entry.tabs[nextIdx];
+          setTabSelected(entry.tabs, target);
+          target.focus();
+          if (entry.onSelect) {
+            entry.onSelect(target, nextIdx);
+          } else {
+            target.click();
+          }
+        });
+      }
+    }
+
+    return {
+      select: function (btn) {
+        if (!btn) return;
+        setTabSelected(arr, btn);
+      },
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureLiveRegions, { once: true });
+  } else {
+    ensureLiveRegions();
+  }
+
+  window.NORMVM_A11Y = {
+    announcePolite: announcePolite,
+    announceAlert: announceAlert,
+    setPressed: setPressed,
+    setPressedGroup: setPressedGroup,
+    setDisclosure: setDisclosure,
+    setTabSelected: setTabSelected,
+    initTablist: initTablist,
+    ensureLiveRegions: ensureLiveRegions,
+  };
+})();
