@@ -301,6 +301,9 @@ def _is_excluded_path(candidate: str) -> bool:
         return True
     if "://" in candidate:
         return True
+    # Build outputs are gitignored and never present in a fresh checkout.
+    if candidate.startswith(("crates/target/", "lean/.lake/")):
+        return True
     return False
 
 
