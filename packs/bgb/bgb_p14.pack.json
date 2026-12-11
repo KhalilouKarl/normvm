@@ -422,8 +422,8 @@
           "label_en": "Remuneration payable by the consumer in euro cents",
           "xml_anchor": "das vom Verbraucher zu zahlende Entgelt 40 Euro nicht überschreitet",
           "epistemic": "tier1_fact",
-          "min": 4000,
-          "max": 4001
+          "min": 0,
+          "max": 100000000
         },
         {
           "id": "finanz_folgevorgang",
@@ -440,8 +440,8 @@
           "label_en": "Months without a transaction of the same kind",
           "xml_anchor": "Findet jedoch länger als ein Jahr kein Vorgang der gleichen Art mehr statt",
           "epistemic": "tier1_fact",
-          "min": 12,
-          "max": 13
+          "min": 0,
+          "max": 1200
         }
       ],
       "trigger": {
@@ -3392,10 +3392,10 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "no_contrary_doubt_resolution",
+          "id": "determination_right_otherwise_unallocated",
           "kind": "BOOL",
-          "label_de": "Es besteht Zweifel, nicht aber eine abweichende Regelung der Bestimmungsbefugnis",
-          "label_en": "There is doubt, but no differing arrangement on who determines",
+          "label_de": "Zweifelsfall: Weder Vereinbarung noch Umstände ergeben, wer den Umfang der Gegenleistung bestimmen soll",
+          "label_en": "Case of doubt: neither agreement nor circumstances show who is to determine the extent of the consideration",
           "xml_anchor": "im Zweifel",
           "epistemic": "tier2_penumbra"
         },
@@ -3417,7 +3417,7 @@
             "var": "extent_not_determined"
           },
           {
-            "var": "no_contrary_doubt_resolution"
+            "var": "determination_right_otherwise_unallocated"
           },
           {
             "var": "party_entitled_to_demand"
@@ -3438,9 +3438,9 @@
               "de": "Blieb die Höhe oder Menge der Gegenleistung offen?",
               "en": "Did the amount or quantity of the consideration remain open?"
             },
-            "no_contrary_doubt_resolution": {
-              "de": "Besteht im Zweifel keine andere Abrede über die Bestimmungsbefugnis?",
-              "en": "In case of doubt, is there no other agreement on determination power?"
+            "determination_right_otherwise_unallocated": {
+              "de": "Ist weder vereinbart noch aus den Umständen ersichtlich, wer den Umfang der Gegenleistung festlegen soll?",
+              "en": "Is it neither agreed nor apparent from the circumstances who is to fix the extent of the consideration?"
             },
             "party_entitled_to_demand": {
               "de": "Bin ich derjenige, der die Gegenleistung fordern darf?",
@@ -3461,9 +3461,9 @@
               "de": "Ist der Umfang der Gegenleistung weder durch Vertrag noch durch Umstände bestimmt?",
               "en": "Is the extent of the consideration fixed neither by contract nor by circumstances?"
             },
-            "no_contrary_doubt_resolution": {
-              "de": "Ist mangels abweichender Abrede zweifelhaft, wer den Umfang festlegt?",
-              "en": "In the absence of a contrary agreement, is it doubtful who fixes the extent?"
+            "determination_right_otherwise_unallocated": {
+              "de": "Fehlt jede Abrede oder sonstige Anhaltspunkte dafür, dass die Festlegung des Umfangs uns oder einem Dritten zustehen soll?",
+              "en": "Is there no agreement or other indication that fixing the extent is meant to rest with us or a third party?"
             },
             "party_entitled_to_demand": {
               "de": "Ist die Gegenpartei diejenige, die die Gegenleistung zu fordern hat?",
@@ -3823,19 +3823,25 @@
     {
       "norm_id": "s319",
       "enbez": "§ 319",
-      "unit_slug": "s319_unwirksamkeit_bestimmung_ersetzung",
+      "unit_slug": "s319_abs1_bestimmung_durch_urteil",
       "citation": "BGB § 319",
       "byte_start": 392650,
       "byte_end": 393206,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
         ],
-        "consequence_de": "Ist die Bestimmung offenbar unbillig oder trifft der Dritte sie nicht, erfolgt sie durch Urteil (Abs. 1); bei freiem Belieben ist der Vertrag dann unwirksam (Abs. 2).",
-        "consequence_en": "If the determination is manifestly inequitable or not made, it is made by judgment (para. 1); under free discretion the contract is then ineffective (para. 2).",
-        "verdict_polarity": "bar_or_exclusion"
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Bestimmung nach freiem Belieben: Unwirksamkeit des Vertrags als eigene Einheit s319_abs2_freies_belieben_vertrag_unwirksam."
+          }
+        ],
+        "consequence_de": "Holds: Die Leistung wird durch Urteil bestimmt; eine offenbar unbillige Bestimmung des Dritten ist für die Vertragschließenden nicht verbindlich (Abs. 1). Negated: Die nach billigem Ermessen getroffene Bestimmung des Dritten ist verbindlich. Silent: kein Bestimmungsrecht eines Dritten nach billigem Ermessen.",
+        "consequence_en": "Holds: the performance is determined by court judgment; a manifestly inequitable determination by the third party does not bind the contracting parties (subs. 1). Negated: the third party's determination made at equitable discretion is binding. Silent: no third-party determination at equitable discretion.",
+        "verdict_polarity": "positive_consequence"
       },
       "elements": [
         {
@@ -3872,26 +3878,24 @@
         }
       ],
       "trigger": {
-        "var": "third_to_determine_performance"
-      },
-      "holds": {
         "all": [
           {
-            "not": {
-              "var": "third_does_not_determine"
-            }
+            "var": "third_to_determine_performance"
           },
           {
-            "any": [
-              {
-                "var": "free_discretion_standard"
-              },
-              {
-                "not": {
-                  "var": "manifestly_inequitable"
-                }
-              }
-            ]
+            "not": {
+              "var": "free_discretion_standard"
+            }
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "manifestly_inequitable"
+          },
+          {
+            "var": "third_does_not_determine"
           }
         ]
       },
@@ -3935,6 +3939,109 @@
             "manifestly_inequitable": {
               "de": "Ist die Bestimmung offenbar unbillig?",
               "en": "Is the determination manifestly inequitable?"
+            },
+            "third_does_not_determine": {
+              "de": "Konnte oder wollte der Dritte nicht bestimmen, oder hat er gezögert?",
+              "en": "Was the third party unable or unwilling to determine, or did it delay?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s319",
+      "enbez": "§ 319",
+      "unit_slug": "s319_abs2_freies_belieben_vertrag_unwirksam",
+      "citation": "BGB § 319",
+      "byte_start": 392650,
+      "byte_end": 393206,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Bestimmung nach billigem Ermessen: Bestimmung durch Urteil als eigene Einheit s319_abs1_bestimmung_durch_urteil."
+          }
+        ],
+        "consequence_de": "Holds: Der Vertrag ist unwirksam, weil der nach freiem Belieben bestimmende Dritte die Bestimmung nicht treffen kann oder will oder sie verzögert (Abs. 2). Negated: Der Vertrag bleibt bestehen; der Dritte hat bestimmt. Silent: kein Bestimmungsrecht eines Dritten nach freiem Belieben.",
+        "consequence_en": "Holds: the contract is void because the third party who was to determine at free discretion cannot or will not do so, or delays (subs. 2). Negated: the contract stands; the third party has determined. Silent: no third-party determination at free discretion.",
+        "verdict_polarity": "bar_or_exclusion"
+      },
+      "elements": [
+        {
+          "id": "third_to_determine_performance",
+          "kind": "BOOL",
+          "label_de": "Ein Dritter soll die Leistung bestimmen",
+          "label_en": "A third party is to determine the performance",
+          "xml_anchor": "Soll der Dritte die Leistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "free_discretion_standard",
+          "kind": "BOOL",
+          "label_de": "Der Dritte bestimmt nach freiem Belieben",
+          "label_en": "The third party determines at free discretion",
+          "xml_anchor": "nach freiem Belieben treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "third_does_not_determine",
+          "kind": "BOOL",
+          "label_de": "Der Dritte kann oder will nicht bestimmen oder verzögert",
+          "label_en": "The third party cannot or will not determine, or delays",
+          "xml_anchor": "wenn der Dritte die Bestimmung nicht treffen kann oder will oder wenn er sie verzögert",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "third_to_determine_performance"
+          },
+          {
+            "var": "free_discretion_standard"
+          }
+        ]
+      },
+      "holds": {
+        "var": "third_does_not_determine"
+      },
+      "seats": [
+        {
+          "party_id": "vertragschliessende",
+          "role_de": "Vertragschließende",
+          "role_en": "Contracting parties",
+          "questions": {
+            "third_to_determine_performance": {
+              "de": "Haben wir die Leistungsbestimmung einem Dritten anvertraut?",
+              "en": "Did we entrust the determination of performance to a third party?"
+            },
+            "free_discretion_standard": {
+              "de": "Sollte der Dritte völlig frei entscheiden dürfen?",
+              "en": "Was the third party meant to decide entirely freely?"
+            },
+            "third_does_not_determine": {
+              "de": "Hat der Dritte keine Bestimmung getroffen oder sie verschleppt?",
+              "en": "Has the third party made no determination or dragged it out?"
+            }
+          }
+        },
+        {
+          "party_id": "bestimmung_verteidiger",
+          "role_de": "Verteidiger der Bestimmung",
+          "role_en": "Defender of the determination",
+          "questions": {
+            "third_to_determine_performance": {
+              "de": "Wurde die Leistungsbestimmung einem Dritten überlassen?",
+              "en": "Was the determination of performance left to a third party?"
+            },
+            "free_discretion_standard": {
+              "de": "Durfte der Dritte nach freiem Belieben bestimmen?",
+              "en": "Was the third party allowed to determine at free will?"
             },
             "third_does_not_determine": {
               "de": "Konnte oder wollte der Dritte nicht bestimmen, oder hat er gezögert?",
