@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "baunvo_s21a_stellplaetze_garagen_gemeinschaftsanlagen",
+  "law_slug": "baunvo",
+  "sinneinheit_slug": "s21a_stellplaetze_garagen_gemeinschaftsanlagen",
+  "statutory_citation": "BauNVO § 21a",
+  "jurisdiction": "Bund",
+  "domain_id": "admin_data_env",
+  "xml_sha256": "d654896409b6a0604c3bada96e9730b278f30dcbf391ce756507dc928e947c88",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "bauherr",
+      "path": "seats/bauherr.json"
+    },
+    {
+      "party_id": "gemeinde",
+      "path": "seats/gemeinde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BauNVO § 21a Abs. 3 Satz 1 Overshoot by covered parking",
+    "title_de": "BauNVO § 21a Abs. 3 Satz 1 Überschreitung durch überdachte Stellplätze und Garagen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s21a-stellplaetze-garagen-gemeinschaftsa",
+    "inputs": [
+      {
+        "name": "ueberdachte_stellplaetze_ueberschreitung",
+        "unit_kind": "BOOL",
+        "label_en": "The exceedance of the permitted base area is caused by covered parking spaces and garages (Abs. 3 Satz 1, trigger)",
+        "label_de": "Die Überschreitung der zulässigen Grundfläche erfolgt durch überdachte Stellplätze und Garagen (Abs. 3 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "s19_abs4_nicht_entgegen",
+        "unit_kind": "BOOL",
+        "label_en": "Section 19 Absatz 4 does not stand in the way (Abs. 3 Satz 1)",
+        "label_de": "§ 19 Absatz 4 steht nicht entgegen (Abs. 3 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "ueberschreitung_anteil_bps",
+        "unit_kind": "BPS",
+        "label_en": "Exceedance as a share of the building plot area, in basis points (1000 = 0,1) (Abs. 3 Satz 1)",
+        "label_de": "Überschreitung als Anteil an der Fläche des Baugrundstücks in Basispunkten (1000 = 0,1) (Abs. 3 Satz 1)",
+        "default": 0
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BaunvoS21a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "ueberdachte_stellplaetze_ueberschreitung",
+        "kind": "BOOL",
+        "label_de": "Die Überschreitung der zulässigen Grundfläche erfolgt durch überdachte Stellplätze und Garagen (Abs. 3 Satz 1, Tatbestand)",
+        "label_en": "The exceedance of the permitted base area is caused by covered parking spaces and garages (Abs. 3 Satz 1, trigger)"
+      },
+      {
+        "id": "s19_abs4_nicht_entgegen",
+        "kind": "BOOL",
+        "label_de": "§ 19 Absatz 4 steht nicht entgegen (Abs. 3 Satz 1)",
+        "label_en": "Section 19 Absatz 4 does not stand in the way (Abs. 3 Satz 1)"
+      },
+      {
+        "id": "ueberschreitung_anteil_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 10000,
+        "label_de": "Überschreitung als Anteil an der Fläche des Baugrundstücks in Basispunkten (1000 = 0,1) (Abs. 3 Satz 1)",
+        "label_en": "Exceedance as a share of the building plot area, in basis points (1000 = 0,1) (Abs. 3 Satz 1)"
+      }
+    ],
+    "trigger": {
+      "var": "ueberdachte_stellplaetze_ueberschreitung"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "ueberdachte_stellplaetze_ueberschreitung"
+        },
+        {
+          "var": "s19_abs4_nicht_entgegen"
+        },
+        {
+          "le": [
+            {
+              "var": "ueberschreitung_anteil_bps"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
