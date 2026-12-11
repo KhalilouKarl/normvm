@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s65",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s65",
+  "statutory_citation": "VwGO § 65 Abs. 3 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 65 Abs. 3 Limited joinder of more than fifty persons",
+    "title_de": "VwGO § 65 Abs. 3 Beschränkung der Beiladung auf Antragsteller bei mehr als fünfzig Personen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s65",
+    "inputs": [
+      {
+        "name": "joinder_para2_in_question",
+        "unit_kind": "BOOL",
+        "label_en": "Joinder under para. 2 comes into consideration (trigger)",
+        "label_de": "Nach Absatz 2 kommt die Beiladung in Betracht (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "persons_to_join",
+        "unit_kind": "ENUM",
+        "min": 0,
+        "max": 1000000,
+        "label_en": "Number of persons whose joinder under para. 2 comes into consideration",
+        "label_de": "Anzahl der Personen, deren Beiladung nach Absatz 2 in Betracht kommt",
+        "default": 51
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS65.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "joinder_para2_in_question",
+        "kind": "BOOL",
+        "label_de": "Nach Absatz 2 kommt die Beiladung in Betracht (Auslöser)",
+        "label_en": "Joinder under para. 2 comes into consideration (trigger)"
+      },
+      {
+        "id": "persons_to_join",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000000,
+        "label_de": "Anzahl der Personen, deren Beiladung nach Absatz 2 in Betracht kommt",
+        "label_en": "Number of persons whose joinder under para. 2 comes into consideration"
+      }
+    ],
+    "trigger": {
+      "var": "joinder_para2_in_question"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "joinder_para2_in_question"
+        },
+        {
+          "gt": [
+            {
+              "var": "persons_to_join"
+            },
+            {
+              "int": 50
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
