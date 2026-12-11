@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "jgg_s55_anfechtung_entscheidungen",
+  "law_slug": "jgg",
+  "sinneinheit_slug": "s55_anfechtung_entscheidungen",
+  "statutory_citation": "JGG § 55",
+  "jurisdiction": "Bund",
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "5049ffa276569e6e739d22458f55635219f467c2c1d84c2f1c70d6ed332eac85",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "anfechtender",
+      "path": "seats/anfechtender.json"
+    },
+    {
+      "party_id": "entscheidendes_gericht",
+      "path": "seats/entscheidendes_gericht.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "JGG § 55 Abs. 1 Contestability Test",
+    "title_de": "JGG § 55 Abs. 1 Anfechtbarkeit",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s55-anfechtung-entscheidungen",
+    "inputs": [
+      {
+        "name": "entscheidung_nur_erziehungsmassregeln_oder_zuchtmittel",
+        "unit_kind": "BOOL",
+        "label_en": "A decision in which only Erziehungsmaßregeln or Zuchtmittel are ordered, or the selection and ordering of Erziehungsmaßregeln is left to the Familiengericht (Abs. 1 Satz 1, trigger)",
+        "label_de": "Eine Entscheidung, in der lediglich Erziehungsmaßregeln oder Zuchtmittel angeordnet oder die Auswahl und Anordnung von Erziehungsmaßregeln dem Familiengericht überlassen sind (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "anfechtung_umfang_oder_andere_massnahmen",
+        "unit_kind": "BOOL",
+        "label_en": "The contest rests on the extent of the measures, on other or further measures having been warranted, or on the selection and ordering having been left to the Familiengericht (Abs. 1 Satz 1)",
+        "label_de": "Die Anfechtung stützt sich auf den Umfang der Maßnahmen, darauf, dass andere oder weitere Erziehungsmaßregeln oder Zuchtmittel hätten angeordnet werden sollen, oder darauf, dass Auswahl und Anordnung dem Familiengericht überlassen worden sind (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "richter_hilfe_zur_erziehung_angeordnet",
+        "unit_kind": "BOOL",
+        "label_en": "The judge has ordered Hilfe zur Erziehung under § 12 Nr. 2 to be used (Abs. 1 Satz 2, exception)",
+        "label_de": "Der Richter hat angeordnet, Hilfe zur Erziehung nach § 12 Nr. 2 in Anspruch zu nehmen (Abs. 1 Satz 2, Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.JggS55.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "entscheidung_nur_erziehungsmassregeln_oder_zuchtmittel",
+        "kind": "BOOL",
+        "label_de": "Eine Entscheidung, in der lediglich Erziehungsmaßregeln oder Zuchtmittel angeordnet oder die Auswahl und Anordnung von Erziehungsmaßregeln dem Familiengericht überlassen sind (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "A decision in which only Erziehungsmaßregeln or Zuchtmittel are ordered, or the selection and ordering of Erziehungsmaßregeln is left to the Familiengericht (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "anfechtung_umfang_oder_andere_massnahmen",
+        "kind": "BOOL",
+        "label_de": "Die Anfechtung stützt sich auf den Umfang der Maßnahmen, darauf, dass andere oder weitere Erziehungsmaßregeln oder Zuchtmittel hätten angeordnet werden sollen, oder darauf, dass Auswahl und Anordnung dem Familiengericht überlassen worden sind (Abs. 1 Satz 1)",
+        "label_en": "The contest rests on the extent of the measures, on other or further measures having been warranted, or on the selection and ordering having been left to the Familiengericht (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "richter_hilfe_zur_erziehung_angeordnet",
+        "kind": "BOOL",
+        "label_de": "Der Richter hat angeordnet, Hilfe zur Erziehung nach § 12 Nr. 2 in Anspruch zu nehmen (Abs. 1 Satz 2, Ausnahme)",
+        "label_en": "The judge has ordered Hilfe zur Erziehung under § 12 Nr. 2 to be used (Abs. 1 Satz 2, exception)"
+      }
+    ],
+    "trigger": {
+      "var": "entscheidung_nur_erziehungsmassregeln_oder_zuchtmittel"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "anfechtung_umfang_oder_andere_massnahmen"
+        },
+        {
+          "not": {
+            "var": "richter_hilfe_zur_erziehung_angeordnet"
+          }
+        }
+      ]
+    }
+  }
+}
