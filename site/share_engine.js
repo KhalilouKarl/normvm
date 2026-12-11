@@ -159,8 +159,8 @@
 
     const totalStat = st.statutes || 6153;
     const totalNorms = st.active_norms || 102333;
-    const verifiedStat = prog.verified_statutes || 23;
-    const provedSec = prog.proved_sections_total || 110;
+    const verifiedStat = prog.verified_statutes || 32;
+    const provedSec = prog.proved_sections_total || 182;
     const thmCnt = Number((D.lean && D.lean.public_statements) || prog.lean_public_theorems || 470);
     const thmFmt = fmtNum(thmCnt, de);
     const ledgerCnt = st.total_defect_ledger_count || 0;

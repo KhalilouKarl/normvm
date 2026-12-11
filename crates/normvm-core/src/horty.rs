@@ -2,8 +2,35 @@
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
 use alloc::vec::Vec;
+use core::fmt;
 
 pub const FACTOR_BITMASK_MAX: i64 = 1_073_741_823;
+pub const MAX_HORTY_CASES: usize = 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HortyInputError {
+    TooManyCases { count: usize, max: usize },
+}
+
+impl fmt::Display for HortyInputError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            HortyInputError::TooManyCases { count, max } => {
+                write!(f, "horty case count {count} exceeds limit {max}")
+            }
+        }
+    }
+}
+
+pub fn validate_horty_input(input: &HortyQueryInput) -> Result<(), HortyInputError> {
+    if input.cases.len() > MAX_HORTY_CASES {
+        return Err(HortyInputError::TooManyCases {
+            count: input.cases.len(),
+            max: MAX_HORTY_CASES,
+        });
+    }
+    Ok(())
+}
 
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -94,15 +121,19 @@ fn any_liable(cases: &[PrecedentCase], pro: u64, con: u64) -> bool {
     })
 }
 
-pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
-    let pro = norm_u64(input.query_pro_mask);
-    let con = norm_u64(input.query_con_mask);
+pub fn eval_horty_slice(
+    cases: &[PrecedentCase],
+    query_pro_mask: i64,
+    query_con_mask: i64,
+) -> HortyQueryOutput {
+    let pro = norm_u64(query_pro_mask);
+    let con = norm_u64(query_con_mask);
 
     let mut safe_cnt: i64 = 0;
     let mut liable_cnt: i64 = 0;
     let mut best_supporting_safe_id: Option<u64> = None;
 
-    for c in &input.cases {
+    for c in cases {
         let c_id = norm_u64(c.case_id);
         let c_pro = norm_u64(c.pro_mask);
         let c_con = norm_u64(c.con_mask);
@@ -145,7 +176,7 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
     }
 
     let mut best: Option<(u64, u64, u64, u64)> = None;
-    for c in &input.cases {
+    for c in cases {
         if PrecedentVerdict::from_i64(c.verdict) != PrecedentVerdict::Safe {
             continue;
         }
@@ -158,7 +189,7 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
         let new_pro = pro | add_pro;
         let new_con = con - rem_con;
 
-        if any_liable(&input.cases, new_pro, new_con) {
+        if any_liable(cases, new_pro, new_con) {
             continue;
         }
 
@@ -194,6 +225,10 @@ pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
             delta_cost: 0,
         },
     }
+}
+
+pub fn eval_horty_query(input: &HortyQueryInput) -> HortyQueryOutput {
+    eval_horty_slice(&input.cases, input.query_pro_mask, input.query_con_mask)
 }
 
 #[cfg(test)]
@@ -374,5 +409,38 @@ mod tests {
         assert_eq!(out.delta_add_pro_mask, 0b1000);
         assert_eq!(out.delta_rem_con_mask, 0b0100);
         assert_eq!(out.delta_cost, 2);
+    }
+
+    #[test]
+    fn test_validate_horty_input_bounds() {
+        let cases_at_limit: Vec<PrecedentCase> = (0..MAX_HORTY_CASES)
+            .map(|i| PrecedentCase {
+                case_id: i as i64 + 1,
+                pro_mask: 0b0001,
+                con_mask: 0b0010,
+                verdict: 0,
+            })
+            .collect();
+        let ok_query = HortyQueryInput {
+            cases: cases_at_limit,
+            query_pro_mask: 0b0001,
+            query_con_mask: 0b0010,
+        };
+        assert_eq!(validate_horty_input(&ok_query), Ok(()));
+
+        let mut over_limit = ok_query;
+        over_limit.cases.push(PrecedentCase {
+            case_id: 9999,
+            pro_mask: 0b0001,
+            con_mask: 0b0010,
+            verdict: 0,
+        });
+        assert_eq!(
+            validate_horty_input(&over_limit),
+            Err(HortyInputError::TooManyCases {
+                count: MAX_HORTY_CASES + 1,
+                max: MAX_HORTY_CASES,
+            })
+        );
     }
 }
