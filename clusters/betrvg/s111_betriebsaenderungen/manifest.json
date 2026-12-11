@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "betrvg_s111_betriebsaenderungen",
+  "law_slug": "betrvg",
+  "sinneinheit_slug": "s111_betriebsaenderungen",
+  "statutory_citation": "BetrVG § 111",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "5fdf7c393c9a7b7dc2c1bd21580c760d18e795c2134b1b179d098c80f017e43a",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "unternehmer",
+      "path": "seats/unternehmer.json"
+    },
+    {
+      "party_id": "betriebsrat",
+      "path": "seats/betriebsrat.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BetrVG § 111",
+    "title_de": "BetrVG § 111",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s111-betriebsaenderungen",
+    "inputs": [
+      {
+        "name": "geplante_betriebsaenderung",
+        "unit_kind": "BOOL",
+        "label_en": "Planned Betriebsänderung under catalogue items 1 to 5 (§ 111 sentence 1)",
+        "label_de": "Geplante Betriebsänderung nach dem Katalog Nr. 1 bis 5 (§ 111 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "nachteile_moeglich",
+        "unit_kind": "BOOL",
+        "label_en": "Planned change may entail significant disadvantages for the workforce or significant parts of it (§ 111 sentence 1)",
+        "label_de": "Geplante Änderung kann wesentliche Nachteile für die Belegschaft oder erhebliche Teile der Belegschaft zur Folge haben (§ 111 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "wahlberechtigte_arbeitnehmer",
+        "unit_kind": "ENUM",
+        "min": 0,
+        "max": 100000,
+        "label_en": "Number of employees generally eligible to vote in the undertaking (§ 111 sentence 1)",
+        "label_de": "Anzahl der in der Regel wahlberechtigten Arbeitnehmer im Unternehmen (§ 111 Satz 1)",
+        "default": 21
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BetrvgS111.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "geplante_betriebsaenderung",
+        "kind": "BOOL",
+        "label_de": "Geplante Betriebsänderung nach dem Katalog Nr. 1 bis 5 (§ 111 Satz 1)",
+        "label_en": "Planned Betriebsänderung under catalogue items 1 to 5 (§ 111 sentence 1)"
+      },
+      {
+        "id": "nachteile_moeglich",
+        "kind": "BOOL",
+        "label_de": "Geplante Änderung kann wesentliche Nachteile für die Belegschaft oder erhebliche Teile der Belegschaft zur Folge haben (§ 111 Satz 1)",
+        "label_en": "Planned change may entail significant disadvantages for the workforce or significant parts of it (§ 111 sentence 1)"
+      },
+      {
+        "id": "wahlberechtigte_arbeitnehmer",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 100000,
+        "label_de": "Anzahl der in der Regel wahlberechtigten Arbeitnehmer im Unternehmen (§ 111 Satz 1)",
+        "label_en": "Number of employees generally eligible to vote in the undertaking (§ 111 sentence 1)"
+      }
+    ],
+    "trigger": {
+      "var": "geplante_betriebsaenderung"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "geplante_betriebsaenderung"
+        },
+        {
+          "var": "nachteile_moeglich"
+        },
+        {
+          "gt": [
+            {
+              "var": "wahlberechtigte_arbeitnehmer"
+            },
+            {
+              "int": 20
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
