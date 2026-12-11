@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "betravg_s9_mitteilungspflicht_forderungs_vermoegensuebergang",
+  "law_slug": "betravg",
+  "sinneinheit_slug": "s9_mitteilungspflicht_forderungs_vermoegensuebergang",
+  "statutory_citation": "BetrAVG § 9 Abs. 1 Satz 2 und 3",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "d9fb83aae0b3890ebf65389e93256b9632363e9ef0a57dfec8b838f6d3078df5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "traeger_insolvenzsicherung",
+      "path": "seats/traeger_insolvenzsicherung.json"
+    },
+    {
+      "party_id": "berechtigter",
+      "path": "seats/berechtigter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BetrAVG § 9 Abs. 1 Satz 2 and 3 Late filing after omitted notification",
+    "title_de": "BetrAVG § 9 Abs. 1 Satz 2 und 3 Späte Anmeldung bei unterbliebener Mitteilung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s9-mitteilungspflicht-forderungs-vermoeg",
+    "inputs": [
+      {
+        "name": "mitteilung_unterblieben",
+        "unit_kind": "BOOL",
+        "label_en": "The notification under para. 1 sentence 1 is not given (trigger)",
+        "label_de": "Die Mitteilung nach Abs. 1 Satz 1 unterbleibt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "anmeldung_innerhalb_eines_jahres",
+        "unit_kind": "BOOL",
+        "label_en": "The claim or expectancy is filed no later than one year after the insured event",
+        "label_de": "Der Anspruch oder die Anwartschaft wird spätestens ein Jahr nach dem Sicherungsfall angemeldet",
+        "default": false
+      },
+      {
+        "name": "verhindert_ohne_verschulden",
+        "unit_kind": "BOOL",
+        "label_en": "The beneficiary was prevented from timely filing without fault of their own",
+        "label_de": "Der Berechtigte war an der rechtzeitigen Anmeldung ohne sein Verschulden verhindert",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BetravgS9.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "mitteilung_unterblieben",
+        "kind": "BOOL",
+        "label_de": "Die Mitteilung nach Abs. 1 Satz 1 unterbleibt (Auslöser)",
+        "label_en": "The notification under para. 1 sentence 1 is not given (trigger)"
+      },
+      {
+        "id": "anmeldung_innerhalb_eines_jahres",
+        "kind": "BOOL",
+        "label_de": "Der Anspruch oder die Anwartschaft wird spätestens ein Jahr nach dem Sicherungsfall angemeldet",
+        "label_en": "The claim or expectancy is filed no later than one year after the insured event"
+      },
+      {
+        "id": "verhindert_ohne_verschulden",
+        "kind": "BOOL",
+        "label_de": "Der Berechtigte war an der rechtzeitigen Anmeldung ohne sein Verschulden verhindert",
+        "label_en": "The beneficiary was prevented from timely filing without fault of their own"
+      }
+    ],
+    "trigger": {
+      "var": "mitteilung_unterblieben"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "mitteilung_unterblieben"
+        },
+        {
+          "not": {
+            "var": "anmeldung_innerhalb_eines_jahres"
+          }
+        },
+        {
+          "not": {
+            "var": "verhindert_ohne_verschulden"
+          }
+        }
+      ]
+    }
+  }
+}
