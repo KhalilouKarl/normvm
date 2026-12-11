@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "tzbfg_s9a_zeitlich_begrenzte_verringerung_arbeitszeit",
+  "law_slug": "tzbfg",
+  "sinneinheit_slug": "s9a_zeitlich_begrenzte_verringerung_arbeitszeit",
+  "statutory_citation": "TzBfG § 9a",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "3bea4321d31330fba7a0dea7ee4d70c85c7ce8b70d881c22fa0def8461b35800",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    },
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "TzBfG § 9a Abs. 1 Temporary Reduction of Working Time",
+    "title_de": "TzBfG § 9a Abs. 1 Zeitlich begrenzte Verringerung der Arbeitszeit",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s9a-zeitlich-begrenzte-verringerung-arbe",
+    "inputs": [
+      {
+        "name": "verlangen_gestellt",
+        "unit_kind": "BOOL",
+        "label_en": "Employee requests a reduction of the contractual working time for a period fixed in advance (Abs. 1 Satz 1, trigger)",
+        "label_de": "Arbeitnehmer verlangt die Verringerung der vertraglich vereinbarten Arbeitszeit für einen im Voraus zu bestimmenden Zeitraum (Abs. 1 Satz 1, Tatbestand)",
+        "default": true
+      },
+      {
+        "name": "arbeitsverhaeltnis_laenger_sechs_monate",
+        "unit_kind": "BOOL",
+        "label_en": "Employment relationship has lasted longer than six months (Abs. 1 Satz 1)",
+        "label_de": "Arbeitsverhältnis hat länger als sechs Monate bestanden (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "zeitraum_ein_bis_fuenf_jahre",
+        "unit_kind": "BOOL",
+        "label_en": "Requested period is at least one year and at most five years (Abs. 1 Satz 2)",
+        "label_de": "Begehrter Zeitraum beträgt mindestens ein Jahr und höchstens fünf Jahre (Abs. 1 Satz 2)",
+        "default": true
+      },
+      {
+        "name": "arbeitnehmerzahl_ueber_45",
+        "unit_kind": "ENUM",
+        "label_en": "Number of employees the employer generally employs (Abs. 1 Satz 3; condition: more than 45)",
+        "label_de": "Anzahl der Arbeitnehmer, die der Arbeitgeber in der Regel beschäftigt (Abs. 1 Satz 3; Bedingung: mehr als 45)",
+        "default": 100
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.TzbfgS9a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "verlangen_gestellt",
+        "kind": "BOOL",
+        "label_de": "Arbeitnehmer verlangt die Verringerung der vertraglich vereinbarten Arbeitszeit für einen im Voraus zu bestimmenden Zeitraum (Abs. 1 Satz 1, Tatbestand)",
+        "label_en": "Employee requests a reduction of the contractual working time for a period fixed in advance (Abs. 1 Satz 1, trigger)"
+      },
+      {
+        "id": "arbeitsverhaeltnis_laenger_sechs_monate",
+        "kind": "BOOL",
+        "label_de": "Arbeitsverhältnis hat länger als sechs Monate bestanden (Abs. 1 Satz 1)",
+        "label_en": "Employment relationship has lasted longer than six months (Abs. 1 Satz 1)"
+      },
+      {
+        "id": "zeitraum_ein_bis_fuenf_jahre",
+        "kind": "BOOL",
+        "label_de": "Begehrter Zeitraum beträgt mindestens ein Jahr und höchstens fünf Jahre (Abs. 1 Satz 2)",
+        "label_en": "Requested period is at least one year and at most five years (Abs. 1 Satz 2)"
+      },
+      {
+        "id": "arbeitnehmerzahl_ueber_45",
+        "kind": "ENUM",
+        "min": 0,
+        "max": 1000,
+        "label_de": "Anzahl der Arbeitnehmer, die der Arbeitgeber in der Regel beschäftigt (Abs. 1 Satz 3; Bedingung: mehr als 45)",
+        "label_en": "Number of employees the employer generally employs (Abs. 1 Satz 3; condition: more than 45)"
+      }
+    ],
+    "trigger": {
+      "var": "verlangen_gestellt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "verlangen_gestellt"
+        },
+        {
+          "var": "arbeitsverhaeltnis_laenger_sechs_monate"
+        },
+        {
+          "var": "zeitraum_ein_bis_fuenf_jahre"
+        },
+        {
+          "gt": [
+            {
+              "var": "arbeitnehmerzahl_ueber_45"
+            },
+            {
+              "int": 45
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
