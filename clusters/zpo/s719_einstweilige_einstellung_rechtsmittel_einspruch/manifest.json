@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s719_einstweilige_einstellung_rechtsmittel_einspruch",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s719_einstweilige_einstellung_rechtsmittel_einspruch",
+  "statutory_citation": "ZPO § 719 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "schuldner",
+      "path": "seats/schuldner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 719 Abs. 2 Stay of enforcement pending revision",
+    "title_de": "ZPO § 719 Abs. 2 Einstweilige Einstellung bei Revision",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s719-einstweilige-einstellung-rechtsmitt",
+    "inputs": [
+      {
+        "name": "revision_filed",
+        "unit_kind": "BOOL",
+        "label_en": "A revision is filed against a judgment declared provisionally enforceable (trigger)",
+        "label_de": "Gegen ein für vorläufig vollstreckbar erklärtes Urteil ist Revision eingelegt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "application_made",
+        "unit_kind": "BOOL",
+        "label_en": "The stay is requested by application (auf Antrag)",
+        "label_de": "Die Einstellung wird beantragt (auf Antrag)",
+        "default": true
+      },
+      {
+        "name": "irreparable_disadvantage",
+        "unit_kind": "BOOL",
+        "label_en": "Enforcement would cause the debtor an irreparable disadvantage",
+        "label_de": "Die Vollstreckung würde dem Schuldner einen nicht zu ersetzenden Nachteil bringen",
+        "default": true
+      },
+      {
+        "name": "overriding_creditor_interest",
+        "unit_kind": "BOOL",
+        "label_en": "An overriding interest of the creditor opposes the stay",
+        "label_de": "Ein überwiegendes Interesse des Gläubigers steht entgegen",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS719.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "revision_filed",
+        "kind": "BOOL",
+        "label_de": "Gegen ein für vorläufig vollstreckbar erklärtes Urteil ist Revision eingelegt (Auslöser)",
+        "label_en": "A revision is filed against a judgment declared provisionally enforceable (trigger)"
+      },
+      {
+        "id": "application_made",
+        "kind": "BOOL",
+        "label_de": "Die Einstellung wird beantragt (auf Antrag)",
+        "label_en": "The stay is requested by application (auf Antrag)"
+      },
+      {
+        "id": "irreparable_disadvantage",
+        "kind": "BOOL",
+        "label_de": "Die Vollstreckung würde dem Schuldner einen nicht zu ersetzenden Nachteil bringen",
+        "label_en": "Enforcement would cause the debtor an irreparable disadvantage"
+      },
+      {
+        "id": "overriding_creditor_interest",
+        "kind": "BOOL",
+        "label_de": "Ein überwiegendes Interesse des Gläubigers steht entgegen",
+        "label_en": "An overriding interest of the creditor opposes the stay"
+      }
+    ],
+    "trigger": {
+      "var": "revision_filed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "revision_filed"
+        },
+        {
+          "var": "application_made"
+        },
+        {
+          "var": "irreparable_disadvantage"
+        },
+        {
+          "not": {
+            "var": "overriding_creditor_interest"
+          }
+        }
+      ]
+    }
+  }
+}
