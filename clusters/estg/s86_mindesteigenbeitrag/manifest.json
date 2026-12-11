@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s86_mindesteigenbeitrag",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s86_mindesteigenbeitrag",
+  "statutory_citation": "EStG § 86 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zulageberechtigter",
+      "path": "seats/zulageberechtigter.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 86 Abs. 1 Minimum own contribution",
+    "title_de": "EStG § 86 Abs. 1 Mindesteigenbeitrag",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s86-mindesteigenbeitrag",
+    "inputs": [
+      {
+        "name": "zulageberechtigt",
+        "unit_kind": "BOOL",
+        "label_en": "The Zulageberechtigter is entitled to a Zulage under §§ 84 and 85 (trigger)",
+        "label_de": "Der Zulageberechtigte hat Anspruch auf eine Zulage nach den §§ 84 und 85 (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "altersvorsorgebeitraege_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Old-age provision contributions paid by the Zulageberechtigter in the year (in cents)",
+        "label_de": "Geleistete Altersvorsorgebeiträge des Zulageberechtigten im Jahr (in Cent)",
+        "default": 0
+      },
+      {
+        "name": "mindesteigenbeitrag_cents",
+        "unit_kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_en": "Mindesteigenbeitrag under para. 1 sentences 2 and 5, as already determined (in cents)",
+        "label_de": "Mindesteigenbeitrag nach Abs. 1 Satz 2 und 5, bereits ermittelt (in Cent)",
+        "default": 6000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS86.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "zulageberechtigt",
+        "kind": "BOOL",
+        "label_de": "Der Zulageberechtigte hat Anspruch auf eine Zulage nach den §§ 84 und 85 (Auslöser)",
+        "label_en": "The Zulageberechtigter is entitled to a Zulage under §§ 84 and 85 (trigger)"
+      },
+      {
+        "id": "altersvorsorgebeitraege_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Geleistete Altersvorsorgebeiträge des Zulageberechtigten im Jahr (in Cent)",
+        "label_en": "Old-age provision contributions paid by the Zulageberechtigter in the year (in cents)"
+      },
+      {
+        "id": "mindesteigenbeitrag_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Mindesteigenbeitrag nach Abs. 1 Satz 2 und 5, bereits ermittelt (in Cent)",
+        "label_en": "Mindesteigenbeitrag under para. 1 sentences 2 and 5, as already determined (in cents)"
+      }
+    ],
+    "trigger": {
+      "var": "zulageberechtigt"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "zulageberechtigt"
+        },
+        {
+          "lt": [
+            {
+              "var": "altersvorsorgebeitraege_cents"
+            },
+            {
+              "var": "mindesteigenbeitrag_cents"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
