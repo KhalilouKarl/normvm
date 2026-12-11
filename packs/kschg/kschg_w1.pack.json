@@ -511,10 +511,10 @@
         {
           "id": "vorbehalt_gegenueber_ag_erklaert",
           "kind": "BOOL",
-          "label_de": "Arbeitnehmer erklärt Annahme unter Vorbehalt, dass Änderung nicht sozial ungerechtfertigt ist",
-          "label_en": "Employee declares acceptance subject to condition that modification is not socially unjustified",
+          "label_de": "Arbeitnehmer erklärt Annahme des Änderungsangebots unter dem Vorbehalt nach § 2",
+          "label_en": "Employee declares acceptance of modified offer subject to the § 2 condition",
           "xml_anchor": "unter dem Vorbehalt annehmen",
-          "epistemic": "tier2_penumbra"
+          "epistemic": "tier1_fact"
         },
         {
           "id": "kuendigungsfrist_tage",
@@ -581,8 +581,8 @@
               "en": "Does Employee confirm: Employer terminates and simultaneously offers continued employment on modified terms?"
             },
             "vorbehalt_gegenueber_ag_erklaert": {
-              "de": "Bestätigt Arbeitnehmer: Arbeitnehmer erklärt Annahme unter Vorbehalt, dass Änderung nicht sozial ungerechtfertigt ist?",
-              "en": "Does Employee confirm: Employee declares acceptance subject to condition that modification is not socially unjustified?"
+              "de": "Hat der Arbeitnehmer die Annahme unter dem Vorbehalt nach § 2 gegenüber dem Arbeitgeber erklärt?",
+              "en": "Did the employee declare acceptance subject to the § 2 reservation to the employer?"
             },
             "kuendigungsfrist_tage": {
               "de": "Bestätigt Arbeitnehmer: Länge der maßgeblichen Kündigungsfrist in Tagen?",
@@ -604,8 +604,8 @@
               "en": "Does Employer verify or contest: Employer terminates and simultaneously offers continued employment on modified terms?"
             },
             "vorbehalt_gegenueber_ag_erklaert": {
-              "de": "Prüft oder bestreitet Arbeitgeber: Arbeitnehmer erklärt Annahme unter Vorbehalt, dass Änderung nicht sozial ungerechtfertigt ist?",
-              "en": "Does Employer verify or contest: Employee declares acceptance subject to condition that modification is not socially unjustified?"
+              "de": "Bestreitet der Arbeitgeber den Zugang oder Inhalt einer Vorbehaltserklärung nach § 2?",
+              "en": "Does the employer dispute receipt or content of a § 2 reservation declaration?"
             },
             "kuendigungsfrist_tage": {
               "de": "Prüft oder bestreitet Arbeitgeber: Länge der maßgeblichen Kündigungsfrist in Tagen?",
@@ -662,7 +662,7 @@
         }
       ],
       "trigger": {
-        "var": "fuer_sozial_ungerechtfertigt_gehalten"
+        "var": "betriebsrat_im_betrieb"
       },
       "holds": {
         "all": [
@@ -1538,7 +1538,7 @@
           "label_de": "Person fällt unter Abs. 1–3b (BR/PR/JAV/Bord-/Seebetriebsrat, Wahlvorstand, Wahlbewerber, erste 6 Einladende / erste 3 Antragsteller, Vorbereiter mit beglaubigter Erklärung)",
           "label_en": "Person holds protected status under Abs. 1-3b (works/staff/youth council, election board/candidate, first 6/3 initiators, certified prep)",
           "xml_anchor": "Die Kündigung eines Mitglieds eines Betriebsrats",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "monate_schutzfrist_oder_nachwirkung",
@@ -1831,12 +1831,133 @@
         }
       ],
       "trigger": {
-        "le": [
+        "all": [
           {
-            "var": "zeitraum_kalendertage"
+            "le": [
+              {
+                "var": "zeitraum_kalendertage"
+              },
+              {
+                "int": 30
+              }
+            ]
           },
           {
-            "int": 30
+            "any": [
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "mul": [
+                              {
+                                "var": "entlassungen_ohne_fristlose"
+                              },
+                              {
+                                "int": 10
+                              }
+                            ]
+                          },
+                          {
+                            "var": "regulaer_beschaeftigte_ohne_organe"
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "entlassungen_ohne_fristlose"
+                          },
+                          {
+                            "int": 25
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "regulaer_beschaeftigte_ohne_organe"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "entlassungen_ohne_fristlose"
+                      },
+                      {
+                        "int": 30
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2443,7 +2564,21 @@
         }
       ],
       "trigger": {
-        "var": "betrieb_verkehr_oder_post_telekom"
+        "all": [
+          {
+            "var": "betrieb_verkehr_oder_post_telekom"
+          },
+          {
+            "gt": [
+              {
+                "var": "zu_entlassende_arbeitnehmer"
+              },
+              {
+                "int": 500
+              }
+            ]
+          }
+        ]
       },
       "holds": {
         "all": [
