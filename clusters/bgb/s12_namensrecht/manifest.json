@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "bgb_s12_namensrecht",
+  "law_slug": "bgb",
+  "sinneinheit_slug": "s12_namensrecht",
+  "statutory_citation": "BGB § 12 Satz 1",
+  "jurisdiction": "Bund",
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berechtigter",
+      "path": "seats/berechtigter.json"
+    },
+    {
+      "party_id": "anderer",
+      "path": "seats/anderer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "BGB § 12 Satz 1 (claim for removal of interference with a name)",
+    "title_de": "BGB § 12 Satz 1 (Beseitigungsanspruch im Namensrecht)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s12-namensrecht",
+    "inputs": [
+      {
+        "name": "recht_bestritten",
+        "unit_kind": "BOOL",
+        "label_en": "The right to use the name is disputed",
+        "label_de": "Das Namensrecht wird bestritten",
+        "default": true
+      },
+      {
+        "name": "gleicher_name_gebraucht",
+        "unit_kind": "BOOL",
+        "label_en": "Another person uses the same name (trigger)",
+        "label_de": "Ein anderer gebraucht den gleichen Namen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "unbefugt",
+        "unit_kind": "BOOL",
+        "label_en": "The use is unauthorised",
+        "label_de": "Der Gebrauch ist unbefugt",
+        "default": true
+      },
+      {
+        "name": "interesse_verletzt",
+        "unit_kind": "BOOL",
+        "label_en": "The entitled person's interest is violated",
+        "label_de": "Interesse des Berechtigten wird verletzt",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.BgbS12.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "recht_bestritten",
+        "kind": "BOOL",
+        "label_de": "Das Namensrecht wird bestritten",
+        "label_en": "The right to use the name is disputed"
+      },
+      {
+        "id": "gleicher_name_gebraucht",
+        "kind": "BOOL",
+        "label_de": "Ein anderer gebraucht den gleichen Namen (Auslöser)",
+        "label_en": "Another person uses the same name (trigger)"
+      },
+      {
+        "id": "unbefugt",
+        "kind": "BOOL",
+        "label_de": "Der Gebrauch ist unbefugt",
+        "label_en": "The use is unauthorised"
+      },
+      {
+        "id": "interesse_verletzt",
+        "kind": "BOOL",
+        "label_de": "Interesse des Berechtigten wird verletzt",
+        "label_en": "The entitled person's interest is violated"
+      }
+    ],
+    "trigger": {
+      "any": [
+        {
+          "var": "recht_bestritten"
+        },
+        {
+          "var": "gleicher_name_gebraucht"
+        }
+      ]
+    },
+    "holds": {
+      "any": [
+        {
+          "var": "recht_bestritten"
+        },
+        {
+          "all": [
+            {
+              "var": "gleicher_name_gebraucht"
+            },
+            {
+              "var": "unbefugt"
+            },
+            {
+              "var": "interesse_verletzt"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
