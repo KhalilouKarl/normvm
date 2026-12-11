@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s44a",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s44a",
+  "statutory_citation": "VwGO § 44a",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 44a Remedies against procedural acts",
+    "title_de": "VwGO § 44a Rechtsbehelfe gegen Verfahrenshandlungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s44a",
+    "inputs": [
+      {
+        "name": "procedural_act_remedy",
+        "unit_kind": "BOOL",
+        "label_en": "A remedy is directed against an administrative procedural act (trigger)",
+        "label_de": "Ein Rechtsbehelf richtet sich gegen eine behördliche Verfahrenshandlung (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "act_enforceable",
+        "unit_kind": "BOOL",
+        "label_en": "The administrative procedural act can be enforced (exception)",
+        "label_de": "Die behördliche Verfahrenshandlung kann vollstreckt werden (Ausnahme)",
+        "default": false
+      },
+      {
+        "name": "addressed_to_nonparticipant",
+        "unit_kind": "BOOL",
+        "label_en": "The procedural act is issued against a non-participant (exception)",
+        "label_de": "Die Verfahrenshandlung ergeht gegen einen Nichtbeteiligten (Ausnahme)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS44a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "procedural_act_remedy",
+        "kind": "BOOL",
+        "label_de": "Ein Rechtsbehelf richtet sich gegen eine behördliche Verfahrenshandlung (Auslöser)",
+        "label_en": "A remedy is directed against an administrative procedural act (trigger)"
+      },
+      {
+        "id": "act_enforceable",
+        "kind": "BOOL",
+        "label_de": "Die behördliche Verfahrenshandlung kann vollstreckt werden (Ausnahme)",
+        "label_en": "The administrative procedural act can be enforced (exception)"
+      },
+      {
+        "id": "addressed_to_nonparticipant",
+        "kind": "BOOL",
+        "label_de": "Die Verfahrenshandlung ergeht gegen einen Nichtbeteiligten (Ausnahme)",
+        "label_en": "The procedural act is issued against a non-participant (exception)"
+      }
+    ],
+    "trigger": {
+      "var": "procedural_act_remedy"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "procedural_act_remedy"
+        },
+        {
+          "not": {
+            "var": "act_enforceable"
+          }
+        },
+        {
+          "not": {
+            "var": "addressed_to_nonparticipant"
+          }
+        }
+      ]
+    }
+  }
+}
