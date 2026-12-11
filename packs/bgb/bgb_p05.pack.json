@@ -9,6 +9,13 @@
  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
  "contributor_handle": "@KhalilouKarl",
  "agent_badge": "Claude Code",
+ "review": {
+  "reviewer_agent": "Claude Code blind reviewer (fresh subagent, XML-only prompt)",
+  "method": "blind_diff_sat",
+  "agreed_count": 8,
+  "adjudicated_count": 8,
+  "notes": "Adopted from blind review: s97 explicit Abs. 2 (temporary use / temporary separation) and positive Verkehrsanschauung element; s101/s103 'regelmäßig wiederkehrend' as tier2; s105a 'soweit vereinbart' counter-performance; s110 purpose vs source of means split; s111 'einem anderen gegenüber' and separate 'unverzüglich'; s113 explicit Abs. 3 family-court substitute. Adjudicated (author model kept): s95 connection/insertion kept as one alternative element (§ 95 Abs. 1 and 2 share the temporary-purpose test); s107 minority kept inside the trigger (§ 106 status) instead of a separate YEARS element; s108 Abs. 3 approval of the minor who came of age folded into genehmigung_erklaert so the Abs. 2 two-week limit also applies to it (blind model exempted it); s109 'not yet ratified' kept as one trigger element; s111 holds = wirksam (blind: unwirksam) — verdicts are exact complements under the trigger; s112 withdrawal-with-court-approval kept as one element (Abs. 2 permits withdrawal only with approval); s113 'transaction concerns permitted kind' and exclusion structure identical, blind model additionally split the Abs. 3 procedure (refusal, application) into trigger elements."
+ },
  "skip_norms": [
   {
    "norm_id": "s90a",
@@ -275,24 +282,40 @@
     {
      "id": "dem_wirtschaftlichen_zweck_zu_dienen_bestimmt",
      "kind": "BOOL",
-     "label_de": "Sache ist dazu bestimmt, dem wirtschaftlichen Zweck der Hauptsache zu dienen (nicht nur vorübergehende Benutzung)",
-     "label_en": "Item is intended to serve the economic purpose of the principal thing (not merely temporary use)",
+     "label_de": "Sache ist dazu bestimmt, dem wirtschaftlichen Zweck der Hauptsache zu dienen",
+     "label_en": "Item is intended to serve the economic purpose of the principal thing",
      "xml_anchor": "dem wirtschaftlichen Zwecke der Hauptsache zu dienen bestimmt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "nur_voruebergehende_benutzung",
+     "kind": "BOOL",
+     "label_de": "Die Sache wird nur vorübergehend für den wirtschaftlichen Zweck der Hauptsache benutzt (Abs. 2 Satz 1)",
+     "label_en": "The item is only temporarily used for the economic purpose of the principal thing (para. 2 sentence 1)",
+     "xml_anchor": "Die vorübergehende Benutzung einer Sache",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "nur_voruebergehend_getrennt",
+     "kind": "BOOL",
+     "label_de": "Das Zubehörstück ist von der Hauptsache nur vorübergehend getrennt (Abs. 2 Satz 2)",
+     "label_en": "The accessory is only temporarily separated from the principal thing (para. 2 sentence 2)",
+     "xml_anchor": "Die vorübergehende Trennung eines Zubehörstücks",
      "epistemic": "tier2_penumbra"
     },
     {
      "id": "entsprechendes_raeumliches_verhaeltnis",
      "kind": "BOOL",
-     "label_de": "Sache steht zur Hauptsache in einem der Bestimmung entsprechenden räumlichen Verhältnis (vorübergehende Trennung unschädlich)",
-     "label_en": "Item stands in a spatial relationship matching that purpose (temporary separation is harmless)",
+     "label_de": "Sache steht zur Hauptsache in einem der Bestimmung entsprechenden räumlichen Verhältnis",
+     "label_en": "Item stands in a spatial relationship matching that purpose",
      "xml_anchor": "in einem dieser Bestimmung entsprechenden räumlichen Verhältnis",
      "epistemic": "tier2_penumbra"
     },
     {
-     "id": "verkehrsanschauung_kein_zubehoer",
+     "id": "im_verkehr_als_zubehoer_angesehen",
      "kind": "BOOL",
-     "label_de": "Im Verkehr wird die Sache nicht als Zubehör angesehen",
-     "label_en": "Commercial practice does not regard the item as an accessory",
+     "label_de": "Die Sache wird im Verkehr als Zubehör angesehen",
+     "label_en": "Commercial practice regards the item as an accessory",
      "xml_anchor": "im Verkehr nicht als Zubehör angesehen",
      "epistemic": "tier2_penumbra"
     }
@@ -314,12 +337,22 @@
       "var": "dem_wirtschaftlichen_zweck_zu_dienen_bestimmt"
      },
      {
-      "var": "entsprechendes_raeumliches_verhaeltnis"
+      "not": {
+       "var": "nur_voruebergehende_benutzung"
+      }
      },
      {
-      "not": {
-       "var": "verkehrsanschauung_kein_zubehoer"
-      }
+      "any": [
+       {
+        "var": "entsprechendes_raeumliches_verhaeltnis"
+       },
+       {
+        "var": "nur_voruebergehend_getrennt"
+       }
+      ]
+     },
+     {
+      "var": "im_verkehr_als_zubehoer_angesehen"
      }
     ]
    },
@@ -339,15 +372,23 @@
       },
       "dem_wirtschaftlichen_zweck_zu_dienen_bestimmt": {
        "de": "Haben Sie die Sache auf Dauer dem wirtschaftlichen Zweck der Hauptsache gewidmet?",
-       "en": "In your situation, is the following true: Item is intended to serve the economic purpose of the principal thing (not merely temporary use)?"
+       "en": "In your situation, is the following true: Item is intended to serve the economic purpose of the principal thing?"
+      },
+      "nur_voruebergehende_benutzung": {
+       "de": "Nutzen Sie die Sache nur zeitweise für die Hauptsache, ohne sie ihr dauerhaft zuzuordnen?",
+       "en": "In your situation, is the following true: The item is only temporarily used for the economic purpose of the principal thing (para. 2 sentence 1)?"
+      },
+      "nur_voruebergehend_getrennt": {
+       "de": "Ist die Sache derzeit nur vorübergehend von der Hauptsache entfernt (etwa zur Reparatur)?",
+       "en": "In your situation, is the following true: The accessory is only temporarily separated from the principal thing (para. 2 sentence 2)?"
       },
       "entsprechendes_raeumliches_verhaeltnis": {
        "de": "Befindet sich die Sache dort, wo sie der Hauptsache dient, oder ist sie nur vorübergehend getrennt?",
-       "en": "In your situation, is the following true: Item stands in a spatial relationship matching that purpose (temporary separation is harmless)?"
+       "en": "In your situation, is the following true: Item stands in a spatial relationship matching that purpose?"
       },
-      "verkehrsanschauung_kein_zubehoer": {
-       "de": "Wird eine solche Sache nach der Verkehrsauffassung üblicherweise nicht als Zubehör behandelt?",
-       "en": "In your situation, is the following true: Commercial practice does not regard the item as an accessory?"
+      "im_verkehr_als_zubehoer_angesehen": {
+       "de": "Wird eine solche Sache nach der Verkehrsauffassung üblicherweise als Zubehör der Hauptsache behandelt?",
+       "en": "In your situation, is the following true: Commercial practice regards the item as an accessory?"
       }
      }
     },
@@ -366,19 +407,28 @@
       },
       "dem_wirtschaftlichen_zweck_zu_dienen_bestimmt": {
        "de": "Wird die Sache nur vorübergehend für die Hauptsache genutzt statt ihr dauerhaft zu dienen?",
-       "en": "From your side as the opposing party, does the following apply: Item is intended to serve the economic purpose of the principal thing (not merely temporary use)?"
+       "en": "From your side as the opposing party, does the following apply: Item is intended to serve the economic purpose of the principal thing?"
+      },
+      "nur_voruebergehende_benutzung": {
+       "de": "Spricht die Art der Nutzung dafür, dass die Sache der Hauptsache nur zeitweilig dient?",
+       "en": "From your side as the opposing party, does the following apply: The item is only temporarily used for the economic purpose of the principal thing (para. 2 sentence 1)?"
+      },
+      "nur_voruebergehend_getrennt": {
+       "de": "Ist die räumliche Trennung der Sache von der Hauptsache nur vorübergehender Natur?",
+       "en": "From your side as the opposing party, does the following apply: The accessory is only temporarily separated from the principal thing (para. 2 sentence 2)?"
       },
       "entsprechendes_raeumliches_verhaeltnis": {
        "de": "Ist die Sache dauerhaft räumlich von der Hauptsache entfernt?  (Bejahung = nein)",
-       "en": "From your side as the opposing party, does the following apply: Item stands in a spatial relationship matching that purpose (temporary separation is harmless)?"
+       "en": "From your side as the opposing party, does the following apply: Item stands in a spatial relationship matching that purpose?"
       },
-      "verkehrsanschauung_kein_zubehoer": {
-       "de": "Ist es im Geschäftsverkehr üblich, eine solche Sache getrennt von der Hauptsache zu behandeln?",
-       "en": "From your side as the opposing party, does the following apply: Commercial practice does not regard the item as an accessory?"
+      "im_verkehr_als_zubehoer_angesehen": {
+       "de": "Ist es im Geschäftsverkehr üblich, eine solche Sache getrennt von der Hauptsache zu behandeln? (Bejahung = nein)",
+       "en": "From your side as the opposing party, does the following apply: Commercial practice regards the item as an accessory?"
       }
      }
     }
-   ]
+   ],
+   "defeater_note": "Abs. 1 S. 2 and Abs. 2 S. 1 ('begründet nicht') modelled with NOT; Abs. 2 S. 2 temporary separation keeps the spatial requirement satisfied."
   },
   {
    "norm_id": "s101",
@@ -440,7 +490,7 @@
      "label_de": "Früchte bestehen in Nutzungsvergütung, Zinsen, Gewinnanteilen oder anderen regelmäßig wiederkehrenden Erträgen",
      "label_en": "Fruits consist of rent, interest, profit shares or other regularly recurring yields",
      "xml_anchor": "regelmäßig wiederkehrenden Erträgen",
-     "epistemic": "tier1_fact"
+     "epistemic": "tier2_penumbra"
     }
    ],
    "trigger": {
@@ -711,7 +761,7 @@
      "label_de": "Es handelt sich um eine regelmäßig wiederkehrende Last",
      "label_en": "The burden is a regularly recurring one",
      "xml_anchor": "die regelmäßig wiederkehrenden Lasten",
-     "epistemic": "tier1_fact"
+     "epistemic": "tier2_penumbra"
     },
     {
      "id": "waehrend_verpflichtung_zu_entrichten",
@@ -1039,11 +1089,27 @@
      "epistemic": "tier2_penumbra"
     },
     {
-     "id": "leistung_und_gegenleistung_bewirkt",
+     "id": "leistung_bewirkt_105a",
      "kind": "BOOL",
-     "label_de": "Leistung und Gegenleistung sind bewirkt",
-     "label_en": "Performance and counter-performance have been rendered",
+     "label_de": "Die Leistung ist bewirkt",
+     "label_en": "Performance has been rendered",
      "xml_anchor": "sobald Leistung und Gegenleistung bewirkt sind",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gegenleistung_vereinbart",
+     "kind": "BOOL",
+     "label_de": "Eine Gegenleistung ist vereinbart",
+     "label_en": "A counter-performance has been agreed",
+     "xml_anchor": "soweit vereinbart",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gegenleistung_bewirkt",
+     "kind": "BOOL",
+     "label_de": "Die vereinbarte Gegenleistung ist bewirkt",
+     "label_en": "The agreed counter-performance has been rendered",
+     "xml_anchor": "Gegenleistung bewirkt sind",
      "epistemic": "tier1_fact"
     },
     {
@@ -1067,7 +1133,19 @@
       "var": "mit_geringwertigen_mitteln"
      },
      {
-      "var": "leistung_und_gegenleistung_bewirkt"
+      "var": "leistung_bewirkt_105a"
+     },
+     {
+      "any": [
+       {
+        "not": {
+         "var": "gegenleistung_vereinbart"
+        }
+       },
+       {
+        "var": "gegenleistung_bewirkt"
+       }
+      ]
      },
      {
       "not": {
@@ -1094,9 +1172,17 @@
        "de": "Ließ sich das Geschäft mit einem geringen Geldbetrag erledigen?",
        "en": "In your situation, is the following true: The transaction can be effected with low-value means?"
       },
-      "leistung_und_gegenleistung_bewirkt": {
-       "de": "Sind die Ware bzw. Leistung und die Bezahlung bereits vollständig ausgetauscht?",
-       "en": "In your situation, is the following true: Performance and counter-performance have been rendered?"
+      "leistung_bewirkt_105a": {
+       "de": "Wurde die Ware bzw. Dienstleistung bereits vollständig erbracht?",
+       "en": "In your situation, is the following true: Performance has been rendered?"
+      },
+      "gegenleistung_vereinbart": {
+       "de": "Wurde für die Leistung ein Entgelt vereinbart?",
+       "en": "In your situation, is the following true: A counter-performance has been agreed?"
+      },
+      "gegenleistung_bewirkt": {
+       "de": "Wurde das vereinbarte Entgelt bereits vollständig gezahlt?",
+       "en": "In your situation, is the following true: The agreed counter-performance has been rendered?"
       },
       "erhebliche_gefahr_person_oder_vermoegen": {
        "de": "Bringt das Geschäft eine erhebliche Gefahr für Gesundheit oder Vermögen der betroffenen Person mit sich?",
@@ -1121,9 +1207,17 @@
        "de": "War der vereinbarte Preis nur gering?",
        "en": "From your side as the opposing party, does the following apply: The transaction can be effected with low-value means?"
       },
-      "leistung_und_gegenleistung_bewirkt": {
-       "de": "Haben Sie geliefert und die Bezahlung vollständig erhalten?",
-       "en": "From your side as the opposing party, does the following apply: Performance and counter-performance have been rendered?"
+      "leistung_bewirkt_105a": {
+       "de": "Haben Sie Ihre Leistung (Ware oder Dienst) bereits vollständig erbracht?",
+       "en": "From your side as the opposing party, does the following apply: Performance has been rendered?"
+      },
+      "gegenleistung_vereinbart": {
+       "de": "Haben Sie für Ihre Leistung eine Bezahlung vereinbart?",
+       "en": "From your side as the opposing party, does the following apply: A counter-performance has been agreed?"
+      },
+      "gegenleistung_bewirkt": {
+       "de": "Haben Sie die vereinbarte Bezahlung vollständig erhalten?",
+       "en": "From your side as the opposing party, does the following apply: The agreed counter-performance has been rendered?"
       },
       "erhebliche_gefahr_person_oder_vermoegen": {
        "de": "Ist das Geschäft für Ihren Vertragspartner gefährlich (etwa Alkohol bei Suchterkrankung)?",
@@ -1516,11 +1610,19 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "mittel_zu_diesem_zweck_oder_freier_verfuegung_ueberlassen",
+     "id": "mittel_zu_diesem_zweck_oder_freier_verfuegung",
      "kind": "BOOL",
-     "label_de": "Die Mittel wurden zu diesem Zweck oder zu freier Verfügung vom Vertreter oder mit dessen Zustimmung von einem Dritten überlassen",
-     "label_en": "The means were provided for this purpose or for free disposal by the representative or, with consent, by a third party",
-     "xml_anchor": "zu diesem Zweck oder zu freier Verfügung von dem Vertreter",
+     "label_de": "Die Mittel wurden zu diesem Zweck oder zu freier Verfügung überlassen",
+     "label_en": "The means were provided for this purpose or for free disposal",
+     "xml_anchor": "zu diesem Zweck oder zu freier Verfügung",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "ueberlassen_vom_vertreter_oder_mit_zustimmung",
+     "kind": "BOOL",
+     "label_de": "Die Mittel stammen vom Vertreter oder mit dessen Zustimmung von einem Dritten",
+     "label_en": "The means came from the representative or, with their consent, from a third party",
+     "xml_anchor": "von dem Vertreter oder mit dessen Zustimmung von einem Dritten überlassen",
      "epistemic": "tier1_fact"
     }
    ],
@@ -1533,7 +1635,10 @@
       "var": "vertragsmaessige_leistung_bewirkt"
      },
      {
-      "var": "mittel_zu_diesem_zweck_oder_freier_verfuegung_ueberlassen"
+      "var": "mittel_zu_diesem_zweck_oder_freier_verfuegung"
+     },
+     {
+      "var": "ueberlassen_vom_vertreter_oder_mit_zustimmung"
      }
     ]
    },
@@ -1551,9 +1656,13 @@
        "de": "Haben Sie den vereinbarten Preis vollständig bezahlt?",
        "en": "In your situation, is the following true: The minor has fully rendered the contractual performance?"
       },
-      "mittel_zu_diesem_zweck_oder_freier_verfuegung_ueberlassen": {
-       "de": "Stammte das verwendete Geld aus Taschengeld oder Mitteln, die Ihnen dafür überlassen wurden?",
-       "en": "In your situation, is the following true: The means were provided for this purpose or for free disposal by the representative or, with consent, by a third party?"
+      "mittel_zu_diesem_zweck_oder_freier_verfuegung": {
+       "de": "Durften Sie das verwendete Geld für diesen Kauf oder nach Belieben ausgeben?",
+       "en": "In your situation, is the following true: The means were provided for this purpose or for free disposal?"
+      },
+      "ueberlassen_vom_vertreter_oder_mit_zustimmung": {
+       "de": "Stammte das Geld von Ihren Eltern oder mit deren Zustimmung von jemand anderem (z. B. Großeltern)?",
+       "en": "In your situation, is the following true: The means came from the representative or, with their consent, from a third party?"
       }
      }
     },
@@ -1570,9 +1679,13 @@
        "de": "Hat das Kind seine Gegenleistung bereits vollständig erbracht (keine Ratenzahlung offen)?",
        "en": "From your side as the opposing party, does the following apply: The minor has fully rendered the contractual performance?"
       },
-      "mittel_zu_diesem_zweck_oder_freier_verfuegung_ueberlassen": {
-       "de": "Haben Sie dem Kind das verwendete Geld zu diesem Zweck oder zur freien Verfügung gegeben bzw. dies erlaubt?",
-       "en": "From your side as the opposing party, does the following apply: The means were provided for this purpose or for free disposal by the representative or, with consent, by a third party?"
+      "mittel_zu_diesem_zweck_oder_freier_verfuegung": {
+       "de": "Haben Sie das Geld für genau diesen Zweck oder zur freien Verwendung überlassen?",
+       "en": "From your side as the opposing party, does the following apply: The means were provided for this purpose or for free disposal?"
+      },
+      "ueberlassen_vom_vertreter_oder_mit_zustimmung": {
+       "de": "Haben Sie das Geld selbst gegeben oder der Überlassung durch einen Dritten zugestimmt?",
+       "en": "From your side as the opposing party, does the following apply: The means came from the representative or, with their consent, from a third party?"
       }
      }
     }
@@ -1617,11 +1730,27 @@
      "epistemic": "tier1_fact"
     },
     {
-     "id": "unverzueglich_zurueckgewiesen",
+     "id": "einem_anderen_gegenueber_vorgenommen",
      "kind": "BOOL",
-     "label_de": "Der andere hat das Rechtsgeschäft aus diesem Grund unverzüglich zurückgewiesen",
-     "label_en": "The other party rejected the act for that reason without undue delay",
-     "xml_anchor": "aus diesem Grunde unverzüglich zurückweist",
+     "label_de": "Das Rechtsgeschäft wurde einem anderen gegenüber vorgenommen",
+     "label_en": "The act was addressed to another person",
+     "xml_anchor": "einem anderen gegenüber vor",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "aus_diesem_grunde_zurueckgewiesen",
+     "kind": "BOOL",
+     "label_de": "Der andere hat das Rechtsgeschäft wegen fehlender schriftlicher Einwilligung zurückgewiesen",
+     "label_en": "The other party rejected the act because no written consent was presented",
+     "xml_anchor": "aus diesem Grunde",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "zurueckweisung_unverzueglich",
+     "kind": "BOOL",
+     "label_de": "Die Zurückweisung erfolgte unverzüglich",
+     "label_en": "The rejection was made without undue delay",
+     "xml_anchor": "unverzüglich zurückweist",
      "epistemic": "tier2_penumbra"
     },
     {
@@ -1645,12 +1774,18 @@
       "not": {
        "all": [
         {
+         "var": "einem_anderen_gegenueber_vorgenommen"
+        },
+        {
          "not": {
           "var": "einwilligung_schriftlich_vorgelegt"
          }
         },
         {
-         "var": "unverzueglich_zurueckgewiesen"
+         "var": "aus_diesem_grunde_zurueckgewiesen"
+        },
+        {
+         "var": "zurueckweisung_unverzueglich"
         },
         {
          "not": {
@@ -1680,9 +1815,17 @@
        "de": "Haben Sie die Einwilligung schriftlich vorgelegt?",
        "en": "In your situation, is the following true: The minor presented the consent in written form?"
       },
-      "unverzueglich_zurueckgewiesen": {
-       "de": "Hat der Empfänger Ihre Erklärung sofort wegen der fehlenden schriftlichen Einwilligung zurückgewiesen?",
-       "en": "In your situation, is the following true: The other party rejected the act for that reason without undue delay?"
+      "einem_anderen_gegenueber_vorgenommen": {
+       "de": "Richtete sich Ihre Erklärung an eine bestimmte andere Person (z. B. Ihren Vermieter)?",
+       "en": "In your situation, is the following true: The act was addressed to another person?"
+      },
+      "aus_diesem_grunde_zurueckgewiesen": {
+       "de": "Hat der Empfänger Ihre Erklärung gerade wegen der fehlenden schriftlichen Einwilligung zurückgewiesen?",
+       "en": "In your situation, is the following true: The other party rejected the act because no written consent was presented?"
+      },
+      "zurueckweisung_unverzueglich": {
+       "de": "Erfolgte die Zurückweisung sofort nach Erhalt Ihrer Erklärung?",
+       "en": "In your situation, is the following true: The rejection was made without undue delay?"
       },
       "vertreter_hatte_in_kenntnis_gesetzt": {
        "de": "Hatten Ihre Eltern den Empfänger vorab über ihre Einwilligung informiert?",
@@ -1707,9 +1850,17 @@
        "de": "Hat der Minderjährige Ihnen eine schriftliche Einwilligung gezeigt?",
        "en": "From your side as the opposing party, does the following apply: The minor presented the consent in written form?"
       },
-      "unverzueglich_zurueckgewiesen": {
-       "de": "Haben Sie die Erklärung unverzüglich wegen fehlender schriftlicher Einwilligung zurückgewiesen?",
-       "en": "From your side as the opposing party, does the following apply: The other party rejected the act for that reason without undue delay?"
+      "einem_anderen_gegenueber_vorgenommen": {
+       "de": "Wurde die Erklärung des Minderjährigen an Sie gerichtet?",
+       "en": "From your side as the opposing party, does the following apply: The act was addressed to another person?"
+      },
+      "aus_diesem_grunde_zurueckgewiesen": {
+       "de": "Haben Sie die Erklärung wegen fehlender schriftlicher Einwilligung zurückgewiesen?",
+       "en": "From your side as the opposing party, does the following apply: The other party rejected the act because no written consent was presented?"
+      },
+      "zurueckweisung_unverzueglich": {
+       "de": "Haben Sie ohne schuldhaftes Zögern zurückgewiesen?",
+       "en": "From your side as the opposing party, does the following apply: The rejection was made without undue delay?"
       },
       "vertreter_hatte_in_kenntnis_gesetzt": {
        "de": "Hatte der Vertreter Sie zuvor über seine Einwilligung unterrichtet?",
@@ -1889,9 +2040,17 @@
     {
      "id": "ermaechtigung_dienst_arbeit",
      "kind": "BOOL",
-     "label_de": "Ermächtigung, in Dienst oder Arbeit zu treten (auch durch das Familiengericht ersetzt, Abs. 3; Einzelfall-Ermächtigung im Zweifel allgemein, Abs. 4)",
-     "label_en": "Authorisation to enter service or employment (incl. family-court substitute, para. 3; single-case authorisation presumed general, para. 4)",
+     "label_de": "Der Vertreter hat ermächtigt, in Dienst oder Arbeit zu treten (Einzelfall-Ermächtigung im Zweifel allgemein, Abs. 4)",
+     "label_en": "The representative authorised entering service or employment (single-case authorisation presumed general, para. 4)",
      "xml_anchor": "in Dienst oder in Arbeit zu treten",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "ermaechtigung_durch_familiengericht_ersetzt",
+     "kind": "BOOL",
+     "label_de": "Das Familiengericht hat die vom Vormund verweigerte Ermächtigung auf Antrag des Minderjährigen ersetzt (Abs. 3)",
+     "label_en": "The family court replaced the authorisation refused by the guardian on the minor's application (para. 3)",
+     "xml_anchor": "durch das Familiengericht ersetzt werden",
      "epistemic": "tier1_fact"
     },
     {
@@ -1925,7 +2084,14 @@
    "holds": {
     "all": [
      {
-      "var": "ermaechtigung_dienst_arbeit"
+      "any": [
+       {
+        "var": "ermaechtigung_dienst_arbeit"
+       },
+       {
+        "var": "ermaechtigung_durch_familiengericht_ersetzt"
+       }
+      ]
      },
      {
       "var": "geschaeft_betrifft_gestattetes_verhaeltnis"
@@ -1953,8 +2119,12 @@
        "en": "In your situation, is the following true: A minor performs a transaction relating to service or employment?"
       },
       "ermaechtigung_dienst_arbeit": {
-       "de": "Haben Ihre Eltern (oder ersatzweise das Familiengericht) Ihnen erlaubt, eine Arbeit dieser Art aufzunehmen?",
-       "en": "In your situation, is the following true: Authorisation to enter service or employment (incl. family-court substitute, para. 3; single-case authorisation presumed general, para. 4)?"
+       "de": "Haben Ihre Eltern Ihnen erlaubt, eine Arbeit dieser Art aufzunehmen?",
+       "en": "In your situation, is the following true: The representative authorised entering service or employment (single-case authorisation presumed general, para. 4)?"
+      },
+      "ermaechtigung_durch_familiengericht_ersetzt": {
+       "de": "Hat das Familiengericht auf Ihren Antrag die von Ihrem Vormund verweigerte Erlaubnis ersetzt?",
+       "en": "In your situation, is the following true: The family court replaced the authorisation refused by the guardian on the minor's application (para. 3)?"
       },
       "geschaeft_betrifft_gestattetes_verhaeltnis": {
        "de": "Betrifft das Geschäft Abschluss, Kündigung oder Erfüllung eines Arbeitsverhältnisses der erlaubten Art?",
@@ -1981,7 +2151,11 @@
       },
       "ermaechtigung_dienst_arbeit": {
        "de": "Hat der gesetzliche Vertreter dem Minderjährigen die Arbeitsaufnahme gestattet?",
-       "en": "From your side as the opposing party, does the following apply: Authorisation to enter service or employment (incl. family-court substitute, para. 3; single-case authorisation presumed general, para. 4)?"
+       "en": "From your side as the opposing party, does the following apply: The representative authorised entering service or employment (single-case authorisation presumed general, para. 4)?"
+      },
+      "ermaechtigung_durch_familiengericht_ersetzt": {
+       "de": "Liegt eine familiengerichtliche Entscheidung vor, die die Erlaubnis des Vormunds ersetzt?",
+       "en": "From your side as the opposing party, does the following apply: The family court replaced the authorisation refused by the guardian on the minor's application (para. 3)?"
       },
       "geschaeft_betrifft_gestattetes_verhaeltnis": {
        "de": "Fällt das Geschäft in den Rahmen der Tätigkeit, für die die Erlaubnis erteilt wurde?",
