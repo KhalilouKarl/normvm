@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s21",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s21",
+  "statutory_citation": "EStG § 21",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    },
+    {
+      "party_id": "steuerpflichtiger",
+      "path": "seats/steuerpflichtiger.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 21",
+    "title_de": "EStG § 21",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s21",
+    "inputs": [
+      {
+        "name": "wohnung_zu_wohnzwecken",
+        "unit_kind": "BOOL",
+        "label_en": "A dwelling is let for residential purposes (trigger)",
+        "label_de": "Eine Wohnung wird zu Wohnzwecken überlassen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "entgelt_anteil_bps",
+        "unit_kind": "BPS",
+        "label_en": "Rent paid as a share of the local market rent, in basis points (100 bps = 1 percent)",
+        "label_de": "Entgelt als Anteil der ortsüblichen Marktmiete in Basispunkten (100 Basispunkte = 1 Prozent)",
+        "default": 3000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS21.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "wohnung_zu_wohnzwecken",
+        "kind": "BOOL",
+        "label_de": "Eine Wohnung wird zu Wohnzwecken überlassen (Auslöser)",
+        "label_en": "A dwelling is let for residential purposes (trigger)"
+      },
+      {
+        "id": "entgelt_anteil_bps",
+        "kind": "BPS",
+        "min": 0,
+        "max": 1000000,
+        "label_de": "Entgelt als Anteil der ortsüblichen Marktmiete in Basispunkten (100 Basispunkte = 1 Prozent)",
+        "label_en": "Rent paid as a share of the local market rent, in basis points (100 bps = 1 percent)"
+      }
+    ],
+    "trigger": {
+      "var": "wohnung_zu_wohnzwecken"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "wohnung_zu_wohnzwecken"
+        },
+        {
+          "lt": [
+            {
+              "var": "entgelt_anteil_bps"
+            },
+            {
+              "int": 5000
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
