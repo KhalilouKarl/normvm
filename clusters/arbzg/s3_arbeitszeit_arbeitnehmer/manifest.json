@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "arbzg_s3_arbeitszeit_arbeitnehmer",
+  "law_slug": "arbzg",
+  "sinneinheit_slug": "s3_arbeitszeit_arbeitnehmer",
+  "statutory_citation": "ArbZG § 3 Satz 2",
+  "jurisdiction": "Bund",
+  "domain_id": "social_labor",
+  "xml_sha256": "1bb557bc762742bbbdcd897feccb2db1b1d162ec81ea79902eaeedb5a000695e",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "arbeitgeber",
+      "path": "seats/arbeitgeber.json"
+    },
+    {
+      "party_id": "arbeitnehmer",
+      "path": "seats/arbeitnehmer.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ArbZG § 3 Satz 2 (extension of working time up to ten hours)",
+    "title_de": "ArbZG § 3 Satz 2 (Verlängerung der Arbeitszeit auf bis zu zehn Stunden)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s3-arbeitszeit-arbeitnehmer",
+    "inputs": [
+      {
+        "name": "arbeitszeit_hundertstel",
+        "unit_kind": "BPS",
+        "label_en": "Daily working time in hundredths of an hour (trigger)",
+        "label_de": "Werktägliche Arbeitszeit in Hundertstelstunden (Auslöser)",
+        "default": 1000
+      },
+      {
+        "name": "ausgleich_sechs_monate",
+        "unit_kind": "BOOL",
+        "label_en": "Average of eight hours not exceeded within six calendar months",
+        "label_de": "Im Durchschnitt acht Stunden werktäglich innerhalb von sechs Kalendermonaten nicht überschritten",
+        "default": true
+      },
+      {
+        "name": "ausgleich_24_wochen",
+        "unit_kind": "BOOL",
+        "label_en": "Average of eight hours not exceeded within 24 weeks",
+        "label_de": "Im Durchschnitt acht Stunden werktäglich innerhalb von 24 Wochen nicht überschritten",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ArbzgS3.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "arbeitszeit_hundertstel",
+        "kind": "BPS",
+        "min": 0,
+        "max": 2400,
+        "label_de": "Werktägliche Arbeitszeit in Hundertstelstunden (Auslöser)",
+        "label_en": "Daily working time in hundredths of an hour (trigger)"
+      },
+      {
+        "id": "ausgleich_sechs_monate",
+        "kind": "BOOL",
+        "label_de": "Im Durchschnitt acht Stunden werktäglich innerhalb von sechs Kalendermonaten nicht überschritten",
+        "label_en": "Average of eight hours not exceeded within six calendar months"
+      },
+      {
+        "id": "ausgleich_24_wochen",
+        "kind": "BOOL",
+        "label_de": "Im Durchschnitt acht Stunden werktäglich innerhalb von 24 Wochen nicht überschritten",
+        "label_en": "Average of eight hours not exceeded within 24 weeks"
+      }
+    ],
+    "trigger": {
+      "gt": [
+        {
+          "var": "arbeitszeit_hundertstel"
+        },
+        {
+          "int": 800
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "le": [
+            {
+              "var": "arbeitszeit_hundertstel"
+            },
+            {
+              "int": 1000
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "var": "ausgleich_sechs_monate"
+            },
+            {
+              "var": "ausgleich_24_wochen"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
