@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s91_richterlicher_durchsuchungsbeschluss",
+  "cli_tool": "eval_tatbestand_v1",
+  "note": "Each input carries exactly the three FamFG § 91 Abs. 1 elements declared in manifest.tatbestand; expected_verdict is checked against the trusted kernel (eval_tatbestand_v1) and the Lean export.evalVerdict by scripts/verify_tatbestand.py. The two alternatives (judicial order, endangerment) are disjunctive, so the isolated flip of each alternative is taken from a different Holds vector: judicial_order_issued from C2, order_would_endanger_success from C3, search_without_consent from C2. C4 is the common result of the first two flips.",
+  "cases": [
+    {
+      "id": "FAMFG-S91-C1-ORDER-AND-ENDANGER-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "search_without_consent": true,
+        "judicial_order_issued": true,
+        "order_would_endanger_success": true
+      }
+    },
+    {
+      "id": "FAMFG-S91-C2-ORDER-ISSUED-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "search_without_consent": true,
+        "judicial_order_issued": true,
+        "order_would_endanger_success": false
+      }
+    },
+    {
+      "id": "FAMFG-S91-C3-ENDANGER-WITHOUT-ORDER-HOLDS",
+      "expected_verdict": "Holds",
+      "input": {
+        "search_without_consent": true,
+        "judicial_order_issued": false,
+        "order_would_endanger_success": true
+      }
+    },
+    {
+      "id": "FAMFG-S91-C4-NO-ORDER-NO-ENDANGER-NEGATED",
+      "expected_verdict": "Negated",
+      "input": {
+        "search_without_consent": true,
+        "judicial_order_issued": false,
+        "order_would_endanger_success": false
+      }
+    },
+    {
+      "id": "FAMFG-S91-C5-NO-CONSENT-ABSENT-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "search_without_consent": false,
+        "judicial_order_issued": false,
+        "order_would_endanger_success": false
+      }
+    },
+    {
+      "id": "FAMFG-S91-C6-TRIGGER-FLIPPED-SILENT",
+      "expected_verdict": "Silent",
+      "input": {
+        "search_without_consent": false,
+        "judicial_order_issued": true,
+        "order_would_endanger_success": false
+      }
+    }
+  ]
+}
