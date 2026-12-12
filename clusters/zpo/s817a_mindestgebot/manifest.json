@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s817a_mindestgebot",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s817a_mindestgebot",
+  "statutory_citation": "ZPO § 817a",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "schuldner",
+      "path": "seats/schuldner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 817a",
+    "title_de": "ZPO § 817a",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s817a-mindestgebot",
+    "inputs": [
+      {
+        "name": "bid_placed",
+        "unit_kind": "BOOL",
+        "label_en": "A bid is present at the auction (trigger)",
+        "label_de": "Es liegt ein Gebot in der Versteigerung vor (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "bid_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Amount of the bid in cents",
+        "label_de": "Höhe des Gebots in Cent",
+        "default": 60000
+      },
+      {
+        "name": "market_value_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Usual sale value of the item in cents",
+        "label_de": "Gewöhnlicher Verkaufswert der Sache in Cent",
+        "default": 100000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS817a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "bid_placed",
+        "kind": "BOOL",
+        "label_de": "Es liegt ein Gebot in der Versteigerung vor (Auslöser)",
+        "label_en": "A bid is present at the auction (trigger)"
+      },
+      {
+        "id": "bid_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Höhe des Gebots in Cent",
+        "label_en": "Amount of the bid in cents"
+      },
+      {
+        "id": "market_value_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Gewöhnlicher Verkaufswert der Sache in Cent",
+        "label_en": "Usual sale value of the item in cents"
+      }
+    ],
+    "trigger": {
+      "var": "bid_placed"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "bid_placed"
+        },
+        {
+          "ge": [
+            {
+              "mul": [
+                {
+                  "int": 2
+                },
+                {
+                  "var": "bid_cents"
+                }
+              ]
+            },
+            {
+              "var": "market_value_cents"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
