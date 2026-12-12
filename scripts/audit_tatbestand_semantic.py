@@ -871,8 +871,23 @@ def audit_pack_data(
             return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
 
     norms = pack.get("norms", [])
+    skip_norms = pack.get("skip_norms") or []
+    if rdg_rx is not None and skip_norms:
+        skip_blob = json.dumps(skip_norms, ensure_ascii=False).lower()
+        m_skip_rdg = rdg_rx.search(skip_blob)
+        if m_skip_rdg is not None:
+            errors.append(f"{law} Gate 9: skip_norms contains forbidden RDG/StBerG phrase '{m_skip_rdg.group(0)}'")
     if not norms:
-        return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms"]}
+        if pack.get("wave") not in (3, 4):
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms (only wave 3/4 completeness packs may be skip-only)"]}
+        if not skip_norms:
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms and 0 skip_norms"]}
+        for s_idx, sk in enumerate(skip_norms):
+            if not str(sk.get("enbez", "")).strip():
+                errors.append(f"{law} skip_norms[{s_idx}]: missing enbez")
+            if len(str(sk.get("note", "")).strip()) < 12:
+                errors.append(f"{law} skip_norms[{s_idx}]: missing >=12-char rationale note for {sk.get('norm_id', '?')}")
+        return {"ok": len(errors) == 0, "law_slug": law, "norms": 0, "skip_norms": len(skip_norms), "errors": errors}
 
     # Track sibling unit coverage for norms split across multiple units in the same pack
     covered_by_norm: dict[str, set[int]] = {}
@@ -1680,7 +1695,19 @@ def self_test() -> int:
     )
     assert md_errs == [], f"Markdown spec self-test failed: {md_errs}"
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13, "markdown_selftest": True}))
+    skip_w1, _ = _make_self_test_pack()
+    skip_w1["wave"] = 1
+    skip_w1["norms"] = []
+    skip_w1["skip_norms"] = [{"norm_id": "s1", "enbez": "§ 1", "reason": "meta_entry_force", "note": "Inkrafttreten provision with no substantive rule."}]
+    r_sw1 = audit_pack_data(skip_w1, strict=True, xml_bytes=xml_bytes)
+    assert not r_sw1["ok"] and any("wave 3/4" in e for e in r_sw1["errors"]), r_sw1
+
+    skip_w4 = copy.deepcopy(skip_w1)
+    skip_w4["wave"] = 4
+    r_sw4 = audit_pack_data(skip_w4, strict=True, xml_bytes=xml_bytes)
+    assert r_sw4["ok"] and r_sw4["skip_norms"] == 1, r_sw4
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13, "markdown_selftest": True, "wave4_skip_selftest": True}))
     return 0
 
 

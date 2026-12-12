@@ -628,18 +628,21 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         return 1
     raw = xml.read_bytes()
 
-    norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
-    lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
     skips = []
-    reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
-    for x in law_doc["norms"][lo : hi + 1]:
-        if x["norm_id"] not in set(b["norm_ids"]):
-            skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
+    if wave in (1, 2):
+        norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
+        lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
+        reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
+        for x in law_doc["norms"][lo : hi + 1]:
+            if x["norm_id"] not in set(b["norm_ids"]):
+                skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
 
-    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [wave=w{wave}, {b['lane']}]")
+    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
     if skips:
         print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
+    elif wave in (3, 4):
+        print("== Wave 3/4 100%-completeness batch: formalize every real statutory rule into norms[]; move genuinely non-formalizable meta/repealed/delegation/definition norms into skip_norms[] with enbez, reason, and >=12-char note (zero fabricated specs).")
     print("=" * 72)
 
     import re as _re
