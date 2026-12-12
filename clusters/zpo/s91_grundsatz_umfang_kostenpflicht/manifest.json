@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s91_grundsatz_umfang_kostenpflicht",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s91_grundsatz_umfang_kostenpflicht",
+  "statutory_citation": "ZPO § 91 Abs. 2 Satz 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "obsiegende",
+      "path": "seats/obsiegende.json"
+    },
+    {
+      "party_id": "unterliegende",
+      "path": "seats/unterliegende.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 91 Abs. 2 Satz 2 (costs of several lawyers)",
+    "title_de": "ZPO § 91 Abs. 2 Satz 2 (Kosten mehrerer Rechtsanwälte)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s91-grundsatz-umfang-kostenpflicht",
+    "inputs": [
+      {
+        "name": "mehrere_anwaelte",
+        "unit_kind": "BOOL",
+        "label_en": "Costs of several lawyers were incurred (trigger)",
+        "label_de": "Es sind Kosten mehrerer Rechtsanwälte entstanden (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "kosten_mehrerer_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Costs of the several lawyers (cents)",
+        "label_de": "Kosten der mehreren Rechtsanwälte (Cent)",
+        "default": 0
+      },
+      {
+        "name": "kosten_eines_cents",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Costs of one lawyer (cents)",
+        "label_de": "Kosten eines Rechtsanwalts (Cent)",
+        "default": 0
+      },
+      {
+        "name": "wechsel_notwendig",
+        "unit_kind": "BOOL",
+        "label_en": "A change of lawyer had to occur",
+        "label_de": "In der Person des Rechtsanwalts musste ein Wechsel eintreten",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS91.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "mehrere_anwaelte",
+        "kind": "BOOL",
+        "label_de": "Es sind Kosten mehrerer Rechtsanwälte entstanden (Auslöser)",
+        "label_en": "Costs of several lawyers were incurred (trigger)"
+      },
+      {
+        "id": "kosten_mehrerer_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Kosten der mehreren Rechtsanwälte (Cent)",
+        "label_en": "Costs of the several lawyers (cents)"
+      },
+      {
+        "id": "kosten_eines_cents",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000,
+        "label_de": "Kosten eines Rechtsanwalts (Cent)",
+        "label_en": "Costs of one lawyer (cents)"
+      },
+      {
+        "id": "wechsel_notwendig",
+        "kind": "BOOL",
+        "label_de": "In der Person des Rechtsanwalts musste ein Wechsel eintreten",
+        "label_en": "A change of lawyer had to occur"
+      }
+    ],
+    "trigger": {
+      "var": "mehrere_anwaelte"
+    },
+    "holds": {
+      "any": [
+        {
+          "le": [
+            {
+              "sub": [
+                {
+                  "var": "kosten_mehrerer_cents"
+                },
+                {
+                  "var": "kosten_eines_cents"
+                }
+              ]
+            },
+            {
+              "int": 0
+            }
+          ]
+        },
+        {
+          "var": "wechsel_notwendig"
+        }
+      ]
+    }
+  }
+}
