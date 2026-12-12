@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-0ou7dSYKsfmjxSFRB3YYPMYiJXyzLWX61XyHBWTp0Cc=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-m6x5kf0KCfF0XlIfSuHaMP1Cw/SHjgtYZigNhqMXFII=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Pflichtenkollision-DE v2.0 — NormVM Cluster #1 Air-Gapped WASM Explorer</title>
   <style>
     :root {
@@ -212,8 +212,8 @@
 
   <main id="main-content" tabindex="-1">
   <div class="toolbar">
-    <div class="btn-row">
-      <span class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
+    <div id="c1-preset-group" class="btn-row" role="group" aria-labelledby="c1-presets-label">
+      <span id="c1-presets-label" class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
       <button class="btn active" data-c1-preset="C1-01" aria-pressed="true">C1-01 (Day-10 Gap)</button>
       <button class="btn" data-c1-preset="C1-02" aria-pressed="false">C1-02 (Day-22 Bind)</button>
       <button class="btn" data-c1-preset="C1-06" aria-pressed="false">C1-06 Bavaria</button>
@@ -1018,8 +1018,10 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("toggle-layer-b").checked = Boolean(state.enable_layer_b);
     document.getElementById("toggle-layer-c").checked = Boolean(state.enable_layer_c);
 
-    document.getElementById("rng-days").value = String(Math.min(45, Math.max(0, state.days_since_insolvency)));
+    const rngDays = document.getElementById("rng-days");
+    rngDays.value = String(Math.min(45, Math.max(0, state.days_since_insolvency)));
     document.getElementById("lbl-days").textContent = `${state.days_since_insolvency}d`;
+    rngDays.setAttribute("aria-valuetext", `${state.days_since_insolvency} days`);
     const due = Math.max(1, state.due_obligations_cents);
     const rngLiq = document.getElementById("rng-liq");
     rngLiq.min = String(Math.max(0, Math.round(due * 0.75)));
@@ -1027,7 +1029,9 @@ async function __wbg_init_once(module_or_path) {
     rngLiq.step = String(Math.max(1000, Math.round(due / 200)));
     rngLiq.value = String(Math.min(due, Math.max(Number(rngLiq.min), state.liquid_assets_3w_cents)));
     const gapBps = Math.max(0, Math.floor((Math.max(0, due - state.liquid_assets_3w_cents) * 10000) / due));
-    document.getElementById("lbl-liq").textContent = `${fmtEur(state.liquid_assets_3w_cents)} (${(gapBps/100).toFixed(2)}% gap)`;
+    const liqText = `${fmtEur(state.liquid_assets_3w_cents)} (${(gapBps/100).toFixed(2)}% gap)`;
+    document.getElementById("lbl-liq").textContent = liqText;
+    rngLiq.setAttribute("aria-valuetext", liqText);
 
     document.getElementById("inp-trig-y").value = state.trigger_year;
     document.getElementById("inp-trig-m").value = state.trigger_month;
@@ -1411,6 +1415,12 @@ async function __wbg_init_once(module_or_path) {
     if ((m & 8) !== 0) state.upstream_payment_cents = 0;
     if ((m & 16) !== 0) { state.restructuring_measures_viable = true; state.restructuring_plan_certified = true; state.sorgfalt_epistemic = 3; }
     activePreset = "Survival Plan Applied";
+    window.NORMVM_A11Y?.syncPresetGroup(
+      document.getElementById("c1-preset-group"),
+      document.querySelectorAll("[data-c1-preset]"),
+      null,
+      "c1-presets-label"
+    );
     document.getElementById("preset-badge").textContent = `Cured (mask=${m})`;
     renderAll();
   }
@@ -1467,8 +1477,9 @@ async function __wbg_init_once(module_or_path) {
   }
 
   function bindEvents() {
+    const presetGroup = document.getElementById("c1-preset-group");
     const presetBtns = document.querySelectorAll("[data-c1-preset]");
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, document.querySelector("[data-c1-preset].active"));
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, document.querySelector("[data-c1-preset].active"), "c1-presets-label");
     presetBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const pid = btn.getAttribute("data-c1-preset");
@@ -1477,8 +1488,7 @@ async function __wbg_init_once(module_or_path) {
         state = clone(EMBED.presets[pid]);
         activePreset = pid;
         selectedState = EMBED.preset_meta[pid].default_state;
-        presetBtns.forEach((b) => b.classList.toggle("active", b === btn));
-        window.NORMVM_A11Y?.setPressedGroup(presetBtns, btn);
+        window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, btn, "c1-presets-label");
         document.getElementById("preset-badge").textContent = pid;
         renderAll();
       });
@@ -1521,12 +1531,21 @@ async function __wbg_init_once(module_or_path) {
       state.enable_layer_c = Boolean(e.target.checked);
       renderAll();
     });
-    document.getElementById("rng-days").addEventListener("input", (e) => {
+    const rngDaysEl = document.getElementById("rng-days");
+    const rngLiqEl = document.getElementById("rng-liq");
+    window.NORMVM_A11Y?.syncSliderValueText(rngDaysEl, (v) => `${v} days`);
+    window.NORMVM_A11Y?.syncSliderValueText(rngLiqEl, (v) => {
+      const liq = Math.max(0, Math.trunc(Number(v) || 0));
+      const due = Math.max(1, state.due_obligations_cents);
+      const gapBps = Math.max(0, Math.floor((Math.max(0, due - liq) * 10000) / due));
+      return `${fmtEur(liq)} (${(gapBps / 100).toFixed(2)}% gap)`;
+    });
+    rngDaysEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.days_since_insolvency = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-liq").addEventListener("input", (e) => {
+    rngLiqEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.liquid_assets_3w_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
@@ -1540,6 +1559,7 @@ async function __wbg_init_once(module_or_path) {
       const due = Math.max(1, state.due_obligations_cents);
       state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
       activePreset = "Custom";
+      window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, null, "c1-presets-label");
       document.getElementById("preset-badge").textContent = "Custom";
       renderAll();
     });

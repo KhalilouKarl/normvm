@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-7Gu6y3rEquNUoX/sBzUt0p9SBF9vdEZW/sqLPCdAvUU=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-hK+1YBUdpmmieu+868JvIXHERMyAjwcPKQoZ10g6+jA=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>CorporateDeal-DE v2.0 — NormVM Cluster #2 Air-Gapped WASM Explorer</title>
   <style>
     :root {
@@ -100,6 +100,8 @@
     .fl { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
     .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .date-group { border: 0; margin: 0 0 6px; padding: 0; min-width: 0; }
+    .date-group legend { font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0; margin-bottom: 3px; }
     input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; font-size: 0.76rem; font-family: var(--mono); }
     input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 2px 0; }
     .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; cursor: pointer; }
@@ -214,8 +216,8 @@
 
   <main id="main-content" tabindex="-1">
   <div class="toolbar">
-    <div class="btn-row">
-      <span class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
+    <div id="c2-preset-group" class="btn-row" role="group" aria-labelledby="c2-presets-label">
+      <span id="c2-presets-label" class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
       <button class="btn active" data-c2-preset="C2-01" aria-pressed="true">C2-01 Trap (§ 37)</button>
       <button class="btn" data-c2-preset="C2-23" aria-pressed="false">C2-23 Pre-MoPeG</button>
       <button class="btn" data-c2-preset="C2-09" aria-pressed="false">C2-09 § 15(3) Charter</button>
@@ -392,17 +394,30 @@
             <label class="chk-row" for="chk-operates"><span>Operates Only Transf.</span><input id="chk-operates" type="checkbox"></label>
             <label class="chk-row" for="chk-pension"><span>Pension Claim (10y)</span><input id="chk-pension" type="checkbox"></label>
           </div>
-          <div class="g3">
-            <div class="fg"><label class="fl" for="inp-arose-y"><span>Arose Y</span></label><input id="inp-arose-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-arose-m"><span>M</span></label><input id="inp-arose-m" type="number" min="1" max="12" value="5"></div>
-            <div class="fg"><label class="fl" for="inp-arose-d"><span>D</span></label><input id="inp-arose-d" type="number" min="1" max="31" value="15"></div>
-            <div class="fg"><label class="fl" for="inp-know-y"><span>Know Y</span></label><input id="inp-know-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-know-m"><span>M</span></label><input id="inp-know-m" type="number" min="1" max="12" value="5"></div>
-            <div class="fg"><label class="fl" for="inp-know-d"><span>D</span></label><input id="inp-know-d" type="number" min="1" max="31" value="15"></div>
-            <div class="fg"><label class="fl" for="inp-act-y"><span>Action Y</span></label><input id="inp-act-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-act-m"><span>M</span></label><input id="inp-act-m" type="number" min="1" max="12" value="6"></div>
-            <div class="fg"><label class="fl" for="inp-act-d"><span>D</span></label><input id="inp-act-d" type="number" min="1" max="31" value="1"></div>
-          </div>
+          <fieldset class="date-group">
+            <legend>Arose</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-arose-y"><span>Year</span></label><input id="inp-arose-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-arose-m"><span>Month</span></label><input id="inp-arose-m" type="number" min="1" max="12" value="5"></div>
+              <div class="fg"><label class="fl" for="inp-arose-d"><span>Day</span></label><input id="inp-arose-d" type="number" min="1" max="31" value="15"></div>
+            </div>
+          </fieldset>
+          <fieldset class="date-group">
+            <legend>Know</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-know-y"><span>Year</span></label><input id="inp-know-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-know-m"><span>Month</span></label><input id="inp-know-m" type="number" min="1" max="12" value="5"></div>
+              <div class="fg"><label class="fl" for="inp-know-d"><span>Day</span></label><input id="inp-know-d" type="number" min="1" max="31" value="15"></div>
+            </div>
+          </fieldset>
+          <fieldset class="date-group">
+            <legend>Action</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-act-y"><span>Year</span></label><input id="inp-act-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-act-m"><span>Month</span></label><input id="inp-act-m" type="number" min="1" max="12" value="6"></div>
+              <div class="fg"><label class="fl" for="inp-act-d"><span>Day</span></label><input id="inp-act-d" type="number" min="1" max="31" value="1"></div>
+            </div>
+          </fieldset>
           <div class="g2">
             <div class="fg"><label class="fl" for="inp-tol-start"><span>tolling_start_days</span></label><input id="inp-tol-start" type="number" min="0" value="0"></div>
             <div class="fg"><label class="fl" for="inp-tol-neg"><span>tolling_neg_203 (d)</span></label><input id="inp-tol-neg" type="number" min="0" value="0"></div>
@@ -1082,14 +1097,26 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("toggle-layer-b").checked = Boolean(state.enable_layer_b);
     document.getElementById("toggle-layer-c").checked = Boolean(state.enable_layer_c);
 
-    document.getElementById("rng-tx-val").value = String(Math.min(200000000, Math.max(0, state.transaction_value_cents)));
-    document.getElementById("lbl-tx-val").textContent = fmtEur(state.transaction_value_cents);
-    document.getElementById("rng-appr-thresh").value = String(Math.min(200000000, Math.max(0, state.approval_threshold_cents)));
-    document.getElementById("lbl-appr-thresh").textContent = fmtEur(state.approval_threshold_cents);
-    document.getElementById("rng-vote-yes").value = String(Math.min(10000, Math.max(0, state.vote_yes_bps)));
-    document.getElementById("lbl-vote-yes").textContent = `${state.vote_yes_bps} bps (${(state.vote_yes_bps / 100).toFixed(2)}%)`;
-    document.getElementById("rng-conf-bps").value = String(Math.min(9500, Math.max(0, state.conflicted_shares_bps)));
-    document.getElementById("lbl-conf-bps").textContent = `${state.conflicted_shares_bps} bps (${(state.conflicted_shares_bps / 100).toFixed(2)}%)`;
+    const rngTx = document.getElementById("rng-tx-val");
+    const txText = fmtEur(state.transaction_value_cents);
+    rngTx.value = String(Math.min(200000000, Math.max(0, state.transaction_value_cents)));
+    document.getElementById("lbl-tx-val").textContent = txText;
+    rngTx.setAttribute("aria-valuetext", txText);
+    const rngThresh = document.getElementById("rng-appr-thresh");
+    const threshText = fmtEur(state.approval_threshold_cents);
+    rngThresh.value = String(Math.min(200000000, Math.max(0, state.approval_threshold_cents)));
+    document.getElementById("lbl-appr-thresh").textContent = threshText;
+    rngThresh.setAttribute("aria-valuetext", threshText);
+    const rngVote = document.getElementById("rng-vote-yes");
+    const voteText = `${state.vote_yes_bps} bps (${(state.vote_yes_bps / 100).toFixed(2)}%)`;
+    rngVote.value = String(Math.min(10000, Math.max(0, state.vote_yes_bps)));
+    document.getElementById("lbl-vote-yes").textContent = voteText;
+    rngVote.setAttribute("aria-valuetext", voteText);
+    const rngConf = document.getElementById("rng-conf-bps");
+    const confText = `${state.conflicted_shares_bps} bps (${(state.conflicted_shares_bps / 100).toFixed(2)}%)`;
+    rngConf.value = String(Math.min(9500, Math.max(0, state.conflicted_shares_bps)));
+    document.getElementById("lbl-conf-bps").textContent = confText;
+    rngConf.setAttribute("aria-valuetext", confText);
 
     document.getElementById("chk-notarial").checked = Boolean(state.notarial_deed_present);
     document.getElementById("chk-sideletter").checked = Boolean(state.informal_earnout_side_letter);
@@ -1528,6 +1555,12 @@ async function __wbg_init_once(module_or_path) {
       state.operates_business_only_transferor = false;
     }
     activePreset = "Cured";
+    window.NORMVM_A11Y?.syncPresetGroup(
+      document.getElementById("c2-preset-group"),
+      document.querySelectorAll("[data-c2-preset]"),
+      null,
+      "c2-presets-label"
+    );
     document.getElementById("preset-badge").textContent = `Cured (mask=${m})`;
     renderAll();
   }
@@ -1589,21 +1622,21 @@ async function __wbg_init_once(module_or_path) {
     state = clone(EMBED.presets[pid]);
     activePreset = pid;
     selectedState = EMBED.preset_meta[pid].default_state;
+    const presetGroup = document.getElementById("c2-preset-group");
     const presetBtns = document.querySelectorAll("[data-c2-preset]");
     let activeBtn = null;
     presetBtns.forEach((b) => {
-      const isMatch = b.getAttribute("data-c2-preset") === pid;
-      b.classList.toggle("active", isMatch);
-      if (isMatch) activeBtn = b;
+      if (b.getAttribute("data-c2-preset") === pid) activeBtn = b;
     });
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, activeBtn);
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, activeBtn, "c2-presets-label");
     document.getElementById("preset-badge").textContent = pid;
     renderAll();
   }
 
   function bindEvents() {
+    const presetGroup = document.getElementById("c2-preset-group");
     const presetBtns = document.querySelectorAll("[data-c2-preset]");
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, document.querySelector("[data-c2-preset].active"));
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, document.querySelector("[data-c2-preset].active"), "c2-presets-label");
     const fxSel = document.getElementById("inp-all-fixtures");
     Object.keys(EMBED.presets).forEach((fid) => {
       const opt = document.createElement("option");
@@ -1671,22 +1704,36 @@ async function __wbg_init_once(module_or_path) {
       renderAll();
     });
 
-    document.getElementById("rng-tx-val").addEventListener("input", (e) => {
+    const rngTxEl = document.getElementById("rng-tx-val");
+    const rngThreshEl = document.getElementById("rng-appr-thresh");
+    const rngVoteEl = document.getElementById("rng-vote-yes");
+    const rngConfEl = document.getElementById("rng-conf-bps");
+    window.NORMVM_A11Y?.syncSliderValueText(rngTxEl, (v) => fmtEur(Math.max(0, Math.trunc(Number(v) || 0))));
+    window.NORMVM_A11Y?.syncSliderValueText(rngThreshEl, (v) => fmtEur(Math.max(0, Math.trunc(Number(v) || 0))));
+    window.NORMVM_A11Y?.syncSliderValueText(rngVoteEl, (v) => {
+      const n = Math.min(10000, Math.max(0, Math.trunc(Number(v) || 0)));
+      return `${n} bps (${(n / 100).toFixed(2)}%)`;
+    });
+    window.NORMVM_A11Y?.syncSliderValueText(rngConfEl, (v) => {
+      const n = Math.min(10000, Math.max(0, Math.trunc(Number(v) || 0)));
+      return `${n} bps (${(n / 100).toFixed(2)}%)`;
+    });
+    rngTxEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.transaction_value_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-appr-thresh").addEventListener("input", (e) => {
+    rngThreshEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.approval_threshold_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-vote-yes").addEventListener("input", (e) => {
+    rngVoteEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.vote_yes_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
     });
-    document.getElementById("rng-conf-bps").addEventListener("input", (e) => {
+    rngConfEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.conflicted_shares_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
@@ -1703,6 +1750,7 @@ async function __wbg_init_once(module_or_path) {
       state.action_day = nxt.d;
       state.vote_yes_bps = v;
       activePreset = "Custom";
+      window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, null, "c2-presets-label");
       document.getElementById("preset-badge").textContent = "Custom";
       renderAll();
     });

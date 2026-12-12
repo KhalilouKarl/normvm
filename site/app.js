@@ -2106,7 +2106,11 @@
       b.addEventListener("click", () => selectAtlasTab(b));
     });
     if (atlasTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, selectAtlasTab);
+      window.NORMVM_A11Y?.bindTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, {
+        label: isDe() ? "Ansichten des Formalisierungsfortschritts" : "Formalization progress views",
+        panel: "atlasPanel",
+        onSelect: selectAtlasTab,
+      });
     }
 
     // Figure 2: Progress Ledger Table (Verified / Top 40 Open / All 6153 / EU Tracked)
@@ -2383,7 +2387,11 @@
       b.addEventListener("click", () => selectProgTab(b));
     });
     if (progTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, selectProgTab);
+      window.NORMVM_A11Y?.bindTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, {
+        label: isDe() ? "Ansichten des Fortschrittsregisters" : "Statute progress ledger views",
+        panel: "progressLedgerPanel",
+        onSelect: selectProgTab,
+      });
     }
     progSearch?.addEventListener("input", debouncedProgSearch);
 
@@ -3075,7 +3083,11 @@
       b.addEventListener("click", () => selectDefTab(b));
     });
     if (defTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, selectDefTab);
+      window.NORMVM_A11Y?.bindTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, {
+        label: isDe() ? "Kategorien der Befunde und Anomalien" : "Defect and anomaly categories",
+        panel: "defectLedgerPanel",
+        onSelect: selectDefTab,
+      });
     }
     defSearch?.addEventListener("input", debouncedDefSearch);
     defDistinct?.addEventListener("change", () => {
@@ -3257,7 +3269,9 @@
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
             cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
-            document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
+            const bkggEl = document.getElementById("bkggSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(bkggEl, (v) => fmtEurWhole(Number(v)));
+            bkggEl?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
           }
 
           let svg = areaDefs;
@@ -3317,6 +3331,7 @@
           cliffMountKey = mountKey;
         } else {
           if (cliffDom.slider && cliffDom.slider.value !== String(bkggGross)) cliffDom.slider.value = String(bkggGross);
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtEurWhole(Number(v)));
           if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(bkggGross);
         }
 
@@ -3364,7 +3379,9 @@
             cliffSliderRow.innerHTML = `
               <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong id="erbAssetVal">${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
               <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
-            document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
+            const erbEl = document.getElementById("erbSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(erbEl, (v) => fmtEurWhole(Number(v)));
+            erbEl?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
             document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(true); });
           }
 
@@ -3417,6 +3434,7 @@
           cliffMountKey = mountKey;
         } else {
           if (cliffDom.slider && cliffDom.slider.value !== String(erbstgVal)) cliffDom.slider.value = String(erbstgVal);
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtEurWhole(Number(v)));
           if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(erbstgVal);
         }
 
@@ -3454,7 +3472,9 @@
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
             cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
-            document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
+            const wfEl = document.getElementById("wfExitSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(wfEl, (v) => fmtMio(Number(v)));
+            wfEl?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
           }
 
           let svg = areaDefs;
@@ -3503,6 +3523,7 @@
           cliffMountKey = mountKey;
         } else {
           if (cliffDom.slider && cliffDom.slider.value !== String(wfExitM)) cliffDom.slider.value = String(wfExitM);
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtMio(Number(v)));
           if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtMio(wfExitM);
         }
 
@@ -3581,7 +3602,11 @@
       b.addEventListener("click", () => selectCliffTab(b));
     });
     if (cliffTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, selectCliffTab);
+      window.NORMVM_A11Y?.bindTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, {
+        label: isDe() ? "Schwellenwert-Modelle" : "Statutory cliff models",
+        panel: "cliffPanel",
+        onSelect: selectCliffTab,
+      });
     }
     document.getElementById("cliffPreBtn")?.addEventListener("click", () => {
       if (cliffTab === "bkgg") bkggGross = 2007;
@@ -3633,7 +3658,10 @@
       b.addEventListener("click", () => selectDilTab(b));
     });
     if (dilTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, selectDilTab);
+      window.NORMVM_A11Y?.bindTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, {
+        label: isDe() ? "Kollisionsrechner-Module" : "Normative collision labs",
+        onSelect: selectDilTab,
+      });
     }
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
@@ -3652,9 +3680,10 @@
     const l1ForkSvg = document.getElementById("dilemmaForkSvg");
     const l1CornerHint = document.getElementById("l1CornerHint");
     if (window.NormVmA11y) {
-      window.NormVmA11y.bindLiveReadout(l1Gutachten);
       window.NormVmA11y.bindLiveReadout(l1CornerHint);
     }
+    const syncL1DaysText = window.NORMVM_A11Y?.syncSliderValueText(l1Days, (v) => `${v} ${isDe() ? "Tage" : "days"}`);
+    const syncL1LiqText = window.NORMVM_A11Y?.syncSliderValueText(l1Liq, (v) => fmtEurLoc(Number(v)));
 
     function gatherL1Input() {
       const st = l1State?.value || "DE-BY";
@@ -3790,6 +3819,8 @@
       const lEl = document.getElementById("l1LiqVal");
       if (dEl) dEl.textContent = `${inp.days_since_insolvency} ${isDe() ? "T." : "d"}`;
       if (lEl) lEl.textContent = fmtEurLoc(inp.liquid_assets_3w_cents);
+      syncL1DaysText?.();
+      syncL1LiqText?.();
 
       const effChoice = ev.universally_safe_all_32_corners ? "cure" : (l1Choice === "cure" ? "pay" : l1Choice);
       const l1PayBtn = document.getElementById("l1PaySvBtn");
@@ -3890,6 +3921,12 @@
     const l2Metrics = document.getElementById("l2Metrics");
     const l2Corners = document.getElementById("l2Corners");
     const l2Gut = document.getElementById("l2Gutachten");
+    const fmtBpsSliderText = (v) => {
+      const n = Number(v);
+      return `${(n / 100).toFixed(0)}% (${fmtInt(n)} bps)`;
+    };
+    const syncL2VoteText = window.NORMVM_A11Y?.syncSliderValueText(l2Vote, fmtBpsSliderText);
+    const syncL2ConfText = window.NORMVM_A11Y?.syncSliderValueText(l2Conf, fmtBpsSliderText);
 
     function gatherL2Input() {
       const pre = l2Reg?.value === "pre";
@@ -3927,6 +3964,8 @@
       const cEl = document.getElementById("l2ConflictedVal");
       if (yEl) yEl.textContent = `${fmtInt(inp.vote_yes_bps)} bps`;
       if (cEl) cEl.textContent = `${fmtInt(inp.conflicted_shares_bps)} bps`;
+      syncL2VoteText?.();
+      syncL2ConfText?.();
 
       if (l2Metrics) {
         const extLbl = ev.external_power_valid ? (isDe() ? "WIRKSAM" : "VALID") : (isDe() ? "UNWIRKSAM" : "VOID");
@@ -4056,6 +4095,7 @@
     const ggMBox = document.getElementById("ggMilestoneBox");
     const ggDetail = document.getElementById("ggDetail");
     if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(ggDetail);
+    const syncGgSliderText = window.NORMVM_A11Y?.syncSliderValueText(ggSlider, (v) => `${isDe() ? "Jahr" : "Year"} ${v}`);
 
     updateGgPlayBtn = () => {
       if (!ggPlayBtn) return;
@@ -4275,6 +4315,7 @@
 
       if (ggYearLbl) ggYearLbl.textContent = String(ggYear);
       if (ggSlider && ggSlider.value !== String(ggYear)) ggSlider.value = String(ggYear);
+      syncGgSliderText?.();
       if (ggMiles) {
         const ggBtns = ggMiles.querySelectorAll("[data-ggy]");
         let activeGgBtn = null;
@@ -5488,7 +5529,10 @@
     }
     corpTabsAll.forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
     if (corpTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, (b) => switchCorpTab(b.getAttribute("data-corp-tab")));
+      window.NORMVM_A11Y?.bindTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, {
+        label: isDe() ? "Ansichten der Korpusanalyse" : "Corpus analysis views",
+        onSelect: (b) => switchCorpTab(b.getAttribute("data-corp-tab")),
+      });
     }
 
     const readSvg = document.getElementById("readabilitySvg");
@@ -5608,11 +5652,15 @@
       if (!tabsEl || !gridEl || !F?.legal_definitions) return;
       const hadFocusInTabs = tabsEl.contains(document.activeElement);
       const keys = Object.keys(F.legal_definitions);
-      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
+      tabsEl.innerHTML = keys.map((k, idx) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" id="defTab_${idx}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" aria-controls="defCardsGrid" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
       const defBtns = tabsEl.querySelectorAll("[data-def]");
       const selectDef = (b) => { selDef = b.getAttribute("data-def"); renderDefsPanel(); };
       defBtns.forEach((b) => b.addEventListener("click", () => selectDef(b)));
-      window.NORMVM_A11Y?.initTablist(tabsEl, defBtns, selectDef);
+      window.NORMVM_A11Y?.bindTablist(tabsEl, defBtns, {
+        label: isDe() ? "Widersprüchliche Legaldefinitionen" : "Conflicting statutory terms",
+        panel: gridEl,
+        onSelect: selectDef,
+      });
       if (hadFocusInTabs) {
         const activeBtn = Array.from(defBtns).find((b) => b.getAttribute("data-def") === selDef);
         activeBtn?.focus();
