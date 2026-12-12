@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "estg_s4f_verpflichtungsuebernahmen_schuldbeitritte_erfuellungsuebernahmen",
+  "law_slug": "estg",
+  "sinneinheit_slug": "s4f_verpflichtungsuebernahmen_schuldbeitritte_erfuellungsuebernahmen",
+  "statutory_citation": "EStG § 4f Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "4fe840484ba536a3fc53c61333ad1e92b96d0c3e739d9f1cf6ed3e256638cb51",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "steuerpflichtige_person",
+      "path": "seats/steuerpflichtige_person.json"
+    },
+    {
+      "party_id": "finanzamt",
+      "path": "seats/finanzamt.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "EStG § 4f Abs. 1 Spreading of expense on assumption of obligations",
+    "title_de": "EStG § 4f Abs. 1 Verteilung des Aufwands bei Übertragung von Verpflichtungen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s4f-verpflichtungsuebernahmen-schuldbeit",
+    "inputs": [
+      {
+        "name": "obligation_transferred",
+        "unit_kind": "BOOL",
+        "label_en": "Obligations are transferred (trigger, para. 1 sentence 1)",
+        "label_de": "Werden Verpflichtungen übertragen (Auslöser, Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "transferor_recognition_restricted",
+        "unit_kind": "BOOL",
+        "label_en": "The obligations were subject to a recognition prohibition, recognition restriction or valuation reservation at the original obligor (para. 1 sentence 1)",
+        "label_de": "Die Verpflichtungen haben beim ursprünglich Verpflichteten Ansatzverboten, -beschränkungen oder Bewertungsvorbehalten unterlegen (Abs. 1 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "distribution_exclusion_case",
+        "unit_kind": "BOOL",
+        "label_en": "An exception case of para. 1 sentence 3 applies (sale or closure of a business, employee transfer with pension claims, or profit limit of § 7g)",
+        "label_de": "Ein Ausnahmefall nach Abs. 1 Satz 3 liegt vor (Veräußerung oder Aufgabe, Arbeitnehmerwechsel mit Pensionsansprüchen, Gewinngrenze des § 7g)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.EstgS4f.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "obligation_transferred",
+        "kind": "BOOL",
+        "label_de": "Werden Verpflichtungen übertragen (Auslöser, Abs. 1 Satz 1)",
+        "label_en": "Obligations are transferred (trigger, para. 1 sentence 1)"
+      },
+      {
+        "id": "transferor_recognition_restricted",
+        "kind": "BOOL",
+        "label_de": "Die Verpflichtungen haben beim ursprünglich Verpflichteten Ansatzverboten, -beschränkungen oder Bewertungsvorbehalten unterlegen (Abs. 1 Satz 1)",
+        "label_en": "The obligations were subject to a recognition prohibition, recognition restriction or valuation reservation at the original obligor (para. 1 sentence 1)"
+      },
+      {
+        "id": "distribution_exclusion_case",
+        "kind": "BOOL",
+        "label_de": "Ein Ausnahmefall nach Abs. 1 Satz 3 liegt vor (Veräußerung oder Aufgabe, Arbeitnehmerwechsel mit Pensionsansprüchen, Gewinngrenze des § 7g)",
+        "label_en": "An exception case of para. 1 sentence 3 applies (sale or closure of a business, employee transfer with pension claims, or profit limit of § 7g)"
+      }
+    ],
+    "trigger": {
+      "var": "obligation_transferred"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "obligation_transferred"
+        },
+        {
+          "var": "transferor_recognition_restricted"
+        },
+        {
+          "not": {
+            "var": "distribution_exclusion_case"
+          }
+        }
+      ]
+    }
+  }
+}
