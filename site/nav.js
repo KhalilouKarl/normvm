@@ -63,6 +63,54 @@
     }
   });
 
+  nav.addEventListener("focusout", function (e) {
+    if (toggleBtn.getAttribute("aria-expanded") !== "true") return;
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) {
+      setOpen(false, false);
+    }
+  });
+
+  let focusClearRaf = 0;
+
+  function clearStickyHeader(target) {
+    if (!target || target.nodeType !== 1) return;
+    if (
+      target === document.body ||
+      target === document.documentElement ||
+      target.id === "main-content" ||
+      target.classList.contains("skip-link") ||
+      nav.contains(target) ||
+      target.closest("dialog[open], .modal-backdrop, .lightbox-backdrop")
+    ) {
+      return;
+    }
+    const headerBottom = nav.getBoundingClientRect().bottom;
+    if (headerBottom <= 0) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    const minTop = headerBottom + 8;
+    if (rect.top < minTop) {
+      const deficit = minTop - rect.top;
+      try {
+        window.scrollBy({ top: -deficit, left: 0, behavior: "instant" });
+      } catch (_) {
+        window.scrollBy(0, -deficit);
+      }
+    }
+  }
+
+  document.addEventListener("focusin", function (e) {
+    const target = e.target;
+    clearStickyHeader(target);
+    if (focusClearRaf) cancelAnimationFrame(focusClearRaf);
+    focusClearRaf = requestAnimationFrame(function () {
+      focusClearRaf = 0;
+      if (document.activeElement === target) {
+        clearStickyHeader(target);
+      }
+    });
+  });
+
   if (mobileMQ) {
     const onChange = function (ev) {
       if (!ev.matches && toggleBtn.getAttribute("aria-expanded") === "true") {
