@@ -618,10 +618,39 @@
     const domSel = document.getElementById("zoomDomainSelect");
     const searchEl = document.getElementById("zoomTreemapSearch");
     const maxBtn = document.getElementById("zoomExpandBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomRangeInput = document.getElementById("zoomRangeInput");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomFitBtn = document.getElementById("zoomFitBtn");
+    const zoomFlyBtn = document.getElementById("zoomFlyBtn");
+    const canvasEl = document.getElementById("zoomTreemapCanvas");
+    const lawToggleBtn = document.getElementById("zoomLawToggleBtn");
     if (!atlasRef) return;
+    const de = isDe();
     const doms = atlasRef.domains || [];
     const bund = atlasRef.pyramid?.level_1_bund || {};
     const layout = computeLayout(atlasRef);
+
+    if (zoomOutBtn) zoomOutBtn.setAttribute("aria-label", de ? "Verkleinern" : "Zoom out");
+    if (zoomRangeInput) zoomRangeInput.setAttribute("aria-label", de ? "Zoomstufe" : "Zoom level");
+    if (zoomInBtn) zoomInBtn.setAttribute("aria-label", de ? "Vergrößern" : "Zoom in");
+    if (zoomFitBtn) zoomFitBtn.textContent = de ? "1× anpassen" : "Fit 1×";
+    if (zoomFlyBtn) zoomFlyBtn.textContent = de ? "Anfliegen" : "Fly to";
+    if (domSel) domSel.setAttribute("aria-label", de ? "Rechtsgebiet" : "Law domain");
+    if (sizeSel) sizeSel.setAttribute("aria-label", de ? "Kachelgewichtung" : "Tile size weight");
+    if (canvasEl) {
+      canvasEl.setAttribute(
+        "aria-label",
+        de
+          ? "Interaktive Zoom-Treemap aller 6.153 Bundesgesetze (+/− zum Zoomen, Pfeiltasten zum Durchsuchen)"
+          : "6,153 Federal Laws Interactive Smooth-Zoom Treemap (Press +/- to zoom, Arrow keys to browse)"
+      );
+    }
+    if (lawToggleBtn) {
+      lawToggleBtn.textContent = de
+        ? "Alle 6.153 Gesetze als Tabelle anzeigen"
+        : "Show filtered 6,153-law table";
+    }
 
     if (bc) {
       const allLbl = isDe() ? `Alle ${fmtInt(bund.statutes_total || 6153)} Bundesgesetze` : `All ${fmtInt(bund.statutes_total || 6153)} Federal Laws`;
@@ -1069,34 +1098,35 @@
   }
 
   function buildMountDom(mountEl) {
+    const de = isDe();
     mountEl.innerHTML = `
       <div class="zoom-explorer-shell">
         <div class="zoom-topbar">
           <div class="zoom-breadcrumb" id="zoomBreadcrumb"></div>
           <div class="zoom-controls-group">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="Zoom out">−</button>
-            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="Zoom level">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="${de ? "Verkleinern" : "Zoom out"}">−</button>
+            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="${de ? "Zoomstufe" : "Zoom level"}">
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="${de ? "Vergrößern" : "Zoom in"}">+</button>
             <span class="mono pill-mini" id="zoomLevelPill">1.0×</span>
-            <button type="button" class="ed-btn" id="zoomFitBtn">Fit 1×</button>
-            <button type="button" class="ed-btn" id="zoomExpandBtn">⤢ Fullscreen</button>
+            <button type="button" class="ed-btn" id="zoomFitBtn">${de ? "1× anpassen" : "Fit 1×"}</button>
+            <button type="button" class="ed-btn" id="zoomExpandBtn">${de ? "⤢ Vollbild" : "⤢ Fullscreen"}</button>
           </div>
         </div>
         <div class="zoom-filter-row">
           <div class="btn-group" id="zoomFilterPills"></div>
           <div class="zoom-search-wrap">
-            <select id="zoomDomainSelect" class="ctrl-select" aria-label="Rechtsgebiet"></select>
-            <select id="zoomSizeSelect" class="ctrl-select" aria-label="Tile size weight"></select>
-            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="Fly to statute (SGB II, BEEG, BGB)…">
-            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${isDe() ? "Anfliegen" : "Fly to"}</button>
+            <select id="zoomDomainSelect" class="ctrl-select" aria-label="${de ? "Rechtsgebiet" : "Law domain"}"></select>
+            <select id="zoomSizeSelect" class="ctrl-select" aria-label="${de ? "Kachelgewichtung" : "Tile size weight"}"></select>
+            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="${de ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…"}">
+            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${de ? "Anfliegen" : "Fly to"}</button>
           </div>
         </div>
         <div class="zoom-canvas-wrap">
-          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" aria-label="6,153 Federal Laws Interactive Smooth-Zoom Treemap (Press +/- to zoom, Arrow keys to browse)"></canvas>
+          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" aria-label="${de ? "Interaktive Zoom-Treemap aller 6.153 Bundesgesetze (+/− zum Zoomen, Pfeiltasten zum Durchsuchen)" : "6,153 Federal Laws Interactive Smooth-Zoom Treemap (Press +/- to zoom, Arrow keys to browse)"}"></canvas>
         </div>
         <div id="zoomInspector" class="inset-note zoom-inspector" role="status" aria-live="polite"></div>
         <details class="zoom-law-details" id="zoomLawDetails" style="margin-top:8px">
-          <summary class="ed-btn" id="zoomLawToggleBtn">${isDe() ? "Alle 6.153 Gesetze als Tabelle anzeigen" : "Show filtered 6,153-law table"}</summary>
+          <summary class="ed-btn" id="zoomLawToggleBtn">${de ? "Alle 6.153 Gesetze als Tabelle anzeigen" : "Show filtered 6,153-law table"}</summary>
           <div id="zoomLawList" class="zoom-law-list"></div>
         </details>
       </div>`;

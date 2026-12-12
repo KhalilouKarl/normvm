@@ -1078,7 +1078,53 @@
         art6_kicker: "ARTICLE VI · ARCHITECTURE, METHODS & OPEN VERIFICATION",
         art6_h2: "Why Controlled Bitemporal Verification Differs From Clause-Translation Pipelines",
         export_card_lbl: "Export archival summary card:", brief_btn: "2-Page Print Brief (PDF)",
+        print_brief_btn: "Print Brief",
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
+        exp1_desc: "Offline WebAssembly evaluator for InsO § 15b, StGB § 266a, and 32-world cure synthesis.",
+        exp2_desc: "Offline WebAssembly evaluator for corporate representation powers, UmwG § 125/134, and BGB § 199.",
+        exp3_title: "All-Laws Coverage Treemap →",
+        exp3_desc: "Interactive atlas across EU tracked laws, 6,153 federal statutes, and 16 Bundesländer.",
+        exp4_desc: "Offline Kleene evaluator for § 10 SGB II × § 15 BEEG parental-leave collision & § 35a VwVfG cure.",
+        l1_ep_opt_strict: "Non Liquet (ZPO · Strict Burden)",
+        l1_ep_opt_advisory: "Advisory Mode",
+        jenga_search_ph: "Find § or law (e.g. § 281, BGB)…",
+        phrase_search_ph: "Search indexed terms (Telefax, Telegramm, KI, Fräulein)…",
+        aria_nav_primary: "Primary",
+        aria_lang_switch: "Language",
+        aria_hero_ledger: "Verification Ledger Summary",
+        aria_live_ticker: "Live Verification Ticker",
+        aria_join_box: "Automated Agent Onboarding",
+        aria_chapter_index: "Contents",
+        aria_dual_progress: "Dual-Layer Progress Summary",
+        aria_progress_svg: "Three-Level Formalization Progress",
+        aria_lb_table: "Verified-Work Leaderboard table",
+        aria_prog_table: "Statute-by-statute progress ledger table",
+        aria_tapestry_canvas: "6,153-Statute National Tapestry",
+        aria_defect_svg: "Summary of All 990 Findings",
+        aria_defect_table: "Defect and anomaly ledger table",
+        aria_cliff_svg: "Exact Step Discontinuity Chart",
+        aria_dilemma_svg: "Insolvency Double-Bind Decision Diagram",
+        aria_era_svg: "Surviving Federal Laws by Chancellor Era",
+        aria_gg_svg: "Grundgesetz Amendment Ring",
+        aria_jenga_canvas: "Interactive Paragraph and Statute Dependency Jenga Tower",
+        aria_readability_svg: "Ranked Wiener Sachtextformel Scores",
+        aria_phrase_svg: "Phrase Occurrence by Enactment Decade",
+        aria_contrast_table: "Architectural contrast table",
+        aria_repro_code: "Local reproducibility verification commands",
+        share_modal_aria: "Export Archival Summary Card",
+        share_modal_title: "Export Summary Card",
+        modal_close: "Close",
+        share_fmt_landscape: "Article Card (1200×630)",
+        share_fmt_story: "Portrait Card (1080×1920)",
+        share_open_brief: "2-Page Print Brief",
+        share_preview_alt: "Exported editorial summary card",
+        share_copy_url: "Copy Link",
+        share_download_png: "Download PNG ↓",
+        about_modal_aria: "About NormVM",
+        about_modal_title: "NormVM — Open Statutory Verification (EUPL-1.2 & CC-BY-4.0)",
+        about_modal_body: "NormVM narrows its claims to machine-checkable structures—deadlines, tax cliffs, agency powers, insolvency obligations, and civil burden-of-proof rules—while keeping 28.87% of norms explicitly tagged out of scope. Code ships under EUPL-1.2 (EU/German public-sector standard with mandatory attribution and SaaS reciprocity) and datasets/showcase ship under CC-BY-4.0 + DCO.",
+        lightbox_title: "Chart View",
+        lightbox_close: "Close Fullscreen (Esc)",
       },
       de: {
         skip_main: "Zum Hauptinhalt springen",
@@ -1196,7 +1242,53 @@
         lic_2_k: "Nachweisformat & Herkunft", lic_2_d: "Offene Nachweisumschläge unter schemas/ mit kryptografischer Herkunftskennung sowie Pflichtangaben in NOTICE und CITATION.cff.",
         lic_3_k: "Beiträge ohne CLA-Hürde", lic_3_d: "Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).",
         export_card_lbl: "Zusammenfassung exportieren:", brief_btn: "2-Seiten-Druckbericht (PDF)",
+        print_brief_btn: "Druckbericht",
         rdg_title: "Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
+        exp1_desc: "Offline-WebAssembly-Rechner zu § 15b InsO, § 266a StGB und 32-Konstellationen-Prüfung.",
+        exp2_desc: "Offline-WebAssembly-Rechner zu Vertretungsmacht, §§ 125, 134 UmwG und Verjährung (§ 199 BGB).",
+        exp3_title: "Gesamt-Treemap aller Rechtsakte →",
+        exp3_desc: "Interaktive Kachelkarte zu EU-Recht, 6.153 Bundesgesetzen und 16 Landesrechten.",
+        exp4_desc: "Offline-Prüfrechner zur Kollision § 10 SGB II × § 15 BEEG Elternzeit & § 35a VwVfG-Heilung.",
+        l1_ep_opt_strict: "Non Liquet (ZPO · Strenge Beweislast)",
+        l1_ep_opt_advisory: "Hinweismodus",
+        jenga_search_ph: "§ oder Gesetz (z. B. § 281, BGB)…",
+        phrase_search_ph: "Begriff filtern (Telefax, Telegramm, KI, Fräulein)…",
+        aria_nav_primary: "Hauptnavigation",
+        aria_lang_switch: "Sprache",
+        aria_hero_ledger: "Übersicht des Verifikationsregisters",
+        aria_live_ticker: "Live-Beweis-Ticker",
+        aria_join_box: "Einstieg für KI-Agenten",
+        aria_chapter_index: "Inhaltsverzeichnis",
+        aria_dual_progress: "Zweischichtige Fortschrittsübersicht",
+        aria_progress_svg: "Dreistufiger Formalisierungsfortschritt",
+        aria_lb_table: "Rangliste verifizierter Beiträge",
+        aria_prog_table: "Fortschrittstabelle nach Einzelgesetzen",
+        aria_tapestry_canvas: "Gesamtbild aller 6.153 Bundesgesetze",
+        aria_defect_svg: "Übersicht aller 990 Befunde",
+        aria_defect_table: "Tabelle aller dokumentierten Befunde und Anomalien",
+        aria_cliff_svg: "Diagramm der exakten Schwellenwertsprünge",
+        aria_dilemma_svg: "Entscheidungsdiagramm zur Insolvenz-Pflichtenkollision",
+        aria_era_svg: "Fortgeltende Bundesgesetze nach Kanzler-Ära",
+        aria_gg_svg: "Änderungsring des Grundgesetzes",
+        aria_jenga_canvas: "Interaktiver Paragraphen- und Gesetzes-Jenga-Turm",
+        aria_readability_svg: "Rangliste der Wiener-Sachtextformel-Werte",
+        aria_phrase_svg: "Begriffshäufigkeit nach Ausfertigungsjahrzehnt",
+        aria_contrast_table: "Architekturvergleichstabelle",
+        aria_repro_code: "Befehle zur lokalen Reproduzierbarkeit",
+        share_modal_aria: "Übersichtskarte exportieren",
+        share_modal_title: "Karte exportieren",
+        modal_close: "Schließen",
+        share_fmt_landscape: "Beitrag (1200×630)",
+        share_fmt_story: "Hochformat (1080×1920)",
+        share_open_brief: "2-Seiten-Druckbericht",
+        share_preview_alt: "Exportierte Übersichtskarte",
+        share_copy_url: "Link kopieren",
+        share_download_png: "PNG laden ↓",
+        about_modal_aria: "Über NormVM",
+        about_modal_title: "NormVM — Offene Gesetzesverifikation (EUPL-1.2 & CC-BY-4.0)",
+        about_modal_body: "NormVM beschränkt sich bewusst auf formal fassbare Strukturen — Fristen, Tarifsprünge, Vertretungsmacht, Insolvenzpflichten und Beweislast — und markiert 28,87\u00A0% der Normen ausdrücklich als nicht formalisierbar. Quellcode steht unter EUPL-1.2 (EU-/Verwaltungsstandard mit Pflichtnennung und SaaS-Reziprozität), Datensätze und Beiträge unter CC-BY-4.0 + DCO.",
+        lightbox_title: "Diagrammansicht",
+        lightbox_close: "Vollbild schließen (Esc)",
       },
     };
 
@@ -1474,6 +1566,18 @@
         const k = el.getAttribute("data-i18n-html");
         if (hDict[k]) el.innerHTML = hDict[k]();
       });
+      const ALLOWED_I18N_ATTRS = new Set(["aria-label", "placeholder", "title", "alt", "aria-roledescription"]);
+      document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+        const spec = el.getAttribute("data-i18n-attr") || "";
+        spec.split(/[;,]/).forEach((pair) => {
+          const idx = pair.indexOf(":");
+          if (idx <= 0) return;
+          const attrName = pair.slice(0, idx).trim().toLowerCase();
+          const key = pair.slice(idx + 1).trim();
+          if (!ALLOWED_I18N_ATTRS.has(attrName) || !key) return;
+          if (dict[key]) el.setAttribute(attrName, dict[key]);
+        });
+      });
       const heroVerEl = document.getElementById("heroVerifiedStatutes");
       if (heroVerEl) {
         heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
@@ -1536,12 +1640,17 @@
       if (defSearchEl) defSearchEl.placeholder = dict.def_search_ph;
       const jengaSearchEl = document.getElementById("jengaSearch");
       if (jengaSearchEl) {
-        jengaSearchEl.placeholder = isDe()
-          ? "§ oder Gesetz (z. B. § 281, BGB)…"
-          : "Find § or law (e.g. § 281, BGB)…";
+        jengaSearchEl.placeholder = dict.jenga_search_ph;
+      }
+      const phraseSearchEl = document.getElementById("phraseSearchInput");
+      if (phraseSearchEl && dict.phrase_search_ph) {
+        phraseSearchEl.placeholder = dict.phrase_search_ph;
       }
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
+
+      tapCursor?.refreshLocale?.();
+      jengaCursor?.refreshLocale?.();
 
       const langBtns = document.querySelectorAll("[data-set-lang]");
       let activeLangBtn = null;
@@ -2612,7 +2721,7 @@
         tapCursor = window.NormVmA11y.bindCanvasKeyboardCursor(tapCanvas, {
           pageStep: 50,
           rowStep: 1,
-          roleDescription: isDe() ? "Interaktive Korpus-Grafik (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter)" : "Interactive statute skyline (Arrow keys, PageUp/PageDown, Home/End, Enter)",
+          roleDescription: () => (isDe() ? "Interaktive Korpus-Grafik (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter)" : "Interactive statute skyline (Arrow keys, PageUp/PageDown, Home/End, Enter)"),
           getCount: () => tapBoxes.length,
           onFocusChange: (idx) => {
             const box = tapBoxes[idx];
@@ -5370,7 +5479,7 @@
         jengaCursor = window.NormVmA11y.bindCanvasKeyboardCursor(jengaCanvas, {
           rowStep: 3,
           pageStep: 9,
-          roleDescription: isDe() ? "Interaktiver Jenga-Abhängigkeitsturm (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter zum Ziehen)" : "Interactive dependency Jenga tower (Arrow keys, PageUp/PageDown, Home/End, Enter to pull stone)",
+          roleDescription: () => (isDe() ? "Interaktiver Jenga-Abhängigkeitsturm (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter zum Ziehen)" : "Interactive dependency Jenga tower (Arrow keys, PageUp/PageDown, Home/End, Enter to pull stone)"),
           getCount: () => jengaHitPolys.length,
           onFocusChange: (idx) => {
             const ordered = getOrderedJengaHits();
@@ -5398,12 +5507,20 @@
             }
           },
           getFallbackText: (idx) => {
+            const de = isDe();
             const ordered = getOrderedJengaHits();
             const focusedHit = ordered[idx];
             if (jengaMode === "para" && paraLaws.length) {
               const law = getActiveParaLaw();
               const st = law?.stones?.[jengaParaPos];
               const fSt = focusedHit ? law?.stones?.[focusedHit.itemIdx] : null;
+              if (de) {
+                const pulledSummary = law && st
+                  ? `${law.jurabk} ${st.enbez} (${fmtInt(st.intra_1st_total)} direkte Verweise, ${fmtInt(st.intra_2nd_total)} Kaskade 2. Ordnung, ${fmtInt(st.ext_laws_count)} externe Gesetze)`
+                  : "Paragraphen-Turm";
+                const focusPart = fSt ? ` Fokussierter Stein (${idx + 1}/${ordered.length}): ${law.jurabk} ${fSt.enbez}.` : "";
+                return `Gezogen: ${pulledSummary}.${focusPart} Pfeiltasten zur Navigation zwischen den Steinen und Enter zum Ziehen.`;
+              }
               const pulledSummary = law && st
                 ? `${law.jurabk} ${st.enbez} (${fmtInt(st.intra_1st_total)} direct callers, ${fmtInt(st.intra_2nd_total)} 2nd-order cascade, ${fmtInt(st.ext_laws_count)} external laws)`
                 : "Paragraph tower";
@@ -5414,6 +5531,13 @@
             const fRow = focusedHit ? fullStatRows[focusedHit.itemIdx] : null;
             const blast1 = jengaLastBlast?.h1?.size || 0;
             const blast2 = jengaLastBlast?.h2?.size || 0;
+            if (de) {
+              const pulledSummary = row
+                ? `${row.jurabk} (${fmtInt(blast1)} direkte Verweise, ${fmtInt(blast2)} Kaskade 2. Ordnung)`
+                : "Gesetzes-Turm";
+              const focusPart = fRow ? ` Fokussierter Stein (${idx + 1}/${ordered.length}): ${fRow.jurabk}.` : "";
+              return `Gezogen: ${pulledSummary}.${focusPart} Pfeiltasten zur Navigation zwischen den Steinen und Enter zum Ziehen.`;
+            }
             const pulledSummary = row
               ? `${row.jurabk} (${fmtInt(blast1)} direct callers, ${fmtInt(blast2)} 2nd-order cascade)`
               : "Statute tower";
