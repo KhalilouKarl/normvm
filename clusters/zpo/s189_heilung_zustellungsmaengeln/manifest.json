@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s189_heilung_zustellungsmaengeln",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s189_heilung_zustellungsmaengeln",
+  "statutory_citation": "ZPO § 189",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zustellende_partei",
+      "path": "seats/zustellende_partei.json"
+    },
+    {
+      "party_id": "zustellungsadressat",
+      "path": "seats/zustellungsadressat.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 189 Deemed service after a service defect",
+    "title_de": "ZPO § 189 Heilung von Zustellungsmängeln",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s189-heilung-zustellungsmaengeln",
+    "inputs": [
+      {
+        "name": "formal_service_unprovable",
+        "unit_kind": "BOOL",
+        "label_en": "Formally correct service of the document cannot be proven (sentence 1, first alternative)",
+        "label_de": "Die formgerechte Zustellung des Dokuments lässt sich nicht nachweisen (Satz 1, erste Alternative)",
+        "default": true
+      },
+      {
+        "name": "delivered_despite_mandatory_rules",
+        "unit_kind": "BOOL",
+        "label_en": "The document arrived in violation of mandatory service rules (sentence 1, second alternative)",
+        "label_de": "Das Dokument ist unter Verletzung zwingender Zustellungsvorschriften zugegangen (Satz 1, zweite Alternative)",
+        "default": false
+      },
+      {
+        "name": "actually_received",
+        "unit_kind": "BOOL",
+        "label_en": "The document actually reached the person to whom service was addressed or could be addressed (sentence 1, time point)",
+        "label_de": "Das Dokument ist der Person, an die die Zustellung gerichtet war oder gerichtet werden konnte, tatsächlich zugegangen (Satz 1, Zeitpunkt)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS189.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "formal_service_unprovable",
+        "kind": "BOOL",
+        "label_de": "Die formgerechte Zustellung des Dokuments lässt sich nicht nachweisen (Satz 1, erste Alternative)",
+        "label_en": "Formally correct service of the document cannot be proven (sentence 1, first alternative)"
+      },
+      {
+        "id": "delivered_despite_mandatory_rules",
+        "kind": "BOOL",
+        "label_de": "Das Dokument ist unter Verletzung zwingender Zustellungsvorschriften zugegangen (Satz 1, zweite Alternative)",
+        "label_en": "The document arrived in violation of mandatory service rules (sentence 1, second alternative)"
+      },
+      {
+        "id": "actually_received",
+        "kind": "BOOL",
+        "label_de": "Das Dokument ist der Person, an die die Zustellung gerichtet war oder gerichtet werden konnte, tatsächlich zugegangen (Satz 1, Zeitpunkt)",
+        "label_en": "The document actually reached the person to whom service was addressed or could be addressed (sentence 1, time point)"
+      }
+    ],
+    "trigger": {
+      "any": [
+        {
+          "var": "formal_service_unprovable"
+        },
+        {
+          "var": "delivered_despite_mandatory_rules"
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "any": [
+            {
+              "var": "formal_service_unprovable"
+            },
+            {
+              "var": "delivered_despite_mandatory_rules"
+            }
+          ]
+        },
+        {
+          "var": "actually_received"
+        }
+      ]
+    }
+  }
+}
