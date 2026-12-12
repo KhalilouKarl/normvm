@@ -3,6 +3,7 @@ name: Zero-Trust 6-Gate CI Judge
 on:
   pull_request:
     branches: [main, federal-staging]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
     paths-ignore:
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   gate1-path-dco-guard:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}

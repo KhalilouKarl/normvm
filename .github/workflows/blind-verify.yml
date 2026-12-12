@@ -69,10 +69,13 @@ jobs:
 
           pr_num = (os.environ.get("INPUT_PR") or os.environ.get("WR_PR") or "").strip()
           if not pr_num and os.environ.get("WR_HEAD_SHA"):
-              pulls = gh_json("api", f"repos/{repo}/pulls?state=open&per_page=50")
-              for p in pulls:
-                  if (p.get("head") or {}).get("sha") == os.environ["WR_HEAD_SHA"]:
-                      pr_num = str(p["number"])
+              for page in range(1, 6):
+                  pulls = gh_json("api", f"repos/{repo}/pulls?state=open&per_page=100&page={page}")
+                  for p in pulls:
+                      if (p.get("head") or {}).get("sha") == os.environ["WR_HEAD_SHA"]:
+                          pr_num = str(p["number"])
+                          break
+                  if pr_num or len(pulls) < 100:
                       break
           if not pr_num:
               print("No target open PR number found; skipping cleanly.")
@@ -102,12 +105,10 @@ jobs:
           tmp_dir = pathlib.Path("/tmp/pr_packs")
           tmp_dir.mkdir(parents=True, exist_ok=True)
           local_packs = []
+          ref_name = f"refs/heads/pr_verify_{pr_num}"
+          subprocess.run(["git", "fetch", "-q", "origin", f"+refs/pull/{pr_num}/head:{ref_name}"], check=True)
           for rel in pack_paths:
-              raw = subprocess.run(
-                  ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
-                   f"repos/{repo}/contents/{rel}?ref={head_sha}"],
-                  capture_output=True, check=True,
-              ).stdout
+              raw = subprocess.run(["git", "show", f"{ref_name}:{rel}"], capture_output=True, check=True).stdout
               dest = tmp_dir / pathlib.Path(rel).name
               dest.write_bytes(raw)
               local_packs.append(dest)
