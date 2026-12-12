@@ -69,7 +69,7 @@ jobs:
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
-    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/')
+    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/') && (!startsWith(github.head_ref, 'stitch/') || needs.gate1-path-dco-guard.outputs.cluster_dirs != '' || needs.gate1-path-dco-guard.outputs.pack_files != '')
     needs: [gate1-path-dco-guard]
     runs-on: ubuntu-latest
     steps:
@@ -135,12 +135,23 @@ jobs:
           print("GATE_3_LEAN_CLUSTER_PASS")
           PY
       - name: Gate 4 & 5 — Rust Differential / Mirror Tests, Schema & SSH HG1 Check
+        env:
+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: '1'
         run: |
-          cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+          cargo clippy --manifest-path crates/Cargo.toml --workspace --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+          cargo check --manifest-path crates/Cargo.toml --target wasm32-unknown-unknown \
+            -p normvm-wasm \
+            -p normvm-wasm-banger2 \
+            -p normvm-wasm-banger3 \
+            -p normvm-wasm-banger4 \
+            -p normvm-wasm-cluster1 \
+            -p normvm-wasm-cluster2 \
+            -p normvm-wasm-cluster3
           python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
           python3 scripts/validate_schemas.py
           cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
           cargo test --release --manifest-path crates/Cargo.toml -p normvm-core --test mirror_tests
+          cargo test --release --manifest-path crates/Cargo.toml -p normvm-py
           python3 scripts/verify_mirror_seats.py --tamper-test
           python3 scripts/verify_forks_register.py
           bash scripts/verify_ssh_gate.sh

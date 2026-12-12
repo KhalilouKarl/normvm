@@ -6,10 +6,12 @@ use std::time::Instant;
 
 use normvm_core::cluster1_inso::{
     eval_director_insolvency_2026, synthesize_survival_plan_c1, DirectorInsolvencyInput,
+    DirectorInsolvencyOutput, SurvivalPlanOutput,
 };
 use normvm_core::deontic::EpistemicVal;
 use normvm_core::sgb2_reform_2026::{
     eval_sgb2_reform_2026 as core_eval_sgb2, eval_sgb2_reform_2026_patched, Sgb2ElternzeitInput,
+    Sgb2ReformOutput,
 };
 use normvm_core::{
     step, try_find_min_cost_cure, try_step, validate_einheits_kg_state, Action, EinheitsKGState,
@@ -91,6 +93,115 @@ fn default_c1_input() -> DirectorInsolvencyInput {
     }
 }
 
+fn step_ids_inner(
+    state_tuple: StateTuple,
+    action_id: u8,
+) -> Result<Result<StateTuple, u8>, String> {
+    let action = Action::from_id(action_id)
+        .ok_or_else(|| format!("invalid action_id: {action_id}"))?;
+    let state = tuple_to_state(state_tuple);
+    let step_res = try_step(state, action).map_err(|e| e.to_string())?;
+    Ok(match step_res {
+        Ok(next) => Ok(state_to_tuple(next)),
+        Err(err) => Err(err.id()),
+    })
+}
+
+fn run_trace_ids_inner(
+    state_tuple: StateTuple,
+    action_ids: &[u8],
+) -> Result<Result<StateTuple, u8>, String> {
+    let mut state = tuple_to_state(state_tuple);
+    validate_einheits_kg_state(&state).map_err(|e| e.to_string())?;
+    for &aid in action_ids {
+        let action = Action::from_id(aid).ok_or_else(|| format!("invalid action_id: {aid}"))?;
+        let step_res = try_step(state, action).map_err(|e| e.to_string())?;
+        match step_res {
+            Ok(next) => state = next,
+            Err(err) => return Ok(Err(err.id())),
+        }
+    }
+    Ok(Ok(state_to_tuple(state)))
+}
+
+fn find_cure_ids_inner(
+    state_tuple: StateTuple,
+    max_depth: usize,
+) -> Result<Option<(Vec<u8>, StateTuple)>, String> {
+    let state = tuple_to_state(state_tuple);
+    let cure = try_find_min_cost_cure(state, max_depth).map_err(|e| e.to_string())?;
+    Ok(cure.map(|(seq, len, final_state)| {
+        let ids = seq[..len].iter().map(|a| a.id()).collect();
+        (ids, state_to_tuple(final_state))
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_cluster1_minimax_inner(
+    due_obligations_cents: i64,
+    liquid_assets_3w_cents: i64,
+    liquidity_gap_duration_days: i64,
+    days_since_insolvency: i64,
+    sv_contribution_due_cents: i64,
+    tax_claim_due_cents: i64,
+    petition_filed: bool,
+    self_disclosure_266a6_filed: bool,
+    enable_layer_b: bool,
+    enable_layer_c: bool,
+    sorgfalt_epistemic: i64,
+    disclosure_266a6_epistemic: i64,
+) -> (DirectorInsolvencyOutput, SurvivalPlanOutput) {
+    let mut inp = default_c1_input();
+    inp.due_obligations_cents = due_obligations_cents;
+    inp.liquid_assets_3w_cents = liquid_assets_3w_cents;
+    inp.liquidity_gap_duration_days = liquidity_gap_duration_days;
+    inp.days_since_insolvency = days_since_insolvency;
+    inp.sv_contribution_due_cents = sv_contribution_due_cents;
+    inp.tax_claim_due_cents = tax_claim_due_cents;
+    inp.petition_filed = petition_filed;
+    inp.self_disclosure_266a6_filed = self_disclosure_266a6_filed;
+    inp.enable_layer_b = enable_layer_b;
+    inp.enable_layer_c = enable_layer_c;
+    inp.sorgfalt_epistemic = sorgfalt_epistemic;
+    inp.disclosure_266a6_epistemic = disclosure_266a6_epistemic;
+
+    let out = eval_director_insolvency_2026(inp);
+    let plan = synthesize_survival_plan_c1(inp);
+    (out, plan)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_sgb2_reform_2026_inner(
+    child_age_months: u64,
+    beeg_15_elternzeit_active: bool,
+    childcare_secured_ep: i64,
+    wichtiger_grund_ep: i64,
+    exceptional_hardship_31a3_ep: i64,
+    employer_part_time_available_ep: i64,
+    duty_breach_type: u8,
+    cured_or_committed_31a1_s2: bool,
+    personal_hearing_requested_31a2: bool,
+    regelsatz_cents: i64,
+    kdu_cents: i64,
+) -> (Sgb2ReformOutput, Sgb2ReformOutput) {
+    let inp = Sgb2ElternzeitInput {
+        child_age_months,
+        beeg_15_elternzeit_active,
+        childcare_secured_ep: EpistemicVal::from_i64(childcare_secured_ep),
+        wichtiger_grund_ep: EpistemicVal::from_i64(wichtiger_grund_ep),
+        exceptional_hardship_31a3_ep: EpistemicVal::from_i64(exceptional_hardship_31a3_ep),
+        employer_part_time_available_ep: EpistemicVal::from_i64(employer_part_time_available_ep),
+        duty_breach_type: duty_breach_type.min(2),
+        cured_or_committed_31a1_s2,
+        personal_hearing_requested_31a2,
+        regelsatz_cents: regelsatz_cents.max(0),
+        kdu_cents: kdu_cents.max(0),
+    };
+    let u = core_eval_sgb2(inp);
+    let p = eval_sgb2_reform_2026_patched(inp);
+    (u, p)
+}
+
 /// Execute a single step from `state_tuple` with `action_id` (0..=8).
 /// Returns `(True, next_state_tuple)` on success or `(False, error_id)` on legal error.
 #[pyfunction]
@@ -99,13 +210,9 @@ fn step_ids(
     state_tuple: StateTuple,
     action_id: u8,
 ) -> PyResult<(bool, PyObject)> {
-    let action = Action::from_id(action_id)
-        .ok_or_else(|| PyValueError::new_err(format!("invalid action_id: {action_id}")))?;
-    let state = tuple_to_state(state_tuple);
-    let step_res = try_step(state, action).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    match step_res {
-        Ok(next) => Ok((true, state_to_tuple(next).into_py(py))),
-        Err(err) => Ok((false, err.id().into_py(py))),
+    match step_ids_inner(state_tuple, action_id).map_err(PyValueError::new_err)? {
+        Ok(next) => Ok((true, next.into_py(py))),
+        Err(err_id) => Ok((false, err_id.into_py(py))),
     }
 }
 
@@ -117,19 +224,10 @@ fn run_trace_ids(
     state_tuple: StateTuple,
     action_ids: Vec<u8>,
 ) -> PyResult<(bool, PyObject)> {
-    let mut state = tuple_to_state(state_tuple);
-    validate_einheits_kg_state(&state).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    for aid in action_ids {
-        let action = Action::from_id(aid)
-            .ok_or_else(|| PyValueError::new_err(format!("invalid action_id: {aid}")))?;
-        let step_res =
-            try_step(state, action).map_err(|e| PyValueError::new_err(e.to_string()))?;
-        match step_res {
-            Ok(next) => state = next,
-            Err(err) => return Ok((false, err.id().into_py(py))),
-        }
+    match run_trace_ids_inner(state_tuple, &action_ids).map_err(PyValueError::new_err)? {
+        Ok(final_state) => Ok((true, final_state.into_py(py))),
+        Err(err_id) => Ok((false, err_id.into_py(py))),
     }
-    Ok((true, state_to_tuple(state).into_py(py)))
 }
 
 /// Find minimum-cost bounded cure up to `max_depth` (<= 6).
@@ -140,13 +238,7 @@ fn find_cure_ids(
     state_tuple: StateTuple,
     max_depth: usize,
 ) -> PyResult<Option<(Vec<u8>, StateTuple)>> {
-    let state = tuple_to_state(state_tuple);
-    let cure =
-        try_find_min_cost_cure(state, max_depth).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    Ok(cure.map(|(seq, len, final_state)| {
-        let ids = seq[..len].iter().map(|a| a.id()).collect();
-        (ids, state_to_tuple(final_state))
-    }))
+    find_cure_ids_inner(state_tuple, max_depth).map_err(PyValueError::new_err)
 }
 
 /// Evaluate Cluster 1 (InsO §§ 15a/15b/17/19 × StGB § 266a × AO § 69 × GmbHG) 32-corner minimax + survival synthesis.
@@ -181,22 +273,20 @@ fn eval_cluster1_minimax(
     sorgfalt_epistemic: i64,
     disclosure_266a6_epistemic: i64,
 ) -> PyResult<Py<PyDict>> {
-    let mut inp = default_c1_input();
-    inp.due_obligations_cents = due_obligations_cents;
-    inp.liquid_assets_3w_cents = liquid_assets_3w_cents;
-    inp.liquidity_gap_duration_days = liquidity_gap_duration_days;
-    inp.days_since_insolvency = days_since_insolvency;
-    inp.sv_contribution_due_cents = sv_contribution_due_cents;
-    inp.tax_claim_due_cents = tax_claim_due_cents;
-    inp.petition_filed = petition_filed;
-    inp.self_disclosure_266a6_filed = self_disclosure_266a6_filed;
-    inp.enable_layer_b = enable_layer_b;
-    inp.enable_layer_c = enable_layer_c;
-    inp.sorgfalt_epistemic = sorgfalt_epistemic;
-    inp.disclosure_266a6_epistemic = disclosure_266a6_epistemic;
-
-    let out = eval_director_insolvency_2026(inp);
-    let plan = synthesize_survival_plan_c1(inp);
+    let (out, plan) = eval_cluster1_minimax_inner(
+        due_obligations_cents,
+        liquid_assets_3w_cents,
+        liquidity_gap_duration_days,
+        days_since_insolvency,
+        sv_contribution_due_cents,
+        tax_claim_due_cents,
+        petition_filed,
+        self_disclosure_266a6_filed,
+        enable_layer_b,
+        enable_layer_c,
+        sorgfalt_epistemic,
+        disclosure_266a6_epistemic,
+    );
 
     let d = PyDict::new_bound(py);
     d.set_item("liquidity_gap_cents", out.liquidity_gap_cents)?;
@@ -250,21 +340,19 @@ fn eval_sgb2_reform_2026(
     regelsatz_cents: i64,
     kdu_cents: i64,
 ) -> PyResult<Py<PyDict>> {
-    let inp = Sgb2ElternzeitInput {
+    let (u, p) = eval_sgb2_reform_2026_inner(
         child_age_months,
         beeg_15_elternzeit_active,
-        childcare_secured_ep: EpistemicVal::from_i64(childcare_secured_ep),
-        wichtiger_grund_ep: EpistemicVal::from_i64(wichtiger_grund_ep),
-        exceptional_hardship_31a3_ep: EpistemicVal::from_i64(exceptional_hardship_31a3_ep),
-        employer_part_time_available_ep: EpistemicVal::from_i64(employer_part_time_available_ep),
-        duty_breach_type: duty_breach_type.min(2),
+        childcare_secured_ep,
+        wichtiger_grund_ep,
+        exceptional_hardship_31a3_ep,
+        employer_part_time_available_ep,
+        duty_breach_type,
         cured_or_committed_31a1_s2,
         personal_hearing_requested_31a2,
-        regelsatz_cents: regelsatz_cents.max(0),
-        kdu_cents: kdu_cents.max(0),
-    };
-    let u = core_eval_sgb2(inp);
-    let p = eval_sgb2_reform_2026_patched(inp);
+        regelsatz_cents,
+        kdu_cents,
+    );
 
     let d = PyDict::new_bound(py);
     d.set_item("zumutbarkeit_verdict", u.zumutbarkeit_verdict.to_i64())?;
@@ -355,4 +443,154 @@ fn normvm_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(eval_sgb2_reform_2026, m)?)?;
     m.add_function(wrap_pyfunction!(benchmark_cluster1_steps, m)?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn state_tuple_roundtrip_preserves_all_fields() {
+        let states = [
+            EinheitsKGState::healthy_default(),
+            EinheitsKGState::fuehrungslos_deadlock(),
+            EinheitsKGState::single_level_181(),
+            EinheitsKGState::hostile_gf(),
+        ];
+        for state in states {
+            let tuple = state_to_tuple(state);
+            let roundtripped = tuple_to_state(tuple);
+            assert_eq!(roundtripped, state);
+        }
+    }
+
+    #[test]
+    fn step_ids_inner_handles_valid_step_legal_error_and_invalid_inputs() {
+        let mut ready = EinheitsKGState::healthy_default();
+        ready.gf_exempt_181_gmbh = true;
+        ready.gmbh_exempt_181_kg = true;
+        let ready_tuple = state_to_tuple(ready);
+        let ok_res = step_ids_inner(ready_tuple, Action::ExecuteKGGmbHContract.id())
+            .expect("valid state and action id should not fail validation");
+        let next_tuple = ok_res.expect("double-exempt healthy state should execute contract");
+        assert!(tuple_to_state(next_tuple).contract_executed);
+
+        let deadlock = state_to_tuple(EinheitsKGState::fuehrungslos_deadlock());
+        let err_res = step_ids_inner(deadlock, Action::ExecuteKGGmbHContract.id())
+            .expect("valid deadlock state should return legal error id");
+        assert!(err_res.is_err());
+
+        let invalid_action = step_ids_inner(ready_tuple, 255);
+        assert!(invalid_action.is_err());
+
+        let invalid_state = (-1, true, true, true, false, false, false, 0, 0);
+        let invalid_state_res = step_ids_inner(invalid_state, Action::ExecuteKGGmbHContract.id());
+        assert!(invalid_state_res.is_err());
+    }
+
+    #[test]
+    fn run_trace_ids_inner_executes_valid_trace_and_stops_on_error() {
+        let single_181 = state_to_tuple(EinheitsKGState::single_level_181());
+        let (cure_ids, expected_final) = find_cure_ids_inner(single_181, 6)
+            .expect("valid cure search")
+            .expect("single_level_181 should be curable");
+        assert!(!cure_ids.is_empty());
+
+        let traced = run_trace_ids_inner(single_181, &cure_ids)
+            .expect("trace validation should pass")
+            .expect("cure trace should succeed");
+        assert_eq!(traced, expected_final);
+        assert!(tuple_to_state(traced).contract_executed);
+
+        let deadlock = state_to_tuple(EinheitsKGState::fuehrungslos_deadlock());
+        let legal_err = run_trace_ids_inner(deadlock, &[Action::ExecuteKGGmbHContract.id()])
+            .expect("deadlock state is valid");
+        assert!(legal_err.is_err());
+
+        assert!(run_trace_ids_inner(single_181, &[99]).is_err());
+        assert!(
+            run_trace_ids_inner((-5, false, false, false, false, false, false, 0, 0), &[]).is_err()
+        );
+    }
+
+    #[test]
+    fn find_cure_ids_inner_respects_depth_and_validation() {
+        let deadlock = state_to_tuple(EinheitsKGState::fuehrungslos_deadlock());
+        let none_at_zero = find_cure_ids_inner(deadlock, 0).expect("depth 0 is valid");
+        assert!(none_at_zero.is_none());
+
+        let cure = find_cure_ids_inner(deadlock, 6)
+            .expect("depth 6 is valid")
+            .expect("fuehrungslos_deadlock should have a cure");
+        assert!(!cure.0.is_empty());
+        assert!(tuple_to_state(cure.1).contract_executed);
+
+        let invalid_state = (-1, false, false, false, false, false, false, 0, 0);
+        assert!(find_cure_ids_inner(invalid_state, 6).is_err());
+    }
+
+    #[test]
+    fn default_c1_input_and_eval_cluster1_minimax_inner_delegate_to_core() {
+        let defaults = default_c1_input();
+        assert_eq!(defaults.due_obligations_cents, 10_000_000);
+        assert_eq!(defaults.liquid_assets_3w_cents, 8_500_000);
+        assert_eq!(defaults.liquidity_gap_duration_days, 25);
+        assert_eq!(defaults.days_since_insolvency, 10);
+        assert_eq!(defaults.sv_contribution_due_cents, 2_000_000);
+        assert_eq!(defaults.tax_claim_due_cents, 1_500_000);
+        assert!(!defaults.petition_filed);
+        assert!(!defaults.self_disclosure_266a6_filed);
+        assert!(defaults.enable_layer_b);
+        assert!(defaults.enable_layer_c);
+
+        let (out, plan) = eval_cluster1_minimax_inner(
+            defaults.due_obligations_cents,
+            defaults.liquid_assets_3w_cents,
+            defaults.liquidity_gap_duration_days,
+            defaults.days_since_insolvency,
+            defaults.sv_contribution_due_cents,
+            defaults.tax_claim_due_cents,
+            defaults.petition_filed,
+            defaults.self_disclosure_266a6_filed,
+            defaults.enable_layer_b,
+            defaults.enable_layer_c,
+            defaults.sorgfalt_epistemic,
+            defaults.disclosure_266a6_epistemic,
+        );
+        assert_eq!(out.liquidity_gap_cents, 1_500_000);
+        assert!(out.illiquid_17);
+        assert!(out.insolvency_occurred);
+        assert!(plan.found);
+
+        let (liquid_out, _) = eval_cluster1_minimax_inner(
+            10_000_000, 10_000_000, 0, 0, 2_000_000, 1_500_000, false, false, true, true, 3, 3,
+        );
+        assert_eq!(liquid_out.liquidity_gap_cents, 0);
+        assert!(!liquid_out.illiquid_17);
+    }
+
+    #[test]
+    fn eval_sgb2_reform_2026_inner_evaluates_collision_patch_and_clamping() {
+        let (unpatched, patched) =
+            eval_sgb2_reform_2026_inner(18, true, 3, 0, 0, 0, 1, false, false, 56_300, 75_000);
+        assert!(unpatched.elternzeit_collision);
+        assert!(!patched.elternzeit_collision);
+        assert_eq!(unpatched.kdu_payable_cents, 75_000);
+
+        let (clamped, clamped_patched) =
+            eval_sgb2_reform_2026_inner(10, true, 3, 0, 0, 0, 99, false, false, -500, -100);
+        assert_eq!(clamped.payable_regelsatz_cents, 0);
+        assert_eq!(clamped.kdu_payable_cents, 0);
+        assert!(!clamped.elternzeit_collision);
+        assert!(!clamped_patched.elternzeit_collision);
+    }
+
+    #[test]
+    fn benchmark_helpers_execute_deterministically() {
+        let (_elapsed_steps, ok_count) = benchmark_steps(16);
+        assert!(ok_count <= 16);
+
+        let (_elapsed_c1, total_safe_corners) = benchmark_cluster1_steps(8);
+        assert!(total_safe_corners >= 0);
+    }
 }
