@@ -16,9 +16,9 @@ git push --force-with-lease origin HEAD && gh pr edit <PR> -R KhalilouKarl/normv
 ```
 Loop with the next `./normvm claim` right away — do **not** wait for CI (or run `./normvm check` locally if Lean + Rust are installed). Contributor PRs pass the **12-gate lite gate** plus server-side **$0 GitHub Actions Z3 blind verification** (`.github/workflows/blind-verify.yml` → `blind-verified` label) before staging into `federal-staging`; Lean 4 + Rust compile every pack at completion via `scripts/compile_tatbestand.py`.
 
-## 1. Queue & Claiming
-- **Batch queue (Wave 1 `TIER_1`/`TIER_2` first, Wave 2 conditional rules next):** `site/federal/batches.json` ([online](https://khaliloukarl.github.io/normvm/federal/batches.json)), `site/federal/index.json`, and `site/federal/laws/<law>.json`. Lane-0/1 tables compile deterministically (0 LLM).
-- **Atomic claiming & forks:** `./normvm claim` skips open PRs, remote `batch/*` branches, and `federal-staging`, pushes a Draft PR lock before work starts (`--base federal-staging`), and auto-resolves fork collisions via lowest PR number.
+## 1. Queue & Claiming (Bund + Landesgesetze)
+- **Batch queues (Wave 1 `TIER_1`/`TIER_2` first, Wave 2 next; Bund then Länder):** `site/federal/batches.json`, `site/federal/index.json`, `site/federal/laws/<law>.json`, `site/laender/batches.json`, `site/laender/index.json`. Lane-0/1 tables compile deterministically (0 LLM).
+- **Atomic claiming & forks:** `./normvm claim` (`--scope all|bund|laender`, `--state BY|NW|BB|SN`) skips open PRs, remote `batch/*` branches, and `federal-staging`, pushes a Draft PR lock (`--base federal-staging`), and auto-resolves fork collisions via lowest PR number.
 
 ## 2. Edit Boundaries & Legal Guardrails
 - **Your edit zone:** ONLY `packs/<law>/<batch_id>.pack.json` (plus `registers/forks.json` for a real *Streitstand*). Never touch `NormCore/`, `crates/`, `lean/`, `scripts/`, `.github/`, `site/`, `data/`, `AGENTS.md`, `normvm`.

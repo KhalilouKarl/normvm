@@ -38,7 +38,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from verify_tatbestand import INT_KINDS, generate_vectors  # noqa: E402
-from xml_pins import ensure_xml, load_pins  # noqa: E402
+from xml_pins import ensure_xml, load_pins, pin_for  # noqa: E402
 
 I64_MIN = -(2**63)
 I64_MAX = 2**63 - 1
@@ -56,9 +56,16 @@ CMP_OPS = {
 
 TAG_RX = re.compile(r"<[^>]+>")
 SUP_REC_RX = re.compile(r"<SUP[^>]*>.*?</SUP>", re.S | re.I)
+SUP_UNICODE_RX = re.compile(r"[¹²³⁴⁵⁶⁷⁸⁹⁰]+")
+MD_ESC_RX = re.compile(r"\\([.\-()[\]])")
+MD_BULLET_RX = re.compile(r"(?:^|\n)\s*[-*]\s+")
+MD_EMPH_RX = re.compile(r"\*\*|__")
 WS_RX = re.compile(r"\s+")
 P_ABS_RX = re.compile(r"<P>\s*(?:<SUP[^>]*>.*?</SUP>\s*)?\((\d+[a-z]?)\)", re.I)
-DT_RX = re.compile(r"<DT>\s*1\.\s*</DT>.*?<DT>\s*2\.\s*</DT>", re.S | re.I)
+DT_RX = re.compile(
+    r"(?:<DT>\s*1\.\s*</DT>.*?<DT>\s*2\.\s*</DT>|(?:^|\n)\s*(?:[-*]\s*)?1\\?\.\s+.*?\n\s*(?:[-*]\s*)?2\\?\.\s+)",
+    re.S | re.I,
+)
 
 # Concrete statutory numeric thresholds (never matches bare citation markers like "§ 14 Abs. 2")
 NUM_MONEY_PCT_RX = re.compile(
@@ -154,7 +161,9 @@ OPEN_TEXTURE_RX = re.compile(
 @functools.lru_cache(maxsize=512)
 def strip_xml_variants(xml_text: str) -> tuple[str, str]:
     """Return two whitespace-normalized plain-text views (keeping & dropping <SUP> markers)."""
-    t = html.unescape(unicodedata.normalize("NFKC", xml_text)).replace("\xa0", " ")
+    t_pre = SUP_UNICODE_RX.sub(" ", xml_text)
+    t = html.unescape(unicodedata.normalize("NFKC", t_pre)).replace("\xa0", " ")
+    t = MD_EMPH_RX.sub("", MD_BULLET_RX.sub(" ", MD_ESC_RX.sub(r"\1", t)))
     no_sup = SUP_REC_RX.sub(" ", t)
     plain_space = WS_RX.sub(" ", TAG_RX.sub(" ", no_sup)).strip()
     plain_tight = WS_RX.sub(" ", TAG_RX.sub("", no_sup)).strip()
@@ -163,15 +172,19 @@ def strip_xml_variants(xml_text: str) -> tuple[str, str]:
 
 @functools.lru_cache(maxsize=2048)
 def normalize_for_anchor(text: str) -> str:
-    t = html.unescape(unicodedata.normalize("NFKC", text)).replace("\xa0", " ")
+    t = SUP_UNICODE_RX.sub(" ", text)
+    t = html.unescape(unicodedata.normalize("NFKC", t)).replace("\xa0", " ")
+    t = MD_BULLET_RX.sub(" ", MD_EMPH_RX.sub("", MD_ESC_RX.sub(r"\1", t)))
     t = re.sub(r"[„“\"‚‘'»«]", "", t)
     return WS_RX.sub(" ", t).strip().lower()
 
 
 @functools.lru_cache(maxsize=512)
 def extract_absaetze(xml_slice: str) -> dict[int, str]:
-    """Map Absatz number -> XML substring inside <Content> (empty if unnumbered single block)."""
+    """Map Absatz number -> substring inside <Content> or Markdown norm (empty if unnumbered)."""
     matches = list(re.finditer(r"<P>\s*(?:<SUP[^>]*>.*?</SUP>\s*)?\((\d+)\)", xml_slice, re.I))
+    if not matches:
+        matches = list(re.finditer(r"(?:^|\n)\s*\((\d+)\)\s+", xml_slice))
     if not matches:
         return {}
     out: dict[int, str] = {}
@@ -832,8 +845,7 @@ def audit_pack_data(
     law = pack["law_slug"]
     sha = pack["xml_sha256"]
 
-    pins = load_pins()
-    pin = pins["statutes"].get(law)
+    pin = pin_for(law)
     if not pin:
         return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: unknown law_slug '{law}'"]}
     if pin["sha256"] != sha:
@@ -1576,7 +1588,99 @@ def self_test() -> int:
     r_triv = audit_pack_data(bad_triv, strict=True, xml_bytes=xml_bytes)
     assert not r_triv["ok"] and any("Gate 12" in e for e in r_triv["errors"]), r_triv
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13}))
+    md_slice = (
+        '<!-- norm id="art1" -->\n'
+        '### Art. 1 Arbeitsverbot\n\n'
+        '(1) ¹An Sonn- und Feiertagen sind lärmende Arbeiten außerhalb der Wohnung verboten. '
+        '²Ausgenommen sind dringende Sicherungsmaßnahmen.\n\n'
+        '(2) Geschützt sind:\n'
+        '- 1\\. Neujahr, wenn der Feiertag in die Arbeitszeit fällt,\n'
+        '- 2\\. Karfreitag.\n'
+        '<!-- /norm -->\n'
+    )
+    md_spec = {
+        "norm_id": "art1",
+        "enbez": "Art. 1",
+        "unit_slug": "art1_arbeitsverbot",
+        "scope": {
+            "mode": "subsections",
+            "covered_absaetze": [1, 2],
+            "omitted_absaetze": [],
+            "verdict_polarity": "bar_or_exclusion",
+            "consequence_de": "Lärmende Arbeiten an Feiertagen sind unzulässig.",
+            "consequence_en": "Noisy work on public holidays is prohibited.",
+        },
+        "elements": [
+            {
+                "id": "laermende_arbeit",
+                "kind": "BOOL",
+                "label_de": "Lärmende Arbeit außerhalb der Wohnung",
+                "label_en": "Noisy work outside the dwelling",
+                "xml_anchor": "An Sonn- und Feiertagen sind lärmende Arbeiten",
+                "epistemic": "tier1_fact",
+            },
+            {
+                "id": "neujahr_werktag",
+                "kind": "BOOL",
+                "label_de": "Feiertag Neujahr in der Arbeitszeit",
+                "label_en": "New Year holiday falling during working hours",
+                "xml_anchor": "1. Neujahr",
+                "epistemic": "tier1_fact",
+            },
+            {
+                "id": "sicherung_ausnahme",
+                "kind": "BOOL",
+                "label_de": "Dringende Sicherungsmaßnahme greift ein",
+                "label_en": "Urgent protective measure exception applies",
+                "xml_anchor": "dringende Sicherungsmaßnahmen",
+                "epistemic": "tier2_penumbra",
+            },
+        ],
+        "trigger": {"var": "laermende_arbeit"},
+        "holds": {
+            "all": [
+                {"var": "laermende_arbeit"},
+                {"var": "neujahr_werktag"},
+                {"not": {"var": "sicherung_ausnahme"}},
+            ]
+        },
+        "seats": [
+            {
+                "party_id": "verantwortlicher",
+                "role_de": "Ausführende Person",
+                "role_en": "Person carrying out the work",
+                "questions": {
+                    "laermende_arbeit": {"de": "Führe ich lärmende Arbeiten außerhalb der Wohnung aus?", "en": "Am I performing noisy work outside the home?"},
+                    "neujahr_werktag": {"de": "Fällt meine Tätigkeit auf den Feiertag Neujahr?", "en": "Does my activity take place on the New Year holiday?"},
+                    "sicherung_ausnahme": {"de": "Handelt es sich bei meinem Einsatz um eine dringende Sicherungsmaßnahme?", "en": "Is my intervention an urgent protective measure?"},
+                },
+            },
+            {
+                "party_id": "behoerde",
+                "role_de": "Ordnungsbehörde",
+                "role_en": "Regulatory authority",
+                "questions": {
+                    "laermende_arbeit": {"de": "Liegt nach den Feststellungen der Behörde lärmende Arbeit im Freien vor?", "en": "Do authority findings establish noisy outdoor work?"},
+                    "neujahr_werktag": {"de": "Erstreckt sich die Kontrolle auf den gesetzlichen Neujahrstag?", "en": "Does the inspection concern the statutory New Year day?"},
+                    "sicherung_ausnahme": {"de": "Hat die Behörde eine unaufschiebbare Sicherungsmaßnahme festgestellt?", "en": "Did the authority establish an unpostponable safety measure?"},
+                },
+            },
+        ],
+    }
+    md_errs = audit_single_spec(
+        label="by_ftg_test:art1",
+        spec=md_spec,
+        xml_slice=md_slice,
+        scope=md_spec["scope"],
+        seats_texts=[(s["party_id"], {k: v["de"] for k, v in s["questions"].items()}) for s in md_spec["seats"]],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+        defeater_note="Sentence 2 exception modeled via not(sicherung_ausnahme).",
+    )
+    assert md_errs == [], f"Markdown spec self-test failed: {md_errs}"
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13, "markdown_selftest": True}))
     return 0
 
 
