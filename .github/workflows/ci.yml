@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   rust-and-compliance:
-    if: github.event_name != 'pull_request' || (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name != 'pull_request' || github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || (startsWith(github.head_ref, 'stitch/') && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -58,6 +58,9 @@ jobs:
           python3 scripts/lint_rdg_stberg.py --self-test
           python3 scripts/lint_rdg_stberg.py --discover
 
+      - name: Install Python verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
+
       - name: Run prose-accretion guard, ablation harness, and blind oracle checks
         run: |
           python3 scripts/check_prose_accretion.py --self-test
@@ -65,6 +68,7 @@ jobs:
             python3 scripts/check_prose_accretion.py --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.event.pull_request.head.sha }}"
           fi
           python3 evals/ablation_harness.py --self-test
+          python3 evals/ablation_harness.py --verify-baseline
           python3 scripts/run_blind_oracle.py --self-test
 
       - name: Verify public progress atlas, doc metrics, and repo paths
@@ -79,9 +83,7 @@ jobs:
         run: python3 scripts/audit_lean.py --self-test && python3 scripts/audit_lean.py
 
       - name: Validate cluster manifests and bounty packs against Draft 2020-12 JSON Schemas
-        run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
-          python3 scripts/validate_schemas.py
+        run: python3 scripts/validate_schemas.py
 
       - name: Audit GitHub Actions SHA pinning
         run: |
@@ -100,7 +102,7 @@ jobs:
           PY
 
   lean-kernel:
-    if: github.event_name != 'pull_request' || (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name != 'pull_request' || github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || (startsWith(github.head_ref, 'stitch/') && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
