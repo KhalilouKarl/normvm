@@ -394,6 +394,11 @@
                 "var": "erwerbstitel_nr2_ohne_abc_ausschluss"
               },
               {
+                "not": {
+                  "var": "humanitaerer_titel_nr2c_abs7"
+                }
+              },
+              {
                 "ge": [
                   {
                     "var": "titel_erwerbs_zeitraum_monate_nr2"
@@ -1187,16 +1192,6 @@
                 "not": {
                   "var": "einkommen_nach_geburt_vorhanden_abs3"
                 }
-              },
-              {
-                "eq": [
-                  {
-                    "var": "nach_geburt_einkommen_cent_abs3"
-                  },
-                  {
-                    "int": 0
-                  }
-                ]
               },
               {
                 "any": [
@@ -5452,72 +5447,68 @@
         "var": "berechnung_4a_geprueft"
       },
       "holds": {
-        "all": [
+        "any": [
           {
-            "var": "halbierte_zuschlaege_2_3_eingehalten_4a"
-          },
-          {
-            "any": [
+            "all": [
               {
-                "all": [
+                "not": {
+                  "var": "ist_elterngeld_plus_4a"
+                }
+              },
+              {
+                "ge": [
                   {
-                    "not": {
-                      "var": "ist_elterngeld_plus_4a"
-                    }
+                    "var": "ausgezahlter_betrag_cent_4a"
                   },
                   {
-                    "ge": [
-                      {
-                        "var": "ausgezahlter_betrag_cent_4a"
-                      },
-                      {
-                        "int": 30000
-                      }
-                    ]
-                  },
-                  {
-                    "le": [
-                      {
-                        "var": "ausgezahlter_betrag_cent_4a"
-                      },
-                      {
-                        "var": "hypo_basis_ohne_einkommen_cent_4a"
-                      }
-                    ]
+                    "int": 30000
                   }
                 ]
               },
               {
-                "all": [
+                "le": [
                   {
-                    "var": "ist_elterngeld_plus_4a"
+                    "var": "ausgezahlter_betrag_cent_4a"
                   },
                   {
-                    "ge": [
+                    "var": "hypo_basis_ohne_einkommen_cent_4a"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "ist_elterngeld_plus_4a"
+              },
+              {
+                "var": "halbierte_zuschlaege_2_3_eingehalten_4a"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "ausgezahlter_betrag_cent_4a"
+                  },
+                  {
+                    "int": 15000
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "mul": [
                       {
                         "var": "ausgezahlter_betrag_cent_4a"
                       },
                       {
-                        "int": 15000
+                        "int": 2
                       }
                     ]
                   },
                   {
-                    "le": [
-                      {
-                        "mul": [
-                          {
-                            "var": "ausgezahlter_betrag_cent_4a"
-                          },
-                          {
-                            "int": 2
-                          }
-                        ]
-                      },
-                      {
-                        "var": "hypo_basis_ohne_einkommen_cent_4a"
-                      }
-                    ]
+                    "var": "hypo_basis_ohne_einkommen_cent_4a"
                   }
                 ]
               }
@@ -6111,7 +6102,7 @@
                 "var": "nicht_sorgeberechtigt_keine_einigung_abs3"
               },
               {
-                "eq": [
+                "le": [
                   {
                     "add": [
                       {
@@ -6683,19 +6674,50 @@
                           {
                             "all": [
                               {
-                                "le": [
+                                "lt": [
                                   {
                                     "var": "vor_geburt_erwerbseinkommen_cent_abs5"
                                   },
                                   {
-                                    "int": 15000
+                                    "int": 30000
                                   }
                                 ]
                               },
                               {
-                                "eq": [
+                                "le": [
                                   {
-                                    "var": "unberuecksichtigter_betrag_cent_s10"
+                                    "mul": [
+                                      {
+                                        "int": 2
+                                      },
+                                      {
+                                        "var": "unberuecksichtigter_betrag_cent_s10"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "var": "vor_geburt_erwerbseinkommen_cent_abs5"
+                                  }
+                                ]
+                              },
+                              {
+                                "ge": [
+                                  {
+                                    "add": [
+                                      {
+                                        "mul": [
+                                          {
+                                            "int": 2
+                                          },
+                                          {
+                                            "var": "unberuecksichtigter_betrag_cent_s10"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "int": 1
+                                      }
+                                    ]
                                   },
                                   {
                                     "var": "vor_geburt_erwerbseinkommen_cent_abs5"
@@ -6707,12 +6729,12 @@
                           {
                             "all": [
                               {
-                                "gt": [
+                                "ge": [
                                   {
                                     "var": "vor_geburt_erwerbseinkommen_cent_abs5"
                                   },
                                   {
-                                    "int": 15000
+                                    "int": 30000
                                   }
                                 ]
                               },
@@ -8202,29 +8224,40 @@
           {
             "any": [
               {
-                "not": {
-                  "var": "kind_verstorben_abs4"
-                }
-              },
-              {
-                "le": [
+                "all": [
                   {
-                    "var": "wochen_nach_tod_kind_abs4"
+                    "var": "kind_verstorben_abs4"
                   },
                   {
-                    "int": 3
+                    "le": [
+                      {
+                        "var": "wochen_nach_tod_kind_abs4"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "any": [
-              {
-                "var": "muschg_schutzfrist_ohne_zustimmung_abs3"
               },
               {
-                "var": "geburt_weiteres_kind_haerte_oder_wechsel_abs3"
+                "all": [
+                  {
+                    "not": {
+                      "var": "kind_verstorben_abs4"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "muschg_schutzfrist_ohne_zustimmung_abs3"
+                      },
+                      {
+                        "var": "geburt_weiteres_kind_haerte_oder_wechsel_abs3"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
