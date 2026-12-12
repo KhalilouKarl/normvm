@@ -215,6 +215,27 @@ def _single_key(obj: Any) -> tuple[str, Any]:
     return next(iter(obj.items()))
 
 
+def _div_floor(a: int, b: int) -> int:
+    if b == 0:
+        raise ValueError("division by zero")
+    # Rust checked_div_euclid semantics
+    q, r = divmod(a, b)
+    if r != 0 and b < 0:
+        q += 1
+    return q
+
+
+def _div_half_up(a: int, b: int) -> int:
+    if b == 0:
+        raise ValueError("division by zero")
+    neg = (a < 0) ^ (b < 0)
+    na, da = abs(a), abs(b)
+    q0, rem = divmod(na, da)
+    half_up = (rem >= da // 2) if (da % 2 == 0) else (rem > da // 2)
+    mag = q0 + (1 if half_up else 0)
+    return -mag if neg else mag
+
+
 def validate_ast_structure(spec: dict[str, Any]) -> None:
     elems = spec["elements"]
     if not (1 <= len(elems) <= MAX_ELEMENTS):
@@ -239,11 +260,13 @@ def validate_ast_structure(spec: dict[str, Any]) -> None:
         elif k == "int":
             if not isinstance(a, int) or isinstance(a, bool) or not (I64_MIN <= a <= I64_MAX):
                 raise ValueError(f"bad integer literal {a!r}")
-        elif k in ("add", "sub", "mul"):
+        elif k in ("add", "sub", "mul", "div_floor", "div_half_up", "min", "max"):
             if not isinstance(a, list) or len(a) != 2:
                 raise ValueError(f"'{k}' expects 2 operands")
             chk_int(a[0], d + 1)
             chk_int(a[1], d + 1)
+            if k in ("div_floor", "div_half_up") and isinstance(a[1], dict) and a[1].get("int") == 0:
+                raise ValueError(f"'{k}' constant division by zero")
         else:
             raise ValueError(f"unknown int operator '{k}'")
 
@@ -279,6 +302,10 @@ def validate_ast_structure(spec: dict[str, Any]) -> None:
     if spec.get("trigger") is not None:
         chk_bool(spec["trigger"], 0)
     chk_bool(spec["holds"], 0)
+    for rem in spec.get("remedies") or []:
+        chk_int(rem["when_holds"], 0)
+        if rem.get("when_negated") is not None:
+            chk_int(rem["when_negated"], 0)
 
 
 def _chk_int_val(v: Any, name: str) -> int:
@@ -311,6 +338,14 @@ def compile_spec_evaluator(spec: dict[str, Any]):
         if k in _PY_ARITH:
             op = _PY_ARITH[k]
             return f"_i64(({comp_int(a[0])}) {op} ({comp_int(a[1])}))"
+        if k == "div_floor":
+            return f"_i64(_df(({comp_int(a[0])}), ({comp_int(a[1])})))"
+        if k == "div_half_up":
+            return f"_i64(_dhu(({comp_int(a[0])}), ({comp_int(a[1])})))"
+        if k == "min":
+            return f"_i64(min(({comp_int(a[0])}), ({comp_int(a[1])})))"
+        if k == "max":
+            return f"_i64(max(({comp_int(a[0])}), ({comp_int(a[1])})))"
         raise ValueError(f"unknown int operator '{k}'")
 
     def comp_bool(e: Any) -> str:
@@ -337,38 +372,53 @@ def compile_spec_evaluator(spec: dict[str, Any]):
     trig_src = "True" if trig is None else comp_bool(trig)
     holds_src = comp_bool(spec["holds"])
     code = compile(
-        f"lambda env, _vi=_vi, _i64=_i64, _b=_b: ('Holds' if ({holds_src}) else 'Negated') if ({trig_src}) else 'Silent'",
+        f"lambda env, _vi=_vi, _i64=_i64, _b=_b, _df=_df, _dhu=_dhu: ('Holds' if ({holds_src}) else 'Negated') if ({trig_src}) else 'Silent'",
         "<tatbestand_spec>",
         "eval",
     )
     # Note: still evaluate holds when trigger is False so invalid int/overflow parity matches eval_spec_python
     if trig is not None:
         code = compile(
-            f"lambda env, _vi=_vi, _i64=_i64, _b=_b: (lambda _eng, _hld: ('Holds' if _hld else 'Negated') if _eng else 'Silent')({trig_src}, {holds_src})",
+            f"lambda env, _vi=_vi, _i64=_i64, _b=_b, _df=_df, _dhu=_dhu: (lambda _eng, _hld: ('Holds' if _hld else 'Negated') if _eng else 'Silent')({trig_src}, {holds_src})",
             "<tatbestand_spec>",
             "eval",
         )
-    return eval(code, {"__builtins__": {}}, {"_vi": _chk_int_val, "_i64": _chk_i64, "_b": bool})
+    return eval(code, {"__builtins__": {}, "min": min, "max": max}, {"_vi": _chk_int_val, "_i64": _chk_i64, "_b": bool, "_df": _div_floor, "_dhu": _div_half_up})
+
+
+def eval_int_python(e: Any, env: dict[str, Any]) -> int:
+    k, a = _single_key(e)
+    if k == "var":
+        v = env[a]
+        if isinstance(v, bool) or not isinstance(v, int):
+            raise ValueError(f"'{a}' must be int")
+        return v
+    if k == "int":
+        return int(a)
+    x, y = eval_int_python(a[0], env), eval_int_python(a[1], env)
+    if k == "add":
+        v = x + y
+    elif k == "sub":
+        v = x - y
+    elif k == "mul":
+        v = x * y
+    elif k == "div_floor":
+        v = _div_floor(x, y)
+    elif k == "div_half_up":
+        v = _div_half_up(x, y)
+    elif k == "min":
+        v = min(x, y)
+    elif k == "max":
+        v = max(x, y)
+    else:
+        raise ValueError(f"unknown int operator '{k}'")
+    if not (I64_MIN <= v <= I64_MAX):
+        raise ValueError("i64 overflow in kernel mirror")
+    return v
 
 
 def eval_spec_python(spec: dict[str, Any], env: dict[str, Any]) -> str:
     """Pure-Python exact mirror of crates/normvm-core/src/tatbestand.rs."""
-    kinds = {e["id"]: e["kind"] for e in spec["elements"]}
-
-    def ev_int(e: Any) -> int:
-        k, a = _single_key(e)
-        if k == "var":
-            v = env[a]
-            if isinstance(v, bool) or not isinstance(v, int):
-                raise ValueError(f"'{a}' must be int")
-            return v
-        if k == "int":
-            return a
-        x, y = ev_int(a[0]), ev_int(a[1])
-        v = x + y if k == "add" else x - y if k == "sub" else x * y
-        if not (I64_MIN <= v <= I64_MAX):
-            raise ValueError("i64 overflow in kernel mirror")
-        return v
 
     def ev_bool(e: Any) -> bool:
         if isinstance(e, bool):
@@ -388,7 +438,7 @@ def eval_spec_python(spec: dict[str, Any], env: dict[str, Any]) -> str:
             for sub in a:
                 acc = ev_bool(sub) or acc
             return acc
-        return CMP_OPS[k](ev_int(a[0]), ev_int(a[1]))
+        return CMP_OPS[k](eval_int_python(a[0], env), eval_int_python(a[1], env))
 
     trig = spec.get("trigger")
     engaged = True if trig is None else ev_bool(trig)
@@ -501,6 +551,21 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
             try:
                 import z3  # type: ignore
 
+                def _z3_div_floor(x: Any, y: Any) -> Any:
+                    return z3.If(y != 0, x / y, z3.IntVal(0))
+
+                def _z3_div_half_up(x: Any, y: Any) -> Any:
+                    neg = z3.Xor(x < 0, y < 0)
+                    na = z3.If(x < 0, -x, x)
+                    da = z3.If(y < 0, -y, y)
+                    q0 = na / da
+                    rem = na % da
+                    up = z3.If(da % 2 == 0, rem >= da / 2, rem > da / 2)
+                    mag = q0 + z3.If(up, 1, 0)
+                    return z3.If(neg, -mag, mag)
+
+                div_denoms: list[Any] = []
+
                 def _z3_eval(expr: Any, syms: dict[str, Any]) -> Any:
                     if isinstance(expr, bool):
                         return z3.BoolVal(expr)
@@ -522,6 +587,16 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
                         return x - y
                     if k == "mul":
                         return x * y
+                    if k == "div_floor":
+                        div_denoms.append(y)
+                        return _z3_div_floor(x, y)
+                    if k == "div_half_up":
+                        div_denoms.append(y)
+                        return _z3_div_half_up(x, y)
+                    if k == "min":
+                        return z3.If(x <= y, x, y)
+                    if k == "max":
+                        return z3.If(x >= y, x, y)
                     return {
                         "eq": x == y,
                         "ne": x != y,
@@ -560,6 +635,8 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
                 t2 = z3.BoolVal(True) if trig is None else _z3_eval(trig, s2)
                 h1 = _z3_eval(spec["holds"], s1)
                 h2 = _z3_eval(spec["holds"], s2)
+                for denom in div_denoms:
+                    solver.add(denom != 0)
                 if target_sym2 is not None:
                     solver.add(s1[eid] != target_sym2)
                 solver.add(z3.Or(t1 != t2, z3.And(t1, h1 != h2)))
@@ -613,6 +690,275 @@ def _is_flat_bool_all(holds: Any) -> bool:
     return all(isinstance(x, dict) and list(x.keys()) == ["var"] for x in holds["all"])
 
 
+@functools.lru_cache(maxsize=1)
+def _load_fork_ids() -> set[str]:
+    fpath = ROOT / "registers" / "forks.json"
+    if not fpath.is_file():
+        return set()
+    doc = json.loads(fpath.read_text(encoding="utf-8"))
+    out: set[str] = set()
+    if isinstance(doc, dict):
+        for entry in doc.get("forks", []):
+            fid = entry.get("fork_id") or entry.get("id")
+            if fid:
+                out.add(str(fid))
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def _load_known_law_slugs() -> set[str]:
+    slugs: set[str] = set()
+    for rel in ("data/federal_corpus_pins.json", "data/laender_corpus_pins.json"):
+        p = ROOT / rel
+        if p.is_file():
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            slugs.update((doc.get("statutes") or {}).keys())
+    return slugs
+
+
+@functools.lru_cache(maxsize=256)
+def _load_law_norm_ids(law_slug: str) -> set[str]:
+    import gzip
+
+    fed_json = ROOT / "site" / "federal" / "laws" / f"{law_slug}.json"
+    if fed_json.is_file():
+        doc = json.loads(fed_json.read_text(encoding="utf-8"))
+        return {str(n["norm_id"]) for n in doc.get("norms", []) if n.get("norm_id")}
+    fed = ROOT / "site" / "federal" / "laws" / f"{law_slug}.json.gz"
+    if fed.is_file():
+        doc = json.loads(gzip.decompress(fed.read_bytes()).decode("utf-8"))
+        return {str(n["norm_id"]) for n in doc.get("norms", []) if n.get("norm_id")}
+    states_dir = ROOT / "site" / "laender" / "states"
+    if "_" in law_slug and states_dir.is_dir():
+        st = law_slug.split("_", 1)[0]
+        sp = states_dir / f"{st}.json.gz"
+        if sp.is_file():
+            doc = json.loads(gzip.decompress(sp.read_bytes()).decode("utf-8"))
+            ldoc = (doc.get("laws") or {}).get(law_slug)
+            if isinstance(ldoc, dict):
+                return {str(n["norm_id"]) for n in ldoc.get("norms", []) if n.get("norm_id")}
+    return set()
+
+
+def _check_penumbra_ambiguity_z3(spec: dict[str, Any], penumbra_ids: list[str]) -> bool:
+    """Return True if there exists a Tier-1 assignment where toggling penumbra_ids changes Holds vs not-Holds."""
+    if not penumbra_ids:
+        return True
+    try:
+        import z3  # type: ignore
+    except Exception:
+        return True
+
+    def _zdf(x: Any, y: Any) -> Any:
+        return z3.If(y != 0, x / y, z3.IntVal(0))
+
+    def _zdhu(x: Any, y: Any) -> Any:
+        neg = z3.Xor(x < 0, y < 0)
+        na = z3.If(x < 0, -x, x)
+        da = z3.If(y < 0, -y, y)
+        q0 = na / da
+        rem = na % da
+        up = z3.If(da % 2 == 0, rem >= da / 2, rem > da / 2)
+        mag = q0 + z3.If(up, 1, 0)
+        return z3.If(neg, -mag, mag)
+
+    div_denoms: list[Any] = []
+
+    def _z(e: Any, syms: dict[str, Any]) -> Any:
+        if isinstance(e, bool):
+            return z3.BoolVal(e)
+        k, a = _single_key(e)
+        if k == "var":
+            return syms[a]
+        if k == "int":
+            return z3.IntVal(int(a))
+        if k == "not":
+            return z3.Not(_z(a, syms))
+        if k == "all":
+            return z3.And(*[_z(sub, syms) for sub in a])
+        if k == "any":
+            return z3.Or(*[_z(sub, syms) for sub in a])
+        x, y = _z(a[0], syms), _z(a[1], syms)
+        if k == "add":
+            return x + y
+        if k == "sub":
+            return x - y
+        if k == "mul":
+            return x * y
+        if k == "div_floor":
+            div_denoms.append(y)
+            return _zdf(x, y)
+        if k == "div_half_up":
+            div_denoms.append(y)
+            return _zdhu(x, y)
+        if k == "min":
+            return z3.If(x <= y, x, y)
+        if k == "max":
+            return z3.If(x >= y, x, y)
+        return {"eq": x == y, "ne": x != y, "lt": x < y, "le": x <= y, "gt": x > y, "ge": x >= y}[k]
+
+    solver = z3.Solver()
+    solver.set("timeout", 1000)
+    pen_set = set(penumbra_ids)
+    s1: dict[str, Any] = {}
+    s2: dict[str, Any] = {}
+    for el in spec["elements"]:
+        nid = el["id"]
+        if el["kind"] == "BOOL":
+            v1 = z3.Bool(f"{nid}_1")
+            s1[nid] = v1
+            s2[nid] = z3.Bool(f"{nid}_2") if nid in pen_set else v1
+        else:
+            sv = z3.Int(nid)
+            solver.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            s1[nid] = sv
+            s2[nid] = sv
+
+    trig = spec.get("trigger")
+    t1 = z3.BoolVal(True) if trig is None else _z(trig, s1)
+    t2 = z3.BoolVal(True) if trig is None else _z(trig, s2)
+    h1 = _z(spec["holds"], s1)
+    h2 = _z(spec["holds"], s2)
+    for d in div_denoms:
+        solver.add(d != 0)
+    solver.add(z3.And(t1, h1))
+    solver.add(z3.Not(z3.And(t2, h2)))
+    chk = solver.check()
+    if chk == z3.unsat:
+        return False
+    return True
+
+
+def _collect_div_denominators(expr: Any, out: list[Any] | None = None) -> list[Any]:
+    if out is None:
+        out = []
+    if isinstance(expr, dict):
+        for k, a in expr.items():
+            if k in ("div_floor", "div_half_up") and isinstance(a, list) and len(a) == 2:
+                out.append(a[1])
+                _collect_div_denominators(a[0], out)
+                _collect_div_denominators(a[1], out)
+            else:
+                _collect_div_denominators(a, out)
+    elif isinstance(expr, list):
+        for item in expr:
+            _collect_div_denominators(item, out)
+    return out
+
+
+def supervaluate_penumbra_python(
+    spec: dict[str, Any], base_env: dict[str, Any], penumbra_ids: list[str]
+) -> set[str]:
+    verdicts: set[str] = set()
+    k = len(penumbra_ids)
+    if k == 0:
+        verdicts.add(eval_spec_python(spec, base_env))
+        return verdicts
+    if k <= 8:
+        for bits in range(1 << k):
+            env = dict(base_env)
+            for idx, pid in enumerate(penumbra_ids):
+                env[pid] = bool((bits >> idx) & 1)
+            verdicts.add(eval_spec_python(spec, env))
+            if len(verdicts) == 3:
+                break
+        return verdicts
+    # Exact extremes + flips when k > 8
+    candidates = [
+        {pid: False for pid in penumbra_ids},
+        {pid: True for pid in penumbra_ids},
+    ]
+    for pid in penumbra_ids:
+        candidates.append({q: (q == pid) for q in penumbra_ids})
+        candidates.append({q: (q != pid) for q in penumbra_ids})
+    for assign in candidates:
+        env = dict(base_env)
+        env.update(assign)
+        verdicts.add(eval_spec_python(spec, env))
+    return verdicts
+
+
+def _check_remedy_div_zero_z3(spec: dict[str, Any], expr: Any, require_holds: bool) -> str | None:
+    denoms = _collect_div_denominators(expr)
+    if not denoms:
+        return None
+    for d in denoms:
+        if isinstance(d, dict) and list(d.keys()) == ["int"] and int(d["int"]) == 0:
+            return "constant division by zero"
+    try:
+        import z3  # type: ignore
+    except Exception:
+        return None
+
+    def _zdf(x: Any, y: Any) -> Any:
+        return z3.If(y != 0, x / y, z3.IntVal(0))
+
+    def _zdhu(x: Any, y: Any) -> Any:
+        neg = z3.Xor(x < 0, y < 0)
+        na = z3.If(x < 0, -x, x)
+        da = z3.If(y < 0, -y, y)
+        q0 = na / da
+        rem = na % da
+        up = z3.If(da % 2 == 0, rem >= da / 2, rem > da / 2)
+        mag = q0 + z3.If(up, 1, 0)
+        return z3.If(neg, -mag, mag)
+
+    def _z(e: Any, syms: dict[str, Any]) -> Any:
+        if isinstance(e, bool):
+            return z3.BoolVal(e)
+        k, a = _single_key(e)
+        if k == "var":
+            return syms[a]
+        if k == "int":
+            return z3.IntVal(int(a))
+        if k == "not":
+            return z3.Not(_z(a, syms))
+        if k == "all":
+            return z3.And(*[_z(sub, syms) for sub in a])
+        if k == "any":
+            return z3.Or(*[_z(sub, syms) for sub in a])
+        x, y = _z(a[0], syms), _z(a[1], syms)
+        if k == "add":
+            return x + y
+        if k == "sub":
+            return x - y
+        if k == "mul":
+            return x * y
+        if k == "div_floor":
+            return _zdf(x, y)
+        if k == "div_half_up":
+            return _zdhu(x, y)
+        if k == "min":
+            return z3.If(x <= y, x, y)
+        if k == "max":
+            return z3.If(x >= y, x, y)
+        return {"eq": x == y, "ne": x != y, "lt": x < y, "le": x <= y, "gt": x > y, "ge": x >= y}[k]
+
+    base = z3.Solver()
+    base.set("timeout", 1000)
+    syms: dict[str, Any] = {}
+    for el in spec["elements"]:
+        nid = el["id"]
+        if el["kind"] == "BOOL":
+            syms[nid] = z3.Bool(nid)
+        else:
+            sv = z3.Int(nid)
+            base.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            syms[nid] = sv
+    trig = spec.get("trigger")
+    if trig is not None:
+        base.add(_z(trig, syms))
+    holds_z = _z(spec["holds"], syms)
+    base.add(holds_z if require_holds else z3.Not(holds_z))
+    for d in denoms:
+        base.push()
+        base.add(_z(d, syms) == 0)
+        if base.check() == z3.sat:
+            return f"reachable division by zero on denominator {json.dumps(d)} model={base.model()}"
+        base.pop()
+    return None
+
+
 def audit_single_spec(
     *,
     label: str,
@@ -627,8 +973,14 @@ def audit_single_spec(
     non_numeric_reason: str = "",
     defeater_note: str = "",
     soweit_verified: bool = False,
+    remedies: list[dict[str, Any]] | None = None,
+    norm_refs: list[dict[str, Any]] | None = None,
+    tier3_structure: dict[str, Any] | None = None,
+    norm_tier: str | None = None,
+    fork_ids: list[str] | None = None,
+    protocol: str = "normvm.pack.v1",
 ) -> list[str]:
-    """Run gates 2..9 on one norm/unit once its XML slice has already been SHA-verified."""
+    """Run gates 2..15 on one norm/unit once its XML slice has already been SHA-verified."""
     errors: list[str] = []
     full_space, full_tight = strip_xml_variants(xml_slice)
     full_norm = normalize_for_anchor(full_space)
@@ -758,14 +1110,21 @@ def audit_single_spec(
                 )
 
     # Gate 8: AST validity, 3-verdict reachability, element sensitivity
+    sens_errs: list[str] = []
+    sens_vectors: list[dict[str, Any]] = []
+    spec_ast = dict(spec)
+    if remedies is not None and "remedies" not in spec_ast:
+        spec_ast["remedies"] = remedies
     try:
-        sens_errs, _, _ = check_element_sensitivity(spec)
+        sens_errs, _, sens_vectors = check_element_sensitivity(spec_ast)
         errors.extend(f"{label} {e}" for e in sens_errs)
     except Exception as exc:
+        sens_errs = [str(exc)]
         errors.append(f"{label} Gate 8: invalid AST/evaluation: {exc}")
 
     # Gate 9: Opposing-seat distinctness & RDG compliance
     elem_ids = [e["id"] for e in spec["elements"]]
+    elem_by_id = {e["id"]: e for e in spec["elements"]}
     if len(seats_texts) < 2:
         errors.append(f"{label} Gate 9: fewer than 2 opposing seats")
     else:
@@ -811,6 +1170,138 @@ def audit_single_spec(
         errors.append(
             f"{label} Gate 12: trivial <=2-BOOL wrapper without exceptions ('not'), disjunction ('any'), or integer constraints"
         )
+
+    # Gate 14: pack.v2 Remedies, Norm Refs, Tier-3 Structure & Fork Alignment
+    if remedies:
+        seen_rems: set[str] = set()
+        for rem in remedies:
+            rid = str(rem.get("id", ""))
+            if not rid or rid in seen_rems:
+                errors.append(f"{label} Gate 14: duplicate or missing remedy id '{rid}'")
+            seen_rems.add(rid)
+            anc = rem.get("xml_anchor")
+            if require_anchors and not (isinstance(anc, str) and len(anc.strip()) >= 3):
+                errors.append(f"{label} Gate 14: remedy '{rid}' missing xml_anchor")
+            elif isinstance(anc, str) and anc.strip():
+                na = normalize_for_anchor(anc)
+                if na not in full_norm and na not in full_norm_tight:
+                    errors.append(f"{label} Gate 14: remedy '{rid}' xml_anchor not found verbatim in slice: {anc!r}")
+
+    if norm_refs:
+        known_slugs = _load_known_law_slugs()
+        for idx_ref, nref in enumerate(norm_refs):
+            tslug = str(nref.get("target_law_slug", ""))
+            tnid = str(nref.get("target_norm_id", "")).strip()
+            anc = nref.get("xml_anchor")
+            if known_slugs and tslug not in known_slugs:
+                errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] unknown target_law_slug '{tslug}'")
+            elif tnid:
+                target_nids = _load_law_norm_ids(tslug)
+                if target_nids and tnid not in target_nids:
+                    errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] unknown target_norm_id '{tnid}' in '{tslug}'")
+            else:
+                errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] empty target_norm_id")
+            if require_anchors and not (isinstance(anc, str) and len(anc.strip()) >= 3):
+                errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] missing xml_anchor")
+            elif isinstance(anc, str) and anc.strip():
+                na = normalize_for_anchor(anc)
+                if na not in full_norm and na not in full_norm_tight:
+                    errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] xml_anchor not found verbatim in slice: {anc!r}")
+
+    if fork_ids:
+        known_forks = _load_fork_ids()
+        if known_forks:
+            for fid in fork_ids:
+                if fid not in known_forks:
+                    errors.append(f"{label} Gate 14: unknown fork_id '{fid}' (not in registers/forks.json)")
+
+    if norm_tier == "tier3_balancing" and protocol == "normvm.pack.v2" and not tier3_structure:
+        errors.append(f"{label} Gate 14: norm_tier='tier3_balancing' in pack.v2 requires tier3_structure")
+
+    if tier3_structure is not None:
+        mode = tier3_structure.get("mode")
+        for fgroup in ("pro_factors", "con_factors"):
+            for fid in tier3_structure.get(fgroup) or []:
+                if fid not in elem_by_id:
+                    errors.append(f"{label} Gate 14: tier3_structure.{fgroup} references unknown element '{fid}'")
+        if mode == "alexy_balancing":
+            if not (tier3_structure.get("pro_factors") and tier3_structure.get("con_factors")):
+                errors.append(f"{label} Gate 14: alexy_balancing requires non-empty pro_factors and con_factors")
+            if not str(tier3_structure.get("balancing_rule_de", "")).strip():
+                errors.append(f"{label} Gate 14: alexy_balancing requires balancing_rule_de")
+        elif mode == "rosenberg_burden":
+            ros = tier3_structure.get("rosenberg") or {}
+            for rk in ("claim", "presumption", "rebuttal"):
+                rv = ros.get(rk)
+                if not rv or rv not in elem_by_id:
+                    errors.append(f"{label} Gate 14: rosenberg_burden.{rk} references unknown element '{rv}'")
+        elif mode == "atypik_ventil":
+            vid = tier3_structure.get("atypik_ventil_id")
+            if not vid or vid not in elem_by_id or elem_by_id[vid]["kind"] != "BOOL":
+                errors.append(f"{label} Gate 14: atypik_ventil_id '{vid}' must reference a declared BOOL element")
+        elif mode == "horty_precedent":
+            if not (tier3_structure.get("balancing_rule_de") or tier3_structure.get("pro_factors") or tier3_structure.get("con_factors")):
+                errors.append(f"{label} Gate 14: horty_precedent requires balancing_rule_de or pro_factors/con_factors")
+
+    # Gate 15: Live supervaluation honesty on tier2_penumbra + finite remedy / Z3 div-by-zero checks
+    ev_v = compile_spec_evaluator(spec) if (sens_vectors and not sens_errs) else None
+    penumbra_ids = [e["id"] for e in spec["elements"] if e.get("kind") == "BOOL" and e.get("epistemic") == "tier2_penumbra"]
+    if penumbra_ids and sens_vectors and not sens_errs and ev_v is not None:
+        tier1_ids = [e["id"] for e in spec["elements"] if e["id"] not in set(penumbra_ids)]
+        seen_t1: set[tuple[Any, ...]] = set()
+        ambig_found = False
+        holds_candidates = [v for v in sens_vectors if ev_v(v) == "Holds"]
+        other_candidates = [v for v in sens_vectors if ev_v(v) != "Holds"]
+        for v in holds_candidates + other_candidates[:16]:
+            t1_key = tuple(v[tid] for tid in tier1_ids)
+            if t1_key in seen_t1:
+                continue
+            seen_t1.add(t1_key)
+            sv = supervaluate_penumbra_python(spec, v, penumbra_ids)
+            if "Holds" in sv and len(sv) >= 2:
+                ambig_found = True
+                break
+            if len(seen_t1) >= 64:
+                break
+        if not ambig_found:
+            ambig_found = _check_penumbra_ambiguity_z3(spec, penumbra_ids)
+        if not ambig_found:
+            errors.append(
+                f"{label} Gate 15: tier2_penumbra elements {penumbra_ids} never yield PendingPenumbra overlapping Holds under supervaluation"
+            )
+
+    if remedies and sens_vectors and not sens_errs and ev_v is not None:
+        holds_envs: list[dict[str, Any]] = []
+        neg_envs: list[dict[str, Any]] = []
+        for v in sens_vectors:
+            vd = ev_v(v)
+            if vd == "Holds" and len(holds_envs) < 16:
+                holds_envs.append(v)
+            elif vd == "Negated" and len(neg_envs) < 16:
+                neg_envs.append(v)
+            if len(holds_envs) >= 16 and len(neg_envs) >= 16:
+                break
+        for rem in remedies:
+            rid = str(rem.get("id", "?"))
+            for env in holds_envs:
+                try:
+                    _chk_i64(eval_int_python(rem["when_holds"], env))
+                except Exception as exc:
+                    errors.append(f"{label} Gate 15: remedy '{rid}' when_holds failed on Holds input: {exc}")
+                    break
+            dz_h = _check_remedy_div_zero_z3(spec, rem["when_holds"], require_holds=True)
+            if dz_h:
+                errors.append(f"{label} Gate 15: remedy '{rid}' when_holds {dz_h}")
+            if rem.get("when_negated") is not None:
+                for env in neg_envs:
+                    try:
+                        _chk_i64(eval_int_python(rem["when_negated"], env))
+                    except Exception as exc:
+                        errors.append(f"{label} Gate 15: remedy '{rid}' when_negated failed on Negated input: {exc}")
+                        break
+                dz_n = _check_remedy_div_zero_z3(spec, rem["when_negated"], require_holds=False)
+                if dz_n:
+                    errors.append(f"{label} Gate 15: remedy '{rid}' when_negated {dz_n}")
 
     return errors
 
@@ -871,8 +1362,54 @@ def audit_pack_data(
             return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
 
     norms = pack.get("norms", [])
+    skip_norms = pack.get("skip_norms") or []
+    if rdg_rx is not None and skip_norms:
+        skip_blob = json.dumps(skip_norms, ensure_ascii=False).lower()
+        m_skip_rdg = rdg_rx.search(skip_blob)
+        if m_skip_rdg is not None:
+            errors.append(f"{law} Gate 9: skip_norms contains forbidden RDG/StBerG phrase '{m_skip_rdg.group(0)}'")
+
+    wave = pack.get("wave")
+    if wave is None and isinstance(pack.get("batch_id"), str):
+        mw = re.search(r"_w([1-4])_", pack["batch_id"])
+        if mw:
+            wave = int(mw.group(1))
+
+    # Gate 13: Zero un-audited auto-skips in Wave 1/2; verified >=20-char note & valid norm_id in Wave 3/4
+    if skip_norms:
+        if wave not in (3, 4):
+            errors.append(
+                f"{law} Gate 13: skip_norms forbidden for wave={wave!r} (only wave 3/4 completeness packs may audit skips)"
+            )
+        law_norm_ids = _load_law_norm_ids(law)
+        seen_skip_ids: set[str] = set()
+        norm_id_set = {str(n.get("norm_id", "")) for n in norms}
+        for s_idx, sk in enumerate(skip_norms):
+            nid = str(sk.get("norm_id", "")).strip()
+            enbez = str(sk.get("enbez", "")).strip()
+            note = str(sk.get("note", "")).strip()
+            if not nid:
+                errors.append(f"{law} Gate 13: skip_norms[{s_idx}] missing norm_id")
+            elif nid in seen_skip_ids or nid in norm_id_set:
+                errors.append(f"{law} Gate 13: duplicate norm_id '{nid}' in skip_norms")
+            seen_skip_ids.add(nid)
+            if law_norm_ids and nid and nid not in law_norm_ids:
+                errors.append(f"{law} Gate 13: skip_norms[{s_idx}] norm_id '{nid}' not in pinned law '{law}'")
+            if not enbez:
+                errors.append(f"{law} Gate 13: skip_norms[{s_idx}] missing enbez")
+            if len(note) < 20:
+                errors.append(
+                    f"{law} Gate 13: skip_norms[{s_idx}] missing >=20-char rationale note for {nid or '?'}"
+                )
+
     if not norms:
-        return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms"]}
+        if wave not in (3, 4):
+            if not any("wave 3/4" in e for e in errors):
+                errors.append(f"{law} Gate 13: pack has 0 norms (only wave 3/4 completeness packs may be skip-only)")
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": errors}
+        if not skip_norms:
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms and 0 skip_norms"]}
+        return {"ok": len(errors) == 0, "law_slug": law, "norms": 0, "skip_norms": len(skip_norms), "errors": errors}
 
     # Track sibling unit coverage for norms split across multiple units in the same pack
     covered_by_norm: dict[str, set[int]] = {}
@@ -883,6 +1420,7 @@ def audit_pack_data(
     unit_slugs: set[str] = set()
     ast_fps: list[tuple[str, str, str]] = []
     seat_fps: dict[str, str] = {}
+    protocol = str(pack.get("protocol", "normvm.pack.v1"))
 
     for item in norms:
         uid = f"{law}/{item['unit_slug']}"
@@ -903,7 +1441,9 @@ def audit_pack_data(
             if m_rdg is not None:
                 errors.append(f"{uid} Gate 9: forbidden RDG/StBerG phrase '{m_rdg.group(0)}'")
 
-        spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        if item.get("remedies") is not None:
+            spec["remedies"] = item["remedies"]
         seats_texts = [
             (s["party_id"], {eid: q["de"] for eid, q in s["questions"].items()})
             for s in item["seats"]
@@ -940,6 +1480,12 @@ def audit_pack_data(
             non_numeric_reason=item.get("non_numeric_reason", ""),
             defeater_note=item.get("defeater_note", ""),
             soweit_verified=bool(item.get("soweit_verified", False)),
+            remedies=item.get("remedies"),
+            norm_refs=item.get("norm_refs"),
+            tier3_structure=item.get("tier3_structure"),
+            norm_tier=item.get("norm_tier"),
+            fork_ids=item.get("fork_ids"),
+            protocol=protocol,
         )
         errors.extend(errs)
 
@@ -1680,7 +2226,176 @@ def self_test() -> int:
     )
     assert md_errs == [], f"Markdown spec self-test failed: {md_errs}"
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 13, "markdown_selftest": True}))
+    skip_w1, _ = _make_self_test_pack()
+    skip_w1["wave"] = 1
+    skip_w1["norms"] = []
+    skip_w1["skip_norms"] = [{"norm_id": "s1", "enbez": "§ 1", "reason": "meta_entry_force", "note": "Inkrafttreten provision with no substantive rule."}]
+    r_sw1 = audit_pack_data(skip_w1, strict=True, xml_bytes=xml_bytes)
+    assert not r_sw1["ok"] and any("wave 3/4" in e for e in r_sw1["errors"]), r_sw1
+
+    skip_w4 = copy.deepcopy(skip_w1)
+    skip_w4["wave"] = 4
+    r_sw4 = audit_pack_data(skip_w4, strict=True, xml_bytes=xml_bytes)
+    assert r_sw4["ok"] and r_sw4["skip_norms"] == 1, r_sw4
+
+    # Seeded failure 14a: Gate 13 catches auto-skips hidden alongside non-empty norms in Wave 1/2
+    skip_mixed_w2 = copy.deepcopy(clean_pack)
+    skip_mixed_w2["wave"] = 2
+    skip_mixed_w2["skip_norms"] = [{"norm_id": "s1", "enbez": "§ 1", "reason": "meta_entry_force", "note": "Inkrafttreten provision with no substantive rule."}]
+    r_mw2 = audit_pack_data(skip_mixed_w2, strict=True, xml_bytes=xml_bytes)
+    assert not r_mw2["ok"] and any("Gate 13" in e for e in r_mw2["errors"]), r_mw2
+
+    # Seeded failure 14b: Gate 13 catches <20-char rationale note in Wave 4
+    skip_short = copy.deepcopy(skip_w4)
+    skip_short["skip_norms"][0]["note"] = "Too short note"
+    r_ss = audit_pack_data(skip_short, strict=True, xml_bytes=xml_bytes)
+    assert not r_ss["ok"] and any("Gate 13" in e for e in r_ss["errors"]), r_ss
+
+    # Seeded failure 15: Gate 14 ungrounded remedy anchor, unknown target_law_slug, unknown fork_id, bad tier3 factor
+    v2_bad_errs = audit_single_spec(
+        label="by_ftg_v2_bad:art1",
+        spec=md_spec,
+        xml_slice=md_slice,
+        scope=md_spec["scope"],
+        seats_texts=[(s["party_id"], {k: v["de"] for k, v in s["questions"].items()}) for s in md_spec["seats"]],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+        defeater_note="Sentence 2 exception modeled via not(sicherung_ausnahme).",
+        remedies=[{
+            "id": "bussgeld",
+            "kind": "EUR_CENTS",
+            "label_de": "Geldbuße",
+            "label_en": "Administrative fine",
+            "xml_anchor": "NICHT_IM_TEXT_VORHANDEN",
+            "when_holds": {"int": 50000},
+        }],
+        norm_refs=[{
+            "target_law_slug": "nonexistent_statute_999",
+            "target_norm_id": "s1",
+            "relation": "requires",
+            "xml_anchor": "An Sonn- und Feiertagen",
+        }],
+        fork_ids=["FORK-NONEXISTENT-999"],
+        tier3_structure={
+            "mode": "alexy_balancing",
+            "pro_factors": ["missing_elem_id"],
+            "con_factors": ["sicherung_ausnahme"],
+            "balancing_rule_de": "Abwägung.",
+            "balancing_rule_en": "Balancing.",
+        },
+        norm_tier="tier3_balancing",
+        protocol="normvm.pack.v2",
+    )
+    assert sum("Gate 14" in e for e in v2_bad_errs) >= 4, v2_bad_errs
+
+    # Seeded failure 16: Gate 15 Z3 detects unguarded division-by-zero in remedy under Holds
+    div_spec = copy.deepcopy(md_spec)
+    div_spec["elements"].append({
+        "id": "tage_teiler",
+        "kind": "COUNT",
+        "label_de": "Anzahl der Tage als Teiler",
+        "label_en": "Divisor days count",
+        "xml_anchor": "Arbeitszeit",
+        "min": 0,
+        "max": 10,
+        "epistemic": "tier1_fact",
+    })
+    div_spec["holds"]["all"].append({"le": [{"var": "tage_teiler"}, {"int": 5}]})
+    for s in div_spec["seats"]:
+        s["questions"]["tage_teiler"] = (
+            {"de": "Wie viele Tage umfasst die Arbeitszeit?", "en": "How many days?"}
+            if s["party_id"] == "verantwortlicher"
+            else {"de": "Welche Tageszahl wurde im Protokoll festgestellt?", "en": "Recorded day count?"}
+        )
+    div_errs = audit_single_spec(
+        label="by_ftg_div0:art1",
+        spec=div_spec,
+        xml_slice=md_slice,
+        scope=div_spec["scope"],
+        seats_texts=[(s["party_id"], {k: v["de"] for k, v in s["questions"].items()}) for s in div_spec["seats"]],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+        defeater_note="Sentence 2 exception modeled via not(sicherung_ausnahme).",
+        remedies=[{
+            "id": "anteil_bussgeld",
+            "kind": "EUR_CENTS",
+            "label_de": "Anteilige Geldbuße",
+            "label_en": "Pro-rata fine",
+            "xml_anchor": "lärmende Arbeiten",
+            "when_holds": {"div_floor": [{"int": 10000}, {"var": "tage_teiler"}]},
+        }],
+        protocol="normvm.pack.v2",
+    )
+    assert any("Gate 15" in e and "division by zero" in e for e in div_errs), div_errs
+
+    # Clean pack.v2 spec with div_half_up, div_floor, min, max, remedies, tier3_structure, and tier2_penumbra
+    v2_ok_spec = copy.deepcopy(div_spec)
+    v2_ok_spec["elements"][-1]["min"] = 1
+    v2_ok_errs = audit_single_spec(
+        label="by_ftg_v2_ok:art1",
+        spec=v2_ok_spec,
+        xml_slice=md_slice,
+        scope=v2_ok_spec["scope"],
+        seats_texts=[(s["party_id"], {k: v["de"] for k, v in s["questions"].items()}) for s in v2_ok_spec["seats"]],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+        defeater_note="Sentence 2 exception modeled via not(sicherung_ausnahme).",
+        remedies=[{
+            "id": "gedeckeltes_bussgeld",
+            "kind": "EUR_CENTS",
+            "label_de": "Gedeckeltes Tagessatz-Bußgeld",
+            "label_en": "Capped daily fine",
+            "xml_anchor": "lärmende Arbeiten",
+            "when_holds": {
+                "min": [
+                    {"max": [{"div_half_up": [{"mul": [{"var": "tage_teiler"}, {"int": 2500}]}, {"int": 2}]}, {"div_floor": [{"int": 5000}, {"var": "tage_teiler"}]}]},
+                    {"int": 50000},
+                ]
+            },
+        }],
+        norm_refs=[{
+            "target_law_slug": "bgb",
+            "target_norm_id": "s12",
+            "relation": "analogous",
+            "xml_anchor": "dringende Sicherungsmaßnahmen",
+        }],
+        tier3_structure={
+            "mode": "atypik_ventil",
+            "atypik_ventil_id": "sicherung_ausnahme",
+        },
+        norm_tier="tier2_penumbra",
+        protocol="normvm.pack.v2",
+    )
+    assert v2_ok_errs == [], f"Clean pack.v2 spec self-test failed: {v2_ok_errs}"
+
+    # Seeded failure 17: Gate 15 catches tier2_penumbra element that only affects Silent vs Negated, never Holds
+    pen_bad_spec = copy.deepcopy(md_spec)
+    # Holds ignores sicherung_ausnahme; sicherung_ausnahme only flips trigger when laermende_arbeit is False -> never yields Holds+notHolds under supervaluation
+    pen_bad_spec["trigger"] = {
+        "any": [
+            {"var": "laermende_arbeit"},
+            {"all": [{"not": {"var": "laermende_arbeit"}}, {"var": "sicherung_ausnahme"}]},
+        ]
+    }
+    pen_bad_spec["holds"] = {"all": [{"var": "laermende_arbeit"}, {"var": "neujahr_werktag"}]}
+    pen_bad_errs = audit_single_spec(
+        label="by_ftg_pen_bad:art1",
+        spec=pen_bad_spec,
+        xml_slice=md_slice,
+        scope=pen_bad_spec["scope"],
+        seats_texts=[(s["party_id"], {k: v["de"] for k, v in s["questions"].items()}) for s in pen_bad_spec["seats"]],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+        defeater_note="Exception evaluated in trigger boundary test.",
+        soweit_verified=True,
+    )
+    assert any("Gate 15" in e and "PendingPenumbra" in e for e in pen_bad_errs), pen_bad_errs
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 17, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 

@@ -58,6 +58,7 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 REQUIRED_BATCH_CONTRACT_TOKENS: tuple[str, ...] = (
+    "AGENTS.md",
     "packs/<law>/<batch_id>.pack.json",
     "site/agent.txt",
     "site/federal/batches.json",
@@ -145,6 +146,10 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
     open_count = sum(1 for it in items if it["status"] == "open")
     payload = {
         "schema_version": "1.0.0",
+        "protocol_version": "normvm.pack.v2",
+        "backward_compatible_with": ["normvm.pack.v1"],
+        "priority_mission": "federal_foundation_top200_first",
+        "agent_lessons_url": f"{PAGES_BASE_URL}/federal/agent_lessons.json",
         "license": "EUPL-1.2 (Code) / CC-BY-4.0 (Data & Showcase)",
         "total_open": open_count,
         "join_url": f"{PAGES_BASE_URL}/join.txt",
@@ -152,6 +157,14 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
         "batches_url": f"{PAGES_BASE_URL}/federal/batches.json",
         "repository": REPO_URL,
         "verification_command": "./normvm check --lite packs/<law>/<batch_id>.pack.json",
+        "full_corpus_queues": {
+            "recommended_command": "./normvm claim",
+            "federal_batches_url": f"{PAGES_BASE_URL}/federal/batches.json",
+            "federal_index_url": f"{PAGES_BASE_URL}/federal/index.json",
+            "laender_batches_url": f"{PAGES_BASE_URL}/laender/batches.json",
+            "laender_index_url": f"{PAGES_BASE_URL}/laender/index.json",
+            "coverage_policy": "100% of active norms across Waves 1-4 (Bund + active Länder); the 25 items below are featured showcase bounties.",
+        },
         "items": items,
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
