@@ -1114,7 +1114,8 @@ dialog.modal-backdrop::backdrop {
     min-height: var(--touch-min);
     padding: 8px 4px;
   }
-  .statute-chip {
+  .statute-chip,
+  .ticker-chip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2103,7 +2104,7 @@ svg .gg-spoke-hit:focus-visible line {
   max-width: min(1320px, 95vw);
   width: 100%;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   margin: 0 auto 14px auto;
   padding: 8px 12px;
   border: 1px solid var(--rule);
@@ -2156,13 +2157,21 @@ svg .gg-spoke-hit:focus-visible line {
   overflow-wrap: anywhere;
 }
 .ticker-viewport {
-  flex: 1 1 280px;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 180px;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   border-left: 1px solid var(--rule);
   border-right: 1px solid var(--rule);
-  padding: 2px 8px;
+  padding: 6px 10px;
+}
+.live-ticker-bar.paused .ticker-viewport {
+  overflow-x: auto;
+  overflow-y: visible;
 }
 .ticker-track {
   display: inline-flex;
@@ -2173,12 +2182,26 @@ svg .gg-spoke-hit:focus-visible line {
   animation: normvmTickerScroll 38s linear infinite;
 }
 .live-ticker-bar:hover .ticker-track,
-.live-ticker-bar:focus-within .ticker-track,
-.live-ticker-bar.paused .ticker-track {
+.live-ticker-bar:focus-within .ticker-track {
   animation-play-state: paused;
 }
+.live-ticker-bar.paused .ticker-track,
+.ticker-track.ticker-static {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track { animation: none; flex-wrap: wrap; white-space: normal; }
+  .ticker-track {
+    animation: none;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .ticker-viewport {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .ticker-chip.ticker-chip-dup {
+    display: none;
+  }
 }
 @keyframes normvmTickerScroll {
   0% { transform: translateX(0); }
@@ -2186,14 +2209,17 @@ svg .gg-spoke-hit:focus-visible line {
 }
 .ticker-chip {
   appearance: none;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-height: 28px;
+  min-width: 24px;
   background: var(--bg);
   color: var(--ink);
   border: 1px solid var(--rule);
   border-radius: 2px;
-  padding: 3px 8px;
+  padding: 4px 10px;
   font-family: var(--mono);
   font-size: 0.72rem;
   cursor: pointer;
@@ -2209,6 +2235,9 @@ svg .gg-spoke-hit:focus-visible line {
   border-left: 3px solid var(--caution);
 }
 .ticker-actions {
+  position: relative;
+  z-index: 2;
+  background: var(--bg-elev);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2216,9 +2245,20 @@ svg .gg-spoke-hit:focus-visible line {
   flex-shrink: 0;
 }
 .ticker-btn {
-  padding: 4px 9px;
+  box-sizing: border-box;
+  min-height: 28px;
+  min-width: 24px;
+  padding: 4px 10px;
   font-size: 0.74rem;
   text-decoration: none;
+}
+@media (max-width: 960px), (pointer: coarse) {
+  .ticker-chip,
+  .ticker-btn {
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    padding: 8px 12px;
+  }
 }
 
 /* Smooth-Zoom 6,153-Law Explorer + Chronological Proof Timeline */
@@ -2411,7 +2451,7 @@ svg .gg-spoke-hit:focus-visible line {
     border-right: none;
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-    padding: 4px 0;
+    padding: 6px 4px;
   }
   .zoom-search-wrap,
   .zoom-search-wrap > * {
