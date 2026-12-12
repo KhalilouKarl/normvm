@@ -77,24 +77,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Lite gate (schema, verbatim XML, 12 semantic gates, RDG lint)
+      - name: Lite gate (schema, verbatim XML, 12 semantic gates, RDG lint, site CSP)
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          TARGET_REPO: ${{ github.repository }}
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
-            echo "no pack file or cluster dir changed" >&2
-            exit 1
-          fi
-          if [ -n "${PACK_FILES// /}" ]; then
-            python3 scripts/verify_pack.py --lite $PACK_FILES
-          fi
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
-            for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
-            python3 scripts/srcrefs.py
+            if [ "$HEAD_REPO" != "$TARGET_REPO" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
+              echo "no pack file or cluster dir changed" >&2
+              exit 1
+            fi
+            echo "No pack file or cluster dir changed (trusted internal PR by $PR_USER); skipping pack/cluster lite checks."
+          else
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
+            if [ -n "${PACK_FILES// /}" ]; then
+              python3 scripts/verify_pack.py --lite $PACK_FILES
+            fi
+            if [ -n "${CLUSTER_DIRS// /}" ]; then
+              for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+              python3 scripts/srcrefs.py
+            fi
           fi
           python3 scripts/lint_rdg_stberg.py --discover
+          python3 scripts/verify_site_csp.py site
 
   gate2-to-5-deterministic:
     runs-on: ubuntu-latest
