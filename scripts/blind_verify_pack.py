@@ -165,36 +165,41 @@ def evaluate_pack_pair(
 
 
 def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
-    payload = json.dumps({
+    body_obj: dict[str, Any] = {
         "model": model,
         "temperature": 0,
         "max_tokens": 4000,
-        "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": BLIND_SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
-    }).encode("utf-8")
+    }
+    if model.startswith("openai/"):
+        body_obj["response_format"] = {"type": "json_object"}
+    payload = json.dumps(body_obj).encode("utf-8")
     req = urllib.request.Request(
         GITHUB_MODELS_URL,
         data=payload,
         method="POST",
         headers={
             "Authorization": f"Bearer {token}",
-            "Accept": "application/json",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
             "Content-Type": "application/json",
             "User-Agent": "normvm-blind-verify/1.0",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp_status = getattr(resp, "status", "?")
+            resp_ct = resp.headers.get("Content-Type", "?") if getattr(resp, "headers", None) else "?"
             raw_body = resp.read().decode("utf-8", errors="replace")
         if not raw_body.strip():
-            return None, "MODEL_INFRA_ERR: empty HTTP body"
+            return None, f"MODEL_INFRA_ERR: empty HTTP {resp_status} body ({resp_ct})"
         try:
             body = json.loads(raw_body)
-        except Exception as exc:
-            return None, f"MODEL_INFRA_ERR: non-JSON HTTP response: {exc}"
+        except Exception:
+            return None, f"MODEL_INFRA_ERR: non-JSON HTTP {resp_status} ({resp_ct}): {raw_body[:160]!r}"
         choices = body.get("choices") or []
         if not choices or not isinstance(choices[0], dict):
             return None, "MODEL_INFRA_ERR: missing choices in response"
