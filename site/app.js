@@ -2673,10 +2673,7 @@
         const y = topY + idx * rowH;
         const bw = Math.max(4, (it.cnt / maxC) * plotW);
         const lbl = isDe() ? it.de : it.en;
-        const ariaLbl = isDe()
-          ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
-          : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
-        svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
+        svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" style="cursor:pointer">`;
         svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
         svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
         svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
@@ -2695,6 +2692,9 @@
       if (window.NormVmA11y) {
         window.NormVmA11y.bindRovingGroup(defSummarySvg, "g.def-sum-row", {
           onActivate: activateDefRow,
+          getAccessibleSuffix: () => (isDe()
+            ? "Einträge. Enter öffnet das Register."
+            : "findings. Press Enter to open ledger."),
         });
       }
     }
@@ -3761,7 +3761,7 @@
       const hadForkFocus = l1ForkSvg.contains(document.activeElement);
       branches.forEach((br) => {
         const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" style="cursor:pointer">`;
         out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
         out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
         out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
@@ -4002,8 +4002,7 @@
         const lblVal = eraMetric === "words"
           ? (isDe() ? `${(r.words / 1e6).toFixed(1).replace(".", ",")} Mio.` : `${(r.words / 1e6).toFixed(1)}M`)
           : fmtInt(r[key]);
-        const eraAria = `${r.label}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
-        svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" style="cursor:pointer">`;
         svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
         svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
         svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
@@ -4024,6 +4023,7 @@
           isSelected: (g) => g.getAttribute("data-era-id") === selEraId,
           restoreFocus: hadEraFocus,
           onActivate: (g) => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); },
+          getAccessibleSuffix: () => (isDe() ? "VO = Verordnungen" : "VO = executive decrees"),
         });
       }
       const sel = rows.find((r) => r.id === selEraId) || rows[0];
@@ -5527,8 +5527,8 @@
         const cx = xOf(it.wstf).toFixed(1);
         const col = it.wstf >= 13 ? "var(--defect)" : (it.wstf >= 12 ? "var(--caution)" : "var(--verified)");
         const isSel = it.slug === selReadSlug;
-        const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
-        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" style="cursor:pointer">`;
+        const readSuffix = isDe() ? `WSTF-Index ${it.wstf}` : `WSTF grade ${it.wstf}`;
+        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
         svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
         svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
         if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
