@@ -11,49 +11,133 @@ if ! command -v cargo >/dev/null 2>&1 && [ -d "/opt/cargo/bin" ]; then
   export PATH="/opt/cargo/bin:${PATH}"
 fi
 
-echo "==> [1/11] Enforcing zero-float Clippy lints on normvm-core"
+export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+
+echo "==> [1/13] Enforcing zero-float Clippy lints on normvm-core"
 cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 
-echo "==> [2/11] Running Rust workspace tests (crates/Cargo.toml)"
+echo "==> [2/13] Running Rust workspace tests (crates/Cargo.toml)"
 cargo test --release --workspace --manifest-path crates/Cargo.toml
 
-echo "==> [3/11] Running Rust CLI golden fixtures"
+echo "==> [3/13] Running Rust CLI golden fixtures"
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
 
-echo "==> [4/11] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
+echo "==> [4/13] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
+python3 scripts/audit_lean.py --self-test
 python3 scripts/audit_lean.py
 
-echo "==> [5/11] Building Lean 4 kernel and running theorem verifiers"
+echo "==> [5/13] Building Lean 4 kernel, running theorem verifiers, and verifying kernel axioms"
 (cd lean && lake build)
 ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-sgb2
+python3 - <<'PY'
+import re, subprocess, sys
 
-echo "==> [6/11] Running RDG / StBerG / § 203 StGB compliance linter"
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+THEOREMS = [
+    "NormVM.DeonticCore.strict_defeat_blocks_undefeated",
+    "NormVM.DeonticCore.kleeneAnd_negated_absorbs",
+    "NormVM.HortyPrecedent.evalHortyQuery_classification",
+    "NormVM.entkopplungsklausel_survives_resignation",
+    "NormVM.CoreV2Witnesses.cv2_01",
+    "NormVM.Cluster1Witnesses.verifyCluster1Witnesses_valid",
+    "NormVM.Cluster2Witnesses.verifyCluster2Witnesses_valid",
+    "NormVM.Cluster3Witnesses.verifyCluster3Witnesses_valid",
+    "NormVM.Cluster4Witnesses.verifyCluster4Witnesses_eq_true",
+    "NormVM.Cluster5ProcWitnesses.verifyCluster5ProcWitnesses_eq_true",
+    "NormVM.InsolvencyDoctrine2026.verifyV21Sprint2All_valid",
+    "NormVM.Statutes.Ustg1980.ustg19_prior_limit_one_cent_cliff",
+    "NormVM.Sgb2Reform2026.sgb2_10_under_14m_always_unzumutbar",
+    "NormVM.Sgb2Reform2026.sgb2_10_x_beeg_15_collision_zone_14_to_36m",
+    "NormVM.Sgb2Reform2026.patched_sgb2_eliminates_elternzeit_collision",
+    "NormVM.Sgb2Reform2026.patched_sgb2_missing_part_time_forces_silent",
+    "NormVM.Sgb2Reform2026.vwvfg_24_missing_childcare_forces_silent_and_blocks_35a",
+    "NormVM.Sgb2Reform2026.sgb2_31a4_kdu_never_reduced",
+    "NormVM.Sgb2Reform2026.sgb2_31a7_total_sanction_preserves_one_euro_bridge",
+    "NormVM.Sgb2Reform2026.sgb2_31a_non_vacuous",
+    "NormVM.Sgb2Reform2026.verifySgb2ReformWitnesses_eq_true",
+]
+
+lean_src = "import NormVM\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
+proc = subprocess.run(
+    ["lake", "env", "lean", "--stdin"],
+    cwd="lean",
+    input=lean_src,
+    text=True,
+    capture_output=True,
+)
+if proc.returncode != 0:
+    print("ERROR: lake env lean axiom check failed:", file=sys.stderr)
+    print(proc.stdout, file=sys.stderr)
+    print(proc.stderr, file=sys.stderr)
+    sys.exit(1)
+
+no_ax_re = re.compile(r"^'([^']+)' does not depend on any axioms$")
+dep_ax_re = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$")
+seen = {}
+for raw_line in proc.stdout.splitlines():
+    line = raw_line.strip()
+    if not line:
+        continue
+    m_no = no_ax_re.match(line)
+    if m_no:
+        seen[m_no.group(1)] = set()
+        continue
+    m_dep = dep_ax_re.match(line)
+    if m_dep:
+        axs = {a.strip() for a in m_dep.group(2).split(",") if a.strip()}
+        seen[m_dep.group(1)] = axs
+        continue
+    print(f"ERROR: unexpected #print axioms output: {line}", file=sys.stderr)
+    sys.exit(1)
+
+errors = []
+for thm in THEOREMS:
+    if thm not in seen:
+        errors.append(f"missing #print axioms output for {thm}")
+        continue
+    disallowed = sorted(seen[thm] - ALLOWED_AXIOMS)
+    if disallowed:
+        errors.append(f"{thm}: disallowed axioms {disallowed}")
+
+if errors:
+    print("ERROR: Lean kernel axiom audit failed:\n  " + "\n  ".join(errors), file=sys.stderr)
+    sys.exit(1)
+
+print(f"LEAN_KERNEL_AXIOMS_PASS theorems={len(THEOREMS)} allowed={sorted(ALLOWED_AXIOMS)}")
+PY
+
+echo "==> [6/13] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
 python3 scripts/lint_rdg_stberg.py --discover
 
-echo "==> [7/11] Checking bounty briefs, join instructions, and XML references"
+echo "==> [7/13] Running prose-accretion guard, ablation harness, and blind oracle self-tests"
+python3 scripts/check_prose_accretion.py --self-test
+python3 evals/ablation_harness.py --self-test
+python3 scripts/run_blind_oracle.py --self-test
+
+echo "==> [8/13] Checking bounty briefs, join instructions, and XML references"
 python3 scripts/sync_bounty_briefs.py --check
 
-echo "==> [8/11] Validating cluster manifests and bounty packs against Draft 2020-12 JSON Schemas"
+echo "==> [9/13] Validating cluster manifests and bounty packs against Draft 2020-12 JSON Schemas"
 if ! python3 -c "import jsonschema" >/dev/null 2>&1; then
-  echo "ERROR: Python package 'jsonschema' is required for stage [8/11]." >&2
+  echo "ERROR: Python package 'jsonschema' is required for stage [9/13]." >&2
   echo "Install the pinned validator with: python3 -m pip install jsonschema==4.23.0" >&2
   exit 1
 fi
 python3 scripts/validate_schemas.py
 
-echo "==> [9/11] Verifying public progress atlas, doc metrics, repo paths, and CSP"
+echo "==> [10/13] Verifying public progress atlas, doc metrics, repo paths, and CSP"
 python3 scripts/verify_progress_atlas_public.py --self-test
 python3 scripts/verify_progress_atlas_public.py
 python3 scripts/verify_site_csp.py --self-test
 python3 scripts/verify_site_csp.py site
 
-echo "==> [10/11] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
+echo "==> [11/13] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
 python3 - <<'PY'
 import pathlib, re, sys
 
@@ -114,7 +198,22 @@ if violations:
 print(f"HTML_A11Y_CSP_AUDIT_PASS pages={len(pages)} explorers={len(explorers)}")
 PY
 
-echo "==> [11/11] Verifying explorer canonical reflow CSS parity and 320px reflow"
+echo "==> [12/13] Verifying explorer canonical reflow CSS parity and 320px reflow"
 python3 scripts/verify_explorer_reflow.py
+
+echo "==> [13/13] Auditing GitHub Actions SHA pinning"
+python3 - <<'PY'
+import pathlib, re
+sha_re = re.compile(r"@[0-9a-f]{40}(\s|$|#)")
+uses_re = re.compile(r"^\s*-?\s*uses:\s*(\S+)")
+unpinned = [
+    f"{p.name}:{i}: {m.group(1)}"
+    for p in sorted(pathlib.Path(".github/workflows").glob("*.yml"))
+    for i, l in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+    if (m := uses_re.match(l)) and not sha_re.search(m.group(1))
+]
+assert not unpinned, f"Unpinned actions: {unpinned}"
+print("ACTIONS_SHA_PIN_AUDIT_PASS")
+PY
 
 echo "PUBLIC_VERIFICATION_PASS"
