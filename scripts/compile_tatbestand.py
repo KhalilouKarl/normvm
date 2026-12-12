@@ -1125,6 +1125,11 @@ def _random_spec(rng: random.Random, idx: int) -> dict[str, Any]:
         if kind == "BOOL":
             elems.append({"id": eid, "kind": "BOOL", "label_de": f"Feld {j}", "label_en": f"Field {j}"})
             bool_ids.append(eid)
+        elif kind == "ISO_DATE":
+            lo = rng.choice([20000101, 20200101, 20240101])
+            hi = rng.choice([20261231, 20301231, 20351231])
+            elems.append({"id": eid, "kind": kind, "min": lo, "max": hi, "label_de": f"Wert {j}", "label_en": f"Value {j}"})
+            int_ids.append(eid)
         else:
             lo = rng.choice([-50, 0, 1])
             hi = lo + rng.randint(20, 500)

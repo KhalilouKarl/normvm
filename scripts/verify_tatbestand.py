@@ -69,6 +69,8 @@ def _int_literals(expr: Any, out: set[int]) -> None:
 
 def _parse_iso_date_val(v: int) -> datetime.date | None:
     y, m, d = v // 10000, (v // 100) % 100, v % 100
+    if not (1800 <= y <= 2999):
+        return None
     try:
         return datetime.date(y, m, d)
     except ValueError:
