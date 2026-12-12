@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kfZmap3tSFzks9y4M/PN3XUfXiNVe3ARb25szAI90Iw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NcUiQcynbQUQ7tr7vbIgZcGDvIO1m9arfriaeTRFctA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>NormVM Core v2.2 — All-Laws Coverage &amp; Verification-Depth Treemap (EU + Bund 6,153 + 16 Länder)</title>
   <style>
     :root {
@@ -379,6 +379,101 @@
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    .mobile-statute-picker {
+      display: none;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      button,
+      .btn,
+      button.flt,
+      select,
+      input[type="text"],
+      input[type="number"],
+      input[type="range"] {
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      .btn,
+      button.flt {
+        min-width: 44px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chk-row {
+        min-height: 44px;
+        padding: 6px 10px;
+      }
+      .chk-row input[type="checkbox"],
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+      }
+      .chk-row input[type="checkbox"]::before,
+      input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        inset: 13px;
+        border: 1.5px solid var(--border, #94a3b8);
+        border-radius: 3px;
+        background: var(--bg, #090e1a);
+      }
+      .chk-row input[type="checkbox"]:checked::before,
+      input[type="checkbox"]:checked::before {
+        background: var(--cyan, #38bdf8);
+        border-color: var(--cyan, #38bdf8);
+      }
+      .chk-row input[type="checkbox"]:checked::after,
+      input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 19px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+        border: solid var(--bg, #090e1a);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      details summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .mobile-statute-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .mobile-statute-picker label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted, #475569);
+      }
+      .mobile-statute-picker select {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--border, #cbd5e1);
+        border-radius: 6px;
+        background: var(--surface, #ffffff);
+        color: var(--text, #0f172a);
+        font-size: 0.85rem;
+      }
+    }
     /* END CANONICAL EXPLORER REFLOW CSS */
   </style>
 </head>
@@ -471,6 +566,10 @@
       </defs>
       <g id="treemap-root"></g>
     </svg>
+    <div class="mobile-statute-picker">
+      <label for="treemap-statute-picker">Inspect statute / legal instrument:</label>
+      <select id="treemap-statute-picker" aria-label="Inspect statute or legal instrument"></select>
+    </div>
   </div>
 
   <div class="inspector" id="inspector" role="status" aria-live="polite">
@@ -716,25 +815,62 @@
     window.NORMVM_A11Y?.announcePolite(`${item.label} (${item.levelLabel}): ${item.stat1}.`, 250);
   }
 
+  const narrowTouchMql = typeof window.matchMedia === "function"
+    ? window.matchMedia("(max-width: 960px), (pointer: coarse)")
+    : null;
+  const isNarrowTouch = () => Boolean(narrowTouchMql && narrowTouchMql.matches);
+  const pickerEl = document.getElementById("treemap-statute-picker");
+  let pickerItems = [];
+  let currentView = "ALL";
+
+  if (pickerEl) {
+    pickerEl.addEventListener("change", function() {
+      const idx = Number(pickerEl.value);
+      if (Number.isInteger(idx) && pickerItems[idx]) {
+        showInspector(pickerItems[idx]);
+      }
+    });
+  }
+
+  function populateStatutePicker(items) {
+    pickerItems = items.slice();
+    if (!pickerEl) return;
+    pickerEl.innerHTML = "";
+    for (let i = 0; i < pickerItems.length; i++) {
+      const it = pickerItems[i];
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = it.label + " — " + it.levelLabel + " (" + it.depth + ")";
+      pickerEl.appendChild(opt);
+    }
+  }
+
   function drawTiles(laidOut, clipPrefix) {
+    const narrow = isNarrowTouch();
+    const svgW = svg.getBoundingClientRect().width || 1180;
+    const scale = svgW / 1180;
     for (let i = 0; i < laidOut.length; i++) {
       const t = laidOut[i];
       const it = t.item;
       if (t.w < 1.5 || t.h < 1.5) continue;
       const g = el("g", {});
       const fill = it.manifest ? "url(#manifestHatch)" : (COLORS[it.depth] || "#cbd5e1");
-      const r = el("rect", {
+      const sub40 = narrow && (t.w * scale < 40 || t.h * scale < 40);
+      const rectAttrs = {
         x: t.x.toFixed(2),
         y: t.y.toFixed(2),
         width: t.w.toFixed(2),
         height: t.h.toFixed(2),
         fill: fill,
         class: "tile-rect",
-        role: "button",
-        focusable: "true",
         "data-tile-id": it.id || it.label,
         "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
-      });
+      };
+      if (!sub40) {
+        rectAttrs.role = "button";
+        rectAttrs.focusable = "true";
+      }
+      const r = el("rect", rectAttrs);
       r._tileItem = it;
       r.addEventListener("mouseenter", function() { showInspector(it); });
       r.addEventListener("click", function() { showInspector(it); });
@@ -773,7 +909,9 @@
   }
 
   function renderView(view) {
+    currentView = view;
     rootG.innerHTML = "";
+    const viewItems = [];
     if (view === "ALL") {
       // Partition 1180x540 into 3 framed Level groups proportionally
       const groups = [
@@ -793,6 +931,7 @@
         }, grp.title));
         const laid = squarify(DATA[grp.key], grp.x + 4, grp.y + 24, grp.w - 8, grp.h - 28);
         drawTiles(laid, grp.key);
+        for (let k = 0; k < DATA[grp.key].length; k++) viewItems.push(DATA[grp.key][k]);
       }
     } else {
       const titles = {
@@ -809,13 +948,24 @@
         "font-size": "12.5", "font-weight": "700", "font-family": "system-ui, sans-serif"
       }, titles[view]));
       drawTiles(squarify(DATA[view], 8, 26, 1164, 506), view);
+      for (let k = 0; k < DATA[view].length; k++) viewItems.push(DATA[view][k]);
     }
-    bindRovingGroup(svg, "rect.tile-rect", {
+    populateStatutePicker(viewItems);
+    bindRovingGroup(svg, "rect.tile-rect[role='button']", {
       activateOnFocus: true,
       pageStep: 10,
       onFocus: function(r) { if (r && r._tileItem) showInspector(r._tileItem); },
       onActivate: function(r) { if (r && r._tileItem) showInspector(r._tileItem); }
     });
+  }
+
+  if (narrowTouchMql) {
+    const onResizeMode = function() { renderView(currentView); };
+    if (typeof narrowTouchMql.addEventListener === "function") {
+      narrowTouchMql.addEventListener("change", onResizeMode);
+    } else if (typeof narrowTouchMql.addListener === "function") {
+      narrowTouchMql.addListener(onResizeMode);
+    }
   }
 
   const btns = document.querySelectorAll("button.flt");

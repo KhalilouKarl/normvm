@@ -1080,6 +1080,11 @@ dialog.modal-backdrop::backdrop {
   .dna-row { grid-template-columns: 112px minmax(0, 1fr) 68px; }
 }
 
+/* Mobile-only companion chart selectors (hidden on desktop fine-pointer viewports) */
+.mobile-chart-picker {
+  display: none;
+}
+
 /* 44px Minimum Touch Targets on Mobile & Coarse-Pointer Devices */
 @media (max-width: 960px), (pointer: coarse) {
   .brand {
@@ -1212,6 +1217,56 @@ dialog.modal-backdrop::backdrop {
     min-height: var(--touch-min);
     padding: 8px 6px;
   }
+  .table-row-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    padding: 6px 4px;
+  }
+  .contrast-summary {
+    min-height: var(--touch-min);
+    padding: 8px 4px;
+  }
+  .crumb-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    min-width: var(--touch-min);
+    padding: 6px 8px;
+  }
+  .timeline-row {
+    min-height: var(--touch-min);
+  }
+  .corners-strip {
+    grid-template-columns: repeat(8, minmax(var(--touch-min), 1fr));
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .corner-cell {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    height: var(--touch-min);
+    border-radius: 3px;
+  }
+  .mobile-chart-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .mobile-chart-picker label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--mute);
+    font-weight: 600;
+  }
+  .mobile-chart-picker select {
+    width: 100%;
+    min-height: var(--touch-min);
+  }
 }
 @media (max-width: 720px) {
   .tab-bar { gap: 8px 14px; }
@@ -1224,7 +1279,6 @@ dialog.modal-backdrop::backdrop {
   article.chapter.hero-article { padding-top: 26px; }
   .hero-ledger { grid-template-columns: 1fr; }
   .ledger-cell + .ledger-cell { border-left: none; border-top: 1px solid var(--rule); }
-  .corners-strip { grid-template-columns: repeat(16, minmax(0, 1fr)); }
   .laender-4x4 { grid-template-columns: 1fr; }
   .search-field { width: 100%; }
   input.search-input, input.search-input#jengaSearch { min-width: 0; width: 100%; }
@@ -2173,12 +2227,8 @@ svg .gg-spoke-hit:focus-visible line {
   animation: normvmTickerScroll 38s linear infinite;
 }
 .live-ticker-bar:hover .ticker-track,
-.live-ticker-bar:focus-within .ticker-track,
-.live-ticker-bar.paused .ticker-track {
+.live-ticker-bar:focus-within .ticker-track {
   animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track { animation: none; flex-wrap: wrap; white-space: normal; }
 }
 @keyframes normvmTickerScroll {
   0% { transform: translateX(0); }
@@ -2207,6 +2257,71 @@ svg .gg-spoke-hit:focus-visible line {
 }
 .ticker-chip.ir {
   border-left: 3px solid var(--caution);
+}
+.live-ticker-bar.paused .ticker-viewport {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.live-ticker-bar.paused .ticker-track {
+  animation: none;
+  transform: none;
+}
+.live-ticker-bar.paused .ticker-chip {
+  scroll-snap-align: start;
+}
+.live-ticker-bar.paused .ticker-chip.ticker-chip-dup {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ticker-track {
+    animation: none;
+    transform: none;
+    white-space: nowrap;
+  }
+  .ticker-chip {
+    scroll-snap-align: start;
+  }
+  .ticker-chip.ticker-chip-dup {
+    display: none;
+  }
+}
+@media (max-width: 960px), (pointer: coarse) {
+  .ticker-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ticker-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .ticker-track {
+    animation: none;
+    transform: none;
+    gap: 10px;
+    padding: 2px 0;
+  }
+  .ticker-chip {
+    min-height: var(--touch-min);
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+  .ticker-chip.core,
+  .ticker-chip.ir {
+    border-left-width: 4px;
+  }
+  .ticker-chip.ticker-chip-dup {
+    display: none;
+  }
 }
 .ticker-actions {
   display: inline-flex;
