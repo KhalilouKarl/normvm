@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s241_unterbrechung_durch_prozessunfaehigkeit",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s241_unterbrechung_durch_prozessunfaehigkeit",
+  "statutory_citation": "ZPO § 241",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 241 Interruption of proceedings by loss of capacity to conduct litigation",
+    "title_de": "ZPO § 241 Unterbrechung des Verfahrens durch Verlust der Prozessfähigkeit",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s241-unterbrechung-durch-prozessunfaehig",
+    "inputs": [
+      {
+        "name": "party_loses_capacity",
+        "unit_kind": "BOOL",
+        "label_en": "A party loses its capacity to conduct litigation (trigger, alternative 1)",
+        "label_de": "Eine Partei verliert die Prozessfähigkeit (Auslöser, Alternative 1)",
+        "default": true
+      },
+      {
+        "name": "representative_dies_or_authority_ends",
+        "unit_kind": "BOOL",
+        "label_en": "The statutory representative of a party dies or the representative's authority ends (trigger, alternative 2)",
+        "label_de": "Der gesetzliche Vertreter einer Partei stirbt oder seine Vertretungsbefugnis endet (Auslöser, Alternative 2)",
+        "default": false
+      },
+      {
+        "name": "party_regained_capacity",
+        "unit_kind": "BOOL",
+        "label_en": "The party became capable of conducting litigation (exception in sentence 1)",
+        "label_de": "Die Partei ist prozessfähig geworden (Ausnahme in Satz 1)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS241.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "party_loses_capacity",
+        "kind": "BOOL",
+        "label_de": "Eine Partei verliert die Prozessfähigkeit (Auslöser, Alternative 1)",
+        "label_en": "A party loses its capacity to conduct litigation (trigger, alternative 1)"
+      },
+      {
+        "id": "representative_dies_or_authority_ends",
+        "kind": "BOOL",
+        "label_de": "Der gesetzliche Vertreter einer Partei stirbt oder seine Vertretungsbefugnis endet (Auslöser, Alternative 2)",
+        "label_en": "The statutory representative of a party dies or the representative's authority ends (trigger, alternative 2)"
+      },
+      {
+        "id": "party_regained_capacity",
+        "kind": "BOOL",
+        "label_de": "Die Partei ist prozessfähig geworden (Ausnahme in Satz 1)",
+        "label_en": "The party became capable of conducting litigation (exception in sentence 1)"
+      }
+    ],
+    "trigger": {
+      "any": [
+        {
+          "var": "party_loses_capacity"
+        },
+        {
+          "var": "representative_dies_or_authority_ends"
+        }
+      ]
+    },
+    "holds": {
+      "all": [
+        {
+          "any": [
+            {
+              "var": "party_loses_capacity"
+            },
+            {
+              "var": "representative_dies_or_authority_ends"
+            }
+          ]
+        },
+        {
+          "not": {
+            "var": "party_regained_capacity"
+          }
+        }
+      ]
+    }
+  }
+}
