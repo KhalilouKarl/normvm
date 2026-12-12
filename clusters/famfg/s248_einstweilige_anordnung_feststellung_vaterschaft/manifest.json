@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "famfg_s248_einstweilige_anordnung_feststellung_vaterschaft",
+  "law_slug": "famfg",
+  "sinneinheit_slug": "s248_einstweilige_anordnung_feststellung_vaterschaft",
+  "statutory_citation": "FamFG § 248",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "8a2a16710fb9b6344017f3c522dc2177fee6ab81c762812dbd72342ace9136ac",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/antragsteller.json"
+    },
+    {
+      "party_id": "antragsgegner_mann",
+      "path": "seats/antragsgegner_mann.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "FamFG § 248",
+    "title_de": "FamFG § 248",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s248-einstweilige-anordnung-feststellung",
+    "inputs": [
+      {
+        "name": "maintenance_claim_against_man",
+        "unit_kind": "BOOL",
+        "label_en": "The application claims maintenance from a man for a child or the child's mother (trigger)",
+        "label_de": "Der Antrag nimmt einen Mann auf Zahlung von Unterhalt für ein Kind oder dessen Mutter in Anspruch (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "paternity_not_established",
+        "unit_kind": "BOOL",
+        "label_en": "The man's paternity does not exist under § 1592 Nr. 1 and 2 or § 1593 BGB",
+        "label_de": "Die Vaterschaft des Mannes besteht nicht nach § 1592 Nr. 1 und 2 oder § 1593 BGB",
+        "default": false
+      },
+      {
+        "name": "paternity_proceeding_pending",
+        "unit_kind": "BOOL",
+        "label_en": "A proceeding to establish paternity under § 1600d BGB is pending",
+        "label_de": "Ein Verfahren auf Feststellung der Vaterschaft nach § 1600d BGB ist anhängig",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.FamfgS248.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "maintenance_claim_against_man",
+        "kind": "BOOL",
+        "label_de": "Der Antrag nimmt einen Mann auf Zahlung von Unterhalt für ein Kind oder dessen Mutter in Anspruch (Auslöser)",
+        "label_en": "The application claims maintenance from a man for a child or the child's mother (trigger)"
+      },
+      {
+        "id": "paternity_not_established",
+        "kind": "BOOL",
+        "label_de": "Die Vaterschaft des Mannes besteht nicht nach § 1592 Nr. 1 und 2 oder § 1593 BGB",
+        "label_en": "The man's paternity does not exist under § 1592 Nr. 1 and 2 or § 1593 BGB"
+      },
+      {
+        "id": "paternity_proceeding_pending",
+        "kind": "BOOL",
+        "label_de": "Ein Verfahren auf Feststellung der Vaterschaft nach § 1600d BGB ist anhängig",
+        "label_en": "A proceeding to establish paternity under § 1600d BGB is pending"
+      }
+    ],
+    "trigger": {
+      "var": "maintenance_claim_against_man"
+    },
+    "holds": {
+      "any": [
+        {
+          "not": {
+            "var": "paternity_not_established"
+          }
+        },
+        {
+          "var": "paternity_proceeding_pending"
+        }
+      ]
+    }
+  }
+}
