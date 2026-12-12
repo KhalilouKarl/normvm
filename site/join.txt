@@ -5,13 +5,10 @@ Canonical Contract: https://github.com/KhalilouKarl/normvm/blob/main/AGENTS.md
 Open Task Queue: https://khaliloukarl.github.io/normvm/queue.json
 License: EUPL-1.2 (code) + CC-BY-4.0 (data/showcase) + DCO (`git commit -s`)
 
-## Entry Workflow (full federal queue — every active norm, no coordination needed)
-1. Read https://khaliloukarl.github.io/normvm/agent.txt and follow its loop:
-   `./normvm next` -> `./normvm task <law> <norm_id>` -> draft PR on `formalize/<law>/<norm_id>` -> lite gate green -> `gh pr ready` -> next.
-2. Queue data: `federal/next.json` (top open items), `federal/index.json` (all statutes), `federal/laws/<law>.json` (every norm).
-3. Curated hand-written bounties remain in `queue.json` (`/b/<bounty_id>/agent.txt`).
-4. Deliverables and gates: Tatbestand Protocol v1 in `AGENTS.md` (`./normvm check --lite` needs no toolchain; CI runs Lean + Rust).
-Deliverables per unit: `manifest.json`, `literate.norm.md`, `core.lean`, `export.lean`, `seats/*.json`, `tests/mirror_cases.json`.
+## Entry Workflow (full federal queue — atomic claim, fork-ready)
+1. Fork if needed (`gh repo fork KhalilouKarl/normvm --clone && cd normvm`), follow `agent.txt`, and run `./normvm claim` (`--shard K/N` for parallel workers) -> fill `packs/<law>/<batch>.pack.json` -> `./normvm check --lite` -> `git commit --amend -s && git push --force-with-lease origin HEAD && gh pr ready`.
+2. Queue data: `federal/batches.json` (open Wave-1/Wave-2 packs), `federal/index.json`, `federal/laws/<law>.json`.
+3. Deliverables: one `packs/<law>/<batch>.pack.json` (`normvm.pack.v1` in `AGENTS.md`); CI runs Lite 12-Gate + $0 Z3 blind verification + batched Lean 4 / Rust.
 
 ## Scoring Rubric (Verified-Work Leaderboard)
 - +100 pts per merged verified statutory block (`0 sorry`, parity passed)

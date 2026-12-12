@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """External-agent task & batch tool for the full federal queue (all 6,153 statutes).
 
-    ./normvm next-batch [N]            top-N open 15-35-norm batches (Lane 2/3 substantive only)
+    ./normvm next-batch [N] [--shard K/N] [--law <slug>] [--random]
+    ./normvm claim [--shard K/N] [--law <slug>] [--batch [<law>] <id>] [--random-top N] [--dry-run]
     ./normvm batch <law> [batch_id]    fetch pinned XML once, print verbatim norms, scaffold pack JSON
-    ./normvm next [N]                  legacy per-norm view (prefer next-batch)
+    ./normvm next [N]                  legacy per-norm view (prefer claim / next-batch)
     ./normvm task <law> <norm_id>      legacy per-norm scaffold
 
 Queue data: site/federal/batches.json, site/federal/index.json, site/federal/laws/<law>.json.
 """
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import pathlib
+import random
 import re
 import subprocess
 import sys
@@ -20,6 +24,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FED = ROOT / "site" / "federal"
 REPO = "KhalilouKarl/normvm"
+UPSTREAM_URL = "https://github.com/KhalilouKarl/normvm.git"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 DOMAIN_DEFAULT_BY_LAW = {
@@ -40,6 +45,133 @@ DOMAIN_DEFAULT_BY_LAW = {
 
 def _load(rel: str) -> dict:
     return json.loads((FED / rel).read_text(encoding="utf-8"))
+
+
+def _git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -> str | None:
+    try:
+        p = subprocess.run(
+            ["git", "-C", str(root), *args],
+            text=True,
+            capture_output=True,
+            timeout=timeout,
+            check=False,
+        )
+        if p.returncode == 0:
+            return p.stdout
+    except Exception:
+        pass
+    return None
+
+
+def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
+    local_rel = "site/federal/batches.json"
+    local_path = root / local_rel
+    dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
+    if not dirty:
+        best_ts = -1
+        best_ref: str | None = None
+        for ref in ("HEAD", "origin/main", "upstream/main"):
+            ts_raw = _git_output(["log", "-1", "--format=%ct", ref], root=root)
+            if ts_raw and ts_raw.strip().isdigit():
+                ts = int(ts_raw.strip())
+                if ts > best_ts:
+                    best_ts = ts
+                    best_ref = ref
+        if best_ref and best_ref != "HEAD":
+            blob = _git_output(["show", f"{best_ref}:{local_rel}"], root=root)
+            if blob:
+                try:
+                    parsed = json.loads(blob)
+                    if isinstance(parsed, dict) and parsed.get("batches"):
+                        return parsed
+                except Exception:
+                    pass
+    return json.loads(local_path.read_text(encoding="utf-8"))
+
+
+def parse_shard(shard: str) -> tuple[int, int]:
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", shard)
+    if not m:
+        raise ValueError(f"Invalid shard '{shard}': expected K/N (e.g. 1/4)")
+    k, n = int(m.group(1)), int(m.group(2))
+    if n < 1 or k < 1 or k > n:
+        raise ValueError(f"Invalid shard '{shard}': require 1 <= K <= N and N >= 1")
+    return k, n
+
+
+def shard_items(items: list[dict], shard: str) -> list[dict]:
+    k, n = parse_shard(shard)
+    return [item for idx, item in enumerate(items) if idx % n == (k - 1)]
+
+
+def _extract_batch_keys_from_ref(ref: str, out: set[str]) -> None:
+    mb = re.match(r"^batch/([a-z0-9_.-]+)-([a-z0-9_.-]+)$", ref)
+    if mb:
+        out.add(mb.group(2))
+        out.add(f"{mb.group(1)}/{mb.group(2)}")
+        return
+    mb2 = re.match(r"^batch/([a-z0-9_.-]+)$", ref)
+    if mb2:
+        out.add(mb2.group(1))
+
+
+def staged_pack_paths(root: pathlib.Path = ROOT) -> set[str]:
+    paths: set[str] = set()
+    for p in root.glob("packs/*/*.pack.json"):
+        paths.add(p.relative_to(root).as_posix())
+    for ref in ("origin/federal-staging", "upstream/federal-staging"):
+        out = _git_output(["ls-tree", "-r", "--name-only", ref, "packs/"], root=root)
+        if out:
+            for line in out.splitlines():
+                rel = line.strip()
+                if rel.endswith(".pack.json"):
+                    paths.add(rel)
+    return paths
+
+
+def remote_batch_refs() -> set[str]:
+    claimed: set[str] = set()
+    try:
+        p = subprocess.run(
+            ["git", "ls-remote", "--heads", UPSTREAM_URL, "refs/heads/batch/*"],
+            text=True,
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        if p.returncode == 0:
+            for line in p.stdout.splitlines():
+                parts = line.split("\t", 1)
+                if len(parts) == 2 and parts[1].startswith("refs/heads/"):
+                    ref = parts[1][len("refs/heads/"):].strip()
+                    _extract_batch_keys_from_ref(ref, claimed)
+    except Exception:
+        pass
+    return claimed
+
+
+def detect_origin_mode(root: pathlib.Path | None = None, origin_url: str | None = None) -> tuple[bool, str | None]:
+    url = origin_url
+    if url is None:
+        url = (_git_output(["remote", "get-url", "origin"], root=root or ROOT) or "").strip()
+    if not url:
+        return True, None
+    clean = re.sub(r"\.git/?$", "", url.strip().rstrip("/"))
+    if re.search(r"github\.com[:/]KhalilouKarl/normvm$", clean, re.I):
+        return True, None
+    m = re.search(r"github\.com[:/]([^/]+)/[^/]+$", clean, re.I)
+    if m:
+        return False, m.group(1)
+    return False, None
+
+
+def pick_claim_winner(open_prs: list[dict], branch: str) -> int | None:
+    nums: list[int] = []
+    for pr in open_prs:
+        head_ref = (pr.get("head") or {}).get("ref") or pr.get("headRefName")
+        if head_ref == branch and pr.get("number") is not None:
+            nums.append(int(pr["number"]))
+    return min(nums) if nums else None
 
 
 def open_pr_refs() -> list[str]:
@@ -113,48 +245,283 @@ def open_pr_refs() -> list[str]:
     return list(dict.fromkeys(refs))
 
 
+def _fetch_open_pr_objects(max_pages: int = 10) -> list[dict]:
+    items: list[dict] = []
+    for page in range(1, max_pages + 1):
+        p = subprocess.run(
+            ["gh", "api", f"/repos/{REPO}/pulls?state=open&per_page=100&page={page}"],
+            text=True,
+            capture_output=True,
+            timeout=15,
+            check=False,
+        )
+        if p.returncode != 0:
+            break
+        batch = json.loads(p.stdout)
+        items.extend(batch)
+        if len(batch) < 100:
+            break
+    return items
+
+
 def claimed_batches_and_targets() -> tuple[set[str], set[str]]:
     claimed_batches: set[str] = set()
     claimed_norms: set[str] = set()
     for ref in open_pr_refs():
-        mb = re.match(r"^batch/([a-z0-9_.-]+)-([a-z0-9_.-]+)$", ref)
-        if mb:
-            claimed_batches.add(mb.group(2))
-            claimed_batches.add(f"{mb.group(1)}/{mb.group(2)}")
-        mb2 = re.match(r"^batch/([a-z0-9_.-]+)$", ref)
-        if mb2:
-            claimed_batches.add(mb2.group(1))
+        _extract_batch_keys_from_ref(ref, claimed_batches)
         mn = re.match(r"^(?:formalize|claude|codex|agent)/([a-z0-9_.-]+)/([a-z0-9_]+)", ref)
         if mn:
             claimed_norms.add(f"{mn.group(1)}/{mn.group(2).split('_')[0]}")
     return claimed_batches, claimed_norms
 
 
-def cmd_next_batch(n: int = 10) -> int:
-    batches_doc = _load("batches.json")
+def list_open_candidates(
+    shard: str | None = None,
+    law: str | None = None,
+    batch_id: str | None = None,
+    include_remote_branches: bool = True,
+) -> list[dict]:
+    batches_doc = _load_batches_doc()
+    staged = staged_pack_paths()
     claimed_b, _ = claimed_batches_and_targets()
-    batches = sorted(
-        batches_doc.get("batches", []),
-        key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))),
-    )
-    shown = 0
-    for b in batches:
-        if b["status"] != "open":
+    if include_remote_branches:
+        claimed_b = claimed_b | remote_batch_refs()
+
+    filtered: list[dict] = []
+    for b in batches_doc.get("batches", []):
+        if b.get("status") != "open":
             continue
-        if (ROOT / b["pack_path"]).exists():
+        if b["pack_path"] in staged or (ROOT / b["pack_path"]).exists():
             continue
         bid = b["batch_id"]
         if bid in claimed_b or f"{b['law_slug']}/{bid}" in claimed_b:
             continue
+        if law and b["law_slug"] != law:
+            continue
+        if batch_id and bid != batch_id:
+            continue
+        filtered.append(b)
+
+    filtered.sort(key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))))
+    if shard:
+        filtered = shard_items(filtered, shard)
+    return filtered
+
+
+def cmd_next_batch(
+    n: int = 10,
+    shard: str | None = None,
+    law: str | None = None,
+    randomize: bool = False,
+) -> int:
+    try:
+        candidates = list_open_candidates(shard=shard, law=law, include_remote_branches=True)
+    except ValueError as exc:
+        print(f"NEXT_BATCH_FAIL: {exc}", file=sys.stderr)
+        return 2
+    if randomize and candidates:
+        head = list(candidates[:40])
+        random.SystemRandom().shuffle(head)
+        candidates = head + candidates[40:]
+    shown = 0
+    for b in candidates[:n]:
+        bid = b["batch_id"]
         wave = int(b.get("wave", 1))
         print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  lane={b['lane']}")
-        print(f"       ./normvm batch {b['law_slug']} {bid}   &&   git checkout -b batch/{b['law_slug']}-{bid}")
+        print(f"       ./normvm claim --batch {b['law_slug']} {bid}")
         shown += 1
-        if shown >= n:
-            break
     if not shown:
-        print("All Lane 2/3 batches in batches.json are claimed, staged, or done!")
+        print("All matching Lane 2/3 batches in batches.json are claimed, staged, or done!")
     return 0
+
+
+def _resolve_claim_base_ref(is_upstream_direct: bool) -> str:
+    if is_upstream_direct:
+        subprocess.run(
+            ["git", "-C", str(ROOT), "fetch", "-q", "origin",
+             "+refs/heads/federal-staging:refs/remotes/origin/federal-staging",
+             "+refs/heads/main:refs/remotes/origin/main"],
+            check=False, capture_output=True, timeout=15,
+        )
+        candidates = ("origin/federal-staging", "upstream/federal-staging", "origin/main", "HEAD")
+    else:
+        has_upstream = _git_output(["remote", "get-url", "upstream"], root=ROOT)
+        src = "upstream" if has_upstream else UPSTREAM_URL
+        subprocess.run(
+            ["git", "-C", str(ROOT), "fetch", "-q", src,
+             "+refs/heads/federal-staging:refs/remotes/upstream/federal-staging",
+             "+refs/heads/main:refs/remotes/upstream/main"],
+            check=False, capture_output=True, timeout=15,
+        )
+        candidates = ("upstream/federal-staging", "origin/federal-staging", "upstream/main", "HEAD")
+    for ref in candidates:
+        if _git_output(["rev-parse", "--verify", "--quiet", ref], root=ROOT):
+            return ref
+    return "HEAD"
+
+
+def _cleanup_claim_branch(orig_ref: str, branch: str, pack_rel: str) -> None:
+    pack_abs = ROOT / pack_rel
+    if pack_abs.exists():
+        # Remove only if untracked or wait until checkout cleanly
+        st = (_git_output(["status", "--porcelain", "--", pack_rel], root=ROOT) or "").strip()
+        if st.startswith("??"):
+            pack_abs.unlink(missing_ok=True)
+    subprocess.run(["git", "-C", str(ROOT), "checkout", "-q", orig_ref], check=False, capture_output=True)
+    subprocess.run(["git", "-C", str(ROOT), "branch", "-D", branch], check=False, capture_output=True)
+
+
+def cmd_claim(
+    shard: str | None = None,
+    law: str | None = None,
+    batch_id: str | None = None,
+    random_top: int = 40,
+    dry_run: bool = False,
+    max_retries: int = 15,
+) -> int:
+    if shard:
+        try:
+            parse_shard(shard)
+        except ValueError as exc:
+            print(f"CLAIM_FAIL: {exc}", file=sys.stderr)
+            return 2
+
+    dirty = (_git_output(["status", "--porcelain"], root=ROOT) or "").strip()
+    if dirty and not dry_run:
+        print("CLAIM_FAIL: working tree is dirty; commit, stash, or revert changes before running ./normvm claim", file=sys.stderr)
+        return 1
+
+    is_upstream_direct, fork_owner = detect_origin_mode(ROOT)
+    base_ref = _resolve_claim_base_ref(is_upstream_direct)
+
+    try:
+        candidates = list_open_candidates(shard=shard, law=law, batch_id=batch_id, include_remote_branches=True)
+    except ValueError as exc:
+        print(f"CLAIM_FAIL: {exc}", file=sys.stderr)
+        return 2
+
+    if not candidates:
+        print("CLAIM_FAIL: no unclaimed open batches matched (all matching batches are claimed, staged, or done).", file=sys.stderr)
+        return 1
+
+    if not shard and not batch_id:
+        top_n = max(random_top, 1)
+        head = list(candidates[:top_n])
+        random.SystemRandom().shuffle(head)
+        candidates = head + candidates[top_n:]
+
+    if dry_run:
+        b = candidates[0]
+        mode = "direct" if is_upstream_direct else f"fork:{fork_owner or 'unknown'}"
+        print(
+            f"DRY_RUN_CLAIM law={b['law_slug']} batch={b['batch_id']} norms={b['norm_count']} "
+            f"wave=w{b.get('wave', 1)} branch=batch/{b['law_slug']}-{b['batch_id']} "
+            f"pack={b['pack_path']} mode={mode} base={base_ref} candidates={len(candidates)}"
+        )
+        return 0
+
+    if not is_upstream_direct and not fork_owner:
+        who = subprocess.run(["gh", "api", "user", "--jq", ".login"], text=True, capture_output=True, check=False)
+        fork_owner = who.stdout.strip() if who.returncode == 0 else None
+        if not fork_owner:
+            print("CLAIM_FAIL: could not determine GitHub fork owner from git remote or `gh api user`.", file=sys.stderr)
+            return 1
+
+    orig_branch = (_git_output(["symbolic-ref", "--quiet", "--short", "HEAD"], root=ROOT) or "").strip()
+    orig_ref = orig_branch or ((_git_output(["rev-parse", "--verify", "HEAD"], root=ROOT) or "").strip() or "main")
+
+    attempts = candidates[:max_retries]
+    for b in attempts:
+        law_slug = b["law_slug"]
+        bid = b["batch_id"]
+        branch = f"batch/{law_slug}-{bid}"
+        pack_rel = b["pack_path"]
+        ncount = b["norm_count"]
+
+        co = subprocess.run(
+            ["git", "-C", str(ROOT), "checkout", "-q", "-B", branch, base_ref],
+            text=True, capture_output=True, check=False,
+        )
+        if co.returncode != 0:
+            print(f"CLAIM_RETRY: git checkout failed for {branch}: {co.stderr.strip()}", file=sys.stderr)
+            _cleanup_claim_branch(orig_ref, branch, pack_rel)
+            continue
+
+        rc = cmd_batch(law_slug, bid)
+        if rc != 0 or not (ROOT / pack_rel).is_file():
+            print(f"CLAIM_RETRY: scaffold failed for {law_slug}/{bid}", file=sys.stderr)
+            _cleanup_claim_branch(orig_ref, branch, pack_rel)
+            continue
+
+        subprocess.run(["git", "-C", str(ROOT), "add", pack_rel], check=True)
+        cm = subprocess.run(
+            ["git", "-C", str(ROOT), "commit", "-q", "-s", "-m", f"wip({law_slug}): claim {bid}"],
+            text=True, capture_output=True, check=False,
+        )
+        if cm.returncode != 0:
+            print(f"CLAIM_RETRY: git commit failed on {branch}: {cm.stderr.strip()}", file=sys.stderr)
+            _cleanup_claim_branch(orig_ref, branch, pack_rel)
+            continue
+
+        push = subprocess.run(
+            ["git", "-C", str(ROOT), "push", "-u", "origin", "HEAD"],
+            text=True, capture_output=True, check=False,
+        )
+        if push.returncode != 0:
+            print(f"CLAIM_RETRY: atomic push lost race on {branch}", file=sys.stderr)
+            _cleanup_claim_branch(orig_ref, branch, pack_rel)
+            continue
+
+        head_spec = branch if is_upstream_direct else f"{fork_owner}:{branch}"
+        mode_note = "" if is_upstream_direct else " (fork)"
+        pr = subprocess.run(
+            [
+                "gh", "pr", "create", "--draft",
+                "--repo", REPO,
+                "--base", "federal-staging",
+                "--head", head_spec,
+                "--title", f"wip({law_slug}): claim {bid}",
+                "--body", f"Claimed via `./normvm claim`{mode_note}. Formalizing now; will pass `./normvm check --lite` and mark ready.",
+            ],
+            text=True, capture_output=True, check=False,
+        )
+        combined = f"{pr.stdout}\n{pr.stderr}"
+        m_num = re.search(r"/pull/(\d+)", combined)
+        if pr.returncode != 0 or not m_num:
+            print(f"CLAIM_RETRY: gh pr create failed on {head_spec}: {pr.stderr.strip()}", file=sys.stderr)
+            subprocess.run(["git", "-C", str(ROOT), "push", "-q", "origin", "--delete", branch], check=False, capture_output=True)
+            _cleanup_claim_branch(orig_ref, branch, pack_rel)
+            continue
+
+        my_pr_num = int(m_num.group(1))
+        if not is_upstream_direct:
+            open_prs = _fetch_open_pr_objects(max_pages=10)
+            winner = pick_claim_winner(open_prs, branch)
+            if winner is not None and winner < my_pr_num:
+                subprocess.run(
+                    ["gh", "pr", "close", str(my_pr_num), "-R", REPO,
+                     "--comment", f"Auto-closed duplicate claim; PR #{winner} holds earlier lock."],
+                    check=False, capture_output=True,
+                )
+                subprocess.run(["git", "-C", str(ROOT), "push", "-q", "origin", "--delete", branch], check=False, capture_output=True)
+                _cleanup_claim_branch(orig_ref, branch, pack_rel)
+                print(f"CLAIM_RETRY: lost fork tie-breaker on {branch} (PR #{winner} < #{my_pr_num})", file=sys.stderr)
+                continue
+
+        print("\n" + "=" * 72)
+        print(f"CLAIMED_OK pr=#{my_pr_num} law={law_slug} batch={bid} branch={branch} pack={pack_rel}")
+        print(f"Finish commands after editing {pack_rel}:")
+        print(f"  ./normvm check --lite {pack_rel}")
+        print(f"  git add {pack_rel} && git commit --amend -s -m \"feat({law_slug}): formalize {bid} ({ncount} norms)\"")
+        print(f"  git push --force-with-lease origin HEAD")
+        print(f"  gh pr edit {my_pr_num} --repo {REPO} --title \"feat({law_slug}): formalize {bid} ({ncount} norms)\"")
+        print(f"  gh pr ready {my_pr_num} --repo {REPO}")
+        print("=" * 72)
+        return 0
+
+    print(f"CLAIM_FAIL: exhausted {len(attempts)} candidates without securing a lock.", file=sys.stderr)
+    return 1
+
 
 
 def cmd_batch(law: str, batch_id: str | None = None) -> int:
@@ -386,18 +753,97 @@ def cmd_task(law: str, norm_id: str) -> int:
     return 0
 
 
+def _self_test() -> int:
+    # 1. Shard parsing and disjoint 4-way partition coverage
+    assert parse_shard("2/8") == (2, 8)
+    for bad in ("0/4", "5/4", "1/0", "abc", "1"):
+        try:
+            parse_shard(bad)
+            raise AssertionError(f"Expected ValueError for shard={bad!r}")
+        except ValueError:
+            pass
+
+    sample = [{"batch_id": f"b{i}"} for i in range(25)]
+    parts = [shard_items(sample, f"{k}/4") for k in range(1, 5)]
+    seen = [x["batch_id"] for p in parts for x in p]
+    assert len(seen) == len(sample) and len(set(seen)) == len(sample), "shard overlap or gap"
+
+    # 2. Upstream direct vs external fork origin detection
+    assert detect_origin_mode(origin_url="https://github.com/KhalilouKarl/normvm.git") == (True, None)
+    assert detect_origin_mode(origin_url="git@github.com:KhalilouKarl/normvm.git") == (True, None)
+    assert detect_origin_mode(origin_url="https://x-access-token@github.com/KhalilouKarl/normvm") == (True, None)
+    assert detect_origin_mode(origin_url="https://github.com/external-user/normvm.git") == (False, "external-user")
+    assert detect_origin_mode(origin_url="git@github.com:codex-bot/normvm-fork.git") == (False, "codex-bot")
+
+    # 3. Fork PR duplicate tie-breaker (lowest PR number wins)
+    prs = [
+        {"number": 910, "head": {"ref": "batch/gmbhg-gmbhg_w1_p01"}},
+        {"number": 902, "head": {"ref": "batch/gmbhg-gmbhg_w1_p01"}},
+        {"number": 899, "head": {"ref": "batch/other-other_w1"}},
+    ]
+    assert pick_claim_winner(prs, "batch/gmbhg-gmbhg_w1_p01") == 902
+    assert pick_claim_winner(prs, "batch/none") is None
+
+    print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample)}))
+    return 0
+
+
+def _parse_batch_spec(batch_args: list[str] | None, law_opt: str | None) -> tuple[str | None, str | None]:
+    if not batch_args:
+        return law_opt, None
+    if len(batch_args) == 1:
+        return law_opt, batch_args[0]
+    if len(batch_args) == 2:
+        return law_opt or batch_args[0], batch_args[1]
+    raise ValueError("--batch accepts `<batch_id>` or `<law> <batch_id>`")
+
+
 def main(argv: list[str]) -> int:
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 0
-    if argv[0] == "next-batch":
-        return cmd_next_batch(int(argv[1]) if len(argv) > 1 else 10)
-    if argv[0] == "batch" and len(argv) in (2, 3):
-        return cmd_batch(argv[1], argv[2] if len(argv) == 3 else None)
-    if argv[0] == "next":
-        return cmd_next(int(argv[1]) if len(argv) > 1 else 10)
-    if argv[0] == "task" and len(argv) == 3:
-        return cmd_task(argv[1], argv[2])
+    if "--self-test" in argv:
+        return _self_test()
+
+    cmd, rest = argv[0], argv[1:]
+    if cmd == "next-batch":
+        ap = argparse.ArgumentParser(prog="normvm next-batch")
+        ap.add_argument("count", nargs="?", type=int, default=10)
+        ap.add_argument("--shard", default=None)
+        ap.add_argument("--law", default=None)
+        ap.add_argument("--random", action="store_true")
+        ns = ap.parse_args(rest)
+        return cmd_next_batch(ns.count, shard=ns.shard, law=ns.law, randomize=ns.random)
+    if cmd == "claim":
+        ap = argparse.ArgumentParser(prog="normvm claim")
+        ap.add_argument("pos_law", nargs="?", default=None)
+        ap.add_argument("pos_batch", nargs="?", default=None)
+        ap.add_argument("--shard", default=None)
+        ap.add_argument("--law", default=None)
+        ap.add_argument("--batch", nargs="+", default=None)
+        ap.add_argument("--random-top", type=int, default=40)
+        ap.add_argument("--dry-run", action="store_true")
+        ns = ap.parse_args(rest)
+        try:
+            b_law, b_id = _parse_batch_spec(ns.batch, ns.law or ns.pos_law)
+        except ValueError as exc:
+            print(f"CLAIM_FAIL: {exc}", file=sys.stderr)
+            return 2
+        if ns.pos_batch and not b_id:
+            b_id = ns.pos_batch
+        return cmd_claim(
+            shard=ns.shard,
+            law=b_law,
+            batch_id=b_id,
+            random_top=ns.random_top,
+            dry_run=ns.dry_run,
+        )
+    if cmd == "batch" and len(rest) in (1, 2):
+        return cmd_batch(rest[0], rest[1] if len(rest) == 2 else None)
+    if cmd == "next":
+        return cmd_next(int(rest[0]) if rest else 10)
+    if cmd == "task" and len(rest) == 2:
+        return cmd_task(rest[0], rest[1])
     print(__doc__, file=sys.stderr)
     return 2
 

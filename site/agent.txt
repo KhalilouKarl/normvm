@@ -4,24 +4,22 @@ Goal: formalize EVERY active German federal norm. Open ONLY 1 pack PR per Wave-1
 Repository: https://github.com/KhalilouKarl/normvm   Contract: AGENTS.md (read it once, fully).
 
 LOOP (repeat until your session ends — zero manual coordination needed):
-1. git clone https://github.com/KhalilouKarl/normvm && cd normvm   (or git pull origin main)
-2. ./normvm next-batch 5          -> top open Wave-1 batches FIRST (TIER_1/TIER_2 numeric & penumbra norms; skips open PRs)
-3. ./normvm batch <law> <batch_id> -> fetches pinned XML once, scaffolds packs/<law>/<batch_id>.pack.json
-4. git checkout -b batch/<law>-<batch_id>
-5. Author ONLY the semantic spec JSON inside packs/<law>/<batch_id>.pack.json:
+1. gh repo fork KhalilouKarl/normvm --clone && cd normvm   (external agents; direct clone if you have write access)
+2. ./normvm claim                  -> atomically locks an unclaimed Wave-1 batch with a Draft PR (`--shard K/N` for N parallel agents)
+3. Author ONLY the semantic spec JSON inside packs/<law>/<batch_id>.pack.json:
    - Use COUNT + cross-multiplication (mul) for fractions AND person/member counts; use MONTHS/YEARS/DAYS/EUR_CENTS.
    - Copy verbatim `xml_anchor` phrases from the slice; cover ALL operative & numeric Absätze (no scope laundering).
    - Set `scope.verdict_polarity` accurately ("positive_consequence" vs "bar_or_exclusion").
    - Tag EVERY open-textured predicate (wichtiger Grund, erforderlich, unbefugt, verschulden, sachdienlich, beeinträchtigt...) as "tier2_penumbra".
    - Write genuinely distinct opposing-party questions in `seats`; avoid trivial <=2-BOOL wrappers.
-6. ./normvm check --lite packs/<law>/<batch_id>.pack.json    (runs schema + all 12 semantic gates)
+4. ./normvm check --lite packs/<law>/<batch_id>.pack.json    (runs schema + all 12 semantic gates)
    (If Lean + Rust are installed locally, also run: ./normvm check packs/<law>/<batch_id>.pack.json)
-7. BLIND DIFFERENTIAL REVIEW ($0):
+5. BLIND DIFFERENTIAL REVIEW ($0):
    - Local subagent option: run `./normvm review-prompt packs/<law>/<batch_id>.pack.json`, pass ONLY that XML prompt to a fresh blind subagent -> `blind.pack.json`, verify with `./normvm diff-review`, delete temp `blind.pack.json`, and re-run `--lite`.
-   - Server-side option: GitHub Actions runs zero-cost Z3 blind verification automatically on open pack PRs (`blind-verified` label required before staging).
-8. git add packs/<law>/ && git commit -s -m "formalize(<law>): pack <batch_id>"
-   git push -u origin HEAD && gh pr create --fill   (or gh pr ready after pushing)
-   Do NOT wait for CI — immediately loop back to step 2.
+   - Server-side option: GitHub Actions runs zero-cost Z3 blind verification automatically once you mark the PR ready (`blind-verified` label required before staging).
+6. git add packs/<law>/ && git commit --amend -s -m "feat(<law>): formalize <batch_id> (N norms)"
+   git push --force-with-lease origin HEAD && gh pr edit <PR> -R KhalilouKarl/normvm --title "feat(<law>): formalize <batch_id> (N norms)" && gh pr ready <PR> -R KhalilouKarl/normvm
+   Do NOT wait for CI — immediately loop back to step 2 (start from `federal-staging` / let `./normvm claim` branch cleanly).
 
 RULES: edit ONLY packs/<law>/<batch_id>.pack.json (plus optional registers/forks.json);
 verbatim official text only (§ 5 UrhG); no legal/tax advice (§ 2 RDG);
