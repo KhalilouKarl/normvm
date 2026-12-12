@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s811a_austauschpfaendung",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s811a_austauschpfaendung",
+  "statutory_citation": "ZPO § 811a Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "schuldner",
+      "path": "seats/schuldner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 811a Abs. 1 Replacement Seizure",
+    "title_de": "ZPO § 811a Abs. 1 Austauschpfändung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s811a-austauschpfaendung",
+    "inputs": [
+      {
+        "name": "seized_item_811_protected",
+        "unit_kind": "BOOL",
+        "label_en": "The seized item is unpfändbar under § 811 para. 1 nos. 1 letters a and b and no. 2 (trigger)",
+        "label_de": "Die gepfändete Sache ist nach § 811 Abs. 1 Nr. 1 Buchst. a und b und Nr. 2 unpfändbar (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "creditor_replacement_before_seizure",
+        "unit_kind": "BOOL",
+        "label_en": "The creditor hands over a replacement item or the money needed to procure one before the seizure (para. 1 first half)",
+        "label_de": "Der Gläubiger überlässt dem Schuldner vor der Wegnahme ein Ersatzstück oder den zur Beschaffung erforderlichen Geldbetrag (Abs. 1 Halbsatz 1)",
+        "default": true
+      },
+      {
+        "name": "replacement_not_timely_or_unzumutbar",
+        "unit_kind": "BOOL",
+        "label_en": "Timely replacement procurement is not possible or not reasonable for the creditor (para. 1 second half)",
+        "label_de": "Dem Gläubiger ist die rechtzeitige Ersatzbeschaffung nicht möglich oder nicht zuzumuten (Abs. 1 Halbsatz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS811a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "seized_item_811_protected",
+        "kind": "BOOL",
+        "label_de": "Die gepfändete Sache ist nach § 811 Abs. 1 Nr. 1 Buchst. a und b und Nr. 2 unpfändbar (Auslöser)",
+        "label_en": "The seized item is unpfändbar under § 811 para. 1 nos. 1 letters a and b and no. 2 (trigger)"
+      },
+      {
+        "id": "creditor_replacement_before_seizure",
+        "kind": "BOOL",
+        "label_de": "Der Gläubiger überlässt dem Schuldner vor der Wegnahme ein Ersatzstück oder den zur Beschaffung erforderlichen Geldbetrag (Abs. 1 Halbsatz 1)",
+        "label_en": "The creditor hands over a replacement item or the money needed to procure one before the seizure (para. 1 first half)"
+      },
+      {
+        "id": "replacement_not_timely_or_unzumutbar",
+        "kind": "BOOL",
+        "label_de": "Dem Gläubiger ist die rechtzeitige Ersatzbeschaffung nicht möglich oder nicht zuzumuten (Abs. 1 Halbsatz 2)",
+        "label_en": "Timely replacement procurement is not possible or not reasonable for the creditor (para. 1 second half)"
+      }
+    ],
+    "trigger": {
+      "var": "seized_item_811_protected"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "seized_item_811_protected"
+        },
+        {
+          "any": [
+            {
+              "var": "creditor_replacement_before_seizure"
+            },
+            {
+              "var": "replacement_not_timely_or_unzumutbar"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
