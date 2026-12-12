@@ -24,6 +24,7 @@ jobs:
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
       pack_files: ${{ steps.guard.outputs.pack_files }}
+      trusted_actor: ${{ steps.guard.outputs.trusted_actor }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +37,11 @@ jobs:
           echo "$CHANGED"
           PR_USER="${{ github.event.pull_request.user.login }}"
           HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
-          if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
+          TRUSTED_ACTOR=0
+          if [ "$HEAD_REPO" = "${{ github.repository }}" ] && { [ "$PR_USER" = "KhalilouKarl" ] || [ "$PR_USER" = "google-labs-stitch[bot]" ] || [ "$PR_USER" = "dependabot[bot]" ]; }; then
+            TRUSTED_ACTOR=1
+          fi
+          if [ "$TRUSTED_ACTOR" -ne 1 ]; then
             BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
             if [ -n "$BAD" ]; then
               echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
@@ -65,6 +70,7 @@ jobs:
           PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
           echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
+          echo "trusted_actor=$TRUSTED_ACTOR" >> "$GITHUB_OUTPUT"
 
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
@@ -81,18 +87,27 @@ jobs:
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
+          TRUSTED_ACTOR: ${{ needs.gate1-path-dco-guard.outputs.trusted_actor }}
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
-            echo "no pack file or cluster dir changed" >&2
-            exit 1
-          fi
-          if [ -n "${PACK_FILES// /}" ]; then
-            python3 scripts/verify_pack.py --lite $PACK_FILES
-          fi
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
-            for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
-            python3 scripts/srcrefs.py
+            if [ "$TRUSTED_ACTOR" != "1" ]; then
+              echo "no pack file or cluster dir changed" >&2
+              exit 1
+            fi
+            echo "Trusted same-repo PR with no pack/cluster changes; running site & compliance checks."
+            python3 scripts/verify_site_csp.py --self-test
+            python3 scripts/verify_site_csp.py site
+            python3 scripts/verify_progress_atlas_public.py --self-test
+            python3 scripts/verify_progress_atlas_public.py
+          else
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
+            if [ -n "${PACK_FILES// /}" ]; then
+              python3 scripts/verify_pack.py --lite $PACK_FILES
+            fi
+            if [ -n "${CLUSTER_DIRS// /}" ]; then
+              for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+              python3 scripts/srcrefs.py
+            fi
           fi
           python3 scripts/lint_rdg_stberg.py --discover
 
