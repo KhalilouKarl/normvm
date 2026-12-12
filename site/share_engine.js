@@ -542,8 +542,14 @@
         else if (action === "story") openShareModal(ctx, "story", btn);
         else if (action === "brief") triggerBrief(ctx);
       };
-      if (typeof window.NORMVM_ENSURE_CHUNK === "function") {
-        window.NORMVM_ENSURE_CHUNK("core").then(run, run);
+      if (typeof window.NORMVM_ENSURE_LOCALE_CHUNK === "function") {
+        const tasks = [window.NORMVM_ENSURE_LOCALE_CHUNK("progress")];
+        if (ctx === "cliff" && typeof window.NORMVM_ENSURE_CHUNK === "function") {
+          tasks.push(window.NORMVM_ENSURE_CHUNK("cliffs"));
+        } else if (ctx === "defect" && typeof window.NORMVM_ENSURE_CHUNK === "function") {
+          tasks.push(window.NORMVM_ENSURE_CHUNK("defects"));
+        }
+        Promise.all(tasks).then(run, run);
       } else {
         run();
       }
