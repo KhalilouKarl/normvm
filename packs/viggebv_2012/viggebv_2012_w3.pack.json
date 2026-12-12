@@ -1,0 +1,163 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "viggebv_2012",
+  "jurabk": "VIGGebV 2012",
+  "batch_id": "viggebv_2012_w3",
+  "domain_id": "admin_data_env",
+  "wave": 3,
+  "xml_sha256": "0a2e2d162ec06e64aa58a4dc888d72d5e3f712f165f795ce5c8f500aa7f8cd61",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Lane1-0LLM",
+  "agent_badge": "NormVM 0-LLM FeeTariffFunctor v2",
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_gebuehrenbemessung",
+      "citation": "VIGGebV 2012 § 2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 2433,
+      "byte_end": 2643,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Gebührenbemessung nach VIGGebV 2012 § 2 im Satzrahmen 41,00 bis 67,00 Euro (je aufgewendeter Stunde) multipliziert mit der Zahl der Zeiteinheiten greift ein.",
+        "consequence_en": "Fee assessment under VIGGebV 2012 § 2 within the statutory rate bracket 4100..6700 cents (je aufgewendeter Stunde) times unit count applies."
+      },
+      "elements": [
+        {
+          "id": "s2_tatbestand",
+          "kind": "BOOL",
+          "label_de": "Gebührenauslösender Personal- oder Sachaufwand nach VIGGebV 2012 § 2 liegt vor",
+          "label_en": "Fee-triggering effort or service under VIGGebV 2012 § 2 occurred",
+          "xml_anchor": "Die Gebühren bestimmen sich nach dem mit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "s2_stundensatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Angesetzter Stundensatz in Cent im Rahmen 41 bis 67 Euro",
+          "label_en": "Assessed unit rate in cents within bracket 4100..6700",
+          "xml_anchor": "41 bis 67 Euro",
+          "min": 0,
+          "max": 20100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "s2_einheiten",
+          "kind": "COUNT",
+          "label_de": "Anzahl aufgewendeter Einheiten (je aufgewendeter Stunde)",
+          "label_en": "Number of billable units (je aufgewendeter Stunde)",
+          "xml_anchor": "je aufgewendeter Stunde",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "s2_tatbestand"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "s2_tatbestand"
+          },
+          {
+            "ge": [
+              {
+                "var": "s2_stundensatz_cents"
+              },
+              {
+                "int": 4100
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "s2_stundensatz_cents"
+              },
+              {
+                "int": 6700
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "s2_einheiten"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gebuehr_s2",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Gebühr aus Satz mal Einheiten nach VIGGebV 2012 § 2",
+          "label_en": "Statutory fee (rate times units) under VIGGebV 2012 § 2",
+          "xml_anchor": "41 bis 67 Euro",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "s2_stundensatz_cents"
+              },
+              {
+                "var": "s2_einheiten"
+              }
+            ]
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "behoerde",
+          "role_de": "Festsetzende Behörde",
+          "role_en": "Assessing authority",
+          "questions": {
+            "s2_tatbestand": {
+              "de": "Ist dem Bund gebührenpflichtiger Personal- oder Sachaufwand nach VIGGebV 2012 § 2 entstanden?",
+              "en": "Did chargeable staff or material expense arise under VIGGebV 2012 § 2?"
+            },
+            "s2_stundensatz_cents": {
+              "de": "Bewegt sich der zugrunde gelegte Stundensatz innerhalb von 41,00 bis 67,00 Euro?",
+              "en": "Does the assessed hourly rate fall within 4100 to 6700 cents?"
+            },
+            "s2_einheiten": {
+              "de": "Wie viele Einheiten (je aufgewendeter Stunde) wurden tatsächlich aufgewendet?",
+              "en": "How many units (je aufgewendeter Stunde) were actually expended?"
+            }
+          }
+        },
+        {
+          "party_id": "pflichtiger",
+          "role_de": "Gebührenschuldner",
+          "role_en": "Fee obligor",
+          "questions": {
+            "s2_tatbestand": {
+              "de": "Bestreiten Sie die Veranlassung eines Aufwands nach VIGGebV 2012 § 2?",
+              "en": "Do you contest that an underlying effort occurred under VIGGebV 2012 § 2?"
+            },
+            "s2_stundensatz_cents": {
+              "de": "Überschreitet oder unterschreitet die angesetzte Vergütung den gesetzlichen Rahmen (4100..6700 Cent)?",
+              "en": "Does the charged rate breach the statutory bracket [4100, 6700] cents?"
+            },
+            "s2_einheiten": {
+              "de": "Wurde mindestens eine volle Verrechnungseinheit (je aufgewendeter Stunde) abgerechnet?",
+              "en": "Was at least one chargeable unit (je aufgewendeter Stunde) substantiated?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
