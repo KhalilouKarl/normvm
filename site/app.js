@@ -1258,10 +1258,36 @@
       }
     }
 
-    function redrawDynamicCanvases() {
-      cancelPendingResizeRedraw();
-      if (drawTapestryFn && (hydrated.ledgerTapestry || hydratedActs.has("progress"))) drawTapestryFn();
-      if (drawJengaFn && (hydrated.jenga || hydratedActs.has("corpus"))) drawJengaFn();
+    function isNarrowChart(el) {
+      let w = 0;
+      if (el) {
+        w = el.getBoundingClientRect().width;
+        if (!w && el.parentElement) w = el.parentElement.getBoundingClientRect().width;
+        if (!w) {
+          const stage = el.closest(".figure-stage, #chartLightboxBody, main");
+          if (stage) w = stage.getBoundingClientRect().width;
+        }
+      }
+      return (w > 0 ? w : window.innerWidth) < 640;
+    }
+
+    function wrapSvgLines(text, maxChars) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (!cur) {
+          cur = w;
+        } else if (cur.length + 1 + w.length <= maxChars) {
+          cur += " " + w;
+        } else {
+          lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
     }
 
     function scheduleResizeRedraw() {
@@ -1273,15 +1299,27 @@
     }
 
     function redrawDynamicCanvases() {
-      if (!F) return;
-      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
-      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
-      // Separate layout reads from DOM/canvas writes
-      const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
-      const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
-      if (tapEl) drawTapestryFn(tapW);
-      if (jengaEl) drawJengaFn(jengaW);
-      window.NORMVM_PROGRESS_EXPLORER?.redraw?.();
+      cancelPendingResizeRedraw();
+      if (F) {
+        const tapEl = (hydrated.ledgerTapestry || hydratedActs.has("progress")) && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+        const jengaEl = (hydrated.jenga || hydratedActs.has("corpus")) && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+        // Separate layout reads from DOM/canvas writes
+        const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
+        const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
+        if (tapEl) drawTapestryFn(tapW);
+        if (jengaEl) drawJengaFn(jengaW);
+        window.NORMVM_PROGRESS_EXPLORER?.redraw?.();
+      }
+      if (hydrated.progressAtlas) renderProgressStackedSvg();
+      if (hydrated.defects && F) renderDefectSummarySvg();
+      if (hydrated.cliffs && (cliffTab === "erbstg" || F)) renderCliffSection();
+      if (hydrated.dilemmas) renderLab1();
+      if (hydrated.corpusCore && F) {
+        renderEraChart();
+        renderGgRing();
+        renderVocabPanel();
+      }
+      if (hydrated.dna && F) renderReadabilityLollipop();
     }
 
     function updateThemeBtnLabel() {
@@ -1569,8 +1607,13 @@
       const curLaenderVer = Number(lPyr.laws_verified ?? 16);
       const curThms = thmTot;
 
-      const W = 960, padL = 176, padR = 24;
-      const barW = W - padL - padR; // 760
+      const narrow = isNarrowChart(progSvg);
+      const W = narrow ? 360 : 960;
+      const H = narrow ? 266 : 250;
+      progSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const padL = narrow ? 12 : 176;
+      const padR = narrow ? 12 : 24;
+      const barW = W - padL - padR; // 336 narrow, 760 wide
       const capGap = 2.0;
 
       // Level 0: EU Supremacy (euTot tracked instruments)
@@ -1631,51 +1674,114 @@
         : `${Math.max(0, totLaenderLaws - curLaenderVer)} state codes open (BauO · LDSG · PolG)`;
 
       let svg = "";
-      // Level 0
-      svg += `<text x="${padL - 12}" y="58" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl0)}</text>`;
-      svg += `<text x="${padL}" y="35" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top0)}</text>`;
-      if (wEuVerPx > 0) svg += `<rect x="${padL}" y="42" width="${wEuVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
-      svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="42" width="${wEuOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.55" />`;
-      if (wEuVerPx > 140) {
-        svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
-      }
-      if (wEuOpnPx > 96) {
-        svg += `<text x="${(padL + barW - 8).toFixed(1)}" y="58" text-anchor="end" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in0)}</text>`;
-      }
-
-      // Level 1
-      svg += `<text x="${padL - 12}" y="120" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl1)}</text>`;
-      svg += `<text x="${padL}" y="96" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top1)}</text>`;
-      if (wVerNPx > 0) svg += `<rect x="${padL}" y="103" width="${wVerNPx.toFixed(1)}" height="26" fill="var(--verified)" />`;
-      const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
-      svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.72" />`;
-      svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="103" width="${wAbsNPx.toFixed(1)}" height="26" fill="var(--abstain)" opacity="0.48" />`;
-      svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
-      svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in1Abs)}</text>`;
-
-      // Level 2
-      svg += `<text x="${padL - 12}" y="182" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl2)}</text>`;
-      svg += `<text x="${padL}" y="158" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top2)}</text>`;
-      if (wLaVerPx > 0) svg += `<rect x="${padL}" y="165" width="${wLaVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
-      const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
-      svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.58" />`;
-      if (wLaVerPx > 72) {
-        svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
-      }
-      if (wLaOpnPx > 240) {
-        svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
-      }
-
-      // Legend Row (y=220, cleanly inside 250 height)
       const legItems = isDe()
         ? [["var(--verified)", "In Lean 4 bewiesen"], ["var(--open)", "Formalisierbar (offen)"], ["var(--abstain)", "Richterliche Abwägung / Verzicht"]]
         : [["var(--verified)", "Proved in Lean 4"], ["var(--open)", "Formalizable (open)"], ["var(--abstain)", "Judicial balancing (abstained)"]];
-      const lxStarts = [padL, padL + 195, padL + 435];
-      legItems.forEach((it, idx) => {
-        const lx = lxStarts[idx];
-        svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.72 : 0.48}" />`;
-        svg += `<text x="${lx + 16}" y="225.5" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
-      });
+
+      if (narrow) {
+        const nTop0 = isDe()
+          ? `${curEuVer}/${euTot} EU-Rechtsakte in Lean 4 geprüft`
+          : `${curEuVer}/${euTot} EU acts proved in Lean 4`;
+        const nTop1 = isDe()
+          ? `${curBundStat}/${fmtInt(totStat)} Gesetze · ${fmtInt(curProvedNorms)} Normen bewiesen`
+          : `${curBundStat}/${fmtInt(totStat)} statutes · ${fmtInt(curProvedNorms)} norms proved`;
+        const nTop2 = isDe()
+          ? `${curLaenderVer}/${totLaenderLaws} Landesgesetze (16/16 Feiertage)`
+          : `${curLaenderVer}/${totLaenderLaws} state acts (16/16 holiday laws)`;
+        const nIn1Opn = isDe()
+          ? `${fmtPct((100 * openFormNorms) / totNorms, 1)} offen`
+          : `${fmtPct((100 * openFormNorms) / totNorms, 1)} open`;
+        const nIn1Abs = isDe() ? "28,9\u00A0% Erm." : "28.9% abs.";
+        const nIn2Opn = isDe()
+          ? `${Math.max(0, totLaenderLaws - curLaenderVer)} offen (BauO · LDSG · PolG)`
+          : `${Math.max(0, totLaenderLaws - curLaenderVer)} open (BauO · LDSG · PolG)`;
+
+        // Level 0
+        svg += `<text x="${padL}" y="18" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl0)}</text>`;
+        svg += `<text x="${padL}" y="33" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop0)}</text>`;
+        if (wEuVerPx > 0) svg += `<rect x="${padL}" y="39" width="${wEuVerPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="39" width="${wEuOpnPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.55" />`;
+        if (wEuVerPx > 60) {
+          svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="54" text-anchor="middle" fill="#FAF8F3" font-size="10.5" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
+        }
+        if (wEuOpnPx > 46) {
+          svg += `<text x="${(padL + barW - 6).toFixed(1)}" y="54" text-anchor="end" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${Math.max(0, euTot - curEuVer)} ${isDe() ? "offen" : "open"}</text>`;
+        }
+
+        // Level 1
+        svg += `<text x="${padL}" y="86" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl1)}</text>`;
+        svg += `<text x="${padL}" y="101" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop1)}</text>`;
+        if (wVerNPx > 0) svg += `<rect x="${padL}" y="107" width="${wVerNPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
+        svg += `<rect x="${x1Opn.toFixed(1)}" y="107" width="${wOpnNPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.72" />`;
+        svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="107" width="${wAbsNPx.toFixed(1)}" height="22" fill="var(--abstain)" opacity="0.48" />`;
+        svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="122" text-anchor="middle" fill="#FAF8F3" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn1Opn)}</text>`;
+        svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="122" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn1Abs)}</text>`;
+
+        // Level 2
+        svg += `<text x="${padL}" y="154" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl2)}</text>`;
+        svg += `<text x="${padL}" y="169" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop2)}</text>`;
+        if (wLaVerPx > 0) svg += `<rect x="${padL}" y="175" width="${wLaVerPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
+        svg += `<rect x="${x2Opn.toFixed(1)}" y="175" width="${wLaOpnPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.58" />`;
+        if (wLaVerPx > 46) {
+          svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="190" text-anchor="middle" fill="#FAF8F3" font-size="10.5" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
+        }
+        if (wLaOpnPx > 140) {
+          svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="190" text-anchor="middle" fill="#FAF8F3" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn2Opn)}</text>`;
+        }
+
+        // 2-row stacked legend
+        const legCoords = [[padL, 218], [padL + 168, 218], [padL, 240]];
+        legItems.forEach((it, idx) => {
+          const [lx, ly] = legCoords[idx];
+          svg += `<rect x="${lx}" y="${ly}" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.72 : 0.48}" />`;
+          svg += `<text x="${lx + 16}" y="${ly + 9.5}" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
+        });
+      } else {
+        // Level 0
+        svg += `<text x="${padL - 12}" y="58" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl0)}</text>`;
+        svg += `<text x="${padL}" y="35" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top0)}</text>`;
+        if (wEuVerPx > 0) svg += `<rect x="${padL}" y="42" width="${wEuVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
+        svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="42" width="${wEuOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.55" />`;
+        if (wEuVerPx > 140) {
+          svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
+        }
+        if (wEuOpnPx > 96) {
+          svg += `<text x="${(padL + barW - 8).toFixed(1)}" y="58" text-anchor="end" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in0)}</text>`;
+        }
+
+        // Level 1
+        svg += `<text x="${padL - 12}" y="120" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl1)}</text>`;
+        svg += `<text x="${padL}" y="96" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top1)}</text>`;
+        if (wVerNPx > 0) svg += `<rect x="${padL}" y="103" width="${wVerNPx.toFixed(1)}" height="26" fill="var(--verified)" />`;
+        const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
+        svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.72" />`;
+        svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="103" width="${wAbsNPx.toFixed(1)}" height="26" fill="var(--abstain)" opacity="0.48" />`;
+        svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
+        svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in1Abs)}</text>`;
+
+        // Level 2
+        svg += `<text x="${padL - 12}" y="182" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl2)}</text>`;
+        svg += `<text x="${padL}" y="158" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top2)}</text>`;
+        if (wLaVerPx > 0) svg += `<rect x="${padL}" y="165" width="${wLaVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
+        const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
+        svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.58" />`;
+        if (wLaVerPx > 72) {
+          svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
+        }
+        if (wLaOpnPx > 240) {
+          svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
+        }
+
+        // Legend Row (y=220, cleanly inside 250 height)
+        const lxStarts = [padL, padL + 195, padL + 435];
+        legItems.forEach((it, idx) => {
+          const lx = lxStarts[idx];
+          svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.72 : 0.48}" />`;
+          svg += `<text x="${lx + 16}" y="225.5" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
+        });
+      }
 
       progSvg.innerHTML = svg;
     }
@@ -2428,7 +2534,8 @@
         ? measuredWidth
         : tapCanvas.getBoundingClientRect().width;
       const cssW = Math.max(320, Math.round(rawW || 1000));
-      const cssH = 230;
+      const isNarrow = cssW < 640;
+      const cssH = isNarrow ? 258 : 230;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       tapCanvas.width = cssW * dpr;
       tapCanvas.height = cssH * dpr;
@@ -2446,7 +2553,7 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      const padX = 16, topY = 34, botY = 202, maxH = botY - topY, plotW = cssW - 2 * padX;
+      const padX = isNarrow ? 12 : 16, topY = 34, botY = 202, maxH = botY - topY, plotW = cssW - 2 * padX;
       const total = fullStatRows.length || 6153;
 
       // Subtle architectural datum guidelines
@@ -2461,18 +2568,27 @@
       });
       ctx.setLineDash([]);
 
-      const gapTot = (decKeys.length - 1) * 10;
+      const decShortKeys = ["<49", "'49", "'70", "'90", "'00", "'10", "'20"];
+      const colGap = isNarrow ? 6 : 10;
+      const gapTot = (decKeys.length - 1) * colGap;
       const minW = Math.min(72, Math.floor((plotW - gapTot) / decKeys.length));
       const flexW = Math.max(0, (plotW - gapTot) - minW * decKeys.length);
       let curX = padX;
       tapBoxes = [];
       let hoverRect = null;
+      let lastLblRight = -Infinity;
       ctx.font = "600 10px ui-monospace, monospace";
       ctx.textAlign = "left";
       tapBuckets.forEach((b, di) => {
         const w = minW + (b.length / total) * flexW;
-        ctx.fillStyle = cMute;
-        ctx.fillText(decKeys[di], curX + 2, 16);
+        const decLbl = isNarrow ? decShortKeys[di] : decKeys[di];
+        const lblW = ctx.measureText(decLbl).width;
+        const lblX = curX + 2;
+        if (!isNarrow || (lblX >= lastLblRight + 6 && lblX + lblW <= cssW - padX)) {
+          ctx.fillStyle = cMute;
+          ctx.fillText(decLbl, lblX, 16);
+          lastLblRight = lblX + lblW;
+        }
         const colStep = w / Math.max(1, b.length);
         const peaks = [];
         for (let i = 0; i < b.length; i++) {
@@ -2511,7 +2627,7 @@
           ctx.fillStyle = cVer;
           ctx.fill();
         });
-        curX += w + 10;
+        curX += w + colGap;
       });
 
       if (hoverRect) {
@@ -2541,26 +2657,40 @@
         ctx.fill();
       }
 
-      // Bottom scale & crisp right-aligned 3-swatch legend
+      // Bottom scale & 3-swatch legend (stacked into two rows on narrow viewports)
       ctx.font = "500 10px ui-monospace, monospace";
       ctx.textAlign = "left";
       ctx.fillStyle = cMute;
-      ctx.fillText(isDe() ? "Höhe = log₂(1 + aktive Normen)" : "Spire height = log₂(1 + active norms)", padX, 220);
+      const capStr = isDe() ? "Höhe = log₂(1 + aktive Normen)" : "Spire height = log₂(1 + active norms)";
       const tapLeg = isDe()
         ? [[cVer, "Lean 4"], [cOpn, "Formalisierbar"], [cAbs, "Ermessen"]]
         : [[cVer, "Lean 4"], [cOpn, "Formalizable"], [cAbs, "Abstained"]];
-      let rx = cssW - padX;
-      ctx.textAlign = "right";
-      for (let li = tapLeg.length - 1; li >= 0; li--) {
-        const [col, txt] = tapLeg[li];
-        const tw = ctx.measureText(txt).width;
-        ctx.fillStyle = cMute;
-        ctx.fillText(txt, rx, 220);
-        ctx.fillStyle = col;
-        ctx.fillRect(rx - tw - 14, 212, 9, 9);
-        rx -= (tw + 28);
+      if (isNarrow) {
+        ctx.fillText(capStr, padX, 222);
+        let lx = padX;
+        for (let li = 0; li < tapLeg.length; li++) {
+          const [col, txt] = tapLeg[li];
+          ctx.fillStyle = col;
+          ctx.fillRect(lx, 236, 9, 9);
+          ctx.fillStyle = cMute;
+          ctx.fillText(txt, lx + 13, 244);
+          lx += 13 + ctx.measureText(txt).width + 14;
+        }
+      } else {
+        ctx.fillText(capStr, padX, 220);
+        let rx = cssW - padX;
+        ctx.textAlign = "right";
+        for (let li = tapLeg.length - 1; li >= 0; li--) {
+          const [col, txt] = tapLeg[li];
+          const tw = ctx.measureText(txt).width;
+          ctx.fillStyle = cMute;
+          ctx.fillText(txt, rx, 220);
+          ctx.fillStyle = col;
+          ctx.fillRect(rx - tw - 14, 212, 9, 9);
+          rx -= (tw + 28);
+        }
+        ctx.textAlign = "left";
       }
-      ctx.textAlign = "left";
     }
     drawTapestryFn = drawTapestry;
     const tapModeBtns = document.querySelectorAll("[data-tap-mode]");
@@ -2665,7 +2795,14 @@
         { key: "traps", cnt: (D.traps || []).length, color: "var(--verified)", en: "Machine-Proved Cross-Code Collisions & Cliffs", de: "In Lean 4 bewiesene Normkollisionen & Sprünge" },
         { key: "cycles", cnt: (F.definitional_cycles || []).length, color: "var(--ink)", en: "Circular Definitional Loop (InvZulG 1991)", de: "Zirkuläre Legaldefinition (InvZulG 1991)" },
       ];
-      const W = 940, padL = 395, padR = 65, rowH = 34, topY = 20;
+      const narrow = isNarrowChart(defSummarySvg);
+      const W = narrow ? 360 : 940;
+      const padL = narrow ? 10 : 395;
+      const padR = narrow ? 10 : 65;
+      const rowH = narrow ? 44 : 34;
+      const topY = narrow ? 10 : 20;
+      const H = narrow ? (topY + items.length * rowH + 8) : 245;
+      defSummarySvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
       const maxC = 550;
       let svg = "";
@@ -2677,9 +2814,16 @@
           ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
           : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
         svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
-        svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
-        svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+        if (narrow) {
+          svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="var(--ink-2)" font-size="11" font-family="var(--sans)">${esc(lbl)}</text>`;
+          svg += `<text x="${W - padR}" y="${y + 13}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${plotW}" height="14" fill="var(--bg-inset)" rx="1" />`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${bw.toFixed(1)}" height="14" fill="${it.color}" opacity="0.88" rx="1" />`;
+        } else {
+          svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
+          svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+        }
         svg += `</g>`;
       });
       defSummarySvg.innerHTML = svg;
@@ -3115,14 +3259,23 @@
 
     const SVG_NS = "http://www.w3.org/2000/svg";
     const erbCurveCache = new Map();
-    let bkggCurveCache = null;
-    let wfCurveCache = null;
+    const bkggCurveCache = new Map();
+    const wfCurveCache = new Map();
     let cliffMountKey = "";
     let cliffDom = null;
 
-    function getBkggCurveData() {
-      if (bkggCurveCache) return bkggCurveCache;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+    function getCliffGeom(narrow) {
+      if (narrow) {
+        return { W: 360, H: 280, padL: 58, padR: 16, padT: 36, padB: 36, narrow: true };
+      }
+      return { W: 940, H: 300, padL: 94, padR: 48, padT: 36, padB: 46, narrow: false };
+    }
+
+    function getBkggCurveData(narrow) {
+      const cacheKey = narrow ? "n" : "w";
+      const hit = bkggCurveCache.get(cacheKey);
+      if (hit) return hit;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
       const byGross = new Map(pts.map((p) => [p.gross_eur, p]));
@@ -3138,15 +3291,16 @@
         polyD = `M${firstX},${baseY} ` + pts.map((p) => `L${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ") + ` L${lastX},${baseY} Z`;
         pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ");
       }
-      bkggCurveCache = { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD };
-      return bkggCurveCache;
+      const entry = { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD };
+      bkggCurveCache.set(cacheKey, entry);
+      return entry;
     }
 
-    function getErbCurveData(opt, scen) {
-      const key = `${opt ? 1 : 0}:${scen}`;
+    function getErbCurveData(opt, scen, narrow) {
+      const key = `${narrow ? "n" : "w"}:${opt ? 1 : 0}:${scen}`;
       const hit = erbCurveCache.get(key);
       if (hit) return hit;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const xOf = (m) => padL + ((m - 26) / 70) * plotW;
       const yMax = 30;
@@ -3163,7 +3317,7 @@
       const pathD = grid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ");
       let areaD = "", diffPoly = "", ghostD = "";
       if (scen > 0) {
-        const base = getErbCurveData(opt, 0);
+        const base = getErbCurveData(opt, 0, narrow);
         const baseGrid = base.grid;
         if (baseGrid.length === grid.length) {
           diffPoly = baseGrid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") +
@@ -3179,9 +3333,11 @@
       return entry;
     }
 
-    function getWfCurveData() {
-      if (wfCurveCache) return wfCurveCache;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+    function getWfCurveData(narrow) {
+      const cacheKey = narrow ? "n" : "w";
+      const hit = wfCurveCache.get(cacheKey);
+      if (hit) return hit;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const cPts = F.waterfall_curves?.cliff || [];
       const gPts = F.waterfall_curves?.gessi || [];
@@ -3196,8 +3352,9 @@
       }
       const dG = gPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ");
       const dC = cPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
-      wfCurveCache = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
-      return wfCurveCache;
+      const entry = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
+      wfCurveCache.set(cacheKey, entry);
+      return entry;
     }
 
     function syncCliffPulse(dotX, dotY, doPulse, beforeEl) {
@@ -3232,7 +3389,9 @@
       });
       window.NORMVM_A11Y?.setTabSelected(cliffTabBtns, activeCliffBtn);
       if (!cliffSvg || (cliffTab !== "erbstg" && !F)) return;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const narrow = isNarrowChart(cliffSvg);
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
+      cliffSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const doPulse = cliffPulseAnim && !prefersReduced();
       cliffPulseAnim = false;
@@ -3248,11 +3407,11 @@
         </linearGradient>
       </defs>`;
 
-      const mountKey = `${cliffTab}:${currentLang}:${cliffTab === "erbstg" ? `${erbOpt ? 1 : 0}:${erbScen}` : ""}`;
+      const mountKey = `${cliffTab}:${currentLang}:${narrow ? "n" : "w"}:${cliffTab === "erbstg" ? `${erbOpt ? 1 : 0}:${erbScen}` : ""}`;
       const needsMount = mountKey !== cliffMountKey || !cliffDom;
 
       if (cliffTab === "bkgg") {
-        const { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD } = getBkggCurveData();
+        const { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD } = getBkggCurveData(narrow);
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
@@ -3261,15 +3420,18 @@
           }
 
           let svg = areaDefs;
-          for (let t = 0; t <= 4; t++) {
-            const val = Math.round(yMin + (t / 4) * (yMax - yMin));
+          const yTicks = narrow ? 3 : 4;
+          for (let t = 0; t <= yTicks; t++) {
+            const val = Math.round(yMin + (t / yTicks) * (yMax - yMin));
             const y = yOf(val).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
           }
-          [1500, 1800, 2008, 2200, 2500].forEach((gx) => {
+          const bkggXTicks = narrow ? [1500, 2008, 2500] : [1500, 1800, 2008, 2200, 2500];
+          bkggXTicks.forEach((gx) => {
             const x = xOf(gx).toFixed(1);
-            svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
+            const anc = narrow ? (gx === 1500 ? "start" : (gx === 2500 ? "end" : "middle")) : "middle";
+            svg += `<text x="${x}" y="${H - 10}" text-anchor="${anc}" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
           });
 
           const cx = xOf(2008);
@@ -3289,7 +3451,11 @@
             svg += `<path d="M${(bx + 5).toFixed(1)},${yA.toFixed(1)} H${bx.toFixed(1)} V${yB.toFixed(1)} H${(bx + 5).toFixed(1)}" fill="none" stroke="var(--defect)" stroke-width="1.5" />`;
           }
           svg += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-          svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          } else {
+            svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          }
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           cliffSvg.innerHTML = svg;
 
@@ -3349,7 +3515,7 @@
           );
         }
       } else if (cliffTab === "erbstg") {
-        const { xOf, yOf, pathD, areaD, diffPoly, ghostD } = getErbCurveData(erbOpt, erbScen);
+        const { xOf, yOf, pathD, areaD, diffPoly, ghostD } = getErbCurveData(erbOpt, erbScen, narrow);
         if (needsMount) {
           if (cliffControls) {
             const scens = isDe()
@@ -3372,10 +3538,12 @@
           [0, 10, 20, 30].forEach((ym) => {
             const y = yOf(ym).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${ym}M` : `€${ym}M`) : fmtMio(ym))}</text>`;
           });
-          [26, 45, 60, 75, 90].forEach((mx) => {
-            svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
+          const erbXTicks = narrow ? [26, 60, 90] : [26, 45, 60, 75, 90];
+          erbXTicks.forEach((mx) => {
+            const anc = narrow ? (mx === 26 ? "start" : (mx === 90 ? "end" : "middle")) : "middle";
+            svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 10}" text-anchor="${anc}" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
           });
           const c90 = xOf(90);
           svg += `<rect x="${(c90 - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
@@ -3383,14 +3551,18 @@
           if (erbScen > 0 && diffPoly) {
             svg += `<path d="${diffPoly}" fill="var(--open)" opacity="0.11" />`;
             svg += `<path d="${ghostD}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4,3" />`;
-            svg += `<line x1="${padL + 12}" y1="${padT + 11}" x2="${padL + 38}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
-            svg += `<text x="${padL + 44}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
+            svg += `<line x1="${padL + 8}" y1="${padT + 11}" x2="${padL + 28}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
+            svg += `<text x="${padL + 33}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
           } else if (areaD) {
             svg += `<path d="${areaD}" fill="url(#cliffAreaGrad)" />`;
           }
           svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
           svg += `<line x1="${c90.toFixed(1)}" y1="${padT}" x2="${c90.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-          svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          } else {
+            svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          }
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           cliffSvg.innerHTML = svg;
 
@@ -3449,7 +3621,7 @@
           );
         }
       } else {
-        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData();
+        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData(narrow);
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
@@ -3461,10 +3633,12 @@
           [28, 32, 36, 40].forEach((ym) => {
             const y = yOf(ym).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${ym}M` : `€${ym}M`) : fmtMio(ym))}</text>`;
           });
-          [36, 38, 40, 42, 44, 46, 48, 50].forEach((em) => {
-            svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
+          const wfXTicks = narrow ? [36, 40, 44, 50] : [36, 38, 40, 42, 44, 46, 48, 50];
+          wfXTicks.forEach((em) => {
+            const anc = narrow ? (em === 36 ? "start" : (em === 50 ? "end" : "middle")) : "middle";
+            svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 10}" text-anchor="${anc}" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${em}M` : `€${em}M`) : fmtMio(em))}</text>`;
           });
 
           if (polyGap) svg += `<path d="${polyGap}" fill="url(#wfGapGrad)" />`;
@@ -3475,8 +3649,13 @@
           svg += `<line id="cliffWfHairline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1" opacity="0.32" />`;
           svg += `<circle id="cliffWfGessiDot" cx="0" cy="0" r="5" fill="var(--verified)" stroke="var(--bg)" stroke-width="1.5" />`;
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
-          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
-          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${padL}" y="${padT - 12}" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig" : "GESSI Continuous"}</text>`;
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "VSOP (−2,2 Mio.)" : "VSOP (−€2.2M)"}</text>`;
+          } else {
+            svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
+            svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
+          }
           cliffSvg.innerHTML = svg;
 
           if (cliffMetrics) {
@@ -3554,8 +3733,9 @@
       const scrubCliffAt = (clientX) => {
         const rect = cliffSvg.getBoundingClientRect();
         if (!rect.width) return;
-        const svgX = ((clientX - rect.left) / rect.width) * 940;
-        const t = Math.max(0, Math.min(1, (svgX - 94) / (940 - 94 - 48)));
+        const geom = getCliffGeom(isNarrowChart(cliffSvg));
+        const svgX = ((clientX - rect.left) / rect.width) * geom.W;
+        const t = Math.max(0, Math.min(1, (svgX - geom.padL) / (geom.W - geom.padL - geom.padR)));
         if (cliffTab === "bkgg") {
           bkggGross = Math.max(1500, Math.min(2500, Math.round(1500 + t * 1100)));
         } else if (cliffTab === "erbstg") {
@@ -3753,21 +3933,77 @@
         },
       ];
 
-      let out = `<rect x="12" y="62" width="196" height="80" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1.3" />`;
-      out += `<text x="110" y="86" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
-      out += `<text x="110" y="106" text-anchor="middle" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="10.8" font-weight="600" font-family="var(--sans)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
-      out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
-
+      const narrow = isNarrowChart(l1ForkSvg);
       const hadForkFocus = l1ForkSvg.contains(document.activeElement);
-      branches.forEach((br) => {
-        const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
-        out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
-        out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
-        out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
-        out += `<text x="408" y="${br.by + 37}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(br.sub)}</text>`;
-        out += `</g>`;
-      });
+      let out = "";
+
+      if (narrow) {
+        const W = 360;
+        const banX = 4, banY = 4, banW = W - 8, banH = 54;
+        out += `<rect x="${banX}" y="${banY}" width="${banW}" height="${banH}" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1" />`;
+        out += `<text x="${banX + 12}" y="${banY + 21}" text-anchor="start" fill="var(--ink)" font-size="12.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
+        out += `<text x="${banX + 12}" y="${banY + 41}" text-anchor="start" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
+
+        const railX = 11;
+        const cardX = 24;
+        const cardW = W - cardX - 4;
+        let curY = banY + banH + 12;
+        const cardGap = 10;
+        let lastTickY = curY + 20;
+        let cardsMarkup = "";
+
+        branches.forEach((br) => {
+          const titleLines = wrapSvgLines(br.title, 40);
+          const subLines = wrapSvgLines(br.sub, 44);
+          const cardH = 14 + titleLines.length * 16 + 4 + subLines.length * 15 + 10;
+          const tickY = curY + 22;
+          lastTickY = tickY;
+
+          cardsMarkup += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          cardsMarkup += `<line x1="${railX}" y1="${tickY}" x2="${cardX}" y2="${tickY}" stroke="${br.isActive ? br.stroke : "var(--rule-strong)"}" stroke-width="${br.isActive ? 1.8 : 1.1}" />`;
+          cardsMarkup += `<rect x="${cardX}" y="${curY}" width="${cardW}" height="${cardH}" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 1.4 : 1.0}" opacity="${br.isActive ? 1.0 : 0.85}" />`;
+          if (br.isActive) {
+            cardsMarkup += `<rect x="${cardX}" y="${curY}" width="${cardW}" height="${cardH}" rx="4" fill="${br.stroke}" opacity="0.06" />`;
+            cardsMarkup += `<rect x="${cardX}" y="${curY}" width="4" height="${cardH}" rx="1.5" fill="${br.stroke}" />`;
+          }
+          const tx = cardX + 12;
+          let ty = curY + 22;
+          cardsMarkup += `<text x="${tx}" y="${ty}" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">`;
+          titleLines.forEach((ln, li) => {
+            cardsMarkup += `<tspan x="${tx}" dy="${li === 0 ? 0 : 16}">${esc(ln)}</tspan>`;
+          });
+          cardsMarkup += `</text>`;
+          ty += (titleLines.length - 1) * 16 + 19;
+          cardsMarkup += `<text x="${tx}" y="${ty}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">`;
+          subLines.forEach((ln, li) => {
+            cardsMarkup += `<tspan x="${tx}" dy="${li === 0 ? 0 : 15}">${esc(ln)}</tspan>`;
+          });
+          cardsMarkup += `</text>`;
+          cardsMarkup += `</g>`;
+          curY += cardH + cardGap;
+        });
+
+        out += `<line x1="${railX}" y1="${banY + banH}" x2="${railX}" y2="${lastTickY}" stroke="var(--rule-strong)" stroke-width="1.2" />`;
+        out += cardsMarkup;
+        const totalH = curY - cardGap + 6;
+        l1ForkSvg.setAttribute("viewBox", `0 0 ${W} ${totalH}`);
+      } else {
+        l1ForkSvg.setAttribute("viewBox", "0 0 940 205");
+        out += `<rect x="12" y="62" width="196" height="80" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1.3" />`;
+        out += `<text x="110" y="86" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
+        out += `<text x="110" y="106" text-anchor="middle" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="10.8" font-weight="600" font-family="var(--sans)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
+        out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
+
+        branches.forEach((br) => {
+          const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
+          out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
+          out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
+          out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
+          out += `<text x="408" y="${br.by + 37}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(br.sub)}</text>`;
+          out += `</g>`;
+        });
+      }
 
       l1ForkSvg.innerHTML = out;
       l1ForkSvg.querySelectorAll("[data-fork-choice]").forEach((g) => {
@@ -3989,9 +4225,18 @@
       const rows = F.era_scorecard;
       const key = eraMetric === "norms" ? "active_norms" : (eraMetric === "words" ? "words" : "statutes");
       const maxVal = Math.max(1, ...rows.map((r) => r[key]));
-      const W = 960, padL = 215, padR = 175, rowH = 32, topY = 24;
+      const narrow = isNarrowChart(eraSvg);
+      const W = narrow ? 360 : 960;
+      const padL = narrow ? 10 : 215;
+      const padR = narrow ? 10 : 175;
+      const rowH = narrow ? 42 : 32;
+      const topY = narrow ? 30 : 24;
+      const H = narrow ? (topY + rows.length * rowH + 34) : 310;
+      eraSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
-      let svg = `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
+      let svg = narrow
+        ? `<text x="${padL}" y="16" text-anchor="start" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "VO-Anteil: 21,2\u00A0% (Vor 49) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-49) → 59.7% (Merkel)"}</text>`
+        : `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
       rows.forEach((r, idx) => {
         const y = topY + idx * rowH;
         const totW = Math.max(4, (r[key] / maxVal) * plotW);
@@ -4004,17 +4249,33 @@
           : fmtInt(r[key]);
         const eraAria = `${r.label}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
         svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
-        svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
-        svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
-        svg += `<text x="${(padL + totW + 8).toFixed(1)}" y="${y + 16}" fill="var(--ink-2)" font-size="11.5" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+        if (narrow) {
+          svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="11.5" font-family="var(--sans)">${esc(r.label)}</text>`;
+          svg += `<text x="${W - padR}" y="${y + 13}" text-anchor="end" fill="var(--ink-2)" font-size="11" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${plotW}" height="14" fill="var(--bg-inset)" rx="1" />`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${wG.toFixed(1)}" height="14" fill="var(--open)" opacity="0.88" />`;
+          svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 19}" width="${wV.toFixed(1)}" height="14" fill="var(--caution)" opacity="0.82" />`;
+        } else {
+          svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
+          svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
+          svg += `<text x="${(padL + totW + 8).toFixed(1)}" y="${y + 16}" fill="var(--ink-2)" font-size="11.5" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+        }
         svg += `</g>`;
       });
       // Legend bottom cleanly placed inside viewBox
-      svg += `<rect x="${padL}" y="290" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
-      svg += `<text x="${padL + 16}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
-      svg += `<rect x="${padL + 110}" y="290" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
-      svg += `<text x="${padL + 126}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Executive Decrees)"}</text>`;
+      if (narrow) {
+        const ly = topY + rows.length * rowH + 10;
+        svg += `<rect x="${padL}" y="${ly}" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
+        svg += `<text x="${padL + 16}" y="${ly + 9}" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
+        svg += `<rect x="${padL + 92}" y="${ly}" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
+        svg += `<text x="${padL + 108}" y="${ly + 9}" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Decrees)"}</text>`;
+      } else {
+        svg += `<rect x="${padL}" y="290" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
+        svg += `<text x="${padL + 16}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
+        svg += `<rect x="${padL + 110}" y="290" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
+        svg += `<text x="${padL + 126}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Executive Decrees)"}</text>`;
+      }
       eraSvg.innerHTML = svg;
       eraSvg.querySelectorAll("[data-era-id]").forEach((g) => {
         g.addEventListener("click", () => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); });
@@ -4089,14 +4350,20 @@
     let ggRingDom = null;
     const ggArticleByCode = new Map();
     let ggLastLang = "";
+    let ggLastNarrow = null;
+    let ggClickBound = false;
     let ggLastMilestoneKey = "";
     let ggLastDetailKey = "";
 
-    function initGgRingDom(ring) {
-      if (ggRingDom || !ggSvg || !ring) return;
+    function initGgRingDom(ring, narrow) {
+      if (ggRingDom && ggLastNarrow === narrow) return;
+      if (!ggSvg || !ring) return;
+      ggLastNarrow = narrow;
+      ggLastLang = "";
+      ggSvg.setAttribute("viewBox", narrow ? "0 0 480 546" : "0 0 480 500");
       const arts = ring.articles || [];
       const N = arts.length || 201;
-      const cx = 240, cy = 236, rIn = 78, rOutMax = 148, rArc = 158;
+      const cx = 240, cy = narrow ? 228 : 236, rIn = narrow ? 88 : 78, rOutMax = 148, rArc = 158;
 
       let arcs = "";
       [
@@ -4121,8 +4388,8 @@
         ggArticleByCode.set(a.code, a);
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
         const cosA = Math.cos(ang), sinA = Math.sin(ang);
-        const lenDef = rIn + 28 + Math.min(40, (a.rev_count || 0) * 6);
-        const lenRep = rIn + 20;
+        const lenDef = rIn + (narrow ? 22 : 28) + Math.min(narrow ? 34 : 40, (a.rev_count || 0) * (narrow ? 5 : 6));
+        const lenRep = rIn + (narrow ? 16 : 20);
         const x1 = (cx + cosA * rIn).toFixed(1), y1 = (cy + sinA * rIn).toFixed(1);
         const x2Def = (cx + cosA * lenDef).toFixed(1), y2Def = (cy + sinA * lenDef).toFixed(1);
         const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
@@ -4134,36 +4401,45 @@
           let lx = cx + cosA * (rArc + 18);
           let ly = cy + sinA * (rArc + 18);
           let anc = "middle";
-          if (a.code === "1") { lx = 278; ly = 34; anc = "start"; }
-          else if (a.code === "146") { lx = 202; ly = 34; anc = "end"; }
+          if (a.code === "1") { lx = 278; ly = narrow ? 30 : 34; anc = "start"; }
+          else if (a.code === "146") { lx = 202; ly = narrow ? 30 : 34; anc = "end"; }
           else if (a.code === "20") { lx += 10; anc = "start"; }
           else if (a.code === "79") {
             lx = cx + cosA * (rArc + 18) - 8;
-            ly = Math.min(432, cy + sinA * (rArc + 18) + 6);
+            ly = Math.min(narrow ? 420 : 432, cy + sinA * (rArc + 18) + 6);
             anc = "end";
           }
           const txEdge = anc === "start" ? lx - 4 : (anc === "end" ? lx + 4 : lx);
           const tyEdge = ly - 3;
           leaders += `<line x1="${x2Def}" y1="${y2Def}" x2="${txEdge.toFixed(1)}" y2="${tyEdge.toFixed(1)}" stroke="${a.eternity ? "var(--verified)" : "var(--rule-strong)"}" stroke-width="1" />`;
-          leaders += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" fill="${a.eternity ? "var(--verified)" : "var(--ink-2)"}" font-size="10.5" font-weight="700" font-family="var(--mono)">${esc(a.art)}</text>`;
+          leaders += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" fill="${a.eternity ? "var(--verified)" : "var(--ink-2)"}" font-size="${narrow ? "13.5" : "10.5"}" font-weight="700" font-family="var(--mono)">${esc(a.art)}</text>`;
         }
         meta.push({ a, x2Def, y2Def, x2Rep, y2Rep, el: null, lastStroke: "var(--abstain)", lastSw: "1.35", lastOp: "0.82", lastRep: false });
       });
 
       const center = `<circle cx="${cx}" cy="${cy}" r="${rIn - 8}" fill="none" stroke="var(--verified)" stroke-width="1.6" stroke-dasharray="4,3" />` +
         `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--bg-elev)" stroke="var(--rule)" />` +
-        `<text x="${cx}" y="${cy - 22}" text-anchor="middle" fill="var(--verified)" font-size="9.8" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
-        `<text id="ggCenterCount" x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-size="21" font-weight="700" font-family="var(--serif)"></text>` +
-        `<text id="ggCenterNote" x="${cx}" y="${cy + 23}" text-anchor="middle" fill="var(--mute)" font-size="9.8" font-family="var(--sans)"></text>` +
-        `<text id="ggCenterSel" x="${cx}" y="${cy + 39}" text-anchor="middle" fill="var(--open)" font-size="9.4" font-weight="600" font-family="var(--mono)"></text>`;
+        `<text x="${cx}" y="${cy - (narrow ? 28 : 22)}" text-anchor="middle" fill="var(--verified)" font-size="${narrow ? "12.5" : "9.8"}" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
+        `<text id="ggCenterCount" x="${cx}" y="${cy + (narrow ? 3 : 5)}" text-anchor="middle" fill="var(--ink)" font-size="${narrow ? "22" : "21"}" font-weight="700" font-family="var(--serif)"></text>` +
+        `<text id="ggCenterNote" x="${cx}" y="${cy + (narrow ? 24 : 23)}" text-anchor="middle" fill="var(--mute)" font-size="${narrow ? "12.5" : "9.8"}" font-family="var(--sans)"></text>` +
+        `<text id="ggCenterSel" x="${cx}" y="${cy + (narrow ? 43 : 39)}" text-anchor="middle" fill="var(--open)" font-size="${narrow ? "12.5" : "9.4"}" font-weight="600" font-family="var(--mono)"></text>`;
 
-      let legend = `<line x1="20" y1="444" x2="460" y2="444" stroke="var(--rule)" stroke-width="1" />`;
+      const lgSepY = narrow ? 434 : 444;
+      let legend = `<line x1="20" y1="${lgSepY}" x2="460" y2="${lgSepY}" stroke="var(--rule)" stroke-width="1" />`;
       const lgCols = ["var(--verified)", "var(--open)", "var(--defect)", "var(--abstain)"];
       lgCols.forEach((col, idx) => {
-        legend += `<rect data-gg-lgr="${idx}" x="20" y="456" width="9" height="9" fill="${col}" />`;
-        legend += `<text data-gg-lgt="${idx}" x="33" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)"></text>`;
+        if (narrow) {
+          const row = Math.floor(idx / 2);
+          const ry = 450 + row * 28;
+          const rx = idx % 2 === 0 ? 22 : 244;
+          legend += `<rect data-gg-lgr="${idx}" x="${rx}" y="${ry}" width="11" height="11" fill="${col}" />`;
+          legend += `<text data-gg-lgt="${idx}" x="${rx + 17}" y="${ry + 10}" fill="var(--mute)" font-size="13.5" font-family="var(--sans)"></text>`;
+        } else {
+          legend += `<rect data-gg-lgr="${idx}" x="20" y="456" width="9" height="9" fill="${col}" />`;
+          legend += `<text data-gg-lgt="${idx}" x="33" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)"></text>`;
+        }
       });
-      legend += `<text id="ggLegendCap" x="${cx}" y="486" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)"></text>`;
+      legend += `<text id="ggLegendCap" x="${cx}" y="${narrow ? 528 : 486}" text-anchor="middle" fill="var(--mute)" font-size="${narrow ? "13" : "10"}" font-family="${narrow ? "var(--sans)" : "var(--mono)"}"></text>`;
 
       ggSvg.innerHTML = center + arcs + spokes + leaders + hits + legend;
 
@@ -4174,12 +4450,15 @@
         meta[i].hitEl = hitNodes[i] || null;
       }
 
-      ggSvg.addEventListener("click", (e) => {
-        const hit = e.target.closest("[data-gg]");
-        if (!hit) return;
-        ggSel = hit.getAttribute("data-gg");
-        renderGgRing();
-      });
+      if (!ggClickBound) {
+        ggClickBound = true;
+        ggSvg.addEventListener("click", (e) => {
+          const hit = e.target.closest("[data-gg]");
+          if (!hit) return;
+          ggSel = hit.getAttribute("data-gg");
+          renderGgRing();
+        });
+      }
       if (window.NormVmA11y) {
         window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
           pageStep: 10,
@@ -4203,7 +4482,8 @@
     function renderGgRing() {
       const ring = F?.grundgesetz_ring;
       if (!ggSvg || !ring) return;
-      initGgRingDom(ring);
+      const narrow = isNarrowChart(ggSvg);
+      initGgRingDom(ring, narrow);
       if (!ggRingDom) return;
 
       const { N, spokes, countEl, noteEl, selEl, lgRects, lgTexts, lgCap } = ggRingDom;
@@ -4249,9 +4529,10 @@
       }
 
       const selArt = ggArticleByCode.get(ggSel) || (ring.articles && ring.articles[0]);
-      const secShort = selArt ? String(selArt.section || "").slice(0, 26) : "";
+      const rawSec = selArt ? String(selArt.section || "") : "";
+      const secShort = narrow ? (rawSec.length > 9 ? rawSec.slice(0, 9) + "…" : rawSec) : rawSec.slice(0, 26);
       const baseNote = ggYear >= 1976
-        ? (isDe() ? `XML ≥ 1976 · ${repealedShown} aufgehoben` : `XML ≥ 1976 · ${repealedShown} repealed`)
+        ? (isDe() ? (narrow ? `≥ 1976 · ${repealedShown} aufg.` : `XML ≥ 1976 · ${repealedShown} aufgehoben`) : (narrow ? `≥ 1976 · ${repealedShown} rep.` : `XML ≥ 1976 · ${repealedShown} repealed`))
         : (isDe() ? `Stand ${ggYear}` : `As of ${ggYear}`);
 
       if (countEl) countEl.textContent = `${untouched} / ${N}`;
@@ -4264,10 +4545,14 @@
           ? [[20, "Art. 79 III"], [118, "Geändert/Neu"], [236, "Aufgehoben"], [342, "Unverändert (XML ≥ 76)"]]
           : [[20, "Art. 79 III"], [118, "Amended/New"], [236, "Repealed"], [332, "Unchanged (XML ≥ 76)"]];
         lgItems.forEach(([lx, lbl], idx) => {
-          if (lgRects[idx]) lgRects[idx].setAttribute("x", String(lx));
-          if (lgTexts[idx]) {
-            lgTexts[idx].setAttribute("x", String(lx + 13));
-            lgTexts[idx].textContent = lbl;
+          if (narrow) {
+            if (lgTexts[idx]) lgTexts[idx].textContent = lbl;
+          } else {
+            if (lgRects[idx]) lgRects[idx].setAttribute("x", String(lx));
+            if (lgTexts[idx]) {
+              lgTexts[idx].setAttribute("x", String(lx + 13));
+              lgTexts[idx].textContent = lbl;
+            }
           }
         });
         if (lgCap) lgCap.textContent = isDe() ? "Strichlänge = Änderungshäufigkeit je Vorschrift" : "Spoke height = revision count per constitutional provision";
@@ -4541,7 +4826,26 @@
         : jengaCanvas.getBoundingClientRect().width;
       const cssW = Math.max(320, Math.round(rawW || (isLightbox ? 1160 : 1080)));
       const isNarrow = cssW < 720;
-      const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
+      const panelY = isNarrow ? (isLightbox ? 380 : 356) : 22;
+      let cssH;
+      if (isNarrow) {
+        if (isPara && curLaw) {
+          const stonesCnt = (curLaw.stones || []).length || 36;
+          const rowsG = Math.max(1, Math.ceil(stonesCnt / 6));
+          const cellH = 26, gap = 4;
+          const gridH = rowsG * cellH + (rowsG - 1) * gap;
+          // panelY + 66 (header+subtitle) + 3*35 (bars) + 12 (grid header gap) + 6 (grid top offset) + gridH + 16 (bottom pad)
+          cssH = panelY + 189 + gridH + 16;
+        } else {
+          const totalLaws = fullStatRows.length || 6153;
+          const rowsG = Math.ceil(totalLaws / 104);
+          const gridH = Math.max(156, Math.ceil(rowsG * 2.8));
+          // panelY + 52 (header) + 3*35 (bars) + 12 (grid header gap) + 6 (grid top offset) + gridH + 16 (bottom pad)
+          cssH = panelY + 175 + gridH + 16;
+        }
+      } else {
+        cssH = isLightbox ? 640 : 540;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       jengaCanvas.width = cssW * dpr;
       jengaCanvas.height = cssH * dpr;
@@ -4565,7 +4869,6 @@
 
       const towerW = isNarrow ? cssW : Math.round(cssW * 0.55);
       const panelX = isNarrow ? 16 : towerW + 18;
-      const panelY = isNarrow ? (isLightbox ? 380 : 356) : 22;
       const panelW = isNarrow ? cssW - 32 : cssW - panelX - 18;
       const panelH = isNarrow ? (cssH - panelY - 12) : (cssH - 44);
 
@@ -5499,7 +5802,14 @@
       const hadReadFocus = readSvg.contains(document.activeElement);
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
-      const W = 920, padL = 140, padR = 175, rowH = 27.5, topY = 38;
+      const narrow = isNarrowChart(readSvg);
+      const W = narrow ? 360 : 920;
+      const padL = narrow ? 12 : 140;
+      const padR = narrow ? 12 : 175;
+      const rowH = narrow ? 40 : 27.5;
+      const topY = narrow ? 44 : 38;
+      const H = narrow ? (topY + items.length * rowH + 28) : 290;
+      readSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
       const xMin = 8, xMax = 15;
       const xOf = (w) => padL + ((w - xMin) / (xMax - xMin)) * plotW;
@@ -5510,30 +5820,46 @@
       svg += `<rect x="${xOf(8).toFixed(1)}" y="${topY - 6}" width="${(xOf(10) - xOf(8)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--verified)" opacity="0.045" />`;
       svg += `<rect x="${xOf(10).toFixed(1)}" y="${topY - 6}" width="${(xOf(12) - xOf(10)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--open)" opacity="0.035" />`;
       svg += `<rect x="${xOf(12).toFixed(1)}" y="${topY - 6}" width="${(xOf(15) - xOf(12)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--defect)" opacity="0.045" />`;
-      svg += `<text x="${xOf(9).toFixed(1)}" y="26" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
-      svg += `<text x="${xOf(13.6).toFixed(1)}" y="26" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
+      if (narrow) {
+        svg += `<text x="${padL}" y="31" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
+        svg += `<text x="${W - padR}" y="31" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex (12–15)"}</text>`;
+      } else {
+        svg += `<text x="${xOf(9).toFixed(1)}" y="26" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
+        svg += `<text x="${xOf(13.6).toFixed(1)}" y="26" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
+      }
 
       [8, 10, 12, 14].forEach((tick) => {
         const tx = xOf(tick).toFixed(1);
         svg += `<line x1="${tx}" y1="${topY - 6}" x2="${tx}" y2="${zBot}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-        svg += `<text x="${tx}" y="276" text-anchor="middle" fill="var(--mute)" font-size="11" font-family="var(--mono)">WSTF ${tick}</text>`;
+        const anc = narrow && tick === 8 ? "start" : "middle";
+        svg += `<text x="${tx}" y="${narrow ? (zBot + 17) : 276}" text-anchor="${anc}" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">WSTF ${tick}</text>`;
       });
       const mx = xOf(11.4).toFixed(1);
       svg += `<line x1="${mx}" y1="${topY - 10}" x2="${mx}" y2="${zBot}" stroke="var(--caution)" stroke-dasharray="4,2" />`;
-      svg += `<text x="${mx}" y="13" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
+      svg += `<text x="${mx}" y="14" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
 
       items.forEach((it, idx) => {
-        const y = topY + idx * rowH + 10;
+        const yRow = topY + idx * rowH;
+        const y = narrow ? (yRow + 26) : (yRow + 10);
         const cx = xOf(it.wstf).toFixed(1);
         const col = it.wstf >= 13 ? "var(--defect)" : (it.wstf >= 12 ? "var(--caution)" : "var(--verified)");
         const isSel = it.slug === selReadSlug;
         const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
         svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
-        svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
-        if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
-        svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" />`;
-        svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+        if (narrow) {
+          svg += `<text x="${padL}" y="${yRow + 12}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="11.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
+          svg += `<text x="${W - padR}" y="${yRow + 12}" text-anchor="end" fill="var(--ink-2)" font-size="10.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">WSTF ${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-width="1" />`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
+          if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="8.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
+          svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6 : 4.8}" fill="${col}" />`;
+        } else {
+          svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
+          if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
+          svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" />`;
+          svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+        }
         svg += `</g>`;
       });
       readSvg.innerHTML = svg;
@@ -5669,17 +5995,41 @@
       if (svg && p) {
         const decs = Object.keys(p.decade_hits || {}).sort();
         const maxH = Math.max(1, ...decs.map((d) => p.decade_hits[d]));
-        const W = 920, padL = 46, padR = 24, barW = (W - padL - padR) / Math.max(1, decs.length);
+        const narrow = isNarrowChart(svg);
+        const W = narrow ? 360 : 920;
+        const H = narrow ? 215 : 205;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const padL = narrow ? 10 : 46;
+        const padR = narrow ? 10 : 24;
+        const barW = (W - padL - padR) / Math.max(1, decs.length);
         let out = "";
+        let lastXLabelRight = -Infinity;
+        let lastValRight = -Infinity;
         decs.forEach((d, i) => {
           const v = p.decade_hits[d];
           const bh = Math.max(2, (v / maxH) * 140);
           const x = padL + i * barW + barW * 0.15;
           const bw = barW * 0.7;
-          const y = 165 - bh;
+          const xc = x + bw / 2;
+          const y = (narrow ? 174 : 165) - bh;
           out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(14, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${v}</text>`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="185" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)">${esc(d)}</text>`;
+          if (narrow) {
+            const vStr = String(v);
+            const vHalf = (vStr.length * 6.4) * 0.5;
+            if (v > 0 && xc - vHalf >= lastValRight + 3) {
+              out += `<text x="${xc.toFixed(1)}" y="${Math.max(16, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${vStr}</text>`;
+              lastValRight = xc + vHalf;
+            }
+            const shortDec = /^(19|20)\d{2}/.test(d) ? `'${d.slice(2, 4)}` : (/^\d{4}/.test(d) ? d.slice(0, 4) : d.slice(0, 4));
+            const lHalf = (shortDec.length * 6.4) * 0.5;
+            if (xc - lHalf >= lastXLabelRight + 5 && xc + lHalf <= W - 4) {
+              out += `<text x="${xc.toFixed(1)}" y="196" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-family="var(--mono)">${esc(shortDec)}</text>`;
+              lastXLabelRight = xc + lHalf;
+            }
+          } else {
+            out += `<text x="${xc.toFixed(1)}" y="${Math.max(14, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${v}</text>`;
+            out += `<text x="${xc.toFixed(1)}" y="185" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)">${esc(d)}</text>`;
+          }
         });
         svg.innerHTML = out;
       }
