@@ -581,6 +581,8 @@ def cmd_claim(
 
         print("\n" + "=" * 72)
         print(f"CLAIMED_OK pr=#{my_pr_num} law={law_slug} batch={bid} branch={branch} pack={pack_rel}")
+        print(f"Mission: All federal laws formalized cleanly (Top-200 PageRank first; pack.v2 & v1 both accepted; 0 auto-skips).")
+        _print_agent_lessons()
         print(f"Finish commands after editing {pack_rel}:")
         print(f"  ./normvm check --lite {pack_rel}")
         print(f"  git add {pack_rel} && git commit --amend -s -m \"feat({law_slug}): formalize {bid} ({ncount} norms)\"")
@@ -593,6 +595,30 @@ def cmd_claim(
     print(f"CLAIM_FAIL: exhausted {len(attempts)} candidates without securing a lock.", file=sys.stderr)
     return 1
 
+
+
+def compute_batch_skips(_law_doc: dict, _batch: dict) -> list[dict]:
+    """Never auto-skip norms outside a batch (zero un-audited interstitial skips)."""
+    return []
+
+
+def _print_agent_lessons(limit: int = 4) -> None:
+    lessons_path = ROOT / "site" / "federal" / "agent_lessons.json"
+    if not lessons_path.is_file():
+        return
+    try:
+        doc = json.loads(lessons_path.read_text(encoding="utf-8"))
+        lessons = doc.get("top_lessons") or []
+    except Exception:
+        return
+    if not lessons:
+        return
+    print("== Live recurring pitfalls to avoid (from site/federal/agent_lessons.json):")
+    for item in lessons[:limit]:
+        gate = item.get("gate", "Gate")
+        count = item.get("count", 0)
+        tip = item.get("fix_tip") or item.get("summary") or ""
+        print(f"   - [{gate}, hits={count}] {tip}")
 
 
 def cmd_batch(law: str, batch_id: str | None = None) -> int:
@@ -628,21 +654,16 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         return 1
     raw = xml.read_bytes()
 
-    skips = []
-    if wave in (1, 2):
-        norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
-        lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
-        reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
-        for x in law_doc["norms"][lo : hi + 1]:
-            if x["norm_id"] not in set(b["norm_ids"]):
-                skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
+    skips = compute_batch_skips(law_doc, b)
 
     print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
-    if skips:
-        print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
-    elif wave in (3, 4):
-        print("== Wave 3/4 100%-completeness batch: formalize every real statutory rule into norms[]; move genuinely non-formalizable meta/repealed/delegation/definition norms into skip_norms[] with enbez, reason, and >=12-char note (zero fabricated specs).")
+    print("== Architecture (`normvm.pack.v2`, compatible with `v1`): ZERO auto-skips!")
+    if wave in (1, 2):
+        print("== Wave 1/2 rule: skip_norms[] MUST remain []. Formalize every norm in this batch; add remedies/norm_refs/tier3_structure when present in statute.")
+    else:
+        print("== Wave 3/4 completeness batch: formalize EVERY substantive rule (including Tier-2 penumbra & Tier-3 balancing via tier3_structure) into norms[]; skip ONLY genuinely non-rule meta/repealed/delegation/definition norms with >=20-char note.")
+    _print_agent_lessons()
     print("=" * 72)
 
     import re as _re
@@ -716,8 +737,8 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         return 0
     pinned_commit = pinned_commit_for(law)
     pack_doc = {
-        "schema_version": "1.0.0",
-        "protocol": "normvm.pack.v1",
+        "schema_version": "2.0.0",
+        "protocol": "normvm.pack.v2",
         "law_slug": law,
         "jurabk": law_doc["jurabk"],
         "batch_id": bid,
@@ -732,7 +753,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     }
     pack_path.parent.mkdir(parents=True, exist_ok=True)
     pack_path.write_text(json.dumps(pack_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, {len(skips)} skips).")
+    print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, 0 auto-skips).")
     print(f"Next: fill {b['pack_path']} -> ./normvm check --lite {b['pack_path']} -> ./normvm review-prompt {b['pack_path']} -> ./normvm diff-review -> commit -s & gh pr create")
     return 0
 
@@ -876,6 +897,9 @@ def _self_test() -> int:
             pass
     by_doc, by_pin = _load_law_doc(by_b[0]["law_slug"])
     assert by_doc and by_doc.get("norms") and by_pin and by_pin.get("state") == "BY"
+
+    # 5. Zero interstitial auto-skips invariant
+    assert compute_batch_skips({"norms": [{"norm_id": "s1"}, {"norm_id": "s2"}, {"norm_id": "s3"}]}, {"wave": 1, "norm_ids": ["s1", "s3"]}) == []
 
     print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
                       "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b)}))

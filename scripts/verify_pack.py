@@ -26,13 +26,21 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from audit_tatbestand_semantic import _make_self_test_pack, audit_pack_data  # noqa: E402
+from audit_tatbestand_semantic import (  # noqa: E402
+    _make_self_test_pack,
+    ast_ops,
+    audit_pack_data,
+    eval_int_python,
+    eval_spec_python,
+    supervaluate_penumbra_python,
+)
 from compile_tatbestand import render_pack_lean_shards, run_lean_sources  # noqa: E402
 from validate_schemas import load_validator, format_path  # noqa: E402
 from verify_tatbestand import TOOL, VERDICT_LEAN, generate_vectors  # noqa: E402
 
 PACK_SCHEMA_PATH = ROOT / "NormCore" / "pack.schema.json"
 _VALIDATOR: Any = None
+V2_INT_OPS = {"div_floor", "div_half_up", "min", "max"}
 
 
 def _get_validator() -> Any:
@@ -42,45 +50,148 @@ def _get_validator() -> Any:
     return _VALIDATOR
 
 
+def _needs_v2_kernel(pack: dict[str, Any], item: dict[str, Any]) -> bool:
+    if pack.get("protocol") == "normvm.pack.v2":
+        return True
+    if item.get("remedies") or item.get("tier3_structure"):
+        return True
+    ops = ast_ops(item.get("trigger")) | ast_ops(item["holds"])
+    return bool(ops & V2_INT_OPS)
+
+
 def _batch_eval_packs(
     cli_bin: pathlib.Path,
     packs_and_vecs: list[tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]],
 ) -> list[dict[str, list[str]]]:
-    """Evaluate all vectors across one or more packs in a single normvm-cli subprocess call."""
+    """Evaluate all vectors (plus tier2_penumbra supervaluation checks) in a single normvm-cli call."""
     req_lines: list[str] = []
-    offsets: list[tuple[int, str, int]] = []
+    offsets: list[tuple[int, str, dict[str, Any], dict[str, Any], bool, int]] = []
+    sv_checks: list[tuple[str, dict[str, Any], dict[str, Any], list[str]]] = []
+
     for p_idx, (pack, vecs_by_uid) in enumerate(packs_and_vecs):
         for item in pack["norms"]:
             uid = item["unit_slug"]
-            spec_str = json.dumps(
-                {"protocol": "normvm.tatbestand.v1", "elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]},
-                separators=(",", ":"),
-            )
-            prefix = f'{{"tool":"{TOOL}","arguments":{{"spec":{spec_str},"input":'
+            use_v2 = _needs_v2_kernel(pack, item)
+            spec_v2: dict[str, Any] = {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": item["elements"],
+                "trigger": item.get("trigger"),
+                "holds": item["holds"],
+            }
+            if item.get("remedies"):
+                spec_v2["remedies"] = item["remedies"]
+            spec_obj = spec_v2 if use_v2 else {
+                "protocol": "normvm.tatbestand.v1",
+                "elements": item["elements"],
+                "trigger": item.get("trigger"),
+                "holds": item["holds"],
+            }
+            tool_name = "eval_tatbestand_v2" if use_v2 else TOOL
+            spec_str = json.dumps(spec_obj, separators=(",", ":"))
+            prefix = f'{{"tool":"{tool_name}","arguments":{{"spec":{spec_str},"input":'
             vecs = vecs_by_uid[uid]
-            offsets.append((p_idx, uid, len(vecs)))
+            offsets.append((p_idx, uid, pack, item, use_v2, len(vecs)))
             for v in vecs:
                 req_lines.append(f"{prefix}{json.dumps(v, separators=(',', ':'))}}}}}")
+
+    # Append tier2_penumbra supervaluation checks in the exact same batched subprocess
+    for _, (pack, vecs_by_uid) in enumerate(packs_and_vecs):
+        for item in pack["norms"]:
+            uid = item["unit_slug"]
+            penumbra_ids = [
+                e["id"]
+                for e in item["elements"]
+                if e.get("kind") == "BOOL" and e.get("epistemic") == "tier2_penumbra"
+            ]
+            vecs = vecs_by_uid.get(uid) or []
+            if not penumbra_ids or not vecs:
+                continue
+            tier1_ids = [e["id"] for e in item["elements"] if e["id"] not in set(penumbra_ids)]
+            spec_v2 = {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": item["elements"],
+                "trigger": item.get("trigger"),
+                "holds": item["holds"],
+            }
+            if item.get("remedies"):
+                spec_v2["remedies"] = item["remedies"]
+            spec_str = json.dumps(spec_v2, separators=(",", ":"))
+            prefix = f'{{"tool":"eval_tatbestand_v2","arguments":{{"spec":{spec_str},"input":'
+            holds_v: list[dict[str, Any]] = []
+            other_v: list[dict[str, Any]] = []
+            for v in vecs:
+                (holds_v if eval_spec_python(spec_v2, v) == "Holds" else other_v).append(v)
+            seen_t1: set[tuple[Any, ...]] = set()
+            selected: list[dict[str, Any]] = []
+            for bucket, limit in ((holds_v, 4), (other_v, 8)):
+                for v in bucket:
+                    t1_key = tuple(v[tid] for tid in tier1_ids)
+                    if t1_key in seen_t1:
+                        continue
+                    seen_t1.add(t1_key)
+                    selected.append(v)
+                    if len(selected) >= limit:
+                        break
+            for v in selected[:8]:
+                sv_in = {k: ("penumbra" if k in set(penumbra_ids) else v[k]) for k in v}
+                sv_checks.append((uid, spec_v2, sv_in, penumbra_ids))
+                req_lines.append(f"{prefix}{json.dumps(sv_in, separators=(',', ':'))}}}}}")
+
     if not req_lines:
         return [{} for _ in packs_and_vecs]
     payload = "\n".join(req_lines) + "\n"
     proc = subprocess.run([str(cli_bin), "--json"], input=payload, text=True, capture_output=True, check=True)
     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-    expected_total = sum(n for _, _, n in offsets)
+    expected_total = sum(n for _, _, _, _, _, n in offsets) + len(sv_checks)
     if len(lines) != expected_total:
         raise RuntimeError(f"Rust kernel returned {len(lines)} lines for {expected_total} vectors")
 
     outs: list[dict[str, list[str]]] = [{} for _ in packs_and_vecs]
     pos = 0
-    for p_idx, uid, n in offsets:
+    for p_idx, uid, pack, item, use_v2, n in offsets:
         verds: list[str] = []
-        for raw in lines[pos : pos + n]:
+        vecs = packs_and_vecs[p_idx][1][uid]
+        rems = item.get("remedies") or []
+        for vec, raw in zip(vecs, lines[pos : pos + n]):
             parsed = json.loads(raw)
             if not parsed.get("ok"):
                 raise RuntimeError(f"{uid}: Rust kernel rejected vector: {parsed.get('error', parsed)}")
-            verds.append(parsed["result"]["statutory_verdict"])
+            res = parsed["result"]
+            if use_v2:
+                env_list = res["verdict_envelope"]
+                if len(env_list) != 1:
+                    raise RuntimeError(f"{uid}: expected singleton concrete verdict_envelope, got {env_list}")
+                vd = env_list[0]
+                if rems:
+                    renvs = res.get("remedy_envelopes") or []
+                    if len(renvs) != len(rems):
+                        raise RuntimeError(f"{uid}: remedy_envelopes count mismatch: {len(renvs)} != {len(rems)}")
+                    for rem, renv in zip(rems, renvs):
+                        if vd == "Holds":
+                            exp = eval_int_python(rem["when_holds"], vec)
+                            if int(renv["lo"]) != exp or int(renv["hi"]) != exp:
+                                raise RuntimeError(f"{uid}: remedy '{rem['id']}' Rust={renv} != Python={exp} at {vec}")
+                        elif vd == "Negated" and rem.get("when_negated") is not None:
+                            exp = eval_int_python(rem["when_negated"], vec)
+                            if int(renv["lo"]) != exp or int(renv["hi"]) != exp:
+                                raise RuntimeError(f"{uid}: remedy '{rem['id']}' when_negated Rust={renv} != Python={exp} at {vec}")
+                verds.append(vd)
+            else:
+                verds.append(res["statutory_verdict"])
         outs[p_idx][uid] = verds
         pos += n
+
+    for (uid, spec_v2, sv_in, pen_ids), raw in zip(sv_checks, lines[pos:]):
+        parsed = json.loads(raw)
+        if not parsed.get("ok"):
+            raise RuntimeError(f"{uid}: Rust supervaluation rejected input {sv_in}: {parsed.get('error', parsed)}")
+        res = parsed["result"]
+        if res.get("exact_supervaluation") and len(pen_ids) <= 8:
+            rust_set = set(res["verdict_envelope"])
+            py_set = supervaluate_penumbra_python(spec_v2, sv_in, pen_ids)
+            if rust_set != py_set:
+                raise RuntimeError(f"{uid}: supervaluation mismatch Rust={rust_set} != Python={py_set} at {sv_in}")
+
     return outs
 
 
@@ -141,7 +252,9 @@ def _prepare_pack_worker(args: tuple[str, dict[str, Any], bool, str]) -> tuple[d
     for item in pack["norms"]:
         uid = item["unit_slug"]
         mc_inputs = [c["input"] for c in (item.get("mirror_cases") or [])]
-        spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        if item.get("remedies"):
+            spec["remedies"] = item["remedies"]
         vecs_by_uid[uid] = generate_vectors(spec, extra=mc_inputs)
     verds_by_uid = _batch_eval_pack(cli_bin, pack, vecs_by_uid)
     _check_mirror_cases(label, pack, vecs_by_uid, verds_by_uid)
@@ -189,7 +302,9 @@ def verify_packs_batch(
             for item in pack["norms"]:
                 uid = item["unit_slug"]
                 mc_inputs = [c["input"] for c in (item.get("mirror_cases") or [])]
-                spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+                spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+                if item.get("remedies"):
+                    spec["remedies"] = item["remedies"]
                 vecs_by_uid[uid] = generate_vectors(spec, extra=mc_inputs)
             all_vecs.append(vecs_by_uid)
 
@@ -268,14 +383,50 @@ def verify_pack_obj(
 def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
     pack, xml_bytes = _make_self_test_pack()
     lite_res = verify_pack_obj(pack, label="<selftest-lite>", lite=True, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=False, xml_bytes=xml_bytes)
+
+    v2_pack, _ = _make_self_test_pack()
+    v2_pack["schema_version"] = "2.0.0"
+    v2_pack["protocol"] = "normvm.pack.v2"
+    n0 = v2_pack["norms"][0]
+    n0["norm_tier"] = "tier2_penumbra"
+    n0["elements"][-1]["epistemic"] = "tier2_penumbra"
+    n0["remedies"] = [{
+        "id": "quorum_cap",
+        "kind": "COUNT",
+        "label_de": "Minderheitsquorum-Schwelle",
+        "label_en": "Minority quorum threshold",
+        "xml_anchor": n0["elements"][0]["xml_anchor"],
+        "when_holds": {
+            "min": [
+                {"max": [{"div_half_up": [{"var": "mitglieder_gesamt"}, {"int": 10}]}, {"int": 1}]},
+                {"div_floor": [{"var": "mitglieder_gesamt"}, {"int": 5}]},
+            ]
+        },
+    }]
+    n0["tier3_structure"] = {
+        "mode": "atypik_ventil",
+        "atypik_ventil_id": n0["elements"][-1]["id"],
+    }
+    n0["norm_refs"] = [{
+        "target_law_slug": "bgb",
+        "target_norm_id": "s12",
+        "relation": "analogous",
+        "xml_anchor": n0["elements"][0]["xml_anchor"],
+    }]
+    v2_lite_res = verify_pack_obj(v2_pack, label="<selftest-v2-lite>", lite=True, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=False, xml_bytes=xml_bytes)
+
     has_cli = cli_bin.is_file()
     has_lake = shutil.which("lake") is not None
     full_res = None
+    v2_full_res = None
     if has_cli:
         full_res = verify_pack_obj(
             pack, label="<selftest-full>", lite=False, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=has_lake, xml_bytes=xml_bytes
         )
-    print(json.dumps({"status": "VERIFY_PACK_SELFTEST_PASS", "lite": lite_res, "full": full_res}))
+        v2_full_res = verify_pack_obj(
+            v2_pack, label="<selftest-v2-full>", lite=False, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=has_lake, xml_bytes=xml_bytes
+        )
+    print(json.dumps({"status": "VERIFY_PACK_SELFTEST_PASS", "lite": lite_res, "full": full_res, "v2_lite": v2_lite_res, "v2_full": v2_full_res}))
     return 0
 
 

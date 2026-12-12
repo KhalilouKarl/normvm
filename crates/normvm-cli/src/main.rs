@@ -627,7 +627,7 @@ fn allowed_top_level_keys(tool: &str) -> Option<&'static [&'static str]> {
         "normvm_bgb_192_month_marker" => Some(&["year", "month", "marker"]),
         "normvm_bgb_is_valid_date" => Some(&["year", "month", "day"]),
         "eval_statute_v2" => Some(&["slug", "input"]),
-        "eval_tatbestand_v1" => Some(&["spec", "input"]),
+        "eval_tatbestand_v1" | "eval_tatbestand_v2" => Some(&["spec", "input"]),
         // All remaining 40 tools accept only `{ "input": ... }` (`additionalProperties: false`):
         "eval_erbstg_2026"
         | "eval_verbund_13b9"
@@ -1454,6 +1454,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             Ok(eval_zpo_dto_json(&dto))
         }
         "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
+        "eval_tatbestand_v2" => tatbestand_cli::eval_v2_json(&req.arguments),
         "eval_vwvfg_2026" => {
             let input_val = require_input(&req.arguments)?;
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
@@ -8939,7 +8940,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 51, "expected 51 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 52, "expected 52 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -8993,6 +8994,15 @@ mod tests {
             });
             args["input"] = json!({"a": true, "n": 14});
         }
+        if name == "eval_tatbestand_v2" {
+            args["spec"] = json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [{"id": "a", "kind": "BOOL"}, {"id": "o", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]}
+            });
+            args["input"] = json!({"a": true, "o": "penumbra", "n": 14});
+        }
         args
     }
 
@@ -9005,7 +9015,7 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 51);
+        assert_eq!(tools_arr.len(), 52);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");
@@ -9180,7 +9190,7 @@ mod tests {
                         "tool '{name}' must fail argument validation when '{req_key}' is missing"
                     );
                 }
-                if name == "eval_tatbestand_v1" {
+                if name == "eval_tatbestand_v1" || name == "eval_tatbestand_v2" {
                     assert!(
                         err.contains(req_key),
                         "tool '{name}' error should reference missing '{req_key}', got: {err}"
@@ -9189,8 +9199,8 @@ mod tests {
             }
         }
         assert_eq!(
-            tools_with_required, 49,
-            "expected 49 tools with top-level required fields"
+            tools_with_required, 50,
+            "expected 50 tools with top-level required fields"
         );
     }
 
@@ -9283,7 +9293,7 @@ mod tests {
             let input_schema = &tool["inputSchema"];
             let valid_args = synthesize_domain_valid_args(name, input_schema, defs, false);
 
-            // Top-level unknown key injection on all 48 tools with additionalProperties: false
+            // Top-level unknown key injection on all 49 tools with additionalProperties: false
             if input_schema
                 .get("additionalProperties")
                 .and_then(|v| v.as_bool())
@@ -9335,8 +9345,8 @@ mod tests {
         }
 
         assert_eq!(
-            top_level_tested, 48,
-            "expected 48 tools with additionalProperties: false at top level"
+            top_level_tested, 49,
+            "expected 49 tools with additionalProperties: false at top level"
         );
         assert!(
             nested_tested >= 40,
@@ -9352,12 +9362,17 @@ mod tests {
 
 mod tatbestand_cli {
     use normvm_core::deontic::StatutoryVerdict;
+    use normvm_core::horty::PrecedentCase;
     use normvm_core::tatbestand::{
-        eval_tatbestand, validate_spec, BoolExpr, CmpOp, FactValue, IntExpr, TatbestandSpec,
+        eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2, BoolExpr, BoolExprV2,
+        CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr, IntExprV2, IntInterval,
+        KleeneBool, RemedySpecV2, TatbestandSpec, TatbestandSpecV2, Tier3HookV2, VERDICT_BIT_HOLDS,
+        VERDICT_BIT_NEGATED, VERDICT_BIT_SILENT,
     };
     use serde_json::{json, Map, Value};
 
     pub const PROTOCOL: &str = "normvm.tatbestand.v1";
+    pub const PROTOCOL_V2: &str = "normvm.tatbestand.v2";
     const BOOL_KIND: &str = "BOOL";
     const INT_KINDS: [&str; 8] = ["EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"];
 
@@ -9451,12 +9466,7 @@ mod tatbestand_cli {
         }
     }
 
-    pub fn parse_spec(spec: &Value) -> Result<(Vec<Element>, TatbestandSpec), String> {
-        let obj = spec.as_object().ok_or("'spec' must be the manifest 'tatbestand' object")?;
-        match obj.get("protocol").and_then(|p| p.as_str()) {
-            Some(PROTOCOL) => {}
-            other => return Err(format!("spec.protocol must be '{PROTOCOL}', got {other:?}")),
-        }
+    fn parse_elements(obj: &Map<String, Value>) -> Result<Vec<Element>, String> {
         let raw = obj.get("elements").and_then(|e| e.as_array()).ok_or("spec.elements must be an array")?;
         let mut elems: Vec<Element> = Vec::with_capacity(raw.len());
         for e in raw {
@@ -9486,6 +9496,16 @@ mod tatbestand_cli {
             }
             elems.push(Element { id: id.to_string(), is_bool, min, max });
         }
+        Ok(elems)
+    }
+
+    pub fn parse_spec(spec: &Value) -> Result<(Vec<Element>, TatbestandSpec), String> {
+        let obj = spec.as_object().ok_or("'spec' must be the manifest 'tatbestand' object")?;
+        match obj.get("protocol").and_then(|p| p.as_str()) {
+            Some(PROTOCOL) => {}
+            other => return Err(format!("spec.protocol must be '{PROTOCOL}', got {other:?}")),
+        }
+        let elems = parse_elements(obj)?;
         let trigger = match obj.get("trigger") {
             None | Some(Value::Null) => None,
             Some(t) => Some(parse_bool(t, &elems)?),
@@ -9527,6 +9547,297 @@ mod tatbestand_cli {
             "statutory_verdict": verdict,
             "engaged": out.engaged,
             "requirements_met": out.holds,
+        }))
+    }
+
+    fn parse_int_v2(v: &Value, elems: &[Element]) -> Result<IntExprV2, String> {
+        let obj = v.as_object().ok_or("integer v2 expression must be an object")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if elems[i].is_bool {
+                    return Err(format!("element '{id}' is BOOL but used as integer"));
+                }
+                Ok(IntExprV2::Var(i))
+            }
+            "int" => arg.as_i64().map(|x| IntExprV2::Const(x as i128)).ok_or_else(|| "'int' expects an integer literal (no floats)".to_string()),
+            "add" | "sub" | "mul" | "div_floor" | "div_half_up" | "min" | "max" => {
+                let (a, b) = pair(arg, k)?;
+                let (a, b) = (Box::new(parse_int_v2(a, elems)?), Box::new(parse_int_v2(b, elems)?));
+                Ok(match k.as_str() {
+                    "add" => IntExprV2::Add(a, b),
+                    "sub" => IntExprV2::Sub(a, b),
+                    "mul" => IntExprV2::Mul(a, b),
+                    "div_floor" => IntExprV2::DivFloor(a, b),
+                    "div_half_up" => IntExprV2::DivHalfUp(a, b),
+                    "min" => IntExprV2::Min(a, b),
+                    _ => IntExprV2::Max(a, b),
+                })
+            }
+            other => Err(format!("unknown v2 integer operator '{other}'")),
+        }
+    }
+
+    fn parse_bool_v2(v: &Value, elems: &[Element]) -> Result<BoolExprV2, String> {
+        if let Some(b) = v.as_bool() {
+            return Ok(BoolExprV2::Const(b));
+        }
+        let obj = v.as_object().ok_or("boolean v2 expression must be an object or true/false")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if !elems[i].is_bool {
+                    return Err(format!("element '{id}' is an integer but used as BOOL"));
+                }
+                Ok(BoolExprV2::Var(i))
+            }
+            "not" => Ok(BoolExprV2::Not(Box::new(parse_bool_v2(arg, elems)?))),
+            "all" | "any" => {
+                let xs = arg.as_array().ok_or_else(|| format!("'{k}' expects an array"))?;
+                let parsed = xs.iter().map(|x| parse_bool_v2(x, elems)).collect::<Result<Vec<_>, _>>()?;
+                Ok(if k == "all" { BoolExprV2::All(parsed) } else { BoolExprV2::Any(parsed) })
+            }
+            "lt" | "le" | "eq" | "ne" | "ge" | "gt" => {
+                let (a, b) = pair(arg, k)?;
+                let op = match k.as_str() {
+                    "lt" => CmpOp::Lt,
+                    "le" => CmpOp::Le,
+                    "eq" => CmpOp::Eq,
+                    "ne" => CmpOp::Ne,
+                    "ge" => CmpOp::Ge,
+                    _ => CmpOp::Gt,
+                };
+                Ok(BoolExprV2::Cmp(op, parse_int_v2(a, elems)?, parse_int_v2(b, elems)?))
+            }
+            other => Err(format!("unknown v2 boolean operator '{other}'")),
+        }
+    }
+
+    fn parse_tier3_hook(v: &Value, elems: &[Element]) -> Result<Tier3HookV2, String> {
+        let obj = v.as_object().ok_or("tier3_hook must be an object")?;
+        let atypik_ventil_idx = match obj.get("atypik_ventil_id").and_then(|x| x.as_str()) {
+            Some(id) => Some(elem_index(elems, id)?),
+            None => obj.get("atypik_ventil_idx").and_then(|x| x.as_u64()).map(|i| i as usize),
+        };
+        let rosenberg = if let Some(rb) = obj.get("rosenberg").and_then(|x| x.as_object()) {
+            let c = elem_index(elems, rb.get("claim").and_then(|x| x.as_str()).ok_or("rosenberg.claim missing")?)?;
+            let p = elem_index(elems, rb.get("presumption").and_then(|x| x.as_str()).ok_or("rosenberg.presumption missing")?)?;
+            let r = elem_index(elems, rb.get("rebuttal").and_then(|x| x.as_str()).ok_or("rosenberg.rebuttal missing")?)?;
+            Some((c, p, r))
+        } else {
+            None
+        };
+        let horty = if let Some(hk) = obj.get("horty").and_then(|x| x.as_object()) {
+            let mut cases = Vec::new();
+            for c in hk.get("cases").and_then(|x| x.as_array()).ok_or("horty.cases array missing")? {
+                cases.push(PrecedentCase {
+                    case_id: c.get("case_id").and_then(|x| x.as_i64()).ok_or("case_id missing")?,
+                    pro_mask: c.get("pro_mask").and_then(|x| x.as_i64()).ok_or("pro_mask missing")?,
+                    con_mask: c.get("con_mask").and_then(|x| x.as_i64()).ok_or("con_mask missing")?,
+                    verdict: c.get("verdict").and_then(|x| x.as_i64()).ok_or("verdict missing")?,
+                });
+            }
+            let parse_idx_bits = |arr: Option<&Value>| -> Result<Vec<(usize, u32)>, String> {
+                let mut out = Vec::new();
+                if let Some(xs) = arr.and_then(|x| x.as_array()) {
+                    for p in xs {
+                        let id = p.get("element_id").and_then(|x| x.as_str()).ok_or("horty index missing element_id")?;
+                        let bit = p.get("bit").and_then(|x| x.as_u64()).ok_or("horty index missing bit")? as u32;
+                        out.push((elem_index(elems, id)?, bit));
+                    }
+                }
+                Ok(out)
+            };
+            Some(HortyHookV2 {
+                cases,
+                pro_indices: parse_idx_bits(hk.get("pro_factors"))?,
+                con_indices: parse_idx_bits(hk.get("con_factors"))?,
+            })
+        } else {
+            None
+        };
+        let farkas_cone = if let Some(fk) = obj.get("farkas_cone").and_then(|x| x.as_object()) {
+            let to_i128_vec = |key: &str| -> Result<Vec<i128>, String> {
+                let arr = fk.get(key).and_then(|x| x.as_array()).ok_or_else(|| format!("farkas_cone.{key} missing"))?;
+                arr.iter().map(|x| x.as_i64().map(|n| n as i128).ok_or_else(|| format!("farkas_cone.{key} expects integers"))).collect()
+            };
+            let rows_arr = fk.get("a_rows").and_then(|x| x.as_array()).ok_or("farkas_cone.a_rows missing")?;
+            let mut a_rows = Vec::with_capacity(rows_arr.len());
+            for row in rows_arr {
+                let r = row.as_array().ok_or("farkas_cone.a_rows must be arrays")?;
+                a_rows.push(r.iter().map(|x| x.as_i64().map(|n| n as i128).ok_or_else(|| "a_rows expects ints".to_string())).collect::<Result<Vec<_>, _>>()?);
+            }
+            Some(FarkasConeV2 {
+                a_rows,
+                b: to_i128_vec("b")?,
+                c: to_i128_vec("c")?,
+                lam: to_i128_vec("lam")?,
+                k: fk.get("k").and_then(|x| x.as_i64()).ok_or("farkas_cone.k missing")? as i128,
+                tau: fk.get("tau").and_then(|x| x.as_i64()).ok_or("farkas_cone.tau missing")? as i128,
+            })
+        } else {
+            None
+        };
+        Ok(Tier3HookV2 { atypik_ventil_idx, rosenberg, horty, farkas_cone })
+    }
+
+    pub fn parse_spec_v2(spec: &Value) -> Result<(Vec<Element>, TatbestandSpecV2), String> {
+        let obj = spec.as_object().ok_or("'spec' must be an object")?;
+        if let Some(p) = obj.get("protocol").and_then(|p| p.as_str()) {
+            if !matches!(p, PROTOCOL | PROTOCOL_V2 | "normvm.pack.v1" | "normvm.pack.v2") {
+                return Err(format!("unsupported protocol '{p}' for eval_tatbestand_v2"));
+            }
+        }
+        let elems = parse_elements(obj)?;
+        let trigger = match obj.get("trigger") {
+            None | Some(Value::Null) => None,
+            Some(t) => Some(parse_bool_v2(t, &elems)?),
+        };
+        let holds = parse_bool_v2(obj.get("holds").ok_or("spec.holds is required")?, &elems)?;
+        let mut remedies = Vec::new();
+        if let Some(rem_arr) = obj.get("remedies").and_then(|x| x.as_array()) {
+            for r in rem_arr {
+                let wh = r.get("when_holds").ok_or("remedy.when_holds is required")?;
+                let wn = match r.get("when_negated") {
+                    None | Some(Value::Null) => None,
+                    Some(x) => Some(parse_int_v2(x, &elems)?),
+                };
+                remedies.push(RemedySpecV2 {
+                    when_holds: parse_int_v2(wh, &elems)?,
+                    when_negated: wn,
+                });
+            }
+        }
+        let tier3_hook = match obj.get("tier3_hook") {
+            None | Some(Value::Null) => None,
+            Some(t3) => Some(parse_tier3_hook(t3, &elems)?),
+        };
+        let parsed = TatbestandSpecV2 {
+            element_is_bool: elems.iter().map(|e| e.is_bool).collect(),
+            trigger,
+            holds,
+            remedies,
+            tier3_hook,
+        };
+        validate_spec_v2(&parsed).map_err(|e| format!("invalid tatbestand v2 spec: {e:?}"))?;
+        Ok((elems, parsed))
+    }
+
+    fn mask_to_verdicts(mask: u8) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        if (mask & VERDICT_BIT_HOLDS) != 0 {
+            out.push("Holds");
+        }
+        if (mask & VERDICT_BIT_NEGATED) != 0 {
+            out.push("Negated");
+        }
+        if (mask & VERDICT_BIT_SILENT) != 0 {
+            out.push("Silent");
+        }
+        out
+    }
+
+    fn mask_to_elem_ids(mask: u64, elems: &[Element]) -> Vec<String> {
+        elems
+            .iter()
+            .enumerate()
+            .filter_map(|(i, e)| if i < 64 && ((mask >> i) & 1) != 0 { Some(e.id.clone()) } else { None })
+            .collect()
+    }
+
+    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        if input.len() != elems.len() {
+            return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
+        }
+        let mut facts = Vec::with_capacity(elems.len());
+        for e in &elems {
+            let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
+            if e.is_bool {
+                if let Some(b) = val.as_bool() {
+                    facts.push(FactValueV2::Bool(if b { KleeneBool::CoreTrue } else { KleeneBool::CoreFalse }));
+                } else if let Some(s) = val.as_str() {
+                    match s {
+                        "penumbra" => facts.push(FactValueV2::Bool(KleeneBool::Penumbra)),
+                        "missing" => facts.push(FactValueV2::Missing),
+                        "true" => facts.push(FactValueV2::Bool(KleeneBool::CoreTrue)),
+                        "false" => facts.push(FactValueV2::Bool(KleeneBool::CoreFalse)),
+                        other => return Err(format!("element '{}' invalid bool token '{other}'", e.id)),
+                    }
+                } else {
+                    return Err(format!("element '{}' must be bool, 'penumbra', or 'missing'", e.id));
+                }
+            } else if let Some(iv) = val.as_i64() {
+                if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
+                    return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
+                }
+                facts.push(FactValueV2::Int(iv as i128));
+            } else if val.as_str() == Some("missing") {
+                let lo = e.min.ok_or_else(|| format!("element '{}' missing min for missing interval", e.id))?;
+                let hi = e.max.ok_or_else(|| format!("element '{}' missing max for missing interval", e.id))?;
+                facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
+            } else if let Some(robj) = val.as_object() {
+                let lo = robj.get("lo").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'lo'", e.id))?;
+                let hi = robj.get("hi").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'hi'", e.id))?;
+                if lo > hi {
+                    return Err(format!("element '{}' range lo ({lo}) > hi ({hi})", e.id));
+                }
+                facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
+            } else {
+                return Err(format!("element '{}' must be integer, 'missing', or {{lo, hi}} object", e.id));
+            }
+        }
+
+        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+        let implicants: Vec<Value> = out
+            .minimal_holds_implicants
+            .iter()
+            .map(|&(pos, neg)| {
+                json!({
+                    "pos": mask_to_elem_ids(pos, &elems),
+                    "neg": mask_to_elem_ids(neg, &elems),
+                })
+            })
+            .collect();
+        let rem_envs: Vec<Value> = out
+            .remedy_envelopes
+            .iter()
+            .map(|&(lo, hi)| json!({"lo": i64::try_from(lo).unwrap_or(i64::MAX), "hi": i64::try_from(hi).unwrap_or(i64::MAX)}))
+            .collect();
+        let tier3_json = out.tier3_result.as_ref().map(|t3| {
+            let rv = t3.rosenberg_verdict.map(|v| match v {
+                StatutoryVerdict::Holds => "Holds",
+                StatutoryVerdict::Negated => "Negated",
+                StatutoryVerdict::Silent => "Silent",
+            });
+            json!({
+                "atypik_routed_to_human": t3.atypik_routed_to_human,
+                "rosenberg_verdict": rv,
+                "horty_classification": t3.horty_classification,
+                "horty_supporting_safe": t3.horty_supporting_safe,
+                "horty_supporting_liable": t3.horty_supporting_liable,
+                "farkas_cone_verified": t3.farkas_cone_verified,
+            })
+        });
+
+        Ok(json!({
+            "protocol": PROTOCOL_V2,
+            "verdict_envelope": mask_to_verdicts(out.exact_verdict_mask),
+            "kleene_verdict_envelope": mask_to_verdicts(out.kleene_verdict_mask),
+            "exact_supervaluation": out.exact_supervaluation,
+            "causally_irrelevant": out.causally_irrelevant,
+            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, &elems),
+            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, &elems),
+            "minimal_holds_implicants": implicants,
+            "remedy_envelopes": rem_envs,
+            "atypik_routed_to_human": out.atypik_routed_to_human,
+            "tier3_result": tier3_json,
         }))
     }
 }

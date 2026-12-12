@@ -71,6 +71,27 @@ private def iLt (x y : Int) : Bool := match x, y with
 private def iGe (x y : Int) : Bool := iLe y x
 private def iGt (x y : Int) : Bool := iLt y x
 
+private def iNeg : Int → Bool
+  | .negSucc _ => true
+  | .ofNat _ => false
+
+private def iDivFloor (a b : Int) : Int :=
+  if iEq b 0 then 0 else Int.ediv a b
+
+private def iDivHalfUp (a b : Int) : Int :=
+  let da := Int.natAbs b
+  if Nat.beq da 0 then 0
+  else
+    let na := Int.natAbs a
+    let q0 := na / da
+    let r := na % da
+    let mag : Nat := if Nat.ble da (2 * r) then q0 + 1 else q0
+    let neg : Bool := iNeg a != iNeg b
+    if neg then -Int.ofNat mag else Int.ofNat mag
+
+private def iMin (a b : Int) : Int := if iLe a b then a else b
+private def iMax (a b : Int) : Int := if iLe a b then b else a
+
 private def svEq : StatutoryVerdict → StatutoryVerdict → Bool
   | .holds, .holds => true
   | .negated, .negated => true
@@ -230,6 +251,15 @@ def int_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast: bool = False
     if k in ("add", "sub", "mul"):
         op = {"add": "+", "sub": "-", "mul": "*"}[k]
         return f"({int_expr_to_lean(a[0], field_ref, fast=fast)} {op} {int_expr_to_lean(a[1], field_ref, fast=fast)})"
+    if k in ("div_floor", "div_half_up", "min", "max"):
+        fn = {"div_floor": "iDivFloor", "div_half_up": "iDivHalfUp", "min": "iMin", "max": "iMax"}[k]
+        if not fast and k in ("min", "max"):
+            fn = k
+        elif not fast and k == "div_floor":
+            lhs = int_expr_to_lean(a[0], field_ref, fast=False)
+            rhs = int_expr_to_lean(a[1], field_ref, fast=False)
+            return f"(if {rhs} = 0 then 0 else Int.ediv {lhs} {rhs})"
+        return f"({fn} {int_expr_to_lean(a[0], field_ref, fast=fast)} {int_expr_to_lean(a[1], field_ref, fast=fast)})"
     raise ValueError(f"unknown int operator '{k}'")
 
 
@@ -435,6 +465,17 @@ def render_norm_lean_block(
             "  if trig f then (if cond f then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent",
             f"def evalVerdict {params_sig} : StatutoryVerdict :=",
             f"  if {trig_p_lean} then (if {cond_p_lean} then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent",
+        ]
+        for rem in spec.get("remedies") or []:
+            r_ident = to_lean_ident(rem["id"])
+            lines.append(
+                f"def remedy_{r_ident} (f : Facts) : Int := {int_expr_to_lean(rem['when_holds'], field_ref, fast=True)}"
+            )
+            if rem.get("when_negated") is not None:
+                lines.append(
+                    f"def remedy_{r_ident}_neg (f : Facts) : Int := {int_expr_to_lean(rem['when_negated'], field_ref, fast=True)}"
+                )
+        lines += [
             f"def factsHolds : Facts := {mk_lit(w['holds'])}",
             f"def factsNegated : Facts := {mk_lit(w['negated'])}",
             f"def factsBoundaryHolds : Facts := {mk_lit(w['boundary_holds'])}",
@@ -611,7 +652,9 @@ def render_pack_lean_shards(
     for law, item, vlist in pack_items:
         uid = item["unit_slug"]
         ns = f"NormVM.Pack.{to_pascal(law)}.{to_pascal(uid)}"
-        spec = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        if item.get("remedies"):
+            spec["remedies"] = item["remedies"]
         block = render_norm_lean_block(
             namespace=ns,
             spec=spec,
@@ -937,10 +980,76 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
             block.append(f"end NormVM.Fuzz.Spec{i}\n")
             lean_chunks.append("\n".join(block))
 
+    v2_spec = {
+        "protocol": "normvm.tatbestand.v2",
+        "elements": [
+            {"id": "claim_ok", "kind": "BOOL", "min": None, "max": None},
+            {"id": "num", "kind": "EUR_CENTS", "min": -50, "max": 50},
+            {"id": "den", "kind": "COUNT", "min": -10, "max": 10},
+        ],
+        "trigger": {"var": "claim_ok"},
+        "holds": {
+            "all": [
+                {"var": "claim_ok"},
+                {"ne": [{"var": "den"}, {"int": 0}]},
+                {"le": [{"min": [{"var": "num"}, {"int": 40}]}, {"int": 40}]},
+            ]
+        },
+        "remedies": [
+            {
+                "id": "flr",
+                "when_holds": {"div_floor": [{"var": "num"}, {"var": "den"}]},
+            },
+            {
+                "id": "hu",
+                "when_holds": {"max": [{"div_half_up": [{"var": "num"}, {"var": "den"}]}, {"int": -100}]},
+            },
+        ],
+    }
+    v2_vecs = [
+        {"claim_ok": True, "num": 5, "den": 2},
+        {"claim_ok": True, "num": -5, "den": 2},
+        {"claim_ok": True, "num": 5, "den": -2},
+        {"claim_ok": True, "num": -5, "den": -2},
+        {"claim_ok": True, "num": -3, "den": 2},
+        {"claim_ok": True, "num": 3, "den": -2},
+        {"claim_ok": True, "num": 15, "den": 4},
+        {"claim_ok": True, "num": 14, "den": 4},
+        {"claim_ok": False, "num": 5, "den": 2},
+    ]
+    v2_req = "\n".join(
+        json.dumps({"tool": "eval_tatbestand_v2", "arguments": {"spec": v2_spec, "input": vec}}, separators=(",", ":"))
+        for vec in v2_vecs
+    ) + "\n"
+    v2_proc = subprocess.run([str(cli_bin), "--json"], input=v2_req, text=True, capture_output=True, check=True)
+    v2_outs = [json.loads(ln)["result"] for ln in v2_proc.stdout.splitlines() if ln.strip()]
+    assert len(v2_outs) == len(v2_vecs)
+    v2_lean_lines = [
+        "namespace NormVM.Fuzz.SpecV2Check",
+        "structure Facts where",
+        "  claim_ok : Bool",
+        "  num : Int",
+        "  den : Int",
+        "def rem_flr (f : Facts) : Int := (iDivFloor f.num f.den)",
+        "def rem_hu (f : Facts) : Int := (iMax (iDivHalfUp f.num f.den) (Int.negSucc 99))",
+    ]
+    for vi, (vec, out) in enumerate(zip(v2_vecs, v2_outs)):
+        flr_lo = int(out["remedy_envelopes"][0]["lo"])
+        hu_lo = int(out["remedy_envelopes"][1]["lo"])
+        if out["verdict_envelope"] != ["Holds"]:
+            assert flr_lo == 0 and hu_lo == 0, f"Expected 0 remedy envelope when not ['Holds'], got {out}"
+            continue
+        f_lit = f"(Facts.mk {'true' if vec['claim_ok'] else 'false'} {lean_int_lit_fast(vec['num'])} {lean_int_lit_fast(vec['den'])})"
+        v2_lean_lines.append(
+            f"theorem v2_rem_{vi} : (iEq (rem_flr {f_lit}) {lean_int_lit_fast(flr_lo)} && iEq (rem_hu {f_lit}) {lean_int_lit_fast(hu_lo)}) = true := rfl"
+        )
+    v2_lean_lines.append("end NormVM.Fuzz.SpecV2Check\n")
+    lean_chunks.append("\n".join(v2_lean_lines))
+
     code = "\n".join(lean_chunks)
     assert not FORBIDDEN_LEAN_RX.search(code), "forbidden token in fuzz Lean"
     run_lean_sources([code], lean_dir, label="fuzz")
-    print(json.dumps({"status": "COMPILE_TATBESTAND_FUZZ_PASS", "specs": len(specs), "vectors": total_vecs}))
+    print(json.dumps({"status": "COMPILE_TATBESTAND_FUZZ_PASS", "specs": len(specs), "vectors": total_vecs, "v2_remedy_vectors": len(v2_vecs)}))
     return 0
 
 
