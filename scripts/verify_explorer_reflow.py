@@ -45,7 +45,27 @@ REQUIRED_CSS_TOKENS = [
     ".share-inp",
     ".fx-sel",
     "max-width: 100%",
+    "contain: layout style",
+    ".explorer-topbar",
+    '[data-theme="light"]',
+    '[data-theme="dark"]',
 ]
+
+CLS_MAX = 0.01
+CLS_VIEWPORTS = [
+    ("desktop", 1440, 900),
+    ("mobile", 390, 844),
+]
+CLS_OBSERVER_INIT = r"""
+window.__cls = 0;
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    if (!entry.hadRecentInput) {
+      window.__cls += entry.value;
+    }
+  }
+}).observe({ type: "layout-shift", buffered: true });
+"""
 
 
 def extract_canonical_block(path: pathlib.Path, text: str) -> str:
@@ -87,7 +107,11 @@ def check_static_invariants() -> None:
             if directive not in csp:
                 raise AssertionError(f"{name}: CSP missing required directive {directive!r}")
 
-        # 2. Canonical reflow CSS block extraction
+        # 2. Shared explorer chrome script check
+        if '<script src="../explorer_chrome.js"></script>' not in text:
+            raise AssertionError(f"{name}: missing <script src=\"../explorer_chrome.js\"></script>")
+
+        # 3. Canonical reflow CSS block extraction
         block = extract_canonical_block(path, text)
         blocks[name] = block
 
@@ -187,7 +211,133 @@ def _check_with_playwright() -> dict[str, int]:
                         raise AssertionError(f"{name}: #inspector overflowed at 320px: {insp}")
 
                 widths[name] = scroll_width
+
+                # Back-link and theme-toggle presence + persistence check
+                chrome_info = page.evaluate("""() => {
+                    const nav = document.querySelector('[data-explorer-topbar]');
+                    const back = nav ? nav.querySelector('a[href^="../index.html"]') : null;
+                    const toggle = nav ? nav.querySelector('[data-explorer-theme-toggle]') : null;
+                    const vis = (el) => {
+                        if (!el) return false;
+                        const r = el.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                    };
+                    return {
+                        hasNav: vis(nav),
+                        hasBack: vis(back),
+                        backHref: back ? back.getAttribute('href') : null,
+                        hasToggle: vis(toggle),
+                        initialTheme: document.documentElement.dataset.theme || null,
+                        initialPressed: toggle ? toggle.getAttribute('aria-pressed') : null,
+                    };
+                }""")
+                if not chrome_info.get("hasNav") or not chrome_info.get("hasBack"):
+                    raise AssertionError(f"{name}: missing visible topbar back-to-showcase link: {chrome_info}")
+                if not chrome_info.get("hasToggle") or chrome_info.get("initialPressed") not in ("true", "false"):
+                    raise AssertionError(f"{name}: missing visible theme toggle with aria-pressed: {chrome_info}")
+
+                page.click("[data-explorer-theme-toggle]")
+                after_toggle = page.evaluate("""() => {
+                    const toggle = document.querySelector('[data-explorer-theme-toggle]');
+                    let stored = null;
+                    try { stored = window.localStorage.getItem('normvm_theme'); } catch (_) {}
+                    return {
+                        theme: document.documentElement.dataset.theme || null,
+                        pressed: toggle ? toggle.getAttribute('aria-pressed') : null,
+                        stored,
+                    };
+                }""")
+                if after_toggle["theme"] == chrome_info["initialTheme"]:
+                    raise AssertionError(f"{name}: theme toggle did not change data-theme: {after_toggle}")
+                if after_toggle["pressed"] == chrome_info["initialPressed"]:
+                    raise AssertionError(f"{name}: theme toggle did not update aria-pressed: {after_toggle}")
+                if after_toggle["stored"] is not None and after_toggle["stored"] != after_toggle["theme"]:
+                    raise AssertionError(f"{name}: localStorage normvm_theme mismatch: {after_toggle}")
+
                 page.close()
+
+            # Desktop & mobile CLS <= 0.01 and zero SVG label overflow checks
+            for vp_name, vp_w, vp_h in CLS_VIEWPORTS:
+                for name in EXPLORER_FILES:
+                    path = EXPLORERS_DIR / name
+                    page = browser.new_page(viewport={"width": vp_w, "height": vp_h})
+                    page.add_init_script(CLS_OBSERVER_INIT)
+                    console_errors: list[str] = []
+                    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+                    page.on("pageerror", lambda e: console_errors.append(str(e)))
+                    page.goto(path.as_uri(), wait_until="load")
+                    page.wait_for_timeout(600)
+
+                    if console_errors:
+                        raise AssertionError(
+                            f"{name} ({vp_name}): console/page errors: {console_errors}"
+                        )
+
+                    cls_val = float(page.evaluate("window.__cls || 0"))
+                    if cls_val > CLS_MAX:
+                        raise AssertionError(
+                            f"{name} ({vp_name} {vp_w}x{vp_h}): CLS={cls_val:.4f} > {CLS_MAX:.2f}"
+                        )
+
+                    if vp_name == "desktop" and name == "sgb2_reform_2026_sidecar.html":
+                        svg_check = page.evaluate("""() => {
+                            const svg = document.getElementById('phase-svg');
+                            if (!svg) return { ok: false, reason: 'missing #phase-svg' };
+                            const rects = Array.from(svg.querySelectorAll('rect')).map(r => r.getBBox());
+                            const texts = Array.from(svg.querySelectorAll('text')).map(t => ({
+                                text: t.textContent.trim().replace(/\\s+/g, ' '),
+                                box: t.getBBox()
+                            }));
+                            if (rects.length < 3 || texts.length < 3) {
+                                return { ok: false, reason: 'missing corridor rects/texts' };
+                            }
+                            const overflows = [];
+                            for (let i = 0; i < 3; i++) {
+                                const r = rects[i];
+                                const tb = texts[i].box;
+                                if (tb.x < r.x - 0.5 || (tb.x + tb.width) > (r.x + r.width) + 0.5) {
+                                    overflows.push({
+                                        index: i,
+                                        text: texts[i].text,
+                                        textRange: [tb.x, tb.x + tb.width],
+                                        rectRange: [r.x, r.x + r.width],
+                                    });
+                                }
+                            }
+                            return { ok: overflows.length === 0, overflows };
+                        }""")
+                        if not svg_check.get("ok"):
+                            raise AssertionError(f"{name}: SVG label overflow detected: {svg_check}")
+
+                    if vp_name == "desktop" and name == "all_laws_coverage_treemap.html":
+                        tm_check = page.evaluate("""() => {
+                            const frames = Array.from(document.querySelectorAll('[data-group-frame]'));
+                            if (!frames.length) return { ok: false, reason: 'missing [data-group-frame]' };
+                            const overflows = [];
+                            for (const f of frames) {
+                                const key = f.getAttribute('data-group-frame');
+                                const t = document.querySelector(`[data-group-title="${key}"]`);
+                                if (!t) {
+                                    overflows.push({ key, reason: 'missing title' });
+                                    continue;
+                                }
+                                const fb = f.getBBox();
+                                const tb = t.getBBox();
+                                if (tb.x < fb.x - 0.5 || (tb.x + tb.width) > (fb.x + fb.width) + 0.5) {
+                                    overflows.push({
+                                        key,
+                                        text: t.textContent,
+                                        textRange: [tb.x, tb.x + tb.width],
+                                        frameRange: [fb.x, fb.x + fb.width],
+                                    });
+                                }
+                            }
+                            return { ok: overflows.length === 0, overflows };
+                        }""")
+                        if not tm_check.get("ok"):
+                            raise AssertionError(f"{name}: Treemap SVG header overflow detected: {tm_check}")
+
+                    page.close()
         finally:
             browser.close()
     return widths

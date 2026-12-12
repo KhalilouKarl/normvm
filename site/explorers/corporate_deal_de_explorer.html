@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-7Gu6y3rEquNUoX/sBzUt0p9SBF9vdEZW/sqLPCdAvUU=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>CorporateDeal-DE v2.0 — NormVM Cluster #2 Air-Gapped WASM Explorer</title>
+  <script src="../explorer_chrome.js"></script>
   <style>
     :root {
       --bg: #090e1a;
@@ -131,6 +132,203 @@
     .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     .diff-box { background: #0b1220; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.74rem; }
     /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece5;
+      --surface-3: #e5e0d5;
+      --surface-alt: #f1f5f9;
+      --border: #d4cec2;
+      --text: #181a1f;
+      --muted: #525965;
+      --green: #0b5d56;
+      --green-dim: rgba(11, 93, 86, 0.10);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --amber: #9a4708;
+      --amber-dim: rgba(180, 83, 9, 0.10);
+      --cyan: #0369a1;
+      --cyan-dim: rgba(3, 105, 161, 0.10);
+      --indigo: #4338ca;
+      --indigo-dim: rgba(67, 56, 202, 0.10);
+      --code-bg: #f1ede4;
+      --topbar-bg: #ebe7de;
+      --topbar-border: #d4cec2;
+      --d4: #1e3a5f;
+      --d3: #2c7a7b;
+      --d2: #d97706;
+      --d1: #cbd5e1;
+    }
+    :root[data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #0f1624;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --surface-alt: #162033;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --code-bg: #060a12;
+      --topbar-bg: #070b14;
+      --topbar-border: #1e293b;
+      --d4: #60a5fa;
+      --d3: #2dd4bf;
+      --d2: #fbbf24;
+      --d1: #94a3b8;
+    }
+    [data-theme="light"] .gutachten,
+    [data-theme="light"] .diff-box {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    [data-theme="light"] .json-box {
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    [data-theme="light"] .disclaimer {
+      color: var(--text);
+    }
+    [data-theme="light"] .btn.safe-btn {
+      color: var(--green);
+      border-color: rgba(11, 93, 86, 0.45);
+    }
+    [data-theme="light"] .btn.warn-btn {
+      color: var(--amber);
+      border-color: rgba(154, 71, 8, 0.45);
+    }
+    [data-theme="dark"] #treemap-svg {
+      background: #1e293b;
+    }
+    [data-theme="dark"] .panel th,
+    [data-theme="dark"] .panel td {
+      border-bottom-color: var(--border);
+    }
+    [data-theme="dark"] .b-d1 {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .explorer-topbar {
+      width: 100%;
+      background: var(--topbar-bg, #070b14);
+      border-bottom: 1px solid var(--topbar-border, var(--border));
+    }
+    .explorer-topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 7px 18px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    .explorer-topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .explorer-topbar-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .explorer-back-link,
+    .explorer-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--sans, var(--font-sans, system-ui, sans-serif));
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .explorer-back-link:hover,
+    .explorer-theme-btn:hover {
+      border-color: var(--cyan, #38bdf8);
+      background: var(--surface-2, var(--surface-alt));
+    }
+    .explorer-context-label {
+      font-family: var(--mono, var(--font-mono, monospace));
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .explorer-theme-icon {
+      display: inline-block;
+      vertical-align: -2px;
+      color: var(--amber, #f59e0b);
+      flex-shrink: 0;
+    }
+    [data-theme-icon] {
+      display: inline-flex;
+      width: 14px;
+      height: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pills {
+      min-height: 30px;
+    }
+    #wasm-status {
+      min-width: 188px;
+      justify-content: center;
+    }
+    #wasm-version {
+      min-width: 210px;
+      justify-content: center;
+    }
+    #wasm-ping {
+      min-width: 224px;
+      justify-content: center;
+    }
+    #regime-pill {
+      min-width: 230px;
+      justify-content: center;
+    }
+    .card-hd {
+      min-height: 64px;
+      align-content: flex-start;
+    }
+    #layer-delta-readout {
+      min-height: 44px;
+    }
+    .banner {
+      min-height: 54px;
+      contain: layout style;
+    }
+    .kpi-grid {
+      contain: layout style;
+    }
+    .kpi {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      contain: layout style;
+    }
     .kpi-grid > *,
     .main-grid > *,
     .two-col > *,
@@ -186,6 +384,8 @@
     }
     @media (max-width: 640px) {
       .diff-grid { grid-template-columns: minmax(0, 1fr); }
+      .banner { min-height: 118px; }
+      .pills { min-height: 62px; }
     }
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: minmax(0, 1fr); }
@@ -195,6 +395,20 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">Zum Hauptinhalt springen</a>
+<nav class="explorer-topbar" data-explorer-topbar aria-label="Explorer-Navigation">
+  <div class="explorer-topbar-inner">
+    <div class="explorer-topbar-left">
+      <a class="explorer-back-link" href="../index.html#dilemmas">← Zurück zur Übersicht</a>
+      <span class="explorer-context-label">NormVM Standalone Explorer · Offline Air-Gapped</span>
+    </div>
+    <div class="explorer-topbar-right">
+      <button type="button" class="explorer-theme-btn" data-explorer-theme-toggle aria-pressed="true">
+        <span data-theme-icon aria-hidden="true"></span>
+        <span data-theme-label>Hellmodus</span>
+      </button>
+    </div>
+  </div>
+</nav>
 <div class="wrap">
   <header>
     <div>
