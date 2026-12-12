@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "vwgo_s56a",
+  "law_slug": "vwgo",
+  "sinneinheit_slug": "s56a",
+  "statutory_citation": "VwGO § 56a",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "e76cbf736a136024eac2ef22e81ccc74515c0d54c197189c6517db76ce584e3c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gericht",
+      "path": "seats/gericht.json"
+    },
+    {
+      "party_id": "beteiligter",
+      "path": "seats/beteiligter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "VwGO § 56a Abs. 1 Satz 1 Public notice of identical notices",
+    "title_de": "VwGO § 56a Abs. 1 Satz 1 Öffentliche Bekanntmachung gleicher Bekanntgaben",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s56a",
+    "inputs": [
+      {
+        "name": "same_notices_required",
+        "unit_kind": "BOOL",
+        "label_en": "Identical notices are required (trigger)",
+        "label_de": "Gleiche Bekanntgaben sind erforderlich (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "recipient_count",
+        "unit_kind": "ENUM",
+        "min": 0,
+        "label_en": "Number of persons who must receive the identical notice",
+        "label_de": "Anzahl der Personen, an die gleiche Bekanntgaben erforderlich sind",
+        "default": 51,
+        "max": 1000000
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.VwgoS56a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "same_notices_required",
+        "kind": "BOOL",
+        "label_de": "Gleiche Bekanntgaben sind erforderlich (Auslöser)",
+        "label_en": "Identical notices are required (trigger)"
+      },
+      {
+        "id": "recipient_count",
+        "kind": "ENUM",
+        "min": 0,
+        "label_de": "Anzahl der Personen, an die gleiche Bekanntgaben erforderlich sind",
+        "label_en": "Number of persons who must receive the identical notice",
+        "max": 1000000
+      }
+    ],
+    "trigger": {
+      "var": "same_notices_required"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "same_notices_required"
+        },
+        {
+          "gt": [
+            {
+              "var": "recipient_count"
+            },
+            {
+              "int": 50
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
