@@ -28,11 +28,17 @@
     return Number(n || 0).toLocaleString(isDe() ? "de-DE" : "en-US");
   }
 
+  let cssColorCache = { theme: null, colors: null };
+
   function readCssColors() {
+    const theme = document.documentElement.getAttribute("data-theme") || "light";
+    if (cssColorCache.colors && cssColorCache.theme === theme) {
+      return cssColorCache.colors;
+    }
     const cs = getComputedStyle(document.documentElement);
     const get = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    return {
+    const isDark = theme === "dark";
+    const colors = {
       isDark,
       bg: get("--bg", isDark ? "#151412" : "#FAF8F3"),
       bgElev: get("--bg-elev", isDark ? "#1E1C19" : "#F2EFE7"),
@@ -49,6 +55,9 @@
       abstain: get("--abstain", isDark ? "#7D776E" : "#9C968C"),
       focus: get("--focus-ring", isDark ? "#7CC4FF" : "#0B4F8A"),
     };
+    cssColorCache.theme = theme;
+    cssColorCache.colors = colors;
+    return colors;
   }
 
   // Squarified treemap layout (returns rects for each weighted item inside [x, y, w, h])
@@ -63,27 +72,15 @@
       sorted[i]._area = (sorted[i]._w / totalW) * totalArea;
     }
 
-    function worstRatio(row, side) {
-      if (!row.length || side <= 0) return Infinity;
-      let s = 0;
-      let maxA = 0;
-      let minA = Infinity;
-      for (let i = 0; i < row.length; i++) {
-        const a = row[i]._area;
-        s += a;
-        if (a > maxA) maxA = a;
-        if (a < minA) minA = a;
-      }
-      if (minA <= 0) return Infinity;
+    function worstRatioStats(s, minA, maxA, side) {
+      if (side <= 0 || minA <= 0) return Infinity;
       const s2 = s * s;
       const side2 = side * side;
       return Math.max((side2 * maxA) / s2, s2 / (side2 * minA));
     }
 
     const out = [];
-    function layoutRow(row, rect) {
-      let s = 0;
-      for (let i = 0; i < row.length; i++) s += row[i]._area;
+    function layoutRow(row, s, rect) {
       if (rect.w >= rect.h) {
         const rw = rect.h > 0 ? s / rect.h : 0;
         let cy = rect.y;
@@ -107,17 +104,37 @@
 
     let rect = { x, y, w, h };
     let row = [];
+    let rowSum = 0;
+    let rowMin = Infinity;
+    let rowMax = 0;
     for (let i = 0; i < sorted.length; i++) {
       const c = sorted[i];
+      const a = c._area;
       const side = Math.min(rect.w, rect.h);
-      if (row.length === 0 || worstRatio(row.concat([c]), side) <= worstRatio(row, side)) {
+      if (row.length === 0) {
         row.push(c);
+        rowSum = a;
+        rowMin = a;
+        rowMax = a > 0 ? a : 0;
       } else {
-        rect = layoutRow(row, rect);
-        row = [c];
+        const nextSum = rowSum + a;
+        const nextMin = a < rowMin ? a : rowMin;
+        const nextMax = a > rowMax ? a : rowMax;
+        if (worstRatioStats(nextSum, nextMin, nextMax, side) <= worstRatioStats(rowSum, rowMin, rowMax, side)) {
+          row.push(c);
+          rowSum = nextSum;
+          rowMin = nextMin;
+          rowMax = nextMax;
+        } else {
+          rect = layoutRow(row, rowSum, rect);
+          row = [c];
+          rowSum = a;
+          rowMin = a;
+          rowMax = a > 0 ? a : 0;
+        }
       }
     }
-    if (row.length) layoutRow(row, rect);
+    if (row.length) layoutRow(row, rowSum, rect);
     return out;
   }
 
@@ -162,6 +179,60 @@
   let animRaf = 0;
   let hatchPattern = null;
   let hatchKey = "";
+  let searchDebounceTimer = 0;
+  const SEARCH_DEBOUNCE_MS = 120;
+
+  let treemapBitmapCache = {
+    canvas: null,
+    ctx: null,
+    key: "",
+  };
+
+  let canvasSizeCache = {
+    canvas: null,
+    cssW: 0,
+    dirty: true,
+    isLight: false,
+  };
+  let canvasResizeObserver = null;
+
+  function invalidateRenderCaches() {
+    cssColorCache.theme = null;
+    cssColorCache.colors = null;
+    hatchPattern = null;
+    hatchKey = "";
+    treemapBitmapCache.key = "";
+    canvasSizeCache.dirty = true;
+  }
+
+  function observeTreemapCanvas(canvas) {
+    if (canvasResizeObserver) {
+      canvasResizeObserver.disconnect();
+      canvasResizeObserver = null;
+    }
+    canvasSizeCache.canvas = canvas || null;
+    canvasSizeCache.cssW = 0;
+    canvasSizeCache.dirty = true;
+    canvasSizeCache.isLight = Boolean(canvas && canvas.closest("#chartLightbox"));
+    if (!canvas || typeof ResizeObserver !== "function") return;
+    canvasResizeObserver = new ResizeObserver((entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const borderW = entry.borderBoxSize && entry.borderBoxSize[0] ? entry.borderBoxSize[0].inlineSize : 0;
+        const w = Math.round(borderW || entry.contentRect.width || 0);
+        if (w <= 0) continue;
+        const isLight = Boolean(canvas.closest("#chartLightbox"));
+        if (w !== canvasSizeCache.cssW || isLight !== canvasSizeCache.isLight || canvasSizeCache.dirty) {
+          canvasSizeCache.canvas = canvas;
+          canvasSizeCache.cssW = w;
+          canvasSizeCache.isLight = isLight;
+          canvasSizeCache.dirty = false;
+          drawTreemap();
+        }
+      }
+    });
+    canvasResizeObserver.observe(canvas);
+  }
 
   function ensureLookups(atlas) {
     if (!atlas) return;
@@ -446,9 +517,20 @@
   function drawTreemap() {
     const canvas = document.getElementById("zoomTreemapCanvas");
     if (!canvas || !atlasRef) return;
-    const rectCss = canvas.getBoundingClientRect();
-    const cssW = Math.max(300, Math.round(rectCss.width || 900));
     const isLight = Boolean(canvas.closest("#chartLightbox"));
+    if (
+      canvasSizeCache.dirty ||
+      canvasSizeCache.canvas !== canvas ||
+      canvasSizeCache.cssW <= 0 ||
+      canvasSizeCache.isLight !== isLight
+    ) {
+      const rectCss = canvas.getBoundingClientRect();
+      canvasSizeCache.canvas = canvas;
+      canvasSizeCache.cssW = rectCss.width > 0 ? Math.round(rectCss.width) : 0;
+      canvasSizeCache.dirty = false;
+      canvasSizeCache.isLight = isLight;
+    }
+    const cssW = Math.max(300, canvasSizeCache.cssW || 900);
     const cssH = isLight ? Math.max(460, Math.round(cssW * 0.48)) : Math.max(320, Math.round(Math.min(470, cssW * 0.48)));
     if (canvas.style.height !== cssH + "px") canvas.style.height = cssH + "px";
 
@@ -467,110 +549,155 @@
     const scaleX = (cssW / WORLD_W) * cam.zoom;
     const scaleY = (cssH / WORLD_H) * cam.zoom;
 
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = colors.bgInset;
-    ctx.fillRect(0, 0, cssW, cssH);
-
     // Viewport world bounds
     const vx0 = cam.panX;
     const vy0 = cam.panY;
     const vx1 = cam.panX + WORLD_W / cam.zoom;
     const vy1 = cam.panY + WORLD_H / cam.zoom;
 
-    // 1. Domain containers background
-    for (let i = 0; i < layout.domainRects.length; i++) {
-      const dr = layout.domainRects[i];
-      if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
-      const sx = (dr.x - vx0) * scaleX;
-      const sy = (dr.y - vy0) * scaleY;
-      const sw = dr.w * scaleX;
-      const sh = dr.h * scaleY;
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx, sy, sw, sh);
-      ctx.strokeStyle = colors.ruleStrong;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(sx + 0.5, sy + 0.5, Math.max(0, sw - 1), Math.max(0, sh - 1));
+    const theme = document.documentElement.getAttribute("data-theme") || "light";
+    const de = isDe();
+    const bitmapKey = `${layout.key}|${cam.zoom}|${cam.panX}|${cam.panY}|${pw}x${ph}|${dpr}|${theme}|${de ? 1 : 0}`;
+
+    if (!treemapBitmapCache.canvas || treemapBitmapCache.key !== bitmapKey) {
+      if (!treemapBitmapCache.canvas) {
+        treemapBitmapCache.canvas = document.createElement("canvas");
+        treemapBitmapCache.ctx = treemapBitmapCache.canvas.getContext("2d");
+      }
+      const offCanvas = treemapBitmapCache.canvas;
+      const offCtx = treemapBitmapCache.ctx;
+      if (offCanvas.width !== pw || offCanvas.height !== ph) {
+        offCanvas.width = pw;
+        offCanvas.height = ph;
+      }
+
+      offCtx.save();
+      offCtx.scale(dpr, dpr);
+      offCtx.fillStyle = colors.bgInset;
+      offCtx.fillRect(0, 0, cssW, cssH);
+
+      // 1. Domain containers background
+      for (let i = 0; i < layout.domainRects.length; i++) {
+        const dr = layout.domainRects[i];
+        if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
+        const sx = (dr.x - vx0) * scaleX;
+        const sy = (dr.y - vy0) * scaleY;
+        const sw = dr.w * scaleX;
+        const sh = dr.h * scaleY;
+        offCtx.fillStyle = colors.bg;
+        offCtx.fillRect(sx, sy, sw, sh);
+        offCtx.strokeStyle = colors.ruleStrong;
+        offCtx.lineWidth = 1;
+        offCtx.strokeRect(sx + 0.5, sy + 0.5, Math.max(0, sw - 1), Math.max(0, sh - 1));
+      }
+
+      // 2. Individual federal statute tiles (base layer without hover/selection overlays)
+      const sRects = layout.statuteRects;
+      for (let i = 0; i < sRects.length; i++) {
+        const r = sRects[i];
+        if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) continue;
+        const sx = (r.x - vx0) * scaleX;
+        const sy = (r.y - vy0) * scaleY;
+        const sw = r.w * scaleX;
+        const sh = r.h * scaleY;
+        if (sw < 0.7 || sh < 0.7) continue;
+
+        const it = r.item;
+        if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5) continue;
+        offCtx.fillStyle = fillForStatus(it.st, offCtx, colors);
+        offCtx.fillRect(sx, sy, sw, sh);
+
+        if (sw > 3.5 && sh > 3.5) {
+          offCtx.strokeStyle = colors.bg;
+          offCtx.lineWidth = Math.min(1, sw * 0.12);
+          offCtx.strokeRect(sx + 0.25, sy + 0.25, sw - 0.5, sh - 0.5);
+        }
+
+        if (sw >= 42 && sh >= 18) {
+          const darkText = it.st <= 1 || it.st === 3;
+          offCtx.fillStyle = darkText ? colors.ink : "#FAF8F3";
+          const fs = sw >= 100 && sh >= 34 ? 11.5 : 10;
+          offCtx.font = `600 ${fs}px system-ui, -apple-system, sans-serif`;
+          offCtx.textBaseline = "top";
+          const maxCh = Math.max(3, Math.floor((sw - 8) / (fs * 0.58)));
+          const lbl = it.jurabk.length > maxCh ? it.jurabk.slice(0, maxCh - 1) + "…" : it.jurabk;
+          offCtx.fillText(lbl, sx + 4, sy + 3);
+          if (sw >= 78 && sh >= 32) {
+            offCtx.font = `500 9.2px ui-monospace, Menlo, monospace`;
+            offCtx.fillStyle = darkText ? colors.ink2 : "rgba(250, 248, 243, 0.88)";
+            const sub = it.proved > 0
+              ? `${it.proved}/${fmtInt(it.active)} §§`
+              : `${fmtInt(it.active)} §§`;
+            offCtx.fillText(sub, sx + 4, sy + 16);
+          }
+        }
+      }
+
+      // 3. Domain titles drawn last so headers always stay legible
+      for (let i = 0; i < layout.domainRects.length; i++) {
+        const dr = layout.domainRects[i];
+        if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
+        const sx = (dr.x - vx0) * scaleX;
+        const sy = (dr.y - vy0) * scaleY;
+        const sw = dr.w * scaleX;
+        const sh = dr.h * scaleY;
+        if (sw < 68 || sh < 26) continue;
+        const d = dr.domain;
+        const title = de ? d.short_de : d.short_en;
+        const hdrH = Math.min(18, Math.max(14, (dr.padTop || 18) * cam.zoom * 0.55));
+        offCtx.fillStyle = colors.isDark ? "rgba(30,28,25,0.92)" : "rgba(242,239,231,0.92)";
+        offCtx.fillRect(sx + 1, sy + 1, Math.max(0, sw - 2), hdrH);
+        offCtx.fillStyle = colors.ink;
+        offCtx.font = "700 10.5px system-ui, -apple-system, sans-serif";
+        offCtx.textBaseline = "middle";
+        const label = sw > 170
+          ? `${title} (${fmtInt(dr.count)} · ${d.statutes_verified}★)`
+          : title;
+        const maxChars = Math.max(5, Math.floor((sw - 10) / 6.1));
+        const cut = label.length > maxChars ? label.slice(0, maxChars - 1) + "…" : label;
+        offCtx.fillText(cut, sx + 5, sy + 1 + hdrH * 0.5);
+      }
+
+      offCtx.restore();
+      treemapBitmapCache.key = bitmapKey;
     }
 
-    // 2. Individual federal statute tiles
-    const sRects = layout.statuteRects;
-    for (let i = 0; i < sRects.length; i++) {
-      const r = sRects[i];
-      if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) continue;
+    // Blit cached base treemap bitmap in a single drawImage call
+    ctx.drawImage(treemapBitmapCache.canvas, 0, 0);
+
+    // Draw only hovered and selected highlight overlays via O(1) rectBySlug lookup
+    const drawOverlay = (slug, isSel) => {
+      if (!slug) return;
+      const r = layout.rectBySlug.get(slug);
+      if (!r) return;
+      if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) return;
       const sx = (r.x - vx0) * scaleX;
       const sy = (r.y - vy0) * scaleY;
       const sw = r.w * scaleX;
       const sh = r.h * scaleY;
-      if (sw < 0.7 || sh < 0.7) continue;
+      if (sw < 0.7 || sh < 0.7) return;
 
       const it = r.item;
-      if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5 && it.slug !== state.selectedSlug && it.slug !== state.hoveredSlug) continue;
-      ctx.fillStyle = fillForStatus(it.st, ctx, colors);
-      ctx.fillRect(sx, sy, sw, sh);
-
-      if (sw > 3.5 && sh > 3.5) {
-        ctx.strokeStyle = colors.bg;
-        ctx.lineWidth = Math.min(1, sw * 0.12);
-        ctx.strokeRect(sx + 0.25, sy + 0.25, sw - 0.5, sh - 0.5);
+      if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5) {
+        ctx.fillStyle = fillForStatus(it.st, ctx, colors);
+        ctx.fillRect(sx, sy, sw, sh);
       }
+      ctx.strokeStyle = isSel ? colors.focus : colors.ink;
+      ctx.lineWidth = isSel ? 2.4 : 1.5;
+      ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
+    };
 
-      const isSel = it.slug === state.selectedSlug;
-      const isHov = it.slug === state.hoveredSlug;
-      if (isSel || isHov) {
-        ctx.save();
-        ctx.strokeStyle = isSel ? colors.focus : colors.ink;
-        ctx.lineWidth = isSel ? 2.4 : 1.5;
-        ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
-        ctx.restore();
+    if (state.hoveredSlug || state.selectedSlug) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      if (state.hoveredSlug && state.hoveredSlug !== state.selectedSlug) {
+        drawOverlay(state.hoveredSlug, false);
       }
-
-      if (sw >= 42 && sh >= 18) {
-        const darkText = it.st <= 1 || it.st === 3;
-        ctx.fillStyle = darkText ? colors.ink : "#FAF8F3";
-        const fs = sw >= 100 && sh >= 34 ? 11.5 : 10;
-        ctx.font = `600 ${fs}px system-ui, -apple-system, sans-serif`;
-        ctx.textBaseline = "top";
-        const maxCh = Math.max(3, Math.floor((sw - 8) / (fs * 0.58)));
-        const lbl = it.jurabk.length > maxCh ? it.jurabk.slice(0, maxCh - 1) + "…" : it.jurabk;
-        ctx.fillText(lbl, sx + 4, sy + 3);
-        if (sw >= 78 && sh >= 32) {
-          ctx.font = `500 9.2px ui-monospace, Menlo, monospace`;
-          ctx.fillStyle = darkText ? colors.ink2 : "rgba(250, 248, 243, 0.88)";
-          const sub = it.proved > 0
-            ? `${it.proved}/${fmtInt(it.active)} §§`
-            : `${fmtInt(it.active)} §§`;
-          ctx.fillText(sub, sx + 4, sy + 16);
-        }
+      if (state.selectedSlug) {
+        drawOverlay(state.selectedSlug, true);
       }
+      ctx.restore();
     }
-
-    // 3. Domain titles drawn last so headers always stay legible
-    for (let i = 0; i < layout.domainRects.length; i++) {
-      const dr = layout.domainRects[i];
-      if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
-      const sx = (dr.x - vx0) * scaleX;
-      const sy = (dr.y - vy0) * scaleY;
-      const sw = dr.w * scaleX;
-      const sh = dr.h * scaleY;
-      if (sw < 68 || sh < 26) continue;
-      const d = dr.domain;
-      const title = isDe() ? d.short_de : d.short_en;
-      const hdrH = Math.min(18, Math.max(14, (dr.padTop || 18) * cam.zoom * 0.55));
-      ctx.fillStyle = colors.isDark ? "rgba(30,28,25,0.92)" : "rgba(242,239,231,0.92)";
-      ctx.fillRect(sx + 1, sy + 1, Math.max(0, sw - 2), hdrH);
-      ctx.fillStyle = colors.ink;
-      ctx.font = "700 10.5px system-ui, -apple-system, sans-serif";
-      ctx.textBaseline = "middle";
-      const label = sw > 170
-        ? `${title} (${fmtInt(dr.count)} · ${d.statutes_verified}★)`
-        : title;
-      const maxChars = Math.max(5, Math.floor((sw - 10) / 6.1));
-      const cut = label.length > maxChars ? label.slice(0, maxChars - 1) + "…" : label;
-      ctx.fillText(cut, sx + 5, sy + 1 + hdrH * 0.5);
-    }
-
-    ctx.restore();
   }
 
   function screenToWorld(clientX, clientY) {
@@ -669,7 +796,7 @@
 
     if (searchEl) {
       searchEl.placeholder = isDe() ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…";
-      if (searchEl.value !== state.searchQuery) searchEl.value = state.searchQuery;
+      if (!searchDebounceTimer && searchEl.value !== state.searchQuery) searchEl.value = state.searchQuery;
     }
 
     if (maxBtn) {
@@ -971,22 +1098,26 @@
     if (!canvas || canvas._zoomBound) return;
     canvas._zoomBound = true;
     let dragState = null;
+    let hoverRaf = 0;
+    let pendingMove = null;
 
-    canvas.addEventListener("pointerdown", (e) => {
-      dragState = {
-        x0: e.clientX,
-        y0: e.clientY,
-        panX0: state.cam.panX,
-        panY0: state.cam.panY,
-        moved: false,
-      };
-      canvas.setPointerCapture?.(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      const { wx, wy, r } = screenToWorld(e.clientX, e.clientY);
+    function cancelPendingMove() {
+      if (hoverRaf) {
+        cancelAnimationFrame(hoverRaf);
+        hoverRaf = 0;
+      }
+      pendingMove = null;
+    }
+
+    function flushPointerMove() {
+      hoverRaf = 0;
+      const move = pendingMove;
+      pendingMove = null;
+      if (!move) return;
+      const { wx, wy, r } = screenToWorld(move.clientX, move.clientY);
       if (dragState) {
-        const dxPx = e.clientX - dragState.x0;
-        const dyPx = e.clientY - dragState.y0;
+        const dxPx = move.clientX - dragState.x0;
+        const dyPx = move.clientY - dragState.y0;
         if (Math.abs(dxPx) > 4 || Math.abs(dyPx) > 4) dragState.moved = true;
         if (dragState.moved && state.cam.zoom > 1.01) {
           const dw = (dxPx / Math.max(1, r.width)) * (WORLD_W / state.cam.zoom);
@@ -1002,9 +1133,33 @@
         drawTreemap();
         renderInspector();
       }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragState = {
+        x0: e.clientX,
+        y0: e.clientY,
+        panX0: state.cam.panX,
+        panY0: state.cam.panY,
+        moved: false,
+      };
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      pendingMove = { clientX: e.clientX, clientY: e.clientY };
+      if (dragState && !dragState.moved && (Math.abs(e.clientX - dragState.x0) > 4 || Math.abs(e.clientY - dragState.y0) > 4)) {
+        dragState.moved = true;
+      }
+      if (!hoverRaf) {
+        hoverRaf = requestAnimationFrame(flushPointerMove);
+      }
     });
     canvas.addEventListener("pointerup", (e) => {
-      const wasMoved = dragState && dragState.moved;
+      cancelPendingMove();
+      const wasMoved = Boolean(
+        dragState &&
+        (dragState.moved || Math.abs(e.clientX - dragState.x0) > 4 || Math.abs(e.clientY - dragState.y0) > 4)
+      );
       dragState = null;
       if (wasMoved) return;
       const { wx, wy } = screenToWorld(e.clientX, e.clientY);
@@ -1018,6 +1173,7 @@
       }
     });
     canvas.addEventListener("pointerleave", () => {
+      cancelPendingMove();
       dragState = null;
       if (state.hoveredSlug) {
         state.hoveredSlug = null;
@@ -1101,7 +1257,9 @@
         </details>
       </div>`;
 
-    wireCanvasInteractions(document.getElementById("zoomTreemapCanvas"));
+    const canvasEl = document.getElementById("zoomTreemapCanvas");
+    wireCanvasInteractions(canvasEl);
+    observeTreemapCanvas(canvasEl);
     document.getElementById("zoomLawDetails")?.addEventListener("toggle", (e) => {
       if (e.currentTarget.open) renderLawTable();
     });
@@ -1141,17 +1299,44 @@
       drawTreemap();
     });
     const searchEl = document.getElementById("zoomTreemapSearch");
-    searchEl?.addEventListener("input", () => {
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = 0;
+    }
+    const applySearchQuery = () => {
+      searchDebounceTimer = 0;
+      if (!searchEl) return;
       state.searchQuery = searchEl.value;
       state.lawPage = 0;
       drawTreemap();
       renderToolbar();
       renderLawTable();
+    };
+    const flushPendingSearch = () => {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = 0;
+      }
+      if (searchEl && state.searchQuery !== searchEl.value) {
+        state.searchQuery = searchEl.value;
+        state.lawPage = 0;
+        return true;
+      }
+      return false;
+    };
+    searchEl?.addEventListener("input", () => {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(applySearchQuery, SEARCH_DEBOUNCE_MS);
     });
     const runFly = () => {
+      const changed = flushPendingSearch();
       const layout = computeLayout(atlasRef);
       if (layout.filteredRows.length) {
         flyToStatute(layout.filteredRows[0].slug, false);
+      } else if (changed) {
+        drawTreemap();
+        renderToolbar();
+        renderLawTable();
       }
     };
     searchEl?.addEventListener("keydown", (e) => {
@@ -1180,14 +1365,20 @@
   function refresh(atlas) {
     atlasRef = atlas || window.NORMVM_PROGRESS_ATLAS;
     if (!atlasRef) return;
+    invalidateRenderCaches();
     layoutCache.key = "";
     mount(atlasRef);
+  }
+
+  function redraw() {
+    invalidateRenderCaches();
+    drawTreemap();
   }
 
   window.NORMVM_PROGRESS_EXPLORER = {
     mount,
     refresh,
-    redraw: drawTreemap,
+    redraw,
     flyToStatute,
     focusStatute: (slug) => {
       if (!mounted || !document.getElementById("zoomTreemapCanvas")) {
