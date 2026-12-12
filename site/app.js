@@ -2626,6 +2626,7 @@
             const box = tapBoxes[idx];
             if (!box) return;
             if (typeof selectJengaStatute === "function") {
+              ensureActHydrated("corpus");
               selectJengaStatute(box.item.slug, true);
               document.getElementById("jengaCanvas")?.closest(".figure-stage")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
             }
@@ -3688,12 +3689,18 @@
       };
     }
 
-    function cornerLabelText(idx) {
+    let l1ActiveCornerIdx = 0;
+    function cornerLabelText(idx, isSafe) {
       const b0 = Boolean(idx & 1), b1 = Boolean(idx & 2), b2 = Boolean(idx & 4), b3 = Boolean(idx & 8), b4 = Boolean(idx & 16);
+      const statusKnown = typeof isSafe === "boolean";
       if (isDe()) {
-        return `Welt #${idx + 1}/32 — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a Abs. 6 rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
+        const statusStr = statusKnown ? (isSafe ? "Sicher" : "Pflichtverletzung") : "";
+        const prefix = statusStr ? `Welt #${idx + 1}/32 (${statusStr})` : `Welt #${idx + 1}/32`;
+        return `${prefix} — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a Abs. 6 rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
       }
-      return `World #${idx + 1}/32 — § 15b Sorgfalt: ${b0 ? "met" : "contested"} · SV Due: ${b1 ? "disputed" : "due"} · Admin Consent: ${b2 ? "granted" : "absent"} · § 266a(6) Cure: ${b3 ? "timely" : "absent"} · ZPO Proof: ${b4 ? "proven" : "non liquet"}`;
+      const statusStr = statusKnown ? (isSafe ? "Safe" : "Breach") : "";
+      const prefix = statusStr ? `World #${idx + 1}/32 (${statusStr})` : `World #${idx + 1}/32`;
+      return `${prefix} — § 15b Sorgfalt: ${b0 ? "met" : "contested"} · SV Due: ${b1 ? "disputed" : "due"} · Admin Consent: ${b2 ? "granted" : "absent"} · § 266a(6) Cure: ${b3 ? "timely" : "absent"} · ZPO Proof: ${b4 ? "proven" : "non liquet"}`;
     }
 
     function applyL1Choice(choice) {
@@ -3813,32 +3820,40 @@
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Universally Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_sv_count} / 32</div></div>`;
       }
       if (l1Corners) {
+        const hadL1Focus = l1Corners.contains(document.activeElement);
         l1Corners.setAttribute("role", "group");
         l1Corners.setAttribute("aria-label", isDe() ? "32 Beweislast- und Auslegungswelten" : "32 doctrinal and evidentiary worlds");
         l1Corners.innerHTML = ev.corners.map((c, idx) => {
-          const lbl = cornerLabelText(idx);
-          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
+          const lbl = cornerLabelText(idx, Boolean(c.safe));
+          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" data-safe="${c.safe ? "1" : "0"}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
         }).join("");
-        const showCorner = (cell) => {
-          if (l1CornerHint) l1CornerHint.textContent = cornerLabelText(Number(cell.getAttribute("data-cidx")));
+        const showCorner = (cell, announce) => {
+          const idx = Number(cell.getAttribute("data-cidx"));
+          const safe = cell.getAttribute("data-safe") === "1";
+          l1ActiveCornerIdx = idx;
+          const txt = cornerLabelText(idx, safe);
+          if (l1CornerHint) l1CornerHint.textContent = txt;
+          if (announce) window.NORMVM_A11Y?.announcePolite(txt, 180);
         };
         l1Corners.querySelectorAll("[data-cidx]").forEach((cell) => {
-          cell.addEventListener("mouseenter", () => showCorner(cell));
-          cell.addEventListener("click", () => showCorner(cell));
+          cell.addEventListener("mouseenter", () => showCorner(cell, false));
+          cell.addEventListener("click", () => showCorner(cell, true));
         });
         if (window.NormVmA11y) {
           window.NormVmA11y.bindRovingGroup(l1Corners, ".corner-cell", {
-            activateOnFocus: true,
+            initialIndex: l1ActiveCornerIdx,
+            restoreFocus: hadL1Focus,
+            activateOnFocus: false,
             pageStep: 8,
-            onFocus: showCorner,
-            onActivate: showCorner,
+            onFocus: (cell) => showCorner(cell, true),
+            onActivate: (cell) => showCorner(cell, true),
           });
         }
       }
       if (l1CornerHint) {
         l1CornerHint.textContent = isDe()
-          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_sv_count}/32 grün = sicher, rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
-          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_sv_count}/32 green = compliant, red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
+          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_sv_count}/32 gepunktet/grün = sicher, schraffiert/rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
+          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_sv_count}/32 dotted/green = safe, hatched/red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
       }
       if (l1Gutachten) {
         let choiceExpl = "";
@@ -3889,6 +3904,27 @@
     const l2Ekg = document.getElementById("l2Einheits");
     const l2Metrics = document.getElementById("l2Metrics");
     const l2Corners = document.getElementById("l2Corners");
+    let l2CornerHint = document.getElementById("l2CornerHint");
+    if (!l2CornerHint && l2Corners && l2Corners.parentElement) {
+      l2CornerHint = document.createElement("div");
+      l2CornerHint.id = "l2CornerHint";
+      l2CornerHint.className = "fig-source";
+      l2CornerHint.style.margin = "6px 0 10px 0";
+      l2Corners.insertAdjacentElement("afterend", l2CornerHint);
+    }
+    if (window.NormVmA11y && l2CornerHint) {
+      window.NormVmA11y.bindLiveReadout(l2CornerHint);
+    }
+    let l2ActiveCornerIdx = 0;
+    function l2CornerLabelText(idx, isSafe) {
+      const c0 = Boolean(idx & 1), c1 = Boolean(idx & 2), c2 = Boolean(idx & 4), c3 = Boolean(idx & 8), c4 = Boolean(idx & 16);
+      if (isDe()) {
+        const statusStr = isSafe ? "Sicher" : "Pflichtverletzung";
+        return `Welt #${idx + 1}/32 (${statusStr}) — BGH Evidenz: ${c0 ? "widerlegt" : "streitig"} · § 14 UmwG § 193: ${c1 ? "verschoben" : "streng"} · § 203 Hemmung: ${c2 ? "streng" : "gehemmt"} · § 134 UmwG: ${c3 ? "ausgenommen" : "haftbar"} · § 15 Abs. 4 Side-Letter: ${c4 ? "nichtig" : "geheilt"}`;
+      }
+      const statusStr = isSafe ? "Safe" : "Breach";
+      return `World #${idx + 1}/32 (${statusStr}) — BGH Evidenz: ${c0 ? "rebutted" : "contested"} · § 14 UmwG § 193: ${c1 ? "shifted" : "raw"} · § 203 Tolling: ${c2 ? "strict" : "tolled"} · § 134 UmwG: ${c3 ? "exempt" : "liable"} · § 15(4) Side-Letter: ${c4 ? "void" : "cured"}`;
+    }
     const l2Gut = document.getElementById("l2Gutachten");
 
     function gatherL2Input() {
@@ -3937,7 +3973,42 @@
           <div class="metric-cell"><div class="lbl">${isDe() ? "Stimmquote (§ 47(4))" : "§ 47(4) Net Ratio"}</div><div class="val">${esc(fmtBpsLoc(ev.effective_vote_bps))}</div></div>
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_count} / 32</div></div>`;
       }
-      if (l2Corners) l2Corners.innerHTML = ev.corners.map((c) => `<div class="corner-cell ${c.safe ? "" : "fail"}"></div>`).join("");
+      if (l2Corners) {
+        const hadL2Focus = l2Corners.contains(document.activeElement);
+        l2Corners.setAttribute("role", "group");
+        l2Corners.setAttribute("aria-label", isDe() ? "32 Gesellschaftsrechts- und Beweislastwelten" : "32 corporate deal doctrinal and evidentiary worlds");
+        l2Corners.innerHTML = ev.corners.map((c, idx) => {
+          const lbl = l2CornerLabelText(idx, Boolean(c.safe));
+          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" data-safe="${c.safe ? "1" : "0"}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
+        }).join("");
+        const showL2Corner = (cell, announce) => {
+          const idx = Number(cell.getAttribute("data-cidx"));
+          const safe = cell.getAttribute("data-safe") === "1";
+          l2ActiveCornerIdx = idx;
+          const txt = l2CornerLabelText(idx, safe);
+          if (l2CornerHint) l2CornerHint.textContent = txt;
+          if (announce) window.NORMVM_A11Y?.announcePolite(txt, 180);
+        };
+        l2Corners.querySelectorAll("[data-cidx]").forEach((cell) => {
+          cell.addEventListener("mouseenter", () => showL2Corner(cell, false));
+          cell.addEventListener("click", () => showL2Corner(cell, true));
+        });
+        if (window.NormVmA11y) {
+          window.NormVmA11y.bindRovingGroup(l2Corners, ".corner-cell", {
+            initialIndex: l2ActiveCornerIdx,
+            restoreFocus: hadL2Focus,
+            activateOnFocus: false,
+            pageStep: 8,
+            onFocus: (cell) => showL2Corner(cell, true),
+            onActivate: (cell) => showL2Corner(cell, true),
+          });
+        }
+      }
+      if (l2CornerHint) {
+        l2CornerHint.textContent = isDe()
+          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_count}/32 gepunktet/grün = sicher, schraffiert/rot = Pflichtverletzung), um die 5 Auslegungs-Dimensionen anzuzeigen.`
+          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_count}/32 dotted/green = safe, hatched/red = breach) to inspect its 5 corporate deal doctrinal assumptions.`;
+      }
       if (l2Gut) {
         const umwgKind = Number(l2Umwg?.value || 0);
         const confBpsVal = Number(l2Conf?.value || 0);
@@ -5379,6 +5450,26 @@
             jengaKeyFocused = true;
             jengaHoverSlot = hit.slot;
             drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+            if (window.NORMVM_A11Y) {
+              let msg = "";
+              if (jengaMode === "para" && paraLaws.length) {
+                const law = getActiveParaLaw();
+                const fSt = law?.stones?.[hit.itemIdx];
+                if (law && fSt) {
+                  msg = isDe()
+                    ? `Jenga-Stein ${idx + 1} von ${ordered.length}: ${law.jurabk} ${fSt.enbez} (${fmtInt(fSt.intra_1st_total)} direkte Verweise). Enter zum Ziehen.`
+                    : `Jenga stone ${idx + 1} of ${ordered.length}: ${law.jurabk} ${fSt.enbez} (${fmtInt(fSt.intra_1st_total)} direct callers). Press Enter to pull.`;
+                }
+              } else {
+                const fRow = fullStatRows[hit.itemIdx];
+                if (fRow) {
+                  msg = isDe()
+                    ? `Jenga-Stein ${idx + 1} von ${ordered.length}: ${fRow.jurabk}. Enter zum Ziehen.`
+                    : `Jenga stone ${idx + 1} of ${ordered.length}: ${fRow.jurabk}. Press Enter to pull.`;
+                }
+              }
+              if (msg) window.NORMVM_A11Y.announcePolite(msg, 180);
+            }
           },
           onActivate: (idx) => {
             const ordered = getOrderedJengaHits();
