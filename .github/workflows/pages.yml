@@ -37,6 +37,24 @@ jobs:
           python3 scripts/verify_site_csp.py --self-test
           python3 scripts/verify_site_csp.py site
 
+      - name: Install Python Playwright and Chromium
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.52.0
+          python3 -m playwright install chromium --with-deps
+
+      - name: Run Python Playwright site quality gate
+        run: |
+          python3 scripts/verify_site_quality.py --self-test
+          python3 scripts/verify_site_quality.py --screenshot-dir site-quality-artifacts
+
+      - name: Upload failure screenshots artifact
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pages-site-quality-failure-screenshots
+          path: site-quality-artifacts
+          if-no-files-found: ignore
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
