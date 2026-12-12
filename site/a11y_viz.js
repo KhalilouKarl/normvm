@@ -191,6 +191,14 @@
     };
   }
 
+  function isDeLocale() {
+    return (
+      typeof document !== "undefined" &&
+      Boolean(document.documentElement) &&
+      (document.documentElement.lang || "en").toLowerCase().startsWith("de")
+    );
+  }
+
   /**
    * Adds keyboard cursor stepping, focus highlighting hooks, and dynamic G92 fallback
    * text to an interactive <canvas> element (WCAG SCR31 / G92).
@@ -201,12 +209,26 @@
     const pageStep = Number(opts.pageStep || 10);
     const rowStep = Number(opts.rowStep || 1);
 
+    function resolveRoleDescription() {
+      if (typeof opts.roleDescription === "function") {
+        const val = opts.roleDescription();
+        if (typeof val === "string" && val.trim()) return val;
+      } else if (typeof opts.roleDescription === "string" && opts.roleDescription.trim()) {
+        return opts.roleDescription;
+      }
+      return isDeLocale() ? "interaktive Visualisierung" : "interactive visualization";
+    }
+
+    function updateRoleDescription() {
+      canvas.setAttribute("aria-roledescription", resolveRoleDescription());
+    }
+
     canvas.setAttribute("tabindex", "0");
     if (!canvas.getAttribute("role")) {
       canvas.setAttribute("role", "group");
     }
-    if (!canvas.getAttribute("aria-roledescription")) {
-      canvas.setAttribute("aria-roledescription", opts.roleDescription || "interactive visualization");
+    if (!canvas.getAttribute("aria-roledescription") || typeof opts.roleDescription === "function") {
+      updateRoleDescription();
     }
 
     let index = Number(opts.initialIndex || 0);
@@ -334,6 +356,11 @@
       getIndex: function () { return index; },
       isFocused: function () { return focused; },
       updateFallback: updateFallback,
+      updateRoleDescription: updateRoleDescription,
+      refreshLocale: function () {
+        updateRoleDescription();
+        updateFallback();
+      },
     };
   }
 
