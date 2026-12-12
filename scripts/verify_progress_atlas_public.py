@@ -18,6 +18,8 @@ INDEX_EN = ROOT / "site" / "index.html"
 INDEX_DE = ROOT / "site" / "de" / "index.html"
 ABOUT_EN = ROOT / "site" / "about.html"
 ABOUT_DE = ROOT / "site" / "de" / "about.html"
+PROGRESS_EXPLORER_JS = ROOT / "site" / "progress_explorer.js"
+STYLE_CSS = ROOT / "site" / "style.css"
 BOUNTIES_JSON = ROOT / "bounties" / "BOUNTY_PACKS.json"
 FORKS_JSON = ROOT / "registers" / "forks.json"
 LEAN_THM_RX = re.compile(r"^(?:theorem|lemma)\s+", re.M)
@@ -628,6 +630,213 @@ def verify_forensics_parity(atlas: dict, bund: dict, eu: dict) -> None:
     assert crr3 is not None and crr3.get("status") == "verified", "forensics eu_crr3 must be marked verified"
 
 
+def verify_progress_explorer_a11y_static() -> None:
+    """Static verification of Progress Atlas pan controls, labels, live-region routing, focus retention, and CSP."""
+    js = PROGRESS_EXPLORER_JS.read_text(encoding="utf-8")
+    css = STYLE_CSS.read_text(encoding="utf-8")
+
+    required_js_tokens = (
+        "function panByFraction(",
+        "zoomPanGroup",
+        "zoomPanLeftBtn",
+        "zoomPanUpBtn",
+        "zoomPanDownBtn",
+        "zoomPanRightBtn",
+        'role="group"',
+        'for="zoomTreemapSearch"',
+        "zoomCanvasHint",
+        'aria-describedby="zoomCanvasHint"',
+        "aria-roledescription",
+        "updateCanvasFallback",
+        'id="zoomInspector" class="inset-note zoom-inspector" role="region"',
+        "NORMVM_A11Y?.announcePolite",
+        "restoreFocusIn",
+        "ensureSelectedVisible",
+        'data-tl-flt="all" aria-pressed=',
+        'id="zoomPrevPage" aria-label=',
+        'id="zoomNextPage" aria-label=',
+    )
+    for tok in required_js_tokens:
+        assert tok in js, f"site/progress_explorer.js missing expected accessibility token: {tok!r}"
+
+    assert 'id="zoomInspector" class="inset-note zoom-inspector" role="status"' not in js, (
+        "site/progress_explorer.js must not leave #zoomInspector as role='status'"
+    )
+
+    for css_tok in (".zoom-pan-group", ".zoom-pan-btn", ".zoom-canvas-hint"):
+        assert css_tok in css, f"site/style.css missing expected selector: {css_tok!r}"
+
+    # Verify strict CSP (connect-src 'none') on both EN and DE index pages.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_site_csp  # noqa: PLC0415
+
+    for html_path in (INDEX_EN, INDEX_DE):
+        ok, reason = verify_site_csp.check_html_csp(html_path.read_text(encoding="utf-8"))
+        assert ok, f"CSP check failed for {html_path}: {reason}"
+
+
+def verify_progress_explorer_browser() -> dict[str, dict[str, object]]:
+    """Run live Playwright browser checks on /index.html and /de/index.html."""
+    import http.server  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+    from playwright.sync_api import sync_playwright  # noqa: PLC0415
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(ROOT / "site"), **kwargs)
+
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    results: dict[str, dict[str, object]] = {}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            try:
+                for lang_key, route in (("en", "/index.html"), ("de", "/de/index.html")):
+                    page = browser.new_page(viewport={"width": 1360, "height": 900})
+                    page.emulate_media(reduced_motion="reduce")
+                    page.goto(f"http://127.0.0.1:{port}{route}#progress", wait_until="domcontentloaded")
+                    page.wait_for_selector("#zoomTreemapCanvas", timeout=15000)
+                    page.wait_for_selector("#zoomPanLeftBtn", timeout=15000)
+
+                    # 1. Pan buttons disabled at 1.0x zoom
+                    pan_ids = ["#zoomPanLeftBtn", "#zoomPanUpBtn", "#zoomPanDownBtn", "#zoomPanRightBtn"]
+                    for pid in pan_ids:
+                        assert page.locator(pid).is_disabled(), f"{route}: {pid} should be disabled at 1.0x"
+                        aria_lbl = (page.locator(pid).get_attribute("aria-label") or "").strip()
+                        assert aria_lbl, f"{route}: {pid} missing aria-label"
+                    assert page.locator("#zoomPanGroup").get_attribute("role") == "group", (
+                        f"{route}: #zoomPanGroup missing role='group'"
+                    )
+
+                    # 2. Visible search label, localized aria-labels, canvas semantics & fallback
+                    lbl_el = page.locator('label[for="zoomTreemapSearch"].search-field-label')
+                    assert lbl_el.is_visible(), f"{route}: visible label for #zoomTreemapSearch missing"
+                    assert (lbl_el.text_content() or "").strip() == ("Gesetz" if lang_key == "de" else "Statute")
+                    for sel in ("#zoomOutBtn", "#zoomRangeInput", "#zoomInBtn", "#zoomDomainSelect", "#zoomSizeSelect"):
+                        assert (page.locator(sel).get_attribute("aria-label") or "").strip(), (
+                            f"{route}: {sel} missing aria-label"
+                        )
+
+                    canvas = page.locator("#zoomTreemapCanvas")
+                    assert canvas.get_attribute("role") == "group", f"{route}: canvas missing role='group'"
+                    assert (canvas.get_attribute("aria-roledescription") or "").strip(), (
+                        f"{route}: canvas missing aria-roledescription"
+                    )
+                    assert canvas.get_attribute("aria-describedby") == "zoomCanvasHint", (
+                        f"{route}: canvas missing aria-describedby='zoomCanvasHint'"
+                    )
+                    assert page.locator("#zoomCanvasHint").is_visible(), f"{route}: #zoomCanvasHint not visible"
+                    fallback_before = (canvas.text_content() or "").strip()
+                    assert len(fallback_before) > 15, f"{route}: canvas fallback text too short: {fallback_before!r}"
+
+                    # 3. #zoomInspector is region (not status/live) and hover does not flood polite region
+                    insp = page.locator("#zoomInspector")
+                    assert insp.get_attribute("role") == "region", f"{route}: #zoomInspector role must be 'region'"
+                    assert not insp.get_attribute("aria-live"), f"{route}: #zoomInspector must not have aria-live"
+                    assert (insp.get_attribute("aria-label") or "").strip(), (
+                        f"{route}: #zoomInspector missing aria-label"
+                    )
+                    page.evaluate("() => { const el = document.getElementById('normvm-a11y-polite'); if (el) el.textContent = ''; }")
+                    box = canvas.bounding_box()
+                    assert box is not None
+                    page.mouse.move(box["x"] + box["width"] * 0.25, box["y"] + box["height"] * 0.25)
+                    page.mouse.move(box["x"] + box["width"] * 0.65, box["y"] + box["height"] * 0.65)
+                    page.wait_for_timeout(450)
+                    polite_after_hover = (page.locator("#normvm-a11y-polite").text_content() or "").strip()
+                    assert polite_after_hover == "", (
+                        f"{route}: hover flooded #normvm-a11y-polite with {polite_after_hover!r}"
+                    )
+
+                    # 4. Zoom in -> pan buttons enable -> click pan -> polite announcement fires
+                    page.locator("#zoomInBtn").click()
+                    page.locator("#zoomInBtn").click()
+                    page.wait_for_timeout(250)
+                    assert not page.locator("#zoomPanRightBtn").is_disabled(), (
+                        f"{route}: #zoomPanRightBtn should be enabled when zoomed in"
+                    )
+                    page.locator("#zoomPanRightBtn").click()
+                    page.wait_for_timeout(250)
+                    polite_after_pan = (page.locator("#normvm-a11y-polite").text_content() or "").strip()
+                    assert polite_after_pan != "", f"{route}: pan click did not announce via #normvm-a11y-polite"
+
+                    # 5. Keyboard panning (Shift+Arrow and WASD) + Arrow selection
+                    canvas.focus()
+                    page.keyboard.press("Shift+ArrowDown")
+                    page.wait_for_timeout(200)
+                    page.keyboard.press("a")
+                    page.wait_for_timeout(200)
+                    page.keyboard.press("ArrowRight")
+                    page.wait_for_timeout(250)
+                    fallback_after = (canvas.text_content() or "").strip()
+                    assert fallback_after != fallback_before, (
+                        f"{route}: canvas fallback text did not update after zoom/selection"
+                    )
+                    page.keyboard.press("0")
+                    page.wait_for_timeout(150)
+                    assert page.locator("#zoomPanLeftBtn").is_disabled(), (
+                        f"{route}: pan buttons should re-disable after reset to 1.0x"
+                    )
+
+                    # 6. Focus retention across innerHTML updates (filter pills, law pager, timeline)
+                    pill = page.locator('#zoomFilterPills [data-zflt="ver_all"]')
+                    pill.focus()
+                    pill.click()
+                    active_flt = page.evaluate("() => document.activeElement?.getAttribute?.('data-zflt')")
+                    assert active_flt == "ver_all", f"{route}: focus lost on #zoomFilterPills click (got {active_flt!r})"
+
+                    page.locator("#zoomLawToggleBtn").click()
+                    page.wait_for_selector("#zoomNextPage", timeout=5000)
+                    assert (page.locator("#zoomPrevPage").get_attribute("aria-label") or "").strip()
+                    assert (page.locator("#zoomNextPage").get_attribute("aria-label") or "").strip()
+                    # Navigate to page 2, then back to page 1 (where #zoomPrevPage disables -> focus must move to #zoomNextPage)
+                    page.locator("#zoomNextPage").focus()
+                    page.locator("#zoomNextPage").click()
+                    active_after_next = page.evaluate("() => document.activeElement?.id")
+                    assert active_after_next in ("zoomNextPage", "zoomPrevPage"), (
+                        f"{route}: focus lost on #zoomNextPage click (got {active_after_next!r})"
+                    )
+                    page.locator("#zoomPrevPage").focus()
+                    page.locator("#zoomPrevPage").click()
+                    active_after_prev_disable = page.evaluate("() => document.activeElement?.id")
+                    assert active_after_prev_disable == "zoomNextPage", (
+                        f"{route}: expected focus fallback to zoomNextPage when zoomPrevPage disables, got {active_after_prev_disable!r}"
+                    )
+
+                    # Timeline aria-pressed and focus retention
+                    page.locator("#timelineToggleSummary").click()
+                    tl_btn = page.locator('#proofTimelineMount [data-tl-flt="verified_core"]')
+                    assert tl_btn.get_attribute("aria-pressed") == "false"
+                    tl_btn.focus()
+                    tl_btn.click()
+                    assert page.locator('#proofTimelineMount [data-tl-flt="verified_core"]').get_attribute("aria-pressed") == "true"
+                    active_tl = page.evaluate("() => document.activeElement?.getAttribute?.('data-tl-flt')")
+                    assert active_tl == "verified_core", f"{route}: focus lost on timeline filter (got {active_tl!r})"
+
+                    results[lang_key] = {
+                        "route": route,
+                        "pan_verified": True,
+                        "labels_verified": True,
+                        "fallback_updated": True,
+                        "no_hover_flood": True,
+                        "focus_retained": True,
+                    }
+                    page.close()
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."
@@ -637,10 +846,21 @@ def main() -> int:
         action="store_true",
         help="Run built-in self-tests for stale metrics, German separators, and missing repo paths",
     )
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Run live Playwright accessibility and pan-control verification on /index.html and /de/index.html",
+    )
     args = parser.parse_args()
 
     if args.self_test:
         return run_self_test()
+
+    if args.browser:
+        verify_progress_explorer_a11y_static()
+        browser_res = verify_progress_explorer_browser()
+        print(json.dumps({"status": "PUBLIC_PROGRESS_ATLAS_BROWSER_PASS", "results": browser_res}))
+        return 0
 
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
     atlas_js = ATLAS_JS.read_text(encoding="utf-8")
@@ -748,6 +968,7 @@ def main() -> int:
 
     verify_forensics_parity(atlas, bund, eu)
     verify_html_parity(bund, eu, laender)
+    verify_progress_explorer_a11y_static()
 
     expected_metrics = {
         "statutes_verified": int(bund["statutes_verified"]),
