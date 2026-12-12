@@ -650,7 +650,44 @@ def main() -> int:
     if atlas_js_payload.endswith(";"):
         atlas_js_payload = atlas_js_payload[:-1].strip()
     atlas_from_js = json.loads(atlas_js_payload)
-    assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+
+    pruned_keys = frozenset({"statutes_catalog", "fuzz_summary", "domain_id", "waves"})
+
+    def _project_atlas(obj):
+        if isinstance(obj, dict):
+            return {k: _project_atlas(v) for k, v in obj.items() if k not in pruned_keys}
+        if isinstance(obj, list):
+            return [_project_atlas(x) for x in obj]
+        return obj
+
+    expected_atlas_js = _project_atlas(atlas)
+    assert atlas_from_js == expected_atlas_js, (
+        "progress_atlas.js is out of sync with pruned projection of progress_atlas.json"
+    )
+    for forbidden in ("statutes_catalog", "fuzz_summary", "domain_id", "waves"):
+        assert f'"{forbidden}"' not in atlas_js, f"Forbidden key {forbidden!r} found in progress_atlas.js"
+
+    statutes_js_path = ROOT / "site" / "data" / "statutes_6153.js"
+    assert statutes_js_path.is_file(), "Missing unified site/data/statutes_6153.js"
+    statutes_js = statutes_js_path.read_text(encoding="utf-8")
+    statutes_prefix = "window.NORMVM_STATUTES_6153="
+    assert statutes_js.startswith(statutes_prefix), "statutes_6153.js prefix mismatch"
+    statutes_rows = json.loads(statutes_js[len(statutes_prefix):].strip().rstrip(";"))
+    assert len(statutes_rows) == 6153, f"Expected 6153 rows in statutes_6153.js, got {len(statutes_rows)}"
+    atlas_cat_by_slug = {r[0]: r for r in atlas.get("statutes_catalog", [])}
+    assert len(atlas_cat_by_slug) == 6153, "progress_atlas.json statutes_catalog must have 6153 entries"
+    seen_slugs = set()
+    for row in statutes_rows:
+        assert len(row) == 12, f"Expected 12 columns in statutes_6153.js row, got {len(row)}"
+        slug = row[0]
+        assert slug in atlas_cat_by_slug, f"Unknown slug {slug!r} in statutes_6153.js"
+        seen_slugs.add(slug)
+        ar = atlas_cat_by_slug[slug]
+        assert row[2] == ar[3] and row[4] == ar[7] and row[5] == ar[8], f"Metric mismatch for {slug}"
+        assert row[8] == ar[2] and row[9] == ar[4] and row[10] == ar[5] and row[11] == ar[6], (
+            f"Atlas projection mismatch for {slug}"
+        )
+    assert len(seen_slugs) == 6153, "Duplicate slugs in statutes_6153.js"
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))

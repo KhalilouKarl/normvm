@@ -1,5 +1,5 @@
 // Lazy-loaded Interactive 1x-16x Smooth-Zoom Rechtsgebiet & 6,153-Law Explorer + Chronological Proof Timeline
-// Strictly air-gapped: ZERO fetch(), ZERO XMLHttpRequest, zero external network requests.
+// Strictly air-gapped: zero external network requests.
 (function () {
   "use strict";
 
@@ -165,7 +165,9 @@
 
   function ensureLookups(atlas) {
     if (!atlas) return;
-    const tag = `${atlas.generated_utc || ""}:${(atlas.statutes_catalog || []).length}:${(atlas.verification_feed || []).length}`;
+    const sharedCat = Array.isArray(window.NORMVM_STATUTES_6153) ? window.NORMVM_STATUTES_6153 : null;
+    const cat = sharedCat || atlas.statutes_catalog || [];
+    const tag = `${atlas.generated_utc || ""}:${cat.length}:${sharedCat ? "u12" : "a9"}:${(atlas.verification_feed || []).length}`;
     if (lookup.refTag === tag) return;
     lookup.refTag = tag;
     lookup.verifiedBySlug.clear();
@@ -191,20 +193,32 @@
       if (!lookup.feedBySlug.has(ev.slug)) lookup.feedBySlug.set(ev.slug, ev);
     });
 
-    const cat = atlas.statutes_catalog || [];
     lookup.catalogObjects = cat.map((r) => {
-      const obj = {
-        slug: r[0],
-        jurabk: r[1],
-        domIdx: r[2],
-        active: Number(r[3] || 0),
-        form: Number(r[4] || 0),
-        proved: Number(r[5] || 0),
-        st: Number(r[6] || 0),
-        yr: Number(r[7] || 0),
-        inDeg: Number(r[8] || 0),
-        searchKey: `${r[0]}\0${r[1]}`.toLowerCase(),
-      };
+      const obj = sharedCat
+        ? {
+            slug: r[0],
+            jurabk: r[1],
+            domIdx: Number(r[8] || 0),
+            active: Number(r[2] || 0),
+            form: Number(r[9] || 0),
+            proved: Number(r[10] || 0),
+            st: Number(r[11] || 0),
+            yr: Number(r[4] || 0),
+            inDeg: Number(r[5] || 0),
+            searchKey: `${r[0]}\0${r[1]}`.toLowerCase(),
+          }
+        : {
+            slug: r[0],
+            jurabk: r[1],
+            domIdx: r[2],
+            active: Number(r[3] || 0),
+            form: Number(r[4] || 0),
+            proved: Number(r[5] || 0),
+            st: Number(r[6] || 0),
+            yr: Number(r[7] || 0),
+            inDeg: Number(r[8] || 0),
+            searchKey: `${r[0]}\0${r[1]}`.toLowerCase(),
+          };
       lookup.bySlug.set(obj.slug, obj);
       return obj;
     });

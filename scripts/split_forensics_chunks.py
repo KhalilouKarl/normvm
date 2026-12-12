@@ -4,8 +4,10 @@
 Reads canonical JSON telemetry artifacts (site/data/showcase_data.json and
 site/data/forensics_v2.json) without modifying them, and emits:
   - site/data/showcase_data.js  (minimal above-the-fold bootstrap payload)
+  - site/data/statutes_6153.js  (unified 6,153-statute catalog shared by atlas & forensics)
+  - site/data/progress_atlas.js (pruned browser atlas omitting statutes_catalog, fuzz_summary, domain_id, waves)
   - site/data/forensics_core.js (Acts I-VI core forensics + deferred showcase tables)
-  - site/data/forensics_graph.js (compact_6153 pruned to 8 columns + paragraph_jenga)
+  - site/data/forensics_graph.js (compact_6153.edges + paragraph_jenga; rows moved to statutes_6153.js)
   - site/data/forensics_dna.js  (dna_barcodes with monsters[1:] pruned)
 """
 from __future__ import annotations
@@ -17,9 +19,24 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "site" / "data"
 
+ATLAS_PRUNE_KEYS = frozenset({"statutes_catalog", "fuzz_summary", "domain_id", "waves"})
+
 
 def dump_compact(obj: object) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+
+
+def prune_atlas_for_browser(obj: object) -> object:
+    """Recursively omit unused browser fields from canonical progress_atlas.json."""
+    if isinstance(obj, dict):
+        return {
+            k: prune_atlas_for_browser(v)
+            for k, v in obj.items()
+            if k not in ATLAS_PRUNE_KEYS
+        }
+    if isinstance(obj, list):
+        return [prune_atlas_for_browser(item) for item in obj]
+    return obj
 
 
 def build_chunks() -> dict[str, int]:
@@ -144,22 +161,34 @@ def build_chunks() -> dict[str, int]:
         "hardest_sentence": forensics_raw["hardest_sentence"],
     }
 
-    # 3. Pruned forensics_graph.js
-    # Removes compact_6153.cols and columns 5 (form), 7 (out_deg), 9 (life).
-    # Retained 8 columns: [0:slug, 1:jurabk, 2:norms, 3:depth, 4:year, 5:in_deg, 6:words, 7:wstf]
+    # 3. Unified 6,153-statute catalog (site/data/statutes_6153.js)
+    # Preserves compact_6153.rows order so compact_6153.edges indices remain valid.
+    # 12 columns:
+    #   [0:slug, 1:jurabk, 2:active_norms, 3:depth, 4:year, 5:in_deg,
+    #    6:words, 7:wstf, 8:dom_idx, 9:form, 10:proved, 11:st]
     raw_c6153 = forensics_raw["compact_6153"]
-    pruned_rows = [
-        [r[0], r[1], r[2], r[3], r[4], r[6], r[8], r[10]]
-        for r in raw_c6153["rows"]
-    ]
+    atlas_cat_by_slug = {r[0]: r for r in atlas_raw.get("statutes_catalog", [])}
+    statutes_6153_rows = []
+    for r in raw_c6153["rows"]:
+        ar = atlas_cat_by_slug.get(r[0])
+        if ar is None:
+            raise KeyError(f"Statute {r[0]!r} missing from progress_atlas.json statutes_catalog")
+        statutes_6153_rows.append([
+            r[0], r[1], r[2], r[3], r[4], r[6], r[8], r[10],
+            ar[2], ar[4], ar[5], ar[6],
+        ])
+
+    # 4. Pruned forensics_graph.js (edges + paragraph_jenga only; rows live in statutes_6153.js)
     forensics_graph = {
         "compact_6153": {
-            "rows": pruned_rows,
             "edges": raw_c6153["edges"],
         }
     }
 
-    # 4. Pruned forensics_dna.js
+    # 5. Pruned progress_atlas.js (omits statutes_catalog, fuzz_summary, domain_id, waves)
+    pruned_atlas = prune_atlas_for_browser(atlas_raw)
+
+    # 6. Pruned forensics_dna.js
     # Prunes dna_barcodes[*].monsters[1:] (keeping at most monsters[:1]).
     dna_barcodes = {}
     for slug, entry in forensics_raw["dna_barcodes"].items():
@@ -174,6 +203,12 @@ def build_chunks() -> dict[str, int]:
     outputs = {
         "showcase_data.js": (
             f"window.NORMVM_DATA=Object.assign(window.NORMVM_DATA||{{}},{dump_compact(showcase_boot)});\n"
+        ),
+        "statutes_6153.js": (
+            f"window.NORMVM_STATUTES_6153={dump_compact(statutes_6153_rows)};\n"
+        ),
+        "progress_atlas.js": (
+            f"window.NORMVM_PROGRESS_ATLAS = {dump_compact(pruned_atlas)};\n"
         ),
         "forensics_core.js": (
             f"window.NORMVM_FORENSICS=Object.assign(window.NORMVM_FORENSICS||{{}},{dump_compact(forensics_core)});\n"
