@@ -50,12 +50,12 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 REQUIRED_DELIVERABLES: tuple[str, ...] = (
-    "manifest.json",
-    "literate.norm.md",
-    "core.lean",
-    "export.lean",
-    "seats/*.json",
-    "tests/mirror_cases.json",
+    "AGENTS.md",
+    "normvm.pack.v1",
+    ".pack.json",
+    "./normvm claim",
+    "./normvm check --lite",
+    "queue.json",
 )
 
 
