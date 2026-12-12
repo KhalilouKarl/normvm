@@ -337,14 +337,306 @@
     };
   }
 
+  /**
+   * Binds a 2D roving-tabindex grid controller (WCAG G202 / G90) to a grid container.
+   * Exposes exactly 1 Tab stop on the active cell, supports Arrow keys, Home/End,
+   * PageUp/PageDown, and Enter/Space activation, and preserves focus across re-renders.
+   */
+  function bindRovingGrid2D(container, options) {
+    if (!container) return null;
+    const opts = options || {};
+    const rows = Math.max(0, Number(opts.rows || 0));
+    const cols = Math.max(0, Number(opts.cols || 0));
+    if (rows <= 0 || cols <= 0) return null;
+
+    const cellSelector = opts.cellSelector || '[role="gridcell"]';
+    const pageStep = Math.max(1, Number(opts.pageStep || 4));
+
+    if (isSvgNode(container)) {
+      container.setAttribute("tabindex", "-1");
+      container.setAttribute("focusable", "false");
+    }
+
+    function getCells() {
+      return Array.from(container.querySelectorAll(cellSelector));
+    }
+
+    function readCoords(el) {
+      if (!el) return null;
+      if (typeof opts.getCoords === "function") {
+        const coords = opts.getCoords(el);
+        if (coords && typeof coords.row === "number" && typeof coords.col === "number") {
+          return coords;
+        }
+      }
+      const r = Number(el.getAttribute("data-row"));
+      const c = Number(el.getAttribute("data-col"));
+      if (Number.isFinite(r) && Number.isFinite(c)) {
+        return { row: r, col: c };
+      }
+      return null;
+    }
+
+    function findCell(row, col) {
+      const cells = getCells();
+      for (let i = 0; i < cells.length; i++) {
+        const coords = readCoords(cells[i]);
+        if (coords && coords.row === row && coords.col === col) {
+          return cells[i];
+        }
+      }
+      return cells[clamp(row * cols + col, 0, cells.length - 1)] || null;
+    }
+
+    let activeRow = clamp(Number(opts.initialRow || 0), 0, rows - 1);
+    let activeCol = clamp(Number(opts.initialCol || 0), 0, cols - 1);
+
+    function applyTabIndexes(row, col) {
+      activeRow = clamp(row, 0, rows - 1);
+      activeCol = clamp(col, 0, cols - 1);
+      const cells = getCells();
+      for (let i = 0; i < cells.length; i++) {
+        const el = cells[i];
+        const coords = readCoords(el);
+        const isActive = coords
+          ? (coords.row === activeRow && coords.col === activeCol)
+          : (i === activeRow * cols + activeCol);
+        el.setAttribute("tabindex", isActive ? "0" : "-1");
+        if (isSvgNode(el)) {
+          el.setAttribute("focusable", "true");
+        }
+        if (!el.getAttribute("role")) {
+          el.setAttribute("role", "gridcell");
+        }
+      }
+    }
+
+    function focusCell(row, col, focusOpts) {
+      const r = clamp(row, 0, rows - 1);
+      const c = clamp(col, 0, cols - 1);
+      applyTabIndexes(r, c);
+      const target = findCell(r, c);
+      if (!target) return null;
+      const shouldFocus = !focusOpts || focusOpts.focus !== false;
+      if (shouldFocus) {
+        try {
+          target.focus({ preventScroll: Boolean(opts.preventScroll) });
+        } catch (_) {
+          target.focus();
+        }
+      }
+      if (!shouldFocus && typeof opts.onFocus === "function") {
+        opts.onFocus(target, r, c);
+      }
+      return target;
+    }
+
+    applyTabIndexes(activeRow, activeCol);
+
+    if (container._a11yGrid2DKeydown) {
+      container.removeEventListener("keydown", container._a11yGrid2DKeydown);
+    }
+    if (container._a11yGrid2DFocusIn) {
+      container.removeEventListener("focusin", container._a11yGrid2DFocusIn);
+    }
+
+    const onFocusIn = function (e) {
+      const target = e.target && e.target.closest ? e.target.closest(cellSelector) : e.target;
+      if (!target || !container.contains(target)) return;
+      const coords = readCoords(target);
+      if (!coords) return;
+      applyTabIndexes(coords.row, coords.col);
+      if (typeof opts.onFocus === "function") {
+        opts.onFocus(target, activeRow, activeCol);
+      }
+    };
+
+    const onKeyDown = function (e) {
+      const target = e.target && e.target.closest ? e.target.closest(cellSelector) : e.target;
+      if (!target || !container.contains(target)) return;
+      const coords = readCoords(target);
+      if (!coords) return;
+
+      let nextRow = coords.row;
+      let nextCol = coords.col;
+      let handled = false;
+
+      switch (e.key) {
+        case "ArrowRight":
+          nextCol = clamp(coords.col + 1, 0, cols - 1);
+          handled = true;
+          break;
+        case "ArrowLeft":
+          nextCol = clamp(coords.col - 1, 0, cols - 1);
+          handled = true;
+          break;
+        case "ArrowDown":
+          nextRow = clamp(coords.row + 1, 0, rows - 1);
+          handled = true;
+          break;
+        case "ArrowUp":
+          nextRow = clamp(coords.row - 1, 0, rows - 1);
+          handled = true;
+          break;
+        case "Home":
+          if (e.ctrlKey) nextRow = 0;
+          nextCol = 0;
+          handled = true;
+          break;
+        case "End":
+          if (e.ctrlKey) nextRow = rows - 1;
+          nextCol = cols - 1;
+          handled = true;
+          break;
+        case "PageUp":
+          nextRow = clamp(coords.row - pageStep, 0, rows - 1);
+          handled = true;
+          break;
+        case "PageDown":
+          nextRow = clamp(coords.row + pageStep, 0, rows - 1);
+          handled = true;
+          break;
+        case "Enter":
+        case " ":
+        case "Spacebar": {
+          e.preventDefault();
+          if (typeof opts.onActivate === "function") {
+            opts.onActivate(target, coords.row, coords.col);
+          } else if (typeof target.click === "function") {
+            target.click();
+          } else {
+            target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+          }
+          return;
+        }
+        default:
+          return;
+      }
+
+      if (handled) {
+        e.preventDefault();
+        focusCell(nextRow, nextCol, { focus: true });
+      }
+    };
+
+    container._a11yGrid2DKeydown = onKeyDown;
+    container._a11yGrid2DFocusIn = onFocusIn;
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("focusin", onFocusIn);
+
+    if (opts.restoreFocus) {
+      const target = findCell(activeRow, activeCol);
+      if (target) {
+        try {
+          target.focus({ preventScroll: true });
+        } catch (_) {
+          target.focus();
+        }
+      }
+    }
+
+    return {
+      focusCell: focusCell,
+      setActiveCoords: function (row, col, shouldFocus) {
+        return focusCell(row, col, { focus: Boolean(shouldFocus) });
+      },
+      getActiveCoords: function () {
+        return { row: activeRow, col: activeCol };
+      },
+    };
+  }
+
+  /**
+   * Shared non-color SVG pattern definitions & legend swatch generator (WCAG G111 / G14).
+   * Ensures all four legal phase states remain visually distinct in grayscale.
+   */
+  const PHASE_PATTERNS = {
+    safe: {
+      base: "#059669",
+      border: "#34d399",
+      desc: "dotted stipple",
+    },
+    contested: {
+      base: "#b45309",
+      border: "#fbbf24",
+      desc: "diagonal stripes",
+    },
+    strict: {
+      base: "#b91c1c",
+      border: "#f87171",
+      desc: "cross-hatch",
+    },
+    exposure: {
+      base: "#4338ca",
+      border: "#818cf8",
+      desc: "vertical stripes",
+    },
+  };
+
+  function createPhasePatternDefs(prefix) {
+    const p = prefix || "phase-pat";
+    return (
+      "<defs>" +
+      `<pattern id="${p}-safe" width="6" height="6" patternUnits="userSpaceOnUse">` +
+        `<rect width="6" height="6" fill="${PHASE_PATTERNS.safe.base}"/>` +
+        `<circle cx="3" cy="3" r="1.05" fill="#ffffff" fill-opacity="0.62"/>` +
+      "</pattern>" +
+      `<pattern id="${p}-contested" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">` +
+        `<rect width="6" height="6" fill="${PHASE_PATTERNS.contested.base}"/>` +
+        `<line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.45"/>` +
+      "</pattern>" +
+      `<pattern id="${p}-strict" width="6" height="6" patternUnits="userSpaceOnUse">` +
+        `<rect width="6" height="6" fill="${PHASE_PATTERNS.strict.base}"/>` +
+        `<path d="M0 0 L6 6 M6 0 L0 6" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.48"/>` +
+      "</pattern>" +
+      `<pattern id="${p}-exposure" width="5" height="5" patternUnits="userSpaceOnUse">` +
+        `<rect width="5" height="5" fill="${PHASE_PATTERNS.exposure.base}"/>` +
+        `<line x1="2" y1="0" x2="2" y2="5" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.5"/>` +
+      "</pattern>" +
+      "</defs>"
+    );
+  }
+
+  function createPatternSwatchSvg(kind, prefix) {
+    const spec = PHASE_PATTERNS[kind] || PHASE_PATTERNS.safe;
+    const p = (prefix || "swatch-pat") + "-" + kind;
+    let body = "";
+    if (kind === "safe") {
+      body = `<circle cx="3" cy="3" r="1.05" fill="#ffffff" fill-opacity="0.68"/>`;
+    } else if (kind === "contested") {
+      body = `<line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.52"/>`;
+    } else if (kind === "strict") {
+      body = `<path d="M0 0 L6 6 M6 0 L0 6" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.55"/>`;
+    } else {
+      body = `<line x1="2" y1="0" x2="2" y2="5" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.55"/>`;
+    }
+    const size = kind === "exposure" ? 5 : 6;
+    const xform = kind === "contested" ? ' patternTransform="rotate(-45)"' : "";
+    return (
+      `<svg class="phase-swatch-svg" width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false" style="vertical-align:-2px;margin-right:4px;border-radius:2px;flex-shrink:0;">` +
+        `<defs><pattern id="${p}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"${xform}>` +
+          `<rect width="${size}" height="${size}" fill="${spec.base}"/>${body}` +
+        `</pattern></defs>` +
+        `<rect x="0.5" y="0.5" width="12" height="12" rx="2" fill="url(#${p})" stroke="${spec.border}" stroke-width="1"/>` +
+      `</svg>`
+    );
+  }
+
   const api = {
     bindRovingGroup: bindRovingGroup,
+    bindRovingGrid2D: bindRovingGrid2D,
     bindCanvasKeyboardCursor: bindCanvasKeyboardCursor,
     bindLiveReadout: bindLiveReadout,
+    PHASE_PATTERNS: PHASE_PATTERNS,
+    createPhasePatternDefs: createPhasePatternDefs,
+    createPatternSwatchSvg: createPatternSwatchSvg,
   };
 
   global.NormVmA11y = api;
   global.bindRovingGroup = bindRovingGroup;
+  global.bindRovingGrid2D = bindRovingGrid2D;
   global.bindCanvasKeyboardCursor = bindCanvasKeyboardCursor;
   global.bindLiveReadout = bindLiveReadout;
+  global.createPhasePatternDefs = createPhasePatternDefs;
+  global.createPatternSwatchSvg = createPatternSwatchSvg;
 })(typeof window !== "undefined" ? window : globalThis);

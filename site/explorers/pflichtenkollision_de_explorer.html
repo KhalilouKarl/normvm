@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-0ou7dSYKsfmjxSFRB3YYPMYiJXyzLWX61XyHBWTp0Cc=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-nDVg5WRpbDo/w76jv/S7FF3Hu4BcAG3t4mqk2jJWj20=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Pflichtenkollision-DE v2.0 — NormVM Cluster #1 Air-Gapped WASM Explorer</title>
   <style>
     :root {
@@ -110,6 +110,15 @@
     .banner.warn { border-color: rgba(245,158,11,0.45); background: var(--amber-dim); }
     .banner.err { border-color: rgba(239,68,68,0.45); background: var(--red-dim); }
     .svg-box { background: #070b14; border: 1px solid var(--border); border-radius: 7px; padding: 6px; overflow-x: auto; }
+    #phase-grid-svg rect[role="gridcell"] { cursor: pointer; }
+    #phase-grid-svg rect[role="gridcell"]:focus { outline: none; }
+    .phase-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 7px; font-size: 0.72rem; color: var(--text); font-family: var(--mono); }
+    .phase-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .phase-readout-bar { margin-top: 8px; background: #070b14; border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .phase-readout-text { font-family: var(--mono); font-size: 0.72rem; color: var(--cyan); line-height: 1.4; flex: 1 1 220px; }
+    .phase-steppers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+    .phase-step-btn { min-width: 24px; min-height: 24px; padding: 3px 8px; font-family: var(--mono); font-size: 0.71rem; font-weight: 600; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; }
+    .phase-step-btn:hover { border-color: var(--cyan); background: var(--surface-3); }
     .gutachten { background: #0b1220; border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.5; }
     .gutachten h3 { margin: 8px 0 3px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
     .gutachten h3:first-child { margin-top: 0; }
@@ -393,13 +402,24 @@
             <span id="phase-grid-meta" class="pill mono">336 cells</span>
           </div>
           <div class="svg-box">
-            <svg id="phase-grid-svg" viewBox="0 0 560 325" width="100%" height="305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D Insolvency Phase Diagram"></svg>
+            <svg id="phase-grid-svg" viewBox="0 0 560 325" width="100%" height="305" xmlns="http://www.w3.org/2000/svg" role="grid" aria-label="2D Insolvency Phase Diagram (Days 0 to 45 by Liquidity Gap 0 to 20 percent)" aria-describedby="phase-grid-readout"></svg>
           </div>
-          <div id="phase-legend" class="kpi-sub" style="margin-top:6px;">
-            <span class="text-green">■ Safe (32/32)</span> ·
-            <span class="text-amber">■ Contested BR-02</span> ·
-            <span class="text-red">■ Strict Double-Bind</span> ·
-            <span class="text-indigo">■ AO / Upstream Exposure</span> · Click any cell to jump.
+          <div id="phase-legend" class="phase-legend" aria-label="Phase diagram state legend">
+            <span class="phase-legend-item"><span class="text-green">■</span> Safe (32/32)</span>
+            <span class="phase-legend-item"><span class="text-amber">■</span> Contested BR-02</span>
+            <span class="phase-legend-item"><span class="text-red">■</span> Strict Double-Bind</span>
+            <span class="phase-legend-item"><span class="text-indigo">■</span> AO / Upstream Exposure</span>
+          </div>
+          <div class="phase-readout-bar">
+            <div id="phase-grid-readout" class="phase-readout-text" role="status" aria-live="polite">
+              Focused: Day 10 · Gap 15.0% · Arrow keys move · Enter jumps
+            </div>
+            <div class="phase-steppers" role="group" aria-label="Phase diagram coordinate steppers">
+              <button type="button" id="btn-phase-day-minus" class="phase-step-btn" aria-label="Previous day column">Day -</button>
+              <button type="button" id="btn-phase-day-plus" class="phase-step-btn" aria-label="Next day column">Day +</button>
+              <button type="button" id="btn-phase-gap-minus" class="phase-step-btn" aria-label="Decrease liquidity gap row">Gap -</button>
+              <button type="button" id="btn-phase-gap-plus" class="phase-step-btn" aria-label="Increase liquidity gap row">Gap +</button>
+            </div>
           </div>
         </div>
 
@@ -784,6 +804,7 @@ async function __wbg_init_once(module_or_path) {
 })();
 </script>
 <script src="../a11y_helpers.js"></script>
+<script src="../a11y_viz.js"></script>
 <script>
 (function () {
   "use strict";
@@ -890,6 +911,11 @@ async function __wbg_init_once(module_or_path) {
   let cachedGrid = null;
   let renderedGridKey = null;
   let phaseGridOverlay = null;
+  let phaseGridController = null;
+  let phaseGridMetaState = null;
+  let phaseFocusRow = 0;
+  let phaseFocusCol = 0;
+  let phaseFocusInitialized = false;
   let renderRafId = 0;
 
   const MAX_CENTS = 100000000000000; // €1 trillion in cents, safely within Number.MAX_SAFE_INTEGER and i64 arithmetic
@@ -1066,6 +1092,98 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("ep-def").value = String(state.creditor_deferral_epistemic);
   }
 
+  function phaseCellKindAndLabel(c) {
+    if (c.universally_safe_all_32_corners) {
+      return { kind: "safe", label: "Safe (32/32)" };
+    }
+    if (c.sv_double_bind_strict) {
+      return { kind: "strict", label: "Strict Double-Bind" };
+    }
+    if (c.sv_double_bind_possible) {
+      return { kind: "contested", label: "Contested BR-02" };
+    }
+    return { kind: "exposure", label: "AO / Upstream Exposure" };
+  }
+
+  function renderPhaseLegendSwatches() {
+    const leg = document.getElementById("phase-legend");
+    if (!leg || !window.NormVmA11y || typeof window.NormVmA11y.createPatternSwatchSvg !== "function") return;
+    const mk = window.NormVmA11y.createPatternSwatchSvg;
+    leg.innerHTML =
+      `<span class="phase-legend-item">${mk("safe", "c1-leg")}<span>Safe (32/32)</span></span>` +
+      `<span class="phase-legend-item">${mk("contested", "c1-leg")}<span>Contested BR-02</span></span>` +
+      `<span class="phase-legend-item">${mk("strict", "c1-leg")}<span>Strict Double-Bind</span></span>` +
+      `<span class="phase-legend-item">${mk("exposure", "c1-leg")}<span>AO / Upstream Exposure</span></span>`;
+  }
+
+  function updatePhaseFocusVisual(cell, announce) {
+    if (!cell || !phaseGridOverlay) return;
+    const x = Number(cell.getAttribute("x") || 0);
+    const y = Number(cell.getAttribute("y") || 0);
+    const w = Number(cell.getAttribute("width") || 0);
+    const h = Number(cell.getAttribute("height") || 0);
+    if (phaseGridOverlay.focusOuter && phaseGridOverlay.focusInner) {
+      phaseGridOverlay.focusOuter.setAttribute("x", (x - 1.5).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("y", (y - 1.5).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("width", (w + 3).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("height", (h + 3).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("opacity", "1");
+      phaseGridOverlay.focusInner.setAttribute("x", (x - 0.5).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("y", (y - 0.5).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("width", (w + 1).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("height", (h + 1).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("opacity", "1");
+    }
+    const day = cell.getAttribute("data-grid-day");
+    const bps = Number(cell.getAttribute("data-grid-bps") || 0);
+    const stateLbl = cell.getAttribute("data-state-label") || "";
+    const safeCnt = cell.getAttribute("data-safe-count") || "0";
+    const summary = `Focused: Day ${day} · Gap ${(bps / 100).toFixed(1)}% · ${stateLbl} · Safe ${safeCnt}/32 · Arrow keys move · Enter jumps`;
+    const readout = document.getElementById("phase-grid-readout");
+    if (readout) readout.textContent = summary;
+    if (announce && window.NORMVM_A11Y) {
+      window.NORMVM_A11Y.announcePolite(
+        `Day ${day}, Gap ${(bps / 100).toFixed(1)} percent, ${stateLbl}, Safe ${safeCnt} of 32 corners.`,
+        180
+      );
+    }
+  }
+
+  function activatePhaseCell(cell) {
+    if (!cell) return;
+    const r = Number(cell.getAttribute("data-row"));
+    const c = Number(cell.getAttribute("data-col"));
+    if (Number.isFinite(r) && Number.isFinite(c)) {
+      phaseFocusRow = r;
+      phaseFocusCol = c;
+      phaseFocusInitialized = true;
+    }
+    const d = Number(cell.getAttribute("data-grid-day"));
+    const g = Number(cell.getAttribute("data-grid-bps"));
+    state.days_since_insolvency = d;
+    const due = Math.max(1, state.due_obligations_cents);
+    state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
+    activePreset = "Custom";
+    document.getElementById("preset-badge").textContent = "Custom";
+    updatePhaseFocusVisual(cell, true);
+    renderAll();
+  }
+
+  function stepPhaseGrid(dRow, dCol) {
+    if (!phaseGridMetaState || !phaseGridController) return;
+    const rows = phaseGridMetaState.rows;
+    const cols = phaseGridMetaState.cols;
+    const nextRow = Math.max(0, Math.min(rows - 1, phaseFocusRow + dRow));
+    const nextCol = Math.max(0, Math.min(cols - 1, phaseFocusCol + dCol));
+    phaseFocusRow = nextRow;
+    phaseFocusCol = nextCol;
+    phaseFocusInitialized = true;
+    const target = phaseGridController.setActiveCoords(nextRow, nextCol, false);
+    if (target) {
+      activatePhaseCell(target);
+    }
+  }
+
   function updatePhaseGridOverlay(grid, out) {
     if (!phaseGridOverlay) return;
     const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
@@ -1084,6 +1202,9 @@ async function __wbg_init_once(module_or_path) {
     phaseGridOverlay.crosshairOuter.setAttribute("cy", curY.toFixed(1));
     phaseGridOverlay.crosshairInner.setAttribute("cx", curX.toFixed(1));
     phaseGridOverlay.crosshairInner.setAttribute("cy", curY.toFixed(1));
+    const svg = document.getElementById("phase-grid-svg");
+    const activeCell = svg ? svg.querySelector(`rect[data-row="${phaseFocusRow}"][data-col="${phaseFocusCol}"]`) : null;
+    if (activeCell) updatePhaseFocusVisual(activeCell, false);
   }
 
   function renderPhaseGrid(grid, out, gridKey) {
@@ -1092,6 +1213,8 @@ async function __wbg_init_once(module_or_path) {
       svg.innerHTML = `<text x="280" y="162" text-anchor="middle" fill="#fca5a5" font-size="12" font-family="monospace">Phase grid unavailable: ${esc(wasmErrorMessage(isWasmError(grid) ? grid : out))}</text>`;
       document.getElementById("phase-grid-meta").textContent = "WASM Error";
       phaseGridOverlay = null;
+      phaseGridController = null;
+      phaseGridMetaState = null;
       renderedGridKey = null;
       return;
     }
@@ -1099,57 +1222,110 @@ async function __wbg_init_once(module_or_path) {
       updatePhaseGridOverlay(grid, out);
       return;
     }
+    const hadGridFocus = svg.contains(document.activeElement);
     const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
     const days = grid.day_values, bps = grid.bps_values;
     const cols = days.length, rows = bps.length;
     const cellW = (W - padL - padR) / cols, cellH = (H - padT - padB) / rows;
-    let h = "";
-    for (let di = 0; di < cols; di++) {
+    if (!phaseFocusInitialized) {
+      let bestCol = 0, bestColDiff = Infinity;
+      for (let di = 0; di < cols; di++) {
+        const diff = Math.abs(days[di] - state.days_since_insolvency);
+        if (diff < bestColDiff) { bestColDiff = diff; bestCol = di; }
+      }
+      let bestBi = 0, bestBiDiff = Infinity;
       for (let bi = 0; bi < rows; bi++) {
+        const diff = Math.abs(bps[bi] - out.liquidity_gap_bps);
+        if (diff < bestBiDiff) { bestBiDiff = diff; bestBi = bi; }
+      }
+      phaseFocusCol = bestCol;
+      phaseFocusRow = rows - 1 - bestBi;
+      phaseFocusInitialized = true;
+    } else {
+      phaseFocusRow = Math.max(0, Math.min(rows - 1, phaseFocusRow));
+      phaseFocusCol = Math.max(0, Math.min(cols - 1, phaseFocusCol));
+    }
+    let h = window.NormVmA11y && typeof window.NormVmA11y.createPhasePatternDefs === "function"
+      ? window.NormVmA11y.createPhasePatternDefs("c1-phase")
+      : "";
+    for (let rowIdx = 0; rowIdx < rows; rowIdx++) {
+      const bi = rows - 1 - rowIdx;
+      const y = padT + rowIdx * cellH;
+      h += `<g role="row" aria-label="Liquidity gap ${(bps[bi] / 100).toFixed(1)} percent">`;
+      for (let di = 0; di < cols; di++) {
         const c = grid.cells[di * rows + bi];
         const x = padL + di * cellW;
-        const y = padT + (rows - 1 - bi) * cellH;
-        let fill = "#10b981";
-        if (!c.universally_safe_all_32_corners) {
-          if (c.sv_double_bind_strict) fill = "#ef4444";
-          else if (c.sv_double_bind_possible) fill = "#f59e0b";
-          else fill = "#818cf8";
-        }
-        h += `<rect data-grid-day="${c.days_since_insolvency}" data-grid-bps="${c.gap_bps}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, cellW - 1).toFixed(1)}" height="${Math.max(1, cellH - 1).toFixed(1)}" fill="${fill}" fill-opacity="0.82" style="cursor:pointer;"><title>Day ${c.days_since_insolvency} · ${(c.gap_bps/100).toFixed(1)}% · Safe ${c.safe_corners_sv_count}/32 · DB ${c.double_bind_corners_count}</title></rect>`;
+        const info = phaseCellKindAndLabel(c);
+        const fill = window.NormVmA11y && window.NormVmA11y.createPhasePatternDefs
+          ? `url(#c1-phase-${info.kind})`
+          : (info.kind === "safe" ? "#10b981" : info.kind === "strict" ? "#ef4444" : info.kind === "contested" ? "#f59e0b" : "#818cf8");
+        const ariaLbl = `Day ${c.days_since_insolvency}, Gap ${(c.gap_bps / 100).toFixed(1)}%, ${info.label}, Safe ${c.safe_corners_sv_count} of 32 corners, Double-bind ${c.double_bind_corners_count}`;
+        h += `<rect role="gridcell" data-row="${rowIdx}" data-col="${di}" data-grid-day="${c.days_since_insolvency}" data-grid-bps="${c.gap_bps}" data-state-label="${esc(info.label)}" data-safe-count="${c.safe_corners_sv_count}" data-db-count="${c.double_bind_corners_count}" aria-label="${esc(ariaLbl)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, cellW - 1).toFixed(1)}" height="${Math.max(1, cellH - 1).toFixed(1)}" fill="${fill}" fill-opacity="0.92"><title>${esc(ariaLbl)}</title></rect>`;
       }
+      h += `</g>`;
     }
     // Axis ticks
     for (let di = 0; di < cols; di += 3) {
       const x = padL + (di + 0.5) * cellW;
-      h += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">${days[di]}d</text>`;
+      h += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace" aria-hidden="true">${days[di]}d</text>`;
     }
     for (let bi = 0; bi < rows; bi += 5) {
       const y = padT + (rows - 1 - bi + 0.65) * cellH;
-      h += `<text x="${padL - 6}" y="${y.toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace">${(bps[bi]/100).toFixed(0)}%</text>`;
+      h += `<text x="${padL - 6}" y="${y.toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace" aria-hidden="true">${(bps[bi]/100).toFixed(0)}%</text>`;
     }
     // 10% cliff line
     const cliffY = padT + (1 - grid.cliff_10pct_bps / Math.max(1, bps[rows - 1])) * (H - padT - padB);
-    h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-    h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace">10% §17 Cliff</text>`;
+    h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3" pointer-events="none"/>`;
+    h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">10% §17 Cliff</text>`;
     // Deadline cliff line
     const cliffDeadlineDays = out.base_limit_days > 0 ? out.base_limit_days : 21;
     const cliffX = padL + (cliffDeadlineDays / Math.max(1, days[cols - 1])) * (W - padL - padR);
-    h += `<line id="phase-grid-deadline-line" x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    h += `<text id="phase-grid-deadline-text" x="${Math.min(W - 65, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace">${cliffDeadlineDays}d §15a</text>`;
+    h += `<line id="phase-grid-deadline-line" x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
+    h += `<text id="phase-grid-deadline-text" x="${Math.min(W - 65, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">${cliffDeadlineDays}d §15a</text>`;
     // Current state crosshair
     const curX = padL + (Math.min(days[cols - 1], Math.max(0, state.days_since_insolvency)) / Math.max(1, days[cols - 1])) * (W - padL - padR);
     const curY = padT + (1 - Math.min(bps[rows - 1], Math.max(0, out.liquidity_gap_bps)) / Math.max(1, bps[rows - 1])) * (H - padT - padB);
-    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
-    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
+    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2" pointer-events="none"/>`;
+    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff" pointer-events="none"/>`;
+    // High-contrast keyboard focus ring rendered above all cells
+    h += `<rect id="phase-grid-focus-ring-outer" x="0" y="0" width="0" height="0" rx="2" fill="none" stroke="#22d3ee" stroke-width="3" opacity="0" pointer-events="none"/>`;
+    h += `<rect id="phase-grid-focus-ring-inner" x="0" y="0" width="0" height="0" rx="1.5" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0" pointer-events="none"/>`;
 
     svg.innerHTML = h;
     phaseGridOverlay = {
       deadlineLine: svg.querySelector("#phase-grid-deadline-line"),
       deadlineText: svg.querySelector("#phase-grid-deadline-text"),
       crosshairOuter: svg.querySelector("#phase-grid-crosshair-outer"),
-      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner")
+      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner"),
+      focusOuter: svg.querySelector("#phase-grid-focus-ring-outer"),
+      focusInner: svg.querySelector("#phase-grid-focus-ring-inner")
     };
+    phaseGridMetaState = { rows, cols };
     renderedGridKey = gridKey;
+    renderPhaseLegendSwatches();
+    if (window.NormVmA11y && typeof window.NormVmA11y.bindRovingGrid2D === "function") {
+      window.NormVmA11y.bindLiveReadout(document.getElementById("phase-grid-readout"));
+      phaseGridController = window.NormVmA11y.bindRovingGrid2D(svg, {
+        rows: rows,
+        cols: cols,
+        cellSelector: 'rect[role="gridcell"]',
+        initialRow: phaseFocusRow,
+        initialCol: phaseFocusCol,
+        pageStep: 4,
+        preventScroll: true,
+        restoreFocus: hadGridFocus,
+        onFocus: (cell, r, c) => {
+          phaseFocusRow = r;
+          phaseFocusCol = c;
+          updatePhaseFocusVisual(cell, true);
+        },
+        onActivate: (cell) => {
+          activatePhaseCell(cell);
+        }
+      });
+    }
+    const initCell = svg.querySelector(`rect[data-row="${phaseFocusRow}"][data-col="${phaseFocusCol}"]`);
+    if (initCell) updatePhaseFocusVisual(initCell, false);
     document.getElementById("phase-grid-meta").textContent = `${grid.total_cells} cells · ${grid.universally_safe_cells} safe · ${grid.strict_double_bind_cells} strict DB`;
   }
 
@@ -1534,15 +1710,19 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("phase-grid-svg").addEventListener("click", (e) => {
       const r = e.target && e.target.closest ? e.target.closest("rect[data-grid-day]") : null;
       if (!r) return;
-      const d = Number(r.getAttribute("data-grid-day"));
-      const g = Number(r.getAttribute("data-grid-bps"));
-      state.days_since_insolvency = d;
-      const due = Math.max(1, state.due_obligations_cents);
-      state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
-      activePreset = "Custom";
-      document.getElementById("preset-badge").textContent = "Custom";
-      renderAll();
+      if (phaseGridController) {
+        const row = Number(r.getAttribute("data-row"));
+        const col = Number(r.getAttribute("data-col"));
+        if (Number.isFinite(row) && Number.isFinite(col)) {
+          phaseGridController.setActiveCoords(row, col, false);
+        }
+      }
+      activatePhaseCell(r);
     });
+    document.getElementById("btn-phase-day-minus").addEventListener("click", () => stepPhaseGrid(0, -1));
+    document.getElementById("btn-phase-day-plus").addEventListener("click", () => stepPhaseGrid(0, 1));
+    document.getElementById("btn-phase-gap-minus").addEventListener("click", () => stepPhaseGrid(1, 0));
+    document.getElementById("btn-phase-gap-plus").addEventListener("click", () => stepPhaseGrid(-1, 0));
 
     const numBind = (id, key, scale, minV, maxV) => {
       document.getElementById(id).addEventListener("change", (e) => {
