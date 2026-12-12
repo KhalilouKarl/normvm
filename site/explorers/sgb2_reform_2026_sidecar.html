@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YoP0HAR0wPY/+JT8PPsMEMBTJaP/JS7TtDdnCQRVZQk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-L+LeLHbXOr8f+YvPl5oQh0O5uYx3KP5bfx0KcrdGV24='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>13. SGB II × BEEG § 15 Sidecar — NormVM Rechtsprüfrechner (Offline · connect-src 'none')</title>
   <style>
     :root, [data-theme="light"] {
@@ -224,20 +224,20 @@
 
   <main id="main-content" tabindex="-1">
     <div class="toolbar">
-      <div class="btn-row">
-        <span class="mono" style="font-size:0.74rem;color:var(--muted);">Prüfszenarien:</span>
-        <button type="button" class="btn active" data-preset="collision">Elternzeit-Kollision (18 Mon.)</button>
-        <button type="button" class="btn" data-preset="under14">Vor 14. Monat (13 Mon.)</button>
-        <button type="button" class="btn" data-preset="silent">Fehlende Kita-Tatsache (§ 24 VwVfG)</button>
-        <button type="button" class="btn" data-preset="bridge100">Totalsanktion + 1-€-Brücke (§ 31a VII)</button>
-        <button type="button" class="btn" data-preset="post36">Ab 36. Monat (Ende BEEG § 15)</button>
+      <div id="sgb2-preset-group" class="btn-row" role="group" aria-labelledby="sgb2-presets-label">
+        <span id="sgb2-presets-label" class="mono" style="font-size:0.74rem;color:var(--muted);">Prüfszenarien:</span>
+        <button type="button" class="btn active" data-preset="collision" aria-pressed="true">Elternzeit-Kollision (18 Mon.)</button>
+        <button type="button" class="btn" data-preset="under14" aria-pressed="false">Vor 14. Monat (13 Mon.)</button>
+        <button type="button" class="btn" data-preset="silent" aria-pressed="false">Fehlende Kita-Tatsache (§ 24 VwVfG)</button>
+        <button type="button" class="btn" data-preset="bridge100" aria-pressed="false">Totalsanktion + 1-€-Brücke (§ 31a VII)</button>
+        <button type="button" class="btn" data-preset="post36" aria-pressed="false">Ab 36. Monat (Ende BEEG § 15)</button>
       </div>
       <div class="pills">
         <span id="xml-pin-pill" class="pill mono">SGB II sha256:cc8dcb90… · BEEG sha256:4b4f14b7…</span>
       </div>
     </div>
 
-    <div id="status-banner" class="banner warn" role="status" aria-live="polite">
+    <div id="status-banner" class="banner warn">
       <span><strong>Status:</strong> Initialisierung…</span>
       <span class="mono">§ 35a VwVfG</span>
     </div>
@@ -421,6 +421,7 @@
   </footer>
 </div>
 
+<script src="../a11y_helpers.js"></script>
 <script>
 (function () {
   "use strict";
@@ -606,9 +607,11 @@
     `;
   }
 
-  function render() {
+  function render(shouldAnnounce) {
     const inp = readState();
-    els.lblAge.textContent = `${inp.child_age_months} Monate`;
+    const ageLabel = `${inp.child_age_months} Monate`;
+    els.lblAge.textContent = ageLabel;
+    els.age.setAttribute("aria-valuetext", ageLabel);
     const u = evalSgb2Reform2026(inp);
     const p = evalSgb2Reform2026Patched(inp);
 
@@ -622,6 +625,9 @@
     } else {
       banner.className = "banner ok";
       banner.innerHTML = `<span><strong>Widerspruchsfrei (${verdictLabel(u.zumutbarkeit_verdict)}):</strong> Keine Elternzeit-Normkollision aktiv.</span><span class="mono">§ 35a VwVfG: ${u.vwvfg_35a_automation_allowed ? "ZULÄSSIG" : "GESPERT"}</span>`.replace("GESPERT", "GESPERRT");
+    }
+    if (shouldAnnounce) {
+      window.NORMVM_A11Y?.announcePolite(banner.textContent, 300);
     }
 
     document.getElementById("kpi-verdict").textContent = verdictLabel(u.zumutbarkeit_verdict);
@@ -679,11 +685,27 @@
     post36: { age: 36, beeg: true, care: 3, grund: 0, parttime: 0, hardship: 0, breach: 1, cured: false, hearing: false, reg: 563, kdu: 750 },
   };
 
-  document.querySelectorAll("[data-preset]").forEach((btn) => {
+  const presetGroup = document.getElementById("sgb2-preset-group");
+  const presetBtns = document.querySelectorAll("[data-preset]");
+  function applyPresetState(activeBtn) {
+    if (window.NORMVM_A11Y?.syncPresetGroup) {
+      window.NORMVM_A11Y.syncPresetGroup(presetGroup, presetBtns, activeBtn, "sgb2-presets-label");
+    } else {
+      presetBtns.forEach((b) => {
+        const isAct = Boolean(activeBtn && b === activeBtn);
+        b.classList.toggle("active", isAct);
+        b.setAttribute("aria-pressed", isAct ? "true" : "false");
+      });
+    }
+  }
+  applyPresetState(document.querySelector("[data-preset].active"));
+  window.NORMVM_A11Y?.syncSliderValueText(els.age, (v) => `${v} Monate`);
+
+  presetBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const p = PRESETS[btn.getAttribute("data-preset")];
       if (!p) return;
-      document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+      applyPresetState(btn);
       els.age.value = p.age;
       els.beeg.checked = p.beeg;
       els.care.value = String(p.care);
@@ -695,14 +717,18 @@
       els.hearing.checked = p.hearing;
       els.reg.value = String(p.reg);
       els.kdu.value = String(p.kdu);
-      render();
+      render(true);
     });
   });
 
   Object.values(els).forEach((el) => {
     if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
-      el.addEventListener("input", render);
-      el.addEventListener("change", render);
+      const onEdit = () => {
+        applyPresetState(null);
+        render(true);
+      };
+      el.addEventListener("input", onEdit);
+      el.addEventListener("change", onEdit);
     }
   });
 
@@ -714,7 +740,7 @@
     themeBtn.textContent = next === "dark" ? "Hellmodus" : "Dunkelmodus";
   });
 
-  render();
+  render(false);
 })();
 </script>
 </body>
