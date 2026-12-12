@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s454_ausbleiben_partei",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s454_ausbleiben_partei",
+  "statutory_citation": "ZPO § 454 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "gegenpartei",
+      "path": "seats/party_a.json"
+    },
+    {
+      "party_id": "ausgebliebene_partei",
+      "path": "seats/party_b.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 454 Abs. 2 Absent party at a hearing before the trial court",
+    "title_de": "ZPO § 454 Abs. 2 Ausbleiben der Partei im Vernehmungstermin vor dem Prozessgericht",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s454-ausbleiben-partei",
+    "inputs": [
+      {
+        "name": "hearing_set_before_prozessgericht",
+        "unit_kind": "BOOL",
+        "label_en": "The hearing for examination or oath of the party was set before the trial court (trigger)",
+        "label_de": "Der Termin zur Vernehmung oder Beeidigung der Partei war vor dem Prozessgericht bestimmt (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "party_absent",
+        "unit_kind": "BOOL",
+        "label_en": "The party fails to appear at the hearing (Abs. 2)",
+        "label_de": "Die Partei bleibt dem Termin fern (Abs. 2)",
+        "default": true
+      },
+      {
+        "name": "new_hearing_deemed_necessary",
+        "unit_kind": "BOOL",
+        "label_en": "The court deems a new examination hearing necessary (Abs. 2)",
+        "label_de": "Das Gericht erachtet die Anberaumung eines neuen Vernehmungstermins für geboten (Abs. 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS454.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "hearing_set_before_prozessgericht",
+        "kind": "BOOL",
+        "label_de": "Der Termin zur Vernehmung oder Beeidigung der Partei war vor dem Prozessgericht bestimmt (Auslöser)",
+        "label_en": "The hearing for examination or oath of the party was set before the trial court (trigger)"
+      },
+      {
+        "id": "party_absent",
+        "kind": "BOOL",
+        "label_de": "Die Partei bleibt dem Termin fern (Abs. 2)",
+        "label_en": "The party fails to appear at the hearing (Abs. 2)"
+      },
+      {
+        "id": "new_hearing_deemed_necessary",
+        "kind": "BOOL",
+        "label_de": "Das Gericht erachtet die Anberaumung eines neuen Vernehmungstermins für geboten (Abs. 2)",
+        "label_en": "The court deems a new examination hearing necessary (Abs. 2)"
+      }
+    ],
+    "trigger": {
+      "var": "hearing_set_before_prozessgericht"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "hearing_set_before_prozessgericht"
+        },
+        {
+          "var": "party_absent"
+        },
+        {
+          "not": {
+            "var": "new_hearing_deemed_necessary"
+          }
+        }
+      ]
+    }
+  }
+}
