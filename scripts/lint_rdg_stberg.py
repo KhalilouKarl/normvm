@@ -29,6 +29,7 @@ DISCOVERY_PATTERNS: tuple[str, ...] = (
     "NOTICE",
     "NormCore/README.md",
     "site/**/*.html",
+    "site/agent.txt",
     "site/**/join.txt",
     "site/b/*/agent.txt",
 )
@@ -331,6 +332,7 @@ doctrinal cases verified locally; not scraped live from rechtsprechung-im-intern
         (tmp_root / "site" / "index.html").write_text(clean_html, encoding="utf-8")
         (tmp_root / "site" / "explorers" / "treemap.html").write_text(clean_html, encoding="utf-8")
         (tmp_root / "site" / "de").mkdir(parents=True)
+        (tmp_root / "site" / "agent.txt").write_text(clean_md, encoding="utf-8")
         (tmp_root / "site" / "join.txt").write_text(clean_md, encoding="utf-8")
         (tmp_root / "site" / "de" / "join.txt").write_text(clean_md, encoding="utf-8")
         (tmp_root / "site" / "b" / "sample_unit").mkdir(parents=True)
@@ -350,6 +352,7 @@ doctrinal cases verified locally; not scraped live from rechtsprechung-im-intern
             "NOTICE",
             "NormCore/README.md",
             "README.md",
+            "site/agent.txt",
             "site/b/sample_unit/agent.txt",
             "site/de/join.txt",
             "site/explorers/treemap.html",

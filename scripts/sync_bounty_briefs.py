@@ -34,6 +34,7 @@ JOIN_PATHS = (
     REPO_ROOT / "site" / "join.txt",
     REPO_ROOT / "site" / "de" / "join.txt",
 )
+AGENT_BRIEF_PATH = REPO_ROOT / "site" / "agent.txt"
 XML_ROOT = REPO_ROOT / "data" / "statutes_full" / "items"
 
 REPO_URL = "https://github.com/KhalilouKarl/normvm"
@@ -50,12 +51,11 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 REQUIRED_DELIVERABLES: tuple[str, ...] = (
-    "manifest.json",
-    "literate.norm.md",
-    "core.lean",
-    "export.lean",
-    "seats/*.json",
-    "tests/mirror_cases.json",
+    "AGENTS.md",
+    ".pack.json",
+    "normvm.pack.v1",
+    "./normvm claim",
+    "./normvm check --lite",
 )
 
 
@@ -332,6 +332,20 @@ def run_check() -> int:
         if rdg_findings:
             errors.append(f"{rel}: RDG/StBerG lint violations: {[f['code'] for f in rdg_findings]}")
 
+    # Check primary agent brief site/agent.txt
+    agent_rel = AGENT_BRIEF_PATH.relative_to(REPO_ROOT)
+    if not AGENT_BRIEF_PATH.is_file():
+        errors.append(f"missing {agent_rel}")
+    else:
+        agent_text = AGENT_BRIEF_PATH.read_text(encoding="utf-8")
+        for hit in _find_forbidden_patterns(agent_text):
+            errors.append(f"{agent_rel}: forbidden stale pattern '{hit}'")
+        rdg_findings = lint_rdg_stberg.lint_text(agent_text, AGENT_BRIEF_PATH.suffix)
+        if rdg_findings:
+            errors.append(
+                f"{agent_rel}: RDG/StBerG lint violations: {[f['code'] for f in rdg_findings]}"
+            )
+
     if errors:
         print("BOUNTY_BRIEFS_CHECK_FAIL:", file=sys.stderr)
         for err in errors:
@@ -340,7 +354,7 @@ def run_check() -> int:
 
     print(
         f"BOUNTY_BRIEFS_CHECK_PASS briefs={len(bounties)} packs={len(bounties)} "
-        f"join_files={len(JOIN_PATHS)} queue={QUEUE_PATH.relative_to(REPO_ROOT)}"
+        f"join_files={len(JOIN_PATHS)} agent_brief={agent_rel} queue={QUEUE_PATH.relative_to(REPO_ROOT)}"
     )
     return 0
 

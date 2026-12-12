@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   gate1-path-dco-guard:
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    if: (github.event_name == 'pull_request' && github.event.pull_request.draft == false) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
@@ -30,46 +30,53 @@ jobs:
           fetch-depth: 0
       - id: guard
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-          CHANGED=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
-          echo "$CHANGED"
-          PR_USER="${{ github.event.pull_request.user.login }}"
-          HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
-          if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
-            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
-            if [ -n "$BAD" ]; then
-              echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
-              echo "$BAD" >&2
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            CHANGED=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
+            echo "$CHANGED"
+            PR_USER="${{ github.event.pull_request.user.login }}"
+            HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
+            if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
+              BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
+              if [ -n "$BAD" ]; then
+                echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
+                echo "$BAD" >&2
+                exit 1
+              fi
+            fi
+            COMMITS=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+            if [ -z "$COMMITS" ]; then
+              echo "No non-merge commits found in range $BASE_SHA..$HEAD_SHA" >&2
               exit 1
             fi
-          fi
-          COMMITS=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
-          if [ -z "$COMMITS" ]; then
-            echo "No non-merge commits found in range $BASE_SHA..$HEAD_SHA" >&2
-            exit 1
-          fi
-          MISSING_DCO=0
-          for sha in $COMMITS; do
-            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
-              echo "Missing DCO Signed-off-by trailer in commit $sha" >&2
-              MISSING_DCO=1
+            MISSING_DCO=0
+            for sha in $COMMITS; do
+              if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
+                echo "Missing DCO Signed-off-by trailer in commit $sha" >&2
+                MISSING_DCO=1
+              fi
+            done
+            if [ "$MISSING_DCO" -ne 0 ]; then
+              exit 1
             fi
-          done
-          if [ "$MISSING_DCO" -ne 0 ]; then
-            exit 1
+            python3 scripts/check_prose_accretion.py --self-test
+            python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
+            DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
+            PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
+            echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
+            echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            python3 scripts/check_prose_accretion.py --self-test
+            python3 scripts/check_prose_accretion.py --base "${{ github.event.before }}" --head "${{ github.sha }}"
+            echo "cluster_dirs=" >> "$GITHUB_OUTPUT"
+            echo "pack_files=" >> "$GITHUB_OUTPUT"
           fi
-          python3 scripts/check_prose_accretion.py --self-test
-          python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
-          DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
-          PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
-          echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
-          echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
 
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
-    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/')
+    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/') && !startsWith(github.head_ref, 'stitch/')
     needs: [gate1-path-dco-guard]
     runs-on: ubuntu-latest
     steps:
@@ -100,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [gate1-path-dco-guard]
     # Full Lean/Rust gates run on main and on the final federal batch PR, not per norm PR.
-    if: always() && (github.event_name == 'push' || (needs.gate1-path-dco-guard.result == 'success' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))))
+    if: needs.gate1-path-dco-guard.result == 'success' && (github.event_name == 'push' || github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -163,7 +170,7 @@ jobs:
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name == 'pull_request' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))
     needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
