@@ -56,7 +56,7 @@ Schema requirements for each item in `"norms"`:
   - `"consequence_de"`, `"consequence_en"`: exact legal consequence in German and English
 - `"elements"`: list of fact predicates with exact keys `"id"`, `"kind"` (`BOOL|EUR_CENTS|BPS|DAYS|MONTHS|YEARS|COUNT|ISO_DATE|ENUM`), `"label_de"`, `"label_en"`, verbatim `"xml_anchor"`, `"epistemic"` (`"tier1_fact"` or `"tier2_penumbra"` for open-textured terms like `wichtiger Grund`, `erforderlich`, `unbefugt`, `verschulden`, `sachdienlich`, `beeinträchtigt`, `angemessen`, `zumutbar`), plus integer `"min"`/`"max"` for non-BOOL kinds. Encode rational fractions (`1/10`, `3/4`) and person/member counts with `"COUNT"` cross-multiplication (`mul`), NEVER rounded `"BPS"`.
 - `"trigger"` & `"holds"`: boolean AST using ONLY `{"var": id}`, `{"not": ...}`, `{"all": [...]}`, `{"any": [...]}`, `{"lt|le|eq|ne|ge|gt": [lhs, rhs]}`, `{"int": n}`, `{"add|sub|mul|div_floor|div_half_up|min|max": [lhs, rhs]}`. Model all defeaters (`es sei denn`, `gilt nicht`) and `soweit` conditionals faithfully.
-- For `normvm.pack.v2`: encode numeric fee/damages/cap calculations via `"remedies"` (`[{"id", "kind", "label_de", "label_en", "xml_anchor", "when_holds", "when_negated"}]`), cross-references via `"norm_refs"`, and Tier-3 balancing/burden rules via `"tier3_structure"` (`alexy_balancing`, `horty_precedent`, `rosenberg_burden`, `atypik_ventil`).
+- For `normvm.pack.v2`: include `"norm_tier"`, encode numeric fee/damages/cap calculations via `"remedies"` (`[{"id", "kind", "label_de", "label_en", "xml_anchor", "when_holds", "when_negated"}]`), cross-references via `"norm_refs"`, and Tier-3 balancing/burden rules via `"tier3_structure"` (`alexy_balancing`, `horty_precedent`, `rosenberg_burden`, `atypik_ventil`).
 - `"seats"`: at least 2 opposing party seats (`"party_id"`, `"role_de"`, `"role_en"`, `"questions": {<id>: {"de": "...", "en": "..."}}`) written from genuinely opposing perspectives without RDG/legal-advice language.
 """
 
@@ -110,28 +110,15 @@ def _align_blind_chunk_metadata(chunk_source: dict[str, Any], raw_blind: dict[st
     return out
 
 
-def _is_fatal_pack_b_error(err: str) -> bool:
-    return (
-        "Gate 1:" in err
-        or "Gate 2:" in err
-        or "Gate 3:" in err
-        or "Gate 8:" in err
-        or "AST" in err
-        or "anchor" in err.lower()
-        or "invalid" in err.lower()
-        or "pack has 0 norms" in err
-    )
-
-
 def evaluate_pack_pair(
     pack_a: dict[str, Any],
     pack_b: dict[str, Any],
     *,
     xml_bytes: bytes | None = None,
 ) -> dict[str, Any]:
-    """Run strict 12-gate semantic audit on Pack A + core structural audit on Pack B + Z3 Holds equivalence."""
+    """Run strict 15-gate semantic audit on BOTH Pack A & Pack B + full 3-valued Z3 equivalence."""
     audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes)
-    audit_b = audit_pack_data(pack_b, strict=False, xml_bytes=xml_bytes)
+    audit_b = audit_pack_data(pack_b, strict=True, xml_bytes=xml_bytes)
     if not audit_a["ok"]:
         return {
             "ok": False,
@@ -141,15 +128,14 @@ def evaluate_pack_pair(
             "comparison": None,
             "errors": audit_a["errors"],
         }
-    fatal_b = [e for e in audit_b["errors"] if _is_fatal_pack_b_error(e)]
-    if fatal_b:
+    if not audit_b["ok"]:
         return {
             "ok": False,
             "stage": "audit_pack_b",
             "audit_a": audit_a,
             "audit_b": audit_b,
             "comparison": None,
-            "errors": fatal_b,
+            "errors": audit_b["errors"],
         }
     cmp_res = compare_packs(pack_a, pack_b)
     errs: list[str] = []
@@ -267,13 +253,22 @@ def verify_with_github_models(
         return 1, {"status": "AUDIT_A_FAIL", "ok": False, "errors": audit_a["errors"]}
 
     if not pack_a.get("norms"):
+        skips = pack_a.get("skip_norms") or []
+        bad_reasons = [s.get("reason") for s in skips if s.get("reason") not in ("meta_entry_force", "repealed")]
+        if not skips or bad_reasons:
+            return 1, {
+                "status": "SKIP_ONLY_REQUIRES_SUBSTANTIVE_AUDIT",
+                "ok": False,
+                "reason": f"skip-only bypass only allowed for XML-verified meta_entry_force/repealed entries, got {bad_reasons or 'empty'}",
+                "skip_norms": len(skips),
+            }
         return 0, {
             "status": "SKIP_ONLY_TRIAGE_AUDITED",
             "ok": True,
             "model": model,
             "chunks": 0,
             "norms": 0,
-            "skip_norms": len(pack_a.get("skip_norms") or []),
+            "skip_norms": len(skips),
         }
 
     or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -318,9 +313,9 @@ def verify_with_github_models(
                     if right is None:
                         return None, idx_r, st_r
                     return left + right, idx_r, "ok"
-                if cur_model not in used_models:
-                    used_models.append(cur_model)
-                return aligned, idx, "ok"
+                last_err = f"alignment_mismatch:{cur_model}"
+                idx += 1
+                continue
 
             last_err = st
             if len(sub_norms) > 1 and ("finish_reason=length" in st or "invalid/truncated JSON" in st):
@@ -411,6 +406,30 @@ def self_test() -> int:
     bnd_res = evaluate_pack_pair(pack_a, bad_bound, xml_bytes=xml_bytes)
     assert not bnd_res["ok"] and bnd_res["comparison"]["results"][0]["counterexample"] is not None, bnd_res
 
+    # 4b. Silent <-> Negated trigger corruption must fail as z3_disagreement
+    bad_trig = copy.deepcopy(pack_b_ok)
+    bad_trig["norms"][0]["trigger"] = {"all": [{"var": "blind_verlangen_gestellt"}, {"var": "blind_in_schriftform"}]}
+    trig_res = evaluate_pack_pair(pack_a, bad_trig, xml_bytes=xml_bytes)
+    assert not trig_res["ok"] and trig_res["stage"] == "z3_disagreement", trig_res
+
+    # 4c. Integer [min, max] truncation on Pack B must fail
+    bad_rng = copy.deepcopy(pack_b_ok)
+    for e in bad_rng["norms"][0]["elements"]:
+        if e["kind"] != "BOOL":
+            e["max"] = int(e["max"]) - 10
+            break
+    rng_res = evaluate_pack_pair(pack_a, bad_rng, xml_bytes=xml_bytes)
+    assert not rng_res["ok"] and rng_res["stage"] == "z3_disagreement" and rng_res["comparison"]["results"][0]["counterexample"] is not None, rng_res
+
+    # 4d. Strict Pack B gate failure (Gate 7 open-texture epistemic mislabeling or Gate 14) must block on audit_pack_b
+    bad_b_g7 = copy.deepcopy(pack_b_ok)
+    bad_b_g7["norms"][1]["elements"][0]["epistemic"] = "tier1_fact"
+    for e in bad_b_g7["norms"][1]["elements"]:
+        if "unbefugt" in e.get("xml_anchor", "").lower():
+            e["epistemic"] = "tier1_fact"
+    b7_res = evaluate_pack_pair(pack_a, bad_b_g7, xml_bytes=xml_bytes)
+    assert not b7_res["ok"] and b7_res["stage"] == "audit_pack_b", b7_res
+
     # 5. Request headers must use application/json (no vnd.github+json/X-GitHub-Api-Version), and missing creds/infra errors must return exit 2
     req_chk = _build_model_request(GITHUB_MODELS_URL, model="openai/gpt-4o-mini", token="dummy", prompt="ping")
     hdrs_low = {k.lower(): v for k, v in req_chk.header_items()}
@@ -430,6 +449,44 @@ def self_test() -> int:
         assert rc_trunc == 2 and out_trunc["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_trunc, out_trunc)
     finally:
         globals()["_call_github_models"] = orig_call
+
+    # RT-02: skip-only pack with non-meta/repealed reason must fail closed (never bypass)
+    sk_bad_pack = copy.deepcopy(pack_a)
+    sk_bad_pack["wave"] = 4
+    sk_bad_pack["norms"] = []
+    sk_bad_pack["skip_norms"] = [{
+        "norm_id": "s12",
+        "enbez": "§ 12",
+        "reason": "tier3_pure_balancing",
+        "note": "Attempting skip bypass on tier3 reason without substantive audit.",
+    }]
+    # Audit Gate 13 or blind_verify_pack skip-only guard must reject (exit 1)
+    rc_sk, out_sk = verify_with_github_models(sk_bad_pack, model="openai/gpt-4o-mini", chunk_size=1, token="dummy")
+    assert rc_sk == 1 and not out_sk.get("ok"), (rc_sk, out_sk)
+
+    # RT-05: single-norm alignment mismatch must continue model_chain rather than returning ok=[]
+    single_pack = copy.deepcopy(pack_a)
+    single_pack["norms"] = [pack_a["norms"][0]]
+    calls_seen: list[str] = []
+
+    def _align_fallback(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
+        calls_seen.append(model)
+        if model == "m_bad":
+            return {"norms": []}, "ok"
+        return {"norms": [copy.deepcopy(single_pack["norms"][0])]}, "ok"
+
+    try:
+        globals()["_call_github_models"] = _align_fallback
+        rc_aln, out_aln = verify_with_github_models(
+            single_pack,
+            model="m_bad",
+            fallback_models=["m_good"],
+            chunk_size=1,
+            token="dummy",
+        )
+    finally:
+        globals()["_call_github_models"] = orig_call
+    assert calls_seen == ["m_bad", "m_good"] and rc_aln == 0 and out_aln.get("ok"), (calls_seen, rc_aln, out_aln)
 
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",

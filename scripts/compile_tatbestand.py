@@ -33,7 +33,12 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from audit_tatbestand_semantic import eval_spec_python, validate_ast_structure  # noqa: E402
+from audit_tatbestand_semantic import (  # noqa: E402
+    eval_int_python,
+    eval_spec_python,
+    supervaluate_penumbra_python,
+    validate_ast_structure,
+)
 from verify_tatbestand import INT_KINDS, VERDICT_LEAN, generate_vectors, run_kernel  # noqa: E402
 from xml_pins import ensure_xml, jurisdiction_for, load_pins  # noqa: E402
 
@@ -46,8 +51,10 @@ LEAN_KEYWORDS = frozenset({
 })
 
 PACK_LEAN_HELPERS = """import NormVM.DeonticCore
+import NormVM.TatbestandV2
 set_option linter.unusedVariables false
 open NormVM.DeonticCore
+open NormVM.TatbestandV2
 
 private def iEq (x y : Int) : Bool := match x, y with
   | .ofNat a, .ofNat b => Nat.beq a b
@@ -285,6 +292,44 @@ def bool_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast_cmp: bool = 
     raise ValueError(f"unknown bool operator '{k}'")
 
 
+_V2_INT_CTOR = {
+    "add": "add",
+    "sub": "sub",
+    "mul": "mul",
+    "div_floor": "divFloor",
+    "div_half_up": "divHalfUp",
+    "min": "min",
+    "max": "max",
+}
+_V2_CMP_CTOR = {"lt": "lt", "le": "le", "eq": "eq", "ne": "ne", "ge": "ge", "gt": "gt"}
+
+
+def _int_expr_to_v2_lean(expr: Any, int_idx: dict[str, int]) -> str:
+    k, a = next(iter(expr.items()))
+    if k == "var":
+        return f"(IntExprV2.var (nat_lit {int_idx[a]}))"
+    if k == "int":
+        return f"(IntExprV2.const {lean_int_lit_fast(int(a))})"
+    ctor = _V2_INT_CTOR[k]
+    return f"(IntExprV2.{ctor} {_int_expr_to_v2_lean(a[0], int_idx)} {_int_expr_to_v2_lean(a[1], int_idx)})"
+
+
+def _bool_expr_to_v2_lean(expr: Any, bool_idx: dict[str, int], int_idx: dict[str, int]) -> str:
+    if isinstance(expr, bool):
+        return f"(BoolExprV2.const {'true' if expr else 'false'})"
+    k, a = next(iter(expr.items()))
+    if k == "var":
+        return f"(BoolExprV2.var (nat_lit {bool_idx[a]}))"
+    if k == "not":
+        return f"(BoolExprV2.not {_bool_expr_to_v2_lean(a, bool_idx, int_idx)})"
+    if k in ("all", "any"):
+        items = ", ".join(_bool_expr_to_v2_lean(x, bool_idx, int_idx) for x in a)
+        return f"(BoolExprV2.{k} [{items}])"
+    if k in _V2_CMP_CTOR:
+        return f"(BoolExprV2.cmp CmpOp.{_V2_CMP_CTOR[k]} {_int_expr_to_v2_lean(a[0], int_idx)} {_int_expr_to_v2_lean(a[1], int_idx)})"
+    raise ValueError(f"unknown bool operator '{k}'")
+
+
 def find_witnesses(
     spec: dict[str, Any],
     vectors: list[dict[str, Any]],
@@ -384,27 +429,43 @@ def render_norm_lean_block(
     vectors_and_verdicts: list[tuple[dict[str, Any], str]] | None = None,
     export_only: bool = False,
     fast_pack: bool = False,
+    v2_checks: dict[str, Any] | None = None,
 ) -> str:
     validate_ast_structure(spec)
     elems = spec["elements"]
+    t3_struct = spec.get("tier3_structure")
+    atyp_id = (
+        str(t3_struct["atypik_ventil_id"])
+        if isinstance(t3_struct, dict)
+        and t3_struct.get("mode") == "atypik_ventil"
+        and t3_struct.get("atypik_ventil_id")
+        else None
+    )
     if vectors_and_verdicts:
         vectors = [v for v, _ in vectors_and_verdicts]
         verdicts = [vd for _, vd in vectors_and_verdicts]
     else:
         vectors = generate_vectors(spec)
-        verdicts = None
+        verdicts = (
+            [("Silent" if v.get(atyp_id) else eval_spec_python(spec, v)) for v in vectors]
+            if atyp_id
+            else None
+        )
     w = find_witnesses(spec, vectors, verdicts=verdicts)
 
     field_names = {el["id"]: to_lean_ident(el["id"]) for el in elems}
     field_ref = {el["id"]: f"f.{field_names[el['id']]}" for el in elems}
     param_names = {el["id"]: f"p_{field_names[el['id']]}" for el in elems}
-    param_ref = {el["id"]: param_names[el["id"]] for el in elems}
+    param_ref = {el["id"]: param_names[el['id']] for el in elems}
 
     trig_expr = spec.get("trigger")
     trig_f_lean = bool_expr_to_lean(trig_expr, field_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
     cond_f_lean = bool_expr_to_lean(spec["holds"], field_ref, fast_cmp=fast_pack)
     trig_p_lean = bool_expr_to_lean(trig_expr, param_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
     cond_p_lean = bool_expr_to_lean(spec["holds"], param_ref, fast_cmp=fast_pack)
+    if atyp_id:
+        trig_f_lean = f"((!({field_ref[atyp_id]})) && ({trig_f_lean}))" if trig_expr is not None else f"(!({field_ref[atyp_id]}))"
+        trig_p_lean = f"((!({param_ref[atyp_id]})) && ({trig_p_lean}))" if trig_expr is not None else f"(!({param_ref[atyp_id]}))"
 
     params_sig = " ".join(
         f"({param_names[el['id']]} : {'Bool' if el['kind'] == 'BOOL' else 'Int'})" for el in elems
@@ -466,7 +527,8 @@ def render_norm_lean_block(
             f"def evalVerdict {params_sig} : StatutoryVerdict :=",
             f"  if {trig_p_lean} then (if {cond_p_lean} then StatutoryVerdict.holds else StatutoryVerdict.negated) else StatutoryVerdict.silent",
         ]
-        for rem in spec.get("remedies") or []:
+        rems = spec.get("remedies") or []
+        for rem in rems:
             r_ident = to_lean_ident(rem["id"])
             lines.append(
                 f"def remedy_{r_ident} (f : Facts) : Int := {int_expr_to_lean(rem['when_holds'], field_ref, fast=True)}"
@@ -545,6 +607,190 @@ def render_norm_lean_block(
                     lines.append(f"theorem vectors_equiv_{ci // 16} : c16 {' '.join(cks)} = true := rfl")
                 else:
                     lines.append(f"theorem vectors_equiv_{ci // 16} : ({' && '.join(cks)}) = true := rfl")
+
+        # RT-03: Lean rfl theorems proving remedy arithmetic matches Rust/spec
+        if rems:
+            rem_checks_in = (v2_checks or {}).get("remedy_checks") or {}
+            eval_pairs = (
+                vectors_and_verdicts
+                if vectors_and_verdicts
+                else [(v, ("Silent" if (atyp_id and v.get(atyp_id)) else eval_spec_python(spec, v))) for v in vectors]
+            )
+            for r_idx, rem in enumerate(rems):
+                rid = rem["id"]
+                r_ident = to_lean_ident(rid)
+                terms: list[str] = []
+                rows = rem_checks_in.get(rid)
+                if rows is None:
+                    rows = []
+                    seen_r: set[tuple] = set()
+                    holds_cands = [w["holds"], w["boundary_holds"]] + [v for v, vd in eval_pairs if vd == "Holds"]
+                    for hv in holds_cands:
+                        hk = tuple(hv[el["id"]] for el in elems)
+                        if hk in seen_r:
+                            continue
+                        seen_r.add(hk)
+                        try:
+                            exp_h = eval_int_python(rem["when_holds"], hv)
+                            rows.append(("when_holds", hv, exp_h))
+                        except Exception:
+                            continue
+                        if len(rows) >= 6:
+                            break
+                    if rem.get("when_negated") is not None:
+                        neg_cands = [w["negated"], w["boundary_negated"]] + [v for v, vd in eval_pairs if vd == "Negated"]
+                        neg_added = 0
+                        for nv in neg_cands:
+                            nk = tuple(nv[el["id"]] for el in elems)
+                            if ("neg", nk) in seen_r:
+                                continue
+                            seen_r.add(("neg", nk))
+                            try:
+                                exp_n = eval_int_python(rem["when_negated"], nv)
+                                rows.append(("when_negated", nv, exp_n))
+                                neg_added += 1
+                            except Exception:
+                                continue
+                            if neg_added >= 4:
+                                break
+                for kind_r, rvec, exp_val in rows[:12]:
+                    fn_r = f"remedy_{r_ident}_neg" if kind_r == "when_negated" else f"remedy_{r_ident}"
+                    terms.append(f"(iEq ({fn_r} {mk_lit(rvec)}) {lean_int_lit_fast(int(exp_val))})")
+                if terms:
+                    lines.append(f"theorem remedy_{r_ident}_equiv : ({' && '.join(terms)}) = true := rfl")
+
+        # RT-03 / RT-05: Lean NormVM.TatbestandV2 supervaluation (K <= 8), penumbra remedy & atypik_ventil theorems
+        pen_els_all = [el for el in elems if el["kind"] == "BOOL" and el.get("epistemic") == "tier2_penumbra"]
+        pen_els = [el for el in pen_els_all if el["id"] != atyp_id]
+        pen_ids = [el["id"] for el in pen_els]
+        pen_checks = (v2_checks or {}).get("penumbra_checks")
+        if pen_checks is None and 1 <= len(pen_els) <= 8:
+            synth_pen: list[tuple[dict[str, Any], list[str]]] = []
+            for base_v in (w["holds"], w["negated"]):
+                if atyp_id and base_v.get(atyp_id):
+                    continue
+                sv_in = {el["id"]: ("penumbra" if el["id"] in pen_ids else base_v[el["id"]]) for el in elems}
+                try:
+                    sv_set = supervaluate_penumbra_python(spec, sv_in, pen_ids)
+                except Exception:
+                    continue
+                ordered = [vd for vd in ("Holds", "Negated", "Silent") if vd in sv_set]
+                if ordered:
+                    synth_pen.append((sv_in, ordered))
+            pen_checks = synth_pen
+
+        need_v2_defs = bool(atyp_id or (pen_checks and 1 <= len(pen_els) <= 8))
+        if need_v2_defs:
+            bool_els_v2 = [el for el in elems if el["kind"] == "BOOL"]
+            int_els_v2 = [el for el in elems if el["kind"] != "BOOL"]
+            b_idx_v2 = {el["id"]: bi for bi, el in enumerate(bool_els_v2)}
+            i_idx_v2 = {el["id"]: ii for ii, el in enumerate(int_els_v2)}
+            if trig_expr is None:
+                v2_trig_str = f"some (BoolExprV2.not (BoolExprV2.var (nat_lit {b_idx_v2[atyp_id]})))" if atyp_id else "none"
+            else:
+                core_tr = _bool_expr_to_v2_lean(trig_expr, b_idx_v2, i_idx_v2)
+                v2_trig_str = (
+                    f"some (BoolExprV2.all [BoolExprV2.not (BoolExprV2.var (nat_lit {b_idx_v2[atyp_id]})), {core_tr}])"
+                    if atyp_id
+                    else f"some {core_tr}"
+                )
+            v2_holds_str = _bool_expr_to_v2_lean(spec["holds"], b_idx_v2, i_idx_v2)
+            lines.append(f"def v2Trig? : Option BoolExprV2 := {v2_trig_str}")
+            lines.append(f"def v2Holds : BoolExprV2 := {v2_holds_str}")
+
+            def _v2_env_args(sv_map: dict[str, Any]) -> tuple[str, str]:
+                bvals = ", ".join(
+                    "KleeneVal.penumbra" if sv_map[el["id"]] == "penumbra"
+                    else ("KleeneVal.coreTrue" if sv_map[el["id"]] else "KleeneVal.coreFalse")
+                    for el in bool_els_v2
+                )
+                if int_els_v2:
+                    arms = " ".join(
+                        f"| {ii} => {lean_int_lit_fast(int(sv_map[el['id']]))}"
+                        for ii, el in enumerate(int_els_v2)
+                    )
+                    fint = f"(fun idx => match idx with {arms} | _ => 0)"
+                else:
+                    fint = "(fun _ => 0)"
+                return bvals, fint
+
+            if pen_checks and 1 <= len(pen_els) <= 8:
+                max_pen_thms = 2 if len(pen_els) >= 7 else 3
+                kept_pen: list[tuple[int, dict[str, Any], list[str]]] = []
+                for sv_in, exp_env in pen_checks:
+                    if atyp_id and sv_in.get(atyp_id) is not False:
+                        continue
+                    pi = len(kept_pen)
+                    if pi >= max_pen_thms:
+                        break
+                    kept_pen.append((pi, sv_in, exp_env))
+                    bvals_str, fint_str = _v2_env_args(sv_in)
+                    exp_list_str = "[" + ", ".join(f"StatutoryVerdict.{VERDICT_LEAN[vd]}" for vd in exp_env) + "]"
+                    lines.append(
+                        f"theorem v2_penumbra_envelope_{pi} : evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str} = {exp_list_str} := rfl"
+                    )
+
+                if rems:
+                    pen_rem_checks = (v2_checks or {}).get("penumbra_remedy_checks")
+                    if pen_rem_checks is None:
+                        import itertools
+                        pen_rem_checks = []
+                        for pi, sv_in, _ in kept_pen[:2]:
+                            vals_by_r: list[list[int]] = [[] for _ in rems]
+                            for bits in itertools.product((False, True), repeat=len(pen_ids)):
+                                v_c = dict(sv_in)
+                                if atyp_id:
+                                    v_c[atyp_id] = False
+                                for pid_k, bval in zip(pen_ids, bits):
+                                    v_c[pid_k] = bval
+                                vd_c = eval_spec_python(spec, v_c)
+                                for r_i, rem in enumerate(rems):
+                                    if vd_c == "Holds":
+                                        vals_by_r[r_i].append(eval_int_python(rem["when_holds"], v_c))
+                                    elif vd_c == "Negated" and rem.get("when_negated") is not None:
+                                        vals_by_r[r_i].append(eval_int_python(rem["when_negated"], v_c))
+                                    else:
+                                        vals_by_r[r_i].append(0)
+                            for r_i, rem in enumerate(rems):
+                                pen_rem_checks.append((pi, rem["id"], sv_in, min(vals_by_r[r_i]), max(vals_by_r[r_i])))
+                    emitted_rem_cnt: dict[str, int] = {}
+                    rem_by_id = {rem["id"]: rem for rem in rems}
+                    for pi, rid, sv_in, exp_lo, exp_hi in pen_rem_checks:
+                        rem = rem_by_id.get(rid)
+                        if rem is None or emitted_rem_cnt.get(rid, 0) >= 2:
+                            continue
+                        emitted_rem_cnt[rid] = emitted_rem_cnt.get(rid, 0) + 1
+                        r_ident = to_lean_ident(rid)
+                        bvals_str, fint_str = _v2_env_args(sv_in)
+                        wh_v2 = _int_expr_to_v2_lean(rem["when_holds"], i_idx_v2)
+                        if rem.get("when_negated") is not None:
+                            wn_v2 = _int_expr_to_v2_lean(rem["when_negated"], i_idx_v2)
+                            wn_arm = f"evalIntV2 {fint_str} {wn_v2}"
+                        else:
+                            wn_arm = "(0 : Int)"
+                        lines.append(
+                            f"theorem v2_penumbra_remedy_{r_ident}_{pi} : "
+                            f"(let env := evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str}; "
+                            f"let vals := env.map (fun v => match v with | StatutoryVerdict.holds => evalIntV2 {fint_str} {wh_v2} | StatutoryVerdict.negated => {wn_arm} | StatutoryVerdict.silent => (0 : Int)); "
+                            f"match vals with | [] => ((0 : Int), (0 : Int)) | x :: xs => (xs.foldl min x, xs.foldl max x)) = "
+                            f"(({lean_int_lit_fast(int(exp_lo))} : Int), ({lean_int_lit_fast(int(exp_hi))} : Int)) := rfl"
+                        )
+
+            if atyp_id:
+                base_atyp = {
+                    el["id"]: (False if el["id"] == atyp_id else w["holds"][el["id"]])
+                    for el in elems
+                }
+                base_true = dict(base_atyp)
+                base_true[atyp_id] = True
+                bvals_true, fint_base = _v2_env_args(base_true)
+                bvals_false, _ = _v2_env_args(base_atyp)
+                lines.append(
+                    f"theorem v2_atypik_ventil_check : "
+                    f"evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_true}] {fint_base} = [StatutoryVerdict.silent] ∧ "
+                    f"(evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_false}] {fint_base}).map (atypikVentil KleeneVal.penumbra) = [StatutoryVerdict.silent] := ⟨rfl, rfl⟩"
+                )
+
         lines.append(f"end {namespace}")
         out = "\n".join(lines) + "\n"
         assert not FORBIDDEN_LEAN_RX.search(out), f"forbidden token in generated Lean {namespace}"
@@ -642,6 +888,7 @@ def render_pack_lean_shards(
     pack_items: list[tuple[str, dict[str, Any], list[tuple[dict[str, Any], str]] | None]],
     *,
     num_shards: int = 1,
+    v2_checks_by_key: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> list[str]:
     """Render `(law_slug, item, vlist)` norms across `num_shards` load-balanced Lean sources."""
     if not pack_items:
@@ -655,6 +902,9 @@ def render_pack_lean_shards(
         spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
         if item.get("remedies"):
             spec["remedies"] = item["remedies"]
+        if item.get("tier3_structure"):
+            spec["tier3_structure"] = item["tier3_structure"]
+        v2c = (v2_checks_by_key or {}).get((law, uid))
         block = render_norm_lean_block(
             namespace=ns,
             spec=spec,
@@ -662,6 +912,7 @@ def render_pack_lean_shards(
             vectors_and_verdicts=vlist,
             export_only=False,
             fast_pack=True,
+            v2_checks=v2c,
         )
         rendered.append((len(vlist) if vlist else 1, block))
 
@@ -691,13 +942,14 @@ def emit_pack_lean(
     pack: dict[str, Any],
     out_lean: pathlib.Path,
     verdicts_by_unit: dict[str, list[tuple[dict[str, Any], str]]] | None = None,
+    v2_checks_by_key: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> pathlib.Path:
     law = pack["law_slug"]
     items = [
         (law, item, (verdicts_by_unit or {}).get(item["unit_slug"]))
         for item in pack["norms"]
     ]
-    text = render_pack_lean_shards(items, num_shards=1)[0]
+    text = render_pack_lean_shards(items, num_shards=1, v2_checks_by_key=v2_checks_by_key)[0]
     out_lean.parent.mkdir(parents=True, exist_ok=True)
     out_lean.write_text(text, encoding="utf-8")
     return out_lean

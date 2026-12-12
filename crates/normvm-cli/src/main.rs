@@ -628,6 +628,7 @@ fn allowed_top_level_keys(tool: &str) -> Option<&'static [&'static str]> {
         "normvm_bgb_is_valid_date" => Some(&["year", "month", "day"]),
         "eval_statute_v2" => Some(&["slug", "input"]),
         "eval_tatbestand_v1" | "eval_tatbestand_v2" => Some(&["spec", "input"]),
+        "eval_norm_graph_v2" => Some(&["spec", "input", "bindings"]),
         // All remaining 40 tools accept only `{ "input": ... }` (`additionalProperties: false`):
         "eval_erbstg_2026"
         | "eval_verbund_13b9"
@@ -1455,6 +1456,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
         }
         "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
         "eval_tatbestand_v2" => tatbestand_cli::eval_v2_json(&req.arguments),
+        "eval_norm_graph_v2" => tatbestand_cli::eval_graph_v2_json(&req.arguments),
         "eval_vwvfg_2026" => {
             let input_val = require_input(&req.arguments)?;
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
@@ -8940,7 +8942,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 52, "expected 52 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 53, "expected 53 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -9003,6 +9005,26 @@ mod tests {
             });
             args["input"] = json!({"a": true, "o": "penumbra", "n": 14});
         }
+        if name == "eval_norm_graph_v2" {
+            args["spec"] = json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [{"id": "a", "kind": "BOOL"}, {"id": "dep", "kind": "BOOL"}],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "a"}, {"var": "dep"}]}
+            });
+            args["input"] = json!({"a": true, "dep": false});
+            args["bindings"] = json!([{
+                "bind_elem_id": "dep",
+                "relation": "requires",
+                "target_spec": {
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "x", "kind": "BOOL"}],
+                    "trigger": null,
+                    "holds": {"var": "x"}
+                },
+                "target_input": {"x": true}
+            }]);
+        }
         args
     }
 
@@ -9015,7 +9037,7 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 52);
+        assert_eq!(tools_arr.len(), 53);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");
@@ -9190,7 +9212,10 @@ mod tests {
                         "tool '{name}' must fail argument validation when '{req_key}' is missing"
                     );
                 }
-                if name == "eval_tatbestand_v1" || name == "eval_tatbestand_v2" {
+                if name == "eval_tatbestand_v1"
+                    || name == "eval_tatbestand_v2"
+                    || name == "eval_norm_graph_v2"
+                {
                     assert!(
                         err.contains(req_key),
                         "tool '{name}' error should reference missing '{req_key}', got: {err}"
@@ -9199,8 +9224,8 @@ mod tests {
             }
         }
         assert_eq!(
-            tools_with_required, 50,
-            "expected 50 tools with top-level required fields"
+            tools_with_required, 51,
+            "expected 51 tools with top-level required fields"
         );
     }
 
@@ -9293,7 +9318,7 @@ mod tests {
             let input_schema = &tool["inputSchema"];
             let valid_args = synthesize_domain_valid_args(name, input_schema, defs, false);
 
-            // Top-level unknown key injection on all 49 tools with additionalProperties: false
+            // Top-level unknown key injection on all 50 tools with additionalProperties: false
             if input_schema
                 .get("additionalProperties")
                 .and_then(|v| v.as_bool())
@@ -9345,8 +9370,8 @@ mod tests {
         }
 
         assert_eq!(
-            top_level_tested, 49,
-            "expected 49 tools with additionalProperties: false at top level"
+            top_level_tested, 50,
+            "expected 50 tools with additionalProperties: false at top level"
         );
         assert!(
             nested_tested >= 40,
@@ -9364,23 +9389,48 @@ mod tatbestand_cli {
     use normvm_core::deontic::StatutoryVerdict;
     use normvm_core::horty::PrecedentCase;
     use normvm_core::tatbestand::{
-        eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2, BoolExpr, BoolExprV2,
-        CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr, IntExprV2, IntInterval,
-        KleeneBool, RemedySpecV2, TatbestandSpec, TatbestandSpecV2, Tier3HookV2, VERDICT_BIT_HOLDS,
+        eval_norm_graph_v2, eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2,
+        BoolExpr, BoolExprV2, CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr,
+        IntExprV2, IntInterval, KleeneBool, NormRefBindingV2, NormRefRelation, RemedySpecV2,
+        TatbestandSpec, TatbestandSpecV2, TatbestandV2Outcome, Tier3HookV2, VERDICT_BIT_HOLDS,
         VERDICT_BIT_NEGATED, VERDICT_BIT_SILENT,
     };
     use serde_json::{json, Map, Value};
 
     pub const PROTOCOL: &str = "normvm.tatbestand.v1";
     pub const PROTOCOL_V2: &str = "normvm.tatbestand.v2";
+    pub const PROTOCOL_GRAPH_V2: &str = "normvm.norm_graph.v2";
     const BOOL_KIND: &str = "BOOL";
     const INT_KINDS: [&str; 8] = ["EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"];
 
     pub struct Element {
         pub id: String,
         pub is_bool: bool,
+        pub is_iso_date: bool,
         pub min: Option<i64>,
         pub max: Option<i64>,
+    }
+
+    fn is_valid_iso_date(v: i64) -> bool {
+        let y = v / 10000;
+        let m = (v / 100) % 100;
+        let d = v % 100;
+        if !(1800..=2999).contains(&y) || !(1..=12).contains(&m) {
+            return false;
+        }
+        let max_d = match m {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 => {
+                if (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0) {
+                    29
+                } else {
+                    28
+                }
+            }
+            _ => return false,
+        };
+        (1..=max_d).contains(&d)
     }
 
     fn single_key(obj: &Map<String, Value>) -> Result<(&String, &Value), String> {
@@ -9478,6 +9528,7 @@ mod tatbestand_cli {
                 return Err(format!("duplicate element id '{id}'"));
             }
             let kind = e.get("kind").and_then(|x| x.as_str()).ok_or("element.kind must be a string")?;
+            let is_iso_date = kind == "ISO_DATE";
             let is_bool = if kind == BOOL_KIND {
                 true
             } else if INT_KINDS.contains(&kind) {
@@ -9493,8 +9544,11 @@ mod tatbestand_cli {
                 if lo > hi {
                     return Err(format!("element '{id}': min > max"));
                 }
+                if is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{id}': ISO_DATE bounds [{lo}, {hi}] must be valid YYYYMMDD dates"));
+                }
             }
-            elems.push(Element { id: id.to_string(), is_bool, min, max });
+            elems.push(Element { id: id.to_string(), is_bool, is_iso_date, min, max });
         }
         Ok(elems)
     }
@@ -9530,6 +9584,9 @@ mod tatbestand_cli {
                 facts.push(FactValue::Bool(val.as_bool().ok_or_else(|| format!("element '{}' must be a boolean", e.id))?));
             } else {
                 let iv = val.as_i64().ok_or_else(|| format!("element '{}' must be an integer (no floats)", e.id))?;
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
                 if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
                     return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
@@ -9749,15 +9806,13 @@ mod tatbestand_cli {
             .collect()
     }
 
-    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
-        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
-        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
-        let (elems, spec) = parse_spec_v2(spec_v)?;
+    fn parse_facts_v2(input_val: &Value, elems: &[Element]) -> Result<Vec<FactValueV2>, String> {
+        let input = input_val.as_object().ok_or("missing object 'input'")?;
         if input.len() != elems.len() {
             return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
         }
         let mut facts = Vec::with_capacity(elems.len());
-        for e in &elems {
+        for e in elems {
             let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
             if e.is_bool {
                 if let Some(b) = val.as_bool() {
@@ -9774,6 +9829,9 @@ mod tatbestand_cli {
                     return Err(format!("element '{}' must be bool, 'penumbra', or 'missing'", e.id));
                 }
             } else if let Some(iv) = val.as_i64() {
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
                 if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
                     return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
@@ -9785,23 +9843,31 @@ mod tatbestand_cli {
             } else if let Some(robj) = val.as_object() {
                 let lo = robj.get("lo").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'lo'", e.id))?;
                 let hi = robj.get("hi").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'hi'", e.id))?;
+                if e.is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] contains invalid ISO_DATE", e.id));
+                }
                 if lo > hi {
                     return Err(format!("element '{}' range lo ({lo}) > hi ({hi})", e.id));
+                }
+                if e.min.map_or(false, |m| lo < m) || e.max.map_or(false, |m| hi > m) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
                 facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
             } else {
                 return Err(format!("element '{}' must be integer, 'missing', or {{lo, hi}} object", e.id));
             }
         }
+        Ok(facts)
+    }
 
-        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+    fn outcome_v2_to_json(out: &TatbestandV2Outcome, elems: &[Element]) -> Value {
         let implicants: Vec<Value> = out
             .minimal_holds_implicants
             .iter()
             .map(|&(pos, neg)| {
                 json!({
-                    "pos": mask_to_elem_ids(pos, &elems),
-                    "neg": mask_to_elem_ids(neg, &elems),
+                    "pos": mask_to_elem_ids(pos, elems),
+                    "neg": mask_to_elem_ids(neg, elems),
                 })
             })
             .collect();
@@ -9826,18 +9892,112 @@ mod tatbestand_cli {
             })
         });
 
-        Ok(json!({
+        json!({
             "protocol": PROTOCOL_V2,
             "verdict_envelope": mask_to_verdicts(out.exact_verdict_mask),
             "kleene_verdict_envelope": mask_to_verdicts(out.kleene_verdict_mask),
             "exact_supervaluation": out.exact_supervaluation,
             "causally_irrelevant": out.causally_irrelevant,
-            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, &elems),
-            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, &elems),
+            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, elems),
+            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, elems),
             "minimal_holds_implicants": implicants,
             "remedy_envelopes": rem_envs,
             "atypik_routed_to_human": out.atypik_routed_to_human,
             "tier3_result": tier3_json,
+        })
+    }
+
+    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        let facts = parse_facts_v2(input_v, &elems)?;
+        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+        Ok(outcome_v2_to_json(&out, &elems))
+    }
+
+    fn parse_relation(rel: &str) -> Result<NormRefRelation, String> {
+        match rel {
+            "requires" => Ok(NormRefRelation::Requires),
+            "excludes" => Ok(NormRefRelation::Excludes),
+            "modifies" => Ok(NormRefRelation::Modifies),
+            "quantifies" => Ok(NormRefRelation::Quantifies),
+            "analogous" => Ok(NormRefRelation::Analogous),
+            other => Err(format!("invalid norm_ref relation '{other}'")),
+        }
+    }
+
+    fn parse_bindings_v2(bindings_v: &Value, parent_elems: &[Element], depth: usize) -> Result<Vec<NormRefBindingV2>, String> {
+        if depth > 8 {
+            return Err("nested bindings exceed parser depth limit".to_string());
+        }
+        let arr = bindings_v.as_array().ok_or("'bindings' must be an array")?;
+        let mut out = Vec::with_capacity(arr.len());
+        for b in arr {
+            let bind_id = b.get("bind_elem_id").and_then(|x| x.as_str()).ok_or("binding missing string 'bind_elem_id'")?;
+            let bind_elem_idx = elem_index(parent_elems, bind_id)?;
+            let rel_s = b.get("relation").and_then(|x| x.as_str()).ok_or("binding missing string 'relation'")?;
+            let relation = parse_relation(rel_s)?;
+            let t_spec_v = b.get("target_spec").ok_or("binding missing 'target_spec'")?;
+            let t_input_v = b.get("target_input").ok_or("binding missing 'target_input'")?;
+            let (t_elems, target_spec) = parse_spec_v2(t_spec_v)?;
+            let target_facts = parse_facts_v2(t_input_v, &t_elems)?;
+            let nested_refs = match b.get("nested_refs") {
+                None | Some(Value::Null) => Vec::new(),
+                Some(nv) => parse_bindings_v2(nv, &t_elems, depth + 1)?,
+            };
+            out.push(NormRefBindingV2 {
+                bind_elem_idx,
+                relation,
+                target_spec,
+                target_facts,
+                nested_refs,
+            });
+        }
+        Ok(out)
+    }
+
+    pub fn eval_graph_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
+        let bindings_v = arguments.get("bindings").ok_or("missing array 'bindings'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        let facts = parse_facts_v2(input_v, &elems)?;
+        let bindings = parse_bindings_v2(bindings_v, &elems, 0)?;
+        let out = eval_norm_graph_v2(&spec, &bindings, &facts).map_err(|e| format!("norm_graph v2 error: {e:?}"))?;
+        let resolved_json: Vec<Value> = out
+            .resolved_ref_envelopes
+            .iter()
+            .zip(out.resolved_ref_remedy_bounds.iter())
+            .map(|(&(idx, mask, kb), &(_, rem_opt))| {
+                let kb_str = match kb {
+                    KleeneBool::CoreTrue => "true",
+                    KleeneBool::CoreFalse => "false",
+                    KleeneBool::Penumbra => "penumbra",
+                };
+                if let Some((lo, hi)) = rem_opt {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                        "injected_int_range": {
+                            "lo": i64::try_from(lo).unwrap_or(i64::MAX),
+                            "hi": i64::try_from(hi).unwrap_or(i64::MAX),
+                        },
+                    })
+                } else {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                    })
+                }
+            })
+            .collect();
+        Ok(json!({
+            "protocol": PROTOCOL_GRAPH_V2,
+            "root": outcome_v2_to_json(&out.root, &elems),
+            "resolved_ref_envelopes": resolved_json,
         }))
     }
 }
