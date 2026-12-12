@@ -266,11 +266,22 @@ def evalVerdictEnvelopeV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
   [StatutoryVerdict.holds, StatutoryVerdict.negated, StatutoryVerdict.silent].filter
     fun target => vs.any (fun v => svEqV2 v target)
 
-def verdictEnvelopeToKleene (vs : List StatutoryVerdict) : KleeneVal :=
-  if vs.any (fun v => svEqV2 v .holds) then
-    if vs.all (fun v => svEqV2 v .holds) then .coreTrue else .penumbra
+def verdictEnvelopeToKleene (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool) : KleeneVal :=
+  if childAtypik then
+    .penumbra
   else
-    .coreFalse
+    let base :=
+      if vs.any (fun v => svEqV2 v .holds) then
+        if vs.all (fun v => svEqV2 v .holds) then .coreTrue else .penumbra
+      else
+        .coreFalse
+    if isExcludes then
+      match base with
+      | .coreTrue => .coreFalse
+      | .coreFalse => .coreTrue
+      | .penumbra => .penumbra
+    else
+      base
 
 def setKleeneAt : List KleeneVal → Nat → KleeneVal → List KleeneVal
   | [], _, _ => []
@@ -280,32 +291,39 @@ def setKleeneAt : List KleeneVal → Nat → KleeneVal → List KleeneVal
 def evalComposedNormV2
     (prereqTrig? : Option BoolExprV2) (prereqHolds : BoolExprV2)
     (prereqBools : List KleeneVal) (prereqInt : Nat → Int)
+    (childAtypik : Bool) (isExcludes : Bool)
     (rootTrig? : Option BoolExprV2) (rootHolds : BoolExprV2)
     (bindIdx : Nat) (rootBools : List KleeneVal) (rootInt : Nat → Int) : List StatutoryVerdict :=
   let prereqEnv := evalVerdictEnvelopeV2 prereqTrig? prereqHolds prereqBools prereqInt
-  let prereqKb := verdictEnvelopeToKleene prereqEnv
+  let prereqKb := verdictEnvelopeToKleene prereqEnv childAtypik isExcludes
   let patchedBools := setKleeneAt rootBools bindIdx prereqKb
   evalVerdictEnvelopeV2 rootTrig? rootHolds patchedBools rootInt
 
-theorem verdictEnvelopeToKleene_sound (vs : List StatutoryVerdict) (v : StatutoryVerdict)
-    (hMem : v ∈ vs) :
-    (verdictEnvelopeToKleene vs).allows (decide (v = StatutoryVerdict.holds)) = true := by
-  unfold verdictEnvelopeToKleene
-  by_cases hAny : vs.any (fun w => svEqV2 w .holds) = true
-  · simp only [hAny, ite_true]
-    by_cases hAll : vs.all (fun w => svEqV2 w .holds) = true
-    · simp only [hAll, ite_true]
-      rw [List.all_eq_true] at hAll
-      have hv := hAll v hMem
-      cases v <;> simp_all [svEqV2, KleeneVal.allows]
-    · simp only [hAll, ite_false]
-      cases v <;> rfl
-  · simp only [hAny, ite_false]
-    have hNot : ¬(svEqV2 v .holds = true) := by
-      intro hTrue
-      apply hAny
-      rw [List.any_eq_true]
-      exact ⟨v, hMem, hTrue⟩
-    cases v <;> simp_all [svEqV2, KleeneVal.allows]
+theorem verdictEnvelopeToKleene_atypik_penumbra (vs : List StatutoryVerdict) (isExcludes : Bool) :
+    verdictEnvelopeToKleene vs true isExcludes = KleeneVal.penumbra := rfl
+
+theorem verdictEnvelopeToKleene_sound (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool)
+    (v : StatutoryVerdict) (hMem : v ∈ vs) :
+    (verdictEnvelopeToKleene vs childAtypik isExcludes).allows
+      (if isExcludes then !(decide (v = StatutoryVerdict.holds)) else decide (v = StatutoryVerdict.holds)) = true := by
+  cases childAtypik
+  · simp only [verdictEnvelopeToKleene, Bool.false_eq_true, ite_false]
+    by_cases hAny : vs.any (fun w => svEqV2 w .holds) = true
+    · simp only [hAny, ite_true]
+      by_cases hAll : vs.all (fun w => svEqV2 w .holds) = true
+      · simp only [hAll, ite_true]
+        rw [List.all_eq_true] at hAll
+        have hv := hAll v hMem
+        cases isExcludes <;> cases v <;> simp_all [svEqV2, KleeneVal.allows]
+      · simp only [hAll, ite_false]
+        cases isExcludes <;> cases v <;> rfl
+    · simp only [hAny, ite_false]
+      have hNot : ¬(svEqV2 v .holds = true) := by
+        intro hTrue
+        apply hAny
+        rw [List.any_eq_true]
+        exact ⟨v, hMem, hTrue⟩
+      cases isExcludes <;> cases v <;> simp_all [svEqV2, KleeneVal.allows]
+  · cases isExcludes <;> cases v <;> rfl
 
 end NormVM.TatbestandV2

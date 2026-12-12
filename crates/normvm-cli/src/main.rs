@@ -8939,8 +8939,31 @@ mod tatbestand_cli {
     pub struct Element {
         pub id: String,
         pub is_bool: bool,
+        pub is_iso_date: bool,
         pub min: Option<i64>,
         pub max: Option<i64>,
+    }
+
+    fn is_valid_iso_date(v: i64) -> bool {
+        let y = v / 10000;
+        let m = (v / 100) % 100;
+        let d = v % 100;
+        if !(1800..=2999).contains(&y) || !(1..=12).contains(&m) {
+            return false;
+        }
+        let max_d = match m {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 => {
+                if (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0) {
+                    29
+                } else {
+                    28
+                }
+            }
+            _ => return false,
+        };
+        (1..=max_d).contains(&d)
     }
 
     fn single_key(obj: &Map<String, Value>) -> Result<(&String, &Value), String> {
@@ -9038,6 +9061,7 @@ mod tatbestand_cli {
                 return Err(format!("duplicate element id '{id}'"));
             }
             let kind = e.get("kind").and_then(|x| x.as_str()).ok_or("element.kind must be a string")?;
+            let is_iso_date = kind == "ISO_DATE";
             let is_bool = if kind == BOOL_KIND {
                 true
             } else if INT_KINDS.contains(&kind) {
@@ -9053,8 +9077,11 @@ mod tatbestand_cli {
                 if lo > hi {
                     return Err(format!("element '{id}': min > max"));
                 }
+                if is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{id}': ISO_DATE bounds [{lo}, {hi}] must be valid YYYYMMDD dates"));
+                }
             }
-            elems.push(Element { id: id.to_string(), is_bool, min, max });
+            elems.push(Element { id: id.to_string(), is_bool, is_iso_date, min, max });
         }
         Ok(elems)
     }
@@ -9090,6 +9117,9 @@ mod tatbestand_cli {
                 facts.push(FactValue::Bool(val.as_bool().ok_or_else(|| format!("element '{}' must be a boolean", e.id))?));
             } else {
                 let iv = val.as_i64().ok_or_else(|| format!("element '{}' must be an integer (no floats)", e.id))?;
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
                 if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
                     return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
@@ -9332,6 +9362,9 @@ mod tatbestand_cli {
                     return Err(format!("element '{}' must be bool, 'penumbra', or 'missing'", e.id));
                 }
             } else if let Some(iv) = val.as_i64() {
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
                 if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
                     return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
@@ -9343,6 +9376,9 @@ mod tatbestand_cli {
             } else if let Some(robj) = val.as_object() {
                 let lo = robj.get("lo").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'lo'", e.id))?;
                 let hi = robj.get("hi").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'hi'", e.id))?;
+                if e.is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] contains invalid ISO_DATE", e.id));
+                }
                 if lo > hi {
                     return Err(format!("element '{}' range lo ({lo}) > hi ({hi})", e.id));
                 }
@@ -9465,17 +9501,30 @@ mod tatbestand_cli {
         let resolved_json: Vec<Value> = out
             .resolved_ref_envelopes
             .iter()
-            .map(|&(idx, mask, kb)| {
+            .zip(out.resolved_ref_remedy_bounds.iter())
+            .map(|(&(idx, mask, kb), &(_, rem_opt))| {
                 let kb_str = match kb {
                     KleeneBool::CoreTrue => "true",
                     KleeneBool::CoreFalse => "false",
                     KleeneBool::Penumbra => "penumbra",
                 };
-                json!({
-                    "elem_id": elems[idx].id,
-                    "verdict_envelope": mask_to_verdicts(mask),
-                    "injected_kleene": kb_str,
-                })
+                if let Some((lo, hi)) = rem_opt {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                        "injected_int_range": {
+                            "lo": i64::try_from(lo).unwrap_or(i64::MAX),
+                            "hi": i64::try_from(hi).unwrap_or(i64::MAX),
+                        },
+                    })
+                } else {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                    })
+                }
             })
             .collect();
         Ok(json!({

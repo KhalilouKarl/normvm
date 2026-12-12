@@ -37,7 +37,7 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from verify_tatbestand import INT_KINDS, generate_vectors  # noqa: E402
+from verify_tatbestand import INT_KINDS, _parse_iso_date_val, generate_vectors  # noqa: E402
 from xml_pins import ensure_xml, load_pins, pin_for  # noqa: E402
 
 I64_MIN = -(2**63)
@@ -785,17 +785,17 @@ def _load_known_law_slugs() -> set[str]:
 
 
 @functools.lru_cache(maxsize=256)
-def _load_law_norm_ids(law_slug: str) -> set[str]:
+def _load_law_norm_meta(law_slug: str) -> dict[str, dict[str, Any]]:
     import gzip
 
     fed_json = ROOT / "site" / "federal" / "laws" / f"{law_slug}.json"
     if fed_json.is_file():
         doc = json.loads(fed_json.read_text(encoding="utf-8"))
-        return {str(n["norm_id"]) for n in doc.get("norms", []) if n.get("norm_id")}
+        return {str(n["norm_id"]): n for n in doc.get("norms", []) if n.get("norm_id")}
     fed = ROOT / "site" / "federal" / "laws" / f"{law_slug}.json.gz"
     if fed.is_file():
         doc = json.loads(gzip.decompress(fed.read_bytes()).decode("utf-8"))
-        return {str(n["norm_id"]) for n in doc.get("norms", []) if n.get("norm_id")}
+        return {str(n["norm_id"]): n for n in doc.get("norms", []) if n.get("norm_id")}
     states_dir = ROOT / "site" / "laender" / "states"
     if "_" in law_slug and states_dir.is_dir():
         st = law_slug.split("_", 1)[0]
@@ -804,8 +804,13 @@ def _load_law_norm_ids(law_slug: str) -> set[str]:
             doc = json.loads(gzip.decompress(sp.read_bytes()).decode("utf-8"))
             ldoc = (doc.get("laws") or {}).get(law_slug)
             if isinstance(ldoc, dict):
-                return {str(n["norm_id"]) for n in ldoc.get("norms", []) if n.get("norm_id")}
-    return set()
+                return {str(n["norm_id"]): n for n in ldoc.get("norms", []) if n.get("norm_id")}
+    return {}
+
+
+@functools.lru_cache(maxsize=256)
+def _load_law_norm_ids(law_slug: str) -> set[str]:
+    return set(_load_law_norm_meta(law_slug).keys())
 
 
 def _check_penumbra_ambiguity_z3(spec: dict[str, Any], penumbra_ids: list[str]) -> bool:
@@ -1023,6 +1028,124 @@ def _check_remedy_div_zero_z3(spec: dict[str, Any], expr: Any, require_holds: bo
         base.add(_z(d, syms) == 0)
         if base.check() == z3.sat:
             return f"reachable division by zero on denominator {json.dumps(d)} model={base.model()}"
+        base.pop()
+    return None
+
+
+def _find_iso_date_literal_errors(spec: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    iso_ids: set[str] = set()
+    for el in spec.get("elements") or []:
+        if el.get("kind") != "ISO_DATE":
+            continue
+        eid = str(el["id"])
+        iso_ids.add(eid)
+        for bkey in ("min", "max"):
+            bval = el.get(bkey)
+            if isinstance(bval, int) and not isinstance(bval, bool) and _parse_iso_date_val(int(bval)) is None:
+                errs.append(f"Gate 3: ISO_DATE element '{eid}' has invalid Gregorian {bkey}={bval}")
+    if not iso_ids:
+        return errs
+
+    def _has_iso_var(e: Any) -> bool:
+        if isinstance(e, dict):
+            if "var" in e and e["var"] in iso_ids:
+                return True
+            return any(_has_iso_var(v) for v in e.values())
+        if isinstance(e, list):
+            return any(_has_iso_var(x) for x in e)
+        return False
+
+    def _walk_cmp(e: Any) -> None:
+        if isinstance(e, dict):
+            for k, v in e.items():
+                if k in CMP_OPS and isinstance(v, list) and len(v) == 2:
+                    a, b = v[0], v[1]
+                    for side_ref, side_lit in ((a, b), (b, a)):
+                        if _has_iso_var(side_ref) and isinstance(side_lit, dict) and list(side_lit.keys()) == ["int"]:
+                            lit = int(side_lit["int"])
+                            if _parse_iso_date_val(lit) is None:
+                                errs.append(f"Gate 3: invalid Gregorian ISO_DATE literal {lit} compared against {sorted(iso_ids)}")
+                else:
+                    _walk_cmp(v)
+        elif isinstance(e, list):
+            for x in e:
+                _walk_cmp(x)
+
+    _walk_cmp(spec.get("trigger"))
+    _walk_cmp(spec.get("holds"))
+    return errs
+
+
+def _check_expr_div_zero_z3(spec: dict[str, Any], expr: Any) -> str | None:
+    if expr is None:
+        return None
+    denoms = _collect_div_denominators(expr)
+    if not denoms:
+        return None
+    for d in denoms:
+        if isinstance(d, dict) and list(d.keys()) == ["int"] and int(d["int"]) == 0:
+            return "constant division by zero"
+    try:
+        import z3  # type: ignore
+    except Exception:
+        return None
+
+    def _zdf(x: Any, y: Any) -> Any:
+        return z3.If(y != 0, x / y, z3.IntVal(0))
+
+    def _zdhu(x: Any, y: Any) -> Any:
+        neg = z3.Xor(x < 0, y < 0)
+        na = z3.If(x < 0, -x, x)
+        da = z3.If(y < 0, -y, y)
+        q0 = na / da
+        rem = na % da
+        up = z3.If(da % 2 == 0, rem >= da / 2, rem > da / 2)
+        mag = q0 + z3.If(up, 1, 0)
+        return z3.If(neg, -mag, mag)
+
+    def _z(e: Any, syms: dict[str, Any]) -> Any:
+        if isinstance(e, bool):
+            return z3.BoolVal(e)
+        k, a = _single_key(e)
+        if k == "var":
+            return syms[a]
+        if k == "int":
+            return z3.IntVal(int(a))
+        if k == "add":
+            return _z(a[0], syms) + _z(a[1], syms)
+        if k == "sub":
+            return _z(a[0], syms) - _z(a[1], syms)
+        if k == "mul":
+            return _z(a[0], syms) * _z(a[1], syms)
+        if k == "div_floor":
+            return _zdf(_z(a[0], syms), _z(a[1], syms))
+        if k == "div_half_up":
+            return _zdhu(_z(a[0], syms), _z(a[1], syms))
+        if k == "min":
+            x, y = _z(a[0], syms), _z(a[1], syms)
+            return z3.If(x <= y, x, y)
+        if k == "max":
+            x, y = _z(a[0], syms), _z(a[1], syms)
+            return z3.If(x >= y, x, y)
+        raise ValueError(k)
+
+    base = z3.Solver()
+    base.set("timeout", 1000)
+    syms: dict[str, Any] = {}
+    for el in spec["elements"]:
+        nid = el["id"]
+        if el["kind"] == "BOOL":
+            syms[nid] = z3.Bool(nid)
+        else:
+            sv = z3.Int(nid)
+            base.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            syms[nid] = sv
+    for d in denoms:
+        base.push()
+        base.add(_z(d, syms) == 0)
+        if base.check() == z3.sat:
+            return f"unguarded division by zero in boolean expression on {json.dumps(d)} model={base.model()}"
         base.pop()
     return None
 
@@ -1412,6 +1535,17 @@ def audit_single_spec(
                 if dz_n:
                     errors.append(f"{label} Gate 15: remedy '{rid}' when_negated {dz_n}")
 
+    for iso_err in _find_iso_date_literal_errors(spec):
+        errors.append(f"{label} {iso_err}")
+
+    if spec.get("trigger") is not None:
+        dz_t = _check_expr_div_zero_z3(spec, spec["trigger"])
+        if dz_t:
+            errors.append(f"{label} Gate 15: trigger {dz_t}")
+    dz_h_expr = _check_expr_div_zero_z3(spec, spec["holds"])
+    if dz_h_expr:
+        errors.append(f"{label} Gate 15: holds {dz_h_expr}")
+
     return errors
 
 
@@ -1484,18 +1618,29 @@ def audit_pack_data(
         if mw:
             wave = int(mw.group(1))
 
-    # Gate 13: Zero un-audited auto-skips in Wave 1/2; verified >=20-char note & valid norm_id in Wave 3/4
+    # Gate 13: Zero un-audited auto-skips in Wave 1/2; verified >=20-char note, valid norm_id, and XML-verified reason in Wave 3/4
     if skip_norms:
         if wave not in (3, 4):
             errors.append(
                 f"{law} Gate 13: skip_norms forbidden for wave={wave!r} (only wave 3/4 completeness packs may audit skips)"
             )
         law_norm_ids = _load_law_norm_ids(law)
+        law_norm_meta = _load_law_norm_meta(law)
+        allowed_skip_reasons = {
+            "meta_entry_force",
+            "repealed",
+            "delegation_vo",
+            "definition_only",
+            "procedural_housekeeping",
+            "tier3_pure_balancing",
+        }
         seen_skip_ids: set[str] = set()
         norm_id_set = {str(n.get("norm_id", "")) for n in norms}
+        xml_text_cache = xml_bytes.decode("utf-8", errors="replace") if xml_bytes else ""
         for s_idx, sk in enumerate(skip_norms):
             nid = str(sk.get("norm_id", "")).strip()
             enbez = str(sk.get("enbez", "")).strip()
+            reason = str(sk.get("reason", "")).strip()
             note = str(sk.get("note", "")).strip()
             if not nid:
                 errors.append(f"{law} Gate 13: skip_norms[{s_idx}] missing norm_id")
@@ -1506,10 +1651,96 @@ def audit_pack_data(
                 errors.append(f"{law} Gate 13: skip_norms[{s_idx}] norm_id '{nid}' not in pinned law '{law}'")
             if not enbez:
                 errors.append(f"{law} Gate 13: skip_norms[{s_idx}] missing enbez")
+            if reason not in allowed_skip_reasons:
+                errors.append(f"{law} Gate 13: skip_norms[{s_idx}] invalid reason '{reason}' for {nid or '?'}")
             if len(note) < 20:
                 errors.append(
                     f"{law} Gate 13: skip_norms[{s_idx}] missing >=20-char rationale note for {nid or '?'}"
                 )
+            if reason in allowed_skip_reasons and nid:
+                meta_rec = law_norm_meta.get(nid)
+                sk_xml = ""
+                sk_title = str((meta_rec or {}).get("titel", ""))
+                sk_nums = list((meta_rec or {}).get("xml_numbers") or [])
+                if meta_rec and isinstance(meta_rec.get("byte_start"), int) and isinstance(meta_rec.get("byte_end"), int) and xml_bytes:
+                    bs = int(meta_rec["byte_start"])
+                    be = int(meta_rec["byte_end"])
+                    if 0 <= bs < be <= len(xml_bytes):
+                        sk_xml = xml_bytes[bs:be].decode("utf-8", errors="replace")
+                elif xml_text_cache and enbez:
+                    m_blk = re.search(
+                        rf"<norm\b[^>]*>.*?<enbez>\s*{re.escape(enbez)}\s*</enbez>.*?</norm>",
+                        xml_text_cache,
+                        re.S,
+                    )
+                    if m_blk:
+                        sk_xml = m_blk.group(0)
+                if not sk_xml:
+                    errors.append(
+                        f"{law} Gate 13: skip_norms[{s_idx}] '{nid}' XML slice could not be located to verify reason='{reason}'"
+                    )
+                else:
+                    sk_plain, _ = strip_xml_variants(sk_xml)
+                    sk_all = f"{enbez} {sk_title} {sk_plain}"
+                    sk_ext = extract_numeric_signals(sk_plain)
+                    has_concrete = bool(
+                        sk_nums
+                        or sk_ext["money_pct"]
+                        or sk_ext["money_ranges"]
+                        or sk_ext["per_unit_rates"]
+                    )
+                    reason_ok = False
+                    if reason == "meta_entry_force":
+                        reason_ok = bool(
+                            re.search(
+                                r"\b(?:in\s+kraft|außer\s+kraft|außerkraft|inkrafttreten|außerkrafttreten|"
+                                r"berlin-?klausel|überleitungsgesetz|neufassung|schlussformel|eingangsformel|verkündung|übergangs)\b",
+                                sk_all,
+                                re.I,
+                            )
+                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                    elif reason == "repealed":
+                        reason_ok = bool(
+                            re.search(
+                                r"\b(?:weggefallen|aufgehoben|gegenstandslos|entfällt|nicht\s+mehr\s+anzuwenden)\b",
+                                sk_all,
+                                re.I,
+                            )
+                        ) and not has_concrete
+                    elif reason == "delegation_vo":
+                        reason_ok = bool(DELEGATION_ABS_RX.search(sk_all)) and not (
+                            sk_ext["money_pct"] or sk_ext["money_ranges"] or sk_ext["per_unit_rates"]
+                        )
+                    elif reason == "definition_only":
+                        reason_ok = bool(
+                            re.search(
+                                r"\b(?:im\s+sinne\s+dies(?:es|er)|begriffsbestimmung|bedeutet|sind\s+im\s+sinne)\b",
+                                sk_all,
+                                re.I,
+                            )
+                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                    elif reason == "procedural_housekeeping":
+                        reason_ok = bool(
+                            re.search(
+                                r"\b(?:bekanntmachung|unterrichtung|bericht|statistik|formular|vordruck|"
+                                r"geschäftsordnung|mitteilung|bekannt\s+zu\s+machen|amtlich(?:es|en)?\s+blatt|bundesanzeiger)\b",
+                                sk_all,
+                                re.I,
+                            )
+                        ) and not has_concrete
+                    elif reason == "tier3_pure_balancing":
+                        reason_ok = bool(
+                            OPEN_TEXTURE_RX.search(sk_all)
+                            or re.search(
+                                r"\b(?:abwägung|verhältnismäßig|ermessen|grundsatz|zweck\s+dieses|zielsetzung|präambel|billigkeit)\b",
+                                sk_all,
+                                re.I,
+                            )
+                        ) and not has_concrete and not sk_ext["durations"] and not sk_ext["counts"] and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                    if not reason_ok:
+                        errors.append(
+                            f"{law} Gate 13: skip_norms[{s_idx}] '{nid}' claim reason='{reason}' contradicted by XML slice (title={sk_title!r}, concrete={has_concrete})"
+                        )
 
     if not norms:
         if wave not in (3, 4):
@@ -2357,8 +2588,15 @@ def self_test() -> int:
     assert not r_sw1["ok"] and any("wave 3/4" in e for e in r_sw1["errors"]), r_sw1
 
     skip_w4 = copy.deepcopy(skip_w1)
+    glp_sha = pin_for("glprzhernev_2026")["sha256"]
+    glp_xml = ensure_xml("glprzhernev_2026", glp_sha, quiet=True).read_bytes()
+    skip_w4["law_slug"] = "glprzhernev_2026"
+    skip_w4["xml_sha256"] = glp_sha
     skip_w4["wave"] = 4
-    r_sw4 = audit_pack_data(skip_w4, strict=True, xml_bytes=xml_bytes)
+    skip_w4["skip_norms"] = [
+        {"norm_id": "s3", "enbez": "§ 3", "reason": "meta_entry_force", "note": "Inkrafttreten provision (1. Oktober 2026) with no substantive rule."}
+    ]
+    r_sw4 = audit_pack_data(skip_w4, strict=True, xml_bytes=glp_xml)
     assert r_sw4["ok"] and r_sw4["skip_norms"] == 1, r_sw4
 
     # Seeded failure 14a: Gate 13 catches auto-skips hidden alongside non-empty norms in Wave 1/2
@@ -2371,7 +2609,7 @@ def self_test() -> int:
     # Seeded failure 14b: Gate 13 catches <20-char rationale note in Wave 4
     skip_short = copy.deepcopy(skip_w4)
     skip_short["skip_norms"][0]["note"] = "Too short note"
-    r_ss = audit_pack_data(skip_short, strict=True, xml_bytes=xml_bytes)
+    r_ss = audit_pack_data(skip_short, strict=True, xml_bytes=glp_xml)
     assert not r_ss["ok"] and any("Gate 13" in e for e in r_ss["errors"]), r_ss
 
     # Seeded failure 15: Gate 14 ungrounded remedy anchor, unknown target_law_slug, unknown fork_id, bad tier3 factor
@@ -2643,7 +2881,71 @@ def self_test() -> int:
     dup_rep = audit_pack_data(dup_pack, strict=True, xml_bytes=dup_xml)
     assert any("Gate 10" in e and "canonical AST fingerprint" in e for e in dup_rep["errors"]), dup_rep["errors"]
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 21, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Seeded failure 22 (RT-02): substantive norm (VIGGebV § 2 fee threshold) smuggled in Wave 3 skip_norms must fail Gate 13
+    vig_skip = copy.deepcopy(skip_w4)
+    vig_sha = pin_for("viggebv_2012")["sha256"]
+    vig_xml = ensure_xml("viggebv_2012", vig_sha, quiet=True).read_bytes()
+    vig_skip["law_slug"] = "viggebv_2012"
+    vig_skip["xml_sha256"] = vig_sha
+    vig_skip["wave"] = 3
+    vig_skip["skip_norms"] = [
+        {"norm_id": "s2", "enbez": "§ 2", "reason": "meta_entry_force", "note": "Claimed meta entry into force clause to skip fee norm."}
+    ]
+    r_m22 = audit_pack_data(vig_skip, strict=True, xml_bytes=vig_xml)
+    assert not r_m22["ok"] and any("Gate 13" in e and "contradicted by XML slice" in e for e in r_m22["errors"]), r_m22
+
+    # Seeded failure 23 (RT-03): unguarded div_floor inside holds must fail Gate 15 Z3 div-by-zero check
+    div_slice = "<Content><P>Erste Anspruchshöhe beträgt 10 Euro geteilt durch die Zahl der Tage.</P></Content>"
+    div_spec = {
+        "scope": vig_bad_spec["scope"],
+        "elements": [
+            {"id": "x", "kind": "EUR_CENTS", "label_de": "Anspruchshöhe 10 Euro", "label_en": "Claim 10 EUR", "xml_anchor": "10 Euro", "min": 100, "max": 2000, "epistemic": "tier1_fact"},
+            {"id": "d", "kind": "INT", "label_de": "Zahl der Tage", "label_en": "Day count", "xml_anchor": "Zahl der Tage", "min": 0, "max": 10, "epistemic": "tier1_fact"},
+        ],
+        "trigger": None,
+        "holds": {"gt": [{"div_floor": [{"var": "x"}, {"var": "d"}]}, {"int": 1}]},
+    }
+    m23_errs = audit_single_spec(
+        label="rt03_holds_div_zero:s1",
+        spec=div_spec,
+        xml_slice=div_slice,
+        scope=div_spec["scope"],
+        seats_texts=[
+            ("p1", {"x": "Beträgt die Anspruchshöhe mindestens 10 Euro?", "d": "Wie hoch ist die Zahl der Tage?"}),
+            ("p2", {"x": "Greift eine Kürzung bei 10 Euro?", "d": "Sind weniger Tage maßgeblich?"}),
+        ],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+    )
+    assert any("Gate 15" in e and "holds" in e for e in m23_errs), m23_errs
+
+    # Seeded failure 24 (RT-01): non-calendar ISO_DATE literal 20270230 in holds must fail Gate 3
+    iso_slice = "<Content><P>Fristablauf ist der 1. Oktober 2026.</P></Content>"
+    iso_spec = {
+        "scope": vig_bad_spec["scope"],
+        "elements": [
+            {"id": "d", "kind": "ISO_DATE", "label_de": "Fristdatum am 1. Oktober 2026", "label_en": "Deadline 2026-10-01", "xml_anchor": "1. Oktober 2026", "min": 20260101, "max": 20281231, "epistemic": "tier1_fact"},
+        ],
+        "trigger": None,
+        "holds": {"ge": [{"var": "d"}, {"int": 20270230}]},
+    }
+    m24_errs = audit_single_spec(
+        label="rt01_bad_iso_date:s1",
+        spec=iso_spec,
+        xml_slice=iso_slice,
+        scope=iso_spec["scope"],
+        seats_texts=[
+            ("p1", {"d": "Liegt der Fristablauf am 1. Oktober 2026?"}),
+            ("p2", {"d": "Ist der Stichtag noch nicht erreicht?"}),
+        ],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+    )
+    assert any("Gate 3" in e and "20270230" in e for e in m24_errs), m24_errs
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 

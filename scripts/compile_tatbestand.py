@@ -659,18 +659,19 @@ def render_norm_lean_block(
                 if terms:
                     lines.append(f"theorem remedy_{r_ident}_equiv : ({' && '.join(terms)}) = true := rfl")
 
-        # RT-03: Lean NormVM.TatbestandV2 supervaluation & atypik_ventil soundness theorems
-        pen_els = [el for el in elems if el["kind"] == "BOOL" and el.get("epistemic") == "tier2_penumbra"]
+        # RT-03 / RT-05: Lean NormVM.TatbestandV2 supervaluation (K <= 8), penumbra remedy & atypik_ventil theorems
+        pen_els_all = [el for el in elems if el["kind"] == "BOOL" and el.get("epistemic") == "tier2_penumbra"]
+        pen_els = [el for el in pen_els_all if el["id"] != atyp_id]
+        pen_ids = [el["id"] for el in pen_els]
         pen_checks = (v2_checks or {}).get("penumbra_checks")
-        if pen_checks is None and 1 <= len(pen_els) <= 6:
-            pen_ids = [el["id"] for el in pen_els]
+        if pen_checks is None and 1 <= len(pen_els) <= 8:
             synth_pen: list[tuple[dict[str, Any], list[str]]] = []
             for base_v in (w["holds"], w["negated"]):
                 if atyp_id and base_v.get(atyp_id):
                     continue
                 sv_in = {el["id"]: ("penumbra" if el["id"] in pen_ids else base_v[el["id"]]) for el in elems}
                 try:
-                    sv_set = supervaluate_penumbra_python(spec, sv_in, [p for p in pen_ids if p != atyp_id])
+                    sv_set = supervaluate_penumbra_python(spec, sv_in, pen_ids)
                 except Exception:
                     continue
                 ordered = [vd for vd in ("Holds", "Negated", "Silent") if vd in sv_set]
@@ -678,7 +679,8 @@ def render_norm_lean_block(
                     synth_pen.append((sv_in, ordered))
             pen_checks = synth_pen
 
-        if pen_checks and 1 <= len(pen_els) <= 6:
+        need_v2_defs = bool(atyp_id or (pen_checks and 1 <= len(pen_els) <= 8))
+        if need_v2_defs:
             bool_els_v2 = [el for el in elems if el["kind"] == "BOOL"]
             int_els_v2 = [el for el in elems if el["kind"] != "BOOL"]
             b_idx_v2 = {el["id"]: bi for bi, el in enumerate(bool_els_v2)}
@@ -695,31 +697,99 @@ def render_norm_lean_block(
             v2_holds_str = _bool_expr_to_v2_lean(spec["holds"], b_idx_v2, i_idx_v2)
             lines.append(f"def v2Trig? : Option BoolExprV2 := {v2_trig_str}")
             lines.append(f"def v2Holds : BoolExprV2 := {v2_holds_str}")
-            for pi, (sv_in, exp_env) in enumerate(pen_checks[:3]):
-                if atyp_id and sv_in.get(atyp_id) is not False:
-                    continue
-                bvals_str = ", ".join(
-                    "KleeneVal.penumbra" if sv_in[el["id"]] == "penumbra"
-                    else ("KleeneVal.coreTrue" if sv_in[el["id"]] else "KleeneVal.coreFalse")
+
+            def _v2_env_args(sv_map: dict[str, Any]) -> tuple[str, str]:
+                bvals = ", ".join(
+                    "KleeneVal.penumbra" if sv_map[el["id"]] == "penumbra"
+                    else ("KleeneVal.coreTrue" if sv_map[el["id"]] else "KleeneVal.coreFalse")
                     for el in bool_els_v2
                 )
                 if int_els_v2:
                     arms = " ".join(
-                        f"| {ii} => {lean_int_lit_fast(int(sv_in[el['id']]))}"
+                        f"| {ii} => {lean_int_lit_fast(int(sv_map[el['id']]))}"
                         for ii, el in enumerate(int_els_v2)
                     )
-                    fint_str = f"(fun idx => match idx with {arms} | _ => 0)"
+                    fint = f"(fun idx => match idx with {arms} | _ => 0)"
                 else:
-                    fint_str = "(fun _ => 0)"
-                exp_list_str = "[" + ", ".join(f"StatutoryVerdict.{VERDICT_LEAN[vd]}" for vd in exp_env) + "]"
-                lines.append(
-                    f"theorem v2_penumbra_envelope_{pi} : evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str} = {exp_list_str} := rfl"
-                )
+                    fint = "(fun _ => 0)"
+                return bvals, fint
 
-        if atyp_id:
-            lines.append(
-                "theorem v2_atypik_ventil_check : atypikVentil KleeneVal.penumbra StatutoryVerdict.holds = StatutoryVerdict.silent ∧ atypikVentil KleeneVal.coreTrue StatutoryVerdict.holds = StatutoryVerdict.silent := ⟨rfl, rfl⟩"
-            )
+            if pen_checks and 1 <= len(pen_els) <= 8:
+                max_pen_thms = 2 if len(pen_els) >= 7 else 3
+                kept_pen: list[tuple[int, dict[str, Any], list[str]]] = []
+                for sv_in, exp_env in pen_checks:
+                    if atyp_id and sv_in.get(atyp_id) is not False:
+                        continue
+                    pi = len(kept_pen)
+                    if pi >= max_pen_thms:
+                        break
+                    kept_pen.append((pi, sv_in, exp_env))
+                    bvals_str, fint_str = _v2_env_args(sv_in)
+                    exp_list_str = "[" + ", ".join(f"StatutoryVerdict.{VERDICT_LEAN[vd]}" for vd in exp_env) + "]"
+                    lines.append(
+                        f"theorem v2_penumbra_envelope_{pi} : evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str} = {exp_list_str} := rfl"
+                    )
+
+                if rems:
+                    pen_rem_checks = (v2_checks or {}).get("penumbra_remedy_checks")
+                    if pen_rem_checks is None:
+                        import itertools
+                        pen_rem_checks = []
+                        for pi, sv_in, _ in kept_pen[:2]:
+                            vals_by_r: list[list[int]] = [[] for _ in rems]
+                            for bits in itertools.product((False, True), repeat=len(pen_ids)):
+                                v_c = dict(sv_in)
+                                if atyp_id:
+                                    v_c[atyp_id] = False
+                                for pid_k, bval in zip(pen_ids, bits):
+                                    v_c[pid_k] = bval
+                                vd_c = eval_spec_python(spec, v_c)
+                                for r_i, rem in enumerate(rems):
+                                    if vd_c == "Holds":
+                                        vals_by_r[r_i].append(eval_int_python(rem["when_holds"], v_c))
+                                    elif vd_c == "Negated" and rem.get("when_negated") is not None:
+                                        vals_by_r[r_i].append(eval_int_python(rem["when_negated"], v_c))
+                                    else:
+                                        vals_by_r[r_i].append(0)
+                            for r_i, rem in enumerate(rems):
+                                pen_rem_checks.append((pi, rem["id"], sv_in, min(vals_by_r[r_i]), max(vals_by_r[r_i])))
+                    emitted_rem_cnt: dict[str, int] = {}
+                    rem_by_id = {rem["id"]: rem for rem in rems}
+                    for pi, rid, sv_in, exp_lo, exp_hi in pen_rem_checks:
+                        rem = rem_by_id.get(rid)
+                        if rem is None or emitted_rem_cnt.get(rid, 0) >= 2:
+                            continue
+                        emitted_rem_cnt[rid] = emitted_rem_cnt.get(rid, 0) + 1
+                        r_ident = to_lean_ident(rid)
+                        bvals_str, fint_str = _v2_env_args(sv_in)
+                        wh_v2 = _int_expr_to_v2_lean(rem["when_holds"], i_idx_v2)
+                        if rem.get("when_negated") is not None:
+                            wn_v2 = _int_expr_to_v2_lean(rem["when_negated"], i_idx_v2)
+                            wn_arm = f"evalIntV2 {fint_str} {wn_v2}"
+                        else:
+                            wn_arm = "(0 : Int)"
+                        lines.append(
+                            f"theorem v2_penumbra_remedy_{r_ident}_{pi} : "
+                            f"(let env := evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str}; "
+                            f"let vals := env.map (fun v => match v with | StatutoryVerdict.holds => evalIntV2 {fint_str} {wh_v2} | StatutoryVerdict.negated => {wn_arm} | StatutoryVerdict.silent => (0 : Int)); "
+                            f"match vals with | [] => ((0 : Int), (0 : Int)) | x :: xs => (xs.foldl min x, xs.foldl max x)) = "
+                            f"(({lean_int_lit_fast(int(exp_lo))} : Int), ({lean_int_lit_fast(int(exp_hi))} : Int)) := rfl"
+                        )
+
+            if atyp_id:
+                base_atyp = {
+                    el["id"]: (False if el["id"] == atyp_id else w["holds"][el["id"]])
+                    for el in elems
+                }
+                base_true = dict(base_atyp)
+                base_true[atyp_id] = True
+                bvals_true, fint_base = _v2_env_args(base_true)
+                bvals_false, _ = _v2_env_args(base_atyp)
+                lines.append(
+                    f"theorem v2_atypik_ventil_check : "
+                    f"evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_true}] {fint_base} = [StatutoryVerdict.silent] ∧ "
+                    f"(evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_false}] {fint_base}).map (atypikVentil KleeneVal.penumbra) = [StatutoryVerdict.silent] := ⟨rfl, rfl⟩"
+                )
 
         lines.append(f"end {namespace}")
         out = "\n".join(lines) + "\n"

@@ -142,18 +142,31 @@ def _eval_v2_python(spec: dict[str, Any], inp: dict[str, Any]) -> dict[str, Any]
         seen_verdicts.add(eval_spec_python(spec, concrete))
 
     envelope = [v for v in VERDICT_ORDER if v in seen_verdicts]
+    has_holds = "Holds" in seen_verdicts
+    has_neg = "Negated" in seen_verdicts
+    has_silent = "Silent" in seen_verdicts
     remedy_envs = []
     for rem in spec.get("remedies") or []:
-        wh = _eval_int_py(rem["when_holds"], inp)
-        wn = _eval_int_py(rem["when_negated"], inp) if rem.get("when_negated") is not None else 0
         vals: list[int] = []
-        if "Holds" in seen_verdicts:
+        wh: int | None = None
+        wn: int | None = None
+        if has_holds:
+            wh = _eval_int_py(rem["when_holds"], inp)
             vals.append(wh)
-        if "Negated" in seen_verdicts:
-            vals.append(wn)
-        if "Silent" in seen_verdicts:
+        if has_neg:
+            if rem.get("when_negated") is not None:
+                wn = _eval_int_py(rem["when_negated"], inp)
+                vals.append(wn)
+            else:
+                vals.append(0)
+        if has_silent:
             vals.append(0)
-        remedy_envs.append({"lo": min(vals), "hi": max(vals), "wh": wh, "wn": wn if rem.get("when_negated") is not None else None})
+        remedy_envs.append({
+            "lo": min(vals) if vals else 0,
+            "hi": max(vals) if vals else 0,
+            "wh": wh,
+            "wn": wn,
+        })
 
     return {"verdict_envelope": envelope, "remedy_envelopes": remedy_envs}
 
@@ -354,12 +367,96 @@ def _run_boundary_checks() -> None:
             "input": {"verschulden": True},
             "bindings": [deep_bind],
         }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [
+                    {"id": "schuld", "kind": "BOOL", "min": None, "max": None},
+                    {"id": "bar_excluded", "kind": "BOOL", "min": None, "max": None},
+                ],
+                "trigger": {"var": "schuld"},
+                "holds": {"all": [{"var": "schuld"}, {"var": "bar_excluded"}]},
+            },
+            "input": {"schuld": True, "bar_excluded": False},
+            "bindings": [{
+                "bind_elem_id": "bar_excluded",
+                "relation": "excludes",
+                "target_spec": {
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "atyp", "kind": "BOOL", "min": None, "max": None}],
+                    "trigger": None,
+                    "holds": {"var": "atyp"},
+                    "tier3_hook": {"atypik_ventil_id": "atyp"},
+                },
+                "target_input": {"atyp": True},
+            }],
+        }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": s280_spec,
+            "input": {"schuldverhaeltnis": True, "pflichtverletzung": True, "vertretenmuessen": True},
+            "bindings": [
+                {"bind_elem_id": "vertretenmuessen", "relation": "requires", "target_spec": s276_spec, "target_input": {"verschulden": True}},
+                {"bind_elem_id": "vertretenmuessen", "relation": "requires", "target_spec": s276_spec, "target_input": {"verschulden": False}},
+            ],
+        }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [
+                    {"id": "ok", "kind": "BOOL", "min": None, "max": None},
+                    {"id": "amt", "kind": "EUR_CENTS", "min": 0, "max": 100_000},
+                ],
+                "trigger": {"var": "ok"},
+                "holds": {"all": [{"var": "ok"}, {"ge": [{"var": "amt"}, {"int": 5000}]}]},
+            },
+            "input": {"ok": True, "amt": 0},
+            "bindings": [{
+                "bind_elem_id": "amt",
+                "relation": "quantifies",
+                "target_spec": {
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "c_ok", "kind": "BOOL", "min": None, "max": None}],
+                    "trigger": None,
+                    "holds": {"var": "c_ok"},
+                    "remedies": [{"id": "r_fee", "when_holds": {"int": 5000}}],
+                },
+                "target_input": {"c_ok": True},
+            }],
+        }},
+        # Check #9: RT-03 guarded-division lazy evaluation + RT-01 invalid ISO_DATE 20270230 rejection
+        {"tool": "eval_tatbestand_v2", "arguments": {
+            "spec": {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [
+                    {"id": "t", "kind": "BOOL", "min": None, "max": None},
+                    {"id": "d", "kind": "COUNT", "min": 0, "max": 10},
+                ],
+                "trigger": {"var": "t"},
+                "holds": {"all": [{"var": "t"}, {"gt": [{"var": "d"}, {"int": 0}]}]},
+                "remedies": [{"id": "r", "when_holds": {"div_floor": [{"int": 100}, {"var": "d"}]}}],
+            },
+            "input": {"t": False, "d": 0},
+        }},
+        {"tool": "eval_tatbestand_v2", "arguments": {
+            "spec": {
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [{"id": "dt", "kind": "ISO_DATE", "min": 19000101, "max": 20991231}],
+                "trigger": None,
+                "holds": {"ge": [{"var": "dt"}, {"int": 20261001}]},
+            },
+            "input": {"dt": 20270230},
+        }},
     ]
     g_resps = _run_rust_batch(g_reqs)
     assert g_resps[0].get("ok") and g_resps[0]["result"]["root"]["verdict_envelope"] == ["Holds"], g_resps[0]
     assert g_resps[1].get("ok") and g_resps[1]["result"]["root"]["verdict_envelope"] == ["Negated"], g_resps[1]
     assert g_resps[2].get("ok") and g_resps[2]["result"]["root"]["verdict_envelope"] == ["Holds", "Negated"], g_resps[2]
     assert g_resps[3].get("ok") is False and "TooDeep" in json.dumps(g_resps[3].get("error", "")), g_resps[3]
+    assert g_resps[4].get("ok") and g_resps[4]["result"]["resolved_ref_envelopes"][0]["injected_kleene"] == "penumbra" and g_resps[4]["result"]["root"]["atypik_routed_to_human"] is True, g_resps[4]
+    assert g_resps[5].get("ok") is False and "InvalidSpec" in json.dumps(g_resps[5].get("error", "")), g_resps[5]
+    assert g_resps[6].get("ok") and g_resps[6]["result"]["root"]["verdict_envelope"] == ["Holds"] and g_resps[6]["result"]["resolved_ref_envelopes"][0]["injected_int_range"] == {"lo": 5000, "hi": 5000}, g_resps[6]
+    assert g_resps[7].get("ok") and g_resps[7]["result"]["verdict_envelope"] == ["Silent"] and g_resps[7]["result"]["remedy_envelopes"] == [{"lo": 0, "hi": 0}], g_resps[7]
+    assert g_resps[8].get("ok") is False and "ISO_DATE" in json.dumps(g_resps[8].get("error", "")), g_resps[8]
 
 
 def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False) -> dict[str, Any]:
@@ -432,12 +529,13 @@ def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False)
             "open NormVM.DeonticCore",
             "open NormVM.TatbestandV2",
             "",
-            "-- Track C 3-way evalComposedNormV2 cross-norm check (BGB s280 x s276)",
-            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.coreTrue] (fun _ => 0) (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds] := rfl",
-            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.penumbra] (fun _ => 0) (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds, StatutoryVerdict.negated] := rfl",
+            "-- Track C 3-way evalComposedNormV2 cross-norm check (BGB s280 x s276 / RT-04)",
+            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.coreTrue] (fun _ => 0) false false (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds] := rfl",
+            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.penumbra] (fun _ => 0) false false (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds, StatutoryVerdict.negated] := rfl",
+            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.coreTrue] (fun _ => 0) true true (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds, StatutoryVerdict.negated] := rfl",
             "",
         ]
-        lean_checks += 2
+        lean_checks += 3
         for idx, (spec, inp, py_out) in enumerate(cases):
             bool_ids = [el["id"] for el in spec["elements"] if el["kind"] == "BOOL"]
             int_ids = [el["id"] for el in spec["elements"] if el["kind"] != "BOOL"]
@@ -459,11 +557,12 @@ def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False)
             )
             lean_checks += 1
             for r_i, (rem, py_r) in enumerate(zip(spec["remedies"], py_out["remedy_envelopes"])):
-                wh_lean = _int_to_lean(rem["when_holds"], n_idx)
-                lean_lines.append(
-                    f"example : evalIntV2 {fint_fn} {wh_lean} = ({py_r['wh']} : Int) := rfl"
-                )
-                lean_checks += 1
+                if py_r["wh"] is not None:
+                    wh_lean = _int_to_lean(rem["when_holds"], n_idx)
+                    lean_lines.append(
+                        f"example : evalIntV2 {fint_fn} {wh_lean} = ({py_r['wh']} : Int) := rfl"
+                    )
+                    lean_checks += 1
                 if py_r["wn"] is not None:
                     wn_lean = _int_to_lean(rem["when_negated"], n_idx)
                     lean_lines.append(
@@ -492,7 +591,7 @@ def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False)
         "specs": specs_count,
         "vectors": len(cases),
         "lean_rfl_checks": lean_checks,
-        "boundary_checks": 8,
+        "boundary_checks": 9,
         "fast": fast,
     }
 

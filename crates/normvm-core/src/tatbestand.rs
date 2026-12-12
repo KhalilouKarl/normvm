@@ -84,6 +84,7 @@ pub enum TatbestandError {
     EmptyJunction,
     DivisionByZero,
     InvalidTier3Hook,
+    InvalidSpec,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -686,6 +687,144 @@ mod tests {
         )
         .unwrap_err();
         assert_eq!(err, TatbestandError::TooDeep);
+
+        // 5. RT-04a: child atypik_routed_to_human=true under Excludes injects Penumbra & propagates atypik to root
+        let child_atypik = TatbestandSpecV2 {
+            element_is_bool: vec![true],
+            trigger: None,
+            holds: BoolExprV2::Var(0),
+            remedies: Vec::new(),
+            tier3_hook: Some(Tier3HookV2 {
+                atypik_ventil_idx: Some(0),
+                rosenberg: None,
+                horty: None,
+                farkas_cone: None,
+            }),
+        };
+        let res_atyp = eval_norm_graph_v2(
+            &s280,
+            &[NormRefBindingV2 {
+                bind_elem_idx: 3,
+                relation: NormRefRelation::Excludes,
+                target_spec: child_atypik.clone(),
+                target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+                nested_refs: Vec::new(),
+            }],
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreFalse),
+            ],
+        )
+        .unwrap();
+        assert_eq!(res_atyp.resolved_ref_envelopes[0].2, KleeneBool::Penumbra);
+        assert!(res_atyp.root.atypik_routed_to_human);
+        assert_eq!(res_atyp.root.exact_verdict_mask, VERDICT_BIT_HOLDS | VERDICT_BIT_NEGATED);
+
+        // 6. RT-04b: duplicate bind_elem_idx rejected with InvalidSpec
+        let err_dup = eval_norm_graph_v2(
+            &s280,
+            &[
+                NormRefBindingV2 {
+                    bind_elem_idx: 2,
+                    relation: NormRefRelation::Requires,
+                    target_spec: s276.clone(),
+                    target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+                    nested_refs: Vec::new(),
+                },
+                NormRefBindingV2 {
+                    bind_elem_idx: 2,
+                    relation: NormRefRelation::Requires,
+                    target_spec: s276.clone(),
+                    target_facts: vec![FactValueV2::Bool(KleeneBool::CoreFalse)],
+                    nested_refs: Vec::new(),
+                },
+            ],
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+            ],
+        )
+        .unwrap_err();
+        assert_eq!(err_dup, TatbestandError::InvalidSpec);
+
+        // 7. RT-04c: Quantifies binding propagates child remedy envelope into parent integer element
+        let child_quant = TatbestandSpecV2 {
+            element_is_bool: vec![true],
+            trigger: None,
+            holds: BoolExprV2::Var(0),
+            remedies: vec![RemedySpecV2 {
+                when_holds: IntExprV2::Const(5000),
+                when_negated: None,
+            }],
+            tier3_hook: None,
+        };
+        let parent_quant = TatbestandSpecV2 {
+            element_is_bool: vec![true, false],
+            trigger: Some(BoolExprV2::Var(0)),
+            holds: BoolExprV2::All(vec![
+                BoolExprV2::Var(0),
+                BoolExprV2::Cmp(CmpOp::Ge, IntExprV2::Var(1), IntExprV2::Const(5000)),
+            ]),
+            remedies: Vec::new(),
+            tier3_hook: None,
+        };
+        let res_q = eval_norm_graph_v2(
+            &parent_quant,
+            &[NormRefBindingV2 {
+                bind_elem_idx: 1,
+                relation: NormRefRelation::Quantifies,
+                target_spec: child_quant,
+                target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+                nested_refs: Vec::new(),
+            }],
+            &[FactValueV2::Bool(KleeneBool::CoreTrue), FactValueV2::Int(0)],
+        )
+        .unwrap();
+        assert_eq!(res_q.root.exact_verdict_mask, VERDICT_BIT_HOLDS);
+    }
+
+    #[test]
+    fn test_v2_guarded_division_no_spurious_div_zero() {
+        let spec = TatbestandSpecV2 {
+            element_is_bool: vec![true, false],
+            trigger: Some(BoolExprV2::Var(0)),
+            holds: BoolExprV2::All(vec![
+                BoolExprV2::Var(0),
+                BoolExprV2::Cmp(CmpOp::Gt, IntExprV2::Var(1), IntExprV2::Const(0)),
+            ]),
+            remedies: vec![RemedySpecV2 {
+                when_holds: IntExprV2::DivFloor(Box::new(IntExprV2::Const(100)), Box::new(IntExprV2::Var(1))),
+                when_negated: None,
+            }],
+            tier3_hook: None,
+        };
+        let out_silent = eval_tatbestand_v2(
+            &spec,
+            &[FactValueV2::Bool(KleeneBool::CoreFalse), FactValueV2::Int(0)],
+        )
+        .unwrap();
+        assert_eq!(out_silent.exact_verdict_mask, VERDICT_BIT_SILENT);
+        assert_eq!(out_silent.remedy_envelopes, vec![(0, 0)]);
+
+        let out_neg = eval_tatbestand_v2(
+            &spec,
+            &[FactValueV2::Bool(KleeneBool::CoreTrue), FactValueV2::Int(0)],
+        )
+        .unwrap();
+        assert_eq!(out_neg.exact_verdict_mask, VERDICT_BIT_NEGATED);
+        assert_eq!(out_neg.remedy_envelopes, vec![(0, 0)]);
+
+        let out_holds = eval_tatbestand_v2(
+            &spec,
+            &[FactValueV2::Bool(KleeneBool::CoreTrue), FactValueV2::Int(4)],
+        )
+        .unwrap();
+        assert_eq!(out_holds.exact_verdict_mask, VERDICT_BIT_HOLDS);
+        assert_eq!(out_holds.remedy_envelopes, vec![(25, 25)]);
     }
 }
 
@@ -1339,18 +1478,6 @@ pub fn eval_tatbestand_v2(
     let k_hld = eval_bool_v2_kleene(&spec.holds, &kbools, &ivs)?;
     let kleene_verdict_mask = KleeneBool::to_mask(k_eng, k_hld);
 
-    // Pre-compute static remedy intervals per spec (so all int errors like DivByZero surface cleanly)
-    let mut holds_rem_ivs: Vec<IntInterval> = Vec::with_capacity(spec.remedies.len());
-    let mut neg_rem_ivs: Vec<IntInterval> = Vec::with_capacity(spec.remedies.len());
-    for r in &spec.remedies {
-        holds_rem_ivs.push(eval_int_v2_iv(&r.when_holds, &ivs)?);
-        let niv = match &r.when_negated {
-            Some(expr) => eval_int_v2_iv(expr, &ivs)?,
-            None => IntInterval::point(0),
-        };
-        neg_rem_ivs.push(niv);
-    }
-
     // Step 2: Exact supervaluation over 2^K penumbra booleans (when K <= 8 and no uncorrelatable int ranges)
     let run_bool_sweep = penumbra_idxs.len() <= MAX_EXACT_PENUMBRA;
     let exact_supervaluation = run_bool_sweep && !has_int_range;
@@ -1495,9 +1622,9 @@ pub fn eval_tatbestand_v2(
         None
     };
 
-    // Step 4: Remedy exposure envelopes across reachable verdicts
+    // Step 4: Lazy remedy exposure envelopes across reachable verdicts (RT-03)
     let mut remedy_envelopes: Vec<(i128, i128)> = Vec::with_capacity(spec.remedies.len());
-    for i in 0..spec.remedies.len() {
+    for r in &spec.remedies {
         let mut lo_opt: Option<i128> = None;
         let mut hi_opt: Option<i128> = None;
         let mut push_iv = |iv: IntInterval| {
@@ -1505,10 +1632,15 @@ pub fn eval_tatbestand_v2(
             hi_opt = Some(hi_opt.map_or(iv.hi, |m| m.max(iv.hi)));
         };
         if (out_exact_mask & VERDICT_BIT_HOLDS) != 0 {
-            push_iv(holds_rem_ivs[i]);
+            let hiv = eval_int_v2_iv(&r.when_holds, &ivs)?;
+            push_iv(hiv);
         }
         if (out_exact_mask & VERDICT_BIT_NEGATED) != 0 {
-            push_iv(neg_rem_ivs[i]);
+            let niv = match &r.when_negated {
+                Some(expr) => eval_int_v2_iv(expr, &ivs)?,
+                None => IntInterval::point(0),
+            };
+            push_iv(niv);
         }
         if (out_exact_mask & VERDICT_BIT_SILENT) != 0 {
             push_iv(IntInterval::point(0));
@@ -1556,10 +1688,14 @@ pub struct NormRefBindingV2 {
 pub struct NormGraphOutcomeV2 {
     pub root: TatbestandV2Outcome,
     pub resolved_ref_envelopes: Vec<(usize, u8, KleeneBool)>,
+    pub resolved_ref_remedy_bounds: Vec<(usize, Option<(i128, i128)>)>,
 }
 
 #[inline]
-pub const fn verdict_mask_to_kleene(mask: u8, relation: NormRefRelation) -> KleeneBool {
+pub const fn verdict_mask_to_kleene(mask: u8, child_atypik: bool, relation: NormRefRelation) -> KleeneBool {
+    if child_atypik {
+        return KleeneBool::Penumbra;
+    }
     let base = if mask == VERDICT_BIT_HOLDS {
         KleeneBool::CoreTrue
     } else if (mask & VERDICT_BIT_HOLDS) == 0 {
@@ -1592,29 +1728,60 @@ fn eval_norm_graph_v2_inner(
 
     let mut patched_facts = root_facts.to_vec();
     let mut resolved_ref_envelopes = Vec::with_capacity(bindings.len());
+    let mut resolved_ref_remedy_bounds = Vec::with_capacity(bindings.len());
+    let mut seen_idxs: Vec<usize> = Vec::with_capacity(bindings.len());
+    let mut any_child_atypik = false;
 
     for b in bindings {
-        match root.element_is_bool.get(b.bind_elem_idx) {
-            None => return Err(TatbestandError::UnknownElement(b.bind_elem_idx)),
-            Some(false) => return Err(TatbestandError::TypeMismatch(b.bind_elem_idx)),
-            Some(true) => {}
+        if seen_idxs.contains(&b.bind_elem_idx) {
+            return Err(TatbestandError::InvalidSpec);
         }
+        seen_idxs.push(b.bind_elem_idx);
+        let is_bool = *root
+            .element_is_bool
+            .get(b.bind_elem_idx)
+            .ok_or(TatbestandError::UnknownElement(b.bind_elem_idx))?;
         let child_out = eval_norm_graph_v2_inner(
             &b.target_spec,
             &b.nested_refs,
             &b.target_facts,
             depth + 1,
         )?;
+        if child_out.root.atypik_routed_to_human {
+            any_child_atypik = true;
+        }
         let mask = child_out.root.exact_verdict_mask;
-        let kb = verdict_mask_to_kleene(mask, b.relation);
-        patched_facts[b.bind_elem_idx] = FactValueV2::Bool(kb);
+        let kb = verdict_mask_to_kleene(mask, child_out.root.atypik_routed_to_human, b.relation);
+        if is_bool {
+            patched_facts[b.bind_elem_idx] = FactValueV2::Bool(kb);
+            resolved_ref_remedy_bounds.push((b.bind_elem_idx, None));
+        } else if matches!(b.relation, NormRefRelation::Quantifies | NormRefRelation::Modifies)
+            && !child_out.root.remedy_envelopes.is_empty()
+        {
+            let (lo, hi) = child_out.root.remedy_envelopes[0];
+            patched_facts[b.bind_elem_idx] = if lo == hi && !child_out.root.atypik_routed_to_human {
+                FactValueV2::Int(lo)
+            } else {
+                FactValueV2::IntRange(IntInterval { lo, hi })
+            };
+            resolved_ref_remedy_bounds.push((b.bind_elem_idx, Some((lo, hi))));
+        } else {
+            return Err(TatbestandError::TypeMismatch(b.bind_elem_idx));
+        }
         resolved_ref_envelopes.push((b.bind_elem_idx, mask, kb));
     }
 
-    let root_out = eval_tatbestand_v2(root, &patched_facts)?;
+    let mut root_out = eval_tatbestand_v2(root, &patched_facts)?;
+    if any_child_atypik {
+        root_out.atypik_routed_to_human = true;
+        if let Some(ref mut t3) = root_out.tier3_result {
+            t3.atypik_routed_to_human = true;
+        }
+    }
     Ok(NormGraphOutcomeV2 {
         root: root_out,
         resolved_ref_envelopes,
+        resolved_ref_remedy_bounds,
     })
 }
 

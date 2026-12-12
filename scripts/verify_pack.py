@@ -59,7 +59,9 @@ def _needs_v2_kernel(pack: dict[str, Any], item: dict[str, Any]) -> bool:
     return bool(ops & V2_INT_OPS)
 
 
-def _tier3_structure_to_hook(t3: Any) -> dict[str, Any] | None:
+def _tier3_structure_to_hook(
+    t3: Any, elements: list[dict[str, Any]] | None = None
+) -> dict[str, Any] | None:
     if not isinstance(t3, dict):
         return None
     mode = t3.get("mode")
@@ -67,6 +69,25 @@ def _tier3_structure_to_hook(t3: Any) -> dict[str, Any] | None:
         return {"atypik_ventil_id": t3["atypik_ventil_id"]}
     if mode == "rosenberg_burden" and isinstance(t3.get("rosenberg"), dict):
         return {"rosenberg": t3["rosenberg"]}
+    if mode in ("horty_precedent", "alexy_balancing"):
+        if isinstance(t3.get("horty"), dict):
+            return {"horty": t3["horty"]}
+        bool_ids = {e["id"] for e in (elements or []) if e.get("kind") == "BOOL"}
+        pro_ids = [str(eid) for eid in (t3.get("pro_factors") or []) if not elements or eid in bool_ids]
+        con_ids = [str(eid) for eid in (t3.get("con_factors") or []) if not elements or eid in bool_ids]
+        cases: list[dict[str, Any]] = []
+        if pro_ids:
+            cases.append({"case_id": 1, "pro_mask": (1 << len(pro_ids)) - 1, "con_mask": 0, "verdict": 0})
+        if con_ids:
+            cases.append({"case_id": 2, "pro_mask": 0, "con_mask": (1 << len(con_ids)) - 1, "verdict": 1})
+        if cases:
+            return {
+                "horty": {
+                    "cases": cases,
+                    "pro_factors": [{"element_id": eid, "bit": i} for i, eid in enumerate(pro_ids)],
+                    "con_factors": [{"element_id": eid, "bit": i} for i, eid in enumerate(con_ids)],
+                }
+            }
     return None
 
 
@@ -93,7 +114,7 @@ def _batch_eval_packs(
             }
             if item.get("remedies"):
                 spec_v2["remedies"] = item["remedies"]
-            t3_hook = _tier3_structure_to_hook(item.get("tier3_structure"))
+            t3_hook = _tier3_structure_to_hook(item.get("tier3_structure"), item["elements"])
             if t3_hook is not None:
                 spec_v2["tier3_hook"] = t3_hook
             spec_obj = spec_v2 if use_v2 else {
@@ -114,7 +135,7 @@ def _batch_eval_packs(
     for p_idx, (pack, vecs_by_uid) in enumerate(packs_and_vecs):
         for item in pack["norms"]:
             uid = item["unit_slug"]
-            t3_hook = _tier3_structure_to_hook(item.get("tier3_structure"))
+            t3_hook = _tier3_structure_to_hook(item.get("tier3_structure"), item["elements"])
             atyp_id = t3_hook.get("atypik_ventil_id") if t3_hook else None
             penumbra_ids = [
                 e["id"]
@@ -186,6 +207,7 @@ def _batch_eval_packs(
         vecs = packs_and_vecs[p_idx][1][uid]
         rems = item.get("remedies") or []
         rem_checks: dict[str, list[tuple[str, dict[str, Any], int]]] = {r["id"]: [] for r in rems}
+        t3_hook_item = _tier3_structure_to_hook(item.get("tier3_structure"), item["elements"])
         for vec, raw in zip(vecs, lines[pos : pos + n]):
             parsed = json.loads(raw)
             if not parsed.get("ok"):
@@ -196,6 +218,12 @@ def _batch_eval_packs(
                 if len(env_list) != 1:
                     raise RuntimeError(f"{uid}: expected singleton concrete verdict_envelope, got {env_list}")
                 vd = env_list[0]
+                if t3_hook_item is not None:
+                    t3_res = res.get("tier3_result") or {}
+                    if "rosenberg" in t3_hook_item and t3_res.get("rosenberg_verdict") not in VERDICT_LEAN:
+                        raise RuntimeError(f"{uid}: missing/invalid rosenberg_verdict in tier3_result: {t3_res}")
+                    if "horty" in t3_hook_item and not isinstance(t3_res.get("horty_classification"), int):
+                        raise RuntimeError(f"{uid}: missing/invalid horty_classification in tier3_result: {t3_res}")
                 if rems:
                     renvs = res.get("remedy_envelopes") or []
                     if len(renvs) != len(rems):
@@ -218,7 +246,7 @@ def _batch_eval_packs(
             else:
                 verds.append(res["statutory_verdict"])
         outs[p_idx][uid] = verds
-        v2_map[p_idx][uid] = {"remedy_checks": rem_checks, "penumbra_checks": []}
+        v2_map[p_idx][uid] = {"remedy_checks": rem_checks, "penumbra_checks": [], "penumbra_remedy_checks": []}
         pos += n
 
     for (p_idx, uid, item, sv_in, pen_ids, atyp_id), raw in zip(sv_checks, lines[pos:]):
@@ -231,12 +259,14 @@ def _batch_eval_packs(
                 raise RuntimeError(f"{uid}: active atypik_ventil must return ['Silent'] + atypik_routed_to_human=True, got {res}")
             continue
         spec_v2 = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
+        entry = v2_map[p_idx].setdefault(uid, {"remedy_checks": {}, "penumbra_checks": [], "penumbra_remedy_checks": []})
         if res.get("exact_supervaluation") and len(pen_ids) <= 8:
             rust_env = res["verdict_envelope"]
             rust_set = set(rust_env)
             py_set = supervaluate_penumbra_python(spec_v2, sv_in, pen_ids)
             if rust_set != py_set:
                 raise RuntimeError(f"{uid}: supervaluation mismatch Rust={rust_set} != Python={py_set} at {sv_in}")
+            pi_idx = len(entry["penumbra_checks"])
             rems = item.get("remedies") or []
             if rems:
                 import itertools
@@ -262,7 +292,13 @@ def _batch_eval_packs(
                         raise RuntimeError(
                             f"{uid}: supervaluation remedy '{rem['id']}' Rust={r_env} != Python=({exp_lo}, {exp_hi})"
                         )
-            v2_map[p_idx].setdefault(uid, {"remedy_checks": {}, "penumbra_checks": []})["penumbra_checks"].append((sv_in, rust_env))
+                    if pi_idx < 2:
+                        entry["penumbra_remedy_checks"].append((pi_idx, rem["id"], sv_in, exp_lo, exp_hi))
+            entry["penumbra_checks"].append((sv_in, rust_env))
+        elif not res.get("exact_supervaluation"):
+            c_env = res.get("verdict_envelope") or []
+            if not isinstance(c_env, list) or not c_env or not (set(c_env) <= set(VERDICT_LEAN)):
+                raise RuntimeError(f"{uid}: invalid K>8 conservative Kleene envelope {res}")
 
     if v2_checks_out is not None:
         v2_checks_out.clear()
@@ -300,6 +336,21 @@ def _check_pack_preflight(
     sem = audit_pack_data(pack, strict=True, xml_bytes=xml_bytes)
     if not sem["ok"]:
         raise AssertionError(f"{label}: semantic audit failed:\n  " + "\n  ".join(sem["errors"]))
+
+    for item in pack.get("norms") or []:
+        t3 = item.get("tier3_structure")
+        if isinstance(t3, dict) and t3.get("mode") == "alexy_balancing":
+            el_ids = {e["id"] for e in (item.get("elements") or [])}
+            pros = [p for p in (t3.get("pro_factors") or []) if p in el_ids]
+            cons = [c for c in (t3.get("con_factors") or []) if c in el_ids]
+            if not (pros or cons):
+                raise AssertionError(
+                    f"{label}/{item.get('unit_slug')}: alexy_balancing requires grounded pro_factors or con_factors"
+                )
+            if not (str(t3.get("balancing_rule_de") or "").strip() and str(t3.get("balancing_rule_en") or "").strip()):
+                raise AssertionError(
+                    f"{label}/{item.get('unit_slug')}: alexy_balancing requires balancing_rule_de and balancing_rule_en"
+                )
 
 
 def _check_mirror_cases(

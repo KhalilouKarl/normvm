@@ -253,13 +253,22 @@ def verify_with_github_models(
         return 1, {"status": "AUDIT_A_FAIL", "ok": False, "errors": audit_a["errors"]}
 
     if not pack_a.get("norms"):
+        skips = pack_a.get("skip_norms") or []
+        bad_reasons = [s.get("reason") for s in skips if s.get("reason") not in ("meta_entry_force", "repealed")]
+        if not skips or bad_reasons:
+            return 1, {
+                "status": "SKIP_ONLY_REQUIRES_SUBSTANTIVE_AUDIT",
+                "ok": False,
+                "reason": f"skip-only bypass only allowed for XML-verified meta_entry_force/repealed entries, got {bad_reasons or 'empty'}",
+                "skip_norms": len(skips),
+            }
         return 0, {
             "status": "SKIP_ONLY_TRIAGE_AUDITED",
             "ok": True,
             "model": model,
             "chunks": 0,
             "norms": 0,
-            "skip_norms": len(pack_a.get("skip_norms") or []),
+            "skip_norms": len(skips),
         }
 
     or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -304,9 +313,9 @@ def verify_with_github_models(
                     if right is None:
                         return None, idx_r, st_r
                     return left + right, idx_r, "ok"
-                if cur_model not in used_models:
-                    used_models.append(cur_model)
-                return aligned, idx, "ok"
+                last_err = f"alignment_mismatch:{cur_model}"
+                idx += 1
+                continue
 
             last_err = st
             if len(sub_norms) > 1 and ("finish_reason=length" in st or "invalid/truncated JSON" in st):
@@ -440,6 +449,44 @@ def self_test() -> int:
         assert rc_trunc == 2 and out_trunc["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_trunc, out_trunc)
     finally:
         globals()["_call_github_models"] = orig_call
+
+    # RT-02: skip-only pack with non-meta/repealed reason must fail closed (never bypass)
+    sk_bad_pack = copy.deepcopy(pack_a)
+    sk_bad_pack["wave"] = 4
+    sk_bad_pack["norms"] = []
+    sk_bad_pack["skip_norms"] = [{
+        "norm_id": "s12",
+        "enbez": "§ 12",
+        "reason": "tier3_pure_balancing",
+        "note": "Attempting skip bypass on tier3 reason without substantive audit.",
+    }]
+    # Audit Gate 13 or blind_verify_pack skip-only guard must reject (exit 1)
+    rc_sk, out_sk = verify_with_github_models(sk_bad_pack, model="openai/gpt-4o-mini", chunk_size=1, token="dummy")
+    assert rc_sk == 1 and not out_sk.get("ok"), (rc_sk, out_sk)
+
+    # RT-05: single-norm alignment mismatch must continue model_chain rather than returning ok=[]
+    single_pack = copy.deepcopy(pack_a)
+    single_pack["norms"] = [pack_a["norms"][0]]
+    calls_seen: list[str] = []
+
+    def _align_fallback(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
+        calls_seen.append(model)
+        if model == "m_bad":
+            return {"norms": []}, "ok"
+        return {"norms": [copy.deepcopy(single_pack["norms"][0])]}, "ok"
+
+    try:
+        globals()["_call_github_models"] = _align_fallback
+        rc_aln, out_aln = verify_with_github_models(
+            single_pack,
+            model="m_bad",
+            fallback_models=["m_good"],
+            chunk_size=1,
+            token="dummy",
+        )
+    finally:
+        globals()["_call_github_models"] = orig_call
+    assert calls_seen == ["m_bad", "m_good"] and rc_aln == 0 and out_aln.get("ok"), (calls_seen, rc_aln, out_aln)
 
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",
