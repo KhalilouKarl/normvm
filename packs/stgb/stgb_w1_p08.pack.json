@@ -1,0 +1,4969 @@
+{
+ "schema_version": "1.0.0",
+ "protocol": "normvm.pack.v1",
+ "law_slug": "stgb",
+ "jurabk": "StGB",
+ "batch_id": "stgb_w1_p08",
+ "wave": 1,
+ "domain_id": "criminal_misdemeanor",
+ "xml_sha256": "2762d32c5254858eafdaa537d715d36e0cafe2803921b3fa6d39f6ad44d9b6c9",
+ "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+ "contributor_handle": "@claude-code",
+ "agent_badge": "Claude Code (batch agent)",
+ "skip_norms": [
+  {
+   "norm_id": "s165",
+   "enbez": "§ 165",
+   "reason": "procedural_housekeeping"
+  },
+  {
+   "norm_id": "s176",
+   "enbez": "§ 176",
+   "reason": "procedural_housekeeping"
+  }
+ ],
+ "norms": [
+  {
+   "norm_id": "s164",
+   "enbez": "§ 164",
+   "unit_slug": "s164_falsche_verdaechtigung",
+   "citation": "StGB § 164",
+   "byte_start": 469942,
+   "byte_end": 471239,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen falscher Verdächtigung; Strafe im Rahmen (bis fünf Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for false accusation; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "separate_unit_in_pack",
+      "note": "Kronzeugen-Qualifikation"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "verdaechtigung_oder_behauptung",
+     "kind": "BOOL",
+     "label_de": "Verdächtigung einer rechtswidrigen Tat/Dienstpflichtverletzung (Abs. 1) oder sonstige Tatsachenbehauptung (Abs. 2) bei einer Behörde/zuständigen Stelle oder öffentlich",
+     "label_en": "Accusing of an unlawful act/breach of duty ((1)) or other factual assertion ((2)) before an authority or publicly",
+     "xml_anchor": "einer rechtswidrigen Tat oder der Verletzung einer Dienstpflicht in der Absicht verdächtigt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "wider_besseres_wissen",
+     "kind": "BOOL",
+     "label_de": "Wider besseres Wissen",
+     "label_en": "Against better knowledge",
+     "xml_anchor": "öffentlich wider besseres Wissen einer rechtswidrigen Tat",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "verfahrensabsicht",
+     "kind": "BOOL",
+     "label_de": "Absicht, ein behördliches Verfahren/Maßnahmen herbeizuführen oder fortdauern zu lassen",
+     "label_en": "Intent to bring about or prolong official proceedings/measures",
+     "xml_anchor": "in der Absicht verdächtigt, ein behördliches Verfahren oder andere behördliche Maßnahmen gegen ihn herbeizuführen oder fortdauern zu lassen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "nur_sonstige_behauptung",
+     "kind": "BOOL",
+     "label_de": "Es handelt sich um eine sonstige Behauptung (Abs. 2)",
+     "label_en": "The act is an other assertion ((2))",
+     "xml_anchor": "eine sonstige Behauptung tatsächlicher Art aufstellt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "behauptung_verfahrensgeeignet",
+     "kind": "BOOL",
+     "label_de": "Die Behauptung ist geeignet, ein behördliches Verfahren herbeizuführen",
+     "label_en": "The assertion is apt to bring about proceedings",
+     "xml_anchor": "die geeignet ist, ein behördliches Verfahren oder andere behördliche Maßnahmen gegen ihn herbeizuführen",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu fünf Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu fünf Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "verdaechtigung_oder_behauptung"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "wider_besseres_wissen"
+     },
+     {
+      "var": "verfahrensabsicht"
+     },
+     {
+      "any": [
+       {
+        "not": {
+         "var": "nur_sonstige_behauptung"
+        }
+       },
+       {
+        "var": "behauptung_verfahrensgeeignet"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 60
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "verdaechtigung_oder_behauptung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verdächtigung einer rechtswidrigen Tat/Dienstpflichtverletzung (Abs. 1) oder sonstige Tatsachenbehauptung (Abs. 2) bei einer Behörde/zuständigen Stelle oder öffentlich?",
+       "en": "Can the public prosecutor show that: Accusing of an unlawful act/breach of duty ((1)) or other factual assertion ((2)) before an authority or publicly?"
+      },
+      "wider_besseres_wissen": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Wider besseres Wissen?",
+       "en": "Can the public prosecutor show that: Against better knowledge?"
+      },
+      "verfahrensabsicht": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Absicht, ein behördliches Verfahren/Maßnahmen herbeizuführen oder fortdauern zu lassen?",
+       "en": "Can the public prosecutor show that: Intent to bring about or prolong official proceedings/measures?"
+      },
+      "nur_sonstige_behauptung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es handelt sich um eine sonstige Behauptung (Abs. 2)?",
+       "en": "Can the public prosecutor show that: The act is an other assertion ((2))?"
+      },
+      "behauptung_verfahrensgeeignet": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Die Behauptung ist geeignet, ein behördliches Verfahren herbeizuführen?",
+       "en": "Can the public prosecutor show that: The assertion is apt to bring about proceedings?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "verdaechtigung_oder_behauptung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verdächtigung einer rechtswidrigen Tat/Dienstpflichtverletzung (Abs. 1) oder sonstige Tatsachenbehauptung (Abs. 2) bei einer Behörde/zuständigen Stelle oder öffentlich?",
+       "en": "Does the accused rightly dispute that: Accusing of an unlawful act/breach of duty ((1)) or other factual assertion ((2)) before an authority or publicly?"
+      },
+      "wider_besseres_wissen": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Wider besseres Wissen?",
+       "en": "Does the accused rightly dispute that: Against better knowledge?"
+      },
+      "verfahrensabsicht": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Absicht, ein behördliches Verfahren/Maßnahmen herbeizuführen oder fortdauern zu lassen?",
+       "en": "Does the accused rightly dispute that: Intent to bring about or prolong official proceedings/measures?"
+      },
+      "nur_sonstige_behauptung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es handelt sich um eine sonstige Behauptung (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: The act is an other assertion ((2))?"
+      },
+      "behauptung_verfahrensgeeignet": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Die Behauptung ist geeignet, ein behördliches Verfahren herbeizuführen?",
+       "en": "Does the accused rightly dispute that: The assertion is apt to bring about proceedings?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s164",
+   "enbez": "§ 164",
+   "unit_slug": "s164_falsche_verdaechtigung_kronzeuge",
+   "citation": "StGB § 164",
+   "byte_start": 469942,
+   "byte_end": 471239,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     3
+    ],
+    "consequence_de": "Bei falscher Verdächtigung zur Erlangung von Kronzeugenvorteilen hält die Freiheitsstrafe den Rahmen ein (sechs Monate bis zehn Jahre; minder schwer drei Monate bis fünf Jahre)",
+    "consequence_en": "For false accusation to obtain cooperation benefits the sentence is within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "falsche_verdaechtigung",
+     "kind": "BOOL",
+     "label_de": "Falsche Verdächtigung nach Abs. 1 oder 2",
+     "label_en": "False accusation under (1) or (2)",
+     "xml_anchor": "wer die falsche Verdächtigung begeht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "um_kronzeugenvorteil",
+     "kind": "BOOL",
+     "label_de": "Um Strafmilderung/Absehen nach § 46b StGB, § 31 BtMG, § 4a AntiDopG, § 35 KCanG oder § 26 MedCanG zu erlangen",
+     "label_en": "To obtain mitigation/discharge under § 46b StGB, § 31 BtMG etc.",
+     "xml_anchor": "um eine Strafmilderung oder ein Absehen von Strafe nach § 46b dieses Gesetzes",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "minder_schwerer_fall",
+     "kind": "BOOL",
+     "label_de": "Minder schwerer Fall",
+     "label_en": "Less serious case",
+     "xml_anchor": "In minder schweren Fällen ist die Strafe Freiheitsstrafe von drei Monaten bis zu fünf Jahren",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Mit Freiheitsstrafe von sechs Monaten bis zu zehn Jahren wird bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "falsche_verdaechtigung"
+     },
+     {
+      "var": "um_kronzeugenvorteil"
+     }
+    ]
+   },
+   "holds": {
+    "any": [
+     {
+      "all": [
+       {
+        "not": {
+         "var": "minder_schwerer_fall"
+        }
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 6
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 120
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "var": "minder_schwerer_fall"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 3
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 60
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "falsche_verdaechtigung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Falsche Verdächtigung nach Abs. 1 oder 2?",
+       "en": "Can the public prosecutor show that: False accusation under (1) or (2)?"
+      },
+      "um_kronzeugenvorteil": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Um Strafmilderung/Absehen nach § 46b StGB, § 31 BtMG, § 4a AntiDopG, § 35 KCanG oder § 26 MedCanG zu erlangen?",
+       "en": "Can the public prosecutor show that: To obtain mitigation/discharge under § 46b StGB, § 31 BtMG etc.?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Minder schwerer Fall?",
+       "en": "Can the public prosecutor show that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "falsche_verdaechtigung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Falsche Verdächtigung nach Abs. 1 oder 2?",
+       "en": "Does the accused rightly dispute that: False accusation under (1) or (2)?"
+      },
+      "um_kronzeugenvorteil": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Um Strafmilderung/Absehen nach § 46b StGB, § 31 BtMG, § 4a AntiDopG, § 35 KCanG oder § 26 MedCanG zu erlangen?",
+       "en": "Does the accused rightly dispute that: To obtain mitigation/discharge under § 46b StGB, § 31 BtMG etc.?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Minder schwerer Fall?",
+       "en": "Does the accused rightly dispute that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s166",
+   "enbez": "§ 166",
+   "unit_slug": "s166_beschimpfung_bekenntnissen_religionsgesellschaften_weltanschauungsvereinigungen",
+   "citation": "StGB § 166",
+   "byte_start": 472775,
+   "byte_end": 473421,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen Beschimpfung von Bekenntnissen/Religionsgesellschaften; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for insulting faiths/religious bodies; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "oeffentlich_oder_inhalt",
+     "kind": "BOOL",
+     "label_de": "Öffentlich oder durch Verbreiten eines Inhalts (§ 11 Abs. 3)",
+     "label_en": "Publicly or by disseminating content",
+     "xml_anchor": "Wer öffentlich oder durch Verbreiten eines Inhalts (§ 11 Absatz 3) den Inhalt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "beschimpft_bekenntnis_oder_gemeinschaft",
+     "kind": "BOOL",
+     "label_de": "Beschimpfen des Bekenntnisinhalts (Abs. 1) oder einer inländischen Kirche/Religionsgesellschaft/Weltanschauungsvereinigung, ihrer Einrichtungen oder Gebräuche (Abs. 2)",
+     "label_en": "Insulting a faith's content ((1)) or a domestic church/religious or philosophical body, its institutions or customs ((2))",
+     "xml_anchor": "den Inhalt des religiösen oder weltanschaulichen Bekenntnisses anderer in einer Weise beschimpft",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "geeignet_oeffentlichen_frieden_zu_stoeren",
+     "kind": "BOOL",
+     "label_de": "Geeignet, den öffentlichen Frieden zu stören",
+     "label_en": "Apt to disturb public peace",
+     "xml_anchor": "die geeignet ist, den öffentlichen Frieden zu stören, wird mit Freiheitsstrafe",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "oeffentlich_oder_inhalt"
+     },
+     {
+      "var": "beschimpft_bekenntnis_oder_gemeinschaft"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "geeignet_oeffentlichen_frieden_zu_stoeren"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "oeffentlich_oder_inhalt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Öffentlich oder durch Verbreiten eines Inhalts (§ 11 Abs. 3)?",
+       "en": "Can the public prosecutor show that: Publicly or by disseminating content?"
+      },
+      "beschimpft_bekenntnis_oder_gemeinschaft": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beschimpfen des Bekenntnisinhalts (Abs. 1) oder einer inländischen Kirche/Religionsgesellschaft/Weltanschauungsvereinigung, ihrer Einrichtungen oder Gebräuche (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Insulting a faith's content ((1)) or a domestic church/religious or philosophical body, its institutions or customs ((2))?"
+      },
+      "geeignet_oeffentlichen_frieden_zu_stoeren": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Geeignet, den öffentlichen Frieden zu stören?",
+       "en": "Can the public prosecutor show that: Apt to disturb public peace?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "oeffentlich_oder_inhalt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Öffentlich oder durch Verbreiten eines Inhalts (§ 11 Abs. 3)?",
+       "en": "Does the accused rightly dispute that: Publicly or by disseminating content?"
+      },
+      "beschimpft_bekenntnis_oder_gemeinschaft": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beschimpfen des Bekenntnisinhalts (Abs. 1) oder einer inländischen Kirche/Religionsgesellschaft/Weltanschauungsvereinigung, ihrer Einrichtungen oder Gebräuche (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Insulting a faith's content ((1)) or a domestic church/religious or philosophical body, its institutions or customs ((2))?"
+      },
+      "geeignet_oeffentlichen_frieden_zu_stoeren": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Geeignet, den öffentlichen Frieden zu stören?",
+       "en": "Does the accused rightly dispute that: Apt to disturb public peace?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s167",
+   "enbez": "§ 167",
+   "unit_slug": "s167_stoerung_religionsausuebung",
+   "citation": "StGB § 167",
+   "byte_start": 473684,
+   "byte_end": 474343,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen Störung der Religionsausübung; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for disrupting religious practice; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "gottesdienst_gestoert",
+     "kind": "BOOL",
+     "label_de": "Gottesdienst/gottesdienstliche Handlung (oder gleichstehende Feier einer Weltanschauungsvereinigung, Abs. 2) einer inländischen Religionsgesellschaft gestört (Nr. 1)",
+     "label_en": "A service (or equivalent ceremony, (2)) of a domestic religious body disrupted (no. 1)",
+     "xml_anchor": "den Gottesdienst oder eine gottesdienstliche Handlung einer im Inland bestehenden Kirche",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "absichtlich_grob",
+     "kind": "BOOL",
+     "label_de": "Absichtlich und in grober Weise",
+     "label_en": "Intentionally and grossly",
+     "xml_anchor": "absichtlich und in grober Weise stört",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "beschimpfender_unfug_am_kultort",
+     "kind": "BOOL",
+     "label_de": "Beschimpfender Unfug an einem dem Gottesdienst gewidmeten Ort (Nr. 2)",
+     "label_en": "Insulting mischief at a place of worship (no. 2)",
+     "xml_anchor": "beschimpfenden Unfug verübt, wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "any": [
+     {
+      "var": "gottesdienst_gestoert"
+     },
+     {
+      "var": "beschimpfender_unfug_am_kultort"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "var": "gottesdienst_gestoert"
+         },
+         {
+          "var": "absichtlich_grob"
+         }
+        ]
+       },
+       {
+        "var": "beschimpfender_unfug_am_kultort"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "gottesdienst_gestoert": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gottesdienst/gottesdienstliche Handlung (oder gleichstehende Feier einer Weltanschauungsvereinigung, Abs. 2) einer inländischen Religionsgesellschaft gestört (Nr. 1)?",
+       "en": "Can the public prosecutor show that: A service (or equivalent ceremony, (2)) of a domestic religious body disrupted (no. 1)?"
+      },
+      "absichtlich_grob": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Absichtlich und in grober Weise?",
+       "en": "Can the public prosecutor show that: Intentionally and grossly?"
+      },
+      "beschimpfender_unfug_am_kultort": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beschimpfender Unfug an einem dem Gottesdienst gewidmeten Ort (Nr. 2)?",
+       "en": "Can the public prosecutor show that: Insulting mischief at a place of worship (no. 2)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "gottesdienst_gestoert": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gottesdienst/gottesdienstliche Handlung (oder gleichstehende Feier einer Weltanschauungsvereinigung, Abs. 2) einer inländischen Religionsgesellschaft gestört (Nr. 1)?",
+       "en": "Does the accused rightly dispute that: A service (or equivalent ceremony, (2)) of a domestic religious body disrupted (no. 1)?"
+      },
+      "absichtlich_grob": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Absichtlich und in grober Weise?",
+       "en": "Does the accused rightly dispute that: Intentionally and grossly?"
+      },
+      "beschimpfender_unfug_am_kultort": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beschimpfender Unfug an einem dem Gottesdienst gewidmeten Ort (Nr. 2)?",
+       "en": "Does the accused rightly dispute that: Insulting mischief at a place of worship (no. 2)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s167a",
+   "enbez": "§ 167a",
+   "unit_slug": "s167a_stoerung_einer_bestattungsfeier",
+   "citation": "StGB § 167a",
+   "byte_start": 474596,
+   "byte_end": 474758,
+   "scope": {
+    "mode": "full_norm",
+    "covered_absaetze": [],
+    "consequence_de": "Strafbarkeit wegen Störung einer Bestattungsfeier; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for disrupting a funeral; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "bestattungsfeier_gestoert",
+     "kind": "BOOL",
+     "label_de": "Eine Bestattungsfeier wird gestört",
+     "label_en": "A funeral is disrupted",
+     "xml_anchor": "Wer eine Bestattungsfeier absichtlich oder wissentlich stört",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "absichtlich_oder_wissentlich",
+     "kind": "BOOL",
+     "label_de": "Absichtlich oder wissentlich (nicht nur bedingter Vorsatz)",
+     "label_en": "Intentionally or knowingly",
+     "xml_anchor": "absichtlich oder wissentlich stört",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "bestattungsfeier_gestoert"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "absichtlich_oder_wissentlich"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "bestattungsfeier_gestoert": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Eine Bestattungsfeier wird gestört?",
+       "en": "Can the public prosecutor show that: A funeral is disrupted?"
+      },
+      "absichtlich_oder_wissentlich": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Absichtlich oder wissentlich (nicht nur bedingter Vorsatz)?",
+       "en": "Can the public prosecutor show that: Intentionally or knowingly?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "bestattungsfeier_gestoert": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Eine Bestattungsfeier wird gestört?",
+       "en": "Does the accused rightly dispute that: A funeral is disrupted?"
+      },
+      "absichtlich_oder_wissentlich": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Absichtlich oder wissentlich (nicht nur bedingter Vorsatz)?",
+       "en": "Does the accused rightly dispute that: Intentionally or knowingly?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s168",
+   "enbez": "§ 168",
+   "unit_slug": "s168_stoerung_totenruhe",
+   "citation": "StGB § 168",
+   "byte_start": 475000,
+   "byte_end": 475581,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen Störung der Totenruhe; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for disturbing the peace of the dead; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "wegnahme_aus_gewahrsam",
+     "kind": "BOOL",
+     "label_de": "Wegnahme von Leichnam/Körperteilen/toter Leibesfrucht/Asche aus dem Gewahrsam des Berechtigten",
+     "label_en": "Taking a corpse/body parts/dead foetus/ashes from the custody of the entitled person",
+     "xml_anchor": "aus dem Gewahrsam des Berechtigten den Körper oder Teile des Körpers eines verstorbenen Menschen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "unbefugt",
+     "kind": "BOOL",
+     "label_de": "Unbefugt",
+     "label_en": "Without authority",
+     "xml_anchor": "Wer unbefugt aus dem Gewahrsam",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "beschimpfender_unfug",
+     "kind": "BOOL",
+     "label_de": "Beschimpfender Unfug daran oder an Aufbahrungs-/Beisetzungs-/Gedenkstätte",
+     "label_en": "Insulting mischief thereon or at a mortuary/burial/memorial site",
+     "xml_anchor": "oder wer dort beschimpfenden Unfug verübt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "staette_zerstoert",
+     "kind": "BOOL",
+     "label_de": "Zerstörung oder Beschädigung einer Aufbahrungs-, Beisetzungs- oder öffentlichen Totengedenkstätte (Abs. 2)",
+     "label_en": "Destroying or damaging a mortuary, burial site or public memorial ((2))",
+     "xml_anchor": "wer eine Aufbahrungsstätte, Beisetzungsstätte oder öffentliche Totengedenkstätte zerstört oder beschädigt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "any": [
+     {
+      "var": "wegnahme_aus_gewahrsam"
+     },
+     {
+      "var": "beschimpfender_unfug"
+     },
+     {
+      "var": "staette_zerstoert"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "var": "wegnahme_aus_gewahrsam"
+         },
+         {
+          "var": "unbefugt"
+         }
+        ]
+       },
+       {
+        "var": "beschimpfender_unfug"
+       },
+       {
+        "var": "staette_zerstoert"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "wegnahme_aus_gewahrsam": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Wegnahme von Leichnam/Körperteilen/toter Leibesfrucht/Asche aus dem Gewahrsam des Berechtigten?",
+       "en": "Can the public prosecutor show that: Taking a corpse/body parts/dead foetus/ashes from the custody of the entitled person?"
+      },
+      "unbefugt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Unbefugt?",
+       "en": "Can the public prosecutor show that: Without authority?"
+      },
+      "beschimpfender_unfug": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beschimpfender Unfug daran oder an Aufbahrungs-/Beisetzungs-/Gedenkstätte?",
+       "en": "Can the public prosecutor show that: Insulting mischief thereon or at a mortuary/burial/memorial site?"
+      },
+      "staette_zerstoert": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Zerstörung oder Beschädigung einer Aufbahrungs-, Beisetzungs- oder öffentlichen Totengedenkstätte (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Destroying or damaging a mortuary, burial site or public memorial ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "wegnahme_aus_gewahrsam": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Wegnahme von Leichnam/Körperteilen/toter Leibesfrucht/Asche aus dem Gewahrsam des Berechtigten?",
+       "en": "Does the accused rightly dispute that: Taking a corpse/body parts/dead foetus/ashes from the custody of the entitled person?"
+      },
+      "unbefugt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Unbefugt?",
+       "en": "Does the accused rightly dispute that: Without authority?"
+      },
+      "beschimpfender_unfug": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beschimpfender Unfug daran oder an Aufbahrungs-/Beisetzungs-/Gedenkstätte?",
+       "en": "Does the accused rightly dispute that: Insulting mischief thereon or at a mortuary/burial/memorial site?"
+      },
+      "staette_zerstoert": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Zerstörung oder Beschädigung einer Aufbahrungs-, Beisetzungs- oder öffentlichen Totengedenkstätte (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Destroying or damaging a mortuary, burial site or public memorial ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s169",
+   "enbez": "§ 169",
+   "unit_slug": "s169_personenstandsfaelschung",
+   "citation": "StGB § 169",
+   "byte_start": 476257,
+   "byte_end": 476613,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1
+    ],
+    "consequence_de": "Strafbarkeit wegen Personenstandsfälschung; Strafe im Rahmen (bis zwei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for falsifying civil status; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "kind_untergeschoben",
+     "kind": "BOOL",
+     "label_de": "Unterschieben eines Kindes",
+     "label_en": "Substituting a child",
+     "xml_anchor": "Wer ein Kind unterschiebt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "personenstand_falsch_oder_unterdrueckt",
+     "kind": "BOOL",
+     "label_de": "Falschangabe oder Unterdrückung des Personenstands eines anderen",
+     "label_en": "False statement or suppression of another's civil status",
+     "xml_anchor": "den Personenstand eines anderen gegenüber einer zur Führung von Personenstandsregistern",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gegenueber_zustaendiger_behoerde",
+     "kind": "BOOL",
+     "label_de": "Gegenüber einer für Personenstandsregister/-feststellung zuständigen Behörde",
+     "label_en": "Before an authority competent for civil-status registers",
+     "xml_anchor": "zur Feststellung des Personenstands zuständigen Behörde falsch angibt oder unterdrückt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu zwei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu zwei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "any": [
+     {
+      "var": "kind_untergeschoben"
+     },
+     {
+      "var": "personenstand_falsch_oder_unterdrueckt"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "var": "kind_untergeschoben"
+       },
+       {
+        "var": "gegenueber_zustaendiger_behoerde"
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 24
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "kind_untergeschoben": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Unterschieben eines Kindes?",
+       "en": "Can the public prosecutor show that: Substituting a child?"
+      },
+      "personenstand_falsch_oder_unterdrueckt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Falschangabe oder Unterdrückung des Personenstands eines anderen?",
+       "en": "Can the public prosecutor show that: False statement or suppression of another's civil status?"
+      },
+      "gegenueber_zustaendiger_behoerde": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gegenüber einer für Personenstandsregister/-feststellung zuständigen Behörde?",
+       "en": "Can the public prosecutor show that: Before an authority competent for civil-status registers?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "kind_untergeschoben": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Unterschieben eines Kindes?",
+       "en": "Does the accused rightly dispute that: Substituting a child?"
+      },
+      "personenstand_falsch_oder_unterdrueckt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Falschangabe oder Unterdrückung des Personenstands eines anderen?",
+       "en": "Does the accused rightly dispute that: False statement or suppression of another's civil status?"
+      },
+      "gegenueber_zustaendiger_behoerde": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gegenüber einer für Personenstandsregister/-feststellung zuständigen Behörde?",
+       "en": "Does the accused rightly dispute that: Before an authority competent for civil-status registers?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s170",
+   "enbez": "§ 170",
+   "unit_slug": "s170_verletzung_unterhaltspflicht",
+   "citation": "StGB § 170",
+   "byte_start": 476878,
+   "byte_end": 477397,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1
+    ],
+    "consequence_de": "Strafbarkeit wegen Verletzung der Unterhaltspflicht; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for breach of maintenance duty; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "separate_unit_in_pack",
+      "note": "Schwangere"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "gesetzliche_unterhaltspflicht_entzogen",
+     "kind": "BOOL",
+     "label_de": "Der Täter entzieht sich einer gesetzlichen Unterhaltspflicht",
+     "label_en": "The offender evades a statutory maintenance duty",
+     "xml_anchor": "Wer sich einer gesetzlichen Unterhaltspflicht entzieht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "lebensbedarf_gefaehrdet",
+     "kind": "BOOL",
+     "label_de": "Der Lebensbedarf des Berechtigten ist gefährdet oder wäre ohne Hilfe anderer gefährdet",
+     "label_en": "The beneficiary's needs are endangered or would be without others' help",
+     "xml_anchor": "so daß der Lebensbedarf des Unterhaltsberechtigten gefährdet ist oder ohne die Hilfe anderer gefährdet wäre",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "gesetzliche_unterhaltspflicht_entzogen"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "lebensbedarf_gefaehrdet"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "gesetzliche_unterhaltspflicht_entzogen": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Der Täter entzieht sich einer gesetzlichen Unterhaltspflicht?",
+       "en": "Can the public prosecutor show that: The offender evades a statutory maintenance duty?"
+      },
+      "lebensbedarf_gefaehrdet": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Der Lebensbedarf des Berechtigten ist gefährdet oder wäre ohne Hilfe anderer gefährdet?",
+       "en": "Can the public prosecutor show that: The beneficiary's needs are endangered or would be without others' help?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "gesetzliche_unterhaltspflicht_entzogen": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Der Täter entzieht sich einer gesetzlichen Unterhaltspflicht?",
+       "en": "Does the accused rightly dispute that: The offender evades a statutory maintenance duty?"
+      },
+      "lebensbedarf_gefaehrdet": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Der Lebensbedarf des Berechtigten ist gefährdet oder wäre ohne Hilfe anderer gefährdet?",
+       "en": "Does the accused rightly dispute that: The beneficiary's needs are endangered or would be without others' help?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s170",
+   "enbez": "§ 170",
+   "unit_slug": "s170_verletzung_unterhaltspflicht_schwangere",
+   "citation": "StGB § 170",
+   "byte_start": 476878,
+   "byte_end": 477397,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen verwerflichen Vorenthaltens von Unterhalt gegenüber einer Schwangeren mit Abbruchfolge; Strafe im Rahmen (bis fünf Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for reprehensibly withholding maintenance from a pregnant woman causing abortion; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "unterhaltspflichtig_gegenueber_schwangerer",
+     "kind": "BOOL",
+     "label_de": "Der Täter ist einer Schwangeren zum Unterhalt verpflichtet",
+     "label_en": "The offender owes maintenance to a pregnant woman",
+     "xml_anchor": "Wer einer Schwangeren zum Unterhalt verpflichtet ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "verwerflich_vorenthalten",
+     "kind": "BOOL",
+     "label_de": "Vorenthalten in verwerflicher Weise",
+     "label_en": "Withholding in a reprehensible manner",
+     "xml_anchor": "ihr diesen Unterhalt in verwerflicher Weise vorenthält",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "abbruch_bewirkt",
+     "kind": "BOOL",
+     "label_de": "Dadurch wird der Schwangerschaftsabbruch bewirkt",
+     "label_en": "This causes the termination of pregnancy",
+     "xml_anchor": "dadurch den Schwangerschaftsabbruch bewirkt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu fünf Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu fünf Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "unterhaltspflichtig_gegenueber_schwangerer"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "verwerflich_vorenthalten"
+     },
+     {
+      "var": "abbruch_bewirkt"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 60
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "unterhaltspflichtig_gegenueber_schwangerer": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Der Täter ist einer Schwangeren zum Unterhalt verpflichtet?",
+       "en": "Can the public prosecutor show that: The offender owes maintenance to a pregnant woman?"
+      },
+      "verwerflich_vorenthalten": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Vorenthalten in verwerflicher Weise?",
+       "en": "Can the public prosecutor show that: Withholding in a reprehensible manner?"
+      },
+      "abbruch_bewirkt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Dadurch wird der Schwangerschaftsabbruch bewirkt?",
+       "en": "Can the public prosecutor show that: This causes the termination of pregnancy?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "unterhaltspflichtig_gegenueber_schwangerer": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Der Täter ist einer Schwangeren zum Unterhalt verpflichtet?",
+       "en": "Does the accused rightly dispute that: The offender owes maintenance to a pregnant woman?"
+      },
+      "verwerflich_vorenthalten": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Vorenthalten in verwerflicher Weise?",
+       "en": "Does the accused rightly dispute that: Withholding in a reprehensible manner?"
+      },
+      "abbruch_bewirkt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Dadurch wird der Schwangerschaftsabbruch bewirkt?",
+       "en": "Does the accused rightly dispute that: This causes the termination of pregnancy?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s171",
+   "enbez": "§ 171",
+   "unit_slug": "s171_verletzung_fuersorge_oder_erziehungspflicht",
+   "citation": "StGB § 171",
+   "byte_start": 477819,
+   "byte_end": 478245,
+   "scope": {
+    "mode": "full_norm",
+    "covered_absaetze": [],
+    "consequence_de": "Strafbarkeit wegen Verletzung der Fürsorge- oder Erziehungspflicht; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for breach of duty of care or upbringing; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "schutzbefohlener_alter_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter des Schutzbefohlenen in Jahren",
+     "label_en": "Age of the ward in years",
+     "xml_anchor": "gegenüber einer Person unter sechzehn Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 30
+    },
+    {
+     "id": "groeblich_verletzt",
+     "kind": "BOOL",
+     "label_de": "Gröbliche Verletzung der Fürsorge- oder Erziehungspflicht",
+     "label_en": "Gross breach of the duty of care or upbringing",
+     "xml_anchor": "Wer seine Fürsorge- oder Erziehungspflicht gegenüber einer Person unter sechzehn Jahren gröblich verletzt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "entwicklungs_oder_abgleitgefahr",
+     "kind": "BOOL",
+     "label_de": "Dadurch Gefahr erheblicher Entwicklungsschädigung, kriminellen Lebenswandels oder Prostitution",
+     "label_en": "Thereby danger of significant developmental harm, criminal life or prostitution",
+     "xml_anchor": "in seiner körperlichen oder psychischen Entwicklung erheblich geschädigt zu werden",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "groeblich_verletzt"
+   },
+   "holds": {
+    "all": [
+     {
+      "lt": [
+       {
+        "var": "schutzbefohlener_alter_jahre"
+       },
+       {
+        "int": 16
+       }
+      ]
+     },
+     {
+      "var": "entwicklungs_oder_abgleitgefahr"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "schutzbefohlener_alter_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter des Schutzbefohlenen in Jahren?",
+       "en": "Can the public prosecutor show that: Age of the ward in years?"
+      },
+      "groeblich_verletzt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gröbliche Verletzung der Fürsorge- oder Erziehungspflicht?",
+       "en": "Can the public prosecutor show that: Gross breach of the duty of care or upbringing?"
+      },
+      "entwicklungs_oder_abgleitgefahr": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Dadurch Gefahr erheblicher Entwicklungsschädigung, kriminellen Lebenswandels oder Prostitution?",
+       "en": "Can the public prosecutor show that: Thereby danger of significant developmental harm, criminal life or prostitution?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "schutzbefohlener_alter_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter des Schutzbefohlenen in Jahren?",
+       "en": "Does the accused rightly dispute that: Age of the ward in years?"
+      },
+      "groeblich_verletzt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gröbliche Verletzung der Fürsorge- oder Erziehungspflicht?",
+       "en": "Does the accused rightly dispute that: Gross breach of the duty of care or upbringing?"
+      },
+      "entwicklungs_oder_abgleitgefahr": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Dadurch Gefahr erheblicher Entwicklungsschädigung, kriminellen Lebenswandels oder Prostitution?",
+       "en": "Does the accused rightly dispute that: Thereby danger of significant developmental harm, criminal life or prostitution?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s172",
+   "enbez": "§ 172",
+   "unit_slug": "s172_doppelehe_doppelte_lebenspartnerschaft",
+   "citation": "StGB § 172",
+   "byte_start": 478502,
+   "byte_end": 479380,
+   "scope": {
+    "mode": "full_norm",
+    "covered_absaetze": [],
+    "consequence_de": "Strafbarkeit wegen Doppelehe/doppelter Lebenspartnerschaft; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for bigamy/double civil partnership; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "bestehende_bindung",
+     "kind": "BOOL",
+     "label_de": "Der Täter oder die dritte Person ist verheiratet oder führt eine Lebenspartnerschaft",
+     "label_en": "The offender or the third person is married or in a civil partnership",
+     "xml_anchor": "wer verheiratet ist oder eine Lebenspartnerschaft führt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "neue_ehe_oder_lp_erklaerung",
+     "kind": "BOOL",
+     "label_de": "Eheschließung bzw. Erklärung nach § 1 Abs. 1 LPartG mit der dritten Person",
+     "label_en": "Marriage or declaration under § 1(1) LPartG with the third person",
+     "xml_anchor": "mit einer dritten Person eine Ehe schließt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe wird bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "neue_ehe_oder_lp_erklaerung"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "bestehende_bindung"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "bestehende_bindung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Der Täter oder die dritte Person ist verheiratet oder führt eine Lebenspartnerschaft?",
+       "en": "Can the public prosecutor show that: The offender or the third person is married or in a civil partnership?"
+      },
+      "neue_ehe_oder_lp_erklaerung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Eheschließung bzw. Erklärung nach § 1 Abs. 1 LPartG mit der dritten Person?",
+       "en": "Can the public prosecutor show that: Marriage or declaration under § 1(1) LPartG with the third person?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "bestehende_bindung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Der Täter oder die dritte Person ist verheiratet oder führt eine Lebenspartnerschaft?",
+       "en": "Does the accused rightly dispute that: The offender or the third person is married or in a civil partnership?"
+      },
+      "neue_ehe_oder_lp_erklaerung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Eheschließung bzw. Erklärung nach § 1 Abs. 1 LPartG mit der dritten Person?",
+       "en": "Does the accused rightly dispute that: Marriage or declaration under § 1(1) LPartG with the third person?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s173",
+   "enbez": "§ 173",
+   "unit_slug": "s173_beischlaf_zwischen_verwandten",
+   "citation": "StGB § 173",
+   "byte_start": 479641,
+   "byte_end": 480279,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2,
+     3
+    ],
+    "consequence_de": "Strafbarkeit wegen Beischlafs zwischen Verwandten; Strafe im Rahmen (bis drei bzw. zwei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for incest; penalty within range",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "beischlaf_mit_abkoemmling",
+     "kind": "BOOL",
+     "label_de": "Beischlaf mit einem leiblichen Abkömmling (Abs. 1)",
+     "label_en": "Intercourse with a biological descendant ((1))",
+     "xml_anchor": "Wer mit einem leiblichen Abkömmling den Beischlaf vollzieht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "beischlaf_aufsteigend_oder_geschwister",
+     "kind": "BOOL",
+     "label_de": "Beischlaf mit leiblichem Verwandten aufsteigender Linie (auch nach Erlöschen) oder zwischen leiblichen Geschwistern (Abs. 2)",
+     "label_en": "Intercourse with a biological ascendant (even after extinction) or between biological siblings ((2))",
+     "xml_anchor": "Wer mit einem leiblichen Verwandten aufsteigender Linie den Beischlaf vollzieht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "alter_zur_tatzeit_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter des Täters (als Abkömmling/Geschwister) zur Tatzeit",
+     "label_en": "Offender's age at the time (as descendant/sibling)",
+     "xml_anchor": "wenn sie zur Zeit der Tat noch nicht achtzehn Jahre alt waren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 80
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "any": [
+     {
+      "var": "beischlaf_mit_abkoemmling"
+     },
+     {
+      "var": "beischlaf_aufsteigend_oder_geschwister"
+     }
+    ]
+   },
+   "holds": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "beischlaf_mit_abkoemmling"
+       },
+       {
+        "any": [
+         {
+          "var": "geldstrafe_verhaengt"
+         },
+         {
+          "all": [
+           {
+            "ge": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 1
+             }
+            ]
+           },
+           {
+            "le": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 36
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "not": {
+         "var": "beischlaf_mit_abkoemmling"
+        }
+       },
+       {
+        "ge": [
+         {
+          "var": "alter_zur_tatzeit_jahre"
+         },
+         {
+          "int": 18
+         }
+        ]
+       },
+       {
+        "any": [
+         {
+          "var": "geldstrafe_verhaengt"
+         },
+         {
+          "all": [
+           {
+            "ge": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 1
+             }
+            ]
+           },
+           {
+            "le": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 24
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "beischlaf_mit_abkoemmling": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beischlaf mit einem leiblichen Abkömmling (Abs. 1)?",
+       "en": "Can the public prosecutor show that: Intercourse with a biological descendant ((1))?"
+      },
+      "beischlaf_aufsteigend_oder_geschwister": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beischlaf mit leiblichem Verwandten aufsteigender Linie (auch nach Erlöschen) oder zwischen leiblichen Geschwistern (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Intercourse with a biological ascendant (even after extinction) or between biological siblings ((2))?"
+      },
+      "alter_zur_tatzeit_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter des Täters (als Abkömmling/Geschwister) zur Tatzeit?",
+       "en": "Can the public prosecutor show that: Offender's age at the time (as descendant/sibling)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "beischlaf_mit_abkoemmling": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beischlaf mit einem leiblichen Abkömmling (Abs. 1)?",
+       "en": "Does the accused rightly dispute that: Intercourse with a biological descendant ((1))?"
+      },
+      "beischlaf_aufsteigend_oder_geschwister": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beischlaf mit leiblichem Verwandten aufsteigender Linie (auch nach Erlöschen) oder zwischen leiblichen Geschwistern (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Intercourse with a biological ascendant (even after extinction) or between biological siblings ((2))?"
+      },
+      "alter_zur_tatzeit_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter des Täters (als Abkömmling/Geschwister) zur Tatzeit?",
+       "en": "Does the accused rightly dispute that: Offender's age at the time (as descendant/sibling)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s174",
+   "enbez": "§ 174",
+   "unit_slug": "s174_sexueller_missbrauch_schutzbefohlenen",
+   "citation": "StGB § 174",
+   "byte_start": 480959,
+   "byte_end": 484064,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Missbrauchs von Schutzbefohlenen; Freiheitsstrafe im Rahmen (drei Monate bis fünf Jahre)",
+    "consequence_en": "Liability for sexual abuse of wards; sentence within three months to five years",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "separate_unit_in_pack",
+      "note": "Handlungen vor dem Schutzbefohlenen"
+     },
+     {
+      "abs": 4,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     },
+     {
+      "abs": 5,
+      "reason": "consequence_only",
+      "note": "Absehen von Strafe bei geringem Unrecht (Ermessen)"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "sexuelle_handlung_oder_bestimmung",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen am/vom Schutzbefohlenen oder Bestimmen zu Handlungen mit Dritten",
+     "label_en": "Sexual acts on/by the ward or inducing acts with third persons",
+     "xml_anchor": "vornimmt oder an sich von dem Schutzbefohlenen vornehmen läßt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "opfer_alter_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter der geschützten Person in Jahren",
+     "label_en": "Age of the protected person in years",
+     "xml_anchor": "an einer Person unter achtzehn Jahren, die ihm zur Erziehung",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 30
+    },
+    {
+     "id": "anvertraut_oder_abkoemmling",
+     "kind": "BOOL",
+     "label_de": "Zur Erziehung/Betreuung anvertraut (Nr. 1) oder leiblicher/rechtlicher Abkömmling bzw. des Partners (Nr. 3)",
+     "label_en": "Entrusted for upbringing/care (no. 1) or biological/legal descendant or partner's (no. 3)",
+     "xml_anchor": "die sein leiblicher oder rechtlicher Abkömmling ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "untergeordnet_mit_missbrauch",
+     "kind": "BOOL",
+     "label_de": "Im Ausbildungs-/Dienst-/Arbeitsverhältnis untergeordnet unter Missbrauch der Abhängigkeit (Nr. 2)",
+     "label_en": "Subordinate in training/employment with abuse of dependency (no. 2)",
+     "xml_anchor": "unter Missbrauch einer mit dem Ausbildungs-, Dienst- oder Arbeitsverhältnis verbundenen Abhängigkeit",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "einrichtungsfall_unter_16",
+     "kind": "BOOL",
+     "label_de": "Einrichtungsbetreuer; Person unter 16 in Rechtsverhältnis mit der Einrichtung (Abs. 2 Nr. 1)",
+     "label_en": "Institutional carer; person under 16 linked to the institution ((2) no. 1)",
+     "xml_anchor": "an einer Person unter sechzehn Jahren, die zu dieser Einrichtung in einem Rechtsverhältnis steht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "einrichtungsfall_ausnutzung",
+     "kind": "BOOL",
+     "label_de": "Einrichtungsbetreuer unter Ausnutzung der Stellung (Abs. 2 Nr. 2)",
+     "label_en": "Institutional carer exploiting the position ((2) no. 2)",
+     "xml_anchor": "unter Ausnutzung ihrer Stellung an einer Person unter achtzehn Jahren",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe von drei Monaten bis zu fünf Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "sexuelle_handlung_oder_bestimmung"
+   },
+   "holds": {
+    "all": [
+     {
+      "lt": [
+       {
+        "var": "opfer_alter_jahre"
+       },
+       {
+        "int": 18
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "var": "anvertraut_oder_abkoemmling"
+       },
+       {
+        "var": "untergeordnet_mit_missbrauch"
+       },
+       {
+        "all": [
+         {
+          "var": "einrichtungsfall_unter_16"
+         },
+         {
+          "lt": [
+           {
+            "var": "opfer_alter_jahre"
+           },
+           {
+            "int": 16
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "var": "einrichtungsfall_ausnutzung"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 3
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen am/vom Schutzbefohlenen oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Can the public prosecutor show that: Sexual acts on/by the ward or inducing acts with third persons?"
+      },
+      "opfer_alter_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter der geschützten Person in Jahren?",
+       "en": "Can the public prosecutor show that: Age of the protected person in years?"
+      },
+      "anvertraut_oder_abkoemmling": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Zur Erziehung/Betreuung anvertraut (Nr. 1) oder leiblicher/rechtlicher Abkömmling bzw. des Partners (Nr. 3)?",
+       "en": "Can the public prosecutor show that: Entrusted for upbringing/care (no. 1) or biological/legal descendant or partner's (no. 3)?"
+      },
+      "untergeordnet_mit_missbrauch": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Im Ausbildungs-/Dienst-/Arbeitsverhältnis untergeordnet unter Missbrauch der Abhängigkeit (Nr. 2)?",
+       "en": "Can the public prosecutor show that: Subordinate in training/employment with abuse of dependency (no. 2)?"
+      },
+      "einrichtungsfall_unter_16": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Einrichtungsbetreuer; Person unter 16 in Rechtsverhältnis mit der Einrichtung (Abs. 2 Nr. 1)?",
+       "en": "Can the public prosecutor show that: Institutional carer; person under 16 linked to the institution ((2) no. 1)?"
+      },
+      "einrichtungsfall_ausnutzung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Einrichtungsbetreuer unter Ausnutzung der Stellung (Abs. 2 Nr. 2)?",
+       "en": "Can the public prosecutor show that: Institutional carer exploiting the position ((2) no. 2)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen am/vom Schutzbefohlenen oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Does the accused rightly dispute that: Sexual acts on/by the ward or inducing acts with third persons?"
+      },
+      "opfer_alter_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter der geschützten Person in Jahren?",
+       "en": "Does the accused rightly dispute that: Age of the protected person in years?"
+      },
+      "anvertraut_oder_abkoemmling": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Zur Erziehung/Betreuung anvertraut (Nr. 1) oder leiblicher/rechtlicher Abkömmling bzw. des Partners (Nr. 3)?",
+       "en": "Does the accused rightly dispute that: Entrusted for upbringing/care (no. 1) or biological/legal descendant or partner's (no. 3)?"
+      },
+      "untergeordnet_mit_missbrauch": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Im Ausbildungs-/Dienst-/Arbeitsverhältnis untergeordnet unter Missbrauch der Abhängigkeit (Nr. 2)?",
+       "en": "Does the accused rightly dispute that: Subordinate in training/employment with abuse of dependency (no. 2)?"
+      },
+      "einrichtungsfall_unter_16": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Einrichtungsbetreuer; Person unter 16 in Rechtsverhältnis mit der Einrichtung (Abs. 2 Nr. 1)?",
+       "en": "Does the accused rightly dispute that: Institutional carer; person under 16 linked to the institution ((2) no. 1)?"
+      },
+      "einrichtungsfall_ausnutzung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Einrichtungsbetreuer unter Ausnutzung der Stellung (Abs. 2 Nr. 2)?",
+       "en": "Does the accused rightly dispute that: Institutional carer exploiting the position ((2) no. 2)?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s174",
+   "enbez": "§ 174",
+   "unit_slug": "s174_sexueller_missbrauch_schutzbefohlenen_vor_schutzbefohlenem",
+   "citation": "StGB § 174",
+   "byte_start": 480959,
+   "byte_end": 484064,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     3
+    ],
+    "consequence_de": "Strafbarkeit wegen sexueller Handlungen vor dem Schutzbefohlenen; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for sexual acts in front of a ward; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 4,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     },
+     {
+      "abs": 5,
+      "reason": "consequence_only",
+      "note": "Absehen von Strafe bei geringem Unrecht (Ermessen)"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "voraussetzungen_abs1_oder_2",
+     "kind": "BOOL",
+     "label_de": "Voraussetzungen des Abs. 1 oder 2 (Schutzverhältnis) liegen vor",
+     "label_en": "Requirements of (1) or (2) are met",
+     "xml_anchor": "Wer unter den Voraussetzungen des Absatzes 1 oder 2",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "handlung_vor_zur_erregung",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen vor dem Schutzbefohlenen zur Erregung oder Bestimmen zu Handlungen vor dem Täter",
+     "label_en": "Sexual acts in front of the ward for arousal, or inducing acts in front of the offender",
+     "xml_anchor": "sexuelle Handlungen vor dem Schutzbefohlenen vornimmt, um sich oder den Schutzbefohlenen hierdurch sexuell zu erregen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "voraussetzungen_abs1_oder_2"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "handlung_vor_zur_erregung"
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "voraussetzungen_abs1_oder_2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Voraussetzungen des Abs. 1 oder 2 (Schutzverhältnis) liegen vor?",
+       "en": "Can the public prosecutor show that: Requirements of (1) or (2) are met?"
+      },
+      "handlung_vor_zur_erregung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen vor dem Schutzbefohlenen zur Erregung oder Bestimmen zu Handlungen vor dem Täter?",
+       "en": "Can the public prosecutor show that: Sexual acts in front of the ward for arousal, or inducing acts in front of the offender?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "voraussetzungen_abs1_oder_2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Voraussetzungen des Abs. 1 oder 2 (Schutzverhältnis) liegen vor?",
+       "en": "Does the accused rightly dispute that: Requirements of (1) or (2) are met?"
+      },
+      "handlung_vor_zur_erregung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen vor dem Schutzbefohlenen zur Erregung oder Bestimmen zu Handlungen vor dem Täter?",
+       "en": "Does the accused rightly dispute that: Sexual acts in front of the ward for arousal, or inducing acts in front of the offender?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s174a",
+   "enbez": "§ 174a",
+   "unit_slug": "s174a_sexueller_missbrauch_gefangenen_behoerdlich",
+   "citation": "StGB § 174a",
+   "byte_start": 484406,
+   "byte_end": 485434,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Missbrauchs von Gefangenen, Verwahrten oder Kranken in Einrichtungen; Freiheitsstrafe im Rahmen (drei Monate bis fünf Jahre)",
+    "consequence_en": "Liability for sexual abuse of prisoners, detainees or patients in institutions; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "sexuelle_handlung_oder_bestimmung",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten",
+     "label_en": "Sexual acts on/by the person or inducing acts with third persons",
+     "xml_anchor": "zur Vornahme oder Duldung sexueller Handlungen an oder von einer dritten Person bestimmt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gefangen_verwahrt_anvertraut_missbrauch",
+     "kind": "BOOL",
+     "label_de": "Gefangene/verwahrte Person anvertraut, unter Missbrauch der Stellung (Abs. 1)",
+     "label_en": "Prisoner/detainee entrusted, abuse of position ((1))",
+     "xml_anchor": "unter Mißbrauch seiner Stellung vornimmt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "einrichtung_krank_ausnutzung",
+     "kind": "BOOL",
+     "label_de": "In Einrichtung für Kranke/Hilfsbedürftige aufgenommen und anvertraut, unter Ausnutzung der Krankheit/Hilfsbedürftigkeit (Abs. 2)",
+     "label_en": "Admitted to institution for sick/needy and entrusted, exploiting illness/need ((2))",
+     "xml_anchor": "unter Ausnutzung der Krankheit oder Hilfsbedürftigkeit dieser Person",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe von drei Monaten bis zu fünf Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "sexuelle_handlung_oder_bestimmung"
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "var": "gefangen_verwahrt_anvertraut_missbrauch"
+       },
+       {
+        "var": "einrichtung_krank_ausnutzung"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 3
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Can the public prosecutor show that: Sexual acts on/by the person or inducing acts with third persons?"
+      },
+      "gefangen_verwahrt_anvertraut_missbrauch": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gefangene/verwahrte Person anvertraut, unter Missbrauch der Stellung (Abs. 1)?",
+       "en": "Can the public prosecutor show that: Prisoner/detainee entrusted, abuse of position ((1))?"
+      },
+      "einrichtung_krank_ausnutzung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: In Einrichtung für Kranke/Hilfsbedürftige aufgenommen und anvertraut, unter Ausnutzung der Krankheit/Hilfsbedürftigkeit (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Admitted to institution for sick/needy and entrusted, exploiting illness/need ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Does the accused rightly dispute that: Sexual acts on/by the person or inducing acts with third persons?"
+      },
+      "gefangen_verwahrt_anvertraut_missbrauch": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gefangene/verwahrte Person anvertraut, unter Missbrauch der Stellung (Abs. 1)?",
+       "en": "Does the accused rightly dispute that: Prisoner/detainee entrusted, abuse of position ((1))?"
+      },
+      "einrichtung_krank_ausnutzung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: In Einrichtung für Kranke/Hilfsbedürftige aufgenommen und anvertraut, unter Ausnutzung der Krankheit/Hilfsbedürftigkeit (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Admitted to institution for sick/needy and entrusted, exploiting illness/need ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s174b",
+   "enbez": "§ 174b",
+   "unit_slug": "s174b_sexueller_missbrauch_unter_ausnutzung",
+   "citation": "StGB § 174b",
+   "byte_start": 485721,
+   "byte_end": 486377,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Missbrauchs unter Ausnutzung einer Amtsstellung; Freiheitsstrafe im Rahmen (drei Monate bis fünf Jahre)",
+    "consequence_en": "Liability for sexual abuse exploiting an official position; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 2,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "amtstraeger_verfahrensmitwirkung",
+     "kind": "BOOL",
+     "label_de": "Amtsträger, zur Mitwirkung an Straf-/Maßregel-/Verwahrungsverfahren berufen",
+     "label_en": "Official called to take part in criminal/measure/custody proceedings",
+     "xml_anchor": "Wer als Amtsträger, der zur Mitwirkung an einem Strafverfahren",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "sexuelle_handlung_mit_betroffenem",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen an/vom Betroffenen oder Bestimmen zu Handlungen mit Dritten",
+     "label_en": "Sexual acts on/by the affected person or inducing acts with third persons",
+     "xml_anchor": "sexuelle Handlungen an demjenigen, gegen den sich das Verfahren richtet, vornimmt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "missbrauch_abhaengigkeit",
+     "kind": "BOOL",
+     "label_de": "Unter Missbrauch der durch das Verfahren begründeten Abhängigkeit",
+     "label_en": "Abusing the dependency created by the proceedings",
+     "xml_anchor": "unter Mißbrauch der durch das Verfahren begründeten Abhängigkeit",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe von drei Monaten bis zu fünf Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "amtstraeger_verfahrensmitwirkung"
+     },
+     {
+      "var": "sexuelle_handlung_mit_betroffenem"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "missbrauch_abhaengigkeit"
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 3
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "amtstraeger_verfahrensmitwirkung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Amtsträger, zur Mitwirkung an Straf-/Maßregel-/Verwahrungsverfahren berufen?",
+       "en": "Can the public prosecutor show that: Official called to take part in criminal/measure/custody proceedings?"
+      },
+      "sexuelle_handlung_mit_betroffenem": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen an/vom Betroffenen oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Can the public prosecutor show that: Sexual acts on/by the affected person or inducing acts with third persons?"
+      },
+      "missbrauch_abhaengigkeit": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Unter Missbrauch der durch das Verfahren begründeten Abhängigkeit?",
+       "en": "Can the public prosecutor show that: Abusing the dependency created by the proceedings?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "amtstraeger_verfahrensmitwirkung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Amtsträger, zur Mitwirkung an Straf-/Maßregel-/Verwahrungsverfahren berufen?",
+       "en": "Does the accused rightly dispute that: Official called to take part in criminal/measure/custody proceedings?"
+      },
+      "sexuelle_handlung_mit_betroffenem": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen an/vom Betroffenen oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Does the accused rightly dispute that: Sexual acts on/by the affected person or inducing acts with third persons?"
+      },
+      "missbrauch_abhaengigkeit": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Unter Missbrauch der durch das Verfahren begründeten Abhängigkeit?",
+       "en": "Does the accused rightly dispute that: Abusing the dependency created by the proceedings?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s174c",
+   "enbez": "§ 174c",
+   "unit_slug": "s174c_sexueller_missbrauch_unter_ausnutzung",
+   "citation": "StGB § 174c",
+   "byte_start": 486706,
+   "byte_end": 487675,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Missbrauchs unter Ausnutzung eines Beratungs-, Behandlungs- oder Betreuungsverhältnisses; Freiheitsstrafe im Rahmen (drei Monate bis fünf Jahre)",
+    "consequence_en": "Liability for sexual abuse exploiting a counselling/treatment/care relationship; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "sexuelle_handlung_oder_bestimmung",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten",
+     "label_en": "Sexual acts on/by the person or inducing acts with third persons",
+     "xml_anchor": "diese Person zur Vornahme oder Duldung sexueller Handlungen an oder von einer dritten Person bestimmt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "wegen_krankheit_anvertraut",
+     "kind": "BOOL",
+     "label_de": "Wegen Krankheit/Behinderung (inkl. Sucht) zur Beratung/Behandlung/Betreuung anvertraut (Abs. 1) oder zur psychotherapeutischen Behandlung (Abs. 2)",
+     "label_en": "Entrusted for counselling/treatment/care due to illness/disability (1) or for psychotherapy (2)",
+     "xml_anchor": "zur psychotherapeutischen Behandlung anvertraut ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "missbrauch_verhaeltnis",
+     "kind": "BOOL",
+     "label_de": "Unter Missbrauch des Beratungs-/Behandlungs-/Betreuungsverhältnisses",
+     "label_en": "Abusing the relationship",
+     "xml_anchor": "unter Mißbrauch des Beratungs-, Behandlungs- oder Betreuungsverhältnisses",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe von drei Monaten bis zu fünf Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "sexuelle_handlung_oder_bestimmung"
+     },
+     {
+      "var": "wegen_krankheit_anvertraut"
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "missbrauch_verhaeltnis"
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 3
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Can the public prosecutor show that: Sexual acts on/by the person or inducing acts with third persons?"
+      },
+      "wegen_krankheit_anvertraut": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Wegen Krankheit/Behinderung (inkl. Sucht) zur Beratung/Behandlung/Betreuung anvertraut (Abs. 1) oder zur psychotherapeutischen Behandlung (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Entrusted for counselling/treatment/care due to illness/disability (1) or for psychotherapy (2)?"
+      },
+      "missbrauch_verhaeltnis": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Unter Missbrauch des Beratungs-/Behandlungs-/Betreuungsverhältnisses?",
+       "en": "Can the public prosecutor show that: Abusing the relationship?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "sexuelle_handlung_oder_bestimmung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Does the accused rightly dispute that: Sexual acts on/by the person or inducing acts with third persons?"
+      },
+      "wegen_krankheit_anvertraut": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Wegen Krankheit/Behinderung (inkl. Sucht) zur Beratung/Behandlung/Betreuung anvertraut (Abs. 1) oder zur psychotherapeutischen Behandlung (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Entrusted for counselling/treatment/care due to illness/disability (1) or for psychotherapy (2)?"
+      },
+      "missbrauch_verhaeltnis": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Unter Missbrauch des Beratungs-/Behandlungs-/Betreuungsverhältnisses?",
+       "en": "Does the accused rightly dispute that: Abusing the relationship?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176a",
+   "enbez": "§ 176a",
+   "unit_slug": "s176a_sexueller_missbrauch_kindern_ohne",
+   "citation": "StGB § 176a",
+   "byte_start": 489517,
+   "byte_end": 490611,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Missbrauchs von Kindern ohne Körperkontakt; Freiheitsstrafe im Rahmen (sechs Monate bis zehn Jahre)",
+    "consequence_en": "Liability for child sexual abuse without physical contact; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "kind_alter_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter des Kindes (Kind = unter 14, § 176 Abs. 1)",
+     "label_en": "Age of the child (child = under 14)",
+     "xml_anchor": "sexuelle Handlungen vor einem Kind vornimmt",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 20
+    },
+    {
+     "id": "tathandlung_nr1_bis_3_oder_abs2",
+     "kind": "BOOL",
+     "label_de": "Handlungen vor dem Kind, Bestimmen zu Handlungen, Einwirken durch pornographischen Inhalt; oder Anbieten/Verabreden (Abs. 2)",
+     "label_en": "Acts in front of the child, inducing acts, exposure to pornographic content; or offering/conspiring ((2))",
+     "xml_anchor": "auf ein Kind durch einen pornographischen Inhalt (§ 11 Absatz 3) oder durch entsprechende Reden einwirkt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "bestimmen_nach_176_strafbar",
+     "kind": "BOOL",
+     "label_de": "Bestimmen-Variante ist bereits nach § 176 Abs. 1 Nr. 1/2 strafbar (Subsidiarität)",
+     "label_en": "The inducing variant is already punishable under § 176(1) nos. 1/2",
+     "xml_anchor": "soweit die Tat nicht nach § 176 Absatz 1 Nummer 1 oder Nummer 2 mit Strafe bedroht ist",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Mit Freiheitsstrafe von sechs Monaten bis zu zehn Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "tathandlung_nr1_bis_3_oder_abs2"
+   },
+   "holds": {
+    "all": [
+     {
+      "lt": [
+       {
+        "var": "kind_alter_jahre"
+       },
+       {
+        "int": 14
+       }
+      ]
+     },
+     {
+      "not": {
+       "var": "bestimmen_nach_176_strafbar"
+      }
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 6
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 120
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "kind_alter_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter des Kindes (Kind = unter 14, § 176 Abs. 1)?",
+       "en": "Can the public prosecutor show that: Age of the child (child = under 14)?"
+      },
+      "tathandlung_nr1_bis_3_oder_abs2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Handlungen vor dem Kind, Bestimmen zu Handlungen, Einwirken durch pornographischen Inhalt; oder Anbieten/Verabreden (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Acts in front of the child, inducing acts, exposure to pornographic content; or offering/conspiring ((2))?"
+      },
+      "bestimmen_nach_176_strafbar": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Bestimmen-Variante ist bereits nach § 176 Abs. 1 Nr. 1/2 strafbar (Subsidiarität)?",
+       "en": "Can the public prosecutor show that: The inducing variant is already punishable under § 176(1) nos. 1/2?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "kind_alter_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter des Kindes (Kind = unter 14, § 176 Abs. 1)?",
+       "en": "Does the accused rightly dispute that: Age of the child (child = under 14)?"
+      },
+      "tathandlung_nr1_bis_3_oder_abs2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Handlungen vor dem Kind, Bestimmen zu Handlungen, Einwirken durch pornographischen Inhalt; oder Anbieten/Verabreden (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Acts in front of the child, inducing acts, exposure to pornographic content; or offering/conspiring ((2))?"
+      },
+      "bestimmen_nach_176_strafbar": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Bestimmen-Variante ist bereits nach § 176 Abs. 1 Nr. 1/2 strafbar (Subsidiarität)?",
+       "en": "Does the accused rightly dispute that: The inducing variant is already punishable under § 176(1) nos. 1/2?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176b",
+   "enbez": "§ 176b",
+   "unit_slug": "s176b_vorbereitung_sexuellen_missbrauchs_kindern",
+   "citation": "StGB § 176b",
+   "byte_start": 490892,
+   "byte_end": 491839,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2
+    ],
+    "consequence_de": "Strafbarkeit wegen Vorbereitung des sexuellen Missbrauchs von Kindern; Freiheitsstrafe im Rahmen (drei Monate bis fünf Jahre)",
+    "consequence_en": "Liability for preparing child sexual abuse; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "einwirken_durch_inhalt_oder_abs2",
+     "kind": "BOOL",
+     "label_de": "Einwirken auf ein Kind durch einen Inhalt (§ 11 Abs. 3) oder Anbieten/Verabreden (Abs. 2)",
+     "label_en": "Influencing a child through content, or offering/conspiring ((2))",
+     "xml_anchor": "wer auf ein Kind durch einen Inhalt (§ 11 Absatz 3) einwirkt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "kind_alter_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter des Kindes",
+     "label_en": "Age of the child",
+     "xml_anchor": "wer auf ein Kind durch einen Inhalt",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 20
+    },
+    {
+     "id": "handlungs_oder_184b_absicht",
+     "kind": "BOOL",
+     "label_de": "Absicht, das Kind zu sexuellen Handlungen zu bringen oder eine Tat nach § 184b Abs. 1 S. 1 Nr. 3 / Abs. 3 zu begehen",
+     "label_en": "Intent to bring the child to sexual acts or to commit an offence under § 184b",
+     "xml_anchor": "das Kind zu sexuellen Handlungen zu bringen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Mit Freiheitsstrafe von drei Monaten bis zu fünf Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "einwirken_durch_inhalt_oder_abs2"
+   },
+   "holds": {
+    "all": [
+     {
+      "lt": [
+       {
+        "var": "kind_alter_jahre"
+       },
+       {
+        "int": 14
+       }
+      ]
+     },
+     {
+      "var": "handlungs_oder_184b_absicht"
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 3
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "einwirken_durch_inhalt_oder_abs2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Einwirken auf ein Kind durch einen Inhalt (§ 11 Abs. 3) oder Anbieten/Verabreden (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Influencing a child through content, or offering/conspiring ((2))?"
+      },
+      "kind_alter_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter des Kindes?",
+       "en": "Can the public prosecutor show that: Age of the child?"
+      },
+      "handlungs_oder_184b_absicht": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Absicht, das Kind zu sexuellen Handlungen zu bringen oder eine Tat nach § 184b Abs. 1 S. 1 Nr. 3 / Abs. 3 zu begehen?",
+       "en": "Can the public prosecutor show that: Intent to bring the child to sexual acts or to commit an offence under § 184b?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "einwirken_durch_inhalt_oder_abs2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Einwirken auf ein Kind durch einen Inhalt (§ 11 Abs. 3) oder Anbieten/Verabreden (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Influencing a child through content, or offering/conspiring ((2))?"
+      },
+      "kind_alter_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter des Kindes?",
+       "en": "Does the accused rightly dispute that: Age of the child?"
+      },
+      "handlungs_oder_184b_absicht": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Absicht, das Kind zu sexuellen Handlungen zu bringen oder eine Tat nach § 184b Abs. 1 S. 1 Nr. 3 / Abs. 3 zu begehen?",
+       "en": "Does the accused rightly dispute that: Intent to bring the child to sexual acts or to commit an offence under § 184b?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176c",
+   "enbez": "§ 176c",
+   "unit_slug": "s176c_schwerer_sexueller_missbrauch_kindern",
+   "citation": "StGB § 176c",
+   "byte_start": 492111,
+   "byte_end": 494409,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2,
+     4
+    ],
+    "consequence_de": "Beim schweren sexuellen Missbrauch von Kindern beträgt die Freiheitsstrafe nicht unter zwei Jahren",
+    "consequence_en": "For serious child sexual abuse the sentence is at least two years",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "separate_unit_in_pack",
+      "note": "nicht unter fünf Jahren"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "grundtat_176_abs1",
+     "kind": "BOOL",
+     "label_de": "Tat nach § 176 Abs. 1 Nr. 1 oder 2 (bzw. § 176a für Abs. 2)",
+     "label_en": "Offence under § 176(1) nos. 1/2 (or § 176a for (2))",
+     "xml_anchor": "in den Fällen des § 176 Absatz 1 Nummer 1 und 2",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "monate_seit_vorverurteilung",
+     "kind": "MONTHS",
+     "label_de": "Monate seit rechtskräftiger einschlägiger Vorverurteilung (ohne Anstaltsverwahrung, Abs. 4; Auslandsurteile gleichgestellt)",
+     "label_en": "Months since final prior conviction (excluding institutional custody, (4))",
+     "xml_anchor": "innerhalb der letzten fünf Jahre wegen einer solchen Straftat rechtskräftig verurteilt worden ist",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "einschlaegig_vorverurteilt",
+     "kind": "BOOL",
+     "label_de": "Einschlägige rechtskräftige Vorverurteilung liegt vor",
+     "label_en": "A relevant final prior conviction exists",
+     "xml_anchor": "wegen einer solchen Straftat rechtskräftig verurteilt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "taeter_alter_jahre",
+     "kind": "YEARS",
+     "label_de": "Alter des Täters",
+     "label_en": "Offender's age",
+     "xml_anchor": "der Täter mindestens achtzehn Jahre alt ist",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 90
+    },
+    {
+     "id": "eindringen",
+     "kind": "BOOL",
+     "label_de": "Beischlaf oder ähnliche Handlungen mit Eindringen in den Körper (Nr. 2 a/b)",
+     "label_en": "Intercourse or similar acts involving penetration (no. 2(a)/(b))",
+     "xml_anchor": "die mit einem Eindringen in den Körper verbunden sind",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gemeinschaftlich_oder_gefahr",
+     "kind": "BOOL",
+     "label_de": "Gemeinschaftlich begangen (Nr. 3) oder Gefahr schwerer Gesundheits-/Entwicklungsschädigung (Nr. 4)",
+     "label_en": "Jointly committed (no. 3) or danger of serious health/developmental harm (no. 4)",
+     "xml_anchor": "die Tat von mehreren gemeinschaftlich begangen wird",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "pornographie_absicht",
+     "kind": "BOOL",
+     "label_de": "Absicht, die Tat zum Gegenstand verbreitungsbestimmter Kinderpornographie zu machen (Abs. 2)",
+     "label_en": "Intent to make the act the subject of child pornography for dissemination ((2))",
+     "xml_anchor": "in der Absicht handelt, die Tat zum Gegenstand eines pornographischen Inhalts",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "mit Freiheitsstrafe nicht unter zwei Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "grundtat_176_abs1"
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "var": "einschlaegig_vorverurteilt"
+         },
+         {
+          "le": [
+           {
+            "var": "monate_seit_vorverurteilung"
+           },
+           {
+            "int": 60
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "taeter_alter_jahre"
+           },
+           {
+            "int": 18
+           }
+          ]
+         },
+         {
+          "var": "eindringen"
+         }
+        ]
+       },
+       {
+        "var": "gemeinschaftlich_oder_gefahr"
+       },
+       {
+        "var": "pornographie_absicht"
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 24
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 180
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "grundtat_176_abs1": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Tat nach § 176 Abs. 1 Nr. 1 oder 2 (bzw. § 176a für Abs. 2)?",
+       "en": "Can the public prosecutor show that: Offence under § 176(1) nos. 1/2 (or § 176a for (2))?"
+      },
+      "monate_seit_vorverurteilung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Monate seit rechtskräftiger einschlägiger Vorverurteilung (ohne Anstaltsverwahrung, Abs. 4; Auslandsurteile gleichgestellt)?",
+       "en": "Can the public prosecutor show that: Months since final prior conviction (excluding institutional custody, (4))?"
+      },
+      "einschlaegig_vorverurteilt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Einschlägige rechtskräftige Vorverurteilung liegt vor?",
+       "en": "Can the public prosecutor show that: A relevant final prior conviction exists?"
+      },
+      "taeter_alter_jahre": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Alter des Täters?",
+       "en": "Can the public prosecutor show that: Offender's age?"
+      },
+      "eindringen": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beischlaf oder ähnliche Handlungen mit Eindringen in den Körper (Nr. 2 a/b)?",
+       "en": "Can the public prosecutor show that: Intercourse or similar acts involving penetration (no. 2(a)/(b))?"
+      },
+      "gemeinschaftlich_oder_gefahr": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gemeinschaftlich begangen (Nr. 3) oder Gefahr schwerer Gesundheits-/Entwicklungsschädigung (Nr. 4)?",
+       "en": "Can the public prosecutor show that: Jointly committed (no. 3) or danger of serious health/developmental harm (no. 4)?"
+      },
+      "pornographie_absicht": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Absicht, die Tat zum Gegenstand verbreitungsbestimmter Kinderpornographie zu machen (Abs. 2)?",
+       "en": "Can the public prosecutor show that: Intent to make the act the subject of child pornography for dissemination ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "grundtat_176_abs1": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Tat nach § 176 Abs. 1 Nr. 1 oder 2 (bzw. § 176a für Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Offence under § 176(1) nos. 1/2 (or § 176a for (2))?"
+      },
+      "monate_seit_vorverurteilung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Monate seit rechtskräftiger einschlägiger Vorverurteilung (ohne Anstaltsverwahrung, Abs. 4; Auslandsurteile gleichgestellt)?",
+       "en": "Does the accused rightly dispute that: Months since final prior conviction (excluding institutional custody, (4))?"
+      },
+      "einschlaegig_vorverurteilt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Einschlägige rechtskräftige Vorverurteilung liegt vor?",
+       "en": "Does the accused rightly dispute that: A relevant final prior conviction exists?"
+      },
+      "taeter_alter_jahre": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Alter des Täters?",
+       "en": "Does the accused rightly dispute that: Offender's age?"
+      },
+      "eindringen": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beischlaf oder ähnliche Handlungen mit Eindringen in den Körper (Nr. 2 a/b)?",
+       "en": "Does the accused rightly dispute that: Intercourse or similar acts involving penetration (no. 2(a)/(b))?"
+      },
+      "gemeinschaftlich_oder_gefahr": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gemeinschaftlich begangen (Nr. 3) oder Gefahr schwerer Gesundheits-/Entwicklungsschädigung (Nr. 4)?",
+       "en": "Does the accused rightly dispute that: Jointly committed (no. 3) or danger of serious health/developmental harm (no. 4)?"
+      },
+      "pornographie_absicht": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Absicht, die Tat zum Gegenstand verbreitungsbestimmter Kinderpornographie zu machen (Abs. 2)?",
+       "en": "Does the accused rightly dispute that: Intent to make the act the subject of child pornography for dissemination ((2))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176c",
+   "enbez": "§ 176c",
+   "unit_slug": "s176c_schwerer_sexueller_missbrauch_kindern_schwer_misshandelt",
+   "citation": "StGB § 176c",
+   "byte_start": 492111,
+   "byte_end": 494409,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     3
+    ],
+    "consequence_de": "Bei schwerer Misshandlung oder Todesgefahr beträgt die Freiheitsstrafe nicht unter fünf Jahren",
+    "consequence_en": "For severe maltreatment or danger of death the sentence is at least five years",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "grundtat_176_abs1",
+     "kind": "BOOL",
+     "label_de": "Tat nach § 176 Abs. 1 Nr. 1 oder 2",
+     "label_en": "Offence under § 176(1) nos. 1/2",
+     "xml_anchor": "wer das Kind in den Fällen des § 176 Absatz 1 Nummer 1 oder Nummer 2",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "schwer_misshandelt_oder_todesgefahr",
+     "kind": "BOOL",
+     "label_de": "Körperlich schwere Misshandlung oder Todesgefahr",
+     "label_en": "Severe physical maltreatment or danger of death",
+     "xml_anchor": "bei der Tat körperlich schwer misshandelt oder durch die Tat in die Gefahr des Todes bringt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Mit Freiheitsstrafe nicht unter fünf Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "grundtat_176_abs1"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "schwer_misshandelt_oder_todesgefahr"
+     },
+     {
+      "all": [
+       {
+        "ge": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 60
+         }
+        ]
+       },
+       {
+        "le": [
+         {
+          "var": "freiheitsstrafe_monate"
+         },
+         {
+          "int": 180
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "grundtat_176_abs1": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Tat nach § 176 Abs. 1 Nr. 1 oder 2?",
+       "en": "Can the public prosecutor show that: Offence under § 176(1) nos. 1/2?"
+      },
+      "schwer_misshandelt_oder_todesgefahr": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Körperlich schwere Misshandlung oder Todesgefahr?",
+       "en": "Can the public prosecutor show that: Severe physical maltreatment or danger of death?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "grundtat_176_abs1": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Tat nach § 176 Abs. 1 Nr. 1 oder 2?",
+       "en": "Does the accused rightly dispute that: Offence under § 176(1) nos. 1/2?"
+      },
+      "schwer_misshandelt_oder_todesgefahr": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Körperlich schwere Misshandlung oder Todesgefahr?",
+       "en": "Does the accused rightly dispute that: Severe physical maltreatment or danger of death?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176d",
+   "enbez": "§ 176d",
+   "unit_slug": "s176d_sexueller_missbrauch_kindern_todesfolge",
+   "citation": "StGB § 176d",
+   "byte_start": 494687,
+   "byte_end": 494923,
+   "scope": {
+    "mode": "full_norm",
+    "covered_absaetze": [],
+    "consequence_de": "Bei sexuellem Missbrauch mit Todesfolge ist die Strafe lebenslange oder Freiheitsstrafe nicht unter zehn Jahren",
+    "consequence_en": "For child sexual abuse causing death the penalty is life or at least ten years",
+    "verdict_polarity": "positive_consequence"
+   },
+   "elements": [
+    {
+     "id": "grundtat_176_bis_176c",
+     "kind": "BOOL",
+     "label_de": "Grundtat nach §§ 176 bis 176c",
+     "label_en": "Base offence under §§ 176–176c",
+     "xml_anchor": "(§§ 176 bis 176c)",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "tod_kind_leichtfertig",
+     "kind": "BOOL",
+     "label_de": "Mindestens leichtfertige Verursachung des Todes eines Kindes",
+     "label_en": "At least reckless causation of a child's death",
+     "xml_anchor": "mindestens leichtfertig den Tod eines Kindes",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "lebenslang",
+     "kind": "BOOL",
+     "label_de": "Lebenslange Freiheitsstrafe wird verhängt",
+     "label_en": "Life imprisonment is imposed",
+     "xml_anchor": "so ist die Strafe lebenslange Freiheitsstrafe",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "oder Freiheitsstrafe nicht unter zehn Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "grundtat_176_bis_176c"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "tod_kind_leichtfertig"
+     },
+     {
+      "any": [
+       {
+        "var": "lebenslang"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 120
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 180
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "grundtat_176_bis_176c": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Grundtat nach §§ 176 bis 176c?",
+       "en": "Can the public prosecutor show that: Base offence under §§ 176–176c?"
+      },
+      "tod_kind_leichtfertig": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Mindestens leichtfertige Verursachung des Todes eines Kindes?",
+       "en": "Can the public prosecutor show that: At least reckless causation of a child's death?"
+      },
+      "lebenslang": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Lebenslange Freiheitsstrafe wird verhängt?",
+       "en": "Can the public prosecutor show that: Life imprisonment is imposed?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "grundtat_176_bis_176c": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Grundtat nach §§ 176 bis 176c?",
+       "en": "Does the accused rightly dispute that: Base offence under §§ 176–176c?"
+      },
+      "tod_kind_leichtfertig": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Mindestens leichtfertige Verursachung des Todes eines Kindes?",
+       "en": "Does the accused rightly dispute that: At least reckless causation of a child's death?"
+      },
+      "lebenslang": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Lebenslange Freiheitsstrafe wird verhängt?",
+       "en": "Does the accused rightly dispute that: Life imprisonment is imposed?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176e",
+   "enbez": "§ 176e",
+   "unit_slug": "s176e_verbreitung_besitz_anleitungen_zu",
+   "citation": "StGB § 176e",
+   "byte_start": 495228,
+   "byte_end": 497621,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2,
+     5
+    ],
+    "consequence_de": "Strafbarkeit wegen Verbreitung von Anleitungen zu sexuellem Missbrauch von Kindern; Strafe im Rahmen (bis drei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for disseminating instructions for child sexual abuse; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "separate_unit_in_pack",
+      "note": "Besitz"
+     },
+     {
+      "abs": 4,
+      "reason": "separate_unit_in_pack",
+      "note": "Besitz-Ausnahme"
+     },
+     {
+      "abs": 6,
+      "reason": "consequence_only",
+      "note": "Einziehung"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "verbreitet_oder_anleitung_gegeben",
+     "kind": "BOOL",
+     "label_de": "Verbreiten/Zugänglichmachen eines Inhalts oder öffentliche Anleitung (Abs. 1, 2)",
+     "label_en": "Disseminating content or giving instructions publicly ((1), (2))",
+     "xml_anchor": "Wer einen Inhalt (§ 11 Absatz 3) verbreitet oder der Öffentlichkeit zugänglich macht",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "als_anleitung_geeignet",
+     "kind": "BOOL",
+     "label_de": "Geeignet, als Anleitung zu Taten nach §§ 176 bis 176d zu dienen",
+     "label_en": "Apt to serve as instructions for §§ 176–176d offences",
+     "xml_anchor": "der geeignet ist, als Anleitung zu einer in den §§ 176 bis 176d genannten rechtswidrigen Tat zu dienen",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "bestimmung_oder_absicht",
+     "kind": "BOOL",
+     "label_de": "Inhalt dazu bestimmt bzw. Täter handelt, um Tatbereitschaft anderer zu fördern/wecken",
+     "label_en": "Content intended, or offender acting, to promote readiness of others",
+     "xml_anchor": "die Bereitschaft anderer zu fördern oder zu wecken, eine solche Tat zu begehen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "ausnahme_abs4_abs5",
+     "kind": "BOOL",
+     "label_de": "Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)",
+     "label_en": "Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))",
+     "xml_anchor": "Absatz 3 gilt nicht für Handlungen, die ausschließlich der rechtmäßigen Erfüllung",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu drei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu drei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "verbreitet_oder_anleitung_gegeben"
+   },
+   "holds": {
+    "all": [
+     {
+      "var": "als_anleitung_geeignet"
+     },
+     {
+      "var": "bestimmung_oder_absicht"
+     },
+     {
+      "not": {
+       "var": "ausnahme_abs4_abs5"
+      }
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 36
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "verbreitet_oder_anleitung_gegeben": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verbreiten/Zugänglichmachen eines Inhalts oder öffentliche Anleitung (Abs. 1, 2)?",
+       "en": "Can the public prosecutor show that: Disseminating content or giving instructions publicly ((1), (2))?"
+      },
+      "als_anleitung_geeignet": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Geeignet, als Anleitung zu Taten nach §§ 176 bis 176d zu dienen?",
+       "en": "Can the public prosecutor show that: Apt to serve as instructions for §§ 176–176d offences?"
+      },
+      "bestimmung_oder_absicht": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Inhalt dazu bestimmt bzw. Täter handelt, um Tatbereitschaft anderer zu fördern/wecken?",
+       "en": "Can the public prosecutor show that: Content intended, or offender acting, to promote readiness of others?"
+      },
+      "ausnahme_abs4_abs5": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)?",
+       "en": "Can the public prosecutor show that: Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "verbreitet_oder_anleitung_gegeben": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verbreiten/Zugänglichmachen eines Inhalts oder öffentliche Anleitung (Abs. 1, 2)?",
+       "en": "Does the accused rightly dispute that: Disseminating content or giving instructions publicly ((1), (2))?"
+      },
+      "als_anleitung_geeignet": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Geeignet, als Anleitung zu Taten nach §§ 176 bis 176d zu dienen?",
+       "en": "Does the accused rightly dispute that: Apt to serve as instructions for §§ 176–176d offences?"
+      },
+      "bestimmung_oder_absicht": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Inhalt dazu bestimmt bzw. Täter handelt, um Tatbereitschaft anderer zu fördern/wecken?",
+       "en": "Does the accused rightly dispute that: Content intended, or offender acting, to promote readiness of others?"
+      },
+      "ausnahme_abs4_abs5": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)?",
+       "en": "Does the accused rightly dispute that: Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s176e",
+   "enbez": "§ 176e",
+   "unit_slug": "s176e_verbreitung_besitz_anleitungen_zu_besitz",
+   "citation": "StGB § 176e",
+   "byte_start": 495228,
+   "byte_end": 497621,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     3,
+     4
+    ],
+    "consequence_de": "Strafbarkeit wegen Abrufs/Besitzes von Anleitungen; Strafe im Rahmen (bis zwei Jahre oder Geldstrafe)",
+    "consequence_en": "Liability for accessing/possessing instructions; penalty within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 6,
+      "reason": "consequence_only",
+      "note": "Einziehung"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "abruf_besitz_weitergabe",
+     "kind": "BOOL",
+     "label_de": "Abrufen, Besitzen, Zugänglichmachen oder Besitzverschaffen eines Inhalts nach Abs. 1",
+     "label_en": "Accessing, possessing, making available or procuring content under (1)",
+     "xml_anchor": "Wer einen in Absatz 1 bezeichneten Inhalt abruft, besitzt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "ausnahme_abs4_abs5",
+     "kind": "BOOL",
+     "label_de": "Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)",
+     "label_en": "Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))",
+     "xml_anchor": "Absatz 3 gilt nicht für Handlungen, die ausschließlich der rechtmäßigen Erfüllung",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe bis zu zwei Jahren",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    },
+    {
+     "id": "geldstrafe_verhaengt",
+     "kind": "BOOL",
+     "label_de": "Es wird Geldstrafe verhängt",
+     "label_en": "A fine is imposed",
+     "xml_anchor": "bis zu zwei Jahren oder mit Geldstrafe bestraft",
+     "epistemic": "tier1_fact"
+    }
+   ],
+   "trigger": {
+    "var": "abruf_besitz_weitergabe"
+   },
+   "holds": {
+    "all": [
+     {
+      "not": {
+       "var": "ausnahme_abs4_abs5"
+      }
+     },
+     {
+      "any": [
+       {
+        "var": "geldstrafe_verhaengt"
+       },
+       {
+        "all": [
+         {
+          "ge": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 1
+           }
+          ]
+         },
+         {
+          "le": [
+           {
+            "var": "freiheitsstrafe_monate"
+           },
+           {
+            "int": 24
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "abruf_besitz_weitergabe": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Abrufen, Besitzen, Zugänglichmachen oder Besitzverschaffen eines Inhalts nach Abs. 1?",
+       "en": "Can the public prosecutor show that: Accessing, possessing, making available or procuring content under (1)?"
+      },
+      "ausnahme_abs4_abs5": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)?",
+       "en": "Can the public prosecutor show that: Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Can the public prosecutor show that: A fine is imposed?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "abruf_besitz_weitergabe": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Abrufen, Besitzen, Zugänglichmachen oder Besitzverschaffen eines Inhalts nach Abs. 1?",
+       "en": "Does the accused rightly dispute that: Accessing, possessing, making available or procuring content under (1)?"
+      },
+      "ausnahme_abs4_abs5": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Ausnahme: ausschließlich rechtmäßige Erfüllung staatlicher/vereinbarter/beruflicher Aufgaben (Abs. 4, nur Abs. 3) oder dienstliche Ermittlungshandlung ohne Weitergabe echter Kinderpornographie bei sonst aussichtsloser Aufklärung (Abs. 5)?",
+       "en": "Does the accused rightly dispute that: Exception: solely lawful performance of state/agreed/professional duties ((4), only (3)) or investigative act ((5))?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      },
+      "geldstrafe_verhaengt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Es wird Geldstrafe verhängt?",
+       "en": "Does the accused rightly dispute that: A fine is imposed?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s177",
+   "enbez": "§ 177",
+   "unit_slug": "s177_sexueller_ubergriff_sexuelle_noetigung",
+   "citation": "StGB § 177",
+   "byte_start": 497907,
+   "byte_end": 502288,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     1,
+     2,
+     9
+    ],
+    "consequence_de": "Strafbarkeit wegen sexuellen Übergriffs; Freiheitsstrafe im Rahmen (sechs Monate bis fünf Jahre; minder schwer drei Monate bis drei Jahre)",
+    "consequence_en": "Liability for sexual assault; sentence within range",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "sexuelle_handlung",
+     "kind": "BOOL",
+     "label_de": "Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten",
+     "label_en": "Sexual acts on/by the person or inducing acts with a third party",
+     "xml_anchor": "sexuelle Handlungen an dieser Person vornimmt oder von ihr vornehmen lässt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "gegen_erkennbaren_willen",
+     "kind": "BOOL",
+     "label_de": "Gegen den erkennbaren Willen (Abs. 1)",
+     "label_en": "Against the recognisable will ((1))",
+     "xml_anchor": "gegen den erkennbaren Willen einer anderen Person",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "ausnutzung_abs2",
+     "kind": "BOOL",
+     "label_de": "Ausnutzung von Willensbildungsunfähigkeit, erheblicher Einschränkung, Überraschung, Übelslage oder Nötigung durch Drohung (Abs. 2 Nr. 1–5)",
+     "label_en": "Exploiting inability to form will, significant impairment, surprise, threat situation or coercion by threat ((2) nos. 1–5)",
+     "xml_anchor": "der Täter ein Überraschungsmoment ausnutzt",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "zustimmung_versichert_nr2",
+     "kind": "BOOL",
+     "label_de": "Nur Nr. 2 einschlägig und der Täter hat sich der Zustimmung versichert",
+     "label_en": "Only no. 2 applies and the offender secured consent",
+     "xml_anchor": "es sei denn, er hat sich der Zustimmung dieser Person versichert",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "minder_schwerer_fall",
+     "kind": "BOOL",
+     "label_de": "Minder schwerer Fall",
+     "label_en": "Less serious case",
+     "xml_anchor": "In minder schweren Fällen der Absätze 1 und 2 ist auf Freiheitsstrafe von drei Monaten bis zu drei Jahren",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "wird mit Freiheitsstrafe von sechs Monaten bis zu fünf Jahren bestraft",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "var": "sexuelle_handlung"
+   },
+   "holds": {
+    "all": [
+     {
+      "any": [
+       {
+        "var": "gegen_erkennbaren_willen"
+       },
+       {
+        "all": [
+         {
+          "var": "ausnutzung_abs2"
+         },
+         {
+          "not": {
+           "var": "zustimmung_versichert_nr2"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "not": {
+           "var": "minder_schwerer_fall"
+          }
+         },
+         {
+          "all": [
+           {
+            "ge": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 6
+             }
+            ]
+           },
+           {
+            "le": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 60
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "var": "minder_schwerer_fall"
+         },
+         {
+          "all": [
+           {
+            "ge": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 3
+             }
+            ]
+           },
+           {
+            "le": [
+             {
+              "var": "freiheitsstrafe_monate"
+             },
+             {
+              "int": 36
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "sexuelle_handlung": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Can the public prosecutor show that: Sexual acts on/by the person or inducing acts with a third party?"
+      },
+      "gegen_erkennbaren_willen": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Gegen den erkennbaren Willen (Abs. 1)?",
+       "en": "Can the public prosecutor show that: Against the recognisable will ((1))?"
+      },
+      "ausnutzung_abs2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Ausnutzung von Willensbildungsunfähigkeit, erheblicher Einschränkung, Überraschung, Übelslage oder Nötigung durch Drohung (Abs. 2 Nr. 1–5)?",
+       "en": "Can the public prosecutor show that: Exploiting inability to form will, significant impairment, surprise, threat situation or coercion by threat ((2) nos. 1–5)?"
+      },
+      "zustimmung_versichert_nr2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Nur Nr. 2 einschlägig und der Täter hat sich der Zustimmung versichert?",
+       "en": "Can the public prosecutor show that: Only no. 2 applies and the offender secured consent?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Minder schwerer Fall?",
+       "en": "Can the public prosecutor show that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "sexuelle_handlung": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Sexuelle Handlungen an/von der Person oder Bestimmen zu Handlungen mit Dritten?",
+       "en": "Does the accused rightly dispute that: Sexual acts on/by the person or inducing acts with a third party?"
+      },
+      "gegen_erkennbaren_willen": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Gegen den erkennbaren Willen (Abs. 1)?",
+       "en": "Does the accused rightly dispute that: Against the recognisable will ((1))?"
+      },
+      "ausnutzung_abs2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Ausnutzung von Willensbildungsunfähigkeit, erheblicher Einschränkung, Überraschung, Übelslage oder Nötigung durch Drohung (Abs. 2 Nr. 1–5)?",
+       "en": "Does the accused rightly dispute that: Exploiting inability to form will, significant impairment, surprise, threat situation or coercion by threat ((2) nos. 1–5)?"
+      },
+      "zustimmung_versichert_nr2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Nur Nr. 2 einschlägig und der Täter hat sich der Zustimmung versichert?",
+       "en": "Does the accused rightly dispute that: Only no. 2 applies and the offender secured consent?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Minder schwerer Fall?",
+       "en": "Does the accused rightly dispute that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s177",
+   "enbez": "§ 177",
+   "unit_slug": "s177_sexueller_ubergriff_sexuelle_noetigung_qualifikationen",
+   "citation": "StGB § 177",
+   "byte_start": 497907,
+   "byte_end": 502288,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     4,
+     5,
+     7,
+     8,
+     9
+    ],
+    "consequence_de": "Bei Qualifikationen nach Abs. 4, 5, 7, 8 hält die Freiheitsstrafe die Mindeststrafe (ein, drei bzw. fünf Jahre; minder schwer sechs Monate bzw. ein Jahr bis zehn Jahre) ein",
+    "consequence_en": "For aggravations under (4), (5), (7), (8) the sentence meets the minimum",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "grundtat_abs1_2",
+     "kind": "BOOL",
+     "label_de": "Tat nach Abs. 1 oder 2",
+     "label_en": "Offence under (1) or (2)",
+     "xml_anchor": "Auf Freiheitsstrafe nicht unter einem Jahr ist zu erkennen, wenn die Unfähigkeit",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "stufe_abs4_5",
+     "kind": "BOOL",
+     "label_de": "Krankheit/Behinderung als Grund der Unfähigkeit (Abs. 4) oder Gewalt, Drohung mit Gefahr für Leib/Leben, schutzlose Lage (Abs. 5)",
+     "label_en": "Illness/disability as cause ((4)) or violence, threat to life/limb, defenceless situation ((5))",
+     "xml_anchor": "eine Lage ausnutzt, in der das Opfer der Einwirkung des Täters schutzlos ausgeliefert ist",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "stufe_abs7",
+     "kind": "BOOL",
+     "label_de": "Beisichführen von Waffe/gefährlichem Werkzeug/Mittel oder Gefahr schwerer Gesundheitsschädigung (Abs. 7)",
+     "label_en": "Carrying weapon/dangerous tool/means or danger of serious harm ((7))",
+     "xml_anchor": "eine Waffe oder ein anderes gefährliches Werkzeug bei sich führt",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "stufe_abs8",
+     "kind": "BOOL",
+     "label_de": "Verwenden einer Waffe, schwere Misshandlung oder Todesgefahr (Abs. 8)",
+     "label_en": "Using a weapon, severe maltreatment or danger of death ((8))",
+     "xml_anchor": "bei der Tat eine Waffe oder ein anderes gefährliches Werkzeug verwendet",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "minder_schwerer_fall",
+     "kind": "BOOL",
+     "label_de": "Minder schwerer Fall",
+     "label_en": "Less serious case",
+     "xml_anchor": "in minder schweren Fällen der Absätze 4 und 5 ist auf Freiheitsstrafe von sechs Monaten bis zu zehn Jahren",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "Auf Freiheitsstrafe nicht unter einem Jahr ist zu erkennen",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "grundtat_abs1_2"
+     },
+     {
+      "any": [
+       {
+        "var": "stufe_abs4_5"
+       },
+       {
+        "var": "stufe_abs7"
+       },
+       {
+        "var": "stufe_abs8"
+       }
+      ]
+     }
+    ]
+   },
+   "holds": {
+    "any": [
+     {
+      "all": [
+       {
+        "var": "stufe_abs8"
+       },
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "not": {
+             "var": "minder_schwerer_fall"
+            }
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 60
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 180
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "var": "minder_schwerer_fall"
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 12
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 120
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "not": {
+         "var": "stufe_abs8"
+        }
+       },
+       {
+        "var": "stufe_abs7"
+       },
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "not": {
+             "var": "minder_schwerer_fall"
+            }
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 36
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 180
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "var": "minder_schwerer_fall"
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 12
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 120
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "all": [
+       {
+        "not": {
+         "var": "stufe_abs8"
+        }
+       },
+       {
+        "not": {
+         "var": "stufe_abs7"
+        }
+       },
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "not": {
+             "var": "minder_schwerer_fall"
+            }
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 12
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 180
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "all": [
+           {
+            "var": "minder_schwerer_fall"
+           },
+           {
+            "all": [
+             {
+              "ge": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 6
+               }
+              ]
+             },
+             {
+              "le": [
+               {
+                "var": "freiheitsstrafe_monate"
+               },
+               {
+                "int": 120
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "grundtat_abs1_2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Tat nach Abs. 1 oder 2?",
+       "en": "Can the public prosecutor show that: Offence under (1) or (2)?"
+      },
+      "stufe_abs4_5": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Krankheit/Behinderung als Grund der Unfähigkeit (Abs. 4) oder Gewalt, Drohung mit Gefahr für Leib/Leben, schutzlose Lage (Abs. 5)?",
+       "en": "Can the public prosecutor show that: Illness/disability as cause ((4)) or violence, threat to life/limb, defenceless situation ((5))?"
+      },
+      "stufe_abs7": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Beisichführen von Waffe/gefährlichem Werkzeug/Mittel oder Gefahr schwerer Gesundheitsschädigung (Abs. 7)?",
+       "en": "Can the public prosecutor show that: Carrying weapon/dangerous tool/means or danger of serious harm ((7))?"
+      },
+      "stufe_abs8": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verwenden einer Waffe, schwere Misshandlung oder Todesgefahr (Abs. 8)?",
+       "en": "Can the public prosecutor show that: Using a weapon, severe maltreatment or danger of death ((8))?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Minder schwerer Fall?",
+       "en": "Can the public prosecutor show that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "grundtat_abs1_2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Tat nach Abs. 1 oder 2?",
+       "en": "Does the accused rightly dispute that: Offence under (1) or (2)?"
+      },
+      "stufe_abs4_5": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Krankheit/Behinderung als Grund der Unfähigkeit (Abs. 4) oder Gewalt, Drohung mit Gefahr für Leib/Leben, schutzlose Lage (Abs. 5)?",
+       "en": "Does the accused rightly dispute that: Illness/disability as cause ((4)) or violence, threat to life/limb, defenceless situation ((5))?"
+      },
+      "stufe_abs7": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Beisichführen von Waffe/gefährlichem Werkzeug/Mittel oder Gefahr schwerer Gesundheitsschädigung (Abs. 7)?",
+       "en": "Does the accused rightly dispute that: Carrying weapon/dangerous tool/means or danger of serious harm ((7))?"
+      },
+      "stufe_abs8": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verwenden einer Waffe, schwere Misshandlung oder Todesgefahr (Abs. 8)?",
+       "en": "Does the accused rightly dispute that: Using a weapon, severe maltreatment or danger of death ((8))?"
+      },
+      "minder_schwerer_fall": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Minder schwerer Fall?",
+       "en": "Does the accused rightly dispute that: Less serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "norm_id": "s177",
+   "enbez": "§ 177",
+   "unit_slug": "s177_sexueller_ubergriff_sexuelle_noetigung_besonders_schwer",
+   "citation": "StGB § 177",
+   "byte_start": 497907,
+   "byte_end": 502288,
+   "scope": {
+    "mode": "subsections",
+    "covered_absaetze": [
+     6
+    ],
+    "consequence_de": "Im besonders schweren Fall (insb. Vergewaltigung) beträgt die Freiheitsstrafe nicht unter zwei Jahren",
+    "consequence_en": "In a particularly serious case (esp. rape) the sentence is at least two years",
+    "verdict_polarity": "positive_consequence",
+    "omitted_absaetze": [
+     {
+      "abs": 3,
+      "reason": "consequence_only",
+      "note": "Versuchsstrafbarkeit"
+     }
+    ]
+   },
+   "elements": [
+    {
+     "id": "grundtat_abs1_2",
+     "kind": "BOOL",
+     "label_de": "Tat nach Abs. 1 oder 2",
+     "label_en": "Offence under (1) or (2)",
+     "xml_anchor": "In besonders schweren Fällen ist auf Freiheitsstrafe nicht unter zwei Jahren zu erkennen",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "regelbeispiel",
+     "kind": "BOOL",
+     "label_de": "Vergewaltigung (Beischlaf/erniedrigende Handlungen, insb. mit Eindringen) oder gemeinschaftliche Begehung",
+     "label_en": "Rape (intercourse/degrading acts, esp. with penetration) or joint commission",
+     "xml_anchor": "die Tat von mehreren gemeinschaftlich begangen wird",
+     "epistemic": "tier1_fact"
+    },
+    {
+     "id": "regelwirkung_widerlegt",
+     "kind": "BOOL",
+     "label_de": "Indizwirkung des Regelbeispiels widerlegt",
+     "label_en": "Presumption rebutted",
+     "xml_anchor": "Ein besonders schwerer Fall liegt in der Regel vor",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "sonstiger_besonders_schwerer_fall",
+     "kind": "BOOL",
+     "label_de": "Unbenannter besonders schwerer Fall",
+     "label_en": "Unnamed particularly serious case",
+     "xml_anchor": "In besonders schweren Fällen",
+     "epistemic": "tier2_penumbra"
+    },
+    {
+     "id": "freiheitsstrafe_monate",
+     "kind": "MONTHS",
+     "label_de": "Verhängte Freiheitsstrafe in Monaten",
+     "label_en": "Custodial sentence imposed in months",
+     "xml_anchor": "In besonders schweren Fällen ist auf Freiheitsstrafe nicht unter zwei Jahren zu erkennen",
+     "epistemic": "tier1_fact",
+     "min": 0,
+     "max": 240
+    }
+   ],
+   "trigger": {
+    "all": [
+     {
+      "var": "grundtat_abs1_2"
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "var": "regelbeispiel"
+         },
+         {
+          "not": {
+           "var": "regelwirkung_widerlegt"
+          }
+         }
+        ]
+       },
+       {
+        "var": "sonstiger_besonders_schwerer_fall"
+       }
+      ]
+     }
+    ]
+   },
+   "holds": {
+    "all": [
+     {
+      "ge": [
+       {
+        "var": "freiheitsstrafe_monate"
+       },
+       {
+        "int": 24
+       }
+      ]
+     },
+     {
+      "le": [
+       {
+        "var": "freiheitsstrafe_monate"
+       },
+       {
+        "int": 180
+       }
+      ]
+     }
+    ]
+   },
+   "seats": [
+    {
+     "party_id": "staatsanwaltschaft",
+     "role_de": "Staatsanwaltschaft",
+     "role_en": "Public prosecutor",
+     "questions": {
+      "grundtat_abs1_2": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Tat nach Abs. 1 oder 2?",
+       "en": "Can the public prosecutor show that: Offence under (1) or (2)?"
+      },
+      "regelbeispiel": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Vergewaltigung (Beischlaf/erniedrigende Handlungen, insb. mit Eindringen) oder gemeinschaftliche Begehung?",
+       "en": "Can the public prosecutor show that: Rape (intercourse/degrading acts, esp. with penetration) or joint commission?"
+      },
+      "regelwirkung_widerlegt": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Indizwirkung des Regelbeispiels widerlegt?",
+       "en": "Can the public prosecutor show that: Presumption rebutted?"
+      },
+      "sonstiger_besonders_schwerer_fall": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Unbenannter besonders schwerer Fall?",
+       "en": "Can the public prosecutor show that: Unnamed particularly serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Kann Staatsanwaltschaft darlegen, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Can the public prosecutor show that: Custodial sentence imposed in months?"
+      }
+     }
+    },
+    {
+     "party_id": "beschuldigter",
+     "role_de": "Beschuldigter / Angeklagter",
+     "role_en": "Accused",
+     "questions": {
+      "grundtat_abs1_2": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Tat nach Abs. 1 oder 2?",
+       "en": "Does the accused rightly dispute that: Offence under (1) or (2)?"
+      },
+      "regelbeispiel": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Vergewaltigung (Beischlaf/erniedrigende Handlungen, insb. mit Eindringen) oder gemeinschaftliche Begehung?",
+       "en": "Does the accused rightly dispute that: Rape (intercourse/degrading acts, esp. with penetration) or joint commission?"
+      },
+      "regelwirkung_widerlegt": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Indizwirkung des Regelbeispiels widerlegt?",
+       "en": "Does the accused rightly dispute that: Presumption rebutted?"
+      },
+      "sonstiger_besonders_schwerer_fall": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Unbenannter besonders schwerer Fall?",
+       "en": "Does the accused rightly dispute that: Unnamed particularly serious case?"
+      },
+      "freiheitsstrafe_monate": {
+       "de": "Bestreitet Beschuldigter / Angeklagter zu Recht, dass gilt: Verhängte Freiheitsstrafe in Monaten?",
+       "en": "Does the accused rightly dispute that: Custodial sentence imposed in months?"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
