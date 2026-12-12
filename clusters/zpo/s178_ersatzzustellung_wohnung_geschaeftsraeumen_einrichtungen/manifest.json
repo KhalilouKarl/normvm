@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s178_ersatzzustellung_wohnung_geschaeftsraeumen_einrichtungen",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s178_ersatzzustellung_wohnung_geschaeftsraeumen_einrichtungen",
+  "statutory_citation": "ZPO § 178 Abs. 1",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "zustellende_partei",
+      "path": "seats/zustellende_partei.json"
+    },
+    {
+      "party_id": "zugestellte_person",
+      "path": "seats/zugestellte_person.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 178 para. 1 Substitute service",
+    "title_de": "ZPO § 178 Abs. 1 Ersatzzustellung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s178-ersatzzustellung-wohnung-geschaefts",
+    "inputs": [
+      {
+        "name": "not_found_at_place",
+        "unit_kind": "BOOL",
+        "label_en": "The person to be served was not found at the home, business premises or community facility (trigger)",
+        "label_de": "Die Person, der zugestellt werden soll, wurde in Wohnung, Geschäftsraum oder Gemeinschaftseinrichtung nicht angetroffen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "handed_to_home_adult",
+        "unit_kind": "BOOL",
+        "label_en": "Delivered in the home to an adult family member, a person employed in the family, or an adult permanent co-resident (Nr. 1)",
+        "label_de": "In der Wohnung an einen erwachsenen Familienangehörigen, eine in der Familie beschäftigte Person oder einen erwachsenen ständigen Mitbewohner übergeben (Nr. 1)",
+        "default": true
+      },
+      {
+        "name": "handed_to_business_employee",
+        "unit_kind": "BOOL",
+        "label_en": "Delivered at business premises to a person employed there (Nr. 2)",
+        "label_de": "In Geschäftsräumen an eine dort beschäftigte Person übergeben (Nr. 2)",
+        "default": false
+      },
+      {
+        "name": "handed_to_community_head",
+        "unit_kind": "BOOL",
+        "label_en": "Delivered in a community facility to the head of the facility or an authorized representative (Nr. 3)",
+        "label_de": "In einer Gemeinschaftseinrichtung an den Leiter der Einrichtung oder einen dazu ermächtigten Vertreter übergeben (Nr. 3)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS178.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "not_found_at_place",
+        "kind": "BOOL",
+        "label_de": "Die Person, der zugestellt werden soll, wurde in Wohnung, Geschäftsraum oder Gemeinschaftseinrichtung nicht angetroffen (Auslöser)",
+        "label_en": "The person to be served was not found at the home, business premises or community facility (trigger)"
+      },
+      {
+        "id": "handed_to_home_adult",
+        "kind": "BOOL",
+        "label_de": "In der Wohnung an einen erwachsenen Familienangehörigen, eine in der Familie beschäftigte Person oder einen erwachsenen ständigen Mitbewohner übergeben (Nr. 1)",
+        "label_en": "Delivered in the home to an adult family member, a person employed in the family, or an adult permanent co-resident (Nr. 1)"
+      },
+      {
+        "id": "handed_to_business_employee",
+        "kind": "BOOL",
+        "label_de": "In Geschäftsräumen an eine dort beschäftigte Person übergeben (Nr. 2)",
+        "label_en": "Delivered at business premises to a person employed there (Nr. 2)"
+      },
+      {
+        "id": "handed_to_community_head",
+        "kind": "BOOL",
+        "label_de": "In einer Gemeinschaftseinrichtung an den Leiter der Einrichtung oder einen dazu ermächtigten Vertreter übergeben (Nr. 3)",
+        "label_en": "Delivered in a community facility to the head of the facility or an authorized representative (Nr. 3)"
+      }
+    ],
+    "trigger": {
+      "var": "not_found_at_place"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "not_found_at_place"
+        },
+        {
+          "any": [
+            {
+              "var": "handed_to_home_adult"
+            },
+            {
+              "var": "handed_to_business_employee"
+            },
+            {
+              "var": "handed_to_community_head"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
