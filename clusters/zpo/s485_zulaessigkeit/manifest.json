@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s485_zulaessigkeit",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s485_zulaessigkeit",
+  "statutory_citation": "ZPO § 485",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "antragsteller",
+      "path": "seats/party_a.json"
+    },
+    {
+      "party_id": "antragsgegner",
+      "path": "seats/party_b.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 485 Evidence taking before or outside litigation",
+    "title_de": "ZPO § 485 Zulässigkeit der Beweissicherung",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s485-zulaessigkeit",
+    "inputs": [
+      {
+        "name": "application_by_party",
+        "unit_kind": "BOOL",
+        "label_en": "A party applies for the evidence measure (trigger)",
+        "label_de": "Eine Partei stellt den Antrag auf die Beweismaßnahme (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "opponent_consents",
+        "unit_kind": "BOOL",
+        "label_en": "The opposing party consents (first alternative)",
+        "label_de": "Der Gegner stimmt zu (erste Alternative)",
+        "default": true
+      },
+      {
+        "name": "evidence_at_risk",
+        "unit_kind": "BOOL",
+        "label_en": "It is to be feared that the evidence is lost or its use is made more difficult (second alternative)",
+        "label_de": "Es ist zu besorgen, dass das Beweismittel verloren geht oder seine Benutzung erschwert wird (zweite Alternative)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS485.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "application_by_party",
+        "kind": "BOOL",
+        "label_de": "Eine Partei stellt den Antrag auf die Beweismaßnahme (Auslöser)",
+        "label_en": "A party applies for the evidence measure (trigger)"
+      },
+      {
+        "id": "opponent_consents",
+        "kind": "BOOL",
+        "label_de": "Der Gegner stimmt zu (erste Alternative)",
+        "label_en": "The opposing party consents (first alternative)"
+      },
+      {
+        "id": "evidence_at_risk",
+        "kind": "BOOL",
+        "label_de": "Es ist zu besorgen, dass das Beweismittel verloren geht oder seine Benutzung erschwert wird (zweite Alternative)",
+        "label_en": "It is to be feared that the evidence is lost or its use is made more difficult (second alternative)"
+      }
+    ],
+    "trigger": {
+      "var": "application_by_party"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "application_by_party"
+        },
+        {
+          "any": [
+            {
+              "var": "opponent_consents"
+            },
+            {
+              "var": "evidence_at_risk"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
