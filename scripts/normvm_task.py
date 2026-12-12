@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""External-agent task & batch tool for the full federal queue (all 6,153 statutes).
+"""External-agent task & batch tool for unified German laws (Bund + Landesgesetze).
 
-    ./normvm next-batch [N] [--shard K/N] [--law <slug>] [--random]
-    ./normvm claim [--shard K/N] [--law <slug>] [--batch [<law>] <id>] [--random-top N] [--dry-run]
-    ./normvm batch <law> [batch_id]    fetch pinned XML once, print verbatim norms, scaffold pack JSON
+    ./normvm next-batch [N] [--shard K/N] [--law <slug>] [--scope all|bund|laender] [--state XX] [--random]
+    ./normvm claim [--shard K/N] [--law <slug>] [--batch [<law>] <id>] [--scope ...] [--state XX] [--random-top N] [--dry-run]
+    ./normvm batch <law> [batch_id]    fetch pinned XML/Markdown, print verbatim norms, scaffold pack JSON
     ./normvm next [N]                  legacy per-norm view (prefer claim / next-batch)
     ./normvm task <law> <norm_id>      legacy per-norm scaffold
 
-Queue data: site/federal/batches.json, site/federal/index.json, site/federal/laws/<law>.json.
+Queue data: site/federal/batches.json, site/laender/batches.json, site/federal/laws/<law>.json, site/laender/states/<st>.json.gz.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import pathlib
@@ -23,9 +24,12 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FED = ROOT / "site" / "federal"
+LAENDER = ROOT / "site" / "laender"
 REPO = "KhalilouKarl/normvm"
 UPSTREAM_URL = "https://github.com/KhalilouKarl/normvm.git"
 sys.path.insert(0, str(ROOT / "scripts"))
+
+_STATE_CACHE: dict[str, dict] = {}
 
 DOMAIN_DEFAULT_BY_LAW = {
     "bgb": "civil_commercial", "hgb": "civil_commercial", "gmbhg": "civil_commercial",
@@ -63,8 +67,7 @@ def _git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -
     return None
 
 
-def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
-    local_rel = "site/federal/batches.json"
+def _read_latest_queue(local_rel: str, root: pathlib.Path = ROOT) -> dict:
     local_path = root / local_rel
     dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
     if not dirty:
@@ -86,7 +89,65 @@ def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
                         return parsed
                 except Exception:
                     pass
-    return json.loads(local_path.read_text(encoding="utf-8"))
+    if local_path.is_file():
+        return json.loads(local_path.read_text(encoding="utf-8"))
+    return {}
+
+
+def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
+    return _read_latest_queue("site/federal/batches.json", root=root)
+
+
+def _load_batches_for_scope(scope: str = "all", state: str | None = None, root: pathlib.Path = ROOT) -> list[dict]:
+    st_filter: str | None = None
+    if state:
+        st_filter = state.strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}", st_filter):
+            raise ValueError(f"Invalid state '{state}': expected 2-letter code such as BY, NW, BB, SN")
+        scope = "laender"
+    if scope not in ("all", "bund", "laender"):
+        raise ValueError(f"Invalid scope '{scope}': expected all, bund, or laender")
+
+    out: list[dict] = []
+    if scope in ("all", "bund"):
+        fed_doc = _read_latest_queue("site/federal/batches.json", root=root)
+        for b in fed_doc.get("batches", []):
+            item = dict(b)
+            item["_layer"] = 0
+            item.setdefault("jurisdiction", "Bund")
+            out.append(item)
+    if scope in ("all", "laender"):
+        lnd_doc = _read_latest_queue("site/laender/batches.json", root=root)
+        for b in lnd_doc.get("batches", []):
+            if st_filter and str(b.get("state") or "").upper() != st_filter:
+                continue
+            item = dict(b)
+            item["_layer"] = 1
+            item.setdefault("jurisdiction", "Land")
+            out.append(item)
+    return out
+
+
+def _load_law_doc(law: str) -> tuple[dict | None, dict | None]:
+    from xml_pins import pin_for
+
+    law_file = FED / "laws" / f"{law}.json"
+    if law_file.is_file():
+        return json.loads(law_file.read_text(encoding="utf-8")), None
+    pin = pin_for(law)
+    if pin and pin.get("state"):
+        st_low = str(pin["state"]).lower()
+        if st_low not in _STATE_CACHE:
+            gz_path = LAENDER / "states" / f"{st_low}.json.gz"
+            if gz_path.is_file():
+                _STATE_CACHE[st_low] = json.loads(gzip.decompress(gz_path.read_bytes()).decode("utf-8"))
+            else:
+                _STATE_CACHE[st_low] = {}
+        laws = _STATE_CACHE[st_low].get("laws") or {}
+        doc = laws.get(law)
+        if doc is not None:
+            return doc, pin
+    return None, pin
 
 
 def parse_shard(shard: str) -> tuple[int, int]:
@@ -279,16 +340,18 @@ def list_open_candidates(
     shard: str | None = None,
     law: str | None = None,
     batch_id: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     include_remote_branches: bool = True,
 ) -> list[dict]:
-    batches_doc = _load_batches_doc()
+    batches_list = _load_batches_for_scope(scope=scope, state=state)
     staged = staged_pack_paths()
     claimed_b, _ = claimed_batches_and_targets()
     if include_remote_branches:
         claimed_b = claimed_b | remote_batch_refs()
 
     filtered: list[dict] = []
-    for b in batches_doc.get("batches", []):
+    for b in batches_list:
         if b.get("status") != "open":
             continue
         if b["pack_path"] in staged or (ROOT / b["pack_path"]).exists():
@@ -302,7 +365,7 @@ def list_open_candidates(
             continue
         filtered.append(b)
 
-    filtered.sort(key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))))
+    filtered.sort(key=lambda b: (int(b.get("_layer", 0)), int(b.get("wave", 2)), int(b.get("priority", 999999))))
     if shard:
         filtered = shard_items(filtered, shard)
     return filtered
@@ -312,10 +375,12 @@ def cmd_next_batch(
     n: int = 10,
     shard: str | None = None,
     law: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     randomize: bool = False,
 ) -> int:
     try:
-        candidates = list_open_candidates(shard=shard, law=law, include_remote_branches=True)
+        candidates = list_open_candidates(shard=shard, law=law, scope=scope, state=state, include_remote_branches=True)
     except ValueError as exc:
         print(f"NEXT_BATCH_FAIL: {exc}", file=sys.stderr)
         return 2
@@ -327,11 +392,12 @@ def cmd_next_batch(
     for b in candidates[:n]:
         bid = b["batch_id"]
         wave = int(b.get("wave", 1))
-        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  lane={b['lane']}")
+        juris = b.get("state") or "Bund"
+        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  juris={juris}  lane={b['lane']}")
         print(f"       ./normvm claim --batch {b['law_slug']} {bid}")
         shown += 1
     if not shown:
-        print("All matching Lane 2/3 batches in batches.json are claimed, staged, or done!")
+        print("All matching Lane 2/3 batches in the selected scope are claimed, staged, or done!")
     return 0
 
 
@@ -375,6 +441,8 @@ def cmd_claim(
     shard: str | None = None,
     law: str | None = None,
     batch_id: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     random_top: int = 40,
     dry_run: bool = False,
     max_retries: int = 15,
@@ -395,7 +463,9 @@ def cmd_claim(
     base_ref = _resolve_claim_base_ref(is_upstream_direct)
 
     try:
-        candidates = list_open_candidates(shard=shard, law=law, batch_id=batch_id, include_remote_branches=True)
+        candidates = list_open_candidates(
+            shard=shard, law=law, batch_id=batch_id, scope=scope, state=state, include_remote_branches=True,
+        )
     except ValueError as exc:
         print(f"CLAIM_FAIL: {exc}", file=sys.stderr)
         return 2
@@ -413,9 +483,10 @@ def cmd_claim(
     if dry_run:
         b = candidates[0]
         mode = "direct" if is_upstream_direct else f"fork:{fork_owner or 'unknown'}"
+        juris = b.get("state") or "Bund"
         print(
             f"DRY_RUN_CLAIM law={b['law_slug']} batch={b['batch_id']} norms={b['norm_count']} "
-            f"wave=w{b.get('wave', 1)} branch=batch/{b['law_slug']}-{b['batch_id']} "
+            f"wave=w{b.get('wave', 1)} juris={juris} branch=batch/{b['law_slug']}-{b['batch_id']} "
             f"pack={b['pack_path']} mode={mode} base={base_ref} candidates={len(candidates)}"
         )
         return 0
@@ -525,19 +596,17 @@ def cmd_claim(
 
 
 def cmd_batch(law: str, batch_id: str | None = None) -> int:
-    from xml_pins import ensure_xml
+    from xml_pins import ensure_xml, pinned_commit_for
 
-    batches_doc = _load("batches.json")
-    law_file = FED / "laws" / f"{law}.json"
-    if not law_file.is_file():
-        print(f"BATCH_FAIL: unknown law '{law}' (see site/federal/index.json)", file=sys.stderr)
+    law_doc, pin = _load_law_doc(law)
+    if law_doc is None:
+        print(f"BATCH_FAIL: unknown law '{law}' (see site/federal/index.json and site/laender/index.json)", file=sys.stderr)
         return 1
-    law_doc = json.loads(law_file.read_text(encoding="utf-8"))
     by_id = {x["norm_id"]: x for x in law_doc["norms"]}
 
     candidates = sorted(
-        (b for b in batches_doc.get("batches", []) if b["law_slug"] == law),
-        key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))),
+        (b for b in _load_batches_for_scope("all") if b["law_slug"] == law),
+        key=lambda b: (int(b.get("_layer", 0)), int(b.get("wave", 2)), int(b.get("priority", 999999))),
     )
     if batch_id:
         b = next((x for x in candidates if x["batch_id"] == batch_id), None)
@@ -555,22 +624,25 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     sha = law_doc["xml"]["sha256"]
     xml = ensure_xml(law, sha)
     if xml is None:
-        print(f"BATCH_FAIL: could not fetch pinned XML for {law} from {law_doc['xml']['raw_url']}", file=sys.stderr)
+        print(f"BATCH_FAIL: could not fetch pinned source for {law} from {law_doc['xml']['raw_url']}", file=sys.stderr)
         return 1
     raw = xml.read_bytes()
 
-    norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
-    lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
     skips = []
-    reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
-    for x in law_doc["norms"][lo : hi + 1]:
-        if x["norm_id"] not in set(b["norm_ids"]):
-            skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
+    if wave in (1, 2):
+        norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
+        lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
+        reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
+        for x in law_doc["norms"][lo : hi + 1]:
+            if x["norm_id"] not in set(b["norm_ids"]):
+                skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
 
-    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [wave=w{wave}, {b['lane']}]")
+    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
     if skips:
         print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
+    elif wave in (3, 4):
+        print("== Wave 3/4 100%-completeness batch: formalize every real statutory rule into norms[]; move genuinely non-formalizable meta/repealed/delegation/definition norms into skip_norms[] with enbez, reason, and >=12-char note (zero fabricated specs).")
     print("=" * 72)
 
     import re as _re
@@ -590,7 +662,10 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         n = by_id[nid]
         s, e = int(n["byte_start"]), int(n["byte_end"])
         body = raw[s:e].decode("utf-8", errors="replace")
-        plain = " ".join(_re.sub(r"<[^>]+>", " ", body).split())
+        plain_s = _re.sub(r"<[^>]+>", " ", body)
+        plain_s = _re.sub(r"[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+", " ", plain_s)
+        plain_s = _re.sub(r"\\([.\-()*#\[\]])", r"\1", plain_s)
+        plain = " ".join(plain_s.split())
         def_cues = list(dict.fromkeys(m.group(0) for m in _defeater_rx.finditer(plain)))[:6]
         bar_cues = list(dict.fromkeys(m.group(0) for m in _bar_rx.finditer(plain)))[:4]
         polarity_hint = "LEGAL_BAR (negated/barred consequence)" if bar_cues else "POSITIVE_HOLDS (condition->holds)"
@@ -639,7 +714,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     if pack_path.exists():
         print(f"\n{b['pack_path']} already exists; not overwriting.")
         return 0
-    pinned_commit = json.loads((ROOT / "data/federal_corpus_pins.json").read_text(encoding="utf-8"))["pinned_commit"]
+    pinned_commit = pinned_commit_for(law)
     pack_doc = {
         "schema_version": "1.0.0",
         "protocol": "normvm.pack.v1",
@@ -647,7 +722,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         "jurabk": law_doc["jurabk"],
         "batch_id": bid,
         "wave": wave,
-        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
+        "domain_id": "state_laender" if (pin and pin.get("state")) or law_doc.get("state") else DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
         "xml_sha256": sha,
         "pinned_commit": pinned_commit,
         "contributor_handle": "@TODO",
@@ -686,13 +761,12 @@ def _ref_block(law: str, enbez: str, s: int, e: int, sha: str, body: str) -> str
 
 
 def cmd_task(law: str, norm_id: str) -> int:
-    from xml_pins import ensure_xml
+    from xml_pins import ensure_xml, jurisdiction_for, pinned_commit_for
 
-    law_file = FED / "laws" / f"{law}.json"
-    if not law_file.is_file():
-        print(f"TASK_FAIL: unknown law '{law}' (see site/federal/index.json)", file=sys.stderr)
+    doc, pin = _load_law_doc(law)
+    if doc is None:
+        print(f"TASK_FAIL: unknown law '{law}' (see site/federal/index.json and site/laender/index.json)", file=sys.stderr)
         return 1
-    doc = json.loads(law_file.read_text(encoding="utf-8"))
     norm = next((x for x in doc["norms"] if x["norm_id"] == norm_id), None)
     if not norm:
         ids = ", ".join(x["norm_id"] for x in doc["norms"][:40])
@@ -733,9 +807,9 @@ def cmd_task(law: str, norm_id: str) -> int:
     )
     manifest = {
         "schema_version": "1.0.0", "cluster_id": cluster_id, "law_slug": law, "sinneinheit_slug": rel.split("/")[-1],
-        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": "Bund",
-        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
-        "xml_sha256": sha, "pinned_commit": json.loads((ROOT / "data/federal_corpus_pins.json").read_text())["pinned_commit"],
+        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": jurisdiction_for(law),
+        "domain_id": "state_laender" if (pin and pin.get("state")) or doc.get("state") else DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
+        "xml_sha256": sha, "pinned_commit": pinned_commit_for(law),
         "units_policy": "EUR_CENTS_AND_ISO8601_ONLY", "verdict_type": "StatutoryVerdict",
         "verdict_states": ["Silent", "Holds", "Negated"], "status": "verified-auto", "verdict_outcome": "emerald",
         "contributor_handle": "@TODO", "agent_badge": "NormVM Federal Queue Agent",
@@ -784,7 +858,27 @@ def _self_test() -> int:
     assert pick_claim_winner(prs, "batch/gmbhg-gmbhg_w1_p01") == 902
     assert pick_claim_winner(prs, "batch/none") is None
 
-    print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample)}))
+    # 4. Unified Bund + Landesgesetze scope filtering and state law doc resolution
+    bund_b = _load_batches_for_scope("bund")
+    lnd_b = _load_batches_for_scope("laender")
+    all_b = _load_batches_for_scope("all")
+    by_b = _load_batches_for_scope("all", state="BY")
+    assert bund_b and all(b["_layer"] == 0 and b.get("jurisdiction") == "Bund" for b in bund_b)
+    assert lnd_b and all(b["_layer"] == 1 and b.get("jurisdiction") == "Land" for b in lnd_b)
+    assert len(all_b) == len(bund_b) + len(lnd_b)
+    assert all_b[0]["_layer"] == 0 and all_b[-1]["_layer"] == 1
+    assert by_b and all(b["_layer"] == 1 and b.get("state") == "BY" for b in by_b)
+    for bad_kw in ({"scope": "invalid_scope"}, {"state": "BAY"}):
+        try:
+            _load_batches_for_scope(**bad_kw)
+            raise AssertionError(f"Expected ValueError for {bad_kw}")
+        except ValueError:
+            pass
+    by_doc, by_pin = _load_law_doc(by_b[0]["law_slug"])
+    assert by_doc and by_doc.get("norms") and by_pin and by_pin.get("state") == "BY"
+
+    print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
+                      "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b)}))
     return 0
 
 
@@ -811,9 +905,13 @@ def main(argv: list[str]) -> int:
         ap.add_argument("count", nargs="?", type=int, default=10)
         ap.add_argument("--shard", default=None)
         ap.add_argument("--law", default=None)
+        ap.add_argument("--scope", choices=("all", "bund", "laender"), default="all")
+        ap.add_argument("--state", default=None)
         ap.add_argument("--random", action="store_true")
         ns = ap.parse_args(rest)
-        return cmd_next_batch(ns.count, shard=ns.shard, law=ns.law, randomize=ns.random)
+        return cmd_next_batch(
+            ns.count, shard=ns.shard, law=ns.law, scope=ns.scope, state=ns.state, randomize=ns.random,
+        )
     if cmd == "claim":
         ap = argparse.ArgumentParser(prog="normvm claim")
         ap.add_argument("pos_law", nargs="?", default=None)
@@ -821,6 +919,8 @@ def main(argv: list[str]) -> int:
         ap.add_argument("--shard", default=None)
         ap.add_argument("--law", default=None)
         ap.add_argument("--batch", nargs="+", default=None)
+        ap.add_argument("--scope", choices=("all", "bund", "laender"), default="all")
+        ap.add_argument("--state", default=None)
         ap.add_argument("--random-top", type=int, default=40)
         ap.add_argument("--dry-run", action="store_true")
         ns = ap.parse_args(rest)
@@ -835,6 +935,8 @@ def main(argv: list[str]) -> int:
             shard=ns.shard,
             law=b_law,
             batch_id=b_id,
+            scope=ns.scope,
+            state=ns.state,
             random_top=ns.random_top,
             dry_run=ns.dry_run,
         )

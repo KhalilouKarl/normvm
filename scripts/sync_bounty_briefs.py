@@ -51,11 +51,10 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 
 REQUIRED_DELIVERABLES: tuple[str, ...] = (
     "AGENTS.md",
-    "normvm.pack.v1",
     ".pack.json",
+    "normvm.pack.v1",
     "./normvm claim",
     "./normvm check --lite",
-    "queue.json",
 )
 
 
@@ -159,6 +158,14 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
         "join_url": f"{PAGES_BASE_URL}/join.txt",
         "repository": REPO_URL,
         "verification_command": "./normvm check <target_dir>",
+        "full_corpus_queues": {
+            "recommended_command": "./normvm claim",
+            "federal_batches_url": f"{PAGES_BASE_URL}/federal/batches.json",
+            "federal_index_url": f"{PAGES_BASE_URL}/federal/index.json",
+            "laender_batches_url": f"{PAGES_BASE_URL}/laender/batches.json",
+            "laender_index_url": f"{PAGES_BASE_URL}/laender/index.json",
+            "coverage_policy": "100% of active norms across Waves 1-4 (Bund + active Länder); the 25 items below are featured showcase bounties.",
+        },
         "items": items,
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

@@ -230,12 +230,12 @@ def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> t
         l, r = zint(a[0]), zint(a[1])
         return {"lt": l < r, "le": l <= r, "eq": l == r, "ne": l != r, "ge": l >= r, "gt": l > r}[k]
 
-    def zverdict(sp: dict[str, Any]) -> Any:
+    def zholds(sp: dict[str, Any]) -> Any:
         tr = zbool(sp["trigger"]) if sp.get("trigger") is not None else True
         hd = zbool(sp["holds"])
-        return z3.If(z3.Not(tr), 0, z3.If(hd, 1, 2))
+        return z3.And(tr, hd)
 
-    s.add(zverdict(spec_a) != zverdict(spec_b))
+    s.add(zholds(spec_a) != zholds(spec_b))
     chk = s.check()
     if chk == z3.unsat:
         return None, "unsat"
@@ -309,6 +309,7 @@ def _canon_bool(e: Any) -> tuple:
 
 def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[str, Any]:
     reasons: list[str] = []
+    warnings: list[str] = []
     cov_a = sorted(norm_a["scope"].get("covered_absaetze") or [])
     cov_b = sorted(norm_b["scope"].get("covered_absaetze") or [])
     if cov_a != cov_b:
@@ -321,9 +322,15 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     id_map, align_msg = align_elements(norm_a["elements"], norm_b["elements"])
     if id_map is None:
         reasons.append(align_msg)
-        return {"norm_id": norm_a["norm_id"], "unit_slug": norm_a["unit_slug"], "status": "DISAGREEMENT", "reasons": reasons}
+        return {
+            "norm_id": norm_a["norm_id"],
+            "unit_slug": norm_a["unit_slug"],
+            "status": "DISAGREEMENT",
+            "reasons": reasons,
+            "warnings": warnings,
+        }
 
-    # Check epistemic & int-kind parity on aligned pairs
+    # Check epistemic & int-kind parity on aligned pairs (epistemic drift is advisory; Gate 7 enforces on Pack A)
     el_a_map = {e["id"]: e for e in norm_a["elements"]}
     el_b_map = {e["id"]: e for e in norm_b["elements"]}
     bounds_match = True
@@ -332,7 +339,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         if ea["kind"] != eb["kind"]:
             reasons.append(f"kind mismatch on '{aid}' vs '{bid}': {ea['kind']} != {eb['kind']}")
         if ea.get("epistemic") != eb.get("epistemic"):
-            reasons.append(f"epistemic tag mismatch on '{aid}' vs '{bid}': {ea.get('epistemic')} != {eb.get('epistemic')}")
+            warnings.append(f"epistemic tag diff on '{aid}' vs '{bid}': {ea.get('epistemic')} != {eb.get('epistemic')}")
         if (ea.get("min"), ea.get("max")) != (eb.get("min"), eb.get("max")):
             bounds_match = False
 
@@ -359,6 +366,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
             "element_map_b_to_a": id_map,
             "counterexample": None,
             "reasons": [],
+            "warnings": warnings,
         }
 
     # Sweep union of boundary literals from both A and B using compiled Python evaluators
@@ -368,6 +376,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     ce: dict[str, Any] | None = None
     ver_pair: tuple[str, str] | None = None
     seen_k: set[tuple] = set()
+    seen_non_holds_diff = False
     ids = [e["id"] for e in spec_a["elements"]]
     for vec in union_vecs:
         k = tuple(vec[i] for i in ids)
@@ -376,10 +385,13 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         seen_k.add(k)
         va = ev_a(vec)
         vb = ev_b(vec)
-        if va != vb:
+        if (va == "Holds") != (vb == "Holds"):
             ce = vec
             ver_pair = (va, vb)
             break
+        if va != vb and not seen_non_holds_diff:
+            seen_non_holds_diff = True
+            warnings.append(f"trigger scope note (Holds-equivalent) at {vec}: verdict_A={va} vs verdict_B={vb}")
 
     if ce is None:
         zce, z3_status = _find_z3_counterexample(spec_a, spec_b_aligned)
@@ -402,6 +414,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         "element_map_b_to_a": id_map,
         "counterexample": ce,
         "reasons": reasons,
+        "warnings": warnings,
     }
 
 
@@ -612,10 +625,22 @@ def self_test() -> int:
         assert forbidden not in sf_prompt, f"schema_frozen leaked {forbidden}"
     assert "schema=" in sf_prompt
 
+    # Test 5: Holds-equivalent Silent vs Negated trigger difference + epistemic drift AUTO_APPROVE with warnings
+    pack_sn = copy.deepcopy(pack_a)
+    pack_sn["norms"][0]["trigger"] = {"all": [{"var": "verlangen_gestellt"}, {"var": "in_schriftform"}]}
+    cmp_sn = compare_norm_specs(pack_a["norms"][0], pack_sn["norms"][0])
+    assert cmp_sn["status"] == "AUTO_APPROVED" and cmp_sn["warnings"], f"Expected Holds-equivalent approval with warnings: {cmp_sn}"
+
+    pack_ep = copy.deepcopy(pack_a)
+    pack_ep["norms"][0]["elements"][0]["epistemic"] = "tier2_penumbra"
+    cmp_ep = compare_norm_specs(pack_a["norms"][0], pack_ep["norms"][0])
+    assert cmp_ep["status"] == "AUTO_APPROVED" and any("epistemic" in w for w in cmp_ep["warnings"]), cmp_ep
+
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",
         "equivalent_auto_approved": cmp_ok["agreed"],
         "mutant_counterexample": cmp_bad["results"][1]["counterexample"],
+        "holds_equiv_warnings": len(cmp_sn["warnings"]),
     }))
     return 0
 

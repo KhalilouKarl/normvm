@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from audit_tatbestand_semantic import eval_spec_python, validate_ast_structure  # noqa: E402
 from verify_tatbestand import INT_KINDS, VERDICT_LEAN, generate_vectors, run_kernel  # noqa: E402
-from xml_pins import ensure_xml, load_pins  # noqa: E402
+from xml_pins import ensure_xml, jurisdiction_for, load_pins  # noqa: E402
 
 FORBIDDEN_LEAN_RX = re.compile(r"\b(sorry|Float|axiom|admit|native_decide)\b")
 LEAN_KEYWORDS = frozenset({
@@ -726,7 +726,7 @@ def render_cluster_files(
         "law_slug": law,
         "sinneinheit_slug": uid,
         "statutory_citation": item["citation"],
-        "jurisdiction": "Bund",
+        "jurisdiction": jurisdiction_for(law),
         "domain_id": domain_id,
         "xml_sha256": sha,
         "pinned_commit": pinned_commit,
