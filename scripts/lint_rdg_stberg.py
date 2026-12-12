@@ -188,6 +188,7 @@ def lint_text(raw: str, suffix: str = ".md") -> list[dict[str, Any]]:
 
     # Line-by-line audit for (b) and (c)
     lines = text.splitlines()
+    has_urteile_mention = bool(URTEILE_MENTION_RE.search(norm_text))
     for lineno, line in enumerate(lines, start=1):
         # (b) Prohibited individualized-advice guarantees
         for code, rx, check_negation in PROHIBITED_ADVICE_PATTERNS:
@@ -203,7 +204,7 @@ def lint_text(raw: str, suffix: str = ".md") -> list[dict[str, Any]]:
                 )
 
         # (c) Ungrounded live-court scrape misrepresentations when mentioning Urteile
-        if URTEILE_MENTION_RE.search(norm_text):
+        if has_urteile_mention:
             for code, rx in UNGROUNDED_SCRAPE_PATTERNS:
                 for m in rx.finditer(line):
                     if _is_negated(line, m.start()):
@@ -318,6 +319,68 @@ doctrinal cases verified locally; not scraped live from rechtsprechung-im-intern
     assert expected_regression_codes.issubset(treemap_regression_codes), (
         f"Expected {expected_regression_codes} on treemap regression sample, got {treemap_regression_codes}"
     )
+
+    multiline_with_urteile = (
+        "Research artifact (RDG / StBerG / § 203 StGB; no legal or tax advice).\n"
+        "Evaluated via a live court feed for benchmark validation.\n"
+        "Additional methodology details on line 3.\n"
+        "Reference corpus includes BGH Urteile from 2025.\n"
+    )
+    expected_with_urteile = [
+        {
+            "code": "UNGROUNDED_LIVE_COURT_SCRAPE",
+            "line": 2,
+            "snippet": "live court feed",
+        }
+    ]
+    multiline_without_urteile = (
+        "Research artifact (RDG / StBerG / § 203 StGB; no legal or tax advice).\n"
+        "Evaluated via a live court feed for benchmark validation.\n"
+        "Additional methodology details on line 3.\n"
+        "No docket or judicial case references appear in this note.\n"
+    )
+
+    empty_findings = lint_text("", ".md")
+    assert [f["code"] for f in empty_findings] == [
+        "MISSING_RDG_DISCLOSURE",
+        "MISSING_STBERG_DISCLOSURE",
+        "MISSING_STGB_203_DISCLOSURE",
+        "MISSING_NON_ADVICE_DISCLOSURE",
+    ], f"Expected 4 missing-disclosure findings on empty input, got {empty_findings}"
+
+    global URTEILE_MENTION_RE
+
+    class _CountingRegexProxy:
+        def __init__(self, pattern: re.Pattern[str]) -> None:
+            self._pattern = pattern
+            self.search_calls = 0
+
+        def search(self, string: str, *args: Any, **kwargs: Any) -> re.Match[str] | None:
+            self.search_calls += 1
+            return self._pattern.search(string, *args, **kwargs)
+
+    original_urteile_re = URTEILE_MENTION_RE
+    proxy = _CountingRegexProxy(original_urteile_re)
+    URTEILE_MENTION_RE = proxy  # type: ignore[assignment]
+    try:
+        got_with_urteile = lint_text(multiline_with_urteile, ".md")
+        assert got_with_urteile == expected_with_urteile, (
+            f"Expected {expected_with_urteile} for multi-line Urteile input, got {got_with_urteile}"
+        )
+        assert proxy.search_calls == 1, (
+            f"Expected URTEILE_MENTION_RE.search to be called once per document, got {proxy.search_calls}"
+        )
+
+        proxy.search_calls = 0
+        got_without_urteile = lint_text(multiline_without_urteile, ".md")
+        assert got_without_urteile == [], (
+            f"Expected 0 findings for multi-line input without Urteile mention, got {got_without_urteile}"
+        )
+        assert proxy.search_calls == 1, (
+            f"Expected URTEILE_MENTION_RE.search to be called once per document, got {proxy.search_calls}"
+        )
+    finally:
+        URTEILE_MENTION_RE = original_urteile_re
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
