@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "owig_1968_s17_hoehe_geldbusse",
+  "law_slug": "owig_1968",
+  "sinneinheit_slug": "s17_hoehe_geldbusse",
+  "statutory_citation": "OWiG § 17 Abs. 4 Satz 1 und 2",
+  "jurisdiction": "Bund",
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "35ff3c067e04e0eb6adeb7d468b60faf31ffed7d6ecbf9634b757e529ce5a6cc",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "behoerde",
+      "path": "seats/behoerde.json"
+    },
+    {
+      "party_id": "betroffener",
+      "path": "seats/betroffener.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "OWiG § 17 Abs. 4 (exceeding the statutory maximum to skim off the benefit)",
+    "title_de": "OWiG § 17 Abs. 4 (Überschreitung des gesetzlichen Höchstmaßes zur Vorteilsabschöpfung)",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s17-hoehe-geldbusse",
+    "inputs": [
+      {
+        "name": "vorteil_cent",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Offender's economic benefit from the offence, in cents (trigger)",
+        "label_de": "Wirtschaftlicher Vorteil des Täters aus der Ordnungswidrigkeit, in Cent (Auslöser)",
+        "default": 1
+      },
+      {
+        "name": "hoechstmass_cent",
+        "unit_kind": "EUR_CENTS",
+        "label_en": "Statutory maximum fine, in cents",
+        "label_de": "Gesetzliches Höchstmaß der Geldbuße, in Cent",
+        "default": 0
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.Owig1968S17.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "vorteil_cent",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Wirtschaftlicher Vorteil des Täters aus der Ordnungswidrigkeit, in Cent (Auslöser)",
+        "label_en": "Offender's economic benefit from the offence, in cents (trigger)"
+      },
+      {
+        "id": "hoechstmass_cent",
+        "kind": "EUR_CENTS",
+        "min": 0,
+        "max": 100000000000,
+        "label_de": "Gesetzliches Höchstmaß der Geldbuße, in Cent",
+        "label_en": "Statutory maximum fine, in cents"
+      }
+    ],
+    "trigger": {
+      "gt": [
+        {
+          "var": "vorteil_cent"
+        },
+        {
+          "int": 0
+        }
+      ]
+    },
+    "holds": {
+      "ge": [
+        {
+          "sub": [
+            {
+              "var": "vorteil_cent"
+            },
+            {
+              "var": "hoechstmass_cent"
+            }
+          ]
+        },
+        {
+          "int": 0
+        }
+      ]
+    }
+  }
+}
