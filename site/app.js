@@ -6575,8 +6575,21 @@
     });
     window.addEventListener("hashchange", dispatchShareHash);
 
-    let tickerPaused = false;
+    let tickerPaused = prefersReduced();
     let tickerRefreshing = false;
+
+    const tickerReducedMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    const onTickerReducedChange = (ev) => {
+      tickerPaused = Boolean(ev.matches);
+      renderLiveTicker();
+    };
+    if (tickerReducedMq) {
+      if (typeof tickerReducedMq.addEventListener === "function") {
+        tickerReducedMq.addEventListener("change", onTickerReducedChange);
+      } else if (typeof tickerReducedMq.addListener === "function") {
+        tickerReducedMq.addListener(onTickerReducedChange);
+      }
+    }
 
     function renderLiveTicker() {
       const bar = document.getElementById("liveProofTicker");
@@ -6600,10 +6613,12 @@
         tsEl.textContent = isDe() ? `Stand ${fmtTs}` : `Synced ${fmtTs}`;
       }
       if (pauseBtn) {
-        pauseBtn.textContent = tickerPaused
-          ? (isDe() ? "Fortsetzen" : "Resume")
-          : "Pause";
-        pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+        pauseBtn.textContent = isDe() ? "Pausieren" : "Pause";
+        if (window.NORMVM_A11Y?.setPressed) {
+          window.NORMVM_A11Y.setPressed(pauseBtn, tickerPaused);
+        } else {
+          pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+        }
       }
       if (refreshBtn) {
         refreshBtn.textContent = tickerRefreshing
@@ -6614,6 +6629,7 @@
       if (!track) return;
       const events = Array.isArray(D.latest_verifications) ? D.latest_verifications : [];
       if (!events.length) {
+        track.classList.add("ticker-static");
         track.innerHTML = `<span class="mono mute" style="font-size:0.75rem">${isDe() ? "Keine aktuellen Verifikationsereignisse" : "No recent verification events"}</span>`;
         return;
       }
@@ -6621,11 +6637,14 @@
         const isCore = ev.kind === "verified_core";
         const note = isDe() ? (ev.note_de || ev.note_en || "") : (ev.note_en || ev.note_de || "");
         const hhmm = String(ev.ts_utc || "").slice(11, 16);
+        const dupClass = dup ? " ticker-chip-dup" : "";
         const dupAttr = dup ? ' tabindex="-1" aria-hidden="true"' : "";
-        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
+        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}${dupClass}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
       }).join("");
       const firstPass = mkChips(false);
-      track.innerHTML = events.length > 3 ? firstPass + mkChips(true) : firstPass;
+      const shouldDuplicate = events.length > 3 && !tickerPaused && !prefersReduced();
+      track.classList.toggle("ticker-static", events.length <= 3);
+      track.innerHTML = shouldDuplicate ? firstPass + mkChips(true) : firstPass;
     }
 
     function reloadScriptTagSafe(file) {
@@ -6641,7 +6660,7 @@
       });
     }
 
-    function refreshLiveProgressData() {
+    function refreshLiveProgressData(manual = false) {
       if (tickerRefreshing) return Promise.resolve();
       tickerRefreshing = true;
       renderLiveTicker();
@@ -6656,6 +6675,12 @@
         }
         refreshSummaryCounters();
         renderAll();
+        if (manual) {
+          window.NORMVM_A11Y?.announcePolite(
+            isDe() ? "Live-Beweis-Ticker aktualisiert." : "Live verification ticker refreshed.",
+            0
+          );
+        }
       }).finally(() => {
         tickerRefreshing = false;
         renderLiveTicker();
@@ -6673,15 +6698,21 @@
     document.getElementById("tickerPauseBtn")?.addEventListener("click", () => {
       tickerPaused = !tickerPaused;
       renderLiveTicker();
+      window.NORMVM_A11Y?.announcePolite(
+        tickerPaused
+          ? (isDe() ? "Live-Beweis-Ticker pausiert." : "Live verification ticker paused.")
+          : (isDe() ? "Live-Beweis-Ticker fortgesetzt." : "Live verification ticker resumed."),
+        0
+      );
     });
     document.getElementById("tickerRefreshBtn")?.addEventListener("click", () => {
-      refreshLiveProgressData();
+      refreshLiveProgressData(true);
     });
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
       btn.addEventListener("click", () => { renderLiveTicker(); });
     });
     window.setInterval(() => {
-      if (!tickerPaused && document.visibilityState === "visible") {
+      if (!tickerPaused && !prefersReduced() && document.visibilityState === "visible") {
         refreshLiveProgressData();
       }
     }, 60000);
