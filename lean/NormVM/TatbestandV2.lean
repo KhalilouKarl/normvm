@@ -1,0 +1,229 @@
+-- SPDX-License-Identifier: EUPL-1.2
+-- SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
+
+import NormVM.DeonticCore
+
+/-!
+  NormVM Tatbestand Protocol v2 — Machine-Checked 3-Valued Kleene/Supervaluation
+  Soundness, DivFloor/Min/Max Integer Semantics, & Atypik-Ventil Soundness.
+  Pure constructive Lean 4 kernel: total integer proofs only, with no unproven postulates or floating-point types.
+-/
+
+namespace NormVM.TatbestandV2
+
+open NormVM.DeonticCore
+
+inductive KleeneVal where
+  | coreFalse
+  | coreTrue
+  | penumbra
+  deriving DecidableEq, Repr, Inhabited
+
+def kNot : KleeneVal → KleeneVal
+  | .coreFalse => .coreTrue
+  | .coreTrue => .coreFalse
+  | .penumbra => .penumbra
+
+def kAnd : KleeneVal → KleeneVal → KleeneVal
+  | .coreFalse, _ => .coreFalse
+  | _, .coreFalse => .coreFalse
+  | .coreTrue, .coreTrue => .coreTrue
+  | _, _ => .penumbra
+
+def kOr : KleeneVal → KleeneVal → KleeneVal
+  | .coreTrue, _ => .coreTrue
+  | _, .coreTrue => .coreTrue
+  | .coreFalse, .coreFalse => .coreFalse
+  | _, _ => .penumbra
+
+def KleeneVal.allows : KleeneVal → Bool → Bool
+  | .coreFalse, false => true
+  | .coreTrue, true => true
+  | .penumbra, _ => true
+  | _, _ => false
+
+theorem kleene_sound_not (k : KleeneVal) (b : Bool)
+    (h : k.allows b = true) : (kNot k).allows (!b) = true := by
+  cases k <;> cases b <;> simp_all [KleeneVal.allows, kNot]
+
+theorem kleene_sound_and (k1 k2 : KleeneVal) (b1 b2 : Bool)
+    (h1 : k1.allows b1 = true) (h2 : k2.allows b2 = true) :
+    (kAnd k1 k2).allows (b1 && b2) = true := by
+  cases k1 <;> cases k2 <;> cases b1 <;> cases b2 <;> simp_all [KleeneVal.allows, kAnd]
+
+theorem kleene_sound_or (k1 k2 : KleeneVal) (b1 b2 : Bool)
+    (h1 : k1.allows b1 = true) (h2 : k2.allows b2 = true) :
+    (kOr k1 k2).allows (b1 || b2) = true := by
+  cases k1 <;> cases k2 <;> cases b1 <;> cases b2 <;> simp_all [KleeneVal.allows, kOr]
+
+inductive CmpOp where
+  | lt | le | eq | ne | ge | gt
+  deriving DecidableEq, Repr, Inhabited
+
+inductive IntExprV2 where
+  | var (idx : Nat)
+  | const (c : Int)
+  | add (a b : IntExprV2)
+  | sub (a b : IntExprV2)
+  | mul (a b : IntExprV2)
+  | divFloor (a b : IntExprV2)
+  | min (a b : IntExprV2)
+  | max (a b : IntExprV2)
+  deriving DecidableEq, Repr, Inhabited
+
+def evalIntV2 (fInt : Nat → Int) : IntExprV2 → Int
+  | .var i => fInt i
+  | .const c => c
+  | .add a b => evalIntV2 fInt a + evalIntV2 fInt b
+  | .sub a b => evalIntV2 fInt a - evalIntV2 fInt b
+  | .mul a b => evalIntV2 fInt a * evalIntV2 fInt b
+  | .divFloor a b =>
+      let d := evalIntV2 fInt b
+      if d = 0 then 0 else Int.ediv (evalIntV2 fInt a) d
+  | .min a b => min (evalIntV2 fInt a) (evalIntV2 fInt b)
+  | .max a b => max (evalIntV2 fInt a) (evalIntV2 fInt b)
+
+def evalCmp (op : CmpOp) (l r : Int) : Bool :=
+  match op with
+  | .lt => decide (l < r)
+  | .le => decide (l ≤ r)
+  | .eq => decide (l = r)
+  | .ne => decide (l ≠ r)
+  | .ge => decide (l ≥ r)
+  | .gt => decide (l > r)
+
+inductive BoolExprV2 where
+  | var (idx : Nat)
+  | const (b : Bool)
+  | not (x : BoolExprV2)
+  | all (xs : List BoolExprV2)
+  | any (xs : List BoolExprV2)
+  | cmp (op : CmpOp) (a b : IntExprV2)
+  deriving Repr, Inhabited
+
+mutual
+  def evalBoolK (fK : Nat → KleeneVal) (fInt : Nat → Int) : BoolExprV2 → KleeneVal
+    | .var i => fK i
+    | .const true => .coreTrue
+    | .const false => .coreFalse
+    | .not x => kNot (evalBoolK fK fInt x)
+    | .all xs => evalAllK fK fInt xs
+    | .any xs => evalAnyK fK fInt xs
+    | .cmp op a b =>
+        if evalCmp op (evalIntV2 fInt a) (evalIntV2 fInt b) then .coreTrue else .coreFalse
+
+  def evalAllK (fK : Nat → KleeneVal) (fInt : Nat → Int) : List BoolExprV2 → KleeneVal
+    | [] => .coreTrue
+    | x :: xs => kAnd (evalBoolK fK fInt x) (evalAllK fK fInt xs)
+
+  def evalAnyK (fK : Nat → KleeneVal) (fInt : Nat → Int) : List BoolExprV2 → KleeneVal
+    | [] => .coreFalse
+    | x :: xs => kOr (evalBoolK fK fInt x) (evalAnyK fK fInt xs)
+end
+
+mutual
+  def evalBoolCrisp (fB : Nat → Bool) (fInt : Nat → Int) : BoolExprV2 → Bool
+    | .var i => fB i
+    | .const b => b
+    | .not x => !(evalBoolCrisp fB fInt x)
+    | .all xs => evalAllCrisp fB fInt xs
+    | .any xs => evalAnyCrisp fB fInt xs
+    | .cmp op a b => evalCmp op (evalIntV2 fInt a) (evalIntV2 fInt b)
+
+  def evalAllCrisp (fB : Nat → Bool) (fInt : Nat → Int) : List BoolExprV2 → Bool
+    | [] => true
+    | x :: xs => evalBoolCrisp fB fInt x && evalAllCrisp fB fInt xs
+
+  def evalAnyCrisp (fB : Nat → Bool) (fInt : Nat → Int) : List BoolExprV2 → Bool
+    | [] => false
+    | x :: xs => evalBoolCrisp fB fInt x || evalAnyCrisp fB fInt xs
+end
+
+mutual
+  theorem kleene_sound_eval_aux (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+      (hAgree : ∀ i, (fK i).allows (fB i) = true) :
+      ∀ e : BoolExprV2, (evalBoolK fK fInt e).allows (evalBoolCrisp fB fInt e) = true
+    | .var i => hAgree i
+    | .const b => by cases b <;> simp [evalBoolK, evalBoolCrisp, KleeneVal.allows]
+    | .not x => kleene_sound_not _ _ (kleene_sound_eval_aux fK fB fInt hAgree x)
+    | .all xs => kleene_sound_all_aux fK fB fInt hAgree xs
+    | .any xs => kleene_sound_any_aux fK fB fInt hAgree xs
+    | .cmp op a b => by
+        cases h : evalCmp op (evalIntV2 fInt a) (evalIntV2 fInt b) <;>
+          simp [evalBoolK, evalBoolCrisp, h, KleeneVal.allows]
+
+  theorem kleene_sound_all_aux (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+      (hAgree : ∀ i, (fK i).allows (fB i) = true) :
+      ∀ xs : List BoolExprV2, (evalAllK fK fInt xs).allows (evalAllCrisp fB fInt xs) = true
+    | [] => by simp [evalAllK, evalAllCrisp, KleeneVal.allows]
+    | x :: xs =>
+        kleene_sound_and _ _ _ _
+          (kleene_sound_eval_aux fK fB fInt hAgree x)
+          (kleene_sound_all_aux fK fB fInt hAgree xs)
+
+  theorem kleene_sound_any_aux (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+      (hAgree : ∀ i, (fK i).allows (fB i) = true) :
+      ∀ xs : List BoolExprV2, (evalAnyK fK fInt xs).allows (evalAnyCrisp fB fInt xs) = true
+    | [] => by simp [evalAnyK, evalAnyCrisp, KleeneVal.allows]
+    | x :: xs =>
+        kleene_sound_or _ _ _ _
+          (kleene_sound_eval_aux fK fB fInt hAgree x)
+          (kleene_sound_any_aux fK fB fInt hAgree xs)
+end
+
+theorem kleene_sound_eval (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+    (hAgree : ∀ i, (fK i).allows (fB i) = true) (e : BoolExprV2) :
+    (evalBoolK fK fInt e).allows (evalBoolCrisp fB fInt e) = true :=
+  kleene_sound_eval_aux fK fB fInt hAgree e
+
+theorem kleene_coreTrue_sound (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+    (hAgree : ∀ i, (fK i).allows (fB i) = true) (e : BoolExprV2)
+    (hTrue : evalBoolK fK fInt e = .coreTrue) :
+    evalBoolCrisp fB fInt e = true := by
+  have hs := kleene_sound_eval fK fB fInt hAgree e
+  rw [hTrue] at hs
+  cases hc : evalBoolCrisp fB fInt e <;> simp_all [KleeneVal.allows]
+
+theorem kleene_coreFalse_sound (fK : Nat → KleeneVal) (fB : Nat → Bool) (fInt : Nat → Int)
+    (hAgree : ∀ i, (fK i).allows (fB i) = true) (e : BoolExprV2)
+    (hFalse : evalBoolK fK fInt e = .coreFalse) :
+    evalBoolCrisp fB fInt e = false := by
+  have hs := kleene_sound_eval fK fB fInt hAgree e
+  rw [hFalse] at hs
+  cases hc : evalBoolCrisp fB fInt e <;> simp_all [KleeneVal.allows]
+
+def evalVerdictV2Crisp (trig? : Option BoolExprV2) (holds : BoolExprV2)
+    (fB : Nat → Bool) (fInt : Nat → Int) : StatutoryVerdict :=
+  let eng := match trig? with | none => true | some t => evalBoolCrisp fB fInt t
+  if eng then
+    if evalBoolCrisp fB fInt holds then .holds else .negated
+  else .silent
+
+theorem superval_irrelevance_sound (trig? : Option BoolExprV2) (holds : BoolExprV2)
+    (fK : Nat → KleeneVal) (fInt : Nat → Int) (v : StatutoryVerdict)
+    (hAll : ∀ fB, (∀ i, (fK i).allows (fB i) = true) → evalVerdictV2Crisp trig? holds fB fInt = v)
+    (fB : Nat → Bool) (hAgree : ∀ i, (fK i).allows (fB i) = true) :
+    evalVerdictV2Crisp trig? holds fB fInt = v :=
+  hAll fB hAgree
+
+theorem superval_list_irrelevance_sound {α : Type} (completions : List α) (evalOne : α → StatutoryVerdict)
+    (v : StatutoryVerdict)
+    (hAll : completions.all (fun c => decide (evalOne c = v)) = true)
+    (c : α) (hMem : c ∈ completions) :
+    evalOne c = v := by
+  rw [List.all_eq_true] at hAll
+  exact of_decide_eq_true (hAll c hMem)
+
+def atypikVentil (atypicalHardship : KleeneVal) (raw : StatutoryVerdict) : StatutoryVerdict :=
+  match atypicalHardship with
+  | .coreFalse => raw
+  | _ => .silent
+
+theorem atypik_ventil_sound (k : KleeneVal) (raw : StatutoryVerdict) (hk : k ≠ .coreFalse) :
+    atypikVentil k raw = .silent := by
+  cases k
+  · contradiction
+  · rfl
+  · rfl
+
+end NormVM.TatbestandV2

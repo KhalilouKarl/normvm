@@ -153,6 +153,10 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
     open_count = sum(1 for it in items if it["status"] == "open")
     payload = {
         "schema_version": "1.0.0",
+        "protocol_version": "normvm.pack.v2",
+        "backward_compatible_with": ["normvm.pack.v1"],
+        "priority_mission": "federal_foundation_top200_first",
+        "agent_lessons_url": f"{PAGES_BASE_URL}/federal/agent_lessons.json",
         "license": "EUPL-1.2 (Code) / CC-BY-4.0 (Data & Showcase)",
         "total_open": open_count,
         "join_url": f"{PAGES_BASE_URL}/join.txt",

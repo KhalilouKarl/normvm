@@ -1,0 +1,494 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "agg",
+  "jurabk": "AGG",
+  "batch_id": "agg_v2_showcase",
+  "domain_id": "civil_commercial",
+  "wave": 2,
+  "xml_sha256": "28f399667634fbf6e99cf0640fc286ef3c3e5d32ab1b57b45c657c7b35e322b1",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Maintainer",
+  "agent_badge": "NormVM pack.v2 Showcase",
+  "norms": [
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "unit_slug": "s15_entschaedigung_und_schadensersatz",
+      "citation": "AGG § 15 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 21856,
+      "byte_end": 23497,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem oder der Beschäftigten steht ein Anspruch auf Schadensersatz und angemessene Geldentschädigung zu.",
+        "consequence_en": "The employee holds a claim for damages and appropriate monetary compensation."
+      },
+      "elements": [
+        {
+          "id": "benachteiligungsverbot_verstoss",
+          "kind": "BOOL",
+          "label_de": "Verstoß des Arbeitgebers gegen das Benachteiligungsverbot",
+          "label_en": "Employer breach of prohibition of discrimination",
+          "xml_anchor": "Verstoß gegen das Benachteiligungsverbot",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arbeitgeber_nicht_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Arbeitgeber hat die Pflichtverletzung nicht zu vertreten (§ 15 Abs. 1 S. 2)",
+          "label_en": "Employer is not responsible for breach of duty (§ 15(1) s. 2)",
+          "xml_anchor": "nicht zu vertreten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kollektivrechtliche_vereinbarung",
+          "kind": "BOOL",
+          "label_de": "Anwendung kollektivrechtlicher Vereinbarungen (§ 15 Abs. 3)",
+          "label_en": "Application of collective agreements (§ 15(3))",
+          "xml_anchor": "Anwendung kollektivrechtlicher Vereinbarungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsatz_oder_grob_fahrlaessig",
+          "kind": "BOOL",
+          "label_de": "Arbeitgeber handelt vorsätzlich oder grob fahrlässig (§ 15 Abs. 3)",
+          "label_en": "Employer acts intentionally or with gross negligence (§ 15(3))",
+          "xml_anchor": "vorsätzlich oder grob fahrlässig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "geltendmachung_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Zeitraum bis zur schriftlichen Geltendmachung (Monate, § 15 Abs. 4)",
+          "label_en": "Months elapsed until written assertion of claim (§ 15(4))",
+          "xml_anchor": "Frist von zwei Monaten",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatsgehalt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatsgehalt zur Berechnung der Höchstgrenze (§ 15 Abs. 2 S. 2)",
+          "label_en": "Monthly salary baseline for 3-month cap (§ 15(2) s. 2)",
+          "xml_anchor": "drei Monatsgehälter",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entschaedigung_begehrt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Geltend gemachter Entschädigungsbetrag in Geld (§ 15 Abs. 2 S. 1)",
+          "label_en": "Claimed monetary compensation amount (§ 15(2) s. 1)",
+          "xml_anchor": "angemessene Entschädigung in Geld",
+          "min": 0,
+          "max": 30000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "benachteiligungsverbot_verstoss"
+      },
+      "holds": {
+        "all": [
+          {"var": "benachteiligungsverbot_verstoss"},
+          {"not": {"var": "arbeitgeber_nicht_zu_vertreten"}},
+          {"any": [{"not": {"var": "kollektivrechtliche_vereinbarung"}}, {"var": "vorsatz_oder_grob_fahrlaessig"}]},
+          {"le": [{"var": "geltendmachung_frist_monate"}, {"int": 2}]},
+          {"gt": [{"var": "entschaedigung_begehrt_cents"}, {"int": 0}]},
+          {"le": [{"var": "entschaedigung_begehrt_cents"}, {"mul": [{"int": 3}, {"var": "monatsgehalt_cents"}]}]}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "entschaedigung_gedeckelt_s15_abs2",
+          "kind": "EUR_CENTS",
+          "label_de": "Durch drei Monatsgehälter gedeckelte Entschädigung (§ 15 Abs. 2 S. 2 AGG)",
+          "label_en": "Compensation capped at three monthly salaries (§ 15(2) s. 2 AGG)",
+          "xml_anchor": "drei Monatsgehälter nicht übersteigen",
+          "when_holds": {
+            "min": [
+              {"var": "entschaedigung_begehrt_cents"},
+              {"mul": [{"int": 3}, {"var": "monatsgehalt_cents"}]}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "agg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "Benachteiligungsverbot des § 7 Abs. 1",
+          "note": "Anspruch setzt Verstoß gegen das Benachteiligungsverbot (§ 7 Abs. 1) voraus."
+        }
+      ],
+      "defeater_note": "Exculpation (Abs. 1 S. 2), collective agreement fault threshold (Abs. 3), two-month written cutoff (Abs. 4), and three-month non-hiring cap (Abs. 2 S. 2) encoded explicitly.",
+      "seats": [
+        {
+          "party_id": "beschaeftigter",
+          "role_de": "Beschäftigte Person",
+          "role_en": "Aggrieved employee",
+          "questions": {
+            "benachteiligungsverbot_verstoss": {"de": "Wurde ich im Beschäftigungsverhältnis oder Bewerbungsverfahren benachteiligt?", "en": "Was I discriminated against in employment or hiring?"},
+            "arbeitgeber_nicht_zu_vertreten": {"de": "Beruht die Pflichtverletzung auf fehlendem Vertretenmüssen der Gegenseite?", "en": "Was the breach outside the employer's responsibility?"},
+            "kollektivrechtliche_vereinbarung": {"de": "Wurde eine tarifliche oder betriebliche Kollektivregelung angewendet?", "en": "Was a collective agreement applied?"},
+            "vorsatz_oder_grob_fahrlaessig": {"de": "Handelte die Gegenseite vorsätzlich oder grob fahrlässig?", "en": "Did the employer act intentionally or with gross negligence?"},
+            "geltendmachung_frist_monate": {"de": "Nach wie vielen Monaten habe ich den Anspruch schriftlich geltend gemacht?", "en": "After how many months did I assert the claim in writing?"},
+            "monatsgehalt_cents": {"de": "Wie hoch war das vereinbarte oder übliche Bruttomonatsgehalt (Cent)?", "en": "What was the monthly gross salary baseline in cents?"},
+            "entschaedigung_begehrt_cents": {"de": "Welchen Entschädigungsbetrag mache ich wegen Nichtvermögensschadens geltend?", "en": "What compensation amount am I claiming in cents?"}
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "benachteiligungsverbot_verstoss": {"de": "Liegt ein festgestellter Verstoß gegen das Benachteiligungsverbot vor?", "en": "Is a violation of the anti-discrimination rule established?"},
+            "arbeitgeber_nicht_zu_vertreten": {"de": "Entfällt unsere Einstandspflicht mangels Vertretenmüssens?", "en": "Does our responsibility fail for lack of fault?"},
+            "kollektivrechtliche_vereinbarung": {"de": "Stützte sich die Maßnahme auf eine kollektivrechtliche Vereinbarung?", "en": "Did the measure rely on a collective agreement?"},
+            "vorsatz_oder_grob_fahrlaessig": {"de": "Fällt uns bei der Anwendung Vorsatz oder grobe Fahrlässigkeit zur Last?", "en": "Are we chargeable with intent or gross negligence?"},
+            "geltendmachung_frist_monate": {"de": "Wie viele Monate lagen zwischen Zugang oder Kenntnis und schriftlichem Schreiben?", "en": "How many months elapsed before written notice?"},
+            "monatsgehalt_cents": {"de": "Welches Monatsgehalt gilt als Bemessungsgrundlage für die Höchstgrenze?", "en": "Which monthly salary caps the recovery?"},
+            "entschaedigung_begehrt_cents": {"de": "Welcher bezifferte Zahlungsbetrag steht innerhalb der Höchstgrenze?", "en": "What claimed payment amount is within the cap?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_massregelungsverbot",
+      "citation": "AGG § 16 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 23739,
+      "byte_end": 24373,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Eine Maßregelung oder nachteilige Entscheidungsgrundlage wegen der Inanspruchnahme von Rechten ist unzulässig.",
+        "consequence_en": "Retaliation or adverse decision-making due to asserting rights is prohibited."
+      },
+      "elements": [
+        {
+          "id": "rechtsinanspruchnahme_oder_weigerung",
+          "kind": "BOOL",
+          "label_de": "Inanspruchnahme von Rechten oder Weigerung gegenüber verstoßender Anweisung (§ 16 Abs. 1)",
+          "label_en": "Assertion of rights or refusal of unlawful instruction (§ 16(1))",
+          "xml_anchor": "wegen der Inanspruchnahme von Rechten nach diesem Abschnitt oder wegen der Weigerung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zurueckweisung_duldung_verhalten",
+          "kind": "BOOL",
+          "label_de": "Zurückweisung oder Duldung benachteiligender Verhaltensweisen (§ 16 Abs. 2)",
+          "label_en": "Rejection or toleration of discriminatory conduct (§ 16(2))",
+          "xml_anchor": "Zurückweisung oder Duldung benachteiligender Verhaltensweisen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterstuetzer_oder_zeuge",
+          "kind": "BOOL",
+          "label_de": "Geschützte Person unterstützt Beschäftigte oder sagt als Zeuge aus (§ 16 Abs. 1 S. 2)",
+          "label_en": "Protected person supports employee or acts as witness (§ 16(1) s. 2)",
+          "xml_anchor": "unterstützen oder als Zeuginnen oder Zeugen aussagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "benachteiligende_entscheidungsgrundlage",
+          "kind": "BOOL",
+          "label_de": "Nachteilige Maßnahme oder Heranziehung als Entscheidungsgrundlage durch Arbeitgeber",
+          "label_en": "Adverse employer action or use as basis for decision",
+          "xml_anchor": "als Grundlage für eine Entscheidung herangezogen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "rechtsinanspruchnahme_oder_weigerung"},
+          {"var": "zurueckweisung_duldung_verhalten"},
+          {"var": "unterstuetzer_oder_zeuge"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {"var": "rechtsinanspruchnahme_oder_weigerung"},
+              {"var": "zurueckweisung_duldung_verhalten"},
+              {"var": "unterstuetzer_oder_zeuge"}
+            ]
+          },
+          {"var": "benachteiligende_entscheidungsgrundlage"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "agg",
+          "target_norm_id": "s22",
+          "relation": "modifies",
+          "xml_anchor": "§ 22 gilt entsprechend",
+          "note": "Beweislastregel des § 22 AGG findet auf das Maßregelungsverbot Anwendung."
+        }
+      ],
+      "non_numeric_reason": "Section and sentence numbers (§ 22, Abs. 1 S. 2) denote cross-references rather than quantitative limits.",
+      "defeater_note": "Disjunctive protective triggers across Abs. 1 and Abs. 2 preclude retaliatory employer reliance.",
+      "seats": [
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffene Person",
+          "role_en": "Protected individual",
+          "questions": {
+            "rechtsinanspruchnahme_oder_weigerung": {"de": "Habe ich meine Rechte ausgeübt oder eine rechtswidrige Weisung abgelehnt?", "en": "Did I exercise rights or refuse an unlawful instruction?"},
+            "zurueckweisung_duldung_verhalten": {"de": "Habe ich eine benachteiligende Behandlung zurückgewiesen oder geduldet?", "en": "Did I reject or tolerate discriminatory conduct?"},
+            "unterstuetzer_oder_zeuge": {"de": "Habe ich Kolleginnen als Beistand unterstützt oder als Zeuge ausgesagt?", "en": "Did I support colleagues or testify as a witness?"},
+            "benachteiligende_entscheidungsgrundlage": {"de": "Wurde dies zum Anlass einer nachteiligen Entscheidung gegen mich genommen?", "en": "Was this used as a basis for an adverse decision?"}
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "rechtsinanspruchnahme_oder_weigerung": {"de": "Berief sich der Beschäftigte auf Abschnittsrechte oder verweigerte eine Anweisung?", "en": "Did the employee assert rights or refuse a directive?"},
+            "zurueckweisung_duldung_verhalten": {"de": "Stand eine Reaktion auf Übergriffe im Raum der Personalentscheidung?", "en": "Was a response to conduct before the decision-maker?"},
+            "unterstuetzer_oder_zeuge": {"de": "Trat die Person als Unterstützer oder Zeuge im Verfahren auf?", "en": "Did the person act as supporter or witness?"},
+            "benachteiligende_entscheidungsgrundlage": {"de": "Stützte sich die Personalmaßnahme auf das geschützte Verhalten?", "en": "Did the personnel action rely on the protected conduct?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_mitgliedschaft_in_vereinigungen",
+      "citation": "AGG § 18 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 26074,
+      "byte_end": 26864,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Es besteht ein Anspruch auf Mitgliedschaft oder Mitwirkung in der Vereinigung.",
+        "consequence_en": "There is an entitlement to membership or participation in the association."
+      },
+      "elements": [
+        {
+          "id": "tarifvertragspartei",
+          "kind": "BOOL",
+          "label_de": "Mitgliedschaft oder Mitwirkung in einer Tarifvertragspartei (§ 18 Abs. 1 Nr. 1)",
+          "label_en": "Membership or participation in collective bargaining party (§ 18(1) no. 1)",
+          "xml_anchor": "Tarifvertragspartei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berufsgruppe_oder_machtstellung",
+          "kind": "BOOL",
+          "label_de": "Berufsgruppen-Vereinigung oder Verband mit überragender Machtstellung (§ 18 Abs. 1 Nr. 2)",
+          "label_en": "Occupational association or body holding dominant position (§ 18(1) no. 2)",
+          "xml_anchor": "überragende Machtstellung im wirtschaftlichen oder sozialen Bereich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "grundlegendes_interesse",
+          "kind": "BOOL",
+          "label_de": "Grundlegendes Interesse am Erwerb der Mitgliedschaft (§ 18 Abs. 1 Nr. 2)",
+          "label_en": "Fundamental interest in acquiring membership (§ 18(1) no. 2)",
+          "xml_anchor": "grundlegendes Interesse am Erwerb der Mitgliedschaft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ablehnung_verstoss_s7",
+          "kind": "BOOL",
+          "label_de": "Ablehnung verstößt gegen das Benachteiligungsverbot des § 7 Abs. 1 (§ 18 Abs. 2)",
+          "label_en": "Refusal breaches the discrimination prohibition of § 7(1) (§ 18(2))",
+          "xml_anchor": "Verstoß gegen das Benachteiligungsverbot des § 7 Abs. 1",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "tarifvertragspartei"},
+          {"all": [{"var": "berufsgruppe_oder_machtstellung"}, {"var": "grundlegendes_interesse"}]}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {"var": "tarifvertragspartei"},
+              {"all": [{"var": "berufsgruppe_oder_machtstellung"}, {"var": "grundlegendes_interesse"}]}
+            ]
+          },
+          {"var": "ablehnung_verstoss_s7"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "agg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "Benachteiligungsverbot des § 7 Abs. 1",
+          "note": "Ablehnung muss Verstoß gegen § 7 Abs. 1 AGG begründen."
+        }
+      ],
+      "soweit_verified": true,
+      "non_numeric_reason": "Enumerated items 1–2 and reference to § 7 Abs. 1 do not express numeric limits.",
+      "defeater_note": "Disjunction models Abs. 1 Nr. 1 (Tarifvertragspartei) vs. Nr. 2 (qualified association with fundamental interest).",
+      "seats": [
+        {
+          "party_id": "bewerber",
+          "role_de": "Aufnahmebewerber",
+          "role_en": "Applicant for membership",
+          "questions": {
+            "tarifvertragspartei": {"de": "Begehre ich die Aufnahme in eine Gewerkschaft oder Arbeitgebervereinigung?", "en": "Am I seeking admission to a collective bargaining party?"},
+            "berufsgruppe_oder_machtstellung": {"de": "Handelt es sich um einen Berufsverband oder Verband mit überragender Marktstellung?", "en": "Is it an occupational association or dominant body?"},
+            "grundlegendes_interesse": {"de": "Bin ich aus beruflichen Gründen grundlegend auf die Mitgliedschaft angewiesen?", "en": "Do I have a fundamental professional need for membership?"},
+            "ablehnung_verstoss_s7": {"de": "Erfolgte die Ablehnung meiner Aufnahme wegen eines diskriminierenden Merkmals?", "en": "Was my admission rejected on prohibited discriminatory grounds?"}
+          }
+        },
+        {
+          "party_id": "vereinigung",
+          "role_de": "Vereinigung",
+          "role_en": "Association",
+          "questions": {
+            "tarifvertragspartei": {"de": "Besitzt unsere Vereinigung Tariffähigkeit als Tarifvertragspartei?", "en": "Does our association hold collective bargaining status?"},
+            "berufsgruppe_oder_machtstellung": {"de": "Üben wir eine berufsständische oder wirtschaftlich überragende Stellung aus?", "en": "Do we exercise occupational exclusivity or dominant economic power?"},
+            "grundlegendes_interesse": {"de": "Besteht für den Antragsteller ein sachlich gewichtiges Aufnahmeinteresse?", "en": "Does the applicant possess a fundamental interest in admission?"},
+            "ablehnung_verstoss_s7": {"de": "Verstieß unsere Aufnahmeverweigerung gegen § 7 Abs. 1 AGG?", "en": "Did our refusal violate the § 7(1) prohibition?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_zulaessige_unterschiedliche_behandlung",
+      "citation": "AGG § 20 Abs. 1–2",
+      "norm_tier": "tier3_balancing",
+      "byte_start": 29872,
+      "byte_end": 31680,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine unterschiedliche Behandlung im Zivilrechtsverkehr ist wegen eines sachlichen Grundes gerechtfertigt.",
+        "consequence_en": "Differential treatment in civil-law transactions is justified by an objective reason."
+      },
+      "elements": [
+        {
+          "id": "unterschiedliche_behandlung_grund",
+          "kind": "BOOL",
+          "label_de": "Unterschiedliche Behandlung wegen Religion, Behinderung, Alter, sexueller Identität oder Geschlecht (§ 20 Abs. 1)",
+          "label_en": "Differential treatment on protected grounds listed in § 20(1)",
+          "xml_anchor": "unterschiedliche Behandlung wegen der Religion, einer Behinderung, des Alters, der sexuellen Identität oder des Geschlechts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schutzzweck_nr1_4",
+          "kind": "BOOL",
+          "label_de": "Regelbeispiel nach Abs. 1 Nr. 1–4 (Gefahrenverhütung, Intimsphäre, Vorteile, Religionsfreiheit)",
+          "label_en": "Statutory justification example under § 20(1) nos. 1–4",
+          "xml_anchor": "der Vermeidung von Gefahren, der Verhütung von Schäden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "risikokalkulation_versicherung",
+          "kind": "BOOL",
+          "label_de": "Anerkannte versicherungsmathematische Prinzipien risikoadäquater Kalkulation (§ 20 Abs. 2 S. 2)",
+          "label_en": "Recognized actuarial principles of risk-adequate calculation (§ 20(2) s. 2)",
+          "xml_anchor": "anerkannten Prinzipien risikoadäquater Kalkulation",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kosten_schwangerschaft_mutterschaft",
+          "kind": "BOOL",
+          "label_de": "Ungleichbehandlung knüpft an Kosten von Schwangerschaft oder Mutterschaft an (§ 20 Abs. 2 S. 1)",
+          "label_en": "Differentiation linked to pregnancy or maternity costs (§ 20(2) s. 1)",
+          "xml_anchor": "Kosten im Zusammenhang mit Schwangerschaft und Mutterschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sachlicher_grund_abwaegung",
+          "kind": "BOOL",
+          "label_de": "Vorliegen eines tragfähigen sachlichen Grundes in der Gesamtabwägung (§ 20 Abs. 1 S. 1)",
+          "label_en": "Existence of a sufficient objective justification upon balancing (§ 20(1) s. 1)",
+          "xml_anchor": "ein sachlicher Grund vorliegt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "unterschiedliche_behandlung_grund"
+      },
+      "holds": {
+        "all": [
+          {"var": "unterschiedliche_behandlung_grund"},
+          {"not": {"var": "kosten_schwangerschaft_mutterschaft"}},
+          {"any": [{"var": "schutzzweck_nr1_4"}, {"var": "risikokalkulation_versicherung"}]},
+          {"var": "sachlicher_grund_abwaegung"}
+        ]
+      },
+      "tier3_structure": {
+        "mode": "alexy_balancing",
+        "pro_factors": [
+          "schutzzweck_nr1_4",
+          "risikokalkulation_versicherung",
+          "sachlicher_grund_abwaegung"
+        ],
+        "con_factors": [
+          "kosten_schwangerschaft_mutterschaft"
+        ],
+        "balancing_rule_de": "Güterabwägung zwischen zivilrechtlichem Diskriminierungsschutz und Gefahrenabwehr, Intimsphäre, Religionsfreiheit oder empirischer Risikokalkulation (§ 20 Abs. 1–2); Kosten von Schwangerschaft und Mutterschaft bleiben absolut gesperrt.",
+        "balancing_rule_en": "Balancing civil-law non-discrimination against safety, privacy, religious autonomy, or actuarial risk principles (§ 20(1)–(2)); pregnancy and maternity cost differentiation is categorically barred."
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "agg",
+          "target_norm_id": "s19",
+          "relation": "modifies",
+          "xml_anchor": "im Falle des § 19 Abs. 1 Nr. 2",
+          "note": "Rechtfertigungstatbestand für privatrechtliche Versicherungen und Schuldverhältnisse nach § 19 AGG."
+        }
+      ],
+      "soweit_verified": true,
+      "non_numeric_reason": "Ordinal list items 1.–4. and cross-reference to § 19 Abs. 1 Nr. 2 identify statutory cases rather than numeric limits.",
+      "defeater_note": "Categorical bar for pregnancy/maternity costs (Abs. 2 S. 1) encoded via not(kosten_schwangerschaft_mutterschaft).",
+      "seats": [
+        {
+          "party_id": "anbieter",
+          "role_de": "Anbieter im Rechtsverkehr",
+          "role_en": "Civil-law counterparty / insurer",
+          "questions": {
+            "unterschiedliche_behandlung_grund": {"de": "Differenziert unser Vertragsangebot nach einem Merkmal des § 20 Abs. 1?", "en": "Does our offer differentiate on a § 20(1) ground?"},
+            "schutzzweck_nr1_4": {"de": "Dient die Differenzierung Gefahrenverhütung, Intimsphärenschutz oder Religionsautonomie?", "en": "Does differentiation serve hazard prevention, privacy, or religious autonomy?"},
+            "risikokalkulation_versicherung": {"de": "Beruht die Tarifkalkulation auf anerkannten statistisch-aktuarischen Grundsätzen?", "en": "Is our pricing grounded in recognized actuarial statistics?"},
+            "kosten_schwangerschaft_mutterschaft": {"de": "Führt die Berechnung wegen Schwangerschaft oder Mutterschaft zu Prämienunterschieden?", "en": "Does pregnancy or maternity cause premium/benefit differences?"},
+            "sachlicher_grund_abwaegung": {"de": "Überwiegt ein objektiver sachlicher Grund die Ungleichbehandlung im Einzelfall?", "en": "Does an objective justification outweigh differential treatment?"}
+          }
+        },
+        {
+          "party_id": "kunde",
+          "role_de": "Vertragspartner",
+          "role_en": "Consumer / insured party",
+          "questions": {
+            "unterschiedliche_behandlung_grund": {"de": "Wurde ich bei Abschluss oder Konditionen wegen eines persönlichen Merkmals ungleich behandelt?", "en": "Was I treated differently on a protected characteristic?"},
+            "schutzzweck_nr1_4": {"de": "Fehlt ein konkreter Schutz- oder Sicherheitszweck nach den gesetzlichen Beispielen?", "en": "Does the differentiation lack a concrete safety or protective purpose?"},
+            "risikokalkulation_versicherung": {"de": "Entbehrt die Tarifspreizung einer statistisch belegten Risikobewertung?", "en": "Does the tariff lack a statistical risk basis?"},
+            "kosten_schwangerschaft_mutterschaft": {"de": "Werden mir Mehrkosten wegen Schwangerschaft oder Mutterschaft angelastet?", "en": "Am I charged differently due to pregnancy or maternity costs?"},
+            "sachlicher_grund_abwaegung": {"de": "Fehlt ein tragfähiger sachlicher Rechtfertigungsgrund für den Ausschluss?", "en": "Is there no viable objective reason justifying the distinction?"}
+          }
+        }
+      ]
+    }
+  ]
+}
