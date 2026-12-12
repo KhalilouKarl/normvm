@@ -118,6 +118,31 @@ def run_checks() -> dict[str, Any]:
         if vp.returncode != 0:
             failures.append(f"agg_v2_showcase.pack.json --lite failed: {vp.stdout}\n{vp.stderr}")
 
+    # 7. Doctrinal bug canary Z3 check (8/8 sensitivity + specificity)
+    canary_p = ROOT / "scripts" / "canary_blind_verifier.py"
+    if not canary_p.is_file():
+        failures.append("missing scripts/canary_blind_verifier.py")
+    else:
+        cp = subprocess.run(
+            [sys.executable, str(canary_p), "--offline-z3"],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        if cp.returncode != 0 or "CANARY_BLIND_VERIFIER_Z3_PASS" not in cp.stdout:
+            failures.append(f"canary_blind_verifier --offline-z3 failed: {cp.stdout}\n{cp.stderr}")
+
+    # 8. Fast 12-spec v2 differential fuzzer (Rust <-> Python + div0 + K=9 fallback)
+    fuzz_p = ROOT / "scripts" / "fuzz_tatbestand_v2.py"
+    cli_bin = ROOT / "crates" / "target" / "release" / "normvm-cli"
+    if not fuzz_p.is_file():
+        failures.append("missing scripts/fuzz_tatbestand_v2.py")
+    elif cli_bin.is_file():
+        fp = subprocess.run(
+            [sys.executable, str(fuzz_p), "--specs", "12", "--fast"],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        if fp.returncode != 0 or "FUZZ_TATBESTAND_V2_PASS" not in fp.stdout:
+            failures.append(f"fuzz_tatbestand_v2 --fast failed: {fp.stdout}\n{fp.stderr}")
+
     return {"ok": len(failures) == 0, "failures": failures}
 
 

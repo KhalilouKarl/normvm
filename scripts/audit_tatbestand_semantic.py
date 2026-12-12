@@ -72,6 +72,27 @@ NUM_MONEY_PCT_RX = re.compile(
     r"\b\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?\s*(?:Euro|EUR|Deutsche\s+Mark|DM|Prozent|%)\b",
     re.I,
 )
+MONEY_RANGE_RX = re.compile(
+    r"\b(\d{1,3}(?:[.\s\u00a0]\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s+bis\s+"
+    r"(\d{1,3}(?:[.\s\u00a0]\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:Euro|EUR|Deutsche\s+Mark|DM)\b",
+    re.I,
+)
+PER_UNIT_RATE_RX = re.compile(
+    r"\bje\s+(?:angefangene[rn]?\s+|aufgewendete[rn]?\s+|begonnene[rn]?\s+)?"
+    r"(?:Stunde|Tag|Woche|Monat|Jahr|Seite|Quadratmeter|Kilometer|Person)\b",
+    re.I,
+)
+
+
+def _parse_eur_cents(num_str: str) -> int:
+    clean = re.sub(r"[.\s\u00a0]", "", str(num_str))
+    if "," in clean:
+        whole, frac = clean.split(",", 1)
+        frac = (frac + "00")[:2]
+        return int(whole) * 100 + int(frac)
+    return int(clean) * 100
+
+
 NUM_DURATION_RX = re.compile(
     r"(?:\b(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|fünfzehn|zwanzig|dreißig|\d+(?:[.,]\d+)?)"
     r"\s+(?:Tag(?:e|en|es)?|Woche(?:n)?|Monat(?:e|en|s)?|Jahr(?:e|en|es)?|Stunde(?:n)?)\b"
@@ -196,17 +217,40 @@ def extract_absaetze(xml_slice: str) -> dict[int, str]:
     return out
 
 
-def extract_numeric_signals(plain_text: str) -> dict[str, list[str]]:
+def extract_numeric_signals(plain_text: str) -> dict[str, Any]:
     money_pct = NUM_MONEY_PCT_RX.findall(plain_text)
     durations = NUM_DURATION_RX.findall(plain_text)
     counts = NUM_COUNT_RX.findall(plain_text)
     fractions = FRACTION_RX.findall(plain_text)
+    money_ranges: list[tuple[int, int, str]] = []
+    for m in MONEY_RANGE_RX.finditer(plain_text):
+        lo_c = _parse_eur_cents(m.group(1))
+        hi_c = _parse_eur_cents(m.group(2))
+        money_ranges.append((lo_c, hi_c, WS_RX.sub(" ", m.group(0)).strip()))
+    per_unit_rates = [WS_RX.sub(" ", m.group(0)).strip() for m in PER_UNIT_RATE_RX.finditer(plain_text)]
     return {
         "money_pct": [WS_RX.sub(" ", x).strip() for x in money_pct],
         "durations": [WS_RX.sub(" ", x).strip() for x in durations],
         "counts": [WS_RX.sub(" ", x).strip() for x in counts],
         "fractions": [WS_RX.sub(" ", x).strip() for x in fractions],
+        "money_ranges": money_ranges,
+        "per_unit_rates": per_unit_rates,
     }
+
+
+def _collect_ast_ints(expr: Any) -> set[int]:
+    out: set[int] = set()
+    def _walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if "int" in node and isinstance(node["int"], int) and not isinstance(node["int"], bool):
+                out.add(int(node["int"]))
+            for v in node.values():
+                _walk(v)
+        elif isinstance(node, list):
+            for it in node:
+                _walk(it)
+    _walk(expr)
+    return out
 
 
 def _single_key(obj: Any) -> tuple[str, Any]:
@@ -1005,11 +1049,18 @@ def audit_single_spec(
             if na not in full_norm and na not in full_norm_tight:
                 errors.append(f"{label} Gate 2: element '{el['id']}' xml_anchor not found verbatim in slice: {anc!r}")
 
-    # Gate 3: Numeric / duration / count / rational-fraction coverage
+    # Gate 3: Numeric / duration / count / rational-fraction / range / per-unit coverage
     sigs = extract_numeric_signals(mod_space)
     kinds = [e["kind"] for e in spec["elements"]]
     int_count = sum(1 for k in kinds if k != "BOOL")
-    all_num_hits = sigs["money_pct"] + sigs["durations"] + sigs["counts"] + sigs["fractions"]
+    all_num_hits = (
+        sigs["money_pct"]
+        + sigs["durations"]
+        + sigs["counts"]
+        + sigs["fractions"]
+        + [r[2] for r in sigs["money_ranges"]]
+        + sigs["per_unit_rates"]
+    )
     if all_num_hits and int_count == 0:
         if not non_numeric_reason.strip():
             errors.append(
@@ -1020,6 +1071,38 @@ def audit_single_spec(
         errors.append(
             f"{label} Gate 3: rational fraction {sigs['fractions'][:3]} encoded with rounded BPS instead of exact COUNT cross-multiplication"
         )
+    if sigs["money_ranges"] and not non_numeric_reason.strip():
+        ast_ints = _collect_ast_ints(spec.get("trigger")) | _collect_ast_ints(spec["holds"])
+        for rem in (remedies or []):
+            ast_ints |= _collect_ast_ints(rem.get("when_holds"))
+            if rem.get("when_negated") is not None:
+                ast_ints |= _collect_ast_ints(rem.get("when_negated"))
+        if not any((lo in ast_ints and hi in ast_ints) for lo, hi, _ in sigs["money_ranges"]):
+            sample_r = [r[2] for r in sigs["money_ranges"][:3]]
+            errors.append(
+                f"{label} Gate 3: statutory money range {sample_r} requires encoding both lower and upper bounds in AST"
+            )
+    if sigs["per_unit_rates"] and not non_numeric_reason.strip():
+        has_mult_elem = any(k in {"COUNT", "DAYS", "MONTHS", "YEARS"} for k in kinds)
+        all_ops = ast_ops(spec.get("trigger")) | ast_ops(spec["holds"])
+        for rem in (remedies or []):
+            all_ops |= ast_ops(rem.get("when_holds"))
+            if rem.get("when_negated") is not None:
+                all_ops |= ast_ops(rem.get("when_negated"))
+        has_mult = has_mult_elem or ("mul" in all_ops)
+        has_explicit_rate_elem = (not remedies) and any(
+            el.get("kind") == "EUR_CENTS"
+            and re.search(
+                r"\b(?:je\s+\w+|pro\s+\w+|stundensatz|per\s+(?:hour|day|month|year|unit))\b",
+                f"{el.get('label_de', '')} {el.get('label_en', '')} {el.get('xml_anchor', '')}",
+                re.I,
+            )
+            for el in spec["elements"]
+        )
+        if not has_mult and not has_explicit_rate_elem:
+            errors.append(
+                f"{label} Gate 3: per-unit statutory rate {sigs['per_unit_rates'][:3]} requires a unit multiplier element (COUNT/DAYS/MONTHS/YEARS) or 'mul' expression"
+            )
 
     # Gate 4: Defeater / exception coverage
     defs_found = DEFEATER_RX.findall(mod_space)
@@ -2395,7 +2478,41 @@ def self_test() -> int:
     )
     assert any("Gate 15" in e and "PendingPenumbra" in e for e in pen_bad_errs), pen_bad_errs
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 17, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Seeded failure 18 (RT-01 ratchet): money range + per-unit hourly fee collapsed to >= 6700 must fail Gate 3
+    vig_slice = "<Content><P>Dieser beläuft sich auf 41 bis 67 Euro je aufgewendeter Stunde Arbeitszeit.</P></Content>"
+    vig_bad_spec = {
+        "scope": {
+            "mode": "full_norm",
+            "covered_absaetze": [1],
+            "omitted_absaetze": [],
+            "verdict_polarity": "positive_consequence",
+            "consequence_de": "Gebühr entsteht.",
+            "consequence_en": "Fee applies.",
+        },
+        "elements": [
+            {"id": "trig", "kind": "BOOL", "label_de": "Tatbestand", "label_en": "Trigger", "xml_anchor": "Dieser beläuft sich", "epistemic": "tier1_fact"},
+            {"id": "betrag", "kind": "EUR_CENTS", "label_de": "Betrag", "label_en": "Amt", "xml_anchor": "67 Euro", "min": 0, "max": 20000, "epistemic": "tier1_fact"},
+        ],
+        "trigger": {"var": "trig"},
+        "holds": {"all": [{"var": "trig"}, {"ge": [{"var": "betrag"}, {"int": 6700}]}]},
+    }
+    vig_bad_errs = audit_single_spec(
+        label="viggebv_rt01:s2",
+        spec=vig_bad_spec,
+        xml_slice=vig_slice,
+        scope=vig_bad_spec["scope"],
+        seats_texts=[
+            ("p1", {"trig": "Aufwand entstanden?", "betrag": "Erreicht der Ansatz 6700 Cent?"}),
+            ("p2", {"trig": "Liegt eine gebührenpflichtige Amtshandlung vor?", "betrag": "Übersteigt Betrag 67 Euro?"}),
+        ],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+    )
+    assert any("Gate 3" in e and "money range" in e for e in vig_bad_errs), vig_bad_errs
+    assert any("Gate 3" in e and "per-unit" in e for e in vig_bad_errs), vig_bad_errs
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 18, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 

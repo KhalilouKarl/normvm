@@ -9325,6 +9325,9 @@ mod tatbestand_cli {
                 if lo > hi {
                     return Err(format!("element '{}' range lo ({lo}) > hi ({hi})", e.id));
                 }
+                if e.min.map_or(false, |m| lo < m) || e.max.map_or(false, |m| hi > m) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] outside [{:?}, {:?}]", e.id, e.min, e.max));
+                }
                 facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
             } else {
                 return Err(format!("element '{}' must be integer, 'missing', or {{lo, hi}} object", e.id));

@@ -1195,14 +1195,15 @@ pub fn eval_tatbestand_v2(
         neg_rem_ivs.push(niv);
     }
 
-    // Step 2: Exact supervaluation over 2^K penumbra booleans (when K <= 8)
-    let exact_supervaluation = penumbra_idxs.len() <= MAX_EXACT_PENUMBRA;
+    // Step 2: Exact supervaluation over 2^K penumbra booleans (when K <= 8 and no uncorrelatable int ranges)
+    let run_bool_sweep = penumbra_idxs.len() <= MAX_EXACT_PENUMBRA;
+    let exact_supervaluation = run_bool_sweep && !has_int_range;
     let mut exact_verdict_mask: u8 = 0;
     let mut decisive_penumbra_mask: u64 = 0;
     let mut irrelevant_penumbra_mask: u64 = 0;
     let mut minimal_holds_implicants: Vec<(u64, u64)> = Vec::new();
 
-    if exact_supervaluation {
+    if run_bool_sweep {
         let k = penumbra_idxs.len();
         let n_corners = 1usize << k;
         let mut corner_masks: Vec<u8> = Vec::with_capacity(n_corners);
@@ -1266,6 +1267,12 @@ pub fn eval_tatbestand_v2(
                 atypik_routed_to_human = true;
                 out_kleene_mask = VERDICT_BIT_SILENT;
                 out_exact_mask = VERDICT_BIT_SILENT;
+                decisive_penumbra_mask = 0;
+                irrelevant_penumbra_mask = 0;
+                for &idx in &penumbra_idxs {
+                    irrelevant_penumbra_mask |= 1u64 << idx;
+                }
+                minimal_holds_implicants.clear();
             }
         }
         let rosenberg_verdict = t3.rosenberg.map(|(c, p, r)| {
