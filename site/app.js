@@ -1637,7 +1637,7 @@
       if (wEuVerPx > 0) svg += `<rect x="${padL}" y="42" width="${wEuVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
       svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="42" width="${wEuOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.55" />`;
       if (wEuVerPx > 140) {
-        svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
+        svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
       }
       if (wEuOpnPx > 96) {
         svg += `<text x="${(padL + barW - 8).toFixed(1)}" y="58" text-anchor="end" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in0)}</text>`;
@@ -1648,9 +1648,9 @@
       svg += `<text x="${padL}" y="96" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top1)}</text>`;
       if (wVerNPx > 0) svg += `<rect x="${padL}" y="103" width="${wVerNPx.toFixed(1)}" height="26" fill="var(--verified)" />`;
       const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
-      svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.72" />`;
+      svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.92" />`;
       svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="103" width="${wAbsNPx.toFixed(1)}" height="26" fill="var(--abstain)" opacity="0.48" />`;
-      svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="#FAF8F3" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
+      svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
       svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in1Abs)}</text>`;
 
       // Level 2
@@ -1658,12 +1658,12 @@
       svg += `<text x="${padL}" y="158" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top2)}</text>`;
       if (wLaVerPx > 0) svg += `<rect x="${padL}" y="165" width="${wLaVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
       const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
-      svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.58" />`;
+      svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.92" />`;
       if (wLaVerPx > 72) {
-        svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
+        svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
       }
       if (wLaOpnPx > 240) {
-        svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="#FAF8F3" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
+        svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
       }
 
       // Legend Row (y=220, cleanly inside 250 height)
@@ -1673,7 +1673,7 @@
       const lxStarts = [padL, padL + 195, padL + 435];
       legItems.forEach((it, idx) => {
         const lx = lxStarts[idx];
-        svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.72 : 0.48}" />`;
+        svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.92 : 0.48}" />`;
         svg += `<text x="${lx + 16}" y="225.5" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
       });
 
@@ -6270,7 +6270,7 @@
       const root = scopeEl || document;
       root.querySelectorAll("main.editorial .figure-stage, .figure-stage").forEach((stage) => {
         if (scopeEl && !scopeEl.contains(stage)) return;
-        if (stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
+        if (stage.hasAttribute("data-no-lightbox") || stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
         let btn = stage.querySelector(".fig-max-btn");
         if (!btn) {
           btn = document.createElement("button");
