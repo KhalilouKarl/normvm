@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s538_zurueckverweisung",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s538_zurueckverweisung",
+  "statutory_citation": "ZPO § 538 Abs. 2",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "berufungsklaeger",
+      "path": "seats/berufungsklaeger.json"
+    },
+    {
+      "party_id": "berufungsbeklagter",
+      "path": "seats/berufungsbeklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 538 Abs. 2 Remand by the Appellate Court",
+    "title_de": "ZPO § 538 Abs. 2 Zurückverweisung durch das Berufungsgericht",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s538-zurueckverweisung",
+    "inputs": [
+      {
+        "name": "further_hearing_required",
+        "unit_kind": "BOOL",
+        "label_en": "Further hearing of the case is required (trigger)",
+        "label_de": "Die weitere Verhandlung der Sache ist erforderlich (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "ground_nr1_to_6",
+        "unit_kind": "BOOL",
+        "label_en": "One of the grounds in para. 2 Nr. 1 to 6 applies",
+        "label_de": "Einer der Gründe des Abs. 2 Nr. 1 bis 6 liegt vor",
+        "default": true
+      },
+      {
+        "name": "ground_nr7_teilurteil",
+        "unit_kind": "BOOL",
+        "label_en": "The appealed judgment is a partial judgment issued contrary to § 301 (para. 2 Nr. 7)",
+        "label_de": "Das angefochtene Urteil ist ein entgegen den Voraussetzungen des § 301 erlassenes Teilurteil (Abs. 2 Nr. 7)",
+        "default": false
+      },
+      {
+        "name": "party_requests_remand",
+        "unit_kind": "BOOL",
+        "label_en": "A party requests the remand (para. 2, after Nr. 7)",
+        "label_de": "Eine Partei beantragt die Zurückverweisung (Abs. 2, nach Nr. 7)",
+        "default": true
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS538.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "further_hearing_required",
+        "kind": "BOOL",
+        "label_de": "Die weitere Verhandlung der Sache ist erforderlich (Auslöser)",
+        "label_en": "Further hearing of the case is required (trigger)"
+      },
+      {
+        "id": "ground_nr1_to_6",
+        "kind": "BOOL",
+        "label_de": "Einer der Gründe des Abs. 2 Nr. 1 bis 6 liegt vor",
+        "label_en": "One of the grounds in para. 2 Nr. 1 to 6 applies"
+      },
+      {
+        "id": "ground_nr7_teilurteil",
+        "kind": "BOOL",
+        "label_de": "Das angefochtene Urteil ist ein entgegen den Voraussetzungen des § 301 erlassenes Teilurteil (Abs. 2 Nr. 7)",
+        "label_en": "The appealed judgment is a partial judgment issued contrary to § 301 (para. 2 Nr. 7)"
+      },
+      {
+        "id": "party_requests_remand",
+        "kind": "BOOL",
+        "label_de": "Eine Partei beantragt die Zurückverweisung (Abs. 2, nach Nr. 7)",
+        "label_en": "A party requests the remand (para. 2, after Nr. 7)"
+      }
+    ],
+    "trigger": {
+      "var": "further_hearing_required"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "further_hearing_required"
+        },
+        {
+          "any": [
+            {
+              "var": "ground_nr1_to_6"
+            },
+            {
+              "var": "ground_nr7_teilurteil"
+            }
+          ]
+        },
+        {
+          "any": [
+            {
+              "var": "party_requests_remand"
+            },
+            {
+              "var": "ground_nr7_teilurteil"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
