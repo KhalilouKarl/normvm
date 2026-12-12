@@ -520,9 +520,12 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     v_stat = int(bund["statutes_verified"])
     tot_stat = int(bund["statutes_total"])
     o_stat = int(bund["statutes_open"])
+    ir_drafts = int(bund["ir_draft_quarantined_count"])
+    norms_tot = int(bund["norms_total"])
     prov = int(bund["norms_proved"])
     form_open = int(bund["norms_formalizable_open"])
     thms = int(bund["lean_public_theorems"])
+    lean_loc = int(bund["lean_total_loc"])
     eu_ver = int(eu["verified"])
     eu_tot = int(eu["total"])
     eu_open = int(eu["open"])
@@ -535,6 +538,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_en(o_stat)} statutes</strong> transparently open",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_en(tot_stat)}</span>',
         f"Statutes with Lean 4 proofs ({prov} provisions, {thms} theorems)",
+        f'id="tickerStatusPill">{v_stat} Verified Core · {fmt_en(ir_drafts)} Quarantined Drafts</span>',
         f"<strong>{v_stat} / {fmt_en(tot_stat)} Bund laws</strong> · {prov} provisions",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
         f"({fmt_en(form_open)} open across {fmt_en(o_stat)} laws)",
@@ -543,6 +547,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verified Core ({v_stat} Laws · {prov} Provisions)",
         f"EU Regulations ({eu_ver} Verified · {eu_open} Open)",
         f"Verification Progress ({v_stat} Proved Core)",
+        f"<strong>{fmt_en(lean_loc)} lines of Lean 4</strong> ({thms} public theorems,",
     ):
         assert snippet in en_index, f"site/index.html missing expected synced snippet: {snippet!r}"
 
@@ -552,6 +557,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_de(o_stat)} Gesetze</strong> noch offen stehen",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_de(tot_stat)}</span>',
         f"Gesetze mit Lean-4-Beweisen ({prov} Normen, {thms} Theoreme)",
+        f'id="tickerStatusPill">{v_stat} Verifizierter Kern · {fmt_de(ir_drafts)} Quarantäne-Entwürfe</span>',
         f"<strong>{v_stat} / {fmt_de(tot_stat)} Bundesgesetze</strong> · {prov} Normen",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
         f"({fmt_de(form_open)} noch offen in {fmt_de(o_stat)} Gesetzen)",
@@ -560,8 +566,19 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verifizierter Kern ({v_stat} Gesetze · {prov} Normen)",
         f"EU-Verordnungen ({eu_ver} geprüft · {eu_open} offen)",
         f"Beweisstand ({v_stat} Kerngesetze)",
+        '<span class="mute" data-i18n="share_lbl">Grafik exportieren:</span>',
+        'data-i18n="cliff_brief_btn">Druckbericht</button>',
+        'id="l1LiqVal">90.000,00 €</strong>',
+        'id="l2VoteYesVal">8.500 bps</strong>',
+        'id="l2ConflictedVal">4.000 bps</strong>',
+        f'data-i18n="era_t1" aria-pressed="true">Gesetzesanzahl ({fmt_de(tot_stat)})</button>',
+        f'data-i18n="era_t2" aria-pressed="false">Aktive Normen ({fmt_de(norms_tot)})</button>',
+        f"<strong>{fmt_de(lean_loc)} Zeilen Lean 4</strong> ({thms} Theoreme,",
     ):
         assert snippet in de_index, f"site/de/index.html missing expected synced snippet: {snippet!r}"
+
+    for forbidden in ("Export chart card:", ">Print Brief</button>"):
+        assert forbidden not in de_index, f"site/de/index.html contains untranslated English snippet: {forbidden!r}"
 
     en_about = ABOUT_EN.read_text(encoding="utf-8")
     for snippet in (
