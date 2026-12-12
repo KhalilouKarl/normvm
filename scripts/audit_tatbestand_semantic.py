@@ -2900,7 +2900,7 @@ def self_test() -> int:
         "scope": vig_bad_spec["scope"],
         "elements": [
             {"id": "x", "kind": "EUR_CENTS", "label_de": "Anspruchshöhe 10 Euro", "label_en": "Claim 10 EUR", "xml_anchor": "10 Euro", "min": 100, "max": 2000, "epistemic": "tier1_fact"},
-            {"id": "d", "kind": "INT", "label_de": "Zahl der Tage", "label_en": "Day count", "xml_anchor": "Zahl der Tage", "min": 0, "max": 10, "epistemic": "tier1_fact"},
+            {"id": "d", "kind": "COUNT", "label_de": "Zahl der Tage", "label_en": "Day count", "xml_anchor": "Zahl der Tage", "min": 0, "max": 10, "epistemic": "tier1_fact"},
         ],
         "trigger": None,
         "holds": {"gt": [{"div_floor": [{"var": "x"}, {"var": "d"}]}, {"int": 1}]},
