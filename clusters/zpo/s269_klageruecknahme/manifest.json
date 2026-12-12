@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s269_klageruecknahme",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s269_klageruecknahme",
+  "statutory_citation": "ZPO § 269",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "klaeger",
+      "path": "seats/klaeger.json"
+    },
+    {
+      "party_id": "beklagter",
+      "path": "seats/beklagter.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 269 Abs. 3 Costs on withdrawal of the action",
+    "title_de": "ZPO § 269 Abs. 3 Kosten bei Klagerücknahme",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s269-klageruecknahme",
+    "inputs": [
+      {
+        "name": "claim_withdrawn",
+        "unit_kind": "BOOL",
+        "label_en": "The action is withdrawn (trigger, para. 3 sentence 1)",
+        "label_de": "Die Klage wird zurückgenommen (Auslöser, Abs. 3 Satz 1)",
+        "default": true
+      },
+      {
+        "name": "costs_already_final",
+        "unit_kind": "BOOL",
+        "label_en": "The costs have already been decided by a final judgment (para. 3 sentence 2)",
+        "label_de": "Über die Kosten ist bereits rechtskräftig erkannt (Abs. 3 Satz 2)",
+        "default": false
+      },
+      {
+        "name": "costs_imposed_on_defendant_other_ground",
+        "unit_kind": "BOOL",
+        "label_en": "The costs are to be imposed on the defendant for another reason (para. 3 sentence 2)",
+        "label_de": "Die Kosten sind dem Beklagten aus einem anderen Grund aufzuerlegen (Abs. 3 Satz 2)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS269.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "claim_withdrawn",
+        "kind": "BOOL",
+        "label_de": "Die Klage wird zurückgenommen (Auslöser, Abs. 3 Satz 1)",
+        "label_en": "The action is withdrawn (trigger, para. 3 sentence 1)"
+      },
+      {
+        "id": "costs_already_final",
+        "kind": "BOOL",
+        "label_de": "Über die Kosten ist bereits rechtskräftig erkannt (Abs. 3 Satz 2)",
+        "label_en": "The costs have already been decided by a final judgment (para. 3 sentence 2)"
+      },
+      {
+        "id": "costs_imposed_on_defendant_other_ground",
+        "kind": "BOOL",
+        "label_de": "Die Kosten sind dem Beklagten aus einem anderen Grund aufzuerlegen (Abs. 3 Satz 2)",
+        "label_en": "The costs are to be imposed on the defendant for another reason (para. 3 sentence 2)"
+      }
+    ],
+    "trigger": {
+      "var": "claim_withdrawn"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "claim_withdrawn"
+        },
+        {
+          "not": {
+            "var": "costs_already_final"
+          }
+        },
+        {
+          "not": {
+            "var": "costs_imposed_on_defendant_other_ground"
+          }
+        }
+      ]
+    }
+  }
+}
