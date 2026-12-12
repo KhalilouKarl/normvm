@@ -24,6 +24,7 @@ jobs:
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
       pack_files: ${{ steps.guard.outputs.pack_files }}
+      is_trusted_internal: ${{ steps.guard.outputs.is_trusted_internal }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,7 +37,9 @@ jobs:
           echo "$CHANGED"
           PR_USER="${{ github.event.pull_request.user.login }}"
           HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
+          IS_TRUSTED_INTERNAL="true"
           if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
+            IS_TRUSTED_INTERNAL="false"
             BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
             if [ -n "$BAD" ]; then
               echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
@@ -65,6 +68,7 @@ jobs:
           PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
           echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
+          echo "is_trusted_internal=$IS_TRUSTED_INTERNAL" >> "$GITHUB_OUTPUT"
 
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
@@ -81,11 +85,16 @@ jobs:
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
+          IS_TRUSTED_INTERNAL: ${{ needs.gate1-path-dco-guard.outputs.is_trusted_internal }}
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
-            echo "no pack file or cluster dir changed" >&2
-            exit 1
+            if [ "$IS_TRUSTED_INTERNAL" != "true" ]; then
+              echo "no pack file or cluster dir changed" >&2
+              exit 1
+            fi
+            echo "trusted internal PR with no pack/cluster changes; skipping pack/cluster checks"
+          else
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           fi
           if [ -n "${PACK_FILES// /}" ]; then
             python3 scripts/verify_pack.py --lite $PACK_FILES
