@@ -35,6 +35,7 @@ JOIN_PATHS = (
     REPO_ROOT / "site" / "de" / "join.txt",
 )
 XML_ROOT = REPO_ROOT / "data" / "statutes_full" / "items"
+FEDERAL_LAWS_DIR = REPO_ROOT / "site" / "federal" / "laws"
 
 REPO_URL = "https://github.com/KhalilouKarl/normvm"
 AGENTS_CONTRACT_URL = f"{REPO_URL}/blob/main/AGENTS.md"
@@ -47,15 +48,20 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("tests/mirror_tests.rs", re.compile(r"tests/mirror_tests\.rs")),
     ("*.norm.md", re.compile(r"\*\.norm\.md")),
     ("#![no_std]", re.compile(r"#!\[no_std\]")),
+    ("core.lean", re.compile(r"\bcore\.lean\b")),
+    ("export.lean", re.compile(r"\bexport\.lean\b")),
+    ("literate.norm.md", re.compile(r"\bliterate\.norm\.md\b")),
+    ("tests/mirror_cases.json", re.compile(r"tests/mirror_cases\.json")),
+    ("./normvm task", re.compile(r"\./normvm\s+task\b")),
+    ("./normvm next", re.compile(r"\./normvm\s+next\b(?!-batch)")),
+    ("./normvm check clusters/", re.compile(r"\./normvm\s+check\s+clusters/")),
 )
 
-REQUIRED_DELIVERABLES: tuple[str, ...] = (
-    "manifest.json",
-    "literate.norm.md",
-    "core.lean",
-    "export.lean",
-    "seats/*.json",
-    "tests/mirror_cases.json",
+REQUIRED_BATCH_CONTRACT_TOKENS: tuple[str, ...] = (
+    "packs/<law>/<batch_id>.pack.json",
+    "site/agent.txt",
+    "site/federal/batches.json",
+    "./normvm check --lite",
 )
 
 
@@ -67,7 +73,6 @@ def render_agent_brief(entry: dict[str, Any]) -> str:
     jurisdiction = str(entry["jurisdiction"])
     domain_id = str(entry["domain_id"])
     good_first = "true" if entry.get("good_first_agent_task") else "false"
-    target_dir = str(entry["target_dir"])
     status = str(entry.get("claim_status", "open"))
     xml_rel_path = str(entry["xml_rel_path"])
     xml_sha256 = str(entry["xml_sha256"])
@@ -78,33 +83,19 @@ def render_agent_brief(entry: dict[str, Any]) -> str:
     deps_str = ", ".join(str(d) for d in deps) if deps else "none"
 
     lines = [
-        f"# NormVM Task Brief — {jurabk} · {sinneinheit}",
+        f"# NormVM Batch-Pack Pointer — {jurabk} · {sinneinheit}",
         f"bounty_id: {bounty_id}",
-        f"law_slug: {law_slug}",
-        f"jurisdiction: {jurisdiction}",
-        f"domain_id: {domain_id}",
-        f"good_first_agent_task: {good_first}",
-        f"target_dir: {target_dir}",
-        f"status: {status}",
+        f"law_slug: {law_slug} | jurisdiction: {jurisdiction} | domain_id: {domain_id} | status: {status} | good_first: {good_first}",
         f"xml_rel_path: {xml_rel_path}",
         f"xml_sha256: {xml_sha256}",
-        f"byte_range: {byte_start}..{byte_end}",
-        f"dependencies_merged: {deps_str}",
-        f"pack_path: bounties/{bounty_id}/BOUNTY_PACK.json",
-        f"contract: {AGENTS_CONTRACT_URL}",
-        f"verification_command: ./normvm check {target_dir}",
+        f"byte_range: {byte_start}..{byte_end} | dependencies_merged: {deps_str}",
+        f"pack_metadata: bounties/{bounty_id}/BOUNTY_PACK.json",
+        f"batch_queue: site/federal/batches.json ({PAGES_BASE_URL}/federal/batches.json)",
+        f"agent_brief: site/agent.txt ({PAGES_BASE_URL}/agent.txt) | contract: AGENTS.md ({AGENTS_CONTRACT_URL})",
+        "deliverable: packs/<law>/<batch_id>.pack.json | verify: ./normvm check --lite packs/<law>/<batch_id>.pack.json",
         "",
         "## Verbatim Official Statutory Text (§ 5 UrhG)",
         verbatim_xml_slice,
-        "",
-        "## Required Deliverables",
-        f"- `{target_dir}/manifest.json`",
-        f"- `{target_dir}/literate.norm.md`",
-        f"- `{target_dir}/core.lean`",
-        f"- `{target_dir}/export.lean`",
-        f"- `{target_dir}/seats/*.json` (>= 2 opposing party seats)",
-        f"- `{target_dir}/tests/mirror_cases.json`",
-        f"- Canonical contract & DCO rules: `AGENTS.md` ({AGENTS_CONTRACT_URL})",
         "",
         "## Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB)",
         "NormVM is an open-source symbolic verification research artifact. Outputs provide no individualized",
@@ -157,8 +148,10 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
         "license": "EUPL-1.2 (Code) / CC-BY-4.0 (Data & Showcase)",
         "total_open": open_count,
         "join_url": f"{PAGES_BASE_URL}/join.txt",
+        "agent_url": f"{PAGES_BASE_URL}/agent.txt",
+        "batches_url": f"{PAGES_BASE_URL}/federal/batches.json",
         "repository": REPO_URL,
-        "verification_command": "./normvm check <target_dir>",
+        "verification_command": "./normvm check --lite packs/<law>/<batch_id>.pack.json",
         "items": items,
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
@@ -176,7 +169,11 @@ def _find_forbidden_patterns(text: str) -> list[str]:
     return hits
 
 
-def _validate_xml_reference(entry: dict[str, Any]) -> list[str]:
+def _validate_xml_reference(
+    entry: dict[str, Any],
+    *,
+    allow_missing_local_xml: bool = False,
+) -> tuple[list[str], str]:
     errors: list[str] = []
     bid = str(entry.get("bounty_id", "<unknown>"))
     law_slug = str(entry.get("law_slug", ""))
@@ -207,15 +204,66 @@ def _validate_xml_reference(entry: dict[str, Any]) -> list[str]:
         actual_sha = hashlib.sha256(raw).hexdigest()
         if actual_sha != xml_sha256:
             errors.append(f"{bid}: full XML sha256 mismatch {actual_sha} != {xml_sha256}")
-        elif raw[byte_start:byte_end] != verbatim_bytes:
+            return errors, "failed"
+        if raw[byte_start:byte_end] != verbatim_bytes:
             errors.append(f"{bid}: full XML byte slice {byte_start}..{byte_end} does not match verbatim_xml_slice")
-    elif xml_rel_path:
-        # Verify fallback path identifier can be matched by srcrefs.py
-        xml_parent = pathlib.Path(xml_rel_path).parent.name
-        if not xml_parent:
-            errors.append(f"{bid}: xml_rel_path '{xml_rel_path}' has no parent law directory")
+            return errors, "failed"
+        return errors, "failed" if errors else "local_xml"
 
-    return errors
+    if not xml_rel_path:
+        return errors, "failed"
+
+    xml_parent = pathlib.Path(xml_rel_path).parent.name
+    xml_name = pathlib.Path(xml_rel_path).name
+    if not xml_parent:
+        errors.append(f"{bid}: xml_rel_path '{xml_rel_path}' has no parent law directory")
+        return errors, "failed"
+
+    law_meta_path = FEDERAL_LAWS_DIR / f"{law_slug}.json"
+    if not law_meta_path.is_file():
+        law_meta_path = FEDERAL_LAWS_DIR / f"{xml_parent}.json"
+
+    if law_meta_path.is_file():
+        try:
+            law_meta = json.loads(law_meta_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{bid}: invalid pinned corpus metadata {law_meta_path.relative_to(REPO_ROOT)}: {exc}")
+            return errors, "failed"
+
+        pinned_slug = str(law_meta.get("law_slug", ""))
+        pinned_xml = law_meta.get("xml") or {}
+        pinned_sha = str(pinned_xml.get("sha256", ""))
+        pinned_rel = str(pinned_xml.get("rel_path", ""))
+        expected_rel = f"{xml_parent}/{xml_name}"
+        pinned_bytes = pinned_xml.get("bytes")
+
+        if pinned_slug not in {law_slug, xml_parent}:
+            errors.append(
+                f"{bid}: pinned corpus law_slug '{pinned_slug}' does not match '{law_slug}' or '{xml_parent}'"
+            )
+        if pinned_sha != xml_sha256:
+            errors.append(
+                f"{bid}: pinned corpus sha256 mismatch {pinned_sha} != {xml_sha256} ({law_meta_path.relative_to(REPO_ROOT)})"
+            )
+        if pinned_rel != expected_rel:
+            errors.append(
+                f"{bid}: pinned corpus rel_path mismatch '{pinned_rel}' != '{expected_rel}' ({law_meta_path.relative_to(REPO_ROOT)})"
+            )
+        if pinned_bytes is not None and byte_end > int(pinned_bytes):
+            errors.append(
+                f"{bid}: byte_end {byte_end} exceeds pinned XML size {pinned_bytes} ({law_meta_path.relative_to(REPO_ROOT)})"
+            )
+        return errors, "failed" if errors else "pinned_corpus"
+
+    if allow_missing_local_xml:
+        return errors, "failed" if errors else "unverified_fallback"
+
+    errors.append(
+        f"{bid}: local XML '{xml_rel_path}' missing and no pinned corpus metadata found at "
+        f"site/federal/laws/{law_slug}.json (or site/federal/laws/{xml_parent}.json); "
+        f"pass --allow-missing-local-xml to permit unverified fallback"
+    )
+    return errors, "failed"
 
 
 def load_bounty_packs() -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -243,7 +291,7 @@ def run_sync() -> int:
     return 0
 
 
-def run_check() -> int:
+def run_check(*, allow_missing_local_xml: bool = False) -> int:
     errors: list[str] = []
     data, bounties = load_bounty_packs()
 
@@ -262,13 +310,18 @@ def run_check() -> int:
         errors.append(f"bounties/BOUNTY_PACKS.json: forbidden stale pattern '{hit}'")
 
     seen_ids: set[str] = set()
+    xml_counts = {"local_xml": 0, "pinned_corpus": 0, "unverified_fallback": 0, "failed": 0}
     for entry in bounties:
         bounty_id = str(entry["bounty_id"])
         if bounty_id in seen_ids:
             errors.append(f"bounties/BOUNTY_PACKS.json: duplicate bounty_id '{bounty_id}'")
         seen_ids.add(bounty_id)
 
-        errors.extend(_validate_xml_reference(entry))
+        xml_errs, xml_mode = _validate_xml_reference(
+            entry, allow_missing_local_xml=allow_missing_local_xml
+        )
+        errors.extend(xml_errs)
+        xml_counts[xml_mode] += 1
 
         prompt = str(entry.get("agent_prompt_3line", ""))
         if re.search(r"\bRust\b", prompt):
@@ -293,6 +346,9 @@ def run_check() -> int:
                 errors.append(f"stale {brief_path.relative_to(REPO_ROOT)} (run python3 scripts/sync_bounty_briefs.py)")
             for hit in _find_forbidden_patterns(actual_brief):
                 errors.append(f"{brief_path.relative_to(REPO_ROOT)}: forbidden stale pattern '{hit}'")
+            for token in REQUIRED_BATCH_CONTRACT_TOKENS:
+                if token not in actual_brief:
+                    errors.append(f"{brief_path.relative_to(REPO_ROOT)}: missing required batch-pack token '{token}'")
             rdg_findings = lint_rdg_stberg.lint_text(actual_brief, brief_path.suffix)
             if rdg_findings:
                 errors.append(
@@ -325,9 +381,9 @@ def run_check() -> int:
         text = join_path.read_text(encoding="utf-8")
         for hit in _find_forbidden_patterns(text):
             errors.append(f"{rel}: forbidden stale pattern '{hit}'")
-        for deliverable in REQUIRED_DELIVERABLES:
-            if deliverable not in text:
-                errors.append(f"{rel}: missing required deliverable '{deliverable}'")
+        for token in REQUIRED_BATCH_CONTRACT_TOKENS:
+            if token not in text:
+                errors.append(f"{rel}: missing required batch-pack token '{token}'")
         rdg_findings = lint_rdg_stberg.lint_text(text, join_path.suffix)
         if rdg_findings:
             errors.append(f"{rel}: RDG/StBerG lint violations: {[f['code'] for f in rdg_findings]}")
@@ -336,11 +392,21 @@ def run_check() -> int:
         print("BOUNTY_BRIEFS_CHECK_FAIL:", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
+        print(
+            f"XML verification summary: local_verified={xml_counts['local_xml']} "
+            f"pinned_corpus_verified={xml_counts['pinned_corpus']} "
+            f"unverified_fallback={xml_counts['unverified_fallback']} "
+            f"failed={xml_counts['failed']}",
+            file=sys.stderr,
+        )
         return 1
 
     print(
         f"BOUNTY_BRIEFS_CHECK_PASS briefs={len(bounties)} packs={len(bounties)} "
-        f"join_files={len(JOIN_PATHS)} queue={QUEUE_PATH.relative_to(REPO_ROOT)}"
+        f"join_files={len(JOIN_PATHS)} queue={QUEUE_PATH.relative_to(REPO_ROOT)} "
+        f"xml_local_verified={xml_counts['local_xml']} "
+        f"xml_pinned_corpus_verified={xml_counts['pinned_corpus']} "
+        f"xml_unverified_fallback={xml_counts['unverified_fallback']}"
     )
     return 0
 
@@ -354,8 +420,13 @@ def main() -> int:
         action="store_true",
         help="Verify briefs, packs, queue.json, and join.txt match bounties/BOUNTY_PACKS.json with zero drift.",
     )
+    parser.add_argument(
+        "--allow-missing-local-xml",
+        action="store_true",
+        help="Allow missing local XML files when no pinned site/federal/laws/<law>.json fallback exists.",
+    )
     args = parser.parse_args()
-    return run_check() if args.check else run_sync()
+    return run_check(allow_missing_local_xml=args.allow_missing_local_xml) if args.check else run_sync()
 
 
 if __name__ == "__main__":

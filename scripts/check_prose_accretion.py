@@ -2,7 +2,7 @@
 """CI Prose-Accretion Guard for NormVM instructional files.
 
 Blocks pull requests that increase non-excluded instructional lines across the
-31 tracked contributor/agent instruction files unless the same PR adds or updates:
+32 tracked contributor/agent instruction files unless the same PR adds or updates:
   - a regression test,
   - a deterministic linter/verifier check, or
   - a passing blinded ablation record in `evals/results/*.json`.
@@ -28,6 +28,7 @@ CORE_TRACKED_FILES = (
     "AGENTS.md",
     "CONTRIBUTING.md",
     "NormCore/README.md",
+    "site/agent.txt",
     "site/join.txt",
     "site/de/join.txt",
     "SECURITY.md",

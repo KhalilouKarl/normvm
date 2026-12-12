@@ -21,16 +21,18 @@
 
 ## Contribute in One Line (Autonomous Agents & Human Reviewers)
 
-Point any AI coding agent at our live machine-readable briefing URL:
+Point any AI coding agent at our live machine-readable briefing URL (`site/join.txt` or [`site/agent.txt`](site/agent.txt)):
 
 ```text
 Read https://khaliloukarl.github.io/normvm/join.txt and follow it.
 ```
 
-Or pick a specific block from [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) (and the live [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json)) and verify locally with a single command:
+Or pick an open 15–35-norm batch from [`site/federal/batches.json`](site/federal/batches.json) (or curated pointers in [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) / [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json)) and verify locally:
 
 ```bash
-./normvm check clusters/<law>/<sinneinheit>
+./normvm next-batch
+./normvm batch <law> <batch_id>
+./normvm check --lite packs/<law>/<batch_id>.pack.json
 ```
 
 Contributors rank on the live [**Verified-Work Leaderboard**](https://khaliloukarl.github.io/normvm/#leaderboardStage) strictly by merged, machine-verified work (`100 pts` verified unit, `50 pts` cross-code collision bridge, `25 pts` opposing-seat or adversarial check, `1 pt` Lean 4 theorem with `0 sorry`—PR count never scores).
@@ -64,10 +66,11 @@ Quantitative metrics are tracked in [`data/normgraph_de_corpus_pin.json`](data/n
 
 | Path | Purpose | License |
 | :--- | :--- | :--- |
-| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `CC-BY-4.0` / `EUPL-1.2` |
+| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, [`site/agent.txt`](site/agent.txt), [`site/federal/batches.json`](site/federal/batches.json), `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `CC-BY-4.0` / `EUPL-1.2` |
+| `packs/` | Contributor 15–35-norm semantic batch packs (`packs/<law>/<batch_id>.pack.json`, `normvm.pack.v1`) compiled into Lean 4 + Rust | `EUPL-1.2` / `CC-BY-4.0` |
 | [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models, `NormIR`, & witness suites | `EUPL-1.2` |
 | [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `EUPL-1.2` |
-| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts, manifest schemas, seeded clusters, opposing seats, and SSH review gates | `EUPL-1.2` |
+| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts (`pack.schema.json`, `bounty_pack.schema.json`, `manifest.schema.json`, `allowed_signers`), compiled clusters, opposing seats, and SSH review gates | `EUPL-1.2` |
 | [`bounties/`](bounties/) & [`registers/`](registers/) | Topological open bounty queue (`25` packs) and contested doctrinal fork register (`forks.json`) | `CC-BY-4.0` |
 | [`fixtures/`](fixtures/) & [`schemas/`](schemas/) | Golden deterministic verification fixtures and MCP/PCC JSON schemas | `CC-BY-4.0` / `EUPL-1.2` |
 | [`data/`](data/) & [`scripts/`](scripts/) | Pinned XML slices (`§ 5 UrhG`), corpus pin, and public verification runners (`verify_public.sh`, `srcrefs.py`, `lint_rdg_stberg.py`) | `EUPL-1.2` / `§ 5 UrhG` |
