@@ -468,6 +468,105 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
                 if found:
                     break
         if not found:
+            probe_set = set(probe_indices)
+            for vi, v in enumerate(vectors):
+                if vi in probe_set:
+                    continue
+                v0 = verdicts[vi]
+                probe = dict(v)
+                orig = probe[eid]
+                for alt in dom:
+                    if alt == orig:
+                        continue
+                    probe[eid] = alt
+                    if ev(probe) != v0:
+                        found = True
+                        break
+                if found:
+                    break
+        if not found:
+            try:
+                import z3  # type: ignore
+
+                def _z3_eval(expr: Any, syms: dict[str, Any]) -> Any:
+                    if isinstance(expr, bool):
+                        return z3.BoolVal(expr)
+                    k, a = _single_key(expr)
+                    if k == "var":
+                        return syms[a]
+                    if k == "int":
+                        return z3.IntVal(int(a))
+                    if k == "not":
+                        return z3.Not(_z3_eval(a, syms))
+                    if k == "all":
+                        return z3.And(*[_z3_eval(sub, syms) for sub in a])
+                    if k == "any":
+                        return z3.Or(*[_z3_eval(sub, syms) for sub in a])
+                    x, y = _z3_eval(a[0], syms), _z3_eval(a[1], syms)
+                    if k == "add":
+                        return x + y
+                    if k == "sub":
+                        return x - y
+                    if k == "mul":
+                        return x * y
+                    return {
+                        "eq": x == y,
+                        "ne": x != y,
+                        "lt": x < y,
+                        "le": x <= y,
+                        "gt": x > y,
+                        "ge": x >= y,
+                    }[k]
+
+                solver = z3.Solver()
+                solver.set("timeout", 1000)
+                s1: dict[str, Any] = {}
+                s2: dict[str, Any] = {}
+                target_sym2 = None
+                for el in elems:
+                    name = el["id"]
+                    if el["kind"] == "BOOL":
+                        sym1 = z3.Bool(f"{name}_1")
+                        sym2 = z3.Bool(f"{name}_2") if name == eid else sym1
+                    else:
+                        lo, hi = int(el["min"]), int(el["max"])
+                        sym1 = z3.Int(f"{name}_1")
+                        solver.add(sym1 >= lo, sym1 <= hi)
+                        if name == eid:
+                            sym2 = z3.Int(f"{name}_2")
+                            solver.add(sym2 >= lo, sym2 <= hi)
+                        else:
+                            sym2 = sym1
+                    if name == eid:
+                        target_sym2 = sym2
+                    s1[name] = sym1
+                    s2[name] = sym2
+
+                trig = spec.get("trigger")
+                t1 = z3.BoolVal(True) if trig is None else _z3_eval(trig, s1)
+                t2 = z3.BoolVal(True) if trig is None else _z3_eval(trig, s2)
+                h1 = _z3_eval(spec["holds"], s1)
+                h2 = _z3_eval(spec["holds"], s2)
+                if target_sym2 is not None:
+                    solver.add(s1[eid] != target_sym2)
+                solver.add(z3.Or(t1 != t2, z3.And(t1, h1 != h2)))
+                if solver.check() == z3.sat:
+                    model = solver.model()
+                    env1: dict[str, Any] = {}
+                    env2: dict[str, Any] = {}
+                    for el in elems:
+                        name = el["id"]
+                        if el["kind"] == "BOOL":
+                            env1[name] = bool(z3.is_true(model.eval(s1[name], model_completion=True)))
+                            env2[name] = bool(z3.is_true(model.eval(s2[name], model_completion=True)))
+                        else:
+                            env1[name] = int(model.eval(s1[name], model_completion=True).as_long())
+                            env2[name] = int(model.eval(s2[name], model_completion=True).as_long())
+                    if ev(env1) != ev(env2):
+                        found = True
+            except Exception:
+                pass
+        if not found:
             errors.append(f"Gate 8: element '{eid}' is vacuous/insensitive (flipping it never changes the verdict)")
 
     return errors, seen_verdicts, vectors
