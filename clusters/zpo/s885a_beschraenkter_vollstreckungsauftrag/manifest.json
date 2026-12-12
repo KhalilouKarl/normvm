@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "cluster_id": "zpo_s885a_beschraenkter_vollstreckungsauftrag",
+  "law_slug": "zpo",
+  "sinneinheit_slug": "s885a_beschraenkter_vollstreckungsauftrag",
+  "statutory_citation": "ZPO § 885a Abs. 5",
+  "jurisdiction": "Bund",
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "units_policy": "EUR_CENTS_AND_ISO8601_ONLY",
+  "verdict_type": "StatutoryVerdict",
+  "verdict_states": [
+    "Silent",
+    "Holds",
+    "Negated"
+  ],
+  "status": "verified-auto",
+  "verdict_outcome": "emerald",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Federal Queue Agent",
+  "seats": [
+    {
+      "party_id": "glaeubiger",
+      "path": "seats/glaeubiger.json"
+    },
+    {
+      "party_id": "schuldner",
+      "path": "seats/schuldner.json"
+    }
+  ],
+  "rdg_banner_required": true,
+  "ui_calculator": {
+    "title_en": "ZPO § 885a Abs. 5 Release of unseizable goods",
+    "title_de": "ZPO § 885a Abs. 5 Herausgabe unpfändbarer Sachen",
+    "cli_tool": "eval_tatbestand_v1",
+    "output_verdict": "StatutoryVerdict",
+    "showcase_anchor": "#s885a-beschraenkter-vollstreckungsauftra",
+    "inputs": [
+      {
+        "name": "debtor_demands_surrender",
+        "unit_kind": "BOOL",
+        "label_en": "The debtor demands surrender of the goods (trigger)",
+        "label_de": "Der Schuldner verlangt die Herausgabe der Sachen (Auslöser)",
+        "default": true
+      },
+      {
+        "name": "unseizable_goods",
+        "unit_kind": "BOOL",
+        "label_en": "The goods are unseizable (para. 5, first alternative)",
+        "label_de": "Die Sachen sind unpfändbar (Abs. 5, erste Alternative)",
+        "default": true
+      },
+      {
+        "name": "no_expected_proceeds",
+        "unit_kind": "BOOL",
+        "label_en": "No sale proceeds are to be expected from the goods (para. 5, second alternative)",
+        "label_de": "Ein Verwertungserlös ist nicht zu erwarten (Abs. 5, zweite Alternative)",
+        "default": false
+      }
+    ]
+  },
+  "tatbestand": {
+    "protocol": "normvm.tatbestand.v1",
+    "lean_verdict_fn": "NormVM.Clusters.ZpoS885a.Export.evalVerdict",
+    "lean_file": "export.lean",
+    "elements": [
+      {
+        "id": "debtor_demands_surrender",
+        "kind": "BOOL",
+        "label_de": "Der Schuldner verlangt die Herausgabe der Sachen (Auslöser)",
+        "label_en": "The debtor demands surrender of the goods (trigger)"
+      },
+      {
+        "id": "unseizable_goods",
+        "kind": "BOOL",
+        "label_de": "Die Sachen sind unpfändbar (Abs. 5, erste Alternative)",
+        "label_en": "The goods are unseizable (para. 5, first alternative)"
+      },
+      {
+        "id": "no_expected_proceeds",
+        "kind": "BOOL",
+        "label_de": "Ein Verwertungserlös ist nicht zu erwarten (Abs. 5, zweite Alternative)",
+        "label_en": "No sale proceeds are to be expected from the goods (para. 5, second alternative)"
+      }
+    ],
+    "trigger": {
+      "var": "debtor_demands_surrender"
+    },
+    "holds": {
+      "all": [
+        {
+          "var": "debtor_demands_surrender"
+        },
+        {
+          "any": [
+            {
+              "var": "unseizable_goods"
+            },
+            {
+              "var": "no_expected_proceeds"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
