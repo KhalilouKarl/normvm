@@ -1289,6 +1289,9 @@
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const full = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
       const short = isDark ? (isDe() ? "Papier" : "Paper") : (isDe() ? "Dunkel" : "Dark");
+      const aria = isDark
+        ? (isDe() ? "Zu Warmes Papier wechseln" : "Switch to Warm Paper theme")
+        : (isDe() ? "Dunkelmodus umschalten (Anthrazit)" : "Switch to Charcoal Dark theme");
       const dEl = themeBtn.querySelector(".theme-label-desktop");
       const mEl = themeBtn.querySelector(".theme-label-mobile");
       if (dEl && mEl) {
@@ -1297,6 +1300,7 @@
       } else {
         themeBtn.textContent = full;
       }
+      themeBtn.setAttribute("aria-label", aria);
       window.NORMVM_A11Y?.setPressed(themeBtn, isDark);
     }
 
