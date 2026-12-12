@@ -61,6 +61,8 @@ def _batch_eval_packs(
             offsets.append((p_idx, uid, len(vecs)))
             for v in vecs:
                 req_lines.append(f"{prefix}{json.dumps(v, separators=(',', ':'))}}}}}")
+    if not req_lines:
+        return [{} for _ in packs_and_vecs]
     payload = "\n".join(req_lines) + "\n"
     proc = subprocess.run([str(cli_bin), "--json"], input=payload, text=True, capture_output=True, check=True)
     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
@@ -130,6 +132,8 @@ def _prepare_pack_worker(args: tuple[str, dict[str, Any], bool, str]) -> tuple[d
     _check_pack_preflight(pack, label=label, xml_bytes=None)
     if lite:
         return {"label": label, "norms": len(pack["norms"]), "mode": "lite"}, None, None
+    if not pack["norms"]:
+        return {"label": label, "norms": 0, "skip_norms": len(pack.get("skip_norms") or []), "vectors": 0}, {}, {}
     cli_bin = pathlib.Path(cli_bin_str)
     if not cli_bin.is_file():
         raise FileNotFoundError(f"missing Rust kernel {cli_bin}; run: cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli")
@@ -175,7 +179,8 @@ def verify_packs_batch(
         if lite:
             return [{"label": label, "norms": len(pack["norms"]), "mode": "lite"} for label, pack, _ in packs_info]
 
-        if not cli_bin.is_file():
+        has_any_norms = any(pack.get("norms") for _, pack, _ in packs_info)
+        if has_any_norms and not cli_bin.is_file():
             raise FileNotFoundError(f"missing Rust kernel {cli_bin}; run: cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli")
 
         all_vecs = []
@@ -188,9 +193,13 @@ def verify_packs_batch(
                 vecs_by_uid[uid] = generate_vectors(spec, extra=mc_inputs)
             all_vecs.append(vecs_by_uid)
 
-        all_verds = _batch_eval_packs(
-            cli_bin,
-            [(pack, vecs_by_uid) for (_, pack, _), vecs_by_uid in zip(packs_info, all_vecs)],
+        all_verds = (
+            _batch_eval_packs(
+                cli_bin,
+                [(pack, vecs_by_uid) for (_, pack, _), vecs_by_uid in zip(packs_info, all_vecs)],
+            )
+            if has_any_norms
+            else [{} for _ in packs_info]
         )
         summaries = []
         for (label, pack, _), vecs_by_uid, verds_by_uid in zip(packs_info, all_vecs, all_verds):

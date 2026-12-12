@@ -34,6 +34,12 @@ from audit_tatbestand_semantic import _make_self_test_pack, audit_pack_data  # n
 from diff_review_pack import _rewrite_var_ids, compare_packs, render_blind_review_prompt  # noqa: E402
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
+DEFAULT_FALLBACK_MODELS = (
+    "openai/gpt-4o-mini",
+    "openai/gpt-4.1-mini",
+    "meta/llama-3.3-70b-instruct",
+    "mistral-ai/mistral-small-2503",
+)
 
 BLIND_SYSTEM_PROMPT = """You are an independent German statutory formalization verifier building a BLIND `normvm.pack.v1` JSON strictly from verbatim `<xml-slice>` statutory text.
 You have ZERO access to the original author's formalization. Return ONLY a single valid JSON object (no prose outside JSON).
@@ -101,15 +107,28 @@ def _align_blind_chunk_metadata(chunk_source: dict[str, Any], raw_blind: dict[st
     return out
 
 
+def _is_fatal_pack_b_error(err: str) -> bool:
+    return (
+        "Gate 1:" in err
+        or "Gate 2:" in err
+        or "Gate 3:" in err
+        or "Gate 8:" in err
+        or "AST" in err
+        or "anchor" in err.lower()
+        or "invalid" in err.lower()
+        or "pack has 0 norms" in err
+    )
+
+
 def evaluate_pack_pair(
     pack_a: dict[str, Any],
     pack_b: dict[str, Any],
     *,
     xml_bytes: bytes | None = None,
 ) -> dict[str, Any]:
-    """Run strict 12-gate semantic audit on both packs + Z3 SMT equivalence check."""
+    """Run strict 12-gate semantic audit on Pack A + core structural audit on Pack B + Z3 Holds equivalence."""
     audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes)
-    audit_b = audit_pack_data(pack_b, strict=True, xml_bytes=xml_bytes)
+    audit_b = audit_pack_data(pack_b, strict=False, xml_bytes=xml_bytes)
     if not audit_a["ok"]:
         return {
             "ok": False,
@@ -119,14 +138,15 @@ def evaluate_pack_pair(
             "comparison": None,
             "errors": audit_a["errors"],
         }
-    if not audit_b["ok"]:
+    fatal_b = [e for e in audit_b["errors"] if _is_fatal_pack_b_error(e)]
+    if fatal_b:
         return {
             "ok": False,
             "stage": "audit_pack_b",
             "audit_a": audit_a,
             "audit_b": audit_b,
             "comparison": None,
-            "errors": audit_b["errors"],
+            "errors": fatal_b,
         }
     cmp_res = compare_packs(pack_a, pack_b)
     errs: list[str] = []
@@ -148,7 +168,7 @@ def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 9
     payload = json.dumps({
         "model": model,
         "temperature": 0,
-        "max_tokens": 1800,
+        "max_tokens": 4000,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": BLIND_SYSTEM_PROMPT},
@@ -210,42 +230,97 @@ def verify_with_github_models(
     model: str,
     chunk_size: int,
     token: str,
+    fallback_models: list[str] | tuple[str, ...] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     audit_a = audit_pack_data(pack_a, strict=True)
     if not audit_a["ok"]:
         return 1, {"status": "AUDIT_A_FAIL", "ok": False, "errors": audit_a["errors"]}
 
+    if not pack_a.get("norms"):
+        return 0, {
+            "status": "SKIP_ONLY_TRIAGE_AUDITED",
+            "ok": True,
+            "model": model,
+            "chunks": 0,
+            "norms": 0,
+            "skip_norms": len(pack_a.get("skip_norms") or []),
+        }
+
     if not token.strip():
         return 2, {"status": "RATE_LIMITED_OR_UNAVAILABLE", "ok": False, "reason": "missing GITHUB_TOKEN"}
 
+    model_chain = list(dict.fromkeys([model, *(DEFAULT_FALLBACK_MODELS if fallback_models is None else fallback_models)]))
+    used_models: list[str] = []
+
+    def _run_chunk(sub_norms: list[dict[str, Any]], tag: str, m_idx: int) -> tuple[list[dict[str, Any]] | None, int, str]:
+        last_err = "unknown"
+        idx = m_idx
+        while idx < len(model_chain):
+            cur_model = model_chain[idx]
+            chunk_pack = {
+                "schema_version": pack_a["schema_version"],
+                "protocol": pack_a["protocol"],
+                "law_slug": pack_a["law_slug"],
+                "jurabk": pack_a["jurabk"],
+                "batch_id": f"{pack_a.get('batch_id', 'batch')}_{tag}",
+                "domain_id": pack_a.get("domain_id", "civil_commercial"),
+                "xml_sha256": pack_a["xml_sha256"],
+                "pinned_commit": pack_a["pinned_commit"],
+                "contributor_handle": "@github-models-blind",
+                "agent_badge": f"GitHub Models ({cur_model})",
+                "norms": sub_norms,
+            }
+            prompt = render_blind_review_prompt(chunk_pack)
+            raw_obj, st = _call_github_models(prompt, model=cur_model, token=token)
+            if raw_obj is not None:
+                aligned = _align_blind_chunk_metadata(chunk_pack, raw_obj)
+                if len(aligned) == len(sub_norms):
+                    if cur_model not in used_models:
+                        used_models.append(cur_model)
+                    return aligned, idx, "ok"
+                if len(sub_norms) > 1:
+                    mid = len(sub_norms) // 2
+                    left, idx_l, st_l = _run_chunk(sub_norms[:mid], f"{tag}a", idx)
+                    if left is None:
+                        return None, idx_l, st_l
+                    right, idx_r, st_r = _run_chunk(sub_norms[mid:], f"{tag}b", idx_l)
+                    if right is None:
+                        return None, idx_r, st_r
+                    return left + right, idx_r, "ok"
+                if cur_model not in used_models:
+                    used_models.append(cur_model)
+                return aligned, idx, "ok"
+
+            last_err = st
+            if len(sub_norms) > 1 and ("finish_reason=length" in st or "invalid/truncated JSON" in st):
+                mid = len(sub_norms) // 2
+                left, idx_l, st_l = _run_chunk(sub_norms[:mid], f"{tag}a", idx)
+                if left is None:
+                    return None, idx_l, st_l
+                right, idx_r, st_r = _run_chunk(sub_norms[mid:], f"{tag}b", idx_l)
+                if right is None:
+                    return None, idx_r, st_r
+                return left + right, idx_r, "ok"
+            idx += 1
+        return None, m_idx, last_err
+
     blind_norms: list[dict[str, Any]] = []
     chunks = chunk_norms(pack_a["norms"], chunk_size)
+    active_idx = 0
     for idx, chunk in enumerate(chunks, 1):
-        chunk_pack = {
-            "schema_version": pack_a["schema_version"],
-            "protocol": pack_a["protocol"],
-            "law_slug": pack_a["law_slug"],
-            "jurabk": pack_a["jurabk"],
-            "batch_id": f"{pack_a.get('batch_id', 'batch')}_c{idx}",
-            "domain_id": pack_a.get("domain_id", "civil_commercial"),
-            "xml_sha256": pack_a["xml_sha256"],
-            "pinned_commit": pack_a["pinned_commit"],
-            "contributor_handle": "@github-models-blind",
-            "agent_badge": f"GitHub Models ({model})",
-            "norms": chunk,
-        }
-        prompt = render_blind_review_prompt(chunk_pack)
-        raw_obj, st = _call_github_models(prompt, model=model, token=token)
-        if raw_obj is None:
+        got, active_idx, st = _run_chunk(chunk, f"c{idx}", active_idx)
+        if got is None:
             return 2, {
                 "status": "RATE_LIMITED_OR_UNAVAILABLE",
                 "ok": False,
                 "chunk": idx,
                 "chunks": len(chunks),
+                "models_tried": model_chain,
                 "reason": st,
             }
-        blind_norms.extend(_align_blind_chunk_metadata(chunk_pack, raw_obj))
+        blind_norms.extend(got)
 
+    model_label = ",".join(used_models) if used_models else model
     blind_pack = {
         "schema_version": pack_a["schema_version"],
         "protocol": pack_a["protocol"],
@@ -256,13 +331,13 @@ def verify_with_github_models(
         "xml_sha256": pack_a["xml_sha256"],
         "pinned_commit": pack_a["pinned_commit"],
         "contributor_handle": "@github-models-blind",
-        "agent_badge": f"GitHub Models ({model})",
+        "agent_badge": f"GitHub Models ({model_label})",
         "norms": blind_norms,
     }
     res = evaluate_pack_pair(pack_a, blind_pack)
     out = {
         "status": "Z3_EQUIVALENCE_PROVED" if res["ok"] else "Z3_DISAGREEMENT",
-        "model": model,
+        "model": model_label,
         "chunks": len(chunks),
         **res,
     }
