@@ -11,49 +11,49 @@ if ! command -v cargo >/dev/null 2>&1 && [ -d "/opt/cargo/bin" ]; then
   export PATH="/opt/cargo/bin:${PATH}"
 fi
 
-echo "==> [1/11] Enforcing zero-float Clippy lints on normvm-core"
+echo "==> [1/12] Enforcing zero-float Clippy lints on normvm-core"
 cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 
-echo "==> [2/11] Running Rust workspace tests (crates/Cargo.toml)"
+echo "==> [2/12] Running Rust workspace tests (crates/Cargo.toml)"
 cargo test --release --workspace --manifest-path crates/Cargo.toml
 
-echo "==> [3/11] Running Rust CLI golden fixtures"
+echo "==> [3/12] Running Rust CLI golden fixtures"
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
 
-echo "==> [4/11] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
+echo "==> [4/12] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
 python3 scripts/audit_lean.py
 
-echo "==> [5/11] Building Lean 4 kernel and running theorem verifiers"
+echo "==> [5/12] Building Lean 4 kernel and running theorem verifiers"
 (cd lean && lake build)
 ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-sgb2
 
-echo "==> [6/11] Running RDG / StBerG / § 203 StGB compliance linter"
+echo "==> [6/12] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
 python3 scripts/lint_rdg_stberg.py --discover
 
-echo "==> [7/11] Checking bounty briefs, join instructions, and XML references"
+echo "==> [7/12] Checking bounty briefs, join instructions, and XML references"
 python3 scripts/sync_bounty_briefs.py --check
 
-echo "==> [8/11] Validating cluster manifests and bounty packs against Draft 2020-12 JSON Schemas"
+echo "==> [8/12] Validating cluster manifests and bounty packs against Draft 2020-12 JSON Schemas"
 if ! python3 -c "import jsonschema" >/dev/null 2>&1; then
-  echo "ERROR: Python package 'jsonschema' is required for stage [8/11]." >&2
+  echo "ERROR: Python package 'jsonschema' is required for stage [8/12]." >&2
   echo "Install the pinned validator with: python3 -m pip install jsonschema==4.23.0" >&2
   exit 1
 fi
 python3 scripts/validate_schemas.py
 
-echo "==> [9/11] Verifying public progress atlas, doc metrics, repo paths, and CSP"
+echo "==> [9/12] Verifying public progress atlas, doc metrics, repo paths, and CSP"
 python3 scripts/verify_progress_atlas_public.py --self-test
 python3 scripts/verify_progress_atlas_public.py
 python3 scripts/verify_site_csp.py --self-test
 python3 scripts/verify_site_csp.py site
 
-echo "==> [10/11] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
+echo "==> [10/12] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
 python3 - <<'PY'
 import pathlib, re, sys
 
@@ -114,7 +114,11 @@ if violations:
 print(f"HTML_A11Y_CSP_AUDIT_PASS pages={len(pages)} explorers={len(explorers)}")
 PY
 
-echo "==> [11/11] Verifying explorer canonical reflow CSS parity and 320px reflow"
+echo "==> [11/12] Verifying explorer canonical reflow CSS parity and 320px reflow"
 python3 scripts/verify_explorer_reflow.py
+
+echo "==> [12/12] Running Python Playwright site quality gate against LOOP_STATE.md"
+python3 scripts/verify_site_quality.py --self-test
+python3 scripts/verify_site_quality.py
 
 echo "PUBLIC_VERIFICATION_PASS"
