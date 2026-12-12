@@ -266,4 +266,46 @@ def evalVerdictEnvelopeV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
   [StatutoryVerdict.holds, StatutoryVerdict.negated, StatutoryVerdict.silent].filter
     fun target => vs.any (fun v => svEqV2 v target)
 
+def verdictEnvelopeToKleene (vs : List StatutoryVerdict) : KleeneVal :=
+  if vs.any (fun v => svEqV2 v .holds) then
+    if vs.all (fun v => svEqV2 v .holds) then .coreTrue else .penumbra
+  else
+    .coreFalse
+
+def setKleeneAt : List KleeneVal → Nat → KleeneVal → List KleeneVal
+  | [], _, _ => []
+  | _ :: xs, 0, val => val :: xs
+  | x :: xs, n + 1, val => x :: setKleeneAt xs n val
+
+def evalComposedNormV2
+    (prereqTrig? : Option BoolExprV2) (prereqHolds : BoolExprV2)
+    (prereqBools : List KleeneVal) (prereqInt : Nat → Int)
+    (rootTrig? : Option BoolExprV2) (rootHolds : BoolExprV2)
+    (bindIdx : Nat) (rootBools : List KleeneVal) (rootInt : Nat → Int) : List StatutoryVerdict :=
+  let prereqEnv := evalVerdictEnvelopeV2 prereqTrig? prereqHolds prereqBools prereqInt
+  let prereqKb := verdictEnvelopeToKleene prereqEnv
+  let patchedBools := setKleeneAt rootBools bindIdx prereqKb
+  evalVerdictEnvelopeV2 rootTrig? rootHolds patchedBools rootInt
+
+theorem verdictEnvelopeToKleene_sound (vs : List StatutoryVerdict) (v : StatutoryVerdict)
+    (hMem : v ∈ vs) :
+    (verdictEnvelopeToKleene vs).allows (decide (v = StatutoryVerdict.holds)) = true := by
+  unfold verdictEnvelopeToKleene
+  by_cases hAny : vs.any (fun w => svEqV2 w .holds) = true
+  · simp only [hAny, ite_true]
+    by_cases hAll : vs.all (fun w => svEqV2 w .holds) = true
+    · simp only [hAll, ite_true]
+      rw [List.all_eq_true] at hAll
+      have hv := hAll v hMem
+      cases v <;> simp_all [svEqV2, KleeneVal.allows]
+    · simp only [hAll, ite_false]
+      cases v <;> rfl
+  · simp only [hAny, ite_false]
+    have hNot : ¬(svEqV2 v .holds = true) := by
+      intro hTrue
+      apply hAny
+      rw [List.any_eq_true]
+      exact ⟨v, hMem, hTrue⟩
+    cases v <;> simp_all [svEqV2, KleeneVal.allows]
+
 end NormVM.TatbestandV2

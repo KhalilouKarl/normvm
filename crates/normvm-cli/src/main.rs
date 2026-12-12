@@ -1357,6 +1357,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
         }
         "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
         "eval_tatbestand_v2" => tatbestand_cli::eval_v2_json(&req.arguments),
+        "eval_norm_graph_v2" => tatbestand_cli::eval_graph_v2_json(&req.arguments),
         "eval_vwvfg_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
@@ -8783,7 +8784,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 52, "expected 52 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 53, "expected 53 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -8826,7 +8827,7 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 52);
+        assert_eq!(tools_arr.len(), 53);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");
@@ -8854,6 +8855,26 @@ mod tests {
                     "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]}
                 });
                 args["input"] = json!({"a": true, "o": "penumbra", "n": 14});
+            }
+            if name == "eval_norm_graph_v2" {
+                args["spec"] = json!({
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "a", "kind": "BOOL"}, {"id": "dep", "kind": "BOOL"}],
+                    "trigger": {"var": "a"},
+                    "holds": {"all": [{"var": "a"}, {"var": "dep"}]}
+                });
+                args["input"] = json!({"a": true, "dep": false});
+                args["bindings"] = json!([{
+                    "bind_elem_id": "dep",
+                    "relation": "requires",
+                    "target_spec": {
+                        "protocol": "normvm.tatbestand.v2",
+                        "elements": [{"id": "x", "kind": "BOOL"}],
+                        "trigger": null,
+                        "holds": {"var": "x"}
+                    },
+                    "target_input": {"x": true}
+                }]);
             }
 
             assert_conforms_to_schema(&args, input_schema, defs, name);
@@ -8901,15 +8922,17 @@ mod tatbestand_cli {
     use normvm_core::deontic::StatutoryVerdict;
     use normvm_core::horty::PrecedentCase;
     use normvm_core::tatbestand::{
-        eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2, BoolExpr, BoolExprV2,
-        CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr, IntExprV2, IntInterval,
-        KleeneBool, RemedySpecV2, TatbestandSpec, TatbestandSpecV2, Tier3HookV2, VERDICT_BIT_HOLDS,
+        eval_norm_graph_v2, eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2,
+        BoolExpr, BoolExprV2, CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr,
+        IntExprV2, IntInterval, KleeneBool, NormRefBindingV2, NormRefRelation, RemedySpecV2,
+        TatbestandSpec, TatbestandSpecV2, TatbestandV2Outcome, Tier3HookV2, VERDICT_BIT_HOLDS,
         VERDICT_BIT_NEGATED, VERDICT_BIT_SILENT,
     };
     use serde_json::{json, Map, Value};
 
     pub const PROTOCOL: &str = "normvm.tatbestand.v1";
     pub const PROTOCOL_V2: &str = "normvm.tatbestand.v2";
+    pub const PROTOCOL_GRAPH_V2: &str = "normvm.norm_graph.v2";
     const BOOL_KIND: &str = "BOOL";
     const INT_KINDS: [&str; 8] = ["EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"];
 
@@ -9286,15 +9309,13 @@ mod tatbestand_cli {
             .collect()
     }
 
-    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
-        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
-        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
-        let (elems, spec) = parse_spec_v2(spec_v)?;
+    fn parse_facts_v2(input_val: &Value, elems: &[Element]) -> Result<Vec<FactValueV2>, String> {
+        let input = input_val.as_object().ok_or("missing object 'input'")?;
         if input.len() != elems.len() {
             return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
         }
         let mut facts = Vec::with_capacity(elems.len());
-        for e in &elems {
+        for e in elems {
             let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
             if e.is_bool {
                 if let Some(b) = val.as_bool() {
@@ -9333,15 +9354,17 @@ mod tatbestand_cli {
                 return Err(format!("element '{}' must be integer, 'missing', or {{lo, hi}} object", e.id));
             }
         }
+        Ok(facts)
+    }
 
-        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+    fn outcome_v2_to_json(out: &TatbestandV2Outcome, elems: &[Element]) -> Value {
         let implicants: Vec<Value> = out
             .minimal_holds_implicants
             .iter()
             .map(|&(pos, neg)| {
                 json!({
-                    "pos": mask_to_elem_ids(pos, &elems),
-                    "neg": mask_to_elem_ids(neg, &elems),
+                    "pos": mask_to_elem_ids(pos, elems),
+                    "neg": mask_to_elem_ids(neg, elems),
                 })
             })
             .collect();
@@ -9366,18 +9389,99 @@ mod tatbestand_cli {
             })
         });
 
-        Ok(json!({
+        json!({
             "protocol": PROTOCOL_V2,
             "verdict_envelope": mask_to_verdicts(out.exact_verdict_mask),
             "kleene_verdict_envelope": mask_to_verdicts(out.kleene_verdict_mask),
             "exact_supervaluation": out.exact_supervaluation,
             "causally_irrelevant": out.causally_irrelevant,
-            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, &elems),
-            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, &elems),
+            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, elems),
+            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, elems),
             "minimal_holds_implicants": implicants,
             "remedy_envelopes": rem_envs,
             "atypik_routed_to_human": out.atypik_routed_to_human,
             "tier3_result": tier3_json,
+        })
+    }
+
+    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        let facts = parse_facts_v2(input_v, &elems)?;
+        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+        Ok(outcome_v2_to_json(&out, &elems))
+    }
+
+    fn parse_relation(rel: &str) -> Result<NormRefRelation, String> {
+        match rel {
+            "requires" => Ok(NormRefRelation::Requires),
+            "excludes" => Ok(NormRefRelation::Excludes),
+            "modifies" => Ok(NormRefRelation::Modifies),
+            "quantifies" => Ok(NormRefRelation::Quantifies),
+            "analogous" => Ok(NormRefRelation::Analogous),
+            other => Err(format!("invalid norm_ref relation '{other}'")),
+        }
+    }
+
+    fn parse_bindings_v2(bindings_v: &Value, parent_elems: &[Element], depth: usize) -> Result<Vec<NormRefBindingV2>, String> {
+        if depth > 8 {
+            return Err("nested bindings exceed parser depth limit".to_string());
+        }
+        let arr = bindings_v.as_array().ok_or("'bindings' must be an array")?;
+        let mut out = Vec::with_capacity(arr.len());
+        for b in arr {
+            let bind_id = b.get("bind_elem_id").and_then(|x| x.as_str()).ok_or("binding missing string 'bind_elem_id'")?;
+            let bind_elem_idx = elem_index(parent_elems, bind_id)?;
+            let rel_s = b.get("relation").and_then(|x| x.as_str()).ok_or("binding missing string 'relation'")?;
+            let relation = parse_relation(rel_s)?;
+            let t_spec_v = b.get("target_spec").ok_or("binding missing 'target_spec'")?;
+            let t_input_v = b.get("target_input").ok_or("binding missing 'target_input'")?;
+            let (t_elems, target_spec) = parse_spec_v2(t_spec_v)?;
+            let target_facts = parse_facts_v2(t_input_v, &t_elems)?;
+            let nested_refs = match b.get("nested_refs") {
+                None | Some(Value::Null) => Vec::new(),
+                Some(nv) => parse_bindings_v2(nv, &t_elems, depth + 1)?,
+            };
+            out.push(NormRefBindingV2 {
+                bind_elem_idx,
+                relation,
+                target_spec,
+                target_facts,
+                nested_refs,
+            });
+        }
+        Ok(out)
+    }
+
+    pub fn eval_graph_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
+        let bindings_v = arguments.get("bindings").ok_or("missing array 'bindings'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        let facts = parse_facts_v2(input_v, &elems)?;
+        let bindings = parse_bindings_v2(bindings_v, &elems, 0)?;
+        let out = eval_norm_graph_v2(&spec, &bindings, &facts).map_err(|e| format!("norm_graph v2 error: {e:?}"))?;
+        let resolved_json: Vec<Value> = out
+            .resolved_ref_envelopes
+            .iter()
+            .map(|&(idx, mask, kb)| {
+                let kb_str = match kb {
+                    KleeneBool::CoreTrue => "true",
+                    KleeneBool::CoreFalse => "false",
+                    KleeneBool::Penumbra => "penumbra",
+                };
+                json!({
+                    "elem_id": elems[idx].id,
+                    "verdict_envelope": mask_to_verdicts(mask),
+                    "injected_kleene": kb_str,
+                })
+            })
+            .collect();
+        Ok(json!({
+            "protocol": PROTOCOL_GRAPH_V2,
+            "root": outcome_v2_to_json(&out.root, &elems),
+            "resolved_ref_envelopes": resolved_json,
         }))
     }
 }

@@ -259,6 +259,19 @@ def _run_boundary_checks() -> None:
         "holds": {"ge": [{"var": "n"}, {"int": 10}]},
     }
 
+    # Check 7 (RT-05): IntRange missing must NOT falsely mark decisive penumbra bool as irrelevant
+    intrange_irrel_spec = {
+        "protocol": "normvm.tatbestand.v2",
+        "elements": [{"id": "b", "kind": "BOOL"}, {"id": "n", "kind": "COUNT", "min": 0, "max": 100}],
+        "trigger": None,
+        "holds": {
+            "any": [
+                {"all": [{"var": "b"}, {"lt": [{"var": "n"}, {"int": 50}]}]},
+                {"ge": [{"var": "n"}, {"int": 50}]},
+            ]
+        },
+    }
+
     reqs = [
         {"tool": "eval_tatbestand_v2", "arguments": {"spec": div0_spec, "input": {"a": True, "x": 15, "d": 0}}},
         {"tool": "eval_tatbestand_v2", "arguments": {"spec": div0_hu_spec, "input": {"a": True, "x": 15, "d": 0}}},
@@ -266,6 +279,7 @@ def _run_boundary_checks() -> None:
         {"tool": "eval_tatbestand_v2", "arguments": {"spec": range_spec, "input": {"n": "missing"}}},
         {"tool": "eval_tatbestand_v2", "arguments": {"spec": atyp_spec, "input": {"a": True, "p": "penumbra", "av": "penumbra"}}},
         {"tool": "eval_tatbestand_v2", "arguments": {"spec": oob_spec, "input": {"n": {"lo": -5, "hi": 10}}}},
+        {"tool": "eval_tatbestand_v2", "arguments": {"spec": intrange_irrel_spec, "input": {"b": "penumbra", "n": "missing"}}},
     ]
     resps = _run_rust_batch(reqs)
     assert resps[0].get("ok") is False, f"div_floor(x, 0) must fail closed, got {resps[0]}"
@@ -285,6 +299,67 @@ def _run_boundary_checks() -> None:
     assert r5r["verdict_envelope"] == ["Silent"] and r5r["atypik_routed_to_human"] is True, r5r
     assert r5r["decisive_elements"] == [] and r5r["minimal_holds_implicants"] == [], r5r
     assert resps[5].get("ok") is False, f"Out-of-bounds {{lo, hi}} range must be rejected: {resps[5]}"
+    r7 = resps[6]
+    assert r7.get("ok") is True, r7
+    r7r = r7["result"]
+    assert r7r["exact_supervaluation"] is False, r7r
+    assert r7r["decisive_elements"] == ["b"] and r7r["irrelevant_elements"] == [], r7r
+
+    # Check 8 (Track C): eval_norm_graph_v2 cross-statute composition (crisp, negated, penumbra, depth > 4 fail-closed)
+    s276_spec = {
+        "protocol": "normvm.tatbestand.v2",
+        "elements": [{"id": "verschulden", "kind": "BOOL"}],
+        "trigger": None,
+        "holds": {"var": "verschulden"},
+    }
+    s280_spec = {
+        "protocol": "normvm.tatbestand.v2",
+        "elements": [{"id": "schuldverhaeltnis", "kind": "BOOL"}, {"id": "pflichtverletzung", "kind": "BOOL"}, {"id": "vertretenmuessen", "kind": "BOOL"}],
+        "trigger": {"var": "schuldverhaeltnis"},
+        "holds": {"all": [{"var": "schuldverhaeltnis"}, {"var": "pflichtverletzung"}, {"var": "vertretenmuessen"}]},
+    }
+    deep_bind: dict[str, Any] = {
+        "bind_elem_id": "verschulden",
+        "relation": "requires",
+        "target_spec": s276_spec,
+        "target_input": {"verschulden": True},
+        "nested_refs": [],
+    }
+    for _ in range(4):
+        deep_bind = {
+            "bind_elem_id": "verschulden",
+            "relation": "requires",
+            "target_spec": s276_spec,
+            "target_input": {"verschulden": True},
+            "nested_refs": [deep_bind],
+        }
+    g_reqs = [
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": s280_spec,
+            "input": {"schuldverhaeltnis": True, "pflichtverletzung": True, "vertretenmuessen": False},
+            "bindings": [{"bind_elem_id": "vertretenmuessen", "relation": "requires", "target_spec": s276_spec, "target_input": {"verschulden": True}}],
+        }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": s280_spec,
+            "input": {"schuldverhaeltnis": True, "pflichtverletzung": True, "vertretenmuessen": True},
+            "bindings": [{"bind_elem_id": "vertretenmuessen", "relation": "requires", "target_spec": s276_spec, "target_input": {"verschulden": False}}],
+        }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": s280_spec,
+            "input": {"schuldverhaeltnis": True, "pflichtverletzung": True, "vertretenmuessen": True},
+            "bindings": [{"bind_elem_id": "vertretenmuessen", "relation": "requires", "target_spec": s276_spec, "target_input": {"verschulden": "penumbra"}}],
+        }},
+        {"tool": "eval_norm_graph_v2", "arguments": {
+            "spec": s276_spec,
+            "input": {"verschulden": True},
+            "bindings": [deep_bind],
+        }},
+    ]
+    g_resps = _run_rust_batch(g_reqs)
+    assert g_resps[0].get("ok") and g_resps[0]["result"]["root"]["verdict_envelope"] == ["Holds"], g_resps[0]
+    assert g_resps[1].get("ok") and g_resps[1]["result"]["root"]["verdict_envelope"] == ["Negated"], g_resps[1]
+    assert g_resps[2].get("ok") and g_resps[2]["result"]["root"]["verdict_envelope"] == ["Holds", "Negated"], g_resps[2]
+    assert g_resps[3].get("ok") is False and "TooDeep" in json.dumps(g_resps[3].get("error", "")), g_resps[3]
 
 
 def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False) -> dict[str, Any]:
@@ -357,7 +432,12 @@ def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False)
             "open NormVM.DeonticCore",
             "open NormVM.TatbestandV2",
             "",
+            "-- Track C 3-way evalComposedNormV2 cross-norm check (BGB s280 x s276)",
+            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.coreTrue] (fun _ => 0) (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds] := rfl",
+            "example : evalComposedNormV2 none (BoolExprV2.var 0) [KleeneVal.penumbra] (fun _ => 0) (some (BoolExprV2.var 0)) (BoolExprV2.all [BoolExprV2.var 0, BoolExprV2.var 1, BoolExprV2.var 2]) 2 [KleeneVal.coreTrue, KleeneVal.coreTrue, KleeneVal.coreFalse] (fun _ => 0) = [StatutoryVerdict.holds, StatutoryVerdict.negated] := rfl",
+            "",
         ]
+        lean_checks += 2
         for idx, (spec, inp, py_out) in enumerate(cases):
             bool_ids = [el["id"] for el in spec["elements"] if el["kind"] == "BOOL"]
             int_ids = [el["id"] for el in spec["elements"] if el["kind"] != "BOOL"]
@@ -412,7 +492,7 @@ def run_fuzz(*, specs_count: int = 40, seed: int = 20261212, fast: bool = False)
         "specs": specs_count,
         "vectors": len(cases),
         "lean_rfl_checks": lean_checks,
-        "boundary_checks": 3,
+        "boundary_checks": 8,
         "fast": fast,
     }
 

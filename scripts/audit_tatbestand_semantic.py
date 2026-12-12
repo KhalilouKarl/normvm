@@ -253,6 +253,30 @@ def _collect_ast_ints(expr: Any) -> set[int]:
     return out
 
 
+def _collect_cmp_vars(expr: Any) -> set[str]:
+    out: set[str] = set()
+
+    def _walk_cmp(node: Any, in_cmp: bool) -> None:
+        if isinstance(node, dict):
+            if in_cmp and "var" in node and isinstance(node["var"], str):
+                out.add(node["var"])
+            for k, v in node.items():
+                _walk_cmp(v, in_cmp or (k in CMP_OPS))
+        elif isinstance(node, list):
+            for it in node:
+                _walk_cmp(it, in_cmp)
+
+    _walk_cmp(expr, False)
+    return out
+
+
+def _is_trivial_flat_bool_all(spec: dict[str, Any]) -> bool:
+    return (
+        all(el.get("kind") == "BOOL" for el in spec.get("elements") or [])
+        and (ast_ops(spec.get("trigger")) | ast_ops(spec["holds"])) <= {"var", "all"}
+    )
+
+
 def _single_key(obj: Any) -> tuple[str, Any]:
     if not isinstance(obj, dict) or len(obj) != 1:
         raise ValueError(f"expression object must have exactly one key, got {obj!r}")
@@ -1077,7 +1101,7 @@ def audit_single_spec(
             ast_ints |= _collect_ast_ints(rem.get("when_holds"))
             if rem.get("when_negated") is not None:
                 ast_ints |= _collect_ast_ints(rem.get("when_negated"))
-        if not any((lo in ast_ints and hi in ast_ints) for lo, hi, _ in sigs["money_ranges"]):
+        if not all((lo in ast_ints and hi in ast_ints) for lo, hi, _ in sigs["money_ranges"]):
             sample_r = [r[2] for r in sigs["money_ranges"][:3]]
             errors.append(
                 f"{label} Gate 3: statutory money range {sample_r} requires encoding both lower and upper bounds in AST"
@@ -1090,14 +1114,16 @@ def audit_single_spec(
             if rem.get("when_negated") is not None:
                 all_ops |= ast_ops(rem.get("when_negated"))
         has_mult = has_mult_elem or ("mul" in all_ops)
-        has_explicit_rate_elem = (not remedies) and any(
-            el.get("kind") == "EUR_CENTS"
-            and re.search(
-                r"\b(?:je\s+\w+|pro\s+\w+|stundensatz|per\s+(?:hour|day|month|year|unit))\b",
-                f"{el.get('label_de', '')} {el.get('label_en', '')} {el.get('xml_anchor', '')}",
-                re.I,
+        cmp_vars = _collect_cmp_vars(spec.get("trigger")) | _collect_cmp_vars(spec["holds"])
+        has_explicit_rate_elem = (
+            (not remedies)
+            and (not sigs["money_ranges"])
+            and any(
+                el.get("kind") == "EUR_CENTS"
+                and el.get("id") in cmp_vars
+                and PER_UNIT_RATE_RX.search(str(el.get("xml_anchor", ""))) is not None
+                for el in spec["elements"]
             )
-            for el in spec["elements"]
         )
         if not has_mult and not has_explicit_rate_elem:
             errors.append(
@@ -1501,7 +1527,7 @@ def audit_pack_data(
         covered_by_norm.setdefault(nid, set()).update(item["scope"].get("covered_absaetze") or [])
 
     unit_slugs: set[str] = set()
-    ast_fps: list[tuple[str, str, str]] = []
+    ast_fps: list[tuple[str, str, str, bool]] = []
     seat_fps: dict[str, str] = {}
     protocol = str(pack.get("protocol", "normvm.pack.v1"))
 
@@ -1574,7 +1600,7 @@ def audit_pack_data(
 
         # Collect Gate 10 anti-slop fingerprints
         fp = canonical_ast_fingerprint(spec)
-        ast_fps.append((uid, item["norm_id"], fp))
+        ast_fps.append((uid, item["norm_id"], fp, _is_trivial_flat_bool_all(spec)))
         s0_norm = " | ".join(normalize_text_for_dup(q["de"]) for q in item["seats"][0]["questions"].values())
         if len(norms) >= 3:
             if s0_norm in seat_fps and seat_fps[s0_norm] != item["norm_id"]:
@@ -1586,6 +1612,20 @@ def audit_pack_data(
 
     # Gate 10: Check identical normalized AST + element labels across distinct norm_ids in >=3-norm packs
     if len(norms) >= 3:
+        ast_groups: dict[str, list[tuple[str, str, bool]]] = {}
+        for uid_g, nid_g, fp_g, is_triv in ast_fps:
+            ast_groups.setdefault(fp_g, []).append((uid_g, nid_g, is_triv))
+        for fp_g, grp in ast_groups.items():
+            distinct_nids = list(dict.fromkeys(nid_g for _, nid_g, _ in grp))
+            has_nontrivial = any(not is_triv for _, _, is_triv in grp)
+            if (len(distinct_nids) >= 3 and has_nontrivial) or (
+                len(distinct_nids) >= 5 and len(distinct_nids) / len(norms) >= 0.60
+            ):
+                rep_uid = grp[-1][0]
+                errors.append(
+                    f"{rep_uid} Gate 10: identical canonical AST fingerprint repeated across {len(distinct_nids)} distinct norms ({distinct_nids[:4]})"
+                )
+
         seen_label_sigs: dict[str, str] = {}
         for item in norms:
             uid = f"{law}/{item['unit_slug']}"
@@ -2512,7 +2552,98 @@ def self_test() -> int:
     assert any("Gate 3" in e and "money range" in e for e in vig_bad_errs), vig_bad_errs
     assert any("Gate 3" in e and "per-unit" in e for e in vig_bad_errs), vig_bad_errs
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 18, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Seeded failure 19 (RT-07): second statutory money bracket dropped must fail Gate 3
+    mr2_slice = "<Content><P>Die Gebühr beträgt 41 bis 67 Euro oder bei Eilfällen 100 bis 200 Euro.</P></Content>"
+    mr2_spec = {
+        "scope": vig_bad_spec["scope"],
+        "elements": [
+            {"id": "trig", "kind": "BOOL", "label_de": "Gebührentatbestand", "label_en": "Trigger", "xml_anchor": "Die Gebühr beträgt", "epistemic": "tier1_fact"},
+            {"id": "amt", "kind": "EUR_CENTS", "label_de": "Gebühr in Cent", "label_en": "Fee cents", "xml_anchor": "41 bis 67 Euro", "min": 0, "max": 25000, "epistemic": "tier1_fact"},
+        ],
+        "trigger": {"var": "trig"},
+        "holds": {"all": [{"var": "trig"}, {"ge": [{"var": "amt"}, {"int": 4100}]}, {"le": [{"var": "amt"}, {"int": 6700}]}]},
+    }
+    mr2_errs = audit_single_spec(
+        label="rt07_multirange:s1",
+        spec=mr2_spec,
+        xml_slice=mr2_slice,
+        scope=mr2_spec["scope"],
+        seats_texts=[("p1", {"trig": "Liegt Gebührentatbestand?", "amt": "Liegt Ansatz zwischen 41 und 67 Euro?"}),
+                     ("p2", {"trig": "Fehlt Gebührenbefreiung?", "amt": "Ist Eilfallgebühr anwendbar?"})],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+    )
+    assert any("Gate 3" in e and "money range" in e for e in mr2_errs), mr2_errs
+
+    # Seeded failure 20 (RT-07): label-only 'Stundensatz je Stunde' without unit anchor/multiplier must fail Gate 3
+    lbl_slice = "<Content><P>Die Vergütung beträgt 80 Euro je Stunde.</P></Content>"
+    lbl_spec = {
+        "scope": vig_bad_spec["scope"],
+        "elements": [
+            {"id": "trig", "kind": "BOOL", "label_de": "Anspruchsteller leistet Arbeit", "label_en": "Work performed", "xml_anchor": "Die Vergütung beträgt", "epistemic": "tier1_fact"},
+            {"id": "rate", "kind": "EUR_CENTS", "label_de": "Stundensatz je Stunde", "label_en": "Hourly rate per hour", "xml_anchor": "80 Euro", "min": 0, "max": 20000, "epistemic": "tier1_fact"},
+        ],
+        "trigger": {"var": "trig"},
+        "holds": {"all": [{"var": "trig"}, {"ge": [{"var": "rate"}, {"int": 8000}]}]},
+    }
+    lbl_errs = audit_single_spec(
+        label="rt07_label_bypass:s1",
+        spec=lbl_spec,
+        xml_slice=lbl_slice,
+        scope=lbl_spec["scope"],
+        seats_texts=[("p1", {"trig": "Wurde Arbeit geleistet?", "rate": "Beträgt Vergütung 80 Euro?"}),
+                     ("p2", {"trig": "Liegt Anspruchsausschluss?", "rate": "Ist Satz überschritten?"})],
+        forbidden_terms=[],
+        require_anchors=True,
+        require_epistemic=True,
+    )
+    assert any("Gate 3" in e and "per-unit" in e for e in lbl_errs), lbl_errs
+
+    # Seeded failure 21 (RT-07): paraphrased non-trivial AST repeated across 3 distinct norm_ids must fail Gate 10
+    def _ren_vars(obj: Any, mp: dict[str, str]) -> Any:
+        if isinstance(obj, dict):
+            if "var" in obj and isinstance(obj["var"], str):
+                return {"var": mp[obj["var"]]}
+            return {k: _ren_vars(v, mp) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [_ren_vars(x, mp) for x in obj]
+        return obj
+
+    dup_pack, dup_xml = _make_self_test_pack()
+    n_clone = copy.deepcopy(dup_pack["norms"][1])
+    n_clone["norm_id"] = "s12b_clone"
+    n_clone["unit_slug"] = "s12b_paraphrased_clone"
+    n_clone["enbez"] = "§ 12b"
+    n_clone["citation"] = "BGB § 12b"
+    ren_c = {e["id"]: f"c_{e['id']}" for e in n_clone["elements"]}
+    for e in n_clone["elements"]:
+        e["id"] = ren_c[e["id"]]
+        e["label_de"] = f"Abweichende Formulierung für {e['label_de']}"
+    n_clone["trigger"] = _ren_vars(dup_pack["norms"][1]["trigger"], ren_c)
+    n_clone["holds"] = _ren_vars(dup_pack["norms"][1]["holds"], ren_c)
+    n_clone["seats"] = [
+        {"party_id": s["party_id"], "role_de": s["role_de"], "role_en": s["role_en"],
+         "questions": {ren_c[k]: {"de": f"Paraphrase 1: {v['de']}", "en": v["en"]} for k, v in s["questions"].items()}}
+        for s in dup_pack["norms"][1]["seats"]
+    ]
+    n_clone2 = copy.deepcopy(n_clone)
+    n_clone2["norm_id"] = "s12c_clone"
+    n_clone2["unit_slug"] = "s12c_paraphrased_clone"
+    n_clone2["enbez"] = "§ 12c"
+    n_clone2["citation"] = "BGB § 12c"
+    for e in n_clone2["elements"]:
+        e["label_de"] = f"Weitere Variante {e['label_de']}"
+    n_clone2["seats"] = [
+        {"party_id": s["party_id"], "role_de": s["role_de"], "role_en": s["role_en"],
+         "questions": {k: {"de": f"Paraphrase 2: {v['de']}", "en": v["en"]} for k, v in s["questions"].items()}}
+        for s in n_clone["seats"]
+    ]
+    dup_pack["norms"] = [dup_pack["norms"][1], n_clone, n_clone2]
+    dup_rep = audit_pack_data(dup_pack, strict=True, xml_bytes=dup_xml)
+    assert any("Gate 10" in e and "canonical AST fingerprint" in e for e in dup_rep["errors"]), dup_rep["errors"]
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 21, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 

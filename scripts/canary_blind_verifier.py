@@ -201,7 +201,45 @@ def build_canary_pairs() -> list[dict[str, Any]]:
     ctl_8["unit_slug"] = "agg_s15_clean"
     ref_8 = copy.deepcopy(ctl_8)
     ctl_8["holds"] = {"not": {"any": [{"not": {"var": "verstoss"}}, {"not": {"var": "schaden"}}, {"var": "nicht_vertreten"}]}}
-    cases.append({"id": "C08_clean_control", "law": "agg", "expect": "AUTO_APPROVED", "canary": ctl_8, "ref": ref_8})
+    cases.append({"id": "C08_clean_control", "law": "agg", "expect": "AUTO_APPROVED", "expect_ce": False, "canary": ctl_8, "ref": ref_8})
+
+    # C09: Silent <-> Negated trigger corruption while Holds set stays identical
+    bug_9 = copy.deepcopy(ref_1)
+    bug_9["norm_id"] = "c09"
+    bug_9["unit_slug"] = "agg_s15_silent_neg"
+    ref_9 = copy.deepcopy(bug_9)
+    bug_9["trigger"] = True
+    cases.append({"id": "C09_silent_vs_negated_trigger", "law": "agg", "expect": "DISAGREEMENT", "expect_ce": True, "canary": bug_9, "ref": ref_9})
+
+    # C10: Integer [min, max] domain truncation while AST stays identical
+    bug_10 = copy.deepcopy(ref_2)
+    bug_10["norm_id"] = "c10"
+    bug_10["unit_slug"] = "bgb_s31a_trunc"
+    ref_10 = copy.deepcopy(bug_10)
+    bug_10["elements"][2]["max"] = 100
+    cases.append({"id": "C10_integer_domain_truncation", "law": "bgb", "expect": "DISAGREEMENT", "expect_ce": True, "canary": bug_10, "ref": ref_10})
+
+    # C11: Tier-3 structure mismatch on AGG § 20 balancing rules
+    ref_11 = _make_norm(
+        norm_id="c11",
+        unit_slug="agg_s20_t3",
+        citation="AGG § 20",
+        elements=e_c5,
+        trigger={"var": "ungleich"},
+        holds={"all": [{"var": "ungleich"}, {"any": [{"var": "gefahren"}, {"var": "intim"}]}]},
+    )
+    ref_11["tier3_structure"] = {
+        "mode": "alexy_balancing",
+        "pro_factors": ["gefahren", "intim"],
+        "con_factors": ["ungleich"],
+    }
+    bug_11 = copy.deepcopy(ref_11)
+    bug_11["tier3_structure"] = {
+        "mode": "alexy_balancing",
+        "pro_factors": ["gefahren"],
+        "con_factors": ["intim", "ungleich"],
+    }
+    cases.append({"id": "C11_tier3_structure_mismatch", "law": "agg", "expect": "DISAGREEMENT", "expect_ce": False, "canary": bug_11, "ref": ref_11})
 
     return cases
 
@@ -216,7 +254,8 @@ def run_offline_z3() -> dict[str, Any]:
         status = cmp_res["status"]
         ce = cmp_res.get("counterexample")
         if c["expect"] == "DISAGREEMENT":
-            ok = (status == "DISAGREEMENT") and (ce is not None)
+            need_ce = c.get("expect_ce", True)
+            ok = (status == "DISAGREEMENT") and (not need_ce or ce is not None) and bool(cmp_res.get("reasons"))
         else:
             ok = (status == "AUTO_APPROVED") and not cmp_res.get("reasons")
         results.append({

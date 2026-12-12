@@ -531,6 +531,162 @@ mod tests {
         assert_eq!(atyp.exact_verdict_mask, VERDICT_BIT_SILENT);
         assert_eq!(atyp.kleene_verdict_mask, VERDICT_BIT_SILENT);
     }
+
+    #[test]
+    fn test_v2_int_range_no_false_irrelevance() {
+        let spec = TatbestandSpecV2 {
+            element_is_bool: vec![true, false],
+            trigger: None,
+            holds: BoolExprV2::Any(vec![
+                BoolExprV2::All(vec![
+                    BoolExprV2::Var(0),
+                    BoolExprV2::Cmp(CmpOp::Lt, IntExprV2::Var(1), IntExprV2::Const(50)),
+                ]),
+                BoolExprV2::Cmp(CmpOp::Ge, IntExprV2::Var(1), IntExprV2::Const(50)),
+            ]),
+            remedies: Vec::new(),
+            tier3_hook: None,
+        };
+        let out = eval_tatbestand_v2(
+            &spec,
+            &[
+                FactValueV2::Bool(KleeneBool::Penumbra),
+                FactValueV2::IntRange(IntInterval { lo: 0, hi: 100 }),
+            ],
+        )
+        .unwrap();
+        assert!(!out.exact_supervaluation);
+        assert_eq!(out.decisive_penumbra_mask, 1);
+        assert_eq!(out.irrelevant_penumbra_mask, 0);
+    }
+
+    #[test]
+    fn test_v2_norm_graph_bgb280_276_286_and_depth_limit() {
+        // Prerequisite A (§ 276 BGB Verschulden): 1 bool (penumbra capable)
+        let s276 = TatbestandSpecV2 {
+            element_is_bool: vec![true],
+            trigger: None,
+            holds: BoolExprV2::Var(0),
+            remedies: Vec::new(),
+            tier3_hook: None,
+        };
+        // Exclusion bar B (§ 280 Abs. 1 S. 2 Exculpation): Excludes link -> !holds
+        let exculp = TatbestandSpecV2 {
+            element_is_bool: vec![true],
+            trigger: None,
+            holds: BoolExprV2::Var(0),
+            remedies: Vec::new(),
+            tier3_hook: None,
+        };
+        // Root (§ 280 BGB): [schuldverhaeltnis, pflichtverletzung, vertretenmuessen(ref s276), nicht_ausgeschlossen(ref Excludes exculp)]
+        let s280 = TatbestandSpecV2 {
+            element_is_bool: vec![true, true, true, true],
+            trigger: Some(BoolExprV2::Var(0)),
+            holds: BoolExprV2::All(vec![
+                BoolExprV2::Var(0),
+                BoolExprV2::Var(1),
+                BoolExprV2::Var(2),
+                BoolExprV2::Var(3),
+            ]),
+            remedies: Vec::new(),
+            tier3_hook: None,
+        };
+
+        // 1. Crisp Holds when § 276 holds and exculpation does NOT hold
+        let res_holds = eval_norm_graph_v2(
+            &s280,
+            &[
+                NormRefBindingV2 {
+                    bind_elem_idx: 2,
+                    relation: NormRefRelation::Requires,
+                    target_spec: s276.clone(),
+                    target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+                    nested_refs: Vec::new(),
+                },
+                NormRefBindingV2 {
+                    bind_elem_idx: 3,
+                    relation: NormRefRelation::Excludes,
+                    target_spec: exculp.clone(),
+                    target_facts: vec![FactValueV2::Bool(KleeneBool::CoreFalse)],
+                    nested_refs: Vec::new(),
+                },
+            ],
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreFalse), // overridden by s276 binding
+                FactValueV2::Bool(KleeneBool::CoreFalse), // overridden by exculp binding
+            ],
+        )
+        .unwrap();
+        assert_eq!(res_holds.root.exact_verdict_mask, VERDICT_BIT_HOLDS);
+        assert_eq!(res_holds.resolved_ref_envelopes.len(), 2);
+
+        // 2. Prerequisite Negated -> root Negated
+        let res_neg = eval_norm_graph_v2(
+            &s280,
+            &[NormRefBindingV2 {
+                bind_elem_idx: 2,
+                relation: NormRefRelation::Requires,
+                target_spec: s276.clone(),
+                target_facts: vec![FactValueV2::Bool(KleeneBool::CoreFalse)],
+                nested_refs: Vec::new(),
+            }],
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue), // overridden to CoreFalse
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+            ],
+        )
+        .unwrap();
+        assert_eq!(res_neg.root.exact_verdict_mask, VERDICT_BIT_NEGATED);
+
+        // 3. Prerequisite Penumbra -> root Penumbra envelope (Holds | Negated)
+        let res_pen = eval_norm_graph_v2(
+            &s280,
+            &[NormRefBindingV2 {
+                bind_elem_idx: 2,
+                relation: NormRefRelation::Requires,
+                target_spec: s276.clone(),
+                target_facts: vec![FactValueV2::Bool(KleeneBool::Penumbra)],
+                nested_refs: Vec::new(),
+            }],
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+            ],
+        )
+        .unwrap();
+        assert_eq!(res_pen.root.exact_verdict_mask, VERDICT_BIT_HOLDS | VERDICT_BIT_NEGATED);
+
+        // 4. Depth > MAX_NORM_REF_DEPTH must fail closed with TooDeep
+        let mut deep = NormRefBindingV2 {
+            bind_elem_idx: 0,
+            relation: NormRefRelation::Requires,
+            target_spec: s276.clone(),
+            target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+            nested_refs: Vec::new(),
+        };
+        for _ in 0..MAX_NORM_REF_DEPTH {
+            deep = NormRefBindingV2 {
+                bind_elem_idx: 0,
+                relation: NormRefRelation::Requires,
+                target_spec: s276.clone(),
+                target_facts: vec![FactValueV2::Bool(KleeneBool::CoreTrue)],
+                nested_refs: vec![deep],
+            };
+        }
+        let err = eval_norm_graph_v2(
+            &s276,
+            &[deep],
+            &[FactValueV2::Bool(KleeneBool::CoreTrue)],
+        )
+        .unwrap_err();
+        assert_eq!(err, TatbestandError::TooDeep);
+    }
 }
 
 // ============================================================================
@@ -1234,7 +1390,14 @@ pub fn eval_tatbestand_v2(
             for m in 0..n_corners {
                 if ((m >> bit) & 1) == 0 {
                     let partner = m | (1usize << bit);
-                    if corner_masks[m] != corner_masks[partner] {
+                    if exact_supervaluation {
+                        if corner_masks[m] != corner_masks[partner] {
+                            is_decisive = true;
+                            break;
+                        }
+                    } else if corner_masks[m] != corner_masks[partner]
+                        || corner_masks[m].count_ones() != 1
+                    {
                         is_decisive = true;
                         break;
                     }
@@ -1368,4 +1531,99 @@ pub fn eval_tatbestand_v2(
         tier3_result,
     })
 }
+
+pub const MAX_NORM_REF_DEPTH: usize = 4;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NormRefRelation {
+    Requires,
+    Excludes,
+    Modifies,
+    Quantifies,
+    Analogous,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NormRefBindingV2 {
+    pub bind_elem_idx: usize,
+    pub relation: NormRefRelation,
+    pub target_spec: TatbestandSpecV2,
+    pub target_facts: Vec<FactValueV2>,
+    pub nested_refs: Vec<NormRefBindingV2>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NormGraphOutcomeV2 {
+    pub root: TatbestandV2Outcome,
+    pub resolved_ref_envelopes: Vec<(usize, u8, KleeneBool)>,
+}
+
+#[inline]
+pub const fn verdict_mask_to_kleene(mask: u8, relation: NormRefRelation) -> KleeneBool {
+    let base = if mask == VERDICT_BIT_HOLDS {
+        KleeneBool::CoreTrue
+    } else if (mask & VERDICT_BIT_HOLDS) == 0 {
+        KleeneBool::CoreFalse
+    } else {
+        KleeneBool::Penumbra
+    };
+    match relation {
+        NormRefRelation::Excludes => base.not(),
+        NormRefRelation::Requires
+        | NormRefRelation::Modifies
+        | NormRefRelation::Quantifies
+        | NormRefRelation::Analogous => base,
+    }
+}
+
+fn eval_norm_graph_v2_inner(
+    root: &TatbestandSpecV2,
+    bindings: &[NormRefBindingV2],
+    root_facts: &[FactValueV2],
+    depth: usize,
+) -> Result<NormGraphOutcomeV2, TatbestandError> {
+    if depth > MAX_NORM_REF_DEPTH {
+        return Err(TatbestandError::TooDeep);
+    }
+    validate_spec_v2(root)?;
+    if root_facts.len() != root.element_is_bool.len() {
+        return Err(TatbestandError::FactCountMismatch);
+    }
+
+    let mut patched_facts = root_facts.to_vec();
+    let mut resolved_ref_envelopes = Vec::with_capacity(bindings.len());
+
+    for b in bindings {
+        match root.element_is_bool.get(b.bind_elem_idx) {
+            None => return Err(TatbestandError::UnknownElement(b.bind_elem_idx)),
+            Some(false) => return Err(TatbestandError::TypeMismatch(b.bind_elem_idx)),
+            Some(true) => {}
+        }
+        let child_out = eval_norm_graph_v2_inner(
+            &b.target_spec,
+            &b.nested_refs,
+            &b.target_facts,
+            depth + 1,
+        )?;
+        let mask = child_out.root.exact_verdict_mask;
+        let kb = verdict_mask_to_kleene(mask, b.relation);
+        patched_facts[b.bind_elem_idx] = FactValueV2::Bool(kb);
+        resolved_ref_envelopes.push((b.bind_elem_idx, mask, kb));
+    }
+
+    let root_out = eval_tatbestand_v2(root, &patched_facts)?;
+    Ok(NormGraphOutcomeV2 {
+        root: root_out,
+        resolved_ref_envelopes,
+    })
+}
+
+pub fn eval_norm_graph_v2(
+    root: &TatbestandSpecV2,
+    bindings: &[NormRefBindingV2],
+    root_facts: &[FactValueV2],
+) -> Result<NormGraphOutcomeV2, TatbestandError> {
+    eval_norm_graph_v2_inner(root, bindings, root_facts, 0)
+}
+
 
