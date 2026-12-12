@@ -162,10 +162,41 @@
   let animRaf = 0;
   let hatchPattern = null;
   let hatchKey = "";
+  let irChunkLoading = false;
+  let timelineChunkLoading = false;
+
+  function ensureIrChunk() {
+    if (irChunkLoading || typeof window.NORMVM_ENSURE_LOCALE_CHUNK !== "function") return;
+    irChunkLoading = true;
+    const reqLang = isDe() ? "de" : "en";
+    window.NORMVM_ENSURE_LOCALE_CHUNK("atlas_ir", reqLang).then(() => {
+      irChunkLoading = false;
+      atlasRef = window.NORMVM_PROGRESS_ATLAS || atlasRef;
+      ensureLookups(atlasRef);
+      renderInspector();
+    }).catch(() => {
+      irChunkLoading = false;
+    });
+  }
+
+  function ensureTimelineChunk() {
+    if (timelineChunkLoading || typeof window.NORMVM_ENSURE_LOCALE_CHUNK !== "function") return;
+    timelineChunkLoading = true;
+    const reqLang = isDe() ? "de" : "en";
+    window.NORMVM_ENSURE_LOCALE_CHUNK("atlas_timeline", reqLang).then(() => {
+      timelineChunkLoading = false;
+      atlasRef = window.NORMVM_PROGRESS_ATLAS || atlasRef;
+      ensureLookups(atlasRef);
+      renderTimeline();
+    }).catch(() => {
+      timelineChunkLoading = false;
+    });
+  }
 
   function ensureLookups(atlas) {
     if (!atlas) return;
-    const tag = `${atlas.generated_utc || ""}:${(atlas.statutes_catalog || []).length}:${(atlas.verification_feed || []).length}`;
+    const langTag = isDe() ? "de" : "en";
+    const tag = `${langTag}:${atlas.generated_utc || ""}:${(atlas.statutes_catalog || []).length}:${(atlas.ir_draft_statutes || []).length}:${(atlas.verification_feed || []).length}`;
     if (lookup.refTag === tag) return;
     lookup.refTag = tag;
     lookup.verifiedBySlug.clear();
@@ -750,6 +781,13 @@
         </div>
         <div class="mono" style="font-size:0.76rem;margin:4px 0">${esc(ir.proved_sections_list)} · <code>${esc(ir.lean_module)}</code> · XML ${esc((ir.source_xml_sha256 || "").slice(0, 12))}… · ${esc(ir.ts_utc)} (${esc(ir.worker)})</div>
         <p style="font-size:0.85rem;margin:4px 0">${esc(isDe() ? ir.scope_de : ir.scope_en)}</p>`;
+    } else if (item.st === 3) {
+      ensureIrChunk();
+      detailHtml = `
+        <div class="mono" style="font-size:0.76rem;color:var(--caution);margin:6px 0">
+          ⚠ ${isDe() ? "QUARANTÄNE — NICHT ALS VERIFIZIERTER KERN GEZÄHLT (Texttreue-/BPF-Prüfung ausstehend)" : "QUARANTINED IR DRAFT — EXCLUDED FROM VERIFIED CORE (Pending BPF Faithfulness Audit)"}
+        </div>
+        <p class="mute" style="font-size:0.84rem;margin:4px 0">${isDe() ? "Quarantäne-Details werden geladen…" : "Loading quarantined draft metadata…"}</p>`;
     } else if (bty) {
       const prompt = (isDe() ? bty.agent_prompt_3line_de : bty.agent_prompt_3line) || "";
       detailHtml = `
@@ -879,6 +917,7 @@
     const irCnt = bund.ir_draft_quarantined_count ?? (atlasRef.ir_draft_statutes || []).length ?? 0;
     const feed = atlasRef.verification_feed || [];
     const series = atlasRef.timeline_series || [];
+    const totalEvents = feed.length || Number(atlasRef.verification_feed_count || 0);
 
     const filteredFeed = feed.filter((ev) => state.timelineFilter === "all" || ev.kind === state.timelineFilter);
     const orderedFeed = state.timelineOrder === "asc" ? filteredFeed.slice().reverse() : filteredFeed;
@@ -921,13 +960,14 @@
             <span class="start-here-chevron" aria-hidden="true">▸</span>
             <strong class="serif" style="font-size:0.98rem">${esc(headText)}</strong>
           </span>
-          <span class="mono mute" style="font-size:0.74rem">${isDe() ? `${feed.length} Einträge · aufklappen` : `${feed.length} events · expand`}</span>
+          <span class="mono mute" style="font-size:0.74rem">${isDe() ? `${totalEvents} Einträge · aufklappen` : `${totalEvents} events · expand`}</span>
         </summary>
         <div class="timeline-drawer-body">
+          ${state.timelineOpen && !feed.length ? `<p class="mute mono" style="font-size:0.8rem;margin:8px 0">${isDe() ? "Beweisprotokoll wird geladen…" : "Loading chronological verification log…"}</p>` : `
           ${sparkHtml}
           <div class="controls-bar" style="margin:8px 0">
             <div class="btn-group">
-              <button type="button" class="ed-btn ${state.timelineFilter === "all" ? "primary" : ""}" data-tl-flt="all">${isDe() ? "Alle" : "All"} (${feed.length})</button>
+              <button type="button" class="ed-btn ${state.timelineFilter === "all" ? "primary" : ""}" data-tl-flt="all">${isDe() ? "Alle" : "All"} (${totalEvents})</button>
               <button type="button" class="ed-btn ${state.timelineFilter === "verified_core" ? "primary" : ""}" data-tl-flt="verified_core">${isDe() ? "Verifizierter Kern" : "Verified Core"} (${vCnt})</button>
               <button type="button" class="ed-btn ${state.timelineFilter === "ir_draft_quarantined" ? "primary" : ""}" data-tl-flt="ir_draft_quarantined">${isDe() ? "Quarantäne-Entwürfe" : "Quarantined Drafts"} (${irCnt})</button>
             </div>
@@ -943,12 +983,16 @@
                 <span class="mute" style="font-size:0.8rem">${esc(isDe() ? ev.note_de : ev.note_en)}</span>
               </button>`;
             }).join("")}
-          </div>
+          </div>`}
         </div>
       </details>`;
 
     mount.querySelector("details.timeline-details")?.addEventListener("toggle", (e) => {
       state.timelineOpen = Boolean(e.currentTarget.open);
+      if (state.timelineOpen && !(atlasRef?.verification_feed || []).length) {
+        renderTimeline();
+        ensureTimelineChunk();
+      }
     });
     mount.querySelectorAll("[data-tl-flt]").forEach((btn) => {
       btn.addEventListener("click", () => {

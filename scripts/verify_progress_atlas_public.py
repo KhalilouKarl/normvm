@@ -628,6 +628,112 @@ def verify_forensics_parity(atlas: dict, bund: dict, eu: dict) -> None:
     assert crr3 is not None and crr3.get("status") == "verified", "forensics eu_crr3 must be marked verified"
 
 
+def _parse_assign_chunk(path: pathlib.Path, global_name: str) -> dict:
+    txt = path.read_text(encoding="utf-8")
+    prefix = f"window.{global_name}=Object.assign(window.{global_name}||{{}},"
+    assert txt.startswith(prefix), f"{path.name} prefix mismatch"
+    body = txt[len(prefix):].strip()
+    assert body.endswith(");"), f"{path.name} suffix mismatch"
+    return json.loads(body[:-2])
+
+
+def _strip_locale_keys(obj, lang: str):
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        return {
+            k: _strip_locale_keys(v, lang)
+            for k, v in obj.items()
+            if k != drop_exact and not k.endswith(drop_suffix)
+        }
+    if isinstance(obj, list):
+        return [_strip_locale_keys(v, lang) for v in obj]
+    return obj
+
+
+def _assert_no_opposite_locale_keys(obj, lang: str, ctx: str) -> None:
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            assert k != drop_exact and not k.endswith(drop_suffix), (
+                f"{ctx} contains opposite-locale key {k!r} for lang={lang}"
+            )
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}.{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}[{i}]")
+
+
+def verify_progress_atlas_chunks(atlas: dict) -> None:
+    """Validate all generated progress_atlas_{core,ir,timeline}.{en,de}.js chunks."""
+    fv2 = json.loads(FORENSICS_JSON.read_text(encoding="utf-8"))
+    c6153_by_slug = {r[0]: r for r in fv2["compact_6153"]["rows"]}
+    expected_catalog = []
+    for row in atlas.get("statutes_catalog", []):
+        c_row = c6153_by_slug.get(row[0])
+        expected_catalog.append([
+            row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8],
+            c_row[3] if c_row else "D0",
+            c_row[8] if c_row else 0,
+            c_row[10] if c_row else 0,
+        ])
+
+    expected_core_base = {
+        "schema_version": atlas.get("schema_version"),
+        "generated_utc": atlas.get("generated_utc"),
+        "corpus_pin": atlas.get("corpus_pin"),
+        "pyramid": atlas.get("pyramid"),
+        "domains": atlas.get("domains"),
+        "seeded_clusters": atlas.get("seeded_clusters"),
+        "bounties": atlas.get("bounties"),
+        "statutes_catalog": expected_catalog,
+        "verification_feed_count": len(atlas.get("verification_feed", [])),
+    }
+    expected_ir_base = {
+        "ir_draft_statutes": [
+            {k: v for k, v in entry.items() if k != "fuzz_summary"}
+            for entry in atlas.get("ir_draft_statutes", [])
+        ],
+    }
+    expected_timeline_base = {
+        "verification_feed": atlas.get("verification_feed", []),
+        "timeline_series": atlas.get("timeline_series", []),
+    }
+
+    data_dir = ATLAS_JSON.parent
+    for lang in ("en", "de"):
+        core_path = data_dir / f"progress_atlas_core.{lang}.js"
+        ir_path = data_dir / f"progress_atlas_ir.{lang}.js"
+        tl_path = data_dir / f"progress_atlas_timeline.{lang}.js"
+        for p in (core_path, ir_path, tl_path):
+            assert p.is_file(), f"Missing generated atlas chunk: {p}"
+
+        core_obj = _parse_assign_chunk(core_path, "NORMVM_PROGRESS_ATLAS")
+        assert core_obj == _strip_locale_keys(expected_core_base, lang), (
+            f"{core_path.name} is out of sync with progress_atlas.json / forensics_v2.json"
+        )
+        assert "waves" not in core_obj, f"{core_path.name} must strip dead field 'waves'"
+        assert "ir_draft_statutes" not in core_obj, f"{core_path.name} must not bundle ir_draft_statutes"
+        assert "verification_feed" not in core_obj, f"{core_path.name} must not bundle verification_feed"
+        assert "timeline_series" not in core_obj, f"{core_path.name} must not bundle timeline_series"
+        _assert_no_opposite_locale_keys(core_obj, lang, core_path.name)
+
+        ir_obj = _parse_assign_chunk(ir_path, "NORMVM_PROGRESS_ATLAS")
+        assert ir_obj == _strip_locale_keys(expected_ir_base, lang), (
+            f"{ir_path.name} is out of sync with progress_atlas.json"
+        )
+        for entry in ir_obj.get("ir_draft_statutes", []):
+            assert "fuzz_summary" not in entry, f"{ir_path.name} must strip fuzz_summary"
+        _assert_no_opposite_locale_keys(ir_obj, lang, ir_path.name)
+
+        tl_obj = _parse_assign_chunk(tl_path, "NORMVM_PROGRESS_ATLAS")
+        assert tl_obj == _strip_locale_keys(expected_timeline_base, lang), (
+            f"{tl_path.name} is out of sync with progress_atlas.json"
+        )
+        _assert_no_opposite_locale_keys(tl_obj, lang, tl_path.name)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."
@@ -643,14 +749,16 @@ def main() -> int:
         return run_self_test()
 
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
-    atlas_js = ATLAS_JS.read_text(encoding="utf-8")
-    prefix = "window.NORMVM_PROGRESS_ATLAS = "
-    assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
-    atlas_js_payload = atlas_js[len(prefix):].strip()
-    if atlas_js_payload.endswith(";"):
-        atlas_js_payload = atlas_js_payload[:-1].strip()
-    atlas_from_js = json.loads(atlas_js_payload)
-    assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    if ATLAS_JS.is_file():
+        atlas_js = ATLAS_JS.read_text(encoding="utf-8")
+        prefix = "window.NORMVM_PROGRESS_ATLAS = "
+        assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
+        atlas_js_payload = atlas_js[len(prefix):].strip()
+        if atlas_js_payload.endswith(";"):
+            atlas_js_payload = atlas_js_payload[:-1].strip()
+        atlas_from_js = json.loads(atlas_js_payload)
+        assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    verify_progress_atlas_chunks(atlas)
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))

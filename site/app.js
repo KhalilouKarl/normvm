@@ -10,19 +10,99 @@
   const DATA_BASE = APP_BASE + "data/";
 
   const CHUNK_FILES = {
-    core: "data/forensics_core.js",
-    graph: "data/forensics_graph.js",
+    progress_en: "data/forensics_progress.en.js",
+    progress_de: "data/forensics_progress.de.js",
+    defects: "data/forensics_defects.js",
+    cliffs: "data/forensics_cliffs.js",
+    corpus: "data/forensics_corpus.js",
+    jenga: "data/forensics_jenga.js",
     dna: "data/forensics_dna.js",
-    atlas: "data/progress_atlas.js",
+    contrast: "data/forensics_contrast.js",
+    atlas_core_en: "data/progress_atlas_core.en.js",
+    atlas_core_de: "data/progress_atlas_core.de.js",
+    atlas_ir_en: "data/progress_atlas_ir.en.js",
+    atlas_ir_de: "data/progress_atlas_ir.de.js",
+    atlas_timeline_en: "data/progress_atlas_timeline.en.js",
+    atlas_timeline_de: "data/progress_atlas_timeline.de.js",
     progress_ui: "progress_explorer.js",
     leaderboard: "data/leaderboard.js",
     share: "share_engine.js",
   };
+  const LOCALE_CHUNK_SPECS = {
+    atlas_core: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: [
+        "schema_version",
+        "generated_utc",
+        "corpus_pin",
+        "pyramid",
+        "domains",
+        "seeded_clusters",
+        "bounties",
+        "statutes_catalog",
+        "verification_feed_count",
+      ],
+    },
+    atlas_ir: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: ["ir_draft_statutes"],
+    },
+    atlas_timeline: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: ["verification_feed", "timeline_series"],
+    },
+    progress: {
+      target: () => (window.NORMVM_FORENSICS = window.NORMVM_FORENSICS || {}),
+      keys: ["totals", "progress_ledger"],
+    },
+  };
   const chunkPromises = {};
   const loadedChunks = {};
+  const localeSnapshots = {};
+  const loadedLocaleBases = new Set();
+  const activeLocaleByBase = {};
+  let desiredLocale = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+
+  function parseLocaleChunkName(name) {
+    const m = /^(atlas_core|atlas_ir|atlas_timeline|progress)_(en|de)$/.exec(String(name || ""));
+    return m ? { base: m[1], lang: m[2] } : null;
+  }
+
+  function snapshotLocaleChunk(base, lang) {
+    const spec = LOCALE_CHUNK_SPECS[base];
+    if (!spec) return;
+    const target = spec.target();
+    const snap = {};
+    spec.keys.forEach((k) => {
+      if (Object.prototype.hasOwnProperty.call(target, k)) snap[k] = target[k];
+    });
+    localeSnapshots[`${base}_${lang}`] = snap;
+    loadedLocaleBases.add(base);
+    activeLocaleByBase[base] = lang;
+  }
+
+  function restoreLocaleChunk(base, lang) {
+    const spec = LOCALE_CHUNK_SPECS[base];
+    const snap = localeSnapshots[`${base}_${lang}`];
+    if (!spec || !snap) return false;
+    Object.assign(spec.target(), snap);
+    activeLocaleByBase[base] = lang;
+    return true;
+  }
+
+  function localeChunkName(base, lang) {
+    const l = (lang || desiredLocale) === "de" ? "de" : "en";
+    return `${base}_${l}`;
+  }
 
   function loadChunk(name) {
-    if (loadedChunks[name]) return Promise.resolve();
+    const locInfo = parseLocaleChunkName(name);
+    if (loadedChunks[name]) {
+      if (locInfo && activeLocaleByBase[locInfo.base] !== locInfo.lang) {
+        restoreLocaleChunk(locInfo.base, locInfo.lang);
+      }
+      return Promise.resolve();
+    }
     if (chunkPromises[name]) return chunkPromises[name];
     const file = CHUNK_FILES[name];
     if (!file) return Promise.resolve();
@@ -32,6 +112,12 @@
       s.async = true;
       s.onload = () => {
         loadedChunks[name] = true;
+        if (locInfo) {
+          snapshotLocaleChunk(locInfo.base, locInfo.lang);
+          if (desiredLocale !== locInfo.lang && localeSnapshots[`${locInfo.base}_${desiredLocale}`]) {
+            restoreLocaleChunk(locInfo.base, desiredLocale);
+          }
+        }
         resolve();
       };
       s.onerror = () => {
@@ -49,6 +135,7 @@
 
   window.NORMVM_ENSURE_CHUNK = loadChunk;
   window.NORMVM_ENSURE_CHUNKS = loadChunks;
+  window.NORMVM_ENSURE_LOCALE_CHUNK = (base, lang) => loadChunk(localeChunkName(base, lang));
 
   const B = (v) => BigInt(v);
   const maxB = (a, b) => (a > b ? a : b);
@@ -912,23 +999,31 @@
     const getDataUrl = (file) => (typeof DATA_BASE !== "undefined" ? DATA_BASE : "data/") + file;
 
     function ensureProgressAtlas() {
-      return loadChunk("atlas").then((data) => {
+      return loadChunk(localeChunkName("atlas_core", currentLang)).then((data) => {
         refreshSummaryCounters();
         return data;
       });
     }
 
     function ensureForensics() {
-      return loadChunks(["core", "graph"]).then((data) => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then((data) => {
         refreshSummaryCounters();
         syncCoreIndices();
-        syncGraphIndices();
         return data;
       });
     }
 
     function ensureAllData() {
-      return loadChunks(["atlas", "core", "graph", "dna"]).then((data) => {
+      return loadChunks([
+        localeChunkName("atlas_core", currentLang),
+        localeChunkName("progress", currentLang),
+        "defects",
+        "cliffs",
+        "corpus",
+        "jenga",
+        "dna",
+        "contrast",
+      ]).then((data) => {
         refreshSummaryCounters();
         syncCoreIndices();
         syncGraphIndices();
@@ -945,6 +1040,7 @@
         if (!document.documentElement.getAttribute("data-default-lang")) currentLang = savedL;
       }
     } catch (_) {}
+    desiredLocale = currentLang;
 
     const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
     const dynDef = () => getTotals().total_defect_ledger_count ?? 990;
@@ -2125,11 +2221,13 @@
       const atlasNow = getAtlas();
       const hasAtlas = Boolean(atlasNow?.domains?.length);
       const hasCore = Boolean(F?.progress_ledger);
-      const hasGraph = Boolean(F?.compact_6153?.rows?.length);
+      const hasCatalog = Boolean(atlasNow?.statutes_catalog?.length);
+      const hasDefects = Boolean(F?.dangling_findings || D?.traps?.length);
+      if (hasDefects && !defSearchIndexesReady) ensureDefSearchIndexes();
       if (
         (!hasAtlas || atlasIndicesSynced) &&
         (!hasCore || coreIndicesSynced) &&
-        (!hasGraph || graphIndicesSynced)
+        (!hasCatalog || graphIndicesSynced)
       ) {
         return;
       }
@@ -2162,14 +2260,20 @@
         ensureDefSearchIndexes();
       }
 
-      if (hasGraph && !graphIndicesSynced) {
+      if (hasCatalog && !graphIndicesSynced) {
         graphIndicesSynced = true;
-        fullStatRows = (F.compact_6153.rows || []).map((r) => {
+        fullStatRows = (atlasNow.statutes_catalog || []).map((r) => {
           const slug = r[0];
           const jurabk = r[1];
           return {
-            slug, jurabk, active_norms: r[2], depth: r[3], year: r[4],
-            in_deg: r[5], words: r[6], wstf: r[7],
+            slug,
+            jurabk,
+            active_norms: r[3],
+            year: r[7],
+            in_deg: r[8],
+            depth: r[9],
+            words: r[10],
+            wstf: r[11],
             slugLower: String(slug || "").toLowerCase(),
             jurabkLower: String(jurabk || "").toLowerCase(),
             titleLower: String(titleLookup[slug] || "").toLowerCase(),
@@ -2184,7 +2288,6 @@
         tapBucketsReady = false;
         jengaGraphReady = false;
         syncTapestryBuckets();
-        syncJengaIndices();
       } else if (fullStatRows.length && metaUpdated) {
         fullStatRows.forEach((r) => {
           r.titleLower = String(titleLookup[r.slug] || "").toLowerCase();
@@ -3085,7 +3188,7 @@
       if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
     });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
-      loadChunk("core").then(() => {
+      loadChunk("defects").then(() => {
         syncCoreIndices();
         debouncedDefSearch.cancel();
         if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; }
@@ -3597,7 +3700,7 @@
       renderCliffSection(true);
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
-      loadChunk("core").then(() => {
+      loadChunk("cliffs").then(() => {
         syncCoreIndices();
         cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
         if (cliffTab === "bkgg") bkggGross = 2008;
@@ -4375,7 +4478,7 @@
     function ensureJengaGraph() {
       if (jengaGraphReady) return;
       ensureCorpusIndexes();
-      if (!fullStatRows.length && !D.paragraph_jenga?.laws?.length) return;
+      if (!F?.compact_6153?.edges?.length && !D.paragraph_jenga?.laws?.length) return;
       jengaGraphReady = true;
       paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
       paraLawBySlug.clear();
@@ -5431,9 +5534,10 @@
       }
     });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
-      loadChunks(["core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), "jenga"]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
+        ensureJengaGraph();
         jengaMode = "laws";
         selectJengaStatute(slug, true);
         hydrated.jenga = true;
@@ -5472,13 +5576,13 @@
         if (panel) panel.hidden = k !== t;
       });
       if (t === "read" || t === "dna") {
-        loadChunks(["core", "dna"]).then(() => {
+        loadChunk("dna").then(() => {
           syncCoreIndices();
           renderReadabilityLollipop();
           renderDnaStrips();
         });
       } else {
-        loadChunk("core").then(() => {
+        loadChunk("corpus").then(() => {
           syncCoreIndices();
           if (t === "defs") renderDefsPanel();
           else if (t === "states") renderStatesPanel();
@@ -5698,7 +5802,7 @@
     document.getElementById("phraseSearchInput")?.addEventListener("input", debouncedPhraseSearch);
 
     window.NORMVM_HASH_HANDLERS.phrase = (term) => {
-      loadChunk("core").then(() => {
+      loadChunk("corpus").then(() => {
         syncCoreIndices();
         switchCorpTab("vocab");
         const keys = Object.keys(F.phrase_index || {});
@@ -5712,7 +5816,7 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.def = (term) => {
-      loadChunk("core").then(() => {
+      loadChunk("corpus").then(() => {
         syncCoreIndices();
         switchCorpTab("defs");
         const keys = Object.keys(F.legal_definitions || {});
@@ -5724,9 +5828,10 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.pr = (prId) => {
-      loadChunk("core").then(() => {
+      const isErbstg = /erbstg/i.test(String(prId));
+      loadChunk(isErbstg ? "cliffs" : "defects").then(() => {
         syncCoreIndices();
-        if (/erbstg/i.test(String(prId))) {
+        if (isErbstg) {
           cliffTab = "erbstg";
           erbstgVal = 90000000;
           renderCliffSection();
@@ -5743,7 +5848,7 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.progress = (tab) => {
-      loadChunks(["atlas", "core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang), "progress_ui"]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
         if (["domains", "laender", "bounties"].includes(tab)) {
@@ -5771,7 +5876,7 @@
     const hydrated = {};
     function hydrateProgressAtlas() {
       if (hydrated.progressAtlas) return Promise.resolve();
-      return loadChunks(["atlas", "core", "progress_ui"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang), "progress_ui"]).then(() => {
         if (hydrated.progressAtlas) return;
         hydrated.progressAtlas = true;
         hydratedActs.add("progress");
@@ -5797,7 +5902,7 @@
     }
     function hydrateLedgerAndTapestry() {
       if (hydrated.ledgerTapestry) return Promise.resolve();
-      return loadChunks(["core", "graph"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then(() => {
         if (hydrated.ledgerTapestry) return;
         hydrated.ledgerTapestry = true;
         hydratedActs.add("progress");
@@ -5811,7 +5916,7 @@
     }
     function hydrateDefects() {
       if (hydrated.defects) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("defects").then(() => {
         if (hydrated.defects) return;
         hydrated.defects = true;
         hydratedActs.add("defects");
@@ -5823,7 +5928,7 @@
     }
     function hydrateCliffs() {
       if (hydrated.cliffs) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("cliffs").then(() => {
         if (hydrated.cliffs) return;
         hydrated.cliffs = true;
         hydratedActs.add("cliffs");
@@ -5843,7 +5948,7 @@
     }
     function hydrateCorpusCore() {
       if (hydrated.corpusCore) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("corpus").then(() => {
         if (hydrated.corpusCore) return;
         hydrated.corpusCore = true;
         hydratedActs.add("corpus");
@@ -5859,12 +5964,13 @@
     }
     function hydrateJenga() {
       if (hydrated.jenga) return Promise.resolve();
-      return loadChunks(["core", "graph"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), "jenga"]).then(() => {
         if (hydrated.jenga) return;
         hydrated.jenga = true;
         hydratedActs.add("corpus");
         syncCoreIndices();
         syncGraphIndices();
+        ensureJengaGraph();
         const jengaW = jengaCanvas ? jengaCanvas.getBoundingClientRect().width : 0;
         renderJengaActive(false, jengaW);
         initFigureLightboxes(document.getElementById("corpus"));
@@ -5872,7 +5978,7 @@
     }
     function hydrateDna() {
       if (hydrated.dna) return Promise.resolve();
-      return loadChunks(["core", "dna"]).then(() => {
+      return loadChunk("dna").then(() => {
         if (hydrated.dna) return;
         hydrated.dna = true;
         hydratedActs.add("corpus");
@@ -5884,7 +5990,7 @@
     }
     function hydrateContrast() {
       if (hydrated.contrast) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("contrast").then(() => {
         if (hydrated.contrast) return;
         hydrated.contrast = true;
         hydratedActs.add("architecture");
@@ -5947,13 +6053,38 @@
       });
     }
 
+    let langSwitchSeq = 0;
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextL = btn.getAttribute("data-set-lang");
-        if (nextL === currentLang) return;
-        currentLang = nextL;
-        try { localStorage.setItem("normvm_lang", currentLang); } catch (_) {}
-        renderAll();
+        if (nextL !== "en" && nextL !== "de") return;
+        if (nextL === currentLang && nextL === desiredLocale) return;
+        const seq = ++langSwitchSeq;
+        desiredLocale = nextL;
+        const basesToSync = new Set(loadedLocaleBases);
+        if (hydrated.progressAtlas) {
+          basesToSync.add("atlas_core");
+          basesToSync.add("progress");
+        }
+        if (hydrated.ledgerTapestry) {
+          basesToSync.add("atlas_core");
+          basesToSync.add("progress");
+        }
+        if (hydrated.jenga) basesToSync.add("atlas_core");
+        const needed = Array.from(basesToSync).map((base) => localeChunkName(base, nextL));
+        loadChunks(needed).then(() => {
+          if (seq !== langSwitchSeq) return;
+          basesToSync.forEach((base) => {
+            if (activeLocaleByBase[base] !== nextL) restoreLocaleChunk(base, nextL);
+          });
+          currentLang = nextL;
+          try { localStorage.setItem("normvm_lang", currentLang); } catch (_) {}
+          atlasIndicesSynced = false;
+          coreIndicesSynced = false;
+          ensureCorpusIndexes();
+          renderAll();
+          renderLiveTicker();
+        }).catch(() => {});
       });
     });
 
@@ -6522,13 +6653,13 @@
       stageHydrators.forEach(([, fn]) => fn());
     }
 
-    // Global "/" search shortcut loads forensics_graph.js and focuses the 6,153-statute search
+    // Global "/" search shortcut loads unified catalog (without Jenga graph edges) and focuses the 6,153-statute search
     document.addEventListener("keydown", (e) => {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (document.activeElement?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       e.preventDefault();
-      loadChunks(["core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
         hydrated.ledgerTapestry = true;
@@ -6542,7 +6673,7 @@
       });
     });
 
-    // Ensure graph chunk loads if user focuses search inputs directly
+    // Ensure unified catalog loads if user focuses search inputs directly
     progSearch?.addEventListener("focus", hydrateLedgerAndTapestry);
     jengaSearch?.addEventListener("focus", hydrateJenga);
 
@@ -6565,7 +6696,10 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      loadChunks(["share", "core"]).then(() => {
+      const shareChunks = ["share", localeChunkName("progress", currentLang)];
+      if (ctx === "cliff") shareChunks.push("cliffs");
+      else if (ctx === "defect") shareChunks.push("defects");
+      loadChunks(shareChunks).then(() => {
         const sh = window.NORMVM_SHARE;
         if (!sh) return;
         if (action === "card") sh.openShareModal(ctx, "landscape", btn);
@@ -6645,16 +6779,35 @@
       if (tickerRefreshing) return Promise.resolve();
       tickerRefreshing = true;
       renderLiveTicker();
+      const lang = currentLang === "de" ? "de" : "en";
       const tasks = [reloadScriptTagSafe("showcase_data.js")];
-      if (hydrated.progressAtlas || window.NORMVM_PROGRESS_ATLAS) {
-        tasks.push(reloadScriptTagSafe("progress_atlas.js"));
+      const reloadedBases = [];
+      if (hydrated.progressAtlas || loadedLocaleBases.has("atlas_core") || window.NORMVM_PROGRESS_ATLAS) {
+        tasks.push(reloadScriptTagSafe(`progress_atlas_core.${lang}.js`));
+        reloadedBases.push("atlas_core");
+      }
+      if (loadedLocaleBases.has("atlas_ir")) {
+        tasks.push(reloadScriptTagSafe(`progress_atlas_ir.${lang}.js`));
+        reloadedBases.push("atlas_ir");
+      }
+      if (loadedLocaleBases.has("atlas_timeline")) {
+        tasks.push(reloadScriptTagSafe(`progress_atlas_timeline.${lang}.js`));
+        reloadedBases.push("atlas_timeline");
       }
       return Promise.all(tasks).then(() => {
+        reloadedBases.forEach((base) => {
+          snapshotLocaleChunk(base, lang);
+          if (desiredLocale !== lang && localeSnapshots[`${base}_${desiredLocale}`]) {
+            restoreLocaleChunk(base, desiredLocale);
+          }
+        });
         if (window.NORMVM_DATA && window.NORMVM_DATA !== D) Object.assign(D, window.NORMVM_DATA);
         if (F?.progress_ledger?.summary && D.progress_summary) {
           Object.assign(F.progress_ledger.summary, D.progress_summary);
         }
+        atlasIndicesSynced = false;
         refreshSummaryCounters();
+        ensureCorpusIndexes();
         renderAll();
       }).finally(() => {
         tickerRefreshing = false;
