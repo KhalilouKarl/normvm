@@ -50,10 +50,19 @@ FORBIDDEN_LEAN_RX = re.compile(
 )
 SINGLE_LINE_CONTROL_RX = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 LEAN_KEYWORDS = frozenset({
-    "end", "match", "in", "do", "let", "with", "if", "then", "else", "true", "false",
-    "type", "class", "where", "by", "at", "def", "theorem", "lemma", "example",
-    "structure", "inductive", "namespace", "open", "import", "fun", "return", "have",
-    "show", "from", "rec", "mut", "partial", "unsafe", "noncomputable", "private", "protected",
+    "end", "match", "nomatch", "in", "do", "let", "with", "if", "then", "else",
+    "true", "false", "type", "Type", "Prop", "Sort", "class", "where", "by", "at",
+    "def", "theorem", "lemma", "example", "structure", "inductive", "coinductive",
+    "namespace", "open", "import", "export", "section", "variable", "variables",
+    "universe", "universes", "axiom", "opaque", "abbrev", "instance", "mutual",
+    "local", "scoped", "attribute", "deriving", "extends", "notation", "prefix",
+    "postfix", "infix", "infixl", "infixr", "macro", "macro_rules", "elab",
+    "elab_rules", "syntax", "set_option", "calc", "fun", "forall", "exists",
+    "return", "have", "show", "from", "rec", "mut", "partial", "unsafe",
+    "noncomputable", "private", "protected", "for", "unless", "try", "catch",
+    "finally", "break", "continue", "yield", "sorry", "admit", "extern",
+    "implemented_by", "sorryAx", "native_decide", "Float", "IO",
+    "mk", "recOn", "casesOn", "noConfusion", "trig", "cond", "verdict", "evalVerdict",
 })
 
 
@@ -235,7 +244,7 @@ DOMAIN_DEFAULT_BY_LAW = {
 def to_pascal(s: str) -> str:
     parts = [p for p in re.split(r"[^A-Za-z0-9]+", s) if p]
     res = "".join(p[:1].upper() + p[1:] for p in parts)
-    if not res or res[0].isdigit():
+    if not res or res[0].isdigit() or res in {"Float", "IO", "Prop", "Type", "Sort", "Int", "Nat", "Bool", "Facts"}:
         res = "N" + res
     return res
 
@@ -471,7 +480,17 @@ def render_norm_lean_block(
         )
     w = find_witnesses(spec, vectors, verdicts=verdicts)
 
-    field_names = {el["id"]: to_lean_ident(el["id"]) for el in elems}
+    field_names: dict[str, str] = {}
+    used_fnames: set[str] = set()
+    for el in elems:
+        cand = to_lean_ident(el["id"])
+        if cand in used_fnames:
+            sfx = 2
+            while f"{cand}_{sfx}" in used_fnames:
+                sfx += 1
+            cand = f"{cand}_{sfx}"
+        used_fnames.add(cand)
+        field_names[el["id"]] = cand
     field_ref = {el["id"]: f"f.{field_names[el['id']]}" for el in elems}
     param_names = {el["id"]: f"p_{field_names[el['id']]}" for el in elems}
     param_ref = {el["id"]: param_names[el['id']] for el in elems}
@@ -1331,6 +1350,7 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
 
 def self_test() -> int:
     import copy
+    import shutil
     from audit_tatbestand_semantic import _make_self_test_pack
 
     # Valid Unicode statutory citations must pass sanitization
@@ -1393,11 +1413,36 @@ def self_test() -> int:
         else:
             raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
 
+    # Reserved Lean 4 keywords/modifiers/projections as element IDs must escape cleanly via to_lean_ident
+    kw_ids = ["local", "exists", "section", "variable", "instance", "export", "mutual", "notation", "prefix", "macro", "unsafe"]
+    for kw in kw_ids:
+        esc = to_lean_ident(kw)
+        assert esc == f"v_{kw}", f"Expected v_{kw}, got {esc}"
+    kw_pack = copy.deepcopy(clean_pack)
+    kw_n = copy.deepcopy(kw_pack["norms"][0])
+    kw_n["norm_id"] = "s_kw_test"
+    kw_n["unit_slug"] = "s_kw_test"
+    kw_n["elements"] = [
+        {"id": kw, "kind": "BOOL", "label_de": kw, "label_en": kw, "xml_anchor": kw_n["elements"][0]["xml_anchor"], "epistemic": "tier1_fact"}
+        for kw in kw_ids
+    ]
+    kw_n["trigger"] = {"var": "local"}
+    kw_n["holds"] = {"all": [{"var": kw} for kw in kw_ids]}
+    kw_shards = render_pack_lean_shards([(kw_pack["law_slug"], kw_n, None)], num_shards=1)
+    assert len(kw_shards) == 1 and "  v_local : Bool" in kw_shards[0] and "  v_exists : Bool" in kw_shards[0]
+    if shutil.which("lake") or (pathlib.Path.home() / ".elan" / "bin" / "lake").is_file():
+        old_path = os.environ.get("PATH", "")
+        elan_dir = str(pathlib.Path.home() / ".elan" / "bin")
+        if elan_dir not in old_path:
+            os.environ["PATH"] = f"{elan_dir}:{old_path}"
+        run_lean_sources(kw_shards, ROOT / "lean", label="<selftest-lean-keywords>")
+
     print(
         json.dumps(
             {
                 "status": "COMPILE_TATBESTAND_SELFTEST_PASS",
                 "injected_citations_rejected": len(injected_citations),
+                "lean_keywords_escaped": len(kw_ids),
             }
         )
     )
