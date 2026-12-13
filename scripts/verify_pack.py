@@ -34,7 +34,7 @@ from audit_tatbestand_semantic import (  # noqa: E402
     eval_spec_python,
     supervaluate_penumbra_python,
 )
-from compile_tatbestand import render_pack_lean_shards, run_lean_sources  # noqa: E402
+from compile_tatbestand import render_cluster_files, render_pack_lean_shards, run_lean_sources  # noqa: E402
 from validate_schemas import load_validator, format_path  # noqa: E402
 from verify_tatbestand import TOOL, VERDICT_LEAN, generate_vectors  # noqa: E402
 
@@ -635,8 +635,52 @@ def _test_batch_ndjson_prose_stripping(cli_bin: pathlib.Path, v2_pack: dict[str,
 
 
 def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
+    import copy
+
     pack, xml_bytes = _make_self_test_pack()
     lite_res = verify_pack_obj(pack, label="<selftest-lite>", lite=True, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=False, xml_bytes=xml_bytes)
+
+    # Regression: line breaks and Unicode line separators in citation must fail preflight
+    # and cannot emit uncommented top-level Lean lines from shards or cluster files.
+    for bad_cit in (
+        "BGB § 37 Abs. 1\n#check (0 : Nat)",
+        "BGB § 37 Abs. 1\n",
+        "BGB § 37 Abs. 1\r#eval (0 : Nat)",
+        "BGB § 37 Abs. 1\u0085#print Nat",
+        "BGB § 37 Abs. 1\u2028#check (0 : Nat)",
+        "BGB § 37 Abs. 1\u2029axiom bad : False",
+    ):
+        inj_pack = copy.deepcopy(pack)
+        inj_pack["norms"][0]["citation"] = bad_cit
+        try:
+            _check_pack_preflight(inj_pack, label="<injected-citation-pack>", xml_bytes=xml_bytes)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f"_check_pack_preflight accepted injected citation {bad_cit!r}")
+
+        try:
+            shards = render_pack_lean_shards([(inj_pack["law_slug"], inj_pack["norms"][0], None)], num_shards=1)
+        except ValueError:
+            pass
+        else:
+            assert not any(
+                line.strip() == "#check (0 : Nat)" and not line.lstrip().startswith("--")
+                for line in shards[0].splitlines()
+            ), f"render_pack_lean_shards emitted uncommented injected Lean line for {bad_cit!r}"
+            raise AssertionError(f"render_pack_lean_shards accepted injected citation {bad_cit!r}")
+
+        try:
+            cfiles = render_cluster_files(inj_pack, inj_pack["norms"][0], xml_bytes)
+        except ValueError:
+            pass
+        else:
+            for fname in ("core.lean", "export.lean"):
+                assert not any(
+                    line.strip() == "#check (0 : Nat)" and not line.lstrip().startswith("--")
+                    for line in cfiles[fname].splitlines()
+                ), f"render_cluster_files({fname}) emitted uncommented injected Lean line for {bad_cit!r}"
+            raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
 
     v2_pack, _ = _make_self_test_pack()
     v2_pack["schema_version"] = "2.0.0"
