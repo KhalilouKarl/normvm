@@ -103,6 +103,29 @@ jobs:
               print(f"PR #{pr_num} modifies 0 .pack.json files; skipping.")
               sys.exit(0)
 
+          # 0. Zero-token pre-filter: abort immediately if independent Codex review flagged unresolved P1 findings on head_sha
+          comments = gh_json("api", "--paginate", f"repos/{repo}/issues/{pr_num}/comments?per_page=100")
+          for c in reversed(comments or []):
+              body_txt = str(c.get("body") or "")
+              m_codex = re.search(r"<!--\s*codex-review-state:v1\s*(\{.*?\})\s*-->", body_txt, re.S)
+              if not m_codex:
+                  continue
+              try:
+                  cstate = json.loads(m_codex.group(1))
+              except Exception:
+                  continue
+              cr = cstate.get("code_review") or {}
+              if cr.get("commit_sha") == head_sha and cr.get("has_unresolved_findings") is True:
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "needs-fix"], check=False)
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
+                  subprocess.run(
+                      ["gh", "pr", "comment", pr_num, "-R", repo, "--body",
+                       f"Skipped blind LLM inference (0 tokens spent): unresolved Codex review findings already exist for `{head_sha[:12]}`."],
+                      check=False,
+                  )
+                  print(f"CODEX_UNRESOLVED_PREFILTER PR #{pr_num} ({head_sha[:12]})")
+                  sys.exit(1)
+
           tmp_dir = pathlib.Path("/tmp/pr_packs")
           tmp_dir.mkdir(parents=True, exist_ok=True)
           local_packs = []
@@ -129,12 +152,12 @@ jobs:
               subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
               sys.exit(1)
 
-          # 2. Blind verification via multi-endpoint Models (GitHub Models / Azure Inference / OpenRouter) + Z3 SMT
+          # 2. Blind verification via multi-endpoint Models (GitHub Models / OpenRouter) + Z3 SMT (compact AST saves ~85% tokens)
           failures = []
           for p in local_packs:
               vp = subprocess.run(
                   ["python3", "scripts/blind_verify_pack.py", "--pack", str(p),
-                   "--github-models", "--model", model, "--chunk-size", "4", "--json"],
+                   "--github-models", "--model", model, "--chunk-size", "10", "--compact-ast", "--json"],
                   text=True, capture_output=True, check=False,
               )
               if vp.returncode == 2:
