@@ -1,0 +1,1391 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "wsg_2020",
+  "jurabk": "WSG 2020",
+  "batch_id": "wsg_2020_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "67a9d78757cde5163131e784503d1dfd12923642a20fa4e0ec80097aa1058d96",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_entlassungsgeld",
+      "citation": "WSG 2020 § 8",
+      "byte_start": 12512,
+      "byte_end": 14555,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Entlassungsgeld steht zu und die gegebenenfalls geprüfte Höhe stimmt.",
+        "consequence_en": "Discharge pay is due and any amount checked is correct."
+      },
+      "elements": [
+        {
+          "id": "soldier",
+          "kind": "BOOL",
+          "label_de": "Soldatinnen und Soldaten",
+          "label_en": "Soldier",
+          "xml_anchor": "Soldatinnen und Soldaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "motive",
+          "kind": "ENUM",
+          "label_de": "0 keine, 1 sonstige Entlassung, 2 Eintritt § 6 Einsatz-Weiterverwendungsgesetz, 3 § 46 Abs. 1, 4–7 § 75 Abs. 1 Satz 2 Nr. 5, 6, 7 bzw. 11, 8 § 75 Abs. 2 Nr. 2 oder 3, 9 Ausschluss § 76, jeweils iVm § 58h Abs. 1 SG",
+          "label_en": "Motive",
+          "xml_anchor": "Entlassung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 9
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Wehrdienstmonate",
+          "label_en": "Months",
+          "xml_anchor": "sechs Monate",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "fraction",
+          "kind": "BOOL",
+          "label_de": "Zusätzlicher angebrochener Dienstmonat",
+          "label_en": "Fraction",
+          "xml_anchor": "mehr als sechs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "paid",
+          "kind": "MONTHS",
+          "label_de": "Freiwillige Wehrdienstmonate mit Wehrsoldanspruch",
+          "label_en": "Paid",
+          "xml_anchor": "Anspruch auf Wehrsold",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "extension",
+          "kind": "MONTHS",
+          "label_de": "Davon Verlängerungsmonate nach § 75 Abs. 6 iVm § 58h Abs. 1 SG",
+          "label_en": "Extension",
+          "xml_anchor": "stationärer truppenärztlicher Behandlung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "calculate",
+          "kind": "BOOL",
+          "label_de": "Auch Betrag prüfen",
+          "label_en": "Calculate",
+          "xml_anchor": "Berechnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Entlassungsgeld in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "100 Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "intentional",
+          "kind": "BOOL",
+          "label_de": "Dienstunfähigkeit vorsätzlich verursacht",
+          "label_en": "Intentional",
+          "xml_anchor": "vorsätzlich",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "soldier"
+          },
+          {
+            "ge": [
+              {
+                "var": "motive"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "months"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "fraction"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "paid"
+              },
+              {
+                "var": "months"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "extension"
+              },
+              {
+                "var": "paid"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "calculate"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 10000
+                      },
+                      {
+                        "sub": [
+                          {
+                            "var": "paid"
+                          },
+                          {
+                            "var": "extension"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "motive"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "motive"
+                      },
+                      {
+                        "int": 7
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "intentional"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "soldier": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Soldatinnen und Soldaten)?",
+              "en": "Which documents substantiate this part of your submission (Soldier)?"
+            },
+            "motive": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (0 keine, 1 sonstige Entlassung, 2 Eintritt § 6 Einsatz-Weiterverwendungsgesetz, 3 § 46 Abs. 1, 4–7 § 75 Abs. 1 Satz 2 Nr. 5, 6, 7 bzw. 11, 8 § 75 Abs. 2 Nr. 2 oder 3, 9 Ausschluss § 76, jeweils iVm § 58h Abs. 1 SG)?",
+              "en": "Which documents substantiate this part of your submission (Motive)?"
+            },
+            "months": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Volle Wehrdienstmonate)?",
+              "en": "Which documents substantiate this part of your submission (Months)?"
+            },
+            "fraction": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zusätzlicher angebrochener Dienstmonat)?",
+              "en": "Which documents substantiate this part of your submission (Fraction)?"
+            },
+            "paid": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Freiwillige Wehrdienstmonate mit Wehrsoldanspruch)?",
+              "en": "Which documents substantiate this part of your submission (Paid)?"
+            },
+            "extension": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Davon Verlängerungsmonate nach § 75 Abs. 6 iVm § 58h Abs. 1 SG)?",
+              "en": "Which documents substantiate this part of your submission (Extension)?"
+            },
+            "calculate": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Auch Betrag prüfen)?",
+              "en": "Which documents substantiate this part of your submission (Calculate)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Entlassungsgeld in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            },
+            "intentional": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Dienstunfähigkeit vorsätzlich verursacht)?",
+              "en": "Which documents substantiate this part of your submission (Intentional)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "soldier": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Soldatinnen und Soldaten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Soldier?"
+            },
+            "motive": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (0 keine, 1 sonstige Entlassung, 2 Eintritt § 6 Einsatz-Weiterverwendungsgesetz, 3 § 46 Abs. 1, 4–7 § 75 Abs. 1 Satz 2 Nr. 5, 6, 7 bzw. 11, 8 § 75 Abs. 2 Nr. 2 oder 3, 9 Ausschluss § 76, jeweils iVm § 58h Abs. 1 SG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Motive?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Volle Wehrdienstmonate)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Months?"
+            },
+            "fraction": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zusätzlicher angebrochener Dienstmonat)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Fraction?"
+            },
+            "paid": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Freiwillige Wehrdienstmonate mit Wehrsoldanspruch)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Paid?"
+            },
+            "extension": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Davon Verlängerungsmonate nach § 75 Abs. 6 iVm § 58h Abs. 1 SG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Extension?"
+            },
+            "calculate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Auch Betrag prüfen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Calculate?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Entlassungsgeld in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            },
+            "intentional": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Dienstunfähigkeit vorsätzlich verursacht)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Intentional?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_verguetung_herausgehobene_funktionen",
+      "citation": "WSG 2020 § 9",
+      "byte_start": 14848,
+      "byte_end": 15393,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die widerrufliche Funktionsvergütung entspricht § 9.",
+        "consequence_en": "The revocable function allowance meets section 9."
+      },
+      "elements": [
+        {
+          "id": "soldier",
+          "kind": "BOOL",
+          "label_de": "Soldatinnen und Soldaten",
+          "label_en": "Soldier",
+          "xml_anchor": "Soldatinnen und Soldaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Wehrdienstmonate",
+          "label_en": "Months",
+          "xml_anchor": "sechs Monate",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "fraction",
+          "kind": "BOOL",
+          "label_de": "Zusätzlicher angebrochener Dienstmonat",
+          "label_en": "Fraction",
+          "xml_anchor": "mehr als sechs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "function",
+          "kind": "BOOL",
+          "label_de": "Für die Dauer der Wahrnehmung einer herausgehobenen Funktion",
+          "label_en": "Function",
+          "xml_anchor": "herausgehobenen Funktion",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eligible",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen der entsprechenden Stellenzulage gemäß § 42 Abs. 1 und 3 BBesG",
+          "label_en": "Eligible",
+          "xml_anchor": "§ 42 Absatz 1 und 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "revocable",
+          "kind": "BOOL",
+          "label_de": "widerrufliche Vergütung",
+          "label_en": "Revocable",
+          "xml_anchor": "widerrufliche Vergütung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pay",
+          "kind": "EUR_CENTS",
+          "label_de": "Vergütung in Cent",
+          "label_en": "Pay",
+          "xml_anchor": "Vergütung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "base",
+          "kind": "EUR_CENTS",
+          "label_de": "Jeweilige Stellenzulage nach Anlage IX BBesG in Cent",
+          "label_en": "Base",
+          "xml_anchor": "Anlage IX",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "var": "soldier"
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "months"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "fraction"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "function"
+          },
+          {
+            "var": "eligible"
+          },
+          {
+            "var": "revocable"
+          },
+          {
+            "eq": [
+              {
+                "mul": [
+                  {
+                    "var": "pay"
+                  },
+                  {
+                    "int": 100
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "base"
+                  },
+                  {
+                    "int": 80
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "soldier": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Soldatinnen und Soldaten)?",
+              "en": "Which documents substantiate this part of your submission (Soldier)?"
+            },
+            "months": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Volle Wehrdienstmonate)?",
+              "en": "Which documents substantiate this part of your submission (Months)?"
+            },
+            "fraction": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zusätzlicher angebrochener Dienstmonat)?",
+              "en": "Which documents substantiate this part of your submission (Fraction)?"
+            },
+            "function": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Für die Dauer der Wahrnehmung einer herausgehobenen Funktion)?",
+              "en": "Which documents substantiate this part of your submission (Function)?"
+            },
+            "eligible": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Voraussetzungen der entsprechenden Stellenzulage gemäß § 42 Abs. 1 und 3 BBesG)?",
+              "en": "Which documents substantiate this part of your submission (Eligible)?"
+            },
+            "revocable": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (widerrufliche Vergütung)?",
+              "en": "Which documents substantiate this part of your submission (Revocable)?"
+            },
+            "pay": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vergütung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Pay)?"
+            },
+            "base": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Jeweilige Stellenzulage nach Anlage IX BBesG in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Base)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "soldier": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Soldatinnen und Soldaten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Soldier?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Volle Wehrdienstmonate)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Months?"
+            },
+            "fraction": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zusätzlicher angebrochener Dienstmonat)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Fraction?"
+            },
+            "function": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Für die Dauer der Wahrnehmung einer herausgehobenen Funktion)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Function?"
+            },
+            "eligible": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Voraussetzungen der entsprechenden Stellenzulage gemäß § 42 Abs. 1 und 3 BBesG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Eligible?"
+            },
+            "revocable": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (widerrufliche Vergütung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Revocable?"
+            },
+            "pay": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vergütung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Pay?"
+            },
+            "base": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Jeweilige Stellenzulage nach Anlage IX BBesG in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Base?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_verguetung_besondere_zeitliche_belastungen",
+      "citation": "WSG 2020 § 11",
+      "byte_start": 16404,
+      "byte_end": 16913,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Dienstleistungsvergütung entspricht § 11.",
+        "consequence_en": "The service payment meets section 11."
+      },
+      "elements": [
+        {
+          "id": "soldier",
+          "kind": "BOOL",
+          "label_de": "Soldatinnen und Soldaten",
+          "label_en": "Soldier",
+          "xml_anchor": "Soldatinnen und Soldaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "service",
+          "kind": "BOOL",
+          "label_de": "Prüfung je Dienstleistung",
+          "label_en": "Service",
+          "xml_anchor": "Dienstleistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "qualified",
+          "kind": "BOOL",
+          "label_de": "Gleiche Voraussetzungen wie bei Besoldungsempfängern gemäß §§ 50, 50a, 50d BBesG und Verordnungen",
+          "label_en": "Qualified",
+          "xml_anchor": "§§ 50, 50a und 50d",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "extent",
+          "kind": "BOOL",
+          "label_de": "Gleicher Umfang",
+          "label_en": "Extent",
+          "xml_anchor": "gleichen Umfang",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pay",
+          "kind": "EUR_CENTS",
+          "label_de": "Vergütung in Cent",
+          "label_en": "Pay",
+          "xml_anchor": "Vergütung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "base",
+          "kind": "EUR_CENTS",
+          "label_de": "Leistung an dienstgradgleiche Soldaten auf Zeit in Cent",
+          "label_en": "Base",
+          "xml_anchor": "dienstgradgleichen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "soldier"
+          },
+          {
+            "var": "service"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "qualified"
+          },
+          {
+            "var": "extent"
+          },
+          {
+            "eq": [
+              {
+                "mul": [
+                  {
+                    "var": "pay"
+                  },
+                  {
+                    "int": 100
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "base"
+                  },
+                  {
+                    "int": 80
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "soldier": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Soldatinnen und Soldaten)?",
+              "en": "Which documents substantiate this part of your submission (Soldier)?"
+            },
+            "service": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Prüfung je Dienstleistung)?",
+              "en": "Which documents substantiate this part of your submission (Service)?"
+            },
+            "qualified": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gleiche Voraussetzungen wie bei Besoldungsempfängern gemäß §§ 50, 50a, 50d BBesG und Verordnungen)?",
+              "en": "Which documents substantiate this part of your submission (Qualified)?"
+            },
+            "extent": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gleicher Umfang)?",
+              "en": "Which documents substantiate this part of your submission (Extent)?"
+            },
+            "pay": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vergütung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Pay)?"
+            },
+            "base": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Leistung an dienstgradgleiche Soldaten auf Zeit in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Base)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "soldier": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Soldatinnen und Soldaten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Soldier?"
+            },
+            "service": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Prüfung je Dienstleistung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Service?"
+            },
+            "qualified": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gleiche Voraussetzungen wie bei Besoldungsempfängern gemäß §§ 50, 50a, 50d BBesG und Verordnungen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Qualified?"
+            },
+            "extent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gleicher Umfang)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Extent?"
+            },
+            "pay": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vergütung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Pay?"
+            },
+            "base": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Leistung an dienstgradgleiche Soldaten auf Zeit in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Base?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_heilfuersorge",
+      "citation": "WSG 2020 § 16",
+      "byte_start": 20127,
+      "byte_end": 20686,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Anspruch auf Heilfürsorge besteht.",
+        "consequence_en": "Free medical care is due."
+      },
+      "elements": [
+        {
+          "id": "soldier",
+          "kind": "BOOL",
+          "label_de": "Soldatinnen und Soldaten",
+          "label_en": "Soldier",
+          "xml_anchor": "Soldatinnen und Soldaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "care",
+          "kind": "BOOL",
+          "label_de": "Unentgeltliche truppenärztliche Versorgung entsprechend § 69a BBesG",
+          "label_en": "Care",
+          "xml_anchor": "unentgeltlichen truppenärztlichen Versorgung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dental",
+          "kind": "BOOL",
+          "label_de": "zahnärztliche Versorgung",
+          "label_en": "Dental",
+          "xml_anchor": "zahnärztliche Versorgung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "term",
+          "kind": "MONTHS",
+          "label_de": "Festgesetzte volle Monate",
+          "label_en": "Term",
+          "xml_anchor": "sechs Monate",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "extra",
+          "kind": "BOOL",
+          "label_de": "Zusätzlicher angebrochener Monat festgesetzt",
+          "label_en": "Extra",
+          "xml_anchor": "bis zu sechs Monate",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "injury",
+          "kind": "BOOL",
+          "label_de": "Behandlung der Folgen einer Wehrdienstbeschädigung",
+          "label_en": "Injury",
+          "xml_anchor": "Wehrdienstbeschädigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "acute",
+          "kind": "BOOL",
+          "label_de": "akuter Behandlungsbedürftigkeit",
+          "label_en": "Acute",
+          "xml_anchor": "akuter Behandlungsbedürftigkeit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "needed",
+          "kind": "BOOL",
+          "label_de": "Zur Wiederherstellung der Dienstfähigkeit erforderlicher Umfang",
+          "label_en": "Needed",
+          "xml_anchor": "erforderlich",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "soldier"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "care"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "dental"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "term"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "term"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "extra"
+                  }
+                ]
+              },
+              {
+                "var": "injury"
+              },
+              {
+                "all": [
+                  {
+                    "var": "acute"
+                  },
+                  {
+                    "var": "needed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "soldier": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Soldatinnen und Soldaten)?",
+              "en": "Which documents substantiate this part of your submission (Soldier)?"
+            },
+            "care": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Unentgeltliche truppenärztliche Versorgung entsprechend § 69a BBesG)?",
+              "en": "Which documents substantiate this part of your submission (Care)?"
+            },
+            "dental": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (zahnärztliche Versorgung)?",
+              "en": "Which documents substantiate this part of your submission (Dental)?"
+            },
+            "term": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Festgesetzte volle Monate)?",
+              "en": "Which documents substantiate this part of your submission (Term)?"
+            },
+            "extra": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zusätzlicher angebrochener Monat festgesetzt)?",
+              "en": "Which documents substantiate this part of your submission (Extra)?"
+            },
+            "injury": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Behandlung der Folgen einer Wehrdienstbeschädigung)?",
+              "en": "Which documents substantiate this part of your submission (Injury)?"
+            },
+            "acute": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (akuter Behandlungsbedürftigkeit)?",
+              "en": "Which documents substantiate this part of your submission (Acute)?"
+            },
+            "needed": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zur Wiederherstellung der Dienstfähigkeit erforderlicher Umfang)?",
+              "en": "Which documents substantiate this part of your submission (Needed)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "soldier": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Soldatinnen und Soldaten)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Soldier?"
+            },
+            "care": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Unentgeltliche truppenärztliche Versorgung entsprechend § 69a BBesG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Care?"
+            },
+            "dental": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (zahnärztliche Versorgung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Dental?"
+            },
+            "term": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Festgesetzte volle Monate)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Term?"
+            },
+            "extra": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zusätzlicher angebrochener Monat festgesetzt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Extra?"
+            },
+            "injury": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Behandlung der Folgen einer Wehrdienstbeschädigung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Injury?"
+            },
+            "acute": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (akuter Behandlungsbedürftigkeit)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Acute?"
+            },
+            "needed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zur Wiederherstellung der Dienstfähigkeit erforderlicher Umfang)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Needed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_zu_den_4_6",
+      "citation": "WSG 2020 Anlage",
+      "byte_start": 23301,
+      "byte_end": 25229,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der geprüfte Tabelleneintrag entspricht dem Dienstgrad.",
+        "consequence_en": "The selected entry matches the rank."
+      },
+      "elements": [
+        {
+          "id": "item",
+          "kind": "ENUM",
+          "label_de": "1 Gruppe, 2 Grundbetrag, 3 Ausland, 4 Kinderzuschlag",
+          "label_en": "Item",
+          "xml_anchor": "Monatsbetrag",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "monthly",
+          "kind": "BOOL",
+          "label_de": "Prüfung der monatlichen Tabellensätze",
+          "label_en": "Monthly",
+          "xml_anchor": "Monatsbetrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rank",
+          "kind": "ENUM",
+          "label_de": "1 Jäger, Panzerschütze, Panzergrenadier, Kanonier, Pionier, Panzerpionier, Funker, Schütze, Flieger, Sanitätssoldat oder Matrose, 2 Gefreiter, 3 Obergefreiter",
+          "label_en": "Rank",
+          "xml_anchor": "Dienstgrad",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "group",
+          "kind": "ENUM",
+          "label_de": "Wehrsoldgruppe",
+          "label_en": "Group",
+          "xml_anchor": "soldgruppe",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "base",
+          "kind": "EUR_CENTS",
+          "label_de": "Grundbetrag in Cent",
+          "label_en": "Base",
+          "xml_anchor": "grundbetrag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "foreign",
+          "kind": "EUR_CENTS",
+          "label_de": "Auslandsvergütung in Cent",
+          "label_en": "Foreign",
+          "xml_anchor": "vergütung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "child",
+          "kind": "EUR_CENTS",
+          "label_de": "Zuschlag je Kind in Cent",
+          "label_en": "Child",
+          "xml_anchor": "Kinderzuschlag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "var": "monthly"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "item"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "child"
+                  },
+                  {
+                    "int": 11500
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "item"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "group"
+                  },
+                  {
+                    "var": "rank"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "item"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "rank"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "base"
+                          },
+                          {
+                            "int": 260000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "rank"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "base"
+                          },
+                          {
+                            "int": 263000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "rank"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "base"
+                          },
+                          {
+                            "int": 265000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "item"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "le": [
+                          {
+                            "var": "rank"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "foreign"
+                          },
+                          {
+                            "int": 49500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "rank"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "foreign"
+                          },
+                          {
+                            "int": 54200
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "item": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Gruppe, 2 Grundbetrag, 3 Ausland, 4 Kinderzuschlag)?",
+              "en": "Which documents substantiate this part of your submission (Item)?"
+            },
+            "monthly": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Prüfung der monatlichen Tabellensätze)?",
+              "en": "Which documents substantiate this part of your submission (Monthly)?"
+            },
+            "rank": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Jäger, Panzerschütze, Panzergrenadier, Kanonier, Pionier, Panzerpionier, Funker, Schütze, Flieger, Sanitätssoldat oder Matrose, 2 Gefreiter, 3 Obergefreiter)?",
+              "en": "Which documents substantiate this part of your submission (Rank)?"
+            },
+            "group": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Wehrsoldgruppe)?",
+              "en": "Which documents substantiate this part of your submission (Group)?"
+            },
+            "base": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Grundbetrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Base)?"
+            },
+            "foreign": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Auslandsvergütung in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Foreign)?"
+            },
+            "child": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zuschlag je Kind in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Child)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "item": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Gruppe, 2 Grundbetrag, 3 Ausland, 4 Kinderzuschlag)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Item?"
+            },
+            "monthly": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Prüfung der monatlichen Tabellensätze)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Monthly?"
+            },
+            "rank": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Jäger, Panzerschütze, Panzergrenadier, Kanonier, Pionier, Panzerpionier, Funker, Schütze, Flieger, Sanitätssoldat oder Matrose, 2 Gefreiter, 3 Obergefreiter)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Rank?"
+            },
+            "group": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Wehrsoldgruppe)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Group?"
+            },
+            "base": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Grundbetrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Base?"
+            },
+            "foreign": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Auslandsvergütung in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Foreign?"
+            },
+            "child": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zuschlag je Kind in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Child?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
