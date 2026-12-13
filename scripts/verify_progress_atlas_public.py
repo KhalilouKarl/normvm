@@ -379,6 +379,20 @@ def extract_repo_paths_from_normvm(text: str) -> list[str]:
     return found
 
 
+def extract_repo_paths_from_text(text: str) -> list[str]:
+    found = extract_repo_paths_from_markdown(text)
+    seen = set(found)
+    for raw_line in text.splitlines():
+        for raw_tok in re.split(r"[\s,;|()\[\]\"']+", raw_line):
+            tok = _clean_path_token(raw_tok).split("#", 1)[0]
+            if _is_excluded_path(tok):
+                continue
+            if tok.startswith(REPO_PATH_PREFIXES) and tok not in seen:
+                seen.add(tok)
+                found.append(tok)
+    return found
+
+
 def verify_repo_paths(
     root: pathlib.Path,
     file_contents: dict[str, str] | None = None,
@@ -395,6 +409,7 @@ def verify_repo_paths(
         ("README.md", extract_repo_paths_from_markdown(_read("README.md"))),
         ("PRESS_KIT.md", extract_repo_paths_from_markdown(_read("PRESS_KIT.md"))),
         ("AGENTS.md", extract_repo_paths_from_markdown(_read("AGENTS.md"))),
+        ("site/agent.txt", extract_repo_paths_from_text(_read("site/agent.txt"))),
         ("CODEOWNERS", extract_repo_paths_from_codeowners(_read("CODEOWNERS"))),
         ("normvm", extract_repo_paths_from_normvm(_read("normvm"))),
     ]
@@ -477,6 +492,8 @@ def run_self_test() -> int:
         (tmp_root / "scripts").mkdir(parents=True)
         (tmp_root / "scripts" / "verify_progress_atlas_public.py").write_text("", encoding="utf-8")
         (tmp_root / "NormCore").mkdir(parents=True)
+        (tmp_root / "registers").mkdir(parents=True)
+        (tmp_root / "registers" / "forks.json").write_text("{}", encoding="utf-8")
 
         clean_files = {
             "README.md": (
@@ -485,6 +502,10 @@ def run_self_test() -> int:
             ),
             "PRESS_KIT.md": "See [NormCore](NormCore/).\n",
             "AGENTS.md": "Edit `clusters/<law>/<sinneinheit>/` only; do not touch `NormCore/`.\n",
+            "site/agent.txt": (
+                "Edit packs/<law>/<batch_id>.pack.json (plus optional registers/forks.json); "
+                "verify with `scripts/verify_progress_atlas_public.py`.\n"
+            ),
             "CODEOWNERS": "# owners\n/NormCore/ @owner\n",
             "normvm": '#!/usr/bin/env bash\nexec python3 "$ROOT/scripts/verify_progress_atlas_public.py"\n',
         }
@@ -493,10 +514,14 @@ def run_self_test() -> int:
 
         broken_files = dict(clean_files)
         broken_files["README.md"] += "Run `scripts/normir_codegen.py --verify`.\n"
+        broken_files["site/agent.txt"] += "Run scripts/missing_agent_helper.py\n"
         broken_files["CODEOWNERS"] += "/data/verified_statutes_registry.json @owner\n"
         broken_files["normvm"] += 'if [ -f "$ROOT/scripts/sync_progress_atlas.py" ]; then :; fi\n'
         path_errs = verify_repo_paths(tmp_root, broken_files)
         assert any("scripts/normir_codegen.py" in e for e in path_errs), f"Expected missing codegen error, got {path_errs}"
+        assert any("site/agent.txt: missing repo path 'scripts/missing_agent_helper.py'" in e for e in path_errs), (
+            f"Expected missing site/agent.txt path error, got {path_errs}"
+        )
         assert any("data/verified_statutes_registry.json" in e for e in path_errs), (
             f"Expected missing registry error, got {path_errs}"
         )
