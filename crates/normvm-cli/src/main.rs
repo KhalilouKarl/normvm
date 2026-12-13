@@ -8839,6 +8839,7 @@ mod tests {
                 args["fixtures_path"] = json!("fixtures/week_01.json");
             }
             if name == "eval_tatbestand_v1" {
+                args.as_object_mut().unwrap().remove("inputs");
                 args["spec"] = json!({
                     "protocol": "normvm.tatbestand.v1",
                     "elements": [{"id": "a", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
@@ -8846,8 +8847,19 @@ mod tests {
                     "holds": {"ge": [{"var": "n"}, {"int": 14}]}
                 });
                 args["input"] = json!({"a": true, "n": 14});
+                let batch_args = json!({
+                    "spec": args["spec"],
+                    "inputs": [{"a": true, "n": 14}, {"a": false, "n": 0}]
+                });
+                assert_conforms_to_schema(&batch_args, input_schema, defs, &format!("{name}[batch]"));
+                let batch_res = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: batch_args,
+                });
+                assert!(batch_res.is_ok(), "tool '{name}' rejected schema-compliant batch payload: {:?}", batch_res.err());
             }
             if name == "eval_tatbestand_v2" {
+                args.as_object_mut().unwrap().remove("inputs");
                 args["spec"] = json!({
                     "protocol": "normvm.tatbestand.v2",
                     "elements": [{"id": "a", "kind": "BOOL"}, {"id": "o", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
@@ -8855,6 +8867,16 @@ mod tests {
                     "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]}
                 });
                 args["input"] = json!({"a": true, "o": "penumbra", "n": 14});
+                let batch_args = json!({
+                    "spec": args["spec"],
+                    "inputs": [{"a": true, "o": "penumbra", "n": 14}, {"a": false, "o": false, "n": 0}]
+                });
+                assert_conforms_to_schema(&batch_args, input_schema, defs, &format!("{name}[batch]"));
+                let batch_res = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: batch_args,
+                });
+                assert!(batch_res.is_ok(), "tool '{name}' rejected schema-compliant batch payload: {:?}", batch_res.err());
             }
             if name == "eval_norm_graph_v2" {
                 args["spec"] = json!({
@@ -9103,15 +9125,13 @@ mod tatbestand_cli {
         Ok((elems, spec))
     }
 
-    pub fn eval_json(arguments: &Value) -> Result<Value, String> {
-        let spec_v = arguments.get("spec").ok_or("missing 'spec' (the cluster manifest 'tatbestand' object)")?;
-        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
-        let (elems, spec) = parse_spec(spec_v)?;
+    fn eval_single_v1(elems: &[Element], spec: &TatbestandSpec, input_v: &Value) -> Result<Value, String> {
+        let input = input_v.as_object().ok_or("missing object 'input'")?;
         if input.len() != elems.len() {
             return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
         }
         let mut facts = Vec::with_capacity(elems.len());
-        for e in &elems {
+        for e in elems {
             let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
             if e.is_bool {
                 facts.push(FactValue::Bool(val.as_bool().ok_or_else(|| format!("element '{}' must be a boolean", e.id))?));
@@ -9126,7 +9146,7 @@ mod tatbestand_cli {
                 facts.push(FactValue::Int(iv));
             }
         }
-        let out = eval_tatbestand(&spec, &facts).map_err(|e| format!("evaluation error: {e:?}"))?;
+        let out = eval_tatbestand(spec, &facts).map_err(|e| format!("evaluation error: {e:?}"))?;
         let verdict = match out.verdict {
             StatutoryVerdict::Holds => "Holds",
             StatutoryVerdict::Negated => "Negated",
@@ -9138,6 +9158,30 @@ mod tatbestand_cli {
             "engaged": out.engaged,
             "requirements_met": out.holds,
         }))
+    }
+
+    pub fn eval_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec' (the cluster manifest 'tatbestand' object)")?;
+        match (arguments.get("input"), arguments.get("inputs")) {
+            (Some(_), Some(_)) => Err("specify either 'input' or 'inputs', not both".to_string()),
+            (None, None) => Err("missing 'input' or 'inputs'".to_string()),
+            (Some(input_v), None) => {
+                let (elems, spec) = parse_spec(spec_v)?;
+                eval_single_v1(&elems, &spec, input_v)
+            }
+            (None, Some(inputs_v)) => {
+                let inputs_arr = inputs_v.as_array().ok_or("'inputs' must be an array of input objects")?;
+                let (elems, spec) = parse_spec(spec_v)?;
+                let mut results = Vec::with_capacity(inputs_arr.len());
+                for input_v in inputs_arr {
+                    results.push(eval_single_v1(&elems, &spec, input_v)?);
+                }
+                Ok(json!({
+                    "protocol": PROTOCOL,
+                    "results": results,
+                }))
+            }
+        }
     }
 
     fn parse_int_v2(v: &Value, elems: &[Element]) -> Result<IntExprV2, String> {
@@ -9442,11 +9486,30 @@ mod tatbestand_cli {
 
     pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
         let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
-        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
-        let (elems, spec) = parse_spec_v2(spec_v)?;
-        let facts = parse_facts_v2(input_v, &elems)?;
-        let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
-        Ok(outcome_v2_to_json(&out, &elems))
+        match (arguments.get("input"), arguments.get("inputs")) {
+            (Some(_), Some(_)) => Err("specify either 'input' or 'inputs', not both".to_string()),
+            (None, None) => Err("missing 'input' or 'inputs'".to_string()),
+            (Some(input_v), None) => {
+                let (elems, spec) = parse_spec_v2(spec_v)?;
+                let facts = parse_facts_v2(input_v, &elems)?;
+                let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+                Ok(outcome_v2_to_json(&out, &elems))
+            }
+            (None, Some(inputs_v)) => {
+                let inputs_arr = inputs_v.as_array().ok_or("'inputs' must be an array of input objects")?;
+                let (elems, spec) = parse_spec_v2(spec_v)?;
+                let mut results = Vec::with_capacity(inputs_arr.len());
+                for input_v in inputs_arr {
+                    let facts = parse_facts_v2(input_v, &elems)?;
+                    let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+                    results.push(outcome_v2_to_json(&out, &elems));
+                }
+                Ok(json!({
+                    "protocol": PROTOCOL_V2,
+                    "results": results,
+                }))
+            }
+        }
     }
 
     fn parse_relation(rel: &str) -> Result<NormRefRelation, String> {
@@ -9532,5 +9595,159 @@ mod tatbestand_cli {
             "root": outcome_v2_to_json(&out.root, &elems),
             "resolved_ref_envelopes": resolved_json,
         }))
+    }
+
+    #[cfg(test)]
+    mod batch_tests {
+        use super::*;
+
+        fn sample_spec_v1() -> Value {
+            json!({
+                "protocol": "normvm.tatbestand.v1",
+                "elements": [
+                    {"id": "a", "kind": "BOOL"},
+                    {"id": "n", "kind": "DAYS", "min": 0, "max": 30}
+                ],
+                "trigger": {"var": "a"},
+                "holds": {"ge": [{"var": "n"}, {"int": 14}]}
+            })
+        }
+
+        fn sample_spec_v2() -> Value {
+            json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [
+                    {"id": "a", "kind": "BOOL"},
+                    {"id": "o", "kind": "BOOL"},
+                    {"id": "n", "kind": "DAYS", "min": 0, "max": 30}
+                ],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]},
+                "remedies": [
+                    {"when_holds": {"mul": [{"var": "n"}, {"int": 100}]}}
+                ]
+            })
+        }
+
+        #[test]
+        fn test_eval_v1_single_and_batch_inputs() {
+            let spec = sample_spec_v1();
+            let v_holds = json!({"a": true, "n": 14});
+            let v_neg = json!({"a": true, "n": 5});
+            let v_silent = json!({"a": false, "n": 20});
+
+            let s1 = eval_json(&json!({"spec": spec, "input": v_holds})).expect("single holds");
+            let s2 = eval_json(&json!({"spec": spec, "input": v_neg})).expect("single neg");
+            let s3 = eval_json(&json!({"spec": spec, "input": v_silent})).expect("single silent");
+
+            assert_eq!(s1["protocol"], json!(PROTOCOL));
+            assert_eq!(s1["statutory_verdict"], json!("Holds"));
+            assert_eq!(s2["statutory_verdict"], json!("Negated"));
+            assert_eq!(s3["statutory_verdict"], json!("Silent"));
+
+            let batch = eval_json(&json!({
+                "spec": spec,
+                "inputs": [v_holds, v_neg, v_silent]
+            }))
+            .expect("batch v1");
+            assert_eq!(batch["protocol"], json!(PROTOCOL));
+            assert_eq!(batch["results"], json!([s1, s2, s3]));
+        }
+
+        #[test]
+        fn test_eval_v1_empty_inputs_and_errors() {
+            let spec = sample_spec_v1();
+
+            let empty = eval_json(&json!({"spec": spec, "inputs": []})).expect("empty inputs");
+            assert_eq!(empty, json!({"protocol": PROTOCOL, "results": []}));
+
+            // Mutual exclusion: both provided
+            let both = eval_json(&json!({
+                "spec": spec,
+                "input": {"a": true, "n": 14},
+                "inputs": [{"a": true, "n": 14}]
+            }))
+            .expect_err("both input and inputs must error");
+            assert!(both.contains("not both"), "unexpected err: {both}");
+
+            // Mutual exclusion: neither provided
+            let neither = eval_json(&json!({"spec": spec}))
+                .expect_err("neither input nor inputs must error");
+            assert!(neither.contains("missing"), "unexpected err: {neither}");
+
+            // Non-array inputs
+            let non_arr = eval_json(&json!({"spec": spec, "inputs": {"a": true, "n": 14}}))
+                .expect_err("non-array inputs must error");
+            assert!(non_arr.contains("array"), "unexpected err: {non_arr}");
+
+            // Invalid vector inside batch
+            let invalid = eval_json(&json!({
+                "spec": spec,
+                "inputs": [{"a": true, "n": 14}, {"a": true, "n": 999}]
+            }))
+            .expect_err("out-of-bounds vector in batch must error");
+            assert!(invalid.contains("outside"), "unexpected err: {invalid}");
+        }
+
+        #[test]
+        fn test_eval_v2_single_and_batch_inputs() {
+            let spec = sample_spec_v2();
+            let v_holds = json!({"a": true, "o": true, "n": 14});
+            let v_pen = json!({"a": true, "o": "penumbra", "n": 20});
+            let v_silent = json!({"a": false, "o": false, "n": 0});
+
+            let s1 = eval_v2_json(&json!({"spec": spec, "input": v_holds})).expect("single v2 holds");
+            let s2 = eval_v2_json(&json!({"spec": spec, "input": v_pen})).expect("single v2 penumbra");
+            let s3 = eval_v2_json(&json!({"spec": spec, "input": v_silent})).expect("single v2 silent");
+
+            assert_eq!(s1["protocol"], json!(PROTOCOL_V2));
+            assert_eq!(s1["verdict_envelope"], json!(["Holds"]));
+            assert_eq!(s1["remedy_envelopes"], json!([{"lo": 1400, "hi": 1400}]));
+            assert_eq!(s2["verdict_envelope"], json!(["Holds", "Negated"]));
+            assert_eq!(s3["verdict_envelope"], json!(["Silent"]));
+
+            let batch = eval_v2_json(&json!({
+                "spec": spec,
+                "inputs": [v_holds, v_pen, v_silent]
+            }))
+            .expect("batch v2");
+            assert_eq!(batch["protocol"], json!(PROTOCOL_V2));
+            assert_eq!(batch["results"], json!([s1, s2, s3]));
+        }
+
+        #[test]
+        fn test_eval_v2_empty_inputs_and_errors() {
+            let spec = sample_spec_v2();
+
+            let empty = eval_v2_json(&json!({"spec": spec, "inputs": []})).expect("empty v2 inputs");
+            assert_eq!(empty, json!({"protocol": PROTOCOL_V2, "results": []}));
+
+            // Mutual exclusion: both provided
+            let both = eval_v2_json(&json!({
+                "spec": spec,
+                "input": {"a": true, "o": true, "n": 14},
+                "inputs": [{"a": true, "o": true, "n": 14}]
+            }))
+            .expect_err("both input and inputs must error");
+            assert!(both.contains("not both"), "unexpected err: {both}");
+
+            // Mutual exclusion: neither provided
+            let neither = eval_v2_json(&json!({"spec": spec}))
+                .expect_err("neither input nor inputs must error");
+            assert!(neither.contains("missing"), "unexpected err: {neither}");
+
+            // Non-array inputs
+            let non_arr = eval_v2_json(&json!({"spec": spec, "inputs": "bad"}))
+                .expect_err("non-array inputs must error");
+            assert!(non_arr.contains("array"), "unexpected err: {non_arr}");
+
+            // Invalid vector inside batch
+            let invalid = eval_v2_json(&json!({
+                "spec": spec,
+                "inputs": [{"a": true, "o": true, "n": 14}, {"a": true, "o": "bogus", "n": 14}]
+            }))
+            .expect_err("invalid bool token in batch must error");
+            assert!(invalid.contains("invalid bool token"), "unexpected err: {invalid}");
+        }
     }
 }
