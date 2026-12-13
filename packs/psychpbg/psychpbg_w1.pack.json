@@ -1,0 +1,448 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "psychpbg",
+  "jurabk": "PsychPbG",
+  "batch_id": "psychpbg_w1",
+  "wave": 1,
+  "domain_id": "criminal_misdemeanor",
+  "xml_sha256": "2aca3d879dbc59de223e33f0befc72da37c4f7551175828950a19a86f1a0ff61",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_hoehe_verguetung",
+      "citation": "PsychPbG § 6",
+      "byte_start": 7186,
+      "byte_end": 7965,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Pauschalvergütung aus der Staatskasse entspricht der Verfahrensstufe.",
+        "consequence_en": "Public fee matches the procedural stage."
+      },
+      "elements": [
+        {
+          "id": "appointed",
+          "kind": "BOOL",
+          "label_de": "beigeordnete psychosoziale Prozessbegleiter",
+          "label_en": "Appointed",
+          "xml_anchor": "beigeordnete psychosoziale Prozessbegleiter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "performed",
+          "kind": "BOOL",
+          "label_de": "Aufgaben für eine Begleitung wahrgenommen",
+          "label_en": "Performed",
+          "xml_anchor": "Wahrnehmung seiner Aufgaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "extras",
+          "kind": "EUR_CENTS",
+          "label_de": "Zusätzlicher Gesamtbetrag Aufwendungen, Auslagen und Umsatzsteuer Cent",
+          "label_en": "Extras",
+          "xml_anchor": "Aufwendungen und Auslagen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Vorverfahren, 2 gerichtlicher erster Rechtszug, 3 nach erstinstanzlichem Abschluss",
+          "label_en": "Preliminary, first instance or later",
+          "xml_anchor": "Verfahren",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Pauschalbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Vergütung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "appointed"
+          },
+          {
+            "var": "performed"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "eq": [
+              {
+                "var": "extras"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "stage"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 52000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "stage"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 37000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "stage"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 21000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "appointed": {
+              "de": "Welche Belege legen Sie hierzu vor (beigeordnete psychosoziale Prozessbegleiter)?",
+              "en": "What evidence supports your statement regarding Appointed?"
+            },
+            "performed": {
+              "de": "Welche Belege legen Sie hierzu vor (Aufgaben für eine Begleitung wahrgenommen)?",
+              "en": "What evidence supports your statement regarding Performed?"
+            },
+            "extras": {
+              "de": "Welche Belege legen Sie hierzu vor (Zusätzlicher Gesamtbetrag Aufwendungen, Auslagen und Umsatzsteuer Cent)?",
+              "en": "What evidence supports your statement regarding Extras?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Vorverfahren, 2 gerichtlicher erster Rechtszug, 3 nach erstinstanzlichem Abschluss)?",
+              "en": "What evidence supports your statement regarding Preliminary, first instance or later?"
+            },
+            "amount": {
+              "de": "Welche Belege legen Sie hierzu vor (Pauschalbetrag in Cent)?",
+              "en": "What evidence supports your statement regarding Amount?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "appointed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (beigeordnete psychosoziale Prozessbegleiter)?",
+              "en": "What contrary evidence does the opposing record contain regarding Appointed?"
+            },
+            "performed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Aufgaben für eine Begleitung wahrgenommen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Performed?"
+            },
+            "extras": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zusätzlicher Gesamtbetrag Aufwendungen, Auslagen und Umsatzsteuer Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Extras?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Vorverfahren, 2 gerichtlicher erster Rechtszug, 3 nach erstinstanzlichem Abschluss)?",
+              "en": "What contrary evidence does the opposing record contain regarding Preliminary, first instance or later?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Pauschalbetrag in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Amount?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_erloeschen_anspruchs",
+      "citation": "PsychPbG § 9",
+      "byte_start": 9375,
+      "byte_end": 9617,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Vergütungsanspruch erlischt.",
+        "consequence_en": "Fee claim expires."
+      },
+      "elements": [
+        {
+          "id": "claim",
+          "kind": "BOOL",
+          "label_de": "Vergütungsanspruch",
+          "label_en": "Claim",
+          "xml_anchor": "Vergütungsanspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "closed",
+          "kind": "BOOL",
+          "label_de": "Einstellung",
+          "label_en": "Closed",
+          "xml_anchor": "Einstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Rechtskräftiger Verfahrensabschluss",
+          "label_en": "Final",
+          "xml_anchor": "rechtskräftigem Abschluss",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elapsed",
+          "kind": "MONTHS",
+          "label_de": "Vollständig abgelaufene Monate ab Einstellung oder Rechtskraft",
+          "label_en": "Elapsed",
+          "xml_anchor": "15 Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "asserted",
+          "kind": "BOOL",
+          "label_de": "geltend gemacht",
+          "label_en": "Asserted",
+          "xml_anchor": "geltend gemacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "competent",
+          "kind": "BOOL",
+          "label_de": "Für die Festsetzung zuständiges Gericht",
+          "label_en": "Competent",
+          "xml_anchor": "zuständigen Gericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "delay",
+          "kind": "MONTHS",
+          "label_de": "Angefangene Monate ab Einstellung oder Rechtskraft bis Geltendmachung",
+          "label_en": "Delay",
+          "xml_anchor": "binnen 15 Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "claim"
+          },
+          {
+            "any": [
+              {
+                "var": "closed"
+              },
+              {
+                "var": "final"
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "elapsed"
+              },
+              {
+                "int": 15
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "asserted"
+                },
+                {
+                  "var": "competent"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "delay"
+                    },
+                    {
+                      "int": 15
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "claim": {
+              "de": "Welche Belege legen Sie hierzu vor (Vergütungsanspruch)?",
+              "en": "What evidence supports your statement regarding Claim?"
+            },
+            "closed": {
+              "de": "Welche Belege legen Sie hierzu vor (Einstellung)?",
+              "en": "What evidence supports your statement regarding Closed?"
+            },
+            "final": {
+              "de": "Welche Belege legen Sie hierzu vor (Rechtskräftiger Verfahrensabschluss)?",
+              "en": "What evidence supports your statement regarding Final?"
+            },
+            "elapsed": {
+              "de": "Welche Belege legen Sie hierzu vor (Vollständig abgelaufene Monate ab Einstellung oder Rechtskraft)?",
+              "en": "What evidence supports your statement regarding Elapsed?"
+            },
+            "asserted": {
+              "de": "Welche Belege legen Sie hierzu vor (geltend gemacht)?",
+              "en": "What evidence supports your statement regarding Asserted?"
+            },
+            "competent": {
+              "de": "Welche Belege legen Sie hierzu vor (Für die Festsetzung zuständiges Gericht)?",
+              "en": "What evidence supports your statement regarding Competent?"
+            },
+            "delay": {
+              "de": "Welche Belege legen Sie hierzu vor (Angefangene Monate ab Einstellung oder Rechtskraft bis Geltendmachung)?",
+              "en": "What evidence supports your statement regarding Delay?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "claim": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Vergütungsanspruch)?",
+              "en": "What contrary evidence does the opposing record contain regarding Claim?"
+            },
+            "closed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Einstellung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Closed?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Rechtskräftiger Verfahrensabschluss)?",
+              "en": "What contrary evidence does the opposing record contain regarding Final?"
+            },
+            "elapsed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Vollständig abgelaufene Monate ab Einstellung oder Rechtskraft)?",
+              "en": "What contrary evidence does the opposing record contain regarding Elapsed?"
+            },
+            "asserted": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (geltend gemacht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Asserted?"
+            },
+            "competent": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Für die Festsetzung zuständiges Gericht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Competent?"
+            },
+            "delay": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angefangene Monate ab Einstellung oder Rechtskraft bis Geltendmachung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Delay?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
