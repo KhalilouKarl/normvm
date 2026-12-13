@@ -16,11 +16,13 @@ cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -
 
 echo "==> [2/11] Running Rust workspace tests (crates/Cargo.toml)"
 cargo test --release --workspace --manifest-path crates/Cargo.toml
+cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
 
 echo "==> [3/11] Running Rust CLI golden fixtures"
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
+CLI_BIN="${CARGO_TARGET_DIR:-./crates/target}/release/normvm-cli"
+"$CLI_BIN" --fixtures fixtures/week_01.json
+"$CLI_BIN" --fixtures-c1 fixtures/cluster_1.json
+"$CLI_BIN" --fixtures-c2 fixtures/cluster_2.json
 
 echo "==> [4/11] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
 python3 scripts/audit_lean.py
