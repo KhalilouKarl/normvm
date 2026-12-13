@@ -301,6 +301,22 @@ def main() -> int:
         else:
             raise AssertionError("Tamper test failed: invalid domain_id was not rejected")
 
+        # Negative schema fixture 3: traversal or invalid law_slug must be rejected
+        for bad_slug in (
+            "../../../../pr_repo/clusters/bkgg/s6a_kinderzuschlag",
+            "/etc",
+            "../bkgg_1996",
+            "BKGG_1996",
+        ):
+            m_bad_slug = copy.deepcopy(m)
+            m_bad_slug["law_slug"] = bad_slug
+            try:
+                validate_manifest_data(m_bad_slug, f"<tamper:invalid_law_slug:{bad_slug}>", forbidden_terms, validator)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError(f"Tamper test failed: invalid law_slug {bad_slug!r} was not rejected")
+
         # Negative path confinement fixtures: traversal, absolute paths, non-json, directories, and symlink escapes
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = pathlib.Path(tmp)
