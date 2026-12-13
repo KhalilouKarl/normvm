@@ -18,8 +18,18 @@ DATA_DIR = SITE_DIR / "data"
 
 # Initial boot ceiling including shared UI/a11y scripts (dialog_manager, a11y_helpers, a11y_viz, nav)
 # alongside German edition parity, retaining ~88% initial-load reduction vs. unsplit ~4.2 MB data.
-MAX_INITIAL_BYTES = 560_000
+MAX_INITIAL_BYTES = 500_000
 MAX_INITIAL_REQUESTS = 9
+
+LAZY_JS_CHUNKS = (
+    "bigint_evaluators.js",
+    "ctrl_progress.js",
+    "ctrl_defects.js",
+    "ctrl_cliffs.js",
+    "ctrl_dilemmas.js",
+    "ctrl_corpus.js",
+    "ctrl_architecture.js",
+)
 
 
 def audit_static() -> None:
@@ -29,7 +39,7 @@ def audit_static() -> None:
         for forbidden in ("forensics_v2.js", "progress_atlas.js", "leaderboard.js"):
             assert forbidden not in html, f"{html_rel} still references {forbidden} synchronously"
 
-    for js_rel in ("app.js", "share_engine.js"):
+    for js_rel in ("app.js", "share_engine.js", "i18n_en.js", "i18n_de.js", *LAZY_JS_CHUNKS):
         src = (SITE_DIR / js_rel).read_text(encoding="utf-8")
         assert not re.search(r"\bfetch\s*\(", src), f"{js_rel} uses forbidden fetch()"
         assert "XMLHttpRequest" not in src, f"{js_rel} uses forbidden XMLHttpRequest"
@@ -133,7 +143,10 @@ def audit_browser() -> None:
             assert init_total <= MAX_INITIAL_BYTES, f"Initial transfer {init_total} B exceeds {MAX_INITIAL_BYTES} B"
             for url, _, _, rtype in init_reqs:
                 assert rtype not in ("fetch", "xhr"), f"Forbidden {rtype} request: {url}"
-                for chunk in ("forensics_v2.js", "forensics_core.js", "forensics_graph.js", "forensics_dna.js", "progress_atlas.js", "leaderboard.js"):
+                for chunk in (
+                    "forensics_v2.js", "forensics_core.js", "forensics_graph.js", "forensics_dna.js",
+                    "progress_atlas.js", "leaderboard.js", "i18n_de.js", *LAZY_JS_CHUNKS,
+                ):
                     assert chunk not in url, f"Lazy chunk {chunk} loaded prematurely on initial load"
             assert not errors, f"Initial load errors: {errors}"
 
@@ -149,13 +162,14 @@ def audit_browser() -> None:
             page.wait_for_timeout(450)
 
             chunk_counts: dict[str, int] = {}
+            tracked_chunks = ("forensics_core.js", "forensics_graph.js", "forensics_dna.js", "progress_atlas.js", "leaderboard.js", *LAZY_JS_CHUNKS)
             for url, st, _, rtype in reqs:
                 assert rtype not in ("fetch", "xhr"), f"Forbidden {rtype} request during scroll: {url}"
-                for chunk in ("forensics_core.js", "forensics_graph.js", "forensics_dna.js", "progress_atlas.js", "leaderboard.js"):
+                for chunk in tracked_chunks:
                     if url.endswith("/" + chunk):
                         chunk_counts[chunk] = chunk_counts.get(chunk, 0) + 1
             print(f"  Chunk load counts: {chunk_counts}")
-            for chunk in ("forensics_core.js", "forensics_graph.js", "forensics_dna.js", "progress_atlas.js", "leaderboard.js"):
+            for chunk in tracked_chunks:
                 assert chunk_counts.get(chunk, 0) == 1, f"Expected {chunk} to load exactly once, got {chunk_counts.get(chunk, 0)}"
 
             dom_check = page.evaluate("""() => ({
@@ -241,7 +255,10 @@ def audit_browser() -> None:
             de_total = sum(b for _, b in de_reqs)
             print(f"  de/index.html initial: {len(de_reqs)} requests, {de_total:,} B ({de_total/1024:.2f} KB)")
             assert len(de_reqs) <= MAX_INITIAL_REQUESTS, f"de/index.html had {len(de_reqs)} initial requests"
-            assert not any("forensics_" in u for u, _ in de_reqs), "de/index.html loaded forensics chunk prematurely"
+            assert de_total <= MAX_INITIAL_BYTES, f"de/index.html initial transfer {de_total} B exceeds {MAX_INITIAL_BYTES} B"
+            for url, _ in de_reqs:
+                for chunk in ("forensics_", "progress_atlas.js", "leaderboard.js", "i18n_en.js", *LAZY_JS_CHUNKS):
+                    assert chunk not in url, f"de/index.html loaded {chunk} prematurely: {url}"
             page.evaluate("document.getElementById('jengaCanvas')?.scrollIntoView()")
             de_has_graph = False
             for _ in range(15):
@@ -250,6 +267,12 @@ def audit_browser() -> None:
                 if de_has_graph:
                     break
             assert de_has_graph, "de/index.html failed to load forensics_graph.js"
+            # Verify clicking EN toggle lazy-loads i18n_en.js once and re-renders in English
+            page.click("#langEnBtn")
+            page.wait_for_timeout(400)
+            en_locale_loads = sum(1 for u, _ in de_reqs if u.endswith("/i18n_en.js"))
+            assert en_locale_loads == 1, f"Expected i18n_en.js to load once on EN toggle, got {en_locale_loads}"
+            assert page.evaluate("document.documentElement.lang") == "en", "Language toggle did not switch document.lang to 'en'"
             assert not de_errs, f"de/index.html errors: {de_errs}"
             page.close()
 
