@@ -1,0 +1,1056 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "wassv_1",
+  "jurabk": "WasSV 1",
+  "batch_id": "wassv_1_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "e4f3f25596b1636bf70498abc09fe1eb63a87e539d1638827d8fdf138046f679",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_bemessung_lebensnotwendigen_bedarfs_an",
+      "citation": "WasSV 1 § 2",
+      "byte_start": 2014,
+      "byte_end": 3917,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Tagesbemessung für die geprüfte Bedarfsart entspricht den Regelwerten bzw. dem errechneten Betriebsbedarf.",
+        "consequence_en": "Daily water provision matches the standard or calculated operational need."
+      },
+      "elements": [
+        {
+          "id": "drinking",
+          "kind": "BOOL",
+          "label_de": "Bedarfsberechnung je Tagesposition",
+          "label_en": "Drinking",
+          "xml_anchor": "Trinkwasser",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kind",
+          "kind": "ENUM",
+          "label_de": "1 Personen, 2 Krankenhaus- oder Pflegebetten ohne Nr. 3, 3 Chirurgie- oder Infektionsbetten einschließlich Fachabteilungen, 4 Betrieb oder Anstalt, 5 Pferde oder Rinder gleicher Altersklasse, 6 Schweine, 7 Schafe, 8 andere Nutztiere",
+          "label_en": "People, ordinary hospital or care beds, surgical or infection beds, essential establishment, horses or cattle in one age band, pigs, sheep or other livestock",
+          "xml_anchor": "Bedarf",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "id": "amount",
+          "kind": "COUNT",
+          "label_de": "Tagesbedarf in Millilitern",
+          "label_en": "Amount",
+          "xml_anchor": "Bedarf",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "count",
+          "kind": "COUNT",
+          "label_de": "Anzahl Personen, Betten oder Tiere",
+          "label_en": "Count",
+          "xml_anchor": "Person",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 1000000
+        },
+        {
+          "id": "essential",
+          "kind": "BOOL",
+          "label_de": "Weiterarbeit laut Zivilverteidigungsplanung unerlässlich",
+          "label_en": "Essential",
+          "xml_anchor": "unerläßlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "calculated",
+          "kind": "BOOL",
+          "label_de": "Berechnung nach Art und Umfang der im Verteidigungsfall geschuldeten Leistungen",
+          "label_en": "Calculated",
+          "xml_anchor": "Art und Umfang",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "required",
+          "kind": "COUNT",
+          "label_de": "Errechneter Betriebsbedarf in Millilitern",
+          "label_en": "Required",
+          "xml_anchor": "errechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "age",
+          "kind": "ENUM",
+          "label_de": "1 unter, 2 genau, 3 über zwei Jahren",
+          "label_en": "Age",
+          "xml_anchor": "zwei Jahre",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "weight",
+          "kind": "COUNT",
+          "label_de": "Gesamtlebendgewicht anderer Nutztiere in Kilogramm",
+          "label_en": "Weight",
+          "xml_anchor": "Gesamtlebendgewicht",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "drinking"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 15000
+                      },
+                      {
+                        "var": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 75000
+                      },
+                      {
+                        "var": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 150000
+                      },
+                      {
+                        "var": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "essential"
+              },
+              {
+                "var": "calculated"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "var": "required"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "gt": [
+                          {
+                            "var": "age"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": 40000
+                              },
+                              {
+                                "var": "count"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "lt": [
+                          {
+                            "var": "age"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "mul": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": 40000
+                              },
+                              {
+                                "var": "count"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "mul": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 40000
+                      },
+                      {
+                        "var": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "mul": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 40000
+                      },
+                      {
+                        "var": "count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "kind"
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "mul": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "int": 500
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 40000
+                      },
+                      {
+                        "var": "weight"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "drinking": {
+              "de": "Welche Belege legen Sie hierzu vor (Bedarfsberechnung je Tagesposition)?",
+              "en": "What evidence supports your statement regarding Drinking?"
+            },
+            "kind": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Personen, 2 Krankenhaus- oder Pflegebetten ohne Nr. 3, 3 Chirurgie- oder Infektionsbetten einschließlich Fachabteilungen, 4 Betrieb oder Anstalt, 5 Pferde oder Rinder gleicher Altersklasse, 6 Schweine, 7 Schafe, 8 andere Nutztiere)?",
+              "en": "What evidence supports your statement regarding People, ordinary hospital or care beds, surgical or infection beds, essential establishment, horses or cattle in one age band, pigs, sheep or other livestock?"
+            },
+            "amount": {
+              "de": "Welche Belege legen Sie hierzu vor (Tagesbedarf in Millilitern)?",
+              "en": "What evidence supports your statement regarding Amount?"
+            },
+            "count": {
+              "de": "Welche Belege legen Sie hierzu vor (Anzahl Personen, Betten oder Tiere)?",
+              "en": "What evidence supports your statement regarding Count?"
+            },
+            "essential": {
+              "de": "Welche Belege legen Sie hierzu vor (Weiterarbeit laut Zivilverteidigungsplanung unerlässlich)?",
+              "en": "What evidence supports your statement regarding Essential?"
+            },
+            "calculated": {
+              "de": "Welche Belege legen Sie hierzu vor (Berechnung nach Art und Umfang der im Verteidigungsfall geschuldeten Leistungen)?",
+              "en": "What evidence supports your statement regarding Calculated?"
+            },
+            "required": {
+              "de": "Welche Belege legen Sie hierzu vor (Errechneter Betriebsbedarf in Millilitern)?",
+              "en": "What evidence supports your statement regarding Required?"
+            },
+            "age": {
+              "de": "Welche Belege legen Sie hierzu vor (1 unter, 2 genau, 3 über zwei Jahren)?",
+              "en": "What evidence supports your statement regarding Age?"
+            },
+            "weight": {
+              "de": "Welche Belege legen Sie hierzu vor (Gesamtlebendgewicht anderer Nutztiere in Kilogramm)?",
+              "en": "What evidence supports your statement regarding Weight?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "drinking": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Bedarfsberechnung je Tagesposition)?",
+              "en": "What contrary evidence does the opposing record contain regarding Drinking?"
+            },
+            "kind": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Personen, 2 Krankenhaus- oder Pflegebetten ohne Nr. 3, 3 Chirurgie- oder Infektionsbetten einschließlich Fachabteilungen, 4 Betrieb oder Anstalt, 5 Pferde oder Rinder gleicher Altersklasse, 6 Schweine, 7 Schafe, 8 andere Nutztiere)?",
+              "en": "What contrary evidence does the opposing record contain regarding People, ordinary hospital or care beds, surgical or infection beds, essential establishment, horses or cattle in one age band, pigs, sheep or other livestock?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Tagesbedarf in Millilitern)?",
+              "en": "What contrary evidence does the opposing record contain regarding Amount?"
+            },
+            "count": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anzahl Personen, Betten oder Tiere)?",
+              "en": "What contrary evidence does the opposing record contain regarding Count?"
+            },
+            "essential": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Weiterarbeit laut Zivilverteidigungsplanung unerlässlich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Essential?"
+            },
+            "calculated": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Berechnung nach Art und Umfang der im Verteidigungsfall geschuldeten Leistungen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Calculated?"
+            },
+            "required": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Errechneter Betriebsbedarf in Millilitern)?",
+              "en": "What contrary evidence does the opposing record contain regarding Required?"
+            },
+            "age": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 unter, 2 genau, 3 über zwei Jahren)?",
+              "en": "What contrary evidence does the opposing record contain regarding Age?"
+            },
+            "weight": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Gesamtlebendgewicht anderer Nutztiere in Kilogramm)?",
+              "en": "What contrary evidence does the opposing record contain regarding Weight?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_bemessung_bedarfs_an_loeschwasser",
+      "citation": "WasSV 1 § 6",
+      "byte_start": 6701,
+      "byte_end": 9470,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Regelbedarf je bebautem Hektar entspricht Nutzung und Maß.",
+        "consequence_en": "Standard demand per developed hectare matches use and density."
+      },
+      "elements": [
+        {
+          "id": "built",
+          "kind": "BOOL",
+          "label_de": "Hektar bebautes Gebiet",
+          "label_en": "Built",
+          "xml_anchor": "bebauten Gebietes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "basis",
+          "kind": "BOOL",
+          "label_de": "Zeit und Planungsgrundlage statt Tabellenwert prüfen",
+          "label_en": "Basis",
+          "xml_anchor": "Regel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hours",
+          "kind": "COUNT",
+          "label_de": "Regelzeitraum in Stunden",
+          "label_en": "Hours",
+          "xml_anchor": "Stunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "plans",
+          "kind": "BOOL",
+          "label_de": "Festsetzungen berücksichtigt",
+          "label_en": "Plans",
+          "xml_anchor": "Bauleitplänen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "actual",
+          "kind": "BOOL",
+          "label_de": "Art und Maß anhand vorhandener Bebauung nach BauNVO 1962 Fassung 1968",
+          "label_en": "Actual",
+          "xml_anchor": "vorhandenen Bebauung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zone",
+          "kind": "ENUM",
+          "label_de": "1 WS, 2 WR/WA/MI, 3 MD, 4 MK/GE, 5 SO, 6 GI",
+          "label_en": "Zone",
+          "xml_anchor": "Nutzung",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 6
+        },
+        {
+          "id": "gfz",
+          "kind": "COUNT",
+          "label_de": "GFZ in Tausendsteln",
+          "label_en": "Gfz",
+          "xml_anchor": "Geschoßflächenzahl",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "bmz",
+          "kind": "COUNT",
+          "label_de": "BMZ in Tausendsteln",
+          "label_en": "Bmz",
+          "xml_anchor": "Baumassenzahl",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "volume",
+          "kind": "COUNT",
+          "label_de": "Kubikmeter je Hektar im Zeitraum",
+          "label_en": "Volume",
+          "xml_anchor": "cbm",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        }
+      ],
+      "trigger": {
+        "var": "built"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "basis"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "hours"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "var": "plans"
+              },
+              {
+                "var": "actual"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "basis"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "le": [
+                          {
+                            "var": "zone"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "gfz"
+                          },
+                          {
+                            "int": 600
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "volume"
+                          },
+                          {
+                            "int": 144
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "ge": [
+                          {
+                            "var": "zone"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "zone"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "gfz"
+                          },
+                          {
+                            "int": 1200
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 4
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "gfz"
+                              },
+                              {
+                                "int": 600
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "volume"
+                          },
+                          {
+                            "int": 288
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 4
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 5
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "gfz"
+                          },
+                          {
+                            "int": 2400
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 5
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "gfz"
+                              },
+                              {
+                                "int": 1200
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "volume"
+                          },
+                          {
+                            "int": 576
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 4
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "zone"
+                              },
+                              {
+                                "int": 5
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "gfz"
+                          },
+                          {
+                            "int": 2400
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "volume"
+                          },
+                          {
+                            "int": 960
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "zone"
+                          },
+                          {
+                            "int": 6
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "bmz"
+                          },
+                          {
+                            "int": 9000
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "volume"
+                          },
+                          {
+                            "int": 960
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "built": {
+              "de": "Welche Belege legen Sie hierzu vor (Hektar bebautes Gebiet)?",
+              "en": "What evidence supports your statement regarding Built?"
+            },
+            "basis": {
+              "de": "Welche Belege legen Sie hierzu vor (Zeit und Planungsgrundlage statt Tabellenwert prüfen)?",
+              "en": "What evidence supports your statement regarding Basis?"
+            },
+            "hours": {
+              "de": "Welche Belege legen Sie hierzu vor (Regelzeitraum in Stunden)?",
+              "en": "What evidence supports your statement regarding Hours?"
+            },
+            "plans": {
+              "de": "Welche Belege legen Sie hierzu vor (Festsetzungen berücksichtigt)?",
+              "en": "What evidence supports your statement regarding Plans?"
+            },
+            "actual": {
+              "de": "Welche Belege legen Sie hierzu vor (Art und Maß anhand vorhandener Bebauung nach BauNVO 1962 Fassung 1968)?",
+              "en": "What evidence supports your statement regarding Actual?"
+            },
+            "zone": {
+              "de": "Welche Belege legen Sie hierzu vor (1 WS, 2 WR/WA/MI, 3 MD, 4 MK/GE, 5 SO, 6 GI)?",
+              "en": "What evidence supports your statement regarding Zone?"
+            },
+            "gfz": {
+              "de": "Welche Belege legen Sie hierzu vor (GFZ in Tausendsteln)?",
+              "en": "What evidence supports your statement regarding Gfz?"
+            },
+            "bmz": {
+              "de": "Welche Belege legen Sie hierzu vor (BMZ in Tausendsteln)?",
+              "en": "What evidence supports your statement regarding Bmz?"
+            },
+            "volume": {
+              "de": "Welche Belege legen Sie hierzu vor (Kubikmeter je Hektar im Zeitraum)?",
+              "en": "What evidence supports your statement regarding Volume?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "built": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Hektar bebautes Gebiet)?",
+              "en": "What contrary evidence does the opposing record contain regarding Built?"
+            },
+            "basis": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zeit und Planungsgrundlage statt Tabellenwert prüfen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Basis?"
+            },
+            "hours": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Regelzeitraum in Stunden)?",
+              "en": "What contrary evidence does the opposing record contain regarding Hours?"
+            },
+            "plans": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Festsetzungen berücksichtigt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Plans?"
+            },
+            "actual": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Art und Maß anhand vorhandener Bebauung nach BauNVO 1962 Fassung 1968)?",
+              "en": "What contrary evidence does the opposing record contain regarding Actual?"
+            },
+            "zone": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 WS, 2 WR/WA/MI, 3 MD, 4 MK/GE, 5 SO, 6 GI)?",
+              "en": "What contrary evidence does the opposing record contain regarding Zone?"
+            },
+            "gfz": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (GFZ in Tausendsteln)?",
+              "en": "What contrary evidence does the opposing record contain regarding Gfz?"
+            },
+            "bmz": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (BMZ in Tausendsteln)?",
+              "en": "What contrary evidence does the opposing record contain regarding Bmz?"
+            },
+            "volume": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Kubikmeter je Hektar im Zeitraum)?",
+              "en": "What contrary evidence does the opposing record contain regarding Volume?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
