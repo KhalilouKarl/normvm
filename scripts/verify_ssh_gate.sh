@@ -92,6 +92,7 @@ chmod +x "$WORK_DIR/crates/target/release/normvm-cli"
 
 for stub in \
   lint_rdg_stberg.py \
+  audit_lean.py \
   srcrefs.py \
   verify_mirror_seats.py \
   audit_tatbestand_semantic.py \
