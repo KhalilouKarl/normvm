@@ -70,7 +70,7 @@ jobs:
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
-    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/')
+    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/') && !(startsWith(github.head_ref, 'stitch/') && github.event.pull_request.head.repo.full_name == github.repository)
     needs: [gate1-path-dco-guard]
     runs-on: ubuntu-latest
     steps:
@@ -101,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [gate1-path-dco-guard]
     # Full Lean/Rust gates run on main and on the final federal batch PR, not per norm PR.
-    if: always() && (github.event_name == 'push' || (needs.gate1-path-dco-guard.result == 'success' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))))
+    if: always() && (github.event_name == 'push' || (needs.gate1-path-dco-guard.result == 'success' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || (startsWith(github.head_ref, 'stitch/') && github.event.pull_request.head.repo.full_name == github.repository))))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -204,7 +204,7 @@ jobs:
           retention-days: 1
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name == 'pull_request' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || (startsWith(github.head_ref, 'stitch/') && github.event.pull_request.head.repo.full_name == github.repository))
     needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
