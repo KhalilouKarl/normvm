@@ -45,6 +45,163 @@ I64_MAX = 2**63 - 1
 MAX_DEPTH = 48
 MAX_NODES = 4096
 MAX_ELEMENTS = 64
+
+GATE_ERROR_CODES: dict[int, str] = {
+    1: "GATE_1_XML_PIN",
+    2: "GATE_2_XML_ANCHOR",
+    3: "GATE_3_NUMERIC_UNIT",
+    4: "GATE_4_DEFEATER",
+    5: "GATE_5_SOWEIT_LIST",
+    6: "GATE_6_SCOPE_ABSAETZE",
+    7: "GATE_7_TIER2_PENUMBRA",
+    8: "GATE_8_REACHABILITY",
+    9: "GATE_9_SEATS_RDG",
+    10: "GATE_10_ANTI_SLOP",
+    11: "GATE_11_VERDICT_POLARITY",
+    12: "GATE_12_ANTI_TRIVIALITY",
+    13: "GATE_13_WAVE_SKIP",
+    14: "GATE_14_V2_STRUCTURE",
+    15: "GATE_15_SUPERVAL_DIVZERO",
+}
+_GATE_HEADER_RX = re.compile(r"Gate\s+([1-9]|1[0-5])\s*:")
+
+
+def _infer_field_path(
+    gate_num: int,
+    msg: str,
+    *,
+    base_path: str = "$",
+    elem_idx: dict[str, int] | None = None,
+    rem_idx: dict[str, int] | None = None,
+) -> str:
+    eidx = elem_idx or {}
+    ridx = rem_idx or {}
+    if gate_num == 1:
+        if "law_slug" in msg:
+            return "$.law_slug"
+        if "byte span" in msg:
+            return f"{base_path}.byte_start"
+        return "$.xml_sha256"
+    if gate_num == 2:
+        m = re.search(r"element '([^']+)'", msg)
+        if m and m.group(1) in eidx:
+            return f"{base_path}.elements[{eidx[m.group(1)]}].xml_anchor"
+        return f"{base_path}.elements"
+    if gate_num == 3:
+        m = re.search(r"ISO_DATE element '([^']+)'", msg)
+        if m and m.group(1) in eidx:
+            return f"{base_path}.elements[{eidx[m.group(1)]}]"
+        if "ISO_DATE literal" in msg or "money range" in msg:
+            return f"{base_path}.holds"
+        return f"{base_path}.elements"
+    if gate_num in (4, 5, 12):
+        return f"{base_path}.holds"
+    if gate_num == 6:
+        return f"{base_path}.scope"
+    if gate_num == 7:
+        m = re.search(r"element '([^']+)'", msg)
+        if m and m.group(1) in eidx:
+            return f"{base_path}.elements[{eidx[m.group(1)]}].epistemic"
+        return f"{base_path}.elements"
+    if gate_num == 8:
+        m = re.search(r"element '([^']+)'", msg)
+        if m and m.group(1) in eidx:
+            return f"{base_path}.elements[{eidx[m.group(1)]}]"
+        if "trigger" in msg:
+            return f"{base_path}.trigger"
+        return f"{base_path}.holds"
+    if gate_num == 9:
+        if "skip_norms" in msg:
+            return "$.skip_norms"
+        if "seat" in msg:
+            return f"{base_path}.seats"
+        return base_path
+    if gate_num == 10:
+        if "seat questions" in msg:
+            return f"{base_path}.seats"
+        if "element labels" in msg:
+            return f"{base_path}.elements"
+        return f"{base_path}.holds"
+    if gate_num == 11:
+        return f"{base_path}.scope.verdict_polarity"
+    if gate_num == 13:
+        m = re.search(r"skip_norms\[(\d+)\]", msg)
+        if m:
+            idx = m.group(1)
+            if "note" in msg:
+                return f"$.skip_norms[{idx}].note"
+            if "reason" in msg:
+                return f"$.skip_norms[{idx}].reason"
+            if "norm_id" in msg:
+                return f"$.skip_norms[{idx}].norm_id"
+            if "enbez" in msg:
+                return f"$.skip_norms[{idx}].enbez"
+            return f"$.skip_norms[{idx}]"
+        if "0 norms" in msg:
+            return "$.norms"
+        return "$.skip_norms"
+    if gate_num == 14:
+        m_ref = re.search(r"norm_refs\[(\d+)\]", msg)
+        if m_ref:
+            return f"{base_path}.norm_refs[{m_ref.group(1)}]"
+        m_rem = re.search(r"remedy '([^']+)'", msg)
+        if m_rem:
+            if m_rem.group(1) in ridx:
+                return f"{base_path}.remedies[{ridx[m_rem.group(1)]}]"
+            return f"{base_path}.remedies"
+        if "fork_id" in msg:
+            return f"{base_path}.fork_ids"
+        return f"{base_path}.tier3_structure"
+    if gate_num == 15:
+        m_rem = re.search(r"remedy '([^']+)'\s+(when_holds|when_negated)", msg)
+        if m_rem:
+            suffix = m_rem.group(2)
+            if m_rem.group(1) in ridx:
+                return f"{base_path}.remedies[{ridx[m_rem.group(1)]}].{suffix}"
+            return f"{base_path}.remedies"
+        if "tier2_penumbra" in msg:
+            return f"{base_path}.elements"
+        if "trigger" in msg:
+            return f"{base_path}.trigger"
+        return f"{base_path}.holds"
+    return base_path
+
+
+def _annotate_gate_error(
+    err: str,
+    *,
+    base_path: str = "$",
+    elem_idx: dict[str, int] | None = None,
+    rem_idx: dict[str, int] | None = None,
+) -> tuple[str, dict[str, str]]:
+    """Attach a stable GATE_N_* error code and JSONPath field_path to a semantic audit error."""
+    if "[GATE_" in err and " path=" in err:
+        m_ex = re.search(r"Gate\s+([1-9]|1[0-5])\s+\[(GATE_[0-9]+_[A-Z0-9_]+)\s+path=(.+?)\]:", err)
+        if m_ex:
+            return err, {
+                "gate_id": f"Gate {m_ex.group(1)}",
+                "error_code": m_ex.group(2),
+                "field_path": m_ex.group(3),
+                "message": err,
+            }
+    m = _GATE_HEADER_RX.search(err)
+    if not m:
+        return err, {
+            "gate_id": "Gate 0",
+            "error_code": "GATE_0_STRUCTURAL",
+            "field_path": base_path,
+            "message": err,
+        }
+    gate_num = int(m.group(1))
+    code = GATE_ERROR_CODES[gate_num]
+    fpath = _infer_field_path(gate_num, err, base_path=base_path, elem_idx=elem_idx, rem_idx=rem_idx)
+    annotated = err[: m.start()] + f"Gate {gate_num} [{code} path={fpath}]:" + err[m.end() :]
+    return annotated, {
+        "gate_id": f"Gate {gate_num}",
+        "error_code": code,
+        "field_path": fpath,
+        "message": annotated,
+    }
 CMP_OPS = {
     "lt": lambda a, b: a < b,
     "le": lambda a, b: a <= b,
@@ -1170,6 +1327,7 @@ def audit_single_spec(
     norm_tier: str | None = None,
     fork_ids: list[str] | None = None,
     protocol: str = "normvm.pack.v1",
+    base_path: str = "$",
 ) -> list[str]:
     """Run gates 2..15 on one norm/unit once its XML slice has already been SHA-verified."""
     errors: list[str] = []
@@ -1546,7 +1704,12 @@ def audit_single_spec(
     if dz_h_expr:
         errors.append(f"{label} Gate 15: holds {dz_h_expr}")
 
-    return errors
+    elem_idx = {str(e["id"]): i for i, e in enumerate(spec.get("elements") or []) if "id" in e}
+    rem_idx = {str(r["id"]): i for i, r in enumerate(remedies or []) if "id" in r}
+    return [
+        _annotate_gate_error(e, base_path=base_path, elem_idx=elem_idx, rem_idx=rem_idx)[0]
+        for e in errors
+    ]
 
 
 @functools.lru_cache(maxsize=1)
@@ -1581,14 +1744,17 @@ def audit_pack_data(
 
     pin = pin_for(law)
     if not pin:
-        return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: unknown law_slug '{law}'"]}
+        msg, diag = _annotate_gate_error(f"Gate 1: unknown law_slug '{law}'", base_path="$")
+        return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
     if pin["sha256"] != sha:
-        return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: pack xml_sha256 != pinned sha256"]}
+        msg, diag = _annotate_gate_error("Gate 1: pack xml_sha256 != pinned sha256", base_path="$")
+        return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
 
     if xml_bytes is None:
         xml_path = ensure_xml(law, sha, quiet=True)
         if xml_path is None:
-            return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: failed to fetch pinned XML for '{law}'"]}
+            msg, diag = _annotate_gate_error(f"Gate 1: failed to fetch pinned XML for '{law}'", base_path="$")
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
         st = xml_path.stat()
         ckey = (law, sha)
         cached = _XML_BYTES_CACHE.get(ckey)
@@ -1597,12 +1763,14 @@ def audit_pack_data(
         else:
             xml_bytes = xml_path.read_bytes()
             if hashlib.sha256(xml_bytes).hexdigest() != sha:
-                return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
+                msg, diag = _annotate_gate_error("Gate 1: disk XML sha mismatch", base_path="$")
+                return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
             _XML_BYTES_CACHE[ckey] = (st.st_mtime_ns, st.st_size, xml_bytes)
     else:
         actual_sha = hashlib.sha256(xml_bytes).hexdigest()
         if actual_sha != sha:
-            return {"ok": False, "law_slug": law, "norms": 0, "errors": [f"Gate 1: disk XML sha mismatch"]}
+            msg, diag = _annotate_gate_error("Gate 1: disk XML sha mismatch", base_path="$")
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
 
     norms = pack.get("norms", [])
     skip_norms = pack.get("skip_norms") or []
@@ -1746,10 +1914,26 @@ def audit_pack_data(
         if wave not in (3, 4):
             if not any("wave 3/4" in e for e in errors):
                 errors.append(f"{law} Gate 13: pack has 0 norms (only wave 3/4 completeness packs may be skip-only)")
-            return {"ok": False, "law_slug": law, "norms": 0, "errors": errors}
+            ann_pairs = [_annotate_gate_error(e, base_path="$") for e in errors]
+            return {
+                "ok": False,
+                "law_slug": law,
+                "norms": 0,
+                "errors": [a for a, _ in ann_pairs],
+                "diagnostics": [d for _, d in ann_pairs],
+            }
         if not skip_norms:
-            return {"ok": False, "law_slug": law, "norms": 0, "errors": ["pack has 0 norms and 0 skip_norms"]}
-        return {"ok": len(errors) == 0, "law_slug": law, "norms": 0, "skip_norms": len(skip_norms), "errors": errors}
+            msg, diag = _annotate_gate_error("pack has 0 norms and 0 skip_norms", base_path="$.norms")
+            return {"ok": False, "law_slug": law, "norms": 0, "errors": [msg], "diagnostics": [diag]}
+        ann_pairs = [_annotate_gate_error(e, base_path="$") for e in errors]
+        return {
+            "ok": len(ann_pairs) == 0,
+            "law_slug": law,
+            "norms": 0,
+            "skip_norms": len(skip_norms),
+            "errors": [a for a, _ in ann_pairs],
+            "diagnostics": [d for _, d in ann_pairs],
+        }
 
     # Track sibling unit coverage for norms split across multiple units in the same pack
     covered_by_norm: dict[str, set[int]] = {}
@@ -1758,11 +1942,12 @@ def audit_pack_data(
         covered_by_norm.setdefault(nid, set()).update(item["scope"].get("covered_absaetze") or [])
 
     unit_slugs: set[str] = set()
-    ast_fps: list[tuple[str, str, str, bool]] = []
+    ast_fps: list[tuple[str, str, str, bool, int]] = []
     seat_fps: dict[str, str] = {}
     protocol = str(pack.get("protocol", "normvm.pack.v1"))
 
-    for item in norms:
+    for norm_idx, item in enumerate(norms):
+        norm_base = f"$.norms[{norm_idx}]"
         uid = f"{law}/{item['unit_slug']}"
         if item["unit_slug"] in unit_slugs:
             errors.append(f"{uid}: duplicate unit_slug in pack")
@@ -1770,7 +1955,7 @@ def audit_pack_data(
 
         bs, be = int(item["byte_start"]), int(item["byte_end"])
         if not (0 <= bs < be <= len(xml_bytes)):
-            errors.append(f"{uid} Gate 1: invalid byte span {bs}..{be} (xml len={len(xml_bytes)})")
+            errors.append(_annotate_gate_error(f"{uid} Gate 1: invalid byte span {bs}..{be} (xml len={len(xml_bytes)})", base_path=norm_base)[0])
             continue
         xml_slice = xml_bytes[bs:be].decode("utf-8", errors="strict")
 
@@ -1779,7 +1964,7 @@ def audit_pack_data(
             item_blob = json.dumps(item, ensure_ascii=False).lower()
             m_rdg = rdg_rx.search(item_blob)
             if m_rdg is not None:
-                errors.append(f"{uid} Gate 9: forbidden RDG/StBerG phrase '{m_rdg.group(0)}'")
+                errors.append(_annotate_gate_error(f"{uid} Gate 9: forbidden RDG/StBerG phrase '{m_rdg.group(0)}'", base_path=norm_base)[0])
 
         spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
         if item.get("remedies") is not None:
@@ -1826,47 +2011,67 @@ def audit_pack_data(
             norm_tier=item.get("norm_tier"),
             fork_ids=item.get("fork_ids"),
             protocol=protocol,
+            base_path=norm_base,
         )
         errors.extend(errs)
 
         # Collect Gate 10 anti-slop fingerprints
         fp = canonical_ast_fingerprint(spec)
-        ast_fps.append((uid, item["norm_id"], fp, _is_trivial_flat_bool_all(spec)))
+        ast_fps.append((uid, item["norm_id"], fp, _is_trivial_flat_bool_all(spec), norm_idx))
         s0_norm = " | ".join(normalize_text_for_dup(q["de"]) for q in item["seats"][0]["questions"].values())
         if len(norms) >= 3:
             if s0_norm in seat_fps and seat_fps[s0_norm] != item["norm_id"]:
                 errors.append(
-                    f"{uid} Gate 10: seat questions duplicated verbatim from norm '{seat_fps[s0_norm]}'"
+                    _annotate_gate_error(
+                        f"{uid} Gate 10: seat questions duplicated verbatim from norm '{seat_fps[s0_norm]}'",
+                        base_path=norm_base,
+                    )[0]
                 )
             else:
                 seat_fps[s0_norm] = item["norm_id"]
 
     # Gate 10: Check identical normalized AST + element labels across distinct norm_ids in >=3-norm packs
     if len(norms) >= 3:
-        ast_groups: dict[str, list[tuple[str, str, bool]]] = {}
-        for uid_g, nid_g, fp_g, is_triv in ast_fps:
-            ast_groups.setdefault(fp_g, []).append((uid_g, nid_g, is_triv))
+        ast_groups: dict[str, list[tuple[str, str, bool, int]]] = {}
+        for uid_g, nid_g, fp_g, is_triv, n_idx_g in ast_fps:
+            ast_groups.setdefault(fp_g, []).append((uid_g, nid_g, is_triv, n_idx_g))
         for fp_g, grp in ast_groups.items():
-            distinct_nids = list(dict.fromkeys(nid_g for _, nid_g, _ in grp))
-            has_nontrivial = any(not is_triv for _, _, is_triv in grp)
+            distinct_nids = list(dict.fromkeys(nid_g for _, nid_g, _, _ in grp))
+            has_nontrivial = any(not is_triv for _, _, is_triv, _ in grp)
             if (len(distinct_nids) >= 3 and has_nontrivial) or (
                 len(distinct_nids) >= 5 and len(distinct_nids) / len(norms) >= 0.60
             ):
                 rep_uid = grp[-1][0]
+                rep_idx = grp[-1][3]
                 errors.append(
-                    f"{rep_uid} Gate 10: identical canonical AST fingerprint repeated across {len(distinct_nids)} distinct norms ({distinct_nids[:4]})"
+                    _annotate_gate_error(
+                        f"{rep_uid} Gate 10: identical canonical AST fingerprint repeated across {len(distinct_nids)} distinct norms ({distinct_nids[:4]})",
+                        base_path=f"$.norms[{rep_idx}]",
+                    )[0]
                 )
 
         seen_label_sigs: dict[str, str] = {}
-        for item in norms:
+        for norm_idx, item in enumerate(norms):
             uid = f"{law}/{item['unit_slug']}"
             sig = " | ".join(normalize_text_for_dup(e["label_de"]) for e in item["elements"])
             if sig in seen_label_sigs and seen_label_sigs[sig] != item["norm_id"]:
-                errors.append(f"{uid} Gate 10: identical German element labels copied from '{seen_label_sigs[sig]}'")
+                errors.append(
+                    _annotate_gate_error(
+                        f"{uid} Gate 10: identical German element labels copied from '{seen_label_sigs[sig]}'",
+                        base_path=f"$.norms[{norm_idx}]",
+                    )[0]
+                )
             else:
                 seen_label_sigs[sig] = item["norm_id"]
 
-    return {"ok": len(errors) == 0, "law_slug": law, "norms": len(norms), "errors": errors}
+    ann_pairs = [_annotate_gate_error(e, base_path="$") for e in errors]
+    return {
+        "ok": len(ann_pairs) == 0,
+        "law_slug": law,
+        "norms": len(norms),
+        "errors": [a for a, _ in ann_pairs],
+        "diagnostics": [d for _, d in ann_pairs],
+    }
 
 
 REF_RX = re.compile(
@@ -1922,7 +2127,13 @@ def audit_cluster_dir(cdir: pathlib.Path, *, strict: bool = True, xml_root: path
         require_epistemic=strict,
     )
     errors.extend(errs)
-    return {"ok": len(errors) == 0, "cluster_id": cid, "errors": errors}
+    ann_pairs = [_annotate_gate_error(e, base_path="$") for e in errors]
+    return {
+        "ok": len(ann_pairs) == 0,
+        "cluster_id": cid,
+        "errors": [a for a, _ in ann_pairs],
+        "diagnostics": [d for _, d in ann_pairs],
+    }
 
 
 def _make_self_test_pack() -> tuple[dict[str, Any], bytes]:
@@ -2945,7 +3156,12 @@ def self_test() -> int:
     )
     assert any("Gate 3" in e and "20270230" in e for e in m24_errs), m24_errs
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Structured gate codes & machine-readable field paths
+    assert any(d["error_code"] == "GATE_3_NUMERIC_UNIT" and d["field_path"].startswith("$.norms[0].elements") for d in r_bps.get("diagnostics") or []), r_bps
+    assert any(d["error_code"] == "GATE_8_REACHABILITY" and d["field_path"].startswith("$.norms[") for d in r_dead.get("diagnostics") or []), r_dead
+    assert any(d["error_code"] == "GATE_13_WAVE_SKIP" and d["field_path"].startswith("$.skip_norms") for d in r_mw2.get("diagnostics") or []), r_mw2
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True, "structured_diagnostics": True}))
     return 0
 
 

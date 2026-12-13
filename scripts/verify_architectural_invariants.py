@@ -14,6 +14,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import pathlib
 import re
@@ -170,8 +171,23 @@ def run_checks() -> dict[str, Any]:
     return {"ok": len(failures) == 0, "failures": failures}
 
 
-def main() -> int:
-    res = run_checks()
+def run_queue_only_checks() -> dict[str, Any]:
+    failures: list[str] = []
+    failures.extend(_check_queue_parity("site/federal"))
+    if (ROOT / "site" / "laender" / "index.json").is_file():
+        failures.extend(_check_queue_parity("site/laender"))
+    return {"ok": len(failures) == 0, "mode": "queue-only", "failures": failures}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="NormVM Public CI Architectural Invariants Checker")
+    parser.add_argument(
+        "--queue-only",
+        action="store_true",
+        help="Run only fast queue parity checks for site/federal and site/laender.",
+    )
+    args = parser.parse_args(argv)
+    res = run_queue_only_checks() if args.queue_only else run_checks()
     print(json.dumps({"status": "ARCHITECTURAL_INVARIANTS_PASS" if res["ok"] else "ARCHITECTURAL_INVARIANTS_FAIL", **res}, indent=2))
     return 0 if res["ok"] else 1
 
