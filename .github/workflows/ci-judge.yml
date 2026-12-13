@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'site/federal/**'
+      - 'site/laender/**'
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
       pack_files: ${{ steps.guard.outputs.pack_files }}
-      is_trusted_pr: ${{ steps.guard.outputs.is_trusted_pr }}
+      trusted_same_repo: ${{ steps.guard.outputs.trusted_same_repo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,9 +38,10 @@ jobs:
           echo "$CHANGED"
           PR_USER="${{ github.event.pull_request.user.login }}"
           HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
-          IS_TRUSTED_PR="true"
-          if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
-            IS_TRUSTED_PR="false"
+          TRUSTED_SAME_REPO=0
+          if [ "$HEAD_REPO" = "${{ github.repository }}" ] && { [ "$PR_USER" = "KhalilouKarl" ] || [ "$PR_USER" = "google-labs-stitch[bot]" ] || [ "$PR_USER" = "dependabot[bot]" ]; }; then
+            TRUSTED_SAME_REPO=1
+          else
             BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
             if [ -n "$BAD" ]; then
               echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
@@ -68,12 +70,12 @@ jobs:
           PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
           echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
           echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
-          echo "is_trusted_pr=$IS_TRUSTED_PR" >> "$GITHUB_OUTPUT"
+          echo "trusted_same_repo=$TRUSTED_SAME_REPO" >> "$GITHUB_OUTPUT"
 
   lite-gate:
     # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
-    if: github.event_name == 'pull_request' && github.head_ref != 'federal-staging' && !startsWith(github.head_ref, 'maint/')
+    if: github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
     needs: [gate1-path-dco-guard]
     runs-on: ubuntu-latest
     steps:
@@ -85,31 +87,31 @@ jobs:
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
-          IS_TRUSTED_PR: ${{ needs.gate1-path-dco-guard.outputs.is_trusted_pr }}
+          TRUSTED_SAME_REPO: ${{ needs.gate1-path-dco-guard.outputs.trusted_same_repo }}
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
-            if [ "$IS_TRUSTED_PR" = "true" ]; then
-              echo "No pack file or cluster dir changed on trusted repo PR; running compliance lint only."
-            else
+            if [ "$TRUSTED_SAME_REPO" != "1" ]; then
               echo "no pack file or cluster dir changed" >&2
               exit 1
             fi
-          fi
-          if [ -n "${PACK_FILES// /}" ]; then
-            python3 scripts/verify_pack.py --lite $PACK_FILES
-          fi
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
-            for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
-            python3 scripts/srcrefs.py
+            echo "No pack file or cluster dir changed on trusted same-repo PR; skipping pack/cluster checks."
+          else
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
+            if [ -n "${PACK_FILES// /}" ]; then
+              python3 scripts/verify_pack.py --lite $PACK_FILES
+            fi
+            if [ -n "${CLUSTER_DIRS// /}" ]; then
+              for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+              python3 scripts/srcrefs.py
+            fi
           fi
           python3 scripts/lint_rdg_stberg.py --discover
 
   gate2-to-5-deterministic:
     runs-on: ubuntu-latest
     needs: [gate1-path-dco-guard]
-    # Full Lean/Rust gates run on main and on the final federal batch PR, not per norm PR.
-    if: always() && (github.event_name == 'push' || (needs.gate1-path-dco-guard.result == 'success' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))))
+    # Full Lean/Rust gates run on main, trusted same-repo infra branches, and the final federal batch PR.
+    if: always() && (github.event_name == 'push' || (needs.gate1-path-dco-guard.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -153,15 +155,19 @@ jobs:
           python3 scripts/verify_mirror_seats.py --tamper-test
           python3 scripts/verify_forks_register.py
           bash scripts/verify_ssh_gate.sh
-      - name: Gate 4b — Tatbestand Protocol v1, Batch Compiler, 12-Gate Semantic Auditor & Blind Z3 Check
+      - name: Gate 4b — Tatbestand v1/v2, Batch Compiler, 15-Gate Semantic Auditor & Blind Z3 Check
         run: |
           python3 scripts/verify_tatbestand.py --self-test
           python3 scripts/xml_pins.py --self-test
           python3 scripts/audit_tatbestand_semantic.py --self-test
           python3 scripts/diff_review_pack.py --self-test
           python3 scripts/blind_verify_pack.py --self-test
+          PATH="$HOME/.elan/bin:$PATH" lake -d lean build NormVM.TatbestandV2
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/compile_tatbestand.py --fuzz 30
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py --self-test
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py examples/agg_v2_showcase.pack.json
+          python3 scripts/verify_architectural_invariants.py
+          python3 scripts/sync_bounty_briefs.py --check
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_tatbestand.py
           shopt -s nullglob
           PACKS=(packs/*/*.pack.json)
@@ -172,7 +178,7 @@ jobs:
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
     needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

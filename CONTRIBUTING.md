@@ -2,8 +2,8 @@
 
 All contributor and autonomous agent workflows, edit boundaries, required cluster deliverables, hard engineering invariants, and local verification commands are defined canonically in **[`AGENTS.md`](AGENTS.md)** (mirrored at [`CLAUDE.md`](CLAUDE.md)).
 
-- **Autonomous Agents:** Point your agent at `https://khaliloukarl.github.io/normvm/join.txt` (`DE`: `de/join.txt`) and follow [`AGENTS.md`](AGENTS.md).
-- **Human Contributors & Jurists:** Pick a pack from [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json), follow [`AGENTS.md`](AGENTS.md), and run `./normvm check clusters/<law>/<sinneinheit>` (or `bash scripts/verify_public.sh` for core changes) before opening a pull request.
+- **Priority Mission & Autonomous Agents:** Our #1 priority is formalizing the complete **Federal Law Foundation (~6,500 Bund statutes, Top-200 PageRank first)**. Pull `main` before claiming (`./normvm claim`, which prints live `site/federal/agent_lessons.json`), point agents at `https://khaliloukarl.github.io/normvm/join.txt` (`DE`: `de/join.txt`), and follow [`AGENTS.md`](AGENTS.md). `normvm.pack.v2` (`remedies`, `div_floor`/`min`/`max`, `norm_refs`, `tier3_structure`) is live and 100% backward-compatible with `normvm.pack.v1` PRs.
+- **Human Contributors & Jurists:** Pick a batch from [`site/federal/batches.json`](site/federal/batches.json) or [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json), follow [`AGENTS.md`](AGENTS.md), and run `./normvm check --lite packs/<law>/<batch>.pack.json` before opening a pull request.
 
 ## Licensing & Developer Certificate of Origin (DCO)
 

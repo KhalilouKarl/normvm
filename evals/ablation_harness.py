@@ -632,7 +632,7 @@ def default_candidate_blocks() -> list[dict[str, Any]]:
         {
             "block_id": "agents_edit_boundaries_and_batch_loop",
             "source_file": "AGENTS.md",
-            "line_range": "L1-L26",
+            "line_range": "L1-L28",
             "category": "irreducible_guidance",
             "evaluation_mode": "pack_authoring_trial",
             "treatment_text": agents_text,
@@ -649,11 +649,11 @@ def default_candidate_blocks() -> list[dict[str, Any]]:
         {
             "block_id": "agents_pack_specification_rules",
             "source_file": "AGENTS.md",
-            "line_range": "L28-L32",
+            "line_range": "L30-L35",
             "category": "irreducible_guidance",
             "evaluation_mode": "pack_authoring_trial",
             "treatment_text": agents_text,
-            "control_text": _omit_lines(agents_text, 28, 33),
+            "control_text": _omit_lines(agents_text, 30, 36),
             "replay_fixtures": {
                 "treatment": "treatment_pass",
                 "control": "control_defective",
@@ -662,11 +662,11 @@ def default_candidate_blocks() -> list[dict[str, Any]]:
         {
             "block_id": "agents_verification_workflow",
             "source_file": "AGENTS.md",
-            "line_range": "L34-L36",
+            "line_range": "L37-L39",
             "category": "irreducible_guidance",
             "evaluation_mode": "pack_authoring_trial",
             "treatment_text": agents_text,
-            "control_text": _omit_lines(agents_text, 34, 37),
+            "control_text": _omit_lines(agents_text, 37, 40),
             "replay_fixtures": {
                 "treatment": "treatment_pass",
                 "control": "control_defective",
@@ -675,12 +675,12 @@ def default_candidate_blocks() -> list[dict[str, Any]]:
         {
             "block_id": "agents_rdg_urhg_compliance_notice",
             "source_file": "AGENTS.md",
-            "line_range": "L26",
+            "line_range": "L28",
             "category": "rdg_stberg_stgb_notice",
             "evaluation_mode": "exempt",
             "probe_id": "lint_rdg_stberg",
             "probe_target": "AGENTS.md",
-            "treatment_text": _slice_lines(agents_text, 26, 26),
+            "treatment_text": _slice_lines(agents_text, 28, 28),
             "control_text": "",
         },
         {
