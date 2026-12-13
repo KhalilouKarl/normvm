@@ -978,8 +978,8 @@
         lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
         lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.",
         contrast_lbl: "ARCHITECTURAL CONTRAST · SIX FALSIFIABLE AXES",
-        contrast_title: "How Statute-Scoped Bitemporal Semantics Differ From Clause-Translation Pipelines",
-        contrast_lead: "Every distinction below is anchored to inspectable repository files rather than naming or evaluating external projects.",
+        contrast_title: "What Makes NormVM Architecturally Different",
+        contrast_lead: "Text-oriented statutory markup, deterministic tax-transfer calculators, and heuristic LLM wrappers each address real layers of computational law—yet NormVM’s whole-corpus audit of 6,153 German federal statutes (102,333 active norms) shows why reliable compliance engineering must unite structural XML provenance, checked integer arithmetic, defeasible deontic and institutional logic, procedural burden of proof, and principled judicial-discretion abstention under one machine-checked roof.",
         meth_sub_kicker: "LOCAL REPRODUCIBILITY · ZERO NETWORK",
         fig6_open_lbl: "REPRODUCIBILITY, EUPL-1.2 / CC-BY-4.0 GOVERNANCE & STANDALONE EXPLORERS",
         lic_1_k: "EUPL-1.2 Code & Attribution",
@@ -1099,8 +1099,8 @@
         lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
         lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.",
         contrast_lbl: "ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN",
-        contrast_title: "Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung",
-        contrast_lead: "Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.",
+        contrast_title: "Was NormVM architektonisch unterscheidet",
+        contrast_lead: "Text- und verweisorientierte Gesetzesformalisierungen, deterministische Tarif- und Fristenrechner sowie heuristische Sprachmodelle leisten jeweils wertvolle Vorarbeit für eigene Teilbereiche. Die empirische Vermessung aller 6.153 deutschen Bundesgesetze (102.333 aktive Normen) zeigt jedoch, warum belastbare Normprüfung alle Ebenen verbinden muss: kryptographisch verankerte Textprovenienz, gleitkommafreie Ganzzahlarithmetik, durchbrechbare deontische Regel-Ausnahme-Logik, objektive Beweislast und die methodisch gebotene Ausklammerung richterlicher Abwägung.",
         meth_sub_kicker: "LOKALE PRÜFUNG & REPRODUZIERBARKEIT",
         art1_kicker: "TEIL I · REICHWEITE & EHRLICHE BILANZ",
         art1_h2: "Stand der Formalisierung: Was maschinell bewiesen ist — und was offen bleibt",
@@ -5769,6 +5769,17 @@
     };
 
     const hydrated = {};
+    function markStageHydrated(target) {
+      if (!target) return;
+      const stages = target.classList?.contains("figure-stage")
+        ? [target]
+        : Array.from(target.querySelectorAll?.(".figure-stage[data-stage-pending]") || []);
+      stages.forEach((stage) => {
+        stage.removeAttribute("data-stage-pending");
+        stage.querySelectorAll("tbody[aria-busy]").forEach((tb) => tb.removeAttribute("aria-busy"));
+        stage.querySelectorAll(".skel-row").forEach((row) => row.remove());
+      });
+    }
     function hydrateProgressAtlas() {
       if (hydrated.progressAtlas) return Promise.resolve();
       return loadChunks(["atlas", "core", "progress_ui"]).then(() => {
@@ -5783,6 +5794,7 @@
         requestAnimationFrame(() => window.NORMVM_PROGRESS_EXPLORER?.mount(A));
         renderProgressAtlas();
         renderStartHereQueue();
+        markStageHydrated(document.querySelector("#progress .figure-stage"));
         initFigureLightboxes(document.getElementById("progress"));
       });
     }
@@ -5793,6 +5805,7 @@
         hydrated.leaderboard = true;
         hydratedActs.add("progress");
         renderLeaderboard();
+        markStageHydrated(document.getElementById("leaderboardStage"));
       });
     }
     function hydrateLedgerAndTapestry() {
@@ -5806,6 +5819,8 @@
         const tapW = tapCanvas ? tapCanvas.getBoundingClientRect().width : 0;
         renderProgressLedger();
         drawTapestry(tapW);
+        markStageHydrated(document.getElementById("progressLedgerStage"));
+        markStageHydrated(document.getElementById("tapestryCanvas")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("progress"));
       });
     }
@@ -5818,6 +5833,7 @@
         syncCoreIndices();
         renderDefectSummarySvg();
         renderDefectExplorer();
+        markStageHydrated(document.getElementById("defects"));
         initFigureLightboxes(document.getElementById("defects"));
       });
     }
@@ -5829,6 +5845,7 @@
         hydratedActs.add("cliffs");
         syncCoreIndices();
         renderCliffSection();
+        markStageHydrated(document.getElementById("cliffs"));
         initFigureLightboxes(document.getElementById("cliffs"));
       });
     }
@@ -5838,6 +5855,7 @@
       hydratedActs.add("dilemmas");
       renderLab1();
       renderLab2();
+      markStageHydrated(document.getElementById("dilemmas"));
       initFigureLightboxes(document.getElementById("dilemmas"));
       return Promise.resolve();
     }
@@ -5854,6 +5872,8 @@
         renderDefsPanel();
         renderStatesPanel();
         renderVocabPanel();
+        markStageHydrated(document.getElementById("eraChartSvg")?.closest(".figure-stage"));
+        markStageHydrated(document.getElementById("ggRingSvg")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
@@ -5867,6 +5887,7 @@
         syncGraphIndices();
         const jengaW = jengaCanvas ? jengaCanvas.getBoundingClientRect().width : 0;
         renderJengaActive(false, jengaW);
+        markStageHydrated(document.getElementById("jengaCanvas")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
@@ -5879,6 +5900,7 @@
         syncCoreIndices();
         renderReadabilityLollipop();
         renderDnaStrips();
+        markStageHydrated(document.getElementById("corpPanelRead")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
@@ -5890,6 +5912,7 @@
         hydratedActs.add("architecture");
         syncCoreIndices();
         renderArchitecturalContrast();
+        markStageHydrated(document.getElementById("contrastStage"));
         initFigureLightboxes(document.getElementById("architecture"));
       });
     }
@@ -5899,7 +5922,7 @@
       debouncedDefSearch.cancel();
       debouncedPhraseSearch.cancel();
       applyStaticTranslations();
-      bindLightboxGlobals();
+      initFigureLightboxes(document);
       if (hydrated.dilemmas) {
         renderLab1();
         renderLab2();
@@ -6271,40 +6294,20 @@
       root.querySelectorAll("main.editorial .figure-stage, .figure-stage").forEach((stage) => {
         if (scopeEl && !scopeEl.contains(stage)) return;
         if (stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
-        let btn = stage.querySelector(".fig-max-btn");
-        if (!btn) {
-          btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "ed-btn fig-max-btn";
+        const btn = stage.querySelector(".fig-max-btn");
+        if (!btn) return;
+        if (!btn.dataset.lbBound) {
+          btn.dataset.lbBound = "1";
           btn.addEventListener("click", () => {
             if (activeLightboxRestore && activeLightboxRestore.stage === stage) closeChartLightbox();
             else openChartLightbox(stage, btn);
           });
-          const atlasBar = stage.querySelector(".atlas-header-bar");
-          if (atlasBar) {
-            atlasBar.appendChild(btn);
-          } else {
-            const firstLbl = stage.querySelector(":scope > p.fig-label");
-            const firstH3 = stage.querySelector(":scope > h3");
-            if (firstLbl && firstH3) {
-              const row = document.createElement("div");
-              row.className = "fig-head-row";
-              const titles = document.createElement("div");
-              titles.className = "fig-head-titles";
-              firstLbl.parentNode.insertBefore(row, firstLbl);
-              titles.appendChild(firstLbl);
-              titles.appendChild(firstH3);
-              row.appendChild(titles);
-              row.appendChild(btn);
-            } else {
-              stage.insertBefore(btn, stage.firstChild);
-            }
-          }
         }
         const isOpen = activeLightboxRestore && activeLightboxRestore.stage === stage;
-        btn.textContent = isOpen
+        const nextLabel = isOpen
           ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
           : (isDe() ? "⤢ Vollbild" : "⤢ Maximize");
+        if (btn.textContent !== nextLabel) btn.textContent = nextLabel;
       });
       bindLightboxGlobals();
     }
@@ -6471,7 +6474,7 @@
     window.addEventListener("hashchange", hydratePlainHashTarget);
     window.addEventListener("beforeprint", hydrateAllActs);
 
-    // Wire IntersectionObserver (600px vertical prefetch margin) on below-the-fold stages
+    // Wire IntersectionObserver on below-the-fold stages (1400px prefetch once scrolled)
     const stageHydrators = [
       [document.querySelector("#progress .figure-stage"), hydrateProgressAtlas],
       [document.getElementById("progressAtlasStage"), hydrateProgressAtlas],
@@ -6492,32 +6495,43 @@
 
     if ("IntersectionObserver" in window) {
       const obsMap = new WeakMap();
-      const io = new IntersectionObserver((entries) => {
+      const pendingTargets = new Set();
+      let activeIo = null;
+      const createStageObserver = (margin) => new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           if (!userScrolled && window.scrollY === 0 && entry.boundingClientRect.top >= window.innerHeight) {
             deferredColdTargets.add(entry.target);
-            io.unobserve(entry.target);
+            activeIo?.unobserve(entry.target);
             return;
           }
           const fn = obsMap.get(entry.target);
-          io.unobserve(entry.target);
+          pendingTargets.delete(entry.target);
+          deferredColdTargets.delete(entry.target);
+          activeIo?.unobserve(entry.target);
           if (fn) fn();
         });
-      }, { rootMargin: "600px 0px" });
+      }, { rootMargin: margin });
+
+      activeIo = createStageObserver(userScrolled ? "1400px 0px" : "600px 0px");
       stageHydrators.forEach(([el, fn]) => {
         obsMap.set(el, fn);
-        io.observe(el);
+        pendingTargets.add(el);
+        activeIo.observe(el);
       });
       const onFirstScroll = () => {
         if (window.scrollY > 0) {
           userScrolled = true;
           window.removeEventListener("scroll", onFirstScroll);
-          deferredColdTargets.forEach((el) => io.observe(el));
+          activeIo.disconnect();
+          activeIo = createStageObserver("1400px 0px");
+          pendingTargets.forEach((el) => activeIo.observe(el));
           deferredColdTargets.clear();
         }
       };
-      window.addEventListener("scroll", onFirstScroll, { passive: true });
+      if (!userScrolled) {
+        window.addEventListener("scroll", onFirstScroll, { passive: true });
+      }
     } else {
       stageHydrators.forEach(([, fn]) => fn());
     }
