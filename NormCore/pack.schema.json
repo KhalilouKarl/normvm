@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://normvm.org/schemas/normcore/pack.schema.json",
-  "title": "NormVM Batch Statute Pack (normvm.pack.v1)",
+  "title": "NormVM Batch Statute Pack (normvm.pack.v1 / normvm.pack.v2)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,10 +17,12 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "type": "string",
+      "enum": ["1.0.0", "2.0.0"]
     },
     "protocol": {
-      "const": "normvm.pack.v1"
+      "type": "string",
+      "enum": ["normvm.pack.v1", "normvm.pack.v2"]
     },
     "law_slug": {
       "type": "string",
@@ -36,7 +38,7 @@
     },
     "wave": {
       "type": "integer",
-      "enum": [1, 2]
+      "enum": [1, 2, 3, 4]
     },
     "domain_id": {
       "type": "string",
@@ -109,7 +111,8 @@
         "additionalProperties": false,
         "required": [
           "norm_id",
-          "reason"
+          "reason",
+          "note"
         ],
         "properties": {
           "norm_id": {
@@ -131,14 +134,15 @@
             ]
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "minLength": 20
           }
         }
       }
     },
     "norms": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 100,
       "items": {
         "type": "object",
@@ -427,6 +431,171 @@
             "items": {
               "type": "string",
               "pattern": "^FORK-"
+            }
+          },
+          "norm_tier": {
+            "type": "string",
+            "enum": [
+              "tier1_deterministic",
+              "tier2_penumbra",
+              "tier3_balancing",
+              "meta_structural"
+            ]
+          },
+          "remedies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "label_de",
+                "label_en",
+                "xml_anchor",
+                "when_holds"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "EUR_CENTS",
+                    "BPS",
+                    "DAYS",
+                    "MONTHS",
+                    "YEARS",
+                    "COUNT",
+                    "ENUM"
+                  ]
+                },
+                "label_de": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "label_en": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "xml_anchor": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "when_holds": {
+                  "type": "object"
+                },
+                "when_negated": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "norm_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target_law_slug",
+                "target_norm_id",
+                "relation",
+                "xml_anchor"
+              ],
+              "properties": {
+                "target_law_slug": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_.-]+$"
+                },
+                "target_norm_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "requires",
+                    "excludes",
+                    "modifies",
+                    "quantifies",
+                    "analogous"
+                  ]
+                },
+                "xml_anchor": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "bind_elem_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "tier3_structure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "alexy_balancing",
+                  "horty_precedent",
+                  "rosenberg_burden",
+                  "atypik_ventil"
+                ]
+              },
+              "pro_factors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                }
+              },
+              "con_factors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]+$"
+                }
+              },
+              "atypik_ventil_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]+$"
+              },
+              "rosenberg": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "claim",
+                  "presumption",
+                  "rebuttal"
+                ],
+                "properties": {
+                  "claim": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "presumption": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+                  "rebuttal": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+                }
+              },
+              "balancing_rule_de": {
+                "type": "string",
+                "minLength": 3
+              },
+              "balancing_rule_en": {
+                "type": "string",
+                "minLength": 3
+              }
             }
           }
         }

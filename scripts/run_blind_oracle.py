@@ -120,7 +120,10 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
             import xml_pins  # type: ignore
 
             xml_pins.PINS_PATH = base_dir / "data" / "federal_corpus_pins.json"
+            xml_pins.LAENDER_PINS_PATH = base_dir / "data" / "laender_corpus_pins.json"
+            xml_pins.EU_PINS_PATH = base_dir / "data" / "eu_corpus_pins.json"
             xml_pins._PINS = None
+            xml_pins._EXTRA_PINS = None
             fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=base_dir / "data" / "statutes_full" / "items")
             if fetched is not None:
                 xml_files = [fetched]
