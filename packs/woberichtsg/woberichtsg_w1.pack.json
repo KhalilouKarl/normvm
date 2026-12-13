@@ -1,0 +1,743 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "woberichtsg",
+  "jurabk": "WoBerichtsG",
+  "batch_id": "woberichtsg_w1",
+  "wave": 1,
+  "domain_id": "admin_data_env",
+  "xml_sha256": "9e077c0a4a418ec53271ef4f732781280c40bf32b3c1659f7ec7f322da59bd53",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_auskunftspflicht",
+      "citation": "WoBerichtsG § 6",
+      "byte_start": 6082,
+      "byte_end": 7295,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die jeweils geprüfte Auskunft oder Übermittlung ist verpflichtend.",
+        "consequence_en": "The selected disclosure or transmission is compulsory."
+      },
+      "elements": [
+        {
+          "id": "survey",
+          "kind": "BOOL",
+          "label_de": "Fall der Wohnungslosenstatistik",
+          "label_en": "Survey",
+          "xml_anchor": "Erhebung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Erhebung, 2 Daten über Anbieter an Statistisches Bundesamt, 3 Angaben des Kostenträgers an zuständige Stelle",
+          "label_en": "Survey response, provider details for federal statistics office or payer information to authority",
+          "xml_anchor": "Auskunftspflicht",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "voluntary",
+          "kind": "BOOL",
+          "label_de": "Freiwillige Angabe nach § 5 Nr. 2",
+          "label_en": "Voluntary",
+          "xml_anchor": "§ 5 Nummer 2",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "authority",
+          "kind": "BOOL",
+          "label_de": "Landesrechtlich zuständige Stelle für polizei- und ordnungsrechtliche Unterbringung nach § 3 Abs. 2",
+          "label_en": "Authority",
+          "xml_anchor": "nach Landesrecht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "local",
+          "kind": "BOOL",
+          "label_de": "Wohnungslose Person im örtlichen Zuständigkeitsbereich",
+          "label_en": "Local",
+          "xml_anchor": "örtlichen Zuständigkeitsbereich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rooms",
+          "kind": "BOOL",
+          "label_de": "Überlassung von Wohnraum nach § 3 Abs. 2",
+          "label_en": "Rooms",
+          "xml_anchor": "Räume zu Wohnzwecken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beds",
+          "kind": "BOOL",
+          "label_de": "Übernachtungsangebot nach § 3 Abs. 2",
+          "label_en": "Beds",
+          "xml_anchor": "Übernachtungsmöglichkeiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "designated",
+          "kind": "BOOL",
+          "label_de": "Anbieter von Nr. 1 als auskunftspflichtig benannt",
+          "label_en": "Designated",
+          "xml_anchor": "benannt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "identity",
+          "kind": "BOOL",
+          "label_de": "Angabe betrifft Bezeichnung oder Anschrift des Anbieters",
+          "label_en": "Identity",
+          "xml_anchor": "Bezeichnung und die Anschrift",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "necessary",
+          "kind": "BOOL",
+          "label_de": "Angabe für Gesetzeszwecke erforderlich",
+          "label_en": "Necessary",
+          "xml_anchor": "erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "payer",
+          "kind": "BOOL",
+          "label_de": "Sozialleistungsträger erstattet Kosten für Maßnahmen nach § 3 Abs. 2",
+          "label_en": "Payer",
+          "xml_anchor": "Träger von Sozialleistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "requested",
+          "kind": "BOOL",
+          "label_de": "Ersuchen der auskunftspflichtigen Stelle nach Abs. 1 Satz 3 Nr. 1",
+          "label_en": "Requested",
+          "xml_anchor": "auf deren Ersuchen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "survey"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "voluntary"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "var": "authority"
+                      },
+                      {
+                        "var": "local"
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "var": "rooms"
+                          },
+                          {
+                            "var": "beds"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "designated"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "authority"
+              },
+              {
+                "var": "identity"
+              },
+              {
+                "var": "designated"
+              },
+              {
+                "any": [
+                  {
+                    "var": "rooms"
+                  },
+                  {
+                    "var": "beds"
+                  }
+                ]
+              },
+              {
+                "var": "necessary"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "payer"
+              },
+              {
+                "var": "requested"
+              },
+              {
+                "var": "necessary"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "survey": {
+              "de": "Welche Belege legen Sie hierzu vor (Fall der Wohnungslosenstatistik)?",
+              "en": "What evidence supports your statement regarding Survey?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Erhebung, 2 Daten über Anbieter an Statistisches Bundesamt, 3 Angaben des Kostenträgers an zuständige Stelle)?",
+              "en": "What evidence supports your statement regarding Survey response, provider details for federal statistics office or payer information to authority?"
+            },
+            "voluntary": {
+              "de": "Welche Belege legen Sie hierzu vor (Freiwillige Angabe nach § 5 Nr. 2)?",
+              "en": "What evidence supports your statement regarding Voluntary?"
+            },
+            "authority": {
+              "de": "Welche Belege legen Sie hierzu vor (Landesrechtlich zuständige Stelle für polizei- und ordnungsrechtliche Unterbringung nach § 3 Abs. 2)?",
+              "en": "What evidence supports your statement regarding Authority?"
+            },
+            "local": {
+              "de": "Welche Belege legen Sie hierzu vor (Wohnungslose Person im örtlichen Zuständigkeitsbereich)?",
+              "en": "What evidence supports your statement regarding Local?"
+            },
+            "rooms": {
+              "de": "Welche Belege legen Sie hierzu vor (Überlassung von Wohnraum nach § 3 Abs. 2)?",
+              "en": "What evidence supports your statement regarding Rooms?"
+            },
+            "beds": {
+              "de": "Welche Belege legen Sie hierzu vor (Übernachtungsangebot nach § 3 Abs. 2)?",
+              "en": "What evidence supports your statement regarding Beds?"
+            },
+            "designated": {
+              "de": "Welche Belege legen Sie hierzu vor (Anbieter von Nr. 1 als auskunftspflichtig benannt)?",
+              "en": "What evidence supports your statement regarding Designated?"
+            },
+            "identity": {
+              "de": "Welche Belege legen Sie hierzu vor (Angabe betrifft Bezeichnung oder Anschrift des Anbieters)?",
+              "en": "What evidence supports your statement regarding Identity?"
+            },
+            "necessary": {
+              "de": "Welche Belege legen Sie hierzu vor (Angabe für Gesetzeszwecke erforderlich)?",
+              "en": "What evidence supports your statement regarding Necessary?"
+            },
+            "payer": {
+              "de": "Welche Belege legen Sie hierzu vor (Sozialleistungsträger erstattet Kosten für Maßnahmen nach § 3 Abs. 2)?",
+              "en": "What evidence supports your statement regarding Payer?"
+            },
+            "requested": {
+              "de": "Welche Belege legen Sie hierzu vor (Ersuchen der auskunftspflichtigen Stelle nach Abs. 1 Satz 3 Nr. 1)?",
+              "en": "What evidence supports your statement regarding Requested?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "survey": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Fall der Wohnungslosenstatistik)?",
+              "en": "What contrary evidence does the opposing record contain regarding Survey?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Erhebung, 2 Daten über Anbieter an Statistisches Bundesamt, 3 Angaben des Kostenträgers an zuständige Stelle)?",
+              "en": "What contrary evidence does the opposing record contain regarding Survey response, provider details for federal statistics office or payer information to authority?"
+            },
+            "voluntary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Freiwillige Angabe nach § 5 Nr. 2)?",
+              "en": "What contrary evidence does the opposing record contain regarding Voluntary?"
+            },
+            "authority": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Landesrechtlich zuständige Stelle für polizei- und ordnungsrechtliche Unterbringung nach § 3 Abs. 2)?",
+              "en": "What contrary evidence does the opposing record contain regarding Authority?"
+            },
+            "local": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Wohnungslose Person im örtlichen Zuständigkeitsbereich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Local?"
+            },
+            "rooms": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Überlassung von Wohnraum nach § 3 Abs. 2)?",
+              "en": "What contrary evidence does the opposing record contain regarding Rooms?"
+            },
+            "beds": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Übernachtungsangebot nach § 3 Abs. 2)?",
+              "en": "What contrary evidence does the opposing record contain regarding Beds?"
+            },
+            "designated": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anbieter von Nr. 1 als auskunftspflichtig benannt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Designated?"
+            },
+            "identity": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angabe betrifft Bezeichnung oder Anschrift des Anbieters)?",
+              "en": "What contrary evidence does the opposing record contain regarding Identity?"
+            },
+            "necessary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angabe für Gesetzeszwecke erforderlich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Necessary?"
+            },
+            "payer": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Sozialleistungsträger erstattet Kosten für Maßnahmen nach § 3 Abs. 2)?",
+              "en": "What contrary evidence does the opposing record contain regarding Payer?"
+            },
+            "requested": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Ersuchen der auskunftspflichtigen Stelle nach Abs. 1 Satz 3 Nr. 1)?",
+              "en": "What contrary evidence does the opposing record contain regarding Requested?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_ergaenzende_berichterstattung",
+      "citation": "WoBerichtsG § 8",
+      "byte_start": 9440,
+      "byte_end": 10789,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die ausgewählte Forschungs-, Berichts- oder Erweiterungsvorgabe einschließlich der Sollinhalte ist erfüllt.",
+        "consequence_en": "The selected research, reporting or expansion requirement including expected topics is fulfilled."
+      },
+      "elements": [
+        {
+          "id": "government",
+          "kind": "BOOL",
+          "label_de": "Ergänzende Berichterstattung der Bundesregierung",
+          "label_en": "Government",
+          "xml_anchor": "Bundesregierung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stage",
+          "kind": "ENUM",
+          "label_de": "1 Informationsgewinnung, 2 Veröffentlichung und Sollinhalte, 3 Machbarkeit und Erweiterung",
+          "label_en": "Research, publication and expected topics, or feasibility and expansion",
+          "xml_anchor": "Berichterstattung",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "id": "suitable",
+          "kind": "BOOL",
+          "label_de": "Geeignete Maßnahmen insbesondere Ressortforschung des federführenden Ministeriums",
+          "label_en": "Suitable",
+          "xml_anchor": "geeignete Maßnahmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "analysis",
+          "kind": "BOOL",
+          "label_de": "Informationen und Analysen über Umfang und Struktur weiterer Formen über § 3 Abs. 2 hinaus gewonnen",
+          "label_en": "Analysis",
+          "xml_anchor": "Informationen und Analysen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "published",
+          "kind": "BOOL",
+          "label_de": "Bericht über Erkenntnisse nach Abs. 1 veröffentlicht",
+          "label_en": "Published",
+          "xml_anchor": "veröffentlicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "interval",
+          "kind": "YEARS",
+          "label_de": "Veröffentlichungsturnus in Jahren",
+          "label_en": "Interval",
+          "xml_anchor": "zwei Jahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 130
+        },
+        {
+          "id": "temporary",
+          "kind": "BOOL",
+          "label_de": "Wohnungslose nach § 3 Abs. 1 vorübergehend in regulärem Wohnraum ohne Hauptwohnsitzbegründung berücksichtigt",
+          "label_en": "Temporary",
+          "xml_anchor": "temporär",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unsheltered",
+          "kind": "BOOL",
+          "label_de": "Obdachlose nach § 3 Abs. 1 ohne jede Unterkunft berücksichtigt",
+          "label_en": "Unsheltered",
+          "xml_anchor": "ohne jede Unterkunft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "first",
+          "kind": "BOOL",
+          "label_de": "Erster Bericht",
+          "label_en": "First",
+          "xml_anchor": "ersten Bericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "academia",
+          "kind": "BOOL",
+          "label_de": "Wissenschaft beteiligt",
+          "label_en": "Academia",
+          "xml_anchor": "Wissenschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "associations",
+          "kind": "BOOL",
+          "label_de": "Fachverbände beteiligt",
+          "label_en": "Associations",
+          "xml_anchor": "Fachverbänden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "feasibility",
+          "kind": "BOOL",
+          "label_de": "Machbarkeit weiterer Berichterstattung über Abs. 3 hinaus geprüft",
+          "label_en": "Feasibility",
+          "xml_anchor": "Machbarkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reasonable",
+          "kind": "BOOL",
+          "label_de": "Aufwand vertretbar",
+          "label_en": "Reasonable",
+          "xml_anchor": "Aufwand vertretbar",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "expanded",
+          "kind": "BOOL",
+          "label_de": "Auf möglichst viele Formen erweitert",
+          "label_en": "Expanded",
+          "xml_anchor": "möglichst viele Formen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "government"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "suitable"
+              },
+              {
+                "var": "analysis"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "published"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "interval"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "temporary"
+              },
+              {
+                "var": "unsheltered"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "stage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "first"
+                    }
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "academia"
+                      },
+                      {
+                        "var": "associations"
+                      },
+                      {
+                        "var": "feasibility"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "reasonable"
+                    }
+                  },
+                  {
+                    "var": "expanded"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "government": {
+              "de": "Welche Belege legen Sie hierzu vor (Ergänzende Berichterstattung der Bundesregierung)?",
+              "en": "What evidence supports your statement regarding Government?"
+            },
+            "stage": {
+              "de": "Welche Belege legen Sie hierzu vor (1 Informationsgewinnung, 2 Veröffentlichung und Sollinhalte, 3 Machbarkeit und Erweiterung)?",
+              "en": "What evidence supports your statement regarding Research, publication and expected topics, or feasibility and expansion?"
+            },
+            "suitable": {
+              "de": "Welche Belege legen Sie hierzu vor (Geeignete Maßnahmen insbesondere Ressortforschung des federführenden Ministeriums)?",
+              "en": "What evidence supports your statement regarding Suitable?"
+            },
+            "analysis": {
+              "de": "Welche Belege legen Sie hierzu vor (Informationen und Analysen über Umfang und Struktur weiterer Formen über § 3 Abs. 2 hinaus gewonnen)?",
+              "en": "What evidence supports your statement regarding Analysis?"
+            },
+            "published": {
+              "de": "Welche Belege legen Sie hierzu vor (Bericht über Erkenntnisse nach Abs. 1 veröffentlicht)?",
+              "en": "What evidence supports your statement regarding Published?"
+            },
+            "interval": {
+              "de": "Welche Belege legen Sie hierzu vor (Veröffentlichungsturnus in Jahren)?",
+              "en": "What evidence supports your statement regarding Interval?"
+            },
+            "temporary": {
+              "de": "Welche Belege legen Sie hierzu vor (Wohnungslose nach § 3 Abs. 1 vorübergehend in regulärem Wohnraum ohne Hauptwohnsitzbegründung berücksichtigt)?",
+              "en": "What evidence supports your statement regarding Temporary?"
+            },
+            "unsheltered": {
+              "de": "Welche Belege legen Sie hierzu vor (Obdachlose nach § 3 Abs. 1 ohne jede Unterkunft berücksichtigt)?",
+              "en": "What evidence supports your statement regarding Unsheltered?"
+            },
+            "first": {
+              "de": "Welche Belege legen Sie hierzu vor (Erster Bericht)?",
+              "en": "What evidence supports your statement regarding First?"
+            },
+            "academia": {
+              "de": "Welche Belege legen Sie hierzu vor (Wissenschaft beteiligt)?",
+              "en": "What evidence supports your statement regarding Academia?"
+            },
+            "associations": {
+              "de": "Welche Belege legen Sie hierzu vor (Fachverbände beteiligt)?",
+              "en": "What evidence supports your statement regarding Associations?"
+            },
+            "feasibility": {
+              "de": "Welche Belege legen Sie hierzu vor (Machbarkeit weiterer Berichterstattung über Abs. 3 hinaus geprüft)?",
+              "en": "What evidence supports your statement regarding Feasibility?"
+            },
+            "reasonable": {
+              "de": "Welche Belege legen Sie hierzu vor (Aufwand vertretbar)?",
+              "en": "What evidence supports your statement regarding Reasonable?"
+            },
+            "expanded": {
+              "de": "Welche Belege legen Sie hierzu vor (Auf möglichst viele Formen erweitert)?",
+              "en": "What evidence supports your statement regarding Expanded?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "government": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Ergänzende Berichterstattung der Bundesregierung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Government?"
+            },
+            "stage": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 Informationsgewinnung, 2 Veröffentlichung und Sollinhalte, 3 Machbarkeit und Erweiterung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Research, publication and expected topics, or feasibility and expansion?"
+            },
+            "suitable": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Geeignete Maßnahmen insbesondere Ressortforschung des federführenden Ministeriums)?",
+              "en": "What contrary evidence does the opposing record contain regarding Suitable?"
+            },
+            "analysis": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Informationen und Analysen über Umfang und Struktur weiterer Formen über § 3 Abs. 2 hinaus gewonnen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Analysis?"
+            },
+            "published": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Bericht über Erkenntnisse nach Abs. 1 veröffentlicht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Published?"
+            },
+            "interval": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Veröffentlichungsturnus in Jahren)?",
+              "en": "What contrary evidence does the opposing record contain regarding Interval?"
+            },
+            "temporary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Wohnungslose nach § 3 Abs. 1 vorübergehend in regulärem Wohnraum ohne Hauptwohnsitzbegründung berücksichtigt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Temporary?"
+            },
+            "unsheltered": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Obdachlose nach § 3 Abs. 1 ohne jede Unterkunft berücksichtigt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Unsheltered?"
+            },
+            "first": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erster Bericht)?",
+              "en": "What contrary evidence does the opposing record contain regarding First?"
+            },
+            "academia": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Wissenschaft beteiligt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Academia?"
+            },
+            "associations": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Fachverbände beteiligt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Associations?"
+            },
+            "feasibility": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Machbarkeit weiterer Berichterstattung über Abs. 3 hinaus geprüft)?",
+              "en": "What contrary evidence does the opposing record contain regarding Feasibility?"
+            },
+            "reasonable": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Aufwand vertretbar)?",
+              "en": "What contrary evidence does the opposing record contain regarding Reasonable?"
+            },
+            "expanded": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Auf möglichst viele Formen erweitert)?",
+              "en": "What contrary evidence does the opposing record contain regarding Expanded?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
