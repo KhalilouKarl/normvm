@@ -99,8 +99,23 @@ echo "[5/6] Site Content-Security-Policy Check (connect-src 'none')"
 python3 "$ROOT/scripts/verify_site_csp.py" "$ROOT/site"
 
 echo "[6/6] Review Gate Status (SSH HG1)"
+TRUSTED_SIGNERS="$ROOT/NormCore/allowed_signers"
+if [ ! -f "$TRUSTED_SIGNERS" ]; then
+  echo "NORMVM_CHECK_FAIL: missing trusted immutable signer registry $TRUSTED_SIGNERS" >&2
+  exit 1
+fi
+LOCAL_SIGNERS="$(find "$CDIR" -name 'allowed_signers' 2>/dev/null || true)"
+if [ -n "$LOCAL_SIGNERS" ]; then
+  echo "NORMVM_CHECK_FAIL: forbidden cluster-local allowed_signers inside $TARGET:" >&2
+  echo "$LOCAL_SIGNERS" >&2
+  exit 1
+fi
 if [ -f "$CDIR/gates/HG1.payload.sig" ]; then
-  ssh-keygen -Y verify -f "$CDIR/gates/allowed_signers" -I normvm-reviewer@normvm.org -n normvm-hg1 -s "$CDIR/gates/HG1.payload.sig" < "$CDIR/gates/HG1.payload.txt" >/dev/null
+  if [ ! -f "$CDIR/gates/HG1.payload.txt" ]; then
+    echo "NORMVM_CHECK_FAIL: missing HG1.payload.txt for $CDIR/gates/HG1.payload.sig" >&2
+    exit 1
+  fi
+  ssh-keygen -Y verify -f "$TRUSTED_SIGNERS" -I normvm-reviewer@normvm.org -n normvm-hg1 -s "$CDIR/gates/HG1.payload.sig" < "$CDIR/gates/HG1.payload.txt" >/dev/null
   echo "HG1_LAWYER_REVIEWED=verified ($TARGET)"
 else
   echo "HG1_LAWYER_REVIEWED=pending (verified-auto ready)"

@@ -60,4 +60,123 @@ if [ -z "$FOUND_ROGUE" ]; then
   exit 1
 fi
 
-echo "SSH_GATE_PASS verified_gates=$COUNT trusted_signers=NormCore/allowed_signers tamper_rejected=1 rogue_local_signers=blocked"
+# Regression check 3: ./normvm check Gate 6 must pin NormCore/allowed_signers and fail closed
+WORK_DIR="$(mktemp -d)"
+cleanup_gate6_test() {
+  rm -rf "$WORK_DIR"
+}
+trap cleanup_gate6_test EXIT
+
+mkdir -p \
+  "$WORK_DIR/bin" \
+  "$WORK_DIR/NormCore" \
+  "$WORK_DIR/scripts" \
+  "$WORK_DIR/site" \
+  "$WORK_DIR/crates/target/release" \
+  "$WORK_DIR/keys"
+cp "$ROOT/normvm" "$WORK_DIR/normvm"
+chmod +x "$WORK_DIR/normvm"
+cp "$TRUSTED_SIGNERS" "$WORK_DIR/NormCore/allowed_signers"
+
+cat > "$WORK_DIR/bin/cargo" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "$WORK_DIR/bin/cargo"
+
+cat > "$WORK_DIR/crates/target/release/normvm-cli" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+chmod +x "$WORK_DIR/crates/target/release/normvm-cli"
+
+for stub in \
+  lint_rdg_stberg.py \
+  srcrefs.py \
+  verify_mirror_seats.py \
+  audit_tatbestand_semantic.py \
+  verify_tatbestand.py \
+  verify_site_csp.py; do
+  printf 'import sys\nsys.exit(0)\n' > "$WORK_DIR/scripts/$stub"
+done
+
+TEST_REL="clusters/test/gate6_regression"
+TEST_CLUSTER="$WORK_DIR/$TEST_REL"
+mkdir -p "$TEST_CLUSTER/gates"
+printf '# Test Cluster\n' > "$TEST_CLUSTER/literate.norm.md"
+
+# 3a: Valid signature from NormCore/allowed_signers MUST pass
+cp "$FIRST_GATE/HG1.payload.txt" "$TEST_CLUSTER/gates/HG1.payload.txt"
+cp "$FIRST_GATE/HG1.payload.sig" "$TEST_CLUSTER/gates/HG1.payload.sig"
+OUT_VALID="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"
+if ! printf '%s\n' "$OUT_VALID" | grep -q "HG1_LAWYER_REVIEWED=verified ($TEST_REL)"; then
+  echo "SSH_GATE_FAIL: ./normvm check failed to verify valid NormCore-signed cluster" >&2
+  echo "$OUT_VALID" >&2
+  exit 1
+fi
+
+# 3b: Cluster without HG1.payload.sig MUST report pending and pass
+rm -f "$TEST_CLUSTER/gates/HG1.payload.sig" "$TEST_CLUSTER/gates/HG1.payload.txt"
+OUT_PENDING="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"
+if ! printf '%s\n' "$OUT_PENDING" | grep -q "HG1_LAWYER_REVIEWED=pending (verified-auto ready)"; then
+  echo "SSH_GATE_FAIL: ./normvm check failed on unsigned cluster" >&2
+  echo "$OUT_PENDING" >&2
+  exit 1
+fi
+
+# 3c: Rogue gates/allowed_signers + self-signed HG1.payload.sig MUST fail
+ssh-keygen -q -t ed25519 -N "" -C "untrusted-contributor@example.invalid" -f "$WORK_DIR/keys/untrusted_ed25519"
+UNTRUSTED_PUBKEY="$(awk '{print $1 " " $2}' "$WORK_DIR/keys/untrusted_ed25519.pub")"
+printf 'normvm-hg1-inert-marker\n' > "$TEST_CLUSTER/gates/HG1.payload.txt"
+ssh-keygen -q -Y sign -f "$WORK_DIR/keys/untrusted_ed25519" -n normvm-hg1 "$TEST_CLUSTER/gates/HG1.payload.txt"
+mv "$TEST_CLUSTER/gates/HG1.payload.txt.sig" "$TEST_CLUSTER/gates/HG1.payload.sig"
+printf 'normvm-reviewer@normvm.org namespaces="normvm-hg1" %s untrusted-contributor@example.invalid\n' "$UNTRUSTED_PUBKEY" > "$TEST_CLUSTER/gates/allowed_signers"
+if OUT_ROGUE="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"; then
+  echo "SSH_GATE_FAIL: ./normvm check unexpectedly accepted rogue gates/allowed_signers" >&2
+  echo "$OUT_ROGUE" >&2
+  exit 1
+fi
+if printf '%s\n' "$OUT_ROGUE" | grep -q "HG1_LAWYER_REVIEWED=verified"; then
+  echo "SSH_GATE_FAIL: ./normvm check printed verified for rogue cluster" >&2
+  echo "$OUT_ROGUE" >&2
+  exit 1
+fi
+
+# 3d: Untrusted signature without local allowed_signers MUST also fail
+rm -f "$TEST_CLUSTER/gates/allowed_signers"
+if OUT_UNTRUSTED="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"; then
+  echo "SSH_GATE_FAIL: ./normvm check unexpectedly accepted untrusted signature" >&2
+  echo "$OUT_UNTRUSTED" >&2
+  exit 1
+fi
+
+# 3e: Nested allowed_signers inside cluster directory MUST fail even with valid sig
+cp "$FIRST_GATE/HG1.payload.txt" "$TEST_CLUSTER/gates/HG1.payload.txt"
+cp "$FIRST_GATE/HG1.payload.sig" "$TEST_CLUSTER/gates/HG1.payload.sig"
+mkdir -p "$TEST_CLUSTER/nested/sub"
+cp "$TRUSTED_SIGNERS" "$TEST_CLUSTER/nested/sub/allowed_signers"
+if OUT_NESTED="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"; then
+  echo "SSH_GATE_FAIL: ./normvm check unexpectedly allowed nested allowed_signers" >&2
+  echo "$OUT_NESTED" >&2
+  exit 1
+fi
+rm -rf "$TEST_CLUSTER/nested"
+
+# 3f: HG1.payload.sig present without HG1.payload.txt MUST fail closed
+rm -f "$TEST_CLUSTER/gates/HG1.payload.txt"
+if OUT_NO_PAYLOAD="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"; then
+  echo "SSH_GATE_FAIL: ./normvm check unexpectedly passed without HG1.payload.txt" >&2
+  echo "$OUT_NO_PAYLOAD" >&2
+  exit 1
+fi
+
+# 3g: Missing NormCore/allowed_signers MUST fail closed
+cp "$FIRST_GATE/HG1.payload.txt" "$TEST_CLUSTER/gates/HG1.payload.txt"
+rm -f "$WORK_DIR/NormCore/allowed_signers"
+if OUT_NO_REGISTRY="$(PATH="$WORK_DIR/bin:$PATH" bash "$WORK_DIR/normvm" check "$TEST_REL" 2>&1)"; then
+  echo "SSH_GATE_FAIL: ./normvm check unexpectedly passed without NormCore/allowed_signers" >&2
+  echo "$OUT_NO_REGISTRY" >&2
+  exit 1
+fi
+
+echo "SSH_GATE_PASS verified_gates=$COUNT trusted_signers=NormCore/allowed_signers tamper_rejected=1 rogue_local_signers=blocked normvm_gate6_regression=pass"
