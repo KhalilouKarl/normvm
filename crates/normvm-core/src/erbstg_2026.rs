@@ -167,6 +167,24 @@ const fn min_i128(a: i128, b: i128) -> i128 {
 }
 
 #[inline]
+const fn max_i64(a: i64, b: i64) -> i64 {
+    if a > b {
+        a
+    } else {
+        b
+    }
+}
+
+#[inline]
+const fn min_i64(a: i64, b: i64) -> i64 {
+    if a < b {
+        a
+    } else {
+        b
+    }
+}
+
+#[inline]
 const fn clamp_i128(v: i128, lo: i128, hi: i128) -> i128 {
     min_i128(max_i128(v, lo), hi)
 }
@@ -619,6 +637,44 @@ const fn eval_erbstg_corner(
     }
 }
 
+#[inline]
+const fn compute_effective_tax_rate_bps(input: ErbStGInput, final_tax_cents: i64) -> i64 {
+    let gw = max_i128(0, input.gemeiner_wert_cents as i128);
+    let non_biz_net = max_i128(0, input.non_business_net_cents as i128);
+    let total_gross_wealth = gw + non_biz_net;
+
+    if total_gross_wealth > 0 {
+        saturating_i128_to_i64(nonneg_div(
+            (final_tax_cents as i128) * 10_000,
+            total_gross_wealth,
+        ))
+    } else {
+        0
+    }
+}
+
+#[inline]
+const fn apply_sweep_field(
+    base: ErbStGInput,
+    field: ErbStGSweepField,
+    param_cents: i64,
+) -> ErbStGInput {
+    match field {
+        ErbStGSweepField::GemeinerWertCents => ErbStGInput {
+            gemeiner_wert_cents: param_cents,
+            ..base
+        },
+        ErbStGSweepField::FinanzmittelNonYoungCents => ErbStGInput {
+            finanzmittel_non_young_cents: param_cents,
+            ..base
+        },
+        ErbStGSweepField::Vw1To4NonYoungCents => ErbStGInput {
+            vw_1_to_4_non_young_cents: param_cents,
+            ..base
+        },
+    }
+}
+
 /// Evaluate ErbStG §§ 10, 13a-13c, 14, 15, 16, 19, 19a, 28a + BFH II R 49/21 + Kleene Tier-2 + Art. 3 GG witness.
 pub const fn eval_erbstg_2026(input: ErbStGInput) -> ErbStGOutput {
     let primary_hz = input.hauptzweck_kleene != 2;
@@ -630,51 +686,36 @@ pub const fn eval_erbstg_2026(input: ErbStGInput) -> ErbStGOutput {
     let mut beg_low = primary.beguenstigtes_vermoegen_cents;
     let mut beg_high = primary.beguenstigtes_vermoegen_cents;
 
-    let hz_opts: [bool; 2] = match input.hauptzweck_kleene {
-        0 => [true, true],
-        2 => [false, false],
-        _ => [false, true],
-    };
-    let vw_opts: [bool; 2] = match input.vorweg_practice_kleene {
-        0 => [true, true],
-        2 => [false, false],
-        _ => [false, true],
-    };
+    let hz_uncertain = input.hauptzweck_kleene != 0 && input.hauptzweck_kleene != 2;
+    let vw_uncertain = input.vorweg_practice_kleene != 0 && input.vorweg_practice_kleene != 2;
 
-    let mut hi = 0usize;
-    while hi < 2 {
-        let mut vi = 0usize;
-        while vi < 2 {
-            let c = eval_erbstg_corner(input, hz_opts[hi], vw_opts[vi]);
-            if c.final_tax_cents < tax_low {
-                tax_low = c.final_tax_cents;
-            }
-            if c.final_tax_cents > tax_high {
-                tax_high = c.final_tax_cents;
-            }
-            if c.beguenstigtes_vermoegen_cents < beg_low {
-                beg_low = c.beguenstigtes_vermoegen_cents;
-            }
-            if c.beguenstigtes_vermoegen_cents > beg_high {
-                beg_high = c.beguenstigtes_vermoegen_cents;
-            }
-            vi += 1;
-        }
-        hi += 1;
+    if hz_uncertain {
+        let c = eval_erbstg_corner(input, false, primary_vw);
+        tax_low = min_i64(tax_low, c.final_tax_cents);
+        tax_high = max_i64(tax_high, c.final_tax_cents);
+        beg_low = min_i64(beg_low, c.beguenstigtes_vermoegen_cents);
+        beg_high = max_i64(beg_high, c.beguenstigtes_vermoegen_cents);
+    }
+    if vw_uncertain {
+        let c = eval_erbstg_corner(input, primary_hz, false);
+        tax_low = min_i64(tax_low, c.final_tax_cents);
+        tax_high = max_i64(tax_high, c.final_tax_cents);
+        beg_low = min_i64(beg_low, c.beguenstigtes_vermoegen_cents);
+        beg_high = max_i64(beg_high, c.beguenstigtes_vermoegen_cents);
+    }
+    if hz_uncertain && vw_uncertain {
+        let c = eval_erbstg_corner(input, false, false);
+        tax_low = min_i64(tax_low, c.final_tax_cents);
+        tax_high = max_i64(tax_high, c.final_tax_cents);
+        beg_low = min_i64(beg_low, c.beguenstigtes_vermoegen_cents);
+        beg_high = max_i64(beg_high, c.beguenstigtes_vermoegen_cents);
     }
 
     let gw = max_i128(0, input.gemeiner_wert_cents as i128);
     let non_biz_net = max_i128(0, input.non_business_net_cents as i128);
     let total_gross_wealth = gw + non_biz_net;
 
-    let effective_tax_rate_bps = if total_gross_wealth > 0 {
-        saturating_i128_to_i64(nonneg_div(
-            (primary.final_tax_cents as i128) * 10_000,
-            total_gross_wealth,
-        ))
-    } else {
-        0
-    };
+    let effective_tax_rate_bps = compute_effective_tax_rate_bps(input, primary.final_tax_cents);
 
     let stkl = if input.steuerklasse <= 1 {
         1
@@ -730,21 +771,29 @@ pub const fn eval_erbstg_sweep_point(
     field: ErbStGSweepField,
     param_cents: i64,
 ) -> ErbStGOutput {
-    let input = match field {
-        ErbStGSweepField::GemeinerWertCents => ErbStGInput {
-            gemeiner_wert_cents: param_cents,
-            ..base
-        },
-        ErbStGSweepField::FinanzmittelNonYoungCents => ErbStGInput {
-            finanzmittel_non_young_cents: param_cents,
-            ..base
-        },
-        ErbStGSweepField::Vw1To4NonYoungCents => ErbStGInput {
-            vw_1_to_4_non_young_cents: param_cents,
-            ..base
-        },
-    };
-    eval_erbstg_2026(input)
+    eval_erbstg_2026(apply_sweep_field(base, field, param_cents))
+}
+
+#[inline]
+const fn eval_erbstg_scan_point(
+    base: ErbStGInput,
+    field: ErbStGSweepField,
+    param_cents: i64,
+) -> ErbStGScanPoint {
+    let input = apply_sweep_field(base, field, param_cents);
+    let primary_hz = input.hauptzweck_kleene != 2;
+    let primary_vw = input.vorweg_practice_kleene != 2;
+    let primary = eval_erbstg_corner(input, primary_hz, primary_vw);
+    let effective_tax_rate_bps = compute_effective_tax_rate_bps(input, primary.final_tax_cents);
+    ErbStGScanPoint {
+        param_cents,
+        beguenstigtes_vermoegen_cents: primary.beguenstigtes_vermoegen_cents,
+        verschonung_bps: primary.verschonung_bps,
+        final_tax_cents: primary.final_tax_cents,
+        effective_tax_rate_bps,
+        fails_90_test: primary.fails_90_test,
+        option_20_ok: primary.option_20_ok,
+    }
 }
 
 /// Scan an ErbStG parameter grid into caller-provided buffers, returning `(points_written, cliffs_written)`.
@@ -778,19 +827,11 @@ pub fn scan_erbstg_cliff_2026(
             Some(v) => v,
             None => break,
         };
-        let out = eval_erbstg_sweep_point(base, field, param);
-        points_out[pt_idx] = ErbStGScanPoint {
-            param_cents: param,
-            beguenstigtes_vermoegen_cents: out.beguenstigtes_vermoegen_cents,
-            verschonung_bps: out.verschonung_bps,
-            final_tax_cents: out.final_tax_cents,
-            effective_tax_rate_bps: out.effective_tax_rate_bps,
-            fails_90_test: out.fails_90_test,
-            option_20_ok: out.option_20_ok,
-        };
+        let pt = eval_erbstg_scan_point(base, field, param);
+        points_out[pt_idx] = pt;
 
         if let Some(pp) = prev_param {
-            let delta = (out.final_tax_cents as i128) - (prev_tax as i128);
+            let delta = (pt.final_tax_cents as i128) - (prev_tax as i128);
             if delta > (step_cents as i128) || delta < 0 {
                 if cliff_idx < cliffs_out.len() {
                     let marg_bps = if delta >= 0 {
@@ -802,7 +843,7 @@ pub fn scan_erbstg_cliff_2026(
                         prev_param_cents: pp,
                         param_cents: param,
                         prev_tax_cents: prev_tax,
-                        tax_cents: out.final_tax_cents,
+                        tax_cents: pt.final_tax_cents,
                         delta_tax_cents: saturating_i128_to_i64(delta),
                         step_cents,
                         marginal_rate_bps: marg_bps,
@@ -812,7 +853,7 @@ pub fn scan_erbstg_cliff_2026(
             }
         }
         prev_param = Some(param);
-        prev_tax = out.final_tax_cents;
+        prev_tax = pt.final_tax_cents;
         pt_idx += 1;
     }
 
@@ -1241,6 +1282,242 @@ mod tests {
             assert!(out.tarif_tax_cents >= 0);
             assert!(out.final_tax_cents >= 0);
             assert!(out.private_benchmark_tax_cents >= 0);
+        }
+    }
+
+    fn eval_erbstg_2026_reference_2x2(input: ErbStGInput) -> ErbStGOutput {
+        let primary_hz = input.hauptzweck_kleene != 2;
+        let primary_vw = input.vorweg_practice_kleene != 2;
+        let primary = eval_erbstg_corner(input, primary_hz, primary_vw);
+
+        let mut tax_low = primary.final_tax_cents;
+        let mut tax_high = primary.final_tax_cents;
+        let mut beg_low = primary.beguenstigtes_vermoegen_cents;
+        let mut beg_high = primary.beguenstigtes_vermoegen_cents;
+
+        let hz_opts: [bool; 2] = match input.hauptzweck_kleene {
+            0 => [true, true],
+            2 => [false, false],
+            _ => [false, true],
+        };
+        let vw_opts: [bool; 2] = match input.vorweg_practice_kleene {
+            0 => [true, true],
+            2 => [false, false],
+            _ => [false, true],
+        };
+
+        for &hz in &hz_opts {
+            for &vw in &vw_opts {
+                let c = eval_erbstg_corner(input, hz, vw);
+                if c.final_tax_cents < tax_low {
+                    tax_low = c.final_tax_cents;
+                }
+                if c.final_tax_cents > tax_high {
+                    tax_high = c.final_tax_cents;
+                }
+                if c.beguenstigtes_vermoegen_cents < beg_low {
+                    beg_low = c.beguenstigtes_vermoegen_cents;
+                }
+                if c.beguenstigtes_vermoegen_cents > beg_high {
+                    beg_high = c.beguenstigtes_vermoegen_cents;
+                }
+            }
+        }
+
+        let gw = max_i128(0, input.gemeiner_wert_cents as i128);
+        let non_biz_net = max_i128(0, input.non_business_net_cents as i128);
+        let total_gross_wealth = gw + non_biz_net;
+
+        let effective_tax_rate_bps = if total_gross_wealth > 0 {
+            saturating_i128_to_i64(nonneg_div(
+                (primary.final_tax_cents as i128) * 10_000,
+                total_gross_wealth,
+            ))
+        } else {
+            0
+        };
+
+        let stkl = if input.steuerklasse <= 1 {
+            1
+        } else if input.steuerklasse == 2 {
+            2
+        } else {
+            3
+        };
+        let exemption = sec_16_exemption(stkl, input.personal_exemption_kind);
+        let prior_10y_total = max_i128(0, input.prior_10y_total_cents as i128);
+        let prior_10y_actual = max_i128(0, input.prior_10y_actual_tax_cents as i128);
+        let (_, private_benchmark_tax) = sec_14_tariff(
+            total_gross_wealth,
+            prior_10y_total,
+            prior_10y_actual,
+            stkl,
+            exemption,
+        );
+        let private_benchmark_tax_cents = saturating_i128_to_i64(private_benchmark_tax);
+        let tax_privilege_delta_cents = private_benchmark_tax_cents - primary.final_tax_cents;
+
+        ErbStGOutput {
+            beguenstigtes_vermoegen_cents: primary.beguenstigtes_vermoegen_cents,
+            beg_after_vorweg_cents: primary.beg_after_vorweg_cents,
+            harmful_vw_cents: primary.harmful_vw_cents,
+            verschonung_bps: primary.verschonung_bps,
+            abzugsbetrag_cents: primary.abzugsbetrag_cents,
+            taxable_beg_cents: primary.taxable_beg_cents,
+            taxable_erwerb_cents: primary.taxable_erwerb_cents,
+            tarif_tax_cents: primary.tarif_tax_cents,
+            entlastung_19a_cents: primary.entlastung_19a_cents,
+            erlass_28a_cents: primary.erlass_28a_cents,
+            final_tax_cents: primary.final_tax_cents,
+            tax_low_cents: tax_low,
+            tax_high_cents: tax_high,
+            beg_low_cents: beg_low,
+            beg_high_cents: beg_high,
+            effective_tax_rate_bps,
+            private_benchmark_tax_cents,
+            tax_privilege_delta_cents,
+            fails_90_test: primary.fails_90_test,
+            option_20_ok: primary.option_20_ok,
+            penumbra_active: (tax_low != tax_high) || (beg_low != beg_high),
+            art3_gg_privilege_witness: tax_privilege_delta_cents > 0,
+            is_policy_scenario_model: input.reform_scenario != 0,
+        }
+    }
+
+    #[test]
+    fn test_eval_erbstg_2026_kleene_flag_matrix_parity() {
+        // Input where both hauptzweck_kleene (BFH II R 49/21 + 15% FM allowance)
+        // and vorweg_practice_kleene (§ 13a Abs. 9 Vorwegabschlag) alter tax & beg.
+        let base = ErbStGInput {
+            gemeiner_wert_cents: 2_000_000_000,
+            finanzmittel_non_young_cents: 1_800_000_000,
+            schulden_cents: 1_400_000_000,
+            ninety_pct_mode: 1,
+            optionsverschonung: false,
+            vorweg_pct_bps: 3_000,
+            non_business_net_cents: 640_000_000,
+            ..base_erbstg_input()
+        };
+
+        let flags = [-1i64, 0, 1, 2, 3];
+        for &hz in &flags {
+            for &vw in &flags {
+                let input = ErbStGInput {
+                    hauptzweck_kleene: hz,
+                    vorweg_practice_kleene: vw,
+                    ..base
+                };
+                let got = eval_erbstg_2026(input);
+                let expected = eval_erbstg_2026_reference_2x2(input);
+                assert_eq!(got, expected, "mismatch for hauptzweck_kleene={hz}, vorweg_practice_kleene={vw}");
+
+                let deterministic = (hz == 0 || hz == 2) && (vw == 0 || vw == 2);
+                if deterministic {
+                    assert!(!got.penumbra_active);
+                    assert_eq!(got.tax_low_cents, got.tax_high_cents);
+                    assert_eq!(got.beg_low_cents, got.beg_high_cents);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_scan_erbstg_cliff_2026_parity_across_all_sweep_fields() {
+        let base = ErbStGInput {
+            gemeiner_wert_cents: 2_000_000_000,
+            vw_1_to_4_non_young_cents: 150_000_000,
+            finanzmittel_non_young_cents: 500_000_000,
+            schulden_cents: 400_000_000,
+            ninety_pct_mode: 1,
+            hauptzweck_kleene: 1,
+            optionsverschonung: true,
+            vorweg_pct_bps: 3_000,
+            vorweg_practice_kleene: 1,
+            non_business_net_cents: 100_000_000,
+            ..base_erbstg_input()
+        };
+
+        let zero_pt = ErbStGScanPoint {
+            param_cents: 0,
+            beguenstigtes_vermoegen_cents: 0,
+            verschonung_bps: 0,
+            final_tax_cents: 0,
+            effective_tax_rate_bps: 0,
+            fails_90_test: false,
+            option_20_ok: false,
+        };
+        let zero_cliff = ErbStGCliffEvent {
+            prev_param_cents: 0,
+            param_cents: 0,
+            prev_tax_cents: 0,
+            tax_cents: 0,
+            delta_tax_cents: 0,
+            step_cents: 0,
+            marginal_rate_bps: 0,
+        };
+
+        let cases = [
+            (ErbStGSweepField::GemeinerWertCents, -50_000_000i64, 50_000_000i64, 8usize),
+            (ErbStGSweepField::FinanzmittelNonYoungCents, 1_500_000_000i64, 100_000_000i64, 8usize),
+            (ErbStGSweepField::Vw1To4NonYoungCents, 350_000_000i64, 25_000_000i64, 8usize),
+        ];
+
+        for (field, start_cents, step_cents, steps) in cases {
+            let mut points = [zero_pt; 8];
+            let mut cliffs = [zero_cliff; 8];
+            let (pt_n, _cliff_n) = scan_erbstg_cliff_2026(
+                base,
+                field,
+                start_cents,
+                step_cents,
+                steps,
+                &mut points,
+                &mut cliffs,
+            );
+            assert_eq!(pt_n, steps);
+            for (i, pt) in points.iter().enumerate().take(pt_n) {
+                let param = start_cents + (i as i64) * step_cents;
+                let full = eval_erbstg_sweep_point(base, field, param);
+                let direct = eval_erbstg_2026(apply_sweep_field(base, field, param));
+                assert_eq!(full, direct);
+                assert_eq!(pt.param_cents, param);
+                assert_eq!(pt.beguenstigtes_vermoegen_cents, full.beguenstigtes_vermoegen_cents);
+                assert_eq!(pt.verschonung_bps, full.verschonung_bps);
+                assert_eq!(pt.final_tax_cents, full.final_tax_cents);
+                assert_eq!(pt.effective_tax_rate_bps, full.effective_tax_rate_bps);
+                assert_eq!(pt.fails_90_test, full.fails_90_test);
+                assert_eq!(pt.option_20_ok, full.option_20_ok);
+            }
+        }
+
+        // Extreme saturation parity: i64::MAX and negative gemeiner_wert_cents
+        for start in [i64::MAX, -1_000_000i64] {
+            let mut points = [zero_pt; 1];
+            let mut cliffs = [zero_cliff; 1];
+            let (pt_n, _) = scan_erbstg_cliff_2026(
+                ErbStGInput {
+                    non_business_net_cents: i64::MAX,
+                    ..base
+                },
+                ErbStGSweepField::GemeinerWertCents,
+                start,
+                1,
+                1,
+                &mut points,
+                &mut cliffs,
+            );
+            assert_eq!(pt_n, 1);
+            let full = eval_erbstg_sweep_point(
+                ErbStGInput {
+                    non_business_net_cents: i64::MAX,
+                    ..base
+                },
+                ErbStGSweepField::GemeinerWertCents,
+                start,
+            );
+            assert_eq!(points[0].final_tax_cents, full.final_tax_cents);
+            assert_eq!(points[0].effective_tax_rate_bps, full.effective_tax_rate_bps);
+            assert_eq!(points[0].beguenstigtes_vermoegen_cents, full.beguenstigtes_vermoegen_cents);
         }
     }
 }
