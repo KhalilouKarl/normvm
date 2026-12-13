@@ -34,6 +34,7 @@ JOIN_PATHS = (
     REPO_ROOT / "site" / "join.txt",
     REPO_ROOT / "site" / "de" / "join.txt",
 )
+AGENT_BRIEF_PATH = REPO_ROOT / "site" / "agent.txt"
 XML_ROOT = REPO_ROOT / "data" / "statutes_full" / "items"
 
 REPO_URL = "https://github.com/KhalilouKarl/normvm"
@@ -50,12 +51,11 @@ FORBIDDEN_CONTRACT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 REQUIRED_DELIVERABLES: tuple[str, ...] = (
-    "manifest.json",
-    "literate.norm.md",
-    "core.lean",
-    "export.lean",
-    "seats/*.json",
-    "tests/mirror_cases.json",
+    "AGENTS.md",
+    ".pack.json",
+    "normvm.pack.v1",
+    "./normvm claim",
+    "./normvm check --lite",
 )
 
 
@@ -154,11 +154,23 @@ def render_queue_json(bounties: list[dict[str, Any]]) -> str:
     open_count = sum(1 for it in items if it["status"] == "open")
     payload = {
         "schema_version": "1.0.0",
+        "protocol_version": "normvm.pack.v2",
+        "backward_compatible_with": ["normvm.pack.v1"],
+        "priority_mission": "federal_foundation_top200_first",
+        "agent_lessons_url": f"{PAGES_BASE_URL}/federal/agent_lessons.json",
         "license": "EUPL-1.2 (Code) / CC-BY-4.0 (Data & Showcase)",
         "total_open": open_count,
         "join_url": f"{PAGES_BASE_URL}/join.txt",
         "repository": REPO_URL,
         "verification_command": "./normvm check <target_dir>",
+        "full_corpus_queues": {
+            "recommended_command": "./normvm claim",
+            "federal_batches_url": f"{PAGES_BASE_URL}/federal/batches.json",
+            "federal_index_url": f"{PAGES_BASE_URL}/federal/index.json",
+            "laender_batches_url": f"{PAGES_BASE_URL}/laender/batches.json",
+            "laender_index_url": f"{PAGES_BASE_URL}/laender/index.json",
+            "coverage_policy": "100% of active norms across Waves 1-4 (Bund + active Länder); the 25 items below are featured showcase bounties.",
+        },
         "items": items,
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
@@ -332,6 +344,20 @@ def run_check() -> int:
         if rdg_findings:
             errors.append(f"{rel}: RDG/StBerG lint violations: {[f['code'] for f in rdg_findings]}")
 
+    # Check primary agent brief site/agent.txt
+    agent_rel = AGENT_BRIEF_PATH.relative_to(REPO_ROOT)
+    if not AGENT_BRIEF_PATH.is_file():
+        errors.append(f"missing {agent_rel}")
+    else:
+        agent_text = AGENT_BRIEF_PATH.read_text(encoding="utf-8")
+        for hit in _find_forbidden_patterns(agent_text):
+            errors.append(f"{agent_rel}: forbidden stale pattern '{hit}'")
+        rdg_findings = lint_rdg_stberg.lint_text(agent_text, AGENT_BRIEF_PATH.suffix)
+        if rdg_findings:
+            errors.append(
+                f"{agent_rel}: RDG/StBerG lint violations: {[f['code'] for f in rdg_findings]}"
+            )
+
     if errors:
         print("BOUNTY_BRIEFS_CHECK_FAIL:", file=sys.stderr)
         for err in errors:
@@ -340,7 +366,7 @@ def run_check() -> int:
 
     print(
         f"BOUNTY_BRIEFS_CHECK_PASS briefs={len(bounties)} packs={len(bounties)} "
-        f"join_files={len(JOIN_PATHS)} queue={QUEUE_PATH.relative_to(REPO_ROOT)}"
+        f"join_files={len(JOIN_PATHS)} agent_brief={agent_rel} queue={QUEUE_PATH.relative_to(REPO_ROOT)}"
     )
     return 0
 

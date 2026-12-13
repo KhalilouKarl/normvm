@@ -23,8 +23,11 @@ import urllib.request
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 PINS_PATH = REPO_ROOT / "data" / "federal_corpus_pins.json"
+LAENDER_PINS_PATH = REPO_ROOT / "data" / "laender_corpus_pins.json"
+EU_PINS_PATH = REPO_ROOT / "data" / "eu_corpus_pins.json"
 DEFAULT_XML_ROOT = REPO_ROOT / "data" / "statutes_full" / "items"
 _PINS: dict | None = None
+_EXTRA_PINS: list[dict] | None = None
 
 
 def load_pins() -> dict:
@@ -34,15 +37,67 @@ def load_pins() -> dict:
     return _PINS
 
 
+def _load_extra_pins() -> list[dict]:
+    global _EXTRA_PINS
+    if _EXTRA_PINS is None:
+        docs: list[dict] = []
+        for path in (LAENDER_PINS_PATH, EU_PINS_PATH):
+            if path.is_file():
+                docs.append(json.loads(path.read_text(encoding="utf-8")))
+        _EXTRA_PINS = docs
+    return _EXTRA_PINS
+
+
 def pin_for(law_slug: str) -> dict | None:
     pins = load_pins()
-    return pins["statutes"].get(law_slug)
+    fed = pins["statutes"].get(law_slug)
+    if fed is not None:
+        return fed
+    for doc in _load_extra_pins():
+        entry = (doc.get("statutes") or {}).get(law_slug)
+        if entry is not None:
+            p = dict(entry)
+            sources = doc.get("sources") or {}
+            src = sources.get(p.get("state") or p.get("source") or "", {})
+            if "_raw_base_url" not in p:
+                p["_raw_base_url"] = p.get("raw_base_url") or src.get("raw_base_url") or doc.get("raw_base_url", "")
+            if "_pinned_commit" not in p:
+                p["_pinned_commit"] = p.get("pinned_commit") or src.get("pinned_commit") or doc.get("pinned_commit", "")
+            return p
+    return None
 
 
 def raw_url(law_slug: str) -> str:
     pins = load_pins()
-    p = pins["statutes"][law_slug]
-    return f"{pins['raw_base_url']}/{p['rel_path']}"
+    if law_slug in pins["statutes"]:
+        p = pins["statutes"][law_slug]
+        return f"{pins['raw_base_url']}/{p['rel_path']}"
+    p = pin_for(law_slug)
+    if p is None:
+        raise KeyError(f"Unknown law_slug '{law_slug}'")
+    if p.get("raw_url"):
+        return str(p["raw_url"])
+    base = str(p.get("_raw_base_url") or pins["raw_base_url"]).rstrip("/")
+    return f"{base}/{p['rel_path'].lstrip('/')}"
+
+
+def pinned_commit_for(law_slug: str) -> str:
+    pins = load_pins()
+    if law_slug in pins["statutes"]:
+        return str(pins["pinned_commit"])
+    p = pin_for(law_slug)
+    if p and p.get("_pinned_commit"):
+        return str(p["_pinned_commit"])
+    return str(pins["pinned_commit"])
+
+
+def jurisdiction_for(law_slug: str) -> str:
+    p = pin_for(law_slug)
+    if (p and p.get("state")) or law_slug.startswith("de_"):
+        return "Land"
+    if (p and p.get("eu_act")) or law_slug.startswith("eu_"):
+        return "EU"
+    return "Bund"
 
 
 _ENSURE_XML_CACHE: dict[tuple[str, str], tuple[int, int]] = {}
@@ -50,8 +105,9 @@ _ENSURE_XML_CACHE: dict[tuple[str, str], tuple[int, int]] = {}
 
 def ensure_xml(law_slug: str, expected_sha256: str | None = None, xml_root: pathlib.Path | None = None,
                quiet: bool = False) -> pathlib.Path | None:
-    """Return a local, SHA-verified official XML path for `law_slug`, downloading it if needed.
+    """Return a local, SHA-verified official statute path for `law_slug`, downloading it if needed.
 
+    Supports both pinned federal XMLs and pinned state/EU statute files.
     Returns None (never raises) when the law is unpinned, the expected SHA differs from the pin,
     or the download fails — callers then fall back to other evidence (e.g. BOUNTY_PACKS.json).
     """
@@ -100,7 +156,27 @@ def _self_test() -> int:
     for slug, p in list(pins["statutes"].items())[:50]:
         assert len(p["sha256"]) == 64 and p["rel_path"].startswith(slug + "/"), slug
     assert ensure_xml("vwvfg", "0" * 64, quiet=True) is None, "sha mismatch must be rejected"
+    assert jurisdiction_for("vwvfg") == "Bund"
+
+    laender_count = 0
+    if LAENDER_PINS_PATH.is_file():
+        lp = json.loads(LAENDER_PINS_PATH.read_text(encoding="utf-8"))
+        for st_code, src in (lp.get("sources") or {}).items():
+            csha = src.get("pinned_commit", "")
+            assert len(csha) == 40 and all(c in "0123456789abcdef" for c in csha), f"bad commit for {st_code}: {csha}"
+        lstats = lp.get("statutes") or {}
+        laender_count = len(lstats)
+        assert laender_count > 0, "laender_corpus_pins.json has 0 statutes"
+        for slug, p in list(lstats.items())[:50]:
+            assert len(p["sha256"]) == 64, slug
+            u = raw_url(slug)
+            assert u.startswith("https://"), u
+            pc = pinned_commit_for(slug)
+            assert len(pc) == 40, slug
+            assert jurisdiction_for(slug) == "Land", slug
+
     print(json.dumps({"status": "XML_PINS_SELFTEST_PASS", "statutes": len(pins["statutes"]),
+                      "laender_statutes": laender_count,
                       "pinned_commit": pins["pinned_commit"]}))
     return 0
 
@@ -120,7 +196,7 @@ def main(argv: list[str]) -> int:
             rc = 1
             continue
         if cmd == "info":
-            print(json.dumps({"slug": slug, **p, "url": raw_url(slug)}, ensure_ascii=False))
+            print(json.dumps({"slug": slug, **p, "jurisdiction": jurisdiction_for(slug), "url": raw_url(slug)}, ensure_ascii=False))
         elif cmd == "fetch":
             path = ensure_xml(slug)
             if path is None:
