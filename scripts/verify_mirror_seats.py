@@ -9,6 +9,7 @@ import pathlib
 import random
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 try:
@@ -23,9 +24,53 @@ except ImportError:
     raise SystemExit(1)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIXTURES_DIR = ROOT / "fixtures"
 SCHEMA_PATH = ROOT / "NormCore" / "manifest.schema.json"
 RDG_PATH = ROOT / "NormCore" / "rdg_banner.json"
 CLI_BIN = ROOT / "crates" / "target" / "release" / "normvm-cli"
+
+
+def resolve_confined_path(
+    base_dir: pathlib.Path,
+    raw_ref: Any,
+    *,
+    confined_dir: pathlib.Path | None = None,
+    required_suffix: str | None = ".json",
+) -> pathlib.Path:
+    """Resolve a relative path under base_dir and confine the resolved regular file to confined_dir."""
+    if not isinstance(raw_ref, str) or not raw_ref.strip() or "\x00" in raw_ref:
+        raise AssertionError(f"Invalid path reference: {raw_ref!r}")
+
+    rel = pathlib.Path(raw_ref)
+    if rel.is_absolute():
+        raise AssertionError(f"Absolute path not allowed: {raw_ref!r}")
+    if ".." in rel.parts:
+        raise AssertionError(f"Path traversal ('..') not allowed: {raw_ref!r}")
+    if required_suffix is not None and rel.suffix.lower() != required_suffix.lower():
+        raise AssertionError(f"Path must end with '{required_suffix}': {raw_ref!r}")
+
+    try:
+        base_root = base_dir.resolve(strict=True)
+        allowed_root = (confined_dir if confined_dir is not None else base_dir).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise AssertionError(f"Invalid confinement root for {raw_ref!r}: {exc}") from exc
+
+    if not allowed_root.is_relative_to(base_root):
+        raise AssertionError(f"Confinement directory {allowed_root} escapes base directory {base_root}")
+
+    try:
+        candidate = (base_root / rel).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise AssertionError(f"Cannot resolve confined path {raw_ref!r}: {exc}") from exc
+
+    if not candidate.is_relative_to(allowed_root):
+        raise AssertionError(f"Path {raw_ref!r} resolves outside allowed directory {allowed_root}: {candidate}")
+    if not candidate.is_file():
+        raise AssertionError(f"Path {raw_ref!r} is not a regular file: {candidate}")
+    if required_suffix is not None and candidate.suffix.lower() != required_suffix.lower():
+        raise AssertionError(f"Resolved path {candidate} must end with '{required_suffix}'")
+
+    return candidate
 
 
 def format_json_path(path_parts: list[Any]) -> str:
@@ -134,8 +179,10 @@ def verify_cluster(
 ) -> tuple[str, int]:
     manifest = validate_manifest(cdir, forbidden_terms, validator)
     seats_meta = manifest["seats"]
-    seat_a = json.loads((cdir / seats_meta[0]["path"]).read_text(encoding="utf-8"))
-    seat_b = json.loads((cdir / seats_meta[1]["path"]).read_text(encoding="utf-8"))
+    seat_a_path = resolve_confined_path(cdir, seats_meta[0]["path"], confined_dir=cdir / "seats")
+    seat_b_path = resolve_confined_path(cdir, seats_meta[1]["path"], confined_dir=cdir / "seats")
+    seat_a = json.loads(seat_a_path.read_text(encoding="utf-8"))
+    seat_b = json.loads(seat_b_path.read_text(encoding="utf-8"))
     assert seat_a["party_id"] != seat_b["party_id"], f"{cdir}: opposing seats must differ"
     assert seat_a["cli_tool"] == seat_b["cli_tool"] == manifest["ui_calculator"]["cli_tool"]
 
@@ -155,8 +202,14 @@ def verify_cluster(
     mc_doc = json.loads((cdir / "tests" / "mirror_cases.json").read_text(encoding="utf-8"))
     fixtures = [c["input"] for c in mc_doc["cases"]]
 
-    if mc_doc.get("fixture_source_ref"):
-        src_doc = json.loads((ROOT / mc_doc["fixture_source_ref"]).read_text(encoding="utf-8"))
+    if "fixture_source_ref" in mc_doc and mc_doc["fixture_source_ref"] is not None:
+        src_path = resolve_confined_path(
+            ROOT,
+            mc_doc["fixture_source_ref"],
+            confined_dir=FIXTURES_DIR,
+            required_suffix=".json",
+        )
+        src_doc = json.loads(src_path.read_text(encoding="utf-8"))
         target_tool = manifest["ui_calculator"]["cli_tool"]
         for fx in src_doc["fixtures"]:
             if fx.get("tool", target_tool) == target_tool:
@@ -248,8 +301,62 @@ def main() -> int:
         else:
             raise AssertionError("Tamper test failed: invalid domain_id was not rejected")
 
-        sa = json.loads((c0 / m["seats"][0]["path"]).read_text(encoding="utf-8"))
-        sb = json.loads((c0 / m["seats"][1]["path"]).read_text(encoding="utf-8"))
+        # Negative path confinement fixtures: traversal, absolute paths, non-json, directories, and symlink escapes
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = pathlib.Path(tmp)
+            fake_repo = tmp_root / "repo"
+            fake_fixtures = fake_repo / "fixtures"
+            fake_fixtures.mkdir(parents=True)
+            inside_json = fake_fixtures / "ok.json"
+            inside_json.write_text("{}", encoding="utf-8")
+            inside_txt = fake_fixtures / "note.txt"
+            inside_txt.write_text("not json", encoding="utf-8")
+            inside_dir = fake_fixtures / "subdir.json"
+            inside_dir.mkdir()
+            outside_json = tmp_root / "outside.json"
+            outside_json.write_text("{}", encoding="utf-8")
+            escaping_symlink = fake_fixtures / "escape.json"
+            escaping_symlink.symlink_to(outside_json)
+
+            # Positive sanity check
+            assert resolve_confined_path(fake_repo, "fixtures/ok.json", confined_dir=fake_fixtures) == inside_json.resolve()
+
+            bad_refs: list[tuple[str, Any]] = [
+                ("non-string", 123),
+                ("empty", ""),
+                ("absolute outside", str(outside_json)),
+                ("absolute inside", str(inside_json)),
+                ("parent traversal outside", "../outside.json"),
+                ("fixtures parent traversal", "fixtures/../../outside.json"),
+                ("symlink escape", "fixtures/escape.json"),
+                ("non-json file", "fixtures/note.txt"),
+                ("directory with json suffix", "fixtures/subdir.json"),
+            ]
+            for label, bad_ref in bad_refs:
+                try:
+                    resolve_confined_path(fake_repo, bad_ref, confined_dir=fake_fixtures)
+                except AssertionError:
+                    pass
+                else:
+                    raise AssertionError(f"Tamper test failed: {label} path {bad_ref!r} was not rejected")
+
+            # Seat symlink escape check
+            fake_cluster = fake_repo / "clusters" / "test"
+            fake_seats = fake_cluster / "seats"
+            fake_seats.mkdir(parents=True)
+            seat_escape = fake_seats / "party_a.json"
+            seat_escape.symlink_to(outside_json)
+            try:
+                resolve_confined_path(fake_cluster, "seats/party_a.json", confined_dir=fake_seats)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("Tamper test failed: symlinked seat escaping seats/ was not rejected")
+
+        sa_path = resolve_confined_path(c0, m["seats"][0]["path"], confined_dir=c0 / "seats")
+        sb_path = resolve_confined_path(c0, m["seats"][1]["path"], confined_dir=c0 / "seats")
+        sa = json.loads(sa_path.read_text(encoding="utf-8"))
+        sb = json.loads(sb_path.read_text(encoding="utf-8"))
         mc = json.loads((c0 / "tests" / "mirror_cases.json").read_text(encoding="utf-8"))
         sample = mc["cases"][0]["input"]
         pa = project_via_seat(sample, sa)
