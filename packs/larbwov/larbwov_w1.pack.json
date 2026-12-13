@@ -1,0 +1,694 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "larbwov",
+  "jurabk": "LArbWoV",
+  "batch_id": "larbwov_w1",
+  "wave": 1,
+  "domain_id": "tax_fiscal",
+  "xml_sha256": "7a3ce2914bc9f0c790c581c30658c730bbc97d2c001d911e77785b8f3e0610f4",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_umfang_verguenstigung",
+      "citation": "LArbWoV § 1",
+      "byte_start": 1039,
+      "byte_end": 2194,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Bewertungsfreiheit für Landarbeiterwohnungen ist zutreffend angewandt.",
+        "consequence_en": "Agricultural worker housing deductions match the statutory schedule."
+      },
+      "elements": [
+        {
+          "id": "cost",
+          "kind": "COUNT",
+          "label_de": "Abzugsfähige Bauaufwendungen in Pfennig",
+          "label_en": "Cost",
+          "xml_anchor": "Aufwendungen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "immediate",
+          "kind": "BOOL",
+          "label_de": "Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung",
+          "label_en": "Immediate",
+          "xml_anchor": "voll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "period",
+          "kind": "COUNT",
+          "label_de": "Jahresabstand zum Herstellungsjahr (0, 1 oder 2)",
+          "label_en": "Period",
+          "xml_anchor": "beiden folgenden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "amount",
+          "kind": "COUNT",
+          "label_de": "Abzug im geprüften Zeitraum in Drittelpfennig",
+          "label_en": "Amount",
+          "xml_anchor": "je einem Drittel",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 300000000000
+        },
+        {
+          "id": "housing",
+          "kind": "BOOL",
+          "label_de": "Bau von Landarbeiterwohnungen",
+          "label_en": "Housing",
+          "xml_anchor": "Bau von Landarbeiterwohnungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "income",
+          "kind": "BOOL",
+          "label_de": "Einkünfteermittlung durch Land- oder Forstwirt",
+          "label_en": "Income",
+          "xml_anchor": "Einkünfte aus Land- und Forstwirtschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "records",
+          "kind": "BOOL",
+          "label_de": "Buchführender Betrieb",
+          "label_en": "Records",
+          "xml_anchor": "buchführende",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "flat",
+          "kind": "BOOL",
+          "label_de": "Gewinn nach §13a EStG zu ermitteln",
+          "label_en": "Flat",
+          "xml_anchor": "§ 13a",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "farmer",
+          "kind": "BOOL",
+          "label_de": "Landwirt im Anwendungsbereich des Absatzes 3",
+          "label_en": "Farmer",
+          "xml_anchor": "Nichtbuchführende Landwirte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "year",
+          "kind": "YEARS",
+          "label_de": "Beginnjahr des Herstellungswirtschaftsjahrs, Abzugszeiträume sind Wirtschaftsjahre",
+          "label_en": "Year",
+          "xml_anchor": "1950/51 bis 1976/77",
+          "epistemic": "tier1_fact",
+          "min": 1900,
+          "max": 2100
+        },
+        {
+          "id": "business",
+          "kind": "BOOL",
+          "label_de": "Kosten im Betrieb entstanden",
+          "label_en": "Business",
+          "xml_anchor": "innerhalb eines land- und forstwirtschaftlichen Betriebs",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "housing"
+          },
+          {
+            "var": "income"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "records"
+              },
+              {
+                "not": {
+                  "var": "flat"
+                }
+              },
+              {
+                "var": "farmer"
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "year"
+              },
+              {
+                "int": 1950
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "year"
+              },
+              {
+                "int": 1976
+              }
+            ]
+          },
+          {
+            "var": "business"
+          },
+          {
+            "le": [
+              {
+                "var": "period"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "immediate"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "period"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "cost"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "var": "period"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "immediate"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "var": "cost"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "cost": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Abzugsfähige Bauaufwendungen in Pfennig“?",
+              "en": "What evidence supports your statement on “Cost”?"
+            },
+            "immediate": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung“?",
+              "en": "What evidence supports your statement on “Immediate”?"
+            },
+            "period": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Jahresabstand zum Herstellungsjahr (0, 1 oder 2)“?",
+              "en": "What evidence supports your statement on “Period”?"
+            },
+            "amount": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Abzug im geprüften Zeitraum in Drittelpfennig“?",
+              "en": "What evidence supports your statement on “Amount”?"
+            },
+            "housing": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Bau von Landarbeiterwohnungen“?",
+              "en": "What evidence supports your statement on “Housing”?"
+            },
+            "income": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Einkünfteermittlung durch Land- oder Forstwirt“?",
+              "en": "What evidence supports your statement on “Income”?"
+            },
+            "records": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Buchführender Betrieb“?",
+              "en": "What evidence supports your statement on “Records”?"
+            },
+            "flat": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Gewinn nach §13a EStG zu ermitteln“?",
+              "en": "What evidence supports your statement on “Flat”?"
+            },
+            "farmer": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Landwirt im Anwendungsbereich des Absatzes 3“?",
+              "en": "What evidence supports your statement on “Farmer”?"
+            },
+            "year": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Beginnjahr des Herstellungswirtschaftsjahrs, Abzugszeiträume sind Wirtschaftsjahre“?",
+              "en": "What evidence supports your statement on “Year”?"
+            },
+            "business": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Kosten im Betrieb entstanden“?",
+              "en": "What evidence supports your statement on “Business”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "cost": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Abzugsfähige Bauaufwendungen in Pfennig“?",
+              "en": "What contrary findings does the opposing party identify for “Cost”?"
+            },
+            "immediate": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung“?",
+              "en": "What contrary findings does the opposing party identify for “Immediate”?"
+            },
+            "period": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Jahresabstand zum Herstellungsjahr (0, 1 oder 2)“?",
+              "en": "What contrary findings does the opposing party identify for “Period”?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Abzug im geprüften Zeitraum in Drittelpfennig“?",
+              "en": "What contrary findings does the opposing party identify for “Amount”?"
+            },
+            "housing": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Bau von Landarbeiterwohnungen“?",
+              "en": "What contrary findings does the opposing party identify for “Housing”?"
+            },
+            "income": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Einkünfteermittlung durch Land- oder Forstwirt“?",
+              "en": "What contrary findings does the opposing party identify for “Income”?"
+            },
+            "records": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Buchführender Betrieb“?",
+              "en": "What contrary findings does the opposing party identify for “Records”?"
+            },
+            "flat": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Gewinn nach §13a EStG zu ermitteln“?",
+              "en": "What contrary findings does the opposing party identify for “Flat”?"
+            },
+            "farmer": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Landwirt im Anwendungsbereich des Absatzes 3“?",
+              "en": "What contrary findings does the opposing party identify for “Farmer”?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Beginnjahr des Herstellungswirtschaftsjahrs, Abzugszeiträume sind Wirtschaftsjahre“?",
+              "en": "What contrary findings does the opposing party identify for “Year”?"
+            },
+            "business": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Kosten im Betrieb entstanden“?",
+              "en": "What contrary findings does the opposing party identify for “Business”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s1a",
+      "enbez": "§ 1a",
+      "unit_slug": "s1a_verguenstigung_verpaechtern",
+      "citation": "LArbWoV § 1a",
+      "byte_start": 2450,
+      "byte_end": 3043,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Verpächter darf die Aufwendungen nach dem gewählten Zeitplan absetzen.",
+        "consequence_en": "The lessor may deduct expenses according to the selected schedule."
+      },
+      "elements": [
+        {
+          "id": "cost",
+          "kind": "COUNT",
+          "label_de": "Abzugsfähige Bauaufwendungen in Pfennig",
+          "label_en": "Cost",
+          "xml_anchor": "Aufwendungen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000000
+        },
+        {
+          "id": "immediate",
+          "kind": "BOOL",
+          "label_de": "Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung",
+          "label_en": "Immediate",
+          "xml_anchor": "voll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "period",
+          "kind": "COUNT",
+          "label_de": "Jahresabstand zum Herstellungsjahr (0, 1 oder 2)",
+          "label_en": "Period",
+          "xml_anchor": "beiden folgenden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "amount",
+          "kind": "COUNT",
+          "label_de": "Abzug im geprüften Zeitraum in Drittelpfennig",
+          "label_en": "Amount",
+          "xml_anchor": "je einem Drittel",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 300000000000
+        },
+        {
+          "id": "housing",
+          "kind": "BOOL",
+          "label_de": "Bau von Landarbeiterwohnungen",
+          "label_en": "Housing",
+          "xml_anchor": "Bau von Landarbeiterwohnungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "lessor",
+          "kind": "BOOL",
+          "label_de": "Verpächter von land- und forstwirtschaftlichem Betrieb, Teilbetrieb oder Betriebsteil",
+          "label_en": "Lessor",
+          "xml_anchor": "Verpächter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rental",
+          "kind": "BOOL",
+          "label_de": "Pachteinkünfte als Vermietung und Verpachtung gemäß §21 EStG",
+          "label_en": "Rental",
+          "xml_anchor": "§ 21 des Einkommensteuergesetzes",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "date",
+          "kind": "ISO_DATE",
+          "label_de": "Herstellungsdatum, Abzugszeiträume sind Kalenderjahre",
+          "label_en": "Date",
+          "xml_anchor": "1. Januar 1951 bis 31. Dezember 1977",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "housing"
+          },
+          {
+            "var": "lessor"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rental"
+          },
+          {
+            "ge": [
+              {
+                "var": "date"
+              },
+              {
+                "int": 19510101
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "date"
+              },
+              {
+                "int": 19771231
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "period"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "immediate"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "period"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "cost"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "var": "period"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "immediate"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "var": "cost"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "cost": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Abzugsfähige Bauaufwendungen in Pfennig“?",
+              "en": "What evidence supports your statement on “Cost”?"
+            },
+            "immediate": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung“?",
+              "en": "What evidence supports your statement on “Immediate”?"
+            },
+            "period": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Jahresabstand zum Herstellungsjahr (0, 1 oder 2)“?",
+              "en": "What evidence supports your statement on “Period”?"
+            },
+            "amount": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Abzug im geprüften Zeitraum in Drittelpfennig“?",
+              "en": "What evidence supports your statement on “Amount”?"
+            },
+            "housing": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Bau von Landarbeiterwohnungen“?",
+              "en": "What evidence supports your statement on “Housing”?"
+            },
+            "lessor": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Verpächter von land- und forstwirtschaftlichem Betrieb, Teilbetrieb oder Betriebsteil“?",
+              "en": "What evidence supports your statement on “Lessor”?"
+            },
+            "rental": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Pachteinkünfte als Vermietung und Verpachtung gemäß §21 EStG“?",
+              "en": "What evidence supports your statement on “Rental”?"
+            },
+            "date": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Herstellungsdatum, Abzugszeiträume sind Kalenderjahre“?",
+              "en": "What evidence supports your statement on “Date”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "cost": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Abzugsfähige Bauaufwendungen in Pfennig“?",
+              "en": "What contrary findings does the opposing party identify for “Cost”?"
+            },
+            "immediate": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Vollabzug im Herstellungsjahr gewählt, sonst Drittelverteilung“?",
+              "en": "What contrary findings does the opposing party identify for “Immediate”?"
+            },
+            "period": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Jahresabstand zum Herstellungsjahr (0, 1 oder 2)“?",
+              "en": "What contrary findings does the opposing party identify for “Period”?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Abzug im geprüften Zeitraum in Drittelpfennig“?",
+              "en": "What contrary findings does the opposing party identify for “Amount”?"
+            },
+            "housing": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Bau von Landarbeiterwohnungen“?",
+              "en": "What contrary findings does the opposing party identify for “Housing”?"
+            },
+            "lessor": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Verpächter von land- und forstwirtschaftlichem Betrieb, Teilbetrieb oder Betriebsteil“?",
+              "en": "What contrary findings does the opposing party identify for “Lessor”?"
+            },
+            "rental": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Pachteinkünfte als Vermietung und Verpachtung gemäß §21 EStG“?",
+              "en": "What contrary findings does the opposing party identify for “Rental”?"
+            },
+            "date": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Herstellungsdatum, Abzugszeiträume sind Kalenderjahre“?",
+              "en": "What contrary findings does the opposing party identify for “Date”?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
