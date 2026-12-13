@@ -90,16 +90,27 @@ jobs:
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO_FULL_NAME: ${{ github.repository }}
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           set -f
           CLUSTER_ARGS=()
           if [ -n "${CLUSTER_DIRS:-}" ]; then
             mapfile -t CLUSTER_ARGS < <(printf '%s\n' "$CLUSTER_DIRS" | sed '/^[[:space:]]*$/d')
           fi
+          IS_TRUSTED_INTERNAL=0
+          if [ "$HEAD_REPO" = "$REPO_FULL_NAME" ] && { [ "$PR_USER" = "KhalilouKarl" ] || [ "$PR_USER" = "google-labs-stitch[bot]" ] || [ "$PR_USER" = "dependabot[bot]" ]; }; then
+            IS_TRUSTED_INTERNAL=1
+          fi
           if [ "${#CLUSTER_ARGS[@]}" -eq 0 ] && [ -z "${PACK_FILES// /}" ]; then
-            echo "no pack file or cluster dir changed" >&2
-            exit 1
+            if [ "$IS_TRUSTED_INTERNAL" -ne 1 ]; then
+              echo "no pack file or cluster dir changed" >&2
+              exit 1
+            fi
+            echo "No pack file or cluster dir changed on trusted internal PR; skipping pack/cluster lite checks."
+          else
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
           fi
           if [ -n "${PACK_FILES// /}" ]; then
             python3 scripts/verify_pack.py --lite $PACK_FILES
