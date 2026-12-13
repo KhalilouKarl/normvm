@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kfZmap3tSFzks9y4M/PN3XUfXiNVe3ARb25szAI90Iw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6JIwBBmbRJYh455s3zv0LfXjnZ+7mWB4Q10t6qvL6lw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>NormVM Core v2.2 — All-Laws Coverage &amp; Verification-Depth Treemap (EU + Bund 6,153 + 16 Länder)</title>
   <style>
     :root {
@@ -158,25 +158,77 @@
     .seg { height: 100%; }
     .toolbar {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .toolbar-row {
+      display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
     }
     .btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
+    .statute-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .statute-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 8px 0 10px;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .statute-select-wrap > span {
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    #statute-select {
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 175px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    #statute-select:focus-visible {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
     button.flt {
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 6px 10px;
+      min-height: 32px;
+      min-width: 24px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
     button.flt.active {
@@ -184,10 +236,84 @@
       color: #ffffff;
       border-color: var(--d4);
     }
-    button.flt:focus-visible {
+    button.flt:focus-visible,
+    button.dir-toggle:focus-visible,
+    button.dir-btn:focus-visible {
       outline: 2.5px solid #2563eb;
       outline-offset: 2px;
       box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #2563eb;
+    }
+    button.dir-toggle {
+      cursor: pointer;
+      border: 1.5px solid var(--d4);
+      background: var(--surface);
+      color: var(--d4);
+      padding: 6px 12px;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    button.dir-toggle:hover {
+      background: var(--surface-alt);
+    }
+    button.dir-toggle.active {
+      background: #e2e8f0;
+      color: var(--d4);
+      border-width: 2px;
+    }
+    .dir-panel {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dir-panel[hidden] {
+      display: none;
+    }
+    .dir-heading {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dir-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding: 3px 2px;
+    }
+    button.dir-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    button.dir-btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+    button.dir-btn.active {
+      background: var(--d4);
+      color: #ffffff;
+      border-color: var(--d4);
+      font-weight: 600;
     }
     .legend {
       display: flex;
@@ -237,9 +363,13 @@
       stroke-width: 1.25;
       cursor: pointer;
     }
-    .tile-rect:hover {
+    .tile-rect:hover,
+    .tile-rect.tile-selected {
       stroke: #0f172a;
-      stroke-width: 2;
+      stroke-width: 2.5;
+    }
+    .tile-rect.tile-selected {
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #0f172a);
     }
     .tile-rect:focus-visible {
       stroke: #0f172a;
@@ -318,6 +448,9 @@
     @media (max-width: 720px) {
       .bar-row { grid-template-columns: minmax(0, 1fr); }
       .two-col { grid-template-columns: minmax(0, 1fr); }
+      .statute-controls { width: 100%; }
+      .statute-select-wrap { flex: 1 1 180px; }
+      #statute-select { max-width: 100%; min-width: 0; }
     }
     /* BEGIN CANONICAL EXPLORER REFLOW CSS */
     .kpi-grid > *,
@@ -446,11 +579,20 @@
   </section>
 
   <div class="toolbar">
-    <div class="btn-group">
-      <button class="flt active" data-view="ALL" aria-pressed="true">All 3 Levels</button>
-      <button class="flt" data-view="L0" aria-pressed="false">Level 0: EU Supremacy (6)</button>
-      <button class="flt" data-view="L1" aria-pressed="false">Level 1: Bund (6,153)</button>
-      <button class="flt" data-view="L2" aria-pressed="false">Level 2: 16 Bundesländer (64)</button>
+    <div class="toolbar-row">
+      <div class="btn-group" role="group" aria-label="Level filters">
+        <button type="button" class="flt active" data-view="ALL" aria-pressed="true">All 3 Levels</button>
+        <button type="button" class="flt" data-view="L0" aria-pressed="false">Level 0: EU Supremacy (6)</button>
+        <button type="button" class="flt" data-view="L1" aria-pressed="false">Level 1: Bund (6,153)</button>
+        <button type="button" class="flt" data-view="L2" aria-pressed="false">Level 2: 16 Bundesländer (64)</button>
+      </div>
+      <div class="statute-controls">
+        <label class="statute-select-wrap" for="statute-select">
+          <span>Inspect statute:</span>
+          <select id="statute-select" aria-label="Inspect statute"></select>
+        </label>
+        <button type="button" id="statute-dir-toggle" class="dir-toggle" aria-expanded="false" aria-controls="statute-directory">Statute Directory (152)</button>
+      </div>
     </div>
     <div class="legend">
       <span class="leg-item"><span class="sw" style="background:var(--d4)"></span>D4 Closed-Loop Urteil</span>
@@ -462,6 +604,10 @@
   </div>
 
   <div class="treemap-shell">
+    <section id="statute-directory" class="dir-panel" aria-labelledby="statute-dir-heading" hidden>
+      <h2 id="statute-dir-heading" class="dir-heading">Accessible Statute Directory — All 3 Levels (click any button to inspect)</h2>
+      <div id="statute-dir-list" class="dir-list"></div>
+    </section>
     <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="group" aria-label="All-Laws Coverage Treemap" aria-describedby="treemapKbHint">
       <defs>
         <pattern id="manifestHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
@@ -529,7 +675,34 @@
   const svg = document.getElementById("treemap-svg");
   const rootG = document.getElementById("treemap-root");
   const insp = document.getElementById("inspector");
+  const statuteSelect = document.getElementById("statute-select");
+  const dirToggle = document.getElementById("statute-dir-toggle");
+  const dirPanel = document.getElementById("statute-directory");
+  const dirHeading = document.getElementById("statute-dir-heading");
+  const dirList = document.getElementById("statute-dir-list");
   const ns = svg.namespaceURI;
+
+  const DEPTH_SHORT = {
+    DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE: "D4",
+    DEPTH_3_LAYER_A_LEAN_DIFFSAT: "D3",
+    DEPTH_2_FORMALIZABLE_PRECOMPILED: "D2",
+    DEPTH_1_PARSED_OR_REGISTERED: "D1"
+  };
+  const LEVEL_SHORT = { L0: "EU", L1: "Bund", L2: "Länder" };
+  const VIEW_DIR_TITLES = {
+    ALL: "Accessible Statute Directory — Level 1 Small & All Statutes (click any button to inspect)",
+    L0: "Accessible Statute Directory — Level 0: EU Supremacy (click any button to inspect)",
+    L1: "Accessible Statute Directory — Level 1: Bund Statutes (click any button to inspect)",
+    L2: "Accessible Statute Directory — Level 2: 16 Bundesländer (click any button to inspect)"
+  };
+
+  let currentView = "ALL";
+  let dirExpanded = false;
+  let activeTileEl = null;
+  let activeDirBtn = null;
+  let itemById = Object.create(null);
+  let tileById = Object.create(null);
+  let dirBtnById = Object.create(null);
 
   // Inlined NormVmA11y helper for air-gapped single-file operation (WCAG 2.2 AA)
   function bindLiveReadout(element) {
@@ -698,6 +871,42 @@
     return out;
   }
 
+  function getItemKey(item) {
+    return item.id || item.label;
+  }
+
+  function clearActiveSelection() {
+    if (activeTileEl) {
+      activeTileEl.classList.remove("tile-selected");
+      activeTileEl = null;
+    }
+    if (activeDirBtn) {
+      activeDirBtn.classList.remove("active");
+      activeDirBtn.setAttribute("aria-pressed", "false");
+      activeDirBtn = null;
+    }
+  }
+
+  function markActiveStatute(item) {
+    clearActiveSelection();
+    if (!item) return;
+    const key = getItemKey(item);
+    const tile = tileById[key];
+    if (tile) {
+      tile.classList.add("tile-selected");
+      activeTileEl = tile;
+    }
+    const dirBtn = dirBtnById[key];
+    if (dirBtn) {
+      dirBtn.classList.add("active");
+      dirBtn.setAttribute("aria-pressed", "true");
+      activeDirBtn = dirBtn;
+    }
+    if (statuteSelect && itemById[key]) {
+      statuteSelect.value = key;
+    }
+  }
+
   function showInspector(item) {
     const badgeColor = COLORS[item.depth] || "#475569";
     insp.style.borderLeftColor = badgeColor;
@@ -713,7 +922,94 @@
     insp.appendChild(h3);
     insp.appendChild(meta);
     insp.appendChild(det);
+    markActiveStatute(item);
     window.NORMVM_A11Y?.announcePolite(`${item.label} (${item.levelLabel}): ${item.stat1}.`, 250);
+  }
+
+  function getDirectoryItems(view) {
+    const sortAsc = function(arr) {
+      return arr.slice().sort(function(a, b) {
+        if (a.weight !== b.weight) return a.weight - b.weight;
+        return a.label.localeCompare(b.label);
+      });
+    };
+    if (view === "ALL") {
+      return sortAsc(DATA.L1).concat(sortAsc(DATA.L0), sortAsc(DATA.L2));
+    }
+    return sortAsc(DATA[view] || []);
+  }
+
+  function syncStatuteControls(view) {
+    const items = getDirectoryItems(view);
+    itemById = Object.create(null);
+    dirBtnById = Object.create(null);
+
+    if (statuteSelect) {
+      statuteSelect.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select statute (" + items.length + ")…";
+      statuteSelect.appendChild(placeholder);
+
+      const addOption = function(parent, it) {
+        const key = getItemKey(it);
+        itemById[key] = it;
+        const opt = document.createElement("option");
+        opt.value = key;
+        const lvl = LEVEL_SHORT[it.level] || it.level;
+        const dep = DEPTH_SHORT[it.depth] || it.depth;
+        opt.textContent = it.label + " (" + lvl + " · " + dep + ")";
+        parent.appendChild(opt);
+      };
+
+      if (view === "ALL") {
+        const groups = [
+          { key: "L1", label: "Level 1: Bund (" + DATA.L1.length + ")" },
+          { key: "L0", label: "Level 0: EU Supremacy (" + DATA.L0.length + ")" },
+          { key: "L2", label: "Level 2: 16 Bundesländer (" + DATA.L2.length + ")" }
+        ];
+        for (let g = 0; g < groups.length; g++) {
+          const og = document.createElement("optgroup");
+          og.label = groups[g].label;
+          const grpItems = getDirectoryItems(groups[g].key);
+          for (let i = 0; i < grpItems.length; i++) addOption(og, grpItems[i]);
+          statuteSelect.appendChild(og);
+        }
+      } else {
+        for (let i = 0; i < items.length; i++) addOption(statuteSelect, items[i]);
+      }
+      statuteSelect.value = "";
+    }
+
+    if (dirToggle) {
+      dirToggle.textContent = "Statute Directory (" + items.length + ")";
+    }
+    if (dirHeading) {
+      dirHeading.textContent = VIEW_DIR_TITLES[view] || VIEW_DIR_TITLES.ALL;
+    }
+    if (dirList) {
+      dirList.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const key = getItemKey(it);
+        itemById[key] = it;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dir-btn";
+        btn.setAttribute("data-statute-id", key);
+        btn.setAttribute("aria-pressed", "false");
+        const dep = DEPTH_SHORT[it.depth] || it.depth;
+        btn.textContent = it.label + " · " + dep;
+        btn.title = it.label + " (" + it.levelLabel + ") — " + it.stat1;
+        btn.addEventListener("click", function() {
+          showInspector(it);
+        });
+        dirBtnById[key] = btn;
+        frag.appendChild(btn);
+      }
+      dirList.appendChild(frag);
+    }
   }
 
   function drawTiles(laidOut, clipPrefix) {
@@ -736,6 +1032,7 @@
         "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
       });
       r._tileItem = it;
+      tileById[getItemKey(it)] = r;
       r.addEventListener("mouseenter", function() { showInspector(it); });
       r.addEventListener("click", function() { showInspector(it); });
       g.appendChild(r);
@@ -773,7 +1070,11 @@
   }
 
   function renderView(view) {
+    currentView = view;
+    clearActiveSelection();
+    tileById = Object.create(null);
     rootG.innerHTML = "";
+    syncStatuteControls(view);
     if (view === "ALL") {
       // Partition 1180x540 into 3 framed Level groups proportionally
       const groups = [
@@ -815,6 +1116,46 @@
       pageStep: 10,
       onFocus: function(r) { if (r && r._tileItem) showInspector(r._tileItem); },
       onActivate: function(r) { if (r && r._tileItem) showInspector(r._tileItem); }
+    });
+  }
+
+  function applyDirectoryDisclosure(expanded, announce) {
+    dirExpanded = Boolean(expanded);
+    if (window.NORMVM_A11Y && typeof window.NORMVM_A11Y.setDisclosure === "function") {
+      window.NORMVM_A11Y.setDisclosure(dirToggle, dirPanel, dirExpanded);
+    } else if (dirToggle && dirPanel) {
+      dirToggle.setAttribute("aria-expanded", dirExpanded ? "true" : "false");
+      dirPanel.hidden = !dirExpanded;
+    }
+    if (dirToggle) {
+      dirToggle.classList.toggle("active", dirExpanded);
+    }
+    if (announce) {
+      const count = getDirectoryItems(currentView).length;
+      window.NORMVM_A11Y?.announcePolite(
+        dirExpanded
+          ? `Statute directory expanded: ${count} statutes available.`
+          : "Statute directory collapsed.",
+        150
+      );
+    }
+  }
+
+  if (dirToggle && dirPanel) {
+    applyDirectoryDisclosure(false, false);
+    dirToggle.addEventListener("click", function() {
+      applyDirectoryDisclosure(!dirExpanded, true);
+    });
+  }
+
+  if (statuteSelect) {
+    statuteSelect.addEventListener("change", function() {
+      const selected = itemById[this.value];
+      if (selected) {
+        showInspector(selected);
+      } else {
+        clearActiveSelection();
+      }
     });
   }
 
