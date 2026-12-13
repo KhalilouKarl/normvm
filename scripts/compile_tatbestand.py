@@ -42,13 +42,30 @@ from audit_tatbestand_semantic import (  # noqa: E402
 from verify_tatbestand import INT_KINDS, VERDICT_LEAN, generate_vectors, run_kernel  # noqa: E402
 from xml_pins import ensure_xml, jurisdiction_for, load_pins  # noqa: E402
 
-FORBIDDEN_LEAN_RX = re.compile(r"\b(sorry|Float|axiom|admit|native_decide)\b")
+FORBIDDEN_LEAN_RX = re.compile(
+    r"(?:#(?:eval|check|reduce|print)\b|"
+    r"\b(?:sorry|Float|axiom|admit|native_decide|sorryAx|"
+    r"IO|unsafe|extern|implemented_by|macro|elab|syntax|"
+    r"ofReduceBool|ofReduceNat)\b)"
+)
+SINGLE_LINE_CONTROL_RX = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 LEAN_KEYWORDS = frozenset({
     "end", "match", "in", "do", "let", "with", "if", "then", "else", "true", "false",
     "type", "class", "where", "by", "at", "def", "theorem", "lemma", "example",
     "structure", "inductive", "namespace", "open", "import", "fun", "return", "have",
     "show", "from", "rec", "mut", "partial", "unsafe", "noncomputable", "private", "protected",
 })
+
+
+def sanitize_single_line_comment(text: str, *, field_name: str = "header_comment") -> str:
+    """Validate that a comment/heading string is single-line without control characters."""
+    if not isinstance(text, str):
+        raise ValueError(f"{field_name} must be a string")
+    if SINGLE_LINE_CONTROL_RX.search(text):
+        raise ValueError(
+            f"{field_name} must be a single-line string without line breaks or control characters: {text!r}"
+        )
+    return text
 
 PACK_LEAN_HELPERS = """import NormVM.DeonticCore
 import NormVM.TatbestandV2
@@ -432,6 +449,7 @@ def render_norm_lean_block(
     v2_checks: dict[str, Any] | None = None,
 ) -> str:
     validate_ast_structure(spec)
+    safe_header = sanitize_single_line_comment(header_comment, field_name="header_comment")
     elems = spec["elements"]
     t3_struct = spec.get("tier3_structure")
     atyp_id = (
@@ -477,7 +495,7 @@ def render_norm_lean_block(
         lines = [
             "import NormVM.DeonticCore",
             "",
-            f"-- Public verified interface: {header_comment}",
+            f"-- Public verified interface: {safe_header}",
             "-- Research artifact. Provides no legal or tax advice.",
             "",
             f"namespace {namespace}",
@@ -513,7 +531,7 @@ def render_norm_lean_block(
             return "(Facts.mk " + " ".join(lean_val(el, vec[el["id"]], fast=True) for el in elems) + ")"
 
         lines = [
-            f"-- {header_comment}",
+            f"-- {safe_header}",
             f"namespace {namespace}",
             "structure Facts where",
         ]
@@ -801,7 +819,7 @@ def render_norm_lean_block(
         return "{ " + fields + " }"
 
     lines = [
-        f"-- {header_comment}",
+        f"-- {safe_header}",
         "-- Research artifact (NormVM canonical compiler). Provides no legal or tax advice.",
         f"namespace {namespace}",
         "open NormVM.DeonticCore",
@@ -963,6 +981,7 @@ def render_cluster_files(
     """Deterministically materialize all 7 files of clusters/<law>/<unit>/ from one pack item."""
     law = pack["law_slug"]
     uid = item["unit_slug"]
+    safe_citation = sanitize_single_line_comment(item["citation"], field_name="citation")
     cluster_id = f"{law}_{uid}"
     ns_base = f"NormVM.Clusters.{to_pascal(law)}{to_pascal(uid)}"
     sha = pack["xml_sha256"]
@@ -1020,7 +1039,7 @@ def render_cluster_files(
         "cluster_id": cluster_id,
         "law_slug": law,
         "sinneinheit_slug": uid,
-        "statutory_citation": item["citation"],
+        "statutory_citation": safe_citation,
         "jurisdiction": jurisdiction_for(law),
         "domain_id": domain_id,
         "xml_sha256": sha,
@@ -1035,8 +1054,8 @@ def render_cluster_files(
         "seats": [{"party_id": s["party_id"], "path": f"seats/{s['party_id']}.json"} for s in item["seats"]],
         "rdg_banner_required": True,
         "ui_calculator": {
-            "title_en": item["citation"],
-            "title_de": item["citation"],
+            "title_en": safe_citation,
+            "title_de": safe_citation,
             "cli_tool": "eval_tatbestand_v1",
             "output_verdict": "StatutoryVerdict",
             "showcase_anchor": "#" + re.sub(r"[^a-z0-9_-]+", "-", uid)[:40].strip("-"),
@@ -1050,10 +1069,10 @@ def render_cluster_files(
     files: dict[str, str] = {
         "manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "core.lean": "import NormVM.DeonticCore\n\n" + render_norm_lean_block(
-            namespace=ns_base, spec=spec, header_comment=item["citation"], export_only=False
+            namespace=ns_base, spec=spec, header_comment=safe_citation, export_only=False
         ),
         "export.lean": render_norm_lean_block(
-            namespace=f"{ns_base}.Export", spec=spec, header_comment=item["citation"], export_only=True
+            namespace=f"{ns_base}.Export", spec=spec, header_comment=safe_citation, export_only=True
         ),
     }
 
@@ -1096,7 +1115,7 @@ def render_cluster_files(
         for el in item["elements"]
     )
     lit = (
-        f"# {item['citation']}\n\n"
+        f"# {safe_citation}\n\n"
         "> Forschungsartefakt. Keine Rechtsberatung, keine Steuerberatung (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB).\n\n"
         "## Verbatim source (byte-exact, pinned)\n\n"
         f"<!-- @ref({law}, {item['enbez']}, {bs}, {be}, {sha}) -->\n"
@@ -1310,8 +1329,84 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
     return 0
 
 
+def self_test() -> int:
+    import copy
+    from audit_tatbestand_semantic import _make_self_test_pack
+
+    # Valid Unicode statutory citations must pass sanitization
+    for ok_cit in (
+        "BGB § 37 Abs. 1",
+        "BGB § 12 Satz 1 – Namensrecht (Übersicht, ÄÖÜäöüß)",
+    ):
+        assert sanitize_single_line_comment(ok_cit) == ok_cit
+
+    # Forbidden Lean directives, IO, metaprogramming, and proof-escape tokens must match
+    for bad_tok in (
+        "#eval IO.Process.output",
+        "#check (0 : Nat)",
+        "#reduce 0",
+        "#print Nat",
+        "def x : IO Unit := pure ()",
+        "unsafe def u : Nat := 0",
+        '@[extern "c_fn"] opaque e : Nat',
+        "@[implemented_by u] def i : Nat := 1",
+        "macro \"foo\" : term => `(0)",
+        "elab \"bar\" : term => pure default",
+        "syntax \"baz\" : term",
+        "def s : True := sorryAx True false",
+        "def rb := Lean.ofReduceBool",
+        "def rn := Lean.ofReduceNat",
+    ):
+        assert FORBIDDEN_LEAN_RX.search(bad_tok), f"FORBIDDEN_LEAN_RX failed to match {bad_tok!r}"
+
+    # Clean pack renders valid Lean shards and cluster files
+    clean_pack, xml_bytes = _make_self_test_pack()
+    clean_shards = render_pack_lean_shards([(clean_pack["law_slug"], clean_pack["norms"][0], None)], num_shards=1)
+    assert len(clean_shards) == 1 and "-- BGB § 37 Abs. 1" in clean_shards[0]
+    clean_cluster = render_cluster_files(clean_pack, clean_pack["norms"][0], xml_bytes)
+    assert "# BGB § 37 Abs. 1" in clean_cluster["literate.norm.md"]
+
+    # Injected citations with CR, LF, CRLF, NEL, LS, PS, or ASCII control chars must be rejected
+    injected_citations = [
+        "BGB § 37 Abs. 1\n#check (0 : Nat)",
+        "BGB § 37 Abs. 1\r#eval (0 : Nat)",
+        "BGB § 37 Abs. 1\r\n#print Nat",
+        "BGB § 37 Abs. 1\u0085#reduce 0",
+        "BGB § 37 Abs. 1\u2028#check (0 : Nat)",
+        "BGB § 37 Abs. 1\u2029axiom bad : False",
+        "BGB § 37 Abs. 1\x00null",
+    ]
+    for bad_cit in injected_citations:
+        bad_pack = copy.deepcopy(clean_pack)
+        bad_pack["norms"][0]["citation"] = bad_cit
+        try:
+            render_pack_lean_shards([(bad_pack["law_slug"], bad_pack["norms"][0], None)], num_shards=1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"render_pack_lean_shards accepted injected citation {bad_cit!r}")
+
+        try:
+            render_cluster_files(bad_pack, bad_pack["norms"][0], xml_bytes)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
+
+    print(
+        json.dumps(
+            {
+                "status": "COMPILE_TATBESTAND_SELFTEST_PASS",
+                "injected_citations_rejected": len(injected_citations),
+            }
+        )
+    )
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--self-test", action="store_true", help="Run built-in citation sanitization and Lean emission checks")
     ap.add_argument("--fuzz", type=int, default=0, help="Run N randomized specs against Rust + Lean")
     ap.add_argument("--emit-pack-lean", nargs=2, metavar=("PACK_JSON", "OUT_LEAN"))
     ap.add_argument("--emit-clusters", type=pathlib.Path, help="Materialize 7-file cluster folders from pack")
@@ -1320,6 +1415,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--cli-bin", type=pathlib.Path, default=ROOT / "crates" / "target" / "release" / "normvm-cli")
     ap.add_argument("--lean-dir", type=pathlib.Path, default=ROOT / "lean")
     args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     if args.fuzz:
         return fuzz_test(args.fuzz, args.cli_bin, args.lean_dir)
