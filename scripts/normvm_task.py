@@ -30,6 +30,10 @@ UPSTREAM_URL = "https://github.com/KhalilouKarl/normvm.git"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 _STATE_CACHE: dict[str, dict] = {}
+_LATEST_QUEUE_REF_CACHE: dict[pathlib.Path, str | None] = {}
+_QUEUE_DOC_CACHE: dict[tuple[pathlib.Path, str], dict] = {}
+_QUEUE_BATCHES_CACHE: dict[tuple[pathlib.Path, str], list[dict]] = {}
+_STANDARD_PACK_PATH_RX = re.compile(r"^packs/[^/\\]+/[^/\\]+\.pack\.json$")
 
 DOMAIN_DEFAULT_BY_LAW = {
     "bgb": "civil_commercial", "hgb": "civil_commercial", "gmbhg": "civil_commercial",
@@ -67,35 +71,88 @@ def _git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -
     return None
 
 
-def _read_latest_queue(local_rel: str, root: pathlib.Path = ROOT) -> dict:
-    local_path = root / local_rel
-    dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
-    if not dirty:
-        best_ts = -1
-        best_ref: str | None = None
-        for ref in ("HEAD", "origin/main", "upstream/main"):
-            ts_raw = _git_output(["log", "-1", "--format=%ct", ref], root=root)
-            if ts_raw and ts_raw.strip().isdigit():
-                ts = int(ts_raw.strip())
-                if ts > best_ts:
+def clear_queue_cache() -> None:
+    """Clear in-process git ref and parsed queue caches."""
+    _LATEST_QUEUE_REF_CACHE.clear()
+    _QUEUE_DOC_CACHE.clear()
+    _QUEUE_BATCHES_CACHE.clear()
+
+
+def _resolve_latest_queue_ref(root: pathlib.Path = ROOT) -> str | None:
+    key = root.resolve()
+    if key in _LATEST_QUEUE_REF_CACHE:
+        return _LATEST_QUEUE_REF_CACHE[key]
+    best_ts = -1
+    best_ref: str | None = None
+    out = _git_output(
+        [
+            "log",
+            "--no-walk=unsorted",
+            "--ignore-missing",
+            "--source",
+            "--format=%S%x09%ct",
+            "HEAD",
+            "origin/main",
+            "upstream/main",
+        ],
+        root=root,
+    )
+    if out:
+        for line in out.splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2 and parts[1].strip().isdigit():
+                ref = parts[0].strip()
+                ts = int(parts[1].strip())
+                if ref in ("HEAD", "origin/main", "upstream/main") and ts > best_ts:
                     best_ts = ts
                     best_ref = ref
-        if best_ref and best_ref != "HEAD":
+    _LATEST_QUEUE_REF_CACHE[key] = best_ref
+    return best_ref
+
+
+def _read_latest_queue(local_rel: str, root: pathlib.Path = ROOT) -> dict:
+    cache_key = (root.resolve(), local_rel)
+    cached = _QUEUE_DOC_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    local_path = root / local_rel
+    best_ref = _resolve_latest_queue_ref(root=root)
+    if best_ref and best_ref != "HEAD":
+        dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
+        if not dirty:
             blob = _git_output(["show", f"{best_ref}:{local_rel}"], root=root)
             if blob:
                 try:
                     parsed = json.loads(blob)
                     if isinstance(parsed, dict) and parsed.get("batches"):
+                        _QUEUE_DOC_CACHE[cache_key] = parsed
                         return parsed
                 except Exception:
                     pass
     if local_path.is_file():
-        return json.loads(local_path.read_text(encoding="utf-8"))
+        parsed = json.loads(local_path.read_text(encoding="utf-8"))
+        _QUEUE_DOC_CACHE[cache_key] = parsed
+        return parsed
     return {}
 
 
 def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
     return _read_latest_queue("site/federal/batches.json", root=root)
+
+
+def _load_queue_batches(local_rel: str, layer: int, default_jurisdiction: str, root: pathlib.Path = ROOT) -> list[dict]:
+    cache_key = (root.resolve(), local_rel)
+    cached = _QUEUE_BATCHES_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    doc = _read_latest_queue(local_rel, root=root)
+    batches = doc.get("batches", [])
+    for b in batches:
+        b["_layer"] = layer
+        b.setdefault("jurisdiction", default_jurisdiction)
+    _QUEUE_BATCHES_CACHE[cache_key] = batches
+    return batches
 
 
 def _load_batches_for_scope(scope: str = "all", state: str | None = None, root: pathlib.Path = ROOT) -> list[dict]:
@@ -108,24 +165,17 @@ def _load_batches_for_scope(scope: str = "all", state: str | None = None, root: 
     if scope not in ("all", "bund", "laender"):
         raise ValueError(f"Invalid scope '{scope}': expected all, bund, or laender")
 
-    out: list[dict] = []
-    if scope in ("all", "bund"):
-        fed_doc = _read_latest_queue("site/federal/batches.json", root=root)
-        for b in fed_doc.get("batches", []):
-            item = dict(b)
-            item["_layer"] = 0
-            item.setdefault("jurisdiction", "Bund")
-            out.append(item)
-    if scope in ("all", "laender"):
-        lnd_doc = _read_latest_queue("site/laender/batches.json", root=root)
-        for b in lnd_doc.get("batches", []):
-            if st_filter and str(b.get("state") or "").upper() != st_filter:
-                continue
-            item = dict(b)
-            item["_layer"] = 1
-            item.setdefault("jurisdiction", "Land")
-            out.append(item)
-    return out
+    if scope == "bund":
+        return list(_load_queue_batches("site/federal/batches.json", 0, "Bund", root=root))
+    if scope == "laender":
+        lnd_batches = _load_queue_batches("site/laender/batches.json", 1, "Land", root=root)
+        if st_filter:
+            return [b for b in lnd_batches if str(b.get("state") or "").upper() == st_filter]
+        return list(lnd_batches)
+
+    fed_batches = _load_queue_batches("site/federal/batches.json", 0, "Bund", root=root)
+    lnd_batches = _load_queue_batches("site/laender/batches.json", 1, "Land", root=root)
+    return fed_batches + lnd_batches
 
 
 def _load_law_doc(law: str) -> tuple[dict | None, dict | None]:
@@ -174,6 +224,13 @@ def _extract_batch_keys_from_ref(ref: str, out: set[str]) -> None:
     mb2 = re.match(r"^batch/([a-z0-9_.-]+)$", ref)
     if mb2:
         out.add(mb2.group(1))
+
+
+def _is_standard_pack_path(pack_path: str) -> bool:
+    if not _STANDARD_PACK_PATH_RX.fullmatch(pack_path):
+        return False
+    parts = pack_path.split("/")
+    return parts[1] not in (".", "..")
 
 
 def staged_pack_paths(root: pathlib.Path = ROOT) -> set[str]:
@@ -354,7 +411,8 @@ def list_open_candidates(
     for b in batches_list:
         if b.get("status") != "open":
             continue
-        if b["pack_path"] in staged or (ROOT / b["pack_path"]).exists():
+        pack_path = b["pack_path"]
+        if pack_path in staged or (not _is_standard_pack_path(pack_path) and (ROOT / pack_path).exists()):
             continue
         bid = b["batch_id"]
         if bid in claimed_b or f"{b['law_slug']}/{bid}" in claimed_b:
@@ -420,6 +478,7 @@ def _resolve_claim_base_ref(is_upstream_direct: bool) -> str:
             check=False, capture_output=True, timeout=15,
         )
         candidates = ("upstream/federal-staging", "origin/federal-staging", "upstream/main", "HEAD")
+    clear_queue_cache()
     for ref in candidates:
         if _git_output(["rev-parse", "--verify", "--quiet", ref], root=ROOT):
             return ref
@@ -518,7 +577,7 @@ def cmd_claim(
             _cleanup_claim_branch(orig_ref, branch, pack_rel)
             continue
 
-        rc = cmd_batch(law_slug, bid)
+        rc = cmd_batch(law_slug, bid, batch=b)
         if rc != 0 or not (ROOT / pack_rel).is_file():
             print(f"CLAIM_RETRY: scaffold failed for {law_slug}/{bid}", file=sys.stderr)
             _cleanup_claim_branch(orig_ref, branch, pack_rel)
@@ -804,7 +863,7 @@ def norm_pitfall_hints(xml_slice: str, plain: str) -> list[str]:
     return hints
 
 
-def cmd_batch(law: str, batch_id: str | None = None) -> int:
+def cmd_batch(law: str, batch_id: str | None = None, batch: dict | None = None) -> int:
     from xml_pins import ensure_xml, pinned_commit_for
 
     law_doc, pin = _load_law_doc(law)
@@ -813,19 +872,29 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         return 1
     by_id = {x["norm_id"]: x for x in law_doc["norms"]}
 
-    candidates = sorted(
-        (b for b in _load_batches_for_scope("all") if b["law_slug"] == law),
-        key=lambda b: (int(b.get("_layer", 0)), int(b.get("wave", 2)), int(b.get("priority", 999999))),
-    )
-    if batch_id:
-        b = next((x for x in candidates if x["batch_id"] == batch_id), None)
-        if b is None:
-            print(f"BATCH_FAIL: batch '{batch_id}' not found for '{law}'. Available: {[x['batch_id'] for x in candidates[:12]]}", file=sys.stderr)
-            return 1
+    if batch is not None:
+        b = batch
     else:
-        b = next((x for x in candidates if x["status"] == "open" and not (ROOT / x["pack_path"]).exists()), None) or (candidates[0] if candidates else None)
+        primary_scope = "laender" if ((pin and pin.get("state")) or law_doc.get("state")) else "bund"
+
+        def _find_batch_in_scope(scope_name: str) -> tuple[dict | None, list[dict]]:
+            cands = sorted(
+                (x for x in _load_batches_for_scope(scope_name) if x["law_slug"] == law),
+                key=lambda x: (int(x.get("_layer", 0)), int(x.get("wave", 2)), int(x.get("priority", 999999))),
+            )
+            if batch_id:
+                return next((x for x in cands if x["batch_id"] == batch_id), None), cands
+            found = next((x for x in cands if x["status"] == "open" and not (ROOT / x["pack_path"]).exists()), None) or (cands[0] if cands else None)
+            return found, cands
+
+        b, candidates = _find_batch_in_scope(primary_scope)
         if b is None:
-            print(f"BATCH_FAIL: '{law}' has no LLM batches (likely 0-LLM Lane 0/1; pick from ./normvm next-batch)", file=sys.stderr)
+            b, candidates = _find_batch_in_scope("all")
+        if b is None:
+            if batch_id:
+                print(f"BATCH_FAIL: batch '{batch_id}' not found for '{law}'. Available: {[x['batch_id'] for x in candidates[:12]]}", file=sys.stderr)
+            else:
+                print(f"BATCH_FAIL: '{law}' has no LLM batches (likely 0-LLM Lane 0/1; pick from ./normvm next-batch)", file=sys.stderr)
             return 1
 
     bid = b["batch_id"]
@@ -1120,6 +1189,126 @@ def _self_test() -> int:
     pf_hints = norm_pitfall_hints(syn_s15.decode("utf-8"), syn_plain)
     pf_blob = " ".join(pf_hints)
     assert "MONEY_RANGE" in pf_blob and "PER_UNIT_RATE" in pf_blob and "OPEN_TEXTURE" in pf_blob and "DEFEATER" in pf_blob, pf_hints
+
+    # 7. Queue cache reuse, single-invocation ref resolution, dirty-worktree precedence
+    import contextlib
+    import io
+    import tempfile
+    import xml_pins
+
+    clear_queue_cache()
+    orig_git_output = _git_output
+    git_calls: list[list[str]] = []
+    try:
+        def _counting_git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -> str | None:
+            git_calls.append(list(args))
+            return orig_git_output(args, root=root, timeout=timeout)
+
+        globals()["_git_output"] = _counting_git_output
+        d1 = _read_latest_queue("site/federal/batches.json")
+        d2 = _read_latest_queue("site/federal/batches.json")
+        assert d1 is d2, "expected _read_latest_queue cache reuse"
+        log_calls = [c for c in git_calls if c and c[0] == "log"]
+        assert len(log_calls) == 1, f"expected 1 git log call across cached reads, got {len(log_calls)}"
+        b1 = _load_batches_for_scope("bund")
+        b2 = _load_batches_for_scope("bund")
+        assert b1[0] is b2[0], "expected _load_batches_for_scope to avoid copying batch dicts"
+        clear_queue_cache()
+        assert not _LATEST_QUEUE_REF_CACHE and not _QUEUE_DOC_CACHE and not _QUEUE_BATCHES_CACHE
+    finally:
+        globals()["_git_output"] = orig_git_output
+        clear_queue_cache()
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_root = pathlib.Path(tmpdir)
+        (tmp_root / "site" / "federal").mkdir(parents=True)
+        local_q = tmp_root / "site" / "federal" / "batches.json"
+        local_q.write_text(json.dumps({"batches": [{"batch_id": "local_dirty"}]}), encoding="utf-8")
+        try:
+            def _dirty_git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -> str | None:
+                if args and args[0] == "log":
+                    return "HEAD\t100\norigin/main\t200\n"
+                if args and args[0] == "status":
+                    return " M site/federal/batches.json\n"
+                if args and args[0] == "show":
+                    return json.dumps({"batches": [{"batch_id": "remote_newer"}]})
+                return None
+
+            globals()["_git_output"] = _dirty_git_output
+            clear_queue_cache()
+            dirty_doc = _read_latest_queue("site/federal/batches.json", root=tmp_root)
+            assert dirty_doc["batches"][0]["batch_id"] == "local_dirty", dirty_doc
+        finally:
+            globals()["_git_output"] = orig_git_output
+            clear_queue_cache()
+
+    # 8. Non-standard pack_path fallback handling in list_open_candidates
+    assert _is_standard_pack_path("packs/bgb/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("custom/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("packs/bgb/sub/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("packs/../bgb_w1_p01.pack.json")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_root = pathlib.Path(tmpdir)
+        non_std_rel = "custom_packs/ext_w1.pack.json"
+        non_std_abs = tmp_root / non_std_rel
+        non_std_abs.parent.mkdir(parents=True)
+        non_std_abs.write_text("{}", encoding="utf-8")
+
+        orig_root = ROOT
+        orig_load_scope = _load_batches_for_scope
+        orig_staged = staged_pack_paths
+        orig_claimed = claimed_batches_and_targets
+        try:
+            globals()["ROOT"] = tmp_root
+            globals()["_load_batches_for_scope"] = lambda scope="all", state=None, root=tmp_root: [
+                {"status": "open", "batch_id": "std_open", "law_slug": "bgb", "pack_path": "packs/bgb/std_open.pack.json", "_layer": 0, "wave": 1, "priority": 1},
+                {"status": "open", "batch_id": "std_staged", "law_slug": "bgb", "pack_path": "packs/bgb/std_staged.pack.json", "_layer": 0, "wave": 1, "priority": 2},
+                {"status": "open", "batch_id": "nonstd_exists", "law_slug": "bgb", "pack_path": non_std_rel, "_layer": 0, "wave": 1, "priority": 3},
+                {"status": "open", "batch_id": "nonstd_missing", "law_slug": "bgb", "pack_path": "custom_packs/missing.pack.json", "_layer": 0, "wave": 1, "priority": 4},
+            ]
+            globals()["staged_pack_paths"] = lambda root=tmp_root: {"packs/bgb/std_staged.pack.json"}
+            globals()["claimed_batches_and_targets"] = lambda: (set(), set())
+            cands = list_open_candidates(include_remote_branches=False)
+            cand_ids = [c["batch_id"] for c in cands]
+            assert cand_ids == ["std_open", "nonstd_missing"], cand_ids
+        finally:
+            globals()["ROOT"] = orig_root
+            globals()["_load_batches_for_scope"] = orig_load_scope
+            globals()["staged_pack_paths"] = orig_staged
+            globals()["claimed_batches_and_targets"] = orig_claimed
+
+    # 9. Pre-loaded batch handoff and narrowed standalone scope in cmd_batch
+    orig_load_scope = _load_batches_for_scope
+    orig_load_law = _load_law_doc
+    orig_ensure_xml = xml_pins.ensure_xml
+    scope_calls: list[str] = []
+    try:
+        def _tracking_load_scope(scope: str = "all", state: str | None = None, root: pathlib.Path = ROOT) -> list[dict]:
+            scope_calls.append(scope)
+            return orig_load_scope(scope=scope, state=state, root=root)
+
+        globals()["_load_batches_for_scope"] = _tracking_load_scope
+        xml_pins.ensure_xml = lambda law, sha: None
+
+        preloaded = bund_b[0]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_pre = cmd_batch(preloaded["law_slug"], preloaded["batch_id"], batch=preloaded)
+        assert rc_pre == 1 and scope_calls == [], f"expected 0 scope loads with batch=b, got {scope_calls}"
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_bund = cmd_batch(preloaded["law_slug"], preloaded["batch_id"])
+        assert rc_bund == 1 and scope_calls == ["bund"], f"expected ['bund'] for federal law, got {scope_calls}"
+
+        scope_calls.clear()
+        state_sample = by_b[0]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_lnd = cmd_batch(state_sample["law_slug"], state_sample["batch_id"])
+        assert rc_lnd == 1 and scope_calls == ["laender"], f"expected ['laender'] for state law, got {scope_calls}"
+    finally:
+        globals()["_load_batches_for_scope"] = orig_load_scope
+        globals()["_load_law_doc"] = orig_load_law
+        xml_pins.ensure_xml = orig_ensure_xml
 
     print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
                       "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b),
