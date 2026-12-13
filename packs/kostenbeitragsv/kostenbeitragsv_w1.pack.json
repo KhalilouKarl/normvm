@@ -1,0 +1,2694 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "kostenbeitragsv",
+  "jurabk": "KostenbeitragsV",
+  "batch_id": "kostenbeitragsv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "02153ee87b0dd154ca147951538ba0b6e0f6c09b4eeff8824d9911634cec2ce8",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_behandlung_hoher_einkommen",
+      "citation": "KostenbeitragsV § 5",
+      "byte_start": 6241,
+      "byte_end": 7527,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beitrag erfüllt die geprüfte Vorgabe zur Gesamtberechnung oder zur Kostenobergrenze oberhalb der Gruppe 14.",
+        "consequence_en": "Above group 14 the selected full calculation or cost ceiling check is satisfied."
+      },
+      "elements": [
+        {
+          "id": "scope",
+          "kind": "ENUM",
+          "label_de": "1 Gesamtberechnung, 2 ausschließliche Prüfung der Obergrenze",
+          "label_en": "1 Full calculation, 2 Cost ceiling alone",
+          "xml_anchor": "Kostenbeiträge",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "id": "parent",
+          "kind": "BOOL",
+          "label_de": "Kostenpflichtiger Elternteil",
+          "label_en": "Parent",
+          "xml_anchor": "Elternteils",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "income",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgebliches Einkommen nach § 93 SGB VIII in Cent",
+          "label_en": "Income",
+          "xml_anchor": "Einkommen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "full",
+          "kind": "BOOL",
+          "label_de": "Vollstationär, sonst teilstationär",
+          "label_en": "Full",
+          "xml_anchor": "vollstationäre Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "persons",
+          "kind": "COUNT",
+          "label_de": "Zahl vollstationär untergebrachter Personen",
+          "label_en": "Persons",
+          "xml_anchor": "Person",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "statutory",
+          "kind": "BOOL",
+          "label_de": "Ab vierter Person ausschließlich § 94 III SGB VIII",
+          "label_en": "Statutory",
+          "xml_anchor": "Absatz 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "additional",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbeitrag ab vierter Person nach § 94 III SGB VIII in Cent",
+          "label_en": "Additional",
+          "xml_anchor": "vierten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "cost",
+          "kind": "EUR_CENTS",
+          "label_de": "Kosten in Cent",
+          "label_en": "Cost",
+          "xml_anchor": "tatsächlichen Aufwendungen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "amount",
+          "kind": "COUNT",
+          "label_de": "Gesamtbeitrag in Zwanzigstelcent vor Rundung",
+          "label_en": "Amount",
+          "xml_anchor": "Kostenbeitrag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000000000
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "parent"
+          },
+          {
+            "gt": [
+              {
+                "var": "income"
+              },
+              {
+                "int": 550099
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "scope"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "not": {
+                          "var": "full"
+                        }
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "var": "income"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "var": "income"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "var": "income"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "full"
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "persons"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 5
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 5
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 5
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "full"
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "persons"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 8
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 8
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 8
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "full"
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "persons"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "income"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "full"
+                      },
+                      {
+                        "ge": [
+                          {
+                            "var": "persons"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "var": "statutory"
+                      },
+                      {
+                        "any": [
+                          {
+                            "all": [
+                              {
+                                "le": [
+                                  {
+                                    "add": [
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "income"
+                                          },
+                                          {
+                                            "int": 10
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "additional"
+                                          },
+                                          {
+                                            "int": 20
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "add": [
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "income"
+                                          },
+                                          {
+                                            "int": 10
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "additional"
+                                          },
+                                          {
+                                            "int": 20
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "gt": [
+                                  {
+                                    "add": [
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "income"
+                                          },
+                                          {
+                                            "int": 10
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "mul": [
+                                          {
+                                            "var": "additional"
+                                          },
+                                          {
+                                            "int": 20
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "cost"
+                                      },
+                                      {
+                                        "int": 20
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "scope"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "mul": [
+                      {
+                        "var": "cost"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "scope": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Gesamtberechnung, 2 ausschließliche Prüfung der Obergrenze)?",
+              "en": "Which documents substantiate this part of your submission (1 Full calculation, 2 Cost ceiling alone)?"
+            },
+            "parent": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kostenpflichtiger Elternteil)?",
+              "en": "Which documents substantiate this part of your submission (Parent)?"
+            },
+            "income": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Maßgebliches Einkommen nach § 93 SGB VIII in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Income)?"
+            },
+            "full": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vollstationär, sonst teilstationär)?",
+              "en": "Which documents substantiate this part of your submission (Full)?"
+            },
+            "persons": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zahl vollstationär untergebrachter Personen)?",
+              "en": "Which documents substantiate this part of your submission (Persons)?"
+            },
+            "statutory": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Ab vierter Person ausschließlich § 94 III SGB VIII)?",
+              "en": "Which documents substantiate this part of your submission (Statutory)?"
+            },
+            "additional": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gesamtbeitrag ab vierter Person nach § 94 III SGB VIII in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Additional)?"
+            },
+            "cost": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kosten in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Cost)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gesamtbeitrag in Zwanzigstelcent vor Rundung)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "scope": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Gesamtberechnung, 2 ausschließliche Prüfung der Obergrenze)?",
+              "en": "What contrary evidence did your review of the case file establish regarding 1 Full calculation, 2 Cost ceiling alone?"
+            },
+            "parent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kostenpflichtiger Elternteil)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Parent?"
+            },
+            "income": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Maßgebliches Einkommen nach § 93 SGB VIII in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Income?"
+            },
+            "full": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vollstationär, sonst teilstationär)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Full?"
+            },
+            "persons": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zahl vollstationär untergebrachter Personen)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Persons?"
+            },
+            "statutory": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Ab vierter Person ausschließlich § 94 III SGB VIII)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Statutory?"
+            },
+            "additional": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gesamtbeitrag ab vierter Person nach § 94 III SGB VIII in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Additional?"
+            },
+            "cost": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kosten in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Cost?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gesamtbeitrag in Zwanzigstelcent vor Rundung)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl",
+      "citation": "KostenbeitragsV Anlage",
+      "byte_start": 8907,
+      "byte_end": 14602,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Kostenbeitrag entspricht Einkommensgruppe und Beitragsstufe der Tabelle.",
+        "consequence_en": "The contribution matches the income group and contribution level."
+      },
+      "elements": [
+        {
+          "id": "income",
+          "kind": "EUR_CENTS",
+          "label_de": "Einkommen § 93 SGB VIII in Cent",
+          "label_en": "Income",
+          "xml_anchor": "Einkommen nach",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "level",
+          "kind": "ENUM",
+          "label_de": "1 bis 3 vollstationär je Person in Reihenfolge, 4 teilstationär",
+          "label_en": "Level",
+          "xml_anchor": "Beitragsstufe",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Tabellenbeitrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        }
+      ],
+      "trigger": {
+        "le": [
+          {
+            "var": "income"
+          },
+          {
+            "int": 550099
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 152499
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 152500
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 180099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 7200
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 5500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 6800
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 180100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 200099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 12800
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 8000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 3500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 8000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 200100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 220099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 21600
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 10000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 4500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 9000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 220100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 240099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 30000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 13500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 5500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 10000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 240100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 270099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 37400
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 17000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 7500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 11000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 270100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 300099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 45600
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 21500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 11500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 12000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 300100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 330099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 54000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 27000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 16000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 13500
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 330100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 360099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 61500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 33000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 20500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 15000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 360100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 390099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 69300
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 40500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 25500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 16500
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 390100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 420099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 79200
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 48000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 31500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 18000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 420100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 460099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 89700
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 55500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 37500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 19500
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 460100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 500099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 102900
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 63000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 42000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 21000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ge": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 500100
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "income"
+                  },
+                  {
+                    "int": 550099
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 114100
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 69000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 46000
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "level"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 23000
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "income": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Einkommen § 93 SGB VIII in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Income)?"
+            },
+            "level": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 bis 3 vollstationär je Person in Reihenfolge, 4 teilstationär)?",
+              "en": "Which documents substantiate this part of your submission (Level)?"
+            },
+            "amount": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Tabellenbeitrag in Cent)?",
+              "en": "Which documents substantiate this part of your submission (Amount)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "income": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Einkommen § 93 SGB VIII in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Income?"
+            },
+            "level": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 bis 3 vollstationär je Person in Reihenfolge, 4 teilstationär)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Level?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Tabellenbeitrag in Cent)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Amount?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
