@@ -17,7 +17,9 @@ generation:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import math
 import os
@@ -25,12 +27,76 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from typing import Any
 
 VALID_VERDICTS = frozenset({"Holds", "Negated", "Silent"})
 DEFAULT_OPENROUTER_MODEL = "openai/gpt-4o-mini"
+LAW_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
+CLUSTER_SEGMENT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+
+
+def resolve_confined_xml_dir(base_dir: pathlib.Path, law_slug: str) -> tuple[pathlib.Path, pathlib.Path]:
+    """Validate law_slug allowlist and confine XML directory strictly inside official items root."""
+    if not isinstance(law_slug, str) or not LAW_SLUG_RE.fullmatch(law_slug):
+        raise ValueError(f"Invalid law_slug {law_slug!r}: must match ^[a-z0-9_]+$")
+    items_root = (base_dir / "data" / "statutes_full" / "items").resolve()
+    xml_dir = (items_root / law_slug).resolve()
+    if not xml_dir.is_relative_to(items_root) or xml_dir == items_root:
+        raise ValueError(f"XML directory escapes official items root for law_slug {law_slug!r}: {xml_dir}")
+    return items_root, xml_dir
+
+
+def assert_confined_xml_file(xml_file: pathlib.Path, items_root: pathlib.Path, law_slug: str) -> pathlib.Path:
+    """Ensure a matched XML file resolves inside items_root (blocking symlink escapes)."""
+    resolved = xml_file.resolve()
+    if not resolved.is_relative_to(items_root):
+        raise ValueError(f"XML file escapes official items root for law_slug {law_slug!r}: {xml_file}")
+    return resolved
+
+
+class _SinglePathAction(argparse.Action):
+    """Argparse action that rejects duplicate path flags to prevent last-flag-wins overrides."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: Any,
+        option_string: str | None = None,
+    ) -> None:
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(f"duplicate {option_string} argument is not allowed")
+        setattr(namespace, self.dest, values)
+
+
+def validate_cluster_rel(raw: str, pr_dir: pathlib.Path) -> pathlib.Path:
+    """Validate a relative cluster path strictly inside pr_dir/clusters/<law>/<sinneinheit>."""
+    if not raw or any(ch.isspace() for ch in raw):
+        raise ValueError(f"Invalid cluster path {raw!r}: empty or contains whitespace")
+    if raw.startswith("-"):
+        raise ValueError(f"Invalid cluster path {raw!r}: flag-like value rejected")
+    if raw.startswith("/") or "\\" in raw:
+        raise ValueError(f"Invalid cluster path {raw!r}: must be a relative POSIX path")
+    cleaned = raw.rstrip("/")
+    if not cleaned:
+        raise ValueError(f"Invalid cluster path {raw!r}: empty after trimming")
+    parts = pathlib.PurePosixPath(cleaned).parts
+    if ".." in parts:
+        raise ValueError(f"Invalid cluster path {raw!r}: path traversal rejected")
+    if len(parts) != 3 or parts[0] != "clusters":
+        raise ValueError(f"Invalid cluster path {raw!r}: expected 'clusters/<law>/<sinneinheit>'")
+    if not CLUSTER_SEGMENT_RE.fullmatch(parts[1]) or not CLUSTER_SEGMENT_RE.fullmatch(parts[2]):
+        raise ValueError(
+            f"Invalid cluster path {raw!r}: segments must match {CLUSTER_SEGMENT_RE.pattern}"
+        )
+    clusters_root = (pr_dir / "clusters").resolve()
+    resolved = (pr_dir / pathlib.Path(*parts)).resolve()
+    if resolved == clusters_root or not resolved.is_relative_to(clusters_root):
+        raise ValueError(f"Invalid cluster path {raw!r}: resolves outside {clusters_root}")
+    return pathlib.Path(*parts)
 
 
 def assert_no_floats(obj: Any, path: str = "input") -> None:
@@ -111,8 +177,10 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
     if schema_doc["properties"]["units_policy"]["const"] != "EUR_CENTS_AND_ISO8601_ONLY":
         raise ValueError("Base manifest.schema.json units_policy mismatch")
 
-    xml_dir = base_dir / "data" / "statutes_full" / "items" / law_slug
+    items_root, xml_dir = resolve_confined_xml_dir(base_dir, law_slug)
     xml_files = sorted(xml_dir.glob("*.xml"))
+    for xml_file in xml_files:
+        assert_confined_xml_file(xml_file, items_root, law_slug)
     if not xml_files:
         # Trusted fetch: pins come from base_dir (never the PR), bytes are SHA-verified against the pin.
         sys.path.insert(0, str(base_dir / "scripts"))
@@ -120,9 +188,13 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
             import xml_pins  # type: ignore
 
             xml_pins.PINS_PATH = base_dir / "data" / "federal_corpus_pins.json"
+            xml_pins.LAENDER_PINS_PATH = base_dir / "data" / "laender_corpus_pins.json"
+            xml_pins.EU_PINS_PATH = base_dir / "data" / "eu_corpus_pins.json"
             xml_pins._PINS = None
-            fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=base_dir / "data" / "statutes_full" / "items")
+            xml_pins._EXTRA_PINS = None
+            fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=items_root)
             if fetched is not None:
+                assert_confined_xml_file(fetched, items_root, law_slug)
                 xml_files = [fetched]
         except Exception as exc:
             print(f"BLIND_ORACLE_WARN: pinned XML fetch failed for {law_slug}: {exc}", file=sys.stderr)
@@ -137,7 +209,8 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
             return "\n".join(slices)[:8000], schema_doc["properties"]["ui_calculator"]
     if len(xml_files) != 1:
         raise FileNotFoundError(f"Expected 1 official XML under {xml_dir}, found {len(xml_files)}")
-    raw_bytes = xml_files[0].read_bytes()
+    resolved_xml = assert_confined_xml_file(xml_files[0], items_root, law_slug)
+    raw_bytes = resolved_xml.read_bytes()
     actual_sha = hashlib.sha256(raw_bytes).hexdigest()
     if actual_sha != expected_sha256:
         raise ValueError(f"Official base XML sha256 mismatch for {law_slug}: {actual_sha} != {expected_sha256}")
@@ -507,12 +580,126 @@ def run_self_test() -> int:
     for vec in vecs:
         assert_no_floats(vec)
 
+    # 4. law_slug allowlist and XML root path confinement (including symlink escapes)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = pathlib.Path(tmp)
+        base_dir = tmp_path / "base_repo"
+        items_dir = base_dir / "data" / "statutes_full" / "items"
+        items_dir.mkdir(parents=True)
+        (base_dir / "NormCore").mkdir(parents=True)
+        (base_dir / "NormCore" / "manifest.schema.json").write_text(
+            json.dumps(
+                {
+                    "properties": {
+                        "units_policy": {"const": "EUR_CENTS_AND_ISO8601_ONLY"},
+                        "ui_calculator": {},
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        outside_xml = tmp_path / "canary.xml"
+        outside_xml.write_bytes(b"<canary/>")
+        outside_sha = hashlib.sha256(b"<canary/>").hexdigest()
+
+        for good_slug in ("bkgg_1996", "erbstg_1974"):
+            r_root, r_dir = resolve_confined_xml_dir(base_dir, good_slug)
+            assert r_dir.is_relative_to(r_root) and r_dir != r_root
+
+        bad_slugs = (
+            "../../../../pr_repo/clusters/bkgg/s6a_kinderzuschlag",
+            "/etc",
+            "..",
+            ".",
+            "",
+            "a/b",
+            "BKGG_1996",
+            "bkgg-1996",
+        )
+        for bad_slug in bad_slugs:
+            try:
+                resolve_confined_xml_dir(base_dir, bad_slug)
+                raise AssertionError(f"Expected law_slug rejection for {bad_slug!r}")
+            except ValueError:
+                pass
+            try:
+                load_base_xml_and_schema(base_dir, bad_slug, outside_sha)
+                raise AssertionError(f"Expected load_base_xml_and_schema rejection for {bad_slug!r}")
+            except ValueError:
+                pass
+
+        # Symlinked directory escaping items_root
+        sym_dir = items_dir / "symlink_dir"
+        sym_dir.symlink_to(tmp_path)
+        try:
+            load_base_xml_and_schema(base_dir, "symlink_dir", outside_sha)
+            raise AssertionError("Expected symlinked law_slug dir escape rejection")
+        except ValueError:
+            pass
+
+        # Symlinked XML file inside valid slug directory escaping items_root
+        valid_dir = items_dir / "valid_slug"
+        valid_dir.mkdir()
+        (valid_dir / "escape.xml").symlink_to(outside_xml)
+        try:
+            load_base_xml_and_schema(base_dir, "valid_slug", outside_sha)
+            raise AssertionError("Expected symlinked XML file escape rejection")
+        except ValueError:
+            pass
+
+    # 5. Cluster path validation rejects flags, whitespace, traversal, globs, and escapes
+    fake_pr_dir = pathlib.Path(__file__).resolve().parent.parent
+    assert validate_cluster_rel("clusters/bkgg/s6a_kinderzuschlag", fake_pr_dir) == pathlib.Path(
+        "clusters/bkgg/s6a_kinderzuschlag"
+    )
+    assert validate_cluster_rel("clusters/sgg/s153/", fake_pr_dir) == pathlib.Path("clusters/sgg/s153")
+    for bad_cluster in (
+        "",
+        "   ",
+        "--self-test",
+        "-v",
+        "clusters/bgb/unit --self-test",
+        "clusters/bgb/-unit",
+        "clusters/bgb/*",
+        "clusters/bgb/../etc",
+        "../clusters/bgb/s1",
+        "/etc/passwd",
+        "packs/bgb/batch.pack.json",
+        "clusters/bgb",
+        "clusters/bgb/unit/extra",
+    ):
+        try:
+            validate_cluster_rel(bad_cluster, fake_pr_dir)
+            raise AssertionError(f"Expected cluster path rejection for {bad_cluster!r}")
+        except ValueError:
+            pass
+
+    # 6. CLI argument guard rejects --self-test combined with execution flags and duplicate path overrides
+    assert parse_args(["--self-test"]).self_test is True
+    for bad_argv in (
+        ["--self-test", "--base-dir", "base_repo"],
+        ["--self-test", "--pr-dir", "pr_repo"],
+        ["--self-test", "--clusters", "clusters/bkgg/s6a_kinderzuschlag"],
+        ["--self-test", "--tamper-test"],
+        ["--base-dir", "base_repo", "--base-dir", "pr_repo"],
+        ["--pr-dir", "pr_repo", "--pr-dir", "base_repo"],
+    ):
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                parse_args(bad_argv)
+            raise AssertionError(f"Expected CLI rejection for {bad_argv!r}")
+        except SystemExit as exc:
+            assert exc.code != 0, f"Expected non-zero exit for {bad_argv!r}"
+
     print(
         json.dumps(
             {
                 "status": "BLIND_ORACLE_SELFTEST_PASS",
                 "float_policy_enforced": True,
                 "verdict_validation_enforced": True,
+                "law_slug_confinement_enforced": True,
+                "cluster_path_validation_enforced": True,
+                "cli_flag_guard_enforced": True,
                 "deterministic_vectors_generated": len(vecs),
             }
         )
@@ -524,22 +711,39 @@ def discover_clusters(pr_dir: pathlib.Path) -> list[pathlib.Path]:
     return sorted(p.parent.relative_to(pr_dir) for p in (pr_dir / "clusters").rglob("manifest.json"))
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="NormVM Gate 6 Isolated Black-Box XML Oracle")
-    parser.add_argument("--base-dir", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
-    parser.add_argument("--pr-dir", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
-    parser.add_argument("--cli-bin", type=pathlib.Path, default=None)
+    parser.add_argument("--base-dir", type=pathlib.Path, default=None, action=_SinglePathAction)
+    parser.add_argument("--pr-dir", type=pathlib.Path, default=None, action=_SinglePathAction)
+    parser.add_argument("--cli-bin", type=pathlib.Path, default=None, action=_SinglePathAction)
     parser.add_argument("--clusters", nargs="*", help="Optional cluster relative directories to verify")
     parser.add_argument("--force-fallback", action="store_true", help="Force deterministic boundary fallback")
     parser.add_argument("--tamper-test", action="store_true", help="Run seeded tamper verification checks")
     parser.add_argument("--self-test", action="store_true", help="Run standalone unit self-tests")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.self_test and (
+        args.base_dir is not None
+        or args.pr_dir is not None
+        or args.cli_bin is not None
+        or args.clusters is not None
+        or args.force_fallback
+        or args.tamper_test
+    ):
+        parser.error("--self-test cannot be combined with --base-dir, --pr-dir, --cli-bin, --clusters, --force-fallback, or --tamper-test")
+
+    return args
+
+
+def main() -> int:
+    args = parse_args()
 
     if args.self_test:
         return run_self_test()
 
-    base_dir = args.base_dir.resolve()
-    pr_dir = args.pr_dir.resolve()
+    default_root = pathlib.Path(__file__).resolve().parent.parent
+    base_dir = (args.base_dir or default_root).resolve()
+    pr_dir = (args.pr_dir or default_root).resolve()
     cli_bin = (args.cli_bin or (pr_dir / "crates" / "target" / "release" / "normvm-cli")).resolve()
     if not cli_bin.is_file():
         print(f"BLIND_ORACLE_FAIL: missing normvm-cli binary at {cli_bin}", file=sys.stderr)
@@ -552,7 +756,7 @@ def main() -> int:
         print(f"BLIND_ORACLE_MODE=openrouter model={os.environ.get('OPENROUTER_MODEL', DEFAULT_OPENROUTER_MODEL)}")
 
     cluster_rels = (
-        [pathlib.Path(c.strip("/")) for c in args.clusters if c.strip()]
+        [validate_cluster_rel(c, pr_dir) for c in args.clusters]
         if args.clusters
         else discover_clusters(pr_dir)
     )
