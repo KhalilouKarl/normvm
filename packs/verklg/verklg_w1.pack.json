@@ -1,0 +1,575 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "verklg",
+  "jurabk": "VerkLG",
+  "batch_id": "verklg_w1",
+  "wave": 1,
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "dd27bc64d94714f8555a03a23b2ab50a73aec95c8be9ab82f12c04b874c8373d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s8a",
+      "enbez": "§ 8a",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_leistungsdauer",
+      "citation": "VerkLG § 6",
+      "byte_start": 11088,
+      "byte_end": 11421,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Anforderung wahrt die gesetzlichen zeitlichen Grenzen einschließlich der Wiederholungsregel.",
+        "consequence_en": "The request meets the statutory duration and repetition limits."
+      },
+      "elements": [
+        {
+          "id": "service",
+          "kind": "BOOL",
+          "label_de": "Anforderung von Verkehrsleistungen nach VerkLG",
+          "label_en": "Transport service requisition under VerkLG",
+          "xml_anchor": "Verkehrsleistungen im Sinne dieses Gesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fixed",
+          "kind": "BOOL",
+          "label_de": "Befristete Anforderung",
+          "label_en": "Fixed term",
+          "xml_anchor": "bestimmte Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Dauer der einzelnen Anforderung in Monaten, Teilmonate aufgerundet",
+          "label_en": "Duration per requisition in months rounded up",
+          "xml_anchor": "drei Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "successive",
+          "kind": "BOOL",
+          "label_de": "Folgeanforderung gleicher Leistung im Anschluss an vorige Anforderung",
+          "label_en": "Immediately successive requisition of identical services",
+          "xml_anchor": "Wiederholte Anforderungen gleicher Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "indispensable",
+          "kind": "BOOL",
+          "label_de": "Folgeanforderung unumgänglich",
+          "label_en": "Subsequent request indispensable",
+          "xml_anchor": "unumgänglich",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "service"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fixed"
+          },
+          {
+            "gt": [
+              {
+                "var": "months"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "months"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "successive"
+                }
+              },
+              {
+                "var": "indispensable"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Leistungspflichtiger",
+          "role_en": "Service provider",
+          "questions": {
+            "service": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Anforderung von Verkehrsleistungen nach VerkLG“?",
+              "en": "What do your records show concerning Transport service requisition under VerkLG?"
+            },
+            "fixed": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Befristete Anforderung“?",
+              "en": "What do your records show concerning Fixed term?"
+            },
+            "months": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Dauer der einzelnen Anforderung in Monaten, Teilmonate aufgerundet“?",
+              "en": "What do your records show concerning Duration per requisition in months rounded up?"
+            },
+            "successive": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Folgeanforderung gleicher Leistung im Anschluss an vorige Anforderung“?",
+              "en": "What do your records show concerning Immediately successive requisition of identical services?"
+            },
+            "indispensable": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Folgeanforderung unumgänglich“?",
+              "en": "What do your records show concerning Subsequent request indispensable?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Anfordernde Behörde",
+          "role_en": "Requesting authority",
+          "questions": {
+            "service": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Anforderung von Verkehrsleistungen nach VerkLG“?",
+              "en": "What findings does the review file contain regarding Transport service requisition under VerkLG?"
+            },
+            "fixed": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Befristete Anforderung“?",
+              "en": "What findings does the review file contain regarding Fixed term?"
+            },
+            "months": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Dauer der einzelnen Anforderung in Monaten, Teilmonate aufgerundet“?",
+              "en": "What findings does the review file contain regarding Duration per requisition in months rounded up?"
+            },
+            "successive": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Folgeanforderung gleicher Leistung im Anschluss an vorige Anforderung“?",
+              "en": "What findings does the review file contain regarding Immediately successive requisition of identical services?"
+            },
+            "indispensable": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Folgeanforderung unumgänglich“?",
+              "en": "What findings does the review file contain regarding Subsequent request indispensable?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "unit_slug": "s14_strafvorschriften",
+      "citation": "VerkLG § 14",
+      "byte_start": 21155,
+      "byte_end": 21691,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Tatbestand nach § 14 liegt vor und die Strafe wahrt den gesetzlichen Rahmen.",
+        "consequence_en": "Section 14 applies and the penalty is within statutory bounds."
+      },
+      "elements": [
+        {
+          "id": "act",
+          "kind": "BOOL",
+          "label_de": "Prüfung einer Handlung im Zusammenhang mit Verkehrsleistungen",
+          "label_en": "Conduct in connection with transport services",
+          "xml_anchor": "Handlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "order",
+          "kind": "BOOL",
+          "label_de": "Zuwiderhandlung gegen vollziehbare Anordnung § 5 I Satz 1",
+          "label_en": "Violation of enforceable section 5(1) order",
+          "xml_anchor": "§ 13 Abs. 1 Nr. 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "information",
+          "kind": "BOOL",
+          "label_de": "§ 13 I Nr. 2 Auskunft entgegen § 8 I unterlassen, falsch, unvollständig oder verspätet",
+          "label_en": "Section 8(1) information omitted, incorrect, incomplete or late",
+          "xml_anchor": "§ 13 Abs. 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "intent",
+          "kind": "BOOL",
+          "label_de": "Vorsätzlich begangen",
+          "label_en": "Intentional act",
+          "xml_anchor": "vorsätzliche Handlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "negligent",
+          "kind": "BOOL",
+          "label_de": "Fahrlässig begangen nach § 13 I Nr. 1",
+          "label_en": "Negligent breach under section 13(1) no. 1",
+          "xml_anchor": "§ 13 Abs. 1 Nr. 1",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "repeated",
+          "kind": "BOOL",
+          "label_de": "wiederholt",
+          "label_en": "Repeated",
+          "xml_anchor": "wiederholt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "persistent",
+          "kind": "BOOL",
+          "label_de": "beharrlich",
+          "label_en": "Persistent",
+          "xml_anchor": "beharrlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "shortage",
+          "kind": "BOOL",
+          "label_de": "Außergewöhnliche Mangellage bei Versorgung mit Verkehrsleistungen",
+          "label_en": "Exceptional shortage in transport services",
+          "xml_anchor": "außergewöhnliche Mangellage",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "exploits",
+          "kind": "BOOL",
+          "label_de": "Mangellage bei Tat ausgenutzt",
+          "label_en": "Shortage exploited in committing the act",
+          "xml_anchor": "ausnutzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "purpose",
+          "kind": "BOOL",
+          "label_de": "Absicht bedeutende Vermögensvorteile zu erlangen",
+          "label_en": "Intent to obtain significant financial benefits",
+          "xml_anchor": "bedeutende Vermögensvorteile",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fine",
+          "kind": "BOOL",
+          "label_de": "Geldstrafe",
+          "label_en": "Fine",
+          "xml_anchor": "Geldstrafe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "prison",
+          "kind": "BOOL",
+          "label_de": "Freiheitsstrafe",
+          "label_en": "Prison",
+          "xml_anchor": "Freiheitsstrafe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Freiheitsstrafe in Monaten, null bei Geldstrafe",
+          "label_en": "Prison term in months, zero for a fine",
+          "xml_anchor": "zwei Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        }
+      ],
+      "trigger": {
+        "var": "act"
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "order"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "intent"
+                      },
+                      {
+                        "var": "negligent"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "repeated"
+                  },
+                  {
+                    "var": "persistent"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "order"
+                      },
+                      {
+                        "var": "information"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "intent"
+                  },
+                  {
+                    "var": "shortage"
+                  },
+                  {
+                    "var": "exploits"
+                  },
+                  {
+                    "var": "purpose"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "fine"
+                  },
+                  {
+                    "not": {
+                      "var": "prison"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "prison"
+                  },
+                  {
+                    "not": {
+                      "var": "fine"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "months"
+                      },
+                      {
+                        "int": 24
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Beschuldigte Person",
+          "role_en": "Accused person",
+          "questions": {
+            "act": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Prüfung einer Handlung im Zusammenhang mit Verkehrsleistungen“?",
+              "en": "What do your records show concerning Conduct in connection with transport services?"
+            },
+            "order": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Zuwiderhandlung gegen vollziehbare Anordnung § 5 I Satz 1“?",
+              "en": "What do your records show concerning Violation of enforceable section 5(1) order?"
+            },
+            "information": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „§ 13 I Nr. 2 Auskunft entgegen § 8 I unterlassen, falsch, unvollständig oder verspätet“?",
+              "en": "What do your records show concerning Section 8(1) information omitted, incorrect, incomplete or late?"
+            },
+            "intent": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Vorsätzlich begangen“?",
+              "en": "What do your records show concerning Intentional act?"
+            },
+            "negligent": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Fahrlässig begangen nach § 13 I Nr. 1“?",
+              "en": "What do your records show concerning Negligent breach under section 13(1) no. 1?"
+            },
+            "repeated": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „wiederholt“?",
+              "en": "What do your records show concerning Repeated?"
+            },
+            "persistent": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „beharrlich“?",
+              "en": "What do your records show concerning Persistent?"
+            },
+            "shortage": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Außergewöhnliche Mangellage bei Versorgung mit Verkehrsleistungen“?",
+              "en": "What do your records show concerning Exceptional shortage in transport services?"
+            },
+            "exploits": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Mangellage bei Tat ausgenutzt“?",
+              "en": "What do your records show concerning Shortage exploited in committing the act?"
+            },
+            "purpose": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Absicht bedeutende Vermögensvorteile zu erlangen“?",
+              "en": "What do your records show concerning Intent to obtain significant financial benefits?"
+            },
+            "fine": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Geldstrafe“?",
+              "en": "What do your records show concerning Fine?"
+            },
+            "prison": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Freiheitsstrafe“?",
+              "en": "What do your records show concerning Prison?"
+            },
+            "months": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Freiheitsstrafe in Monaten, null bei Geldstrafe“?",
+              "en": "What do your records show concerning Prison term in months, zero for a fine?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Public prosecutor",
+          "questions": {
+            "act": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Prüfung einer Handlung im Zusammenhang mit Verkehrsleistungen“?",
+              "en": "What findings does the review file contain regarding Conduct in connection with transport services?"
+            },
+            "order": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Zuwiderhandlung gegen vollziehbare Anordnung § 5 I Satz 1“?",
+              "en": "What findings does the review file contain regarding Violation of enforceable section 5(1) order?"
+            },
+            "information": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „§ 13 I Nr. 2 Auskunft entgegen § 8 I unterlassen, falsch, unvollständig oder verspätet“?",
+              "en": "What findings does the review file contain regarding Section 8(1) information omitted, incorrect, incomplete or late?"
+            },
+            "intent": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Vorsätzlich begangen“?",
+              "en": "What findings does the review file contain regarding Intentional act?"
+            },
+            "negligent": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Fahrlässig begangen nach § 13 I Nr. 1“?",
+              "en": "What findings does the review file contain regarding Negligent breach under section 13(1) no. 1?"
+            },
+            "repeated": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „wiederholt“?",
+              "en": "What findings does the review file contain regarding Repeated?"
+            },
+            "persistent": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „beharrlich“?",
+              "en": "What findings does the review file contain regarding Persistent?"
+            },
+            "shortage": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Außergewöhnliche Mangellage bei Versorgung mit Verkehrsleistungen“?",
+              "en": "What findings does the review file contain regarding Exceptional shortage in transport services?"
+            },
+            "exploits": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Mangellage bei Tat ausgenutzt“?",
+              "en": "What findings does the review file contain regarding Shortage exploited in committing the act?"
+            },
+            "purpose": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Absicht bedeutende Vermögensvorteile zu erlangen“?",
+              "en": "What findings does the review file contain regarding Intent to obtain significant financial benefits?"
+            },
+            "fine": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Geldstrafe“?",
+              "en": "What findings does the review file contain regarding Fine?"
+            },
+            "prison": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Freiheitsstrafe“?",
+              "en": "What findings does the review file contain regarding Prison?"
+            },
+            "months": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Freiheitsstrafe in Monaten, null bei Geldstrafe“?",
+              "en": "What findings does the review file contain regarding Prison term in months, zero for a fine?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
