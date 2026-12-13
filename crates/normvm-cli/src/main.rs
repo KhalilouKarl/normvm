@@ -1341,19 +1341,19 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VagInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VagInput: {e}"))?;
-            Ok(eval_vag_dto_json(&dto))
+            eval_vag_dto_json(&dto)
         }
         "eval_vvg_insurance_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VvgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VvgInput: {e}"))?;
-            Ok(eval_vvg_dto_json(&dto))
+            eval_vvg_dto_json(&dto)
         }
         "eval_zpo_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: ZpoInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid ZpoInput: {e}"))?;
-            Ok(eval_zpo_dto_json(&dto))
+            eval_zpo_dto_json(&dto)
         }
         "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
         "eval_tatbestand_v2" => tatbestand_cli::eval_v2_json(&req.arguments),
@@ -1362,19 +1362,19 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VwvfgInput: {e}"))?;
-            Ok(eval_vwvfg_dto_json(&dto))
+            eval_vwvfg_dto_json(&dto)
         }
         "eval_vwgo_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: VwgoInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VwgoInput: {e}"))?;
-            Ok(eval_vwgo_dto_json(&dto))
+            eval_vwgo_dto_json(&dto)
         }
         "eval_famfg_2026" => {
             let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
             let dto: FamfgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid FamfgInput: {e}"))?;
-            Ok(eval_famfg_dto_json(&dto))
+            eval_famfg_dto_json(&dto)
         }
         "eval_statute_v2" => {
             let slug = req
@@ -1553,9 +1553,9 @@ struct FamfgInputDto {
     horty_con_mask: i64,
 }
 
-fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_zpo_2026, ZpoInput};
-    let o = eval_zpo_2026(ZpoInput {
+fn eval_zpo_dto_json(d: &ZpoInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_zpo_2026, ZpoInput};
+    let o = try_eval_zpo_2026(ZpoInput {
         venue_general_or_29_ok: d.venue_general_or_29_ok,
         grievance_cents: d.grievance_cents,
         leave_granted_511_2_2: d.leave_granted_511_2_2,
@@ -1572,8 +1572,9 @@ fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
         claimant_fact_proven: d.claimant_fact_proven,
         respondent_defense_proven: d.respondent_defense_proven,
         epistemic_mode: d.epistemic_mode,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "venue_ok": o.venue_ok,
         "appeal_admissible_511": o.appeal_admissible_511,
         "deadline_ymd": o.deadline_ymd,
@@ -1583,12 +1584,12 @@ fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
         "claimant_claim_strict": o.claimant_claim_strict,
         "respondent_defense_strict": o.respondent_defense_strict,
         "non_liquet_claim_defeated": o.non_liquet_claim_defeated
-    })
+    }))
 }
 
-fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_vwvfg_2026, VwvfgInput};
-    let o = eval_vwvfg_2026(VwvfgInput {
+fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_vwvfg_2026, VwvfgInput};
+    let o = try_eval_vwvfg_2026(VwvfgInput {
         is_administrative_act_35: d.is_administrative_act_35,
         dispatch_mode_41: d.dispatch_mode_41,
         dispatch_year: d.dispatch_year,
@@ -1605,20 +1606,21 @@ fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Value {
         fraud_or_coercion_48_2_s3_1: d.fraud_or_coercion_48_2_s3_1,
         years_since_knowledge_48_4: d.years_since_knowledge_48_4,
         revocation_ground_49_2: d.revocation_ground_49_2,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "service_effective_ymd": o.service_effective_ymd,
         "va_validity_code": o.va_validity_code,
         "va_legally_effective_43": o.va_legally_effective_43,
         "withdrawal_48_permitted": o.withdrawal_48_permitted,
         "revocation_49_permitted": o.revocation_49_permitted,
         "limitation_tolled_53": o.limitation_tolled_53
-    })
+    }))
 }
 
-fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_vwgo_2026, VwgoInput};
-    let o = eval_vwgo_2026(VwgoInput {
+fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_vwgo_2026, VwgoInput};
+    let o = try_eval_vwgo_2026(VwgoInput {
         public_law_non_const_40: d.public_law_non_const_40,
         special_court_assigned_40: d.special_court_assigned_40,
         standing_42_2: d.standing_42_2,
@@ -1637,8 +1639,9 @@ fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
         immediate_exec_kind_80_2: d.immediate_exec_kind_80_2,
         written_reason_80_3: d.written_reason_80_3,
         prior_agency_stay_denied_80_6: d.prior_agency_stay_denied_80_6,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "recourse_40_ok": o.recourse_40_ok,
         "vorverfahren_satisfied": o.vorverfahren_satisfied,
         "deadline_months_58": o.deadline_months_58,
@@ -1647,12 +1650,12 @@ fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
         "action_admissible": o.action_admissible,
         "suspensive_effect_80_1": o.suspensive_effect_80_1,
         "interim_80_5_admissible": o.interim_80_5_admissible
-    })
+    }))
 }
 
-fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_famfg_2026, FamfgInput};
-    let o = eval_famfg_2026(FamfgInput {
+fn eval_famfg_dto_json(d: &FamfgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_famfg_2026, FamfgInput};
+    let o = try_eval_famfg_2026(FamfgInput {
         is_family_dispute_113: d.is_family_dispute_113,
         is_pecuniary_matter_61: d.is_pecuniary_matter_61,
         grievance_cents: d.grievance_cents,
@@ -1668,8 +1671,9 @@ fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
         holiday_mask: d.holiday_mask,
         horty_pro_mask: d.horty_pro_mask,
         horty_con_mask: d.horty_con_mask,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "ex_officio_investigation_26": o.ex_officio_investigation_26,
         "zpo_regime_113": o.zpo_regime_113,
         "complaint_admissible_61": o.complaint_admissible_61,
@@ -1677,7 +1681,7 @@ fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
         "filing_timely_63": o.filing_timely_63,
         "reinstatement_no_fault_presumed_17_2": o.reinstatement_no_fault_presumed_17_2,
         "horty_reinstatement_code": o.horty_reinstatement_code
-    })
+    }))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -1892,9 +1896,9 @@ fn eval_kagb_dto_json(d: &KagbInputDto) -> Value {
     })
 }
 
-fn eval_vag_dto_json(d: &VagInputDto) -> Value {
-    use normvm_core::cluster4_capital::{eval_vag_2026, VagInput};
-    let o = eval_vag_2026(VagInput {
+fn eval_vag_dto_json(d: &VagInputDto) -> Result<Value, String> {
+    use normvm_core::cluster4_capital::{try_eval_vag_2026, VagInput};
+    let o = try_eval_vag_2026(VagInput {
         basic_own_funds_cents: d.basic_own_funds_cents,
         ancillary_own_funds_approved_cents: d.ancillary_own_funds_approved_cents,
         scr_cents: d.scr_cents,
@@ -1906,8 +1910,9 @@ fn eval_vag_dto_json(d: &VagInputDto) -> Value {
         detect_day: d.detect_day,
         holiday_mask: d.holiday_mask,
         bafin_notified_immediately: d.bafin_notified_immediately,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "total_own_funds_cents": o.total_own_funds_cents,
         "scr_ratio_bps": o.scr_ratio_bps,
         "mcr_ratio_bps": o.mcr_ratio_bps,
@@ -1918,12 +1923,12 @@ fn eval_vag_dto_json(d: &VagInputDto) -> Value {
         "restore_deadline_months": o.restore_deadline_months,
         "plan_due_ymd": o.plan_due_ymd,
         "immediate_notify_breach": o.immediate_notify_breach
-    })
+    }))
 }
 
-fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
-    use normvm_core::cluster4_capital::{eval_vvg_2026, VvgInput};
-    let o = eval_vvg_2026(VvgInput {
+fn eval_vvg_dto_json(d: &VvgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster4_capital::{try_eval_vvg_2026, VvgInput};
+    let o = try_eval_vvg_2026(VvgInput {
         claim_cents: d.claim_cents,
         disclosure_breach_19: d.disclosure_breach_19,
         disclosure_fault_tier: d.disclosure_fault_tier,
@@ -1954,8 +1959,9 @@ fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
         holiday_mask_cure: d.holiday_mask_cure,
         horty_pro_mask: d.horty_pro_mask,
         horty_con_mask: d.horty_con_mask,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "remedy_19_code": o.remedy_19_code,
         "expiry_years_21_3": o.expiry_years_21_3,
         "disclosure_bars_payout": o.disclosure_bars_payout,
@@ -1968,7 +1974,7 @@ fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
         "total_reduction_bps": o.total_reduction_bps,
         "payout_cents": o.payout_cents,
         "horty_classification_code": o.horty_classification_code
-    })
+    }))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -7464,12 +7470,12 @@ fn run_fixtures_c4(path: &str) -> Result<bool, String> {
             "VAG" => {
                 let dto: VagInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VagInput: {e}"))?;
-                eval_vag_dto_json(&dto)
+                eval_vag_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VVG" => {
                 let dto: VvgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VvgInput: {e}"))?;
-                eval_vvg_dto_json(&dto)
+                eval_vvg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             other => return Err(format!("{id}: unknown kind '{other}'")),
         };
@@ -7765,22 +7771,22 @@ fn run_fixtures_c5_proc(path: &str) -> Result<bool, String> {
             "ZPO" => {
                 let dto: ZpoInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid ZpoInput: {e}"))?;
-                eval_zpo_dto_json(&dto)
+                eval_zpo_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VWVFG" => {
                 let dto: VwvfgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VwvfgInput: {e}"))?;
-                eval_vwvfg_dto_json(&dto)
+                eval_vwvfg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VWGO" => {
                 let dto: VwgoInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VwgoInput: {e}"))?;
-                eval_vwgo_dto_json(&dto)
+                eval_vwgo_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "FAMFG" => {
                 let dto: FamfgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid FamfgInput: {e}"))?;
-                eval_famfg_dto_json(&dto)
+                eval_famfg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             other => return Err(format!("{id}: unknown kind '{other}'")),
         };
@@ -8908,6 +8914,178 @@ mod tests {
                 res.is_ok(),
                 "tool '{name}' rejected schema-compliant payload {args}: {:?}",
                 res.err()
+            );
+        }
+    }
+
+    #[test]
+    fn test_cluster4_5_json_rejects_extreme_dates_and_offsets() {
+        let cases = [
+            (
+                "eval_zpo_2026",
+                "event_year",
+                serde_json::json!({
+                    "input": {
+                        "venue_general_or_29_ok": true,
+                        "grievance_cents": 100001,
+                        "leave_granted_511_2_2": false,
+                        "is_default_judgment_339": false,
+                        "service_abroad_339_2": false,
+                        "judgment_served_517": true,
+                        "event_year": 1_000_000_000_000_000_i64,
+                        "event_month": 5,
+                        "event_day": 4,
+                        "filing_year": 2026,
+                        "filing_month": 6,
+                        "filing_day": 5,
+                        "holiday_mask": 0,
+                        "claimant_fact_proven": true,
+                        "respondent_defense_proven": false,
+                        "epistemic_mode": 1
+                    }
+                }),
+            ),
+            (
+                "eval_vwvfg_2026",
+                "actual_receipt_days_after_dispatch",
+                serde_json::json!({
+                    "input": {
+                        "is_administrative_act_35": true,
+                        "dispatch_mode_41": 0,
+                        "dispatch_year": 2026,
+                        "dispatch_month": 5,
+                        "dispatch_day": 31,
+                        "actual_receipt_days_after_dispatch": i64::MAX,
+                        "holiday_mask": 0,
+                        "is_lawful": true,
+                        "nullity_catalogue_44_2": false,
+                        "grave_manifest_defect_44_1": false,
+                        "is_beneficial_money_va_48_2": false,
+                        "trust_worthy_48_2": false,
+                        "trust_excluded_48_2_s3": false,
+                        "fraud_or_coercion_48_2_s3_1": false,
+                        "years_since_knowledge_48_4": 0,
+                        "revocation_ground_49_2": false
+                    }
+                }),
+            ),
+            (
+                "eval_vwgo_2026",
+                "service_year",
+                serde_json::json!({
+                    "input": {
+                        "public_law_non_const_40": true,
+                        "special_court_assigned_40": false,
+                        "standing_42_2": true,
+                        "remedy_instruction_valid_58": false,
+                        "vorverfahren_completed_68": true,
+                        "vorverfahren_waived_68_1": false,
+                        "months_without_decision_75": 0,
+                        "sufficient_cause_75": false,
+                        "service_year": i64::MIN,
+                        "service_month": 5,
+                        "service_day": 4,
+                        "filing_year": 2027,
+                        "filing_month": 5,
+                        "filing_day": 4,
+                        "holiday_mask": 0,
+                        "immediate_exec_kind_80_2": 0,
+                        "written_reason_80_3": false,
+                        "prior_agency_stay_denied_80_6": false
+                    }
+                }),
+            ),
+            (
+                "eval_famfg_2026",
+                "notice_year",
+                serde_json::json!({
+                    "input": {
+                        "is_family_dispute_113": false,
+                        "is_pecuniary_matter_61": true,
+                        "grievance_cents": 100001,
+                        "leave_granted_61_2": false,
+                        "is_expedited_2w_63_2": true,
+                        "remedy_instruction_valid_17_2": false,
+                        "notice_year": i64::MAX,
+                        "notice_month": 5,
+                        "notice_day": 21,
+                        "filing_year": 2026,
+                        "filing_month": 6,
+                        "filing_day": 5,
+                        "holiday_mask": 0,
+                        "horty_pro_mask": 7,
+                        "horty_con_mask": 1
+                    }
+                }),
+            ),
+            (
+                "eval_vag_solvency2_2026",
+                "detect_year",
+                serde_json::json!({
+                    "input": {
+                        "basic_own_funds_cents": 1000000,
+                        "ancillary_own_funds_approved_cents": 0,
+                        "scr_cents": 1000000,
+                        "mcr_cents": 500000,
+                        "threatened_breach_3m": false,
+                        "eiopa_adverse_situation_134_4": false,
+                        "detect_year": 1_000_000_000_000_000_i64,
+                        "detect_month": 5,
+                        "detect_day": 4,
+                        "holiday_mask": 0,
+                        "bafin_notified_immediately": true
+                    }
+                }),
+            ),
+            (
+                "eval_vvg_insurance_2026",
+                "subseq_grace_days_specified",
+                serde_json::json!({
+                    "input": {
+                        "claim_cents": 10000000,
+                        "disclosure_breach_19": false,
+                        "disclosure_fault_tier": 0,
+                        "textform_warning_19_5": true,
+                        "insurer_knew_fact_19_5": false,
+                        "would_contract_other_terms_19_4": false,
+                        "disclosure_breach_causal_21_2": false,
+                        "years_since_contract_21_3": 1,
+                        "obligation_breach_28": false,
+                        "obligation_fault_tier": 0,
+                        "obligation_causal_28_3": false,
+                        "post_claim_info_warning_28_4": true,
+                        "insured_event_fault_tier_81": 0,
+                        "gross_negligence_cut_bps": 0,
+                        "first_premium_unpaid_37": false,
+                        "first_premium_fault_37": false,
+                        "first_premium_warning_37_2": false,
+                        "subseq_dunning_valid_38_1": true,
+                        "subseq_grace_days_specified": i64::MAX,
+                        "dunning_year": 2026,
+                        "dunning_month": 5,
+                        "dunning_day": 21,
+                        "claim_year": 2026,
+                        "claim_month": 6,
+                        "claim_day": 5,
+                        "subseq_unpaid_at_claim": true,
+                        "holiday_mask_grace": 0,
+                        "holiday_mask_cure": 0,
+                        "horty_pro_mask": 7,
+                        "horty_con_mask": 1
+                    }
+                }),
+            ),
+        ];
+
+        for (tool, field, arguments) in cases {
+            let err = handle_json_request(JsonToolRequest {
+                tool: tool.to_string(),
+                arguments,
+            })
+            .expect_err(&format!("{tool} must reject out-of-range {field}"));
+            assert!(
+                err.contains("domain error:") && err.contains(field),
+                "{tool} returned unexpected error: {err}"
             );
         }
     }
