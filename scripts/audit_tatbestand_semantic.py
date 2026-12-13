@@ -1564,6 +1564,7 @@ def _load_rdg_rx() -> re.Pattern[str] | None:
 
 
 _XML_BYTES_CACHE: dict[tuple[str, str], tuple[int, int, bytes]] = {}
+SINGLE_LINE_CONTROL_RX = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 def audit_pack_data(
@@ -1767,6 +1768,12 @@ def audit_pack_data(
         if item["unit_slug"] in unit_slugs:
             errors.append(f"{uid}: duplicate unit_slug in pack")
         unit_slugs.add(item["unit_slug"])
+
+        citation = item.get("citation")
+        if not isinstance(citation, str) or len(citation.strip()) < 3 or SINGLE_LINE_CONTROL_RX.search(citation):
+            errors.append(
+                f"{uid} Gate 1: citation must be a single-line string without line breaks or control characters: {citation!r}"
+            )
 
         bs, be = int(item["byte_start"]), int(item["byte_end"])
         if not (0 <= bs < be <= len(xml_bytes)):
@@ -2945,7 +2952,20 @@ def self_test() -> int:
     )
     assert any("Gate 3" in e and "20270230" in e for e in m24_errs), m24_errs
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Seeded failure 25: multiline / control-character citation rejected even when bypassing JSON Schema
+    for bad_cit in (
+        "BGB § 37 Abs. 1\n#check (0 : Nat)",
+        "BGB § 37 Abs. 1\r#eval 1",
+        "BGB § 37 Abs. 1\u0085#print Nat",
+        "BGB § 37 Abs. 1\u2028#reduce 0",
+        "BGB § 37 Abs. 1\u2029axiom bad : False",
+    ):
+        bad_cit_pack = copy.deepcopy(clean_pack)
+        bad_cit_pack["norms"][0]["citation"] = bad_cit
+        r_cit = audit_pack_data(bad_cit_pack, strict=True, xml_bytes=xml_bytes)
+        assert not r_cit["ok"] and any("Gate 1" in e and "citation" in e for e in r_cit["errors"]), r_cit
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 25, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 
