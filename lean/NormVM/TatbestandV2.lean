@@ -259,12 +259,31 @@ private def svEqV2 : StatutoryVerdict → StatutoryVerdict → Bool
   | .silent, .silent => true
   | _, _ => false
 
+private def splitKleeneAux (bit : Nat) (base : Nat) (pens : List Nat) : List KleeneVal → (Nat × List Nat)
+  | [] => (base, pens)
+  | .coreFalse :: ks => splitKleeneAux (bit + bit) base pens ks
+  | .coreTrue :: ks => splitKleeneAux (bit + bit) (base + bit) pens ks
+  | .penumbra :: ks => splitKleeneAux (bit + bit) base (bit :: pens) ks
+
+private def collectEnvMask (trig? : Option BoolExprV2) (holds : BoolExprV2) (fInt : Nat → Int)
+    (mask : Nat) : List Nat → (Bool × Bool × Bool) → (Bool × Bool × Bool)
+  | _, (true, true, true) => (true, true, true)
+  | [], (h, n, s) =>
+      match evalVerdictV2Crisp trig? holds (fun i => Nat.beq ((mask / (2 ^ i)) % 2) 1) fInt with
+      | .holds => (true, n, s)
+      | .negated => (h, true, s)
+      | .silent => (h, n, true)
+  | b :: bs, acc =>
+      let acc1 := collectEnvMask trig? holds fInt mask bs acc
+      collectEnvMask trig? holds fInt (mask + b) bs acc1
+
 def evalVerdictEnvelopeV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
     (boolVals : List KleeneVal) (fInt : Nat → Int) : List StatutoryVerdict :=
-  let vs := (expandKleene boolVals).map fun bs =>
-    evalVerdictV2Crisp trig? holds (listLookupBool bs) fInt
-  [StatutoryVerdict.holds, StatutoryVerdict.negated, StatutoryVerdict.silent].filter
-    fun target => vs.any (fun v => svEqV2 v target)
+  let (base, pens) := splitKleeneAux 1 0 [] boolVals
+  let (h, n, s) := collectEnvMask trig? holds fInt base pens (false, false, false)
+  let r3 := if s then [StatutoryVerdict.silent] else []
+  let r2 := if n then StatutoryVerdict.negated :: r3 else r3
+  if h then StatutoryVerdict.holds :: r2 else r2
 
 def verdictEnvelopeToKleene (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool) : KleeneVal :=
   if childAtypik then

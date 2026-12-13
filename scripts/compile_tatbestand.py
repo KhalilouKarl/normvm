@@ -59,7 +59,10 @@ LEAN_KEYWORDS = frozenset({
     "postfix", "infix", "infixl", "infixr", "macro", "macro_rules", "elab",
     "elab_rules", "syntax", "set_option", "calc", "fun", "forall", "exists",
     "return", "have", "show", "from", "rec", "mut", "partial", "unsafe",
-    "noncomputable", "private", "protected", "for", "unless", "try", "catch",
+    "noncomputable", "private", "protected", "for", "unless", "until", "while",
+    "repeat", "matches", "seal", "unseal", "termination_by", "decreasing_by",
+    "partial_fixpoint", "initialize", "builtin_initialize", "register_simp_attr",
+    "declare_syntax_cat", "try", "catch",
     "finally", "break", "continue", "yield", "sorry", "admit", "extern",
     "implemented_by", "sorryAx", "native_decide", "Float", "IO",
     "mk", "recOn", "casesOn", "noConfusion", "trig", "cond", "verdict", "evalVerdict",
@@ -130,6 +133,18 @@ private def svEq : StatutoryVerdict → StatutoryVerdict → Bool
   | .negated, .negated => true
   | .silent, .silent => true
   | _, _ => false
+
+private def bNot : Bool → Bool
+  | true => false
+  | false => true
+
+private def bAnd : Bool → Bool → Bool
+  | true, true => true
+  | _, _ => false
+
+private def bOr : Bool → Bool → Bool
+  | false, false => false
+  | _, _ => true
 
 private def c16 (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : Bool) : Bool :=
   a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8 && a9 && a10 && a11 && a12 && a13 && a14 && a15 && a16
@@ -303,8 +318,17 @@ def bool_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast_cmp: bool = 
     if k == "var":
         return field_ref[a]
     if k == "not":
-        return f"(!({bool_expr_to_lean(a, field_ref, fast_cmp=fast_cmp)}))"
+        inner = bool_expr_to_lean(a, field_ref, fast_cmp=fast_cmp)
+        return f"(bNot {inner})" if fast_cmp else f"(!({inner}))"
     if k in ("all", "any"):
+        if fast_cmp:
+            if not a:
+                return "true" if k == "all" else "false"
+            fn = "bAnd" if k == "all" else "bOr"
+            cur = bool_expr_to_lean(a[0], field_ref, fast_cmp=True)
+            for x in a[1:]:
+                cur = f"({fn} {cur} {bool_expr_to_lean(x, field_ref, fast_cmp=True)})"
+            return cur
         op = " && " if k == "all" else " || "
         return "(" + op.join(f"({bool_expr_to_lean(x, field_ref, fast_cmp=fast_cmp)})" for x in a) + ")"
     if k in ("lt", "le", "eq", "ne", "ge", "gt"):
@@ -376,26 +400,44 @@ def find_witnesses(
     # Find minimal 1-element boundary transition between Holds and Negated
     b_holds, b_neg = None, None
     best_dist = None
-    vec_lookup = {tuple(v[el["id"]] for el in elems): out for v, out in evaluated}
-    for el in elems:
+    eids = [e["id"] for e in elems]
+    idx_by_eid = {eid: idx for idx, eid in enumerate(eids)}
+    vec_lookup = {tuple(v[eid] for eid in eids): out for v, out in evaluated}
+    ordered_elems = [e for e in elems if e["kind"] == "BOOL"] + [e for e in elems if e["kind"] != "BOOL"]
+    holds_rows = [(v, tuple(v[eid] for eid in eids)) for v, out in evaluated if out == "Holds"]
+    for el in ordered_elems:
+        if best_dist == 0:
+            break
         eid = el["id"]
+        is_bool = el["kind"] == "BOOL"
+        orig_pos = idx_by_eid[eid]
         dom = sorted({v[eid] for v in vectors})
-        for v, out in evaluated:
-            if out != "Holds":
-                continue
+        for v, key_t in holds_rows:
+            if best_dist == 0:
+                break
+            cur_val = v[eid]
             for alt in dom:
-                if alt == v[eid]:
+                if alt == cur_val:
                     continue
-                v2 = dict(v)
-                v2[eid] = alt
-                out2 = vec_lookup.get(tuple(v2[x["id"]] for x in elems))
+                dist = 0 if is_bool else abs(int(cur_val) - int(alt))
+                if best_dist is not None and dist >= best_dist:
+                    continue
+                key_list = list(key_t)
+                key_list[orig_pos] = alt
+                out2 = vec_lookup.get(tuple(key_list))
+                v2: dict[str, Any] | None = None
                 if out2 is None:
+                    v2 = dict(v)
+                    v2[eid] = alt
                     out2 = eval_spec_python(spec, v2)
                 if out2 == "Negated":
-                    dist = 0 if el["kind"] == "BOOL" else abs(int(v[eid]) - int(alt))
-                    if best_dist is None or dist < best_dist:
-                        best_dist = dist
-                        b_holds, b_neg = v, v2
+                    if v2 is None:
+                        v2 = dict(v)
+                        v2[eid] = alt
+                    best_dist = dist
+                    b_holds, b_neg = v, v2
+                    if best_dist == 0:
+                        break
     if b_holds is None:
         b_holds, b_neg = holds_vec, neg_vec
 
@@ -501,8 +543,14 @@ def render_norm_lean_block(
     trig_p_lean = bool_expr_to_lean(trig_expr, param_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
     cond_p_lean = bool_expr_to_lean(spec["holds"], param_ref, fast_cmp=fast_pack)
     if atyp_id:
-        trig_f_lean = f"((!({field_ref[atyp_id]})) && ({trig_f_lean}))" if trig_expr is not None else f"(!({field_ref[atyp_id]}))"
-        trig_p_lean = f"((!({param_ref[atyp_id]})) && ({trig_p_lean}))" if trig_expr is not None else f"(!({param_ref[atyp_id]}))"
+        if fast_pack:
+            nf = f"(bNot {field_ref[atyp_id]})"
+            np = f"(bNot {param_ref[atyp_id]})"
+            trig_f_lean = f"(bAnd {nf} {trig_f_lean})" if trig_expr is not None else nf
+            trig_p_lean = f"(bAnd {np} {trig_p_lean})" if trig_expr is not None else np
+        else:
+            trig_f_lean = f"((!({field_ref[atyp_id]})) && ({trig_f_lean}))" if trig_expr is not None else f"(!({field_ref[atyp_id]}))"
+            trig_p_lean = f"((!({param_ref[atyp_id]})) && ({trig_p_lean}))" if trig_expr is not None else f"(!({param_ref[atyp_id]}))"
 
     params_sig = " ".join(
         f"({param_names[el['id']]} : {'Bool' if el['kind'] == 'BOOL' else 'Int'})" for el in elems
@@ -1414,7 +1462,11 @@ def self_test() -> int:
             raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
 
     # Reserved Lean 4 keywords/modifiers/projections as element IDs must escape cleanly via to_lean_ident
-    kw_ids = ["local", "exists", "section", "variable", "instance", "export", "mutual", "notation", "prefix", "macro", "unsafe"]
+    kw_ids = [
+        "local", "exists", "section", "variable", "instance", "export",
+        "mutual", "notation", "prefix", "macro", "unsafe",
+        "matches", "repeat", "seal", "until",
+    ]
     for kw in kw_ids:
         esc = to_lean_ident(kw)
         assert esc == f"v_{kw}", f"Expected v_{kw}, got {esc}"
