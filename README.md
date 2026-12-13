@@ -56,7 +56,7 @@ Quantitative metrics are tracked in [`data/normgraph_de_corpus_pin.json`](data/n
 
 - **Pinned Federal XML Corpus:** `QuantLaw/gesetze-im-internet@72ad895b8df33128a010d7944a254a636f4a2320` (`6,153` statutes, `102,333` active norms, `20,515,364` words, `304,929` citations, `6,934` cross-statute edges).
 - **Lean 4 + Rust Verification:** Machine-checked Lean 4.14.0 modules (`lean/NormVM/` & `clusters/`) paired with `#![no_std]` Rust (`crates/normvm-core/`) and `>= 10,000`-vector differential fuzzing.
-- **Reproducibility:** Run `bash scripts/verify_public.sh` locally to execute workspace unit tests, CLI golden fixtures, zero-`sorry`/zero-`Float` Lean audits, `lake build` theorem verifiers, and the `RDG`/`StBerG`/`§ 203 StGB` compliance linter.
+- **Reproducibility:** Run `bash scripts/verify_public.sh` locally to execute all 13 verification stages: zero-float `normvm-core` Clippy lints, workspace unit tests, CLI golden fixtures, Lean soundness/escape-hatch audits (`--self-test` + scan), `lake build` theorem verifiers and `#print axioms` checks, the `RDG`/`StBerG`/`§ 203 StGB` compliance linter, prose-accretion / ablation-harness / blind-oracle self-tests, bounty-brief and XML reference sync checks, Draft 2020-12 JSON Schema validation, public progress-atlas / doc-metric / site CSP checks, HTML semantic-landmark and air-gapped CSP audits, 320px explorer reflow parity checks, and GitHub Actions SHA-pinning audits.
 
 ---
 
