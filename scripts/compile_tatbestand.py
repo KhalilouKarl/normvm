@@ -59,7 +59,10 @@ LEAN_KEYWORDS = frozenset({
     "postfix", "infix", "infixl", "infixr", "macro", "macro_rules", "elab",
     "elab_rules", "syntax", "set_option", "calc", "fun", "forall", "exists",
     "return", "have", "show", "from", "rec", "mut", "partial", "unsafe",
-    "noncomputable", "private", "protected", "for", "unless", "try", "catch",
+    "noncomputable", "private", "protected", "for", "unless", "until", "while",
+    "repeat", "matches", "seal", "unseal", "termination_by", "decreasing_by",
+    "partial_fixpoint", "initialize", "builtin_initialize", "register_simp_attr",
+    "declare_syntax_cat", "try", "catch",
     "finally", "break", "continue", "yield", "sorry", "admit", "extern",
     "implemented_by", "sorryAx", "native_decide", "Float", "IO",
     "mk", "recOn", "casesOn", "noConfusion", "trig", "cond", "verdict", "evalVerdict",
@@ -1459,7 +1462,11 @@ def self_test() -> int:
             raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
 
     # Reserved Lean 4 keywords/modifiers/projections as element IDs must escape cleanly via to_lean_ident
-    kw_ids = ["local", "exists", "section", "variable", "instance", "export", "mutual", "notation", "prefix", "macro", "unsafe"]
+    kw_ids = [
+        "local", "exists", "section", "variable", "instance", "export",
+        "mutual", "notation", "prefix", "macro", "unsafe",
+        "matches", "repeat", "seal", "until",
+    ]
     for kw in kw_ids:
         esc = to_lean_ident(kw)
         assert esc == f"v_{kw}", f"Expected v_{kw}, got {esc}"
