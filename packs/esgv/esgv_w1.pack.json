@@ -1,0 +1,842 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "esgv",
+  "jurabk": "ESGV",
+  "batch_id": "esgv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "48a5e9e91afeff1523009c95ba7dd44b0533d7ee3db0115894708512f4b8344d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_einzelfallbezogene_bemessung_einstiegsgeldes",
+      "citation": "ESGV § 1",
+      "byte_start": 1725,
+      "byte_end": 4005,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die individuelle Monatsleistung entspricht der Regelbemessung einschließlich der gedeckelten Sollzuschläge.",
+        "consequence_en": "The individual monthly payment matches the regular calculation with capped supplements."
+      },
+      "elements": [
+        {
+          "id": "eligible",
+          "kind": "BOOL",
+          "label_de": "Erwerbsfähige leistungsberechtigte Person",
+          "label_en": "Eligible",
+          "xml_anchor": "erwerbsfähige Leistungsberechtigte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reference",
+          "kind": "EUR_CENTS",
+          "label_de": "Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent",
+          "label_en": "Reference",
+          "xml_anchor": "Regelbedarf",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 10000000
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatliches Einstiegsgeld in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Einstiegsgeld",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "variable",
+          "kind": "BOOL",
+          "label_de": "Grundbetrag innerhalb Förderzeitraum veränderlich",
+          "label_en": "Variable",
+          "xml_anchor": "Förderzeitraums",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "linked",
+          "kind": "BOOL",
+          "label_de": "Veränderung bei Bemessung nach Förderdauer festgelegt",
+          "label_en": "Linked",
+          "xml_anchor": "Förderdauer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "personal",
+          "kind": "EUR_CENTS",
+          "label_de": "Persönlich maßgebender Bedarf nach § 20 SGB II in Cent",
+          "label_en": "Personal",
+          "xml_anchor": "maßgebenden Regelbedarfs",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 10000000
+        },
+        {
+          "id": "base",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzter monatlicher Grundbetrag in Cent",
+          "label_en": "Base",
+          "xml_anchor": "Grundbetrag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5000000
+        },
+        {
+          "id": "duration",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate vorheriger Arbeitslosigkeit vor Aufnahme geförderter sozialversicherungspflichtiger oder selbständiger Tätigkeit nach § 18 Abs. 2 SGB III entsprechend",
+          "label_en": "Duration",
+          "xml_anchor": "Arbeitslosigkeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "obstacle",
+          "kind": "BOOL",
+          "label_de": "Eingliederung aus persönlichen Gründen erschwert",
+          "label_en": "Obstacle",
+          "xml_anchor": "erschwert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "household",
+          "kind": "COUNT",
+          "label_de": "Weitere Personen in der Bedarfsgemeinschaft",
+          "label_en": "Household",
+          "xml_anchor": "weiteren Personen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "others",
+          "kind": "COUNT",
+          "label_de": "Davon weitere Leistungsberechtigte",
+          "label_en": "Others",
+          "xml_anchor": "je weiterer leistungsberechtigter Person",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "trigger": {
+        "var": "eligible"
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "personal"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "reference"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "mul": [
+                  {
+                    "var": "base"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "personal"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "variable"
+                }
+              },
+              {
+                "var": "linked"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "others"
+              },
+              {
+                "var": "household"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "ge": [
+                          {
+                            "var": "duration"
+                          },
+                          {
+                            "int": 24
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "ge": [
+                              {
+                                "var": "duration"
+                              },
+                              {
+                                "int": 6
+                              }
+                            ]
+                          },
+                          {
+                            "var": "obstacle"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              },
+                              {
+                                "add": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "base"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "reference"
+                                      },
+                                      {
+                                        "add": [
+                                          {
+                                            "var": "others"
+                                          },
+                                          {
+                                            "int": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "var": "reference"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "add": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "base"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "reference"
+                                      },
+                                      {
+                                        "add": [
+                                          {
+                                            "var": "others"
+                                          },
+                                          {
+                                            "int": 2
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "reference"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "var": "reference"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "ge": [
+                            {
+                              "var": "duration"
+                            },
+                            {
+                              "int": 24
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "ge": [
+                                {
+                                  "var": "duration"
+                                },
+                                {
+                                  "int": 6
+                                }
+                              ]
+                            },
+                            {
+                              "var": "obstacle"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "amount"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              },
+                              {
+                                "add": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "base"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "reference"
+                                      },
+                                      {
+                                        "add": [
+                                          {
+                                            "var": "others"
+                                          },
+                                          {
+                                            "int": 0
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "var": "reference"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "gt": [
+                              {
+                                "add": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "base"
+                                      },
+                                      {
+                                        "int": 10
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "reference"
+                                      },
+                                      {
+                                        "add": [
+                                          {
+                                            "var": "others"
+                                          },
+                                          {
+                                            "int": 0
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "reference"
+                                  },
+                                  {
+                                    "int": 10
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "amount"
+                              },
+                              {
+                                "var": "reference"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "eligible": {
+              "de": "Welche Belege legen Sie hierzu vor (Erwerbsfähige leistungsberechtigte Person)?",
+              "en": "What evidence supports your statement regarding Eligible?"
+            },
+            "reference": {
+              "de": "Welche Belege legen Sie hierzu vor (Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent)?",
+              "en": "What evidence supports your statement regarding Reference?"
+            },
+            "amount": {
+              "de": "Welche Belege legen Sie hierzu vor (Monatliches Einstiegsgeld in Cent)?",
+              "en": "What evidence supports your statement regarding Amount?"
+            },
+            "variable": {
+              "de": "Welche Belege legen Sie hierzu vor (Grundbetrag innerhalb Förderzeitraum veränderlich)?",
+              "en": "What evidence supports your statement regarding Variable?"
+            },
+            "linked": {
+              "de": "Welche Belege legen Sie hierzu vor (Veränderung bei Bemessung nach Förderdauer festgelegt)?",
+              "en": "What evidence supports your statement regarding Linked?"
+            },
+            "personal": {
+              "de": "Welche Belege legen Sie hierzu vor (Persönlich maßgebender Bedarf nach § 20 SGB II in Cent)?",
+              "en": "What evidence supports your statement regarding Personal?"
+            },
+            "base": {
+              "de": "Welche Belege legen Sie hierzu vor (Festgesetzter monatlicher Grundbetrag in Cent)?",
+              "en": "What evidence supports your statement regarding Base?"
+            },
+            "duration": {
+              "de": "Welche Belege legen Sie hierzu vor (Volle Monate vorheriger Arbeitslosigkeit vor Aufnahme geförderter sozialversicherungspflichtiger oder selbständiger Tätigkeit nach § 18 Abs. 2 SGB III entsprechend)?",
+              "en": "What evidence supports your statement regarding Duration?"
+            },
+            "obstacle": {
+              "de": "Welche Belege legen Sie hierzu vor (Eingliederung aus persönlichen Gründen erschwert)?",
+              "en": "What evidence supports your statement regarding Obstacle?"
+            },
+            "household": {
+              "de": "Welche Belege legen Sie hierzu vor (Weitere Personen in der Bedarfsgemeinschaft)?",
+              "en": "What evidence supports your statement regarding Household?"
+            },
+            "others": {
+              "de": "Welche Belege legen Sie hierzu vor (Davon weitere Leistungsberechtigte)?",
+              "en": "What evidence supports your statement regarding Others?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "eligible": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erwerbsfähige leistungsberechtigte Person)?",
+              "en": "What contrary evidence does the opposing record contain regarding Eligible?"
+            },
+            "reference": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Reference?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Monatliches Einstiegsgeld in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Amount?"
+            },
+            "variable": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Grundbetrag innerhalb Förderzeitraum veränderlich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Variable?"
+            },
+            "linked": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Veränderung bei Bemessung nach Förderdauer festgelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Linked?"
+            },
+            "personal": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Persönlich maßgebender Bedarf nach § 20 SGB II in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Personal?"
+            },
+            "base": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Festgesetzter monatlicher Grundbetrag in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Base?"
+            },
+            "duration": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Volle Monate vorheriger Arbeitslosigkeit vor Aufnahme geförderter sozialversicherungspflichtiger oder selbständiger Tätigkeit nach § 18 Abs. 2 SGB III entsprechend)?",
+              "en": "What contrary evidence does the opposing record contain regarding Duration?"
+            },
+            "obstacle": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Eingliederung aus persönlichen Gründen erschwert)?",
+              "en": "What contrary evidence does the opposing record contain regarding Obstacle?"
+            },
+            "household": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Weitere Personen in der Bedarfsgemeinschaft)?",
+              "en": "What contrary evidence does the opposing record contain regarding Household?"
+            },
+            "others": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Davon weitere Leistungsberechtigte)?",
+              "en": "What contrary evidence does the opposing record contain regarding Others?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_pauschale_bemessung_einstiegsgeldes_besonders",
+      "citation": "ESGV § 2",
+      "byte_start": 4317,
+      "byte_end": 4996,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesonderte Pauschale ist zulässig und wahrt die monatliche Obergrenze.",
+        "consequence_en": "The special flat rate is permissible within its monthly ceiling."
+      },
+      "elements": [
+        {
+          "id": "eligible",
+          "kind": "BOOL",
+          "label_de": "Erwerbsfähige leistungsberechtigte Person",
+          "label_en": "Eligible",
+          "xml_anchor": "erwerbsfähige Leistungsberechtigte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reference",
+          "kind": "EUR_CENTS",
+          "label_de": "Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent",
+          "label_en": "Reference",
+          "xml_anchor": "Regelbedarfs",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 10000000
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatliches Einstiegsgeld in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "Einstiegsgeld",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000
+        },
+        {
+          "id": "variable",
+          "kind": "BOOL",
+          "label_de": "Höhe innerhalb Förderzeitraum veränderlich",
+          "label_en": "Variable",
+          "xml_anchor": "Förderzeitraums",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "linked",
+          "kind": "BOOL",
+          "label_de": "Veränderung bei Bemessung nach Förderdauer festgelegt",
+          "label_en": "Linked",
+          "xml_anchor": "Förderdauer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "special",
+          "kind": "BOOL",
+          "label_de": "Besonders zu fördernde Personengruppe",
+          "label_en": "Special",
+          "xml_anchor": "besonders zu fördernden Personengruppen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "necessary",
+          "kind": "BOOL",
+          "label_de": "Pauschalierung für Eingliederung in allgemeinen Arbeitsmarkt erforderlich",
+          "label_en": "Necessary",
+          "xml_anchor": "erforderlich",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "eligible"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "special"
+          },
+          {
+            "var": "necessary"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "variable"
+                }
+              },
+              {
+                "var": "linked"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "reference"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "mul": [
+                  {
+                    "var": "amount"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "mul": [
+                  {
+                    "var": "reference"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "eligible": {
+              "de": "Welche Belege legen Sie hierzu vor (Erwerbsfähige leistungsberechtigte Person)?",
+              "en": "What evidence supports your statement regarding Eligible?"
+            },
+            "reference": {
+              "de": "Welche Belege legen Sie hierzu vor (Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent)?",
+              "en": "What evidence supports your statement regarding Reference?"
+            },
+            "amount": {
+              "de": "Welche Belege legen Sie hierzu vor (Monatliches Einstiegsgeld in Cent)?",
+              "en": "What evidence supports your statement regarding Amount?"
+            },
+            "variable": {
+              "de": "Welche Belege legen Sie hierzu vor (Höhe innerhalb Förderzeitraum veränderlich)?",
+              "en": "What evidence supports your statement regarding Variable?"
+            },
+            "linked": {
+              "de": "Welche Belege legen Sie hierzu vor (Veränderung bei Bemessung nach Förderdauer festgelegt)?",
+              "en": "What evidence supports your statement regarding Linked?"
+            },
+            "special": {
+              "de": "Welche Belege legen Sie hierzu vor (Besonders zu fördernde Personengruppe)?",
+              "en": "What evidence supports your statement regarding Special?"
+            },
+            "necessary": {
+              "de": "Welche Belege legen Sie hierzu vor (Pauschalierung für Eingliederung in allgemeinen Arbeitsmarkt erforderlich)?",
+              "en": "What evidence supports your statement regarding Necessary?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "eligible": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erwerbsfähige leistungsberechtigte Person)?",
+              "en": "What contrary evidence does the opposing record contain regarding Eligible?"
+            },
+            "reference": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Regelbedarf § 20 Abs. 2 Satz 1 SGB II in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Reference?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Monatliches Einstiegsgeld in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Amount?"
+            },
+            "variable": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Höhe innerhalb Förderzeitraum veränderlich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Variable?"
+            },
+            "linked": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Veränderung bei Bemessung nach Förderdauer festgelegt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Linked?"
+            },
+            "special": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Besonders zu fördernde Personengruppe)?",
+              "en": "What contrary evidence does the opposing record contain regarding Special?"
+            },
+            "necessary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Pauschalierung für Eingliederung in allgemeinen Arbeitsmarkt erforderlich)?",
+              "en": "What contrary evidence does the opposing record contain regarding Necessary?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
