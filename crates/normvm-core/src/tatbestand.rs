@@ -826,6 +826,213 @@ mod tests {
         assert_eq!(out_holds.exact_verdict_mask, VERDICT_BIT_HOLDS);
         assert_eq!(out_holds.remedy_envelopes, vec![(25, 25)]);
     }
+
+    fn ref_bruteforce_prime_implicants(trues: &[bool], penumbra_idxs: &[usize]) -> Vec<(u64, u64)> {
+        let k = penumbra_idxs.len();
+        if k == 0 {
+            return if trues.first().copied().unwrap_or(false) {
+                vec![(0, 0)]
+            } else {
+                Vec::new()
+            };
+        }
+        let n_corners = 1usize << k;
+        assert_eq!(trues.len(), n_corners);
+
+        let is_implicant = |care: u16, pos: u16| -> bool {
+            for (m, &is_t) in trues.iter().enumerate() {
+                if ((m as u16) & care) == pos && !is_t {
+                    return false;
+                }
+            }
+            true
+        };
+
+        let mut out: Vec<(u64, u64)> = Vec::new();
+        let full_care: u16 = ((1u32 << k) - 1) as u16;
+        for care in 0..=full_care {
+            // Enumerate all submasks `pos` of `care`
+            let mut pos = care;
+            loop {
+                if is_implicant(care, pos) {
+                    // Prime iff no single bit of `care` can be dropped while staying an implicant
+                    let mut is_prime = true;
+                    let mut bits = care;
+                    while bits != 0 {
+                        let bit = 1u16 << bits.trailing_zeros();
+                        bits ^= bit;
+                        if is_implicant(care & !bit, pos & !bit) {
+                            is_prime = false;
+                            break;
+                        }
+                    }
+                    if is_prime {
+                        let mut pos_global: u64 = 0;
+                        let mut neg_global: u64 = 0;
+                        for (j, &elem_idx) in penumbra_idxs.iter().enumerate() {
+                            if ((care >> j) & 1) != 0 {
+                                if ((pos >> j) & 1) != 0 {
+                                    pos_global |= 1u64 << elem_idx;
+                                } else {
+                                    neg_global |= 1u64 << elem_idx;
+                                }
+                            }
+                        }
+                        out.push((pos_global, neg_global));
+                    }
+                }
+                if pos == 0 {
+                    break;
+                }
+                pos = (pos - 1) & care;
+            }
+        }
+        out.sort_unstable();
+        out
+    }
+
+    #[test]
+    fn qm_prime_implicants_exhaustive_k0_to_k8() {
+        // k = 0 edge cases
+        assert_eq!(qm_prime_implicants(&[], &[]), Vec::<(u64, u64)>::new());
+        assert_eq!(qm_prime_implicants(&[false], &[]), Vec::<(u64, u64)>::new());
+        assert_eq!(qm_prime_implicants(&[true], &[]), vec![(0, 0)]);
+
+        for k in 1..=MAX_EXACT_PENUMBRA {
+            let n = 1usize << k;
+            // Non-trivial global element indices to verify bit mapping
+            let idxs: Vec<usize> = (0..k).map(|i| i * 3 + 1).collect();
+
+            // 1. All-false (empty)
+            let all_false = vec![false; n];
+            assert_eq!(qm_prime_implicants(&all_false, &idxs), Vec::<(u64, u64)>::new());
+
+            // 2. All-true (tautology fast-path)
+            let all_true = vec![true; n];
+            assert_eq!(qm_prime_implicants(&all_true, &idxs), vec![(0, 0)]);
+
+            // 3. All(p0..p_{k-1}): only corner (n - 1) is true
+            let mut all_vars = vec![false; n];
+            all_vars[n - 1] = true;
+            let expected_all_pos: u64 = idxs.iter().fold(0u64, |acc, &idx| acc | (1u64 << idx));
+            assert_eq!(qm_prime_implicants(&all_vars, &idxs), vec![(expected_all_pos, 0)]);
+
+            // 4. Single all-false corner (corner 0 is true)
+            let mut only_zero = vec![false; n];
+            only_zero[0] = true;
+            assert_eq!(qm_prime_implicants(&only_zero, &idxs), vec![(0, expected_all_pos)]);
+
+            // 5. Any(p0..p_{k-1}): every corner except 0 is true
+            let mut any_vars = vec![true; n];
+            any_vars[0] = false;
+            let mut expected_any: Vec<(u64, u64)> =
+                idxs.iter().map(|&idx| (1u64 << idx, 0)).collect();
+            expected_any.sort_unstable();
+            assert_eq!(qm_prime_implicants(&any_vars, &idxs), expected_any);
+        }
+    }
+
+    #[test]
+    fn qm_prime_implicants_mixed_and_cap_exceeded() {
+        // Mixed(252 true) at k = 8: Any(p0..p5) with p6, p7 irrelevant
+        let k = 8usize;
+        let facts = vec![FactValueV2::Bool(KleeneBool::Penumbra); k];
+        let mixed_spec = TatbestandSpecV2 {
+            element_is_bool: vec![true; k],
+            trigger: None,
+            holds: BoolExprV2::Any((0..6).map(BoolExprV2::Var).collect()),
+            remedies: vec![],
+            tier3_hook: None,
+        };
+        let out = eval_tatbestand_v2(&mixed_spec, &facts).unwrap();
+        assert_eq!(out.exact_verdict_mask, VERDICT_BIT_HOLDS | VERDICT_BIT_NEGATED);
+        let expected_mixed: Vec<(u64, u64)> = (0..6).map(|i| (1u64 << i, 0)).collect();
+        assert_eq!(out.minimal_holds_implicants, expected_mixed);
+
+        // Formula exceeding MAX_PRIME_IMPLICANTS = 32:
+        // At k = 6, popcount(m) in {2, 3} has C(6,2)*4 = 60 prime implicants.
+        let idxs6: Vec<usize> = (0..6).collect();
+        let trues6: Vec<bool> = (0..(1usize << 6))
+            .map(|m| matches!(m.count_ones(), 2 | 3))
+            .collect();
+        let ref6 = ref_bruteforce_prime_implicants(&trues6, &idxs6);
+        assert!(ref6.len() > MAX_PRIME_IMPLICANTS);
+        let qm6 = qm_prime_implicants(&trues6, &idxs6);
+        assert_eq!(qm6.len(), MAX_PRIME_IMPLICANTS);
+        assert_eq!(qm6, qm_prime_implicants(&trues6, &idxs6)); // deterministic
+        for w in qm6.windows(2) {
+            assert!(w[0] < w[1], "implicants must be strictly sorted and unique");
+        }
+        for imp in &qm6 {
+            assert!(ref6.binary_search(imp).is_ok(), "returned cube must be a true prime implicant");
+        }
+
+        // At k = 8, odd parity has 128 single-corner prime implicants (far above 32).
+        let idxs8: Vec<usize> = (0..8).collect();
+        let parity8: Vec<bool> = (0..(1usize << 8)).map(|m| (m.count_ones() & 1) == 1).collect();
+        let qm8 = qm_prime_implicants(&parity8, &idxs8);
+        assert_eq!(qm8.len(), MAX_PRIME_IMPLICANTS);
+        assert_eq!(qm8, qm_prime_implicants(&parity8, &idxs8));
+        for w in qm8.windows(2) {
+            assert!(w[0] < w[1]);
+        }
+        for &(pos, neg) in &qm8 {
+            assert_eq!(pos & neg, 0);
+            assert_eq!((pos | neg), 0xFF);
+            assert_eq!((pos.count_ones() & 1), 1);
+        }
+
+        // Exercise binary_search_by_key fallback path (k > MAX_EXACT_PENUMBRA)
+        let k9 = MAX_EXACT_PENUMBRA + 1;
+        let idxs9: Vec<usize> = (0..k9).collect();
+        let mut any9 = vec![true; 1usize << k9];
+        any9[0] = false;
+        let expected_any9: Vec<(u64, u64)> = (0..k9).map(|i| (1u64 << i, 0)).collect();
+        assert_eq!(qm_prime_implicants(&any9, &idxs9), expected_any9);
+    }
+
+    #[test]
+    fn qm_prime_implicants_matches_bruteforce_reference_k_le_6() {
+        let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut next_u64 = || -> u64 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+
+        for k in 0..=6usize {
+            let n = 1usize << k;
+            let idxs: Vec<usize> = (0..k).map(|i| i * 2 + 3).collect();
+            let trials = if k <= 4 { 60 } else { 30 };
+            for trial in 0..trials {
+                // Vary true-density across trials (sparse, balanced, dense)
+                let threshold = ((trial * 13) % 100) as u64;
+                let trues: Vec<bool> = (0..n).map(|_| (next_u64() % 100) < threshold).collect();
+
+                let expected = ref_bruteforce_prime_implicants(&trues, &idxs);
+                let actual = qm_prime_implicants(&trues, &idxs);
+                let actual_repeat = qm_prime_implicants(&trues, &idxs);
+                assert_eq!(actual, actual_repeat, "output must be deterministic");
+
+                for w in actual.windows(2) {
+                    assert!(w[0] < w[1], "output must be strictly sorted and deduplicated");
+                }
+
+                if expected.len() <= MAX_PRIME_IMPLICANTS {
+                    assert_eq!(actual, expected, "mismatch for k={k} trial={trial}");
+                } else {
+                    assert_eq!(actual.len(), MAX_PRIME_IMPLICANTS);
+                    for imp in &actual {
+                        assert!(
+                            expected.binary_search(imp).is_ok(),
+                            "non-prime implicant {imp:?} for k={k} trial={trial}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
 // ============================================================================
@@ -1360,35 +1567,91 @@ fn qm_prime_implicants(trues: &[bool], penumbra_idxs: &[usize]) -> Vec<(u64, u64
     if current.is_empty() {
         return Vec::new();
     }
+    let expected_corners = 1usize << k;
+    if trues.len() == expected_corners && current.len() == expected_corners {
+        return alloc::vec![(0, 0)];
+    }
 
     let mut primes: Vec<(u16, u16)> = Vec::new();
+    let mut used: Vec<bool> = Vec::new();
+    let mut next: Vec<(u16, u16)> = Vec::new();
+    let mut pos_to_idx = [u16::MAX; 1usize << MAX_EXACT_PENUMBRA];
+    let use_direct_table = k <= MAX_EXACT_PENUMBRA;
+
     while !current.is_empty() {
         let n = current.len();
-        let mut used = alloc::vec![false; n];
-        let mut next: Vec<(u16, u16)> = Vec::new();
-        for i in 0..n {
-            for j in (i + 1)..n {
-                let (c1, p1) = current[i];
-                let (c2, p2) = current[j];
-                if c1 == c2 {
-                    let diff = (p1 ^ p2) & c1;
-                    if diff.count_ones() == 1 {
-                        used[i] = true;
-                        used[j] = true;
-                        let merged = (c1 & !diff, p1 & p2 & !diff);
-                        if !next.contains(&merged) {
-                            next.push(merged);
+        used.clear();
+        used.resize(n, false);
+        next.clear();
+
+        let mut group_start = 0;
+        while group_start < n {
+            let care = current[group_start].0;
+            let mut group_end = group_start + 1;
+            while group_end < n && current[group_end].0 == care {
+                group_end += 1;
+            }
+            let dropped = !care & full_care;
+            if use_direct_table {
+                for (i, &(_, p)) in current[group_start..group_end].iter().enumerate() {
+                    pos_to_idx[p as usize] = (group_start + i) as u16;
+                }
+                let mut care_bits = care;
+                while care_bits != 0 {
+                    let bit = 1u16 << care_bits.trailing_zeros();
+                    care_bits ^= bit;
+                    let canonical = (dropped & (bit - 1)) == 0;
+                    let new_care = care & !bit;
+                    for i in group_start..group_end {
+                        let p = current[i].1;
+                        if (p & bit) == 0 {
+                            let j = pos_to_idx[(p | bit) as usize];
+                            if j != u16::MAX {
+                                used[i] = true;
+                                used[j as usize] = true;
+                                if canonical {
+                                    next.push((new_care, p));
+                                }
+                            }
+                        }
+                    }
+                }
+                for &(_, p) in &current[group_start..group_end] {
+                    pos_to_idx[p as usize] = u16::MAX;
+                }
+            } else {
+                let mut care_bits = care;
+                while care_bits != 0 {
+                    let bit = 1u16 << care_bits.trailing_zeros();
+                    care_bits ^= bit;
+                    let canonical = (dropped & (bit - 1)) == 0;
+                    let new_care = care & !bit;
+                    for i in group_start..group_end {
+                        let p = current[i].1;
+                        if (p & bit) == 0 {
+                            let partner_p = p | bit;
+                            if let Ok(offset) = current[(i + 1)..group_end]
+                                .binary_search_by_key(&partner_p, |&(_, pos)| pos)
+                            {
+                                let j = i + 1 + offset;
+                                used[i] = true;
+                                used[j] = true;
+                                if canonical {
+                                    next.push((new_care, p));
+                                }
+                            }
                         }
                     }
                 }
             }
+            group_start = group_end;
         }
         for i in 0..n {
-            if !used[i] && !primes.contains(&current[i]) {
+            if !used[i] {
                 primes.push(current[i]);
             }
         }
-        current = next;
+        core::mem::swap(&mut current, &mut next);
     }
 
     let mut out: Vec<(u64, u64)> = Vec::with_capacity(primes.len().min(MAX_PRIME_IMPLICANTS));
