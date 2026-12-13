@@ -38,11 +38,13 @@ jobs:
           PR_USER="${{ github.event.pull_request.user.login }}"
           HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
           if [ "$HEAD_REPO" != "${{ github.repository }}" ] || { [ "$PR_USER" != "KhalilouKarl" ] && [ "$PR_USER" != "google-labs-stitch[bot]" ] && [ "$PR_USER" != "dependabot[bot]" ]; }; then
-            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
-            if [ -n "$BAD" ]; then
-              echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
-              echo "$BAD" >&2
-              exit 1
+            if [ -n "$CHANGED" ]; then
+              BAD=$(printf '%s\n' "$CHANGED" | grep -Ev '^(clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
+              if [ -n "$BAD" ]; then
+                echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
+                echo "$BAD" >&2
+                exit 1
+              fi
             fi
           fi
           COMMITS=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
@@ -62,9 +64,15 @@ jobs:
           fi
           python3 scripts/check_prose_accretion.py --self-test
           python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
-          DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
-          PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
-          echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
+          DIRS=$(printf '%s\n' "$CHANGED" | { grep -E '^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*/' || true; } | awk -F/ '{print $1"/"$2"/"$3}' | sort -u)
+          PACKS=$(printf '%s\n' "$CHANGED" | { grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' || true; } | sort -u | tr '\n' ' ')
+          {
+            echo "cluster_dirs<<EOF_CLUSTER_DIRS"
+            if [ -n "$DIRS" ]; then
+              printf '%s\n' "$DIRS"
+            fi
+            echo "EOF_CLUSTER_DIRS"
+          } >> "$GITHUB_OUTPUT"
           echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
 
   lite-gate:
@@ -84,15 +92,26 @@ jobs:
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
         run: |
           python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
-          if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
+          set -f
+          CLUSTER_ARGS=()
+          if [ -n "${CLUSTER_DIRS:-}" ]; then
+            mapfile -t CLUSTER_ARGS < <(printf '%s\n' "$CLUSTER_DIRS" | sed '/^[[:space:]]*$/d')
+          fi
+          if [ "${#CLUSTER_ARGS[@]}" -eq 0 ] && [ -z "${PACK_FILES// /}" ]; then
             echo "no pack file or cluster dir changed" >&2
             exit 1
           fi
           if [ -n "${PACK_FILES// /}" ]; then
             python3 scripts/verify_pack.py --lite $PACK_FILES
           fi
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
-            for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+          if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
+            for d in "${CLUSTER_ARGS[@]}"; do
+              if [[ ! "$d" =~ ^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]]; then
+                echo "Invalid cluster directory in CLUSTER_DIRS: $d" >&2
+                exit 1
+              fi
+              python3 scripts/check_lite.py --strict-semantic "$d"
+            done
             python3 scripts/srcrefs.py
           fi
           python3 scripts/lint_rdg_stberg.py --discover
@@ -197,18 +216,29 @@ jobs:
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
         run: |
+          set -f
+          CLUSTER_ARGS=()
+          if [ -n "${CLUSTER_DIRS:-}" ]; then
+            mapfile -t CLUSTER_ARGS < <(printf '%s\n' "$CLUSTER_DIRS" | sed '/^[[:space:]]*$/d')
+          fi
+          for d in "${CLUSTER_ARGS[@]}"; do
+            if [[ ! "$d" =~ ^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]]; then
+              echo "Invalid cluster directory in CLUSTER_DIRS: $d" >&2
+              exit 1
+            fi
+          done
           if [ -f base_repo/scripts/run_blind_oracle.py ]; then
             ORACLE_SCRIPT="base_repo/scripts/run_blind_oracle.py"
           else
             ORACLE_SCRIPT="pr_repo/scripts/run_blind_oracle.py"
           fi
           python3 "$ORACLE_SCRIPT" --self-test
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
+          if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
             python3 "$ORACLE_SCRIPT" \
               --base-dir base_repo \
               --pr-dir pr_repo \
               --cli-bin pr_repo/crates/target/release/normvm-cli \
-              --clusters $CLUSTER_DIRS \
+              --clusters "${CLUSTER_ARGS[@]}" \
               --tamper-test
           else
             python3 "$ORACLE_SCRIPT" \
