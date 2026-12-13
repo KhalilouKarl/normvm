@@ -38,7 +38,6 @@ from diff_review_pack import _rewrite_var_ids, compare_packs, render_blind_revie
 from xml_pins import ensure_xml  # noqa: E402
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
-AZURE_MODELS_URL = "https://models.inference.ai.azure.com/chat/completions"
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_FALLBACK_MODELS = (
     "openai/gpt-4o-mini",
@@ -62,6 +61,18 @@ Schema requirements for each item in `"norms"`:
 - `"trigger"` & `"holds"`: boolean AST using ONLY `{"var": id}`, `{"not": ...}`, `{"all": [...]}`, `{"any": [...]}`, `{"lt|le|eq|ne|ge|gt": [lhs, rhs]}`, `{"int": n}`, `{"add|sub|mul|div_floor|div_half_up|min|max": [lhs, rhs]}`. Model all defeaters (`es sei denn`, `gilt nicht`) and `soweit` conditionals faithfully.
 - For `normvm.pack.v2`: include `"norm_tier"`, encode numeric fee/damages/cap calculations via `"remedies"` (`[{"id", "kind", "label_de", "label_en", "xml_anchor", "when_holds", "when_negated"}]`), cross-references via `"norm_refs"`, and Tier-3 balancing/burden rules via `"tier3_structure"` (`alexy_balancing`, `horty_precedent`, `rosenberg_burden`, `atypik_ventil`).
 - `"seats"`: at least 2 opposing party seats (`"party_id"`, `"role_de"`, `"role_en"`, `"questions": {<id>: {"de": "...", "en": "..."}}`) written from genuinely opposing perspectives without RDG/legal-advice language.
+"""
+
+BLIND_COMPACT_SYSTEM_PROMPT = """You are an independent German statutory formalization verifier performing a COMPACT-AST BLIND verification strictly from verbatim `<xml-slice>` statutory text.
+You have ZERO access to the author's trigger/holds/verdict_polarity/epistemic tags/remedies. Return ONLY ONE compact valid JSON object (no markdown fences, no prose, omit seats and element labels to save tokens).
+
+Schema for `"norms"` array items:
+- `"norm_id"`, `"unit_slug"`: exact strings from heading (`(norm_id/unit_slug ...)`).
+- `"scope"`: `{"mode": "full_norm"|"subsections", "covered_absaetze": [int...], "omitted_absaetze"?: [{"abs": int, "reason": "procedural_crossref"|"delegation_verordnung"|"transitional"|"separate_unit_in_pack"|"definition_only", "note": "..."}], "verdict_polarity": "positive_consequence"|"bar_or_exclusion", "consequence_de": "...", "consequence_en": "..."}`.
+- `"elements"`: `[{"id": str, "kind": "BOOL|EUR_CENTS|BPS|DAYS|MONTHS|YEARS|COUNT|ISO_DATE|ENUM", "min"?: int, "max"?: int, "xml_anchor": str, "epistemic": "tier1_fact"|"tier2_penumbra"}]` (reuse candidate `id`s from `schema=` unless XML requires adding missing elements/bounds; mark open-textured terms like `unbefugt`/`erforderlich`/`wichtiger Grund`/`angemessen`/`verschulden`/`zumutbar` as `tier2_penumbra`; use `COUNT` cross-multiplication `mul` for fractions/member counts, NEVER `BPS`).
+- `"trigger"`, `"holds"`: boolean AST using ONLY `{"var": id}`, `{"not": ...}`, `{"all": [...]}`, `{"any": [...]}`, `{"lt|le|eq|ne|ge|gt": [lhs, rhs]}`, `{"int": n}`, `{"add|sub|mul|div_floor|div_half_up|min|max": [lhs, rhs]}`. Faithfully encode every defeater (`es sei denn`, `gilt nicht`) and `soweit` conditional.
+- For `normvm.pack.v2` when present in XML: include `"norm_tier"`, `"remedies"` (`[{"id", "kind", "xml_anchor", "when_holds", "when_negated"?}]`), `"norm_refs"`, `"tier3_structure"`.
+- OMIT `"seats"`, `"label_de"`, `"label_en"`.
 """
 
 
@@ -119,10 +130,11 @@ def evaluate_pack_pair(
     pack_b: dict[str, Any],
     *,
     xml_bytes: bytes | None = None,
+    compact_ast: bool = False,
 ) -> dict[str, Any]:
-    """Run strict 15-gate semantic audit on BOTH Pack A & Pack B + full 3-valued Z3 equivalence."""
-    audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes)
-    audit_b = audit_pack_data(pack_b, strict=True, xml_bytes=xml_bytes)
+    """Run strict 15-gate semantic audit on BOTH Pack A & Pack B (ast_only optional for Pack B) + full 3-valued Z3 equivalence."""
+    audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes, ast_only=False)
+    audit_b = audit_pack_data(pack_b, strict=True, xml_bytes=xml_bytes, ast_only=compact_ast)
     if not audit_a["ok"]:
         return {
             "ok": False,
@@ -245,17 +257,25 @@ class EndpointCircuitBreaker:
             return False
 
 
-def _build_model_request(url: str, *, model: str, token: str, prompt: str) -> urllib.request.Request:
+def _build_model_request(
+    url: str,
+    *,
+    model: str,
+    token: str,
+    prompt: str,
+    compact_ast: bool = False,
+) -> urllib.request.Request:
+    sys_prompt = BLIND_COMPACT_SYSTEM_PROMPT if compact_ast else BLIND_SYSTEM_PROMPT
     body_obj: dict[str, Any] = {
         "model": model,
         "temperature": 0,
         "max_tokens": 4000,
         "messages": [
-            {"role": "system", "content": BLIND_SYSTEM_PROMPT},
+            {"role": "system", "content": sys_prompt},
             {"role": "user", "content": prompt},
         ],
     }
-    if model.startswith("openai/") or url == AZURE_MODELS_URL:
+    if model.startswith("openai/") or url == OPENROUTER_MODELS_URL:
         body_obj["response_format"] = {"type": "json_object"}
     payload = json.dumps(body_obj).encode("utf-8")
     return urllib.request.Request(
@@ -279,41 +299,42 @@ def _call_github_models(
     timeout: int = 90,
     circuit_breaker: EndpointCircuitBreaker | None = None,
     abort_event: threading.Event | None = None,
+    compact_ast: bool = False,
 ) -> tuple[dict[str, Any] | None, str]:
     endpoints: list[tuple[str, str, str]] = []
     if token.strip():
         endpoints.append((GITHUB_MODELS_URL, token.strip(), model))
-        endpoints.append((AZURE_MODELS_URL, token.strip(), model.split("/", 1)[-1]))
     or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if or_key:
         endpoints.append((OPENROUTER_MODELS_URL, or_key, model))
     if not endpoints:
         return None, "missing inference credentials"
 
-    last_err = "MODEL_INFRA_ERR: no endpoint attempted"
+    errs: list[str] = []
     for url, ep_tok, ep_model in endpoints:
+        host = url.split("/")[2]
         if abort_event is not None and abort_event.is_set():
             return None, "ABORTED: peer chunk exhausted all endpoints"
         if circuit_breaker is not None and circuit_breaker.is_tripped(url):
-            last_err = f"CIRCUIT_OPEN ({url}): {circuit_breaker.tripped_reason(url)}"
+            errs.append(f"{host} CIRCUIT_OPEN: {circuit_breaker.tripped_reason(url)}")
             continue
-        req = _build_model_request(url, model=ep_model, token=ep_tok, prompt=prompt)
+        req = _build_model_request(url, model=ep_model, token=ep_tok, prompt=prompt, compact_ast=compact_ast)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 resp_status = getattr(resp, "status", "?")
                 resp_ct = resp.headers.get("Content-Type", "?") if getattr(resp, "headers", None) else "?"
                 raw_body = resp.read().decode("utf-8", errors="replace")
             if not raw_body.strip():
-                last_err = f"MODEL_INFRA_ERR: empty HTTP {resp_status} body ({resp_ct})"
+                errs.append(f"{host} MODEL_INFRA_ERR: empty HTTP {resp_status} body ({resp_ct})")
                 continue
             try:
                 body = json.loads(raw_body)
             except Exception:
-                last_err = f"MODEL_INFRA_ERR: non-JSON HTTP {resp_status} ({resp_ct}): {raw_body[:160]!r}"
+                errs.append(f"{host} MODEL_INFRA_ERR: non-JSON HTTP {resp_status} ({resp_ct}): {raw_body[:160]!r}")
                 continue
             choices = body.get("choices") or []
             if not choices or not isinstance(choices[0], dict):
-                last_err = "MODEL_INFRA_ERR: missing choices in response"
+                errs.append(f"{host} MODEL_INFRA_ERR: missing choices in response")
                 continue
             choice = choices[0]
             finish_reason = choice.get("finish_reason")
@@ -321,7 +342,7 @@ def _call_github_models(
             content = msg.get("content") or ""
             refusal = msg.get("refusal")
             if not isinstance(content, str) or not content.strip():
-                last_err = f"MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})"
+                errs.append(f"{host} MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})")
                 continue
             try:
                 parsed = _extract_json_object(content)
@@ -329,7 +350,7 @@ def _call_github_models(
                     circuit_breaker.record_success(url)
                 return parsed, "ok"
             except Exception as exc:
-                last_err = f"MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}"
+                errs.append(f"{host} MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}")
                 continue
         except urllib.error.HTTPError as exc:
             detail = ""
@@ -338,22 +359,22 @@ def _call_github_models(
             except Exception:
                 pass
             if exc.code in EndpointCircuitBreaker.HARD_TRIP_STATUS_CODES:
-                last_err = f"HTTP {exc.code}: {detail}"
+                errs.append(f"{host} HTTP {exc.code}: {detail}")
                 if circuit_breaker is not None:
                     circuit_breaker.record_hard_failure(url, f"HTTP {exc.code}")
             elif 500 <= exc.code < 600:
-                last_err = f"HTTP {exc.code}: {detail}"
+                errs.append(f"{host} HTTP {exc.code}: {detail}")
                 if circuit_breaker is not None:
                     circuit_breaker.record_transient_failure(url, f"HTTP {exc.code}")
             else:
-                last_err = f"HTTP_ERR_{exc.code}: {detail}"
+                errs.append(f"{host} HTTP_ERR_{exc.code}: {detail}")
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last_err = f"NET_ERR: {exc}"
+            errs.append(f"{host} NET_ERR: {exc}")
             if circuit_breaker is not None:
-                circuit_breaker.record_transient_failure(url, last_err)
+                circuit_breaker.record_transient_failure(url, f"NET_ERR: {exc}")
         except Exception as exc:
-            last_err = f"MODEL_INFRA_ERR: {exc}"
-    return None, last_err
+            errs.append(f"{host} MODEL_INFRA_ERR: {exc}")
+    return None, "; ".join(errs) if errs else "MODEL_INFRA_ERR: no endpoint attempted"
 
 
 def verify_with_github_models(
@@ -368,6 +389,7 @@ def verify_with_github_models(
     circuit_breaker: EndpointCircuitBreaker | None = None,
     endpoint_state_file: pathlib.Path | str | None = None,
     xml_bytes: bytes | None = None,
+    compact_ast: bool = False,
 ) -> tuple[int, dict[str, Any]]:
     if max_workers < 1:
         raise ValueError("max_workers must be >= 1")
@@ -408,7 +430,7 @@ def verify_with_github_models(
 
     configured_urls: list[str] = []
     if token.strip():
-        configured_urls.extend([GITHUB_MODELS_URL, AZURE_MODELS_URL])
+        configured_urls.append(GITHUB_MODELS_URL)
     if or_key:
         configured_urls.append(OPENROUTER_MODELS_URL)
 
@@ -425,10 +447,12 @@ def verify_with_github_models(
         pass_breaker = accepts_varkw or "circuit_breaker" in call_params
         pass_abort = accepts_varkw or "abort_event" in call_params
         pass_timeout = accepts_varkw or "timeout" in call_params
+        pass_compact = accepts_varkw or "compact_ast" in call_params
     except (TypeError, ValueError):
         pass_breaker = True
         pass_abort = True
         pass_timeout = True
+        pass_compact = True
 
     def _invoke_model(prompt: str, *, cur_model: str) -> tuple[dict[str, Any] | None, str]:
         kwargs: dict[str, Any] = {"model": cur_model, "token": token}
@@ -438,6 +462,8 @@ def verify_with_github_models(
             kwargs["circuit_breaker"] = breaker
         if pass_abort:
             kwargs["abort_event"] = abort_event
+        if pass_compact:
+            kwargs["compact_ast"] = compact_ast
         return call_fn(prompt, **kwargs)
 
     def _run_chunk(sub_norms: list[dict[str, Any]], tag: str, m_idx: int) -> tuple[list[dict[str, Any]] | None, int, str]:
@@ -459,7 +485,7 @@ def verify_with_github_models(
             "agent_badge": f"GitHub Models ({model_chain[m_idx] if m_idx < len(model_chain) else model})",
             "norms": sub_norms,
         }
-        prompt = render_blind_review_prompt(chunk_pack, xml_bytes=xml_bytes)
+        prompt = render_blind_review_prompt(chunk_pack, schema_frozen=compact_ast, xml_bytes=xml_bytes)
 
         last_err = "unknown"
         idx = m_idx
@@ -588,10 +614,11 @@ def verify_with_github_models(
         "agent_badge": f"GitHub Models ({model_label})",
         "norms": blind_norms,
     }
-    res = evaluate_pack_pair(pack_a, blind_pack, xml_bytes=xml_bytes)
+    res = evaluate_pack_pair(pack_a, blind_pack, xml_bytes=xml_bytes, compact_ast=compact_ast)
     out = {
         "status": "Z3_EQUIVALENCE_PROVED" if res["ok"] else "Z3_DISAGREEMENT",
         "model": model_label,
+        "compact_ast": compact_ast,
         "chunks": len(chunks),
         **res,
     }
@@ -716,10 +743,60 @@ def self_test() -> int:
         globals()["_call_github_models"] = orig_call
     assert calls_seen == ["m_bad", "m_good"] and rc_aln == 0 and out_aln.get("ok"), (calls_seen, rc_aln, out_aln)
 
+    # RT-05b: compact_ast=True omits seats & label_de/en from Pack B while proving Z3 equivalence & enforcing Gates 1-8,11-15
+    pack_b_compact = copy.deepcopy(pack_b_ok)
+    for item in pack_b_compact["norms"]:
+        item.pop("seats", None)
+        for e in item["elements"]:
+            e.pop("label_de", None)
+            e.pop("label_en", None)
+    cmp_c = evaluate_pack_pair(pack_a, pack_b_compact, xml_bytes=xml_bytes, compact_ast=True)
+    assert cmp_c["ok"] and cmp_c["comparison"]["agreed"] == 2, cmp_c
+    bad_compact_pol = copy.deepcopy(pack_b_compact)
+    bad_compact_pol["norms"][0]["scope"]["verdict_polarity"] = "bar_or_exclusion"
+    cmp_c_bad = evaluate_pack_pair(pack_a, bad_compact_pol, xml_bytes=xml_bytes, compact_ast=True)
+    assert not cmp_c_bad["ok"] and cmp_c_bad["stage"] == "audit_pack_b", cmp_c_bad
+    bad_compact_bnd = copy.deepcopy(pack_b_compact)
+    bad_compact_bnd["norms"][0]["holds"]["all"][1]["any"][1]["all"][1]["ge"][0]["mul"][1]["int"] = 11
+    cmp_c_bnd = evaluate_pack_pair(pack_a, bad_compact_bnd, xml_bytes=xml_bytes, compact_ast=True)
+    assert not cmp_c_bnd["ok"] and cmp_c_bnd["stage"] == "z3_disagreement", cmp_c_bnd
+    bad_compact_g7 = copy.deepcopy(pack_b_compact)
+    for e in bad_compact_g7["norms"][1]["elements"]:
+        if "unbefugt" in e.get("xml_anchor", "").lower():
+            e["epistemic"] = "tier1_fact"
+    cmp_c_g7 = evaluate_pack_pair(pack_a, bad_compact_g7, xml_bytes=xml_bytes, compact_ast=True)
+    assert not cmp_c_g7["ok"] and cmp_c_g7["stage"] == "audit_pack_b", cmp_c_g7
+
+    # Also test compact_ast=_call_github_models wrapper via verify_with_github_models
+    calls_cmp: list[str] = []
+
+    def _compact_mock(prompt: str, *, model: str, token: str, timeout: int = 90, compact_ast: bool = False) -> tuple[dict[str, Any] | None, str]:
+        assert compact_ast is True
+        assert "schema=" in prompt
+        for tok in ('"epistemic"', '"tier1_fact"', '"tier2_penumbra"', '"verdict_polarity"', '"holds"'):
+            assert tok not in prompt, f"schema_frozen leaked {tok}"
+        calls_cmp.append(model)
+        return {"norms": [copy.deepcopy(pack_b_compact["norms"][0])]}, "ok"
+
+    try:
+        globals()["_call_github_models"] = _compact_mock
+        rc_c, out_c = verify_with_github_models(
+            single_pack,
+            model="openai/gpt-4o-mini",
+            fallback_models=[],
+            chunk_size=1,
+            token="dummy",
+            compact_ast=True,
+        )
+    finally:
+        globals()["_call_github_models"] = orig_call
+    assert rc_c == 0 and out_c["ok"] and out_c.get("compact_ast") is True, (rc_c, out_c)
+
     # 6. EndpointCircuitBreaker unit checks (immediate 401/403/429 trip, 2x transient trip, reset on success, state persistence)
     import tempfile
     import time
 
+    test_transient_url = "https://models.example.invalid/chat/completions"
     with tempfile.TemporaryDirectory() as tmpdir:
         state_path = pathlib.Path(tmpdir) / "endpoint_state.json"
         cb = EndpointCircuitBreaker(state_file=state_path)
@@ -727,16 +804,16 @@ def self_test() -> int:
         cb.record_hard_failure(GITHUB_MODELS_URL, "HTTP 429")
         assert cb.is_tripped(GITHUB_MODELS_URL)
         # Transient failures: 1st does not trip, success resets, 2 consecutive trips
-        assert not cb.record_transient_failure(AZURE_MODELS_URL, "HTTP 503")
-        assert not cb.is_tripped(AZURE_MODELS_URL)
-        cb.record_success(AZURE_MODELS_URL)
-        assert not cb.record_transient_failure(AZURE_MODELS_URL, "NET_ERR: timeout")
-        assert not cb.is_tripped(AZURE_MODELS_URL)
-        assert cb.record_transient_failure(AZURE_MODELS_URL, "HTTP 502")
-        assert cb.is_tripped(AZURE_MODELS_URL)
+        assert not cb.record_transient_failure(test_transient_url, "HTTP 503")
+        assert not cb.is_tripped(test_transient_url)
+        cb.record_success(test_transient_url)
+        assert not cb.record_transient_failure(test_transient_url, "NET_ERR: timeout")
+        assert not cb.is_tripped(test_transient_url)
+        assert cb.record_transient_failure(test_transient_url, "HTTP 502")
+        assert cb.is_tripped(test_transient_url)
         # Reload persisted state into a fresh breaker instance
         cb2 = EndpointCircuitBreaker(state_file=state_path)
-        assert cb2.is_tripped(GITHUB_MODELS_URL) and cb2.is_tripped(AZURE_MODELS_URL)
+        assert cb2.is_tripped(GITHUB_MODELS_URL) and cb2.is_tripped(test_transient_url)
         assert not cb2.is_tripped(OPENROUTER_MODELS_URL)
 
     # 7. Circuit breaker + bounded concurrency + deterministic order + single XML load via mocked urlopen
@@ -765,7 +842,7 @@ def self_test() -> int:
         n_copy["unit_slug"] = f"{n_copy['unit_slug']}_c{k + 1}"
         multi_pack["norms"].append(n_copy)
 
-    # 7a. Chunk-1 exhaustion: all 3 endpoints return 429 -> must make only 3 HTTP calls (not 12 across 4 models)
+    # 7a. Chunk-1 exhaustion: both endpoints return 429 -> must make only 2 HTTP calls (not 8 across 4 models)
     orig_urlopen = urllib.request.urlopen
     saved_or_key = os.environ.get("OPENROUTER_API_KEY")
     os.environ["OPENROUTER_API_KEY"] = "dummy-or"
@@ -788,10 +865,10 @@ def self_test() -> int:
     finally:
         urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
     assert rc_exh == 2 and out_exh["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_exh, out_exh)
-    assert len(exhaust_calls) == 3, f"Expected 3 HTTP calls on chunk-1 exhaustion, got {len(exhaust_calls)}: {exhaust_calls}"
+    assert len(exhaust_calls) == 2, f"Expected 2 HTTP calls on chunk-1 exhaustion, got {len(exhaust_calls)}: {exhaust_calls}"
 
-    # 7b. 2 dead 429 endpoints + 1 healthy OpenRouter endpoint across 6 chunks:
-    # - Total HTTP calls must be 2 (tripped on chunk 1) + 6 (healthy) = 8 (instead of 18)
+    # 7b. 1 dead 429 endpoint + 1 healthy OpenRouter endpoint across 6 chunks:
+    # - Total HTTP calls must be 1 (tripped on chunk 1) + 6 (healthy) = 7 (instead of 12)
     # - Bounded concurrency with max_workers=3 must achieve in_flight >= 2 and <= 3
     # - Later chunks finish faster than earlier chunks, yet norm order stays deterministic
     # - Statute XML is loaded from disk at most once per pack
@@ -812,12 +889,12 @@ def self_test() -> int:
     max_in_flight = 0
     norm_by_slug = {n["unit_slug"]: n for n in multi_pack["norms"]}
 
-    def _urlopen_two_dead(req: urllib.request.Request, timeout: int = 90) -> Any:
+    def _urlopen_one_dead(req: urllib.request.Request, timeout: int = 90) -> Any:
         nonlocal in_flight, max_in_flight
         url = req.full_url
         with call_lock:
             http_calls.append(url)
-        if url in (GITHUB_MODELS_URL, AZURE_MODELS_URL):
+        if url == GITHUB_MODELS_URL:
             raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
         body = json.loads(req.data.decode("utf-8"))  # type: ignore[union-attr]
         user_prompt = body["messages"][1]["content"]
@@ -836,7 +913,7 @@ def self_test() -> int:
         return _FakeResp({"norms": [copy.deepcopy(matched_norm)]})
 
     try:
-        urllib.request.urlopen = _urlopen_two_dead  # type: ignore[assignment]
+        urllib.request.urlopen = _urlopen_one_dead  # type: ignore[assignment]
         globals()["ensure_xml"] = _counting_ensure_xml
         _drp.ensure_xml = _counting_ensure_xml
         rc_conc, out_conc = verify_with_github_models(
@@ -856,7 +933,7 @@ def self_test() -> int:
             os.environ["OPENROUTER_API_KEY"] = saved_or_key
 
     assert rc_conc == 0 and out_conc["ok"], (rc_conc, out_conc)
-    assert len(http_calls) == 8, f"Expected 8 HTTP calls (2 tripped + 6 healthy), got {len(http_calls)}"
+    assert len(http_calls) == 7, f"Expected 7 HTTP calls (1 tripped + 6 healthy), got {len(http_calls)}"
     assert 2 <= max_in_flight <= 3, f"Expected bounded concurrency in [2, 3], got max_in_flight={max_in_flight}"
     assert xml_ensure_calls <= 1, f"Expected <=1 ensure_xml call per pack, got {xml_ensure_calls}"
     got_slugs = [r["unit_slug"] for r in out_conc["comparison"]["results"]]
@@ -869,7 +946,7 @@ def self_test() -> int:
     in_flight = 0
     max_in_flight = 0
     try:
-        urllib.request.urlopen = _urlopen_two_dead  # type: ignore[assignment]
+        urllib.request.urlopen = _urlopen_one_dead  # type: ignore[assignment]
         rc_seq, out_seq = verify_with_github_models(
             multi_pack,
             model="openai/gpt-4o-mini",
@@ -895,10 +972,10 @@ def self_test() -> int:
         with call_lock:
             mid_calls.append(url)
             call_num = len(mid_calls)
-        if url in (GITHUB_MODELS_URL, AZURE_MODELS_URL):
+        if url == GITHUB_MODELS_URL:
             raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
-        # Chunk 1 succeeds on OpenRouter (3rd call); subsequent OpenRouter calls return 429
-        if call_num == 3:
+        # Chunk 1 succeeds on OpenRouter (2nd call); subsequent OpenRouter calls return 429
+        if call_num == 2:
             body = json.loads(req.data.decode("utf-8"))  # type: ignore[union-attr]
             user_prompt = body["messages"][1]["content"]
             matched_norm = next(n for slug, n in norm_by_slug.items() if f"/{slug} " in user_prompt)
@@ -923,17 +1000,18 @@ def self_test() -> int:
         else:
             os.environ["OPENROUTER_API_KEY"] = saved_or_key
     assert rc_mid == 2 and out_mid["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_mid, out_mid)
-    # 3 calls on chunk 1 + at most 2 concurrent in-flight worker calls on chunk 2/3 before trip & cancel (<< 3 + 5*4)
-    assert len(mid_calls) <= 5, f"Expected fail-fast cancellation <=5 HTTP calls, got {len(mid_calls)}"
+    # 2 calls on chunk 1 + at most 2 concurrent in-flight worker calls on chunk 2/3 before trip & cancel (<< 2 + 5*4)
+    assert len(mid_calls) <= 4, f"Expected fail-fast cancellation <=4 HTTP calls, got {len(mid_calls)}"
 
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",
         "chunks_7_by_3": [len(c) for c in chunks],
         "agreed_clean": ok_res["comparison"]["agreed"],
+        "compact_ast_agreed": cmp_c["comparison"]["agreed"],
         "boundary_counterexample": bnd_res["comparison"]["results"][0]["counterexample"],
         "infra_err_exit_code": rc_trunc,
         "chunk1_exhaustion_calls": len(exhaust_calls),
-        "concurrent_calls_6chunks_2dead": 8,
+        "concurrent_calls_6chunks_1dead": 7,
     }))
     return 0
 
@@ -950,6 +1028,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--max-workers", type=int, default=3, help="Max concurrent chunk requests (default: 3, min: 1)")
     ap.add_argument("--timeout", type=int, default=90, help="HTTP request timeout in seconds (default: 90)")
     ap.add_argument("--endpoint-state-file", type=pathlib.Path, default=None, help="Optional JSON file to persist tripped endpoints across runs")
+    ap.add_argument("--compact-ast", action="store_true", help="Omit seats/labels on blind Pack B (~85% fewer output tokens)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
@@ -966,7 +1045,7 @@ def main(argv: list[str]) -> int:
 
     if args.blind:
         pack_b = json.loads(args.blind.read_text(encoding="utf-8"))
-        res = evaluate_pack_pair(pack_a, pack_b)
+        res = evaluate_pack_pair(pack_a, pack_b, compact_ast=args.compact_ast)
         out = {"status": "Z3_EQUIVALENCE_PROVED" if res["ok"] else "Z3_DISAGREEMENT", **res}
         print(json.dumps(out, ensure_ascii=False, indent=2) if args.json else json.dumps(out, ensure_ascii=False))
         return 0 if res["ok"] else 1
@@ -981,6 +1060,7 @@ def main(argv: list[str]) -> int:
             max_workers=args.max_workers,
             timeout=args.timeout,
             endpoint_state_file=args.endpoint_state_file,
+            compact_ast=args.compact_ast,
         )
         print(json.dumps(out, ensure_ascii=False, indent=2) if args.json else json.dumps(out, ensure_ascii=False))
         return rc
