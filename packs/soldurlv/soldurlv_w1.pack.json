@@ -1,0 +1,741 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "soldurlv",
+  "jurabk": "SoldUrlV",
+  "batch_id": "soldurlv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "1a1f7c718586b38ddb8d1db9d86ca9083de0caf85a067c88fc69d3e5ddcd2cef",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_erholungsurlaub_soldatinnen_zeit_soldaten",
+      "citation": "SoldUrlV § 4",
+      "byte_start": 3345,
+      "byte_end": 4055,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der anteilige Urlaub für das Urlaubsjahr ist zutreffend berechnet.",
+        "consequence_en": "Prorated leave for the leave year is correct."
+      },
+      "elements": [
+        {
+          "id": "soldier",
+          "kind": "BOOL",
+          "label_de": "Militärdienst im geprüften Urlaubsjahr",
+          "label_en": "Soldier",
+          "xml_anchor": "Soldatinnen und Soldaten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fixed",
+          "kind": "BOOL",
+          "label_de": "Soldatin oder Soldat auf Zeit",
+          "label_en": "Fixed",
+          "xml_anchor": "Soldatin auf Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "early",
+          "kind": "BOOL",
+          "label_de": "Berufungszeit endet vor Urlaubsjahresende",
+          "label_en": "Early",
+          "xml_anchor": "vor Ende des Urlaubsjahres",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "school",
+          "kind": "BOOL",
+          "label_de": "Schulische oder berufliche Maßnahme nach §7 SVG beabsichtigt",
+          "label_en": "School",
+          "xml_anchor": "§ 7 des Soldatenversorgungsgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "before",
+          "kind": "BOOL",
+          "label_de": "Geprüft wird der Urlaub vor Maßnahmenbeginn",
+          "label_en": "Before",
+          "xml_anchor": "vor Beginn der Maßnahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "annual",
+          "kind": "COUNT",
+          "label_de": "Jahreserholungsurlaub in Tagen",
+          "label_en": "Annual",
+          "xml_anchor": "Jahresurlaub",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Dienstmonate im Jahr, für Absatz 2 nur militärische Dienstleistung vor Maßnahmenbeginn",
+          "label_en": "Months",
+          "xml_anchor": "jeden vollen Monat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2400
+        },
+        {
+          "id": "granted",
+          "kind": "COUNT",
+          "label_de": "Gewährte Urlaubstage in Zwölfteln",
+          "label_en": "Granted",
+          "xml_anchor": "ein Zwölftel",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "soldier"
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "fixed"
+                  },
+                  {
+                    "var": "early"
+                  },
+                  {
+                    "not": {
+                      "var": "before"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "school"
+                  },
+                  {
+                    "var": "before"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "annual"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "months"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "var": "granted"
+              },
+              {
+                "mul": [
+                  {
+                    "var": "annual"
+                  },
+                  {
+                    "var": "months"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "soldier": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Militärdienst im geprüften Urlaubsjahr“?",
+              "en": "What evidence supports your statement on “Soldier”?"
+            },
+            "fixed": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Soldatin oder Soldat auf Zeit“?",
+              "en": "What evidence supports your statement on “Fixed”?"
+            },
+            "early": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Berufungszeit endet vor Urlaubsjahresende“?",
+              "en": "What evidence supports your statement on “Early”?"
+            },
+            "school": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Schulische oder berufliche Maßnahme nach §7 SVG beabsichtigt“?",
+              "en": "What evidence supports your statement on “School”?"
+            },
+            "before": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Geprüft wird der Urlaub vor Maßnahmenbeginn“?",
+              "en": "What evidence supports your statement on “Before”?"
+            },
+            "annual": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Jahreserholungsurlaub in Tagen“?",
+              "en": "What evidence supports your statement on “Annual”?"
+            },
+            "months": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Volle Dienstmonate im Jahr, für Absatz 2 nur militärische Dienstleistung vor Maßnahmenbeginn“?",
+              "en": "What evidence supports your statement on “Months”?"
+            },
+            "granted": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Gewährte Urlaubstage in Zwölfteln“?",
+              "en": "What evidence supports your statement on “Granted”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "soldier": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Militärdienst im geprüften Urlaubsjahr“?",
+              "en": "What contrary findings does the opposing party identify for “Soldier”?"
+            },
+            "fixed": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Soldatin oder Soldat auf Zeit“?",
+              "en": "What contrary findings does the opposing party identify for “Fixed”?"
+            },
+            "early": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Berufungszeit endet vor Urlaubsjahresende“?",
+              "en": "What contrary findings does the opposing party identify for “Early”?"
+            },
+            "school": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Schulische oder berufliche Maßnahme nach §7 SVG beabsichtigt“?",
+              "en": "What contrary findings does the opposing party identify for “School”?"
+            },
+            "before": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Geprüft wird der Urlaub vor Maßnahmenbeginn“?",
+              "en": "What contrary findings does the opposing party identify for “Before”?"
+            },
+            "annual": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Jahreserholungsurlaub in Tagen“?",
+              "en": "What contrary findings does the opposing party identify for “Annual”?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Volle Dienstmonate im Jahr, für Absatz 2 nur militärische Dienstleistung vor Maßnahmenbeginn“?",
+              "en": "What contrary findings does the opposing party identify for “Months”?"
+            },
+            "granted": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Gewährte Urlaubstage in Zwölfteln“?",
+              "en": "What contrary findings does the opposing party identify for “Granted”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_erholungsurlaub_sonstigen_soldatinnen_soldaten",
+      "citation": "SoldUrlV § 5",
+      "byte_start": 4361,
+      "byte_end": 4847,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Urlaub entspricht der Dienstzeit nach §5.",
+        "consequence_en": "Leave matches service under section 5."
+      },
+      "elements": [
+        {
+          "id": "conscription",
+          "kind": "BOOL",
+          "label_de": "Wehrdienst nach Wehrpflichtgesetz",
+          "label_en": "Conscription",
+          "xml_anchor": "Wehrpflichtgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voluntary",
+          "kind": "BOOL",
+          "label_de": "Wehrdienst nach §58b SG",
+          "label_en": "Voluntary",
+          "xml_anchor": "§ 58b",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Dienstleistung nach §60 SG",
+          "label_en": "Other",
+          "xml_anchor": "§ 60",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "continuous",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate ohne Unterbrechung",
+          "label_en": "Continuous",
+          "xml_anchor": "ohne Unterbrechung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2400
+        },
+        {
+          "id": "months",
+          "kind": "MONTHS",
+          "label_de": "Volle Monate der Dienstzeit",
+          "label_en": "Months",
+          "xml_anchor": "jeden vollen Monat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2400
+        },
+        {
+          "id": "annual",
+          "kind": "COUNT",
+          "label_de": "Jahresurlaub in Tagen gemäß §1",
+          "label_en": "Annual",
+          "xml_anchor": "Jahreserholungsurlaubs nach § 1",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "granted",
+          "kind": "COUNT",
+          "label_de": "Urlaub in Zwölfteltagen",
+          "label_en": "Granted",
+          "xml_anchor": "ein Zwölftel",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "conscription"
+          },
+          {
+            "var": "voluntary"
+          },
+          {
+            "var": "other"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "continuous"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "continuous"
+              },
+              {
+                "var": "months"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "annual"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "var": "granted"
+              },
+              {
+                "mul": [
+                  {
+                    "var": "months"
+                  },
+                  {
+                    "var": "annual"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "conscription": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Wehrdienst nach Wehrpflichtgesetz“?",
+              "en": "What evidence supports your statement on “Conscription”?"
+            },
+            "voluntary": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Wehrdienst nach §58b SG“?",
+              "en": "What evidence supports your statement on “Voluntary”?"
+            },
+            "other": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Dienstleistung nach §60 SG“?",
+              "en": "What evidence supports your statement on “Other”?"
+            },
+            "continuous": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Volle Monate ohne Unterbrechung“?",
+              "en": "What evidence supports your statement on “Continuous”?"
+            },
+            "months": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Volle Monate der Dienstzeit“?",
+              "en": "What evidence supports your statement on “Months”?"
+            },
+            "annual": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Jahresurlaub in Tagen gemäß §1“?",
+              "en": "What evidence supports your statement on “Annual”?"
+            },
+            "granted": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Urlaub in Zwölfteltagen“?",
+              "en": "What evidence supports your statement on “Granted”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "conscription": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Wehrdienst nach Wehrpflichtgesetz“?",
+              "en": "What contrary findings does the opposing party identify for “Conscription”?"
+            },
+            "voluntary": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Wehrdienst nach §58b SG“?",
+              "en": "What contrary findings does the opposing party identify for “Voluntary”?"
+            },
+            "other": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Dienstleistung nach §60 SG“?",
+              "en": "What contrary findings does the opposing party identify for “Other”?"
+            },
+            "continuous": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Volle Monate ohne Unterbrechung“?",
+              "en": "What contrary findings does the opposing party identify for “Continuous”?"
+            },
+            "months": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Volle Monate der Dienstzeit“?",
+              "en": "What contrary findings does the opposing party identify for “Months”?"
+            },
+            "annual": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Jahresurlaub in Tagen gemäß §1“?",
+              "en": "What contrary findings does the opposing party identify for “Annual”?"
+            },
+            "granted": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Urlaub in Zwölfteltagen“?",
+              "en": "What contrary findings does the opposing party identify for “Granted”?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_urlaub_erhaltung_einsatzfaehigkeit",
+      "citation": "SoldUrlV § 6",
+      "byte_start": 5141,
+      "byte_end": 5718,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Urlaubsgewährung zur Erhaltung der Einsatzfähigkeit ist zulässig.",
+        "consequence_en": "Leave to preserve fitness for duty qualifies."
+      },
+      "elements": [
+        {
+          "id": "after",
+          "kind": "BOOL",
+          "label_de": "Soldatin oder Soldat nach Einsatz",
+          "label_en": "After",
+          "xml_anchor": "nach einem Einsatz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "purpose",
+          "kind": "BOOL",
+          "label_de": "zur Erhaltung ihrer Einsatzfähigkeit",
+          "label_en": "Purpose",
+          "xml_anchor": "zur Erhaltung ihrer Einsatzfähigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "burden",
+          "kind": "BOOL",
+          "label_de": "Besonderheiten des Einsatzes führten zu außergewöhnlichen Belastungen",
+          "label_en": "Burden",
+          "xml_anchor": "außergewöhnlichen Belastungen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "regulation",
+          "kind": "BOOL",
+          "label_de": "BMVg hat Einsatzart und Umfang durch Verwaltungsvorschriften bestimmt",
+          "label_en": "Regulation",
+          "xml_anchor": "Verwaltungsvorschriften",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "individual",
+          "kind": "BOOL",
+          "label_de": "im Einzelfall",
+          "label_en": "Individual",
+          "xml_anchor": "im Einzelfall",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "appropriate",
+          "kind": "BOOL",
+          "label_de": "angemessener Urlaub",
+          "label_en": "Appropriate",
+          "xml_anchor": "angemessener Urlaub",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Urlaubsdauer in Tagen",
+          "label_en": "Days",
+          "xml_anchor": "bis zu einer Woche",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60000
+        },
+        {
+          "id": "maximum",
+          "kind": "DAYS",
+          "label_de": "Nach Verwaltungsvorschrift für diese Einsatzart zulässige Tage",
+          "label_en": "Maximum",
+          "xml_anchor": "welchem Umfang",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60000
+        },
+        {
+          "id": "money",
+          "kind": "BOOL",
+          "label_de": "Geldbezüge belassen",
+          "label_en": "Money",
+          "xml_anchor": "Geld- und Sachbezüge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "benefits",
+          "kind": "BOOL",
+          "label_de": "Sachbezüge belassen",
+          "label_en": "Benefits",
+          "xml_anchor": "Sachbezüge",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "after"
+          },
+          {
+            "var": "purpose"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "burden"
+          },
+          {
+            "var": "regulation"
+          },
+          {
+            "var": "individual"
+          },
+          {
+            "var": "appropriate"
+          },
+          {
+            "gt": [
+              {
+                "var": "days"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "days"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "days"
+              },
+              {
+                "var": "maximum"
+              }
+            ]
+          },
+          {
+            "var": "money"
+          },
+          {
+            "var": "benefits"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "applicant",
+          "role_de": "Betroffener",
+          "role_en": "Affected party",
+          "questions": {
+            "after": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Soldatin oder Soldat nach Einsatz“?",
+              "en": "What evidence supports your statement on “After”?"
+            },
+            "purpose": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „zur Erhaltung ihrer Einsatzfähigkeit“?",
+              "en": "What evidence supports your statement on “Purpose”?"
+            },
+            "burden": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Besonderheiten des Einsatzes führten zu außergewöhnlichen Belastungen“?",
+              "en": "What evidence supports your statement on “Burden”?"
+            },
+            "regulation": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „BMVg hat Einsatzart und Umfang durch Verwaltungsvorschriften bestimmt“?",
+              "en": "What evidence supports your statement on “Regulation”?"
+            },
+            "individual": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „im Einzelfall“?",
+              "en": "What evidence supports your statement on “Individual”?"
+            },
+            "appropriate": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „angemessener Urlaub“?",
+              "en": "What evidence supports your statement on “Appropriate”?"
+            },
+            "days": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Urlaubsdauer in Tagen“?",
+              "en": "What evidence supports your statement on “Days”?"
+            },
+            "maximum": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Nach Verwaltungsvorschrift für diese Einsatzart zulässige Tage“?",
+              "en": "What evidence supports your statement on “Maximum”?"
+            },
+            "money": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Geldbezüge belassen“?",
+              "en": "What evidence supports your statement on “Money”?"
+            },
+            "benefits": {
+              "de": "Welche Nachweise stützen Ihre Angaben zu „Sachbezüge belassen“?",
+              "en": "What evidence supports your statement on “Benefits”?"
+            }
+          }
+        },
+        {
+          "party_id": "reviewer",
+          "role_de": "Prüfstelle",
+          "role_en": "Reviewer",
+          "questions": {
+            "after": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Soldatin oder Soldat nach Einsatz“?",
+              "en": "What contrary findings does the opposing party identify for “After”?"
+            },
+            "purpose": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „zur Erhaltung ihrer Einsatzfähigkeit“?",
+              "en": "What contrary findings does the opposing party identify for “Purpose”?"
+            },
+            "burden": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Besonderheiten des Einsatzes führten zu außergewöhnlichen Belastungen“?",
+              "en": "What contrary findings does the opposing party identify for “Burden”?"
+            },
+            "regulation": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „BMVg hat Einsatzart und Umfang durch Verwaltungsvorschriften bestimmt“?",
+              "en": "What contrary findings does the opposing party identify for “Regulation”?"
+            },
+            "individual": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „im Einzelfall“?",
+              "en": "What contrary findings does the opposing party identify for “Individual”?"
+            },
+            "appropriate": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „angemessener Urlaub“?",
+              "en": "What contrary findings does the opposing party identify for “Appropriate”?"
+            },
+            "days": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Urlaubsdauer in Tagen“?",
+              "en": "What contrary findings does the opposing party identify for “Days”?"
+            },
+            "maximum": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Nach Verwaltungsvorschrift für diese Einsatzart zulässige Tage“?",
+              "en": "What contrary findings does the opposing party identify for “Maximum”?"
+            },
+            "money": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Geldbezüge belassen“?",
+              "en": "What contrary findings does the opposing party identify for “Money”?"
+            },
+            "benefits": {
+              "de": "Welche abweichenden Feststellungen belegt die Gegenseite zu „Sachbezüge belassen“?",
+              "en": "What contrary findings does the opposing party identify for “Benefits”?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
