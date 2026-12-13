@@ -1,0 +1,713 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "hpflegrldv",
+  "jurabk": "HPflEGRLDV",
+  "batch_id": "hpflegrldv_w1",
+  "wave": 1,
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "67e8fd56835ae0c26170f3e5e6514de0035c10657f20600b474dd4872eac2197",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1",
+      "citation": "HPflEGRLDV § 1",
+      "byte_start": 3226,
+      "byte_end": 5011,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Fahrer ist von der Pflicht zum Mitführen und Aushändigen des Versicherungsnachweises ausgenommen.",
+        "consequence_en": "The driver is exempt from carrying and presenting proof of insurance."
+      },
+      "elements": [
+        {
+          "id": "driver",
+          "kind": "BOOL",
+          "label_de": "Pflicht nach § 12 I AuslPflVG",
+          "label_en": "Driver",
+          "xml_anchor": "Fahrer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vehicle",
+          "kind": "BOOL",
+          "label_de": "Kraftfahrzeug oder Anhänger",
+          "label_en": "Vehicle",
+          "xml_anchor": "Kraftfahrzeuge und Kraftfahrzeuganhänger",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "required",
+          "kind": "BOOL",
+          "label_de": "Kennzeichenpflicht",
+          "label_en": "Required",
+          "xml_anchor": "vorgeschrieben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wheeler",
+          "kind": "BOOL",
+          "label_de": "Zweirädriges Kraftfahrzeug",
+          "label_en": "Wheeler",
+          "xml_anchor": "zweirädrige",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "cycle",
+          "kind": "BOOL",
+          "label_de": "Fahrrad mit Hilfsmotor",
+          "label_en": "Cycle",
+          "xml_anchor": "Fahrräder mit Hilfsmotor",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "capacity",
+          "kind": "COUNT",
+          "label_de": "Hubraum in ccm",
+          "label_en": "Capacity",
+          "xml_anchor": "Hubraum",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "plate",
+          "kind": "BOOL",
+          "label_de": "Vorgeschriebenes endgültiges oder vorläufiges EU-Kennzeichen geführt",
+          "label_en": "Plate",
+          "xml_anchor": "Europäischen Union",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "residence",
+          "kind": "ENUM",
+          "label_de": "0 Sonstiger, 1 Dänemark ohne Grönland, 2 Finnland, 3 Irland, 4 Schweden, 5 Spanien, 6 Frankreich ohne Überseegebiete",
+          "label_en": "Residence",
+          "xml_anchor": "gesetzlichen Wohnsitz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 6
+        }
+      ],
+      "trigger": {
+        "var": "driver"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "vehicle"
+              },
+              {
+                "var": "required"
+              },
+              {
+                "var": "plate"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "required"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "var": "wheeler"
+                          },
+                          {
+                            "var": "cycle"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 3
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 4
+                              }
+                            ]
+                          },
+                          {
+                            "all": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "residence"
+                                  },
+                                  {
+                                    "int": 5
+                                  }
+                                ]
+                              },
+                              {
+                                "le": [
+                                  {
+                                    "var": "capacity"
+                                  },
+                                  {
+                                    "int": 50
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "cycle"
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "residence"
+                          },
+                          {
+                            "int": 6
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "capacity"
+                          },
+                          {
+                            "int": 50
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "driver": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Pflicht nach § 12 I AuslPflVG)?",
+              "en": "Which documents substantiate this part of your submission (Driver)?"
+            },
+            "vehicle": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kraftfahrzeug oder Anhänger)?",
+              "en": "Which documents substantiate this part of your submission (Vehicle)?"
+            },
+            "required": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kennzeichenpflicht)?",
+              "en": "Which documents substantiate this part of your submission (Required)?"
+            },
+            "wheeler": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zweirädriges Kraftfahrzeug)?",
+              "en": "Which documents substantiate this part of your submission (Wheeler)?"
+            },
+            "cycle": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Fahrrad mit Hilfsmotor)?",
+              "en": "Which documents substantiate this part of your submission (Cycle)?"
+            },
+            "capacity": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Hubraum in ccm)?",
+              "en": "Which documents substantiate this part of your submission (Capacity)?"
+            },
+            "plate": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vorgeschriebenes endgültiges oder vorläufiges EU-Kennzeichen geführt)?",
+              "en": "Which documents substantiate this part of your submission (Plate)?"
+            },
+            "residence": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (0 Sonstiger, 1 Dänemark ohne Grönland, 2 Finnland, 3 Irland, 4 Schweden, 5 Spanien, 6 Frankreich ohne Überseegebiete)?",
+              "en": "Which documents substantiate this part of your submission (Residence)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "driver": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Pflicht nach § 12 I AuslPflVG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Driver?"
+            },
+            "vehicle": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kraftfahrzeug oder Anhänger)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Vehicle?"
+            },
+            "required": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kennzeichenpflicht)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Required?"
+            },
+            "wheeler": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zweirädriges Kraftfahrzeug)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Wheeler?"
+            },
+            "cycle": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Fahrrad mit Hilfsmotor)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Cycle?"
+            },
+            "capacity": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Hubraum in ccm)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Capacity?"
+            },
+            "plate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vorgeschriebenes endgültiges oder vorläufiges EU-Kennzeichen geführt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Plate?"
+            },
+            "residence": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (0 Sonstiger, 1 Dänemark ohne Grönland, 2 Finnland, 3 Irland, 4 Schweden, 5 Spanien, 6 Frankreich ohne Überseegebiete)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Residence?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_ausnahmen_pflicht_mitfuehren_aushaendigen",
+      "citation": "HPflEGRLDV § 3",
+      "byte_start": 6521,
+      "byte_end": 8588,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Ausnahme vom Mitführen und Aushändigen des Versicherungsnachweises greift für den Fahrer.",
+        "consequence_en": "The exemption from carrying and presenting proof of insurance applies to the driver."
+      },
+      "elements": [
+        {
+          "id": "driver",
+          "kind": "BOOL",
+          "label_de": "Pflicht nach § 12 I AuslPflVG",
+          "label_en": "Driver",
+          "xml_anchor": "Fahrer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vehicle",
+          "kind": "BOOL",
+          "label_de": "Kraftfahrzeug oder Anhänger",
+          "label_en": "Vehicle",
+          "xml_anchor": "Kraftfahrzeuge und Kraftfahrzeuganhänger",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "required",
+          "kind": "BOOL",
+          "label_de": "Kennzeichenpflicht",
+          "label_en": "Required",
+          "xml_anchor": "vorgeschrieben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wheeler",
+          "kind": "BOOL",
+          "label_de": "Zweirädriges Kraftfahrzeug",
+          "label_en": "Wheeler",
+          "xml_anchor": "zweirädrige",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "cycle",
+          "kind": "BOOL",
+          "label_de": "Fahrrad mit Hilfsmotor",
+          "label_en": "Cycle",
+          "xml_anchor": "Fahrräder mit Hilfsmotor",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "capacity",
+          "kind": "COUNT",
+          "label_de": "Hubraum in ccm",
+          "label_en": "Capacity",
+          "xml_anchor": "Hubraum",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "origin",
+          "kind": "ENUM",
+          "label_de": "Vorgeschriebenes Kennzeichen und Zulassung, 0 sonstige oder fehlt, 1 Andorra, 2 Bosnien und Herzegowina, 3 Grönland, 4 Island, 5 Liechtenstein, 6 Monaco, 7 Montenegro, 8 Norwegen, 9 San Marino, 10 Schweiz, 11 Serbien, 12 Vatikanstadt, 13 Vereinigtes Königreich",
+          "label_en": "Origin",
+          "xml_anchor": "Kennzeichen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 13
+        },
+        {
+          "id": "agricultural",
+          "kind": "BOOL",
+          "label_de": "Einschließlich Zugmaschinen, Anhänger und Arbeitsgeräte",
+          "label_en": "Agricultural",
+          "xml_anchor": "landwirtschaftliche Fahrzeuge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "military",
+          "kind": "BOOL",
+          "label_de": "Militärfahrzeuge",
+          "label_en": "Military",
+          "xml_anchor": "Militärfahrzeuge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "residence",
+          "kind": "ENUM",
+          "label_de": "0 Sonstiger, 1 Grönland, 2 Norwegen, 3 Monaco",
+          "label_en": "Residence",
+          "xml_anchor": "gesetzlichen Wohnsitz",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3
+        }
+      ],
+      "trigger": {
+        "var": "driver"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "vehicle"
+              },
+              {
+                "var": "required"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "origin"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "agricultural"
+                    },
+                    {
+                      "any": [
+                        {
+                          "eq": [
+                            {
+                              "var": "origin"
+                            },
+                            {
+                              "int": 9
+                            }
+                          ]
+                        },
+                        {
+                          "eq": [
+                            {
+                              "var": "origin"
+                            },
+                            {
+                              "int": 12
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "var": "military"
+                    },
+                    {
+                      "any": [
+                        {
+                          "eq": [
+                            {
+                              "var": "origin"
+                            },
+                            {
+                              "int": 2
+                            }
+                          ]
+                        },
+                        {
+                          "eq": [
+                            {
+                              "var": "origin"
+                            },
+                            {
+                              "int": 7
+                            }
+                          ]
+                        },
+                        {
+                          "eq": [
+                            {
+                              "var": "origin"
+                            },
+                            {
+                              "int": 13
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "required"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "any": [
+                          {
+                            "var": "wheeler"
+                          },
+                          {
+                            "var": "cycle"
+                          }
+                        ]
+                      },
+                      {
+                        "any": [
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 1
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "var": "residence"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "var": "cycle"
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "residence"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "capacity"
+                          },
+                          {
+                            "int": 50
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "driver": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Pflicht nach § 12 I AuslPflVG)?",
+              "en": "Which documents substantiate this part of your submission (Driver)?"
+            },
+            "vehicle": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kraftfahrzeug oder Anhänger)?",
+              "en": "Which documents substantiate this part of your submission (Vehicle)?"
+            },
+            "required": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Kennzeichenpflicht)?",
+              "en": "Which documents substantiate this part of your submission (Required)?"
+            },
+            "wheeler": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Zweirädriges Kraftfahrzeug)?",
+              "en": "Which documents substantiate this part of your submission (Wheeler)?"
+            },
+            "cycle": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Fahrrad mit Hilfsmotor)?",
+              "en": "Which documents substantiate this part of your submission (Cycle)?"
+            },
+            "capacity": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Hubraum in ccm)?",
+              "en": "Which documents substantiate this part of your submission (Capacity)?"
+            },
+            "origin": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vorgeschriebenes Kennzeichen und Zulassung, 0 sonstige oder fehlt, 1 Andorra, 2 Bosnien und Herzegowina, 3 Grönland, 4 Island, 5 Liechtenstein, 6 Monaco, 7 Montenegro, 8 Norwegen, 9 San Marino, 10 Schweiz, 11 Serbien, 12 Vatikanstadt, 13 Vereinigtes Königreich)?",
+              "en": "Which documents substantiate this part of your submission (Origin)?"
+            },
+            "agricultural": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Einschließlich Zugmaschinen, Anhänger und Arbeitsgeräte)?",
+              "en": "Which documents substantiate this part of your submission (Agricultural)?"
+            },
+            "military": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Militärfahrzeuge)?",
+              "en": "Which documents substantiate this part of your submission (Military)?"
+            },
+            "residence": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (0 Sonstiger, 1 Grönland, 2 Norwegen, 3 Monaco)?",
+              "en": "Which documents substantiate this part of your submission (Residence)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "driver": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Pflicht nach § 12 I AuslPflVG)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Driver?"
+            },
+            "vehicle": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kraftfahrzeug oder Anhänger)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Vehicle?"
+            },
+            "required": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Kennzeichenpflicht)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Required?"
+            },
+            "wheeler": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Zweirädriges Kraftfahrzeug)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Wheeler?"
+            },
+            "cycle": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Fahrrad mit Hilfsmotor)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Cycle?"
+            },
+            "capacity": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Hubraum in ccm)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Capacity?"
+            },
+            "origin": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vorgeschriebenes Kennzeichen und Zulassung, 0 sonstige oder fehlt, 1 Andorra, 2 Bosnien und Herzegowina, 3 Grönland, 4 Island, 5 Liechtenstein, 6 Monaco, 7 Montenegro, 8 Norwegen, 9 San Marino, 10 Schweiz, 11 Serbien, 12 Vatikanstadt, 13 Vereinigtes Königreich)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Origin?"
+            },
+            "agricultural": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Einschließlich Zugmaschinen, Anhänger und Arbeitsgeräte)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Agricultural?"
+            },
+            "military": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Militärfahrzeuge)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Military?"
+            },
+            "residence": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (0 Sonstiger, 1 Grönland, 2 Norwegen, 3 Monaco)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Residence?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
