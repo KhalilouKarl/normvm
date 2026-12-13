@@ -25,12 +25,33 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from typing import Any
 
 VALID_VERDICTS = frozenset({"Holds", "Negated", "Silent"})
 DEFAULT_OPENROUTER_MODEL = "openai/gpt-4o-mini"
+LAW_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def resolve_confined_xml_dir(base_dir: pathlib.Path, law_slug: str) -> tuple[pathlib.Path, pathlib.Path]:
+    """Validate law_slug allowlist and confine XML directory strictly inside official items root."""
+    if not isinstance(law_slug, str) or not LAW_SLUG_RE.fullmatch(law_slug):
+        raise ValueError(f"Invalid law_slug {law_slug!r}: must match ^[a-z0-9_]+$")
+    items_root = (base_dir / "data" / "statutes_full" / "items").resolve()
+    xml_dir = (items_root / law_slug).resolve()
+    if not xml_dir.is_relative_to(items_root) or xml_dir == items_root:
+        raise ValueError(f"XML directory escapes official items root for law_slug {law_slug!r}: {xml_dir}")
+    return items_root, xml_dir
+
+
+def assert_confined_xml_file(xml_file: pathlib.Path, items_root: pathlib.Path, law_slug: str) -> pathlib.Path:
+    """Ensure a matched XML file resolves inside items_root (blocking symlink escapes)."""
+    resolved = xml_file.resolve()
+    if not resolved.is_relative_to(items_root):
+        raise ValueError(f"XML file escapes official items root for law_slug {law_slug!r}: {xml_file}")
+    return resolved
 
 
 def assert_no_floats(obj: Any, path: str = "input") -> None:
@@ -111,8 +132,10 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
     if schema_doc["properties"]["units_policy"]["const"] != "EUR_CENTS_AND_ISO8601_ONLY":
         raise ValueError("Base manifest.schema.json units_policy mismatch")
 
-    xml_dir = base_dir / "data" / "statutes_full" / "items" / law_slug
+    items_root, xml_dir = resolve_confined_xml_dir(base_dir, law_slug)
     xml_files = sorted(xml_dir.glob("*.xml"))
+    for xml_file in xml_files:
+        assert_confined_xml_file(xml_file, items_root, law_slug)
     if not xml_files:
         # Trusted fetch: pins come from base_dir (never the PR), bytes are SHA-verified against the pin.
         sys.path.insert(0, str(base_dir / "scripts"))
@@ -124,8 +147,9 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
             xml_pins.EU_PINS_PATH = base_dir / "data" / "eu_corpus_pins.json"
             xml_pins._PINS = None
             xml_pins._EXTRA_PINS = None
-            fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=base_dir / "data" / "statutes_full" / "items")
+            fetched = xml_pins.ensure_xml(law_slug, expected_sha256, xml_root=items_root)
             if fetched is not None:
+                assert_confined_xml_file(fetched, items_root, law_slug)
                 xml_files = [fetched]
         except Exception as exc:
             print(f"BLIND_ORACLE_WARN: pinned XML fetch failed for {law_slug}: {exc}", file=sys.stderr)
@@ -140,7 +164,8 @@ def load_base_xml_and_schema(base_dir: pathlib.Path, law_slug: str, expected_sha
             return "\n".join(slices)[:8000], schema_doc["properties"]["ui_calculator"]
     if len(xml_files) != 1:
         raise FileNotFoundError(f"Expected 1 official XML under {xml_dir}, found {len(xml_files)}")
-    raw_bytes = xml_files[0].read_bytes()
+    resolved_xml = assert_confined_xml_file(xml_files[0], items_root, law_slug)
+    raw_bytes = resolved_xml.read_bytes()
     actual_sha = hashlib.sha256(raw_bytes).hexdigest()
     if actual_sha != expected_sha256:
         raise ValueError(f"Official base XML sha256 mismatch for {law_slug}: {actual_sha} != {expected_sha256}")
@@ -510,12 +535,80 @@ def run_self_test() -> int:
     for vec in vecs:
         assert_no_floats(vec)
 
+    # 4. law_slug allowlist and XML root path confinement (including symlink escapes)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = pathlib.Path(tmp)
+        base_dir = tmp_path / "base_repo"
+        items_dir = base_dir / "data" / "statutes_full" / "items"
+        items_dir.mkdir(parents=True)
+        (base_dir / "NormCore").mkdir(parents=True)
+        (base_dir / "NormCore" / "manifest.schema.json").write_text(
+            json.dumps(
+                {
+                    "properties": {
+                        "units_policy": {"const": "EUR_CENTS_AND_ISO8601_ONLY"},
+                        "ui_calculator": {},
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        outside_xml = tmp_path / "canary.xml"
+        outside_xml.write_bytes(b"<canary/>")
+        outside_sha = hashlib.sha256(b"<canary/>").hexdigest()
+
+        for good_slug in ("bkgg_1996", "erbstg_1974"):
+            r_root, r_dir = resolve_confined_xml_dir(base_dir, good_slug)
+            assert r_dir.is_relative_to(r_root) and r_dir != r_root
+
+        bad_slugs = (
+            "../../../../pr_repo/clusters/bkgg/s6a_kinderzuschlag",
+            "/etc",
+            "..",
+            ".",
+            "",
+            "a/b",
+            "BKGG_1996",
+            "bkgg-1996",
+        )
+        for bad_slug in bad_slugs:
+            try:
+                resolve_confined_xml_dir(base_dir, bad_slug)
+                raise AssertionError(f"Expected law_slug rejection for {bad_slug!r}")
+            except ValueError:
+                pass
+            try:
+                load_base_xml_and_schema(base_dir, bad_slug, outside_sha)
+                raise AssertionError(f"Expected load_base_xml_and_schema rejection for {bad_slug!r}")
+            except ValueError:
+                pass
+
+        # Symlinked directory escaping items_root
+        sym_dir = items_dir / "symlink_dir"
+        sym_dir.symlink_to(tmp_path)
+        try:
+            load_base_xml_and_schema(base_dir, "symlink_dir", outside_sha)
+            raise AssertionError("Expected symlinked law_slug dir escape rejection")
+        except ValueError:
+            pass
+
+        # Symlinked XML file inside valid slug directory escaping items_root
+        valid_dir = items_dir / "valid_slug"
+        valid_dir.mkdir()
+        (valid_dir / "escape.xml").symlink_to(outside_xml)
+        try:
+            load_base_xml_and_schema(base_dir, "valid_slug", outside_sha)
+            raise AssertionError("Expected symlinked XML file escape rejection")
+        except ValueError:
+            pass
+
     print(
         json.dumps(
             {
                 "status": "BLIND_ORACLE_SELFTEST_PASS",
                 "float_policy_enforced": True,
                 "verdict_validation_enforced": True,
+                "law_slug_confinement_enforced": True,
                 "deterministic_vectors_generated": len(vecs),
             }
         )
