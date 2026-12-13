@@ -363,6 +363,9 @@ def check_browser_behaviors(screenshots_dir: pathlib.Path | None = None) -> None
                         const d = canvas.getContext('2d').getImageData(2, 2, 1, 1).data;
                         return [d[0], d[1], d[2], d[3]];
                     };
+                    // Wait for flyToStatute camera animation from step 2 to settle.
+                    await new Promise(r => setTimeout(r, 600));
+                    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                     const lightPx = sampleCorner();
                     btn.click();
                     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
