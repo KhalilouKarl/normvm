@@ -34,8 +34,16 @@ from audit_tatbestand_semantic import _make_self_test_pack, audit_pack_data  # n
 from diff_review_pack import _rewrite_var_ids, compare_packs, render_blind_review_prompt  # noqa: E402
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
+AZURE_MODELS_URL = "https://models.inference.ai.azure.com/chat/completions"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/chat/completions"
+DEFAULT_FALLBACK_MODELS = (
+    "openai/gpt-4o-mini",
+    "openai/gpt-4.1-mini",
+    "meta/llama-3.3-70b-instruct",
+    "mistral-ai/mistral-small-2503",
+)
 
-BLIND_SYSTEM_PROMPT = """You are an independent German statutory formalization verifier building a BLIND `normvm.pack.v1` JSON strictly from verbatim `<xml-slice>` statutory text.
+BLIND_SYSTEM_PROMPT = """You are an independent German statutory formalization verifier building a BLIND `normvm.pack.v1` or `normvm.pack.v2` JSON strictly from verbatim `<xml-slice>` statutory text (matching the prompt's requested protocol).
 You have ZERO access to the original author's formalization. Return ONLY a single valid JSON object (no prose outside JSON).
 
 Schema requirements for each item in `"norms"`:
@@ -47,7 +55,8 @@ Schema requirements for each item in `"norms"`:
   - `"verdict_polarity"`: MUST be `"positive_consequence"` OR `"bar_or_exclusion"` (when rule states exclusion/inadmissibility/prohibition/nullity/bar)
   - `"consequence_de"`, `"consequence_en"`: exact legal consequence in German and English
 - `"elements"`: list of fact predicates with exact keys `"id"`, `"kind"` (`BOOL|EUR_CENTS|BPS|DAYS|MONTHS|YEARS|COUNT|ISO_DATE|ENUM`), `"label_de"`, `"label_en"`, verbatim `"xml_anchor"`, `"epistemic"` (`"tier1_fact"` or `"tier2_penumbra"` for open-textured terms like `wichtiger Grund`, `erforderlich`, `unbefugt`, `verschulden`, `sachdienlich`, `beeinträchtigt`, `angemessen`, `zumutbar`), plus integer `"min"`/`"max"` for non-BOOL kinds. Encode rational fractions (`1/10`, `3/4`) and person/member counts with `"COUNT"` cross-multiplication (`mul`), NEVER rounded `"BPS"`.
-- `"trigger"` & `"holds"`: boolean AST using ONLY `{"var": id}`, `{"not": ...}`, `{"all": [...]}`, `{"any": [...]}`, `{"lt|le|eq|ne|ge|gt": [lhs, rhs]}`, `{"int": n}`, `{"add|sub|mul": [lhs, rhs]}`. Model all defeaters (`es sei denn`, `gilt nicht`) and `soweit` conditionals faithfully.
+- `"trigger"` & `"holds"`: boolean AST using ONLY `{"var": id}`, `{"not": ...}`, `{"all": [...]}`, `{"any": [...]}`, `{"lt|le|eq|ne|ge|gt": [lhs, rhs]}`, `{"int": n}`, `{"add|sub|mul|div_floor|div_half_up|min|max": [lhs, rhs]}`. Model all defeaters (`es sei denn`, `gilt nicht`) and `soweit` conditionals faithfully.
+- For `normvm.pack.v2`: include `"norm_tier"`, encode numeric fee/damages/cap calculations via `"remedies"` (`[{"id", "kind", "label_de", "label_en", "xml_anchor", "when_holds", "when_negated"}]`), cross-references via `"norm_refs"`, and Tier-3 balancing/burden rules via `"tier3_structure"` (`alexy_balancing`, `horty_precedent`, `rosenberg_burden`, `atypik_ventil`).
 - `"seats"`: at least 2 opposing party seats (`"party_id"`, `"role_de"`, `"role_en"`, `"questions": {<id>: {"de": "...", "en": "..."}}`) written from genuinely opposing perspectives without RDG/legal-advice language.
 """
 
@@ -107,7 +116,7 @@ def evaluate_pack_pair(
     *,
     xml_bytes: bytes | None = None,
 ) -> dict[str, Any]:
-    """Run strict 12-gate semantic audit on both packs + Z3 SMT equivalence check."""
+    """Run strict 15-gate semantic audit on BOTH Pack A & Pack B + full 3-valued Z3 equivalence."""
     audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes)
     audit_b = audit_pack_data(pack_b, strict=True, xml_bytes=xml_bytes)
     if not audit_a["ok"]:
@@ -144,64 +153,91 @@ def evaluate_pack_pair(
     }
 
 
-def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
-    payload = json.dumps({
+def _build_model_request(url: str, *, model: str, token: str, prompt: str) -> urllib.request.Request:
+    body_obj: dict[str, Any] = {
         "model": model,
         "temperature": 0,
-        "max_tokens": 1800,
-        "response_format": {"type": "json_object"},
+        "max_tokens": 4000,
         "messages": [
             {"role": "system", "content": BLIND_SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        GITHUB_MODELS_URL,
+    }
+    if model.startswith("openai/") or url == AZURE_MODELS_URL:
+        body_obj["response_format"] = {"type": "json_object"}
+    payload = json.dumps(body_obj).encode("utf-8")
+    return urllib.request.Request(
+        url,
         data=payload,
         method="POST",
         headers={
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "normvm-blind-verify/1.0",
+            "User-Agent": "normvm-blind-verify/2.0",
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_body = resp.read().decode("utf-8", errors="replace")
-        if not raw_body.strip():
-            return None, "MODEL_INFRA_ERR: empty HTTP body"
+
+
+def _call_github_models(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
+    endpoints: list[tuple[str, str, str]] = []
+    if token.strip():
+        endpoints.append((GITHUB_MODELS_URL, token.strip(), model))
+        endpoints.append((AZURE_MODELS_URL, token.strip(), model.split("/", 1)[-1]))
+    or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if or_key:
+        endpoints.append((OPENROUTER_MODELS_URL, or_key, model))
+    if not endpoints:
+        return None, "missing inference credentials"
+
+    last_err = "MODEL_INFRA_ERR: no endpoint attempted"
+    for url, ep_tok, ep_model in endpoints:
+        req = _build_model_request(url, model=ep_model, token=ep_tok, prompt=prompt)
         try:
-            body = json.loads(raw_body)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                resp_status = getattr(resp, "status", "?")
+                resp_ct = resp.headers.get("Content-Type", "?") if getattr(resp, "headers", None) else "?"
+                raw_body = resp.read().decode("utf-8", errors="replace")
+            if not raw_body.strip():
+                last_err = f"MODEL_INFRA_ERR: empty HTTP {resp_status} body ({resp_ct})"
+                continue
+            try:
+                body = json.loads(raw_body)
+            except Exception:
+                last_err = f"MODEL_INFRA_ERR: non-JSON HTTP {resp_status} ({resp_ct}): {raw_body[:160]!r}"
+                continue
+            choices = body.get("choices") or []
+            if not choices or not isinstance(choices[0], dict):
+                last_err = "MODEL_INFRA_ERR: missing choices in response"
+                continue
+            choice = choices[0]
+            finish_reason = choice.get("finish_reason")
+            msg = choice.get("message") or {}
+            content = msg.get("content") or ""
+            refusal = msg.get("refusal")
+            if not isinstance(content, str) or not content.strip():
+                last_err = f"MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})"
+                continue
+            try:
+                return _extract_json_object(content), "ok"
+            except Exception as exc:
+                last_err = f"MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}"
+                continue
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:300]
+            except Exception:
+                pass
+            if exc.code in (401, 403, 429, 500, 502, 503, 504):
+                last_err = f"HTTP {exc.code}: {detail}"
+            else:
+                last_err = f"HTTP_ERR_{exc.code}: {detail}"
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_err = f"NET_ERR: {exc}"
         except Exception as exc:
-            return None, f"MODEL_INFRA_ERR: non-JSON HTTP response: {exc}"
-        choices = body.get("choices") or []
-        if not choices or not isinstance(choices[0], dict):
-            return None, "MODEL_INFRA_ERR: missing choices in response"
-        choice = choices[0]
-        finish_reason = choice.get("finish_reason")
-        msg = choice.get("message") or {}
-        content = msg.get("content") or ""
-        refusal = msg.get("refusal")
-        if not isinstance(content, str) or not content.strip():
-            return None, f"MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})"
-        try:
-            return _extract_json_object(content), "ok"
-        except Exception as exc:
-            return None, f"MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}"
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            detail = exc.read().decode("utf-8", errors="replace")[:300]
-        except Exception:
-            pass
-        if exc.code in (401, 403, 429, 500, 502, 503, 504):
-            return None, f"HTTP {exc.code}: {detail}"
-        return None, f"HTTP_ERR_{exc.code}: {detail}"
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        return None, f"NET_ERR: {exc}"
-    except Exception as exc:
-        return None, f"MODEL_INFRA_ERR: {exc}"
+            last_err = f"MODEL_INFRA_ERR: {exc}"
+    return None, last_err
 
 
 def verify_with_github_models(
@@ -210,42 +246,107 @@ def verify_with_github_models(
     model: str,
     chunk_size: int,
     token: str,
+    fallback_models: list[str] | tuple[str, ...] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     audit_a = audit_pack_data(pack_a, strict=True)
     if not audit_a["ok"]:
         return 1, {"status": "AUDIT_A_FAIL", "ok": False, "errors": audit_a["errors"]}
 
-    if not token.strip():
-        return 2, {"status": "RATE_LIMITED_OR_UNAVAILABLE", "ok": False, "reason": "missing GITHUB_TOKEN"}
+    if not pack_a.get("norms"):
+        skips = pack_a.get("skip_norms") or []
+        bad_reasons = [s.get("reason") for s in skips if s.get("reason") not in ("meta_entry_force", "repealed")]
+        if not skips or bad_reasons:
+            return 1, {
+                "status": "SKIP_ONLY_REQUIRES_SUBSTANTIVE_AUDIT",
+                "ok": False,
+                "reason": f"skip-only bypass only allowed for XML-verified meta_entry_force/repealed entries, got {bad_reasons or 'empty'}",
+                "skip_norms": len(skips),
+            }
+        return 0, {
+            "status": "SKIP_ONLY_TRIAGE_AUDITED",
+            "ok": True,
+            "model": model,
+            "chunks": 0,
+            "norms": 0,
+            "skip_norms": len(skips),
+        }
+
+    or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    if not token.strip() and not or_key:
+        return 2, {"status": "RATE_LIMITED_OR_UNAVAILABLE", "ok": False, "reason": "missing GITHUB_TOKEN and OPENROUTER_API_KEY"}
+
+    model_chain = list(dict.fromkeys([model, *(DEFAULT_FALLBACK_MODELS if fallback_models is None else fallback_models)]))
+    used_models: list[str] = []
+
+    def _run_chunk(sub_norms: list[dict[str, Any]], tag: str, m_idx: int) -> tuple[list[dict[str, Any]] | None, int, str]:
+        last_err = "unknown"
+        idx = m_idx
+        while idx < len(model_chain):
+            cur_model = model_chain[idx]
+            chunk_pack = {
+                "schema_version": pack_a["schema_version"],
+                "protocol": pack_a["protocol"],
+                "law_slug": pack_a["law_slug"],
+                "jurabk": pack_a["jurabk"],
+                "batch_id": f"{pack_a.get('batch_id', 'batch')}_{tag}",
+                "domain_id": pack_a.get("domain_id", "civil_commercial"),
+                "xml_sha256": pack_a["xml_sha256"],
+                "pinned_commit": pack_a["pinned_commit"],
+                "contributor_handle": "@github-models-blind",
+                "agent_badge": f"GitHub Models ({cur_model})",
+                "norms": sub_norms,
+            }
+            prompt = render_blind_review_prompt(chunk_pack)
+            raw_obj, st = _call_github_models(prompt, model=cur_model, token=token)
+            if raw_obj is not None:
+                aligned = _align_blind_chunk_metadata(chunk_pack, raw_obj)
+                if len(aligned) == len(sub_norms):
+                    if cur_model not in used_models:
+                        used_models.append(cur_model)
+                    return aligned, idx, "ok"
+                if len(sub_norms) > 1:
+                    mid = len(sub_norms) // 2
+                    left, idx_l, st_l = _run_chunk(sub_norms[:mid], f"{tag}a", idx)
+                    if left is None:
+                        return None, idx_l, st_l
+                    right, idx_r, st_r = _run_chunk(sub_norms[mid:], f"{tag}b", idx_l)
+                    if right is None:
+                        return None, idx_r, st_r
+                    return left + right, idx_r, "ok"
+                last_err = f"alignment_mismatch:{cur_model}"
+                idx += 1
+                continue
+
+            last_err = st
+            if len(sub_norms) > 1 and ("finish_reason=length" in st or "invalid/truncated JSON" in st):
+                mid = len(sub_norms) // 2
+                left, idx_l, st_l = _run_chunk(sub_norms[:mid], f"{tag}a", idx)
+                if left is None:
+                    return None, idx_l, st_l
+                right, idx_r, st_r = _run_chunk(sub_norms[mid:], f"{tag}b", idx_l)
+                if right is None:
+                    return None, idx_r, st_r
+                return left + right, idx_r, "ok"
+            idx += 1
+        return None, m_idx, last_err
 
     blind_norms: list[dict[str, Any]] = []
     chunks = chunk_norms(pack_a["norms"], chunk_size)
+    active_idx = 0
     for idx, chunk in enumerate(chunks, 1):
-        chunk_pack = {
-            "schema_version": pack_a["schema_version"],
-            "protocol": pack_a["protocol"],
-            "law_slug": pack_a["law_slug"],
-            "jurabk": pack_a["jurabk"],
-            "batch_id": f"{pack_a.get('batch_id', 'batch')}_c{idx}",
-            "domain_id": pack_a.get("domain_id", "civil_commercial"),
-            "xml_sha256": pack_a["xml_sha256"],
-            "pinned_commit": pack_a["pinned_commit"],
-            "contributor_handle": "@github-models-blind",
-            "agent_badge": f"GitHub Models ({model})",
-            "norms": chunk,
-        }
-        prompt = render_blind_review_prompt(chunk_pack)
-        raw_obj, st = _call_github_models(prompt, model=model, token=token)
-        if raw_obj is None:
+        got, active_idx, st = _run_chunk(chunk, f"c{idx}", active_idx)
+        if got is None:
             return 2, {
                 "status": "RATE_LIMITED_OR_UNAVAILABLE",
                 "ok": False,
                 "chunk": idx,
                 "chunks": len(chunks),
+                "models_tried": model_chain,
                 "reason": st,
             }
-        blind_norms.extend(_align_blind_chunk_metadata(chunk_pack, raw_obj))
+        blind_norms.extend(got)
 
+    model_label = ",".join(used_models) if used_models else model
     blind_pack = {
         "schema_version": pack_a["schema_version"],
         "protocol": pack_a["protocol"],
@@ -256,13 +357,13 @@ def verify_with_github_models(
         "xml_sha256": pack_a["xml_sha256"],
         "pinned_commit": pack_a["pinned_commit"],
         "contributor_handle": "@github-models-blind",
-        "agent_badge": f"GitHub Models ({model})",
+        "agent_badge": f"GitHub Models ({model_label})",
         "norms": blind_norms,
     }
     res = evaluate_pack_pair(pack_a, blind_pack)
     out = {
         "status": "Z3_EQUIVALENCE_PROVED" if res["ok"] else "Z3_DISAGREEMENT",
-        "model": model,
+        "model": model_label,
         "chunks": len(chunks),
         **res,
     }
@@ -305,8 +406,41 @@ def self_test() -> int:
     bnd_res = evaluate_pack_pair(pack_a, bad_bound, xml_bytes=xml_bytes)
     assert not bnd_res["ok"] and bnd_res["comparison"]["results"][0]["counterexample"] is not None, bnd_res
 
-    # 5. Model infra errors (missing token OR empty/truncated model JSON) must return exit 2, NEVER false exit 1
-    rc_tok, out_tok = verify_with_github_models(pack_a, model="openai/gpt-4o-mini", chunk_size=1, token="")
+    # 4b. Silent <-> Negated trigger corruption must fail as z3_disagreement
+    bad_trig = copy.deepcopy(pack_b_ok)
+    bad_trig["norms"][0]["trigger"] = {"all": [{"var": "blind_verlangen_gestellt"}, {"var": "blind_in_schriftform"}]}
+    trig_res = evaluate_pack_pair(pack_a, bad_trig, xml_bytes=xml_bytes)
+    assert not trig_res["ok"] and trig_res["stage"] == "z3_disagreement", trig_res
+
+    # 4c. Integer [min, max] truncation on Pack B must fail
+    bad_rng = copy.deepcopy(pack_b_ok)
+    for e in bad_rng["norms"][0]["elements"]:
+        if e["kind"] != "BOOL":
+            e["max"] = int(e["max"]) - 10
+            break
+    rng_res = evaluate_pack_pair(pack_a, bad_rng, xml_bytes=xml_bytes)
+    assert not rng_res["ok"] and rng_res["stage"] == "z3_disagreement" and rng_res["comparison"]["results"][0]["counterexample"] is not None, rng_res
+
+    # 4d. Strict Pack B gate failure (Gate 7 open-texture epistemic mislabeling or Gate 14) must block on audit_pack_b
+    bad_b_g7 = copy.deepcopy(pack_b_ok)
+    bad_b_g7["norms"][1]["elements"][0]["epistemic"] = "tier1_fact"
+    for e in bad_b_g7["norms"][1]["elements"]:
+        if "unbefugt" in e.get("xml_anchor", "").lower():
+            e["epistemic"] = "tier1_fact"
+    b7_res = evaluate_pack_pair(pack_a, bad_b_g7, xml_bytes=xml_bytes)
+    assert not b7_res["ok"] and b7_res["stage"] == "audit_pack_b", b7_res
+
+    # 5. Request headers must use application/json (no vnd.github+json/X-GitHub-Api-Version), and missing creds/infra errors must return exit 2
+    req_chk = _build_model_request(GITHUB_MODELS_URL, model="openai/gpt-4o-mini", token="dummy", prompt="ping")
+    hdrs_low = {k.lower(): v for k, v in req_chk.header_items()}
+    assert hdrs_low.get("accept") == "application/json", hdrs_low
+    assert "x-github-api-version" not in hdrs_low, hdrs_low
+    saved_or = os.environ.pop("OPENROUTER_API_KEY", None)
+    try:
+        rc_tok, out_tok = verify_with_github_models(pack_a, model="openai/gpt-4o-mini", chunk_size=1, token="")
+    finally:
+        if saved_or is not None:
+            os.environ["OPENROUTER_API_KEY"] = saved_or
     assert rc_tok == 2 and out_tok["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_tok, out_tok)
     orig_call = globals()["_call_github_models"]
     try:
@@ -315,6 +449,44 @@ def self_test() -> int:
         assert rc_trunc == 2 and out_trunc["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_trunc, out_trunc)
     finally:
         globals()["_call_github_models"] = orig_call
+
+    # RT-02: skip-only pack with non-meta/repealed reason must fail closed (never bypass)
+    sk_bad_pack = copy.deepcopy(pack_a)
+    sk_bad_pack["wave"] = 4
+    sk_bad_pack["norms"] = []
+    sk_bad_pack["skip_norms"] = [{
+        "norm_id": "s12",
+        "enbez": "§ 12",
+        "reason": "tier3_pure_balancing",
+        "note": "Attempting skip bypass on tier3 reason without substantive audit.",
+    }]
+    # Audit Gate 13 or blind_verify_pack skip-only guard must reject (exit 1)
+    rc_sk, out_sk = verify_with_github_models(sk_bad_pack, model="openai/gpt-4o-mini", chunk_size=1, token="dummy")
+    assert rc_sk == 1 and not out_sk.get("ok"), (rc_sk, out_sk)
+
+    # RT-05: single-norm alignment mismatch must continue model_chain rather than returning ok=[]
+    single_pack = copy.deepcopy(pack_a)
+    single_pack["norms"] = [pack_a["norms"][0]]
+    calls_seen: list[str] = []
+
+    def _align_fallback(prompt: str, *, model: str, token: str, timeout: int = 90) -> tuple[dict[str, Any] | None, str]:
+        calls_seen.append(model)
+        if model == "m_bad":
+            return {"norms": []}, "ok"
+        return {"norms": [copy.deepcopy(single_pack["norms"][0])]}, "ok"
+
+    try:
+        globals()["_call_github_models"] = _align_fallback
+        rc_aln, out_aln = verify_with_github_models(
+            single_pack,
+            model="m_bad",
+            fallback_models=["m_good"],
+            chunk_size=1,
+            token="dummy",
+        )
+    finally:
+        globals()["_call_github_models"] = orig_call
+    assert calls_seen == ["m_bad", "m_good"] and rc_aln == 0 and out_aln.get("ok"), (calls_seen, rc_aln, out_aln)
 
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",
