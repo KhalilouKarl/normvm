@@ -131,10 +131,12 @@ jobs:
 
           # 2. Blind verification via multi-endpoint Models (GitHub Models / Azure Inference / OpenRouter) + Z3 SMT
           failures = []
+          endpoint_state_file = tmp_dir / "endpoint_state.json"
           for p in local_packs:
               vp = subprocess.run(
                   ["python3", "scripts/blind_verify_pack.py", "--pack", str(p),
-                   "--github-models", "--model", model, "--chunk-size", "4", "--json"],
+                   "--github-models", "--model", model, "--chunk-size", "4",
+                   "--max-workers", "3", "--endpoint-state-file", str(endpoint_state_file), "--json"],
                   text=True, capture_output=True, check=False,
               )
               if vp.returncode == 2:
