@@ -118,6 +118,55 @@ def run_checks() -> dict[str, Any]:
         if vp.returncode != 0:
             failures.append(f"agg_v2_showcase.pack.json --lite failed: {vp.stdout}\n{vp.stderr}")
 
+    # 7. Doctrinal bug canary Z3 check (8/8 sensitivity + specificity)
+    canary_p = ROOT / "scripts" / "canary_blind_verifier.py"
+    if not canary_p.is_file():
+        failures.append("missing scripts/canary_blind_verifier.py")
+    else:
+        cp = subprocess.run(
+            [sys.executable, str(canary_p), "--offline-z3"],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        if cp.returncode != 0 or "CANARY_BLIND_VERIFIER_Z3_PASS" not in cp.stdout:
+            failures.append(f"canary_blind_verifier --offline-z3 failed: {cp.stdout}\n{cp.stderr}")
+
+    # 8. Fast 12-spec v2 differential fuzzer (Rust <-> Python + div0 + K=9 fallback)
+    fuzz_p = ROOT / "scripts" / "fuzz_tatbestand_v2.py"
+    cli_bin = ROOT / "crates" / "target" / "release" / "normvm-cli"
+    if not fuzz_p.is_file():
+        failures.append("missing scripts/fuzz_tatbestand_v2.py")
+    elif cli_bin.is_file():
+        fp = subprocess.run(
+            [sys.executable, str(fuzz_p), "--specs", "12", "--fast"],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        if fp.returncode != 0 or "FUZZ_TATBESTAND_V2_PASS" not in fp.stdout:
+            failures.append(f"fuzz_tatbestand_v2 --fast failed: {fp.stdout}\n{fp.stderr}")
+
+    # 9. Lean NormVM.TatbestandV2 coverage & showcase full Rust+Lean check (RT-03)
+    if showcase.is_file():
+        import shutil
+        import tempfile
+        with tempfile.NamedTemporaryFile(suffix=".lean", delete=True) as tf:
+            ep = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "compile_tatbestand.py"), "--emit-pack-lean", str(showcase), tf.name],
+                cwd=ROOT, text=True, capture_output=True,
+            )
+            if ep.returncode != 0:
+                failures.append(f"compile_tatbestand --emit-pack-lean failed: {ep.stdout}\n{ep.stderr}")
+            else:
+                emitted_lean = pathlib.Path(tf.name).read_text(encoding="utf-8")
+                for needle in ("import NormVM.TatbestandV2", "evalVerdictEnvelopeV2", "remedy_", ":= rfl"):
+                    if needle not in emitted_lean:
+                        failures.append(f"agg_v2_showcase emitted Lean missing '{needle}'")
+        if cli_bin.is_file() and shutil.which("lake") is not None:
+            vp_full = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "verify_pack.py"), str(showcase)],
+                cwd=ROOT, text=True, capture_output=True,
+            )
+            if vp_full.returncode != 0 or "PACK_VERIFY_PASS" not in vp_full.stdout:
+                failures.append(f"agg_v2_showcase full verify_pack failed: {vp_full.stdout}\n{vp_full.stderr}")
+
     return {"ok": len(failures) == 0, "failures": failures}
 
 

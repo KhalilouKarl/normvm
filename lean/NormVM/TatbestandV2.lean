@@ -60,6 +60,18 @@ inductive CmpOp where
   | lt | le | eq | ne | ge | gt
   deriving DecidableEq, Repr, Inhabited
 
+def divHalfUpInt (a b : Int) : Int :=
+  if b == 0 then 0
+  else
+    let da := Int.natAbs b
+    let na := Int.natAbs a
+    let q0 := na / da
+    let r := na % da
+    let halfUp := if da % 2 == 0 then decide (r ≥ da / 2) else decide (r > da / 2)
+    let mag : Nat := if halfUp then q0 + 1 else q0
+    let neg : Bool := decide (a < 0) != decide (b < 0)
+    if neg then -Int.ofNat mag else Int.ofNat mag
+
 inductive IntExprV2 where
   | var (idx : Nat)
   | const (c : Int)
@@ -67,6 +79,7 @@ inductive IntExprV2 where
   | sub (a b : IntExprV2)
   | mul (a b : IntExprV2)
   | divFloor (a b : IntExprV2)
+  | divHalfUp (a b : IntExprV2)
   | min (a b : IntExprV2)
   | max (a b : IntExprV2)
   deriving DecidableEq, Repr, Inhabited
@@ -80,6 +93,7 @@ def evalIntV2 (fInt : Nat → Int) : IntExprV2 → Int
   | .divFloor a b =>
       let d := evalIntV2 fInt b
       if d = 0 then 0 else Int.ediv (evalIntV2 fInt a) d
+  | .divHalfUp a b => divHalfUpInt (evalIntV2 fInt a) (evalIntV2 fInt b)
   | .min a b => min (evalIntV2 fInt a) (evalIntV2 fInt b)
   | .max a b => max (evalIntV2 fInt a) (evalIntV2 fInt b)
 
@@ -225,5 +239,91 @@ theorem atypik_ventil_sound (k : KleeneVal) (raw : StatutoryVerdict) (hk : k ≠
   · contradiction
   · rfl
   · rfl
+
+private def listLookupBool : List Bool → Nat → Bool
+  | [], _ => false
+  | b :: _, 0 => b
+  | _ :: bs, n + 1 => listLookupBool bs n
+
+def expandKleene : List KleeneVal → List (List Bool)
+  | [] => [[]]
+  | .coreFalse :: ks => (expandKleene ks).map (false :: ·)
+  | .coreTrue :: ks => (expandKleene ks).map (true :: ·)
+  | .penumbra :: ks =>
+      let rest := expandKleene ks
+      rest.map (false :: ·) ++ rest.map (true :: ·)
+
+private def svEqV2 : StatutoryVerdict → StatutoryVerdict → Bool
+  | .holds, .holds => true
+  | .negated, .negated => true
+  | .silent, .silent => true
+  | _, _ => false
+
+def evalVerdictEnvelopeV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
+    (boolVals : List KleeneVal) (fInt : Nat → Int) : List StatutoryVerdict :=
+  let vs := (expandKleene boolVals).map fun bs =>
+    evalVerdictV2Crisp trig? holds (listLookupBool bs) fInt
+  [StatutoryVerdict.holds, StatutoryVerdict.negated, StatutoryVerdict.silent].filter
+    fun target => vs.any (fun v => svEqV2 v target)
+
+def verdictEnvelopeToKleene (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool) : KleeneVal :=
+  if childAtypik then
+    .penumbra
+  else
+    let base :=
+      if vs.any (fun v => svEqV2 v .holds) then
+        if vs.all (fun v => svEqV2 v .holds) then .coreTrue else .penumbra
+      else
+        .coreFalse
+    if isExcludes then
+      match base with
+      | .coreTrue => .coreFalse
+      | .coreFalse => .coreTrue
+      | .penumbra => .penumbra
+    else
+      base
+
+def setKleeneAt : List KleeneVal → Nat → KleeneVal → List KleeneVal
+  | [], _, _ => []
+  | _ :: xs, 0, val => val :: xs
+  | x :: xs, n + 1, val => x :: setKleeneAt xs n val
+
+def evalComposedNormV2
+    (prereqTrig? : Option BoolExprV2) (prereqHolds : BoolExprV2)
+    (prereqBools : List KleeneVal) (prereqInt : Nat → Int)
+    (childAtypik : Bool) (isExcludes : Bool)
+    (rootTrig? : Option BoolExprV2) (rootHolds : BoolExprV2)
+    (bindIdx : Nat) (rootBools : List KleeneVal) (rootInt : Nat → Int) : List StatutoryVerdict :=
+  let prereqEnv := evalVerdictEnvelopeV2 prereqTrig? prereqHolds prereqBools prereqInt
+  let prereqKb := verdictEnvelopeToKleene prereqEnv childAtypik isExcludes
+  let patchedBools := setKleeneAt rootBools bindIdx prereqKb
+  evalVerdictEnvelopeV2 rootTrig? rootHolds patchedBools rootInt
+
+theorem verdictEnvelopeToKleene_atypik_penumbra (vs : List StatutoryVerdict) (isExcludes : Bool) :
+    verdictEnvelopeToKleene vs true isExcludes = KleeneVal.penumbra := rfl
+
+theorem verdictEnvelopeToKleene_sound (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool)
+    (v : StatutoryVerdict) (hMem : v ∈ vs) :
+    (verdictEnvelopeToKleene vs childAtypik isExcludes).allows
+      (if isExcludes then !(decide (v = StatutoryVerdict.holds)) else decide (v = StatutoryVerdict.holds)) = true := by
+  cases childAtypik
+  · simp only [verdictEnvelopeToKleene, Bool.false_eq_true, ite_false]
+    by_cases hAny : vs.any (fun w => svEqV2 w .holds) = true
+    · simp only [hAny, ite_true]
+      by_cases hAll : vs.all (fun w => svEqV2 w .holds) = true
+      · simp only [hAll, ite_true]
+        rw [List.all_eq_true] at hAll
+        have hv := hAll v hMem
+        cases isExcludes <;> cases v <;> simp_all [svEqV2, KleeneVal.allows]
+      · simp only [hAll, ite_false]
+        cases isExcludes <;> cases v <;> rfl
+    · simp only [hAny, ite_false]
+      have hNot : ¬(svEqV2 v .holds = true) := by
+        intro hTrue
+        apply hAny
+        rw [List.any_eq_true]
+        exact ⟨v, hMem, hTrue⟩
+      cases isExcludes <;> cases v <;> simp_all [svEqV2, KleeneVal.allows]
+  · cases isExcludes <;> cases v <;> rfl
 
 end NormVM.TatbestandV2

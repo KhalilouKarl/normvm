@@ -276,12 +276,11 @@ def _find_z3_counterexample(spec_a: dict[str, Any], spec_b: dict[str, Any]) -> t
         return None, "no_z3"
     s, vars_z3, _, zbool, div_denoms = _build_z3_ctx(spec_a["elements"])
 
-    def zholds(sp: dict[str, Any]) -> Any:
-        tr = zbool(sp["trigger"]) if sp.get("trigger") is not None else True
-        hd = zbool(sp["holds"])
-        return z3.And(tr, hd)
-
-    s.add(zholds(spec_a) != zholds(spec_b))
+    ta = zbool(spec_a["trigger"]) if spec_a.get("trigger") is not None else z3.BoolVal(True)
+    tb = zbool(spec_b["trigger"]) if spec_b.get("trigger") is not None else z3.BoolVal(True)
+    ha = zbool(spec_a["holds"])
+    hb = zbool(spec_b["holds"])
+    s.add(z3.Or(ta != tb, z3.And(ta, ha != hb)))
     for d in div_denoms:
         s.add(d != 0)
     chk = s.check()
@@ -341,6 +340,36 @@ def _canon_remedies(rems: list[dict[str, Any]] | None) -> tuple | None:
             _canon_int(r["when_negated"]) if r.get("when_negated") is not None else None,
         )
         for r in rems
+    ))
+
+
+def _canon_tier3_structure(t3: dict[str, Any] | None, id_map: dict[str, str] | None = None) -> tuple | None:
+    if not t3:
+        return None
+    def _mp(eid: Any) -> str | None:
+        if eid is None:
+            return None
+        s = str(eid)
+        return id_map.get(s, s) if id_map else s
+    mode = str(t3.get("mode", ""))
+    pros = tuple(sorted(_mp(x) or "" for x in (t3.get("pro_factors") or [])))
+    cons = tuple(sorted(_mp(x) or "" for x in (t3.get("con_factors") or [])))
+    atyp = _mp(t3.get("atypik_ventil_id"))
+    rb = t3.get("rosenberg")
+    rb_t = (
+        (_mp(rb.get("claim")), _mp(rb.get("presumption")), _mp(rb.get("rebuttal")))
+        if isinstance(rb, dict)
+        else None
+    )
+    return (mode, pros, cons, atyp, rb_t)
+
+
+def _canon_norm_refs(refs: list[dict[str, Any]] | None) -> tuple | None:
+    if not refs:
+        return None
+    return tuple(sorted(
+        (str(r.get("target_law_slug", "")), str(r.get("target_norm_id", "")), str(r.get("relation", "")))
+        for r in refs
     ))
 
 
@@ -413,18 +442,45 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
             "warnings": warnings,
         }
 
-    # Check epistemic & int-kind parity on aligned pairs (epistemic drift is advisory; Gate 7 enforces on Pack A)
+    # Check epistemic, kind, and exact integer [min, max] parity on aligned pairs
     el_a_map = {e["id"]: e for e in norm_a["elements"]}
     el_b_map = {e["id"]: e for e in norm_b["elements"]}
     bounds_match = True
+    bounds_ce: dict[str, Any] | None = None
     for bid, aid in id_map.items():
         ea, eb = el_a_map[aid], el_b_map[bid]
         if ea["kind"] != eb["kind"]:
             reasons.append(f"kind mismatch on '{aid}' vs '{bid}': {ea['kind']} != {eb['kind']}")
         if ea.get("epistemic") != eb.get("epistemic"):
             warnings.append(f"epistemic tag diff on '{aid}' vs '{bid}': {ea.get('epistemic')} != {eb.get('epistemic')}")
-        if (ea.get("min"), ea.get("max")) != (eb.get("min"), eb.get("max")):
+        if ea["kind"] != "BOOL" and (ea.get("min"), ea.get("max")) != (eb.get("min"), eb.get("max")):
             bounds_match = False
+            reasons.append(
+                f"integer domain bounds mismatch on '{aid}' vs '{bid}': "
+                f"A=({ea.get('min')}, {ea.get('max')}) != B=({eb.get('min')}, {eb.get('max')})"
+            )
+            if bounds_ce is None:
+                bounds_ce = {
+                    el["id"]: (False if el["kind"] == "BOOL" else int(el.get("min") or 0))
+                    for el in norm_a["elements"]
+                }
+                if ea.get("max") != eb.get("max"):
+                    bounds_ce[aid] = int(ea["max"] if ea.get("max") is not None else eb["max"])
+                else:
+                    bounds_ce[aid] = int(ea["min"] if ea.get("min") is not None else eb["min"])
+
+    tier_a = norm_a.get("norm_tier")
+    tier_b = norm_b.get("norm_tier")
+    if (tier_a is not None or tier_b is not None) and tier_a != tier_b:
+        reasons.append(f"norm_tier mismatch: A={tier_a} vs B={tier_b}")
+    canon_t3_a = _canon_tier3_structure(norm_a.get("tier3_structure"))
+    canon_t3_b = _canon_tier3_structure(norm_b.get("tier3_structure"), id_map)
+    if canon_t3_a != canon_t3_b:
+        reasons.append(f"tier3_structure mismatch: A={canon_t3_a} vs B={canon_t3_b}")
+    canon_refs_a = _canon_norm_refs(norm_a.get("norm_refs"))
+    canon_refs_b = _canon_norm_refs(norm_b.get("norm_refs"))
+    if canon_refs_a != canon_refs_b:
+        reasons.append(f"norm_refs mismatch: A={canon_refs_a} vs B={canon_refs_b}")
 
     spec_a = {"elements": norm_a["elements"], "trigger": norm_a.get("trigger"), "holds": norm_a["holds"]}
     spec_b_aligned = {
@@ -442,7 +498,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         for rb in (norm_b.get("remedies") or [])
     ]
 
-    # Sound canonical AST equivalence fast-path (when metadata, kinds, bounds, ASTs, and remedies match identically)
+    # Sound canonical AST equivalence fast-path
     trig_a, trig_b = spec_a.get("trigger"), spec_b_aligned.get("trigger")
     if (
         not reasons
@@ -451,6 +507,9 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         and (trig_a is None or _canon_bool(trig_a) == _canon_bool(trig_b))
         and _canon_bool(spec_a["holds"]) == _canon_bool(spec_b_aligned["holds"])
         and _canon_remedies(rems_a) == _canon_remedies(rems_b)
+        and tier_a == tier_b
+        and canon_t3_a == canon_t3_b
+        and canon_refs_a == canon_refs_b
     ):
         return {
             "norm_id": norm_a["norm_id"],
@@ -469,7 +528,6 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     ce: dict[str, Any] | None = None
     ver_pair: tuple[str, str] | None = None
     seen_k: set[tuple] = set()
-    seen_non_holds_diff = False
     ids = [e["id"] for e in spec_a["elements"]]
     uniq_vecs: list[dict[str, Any]] = []
     for vec in union_vecs:
@@ -480,13 +538,10 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         uniq_vecs.append(vec)
         va = ev_a(vec)
         vb = ev_b(vec)
-        if (va == "Holds") != (vb == "Holds"):
+        if va != vb:
             ce = vec
             ver_pair = (va, vb)
             break
-        if va != vb and not seen_non_holds_diff:
-            seen_non_holds_diff = True
-            warnings.append(f"trigger scope note (Holds-equivalent) at {vec}: verdict_A={va} vs verdict_B={vb}")
 
     if ce is None:
         zce, z3_status = _find_z3_counterexample(spec_a, spec_b_aligned)
@@ -548,6 +603,42 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
                             reasons.append(f"remedy '{rid}' {field_name} z3-solver unavailable")
                     if r_ce is not None and ce is None:
                         ce = r_ce
+
+            # Penumbra remedy_envelopes supervaluation parity when tier2_penumbra booleans exist
+            penumbra_ids = [
+                e["id"]
+                for e in norm_a["elements"]
+                if e["kind"] == "BOOL" and e.get("epistemic") == "tier2_penumbra"
+            ]
+            if ce is None and not reasons and 1 <= len(penumbra_ids) <= 8:
+                import itertools
+                for base_vec in uniq_vecs[:8]:
+                    env_a: dict[str, tuple[int, int]] = {}
+                    env_b: dict[str, tuple[int, int]] = {}
+                    for ev_fn, rems_cur, env_out in ((ev_a, rems_a, env_a), (ev_b, rems_b, env_b)):
+                        vals_by_rid: dict[str, list[int]] = {r["id"]: [] for r in rems_cur}
+                        for bits in itertools.product((False, True), repeat=len(penumbra_ids)):
+                            v_c = dict(base_vec)
+                            for pid_k, bval in zip(penumbra_ids, bits):
+                                v_c[pid_k] = bval
+                            vd_c = ev_fn(v_c)
+                            for r in rems_cur:
+                                if vd_c == "Holds":
+                                    vals_by_rid[r["id"]].append(eval_int_python(r["when_holds"], v_c))
+                                elif vd_c == "Negated" and r.get("when_negated") is not None:
+                                    vals_by_rid[r["id"]].append(eval_int_python(r["when_negated"], v_c))
+                                else:
+                                    vals_by_rid[r["id"]].append(0)
+                        for r in rems_cur:
+                            vs = vals_by_rid[r["id"]]
+                            env_out[r["id"]] = (min(vs), max(vs))
+                    if env_a != env_b:
+                        ce = {k: ("penumbra" if k in penumbra_ids else base_vec[k]) for k in base_vec}
+                        reasons.append(f"penumbra remedy_envelopes mismatch: A={env_a} vs B={env_b}")
+                        break
+
+    if ce is None and bounds_ce is not None:
+        ce = bounds_ce
 
     status = "AUTO_APPROVED" if not reasons else "DISAGREEMENT"
     return {
@@ -771,11 +862,11 @@ def self_test() -> int:
         assert forbidden not in sf_prompt, f"schema_frozen leaked {forbidden}"
     assert "schema=" in sf_prompt
 
-    # Test 5: Holds-equivalent Silent vs Negated trigger difference + epistemic drift AUTO_APPROVE with warnings
+    # Test 5: 3-valued Silent vs Negated trigger difference MUST fail as DISAGREEMENT; epistemic drift alone AUTO_APPROVEs
     pack_sn = copy.deepcopy(pack_a)
     pack_sn["norms"][0]["trigger"] = {"all": [{"var": "verlangen_gestellt"}, {"var": "in_schriftform"}]}
     cmp_sn = compare_norm_specs(pack_a["norms"][0], pack_sn["norms"][0])
-    assert cmp_sn["status"] == "AUTO_APPROVED" and cmp_sn["warnings"], f"Expected Holds-equivalent approval with warnings: {cmp_sn}"
+    assert cmp_sn["status"] == "DISAGREEMENT" and cmp_sn["counterexample"] is not None, f"Expected Silent!=Negated DISAGREEMENT: {cmp_sn}"
 
     pack_ep = copy.deepcopy(pack_a)
     pack_ep["norms"][0]["elements"][0]["epistemic"] = "tier2_penumbra"
@@ -805,11 +896,36 @@ def self_test() -> int:
     cmp_rem_bad = compare_norm_specs(v2_a, v2_b_bad)
     assert cmp_rem_bad["status"] == "DISAGREEMENT" and cmp_rem_bad["counterexample"] is not None, cmp_rem_bad
 
+    # Test 8: Integer [min, max] truncation and tier3_structure/norm_refs mismatch MUST fail
+    v2_b_trunc = copy.deepcopy(v2_a)
+    v2_b_trunc["elements"][-1]["max"] = 500
+    cmp_trunc = compare_norm_specs(v2_a, v2_b_trunc)
+    assert cmp_trunc["status"] == "DISAGREEMENT" and cmp_trunc["counterexample"] is not None, cmp_trunc
+
+    v2_t3_a = copy.deepcopy(v2_a)
+    v2_t3_a["norm_tier"] = "tier3_balancing"
+    v2_t3_a["tier3_structure"] = {"mode": "atypik_ventil", "atypik_ventil_id": "verlangen_gestellt"}
+    v2_t3_a["norm_refs"] = [{"target_law_slug": "bgb", "target_norm_id": "s32", "relation": "requires"}]
+    v2_t3_b = copy.deepcopy(v2_t3_a)
+    v2_t3_b["norm_refs"] = []
+    cmp_refs = compare_norm_specs(v2_t3_a, v2_t3_b)
+    assert cmp_refs["status"] == "DISAGREEMENT" and any("norm_refs" in r for r in cmp_refs["reasons"]), cmp_refs
+
+    # Test 9: Penumbra remedy_envelopes parity across when_negated
+    v2_pen_a = copy.deepcopy(v2_a)
+    v2_pen_a["elements"][1]["epistemic"] = "tier2_penumbra"
+    v2_pen_a["remedies"][0]["when_negated"] = {"int": 50}
+    v2_pen_b = copy.deepcopy(v2_pen_a)
+    v2_pen_b["remedies"][0]["when_negated"] = {"int": 90}
+    cmp_pen = compare_norm_specs(v2_pen_a, v2_pen_b)
+    assert cmp_pen["status"] == "DISAGREEMENT" and cmp_pen["counterexample"] is not None, cmp_pen
+
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",
         "equivalent_auto_approved": cmp_ok["agreed"],
         "mutant_counterexample": cmp_bad["results"][1]["counterexample"],
-        "holds_equiv_warnings": len(cmp_sn["warnings"]),
+        "silent_negated_disagreement": cmp_sn["counterexample"],
+        "epistemic_warnings": len(cmp_ep["warnings"]),
         "v2_remedy_disagreement_ce": cmp_rem_bad["counterexample"],
     }))
     return 0

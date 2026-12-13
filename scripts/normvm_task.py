@@ -621,6 +621,189 @@ def _print_agent_lessons(limit: int = 4) -> None:
         print(f"   - [{gate}, hits={count}] {tip}")
 
 
+CROSSLAW_SLUG_MAP = {
+    "BGB": "bgb",
+    "HGB": "hgb",
+    "ZPO": "zpo",
+    "StGB": "stgb",
+    "StPO": "stpo",
+    "AO": "ao_1977",
+    "EStG": "estg",
+    "KStG": "kstg_1977",
+    "UStG": "ustg_1980",
+    "GmbHG": "gmbhg",
+    "AktG": "aktg",
+    "InsO": "inso",
+    "VwVfG": "vwvfg",
+    "VwGO": "vwgo",
+    "AGG": "agg",
+    "GG": "gg",
+    "OWiG": "owig_1968",
+    "BetrVG": "betrvg",
+    "SGB": "sgb_1",
+}
+_EXT_LAW_RX = re.compile(
+    r"§§?\s*(\d+[a-z]?)(?:\s*Abs\.\s*\d+[a-z]?)?(?:\s*Satz\s*\d+)?\s+(?:des\s+|der\s+)?"
+    r"(" + "|".join(sorted(CROSSLAW_SLUG_MAP.keys(), key=len, reverse=True)) + r")\b"
+)
+_LOCAL_REF_SPAN_RX = re.compile(
+    r"(?:§\s*§?|Art\.|Artikel)\s*(\d+[a-z]?(?:\s*(?:,|und|oder|bis|sowie)\s*(?:§\s*)?\d+[a-z]?)*)"
+)
+_PAREN_DEF_RX = re.compile(
+    r"(?:\b(?:ist|sind|gilt\s+als|gelten\s+als|heißt|im\s+Sinne\b|[A-Za-zÄÖÜäöüß\-]{4,35}))\s*\(([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{4,35})\)"
+)
+_LEAD_DEF_RX = re.compile(
+    r"(?:^|\.\s+|\(\d+\)\s+)([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{3,35})(?:\s+im\s+Sinne\s+[^.,;]{3,40})?\s+(?:ist|sind)\s+(?:jede[r]?|wer|eine?\s+(?:natürliche|juristische|Person|Vereinigung|Vertrag)|als\b)"
+)
+_STOP_DEF_TERMS = frozenset({
+    "absatz", "satz", "nummer", "buchstabe", "bundesgesetzblatt", "bgb", "hgb", "zpo", "stgb", "agg",
+    "estg", "kstg", "ustg", "gmbhg", "aktg", "inso", "vwvfg", "vwgo", "owig", "betrvg",
+    "anlage", "kapitel", "abschnitt", "untertitel", "teil", "ausnahme", "regelung", "sache",
+})
+
+
+def _strip_xml_compact(raw_slice: str) -> str:
+    txt = re.sub(r"<fussnoten>.*?</fussnoten>", " ", raw_slice, flags=re.S)
+    txt = re.sub(r"<SUP>(\d+[a-z]?)</SUP>", r" ", txt)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    return " ".join(txt.split())
+
+
+def mine_statute_definitions(law_doc: dict[str, Any], raw_xml: bytes) -> dict[str, tuple[str, str]]:
+    """Extract statute-scoped Legaldefinitionen from parenthetical definitions and Begriffsbestimmungen."""
+    defs: dict[str, tuple[str, str]] = {}
+    for n in law_doc.get("norms") or []:
+        bs, be = int(n.get("byte_start", 0)), int(n.get("byte_end", 0))
+        if not (0 <= bs < be <= len(raw_xml)):
+            continue
+        plain = _strip_xml_compact(raw_xml[bs:be].decode("utf-8", errors="ignore"))
+        cit = f"{law_doc.get('jurabk', '')} {n.get('enbez', '')}".strip()
+        for rx in (_PAREN_DEF_RX, _LEAD_DEF_RX):
+            for m in rx.finditer(plain):
+                term = m.group(1).strip()
+                tlow = term.lower()
+                if len(tlow) >= 4 and tlow not in _STOP_DEF_TERMS and tlow not in defs:
+                    start_i = max(0, m.start() - 100)
+                    defs[tlow] = (cit, plain[start_i : min(len(plain), m.end() + 90)].strip()[:220])
+        titel = str(n.get("titel", ""))
+        if ("Begriffsbestimmung" in titel or "Definition" in titel or "im Sinne dieses Gesetzes" in plain) and plain:
+            for nm in re.finditer(r"(?:\d+\.|[a-z]\))\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{3,35})\s+(?:ist|sind|jeder|jede|alle)\b", plain):
+                term = nm.group(1).strip()
+                tlow = term.lower()
+                if len(tlow) >= 4 and tlow not in _STOP_DEF_TERMS and tlow not in defs:
+                    defs[tlow] = (cit, plain[nm.start() : min(len(plain), nm.start() + 220)].strip()[:220])
+        if len(defs) >= 80:
+            break
+    return defs
+
+
+def resolve_norm_crossrefs(
+    norm_plain: str,
+    norm_id: str,
+    law_slug: str,
+    law_doc: dict[str, Any],
+    raw_xml: bytes,
+    *,
+    limit_internal: int = 4,
+    limit_external: int = 3,
+) -> list[dict[str, str]]:
+    """Resolve same-law and cross-law § / Art. references to compact pinned excerpts."""
+    norms_list = law_doc.get("norms") or []
+    by_id = {str(n["norm_id"]): n for n in norms_list}
+    by_eb: dict[str, dict[str, Any]] = {}
+    for n in norms_list:
+        eb = str(n.get("enbez", "")).strip()
+        if eb:
+            by_eb[eb] = n
+
+    resolved: list[dict[str, str]] = []
+    seen_targets: set[tuple[str, str]] = set()
+
+    # 1. Cross-statute references (`§ 181 BGB`, `§ 122 AO`, ...)
+    ext_spans: list[tuple[int, int]] = []
+    for em in _EXT_LAW_RX.finditer(norm_plain):
+        ext_spans.append((em.start(), em.end()))
+        num, abbr = em.group(1), em.group(2)
+        ext_slug = CROSSLAW_SLUG_MAP.get(abbr)
+        if not ext_slug or ext_slug == law_slug:
+            continue
+        target_nid = f"s{num.lower()}"
+        tkey = (ext_slug, target_nid)
+        if tkey in seen_targets:
+            continue
+        ext_file = FED / "laws" / f"{ext_slug}.json"
+        if ext_file.is_file():
+            try:
+                ext_doc = json.loads(ext_file.read_text(encoding="utf-8"))
+                en = next((x for x in ext_doc.get("norms") or [] if x.get("norm_id") == target_nid), None)
+                if en is not None:
+                    seen_targets.add(tkey)
+                    resolved.append({
+                        "target_law_slug": ext_slug,
+                        "target_norm_id": target_nid,
+                        "citation": f"{ext_doc.get('jurabk', abbr)} {en.get('enbez', '§ ' + num)}",
+                        "titel": str(en.get("titel", "")),
+                        "excerpt": f"{en.get('titel', '')} (tier={en.get('tier')}, status={en.get('status')})",
+                    })
+            except Exception:
+                pass
+        if sum(1 for r in resolved if r["target_law_slug"] != law_slug) >= limit_external:
+            break
+
+    # 2. Same-statute references (`§ 7`, `§§ 281, 282`, `Art. 12`)
+    for sm in _LOCAL_REF_SPAN_RX.finditer(norm_plain):
+        if any(a <= sm.start() < b for a, b in ext_spans):
+            continue
+        is_art = sm.group(0).lstrip().startswith("Art")
+        for num in re.findall(r"\d+[a-z]?", sm.group(1)):
+            cand_id = f"{'art' if is_art else 's'}{num.lower()}"
+            eb_key = f"{'Art.' if is_art else '§'} {num}"
+            tn = by_id.get(cand_id) or by_eb.get(eb_key)
+            if tn is None or tn["norm_id"] == norm_id:
+                continue
+            tkey = (law_slug, str(tn["norm_id"]))
+            if tkey in seen_targets:
+                continue
+            bs, be = int(tn["byte_start"]), int(tn["byte_end"])
+            if not (0 <= bs < be <= len(raw_xml)):
+                continue
+            seen_targets.add(tkey)
+            texcerpt = _strip_xml_compact(raw_xml[bs:be].decode("utf-8", errors="ignore"))[:380]
+            resolved.append({
+                "target_law_slug": law_slug,
+                "target_norm_id": str(tn["norm_id"]),
+                "citation": f"{law_doc.get('jurabk', law_slug)} {tn.get('enbez', eb_key)}",
+                "titel": str(tn.get("titel", "")),
+                "excerpt": texcerpt,
+            })
+            if sum(1 for r in resolved if r["target_law_slug"] == law_slug) >= limit_internal:
+                return resolved
+    return resolved
+
+
+def norm_pitfall_hints(xml_slice: str, plain: str) -> list[str]:
+    """Return crisp actionable pack.v2 modeling reminders for a single norm."""
+    from audit_tatbestand_semantic import DEFEATER_RX, DT_RX, OPEN_TEXTURE_RX, extract_numeric_signals
+
+    hints: list[str] = []
+    sigs = extract_numeric_signals(xml_slice)
+    if sigs["money_ranges"]:
+        hints.append(f"MONEY_RANGE {sigs['money_ranges'][0][2]}: encode BOTH lower and upper EUR_CENTS bounds in AST.")
+    if sigs["per_unit_rates"]:
+        hints.append(f"PER_UNIT_RATE {sigs['per_unit_rates'][:2]}: add COUNT/time multiplier element + `mul` expression / remedy.")
+    if sigs["fractions"]:
+        hints.append(f"FRACTION {sigs['fractions'][:2]}: encode exact COUNT cross-multiplication (`mul`), NEVER rounded BPS.")
+    if (sigs["money_pct"] or sigs["durations"] or sigs["counts"]) and not (sigs["money_ranges"] or sigs["per_unit_rates"] or sigs["fractions"]):
+        hints.append("NUMERIC_THRESHOLDS present: encode EUR_CENTS/DAYS/MONTHS/YEARS/COUNT with tight bounds or justify non_numeric_reason.")
+    if OPEN_TEXTURE_RX.search(plain):
+        hints.append("OPEN_TEXTURE detected: set open-textured BOOL elements to `epistemic=\"tier2_penumbra\"`.")
+    if DEFEATER_RX.search(plain):
+        hints.append("DEFEATER clause present: encode exception with `not`/`any` (or `tier3_structure`) and document `defeater_note`.")
+    if DT_RX.search(xml_slice) and re.search(r"\b(?:soweit|oder)\b", plain, re.I):
+        hints.append("ENUMERATED_LIST (`<DT>` + soweit/oder): verify disjunctive `any` vs conjunctive `all` and set `soweit_verified`.")
+    return hints
+
+
 def cmd_batch(law: str, batch_id: str | None = None) -> int:
     from xml_pins import ensure_xml, pinned_commit_for
 
@@ -655,6 +838,7 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     raw = xml.read_bytes()
 
     skips = compute_batch_skips(law_doc, b)
+    statute_defs = mine_statute_definitions(law_doc, raw)
 
     print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
@@ -696,6 +880,22 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         print(f"\n--- {law_doc['jurabk']} {n['enbez']} ({n['titel']})  [norm_id={nid}  unit={unit_slug}  bytes={s}..{e}]")
         print(f"    tier={n.get('tier')}  class={n.get('norm_class')}  abs={absaetze}  nums={nums}  defeater={n.get('has_defeater')}")
         print(f"    hints: absaetze={absaetze}  xml_numbers={nums}  defeaters={def_cues}  likely_polarity={polarity_hint}" + (f"  bar_cues={bar_cues}" if bar_cues else ""))
+        xrefs = resolve_norm_crossrefs(plain, nid, law, law_doc, raw)
+        plain_low = plain.lower()
+        matched_defs = [
+            (t, statute_defs[t])
+            for t in sorted(statute_defs, key=len, reverse=True)
+            if t in plain_low
+        ][:3]
+        pitfalls = norm_pitfall_hints(body, plain)
+        if xrefs or matched_defs or pitfalls:
+            print("    === RESOLVED CONTEXT ===")
+            for xr in xrefs:
+                print(f"      - xref {xr['citation']} [{xr['target_law_slug']}/{xr['target_norm_id']}]: {xr['excerpt']}")
+            for term, (dcit, dexc) in matched_defs:
+                print(f"      - def '{term}' ({dcit}): {dexc}")
+            for pf in pitfalls:
+                print(f"      - pitfall: {pf}")
         print(body)
         pack_norms.append({
             "norm_id": nid,
@@ -748,9 +948,10 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         "pinned_commit": pinned_commit,
         "contributor_handle": "@TODO",
         "agent_badge": "NormVM Batch Agent",
-        "skip_norms": skips,
         "norms": pack_norms,
     }
+    if wave in (3, 4):
+        pack_doc["skip_norms"] = skips
     pack_path.parent.mkdir(parents=True, exist_ok=True)
     pack_path.write_text(json.dumps(pack_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, 0 auto-skips).")
@@ -901,8 +1102,29 @@ def _self_test() -> int:
     # 5. Zero interstitial auto-skips invariant
     assert compute_batch_skips({"norms": [{"norm_id": "s1"}, {"norm_id": "s2"}, {"norm_id": "s3"}]}, {"wave": 1, "norm_ids": ["s1", "s3"]}) == []
 
+    # 6. Track A Cross-Reference, Definition Mining & Pitfall Hint tests (pure offline deterministic)
+    syn_s7 = "<norm><P>(1) Beschaeftigte duerfen nicht wegen eines Merkmals benachteiligt werden.</P></norm>".encode("utf-8")
+    syn_s15 = "<norm><P>(1) Bei Verstoessen gegen das Benachteiligungsverbot (§ 7) gilt diese Vorschrift. Ist ein Unternehmer ein Kaufleutenetz (Plattformbetreiber) im Sinne dieser Norm, haftet er auf 41 bis 67 Euro je Stunde, ausser es greift eine Ausnahme, es sei denn ein wichtiger Grund liegt vor.</P></norm>".encode("utf-8")
+    syn_raw = syn_s7 + syn_s15
+    syn_doc = {
+        "jurabk": "SYN",
+        "norms": [
+            {"norm_id": "s7", "enbez": "§ 7", "titel": "Begriffsbestimmungen Benachteiligung", "byte_start": 0, "byte_end": len(syn_s7)},
+            {"norm_id": "s15", "enbez": "§ 15", "titel": "Entschaedigung", "byte_start": len(syn_s7), "byte_end": len(syn_raw)},
+        ],
+    }
+    syn_plain = _strip_xml_compact(syn_s15.decode("utf-8"))
+    xrefs = resolve_norm_crossrefs(syn_plain, "s15", "syn", syn_doc, syn_raw)
+    assert any(x["target_norm_id"] == "s7" for x in xrefs), xrefs
+    sdefs = mine_statute_definitions(syn_doc, syn_raw)
+    assert "plattformbetreiber" in sdefs, sdefs
+    pf_hints = norm_pitfall_hints(syn_s15.decode("utf-8"), syn_plain)
+    pf_blob = " ".join(pf_hints)
+    assert "MONEY_RANGE" in pf_blob and "PER_UNIT_RATE" in pf_blob and "OPEN_TEXTURE" in pf_blob and "DEFEATER" in pf_blob, pf_hints
+
     print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
-                      "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b)}))
+                      "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b),
+                      "track_a_xrefs": len(xrefs), "track_a_defs": len(sdefs), "track_a_hints": len(pf_hints)}))
     return 0
 
 
