@@ -1,0 +1,1434 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "aa_gerstv",
+  "jurabk": "AAÜGErstV",
+  "batch_id": "aa_gerstv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "03f8ef783e0dccb10800ad0ababced4ad057bdb45171b335b24c7e6923edc75c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "reason": "meta_entry_force"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_erstattung_verwaltungskosten",
+      "citation": "AAÜGErstV § 3",
+      "byte_start": 8723,
+      "byte_end": 9161,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gesetzliche Erstattungsbetrag oder das geprüfte Überprüfungsjahr stimmt.",
+        "consequence_en": "The reimbursement amount or scheduled review year is correct."
+      },
+      "elements": [
+        {
+          "id": "agency",
+          "kind": "BOOL",
+          "label_de": "DRV Bund bei Durchführung des AAÜG",
+          "label_en": "Agency",
+          "xml_anchor": "Deutschen Rentenversicherung Bund",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "necessary",
+          "kind": "BOOL",
+          "label_de": "erforderliche Verwaltungskosten",
+          "label_en": "Necessary",
+          "xml_anchor": "erforderliche Verwaltungskosten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "review",
+          "kind": "BOOL",
+          "label_de": "Überprüfung statt Erstattungsbetrag",
+          "label_en": "Review",
+          "xml_anchor": "überprüfen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "year",
+          "kind": "COUNT",
+          "label_de": "Geprüftes Kalenderjahr",
+          "label_en": "Year",
+          "xml_anchor": "Jahr",
+          "epistemic": "tier1_fact",
+          "min": 1990,
+          "max": 2200
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Erstattungsbetrag in Cent",
+          "label_en": "Amount",
+          "xml_anchor": "10 Millionen Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "index",
+          "kind": "COUNT",
+          "label_de": "Anzahl Fünfjahresintervalle seit Erstprüfung 2021",
+          "label_en": "Index",
+          "xml_anchor": "fünf Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 40
+        },
+        {
+          "id": "adequacy",
+          "kind": "BOOL",
+          "label_de": "Erstattungsbetrag auf Angemessenheit geprüft",
+          "label_en": "Adequacy",
+          "xml_anchor": "Angemessenheit",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "agency"
+          },
+          {
+            "var": "necessary"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "review"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "year"
+                  },
+                  {
+                    "int": 2016
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "add": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": 50000000
+                          },
+                          {
+                            "sub": [
+                              {
+                                "var": "year"
+                              },
+                              {
+                                "int": 2016
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "int": 1000000000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "review"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "year"
+                  },
+                  {
+                    "add": [
+                      {
+                        "int": 2021
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": 5
+                          },
+                          {
+                            "var": "index"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "adequacy"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "agency": {
+              "de": "Welche Belege legen Sie hierzu vor (DRV Bund bei Durchführung des AAÜG)?",
+              "en": "What evidence supports your statement regarding Agency?"
+            },
+            "necessary": {
+              "de": "Welche Belege legen Sie hierzu vor (erforderliche Verwaltungskosten)?",
+              "en": "What evidence supports your statement regarding Necessary?"
+            },
+            "review": {
+              "de": "Welche Belege legen Sie hierzu vor (Überprüfung statt Erstattungsbetrag)?",
+              "en": "What evidence supports your statement regarding Review?"
+            },
+            "year": {
+              "de": "Welche Belege legen Sie hierzu vor (Geprüftes Kalenderjahr)?",
+              "en": "What evidence supports your statement regarding Year?"
+            },
+            "amount": {
+              "de": "Welche Belege legen Sie hierzu vor (Erstattungsbetrag in Cent)?",
+              "en": "What evidence supports your statement regarding Amount?"
+            },
+            "index": {
+              "de": "Welche Belege legen Sie hierzu vor (Anzahl Fünfjahresintervalle seit Erstprüfung 2021)?",
+              "en": "What evidence supports your statement regarding Index?"
+            },
+            "adequacy": {
+              "de": "Welche Belege legen Sie hierzu vor (Erstattungsbetrag auf Angemessenheit geprüft)?",
+              "en": "What evidence supports your statement regarding Adequacy?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "agency": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (DRV Bund bei Durchführung des AAÜG)?",
+              "en": "What contrary evidence does the opposing record contain regarding Agency?"
+            },
+            "necessary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (erforderliche Verwaltungskosten)?",
+              "en": "What contrary evidence does the opposing record contain regarding Necessary?"
+            },
+            "review": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Überprüfung statt Erstattungsbetrag)?",
+              "en": "What contrary evidence does the opposing record contain regarding Review?"
+            },
+            "year": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Geprüftes Kalenderjahr)?",
+              "en": "What contrary evidence does the opposing record contain regarding Year?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erstattungsbetrag in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Amount?"
+            },
+            "index": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anzahl Fünfjahresintervalle seit Erstprüfung 2021)?",
+              "en": "What contrary evidence does the opposing record contain regarding Index?"
+            },
+            "adequacy": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Erstattungsbetrag auf Angemessenheit geprüft)?",
+              "en": "What contrary evidence does the opposing record contain regarding Adequacy?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_zu_2_absatz_6",
+      "citation": "AAÜGErstV Anlage",
+      "byte_start": 13399,
+      "byte_end": 18828,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Anteilswert entspricht der einschlägigen Tabelle.",
+        "consequence_en": "The share matches the applicable table."
+      },
+      "elements": [
+        {
+          "id": "insurance",
+          "kind": "BOOL",
+          "label_de": "Anteilswert nach § 2 Abs. 6",
+          "label_en": "Insurance",
+          "xml_anchor": "Anteilswerte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mining",
+          "kind": "BOOL",
+          "label_de": "Knappschaftliche statt allgemeiner Rentenversicherung",
+          "label_en": "Mining",
+          "xml_anchor": "knappschaftliche Rentenversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "category",
+          "kind": "ENUM",
+          "label_de": "1 bis 3 Zusatzversorgung AAÜG Anlage 1 Nr. 1–22, 23–26 bzw. 27, 4 bis 7 Sonderversorgung Anlage 2 Nr. 1 bis 4, 8 Pensionsstatut Carl-Zeiss-Stiftung Jena gemäß § 1 Abs. 1 Zusatzversorgungssystem-Gleichstellungsgesetz",
+          "label_en": "AAÜG Annex 1 groups 1–22, 23–26 or 27, Annex 2 groups 1 through 4 or Carl Zeiss Jena pension statute",
+          "xml_anchor": "Zusatzversorgung",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "id": "east",
+          "kind": "BOOL",
+          "label_de": "Ost statt West",
+          "label_en": "East",
+          "xml_anchor": "Bereich Ost",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "share",
+          "kind": "COUNT",
+          "label_de": "Anteil in Millionsteln eines Prozentpunkts",
+          "label_en": "Millionths of a percentage point",
+          "xml_anchor": "Anteilswerte",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "insurance"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 964007
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 25288
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1992
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 246
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 39842
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1306
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1041501
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 46055
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 442752
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 14084
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 28261
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 576
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 455721
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 17217
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 13696
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "mining"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 627
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1301967
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 30701
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 7310
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 302
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 48652
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1488
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 737330
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 34741
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 450682
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 15388
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 36188
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1171
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 376653
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 11810
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              },
+              {
+                "var": "east"
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 26719
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "mining"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "category"
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "east"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "share"
+                  },
+                  {
+                    "int": 1602
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "insurance": {
+              "de": "Welche Belege legen Sie hierzu vor (Anteilswert nach § 2 Abs. 6)?",
+              "en": "What evidence supports your statement regarding Insurance?"
+            },
+            "mining": {
+              "de": "Welche Belege legen Sie hierzu vor (Knappschaftliche statt allgemeiner Rentenversicherung)?",
+              "en": "What evidence supports your statement regarding Mining?"
+            },
+            "category": {
+              "de": "Welche Belege legen Sie hierzu vor (1 bis 3 Zusatzversorgung AAÜG Anlage 1 Nr. 1–22, 23–26 bzw. 27, 4 bis 7 Sonderversorgung Anlage 2 Nr. 1 bis 4, 8 Pensionsstatut Carl-Zeiss-Stiftung Jena gemäß § 1 Abs. 1 Zusatzversorgungssystem-Gleichstellungsgesetz)?",
+              "en": "What evidence supports your statement regarding AAÜG Annex 1 groups 1–22, 23–26 or 27, Annex 2 groups 1 through 4 or Carl Zeiss Jena pension statute?"
+            },
+            "east": {
+              "de": "Welche Belege legen Sie hierzu vor (Ost statt West)?",
+              "en": "What evidence supports your statement regarding East?"
+            },
+            "share": {
+              "de": "Welche Belege legen Sie hierzu vor (Anteil in Millionsteln eines Prozentpunkts)?",
+              "en": "What evidence supports your statement regarding Millionths of a percentage point?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "insurance": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anteilswert nach § 2 Abs. 6)?",
+              "en": "What contrary evidence does the opposing record contain regarding Insurance?"
+            },
+            "mining": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Knappschaftliche statt allgemeiner Rentenversicherung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Mining?"
+            },
+            "category": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (1 bis 3 Zusatzversorgung AAÜG Anlage 1 Nr. 1–22, 23–26 bzw. 27, 4 bis 7 Sonderversorgung Anlage 2 Nr. 1 bis 4, 8 Pensionsstatut Carl-Zeiss-Stiftung Jena gemäß § 1 Abs. 1 Zusatzversorgungssystem-Gleichstellungsgesetz)?",
+              "en": "What contrary evidence does the opposing record contain regarding AAÜG Annex 1 groups 1–22, 23–26 or 27, Annex 2 groups 1 through 4 or Carl Zeiss Jena pension statute?"
+            },
+            "east": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Ost statt West)?",
+              "en": "What contrary evidence does the opposing record contain regarding East?"
+            },
+            "share": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anteil in Millionsteln eines Prozentpunkts)?",
+              "en": "What contrary evidence does the opposing record contain regarding Millionths of a percentage point?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
