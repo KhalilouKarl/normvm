@@ -1,0 +1,755 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "streg",
+  "jurabk": "StrEG",
+  "batch_id": "streg_w1",
+  "wave": 1,
+  "domain_id": "procedure_courts",
+  "xml_sha256": "20074440838e0afbead91097f581e544964df21a69a8a57aa796e4f2fc58b0b3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "reason": "procedural_housekeeping"
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "reason": "procedural_housekeeping"
+    }
+  ],
+  "norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_umfang_entschaedigungsanspruchs",
+      "citation": "StrEG § 7",
+      "byte_start": 9408,
+      "byte_end": 10091,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der geprüfte Schadensposten ist in dieser Höhe entschädigungsfähig.",
+        "consequence_en": "The individual loss qualifies for compensation at this amount."
+      },
+      "elements": [
+        {
+          "id": "measure",
+          "kind": "BOOL",
+          "label_de": "Schadensposten zu einer Strafverfolgungsmaßnahme",
+          "label_en": "Measure",
+          "xml_anchor": "Strafverfolgungsmaßnahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "caused",
+          "kind": "BOOL",
+          "label_de": "Schaden durch die Maßnahme verursacht",
+          "label_en": "Caused",
+          "xml_anchor": "verursachte",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anyway",
+          "kind": "BOOL",
+          "label_de": "Schaden wäre auch ohne die Maßnahme eingetreten",
+          "label_en": "Anyway",
+          "xml_anchor": "auch ohne die Strafverfolgungsmaßnahme",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "pecuniary",
+          "kind": "BOOL",
+          "label_de": "Vermögensschaden statt immateriellem Schaden",
+          "label_en": "Pecuniary",
+          "xml_anchor": "Vermögensschaden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "proven",
+          "kind": "EUR_CENTS",
+          "label_de": "Nachgewiesener Vermögensschaden in Cent",
+          "label_en": "Proven",
+          "xml_anchor": "nachgewiesene Schaden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "award",
+          "kind": "EUR_CENTS",
+          "label_de": "Entschädigungsbetrag für diesen Posten in Cent",
+          "label_en": "Award",
+          "xml_anchor": "Entschädigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000000000000
+        },
+        {
+          "id": "judicial",
+          "kind": "BOOL",
+          "label_de": "Freiheitsentziehung aufgrund gerichtlicher Entscheidung",
+          "label_en": "Judicial",
+          "xml_anchor": "gerichtlicher Entscheidung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "detained",
+          "kind": "BOOL",
+          "label_de": "Schaden aus Freiheitsentziehung",
+          "label_en": "Detained",
+          "xml_anchor": "Freiheitsentziehung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "days",
+          "kind": "DAYS",
+          "label_de": "Angefangene Tage der Freiheitsentziehung",
+          "label_en": "Days",
+          "xml_anchor": "angefangenen Tag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60000
+        }
+      ],
+      "trigger": {
+        "var": "measure"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "caused"
+          },
+          {
+            "not": {
+              "var": "anyway"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "pecuniary"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "proven"
+                      },
+                      {
+                        "int": 2500
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "award"
+                      },
+                      {
+                        "var": "proven"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "pecuniary"
+                    }
+                  },
+                  {
+                    "var": "judicial"
+                  },
+                  {
+                    "var": "detained"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "days"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "award"
+                      },
+                      {
+                        "mul": [
+                          {
+                            "int": 7500
+                          },
+                          {
+                            "var": "days"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "measure": {
+              "de": "Welche Belege legen Sie hierzu vor (Schadensposten zu einer Strafverfolgungsmaßnahme)?",
+              "en": "What evidence supports your statement regarding Measure?"
+            },
+            "caused": {
+              "de": "Welche Belege legen Sie hierzu vor (Schaden durch die Maßnahme verursacht)?",
+              "en": "What evidence supports your statement regarding Caused?"
+            },
+            "anyway": {
+              "de": "Welche Belege legen Sie hierzu vor (Schaden wäre auch ohne die Maßnahme eingetreten)?",
+              "en": "What evidence supports your statement regarding Anyway?"
+            },
+            "pecuniary": {
+              "de": "Welche Belege legen Sie hierzu vor (Vermögensschaden statt immateriellem Schaden)?",
+              "en": "What evidence supports your statement regarding Pecuniary?"
+            },
+            "proven": {
+              "de": "Welche Belege legen Sie hierzu vor (Nachgewiesener Vermögensschaden in Cent)?",
+              "en": "What evidence supports your statement regarding Proven?"
+            },
+            "award": {
+              "de": "Welche Belege legen Sie hierzu vor (Entschädigungsbetrag für diesen Posten in Cent)?",
+              "en": "What evidence supports your statement regarding Award?"
+            },
+            "judicial": {
+              "de": "Welche Belege legen Sie hierzu vor (Freiheitsentziehung aufgrund gerichtlicher Entscheidung)?",
+              "en": "What evidence supports your statement regarding Judicial?"
+            },
+            "detained": {
+              "de": "Welche Belege legen Sie hierzu vor (Schaden aus Freiheitsentziehung)?",
+              "en": "What evidence supports your statement regarding Detained?"
+            },
+            "days": {
+              "de": "Welche Belege legen Sie hierzu vor (Angefangene Tage der Freiheitsentziehung)?",
+              "en": "What evidence supports your statement regarding Days?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "measure": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Schadensposten zu einer Strafverfolgungsmaßnahme)?",
+              "en": "What contrary evidence does the opposing record contain regarding Measure?"
+            },
+            "caused": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Schaden durch die Maßnahme verursacht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Caused?"
+            },
+            "anyway": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Schaden wäre auch ohne die Maßnahme eingetreten)?",
+              "en": "What contrary evidence does the opposing record contain regarding Anyway?"
+            },
+            "pecuniary": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Vermögensschaden statt immateriellem Schaden)?",
+              "en": "What contrary evidence does the opposing record contain regarding Pecuniary?"
+            },
+            "proven": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Nachgewiesener Vermögensschaden in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Proven?"
+            },
+            "award": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Entschädigungsbetrag für diesen Posten in Cent)?",
+              "en": "What contrary evidence does the opposing record contain regarding Award?"
+            },
+            "judicial": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Freiheitsentziehung aufgrund gerichtlicher Entscheidung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Judicial?"
+            },
+            "detained": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Schaden aus Freiheitsentziehung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Detained?"
+            },
+            "days": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angefangene Tage der Freiheitsentziehung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Days?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_anmeldung_anspruchs_frist",
+      "citation": "StrEG § 10",
+      "byte_start": 13239,
+      "byte_end": 13972,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1
+        ],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Anspruch ist wegen schuldhafter Versäumung der Anmeldefrist ausgeschlossen.",
+        "consequence_en": "Culpable failure to claim on time bars compensation.",
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "procedural_crossref",
+            "note": "Entscheidung durch Landesjustizverwaltung und Zustellung einer Ausfertigung an Antragsteller nach ZPO."
+          }
+        ]
+      },
+      "elements": [
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Entschädigungspflicht der Staatskasse rechtskräftig festgestellt",
+          "label_en": "Final",
+          "xml_anchor": "rechtskräftig festgestellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "informed",
+          "kind": "BOOL",
+          "label_de": "Staatsanwaltschaft hat Berechtigten über Antragsrecht und Frist belehrt",
+          "label_en": "Informed",
+          "xml_anchor": "Antragsrecht und die Frist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "served",
+          "kind": "BOOL",
+          "label_de": "Belehrung zugestellt",
+          "label_en": "Served",
+          "xml_anchor": "Zustellung der Belehrung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elapsed",
+          "kind": "MONTHS",
+          "label_de": "Vollständig verstrichene Monate seit Zustellung",
+          "label_en": "Elapsed",
+          "xml_anchor": "sechs Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "claimed",
+          "kind": "BOOL",
+          "label_de": "Anspruch geltend gemacht",
+          "label_en": "Claimed",
+          "xml_anchor": "geltend zu machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "correct",
+          "kind": "BOOL",
+          "label_de": "Anmeldung bei der im ersten Rechtszug zuletzt ermittelnden Staatsanwaltschaft",
+          "label_en": "Correct",
+          "xml_anchor": "Ermittlungen im ersten Rechtszug zuletzt geführt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "delay",
+          "kind": "MONTHS",
+          "label_de": "Angefangene Monate ab Zustellung bis zur Anmeldung",
+          "label_en": "Delay",
+          "xml_anchor": "innerhalb der Frist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "fault",
+          "kind": "BOOL",
+          "label_de": "Versäumnis vom Berechtigten verschuldet",
+          "label_en": "Fault",
+          "xml_anchor": "schuldhaft versäumt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "final"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "informed"
+          },
+          {
+            "var": "served"
+          },
+          {
+            "ge": [
+              {
+                "var": "elapsed"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "claimed"
+                },
+                {
+                  "var": "correct"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "delay"
+                    },
+                    {
+                      "int": 6
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "var": "fault"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "final": {
+              "de": "Welche Belege legen Sie hierzu vor (Entschädigungspflicht der Staatskasse rechtskräftig festgestellt)?",
+              "en": "What evidence supports your statement regarding Final?"
+            },
+            "informed": {
+              "de": "Welche Belege legen Sie hierzu vor (Staatsanwaltschaft hat Berechtigten über Antragsrecht und Frist belehrt)?",
+              "en": "What evidence supports your statement regarding Informed?"
+            },
+            "served": {
+              "de": "Welche Belege legen Sie hierzu vor (Belehrung zugestellt)?",
+              "en": "What evidence supports your statement regarding Served?"
+            },
+            "elapsed": {
+              "de": "Welche Belege legen Sie hierzu vor (Vollständig verstrichene Monate seit Zustellung)?",
+              "en": "What evidence supports your statement regarding Elapsed?"
+            },
+            "claimed": {
+              "de": "Welche Belege legen Sie hierzu vor (Anspruch geltend gemacht)?",
+              "en": "What evidence supports your statement regarding Claimed?"
+            },
+            "correct": {
+              "de": "Welche Belege legen Sie hierzu vor (Anmeldung bei der im ersten Rechtszug zuletzt ermittelnden Staatsanwaltschaft)?",
+              "en": "What evidence supports your statement regarding Correct?"
+            },
+            "delay": {
+              "de": "Welche Belege legen Sie hierzu vor (Angefangene Monate ab Zustellung bis zur Anmeldung)?",
+              "en": "What evidence supports your statement regarding Delay?"
+            },
+            "fault": {
+              "de": "Welche Belege legen Sie hierzu vor (Versäumnis vom Berechtigten verschuldet)?",
+              "en": "What evidence supports your statement regarding Fault?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "final": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Entschädigungspflicht der Staatskasse rechtskräftig festgestellt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Final?"
+            },
+            "informed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Staatsanwaltschaft hat Berechtigten über Antragsrecht und Frist belehrt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Informed?"
+            },
+            "served": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Belehrung zugestellt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Served?"
+            },
+            "elapsed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Vollständig verstrichene Monate seit Zustellung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Elapsed?"
+            },
+            "claimed": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anspruch geltend gemacht)?",
+              "en": "What contrary evidence does the opposing record contain regarding Claimed?"
+            },
+            "correct": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Anmeldung bei der im ersten Rechtszug zuletzt ermittelnden Staatsanwaltschaft)?",
+              "en": "What contrary evidence does the opposing record contain regarding Correct?"
+            },
+            "delay": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angefangene Monate ab Zustellung bis zur Anmeldung)?",
+              "en": "What contrary evidence does the opposing record contain regarding Delay?"
+            },
+            "fault": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Versäumnis vom Berechtigten verschuldet)?",
+              "en": "What contrary evidence does the opposing record contain regarding Fault?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "unit_slug": "s13_rechtsweg_beschraenkung_ubertragbarkeit",
+      "citation": "StrEG § 13",
+      "byte_start": 15633,
+      "byte_end": 16092,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Rechtsweg ist frist- und gerichtsgerecht beschritten oder die Übertragungssperre ist entfallen.",
+        "consequence_en": "Action is timely in the exclusive forum or the transfer restriction has ended."
+      },
+      "elements": [
+        {
+          "id": "claim",
+          "kind": "BOOL",
+          "label_de": "Entschädigungsanspruch",
+          "label_en": "Claim",
+          "xml_anchor": "Ansprüche auf Entschädigung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "transfer",
+          "kind": "BOOL",
+          "label_de": "Übertragung statt Klage zu prüfen",
+          "label_en": "Transfer",
+          "xml_anchor": "übertragbar",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "final",
+          "kind": "BOOL",
+          "label_de": "Rechtskräftige Entscheidung über den Antrag",
+          "label_en": "Final",
+          "xml_anchor": "rechtskräftigen Entscheidung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "decision",
+          "kind": "BOOL",
+          "label_de": "Klage gegen Entscheidung über Anspruch",
+          "label_en": "Decision",
+          "xml_anchor": "Entscheidung über den Entschädigungsanspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "served",
+          "kind": "BOOL",
+          "label_de": "Entscheidung zugestellt",
+          "label_en": "Served",
+          "xml_anchor": "Zustellung der Entscheidung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "delay",
+          "kind": "MONTHS",
+          "label_de": "Angefangene Monate von Zustellung bis Klage",
+          "label_en": "Delay",
+          "xml_anchor": "drei Monaten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1500
+        },
+        {
+          "id": "civil",
+          "kind": "BOOL",
+          "label_de": "Zivilkammer angerufen",
+          "label_en": "Civil",
+          "xml_anchor": "Zivilkammern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regional",
+          "kind": "BOOL",
+          "label_de": "Landgericht unabhängig vom Streitwert angerufen",
+          "label_en": "Regional",
+          "xml_anchor": "Landgerichte",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "claim"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "transfer"
+              },
+              {
+                "var": "final"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "transfer"
+                }
+              },
+              {
+                "var": "decision"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "served"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "delay"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "civil"
+              },
+              {
+                "var": "regional"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "claim": {
+              "de": "Welche Belege legen Sie hierzu vor (Entschädigungsanspruch)?",
+              "en": "What evidence supports your statement regarding Claim?"
+            },
+            "transfer": {
+              "de": "Welche Belege legen Sie hierzu vor (Übertragung statt Klage zu prüfen)?",
+              "en": "What evidence supports your statement regarding Transfer?"
+            },
+            "final": {
+              "de": "Welche Belege legen Sie hierzu vor (Rechtskräftige Entscheidung über den Antrag)?",
+              "en": "What evidence supports your statement regarding Final?"
+            },
+            "decision": {
+              "de": "Welche Belege legen Sie hierzu vor (Klage gegen Entscheidung über Anspruch)?",
+              "en": "What evidence supports your statement regarding Decision?"
+            },
+            "served": {
+              "de": "Welche Belege legen Sie hierzu vor (Entscheidung zugestellt)?",
+              "en": "What evidence supports your statement regarding Served?"
+            },
+            "delay": {
+              "de": "Welche Belege legen Sie hierzu vor (Angefangene Monate von Zustellung bis Klage)?",
+              "en": "What evidence supports your statement regarding Delay?"
+            },
+            "civil": {
+              "de": "Welche Belege legen Sie hierzu vor (Zivilkammer angerufen)?",
+              "en": "What evidence supports your statement regarding Civil?"
+            },
+            "regional": {
+              "de": "Welche Belege legen Sie hierzu vor (Landgericht unabhängig vom Streitwert angerufen)?",
+              "en": "What evidence supports your statement regarding Regional?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "claim": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Entschädigungsanspruch)?",
+              "en": "What contrary evidence does the opposing record contain regarding Claim?"
+            },
+            "transfer": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Übertragung statt Klage zu prüfen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Transfer?"
+            },
+            "final": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Rechtskräftige Entscheidung über den Antrag)?",
+              "en": "What contrary evidence does the opposing record contain regarding Final?"
+            },
+            "decision": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Klage gegen Entscheidung über Anspruch)?",
+              "en": "What contrary evidence does the opposing record contain regarding Decision?"
+            },
+            "served": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Entscheidung zugestellt)?",
+              "en": "What contrary evidence does the opposing record contain regarding Served?"
+            },
+            "delay": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Angefangene Monate von Zustellung bis Klage)?",
+              "en": "What contrary evidence does the opposing record contain regarding Delay?"
+            },
+            "civil": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Zivilkammer angerufen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Civil?"
+            },
+            "regional": {
+              "de": "Welche abweichenden Feststellungen enthält die Gegenakte zu diesem Punkt (Landgericht unabhängig vom Streitwert angerufen)?",
+              "en": "What contrary evidence does the opposing record contain regarding Regional?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
