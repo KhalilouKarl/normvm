@@ -31,6 +31,7 @@ from typing import Any
 
 VALID_VERDICTS = frozenset({"Holds", "Negated", "Silent"})
 DEFAULT_OPENROUTER_MODEL = "openai/gpt-4o-mini"
+V2_INT_OPS = frozenset({"div_floor", "div_half_up", "min", "max"})
 
 
 def assert_no_floats(obj: Any, path: str = "input") -> None:
@@ -70,6 +71,12 @@ def derive_statutory_verdict(cli_tool: str, result: dict[str, Any]) -> str:
     for key in ("statutory_verdict", "verdict"):
         if key in result:
             return assert_valid_verdict(result[key], f"{cli_tool}.{key}")
+
+    if "verdict_envelope" in result:
+        env = result["verdict_envelope"]
+        if not isinstance(env, list) or len(env) != 1:
+            raise ValueError(f"{cli_tool}.verdict_envelope expected singleton concrete verdict, got {env!r}")
+        return assert_valid_verdict(env[0], f"{cli_tool}.verdict_envelope[0]")
 
     # Domain-specific deterministic 3-valued verdict projection for seeded NormVM tools
     if cli_tool == "normvm_household_2026":
@@ -434,7 +441,205 @@ def verify_cluster_oracle(
     }
 
 
-def run_tamper_tests(pr_dir: pathlib.Path, cluster_rel: pathlib.Path, cli_bin: pathlib.Path) -> None:
+def _ast_ops(expr: Any) -> set[str]:
+    ops: set[str] = set()
+    if isinstance(expr, dict):
+        for k, v in expr.items():
+            ops.add(k)
+            ops |= _ast_ops(v)
+    elif isinstance(expr, list):
+        for item in expr:
+            ops |= _ast_ops(item)
+    return ops
+
+
+def _pack_norm_needs_v2(pack: dict[str, Any], item: dict[str, Any]) -> bool:
+    if pack.get("protocol") == "normvm.pack.v2":
+        return True
+    if item.get("remedies") or item.get("tier3_structure"):
+        return True
+    return bool((_ast_ops(item.get("trigger")) | _ast_ops(item["holds"])) & V2_INT_OPS)
+
+
+def _tier3_structure_to_hook(
+    t3: Any, elements: list[dict[str, Any]] | None = None
+) -> dict[str, Any] | None:
+    if not isinstance(t3, dict):
+        return None
+    mode = t3.get("mode")
+    if mode == "atypik_ventil" and t3.get("atypik_ventil_id"):
+        return {"atypik_ventil_id": t3["atypik_ventil_id"]}
+    if mode == "rosenberg_burden" and isinstance(t3.get("rosenberg"), dict):
+        return {"rosenberg": t3["rosenberg"]}
+    if mode in ("horty_precedent", "alexy_balancing"):
+        if isinstance(t3.get("horty"), dict):
+            return {"horty": t3["horty"]}
+        bool_ids = {e["id"] for e in (elements or []) if e.get("kind") == "BOOL"}
+        pro_ids = [str(eid) for eid in (t3.get("pro_factors") or []) if not elements or eid in bool_ids]
+        con_ids = [str(eid) for eid in (t3.get("con_factors") or []) if not elements or eid in bool_ids]
+        cases: list[dict[str, Any]] = []
+        if pro_ids:
+            cases.append({"case_id": 1, "pro_mask": (1 << len(pro_ids)) - 1, "con_mask": 0, "verdict": 0})
+        if con_ids:
+            cases.append({"case_id": 2, "pro_mask": 0, "con_mask": (1 << len(con_ids)) - 1, "verdict": 1})
+        if cases:
+            return {
+                "horty": {
+                    "cases": cases,
+                    "pro_factors": [{"element_id": eid, "bit": i} for i, eid in enumerate(pro_ids)],
+                    "con_factors": [{"element_id": eid, "bit": i} for i, eid in enumerate(con_ids)],
+                }
+            }
+    return None
+
+
+def _pack_seat_to_projection_doc(seat: dict[str, Any], elements: list[dict[str, Any]]) -> dict[str, Any]:
+    party_id = seat["party_id"]
+    questions = seat.get("questions") or {}
+    elem_ids = [el["id"] for el in elements]
+    if set(questions.keys()) != set(elem_ids):
+        raise ValueError(
+            f"Seat '{party_id}': questions keys {sorted(questions.keys())} != element ids {sorted(elem_ids)}"
+        )
+    return {
+        "party_id": party_id,
+        "field_mappings": [
+            {"seat_field": f"{party_id}__{el['id']}", "core_field": el["id"], "unit_kind": el["kind"]}
+            for el in elements
+        ],
+    }
+
+
+def verify_pack_oracle(
+    base_dir: pathlib.Path,
+    pr_dir: pathlib.Path,
+    pack_rel: pathlib.Path,
+    cli_bin: pathlib.Path,
+    api_key: str,
+    force_fallback: bool,
+) -> dict[str, Any]:
+    pack_path = pack_rel if pack_rel.is_absolute() else (pr_dir / pack_rel)
+    if not pack_path.is_file():
+        raise FileNotFoundError(f"Missing pack file: {pack_path}")
+    pack_schema_path = base_dir / "NormCore" / "pack.schema.json"
+    if not pack_schema_path.is_file():
+        raise FileNotFoundError(f"Missing base pack.schema.json at {pack_schema_path}")
+
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    pack_id = pack.get("batch_id") or pack_rel.stem
+    law_slug = pack["law_slug"]
+    xml_excerpt, ui_schema = load_base_xml_and_schema(base_dir, law_slug, pack["xml_sha256"])
+
+    norms = pack.get("norms") or []
+    if not norms:
+        if pack.get("wave") in (3, 4) and (pack.get("skip_norms") or []):
+            return {
+                "pack_id": pack_id,
+                "law_slug": law_slug,
+                "norms_tested": 0,
+                "vectors_tested": 0,
+                "mode": "skip_only",
+                "verdict_distribution": {"Holds": 0, "Negated": 0, "Silent": 0},
+            }
+        raise ValueError(f"{pack_rel}: pack has 0 norms and is not a valid Wave 3/4 skip-only pack")
+
+    sys.path.insert(0, str(base_dir / "scripts"))
+    import verify_tatbestand  # type: ignore
+
+    total_vectors = 0
+    mode = "deterministic_fallback"
+    verdict_counts: dict[str, int] = {"Holds": 0, "Negated": 0, "Silent": 0}
+
+    for item in norms:
+        uid = item["unit_slug"]
+        elements = item["elements"]
+        seats = item.get("seats") or []
+        if len(seats) < 2:
+            raise ValueError(f"{pack_id}/{uid}: expected at least 2 opposing seats, got {len(seats)}")
+        if seats[0]["party_id"] == seats[1]["party_id"]:
+            raise ValueError(f"{pack_id}/{uid}: duplicate seat party_id '{seats[0]['party_id']}'")
+
+        seat_a = _pack_seat_to_projection_doc(seats[0], elements)
+        seat_b = _pack_seat_to_projection_doc(seats[1], elements)
+
+        use_v2 = _pack_norm_needs_v2(pack, item)
+        cli_tool = "eval_tatbestand_v2" if use_v2 else "eval_tatbestand_v1"
+        spec: dict[str, Any] = {
+            "protocol": "normvm.tatbestand.v2" if use_v2 else "normvm.tatbestand.v1",
+            "elements": elements,
+            "trigger": item.get("trigger"),
+            "holds": item["holds"],
+        }
+        if use_v2:
+            if item.get("remedies"):
+                spec["remedies"] = item["remedies"]
+            t3_hook = _tier3_structure_to_hook(item.get("tier3_structure"), elements)
+            if t3_hook is not None:
+                spec["tier3_hook"] = t3_hook
+
+        mirror_cases = item.get("mirror_cases") or []
+        mc_inputs: list[dict[str, Any]] = []
+        for mc in mirror_cases:
+            assert_no_floats(mc["input"], f"{pack_id}/{uid}.mirror_cases[{mc.get('id', '?')}].input")
+            mc_inputs.append(mc["input"])
+
+        det_vectors = verify_tatbestand.generate_vectors(spec, extra=mc_inputs)
+        vectors = list(det_vectors)
+        if api_key and not force_fallback:
+            ui_inputs = [
+                {
+                    "name": el["id"],
+                    "unit_kind": el["kind"],
+                    **({"min": el["min"]} if "min" in el else {}),
+                    **({"max": el["max"]} if "max" in el else {}),
+                }
+                for el in elements
+            ]
+            seat_template = build_zero_typed_seat_template(seat_a)
+            llm_vecs, llm_mode = synthesize_openrouter_vectors(xml_excerpt, ui_schema, ui_inputs, seat_template, api_key)
+            if llm_vecs:
+                vectors = llm_vecs + det_vectors
+                mode = llm_mode
+
+        for v in vectors:
+            assert_no_floats(v, f"{pack_id}/{uid}.vector")
+
+        proj_a = [project_via_seat(v, seat_a) for v in vectors]
+        proj_b = [project_via_seat(v, seat_b) for v in vectors]
+        res_a = run_cli_batch(cli_bin, cli_tool, proj_a, spec)
+        res_b = run_cli_batch(cli_bin, cli_tool, proj_b, spec)
+
+        lookup: dict[tuple[tuple[str, Any], ...], str] = {}
+        for idx, (vec, ra, rb) in enumerate(zip(vectors, res_a, res_b)):
+            if ra != rb:
+                raise AssertionError(
+                    f"{pack_id}/{uid}: opposing-seat mirror invariance mismatch on oracle vector #{idx}"
+                )
+            verdict = derive_statutory_verdict(cli_tool, ra)
+            verdict_counts[verdict] += 1
+            lookup[tuple(sorted(vec.items()))] = verdict
+
+        for mc in mirror_cases:
+            got = lookup[tuple(sorted(mc["input"].items()))]
+            exp = mc["expected_verdict"]
+            if got != exp:
+                raise AssertionError(
+                    f"{pack_id}/{uid}: mirror case '{mc['id']}' verdict {got} != expected {exp}"
+                )
+
+        total_vectors += len(vectors)
+
+    return {
+        "pack_id": pack_id,
+        "law_slug": law_slug,
+        "norms_tested": len(norms),
+        "vectors_tested": total_vectors,
+        "mode": mode,
+        "verdict_distribution": verdict_counts,
+    }
+
+
+def run_tamper_tests(pr_dir: pathlib.Path, cluster_rel: pathlib.Path | None, cli_bin: pathlib.Path) -> None:
     # Tamper 1: invalid StatutoryVerdict MUST fail
     try:
         derive_statutory_verdict("custom_tool", {"statutory_verdict": "Maybe"})
@@ -448,6 +653,9 @@ def run_tamper_tests(pr_dir: pathlib.Path, cluster_rel: pathlib.Path, cli_bin: p
         raise AssertionError("Tamper test 2 failed: float input was accepted")
     except ValueError:
         pass
+
+    if cluster_rel is None:
+        return
 
     # Tamper 3: opposing-seat parity divergence MUST fail
     cdir = pr_dir / cluster_rel
@@ -500,6 +708,15 @@ def run_self_test() -> int:
         except ValueError:
             pass
 
+    # 2b. eval_tatbestand_v2 verdict_envelope validation
+    assert derive_statutory_verdict("eval_tatbestand_v2", {"verdict_envelope": ["Holds"]}) == "Holds"
+    for bad_env in ([], ["Holds", "Negated"], ["Maybe"], "Holds"):
+        try:
+            derive_statutory_verdict("eval_tatbestand_v2", {"verdict_envelope": bad_env})
+            raise AssertionError(f"Expected verdict_envelope rejection for {bad_env!r}")
+        except ValueError:
+            pass
+
     # 3. Deterministic boundary synthesis produces zero floats
     sample_inputs = [
         {"name": "amount_cents", "unit_kind": "EUR_CENTS", "min": 0, "max": 10000, "default": 500},
@@ -533,6 +750,7 @@ def main() -> int:
     parser.add_argument("--pr-dir", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parent.parent)
     parser.add_argument("--cli-bin", type=pathlib.Path, default=None)
     parser.add_argument("--clusters", nargs="*", help="Optional cluster relative directories to verify")
+    parser.add_argument("--packs", nargs="*", help="Optional pack JSON paths to verify against trusted base XML")
     parser.add_argument("--force-fallback", action="store_true", help="Force deterministic boundary fallback")
     parser.add_argument("--tamper-test", action="store_true", help="Run seeded tamper verification checks")
     parser.add_argument("--self-test", action="store_true", help="Run standalone unit self-tests")
@@ -554,24 +772,34 @@ def main() -> int:
     else:
         print(f"BLIND_ORACLE_MODE=openrouter model={os.environ.get('OPENROUTER_MODEL', DEFAULT_OPENROUTER_MODEL)}")
 
-    cluster_rels = (
-        [pathlib.Path(c.strip("/")) for c in args.clusters if c.strip()]
-        if args.clusters
-        else discover_clusters(pr_dir)
-    )
-    if not cluster_rels:
-        print("BLIND_ORACLE_FAIL: no clusters found to verify", file=sys.stderr)
+    pack_rels = [pathlib.Path(p) for p in (args.packs or []) if p.strip()]
+    if args.clusters is not None:
+        cluster_rels = [pathlib.Path(c.strip("/")) for c in args.clusters if c.strip()]
+    elif not pack_rels:
+        cluster_rels = discover_clusters(pr_dir)
+    else:
+        cluster_rels = []
+
+    if not cluster_rels and not pack_rels:
+        print("BLIND_ORACLE_FAIL: no clusters or packs found to verify", file=sys.stderr)
         return 1
 
-    reports = [
+    cluster_reports = [
         verify_cluster_oracle(base_dir, pr_dir, rel, cli_bin, api_key, args.force_fallback)
         for rel in cluster_rels
     ]
+    pack_reports = [
+        verify_pack_oracle(base_dir, pr_dir, rel, cli_bin, api_key, args.force_fallback)
+        for rel in pack_rels
+    ]
 
     if args.tamper_test:
-        run_tamper_tests(pr_dir, cluster_rels[0], cli_bin)
+        run_tamper_tests(pr_dir, cluster_rels[0] if cluster_rels else None, cli_bin)
 
-    summary_tokens = [f"{r['cluster_id']}:{r['vectors_tested']}({r['mode']})" for r in reports]
+    summary_tokens = [f"{r['cluster_id']}:{r['vectors_tested']}({r['mode']})" for r in cluster_reports]
+    summary_tokens.extend(
+        f"pack:{r['pack_id']}:{r['norms_tested']}n/{r['vectors_tested']}v({r['mode']})" for r in pack_reports
+    )
     print("BLIND_ORACLE_PASS " + " ".join(summary_tokens))
     return 0
 

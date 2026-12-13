@@ -114,9 +114,9 @@ jobs:
               dest.write_bytes(raw)
               local_packs.append(dest)
 
-          # 1. Always enforce strict 15-gate semantic audit on trusted main code
+          # 1. Always enforce Draft 2020-12 pack schema + strict 15-gate semantic audit via verify_pack.py --lite on trusted main code
           aud = subprocess.run(
-              ["python3", "scripts/audit_tatbestand_semantic.py", "--strict", "--json", "--pack", *(str(p) for p in local_packs)],
+              ["python3", "scripts/verify_pack.py", "--lite", *(str(p) for p in local_packs)],
               text=True, capture_output=True, check=False,
           )
           if aud.returncode != 0:
@@ -124,7 +124,7 @@ jobs:
               subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
               body = (
                   f"### Automated 15-Gate Semantic Check Failed (`{head_sha[:12]}`)\n\n"
-                  f"```text\n{(aud.stdout or aud.stderr)[-1800:]}\n```"
+                  f"```text\n{(aud.stderr or aud.stdout)[-1800:]}\n```"
               )
               subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
               sys.exit(1)

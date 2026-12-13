@@ -22,6 +22,25 @@ import sys
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from audit_tatbestand_semantic import SEMANTIC_GATE_COUNT  # noqa: E402
+
+SEMANTIC_GATE_COUNT_FILES = (
+    "AGENTS.md",
+    "scripts/audit_tatbestand_semantic.py",
+    "scripts/verify_pack.py",
+    "normvm",
+    ".github/workflows/ci-judge.yml",
+    ".github/workflows/blind-verify.yml",
+)
+
+SEMANTIC_GATE_COUNT_RX = re.compile(
+    r"\b(?P<c1>\d+)\s*[- ]?(?:gate\s+(?:deterministic\s+)?semantic|gate\s+lite\s+gate|semantic\s+(?:faithfulness\s+)?gates?)\b"
+    r"|\bGates?\s+1[–-](?P<c2>\d+)\b"
+    r"|\ball\s+(?P<c3>\d+)\s+gates?\b",
+    re.I,
+)
 
 FORBIDDEN_LEAN_TOKENS = (
     ("sorry", re.compile(r"\bsorry\b")),
@@ -50,6 +69,32 @@ def _check_queue_parity(rel_dir: str) -> list[str]:
         errs.append(f"{rel_dir}: corpus.batches_open={c.get('batches_open')} != {n_open}")
     if int(c.get("batches_staged", -1)) != n_staged:
         errs.append(f"{rel_dir}: corpus.batches_staged={c.get('batches_staged')} != {n_staged}")
+    return errs
+
+
+def check_semantic_gate_count_drift(root: pathlib.Path = ROOT, expected: int = SEMANTIC_GATE_COUNT) -> list[str]:
+    """Assert all six docs/scripts/workflows report the exact SEMANTIC_GATE_COUNT."""
+    errs: list[str] = []
+    for rel in SEMANTIC_GATE_COUNT_FILES:
+        fpath = root / rel
+        if not fpath.is_file():
+            errs.append(f"gate-count drift check: missing file {rel}")
+            continue
+        lines = fpath.read_text(encoding="utf-8").splitlines()
+        matched = 0
+        for lineno, line in enumerate(lines, 1):
+            for m in SEMANTIC_GATE_COUNT_RX.finditer(line):
+                val_s = m.group("c1") or m.group("c2") or m.group("c3")
+                if val_s is None:
+                    continue
+                matched += 1
+                val = int(val_s)
+                if val != expected:
+                    errs.append(
+                        f"{rel}:{lineno}: stale semantic gate count {val} != SEMANTIC_GATE_COUNT ({expected}) in {m.group(0)!r}"
+                    )
+        if matched == 0:
+            errs.append(f"{rel}: no semantic gate count reference found (expected {expected})")
     return errs
 
 
@@ -166,6 +211,9 @@ def run_checks() -> dict[str, Any]:
             )
             if vp_full.returncode != 0 or "PACK_VERIFY_PASS" not in vp_full.stdout:
                 failures.append(f"agg_v2_showcase full verify_pack failed: {vp_full.stdout}\n{vp_full.stderr}")
+
+    # 10. Semantic gate count drift check across docs, scripts, CLI, and CI workflows
+    failures.extend(check_semantic_gate_count_drift(ROOT, SEMANTIC_GATE_COUNT))
 
     return {"ok": len(failures) == 0, "failures": failures}
 

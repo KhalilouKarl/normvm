@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""12-Gate Deterministic Semantic Faithfulness Auditor for NormVM Tatbestand Specs & Packs.
+"""15-Gate Deterministic Semantic Faithfulness Auditor for NormVM Tatbestand Specs & Packs.
 
 Closes the semantic loopholes in LLM-authored formalizations without LLM calls:
   1. Pinned XML & Byte-Span Integrity (SHA-256 + byte slice match)
@@ -14,6 +14,9 @@ Closes the semantic loopholes in LLM-authored formalizations without LLM calls:
  10. Batch Anti-Slop Duplicate Fingerprinting (catches templated/duplicate norms in a pack)
  11. Verdict Polarity Consistency (blocks bar_or_exclusion / positive_consequence inversions)
  12. Anti-Triviality Guard (blocks empty 2-BOOL wrappers with zero statutory logic or counts)
+ 13. Zero Wave 1/2 Skips & XML-Verified Wave 3/4 Skip Audits
+ 14. pack.v2 Remedies, Norm Refs, Tier-3 Structure & Fork Alignment
+ 15. Live Supervaluation Honesty & Z3 Division-by-Zero Safety
 
 Usage:
     python3 scripts/audit_tatbestand_semantic.py --pack packs/bgb/bgb_p01.pack.json
@@ -37,8 +40,10 @@ from typing import Any
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from verify_tatbestand import INT_KINDS, _parse_iso_date_val, generate_vectors  # noqa: E402
+from verify_tatbestand import INT_KINDS, _parse_iso_date_val, generate_vectors, require_int_bounds  # noqa: E402
 from xml_pins import ensure_xml, load_pins, pin_for  # noqa: E402
+
+SEMANTIC_GATE_COUNT = 15
 
 I64_MIN = -(2**63)
 I64_MAX = 2**63 - 1
@@ -685,7 +690,7 @@ def check_element_sensitivity(spec: dict[str, Any]) -> tuple[list[str], set[str]
                         sym1 = z3.Bool(f"{name}_1")
                         sym2 = z3.Bool(f"{name}_2") if name == eid else sym1
                     else:
-                        lo, hi = int(el["min"]), int(el["max"])
+                        lo, hi = require_int_bounds(el)
                         sym1 = z3.Int(f"{name}_1")
                         solver.add(sym1 >= lo, sym1 <= hi)
                         if name == eid:
@@ -882,8 +887,9 @@ def _check_penumbra_ambiguity_z3(spec: dict[str, Any], penumbra_ids: list[str]) 
             s1[nid] = v1
             s2[nid] = z3.Bool(f"{nid}_2") if nid in pen_set else v1
         else:
+            lo, hi = require_int_bounds(el)
             sv = z3.Int(nid)
-            solver.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            solver.add(sv >= lo, sv <= hi)
             s1[nid] = sv
             s2[nid] = sv
 
@@ -1015,8 +1021,9 @@ def _check_remedy_div_zero_z3(spec: dict[str, Any], expr: Any, require_holds: bo
         if el["kind"] == "BOOL":
             syms[nid] = z3.Bool(nid)
         else:
+            lo, hi = require_int_bounds(el)
             sv = z3.Int(nid)
-            base.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            base.add(sv >= lo, sv <= hi)
             syms[nid] = sv
     trig = spec.get("trigger")
     if trig is not None:
@@ -1138,8 +1145,9 @@ def _check_expr_div_zero_z3(spec: dict[str, Any], expr: Any) -> str | None:
         if el["kind"] == "BOOL":
             syms[nid] = z3.Bool(nid)
         else:
+            lo, hi = require_int_bounds(el)
             sv = z3.Int(nid)
-            base.add(sv >= int(el["min"]), sv <= int(el["max"]))
+            base.add(sv >= lo, sv <= hi)
             syms[nid] = sv
     for d in denoms:
         base.push()
@@ -1572,7 +1580,7 @@ def audit_pack_data(
     strict: bool = True,
     xml_bytes: bytes | None = None,
 ) -> dict[str, Any]:
-    """Audit an in-memory normvm.pack.v1 dict across all 10 gates."""
+    """Audit an in-memory normvm.pack.v1/v2 dict across all 15 gates."""
     forbidden = list(_load_rdg_terms())
     rdg_rx = _load_rdg_rx()
     errors: list[str] = []
@@ -2945,7 +2953,27 @@ def self_test() -> int:
     )
     assert any("Gate 3" in e and "20270230" in e for e in m24_errs), m24_errs
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
+    # Seeded failure 25: non-BOOL element missing min/max raises ValueError (never KeyError)
+    missing_bounds_spec = {
+        "elements": [
+            {"id": "x", "kind": "COUNT"},
+            {"id": "p", "kind": "BOOL", "epistemic": "tier2_penumbra"},
+        ],
+        "trigger": None,
+        "holds": {"all": [{"var": "p"}, {"gt": [{"div_floor": [{"int": 10}, {"var": "x"}]}, {"int": 1}]}]},
+    }
+    for fn_call in (
+        lambda: _check_penumbra_ambiguity_z3(missing_bounds_spec, ["p"]),
+        lambda: _check_remedy_div_zero_z3(missing_bounds_spec, {"div_floor": [{"int": 10}, {"var": "x"}]}, True),
+        lambda: _check_expr_div_zero_z3(missing_bounds_spec, missing_bounds_spec["holds"]),
+    ):
+        try:
+            fn_call()
+            raise AssertionError("expected ValueError for missing min/max on non-BOOL element")
+        except ValueError:
+            pass
+
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 25, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True}))
     return 0
 
 
