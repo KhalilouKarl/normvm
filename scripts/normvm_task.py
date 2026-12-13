@@ -964,9 +964,10 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         "pinned_commit": pinned_commit,
         "contributor_handle": "@TODO",
         "agent_badge": "NormVM Batch Agent",
-        "skip_norms": skips,
         "norms": pack_norms,
     }
+    if wave in (3, 4):
+        pack_doc["skip_norms"] = skips
     pack_path.parent.mkdir(parents=True, exist_ok=True)
     pack_path.write_text(json.dumps(pack_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, 0 auto-skips).")

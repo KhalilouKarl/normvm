@@ -1328,6 +1328,7 @@ def audit_single_spec(
     fork_ids: list[str] | None = None,
     protocol: str = "normvm.pack.v1",
     base_path: str = "$",
+    skip_seats: bool = False,
 ) -> list[str]:
     """Run gates 2..15 on one norm/unit once its XML slice has already been SHA-verified."""
     errors: list[str] = []
@@ -1515,28 +1516,29 @@ def audit_single_spec(
     # Gate 9: Opposing-seat distinctness & RDG compliance
     elem_ids = [e["id"] for e in spec["elements"]]
     elem_by_id = {e["id"]: e for e in spec["elements"]}
-    if len(seats_texts) < 2:
-        errors.append(f"{label} Gate 9: fewer than 2 opposing seats")
-    else:
-        p0, q0 = seats_texts[0]
-        p1, q1 = seats_texts[1]
-        if p0 == p1:
-            errors.append(f"{label} Gate 9: duplicate seat party_id '{p0}'")
-        for pid, qmap in seats_texts:
-            if set(qmap.keys()) != set(elem_ids):
-                errors.append(f"{label} Gate 9: seat '{pid}' keys mismatch elements {elem_ids}")
-            for txt in qmap.values():
-                low = txt.lower()
-                for term in forbidden_terms:
-                    if term.lower() in low:
-                        errors.append(f"{label} Gate 9: seat '{pid}' contains forbidden phrase '{term}'")
-        common = [eid for eid in elem_ids if eid in q0 and eid in q1]
-        diff_count = sum(1 for eid in common if normalize_text_for_dup(q0[eid]) != normalize_text_for_dup(q1[eid]))
-        needed = max(1, math.ceil(len(elem_ids) / 2))
-        if common and diff_count < needed:
-            errors.append(
-                f"{label} Gate 9: opposing seats only differ on {diff_count}/{len(common)} questions (need >= {needed})"
-            )
+    if not skip_seats:
+        if len(seats_texts) < 2:
+            errors.append(f"{label} Gate 9: fewer than 2 opposing seats")
+        else:
+            p0, q0 = seats_texts[0]
+            p1, q1 = seats_texts[1]
+            if p0 == p1:
+                errors.append(f"{label} Gate 9: duplicate seat party_id '{p0}'")
+            for pid, qmap in seats_texts:
+                if set(qmap.keys()) != set(elem_ids):
+                    errors.append(f"{label} Gate 9: seat '{pid}' keys mismatch elements {elem_ids}")
+                for txt in qmap.values():
+                    low = txt.lower()
+                    for term in forbidden_terms:
+                        if term.lower() in low:
+                            errors.append(f"{label} Gate 9: seat '{pid}' contains forbidden phrase '{term}'")
+            common = [eid for eid in elem_ids if eid in q0 and eid in q1]
+            diff_count = sum(1 for eid in common if normalize_text_for_dup(q0[eid]) != normalize_text_for_dup(q1[eid]))
+            needed = max(1, math.ceil(len(elem_ids) / 2))
+            if common and diff_count < needed:
+                errors.append(
+                    f"{label} Gate 9: opposing seats only differ on {diff_count}/{len(common)} questions (need >= {needed})"
+                )
 
     # Gate 11: Verdict polarity consistency (prevents bar/exclusion rules masquerading as positive_consequence)
     if scope is not None:
@@ -1727,6 +1729,7 @@ def _load_rdg_rx() -> re.Pattern[str] | None:
 
 
 _XML_BYTES_CACHE: dict[tuple[str, str], tuple[int, int, bytes]] = {}
+SINGLE_LINE_CONTROL_RX = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 def audit_pack_data(
@@ -1734,8 +1737,9 @@ def audit_pack_data(
     *,
     strict: bool = True,
     xml_bytes: bytes | None = None,
+    ast_only: bool = False,
 ) -> dict[str, Any]:
-    """Audit an in-memory normvm.pack.v1 dict across all 10 gates."""
+    """Audit an in-memory normvm.pack.v1 dict across semantic gates."""
     forbidden = list(_load_rdg_terms())
     rdg_rx = _load_rdg_rx()
     errors: list[str] = []
@@ -1953,6 +1957,12 @@ def audit_pack_data(
             errors.append(f"{uid}: duplicate unit_slug in pack")
         unit_slugs.add(item["unit_slug"])
 
+        citation = item.get("citation")
+        if not isinstance(citation, str) or len(citation.strip()) < 3 or SINGLE_LINE_CONTROL_RX.search(citation):
+            errors.append(
+                f"{uid} Gate 1: citation must be a single-line string without line breaks or control characters: {citation!r}"
+            )
+
         bs, be = int(item["byte_start"]), int(item["byte_end"])
         if not (0 <= bs < be <= len(xml_bytes)):
             errors.append(_annotate_gate_error(f"{uid} Gate 1: invalid byte span {bs}..{be} (xml len={len(xml_bytes)})", base_path=norm_base)[0])
@@ -1969,9 +1979,9 @@ def audit_pack_data(
         spec: dict[str, Any] = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
         if item.get("remedies") is not None:
             spec["remedies"] = item["remedies"]
-        seats_texts = [
+        seats_texts = [] if ast_only else [
             (s["party_id"], {eid: q["de"] for eid, q in s["questions"].items()})
-            for s in item["seats"]
+            for s in (item.get("seats") or [])
         ]
         # Mirror cases if supplied inside pack
         if item.get("mirror_cases"):
@@ -2012,14 +2022,15 @@ def audit_pack_data(
             fork_ids=item.get("fork_ids"),
             protocol=protocol,
             base_path=norm_base,
+            skip_seats=ast_only,
         )
         errors.extend(errs)
 
         # Collect Gate 10 anti-slop fingerprints
         fp = canonical_ast_fingerprint(spec)
         ast_fps.append((uid, item["norm_id"], fp, _is_trivial_flat_bool_all(spec), norm_idx))
-        s0_norm = " | ".join(normalize_text_for_dup(q["de"]) for q in item["seats"][0]["questions"].values())
-        if len(norms) >= 3:
+        if not ast_only and len(norms) >= 3:
+            s0_norm = " | ".join(normalize_text_for_dup(q["de"]) for q in item["seats"][0]["questions"].values())
             if s0_norm in seat_fps and seat_fps[s0_norm] != item["norm_id"]:
                 errors.append(
                     _annotate_gate_error(
@@ -2050,19 +2061,20 @@ def audit_pack_data(
                     )[0]
                 )
 
-        seen_label_sigs: dict[str, str] = {}
-        for norm_idx, item in enumerate(norms):
-            uid = f"{law}/{item['unit_slug']}"
-            sig = " | ".join(normalize_text_for_dup(e["label_de"]) for e in item["elements"])
-            if sig in seen_label_sigs and seen_label_sigs[sig] != item["norm_id"]:
-                errors.append(
-                    _annotate_gate_error(
-                        f"{uid} Gate 10: identical German element labels copied from '{seen_label_sigs[sig]}'",
-                        base_path=f"$.norms[{norm_idx}]",
-                    )[0]
-                )
-            else:
-                seen_label_sigs[sig] = item["norm_id"]
+        if not ast_only:
+            seen_label_sigs: dict[str, str] = {}
+            for norm_idx, item in enumerate(norms):
+                uid = f"{law}/{item['unit_slug']}"
+                sig = " | ".join(normalize_text_for_dup(e.get("label_de", "")) for e in item["elements"])
+                if sig in seen_label_sigs and seen_label_sigs[sig] != item["norm_id"]:
+                    errors.append(
+                        _annotate_gate_error(
+                            f"{uid} Gate 10: identical German element labels copied from '{seen_label_sigs[sig]}'",
+                            base_path=f"$.norms[{norm_idx}]",
+                        )[0]
+                    )
+                else:
+                    seen_label_sigs[sig] = item["norm_id"]
 
     ann_pairs = [_annotate_gate_error(e, base_path="$") for e in errors]
     return {
@@ -3156,12 +3168,25 @@ def self_test() -> int:
     )
     assert any("Gate 3" in e and "20270230" in e for e in m24_errs), m24_errs
 
+    # Seeded failure 25: multiline / control-character citation rejected even when bypassing JSON Schema
+    for bad_cit in (
+        "BGB § 37 Abs. 1\n#check (0 : Nat)",
+        "BGB § 37 Abs. 1\r#eval 1",
+        "BGB § 37 Abs. 1\u0085#print Nat",
+        "BGB § 37 Abs. 1\u2028#reduce 0",
+        "BGB § 37 Abs. 1\u2029axiom bad : False",
+    ):
+        bad_cit_pack = copy.deepcopy(clean_pack)
+        bad_cit_pack["norms"][0]["citation"] = bad_cit
+        r_cit = audit_pack_data(bad_cit_pack, strict=True, xml_bytes=xml_bytes)
+        assert not r_cit["ok"] and any("Gate 1" in e and "citation" in e for e in r_cit["errors"]), r_cit
+
     # Structured gate codes & machine-readable field paths
     assert any(d["error_code"] == "GATE_3_NUMERIC_UNIT" and d["field_path"].startswith("$.norms[0].elements") for d in r_bps.get("diagnostics") or []), r_bps
     assert any(d["error_code"] == "GATE_8_REACHABILITY" and d["field_path"].startswith("$.norms[") for d in r_dead.get("diagnostics") or []), r_dead
     assert any(d["error_code"] == "GATE_13_WAVE_SKIP" and d["field_path"].startswith("$.skip_norms") for d in r_mw2.get("diagnostics") or []), r_mw2
 
-    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 24, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True, "structured_diagnostics": True}))
+    print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 25, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True, "structured_diagnostics": True}))
     return 0
 
 
