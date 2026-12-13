@@ -65,14 +65,7 @@ fi
 CDIR="$FULL_TARGET"
 echo "[1/6] NormCore RDG / § 5 UrhG / Forbidden Token Guard: $TARGET"
 python3 "$ROOT/scripts/lint_rdg_stberg.py" "$CDIR/literate.norm.md"
-for lean_f in "$CDIR"/core.lean "$CDIR"/export.lean; do
-  if [ -f "$lean_f" ]; then
-    if grep -En '\b(sorry|Float|axiom|admit|native_decide)\b' "$lean_f" >/dev/null; then
-      echo "NORMVM_CHECK_FAIL: forbidden token in $lean_f" >&2
-      exit 1
-    fi
-  fi
-done
+python3 "$ROOT/scripts/audit_lean.py" --root "$CDIR"
 
 echo "[2/6] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
 python3 "$ROOT/scripts/srcrefs.py" "$CDIR/literate.norm.md"
@@ -86,9 +79,7 @@ fi
 
 echo "[3/6] Lean 4 Kernel + Non-Emptiness Witnesses"
 if [ -f "$CDIR/core.lean" ]; then
-  grep -Eq 'holds|Holds' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Holds witness in core.lean" >&2; exit 1; }
-  grep -Eq 'negated|Negated' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Negated witness in core.lean" >&2; exit 1; }
-  grep -Eq 'boundary' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing boundary witness in core.lean" >&2; exit 1; }
+  python3 "$ROOT/scripts/audit_lean.py" --root "$CDIR" --check-witnesses
   (cd "$ROOT/lean" && lake env lean "../$TARGET/core.lean" && lake env lean "../$TARGET/export.lean")
 fi
 

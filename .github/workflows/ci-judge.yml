@@ -123,12 +123,10 @@ jobs:
         run: python3 scripts/sync_bounty_briefs.py --check
       - name: Gate 3 — Lean 4 Soundness & Non-Emptiness Witnesses
         run: |
+          python3 scripts/audit_lean.py --root clusters --check-witnesses
           python3 - <<'PY'
-          import pathlib, re, subprocess
+          import pathlib, subprocess
           for core in sorted(pathlib.Path("clusters").rglob("core.lean")):
-              txt = core.read_text(encoding="utf-8")
-              assert not re.search(r"\b(sorry|Float|axiom|admit|native_decide)\b", txt), f"Forbidden token in {core}"
-              assert "holds" in txt.lower() and "negated" in txt.lower() and "boundary" in txt.lower(), f"Missing witnesses in {core}"
               rel_core = "../" + core.as_posix()
               rel_exp = "../" + (core.parent / "export.lean").as_posix()
               subprocess.run(["lake", "env", "lean", rel_core], cwd="lean", check=True)
