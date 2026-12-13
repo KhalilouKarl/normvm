@@ -11,11 +11,25 @@ if ! command -v cargo >/dev/null 2>&1 && [ -d "/opt/cargo/bin" ]; then
   export PATH="/opt/cargo/bin:${PATH}"
 fi
 
-echo "==> [1/11] Enforcing zero-float Clippy lints on normvm-core"
-cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+echo "==> [1/11] Enforcing zero-float Clippy lints across workspace and checking wasm32 targets"
+PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo clippy --manifest-path crates/Cargo.toml --workspace --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+cargo check --manifest-path crates/Cargo.toml --target wasm32-unknown-unknown \
+  -p normvm-wasm \
+  -p normvm-wasm-banger2 \
+  -p normvm-wasm-banger3 \
+  -p normvm-wasm-banger4 \
+  -p normvm-wasm-cluster1 \
+  -p normvm-wasm-cluster2 \
+  -p normvm-wasm-cluster3
 
-echo "==> [2/11] Running Rust workspace tests (crates/Cargo.toml)"
-cargo test --release --workspace --manifest-path crates/Cargo.toml
+echo "==> [2/11] Running Rust workspace tests (crates/Cargo.toml) and verifying normvm-py tests"
+PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo test --release --workspace --manifest-path crates/Cargo.toml
+PY_TEST_OUT="$(PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo test --release --manifest-path crates/Cargo.toml -p normvm-py)"
+echo "$PY_TEST_OUT"
+if ! printf '%s\n' "$PY_TEST_OUT" | grep -Eq 'test result: ok\. [1-9][0-9]* passed;'; then
+  echo "ERROR: expected non-zero passing unit tests in normvm-py" >&2
+  exit 1
+fi
 
 echo "==> [3/11] Running Rust CLI golden fixtures"
 cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
