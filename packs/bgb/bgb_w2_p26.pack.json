@@ -1,0 +1,4223 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p26",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s1001",
+      "enbez": "§ 1001",
+      "unit_slug": "s1001_klage_verwendungsersatz",
+      "citation": "BGB § 1001",
+      "byte_start": 1451314,
+      "byte_end": 1451780,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer kann den Anspruch auf Ersatz der Verwendungen gerichtlich geltend machen (sofern sich der Eigentümer vor Genehmigung nicht durch Rückgabe der Sache befreit hat).",
+        "consequence_en": "The possessor may assert the claim for reimbursement of outlays (provided the owner has not discharged the claim before approval by returning the thing)."
+      },
+      "elements": [
+        {
+          "id": "verwendungsersatz_anspruch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht dem Grunde nach ein Verwendungsersatzanspruch des Besitzers",
+          "label_en": "A substantive claim for reimbursement of outlays exists for the possessor",
+          "xml_anchor": "Anspruch auf den Ersatz der Verwendungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_sache_wiedererlangt",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat die Sache wiedererlangt",
+          "label_en": "The owner has recovered the thing",
+          "xml_anchor": "wenn der Eigentümer die Sache wiedererlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendungen_genehmigt",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat die Verwendungen genehmigt",
+          "label_en": "The owner has approved the outlays",
+          "xml_anchor": "oder die Verwendungen genehmigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorbehalt_angebot_angenommen",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat die vom Besitzer unter Vorbehalt des Anspruchs angebotene Sache angenommen",
+          "label_en": "The owner accepted the thing offered by the possessor subject to reservation of the claim",
+          "xml_anchor": "die ihm von dem Besitzer unter Vorbehalt des Anspruchs angebotene Sache annimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sache_vor_genehmigung_zurueckgegeben",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat die wiedererlangte Sache vor Genehmigung zur Befreiung zurückgegeben",
+          "label_en": "The owner returned the recovered thing prior to approval to discharge the claim",
+          "xml_anchor": "dass er die wiedererlangte Sache zurückgibt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendungsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Höhe des geltend gemachten Verwendungsersatzes in Cent",
+          "label_en": "Amount of claimed outlay reimbursement in cents",
+          "xml_anchor": "Ersatz der Verwendungen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verwendungsersatz_anspruch_besteht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verwendungsersatz_anspruch_besteht"
+          },
+          {
+            "gt": [
+              {
+                "var": "verwendungsbetrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "eigentuemer_sache_wiedererlangt"
+              },
+              {
+                "var": "verwendungen_genehmigt"
+              },
+              {
+                "var": "vorbehalt_angebot_angenommen"
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "not": {
+                    "var": "verwendungen_genehmigt"
+                  }
+                },
+                {
+                  "not": {
+                    "var": "vorbehalt_angebot_angenommen"
+                  }
+                },
+                {
+                  "var": "sache_vor_genehmigung_zurueckgegeben"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Besitzer",
+          "role_en": "Possessor",
+          "questions": {
+            "verwendungsersatz_anspruch_besteht": {
+              "de": "Habe ich erstattungsfähige Verwendungen auf die Sache gemacht?",
+              "en": "Did I incur reimbursable outlays on the thing?"
+            },
+            "eigentuemer_sache_wiedererlangt": {
+              "de": "Hat der Eigentümer die Sache inzwischen wiedererlangt?",
+              "en": "Has the owner recovered the thing in the meantime?"
+            },
+            "verwendungen_genehmigt": {
+              "de": "Hat der Eigentümer meine Verwendungen genehmigt?",
+              "en": "Did the owner approve my outlays?"
+            },
+            "vorbehalt_angebot_angenommen": {
+              "de": "Hat der Eigentümer die unter Anspruchsvorbehalt angebotene Sache angenommen?",
+              "en": "Did the owner accept the thing offered under reservation of the claim?"
+            },
+            "sache_vor_genehmigung_zurueckgegeben": {
+              "de": "Hat der Eigentümer die wiedererlangte Sache vor Genehmigung zurückgegeben?",
+              "en": "Did the owner return the recovered thing before approval?"
+            },
+            "verwendungsbetrag_cents": {
+              "de": "Wie hoch ist der geforderte Verwendungsersatz in Cent?",
+              "en": "What is the claimed outlay reimbursement in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "verwendungsersatz_anspruch_besteht": {
+              "de": "Besteht überhaupt ein Verwendungsersatzanspruch dem Grunde nach?",
+              "en": "Does any underlying claim for outlay reimbursement exist?"
+            },
+            "eigentuemer_sache_wiedererlangt": {
+              "de": "Habe ich die Sache bereits wiedererlangt?",
+              "en": "Have I already recovered the thing?"
+            },
+            "verwendungen_genehmigt": {
+              "de": "Habe ich die geltend gemachten Verwendungen genehmigt?",
+              "en": "Did I approve the claimed outlays?"
+            },
+            "vorbehalt_angebot_angenommen": {
+              "de": "Habe ich die unter Vorbehalt angebotene Sache angenommen?",
+              "en": "Did I accept the thing offered under reservation?"
+            },
+            "sache_vor_genehmigung_zurueckgegeben": {
+              "de": "Habe ich mich vor Genehmigung durch Rückgabe der Sache befreit?",
+              "en": "Did I discharge the claim prior to approval by returning the thing?"
+            },
+            "verwendungsbetrag_cents": {
+              "de": "Welchen Betrag macht der Besitzer als Verwendungsersatz geltend?",
+              "en": "What amount does the possessor claim as outlay reimbursement?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "verwendungsersatz_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verwendungsersatzanspruch des Besitzers (§ 1001 BGB)",
+          "label_en": "Possessor outlay reimbursement claim (§ 1001 BGB)",
+          "xml_anchor": "Anspruch auf den Ersatz der Verwendungen",
+          "when_holds": {
+            "var": "verwendungsbetrag_cents"
+          }
+        }
+      ],
+      "defeater_note": "Satz 2 Befreiungsrecht des Eigentümers durch Rückgabe der wiedererlangten Sache vor Genehmigung (ausgeschlossen bei Genehmigungsfiktion nach Satz 3)."
+    },
+    {
+      "norm_id": "s1004",
+      "enbez": "§ 1004",
+      "unit_slug": "s1004_beseitigungs_unterlassungsanspruch",
+      "citation": "BGB § 1004 Abs. 1–2",
+      "byte_start": 1454029,
+      "byte_end": 1454441,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Eigentümer kann von dem Störer Beseitigung der Eigentumsbeeinträchtigung oder bei Besorgnis weiterer Beeinträchtigungen Unterlassung verlangen, sofern er nicht zur Duldung verpflichtet ist.",
+        "consequence_en": "The owner may demand removal of the property interference from the interferer or sue for injunctive relief if further interferences are apprehended, unless obliged to tolerate them."
+      },
+      "elements": [
+        {
+          "id": "eigentum_besteht",
+          "kind": "BOOL",
+          "label_de": "Dem Anspruchsteller steht das Eigentum an der Sache zu",
+          "label_en": "The claimant holds ownership of the property",
+          "xml_anchor": "Wird das Eigentum",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beeintraechtigung_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Das Eigentum wird in anderer Weise als durch Besitzentziehung oder -vorenthaltung beeinträchtigt",
+          "label_en": "Ownership is interfered with otherwise than by dispossession or detention",
+          "xml_anchor": "in anderer Weise als durch Entziehung oder Vorenthaltung des Besitzes beeinträchtigt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Tatsächliche oder rechtliche Eigentumsstörung außerhalb von Besitzentziehung."
+        },
+        {
+          "id": "besitzentziehung_oder_vorenthaltung",
+          "kind": "BOOL",
+          "label_de": "Die Einwirkung besteht lediglich in der Entziehung oder Vorenthaltung des Besitzes",
+          "label_en": "The interference consists solely of dispossession or detention of possession",
+          "xml_anchor": "durch Entziehung oder Vorenthaltung des Besitzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruchsgegner_ist_stoerer",
+          "kind": "BOOL",
+          "label_de": "Der Anspruchsgegner ist Handlungs- oder Zustandsstörer",
+          "label_en": "The respondent is an active or status-based interferer",
+          "xml_anchor": "von dem Störer",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Störereigenschaft: unmittelbare oder mittelbare Verursachung bzw. Beherrschung der Gefahrenquelle."
+        },
+        {
+          "id": "beseitigung_noetig_oder_wiederholung_besorgt",
+          "kind": "BOOL",
+          "label_de": "Eine fortdauernde Beeinträchtigung dauert an oder weitere Beeinträchtigungen sind zu besorgen",
+          "label_en": "An ongoing interference persists or further interferences are to be apprehended",
+          "xml_anchor": "Beseitigung der Beeinträchtigung verlangen. Sind weitere Beeinträchtigungen zu besorgen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wiederholungs- oder Erstbegehungsgefahr sowie Fortdauer der Störungsquelle."
+        },
+        {
+          "id": "eigentuemer_zur_duldung_verpflichtet",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer ist gesetzlich oder vertraglich zur Duldung verpflichtet (Abs. 2)",
+          "label_en": "The owner is obliged by law or contract to tolerate the interference (Abs. 2)",
+          "xml_anchor": "wenn der Eigentümer zur Duldung verpflichtet ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Duldungspflichten aus Nachbarrecht, Dienstbarkeiten, Mietvertrag oder § 906 BGB."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "eigentum_besteht"
+          },
+          {
+            "var": "beeintraechtigung_vorliegend"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigentum_besteht"
+          },
+          {
+            "var": "beeintraechtigung_vorliegend"
+          },
+          {
+            "not": {
+              "var": "besitzentziehung_oder_vorenthaltung"
+            }
+          },
+          {
+            "var": "anspruchsgegner_ist_stoerer"
+          },
+          {
+            "var": "beseitigung_noetig_oder_wiederholung_besorgt"
+          },
+          {
+            "not": {
+              "var": "eigentuemer_zur_duldung_verpflichtet"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "eigentum_besteht": {
+              "de": "Bin ich Eigentümer der beeinträchtigten Sache?",
+              "en": "Am I the owner of the interfered property?"
+            },
+            "beeintraechtigung_vorliegend": {
+              "de": "Liegt eine Störung meines Eigentums außerhalb bloßen Besitzverlusts vor?",
+              "en": "Is my ownership interfered with beyond mere loss of possession?"
+            },
+            "besitzentziehung_oder_vorenthaltung": {
+              "de": "Handelt es sich lediglich um eine Besitzentziehung oder -vorenthaltung?",
+              "en": "Is it merely dispossession or detention of possession?"
+            },
+            "anspruchsgegner_ist_stoerer": {
+              "de": "Ist der Gegner als Störer für die Beeinträchtigung verantwortlich?",
+              "en": "Is the opponent responsible as interferer for the disturbance?"
+            },
+            "beseitigung_noetig_oder_wiederholung_besorgt": {
+              "de": "Dauert die Störung an oder drohen weitere Beeinträchtigungen?",
+              "en": "Does the interference persist or are further interferences apprehended?"
+            },
+            "eigentuemer_zur_duldung_verpflichtet": {
+              "de": "Muss ich die Einwirkung aufgrund Gesetzes oder Vertrags dulden?",
+              "en": "Must I tolerate the impact by statute or agreement?"
+            }
+          }
+        },
+        {
+          "party_id": "stoerer",
+          "role_de": "Störer",
+          "role_en": "Interferer",
+          "questions": {
+            "eigentum_besteht": {
+              "de": "Steht dem Anspruchsteller überhaupt das Eigentum zu?",
+              "en": "Does the claimant actually hold ownership?"
+            },
+            "beeintraechtigung_vorliegend": {
+              "de": "Liegt eine eigentumsrelevante Beeinträchtigung vor?",
+              "en": "Is there an ownership-relevant interference?"
+            },
+            "besitzentziehung_oder_vorenthaltung": {
+              "de": "Geht es im Kern um Entziehung oder Vorenthaltung des Besitzes?",
+              "en": "Is this fundamentally dispossession or detention of possession?"
+            },
+            "anspruchsgegner_ist_stoerer": {
+              "de": "Bin ich weder Handlungs- noch Zustandsstörer?",
+              "en": "Am I neither an active nor a status-based interferer?"
+            },
+            "beseitigung_noetig_oder_wiederholung_besorgt": {
+              "de": "Ist die Störung bereits erledigt und jede Wiederholung unwahrscheinlich?",
+              "en": "Is the interference already resolved with recurrence unlikely?"
+            },
+            "eigentuemer_zur_duldung_verpflichtet": {
+              "de": "Besteht für den Eigentümer eine Pflicht zur Duldung?",
+              "en": "Is the owner under a duty to tolerate?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "defeater_note": "Abs. 2 Einwendung der Duldungspflicht sowie Abgrenzung zur Besitzentziehung (§ 985 BGB) in Abs. 1."
+    },
+    {
+      "norm_id": "s1006",
+      "enbez": "§ 1006",
+      "unit_slug": "s1006_eigentumsvermutung_besitzer",
+      "citation": "BGB § 1006 Abs. 1–3",
+      "byte_start": 1455171,
+      "byte_end": 1455740,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zugunsten des gegenwärtigen (unmittelbaren oder mittelbaren) Besitzers bzw. des früheren Besitzers für die Dauer seines Besitzes wird das Eigentum an der beweglichen Sache vermutet.",
+        "consequence_en": "Ownership of the movable thing is presumed in favor of the current (direct or indirect) possessor or former possessor during the period of possession."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sache",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine bewegliche Sache",
+          "label_en": "The object is a movable thing",
+          "xml_anchor": "Besitzers einer beweglichen Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unmittelbarer_oder_mittelbarer_besitz",
+          "kind": "BOOL",
+          "label_de": "Unmittelbarer Besitz oder mittelbarer Besitz (Abs. 3) liegt vor",
+          "label_en": "Direct possession or indirect possession (Abs. 3) is established",
+          "xml_anchor": "gilt die Vermutung für den mittelbaren Besitzer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenwaertiger_oder_frueherer_besitzzeitraum",
+          "kind": "BOOL",
+          "label_de": "Die Vermutung wird für gegenwärtigen Besitz (Abs. 1) oder die Dauer früheren Besitzes (Abs. 2) geltend gemacht",
+          "label_en": "Presumption is invoked for current possession (Abs. 1) or duration of former possession (Abs. 2)",
+          "xml_anchor": "während der Dauer seines Besitzes Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegen_frueheren_besitzer_gerichtet",
+          "kind": "BOOL",
+          "label_de": "Die Vermutung wird einem früheren Besitzer gegenüber geltend gemacht (Abs. 1 S. 2)",
+          "label_en": "The presumption is asserted against a former possessor (Abs. 1 S. 2)",
+          "xml_anchor": "einem früheren Besitzer gegenüber",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sache_abhanden_gekommen",
+          "kind": "BOOL",
+          "label_de": "Die Sache ist dem früheren Besitzer gestohlen worden, verloren gegangen oder sonst abhanden gekommen",
+          "label_en": "The thing was stolen from, lost by, or otherwise involuntarily parted from the former possessor",
+          "xml_anchor": "gestohlen worden, verloren gegangen oder sonst abhanden gekommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geld_oder_inhaberpapiere",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um Geld oder Inhaberpapiere (Gegenausnahme Abs. 1 S. 2 Hs. 2)",
+          "label_en": "The item consists of money or bearer instruments (counter-exception Abs. 1 S. 2 cl. 2)",
+          "xml_anchor": "es sei denn, dass es sich um Geld oder Inhaberpapiere handelt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "unmittelbarer_oder_mittelbarer_besitz"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "unmittelbarer_oder_mittelbarer_besitz"
+          },
+          {
+            "var": "gegenwaertiger_oder_frueherer_besitzzeitraum"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "gegen_frueheren_besitzer_gerichtet"
+                },
+                {
+                  "var": "sache_abhanden_gekommen"
+                },
+                {
+                  "not": {
+                    "var": "geld_oder_inhaberpapiere"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Besitzer (unmittelbar/mittelbar/früher)",
+          "role_en": "Possessor (direct/indirect/former)",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is it a movable thing?"
+            },
+            "unmittelbarer_oder_mittelbarer_besitz": {
+              "de": "Habe oder hatte ich unmittelbaren oder mittelbaren Besitz?",
+              "en": "Do or did I hold direct or indirect possession?"
+            },
+            "gegenwaertiger_oder_frueherer_besitzzeitraum": {
+              "de": "Stütze ich die Vermutung auf gegenwärtigen Besitz oder auf meine frühere Besitzdauer?",
+              "en": "Do I rely on current possession or my former possession period?"
+            },
+            "gegen_frueheren_besitzer_gerichtet": {
+              "de": "Richtet sich die Berufung gegen einen früheren Besitzer?",
+              "en": "Is the presumption asserted against a former possessor?"
+            },
+            "sache_abhanden_gekommen": {
+              "de": "Ist die Sache dem früheren Besitzer gestohlen worden oder sonst abhanden gekommen?",
+              "en": "Was the thing stolen from or otherwise lost by the former possessor?"
+            },
+            "geld_oder_inhaberpapiere": {
+              "de": "Handelt es sich um Geld oder Inhaberpapiere?",
+              "en": "Is the item money or bearer instruments?"
+            }
+          }
+        },
+        {
+          "party_id": "anspruchsgegner",
+          "role_de": "Anspruchsgegner / Früherer Besitzer",
+          "role_en": "Opponent / Former possessor",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is it a movable thing?"
+            },
+            "unmittelbarer_oder_mittelbarer_besitz": {
+              "de": "Bestand beim Gegner unmittelbarer oder mittelbarer Besitz?",
+              "en": "Did the opponent hold direct or indirect possession?"
+            },
+            "gegenwaertiger_oder_frueherer_besitzzeitraum": {
+              "de": "Betrifft die Vermutung gegenwärtigen Besitz oder den Zeitraum des früheren Besitzes?",
+              "en": "Does the presumption concern current possession or the period of former possession?"
+            },
+            "gegen_frueheren_besitzer_gerichtet": {
+              "de": "War ich früherer Besitzer derselben Sache?",
+              "en": "Was I a former possessor of the same thing?"
+            },
+            "sache_abhanden_gekommen": {
+              "de": "Wurde mir die Sache gestohlen oder ist sie mir sonst abhanden gekommen?",
+              "en": "Was the thing stolen from me or did it otherwise leave my possession involuntarily?"
+            },
+            "geld_oder_inhaberpapiere": {
+              "de": "Handelt es sich bei der Sache um Geld oder Inhaberpapiere?",
+              "en": "Is the item money or bearer instruments?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "defeater_note": "Abs. 1 S. 2 Ausnahme zugunsten des früheren Besitzers bei Abhandenkommen, jedoch Rückausnahme ('es sei denn') für Geld und Inhaberpapiere."
+    },
+    {
+      "norm_id": "s1007",
+      "enbez": "§ 1007",
+      "unit_slug": "s1007_ansprueche_frueheren_besitzers_ausschluss",
+      "citation": "BGB § 1007 Abs. 1–3",
+      "byte_start": 1456033,
+      "byte_end": 1456877,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der frühere Besitzer kann vom gegenwärtigen Besitzer Herausgabe der beweglichen Sache verlangen (bei Bösgläubigkeit oder Abhandenkommen, vorbehaltlich Ausschlussgründen nach Abs. 2 und Abs. 3).",
+        "consequence_en": "The former possessor may demand surrender of the movable thing from the current possessor (for bad-faith acquisition or involuntary loss, subject to exclusions under Abs. 2 and Abs. 3)."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sache",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine bewegliche Sache",
+          "label_en": "The object is a movable thing",
+          "xml_anchor": "Wer eine bewegliche Sache im Besitz gehabt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "frueherer_besitz_bestanden",
+          "kind": "BOOL",
+          "label_de": "Der Anspruchsteller hatte die Sache früher im Besitz",
+          "label_en": "The claimant previously held possession of the thing",
+          "xml_anchor": "im Besitz gehabt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aktueller_besitzer_nicht_gutglaeubig",
+          "kind": "BOOL",
+          "label_de": "Der aktuelle Besitzer war beim Besitzerwerb nicht in gutem Glauben (Abs. 1)",
+          "label_en": "The current possessor was not in good faith when acquiring possession (Abs. 1)",
+          "xml_anchor": "nicht in gutem Glauben war",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Guter Glaube an das Besitzrecht ohne grobe Fahrlässigkeit bei Erwerb."
+        },
+        {
+          "id": "sache_abhanden_gekommen",
+          "kind": "BOOL",
+          "label_de": "Die Sache ist dem früheren Besitzer gestohlen, verloren gegangen oder sonst abhanden gekommen (Abs. 2)",
+          "label_en": "The thing was stolen from, lost by, or otherwise involuntarily parted from the former possessor (Abs. 2)",
+          "xml_anchor": "gestohlen worden, verloren gegangen oder sonst abhanden gekommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitzer_eigentuemer_oder_vorher_abhanden",
+          "kind": "BOOL",
+          "label_de": "Der aktuelle Besitzer ist Eigentümer oder die Sache kam ihm vor der Besitzzeit des Klägers abhanden (Abs. 2 S. 1 Hs. 2)",
+          "label_en": "The current possessor is owner or the thing was lost by them before claimant's possession (Abs. 2 S. 1 cl. 2)",
+          "xml_anchor": "es sei denn, dass dieser Eigentümer der Sache ist oder die Sache ihm vor der Besitzzeit des früheren Besitzers abhanden gekommen war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geld_oder_inhaberpapiere",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um Geld oder Inhaberpapiere (Abs. 2 S. 2)",
+          "label_en": "The thing consists of money or bearer instruments (Abs. 2 S. 2)",
+          "xml_anchor": "Auf Geld und Inhaberpapiere findet diese Vorschrift keine Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "frueherer_boesglaeubig_oder_besitz_aufgegeben",
+          "kind": "BOOL",
+          "label_de": "Der frühere Besitzer war bei seinem Erwerb nicht gutgläubig oder hat den Besitz aufgegeben (Abs. 3 S. 1)",
+          "label_en": "The former possessor lacked good faith on acquisition or abandoned possession (Abs. 3 S. 1)",
+          "xml_anchor": "nicht in gutem Glauben war oder wenn er den Besitz aufgegeben hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Fehlender guter Glaube beim eigenen früheren Erwerb oder freiwillige Besitzaufgabe."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "frueherer_besitz_bestanden"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "frueherer_besitz_bestanden"
+          },
+          {
+            "any": [
+              {
+                "var": "aktueller_besitzer_nicht_gutglaeubig"
+              },
+              {
+                "all": [
+                  {
+                    "var": "sache_abhanden_gekommen"
+                  },
+                  {
+                    "not": {
+                      "var": "besitzer_eigentuemer_oder_vorher_abhanden"
+                    }
+                  },
+                  {
+                    "not": {
+                      "var": "geld_oder_inhaberpapiere"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "frueherer_boesglaeubig_oder_besitz_aufgegeben"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "frueherer_besitzer",
+          "role_de": "Früherer Besitzer",
+          "role_en": "Former possessor",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is the disputed item a movable thing?"
+            },
+            "frueherer_besitz_bestanden": {
+              "de": "Hatte ich die Sache früher im Besitz?",
+              "en": "Did I previously possess the thing?"
+            },
+            "aktueller_besitzer_nicht_gutglaeubig": {
+              "de": "War der gegenwärtige Besitzer bei Erwerb des Besitzes bösgläubig?",
+              "en": "Was the current possessor in bad faith upon acquiring possession?"
+            },
+            "sache_abhanden_gekommen": {
+              "de": "Ist mir die Sache gestohlen worden oder sonst abhanden gekommen?",
+              "en": "Was the thing stolen from me or otherwise involuntarily lost?"
+            },
+            "besitzer_eigentuemer_oder_vorher_abhanden": {
+              "de": "Ist der Besitzer weder Eigentümer noch war ihm die Sache zuvor abhanden gekommen?",
+              "en": "Is the possessor neither owner nor prior loser of the thing?"
+            },
+            "geld_oder_inhaberpapiere": {
+              "de": "Handelt es sich nicht um Geld oder Inhaberpapiere?",
+              "en": "Is the item neither money nor bearer instruments?"
+            },
+            "frueherer_boesglaeubig_oder_besitz_aufgegeben": {
+              "de": "War ich beim Erwerb gutgläubig und habe den Besitz nicht aufgegeben?",
+              "en": "Was I in good faith on acquisition and did not abandon possession?"
+            }
+          }
+        },
+        {
+          "party_id": "aktueller_besitzer",
+          "role_de": "Gegenwärtiger Besitzer",
+          "role_en": "Current possessor",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is the disputed item a movable thing?"
+            },
+            "frueherer_besitz_bestanden": {
+              "de": "Hatte der Anspruchsteller die Sache tatsächlich früher im Besitz?",
+              "en": "Did the claimant actually possess the thing earlier?"
+            },
+            "aktueller_besitzer_nicht_gutglaeubig": {
+              "de": "War ich beim Erwerb meines Besitzes gutgläubig?",
+              "en": "Was I in good faith when acquiring possession?"
+            },
+            "sache_abhanden_gekommen": {
+              "de": "Ist die Sache dem Kläger tatsächlich abhanden gekommen?",
+              "en": "Did the thing leave the claimant's possession involuntarily?"
+            },
+            "besitzer_eigentuemer_oder_vorher_abhanden": {
+              "de": "Bin ich Eigentümer oder kam mir die Sache vor der Besitzzeit des Klägers abhanden?",
+              "en": "Am I owner or did I lose the thing prior to claimant's possession?"
+            },
+            "geld_oder_inhaberpapiere": {
+              "de": "Handelt es sich um Geld oder Inhaberpapiere?",
+              "en": "Is the item money or bearer instruments?"
+            },
+            "frueherer_boesglaeubig_oder_besitz_aufgegeben": {
+              "de": "War der Kläger selbst bösgläubig oder hat er den Besitz aufgegeben?",
+              "en": "Was the claimant in bad faith or did the claimant abandon possession?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s986",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 986 bis 1003 entsprechende Anwendung",
+          "note": "Einwendungen zum Besitzrecht nach § 986 entsprechend anwendbar (Abs. 3 S. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1003",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 986 bis 1003 entsprechende Anwendung",
+          "note": "Verwendungsersatzverfahren nach § 1003 entsprechend anwendbar (Abs. 3 S. 2)"
+        }
+      ],
+      "defeater_note": "Abs. 2 S. 1 Hs. 2 ('es sei denn' Eigentum/vorheriges Abhandenkommen), Abs. 2 S. 2 Geld/Inhaberpapiere und Abs. 3 Ausschluss bei eigener Bösgläubigkeit oder Besitzaufgabe."
+    },
+    {
+      "norm_id": "s1010",
+      "enbez": "§ 1010",
+      "unit_slug": "s1010_sondernachfolger_eines_miteigentuemers",
+      "citation": "BGB § 1010 Abs. 1–2",
+      "byte_start": 1458699,
+      "byte_end": 1459284,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Regelung der Verwaltung, Benutzung, Aufhebungsbeschränkung sowie die Ansprüche nach §§ 755, 756 wirken gegen den Sondernachfolger des Miteigentümers.",
+        "consequence_en": "Agreements on administration, use, or exclusion of partition as well as claims under §§ 755, 756 take effect against the singular successor of a co-owner."
+      },
+      "elements": [
+        {
+          "id": "miteigentum_an_grundstueck",
+          "kind": "BOOL",
+          "label_de": "Es besteht Miteigentum an einem Grundstück",
+          "label_en": "Co-ownership of a plot of land exists",
+          "xml_anchor": "Miteigentümer eines Grundstücks",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sondernachfolger_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Erwerb durch einen Sondernachfolger eines Miteigentümers vor",
+          "label_en": "There is a singular successor of one of the co-owners",
+          "xml_anchor": "gegen den Sondernachfolger eines Miteigentümers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regelung_verwaltung_oder_aufhebung_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Miteigentümer haben Verwaltung/Benutzung geregelt, die Aufhebung ausgeschlossen oder eine Kündigungsfrist bestimmt (Abs. 1)",
+          "label_en": "Co-owners regulated administration/use, excluded partition, or set a notice period (Abs. 1)",
+          "xml_anchor": "die Verwaltung und Benutzung geregelt oder das Recht, die Aufhebung der Gemeinschaft zu verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_nach_755_756_abs2",
+          "kind": "BOOL",
+          "label_de": "Es wird ein Anspruch nach §§ 755, 756 geltend gemacht (Abs. 2)",
+          "label_en": "A claim under §§ 755, 756 is asserted (Abs. 2)",
+          "xml_anchor": "Die in den §§ 755, 756 bestimmten Ansprüche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "im_grundbuch_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Die Bestimmung oder der Anspruch ist als Belastung des Anteils im Grundbuch eingetragen",
+          "label_en": "The stipulation or claim is registered as an encumbrance on the share in the land register",
+          "xml_anchor": "als Belastung des Anteils im Grundbuch eingetragen ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "miteigentum_an_grundstueck"
+          },
+          {
+            "var": "sondernachfolger_vorhanden"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "miteigentum_an_grundstueck"
+          },
+          {
+            "var": "sondernachfolger_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "var": "regelung_verwaltung_oder_aufhebung_abs1"
+              },
+              {
+                "var": "anspruch_nach_755_756_abs2"
+              }
+            ]
+          },
+          {
+            "var": "im_grundbuch_eingetragen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "miteigentuemer",
+          "role_de": "Übriger Miteigentümer",
+          "role_en": "Fellow co-owner",
+          "questions": {
+            "miteigentum_an_grundstueck": {
+              "de": "Besteht Miteigentum an einem Grundstück?",
+              "en": "Does co-ownership of land exist?"
+            },
+            "sondernachfolger_vorhanden": {
+              "de": "Hat ein Sondernachfolger den Miteigentumsanteil erworben?",
+              "en": "Did a singular successor acquire the co-ownership share?"
+            },
+            "regelung_verwaltung_oder_aufhebung_abs1": {
+              "de": "Wurde Verwaltung, Benutzung, Aufhebungsausschluss oder Kündigungsfrist geregelt?",
+              "en": "Were administration, use, partition exclusion, or notice period agreed?"
+            },
+            "anspruch_nach_755_756_abs2": {
+              "de": "Wird ein Ausgleichsanspruch nach §§ 755, 756 geltend gemacht?",
+              "en": "Is a settlement claim under §§ 755, 756 asserted?"
+            },
+            "im_grundbuch_eingetragen": {
+              "de": "Ist die Regelung bzw. der Anspruch im Grundbuch eingetragen?",
+              "en": "Is the stipulation or claim registered in the land register?"
+            }
+          }
+        },
+        {
+          "party_id": "sondernachfolger",
+          "role_de": "Sondernachfolger",
+          "role_en": "Singular successor",
+          "questions": {
+            "miteigentum_an_grundstueck": {
+              "de": "Handelt es sich um Miteigentum an einem Grundstück?",
+              "en": "Does this involve co-ownership of land?"
+            },
+            "sondernachfolger_vorhanden": {
+              "de": "Bin ich Sondernachfolger eines Miteigentümers?",
+              "en": "Am I a singular successor of a co-owner?"
+            },
+            "regelung_verwaltung_oder_aufhebung_abs1": {
+              "de": "Existiert eine Regelung im Sinne von § 1010 Abs. 1?",
+              "en": "Does a stipulation under § 1010 Abs. 1 exist?"
+            },
+            "anspruch_nach_755_756_abs2": {
+              "de": "Geht es um Ansprüche nach §§ 755, 756?",
+              "en": "Are claims under §§ 755, 756 being asserted?"
+            },
+            "im_grundbuch_eingetragen": {
+              "de": "Fehlt es an einer Grundbucheintragung auf dem Anteil?",
+              "en": "Is registration on the share missing in the land register?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s755",
+          "relation": "requires",
+          "xml_anchor": "Die in den §§ 755, 756 bestimmten Ansprüche",
+          "note": "Schuldenberichtigung bei Aufhebung der Gemeinschaft (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s756",
+          "relation": "requires",
+          "xml_anchor": "Die in den §§ 755, 756 bestimmten Ansprüche",
+          "note": "Berichtigung gemeinschaftsbezogener Forderungen (Abs. 2)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1020",
+      "enbez": "§ 1020",
+      "unit_slug": "s1020_schonende_ausuebung",
+      "citation": "BGB § 1020",
+      "byte_start": 1462350,
+      "byte_end": 1462712,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Dienstbarkeitsberechtigte ist verpflichtet, bei Ausübung das Eigentümerinteresse tunlichst zu schonen und eine auf dem belasteten Grundstück gehaltene Anlage ordnungsmäßig zu erhalten.",
+        "consequence_en": "The easement holder must spare the servient owner's interest as far as possible and maintain any installation kept on the encumbered land in proper condition."
+      },
+      "elements": [
+        {
+          "id": "grunddienstbarkeit_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Grunddienstbarkeit am belasteten Grundstück",
+          "label_en": "A predial easement exists on the servient land",
+          "xml_anchor": "Bei der Ausübung einer Grunddienstbarkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausuebung_auf_belastetem_grundstueck",
+          "kind": "BOOL",
+          "label_de": "Die Dienstbarkeit wird auf dem belasteten Grundstück ausgeübt",
+          "label_en": "The easement is being exercised on the servient land",
+          "xml_anchor": "auf dem belasteten Grundstück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schonungspflicht_relevant",
+          "kind": "BOOL",
+          "label_de": "Bei der Ausübung wird das Interesse des Eigentümers berührt (Gebot tunlichster Schonung, S. 1)",
+          "label_en": "Exercise affects the owner's interest (duty of greatest possible consideration, S. 1)",
+          "xml_anchor": "das Interesse des Eigentümers des belasteten Grundstücks tunlichst zu schonen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Interessenabwägung zwischen effektiver Ausübung und minimaler Belastung."
+        },
+        {
+          "id": "anlage_auf_grundstueck_gehalten",
+          "kind": "BOOL",
+          "label_de": "Der Berechtigte hält zur Ausübung eine Anlage auf dem belasteten Grundstück (S. 2)",
+          "label_en": "The holder keeps an installation on the servient land for exercise (S. 2)",
+          "xml_anchor": "Hält er zur Ausübung der Dienstbarkeit auf dem belasteten Grundstück eine Anlage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_interesse_erfordert_erhaltung",
+          "kind": "BOOL",
+          "label_de": "Das Interesse des Eigentümers erfordert die Erhaltung in ordnungsmäßigem Zustand (S. 2)",
+          "label_en": "The owner's interest requires maintenance in proper condition (S. 2)",
+          "xml_anchor": "soweit das Interesse des Eigentümers es erfordert",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erforderlichkeit ordnungsmäßiger Unterhaltung zur Schadensvermeidung."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "ausuebung_auf_belastetem_grundstueck"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "ausuebung_auf_belastetem_grundstueck"
+          },
+          {
+            "any": [
+              {
+                "var": "schonungspflicht_relevant"
+              },
+              {
+                "all": [
+                  {
+                    "var": "anlage_auf_grundstueck_gehalten"
+                  },
+                  {
+                    "var": "eigentuemer_interesse_erfordert_erhaltung"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer des belasteten Grundstücks",
+          "role_en": "Servient landowner",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Besteht eine Grunddienstbarkeit zu Lasten meines Grundstücks?",
+              "en": "Does a predial easement encumber my land?"
+            },
+            "ausuebung_auf_belastetem_grundstueck": {
+              "de": "Erfolgt die Ausübung auf dem belasteten Grundstück?",
+              "en": "Does exercise take place on the servient land?"
+            },
+            "schonungspflicht_relevant": {
+              "de": "Berührt die Ausübungsart mein Eigentümerinteresse?",
+              "en": "Does the manner of exercise affect my ownership interest?"
+            },
+            "anlage_auf_grundstueck_gehalten": {
+              "de": "Hält der Berechtigte auf meinem Grundstück eine Anlage zur Ausübung?",
+              "en": "Does the holder maintain an installation on my land?"
+            },
+            "eigentuemer_interesse_erfordert_erhaltung": {
+              "de": "Erfordert mein Interesse den ordnungsmäßigen Zustand dieser Anlage?",
+              "en": "Does my interest require proper condition of this installation?"
+            }
+          }
+        },
+        {
+          "party_id": "berechtigter",
+          "role_de": "Dienstbarkeitsberechtigter",
+          "role_en": "Easement holder",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Übe ich eine bestehende Grunddienstbarkeit aus?",
+              "en": "Am I exercising an existing predial easement?"
+            },
+            "ausuebung_auf_belastetem_grundstueck": {
+              "de": "Betrifft die Maßnahme das belastete Grundstück?",
+              "en": "Does the activity concern the servient land?"
+            },
+            "schonungspflicht_relevant": {
+              "de": "Ist das Eigentümerinteresse bei der konkreten Ausübung berührt?",
+              "en": "Is the owner's interest affected in the specific exercise?"
+            },
+            "anlage_auf_grundstueck_gehalten": {
+              "de": "Halte ich zur Ausübung eine Anlage auf dem belasteten Grundstück?",
+              "en": "Do I keep an installation on the servient land?"
+            },
+            "eigentuemer_interesse_erfordert_erhaltung": {
+              "de": "Erfordert das Eigentümerinteresse tatsächlich diese Unterhaltung?",
+              "en": "Does the owner's interest actually require such maintenance?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "Bei der Ausübung einer Grunddienstbarkeit",
+          "note": "Grundbegriff der Grunddienstbarkeit"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1021",
+      "enbez": "§ 1021",
+      "unit_slug": "s1021_vereinbarte_unterhaltungspflicht",
+      "citation": "BGB § 1021 Abs. 1–2",
+      "byte_start": 1462976,
+      "byte_end": 1463573,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die vereinbarte Pflicht zur Unterhaltung der Anlage (nach den Vorschriften über Reallasten) trifft den Eigentümer bzw. bei Mitbenutzung den Berechtigten.",
+        "consequence_en": "The agreed duty to maintain the installation (subject to real-charge rules) binds the owner or, in case of shared use, the easement holder."
+      },
+      "elements": [
+        {
+          "id": "grunddienstbarkeit_mit_anlage",
+          "kind": "BOOL",
+          "label_de": "Zur Ausübung einer Grunddienstbarkeit gehört eine Anlage auf dem belasteten Grundstück",
+          "label_en": "Exercise of a predial easement involves an installation on the servient land",
+          "xml_anchor": "Gehört zur Ausübung einer Grunddienstbarkeit eine Anlage auf dem belasteten Grundstück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhaltungspflicht_vereinbart",
+          "kind": "BOOL",
+          "label_de": "Eine Unterhaltungspflicht wurde dinglich bestimmt",
+          "label_en": "A maintenance obligation was stipulated",
+          "xml_anchor": "so kann bestimmt werden, dass",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_belastet_ohne_mitbenutzung",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer wurde zur Unterhaltung verpflichtet (Abs. 1 S. 1)",
+          "label_en": "The owner was obliged to maintain the installation (Abs. 1 S. 1)",
+          "xml_anchor": "der Eigentümer dieses Grundstücks die Anlage zu unterhalten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berechtigter_belastet_bei_mitbenutzung",
+          "kind": "BOOL",
+          "label_de": "Dem Eigentümer steht ein Mitbenutzungsrecht zu und der Berechtigte wurde verpflichtet (Abs. 1 S. 2)",
+          "label_en": "The owner holds a right of shared use and the holder was obliged (Abs. 1 S. 2)",
+          "xml_anchor": "Steht dem Eigentümer das Recht zur Mitbenutzung der Anlage zu",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "interesse_oder_benutzungsrecht_erfordert",
+          "kind": "BOOL",
+          "label_de": "Das Interesse des Berechtigten bzw. das Benutzungsrecht des Eigentümers erfordert die Unterhaltung",
+          "label_en": "The holder's interest or owner's right of use requires the maintenance",
+          "xml_anchor": "soweit das Interesse des Berechtigten es erfordert",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Umfangsangemessenheit der Unterhaltung für das konkrete Nutzungsinteresse."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_mit_anlage"
+          },
+          {
+            "var": "unterhaltungspflicht_vereinbart"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_mit_anlage"
+          },
+          {
+            "var": "unterhaltungspflicht_vereinbart"
+          },
+          {
+            "any": [
+              {
+                "var": "eigentuemer_belastet_ohne_mitbenutzung"
+              },
+              {
+                "var": "berechtigter_belastet_bei_mitbenutzung"
+              }
+            ]
+          },
+          {
+            "var": "interesse_oder_benutzungsrecht_erfordert"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "anspruchsteller",
+          "role_de": "Unterhaltungsgläubiger (Berechtigter/Eigentümer)",
+          "role_en": "Maintenance obligee (holder/owner)",
+          "questions": {
+            "grunddienstbarkeit_mit_anlage": {
+              "de": "Gehört zur Grunddienstbarkeit eine Anlage auf dem belasteten Grundstück?",
+              "en": "Does the predial easement include an installation on the servient land?"
+            },
+            "unterhaltungspflicht_vereinbart": {
+              "de": "Wurde die Unterhaltungspflicht wirksam bestimmt?",
+              "en": "Was the maintenance obligation validly stipulated?"
+            },
+            "eigentuemer_belastet_ohne_mitbenutzung": {
+              "de": "Ist der Eigentümer als Unterhaltspflichtiger nach Abs. 1 S. 1 bestimmt?",
+              "en": "Is the owner designated as obligor under Abs. 1 S. 1?"
+            },
+            "berechtigter_belastet_bei_mitbenutzung": {
+              "de": "Besteht ein Mitbenutzungsrecht des Eigentümers mit Unterhaltungspflicht des Berechtigten?",
+              "en": "Does owner shared use exist with holder maintenance duty?"
+            },
+            "interesse_oder_benutzungsrecht_erfordert": {
+              "de": "Erfordert das Berechtigteninteresse bzw. Mitbenutzungsrecht die konkrete Maßnahme?",
+              "en": "Does the holder's interest or shared use right require this maintenance?"
+            }
+          }
+        },
+        {
+          "party_id": "unterhaltungspflichtiger",
+          "role_de": "Unterhaltungsschuldner",
+          "role_en": "Maintenance obligor",
+          "questions": {
+            "grunddienstbarkeit_mit_anlage": {
+              "de": "Gehört zur Ausübung überhaupt eine Anlage auf dem belasteten Grundstück?",
+              "en": "Does exercise involve an installation on the servient land?"
+            },
+            "unterhaltungspflicht_vereinbart": {
+              "de": "Wurde eine solche Unterhaltungspflicht wirksam vereinbart?",
+              "en": "Was such a maintenance duty validly agreed?"
+            },
+            "eigentuemer_belastet_ohne_mitbenutzung": {
+              "de": "Trifft die Pflicht mich als Eigentümer nach Satz 1?",
+              "en": "Does the duty bind me as owner under sentence 1?"
+            },
+            "berechtigter_belastet_bei_mitbenutzung": {
+              "de": "Besteht ein Mitbenutzungsrecht des Eigentümers nach Satz 2?",
+              "en": "Does an owner right of shared use exist under sentence 2?"
+            },
+            "interesse_oder_benutzungsrecht_erfordert": {
+              "de": "Geht das Verlangen über das erforderliche Interesse bzw. Benutzungsrecht hinaus?",
+              "en": "Does the demand exceed what the interest or use right requires?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "Gehört zur Ausübung einer Grunddienstbarkeit",
+          "note": "Grunddienstbarkeit"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1105",
+          "relation": "analogous",
+          "xml_anchor": "die Vorschriften über die Reallasten entsprechende Anwendung",
+          "note": "Entsprechende Anwendung der Reallastregeln (Abs. 2)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1022",
+      "enbez": "§ 1022",
+      "unit_slug": "s1022_anlagen_baulichen_anlagen",
+      "citation": "BGB § 1022",
+      "byte_start": 1463835,
+      "byte_end": 1464239,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Eigentümer des belasteten Grundstücks hat seine bauliche Anlage (nach Reallastvorschriften gemäß § 1021 Abs. 2) zu unterhalten, soweit das Interesse des Berechtigten es erfordert.",
+        "consequence_en": "The servient landowner must maintain their structural installation (under real-charge rules per § 1021 Abs. 2) insofar as the holder's interest requires."
+      },
+      "elements": [
+        {
+          "id": "dienstbarkeit_auf_baulicher_anlage",
+          "kind": "BOOL",
+          "label_de": "Die Grunddienstbarkeit berechtigt dazu, auf einer baulichen Anlage des belasteten Grundstücks eine bauliche Anlage zu halten",
+          "label_en": "The easement entitles keeping a structure upon a structure on the servient land",
+          "xml_anchor": "auf einer baulichen Anlage des belasteten Grundstücks eine bauliche Anlage zu halten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhaltungsbedarf_an_traegeranlage",
+          "kind": "BOOL",
+          "label_de": "An der baulichen Anlage des belasteten Grundstücks besteht Unterhaltungsbedarf",
+          "label_en": "Maintenance is needed on the servient land's structural installation",
+          "xml_anchor": "seine Anlage zu unterhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichende_vereinbarung_besteht",
+          "kind": "BOOL",
+          "label_de": "Es wurde abweichend von der gesetzlichen Unterhaltungspflicht etwas anderes bestimmt",
+          "label_en": "Something contrary to the statutory maintenance duty was stipulated",
+          "xml_anchor": "wenn nicht ein anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "interesse_des_berechtigten_erfordert",
+          "kind": "BOOL",
+          "label_de": "Das Interesse des Berechtigten erfordert die Unterhaltung der baulichen Anlage",
+          "label_en": "The easement holder's interest requires maintenance of the structure",
+          "xml_anchor": "soweit das Interesse des Berechtigten es erfordert",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erforderlichkeit für die Funktionsfähigkeit der getragenen Anlage."
+        }
+      ],
+      "trigger": {
+        "var": "dienstbarkeit_auf_baulicher_anlage"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "dienstbarkeit_auf_baulicher_anlage"
+          },
+          {
+            "var": "unterhaltungsbedarf_an_traegeranlage"
+          },
+          {
+            "not": {
+              "var": "abweichende_vereinbarung_besteht"
+            }
+          },
+          {
+            "var": "interesse_des_berechtigten_erfordert"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "berechtigter",
+          "role_de": "Dienstbarkeitsberechtigter",
+          "role_en": "Easement holder",
+          "questions": {
+            "dienstbarkeit_auf_baulicher_anlage": {
+              "de": "Berechtigt meine Dienstbarkeit zum Halten einer Anlage auf der baulichen Anlage des Grundstücks?",
+              "en": "Does my easement entitle keeping a structure on the servient structure?"
+            },
+            "unterhaltungsbedarf_an_traegeranlage": {
+              "de": "Ist eine Unterhaltungsmaßnahme an der Anlage des Eigentümers nötig?",
+              "en": "Is maintenance needed on the owner's structure?"
+            },
+            "abweichende_vereinbarung_besteht": {
+              "de": "Fehlt es an einer abweichenden Vereinbarung über die Unterhaltungslast?",
+              "en": "Is there no contrary stipulation on the maintenance burden?"
+            },
+            "interesse_des_berechtigten_erfordert": {
+              "de": "Erfordert mein Interesse als Berechtigter die Unterhaltung?",
+              "en": "Does my interest as holder require the maintenance?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer des belasteten Grundstücks",
+          "role_en": "Servient landowner",
+          "questions": {
+            "dienstbarkeit_auf_baulicher_anlage": {
+              "de": "Betrifft die Dienstbarkeit tatsächlich eine meiner baulichen Anlagen als Träger?",
+              "en": "Does the easement actually concern one of my structures as support?"
+            },
+            "unterhaltungsbedarf_an_traegeranlage": {
+              "de": "Besteht an meiner baulichen Anlage ein Unterhaltungsbedarf?",
+              "en": "Is there a maintenance need on my structure?"
+            },
+            "abweichende_vereinbarung_besteht": {
+              "de": "Haben wir abweichend von § 1022 eine andere Regelung getroffen?",
+              "en": "Did we stipulate an arrangement deviating from § 1022?"
+            },
+            "interesse_des_berechtigten_erfordert": {
+              "de": "Ist die Maßnahme für das Interesse des Berechtigten erforderlich?",
+              "en": "Is the measure required by the holder's interest?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "Besteht die Grunddienstbarkeit",
+          "note": "Grunddienstbarkeit"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1021",
+          "relation": "analogous",
+          "xml_anchor": "Die Vorschrift des § 1021 Abs. 2 gilt auch für diese Unterhaltungspflicht",
+          "note": "Entsprechende Anwendung von § 1021 Abs. 2 (Reallastregeln)"
+        }
+      ],
+      "defeater_note": "Abdingbare gesetzliche Regelung ('wenn nicht ein anderes bestimmt ist'); Verweis auf § 1021 Abs. 2."
+    },
+    {
+      "norm_id": "s1023",
+      "enbez": "§ 1023",
+      "unit_slug": "s1023_verlegung_ausuebung",
+      "citation": "BGB § 1023 Abs. 1–2",
+      "byte_start": 1464494,
+      "byte_end": 1465142,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Eigentümer kann die Verlegung der Ausübung auf eine andere geeignete Stelle auf seine Kosten verlangen (unverzichtbar nach Abs. 2).",
+        "consequence_en": "The owner may demand relocation of the easement's exercise to another suitable spot at their own expense (non-waivable under Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "ausuebung_auf_grundstuecksteil_beschraenkt",
+          "kind": "BOOL",
+          "label_de": "Die jeweilige Ausübung beschränkt sich (kraft Gesetzes oder Rechtsgeschäfts) auf einen Teil des belasteten Grundstücks",
+          "label_en": "Current exercise is limited (by law or transaction) to a part of the servient land",
+          "xml_anchor": "auf einen Teil des belasteten Grundstücks",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bisherige_stelle_besonders_beschwerlich",
+          "kind": "BOOL",
+          "label_de": "Die Ausübung an der bisherigen Stelle ist für den Eigentümer besonders beschwerlich",
+          "label_en": "Exercise at the previous location is particularly burdensome for the owner",
+          "xml_anchor": "an der bisherigen Stelle für ihn besonders beschwerlich ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erhebliche wirtschaftliche oder tatsächliche Erschwernis der Grundstücksnutzung."
+        },
+        {
+          "id": "andere_stelle_ebenso_geeignet",
+          "kind": "BOOL",
+          "label_de": "Die neue Stelle ist für den Berechtigten ebenso geeignet",
+          "label_en": "The new location is equally suitable for the easement holder",
+          "xml_anchor": "auf eine andere, für den Berechtigten ebenso geeignete Stelle",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gleichwertige Eignung für den Ausübungszweck ohne unzumutbare Nachteile."
+        },
+        {
+          "id": "eigentuemer_traegt_und_schiesst_kosten_vor",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer trägt die Verlegungskosten und schießt sie vor",
+          "label_en": "The owner bears and advances the relocation costs",
+          "xml_anchor": "die Kosten der Verlegung hat er zu tragen und vorzuschießen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verlegung_vom_eigentuemer_verlangt",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer verlangt die Verlegung gegenüber dem Berechtigten",
+          "label_en": "The owner demands the relocation from the holder",
+          "xml_anchor": "kann der Eigentümer die Verlegung der Ausübung auf eine andere",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "ausuebung_auf_grundstuecksteil_beschraenkt"
+          },
+          {
+            "var": "verlegung_vom_eigentuemer_verlangt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ausuebung_auf_grundstuecksteil_beschraenkt"
+          },
+          {
+            "var": "verlegung_vom_eigentuemer_verlangt"
+          },
+          {
+            "var": "bisherige_stelle_besonders_beschwerlich"
+          },
+          {
+            "var": "andere_stelle_ebenso_geeignet"
+          },
+          {
+            "var": "eigentuemer_traegt_und_schiesst_kosten_vor"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "ausuebung_auf_grundstuecksteil_beschraenkt": {
+              "de": "Beschränkt sich die Ausübung (tatsächlich oder rechtsgeschäftlich) auf einen Grundstücksteil?",
+              "en": "Is exercise limited (factually or transactionally) to a part of the land?"
+            },
+            "bisherige_stelle_besonders_beschwerlich": {
+              "de": "Ist die bisherige Ausübungsstelle für mich besonders beschwerlich?",
+              "en": "Is the current exercise spot particularly burdensome for me?"
+            },
+            "andere_stelle_ebenso_geeignet": {
+              "de": "Ist die angebotene Ersatzstelle für den Berechtigten ebenso geeignet?",
+              "en": "Is the offered alternative spot equally suitable for the holder?"
+            },
+            "eigentuemer_traegt_und_schiesst_kosten_vor": {
+              "de": "Trage ich sämtliche Verlegungskosten und schieße diese vor?",
+              "en": "Do I bear and advance all relocation costs?"
+            },
+            "verlegung_vom_eigentuemer_verlangt": {
+              "de": "Habe ich die Verlegung konkret verlangt?",
+              "en": "Have I specifically demanded the relocation?"
+            }
+          }
+        },
+        {
+          "party_id": "berechtigter",
+          "role_de": "Dienstbarkeitsberechtigter",
+          "role_en": "Easement holder",
+          "questions": {
+            "ausuebung_auf_grundstuecksteil_beschraenkt": {
+              "de": "Ist die Ausübung auf einen bestimmten Teil beschränkt?",
+              "en": "Is exercise restricted to a specific part of the land?"
+            },
+            "bisherige_stelle_besonders_beschwerlich": {
+              "de": "Ist die bisherige Stelle für den Eigentümer wirklich besonders beschwerlich?",
+              "en": "Is the current location truly particularly burdensome for the owner?"
+            },
+            "andere_stelle_ebenso_geeignet": {
+              "de": "Ist die neue Ausübungsstelle für meine Zwecke ebenso geeignet?",
+              "en": "Is the new spot equally suitable for my purposes?"
+            },
+            "eigentuemer_traegt_und_schiesst_kosten_vor": {
+              "de": "Hat der Eigentümer die Kosten übernommen und vorgeschossen?",
+              "en": "Has the owner borne and advanced the costs?"
+            },
+            "verlegung_vom_eigentuemer_verlangt": {
+              "de": "Verlangt der Eigentümer die Verlegung?",
+              "en": "Is the owner demanding relocation?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "Ausübung einer Grunddienstbarkeit",
+          "note": "Grunddienstbarkeit"
+        }
+      ],
+      "defeater_note": "Gemäß Abs. 2 zwingendes Recht: rechtsgeschäftlicher Ausschluss oder Beschränkung des Verlegungsrechts ist unwirksam (auch bei rechtsgeschäftlich bestimmtem Ausübungsteil, Abs. 1 S. 2)."
+    },
+    {
+      "norm_id": "s1026",
+      "enbez": "§ 1026",
+      "unit_slug": "s1026_teilung_dienenden_grundstuecks",
+      "citation": "BGB § 1026",
+      "byte_start": 1466762,
+      "byte_end": 1467043,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die außerhalb des Ausübungsbereichs liegenden Trennstücke des geteilten belasteten Grundstücks werden gesetzlich von der Grunddienstbarkeit frei.",
+        "consequence_en": "The severed parcels of the divided servient land lying outside the area of exercise are freed from the predial easement by operation of law."
+      },
+      "elements": [
+        {
+          "id": "grunddienstbarkeit_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Grunddienstbarkeit am Stammgrundstück",
+          "label_en": "A predial easement encumbers the parent land",
+          "xml_anchor": "Ausübung der Grunddienstbarkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "belastetes_grundstueck_geteilt",
+          "kind": "BOOL",
+          "label_de": "Das belastete Grundstück wird real geteilt",
+          "label_en": "The servient land is physically subdivided",
+          "xml_anchor": "Wird das belastete Grundstück geteilt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausuebung_auf_teil_beschraenkt",
+          "kind": "BOOL",
+          "label_de": "Die Ausübung der Grunddienstbarkeit ist (rechtlich oder tatsächlich) auf einen bestimmten Teil beschränkt",
+          "label_en": "Exercise of the easement is limited to a specific part of the land",
+          "xml_anchor": "auf einen bestimmten Teil des belasteten Grundstücks beschränkt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "trennstueck_ausserhalb_ausuebungsbereich",
+          "kind": "BOOL",
+          "label_de": "Das betroffene Trennstück liegt vollständig außerhalb des Ausübungsbereichs",
+          "label_en": "The severed parcel lies wholly outside the area of exercise",
+          "xml_anchor": "die Teile, welche außerhalb des Bereichs der Ausübung liegen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "belastetes_grundstueck_geteilt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "belastetes_grundstueck_geteilt"
+          },
+          {
+            "var": "ausuebung_auf_teil_beschraenkt"
+          },
+          {
+            "var": "trennstueck_ausserhalb_ausuebungsbereich"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "trennstueck_eigentuemer",
+          "role_de": "Eigentümer des Trennstücks",
+          "role_en": "Owner of severed parcel",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Lastete eine Grunddienstbarkeit auf dem geteilten Grundstück?",
+              "en": "Did a predial easement encumber the divided land?"
+            },
+            "belastetes_grundstueck_geteilt": {
+              "de": "Wurde das belastete Grundstück rechtlich geteilt?",
+              "en": "Was the servient land legally subdivided?"
+            },
+            "ausuebung_auf_teil_beschraenkt": {
+              "de": "War die Ausübung auf einen bestimmten Teil des Stammgrundstücks beschränkt?",
+              "en": "Was exercise limited to a specific part of the parent parcel?"
+            },
+            "trennstueck_ausserhalb_ausuebungsbereich": {
+              "de": "Liegt dieses Trennstück außerhalb des Ausübungsbereichs?",
+              "en": "Does this severed parcel lie outside the area of exercise?"
+            }
+          }
+        },
+        {
+          "party_id": "berechtigter",
+          "role_de": "Dienstbarkeitsberechtigter",
+          "role_en": "Easement holder",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Steht mir eine Grunddienstbarkeit am Stammgrundstück zu?",
+              "en": "Do I hold a predial easement over the parent parcel?"
+            },
+            "belastetes_grundstueck_geteilt": {
+              "de": "Ist eine reale Teilung des belasteten Grundstücks erfolgt?",
+              "en": "Has a legal subdivision of the servient land taken place?"
+            },
+            "ausuebung_auf_teil_beschraenkt": {
+              "de": "War meine Ausübungsbefugnis auf einen bestimmten Teil beschränkt?",
+              "en": "Was my exercise restricted to a specific part?"
+            },
+            "trennstueck_ausserhalb_ausuebungsbereich": {
+              "de": "Berührt der Ausübungsbereich das Trennstück?",
+              "en": "Does the area of exercise touch the severed parcel?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "Ausübung der Grunddienstbarkeit",
+          "note": "Grunddienstbarkeit"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1028",
+      "enbez": "§ 1028",
+      "unit_slug": "s1028_verjaehrung",
+      "citation": "BGB § 1028 Abs. 1–2",
+      "byte_start": 1467693,
+      "byte_end": 1468185,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Beseitigungsanspruch unterliegt der Verjährung; mit Verjährung erlischt die eingetragene Grunddienstbarkeit, soweit der Bestand der Anlage mit ihr in Widerspruch steht (§ 892 gilt nicht).",
+        "consequence_en": "The removal claim is subject to limitation; upon limitation the registered easement extinguishes insofar as the installation conflicts with it (§ 892 does not apply)."
+      },
+      "elements": [
+        {
+          "id": "grunddienstbarkeit_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht eine Grunddienstbarkeit (auch wenn im Grundbuch eingetragen)",
+          "label_en": "A predial easement exists (even if entered in the land register)",
+          "xml_anchor": "wenn die Dienstbarkeit im Grundbuch eingetragen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beeintraechtigende_anlage_errichtet",
+          "kind": "BOOL",
+          "label_de": "Auf dem belasteten Grundstück wurde eine die Dienstbarkeit beeinträchtigende Anlage errichtet",
+          "label_en": "An installation interfering with the easement was erected on the servient land",
+          "xml_anchor": "eine Anlage, durch welche die Grunddienstbarkeit beeinträchtigt wird, errichtet worden",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Tatsächliche Beeinträchtigung der Dienstbarkeitsausübung durch die Anlage."
+        },
+        {
+          "id": "beseitigungsanspruch_verjaehrt",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch des Berechtigten auf Beseitigung der Beeinträchtigung ist verjährt",
+          "label_en": "The holder's claim for removal of the interference is time-barred",
+          "xml_anchor": "unterliegt der Anspruch des Berechtigten auf Beseitigung der Beeinträchtigung der Verjährung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anlage_steht_in_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Der Bestand der Anlage steht mit der Dienstbarkeit in Widerspruch",
+          "label_en": "The existence of the installation conflicts with the easement",
+          "xml_anchor": "soweit der Bestand der Anlage mit ihr in Widerspruch steht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Umfang des rechtlichen und tatsächlichen Widerspruchs zur Dienstbarkeit."
+        },
+        {
+          "id": "verpflichteter_beruft_sich_auf_verjaehrung",
+          "kind": "BOOL",
+          "label_de": "Die Verjährung des Beseitigungsanspruchs wird geltend gemacht",
+          "label_en": "Limitation of the removal claim is invoked",
+          "xml_anchor": "Mit der Verjährung des Anspruchs erlischt die Dienstbarkeit",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "beeintraechtigende_anlage_errichtet"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_besteht"
+          },
+          {
+            "var": "beeintraechtigende_anlage_errichtet"
+          },
+          {
+            "var": "beseitigungsanspruch_verjaehrt"
+          },
+          {
+            "var": "anlage_steht_in_widerspruch"
+          },
+          {
+            "var": "verpflichteter_beruft_sich_auf_verjaehrung"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer des belasteten Grundstücks",
+          "role_en": "Servient landowner",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Bestand eine Grunddienstbarkeit (unabhängig von der Grundbucheintragung)?",
+              "en": "Did a predial easement exist (regardless of land-register entry)?"
+            },
+            "beeintraechtigende_anlage_errichtet": {
+              "de": "Wurde auf dem belasteten Grundstück eine beeinträchtigende Anlage errichtet?",
+              "en": "Was an interfering installation erected on the servient land?"
+            },
+            "beseitigungsanspruch_verjaehrt": {
+              "de": "Ist die Verjährungsfrist für den Beseitigungsanspruch abgelaufen?",
+              "en": "Has the limitation period for the removal claim expired?"
+            },
+            "anlage_steht_in_widerspruch": {
+              "de": "Widerspricht der Bestand der Anlage der Dienstbarkeit?",
+              "en": "Does the installation's existence conflict with the easement?"
+            },
+            "verpflichteter_beruft_sich_auf_verjaehrung": {
+              "de": "Erhebe ich die Einrede der Verjährung?",
+              "en": "Do I invoke the defense of limitation?"
+            }
+          }
+        },
+        {
+          "party_id": "berechtigter",
+          "role_de": "Dienstbarkeitsberechtigter",
+          "role_en": "Easement holder",
+          "questions": {
+            "grunddienstbarkeit_besteht": {
+              "de": "Steht mir eine eingetragene oder nicht eingetragene Grunddienstbarkeit zu?",
+              "en": "Do I hold a registered or unregistered predial easement?"
+            },
+            "beeintraechtigende_anlage_errichtet": {
+              "de": "Beeinträchtigt die errichtete Anlage meine Dienstbarkeit?",
+              "en": "Does the erected installation interfere with my easement?"
+            },
+            "beseitigungsanspruch_verjaehrt": {
+              "de": "Ist mein Beseitigungsanspruch bereits verjährt?",
+              "en": "Is my removal claim already time-barred?"
+            },
+            "anlage_steht_in_widerspruch": {
+              "de": "Inwieweit steht die Anlage in Widerspruch zur Dienstbarkeit?",
+              "en": "To what extent does the installation conflict with the easement?"
+            },
+            "verpflichteter_beruft_sich_auf_verjaehrung": {
+              "de": "Beruft sich der Eigentümer auf Verjährung?",
+              "en": "Does the owner invoke limitation?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s194",
+          "relation": "requires",
+          "xml_anchor": "unterliegt der Anspruch des Berechtigten auf Beseitigung der Beeinträchtigung der Verjährung",
+          "note": "Verjährung des Beseitigungsanspruchs"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s892",
+          "relation": "excludes",
+          "xml_anchor": "Die Vorschrift des § 892 findet keine Anwendung",
+          "note": "Ausschluss des öffentlichen Glaubens des Grundbuchs (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1018",
+          "relation": "requires",
+          "xml_anchor": "durch welche die Grunddienstbarkeit beeinträchtigt wird",
+          "note": "Grunddienstbarkeit"
+        }
+      ],
+      "defeater_note": "Abs. 2 schließt gutgläubigen Wegerwerb nach § 892 ausdrücklich aus."
+    },
+    {
+      "norm_id": "s1035",
+      "enbez": "§ 1035",
+      "unit_slug": "s1035_niessbrauch_an_inbegriff_sachen",
+      "citation": "BGB § 1035",
+      "byte_start": 1472503,
+      "byte_end": 1473151,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nießbraucher und Eigentümer sind einander verpflichtet, zur Aufnahme eines datierten und unterzeichneten Verzeichnisses mitzuwirken; auf Verlangen gegen Kostenvorschuss auch öffentlich beglaubigt oder behördlich/notariell aufgenommen.",
+        "consequence_en": "Usufructuary and owner are mutually obliged to cooperate in drawing up a dated, signed inventory; upon demand and cost advance, also publicly certified or drawn up by an authority/notary."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_an_inbegriff",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch an einem Inbegriff von Sachen",
+          "label_en": "A usufruct over an aggregate of things exists",
+          "xml_anchor": "Bei dem Nießbrauch an einem Inbegriff von Sachen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitwirkung_verzeichnis_verlangt",
+          "kind": "BOOL",
+          "label_de": "Ein Teil verlangt die Mitwirkung zur Aufnahme eines datierten und unterzeichneten Verzeichnisses",
+          "label_en": "One party demands cooperation in compiling a dated and signed inventory",
+          "xml_anchor": "zur Aufnahme eines Verzeichnisses der Sachen mitzuwirken",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beglaubigung_oder_amtsaufnahme_verlangt",
+          "kind": "BOOL",
+          "label_de": "Ein Teil verlangt öffentliche Beglaubigung der Unterzeichnung oder Aufnahme durch Behörde/Beamten/Notar",
+          "label_en": "One party demands public certification or official/notarial recording",
+          "xml_anchor": "öffentlich beglaubigt wird. Jeder Teil kann auch verlangen, dass das Verzeichnis durch die zuständige Behörde oder durch einen zuständigen Beamten oder Notar aufgenommen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kostenvorschuss_geleistet",
+          "kind": "BOOL",
+          "label_de": "Der verlangende Teil trägt und schießt die Kosten der verlangten Aufnahme oder Beglaubigung vor",
+          "label_en": "The requesting party bears and advances costs of the requested recording or certification",
+          "xml_anchor": "Die Kosten hat derjenige zu tragen und vorzuschießen, welcher die Aufnahme oder die Beglaubigung verlangt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_an_inbegriff"
+          },
+          {
+            "var": "mitwirkung_verzeichnis_verlangt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_an_inbegriff"
+          },
+          {
+            "var": "mitwirkung_verzeichnis_verlangt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "beglaubigung_oder_amtsaufnahme_verlangt"
+                }
+              },
+              {
+                "var": "kostenvorschuss_geleistet"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verlangender",
+          "role_de": "Verlangender Teil (Eigentümer/Nießbraucher)",
+          "role_en": "Requesting party (owner/usufructuary)",
+          "questions": {
+            "niessbrauch_an_inbegriff": {
+              "de": "Besteht ein Nießbrauch an einem Inbegriff von Sachen?",
+              "en": "Does a usufruct over an aggregate of things exist?"
+            },
+            "mitwirkung_verzeichnis_verlangt": {
+              "de": "Habe ich Mitwirkung am Verzeichnis verlangt?",
+              "en": "Have I demanded cooperation on the inventory?"
+            },
+            "beglaubigung_oder_amtsaufnahme_verlangt": {
+              "de": "Wurde zudem öffentliche Beglaubigung oder amtliche/notarielle Aufnahme verlangt?",
+              "en": "Was public certification or official/notarial recording also demanded?"
+            },
+            "kostenvorschuss_geleistet": {
+              "de": "Habe ich als Verlangender die Kosten übernommen und vorgeschossen?",
+              "en": "Have I as requester borne and advanced the costs?"
+            }
+          }
+        },
+        {
+          "party_id": "mitwirkungspflichtiger",
+          "role_de": "Anderer Teil",
+          "role_en": "Other party",
+          "questions": {
+            "niessbrauch_an_inbegriff": {
+              "de": "Handelt es sich um einen Nießbrauch an einem Sachinbegriff?",
+              "en": "Is this a usufruct over an aggregate of things?"
+            },
+            "mitwirkung_verzeichnis_verlangt": {
+              "de": "Verlangt die Gegenseite die Mitwirkung an einem Verzeichnis?",
+              "en": "Is the other party demanding cooperation on an inventory?"
+            },
+            "beglaubigung_oder_amtsaufnahme_verlangt": {
+              "de": "Wird eine öffentliche Beglaubigung oder notarielle Aufnahme gefordert?",
+              "en": "Is public certification or notarial recording being demanded?"
+            },
+            "kostenvorschuss_geleistet": {
+              "de": "Wurden die Kosten vom Verlangenden getragen und vorgeschossen?",
+              "en": "Have the costs been borne and advanced by the requesting party?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Bei dem Nießbrauch an einem Inbegriff von Sachen",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1037",
+      "enbez": "§ 1037",
+      "unit_slug": "s1037_umgestaltung",
+      "citation": "BGB § 1037 Abs. 1–2",
+      "byte_start": 1473944,
+      "byte_end": 1474337,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Umgestaltung oder wesentliche Veränderung der Sache sowie die Errichtung neuer Gewinnungsanlagen unter wesentlicher Änderung der wirtschaftlichen Bestimmung ist dem Nießbraucher untersagt und unzulässig.",
+        "consequence_en": "Transforming or materially altering the thing, or erecting extraction facilities that materially alter the land's economic purpose, is prohibited to the usufructuary."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch an der Sache bzw. dem Grundstück",
+          "label_en": "A usufruct exists over the thing or land",
+          "xml_anchor": "Der Nießbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umgestaltung_oder_wesentliche_veraenderung",
+          "kind": "BOOL",
+          "label_de": "Der Nießbraucher gestaltet die Sache um oder verändert sie wesentlich (Abs. 1)",
+          "label_en": "The usufructuary transforms or materially alters the thing (Abs. 1)",
+          "xml_anchor": "die Sache umzugestalten oder wesentlich zu verändern",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wesentliche Änderung von Zweckbestimmung oder Substanz."
+        },
+        {
+          "id": "gewinnungsanlage_auf_grundstueck",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um die Errichtung neuer Anlagen zur Gewinnung von Steinen, Kies, Sand, Lehm, Ton, Mergel, Torf oder Bodenbestandteilen (Abs. 2)",
+          "label_en": "It concerns erecting new facilities to extract stone, gravel, sand, loam, clay, marl, peat, or soil constituents (Abs. 2)",
+          "xml_anchor": "neue Anlagen zur Gewinnung von Steinen, Kies, Sand, Lehm, Ton, Mergel, Torf und sonstigen Bodenbestandteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wirtschaftliche_bestimmung_wesentlich_veraendert",
+          "kind": "BOOL",
+          "label_de": "Die wirtschaftliche Bestimmung des Grundstücks wird durch die Gewinnungsanlage wesentlich verändert (Abs. 2 Hs. 2)",
+          "label_en": "The economic purpose of the land is materially altered by the extraction facility (Abs. 2 cl. 2)",
+          "xml_anchor": "sofern nicht die wirtschaftliche Bestimmung des Grundstücks dadurch wesentlich verändert wird",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wesentliche Umwidmung der bisherigen Grundstücksnutzung."
+        }
+      ],
+      "trigger": {
+        "var": "niessbrauch_besteht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "umgestaltung_oder_wesentliche_veraenderung"
+                  },
+                  {
+                    "not": {
+                      "var": "gewinnungsanlage_auf_grundstueck"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "gewinnungsanlage_auf_grundstueck"
+                  },
+                  {
+                    "var": "wirtschaftliche_bestimmung_wesentlich_veraendert"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Besteht an meiner Sache oder meinem Grundstück ein Nießbrauch?",
+              "en": "Does a usufruct encumber my thing or land?"
+            },
+            "umgestaltung_oder_wesentliche_veraenderung": {
+              "de": "Stellt die Maßnahme eine Umgestaltung oder wesentliche Veränderung dar?",
+              "en": "Does the measure constitute a transformation or material alteration?"
+            },
+            "gewinnungsanlage_auf_grundstueck": {
+              "de": "Betrifft es eine Anlage zur Gewinnung von Bodenbestandteilen?",
+              "en": "Does it concern an installation for extracting soil constituents?"
+            },
+            "wirtschaftliche_bestimmung_wesentlich_veraendert": {
+              "de": "Verändert die Gewinnungsanlage die wirtschaftliche Bestimmung des Grundstücks wesentlich?",
+              "en": "Does the extraction facility materially alter the land's economic purpose?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bin ich Nießbraucher der betreffenden Sache?",
+              "en": "Am I the usufructuary of the thing in question?"
+            },
+            "umgestaltung_oder_wesentliche_veraenderung": {
+              "de": "Gestalte ich die Sache um oder verändere sie wesentlich?",
+              "en": "Am I transforming or materially altering the thing?"
+            },
+            "gewinnungsanlage_auf_grundstueck": {
+              "de": "Errichte ich lediglich eine Gewinnungsanlage nach Abs. 2?",
+              "en": "Am I erecting an extraction facility under Abs. 2?"
+            },
+            "wirtschaftliche_bestimmung_wesentlich_veraendert": {
+              "de": "Bleibt die wirtschaftliche Bestimmung des Grundstücks im Kern gewahrt?",
+              "en": "Is the economic purpose of the land preserved in essence?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Der Nießbraucher ist nicht berechtigt",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Abs. 2 gestattet Bodenbestandteil-Gewinnungsanlagen als Ausnahme zu Abs. 1, sofern nicht ('sofern nicht') die wirtschaftliche Bestimmung des Grundstücks wesentlich verändert wird."
+    },
+    {
+      "norm_id": "s1039",
+      "enbez": "§ 1039",
+      "unit_slug": "s1039_ubermaessige_fruchtziehung",
+      "citation": "BGB § 1039 Abs. 1–2",
+      "byte_start": 1475453,
+      "byte_end": 1476415,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Beendigung des Nießbrauchs hat der Nießbraucher den Wert ordnungswidrig oder im Übermaß gezogener Früchte zu ersetzen (auf Verlangen zur Wiederherstellung) und hierfür Sicherheit zu leisten.",
+        "consequence_en": "Upon termination of the usufruct, the usufructuary must reimburse the value of fruits drawn contrary to proper husbandry or in excess (towards restoration if demanded) and provide security."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht bzw. bestand ein Nießbrauch",
+          "label_en": "A usufruct exists or existed",
+          "xml_anchor": "Der Nießbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungswidrige_oder_uebermaessige_fruchtziehung",
+          "kind": "BOOL",
+          "label_de": "Früchte wurden ordnungswidrig oder infolge eines besonderen Ereignisses im Übermaß gezogen",
+          "label_en": "Fruits were drawn contrary to orderly husbandry or in excess due to a special event",
+          "xml_anchor": "den Regeln einer ordnungsmäßigen Wirtschaft zuwider oder die er deshalb im Übermaß zieht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Überschreitung ordnungsmäßiger Wirtschaft oder Übermaß infolge besonderen Ereignisses."
+        },
+        {
+          "id": "niessbrauch_beendet",
+          "kind": "BOOL",
+          "label_de": "Der Nießbrauch ist beendet (Fälligkeit des Wertersatzes)",
+          "label_en": "The usufruct has ended (maturity of value replacement)",
+          "xml_anchor": "bei der Beendigung des Nießbrauchs zu ersetzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendung_zur_wiederherstellung_verlangt",
+          "kind": "BOOL",
+          "label_de": "Eigentümer oder Nießbraucher verlangt Verwendung des Betrags zur Wiederherstellung (Abs. 1 S. 3)",
+          "label_en": "Owner or usufructuary demands use of the amount for restoration (Abs. 1 S. 3)",
+          "xml_anchor": "zur Wiederherstellung der Sache insoweit verwendet wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebuehrende_nutzungen_beeintraechtigt",
+          "kind": "BOOL",
+          "label_de": "Durch den Bezug wurden die dem Nießbraucher gebührenden Nutzungen beeinträchtigt (Abs. 2)",
+          "label_en": "The usufructuary's due emoluments are impaired by the excessive drawing (Abs. 2)",
+          "xml_anchor": "die dem Nießbraucher gebührenden Nutzungen beeinträchtigt werden",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Anrechnung späterer Nutzungseinbußen ohne Wiederherstellungsverlangen."
+        },
+        {
+          "id": "fruchtwert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Zu ersetzender Wert der übermäßig gezogenen Früchte in Cent",
+          "label_en": "Reimbursable value of excessively drawn fruits in cents",
+          "xml_anchor": "den Wert der Früchte dem Eigentümer bei der Beendigung des Nießbrauchs zu ersetzen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "ordnungswidrige_oder_uebermaessige_fruchtziehung"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "ordnungswidrige_oder_uebermaessige_fruchtziehung"
+          },
+          {
+            "var": "niessbrauch_beendet"
+          },
+          {
+            "gt": [
+              {
+                "var": "fruchtwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "not": {
+                    "var": "verwendung_zur_wiederherstellung_verlangt"
+                  }
+                },
+                {
+                  "var": "gebuehrende_nutzungen_beeintraechtigt"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bestand an meiner Sache ein Nießbrauch?",
+              "en": "Did a usufruct exist on my property?"
+            },
+            "ordnungswidrige_oder_uebermaessige_fruchtziehung": {
+              "de": "Zog der Nießbraucher Früchte ordnungswidrig oder im Übermaß?",
+              "en": "Did the usufructuary draw fruits improperly or in excess?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist der Nießbrauch inzwischen beendet?",
+              "en": "Has the usufruct ended in the meantime?"
+            },
+            "verwendung_zur_wiederherstellung_verlangt": {
+              "de": "Wurde Verwendung des Ersatzbetrags zur Wiederherstellung verlangt?",
+              "en": "Was use of the reimbursement amount for restoration demanded?"
+            },
+            "gebuehrende_nutzungen_beeintraechtigt": {
+              "de": "Sind dem Nießbraucher gebührende Nutzungen gar nicht beeinträchtigt?",
+              "en": "Were the usufructuary's due emoluments not impaired?"
+            },
+            "fruchtwert_cents": {
+              "de": "Welchen Wert in Cent hatten die übermäßig gezogenen Früchte?",
+              "en": "What was the value in cents of the excessively drawn fruits?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bin bzw. war ich Nießbraucher der Sache?",
+              "en": "Am or was I usufructuary of the property?"
+            },
+            "ordnungswidrige_oder_uebermaessige_fruchtziehung": {
+              "de": "Erfolgte die Fruchtziehung ordnungswidrig oder im Übermaß?",
+              "en": "Did fruit drawing violate orderly husbandry or occur in excess?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist der Nießbrauch bereits beendet?",
+              "en": "Has the usufruct already ended?"
+            },
+            "verwendung_zur_wiederherstellung_verlangt": {
+              "de": "Verlangt eine Seite Verwendung zur Wiederherstellung?",
+              "en": "Does either party demand use for restoration?"
+            },
+            "gebuehrende_nutzungen_beeintraechtigt": {
+              "de": "Wurden meine später gebührenden Nutzungen dadurch beeinträchtigt?",
+              "en": "Were my due emoluments impaired as a result?"
+            },
+            "fruchtwert_cents": {
+              "de": "Welchen Betrag in Cent machen die betroffenen Früchte aus?",
+              "en": "What amount in cents do the affected fruits represent?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "uebermassfruechte_wertersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wertersatz für Übermaßfrüchte (§ 1039 BGB)",
+          "label_en": "Value reimbursement for excess fruits (§ 1039 BGB)",
+          "xml_anchor": "den Wert der Früchte dem Eigentümer bei der Beendigung des Nießbrauchs zu ersetzen",
+          "when_holds": {
+            "var": "fruchtwert_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Der Nießbraucher erwirbt das Eigentum",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Abs. 2 Wegfall der Ersatzpflicht bei Beeinträchtigung der gebührenden Nutzungen, soweit keine Wiederherstellung nach Abs. 1 S. 3 verlangt wird."
+    },
+    {
+      "norm_id": "s1042",
+      "enbez": "§ 1042",
+      "unit_slug": "s1042_anzeigepflicht_niessbrauchers",
+      "citation": "BGB § 1042",
+      "byte_start": 1477570,
+      "byte_end": 1477952,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Nießbraucher ist verpflichtet, dem Eigentümer den Schadens-, Ausbesserungs-, Schutz- oder Rechtsanmaßungsfall unverzüglich anzuzeigen.",
+        "consequence_en": "The usufructuary is obliged to notify the owner without undue delay of destruction/damage, extraordinary repair need, unforeseen danger precaution, or third-party right assertion."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch an der Sache",
+          "label_en": "A usufruct exists over the thing",
+          "xml_anchor": "hat der Nießbraucher dem Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sache_zerstoert_oder_beschaedigt",
+          "kind": "BOOL",
+          "label_de": "Die Sache wird zerstört oder beschädigt",
+          "label_en": "The thing is destroyed or damaged",
+          "xml_anchor": "Wird die Sache zerstört oder beschädigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aussergewoehnliche_ausbesserung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Eine außergewöhnliche Ausbesserung oder Erneuerung der Sache wird erforderlich",
+          "label_en": "An extraordinary repair or renewal of the thing becomes necessary",
+          "xml_anchor": "eine außergewöhnliche Ausbesserung oder Erneuerung der Sache",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Abgrenzung zur gewöhnlichen Unterhaltung nach § 1041 BGB."
+        },
+        {
+          "id": "vorkehrung_gegen_gefahr_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Eine Vorkehrung zum Schutze gegen eine nicht vorhergesehene Gefahr wird erforderlich",
+          "label_en": "A precaution to protect against an unforeseen danger becomes necessary",
+          "xml_anchor": "eine Vorkehrung zum Schutze der Sache gegen eine nicht vorhergesehene Gefahr erforderlich",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unvorhergesehene Gefahrenlage und Erforderlichkeit von Schutzmaßnahmen."
+        },
+        {
+          "id": "dritter_masst_sich_recht_an",
+          "kind": "BOOL",
+          "label_de": "Ein Dritter maßt sich ein Recht an der Sache an",
+          "label_en": "A third party usurps or claims a right to the thing",
+          "xml_anchor": "wenn sich ein Dritter ein Recht an der Sache anmaßt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "niessbrauch_besteht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "any": [
+              {
+                "var": "sache_zerstoert_oder_beschaedigt"
+              },
+              {
+                "var": "aussergewoehnliche_ausbesserung_erforderlich"
+              },
+              {
+                "var": "vorkehrung_gegen_gefahr_erforderlich"
+              },
+              {
+                "var": "dritter_masst_sich_recht_an"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Besteht an meiner Sache ein Nießbrauch?",
+              "en": "Does a usufruct encumber my thing?"
+            },
+            "sache_zerstoert_oder_beschaedigt": {
+              "de": "Wurde die Sache zerstört oder beschädigt?",
+              "en": "Was the thing destroyed or damaged?"
+            },
+            "aussergewoehnliche_ausbesserung_erforderlich": {
+              "de": "Wurde eine außergewöhnliche Ausbesserung oder Erneuerung erforderlich?",
+              "en": "Did an extraordinary repair or renewal become necessary?"
+            },
+            "vorkehrung_gegen_gefahr_erforderlich": {
+              "de": "Wurde eine Schutzvorkehrung gegen eine unvorhergesehene Gefahr erforderlich?",
+              "en": "Did a precaution against an unforeseen danger become necessary?"
+            },
+            "dritter_masst_sich_recht_an": {
+              "de": "Maßt sich ein Dritter ein Recht an der Sache an?",
+              "en": "Is a third party asserting a right to the thing?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bin ich Nießbraucher der Sache?",
+              "en": "Am I usufructuary of the thing?"
+            },
+            "sache_zerstoert_oder_beschaedigt": {
+              "de": "Ist eine Zerstörung oder Beschädigung eingetreten?",
+              "en": "Has destruction or damage occurred?"
+            },
+            "aussergewoehnliche_ausbesserung_erforderlich": {
+              "de": "Liegt eine bloß gewöhnliche statt außergewöhnlicher Ausbesserung vor?",
+              "en": "Is this merely ordinary rather than extraordinary repair?"
+            },
+            "vorkehrung_gegen_gefahr_erforderlich": {
+              "de": "Droht eine unvorhergesehene Gefahr für die Sache?",
+              "en": "Is there an unforeseen danger threatening the thing?"
+            },
+            "dritter_masst_sich_recht_an": {
+              "de": "Hat sich ein Dritter ein Recht an der Sache angemaßt?",
+              "en": "Has a third party usurped a right to the thing?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "hat der Nießbraucher dem Eigentümer",
+          "note": "Grundbegriff des Nießbrauchs"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1041",
+          "relation": "modifies",
+          "xml_anchor": "eine außergewöhnliche Ausbesserung oder Erneuerung",
+          "note": "Abgrenzung zur gewöhnlichen Erhaltungspflicht (§ 1041)"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1044",
+      "enbez": "§ 1044",
+      "unit_slug": "s1044_duldung_ausbesserungen",
+      "citation": "BGB § 1044",
+      "byte_start": 1478811,
+      "byte_end": 1479130,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Nießbraucher hat dem Eigentümer die Vornahme der Ausbesserung oder Erneuerung und bei einem Grundstück auch die Verwendung der in § 1043 bezeichneten Bestandteile zu gestatten.",
+        "consequence_en": "The usufructuary must permit the owner to carry out the repair or renewal and, for land, to use the constituents specified in § 1043."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch",
+          "label_en": "A usufruct exists",
+          "xml_anchor": "Nimmt der Nießbraucher",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausbesserung_oder_erneuerung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Eine Ausbesserung oder Erneuerung der Sache ist erforderlich geworden",
+          "label_en": "A repair or renewal of the thing has become necessary",
+          "xml_anchor": "eine erforderlich gewordene Ausbesserung oder Erneuerung der Sache",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Erforderlichkeit der Erhaltungs- oder Erneuerungsmaßnahme."
+        },
+        {
+          "id": "niessbraucher_nimmt_nicht_selbst_vor",
+          "kind": "BOOL",
+          "label_de": "Der Nießbraucher nimmt die Maßnahme nicht selbst vor",
+          "label_en": "The usufructuary does not carry out the measure personally",
+          "xml_anchor": "nicht selbst vor",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendung_1043_bestandteile_begehrt",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer verlangt die Verwendung von Grundstücksbestandteilen im Sinne des § 1043",
+          "label_en": "The owner requests use of land constituents within § 1043",
+          "xml_anchor": "die Verwendung der in § 1043 bezeichneten Bestandteile des Grundstücks",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_ist_grundstueck",
+          "kind": "BOOL",
+          "label_de": "Gegenstand des Nießbrauchs ist ein Grundstück",
+          "label_en": "The object of the usufruct is a plot of land",
+          "xml_anchor": "wenn ein Grundstück Gegenstand des Nießbrauchs ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "ausbesserung_oder_erneuerung_erforderlich"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "ausbesserung_oder_erneuerung_erforderlich"
+          },
+          {
+            "var": "niessbraucher_nimmt_nicht_selbst_vor"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verwendung_1043_bestandteile_begehrt"
+                }
+              },
+              {
+                "var": "gegenstand_ist_grundstueck"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Besteht an meiner Sache ein Nießbrauch?",
+              "en": "Does a usufruct encumber my property?"
+            },
+            "ausbesserung_oder_erneuerung_erforderlich": {
+              "de": "Ist eine Ausbesserung oder Erneuerung erforderlich geworden?",
+              "en": "Has a repair or renewal become necessary?"
+            },
+            "niessbraucher_nimmt_nicht_selbst_vor": {
+              "de": "Unterlässt es der Nießbraucher, die Maßnahme selbst vorzunehmen?",
+              "en": "Does the usufructuary refrain from performing it personally?"
+            },
+            "verwendung_1043_bestandteile_begehrt": {
+              "de": "Begehre ich auch die Verwendung von Bestandteilen nach § 1043?",
+              "en": "Do I also demand use of constituents under § 1043?"
+            },
+            "gegenstand_ist_grundstueck": {
+              "de": "Ist ein Grundstück Gegenstand des Nießbrauchs?",
+              "en": "Is a plot of land the object of the usufruct?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bin ich Nießbraucher der Sache?",
+              "en": "Am I usufructuary of the property?"
+            },
+            "ausbesserung_oder_erneuerung_erforderlich": {
+              "de": "Ist die begehrte Ausbesserung oder Erneuerung wirklich erforderlich?",
+              "en": "Is the requested repair or renewal truly necessary?"
+            },
+            "niessbraucher_nimmt_nicht_selbst_vor": {
+              "de": "Nehme ich die erforderliche Ausbesserung nicht selbst vor?",
+              "en": "Am I not carrying out the required repair myself?"
+            },
+            "verwendung_1043_bestandteile_begehrt": {
+              "de": "Verlangt der Eigentümer die Mitverwendung von Grundstücksbestandteilen?",
+              "en": "Does the owner demand use of land constituents?"
+            },
+            "gegenstand_ist_grundstueck": {
+              "de": "Handelt es sich bei der Nießbrauchssache um ein Grundstück?",
+              "en": "Is the encumbered thing a plot of land?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Nimmt der Nießbraucher",
+          "note": "Grundbegriff des Nießbrauchs"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1043",
+          "relation": "requires",
+          "xml_anchor": "die Verwendung der in § 1043 bezeichneten Bestandteile des Grundstücks",
+          "note": "Verwendung nicht zu den Früchten gehörender Grundstücksbestandteile"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1045",
+      "enbez": "§ 1045",
+      "unit_slug": "s1045_versicherungspflicht_niessbrauchers",
+      "citation": "BGB § 1045 Abs. 1–2",
+      "byte_start": 1479401,
+      "byte_end": 1479970,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Nießbraucher hat die Sache zugunsten des Eigentümers gegen Brandschaden und sonstige Unfälle zu versichern (Abs. 1) bzw. die Versicherungszahlungen bei bereits bestehender Versicherung zu tragen (Abs. 2).",
+        "consequence_en": "The usufructuary must insure the thing against fire and other accidents for the owner's benefit (Abs. 1) or bear ongoing insurance premiums if already insured (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch",
+          "label_en": "A usufruct exists",
+          "xml_anchor": "für die Dauer des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versicherung_ordnungsgemaesse_wirtschaft",
+          "kind": "BOOL",
+          "label_de": "Die Versicherung gegen Brandschaden und sonstige Unfälle entspricht einer ordnungsmäßigen Wirtschaft",
+          "label_en": "Insurance against fire and other accidents conforms to orderly husbandry",
+          "xml_anchor": "wenn die Versicherung einer ordnungsmäßigen Wirtschaft entspricht",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Verkehrsüblichkeit und Wirtschaftlichkeit der Versicherung für den Sachwert."
+        },
+        {
+          "id": "sache_bereits_versichert",
+          "kind": "BOOL",
+          "label_de": "Die Sache ist bereits versichert (Abs. 2)",
+          "label_en": "The thing is already insured (Abs. 2)",
+          "xml_anchor": "Ist die Sache bereits versichert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versicherungszahlungen_faellig",
+          "kind": "BOOL",
+          "label_de": "Für die Dauer des Nießbrauchs fallen laufende Versicherungszahlungen an (Abs. 2)",
+          "label_en": "Ongoing insurance payments accrue during the usufruct (Abs. 2)",
+          "xml_anchor": "die für die Versicherung zu leistenden Zahlungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbrauch_dauer_tage",
+          "kind": "DAYS",
+          "min": 0,
+          "max": 36500,
+          "label_de": "Dauer des Nießbrauchs in Tagen",
+          "label_en": "Duration of the usufruct in days",
+          "xml_anchor": "für die Dauer des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "gt": [
+              {
+                "var": "niessbrauch_dauer_tage"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "gt": [
+              {
+                "var": "niessbrauch_dauer_tage"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "versicherung_ordnungsgemaesse_wirtschaft"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "sache_bereits_versichert"
+                }
+              },
+              {
+                "var": "versicherungszahlungen_faellig"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Besteht an der Sache ein Nießbrauch?",
+              "en": "Does a usufruct exist on the thing?"
+            },
+            "versicherung_ordnungsgemaesse_wirtschaft": {
+              "de": "Entspricht die Versicherung einer ordnungsmäßigen Wirtschaft?",
+              "en": "Does the insurance conform to orderly husbandry?"
+            },
+            "sache_bereits_versichert": {
+              "de": "War die Sache bereits bei Bestellung des Nießbrauchs versichert?",
+              "en": "Was the thing already insured when the usufruct was created?"
+            },
+            "versicherungszahlungen_faellig": {
+              "de": "Fallen während des Nießbrauchs Versicherungsprämien an?",
+              "en": "Do insurance premiums accrue during the usufruct?"
+            },
+            "niessbrauch_dauer_tage": {
+              "de": "Wie viele Tage dauert der Nießbrauch an?",
+              "en": "How many days does the usufruct last?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bin ich Nießbraucher der Sache?",
+              "en": "Am I usufructuary of the thing?"
+            },
+            "versicherung_ordnungsgemaesse_wirtschaft": {
+              "de": "Entspricht eine solche Versicherung ordnungsmäßiger Wirtschaft?",
+              "en": "Does such insurance conform to orderly husbandry?"
+            },
+            "sache_bereits_versichert": {
+              "de": "Bestand bereits eine Versicherung auf der Sache?",
+              "en": "Did insurance already cover the thing?"
+            },
+            "versicherungszahlungen_faellig": {
+              "de": "Sind während meiner Nießbrauchsdauer Versicherungszahlungen fällig?",
+              "en": "Are insurance payments due during my usufruct?"
+            },
+            "niessbrauch_dauer_tage": {
+              "de": "Für wie viele Tage besteht mein Nießbrauch?",
+              "en": "For how many days does my usufruct exist?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "für die Dauer des Nießbrauchs",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1055",
+      "enbez": "§ 1055",
+      "unit_slug": "s1055_rueckgabepflicht_niessbrauchers",
+      "citation": "BGB § 1055 Abs. 1–2",
+      "byte_start": 1486593,
+      "byte_end": 1486996,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nach Beendigung des Nießbrauchs ist der Nießbraucher verpflichtet, die Sache zurückzugeben sowie bei landwirtschaftlichen Grundstücken/Landgütern die Pachtabwicklungspflichten (§§ 596 Abs. 1, 596a, 596b) zu erfüllen.",
+        "consequence_en": "Upon termination of the usufruct, the usufructuary must return the thing and, for agricultural land or estates, fulfill lease-settlement obligations (§§ 596 Abs. 1, 596a, 596b)."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_bestanden",
+          "kind": "BOOL",
+          "label_de": "Es bestand ein Nießbrauch an der Sache",
+          "label_en": "A usufruct existed over the thing",
+          "xml_anchor": "nach der Beendigung des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbrauch_beendet",
+          "kind": "BOOL",
+          "label_de": "Der Nießbrauch ist beendet",
+          "label_en": "The usufruct has terminated",
+          "xml_anchor": "nach der Beendigung des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckgabe_noch_ausstehend",
+          "kind": "BOOL",
+          "label_de": "Die Rückgabe der Sache an den Eigentümer steht noch aus (Abs. 1)",
+          "label_en": "Return of the thing to the owner is still outstanding (Abs. 1)",
+          "xml_anchor": "die Sache nach der Beendigung des Nießbrauchs dem Eigentümer zurückzugeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landwirtschaftliches_grundstueck_oder_landgut",
+          "kind": "BOOL",
+          "label_de": "Gegenstand ist ein landwirtschaftliches Grundstück oder ein Landgut (Abs. 2)",
+          "label_en": "The object is agricultural land or an agricultural estate (Abs. 2)",
+          "xml_anchor": "Bei dem Nießbrauch an einem landwirtschaftlichen Grundstück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "agrar_abwicklung_596_596b_einschlaegig",
+          "kind": "BOOL",
+          "label_de": "Es sind Verpflichtungen zur ordnungsmäßigen Bewirtschaftungsrückgabe, Fruchtwerterstattung oder Erzeugniszurücklassung (§§ 596 Abs. 1, 596a, 596b) einschlägig",
+          "label_en": "Obligations for proper cultivation return, unharvested fruit reimbursement, or produce retention (§§ 596 Abs. 1, 596a, 596b) apply",
+          "xml_anchor": "finden die Vorschriften des § 596 Abs. 1 und der §§ 596a, 596b entsprechende Anwendung",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Ordnungsmäßige Bewirtschaftung bis zur Rückgabe und Erforderlichkeit für die Wirtschaftsfortführung."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_bestanden"
+          },
+          {
+            "var": "niessbrauch_beendet"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_bestanden"
+          },
+          {
+            "var": "niessbrauch_beendet"
+          },
+          {
+            "any": [
+              {
+                "var": "rueckgabe_noch_ausstehend"
+              },
+              {
+                "all": [
+                  {
+                    "var": "landwirtschaftliches_grundstueck_oder_landgut"
+                  },
+                  {
+                    "var": "agrar_abwicklung_596_596b_einschlaegig"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "niessbrauch_bestanden": {
+              "de": "Bestand ein Nießbrauch an meiner Sache?",
+              "en": "Did a usufruct exist on my property?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist der Nießbrauch bereits beendet?",
+              "en": "Has the usufruct already ended?"
+            },
+            "rueckgabe_noch_ausstehend": {
+              "de": "Steht die Rückgabe der Sache noch aus?",
+              "en": "Is return of the thing still pending?"
+            },
+            "landwirtschaftliches_grundstueck_oder_landgut": {
+              "de": "Handelt es sich um ein landwirtschaftliches Grundstück oder ein Landgut?",
+              "en": "Is it agricultural land or an estate?"
+            },
+            "agrar_abwicklung_596_596b_einschlaegig": {
+              "de": "Sind die besonderen Rückgabe- und Ausgleichspflichten der §§ 596–596b einschlägig?",
+              "en": "Do the special return and settlement obligations of §§ 596–596b apply?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_bestanden": {
+              "de": "Bestand für mich ein Nießbrauch an der Sache?",
+              "en": "Did a usufruct exist for me on the thing?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist mein Nießbrauch schon beendet?",
+              "en": "Has my usufruct already terminated?"
+            },
+            "rueckgabe_noch_ausstehend": {
+              "de": "Habe ich die Sache noch nicht zurückgegeben?",
+              "en": "Have I not yet returned the thing?"
+            },
+            "landwirtschaftliches_grundstueck_oder_landgut": {
+              "de": "Betrifft der Nießbrauch ein landwirtschaftliches Grundstück oder Landgut?",
+              "en": "Does the usufruct concern agricultural land or an estate?"
+            },
+            "agrar_abwicklung_596_596b_einschlaegig": {
+              "de": "Sind Ansprüche aus §§ 596 Abs. 1, 596a, 596b zu berücksichtigen?",
+              "en": "Are obligations under §§ 596 Abs. 1, 596a, 596b relevant?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s596",
+          "relation": "analogous",
+          "xml_anchor": "finden die Vorschriften des § 596 Abs. 1",
+          "note": "Rückgabe in ordnungsmäßigem Bewirtschaftungszustand (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s596a",
+          "relation": "analogous",
+          "xml_anchor": "und des § 596a",
+          "note": "Wertersatz für noch nicht getrennte Früchte (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s596b",
+          "relation": "analogous",
+          "xml_anchor": "und der §§ 596a, 596b entsprechende Anwendung",
+          "note": "Zurücklassen landwirtschaftlicher Erzeugnisse beim Landgut (Abs. 2)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Der Nießbraucher ist verpflichtet",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1058",
+      "enbez": "§ 1058",
+      "unit_slug": "s1058_besteller_als_eigentuemer",
+      "citation": "BGB § 1058",
+      "byte_start": 1489083,
+      "byte_end": 1489320,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Im Verhältnis zwischen Nießbraucher und Eigentümer gilt zugunsten des Nießbrauchers der Besteller als Eigentümer, sofern der Nießbraucher keine positive Kenntnis vom Nichteigentum hat.",
+        "consequence_en": "In the relationship between usufructuary and owner, the grantor is deemed owner in favor of the usufructuary unless the usufructuary knows that the grantor is not the owner."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_bestellt",
+          "kind": "BOOL",
+          "label_de": "Zugunsten des Nießbrauchers wurde ein Nießbrauch bestellt",
+          "label_en": "A usufruct was granted in favor of the usufructuary",
+          "xml_anchor": "zwischen dem Nießbraucher und dem Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhaeltnis_niessbraucher_eigentuemer",
+          "kind": "BOOL",
+          "label_de": "Es geht um das gesetzliche Schuldverhältnis zwischen Nießbraucher und wahrem Eigentümer",
+          "label_en": "The issue concerns the legal relationship between usufructuary and true owner",
+          "xml_anchor": "Im Verhältnis zwischen dem Nießbraucher und dem Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besteller_nicht_eigentuemer",
+          "kind": "BOOL",
+          "label_de": "Der Besteller des Nießbrauchs war tatsächlich nicht Eigentümer",
+          "label_en": "The grantor of the usufruct was not in fact the owner",
+          "xml_anchor": "dass der Besteller nicht Eigentümer ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbraucher_kenntnis_nichteigentum",
+          "kind": "BOOL",
+          "label_de": "Der Nießbraucher weiß positiv, dass der Besteller nicht Eigentümer ist (Defeater)",
+          "label_en": "The usufructuary has positive knowledge that the grantor is not the owner (defeater)",
+          "xml_anchor": "es sei denn, dass der Nießbraucher weiß, dass der Besteller nicht Eigentümer ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_bestellt"
+          },
+          {
+            "var": "verhaeltnis_niessbraucher_eigentuemer"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_bestellt"
+          },
+          {
+            "var": "verhaeltnis_niessbraucher_eigentuemer"
+          },
+          {
+            "var": "besteller_nicht_eigentuemer"
+          },
+          {
+            "not": {
+              "var": "niessbraucher_kenntnis_nichteigentum"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_bestellt": {
+              "de": "Wurde mir ein Nießbrauch bestellt?",
+              "en": "Was a usufruct granted to me?"
+            },
+            "verhaeltnis_niessbraucher_eigentuemer": {
+              "de": "Geht es um Ansprüche im Verhältnis zwischen mir und dem Eigentümer?",
+              "en": "Does this concern claims between me and the owner?"
+            },
+            "besteller_nicht_eigentuemer": {
+              "de": "War der Besteller des Nießbrauchs ein Nichteigentümer?",
+              "en": "Was the grantor of the usufruct a non-owner?"
+            },
+            "niessbraucher_kenntnis_nichteigentum": {
+              "de": "Fehlte mir die positive Kenntnis vom Nichteigentum des Bestellers?",
+              "en": "Did I lack positive knowledge of the grantor's non-ownership?"
+            }
+          }
+        },
+        {
+          "party_id": "wahrer_eigentuemer",
+          "role_de": "Wahrer Eigentümer",
+          "role_en": "True owner",
+          "questions": {
+            "niessbrauch_bestellt": {
+              "de": "Wurde dem Gegner ein Nießbrauch bestellt?",
+              "en": "Was a usufruct granted to the opponent?"
+            },
+            "verhaeltnis_niessbraucher_eigentuemer": {
+              "de": "Steht das Verhältnis zwischen Nießbraucher und mir als Eigentümer in Rede?",
+              "en": "Is the relationship between usufructuary and me as owner at issue?"
+            },
+            "besteller_nicht_eigentuemer": {
+              "de": "War der Besteller tatsächlich nicht Eigentümer?",
+              "en": "Was the grantor actually not the owner?"
+            },
+            "niessbraucher_kenntnis_nichteigentum": {
+              "de": "Wusste der Nießbraucher positiv, dass der Besteller nicht Eigentümer war?",
+              "en": "Did the usufructuary know positively that the grantor was not the owner?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "zwischen dem Nießbraucher und dem Eigentümer",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Ausnahme ('es sei denn') bei positiver Kenntnis des Nießbrauchers davon, dass der Besteller nicht Eigentümer ist."
+    },
+    {
+      "norm_id": "s1059a",
+      "enbez": "§ 1059a",
+      "unit_slug": "s1059a_ubertragbarkeit_juristischer_person_oder",
+      "citation": "BGB § 1059a Abs. 1–2",
+      "byte_start": 1490047,
+      "byte_end": 1491353,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Nießbrauch einer juristischen Person oder rechtsfähigen Personengesellschaft geht bei Gesamtrechtsnachfolge über (sofern dies nicht ausdrücklich abbedungen wurde) oder ist bei Unternehmensübertragung nach behördlicher Feststellung übertragbar.",
+        "consequence_en": "A usufruct held by a legal person or partnership with legal capacity passes upon universal succession (unless expressly precluded) or may be transferred upon business transfer following administrative certification."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_besteht",
+          "kind": "BOOL",
+          "label_de": "Es besteht ein Nießbrauch",
+          "label_en": "A usufruct exists",
+          "xml_anchor": "Steht ein Nießbrauch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "juristische_person_oder_personengesellschaft",
+          "kind": "BOOL",
+          "label_de": "Der Nießbrauch steht einer juristischen Person (Abs. 1) oder einer rechtsfähigen Personengesellschaft (Abs. 2) zu",
+          "label_en": "The usufruct is held by a legal person (Abs. 1) or partnership with legal capacity (Abs. 2)",
+          "xml_anchor": "Einer juristischen Person steht eine rechtsfähige Personengesellschaft gleich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtrechtsnachfolge_vermoegen",
+          "kind": "BOOL",
+          "label_de": "Das Vermögen geht im Wege der Gesamtrechtsnachfolge auf einen anderen über (Abs. 1 Nr. 1)",
+          "label_en": "The assets pass by universal succession to another (Abs. 1 Nr. 1)",
+          "xml_anchor": "auf dem Wege der Gesamtrechtsnachfolge auf einen anderen über",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebergang_ausdruecklich_ausgeschlossen",
+          "kind": "BOOL",
+          "label_de": "Der Übergang des Nießbrauchs ist ausdrücklich ausgeschlossen (Abs. 1 Nr. 1 Hs. 2)",
+          "label_en": "Passing of the usufruct was expressly precluded (Abs. 1 Nr. 1 cl. 2)",
+          "xml_anchor": "es sei denn, dass der Übergang ausdrücklich ausgeschlossen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unternehmensuebertragung",
+          "kind": "BOOL",
+          "label_de": "Ein betriebenes Unternehmen oder Unternehmensteil wird auf einen anderen übertragen (Abs. 1 Nr. 2)",
+          "label_en": "An operated business or part thereof is transferred to another (Abs. 1 Nr. 2)",
+          "xml_anchor": "ein von einer juristischen Person betriebenes Unternehmen oder ein Teil eines solchen Unternehmens auf einen anderen übertragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unternehmensdienlichkeit_behoerdlich_festgestellt",
+          "kind": "BOOL",
+          "label_de": "Der Nießbrauch ist den Zwecken des Unternehmens zu dienen geeignet und dies ist von der zuständigen Landesbehörde festgestellt (Abs. 1 Nr. 2 S. 2)",
+          "label_en": "The usufruct is suitable to serve the enterprise's purposes and this is certified by the competent state authority (Abs. 1 Nr. 2 S. 2)",
+          "xml_anchor": "sofern er den Zwecken des Unternehmens oder des Teils des Unternehmens zu dienen geeignet ist. Ob diese Voraussetzungen gegeben sind, wird durch eine Erklärung der zuständigen Landesbehörde festgestellt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Zweckdienlichkeit für das übertragene Unternehmen und bindende Feststellungserklärung."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "juristische_person_oder_personengesellschaft"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_besteht"
+          },
+          {
+            "var": "juristische_person_oder_personengesellschaft"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "gesamtrechtsnachfolge_vermoegen"
+                  },
+                  {
+                    "not": {
+                      "var": "uebergang_ausdruecklich_ausgeschlossen"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "unternehmensuebertragung"
+                  },
+                  {
+                    "var": "unternehmensdienlichkeit_behoerdlich_festgestellt"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erwerber",
+          "role_de": "Rechtsnachfolger / Erwerber",
+          "role_en": "Successor / Transferee",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Bestand ein Nießbrauch zugunsten der Gesellschaft/juristischen Person?",
+              "en": "Did a usufruct exist in favor of the corporation/partnership?"
+            },
+            "juristische_person_oder_personengesellschaft": {
+              "de": "War die Berechtigte eine juristische Person oder rechtsfähige Personengesellschaft?",
+              "en": "Was the holder a legal person or partnership with legal capacity?"
+            },
+            "gesamtrechtsnachfolge_vermoegen": {
+              "de": "Erfolgte eine Gesamtrechtsnachfolge des Vermögens?",
+              "en": "Did universal succession of the assets occur?"
+            },
+            "uebergang_ausdruecklich_ausgeschlossen": {
+              "de": "War der Übergang nicht ausdrücklich ausgeschlossen?",
+              "en": "Was passing not expressly precluded?"
+            },
+            "unternehmensuebertragung": {
+              "de": "Wird ein Unternehmen oder Unternehmensteil übertragen?",
+              "en": "Is a business or part of a business being transferred?"
+            },
+            "unternehmensdienlichkeit_behoerdlich_festgestellt": {
+              "de": "Ist der Nießbrauch unternehmensdienlich und behördlich festgestellt?",
+              "en": "Is the usufruct suitable for the business and certified by the authority?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer der belasteten Sache",
+          "role_en": "Owner of encumbered property",
+          "questions": {
+            "niessbrauch_besteht": {
+              "de": "Besteht ein Nießbrauch an meinem Eigentum?",
+              "en": "Does a usufruct encumber my property?"
+            },
+            "juristische_person_oder_personengesellschaft": {
+              "de": "Handelt es sich beim bisherigen Berechtigten um eine juristische Person oder rechtsfähige Personengesellschaft?",
+              "en": "Is the former holder a legal person or partnership with legal capacity?"
+            },
+            "gesamtrechtsnachfolge_vermoegen": {
+              "de": "Liegt tatsächlich ein Fall der Gesamtrechtsnachfolge vor?",
+              "en": "Is this truly a case of universal succession?"
+            },
+            "uebergang_ausdruecklich_ausgeschlossen": {
+              "de": "Wurde der Übergang des Nießbrauchs ausdrücklich ausgeschlossen?",
+              "en": "Was passing of the usufruct expressly precluded?"
+            },
+            "unternehmensuebertragung": {
+              "de": "Erfolgt überhaupt eine Übertragung eines Unternehmens oder Unternehmensteils?",
+              "en": "Is a business or business unit actually being transferred?"
+            },
+            "unternehmensdienlichkeit_behoerdlich_festgestellt": {
+              "de": "Fehlt es an der behördlichen Feststellung der Unternehmensdienlichkeit?",
+              "en": "Is administrative certification of suitability for the enterprise missing?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Steht ein Nießbrauch",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Abs. 1 Nr. 1 'es sei denn' bei ausdrücklichem Ausschluss des Übergangs; Nr. 2 erfordert kumulativ behördliche Feststellung der Unternehmensdienlichkeit (mit Bindungswirkung für Gerichte/Behörden).",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s1063",
+      "enbez": "§ 1063",
+      "unit_slug": "s1063_zusammentreffen_dem_eigentum",
+      "citation": "BGB § 1063 Abs. 1–2",
+      "byte_start": 1495576,
+      "byte_end": 1495862,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Nießbrauch an einer beweglichen Sache erlischt durch Zusammentreffen mit dem Eigentum in derselben Person (Konsolidation), soweit kein rechtliches Interesse am Fortbestehen besteht.",
+        "consequence_en": "The usufruct over a movable thing extinguishes upon merger with ownership in the same person insofar as the owner has no legal interest in its continuation."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sache",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine bewegliche Sache",
+          "label_en": "The encumbered property is a movable thing",
+          "xml_anchor": "Nießbrauch an einer beweglichen Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbrauch_bestehend",
+          "kind": "BOOL",
+          "label_de": "An der beweglichen Sache bestand bislang ein Nießbrauch",
+          "label_en": "A usufruct previously existed on the movable thing",
+          "xml_anchor": "Der Nießbrauch an einer beweglichen Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentum_und_niessbrauch_zusammentreffen",
+          "kind": "BOOL",
+          "label_de": "Nießbrauch und Eigentum treffen in derselben Person zusammen (Abs. 1)",
+          "label_en": "Usufruct and ownership merge in the same person (Abs. 1)",
+          "xml_anchor": "wenn er mit dem Eigentum in derselben Person zusammentrifft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtliches_interesse_an_fortbestehen",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat ein rechtliches Interesse am Fortbestehen des Nießbrauchs (Abs. 2)",
+          "label_en": "The owner has a legal interest in the continuation of the usufruct (Abs. 2)",
+          "xml_anchor": "soweit der Eigentümer ein rechtliches Interesse an dem Fortbestehen des Nießbrauchs hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Rechtliches Interesse z.B. bei nachrangigen Pfandrechten Dritter."
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "niessbrauch_bestehend"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "niessbrauch_bestehend"
+          },
+          {
+            "var": "eigentum_und_niessbrauch_zusammentreffen"
+          },
+          {
+            "not": {
+              "var": "rechtliches_interesse_an_fortbestehen"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nachrangiger_dritter",
+          "role_de": "Drittbeteiligter / Gläubiger",
+          "role_en": "Third party / Creditor",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is the encumbered property a movable thing?"
+            },
+            "niessbrauch_bestehend": {
+              "de": "Bestand ein Nießbrauch an der Sache?",
+              "en": "Did a usufruct exist on the thing?"
+            },
+            "eigentum_und_niessbrauch_zusammentreffen": {
+              "de": "Sind Eigentum und Nießbrauch in derselben Person zusammengefallen?",
+              "en": "Did ownership and usufruct merge in the same person?"
+            },
+            "rechtliches_interesse_an_fortbestehen": {
+              "de": "Fehlt ein rechtliches Interesse des Eigentümers am Fortbestehen?",
+              "en": "Does the owner lack a legal interest in continuation?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer und Nießbraucher",
+          "role_en": "Owner-usufructuary",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache?",
+              "en": "Is it a movable thing?"
+            },
+            "niessbrauch_bestehend": {
+              "de": "War ich Inhaber des Nießbrauchs?",
+              "en": "Was I the holder of the usufruct?"
+            },
+            "eigentum_und_niessbrauch_zusammentreffen": {
+              "de": "Sind Eigentum und Nießbrauch in meiner Person vereinigt?",
+              "en": "Have ownership and usufruct merged in my person?"
+            },
+            "rechtliches_interesse_an_fortbestehen": {
+              "de": "Habe ich ein rechtliches Interesse am Fortbestehen des Nießbrauchs?",
+              "en": "Do I have a legal interest in the continuation of the usufruct?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Der Nießbrauch an einer beweglichen Sache",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Abs. 2 gesetzliche Fiktion des Nichterlöschens bei rechtlichem Interesse des Eigentümers am Fortbestehen."
+    },
+    {
+      "norm_id": "s1067",
+      "enbez": "§ 1067",
+      "unit_slug": "s1067_niessbrauch_an_verbrauchbaren_sachen",
+      "citation": "BGB § 1067 Abs. 1–2",
+      "byte_start": 1497937,
+      "byte_end": 1498431,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Nießbrauch an verbrauchbaren Sachen wird der Nießbraucher Eigentümer mit Wertersatzpflicht bei Beendigung (Abs. 1) und Pflicht zur Sicherheitsleistung bei Gefährdung des Ersatzanspruchs (Abs. 2).",
+        "consequence_en": "In a usufruct over consumables, the usufructuary becomes owner with a duty to reimburse value upon termination (Abs. 1) and to furnish security if the claim is endangered (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_an_verbrauchbaren_sachen",
+          "kind": "BOOL",
+          "label_de": "Verbrauchbare Sachen sind Gegenstand des bestellten Nießbrauchs",
+          "label_en": "Consumable things are the object of the granted usufruct",
+          "xml_anchor": "Sind verbrauchbare Sachen Gegenstand des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbrauch_beendet",
+          "kind": "BOOL",
+          "label_de": "Der Nießbrauch ist beendet (Fälligkeit des Wertersatzes, Abs. 1)",
+          "label_en": "The usufruct has terminated (maturity of value reimbursement, Abs. 1)",
+          "xml_anchor": "nach der Beendigung des Nießbrauchs hat er dem Besteller den Wert zu ersetzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wertersatzanspruch_gefaehrdet",
+          "kind": "BOOL",
+          "label_de": "Der Anspruch auf Ersatz des Wertes ist gefährdet (Sicherheitsleistung, Abs. 2)",
+          "label_en": "The claim for reimbursement of value is endangered (security deposit, Abs. 2)",
+          "xml_anchor": "wenn der Anspruch auf Ersatz des Wertes gefährdet ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Vermögensverschlechterung oder konkrete Besorgnis des Ausfalls."
+        },
+        {
+          "id": "ersatzwert_bei_bestellung_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Wert der verbrauchbaren Sachen zur Zeit der Bestellung in Cent",
+          "label_en": "Value of the consumables at the time of granting in cents",
+          "xml_anchor": "den Wert zu ersetzen, den die Sachen zur Zeit der Bestellung hatten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "niessbrauch_an_verbrauchbaren_sachen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_an_verbrauchbaren_sachen"
+          },
+          {
+            "gt": [
+              {
+                "var": "ersatzwert_bei_bestellung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "niessbrauch_beendet"
+              },
+              {
+                "var": "wertersatzanspruch_gefaehrdet"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besteller",
+          "role_de": "Besteller",
+          "role_en": "Grantor",
+          "questions": {
+            "niessbrauch_an_verbrauchbaren_sachen": {
+              "de": "Wurde ein Nießbrauch an verbrauchbaren Sachen bestellt?",
+              "en": "Was a usufruct granted over consumable things?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist der Nießbrauch inzwischen beendet?",
+              "en": "Has the usufruct already ended?"
+            },
+            "wertersatzanspruch_gefaehrdet": {
+              "de": "Ist mein Anspruch auf Wertersatz gefährdet?",
+              "en": "Is my claim for value reimbursement endangered?"
+            },
+            "ersatzwert_bei_bestellung_cents": {
+              "de": "Welchen Wert in Cent hatten die Sachen bei Bestellung?",
+              "en": "What value in cents did the things have at granting?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "niessbrauch_an_verbrauchbaren_sachen": {
+              "de": "Handelt es sich beim Nießbrauchsgegenstand um verbrauchbare Sachen?",
+              "en": "Are the usufruct objects consumable things?"
+            },
+            "niessbrauch_beendet": {
+              "de": "Ist der Nießbrauch schon beendet?",
+              "en": "Has the usufruct already terminated?"
+            },
+            "wertersatzanspruch_gefaehrdet": {
+              "de": "Besteht eine Gefährdung des späteren Wertersatzanspruchs?",
+              "en": "Is there endangerment to the future value reimbursement claim?"
+            },
+            "ersatzwert_bei_bestellung_cents": {
+              "de": "Wie hoch war der Bestellungszeitwert der Sachen in Cent?",
+              "en": "What was the value of the things in cents at granting?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "verbrauchssachen_wertersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wertersatz für verbrauchbare Nießbrauchssachen (§ 1067 Abs. 1 BGB)",
+          "label_en": "Value reimbursement for consumable usufruct goods (§ 1067(1) BGB)",
+          "xml_anchor": "den Wert zu ersetzen, den die Sachen zur Zeit der Bestellung hatten",
+          "when_holds": {
+            "var": "ersatzwert_bei_bestellung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Gegenstand des Nießbrauchs",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ]
+    },
+    {
+      "norm_id": "s1068",
+      "enbez": "§ 1068",
+      "unit_slug": "s1068_gesetzlicher_inhalt_niessbrauchs_an",
+      "citation": "BGB § 1068 Abs. 1–2",
+      "byte_start": 1499114,
+      "byte_end": 1499384,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein übertragbares Recht ist tauglicher Gegenstand eines Nießbrauchs; auf diesen finden die Vorschriften über den Sachnießbrauch entsprechende Anwendung, soweit §§ 1069 bis 1084 nichts anderes bestimmen.",
+        "consequence_en": "A transferable right may be the object of a usufruct; rules on usufruct of things apply mutatis mutandis unless §§ 1069 to 1084 provide otherwise."
+      },
+      "elements": [
+        {
+          "id": "gegenstand_ist_recht",
+          "kind": "BOOL",
+          "label_de": "Gegenstand der Belastung ist ein Recht (Abs. 1)",
+          "label_en": "The object of encumbrance is a right (Abs. 1)",
+          "xml_anchor": "Gegenstand des Nießbrauchs kann auch ein Recht sein",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "recht_uebertragbar",
+          "kind": "BOOL",
+          "label_de": "Das belastete Recht ist übertragbar (§ 1069 Abs. 2)",
+          "label_en": "The encumbered right is transferable (§ 1069 Abs. 2)",
+          "xml_anchor": "Gegenstand des Nießbrauchs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niessbrauch_bestellt",
+          "kind": "BOOL",
+          "label_de": "Ein Nießbrauch an dem Recht wurde wirksam bestellt",
+          "label_en": "A usufruct over the right was validly constituted",
+          "xml_anchor": "Auf den Nießbrauch an Rechten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_1069_1084_greift",
+          "kind": "BOOL",
+          "label_de": "Die Sondervorschriften der §§ 1069 bis 1084 greifen vorrangig abändernd ein (Abs. 2 Hs. 2)",
+          "label_en": "Special rules of §§ 1069 to 1084 apply overridingly (Abs. 2 cl. 2)",
+          "xml_anchor": "soweit sich nicht aus den §§ 1069 bis 1084 ein anderes ergibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "gegenstand_ist_recht"
+          },
+          {
+            "var": "niessbrauch_bestellt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gegenstand_ist_recht"
+          },
+          {
+            "var": "recht_uebertragbar"
+          },
+          {
+            "var": "niessbrauch_bestellt"
+          },
+          {
+            "not": {
+              "var": "abweichung_1069_1084_greift"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher am Recht",
+          "role_en": "Usufructuary of the right",
+          "questions": {
+            "gegenstand_ist_recht": {
+              "de": "Handelt es sich beim Nießbrauchsgegenstand um ein Recht?",
+              "en": "Is the object of the usufruct a right?"
+            },
+            "recht_uebertragbar": {
+              "de": "Ist das Recht rechtlich übertragbar?",
+              "en": "Is the right legally transferable?"
+            },
+            "niessbrauch_bestellt": {
+              "de": "Wurde der Nießbrauch am Recht wirksam bestellt?",
+              "en": "Was the usufruct over the right validly granted?"
+            },
+            "abweichung_1069_1084_greift": {
+              "de": "Fehlt eine abweichende Sonderregelung der §§ 1069 bis 1084?",
+              "en": "Is there no overriding special rule in §§ 1069 to 1084?"
+            }
+          }
+        },
+        {
+          "party_id": "rechtsinhaber_verpflichteter",
+          "role_de": "Rechtsinhaber / Verpflichteter",
+          "role_en": "Right holder / Obligor",
+          "questions": {
+            "gegenstand_ist_recht": {
+              "de": "Ist Gegenstand der Belastung ein Recht?",
+              "en": "Is the encumbered object a right?"
+            },
+            "recht_uebertragbar": {
+              "de": "Ist das belastete Recht überhaupt übertragbar?",
+              "en": "Is the encumbered right transferable at all?"
+            },
+            "niessbrauch_bestellt": {
+              "de": "Ist ein Rechtsnießbrauch bestellt worden?",
+              "en": "Was a usufruct over the right constituted?"
+            },
+            "abweichung_1069_1084_greift": {
+              "de": "Ergibt sich aus §§ 1069 bis 1084 eine abweichende Regelung?",
+              "en": "Do §§ 1069 to 1084 provide a deviating rule?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften über den Nießbrauch an Sachen entsprechende Anwendung",
+          "note": "Entsprechende Anwendung des Sachnießbrauchs"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1069",
+          "relation": "modifies",
+          "xml_anchor": "soweit sich nicht aus den §§ 1069 bis 1084 ein anderes ergibt",
+          "note": "Bestellungsvoraussetzung und Übertragbarkeitserfordernis"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1084",
+          "relation": "modifies",
+          "xml_anchor": "soweit sich nicht aus den §§ 1069 bis 1084 ein anderes ergibt",
+          "note": "Sonderregel für verbrauchbare Inhaber- und Orderpapiere"
+        }
+      ],
+      "defeater_note": "Abs. 2 Vorrang der Sondervorschriften §§ 1069–1084 vor entsprechender Anwendung des Sachnießbrauchsrechts."
+    },
+    {
+      "norm_id": "s1070",
+      "enbez": "§ 1070",
+      "unit_slug": "s1070_niessbrauch_an_recht_leistung",
+      "citation": "BGB § 1070 Abs. 1–2",
+      "byte_start": 1500141,
+      "byte_end": 1500843,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf das Rechtsverhältnis zwischen Nießbraucher und Verpflichtetem gelten Zessionsregeln entsprechend; eine Verwaltungsübertragung (§ 1052) oder deren Aufhebung wirkt gegen den Verpflichteten erst ab Kenntnis oder Mitteilungszustellung.",
+        "consequence_en": "Assignment rules apply mutatis mutandis between usufructuary and obligor; transfer of administration (§ 1052) or its revocation takes effect against the obligor only upon knowledge or service of notice."
+      },
+      "elements": [
+        {
+          "id": "niessbrauch_an_leistungsrecht",
+          "kind": "BOOL",
+          "label_de": "Gegenstand des Nießbrauchs ist ein Recht, kraft dessen eine Leistung gefordert werden kann (Abs. 1)",
+          "label_en": "The usufruct encumbers a right entitling demand of performance (Abs. 1)",
+          "xml_anchor": "ein Recht, kraft dessen eine Leistung gefordert werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsverhaeltnis_zum_verpflichteten",
+          "kind": "BOOL",
+          "label_de": "Es steht das Rechtsverhältnis zwischen Nießbraucher bzw. Verwalter und Verpflichtetem in Frage",
+          "label_en": "The legal relationship between usufructuary/administrator and obligor is at issue",
+          "xml_anchor": "Rechtsverhältnis zwischen dem Nießbraucher und dem Verpflichteten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltung_nach_1052_betroffen",
+          "kind": "BOOL",
+          "label_de": "Die Ausübung des Nießbrauchs wurde nach § 1052 auf einen Verwalter übertragen oder die Verwaltung wieder aufgehoben (Abs. 2)",
+          "label_en": "Exercise was transferred to an administrator under § 1052 or administration was revoked (Abs. 2)",
+          "xml_anchor": "die Ausübung des Nießbrauchs nach § 1052 einem Verwalter übertragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_oder_zustellung_beim_verpflichteten",
+          "kind": "BOOL",
+          "label_de": "Der Verpflichtete hat von der Anordnung/Aufhebung Kenntnis erlangt oder eine Mitteilung zugestellt erhalten (Abs. 2)",
+          "label_en": "The obligor gained knowledge of the order/revocation or was served with a notice (Abs. 2)",
+          "xml_anchor": "Kenntnis erlangt oder wenn ihm eine Mitteilung von der Anordnung zugestellt wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "niessbrauch_an_leistungsrecht"
+          },
+          {
+            "var": "rechtsverhaeltnis_zum_verpflichteten"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "niessbrauch_an_leistungsrecht"
+          },
+          {
+            "var": "rechtsverhaeltnis_zum_verpflichteten"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verwaltung_nach_1052_betroffen"
+                }
+              },
+              {
+                "var": "kenntnis_oder_zustellung_beim_verpflichteten"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "niessbraucher_verwalter",
+          "role_de": "Nießbraucher / Verwalter",
+          "role_en": "Usufructuary / Administrator",
+          "questions": {
+            "niessbrauch_an_leistungsrecht": {
+              "de": "Ist ein Recht auf Leistung Gegenstand des Nießbrauchs?",
+              "en": "Is a right to performance the object of the usufruct?"
+            },
+            "rechtsverhaeltnis_zum_verpflichteten": {
+              "de": "Betrifft es das Verhältnis zum Leistungsverpflichteten?",
+              "en": "Does it concern the relationship with the obligor?"
+            },
+            "verwaltung_nach_1052_betroffen": {
+              "de": "Geht es um eine angeordnete oder aufgehobene Verwaltung nach § 1052?",
+              "en": "Does this involve ordered or revoked administration under § 1052?"
+            },
+            "kenntnis_oder_zustellung_beim_verpflichteten": {
+              "de": "Hatte der Verpflichtete Kenntnis oder erfolgte Zustellung der Mitteilung?",
+              "en": "Did the obligor have knowledge or was notice served?"
+            }
+          }
+        },
+        {
+          "party_id": "verpflichteter",
+          "role_de": "Leistungsverpflichteter Schuldner",
+          "role_en": "Obligor",
+          "questions": {
+            "niessbrauch_an_leistungsrecht": {
+              "de": "Besteht der Nießbrauch an einem gegen mich gerichteten Leistungsrecht?",
+              "en": "Does the usufruct encumber a performance right against me?"
+            },
+            "rechtsverhaeltnis_zum_verpflichteten": {
+              "de": "Geht es um meine Leistungspflicht gegenüber Nießbraucher oder Verwalter?",
+              "en": "Is my performance duty toward usufructuary or administrator at issue?"
+            },
+            "verwaltung_nach_1052_betroffen": {
+              "de": "Wurde die Ausübung einem Verwalter nach § 1052 übertragen oder wieder aufgehoben?",
+              "en": "Was exercise transferred to an administrator under § 1052 or revoked?"
+            },
+            "kenntnis_oder_zustellung_beim_verpflichteten": {
+              "de": "Hatte ich Kenntnis von der Anordnung/Aufhebung oder wurde mir eine Mitteilung zugestellt?",
+              "en": "Did I know of the order/revocation or was I served notice?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Gegenstand des Nießbrauchs",
+          "note": "Grundbegriff des Nießbrauchs"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1052",
+          "relation": "requires",
+          "xml_anchor": "die Ausübung des Nießbrauchs nach § 1052 einem Verwalter übertragen",
+          "note": "Gerichtliche Übertragung der Ausübung auf einen Verwalter"
+        }
+      ],
+      "defeater_note": "Abs. 2 Schutzwirkung zugunsten des Verpflichteten analog § 407 BGB bis zur Kenntniserlangung oder Zustellung der Mitteilung über Anordnung bzw. Aufhebung der Verwaltung."
+    },
+    {
+      "norm_id": "s1071",
+      "enbez": "§ 1071",
+      "unit_slug": "s1071_aufhebung_oder_anderung_belasteten",
+      "citation": "BGB § 1071 Abs. 1–2",
+      "byte_start": 1501122,
+      "byte_end": 1501546,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die rechtsgeschäftliche Aufhebung (Abs. 1) oder den Nießbrauch beeinträchtigende Änderung (Abs. 2) des belasteten Rechts wird wirksam, sobald die unwiderrufliche Zustimmung des Nießbrauchers vorliegt oder § 876 S. 3 greift.",
+        "consequence_en": "Transactional termination (Abs. 1) or usufruct-impairing modification (Abs. 2) of the encumbered right takes effect upon irrevocable consent of the usufructuary or under § 876 S. 3."
+      },
+      "elements": [
+        {
+          "id": "recht_unterliegt_niessbrauch",
+          "kind": "BOOL",
+          "label_de": "Das betroffene Recht unterliegt einem Nießbrauch",
+          "label_en": "The affected right is subject to a usufruct",
+          "xml_anchor": "Ein dem Nießbrauch unterliegendes Recht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebung_durch_rechtsgeschaeft",
+          "kind": "BOOL",
+          "label_de": "Das belastete Recht soll durch Rechtsgeschäft aufgehoben werden (Abs. 1)",
+          "label_en": "The encumbered right is to be terminated by legal transaction (Abs. 1)",
+          "xml_anchor": "nur mit Zustimmung des Nießbrauchers aufgehoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aenderung_des_rechts",
+          "kind": "BOOL",
+          "label_de": "Das belastete Recht soll durch Rechtsgeschäft geändert werden (Abs. 2)",
+          "label_en": "The encumbered right is to be modified by legal transaction (Abs. 2)",
+          "xml_anchor": "im Falle einer Änderung des Rechts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aenderung_beeintraechtigt_niessbrauch",
+          "kind": "BOOL",
+          "label_de": "Die Änderung beeinträchtigt den Nießbrauch (Abs. 2)",
+          "label_en": "The modification impairs the usufruct (Abs. 2)",
+          "xml_anchor": "sofern sie den Nießbrauch beeinträchtigt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Rechtliche Beeinträchtigung des Nießbrauchsrechts durch die Inhaltsänderung."
+        },
+        {
+          "id": "zustimmung_niessbraucher_erteilt",
+          "kind": "BOOL",
+          "label_de": "Der Nießbraucher hat gegenüber dem Begünstigten zugestimmt (unwiderruflich, Abs. 1 S. 1–2)",
+          "label_en": "The usufructuary gave irrevocable consent to the beneficiary (Abs. 1 S. 1–2)",
+          "xml_anchor": "nur mit Zustimmung des Nießbrauchers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_876_satz_3_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Der Ausnahmefall des § 876 Satz 3 (keine Berührung des Rechts des Dritten) liegt vor (Abs. 1 S. 3)",
+          "label_en": "The exception under § 876 S. 3 applies (Abs. 1 S. 3)",
+          "xml_anchor": "Die Vorschrift des § 876 Satz 3 bleibt unberührt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "recht_unterliegt_niessbrauch"
+          },
+          {
+            "any": [
+              {
+                "var": "aufhebung_durch_rechtsgeschaeft"
+              },
+              {
+                "var": "aenderung_des_rechts"
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "recht_unterliegt_niessbrauch"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "aufhebung_durch_rechtsgeschaeft"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "zustimmung_niessbraucher_erteilt"
+                      },
+                      {
+                        "var": "ausnahme_876_satz_3_vorliegend"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "aenderung_des_rechts"
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "aenderung_beeintraechtigt_niessbrauch"
+                        }
+                      },
+                      {
+                        "var": "zustimmung_niessbraucher_erteilt"
+                      },
+                      {
+                        "var": "ausnahme_876_satz_3_vorliegend"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "rechtsinhaber",
+          "role_de": "Rechtsinhaber / Begünstigter",
+          "role_en": "Right holder / Beneficiary",
+          "questions": {
+            "recht_unterliegt_niessbrauch": {
+              "de": "Unterliegt das Recht einem Nießbrauch?",
+              "en": "Is the right subject to a usufruct?"
+            },
+            "aufhebung_durch_rechtsgeschaeft": {
+              "de": "Handelt es sich um eine rechtsgeschäftliche Aufhebung des Rechts?",
+              "en": "Is this a transactional termination of the right?"
+            },
+            "aenderung_des_rechts": {
+              "de": "Handelt es sich um eine Änderung des belasteten Rechts?",
+              "en": "Is this a modification of the encumbered right?"
+            },
+            "aenderung_beeintraechtigt_niessbrauch": {
+              "de": "Beeinträchtigt die Änderung den Nießbrauch gar nicht?",
+              "en": "Does the modification not impair the usufruct?"
+            },
+            "zustimmung_niessbraucher_erteilt": {
+              "de": "Hat der Nießbraucher gegenüber dem Begünstigten zugestimmt?",
+              "en": "Did the usufructuary consent toward the beneficiary?"
+            },
+            "ausnahme_876_satz_3_vorliegend": {
+              "de": "Greift die Ausnahme des § 876 Satz 3 ein?",
+              "en": "Does the exception of § 876 S. 3 apply?"
+            }
+          }
+        },
+        {
+          "party_id": "niessbraucher",
+          "role_de": "Nießbraucher",
+          "role_en": "Usufructuary",
+          "questions": {
+            "recht_unterliegt_niessbrauch": {
+              "de": "Steht mir ein Nießbrauch an dem Recht zu?",
+              "en": "Do I hold a usufruct over the right?"
+            },
+            "aufhebung_durch_rechtsgeschaeft": {
+              "de": "Soll das belastete Recht aufgehoben werden?",
+              "en": "Is the encumbered right to be terminated?"
+            },
+            "aenderung_des_rechts": {
+              "de": "Soll der Inhalt des belasteten Rechts geändert werden?",
+              "en": "Is the encumbered right to be modified?"
+            },
+            "aenderung_beeintraechtigt_niessbrauch": {
+              "de": "Wird mein Nießbrauch durch die Änderung beeinträchtigt?",
+              "en": "Is my usufruct impaired by the modification?"
+            },
+            "zustimmung_niessbraucher_erteilt": {
+              "de": "Habe ich meine unwiderrufliche Zustimmung erteilt?",
+              "en": "Have I given my irrevocable consent?"
+            },
+            "ausnahme_876_satz_3_vorliegend": {
+              "de": "Fehlt es an einem Ausnahmefall nach § 876 Satz 3?",
+              "en": "Is § 876 S. 3 exception inapplicable?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s876",
+          "relation": "modifies",
+          "xml_anchor": "Die Vorschrift des § 876 Satz 3 bleibt unberührt",
+          "note": "Entsprechende Vorbehaltsregel in § 876 Satz 3 (Abs. 1 S. 3)"
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s1030",
+          "relation": "requires",
+          "xml_anchor": "Ein dem Nießbrauch unterliegendes Recht",
+          "note": "Grundbegriff des Nießbrauchs"
+        }
+      ],
+      "defeater_note": "Zustimmungserfordernis entfällt bei nicht beeinträchtigender Rechtsänderung (Abs. 2) sowie im Anwendungsbereich des § 876 Satz 3 (Abs. 1 S. 3)."
+    }
+  ]
+}
