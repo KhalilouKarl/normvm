@@ -153,14 +153,14 @@ def run_browser_tests() -> None:
                 )
                 page.wait_for_timeout(120)
                 sd_reqs = [(u, b) for u, b in tick_resps if "showcase_data.js" in u]
-                pa_reqs = [(u, b) for u, b in tick_resps if "progress_atlas.js" in u]
+                pa_reqs = [(u, b) for u, b in tick_resps if "progress_atlas_" in u]
                 total_bytes = sum(b for _, b in tick_resps)
                 print(
                     f"  Tick {tick + 1}: showcase_data={len(sd_reqs)}, progress_atlas={len(pa_reqs)}, "
                     f"bytes={total_bytes:,} B"
                 )
                 assert len(sd_reqs) == 1, f"Expected 1 showcase_data.js request on tick {tick + 1}, got {len(sd_reqs)}"
-                assert len(pa_reqs) == 0, f"Unchanged tick {tick + 1} must NOT request progress_atlas.js"
+                assert len(pa_reqs) == 0, f"Unchanged tick {tick + 1} must NOT request progress_atlas chunk"
                 assert total_bytes == showcase_raw_bytes, (
                     f"Expected {showcase_raw_bytes} B on unchanged tick {tick + 1}, got {total_bytes} B"
                 )
@@ -210,9 +210,13 @@ def run_browser_tests() -> None:
                 + ");\n"
             )
 
-            orig_pa_txt = (DATA_DIR / "progress_atlas.js").read_text(encoding="utf-8")
-            m_pa = re.search(r"window\.NORMVM_PROGRESS_ATLAS\s*=\s*(\{.*\});?", orig_pa_txt, re.S)
-            assert m_pa, "Could not parse progress_atlas.js"
+            orig_pa_txt = (DATA_DIR / "progress_atlas_core.en.js").read_text(encoding="utf-8")
+            m_pa = re.search(
+                r"window\.NORMVM_PROGRESS_ATLAS=Object\.assign\(window\.NORMVM_PROGRESS_ATLAS\|\|\{\},(\{.*\})\);",
+                orig_pa_txt,
+                re.S,
+            )
+            assert m_pa, "Could not parse progress_atlas_core.en.js"
             pa_obj = json.loads(m_pa.group(1))
             pa_obj["generated_utc"] = new_utc
             pa_obj["pyramid"]["level_1_bund"]["statutes_verified"] = new_core_count
@@ -227,9 +231,12 @@ def run_browser_tests() -> None:
                 "proved_sections_list": "§§ 1–3",
                 "lean_theorems": 5,
                 "scope_en": "Regression test statute",
-                "scope_de": "Regressionstest-Gesetz",
             })
-            mutated_pa = "window.NORMVM_PROGRESS_ATLAS = " + json.dumps(pa_obj, separators=(",", ":")) + ";\n"
+            mutated_pa = (
+                "window.NORMVM_PROGRESS_ATLAS=Object.assign(window.NORMVM_PROGRESS_ATLAS||{},"
+                + json.dumps(pa_obj, separators=(",", ":"))
+                + ");\n"
+            )
 
             changed_urls: list[str] = []
 
@@ -242,7 +249,7 @@ def run_browser_tests() -> None:
                 route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=mutated_pa)
 
             page.route("**/data/showcase_data.js*", route_showcase)
-            page.route("**/data/progress_atlas.js*", route_atlas)
+            page.route("**/data/progress_atlas_core.en.js*", route_atlas)
 
             page.evaluate("window.__bench.staticMutations = 0; window.__bench.explorerRefreshes = 0;")
             page.click("#tickerRefreshBtn")
@@ -251,13 +258,13 @@ def run_browser_tests() -> None:
             )
             page.wait_for_timeout(300)
 
-            pa_urls = [u for u in changed_urls if "progress_atlas.js" in u]
-            assert len(pa_urls) == 1, f"Expected 1 progress_atlas.js request on changed tick, got {pa_urls}"
+            pa_urls = [u for u in changed_urls if "progress_atlas_core.en.js" in u]
+            assert len(pa_urls) == 1, f"Expected 1 progress_atlas_core.en.js request on changed tick, got {pa_urls}"
             parsed_pa = urllib.parse.urlparse(pa_urls[0])
             qs = urllib.parse.parse_qs(parsed_pa.query)
             assert qs.get("v") == [new_utc], f"Expected ?v={new_utc}, got {pa_urls[0]}"
-            assert f"progress_atlas.js?v={new_utc}" in pa_urls[0], (
-                f"Expected deterministic version URL progress_atlas.js?v={new_utc}, got {pa_urls[0]}"
+            assert f"progress_atlas_core.en.js?v={new_utc}" in pa_urls[0], (
+                f"Expected deterministic version URL progress_atlas_core.en.js?v={new_utc}, got {pa_urls[0]}"
             )
 
             hero_text = page.text_content("#heroVerifiedStatutes") or ""
@@ -290,8 +297,8 @@ def run_browser_tests() -> None:
                 "() => document.getElementById('tickerRefreshBtn')?.textContent?.trim() === 'Refresh'"
             )
             page.wait_for_timeout(150)
-            assert not any("progress_atlas.js" in u for u in changed_urls), (
-                f"Subsequent unchanged tick unexpectedly reloaded progress_atlas.js: {changed_urls}"
+            assert not any("progress_atlas_" in u for u in changed_urls), (
+                f"Subsequent unchanged tick unexpectedly reloaded progress_atlas chunk: {changed_urls}"
             )
             assert not errors, f"Console/page errors on changed tick: {errors}"
             page.close()
@@ -313,7 +320,7 @@ def run_browser_tests() -> None:
             )
             page.wait_for_timeout(150)
             assert any("showcase_data.js" in u for u in de_urls), "de/index.html did not probe showcase_data.js"
-            assert not any("progress_atlas.js" in u for u in de_urls), "de/index.html reloaded progress_atlas.js on unchanged tick"
+            assert not any("progress_atlas_" in u for u in de_urls), "de/index.html reloaded progress_atlas chunk on unchanged tick"
             assert not de_errs, f"de/index.html errors: {de_errs}"
             page.close()
 
