@@ -13,7 +13,7 @@ fi
 
 export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
 
-echo "==> [1/16] Enforcing zero-float Clippy lints across workspace and checking wasm32 targets"
+echo "==> [1/17] Enforcing zero-float Clippy lints across workspace and checking wasm32 targets"
 cargo clippy --manifest-path crates/Cargo.toml --workspace --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
 cargo check --manifest-path crates/Cargo.toml --target wasm32-unknown-unknown \
   -p normvm-wasm \
@@ -24,7 +24,7 @@ cargo check --manifest-path crates/Cargo.toml --target wasm32-unknown-unknown \
   -p normvm-wasm-cluster2 \
   -p normvm-wasm-cluster3
 
-echo "==> [2/16] Running Rust workspace tests (crates/Cargo.toml) and verifying normvm-py tests"
+echo "==> [2/17] Running Rust workspace tests (crates/Cargo.toml) and verifying normvm-py tests"
 cargo test --release --workspace --manifest-path crates/Cargo.toml
 PY_TEST_OUT="$(cargo test --release --manifest-path crates/Cargo.toml -p normvm-py)"
 echo "$PY_TEST_OUT"
@@ -34,17 +34,17 @@ if ! printf '%s\n' "$PY_TEST_OUT" | grep -Eq 'test result: ok\. [1-9][0-9]* pass
 fi
 cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
 
-echo "==> [3/16] Running Rust CLI golden fixtures"
+echo "==> [3/17] Running Rust CLI golden fixtures"
 CLI_BIN="${CARGO_TARGET_DIR:-./crates/target}/release/normvm-cli"
 "$CLI_BIN" --fixtures fixtures/week_01.json
 "$CLI_BIN" --fixtures-c1 fixtures/cluster_1.json
 "$CLI_BIN" --fixtures-c2 fixtures/cluster_2.json
 
-echo "==> [4/16] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
+echo "==> [4/17] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
 python3 scripts/audit_lean.py --self-test
 python3 scripts/audit_lean.py
 
-echo "==> [5/16] Building Lean 4 kernel, running theorem verifiers, and verifying kernel axioms"
+echo "==> [5/17] Building Lean 4 kernel, running theorem verifiers, and verifying kernel axioms"
 (cd lean && lake build && lake build NormVM.TatbestandV2)
 ./lean/.lake/build/bin/normvm-lean-cli --verify-core-v2
 ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
@@ -127,19 +127,33 @@ if errors:
 print(f"LEAN_KERNEL_AXIOMS_PASS theorems={len(THEOREMS)} allowed={sorted(ALLOWED_AXIOMS)}")
 PY
 
-echo "==> [6/16] Running RDG / StBerG / § 203 StGB compliance linter"
+echo "==> [6/17] Running RDG / StBerG / § 203 StGB compliance linter"
 python3 scripts/lint_rdg_stberg.py --self-test
 python3 scripts/lint_rdg_stberg.py --discover
 
-echo "==> [7/16] Running prose-accretion guard, ablation harness, and blind oracle self-tests"
+echo "==> [7/17] Running prose-accretion guard, ablation harness, and blind oracle self-tests"
 python3 scripts/check_prose_accretion.py --self-test
 python3 evals/ablation_harness.py --self-test
 python3 scripts/run_blind_oracle.py --self-test
 
-echo "==> [8/16] Checking bounty briefs, join instructions, and XML references"
+echo "==> [8/17] Running Python regression tests (tests/)"
+set +e
+UNITTEST_OUT="$(python3 -m unittest discover -s tests -v 2>&1)"
+UNITTEST_RC=$?
+set -e
+printf '%s\n' "$UNITTEST_OUT"
+if [ "$UNITTEST_RC" -ne 0 ]; then
+  exit "$UNITTEST_RC"
+fi
+if ! printf '%s\n' "$UNITTEST_OUT" | grep -Eq '^Ran [1-9][0-9]* tests? in '; then
+  echo "ERROR: expected non-zero passing Python unit tests in tests/" >&2
+  exit 1
+fi
+
+echo "==> [9/17] Checking bounty briefs, join instructions, and XML references"
 python3 scripts/sync_bounty_briefs.py --check
 
-echo "==> [9/16] Validating manifests, bounty packs, statute packs, and corpus/queue JSON Schemas"
+echo "==> [10/17] Validating manifests, bounty packs, statute packs, and corpus/queue JSON Schemas"
 if ! python3 -c "import jsonschema, z3" >/dev/null 2>&1; then
   echo "ERROR: Python packages 'jsonschema' and 'z3-solver' are required for local verification." >&2
   echo "Install pinned packages with: python3 -m pip install jsonschema==4.23.0 z3-solver==4.13.4.0" >&2
@@ -147,13 +161,13 @@ if ! python3 -c "import jsonschema, z3" >/dev/null 2>&1; then
 fi
 python3 scripts/validate_schemas.py
 
-echo "==> [10/16] Verifying public progress atlas, doc metrics, repo paths, and CSP"
+echo "==> [11/17] Verifying public progress atlas, doc metrics, repo paths, and CSP"
 python3 scripts/verify_progress_atlas_public.py --self-test
 python3 scripts/verify_progress_atlas_public.py
 python3 scripts/verify_site_csp.py --self-test
 python3 scripts/verify_site_csp.py site
 
-echo "==> [11/16] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
+echo "==> [12/17] Auditing HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP"
 python3 - <<'PY'
 import pathlib, re, sys
 
@@ -214,10 +228,10 @@ if violations:
 print(f"HTML_A11Y_CSP_AUDIT_PASS pages={len(pages)} explorers={len(explorers)}")
 PY
 
-echo "==> [12/16] Verifying explorer canonical reflow CSS parity and 320px reflow"
+echo "==> [13/17] Verifying explorer canonical reflow CSS parity and 320px reflow"
 python3 scripts/verify_explorer_reflow.py
 
-echo "==> [13/16] Auditing GitHub Actions SHA pinning"
+echo "==> [14/17] Auditing GitHub Actions SHA pinning"
 python3 - <<'PY'
 import pathlib, re
 sha_re = re.compile(r"@[0-9a-f]{40}(\s|$|#)")
@@ -232,13 +246,13 @@ assert not unpinned, f"Unpinned actions: {unpinned}"
 print("ACTIONS_SHA_PIN_AUDIT_PASS")
 PY
 
-echo "==> [14/16] Running offline Z3 doctrinal bug canary battery"
+echo "==> [15/17] Running offline Z3 doctrinal bug canary battery"
 python3 scripts/canary_blind_verifier.py --offline-z3
 
-echo "==> [15/16] Running 3-way Rust/Lean/Python v2 differential fuzzer (12 specs)"
+echo "==> [16/17] Running 3-way Rust/Lean/Python v2 differential fuzzer (12 specs)"
 python3 scripts/fuzz_tatbestand_v2.py --specs 12
 
-echo "==> [16/16] Verifying fail-closed architectural invariants with Lean 4"
+echo "==> [17/17] Verifying fail-closed architectural invariants with Lean 4"
 python3 scripts/verify_architectural_invariants.py --require-full-lean
 
 echo "PUBLIC_VERIFICATION_PASS"
