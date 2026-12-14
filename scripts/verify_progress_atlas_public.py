@@ -787,7 +787,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"EU-Verordnungen ({eu_ver} geprüft · {eu_open} offen)",
         f"Beweisstand ({v_stat} Kerngesetze)",
         '<span class="mute" data-i18n="share_lbl">Grafik exportieren:</span>',
-        'data-i18n="cliff_brief_btn">Druckbericht</button>',
+        'data-i18n="print_brief_btn">Druckbericht</button>',
         'id="l1LiqVal">90.000,00 €</strong>',
         'id="l2VoteYesVal">8.500 bps</strong>',
         'id="l2ConflictedVal">4.000 bps</strong>',
