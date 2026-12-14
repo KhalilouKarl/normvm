@@ -48,6 +48,11 @@ python3 evals/ablation_harness.py --verify-baseline
 python3 scripts/run_blind_oracle.py --self-test
 
 echo "==> [7/17] Running Python regression tests (tests/)"
+if ! python3 -c "import jsonschema, z3" >/dev/null 2>&1; then
+  echo "ERROR: Python packages 'jsonschema' and 'z3-solver' are required for local verification." >&2
+  echo "Install pinned packages with: python3 -m pip install jsonschema==4.23.0 z3-solver==4.13.4.0" >&2
+  exit 1
+fi
 set +e
 UNITTEST_OUT="$(python3 -m unittest discover -s tests -v 2>&1)"
 UNITTEST_RC=$?
@@ -65,11 +70,6 @@ echo "==> [8/17] Checking bounty briefs, join instructions, and XML references"
 python3 scripts/sync_bounty_briefs.py --check
 
 echo "==> [9/17] Validating manifests, bounty packs, statute packs, and corpus/queue JSON Schemas"
-if ! python3 -c "import jsonschema, z3" >/dev/null 2>&1; then
-  echo "ERROR: Python packages 'jsonschema' and 'z3-solver' are required for local verification." >&2
-  echo "Install pinned packages with: python3 -m pip install jsonschema==4.23.0 z3-solver==4.13.4.0" >&2
-  exit 1
-fi
 python3 scripts/validate_schemas.py
 
 echo "==> [10/17] Verifying public progress atlas, doc metrics, repo paths, and CSP"

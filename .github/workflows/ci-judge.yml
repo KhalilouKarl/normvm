@@ -189,6 +189,8 @@ jobs:
           "$HOME/.elan/bin/lake" -d lean build
       - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
         run: python3 scripts/srcrefs.py
+      - name: Install Python verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
       - name: Gate 2a — Python Regression Tests (tests/)
         run: |
           set +e
@@ -217,7 +219,6 @@ jobs:
       - name: Gate 4 & 5 — Rust Differential / Mirror Tests, Schema & SSH HG1 Check
         run: |
           bash scripts/verify_rust_wasm.sh
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
           python3 scripts/validate_schemas.py
           cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
           cargo test --release --manifest-path crates/Cargo.toml -p normvm-core --test mirror_tests
