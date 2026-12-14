@@ -1,0 +1,3202 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "gewo",
+  "jurabk": "GewO",
+  "batch_id": "gewo_w1_p02",
+  "domain_id": "banking_markets_econ",
+  "wave": 1,
+  "xml_sha256": "7fc53f8e2dedec00f9f43c8b71e0d043615d0e2be20463c56d5b360846f64bdb",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s46",
+      "enbez": "§ 46",
+      "unit_slug": "s46_fortfuehrung_des_gewerbes",
+      "citation": "GewO § 46 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 286699,
+      "byte_end": 287469,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gewerbe darf nach dem Tode des Gewerbetreibenden für Rechnung der Berechtigten fortgeführt werden.",
+        "consequence_en": "The trade may continue to be operated on behalf of the entitled successors after the trader's death."
+      },
+      "elements": [
+        {
+          "id": "tod_gewerbetreibender",
+          "kind": "BOOL",
+          "label_de": "Todesfall des bisherigen Gewerbetreibenden",
+          "label_en": "Death of the former trade operator",
+          "xml_anchor": "Nach dem Tode eines Gewerbetreibenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ehegatte_oder_minderjaehrige_erben",
+          "kind": "BOOL",
+          "label_de": "Betrieb für überlebenden Ehegatten, Lebenspartner oder minderjährige Erben (§ 46 Abs. 1, 2)",
+          "label_en": "Operation for surviving spouse, partner, or minor heirs (§ 46(1), (2))",
+          "xml_anchor": "überlebenden Ehegatten oder Lebenspartners",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlassverwalter_pfleger_vollstrecker",
+          "kind": "BOOL",
+          "label_de": "Betrieb für Nachlassverwalter, Nachlasspfleger oder Testamentsvollstrecker (§ 46 Abs. 2)",
+          "label_en": "Operation for estate administrator, curator, or executor (§ 46(2))",
+          "xml_anchor": "Nachlaßverwalter, Nachlaßpfleger oder Testamentsvollstrecker",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_nach_erbfall",
+          "kind": "YEARS",
+          "label_de": "Verstrichene Jahre seit dem Erbfall",
+          "label_en": "Years elapsed since the inheritance event",
+          "xml_anchor": "zehn Jahren nach dem Erbfall",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stellvertreter_nach_s45",
+          "kind": "BOOL",
+          "label_de": "Einsatz eines nach § 45 befähigten Stellvertreters",
+          "label_en": "Use of a qualified deputy under § 45",
+          "xml_anchor": "nach § 45 befähigten Stellvertreter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdliche_gestattung_ohne_stellvertreter",
+          "kind": "BOOL",
+          "label_de": "Behördliche Gestattung des Betriebs ohne Stellvertreter (§ 46 Abs. 3)",
+          "label_en": "Authority permission to operate without a deputy (§ 46(3))",
+          "xml_anchor": "zuständige Behörde kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besondere_vorschriften_entgegen",
+          "kind": "BOOL",
+          "label_de": "Besondere gewerberechtliche Vorschriften stehen entgegen (§ 46 Abs. 1)",
+          "label_en": "Special statutory provisions for specific trades provide otherwise (§ 46(1))",
+          "xml_anchor": "besonderen Vorschriften nicht etwas anderes bestimmen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "tod_gewerbetreibender"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tod_gewerbetreibender"
+          },
+          {
+            "not": {
+              "var": "besondere_vorschriften_entgegen"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "ehegatte_oder_minderjaehrige_erben"
+              },
+              {
+                "all": [
+                  {
+                    "var": "nachlassverwalter_pfleger_vollstrecker"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "jahre_nach_erbfall"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "stellvertreter_nach_s45"
+              },
+              {
+                "all": [
+                  {
+                    "var": "behoerdliche_gestattung_ohne_stellvertreter"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "jahre_nach_erbfall"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstdauer_nachlass_fortfuehrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer der Fortführung durch Nachlassorgane (§ 46 Abs. 2 GewO)",
+          "label_en": "Maximum continuation period for estate fiduciaries (§ 46(2) GewO)",
+          "xml_anchor": "Dauer von zehn Jahren nach dem Erbfall",
+          "when_holds": {
+            "int": 10
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s45",
+          "relation": "requires",
+          "xml_anchor": "nach § 45 befähigten Stellvertreter",
+          "note": "Fortführung setzt grundsätzlich einen nach § 45 GewO befähigten Stellvertreter voraus."
+        }
+      ],
+      "defeater_note": "Special-law bar (Abs. 1), 10-year fiduciary limit (Abs. 2), and 1-year authority exception without deputy (Abs. 3) encoded.",
+      "seats": [
+        {
+          "party_id": "nachfolger",
+          "role_de": "Fortführungsberechtigter",
+          "role_en": "Surviving successor",
+          "questions": {
+            "tod_gewerbetreibender": {
+              "de": "Ist der bisherige Gewerbeinhaber verstorben?",
+              "en": "Has the former trade operator passed away?"
+            },
+            "ehegatte_oder_minderjaehrige_erben": {
+              "de": "Wird der Betrieb für mich als Ehegatten, Lebenspartner oder minderjährigen Erben geführt?",
+              "en": "Is the business run for me as surviving spouse, partner, or minor heir?"
+            },
+            "nachlassverwalter_pfleger_vollstrecker": {
+              "de": "Führe ich das Gewerbe als Nachlassverwalter, Nachlasspfleger oder Testamentsvollstrecker?",
+              "en": "Am I continuing the trade as estate administrator, curator, or executor?"
+            },
+            "jahre_nach_erbfall": {
+              "de": "Wie viele Jahre sind seit dem Erbfall vergangen?",
+              "en": "How many years have passed since the inheritance event?"
+            },
+            "stellvertreter_nach_s45": {
+              "de": "Habe ich einen nach § 45 GewO qualifizierten Stellvertreter bestellt?",
+              "en": "Have I appointed a deputy qualified under § 45 GewO?"
+            },
+            "behoerdliche_gestattung_ohne_stellvertreter": {
+              "de": "Hat mir die Behörde den übergangsweisen Betrieb ohne Stellvertreter gestattet?",
+              "en": "Did the authority permit interim operation without a deputy?"
+            },
+            "besondere_vorschriften_entgegen": {
+              "de": "Schließen Spezialgesetze die Nachfolgefortführung in diesem Gewerbezweig aus?",
+              "en": "Do special statutes exclude continuation in this trade sector?"
+            }
+          }
+        },
+        {
+          "party_id": "gewerbebehoerde",
+          "role_de": "Gewerbebehörde",
+          "role_en": "Trade licensing authority",
+          "questions": {
+            "tod_gewerbetreibender": {
+              "de": "Liegt eine amtliche Sterbeurkunde für den bisherigen Gewerbetreibenden vor?",
+              "en": "Is an official death record on file for the previous trader?"
+            },
+            "ehegatte_oder_minderjaehrige_erben": {
+              "de": "Gehört die begünstigte Person zum Kreis der Ehegatten, Lebenspartner oder minderjährigen Erben?",
+              "en": "Does the beneficiary belong to the class of spouses, partners, or minor heirs?"
+            },
+            "nachlassverwalter_pfleger_vollstrecker": {
+              "de": "Ist eine wirksame Bestellung zum Nachlassverwalter, Pfleger oder Vollstrecker nachgewiesen?",
+              "en": "Is a valid appointment as administrator, curator, or executor proven?"
+            },
+            "jahre_nach_erbfall": {
+              "de": "Welche Zeitspanne in Jahren liegt zwischen Todestag und aktuellem Betrieb?",
+              "en": "What span in years separates the death from current operations?"
+            },
+            "stellvertreter_nach_s45": {
+              "de": "Erfüllt der eingesetzte Stellvertreter sämtliche Anforderungen des § 45 GewO?",
+              "en": "Does the appointed deputy meet all requirements of § 45 GewO?"
+            },
+            "behoerdliche_gestattung_ohne_stellvertreter": {
+              "de": "Wurde eine Ausnahmeerlaubnis nach Absatz 3 wirksam erteilt?",
+              "en": "Was an exemption permit under subsection 3 validly issued?"
+            },
+            "besondere_vorschriften_entgegen": {
+              "de": "Greift eine abweichende Sonderregelung für das konkrete Gewerbe ein?",
+              "en": "Does an overriding special rule apply to the specific trade?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s55a",
+      "enbez": "§ 55a",
+      "unit_slug": "s55a_reisegewerbekartenfreie_taetigkeiten",
+      "citation": "GewO § 55a Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 292300,
+      "byte_end": 295167,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Tätigkeit im Reisegewerbe ist von der Pflicht zur Führung einer Reisegewerbekarte befreit.",
+        "consequence_en": "The itinerant trade activity is exempt from the requirement to hold an itinerant trade card."
+      },
+      "elements": [
+        {
+          "id": "reisegewerbliche_taetigkeit",
+          "kind": "BOOL",
+          "label_de": "Ausübung einer an sich reisegewerbekartenpflichtigen Tätigkeit",
+          "label_en": "Performance of an activity otherwise requiring an itinerant trade card",
+          "xml_anchor": "Einer Reisegewerbekarte bedarf nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "privilegierte_fallgruppe_nr1_2_5_6_8_9_10",
+          "kind": "BOOL",
+          "label_de": "Vorliegen einer Befreiung nach Abs. 1 Nr. 1, 2, 5, 6, 8, 8a, 9 oder 10",
+          "label_en": "Exemption category under § 55a(1) nos. 1, 2, 5, 6, 8, 8a, 9, or 10",
+          "xml_anchor": "selbstgewonnene Erzeugnisse",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wohnsitzgemeinde_s55_nr3",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit nach § 55 Abs. 1 Nr. 1 in Wohnsitz- oder Niederlassungsgemeinde (§ 55a Abs. 1 Nr. 3)",
+          "label_en": "Activity under § 55(1) no. 1 in municipality of residence or establishment (§ 55a(1) no. 3)",
+          "xml_anchor": "in der Gemeinde seines Wohnsitzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gemeinde_einwohnerzahl",
+          "kind": "COUNT",
+          "label_de": "Einwohnerzahl der Gemeinde (§ 55a Abs. 1 Nr. 3)",
+          "label_en": "Population count of the municipality (§ 55a(1) no. 3)",
+          "xml_anchor": "nicht mehr als 10 000 Einwohner",
+          "min": 100,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erlaubnis_und_zuverlaessigkeit_nr7",
+          "kind": "BOOL",
+          "label_de": "Erlaubnispflichtiges Gewerbe mit Zuverlässigkeit und vorhandener Erlaubnis (§ 55a Abs. 1 Nr. 7)",
+          "label_en": "Licensed trade requiring trustworthiness with valid permit (§ 55a(1) no. 7)",
+          "xml_anchor": "die Zuverlässigkeit erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausnahme_verkaufsveranstaltung_abs2",
+          "kind": "BOOL",
+          "label_de": "Behördliche Ausnahme für besondere Verkaufsveranstaltung (§ 55a Abs. 2)",
+          "label_en": "Authority exemption for special sales event (§ 55a(2))",
+          "xml_anchor": "für besondere Verkaufsveranstaltungen Ausnahmen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "reisegewerbliche_taetigkeit"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "reisegewerbliche_taetigkeit"
+          },
+          {
+            "any": [
+              {
+                "var": "privilegierte_fallgruppe_nr1_2_5_6_8_9_10"
+              },
+              {
+                "all": [
+                  {
+                    "var": "wohnsitzgemeinde_s55_nr3"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "gemeinde_einwohnerzahl"
+                      },
+                      {
+                        "int": 10000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "erlaubnis_und_zuverlaessigkeit_nr7"
+              },
+              {
+                "var": "ausnahme_verkaufsveranstaltung_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s55",
+          "relation": "modifies",
+          "xml_anchor": "in § 55 Abs. 1 Nr. 1 genannten Art",
+          "note": "Befreit die genannten Fallgruppen vom Reisegewerbekartenerfordernis des § 55 GewO."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s56",
+          "relation": "excludes",
+          "xml_anchor": "Verbot des § 56 Abs. 1 Nr. 3 Buchstabe b findet keine Anwendung",
+          "note": "Für nicht ortsfeste Verkaufsstellen nach Nr. 9 gilt das Alkoholverbot des § 56 Abs. 1 Nr. 3 lit. b nicht."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Disjunctive exemptions across Abs. 1 Nr. 1–10 and Abs. 2, including the 10,000-inhabitant municipal threshold in Nr. 3.",
+      "seats": [
+        {
+          "party_id": "gewerbetreibender",
+          "role_de": "Reisegewerbetreibender",
+          "role_en": "Itinerant trader",
+          "questions": {
+            "reisegewerbliche_taetigkeit": {
+              "de": "Übe ich außerhalb einer gewerblichen Niederlassung eine Verkaufstätigkeit aus?",
+              "en": "Am I conducting sales outside a fixed establishment?"
+            },
+            "privilegierte_fallgruppe_nr1_2_5_6_8_9_10": {
+              "de": "Fällt mein Angebot unter Messen, Urproduktion, Vermittlung, täglichen Bedarf oder Druckwerke?",
+              "en": "Does my activity fall under fairs, primary production, brokerage, daily goods, or print?"
+            },
+            "wohnsitzgemeinde_s55_nr3": {
+              "de": "Werde ich ausschließlich in meiner Wohnsitz- oder Niederlassungsgemeinde tätig?",
+              "en": "Am I operating solely in my municipality of residence or business?"
+            },
+            "gemeinde_einwohnerzahl": {
+              "de": "Wie viele Einwohner zählt meine Wohnsitzgemeinde?",
+              "en": "What is the population of my municipality?"
+            },
+            "erlaubnis_und_zuverlaessigkeit_nr7": {
+              "de": "Besitze ich bereits eine zuverlässigkeitsgeprüfte Gewerbeerlaubnis für diese Tätigkeit?",
+              "en": "Do I already hold a reliability-vetted trade license for this activity?"
+            },
+            "ausnahme_verkaufsveranstaltung_abs2": {
+              "de": "Wurde für die Verkaufsveranstaltung eine behördliche Ausnahme bewilligt?",
+              "en": "Did the authority grant an exemption for the sales event?"
+            }
+          }
+        },
+        {
+          "party_id": "ordnungsamt",
+          "role_de": "Ordnungsbehörde",
+          "role_en": "Regulatory authority",
+          "questions": {
+            "reisegewerbliche_taetigkeit": {
+              "de": "Liegt nach den Feststellungen ein reisegewerbliches Handeln vor?",
+              "en": "Do findings establish an itinerant trade activity?"
+            },
+            "privilegierte_fallgruppe_nr1_2_5_6_8_9_10": {
+              "de": "Sind alle Tatbestandsmerkmale einer gesetzlichen Katalogbefreiung nachgewiesen?",
+              "en": "Are all statutory elements of a listed exemption proven?"
+            },
+            "wohnsitzgemeinde_s55_nr3": {
+              "de": "Liegt der Einsatzort innerhalb des Gemeindegebiets des gemeldeten Wohnsitzes?",
+              "en": "Is the site within the registered municipality of residence?"
+            },
+            "gemeinde_einwohnerzahl": {
+              "de": "Überschreitet die amtliche Einwohnerzahl der Gemeinde die Grenze von 10.000?",
+              "en": "Does the official municipal population exceed 10,000?"
+            },
+            "erlaubnis_und_zuverlaessigkeit_nr7": {
+              "de": "Beruht die vorhandene Erlaubnis auf einer einschlägigen Zuverlässigkeitsprüfung?",
+              "en": "Is the existing permit grounded in an applicable reliability review?"
+            },
+            "ausnahme_verkaufsveranstaltung_abs2": {
+              "de": "Liegt ein schriftlicher Ausnahmebescheid nach Absatz 2 vor?",
+              "en": "Is a written exemption order under subsection 2 in effect?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s55e",
+      "enbez": "§ 55e",
+      "unit_slug": "s55e_sonn_und_feiertagsruhe",
+      "citation": "GewO § 55e Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 297524,
+      "byte_end": 297984,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Ausübung der reisegewerblichen Tätigkeit an Sonn- und Feiertagen ist verboten.",
+        "consequence_en": "Performing the itinerant trade activity on Sundays and public holidays is prohibited."
+      },
+      "elements": [
+        {
+          "id": "sonn_oder_feiertag",
+          "kind": "BOOL",
+          "label_de": "Ausübung an einem Sonntag oder gesetzlichen Feiertag",
+          "label_en": "Operation on a Sunday or public holiday",
+          "xml_anchor": "An Sonn- und Feiertagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "taetigkeit_s55_abs1_nr1",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit im Sinne des § 55 Abs. 1 Nr. 1 im Reisegewerbe",
+          "label_en": "Itinerant trade activity under § 55(1) no. 1",
+          "xml_anchor": "in § 55 Abs. 1 Nr. 1 genannten Tätigkeiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "warenfeilbieten_oder_gastgewerbe",
+          "kind": "BOOL",
+          "label_de": "Feilbieten von Waren oder gastgewerbliche Tätigkeit im Reisegewerbe (§ 55e Abs. 1 S. 1)",
+          "label_en": "Offering goods for sale or hospitality activity in itinerant trade (§ 55e(1) s. 1)",
+          "xml_anchor": "Feilbietens von Waren und gastgewerblicher Tätigkeiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "selbststaendig_s55b_abs1",
+          "kind": "BOOL",
+          "label_de": "Selbständiger Gewerbetreibender im Anwendungsbereich des § 55b Abs. 1 (§ 55e Abs. 1 S. 2)",
+          "label_en": "Self-employed trader within § 55b(1) (§ 55e(1) s. 2)",
+          "xml_anchor": "unter § 55b Abs. 1 fallende Tätigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdliche_ausnahme_zugelassen",
+          "kind": "BOOL",
+          "label_de": "Zuständige Behörde hat eine Ausnahme zugelassen (§ 55e Abs. 2)",
+          "label_en": "Competent authority admitted an exemption (§ 55e(2))",
+          "xml_anchor": "Ausnahmen können von der zuständigen Behörde zugelassen werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "sonn_oder_feiertag"
+          },
+          {
+            "var": "taetigkeit_s55_abs1_nr1"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sonn_oder_feiertag"
+          },
+          {
+            "var": "taetigkeit_s55_abs1_nr1"
+          },
+          {
+            "not": {
+              "var": "warenfeilbieten_oder_gastgewerbe"
+            }
+          },
+          {
+            "not": {
+              "var": "selbststaendig_s55b_abs1"
+            }
+          },
+          {
+            "not": {
+              "var": "behoerdliche_ausnahme_zugelassen"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s55",
+          "relation": "requires",
+          "xml_anchor": "in § 55 Abs. 1 Nr. 1 genannten Tätigkeiten",
+          "note": "Verbietet an Sonn- und Feiertagen grundsätzlich Tätigkeiten nach § 55 Abs. 1 Nr. 1."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s55b",
+          "relation": "excludes",
+          "xml_anchor": "unter § 55b Abs. 1 fallende Tätigkeit",
+          "note": "Selbständige Gewerbetreibende im Sinne von § 55b Abs. 1 sind vom Verbot ausgenommen."
+        }
+      ],
+      "non_numeric_reason": "Section citations (§ 55 Abs. 1 Nr. 1, § 55b Abs. 1) are statutory cross-references without numeric thresholds.",
+      "defeater_note": "Goods/hospitality exemption (Abs. 1 S. 1), § 55b Abs. 1 self-employed exclusion (Abs. 1 S. 2), and authority dispensation (Abs. 2) encoded.",
+      "seats": [
+        {
+          "party_id": "anbieter",
+          "role_de": "Reisegewerbeanbieter",
+          "role_en": "Itinerant provider",
+          "questions": {
+            "sonn_oder_feiertag": {
+              "de": "Fand meine Tätigkeit an einem Sonntag oder gesetzlichen Feiertag statt?",
+              "en": "Did my activity occur on a Sunday or public holiday?"
+            },
+            "taetigkeit_s55_abs1_nr1": {
+              "de": "Handelt es sich um ein Reisegewerbe nach § 55 Abs. 1 Nr. 1?",
+              "en": "Is it an itinerant trade activity under § 55(1) no. 1?"
+            },
+            "warenfeilbieten_oder_gastgewerbe": {
+              "de": "Habe ich lediglich Waren feilgeboten oder gastgewerbliche Leistungen erbracht?",
+              "en": "Did I merely offer goods or hospitality services?"
+            },
+            "selbststaendig_s55b_abs1": {
+              "de": "Übe ich die Tätigkeit selbständig im Rahmen des § 55b Abs. 1 aus?",
+              "en": "Am I self-employed within the scope of § 55b(1)?"
+            },
+            "behoerdliche_ausnahme_zugelassen": {
+              "de": "Liegt mir eine behördliche Ausnahmegenehmigung für den Feiertagseinsatz vor?",
+              "en": "Do I hold an authority exemption for holiday operations?"
+            }
+          }
+        },
+        {
+          "party_id": "aufsichtsbehoerde",
+          "role_de": "Aufsichtsbehörde",
+          "role_en": "Supervisory authority",
+          "questions": {
+            "sonn_oder_feiertag": {
+              "de": "Wurde der gewerbliche Vorgang an einem geschützten Sonn- oder Feiertag festgestellt?",
+              "en": "Was the commercial act observed on a protected Sunday or holiday?"
+            },
+            "taetigkeit_s55_abs1_nr1": {
+              "de": "Unterfällt die festgestellte Handlung dem Tatbestand des § 55 Abs. 1 Nr. 1?",
+              "en": "Does the observed conduct fall under § 55(1) no. 1?"
+            },
+            "warenfeilbieten_oder_gastgewerbe": {
+              "de": "Greift die gesetzliche Ausnahme für Warenverkauf oder Gastgewerbe ein?",
+              "en": "Does the statutory exception for goods or hospitality apply?"
+            },
+            "selbststaendig_s55b_abs1": {
+              "de": "Handelt es sich um einen selbständigen Betrieb nach § 55b Abs. 1?",
+              "en": "Is it a self-employed business covered by § 55b(1)?"
+            },
+            "behoerdliche_ausnahme_zugelassen": {
+              "de": "Hat die zuständige Behörde zuvor eine Ausnahme nach Absatz 2 bewilligt?",
+              "en": "Did the competent authority previously grant an exemption under subsection 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s56",
+      "enbez": "§ 56",
+      "unit_slug": "s56_im_reisegewerbe_verbotene_taetigkeiten",
+      "citation": "GewO § 56 Abs. 1, 3–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 298952,
+      "byte_end": 302245,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          3,
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "definition_only",
+            "note": "Absatz 2 ist weggefallen."
+          }
+        ],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Der Vertrieb, das Feilbieten, der Ankauf oder die Vermittlung im Reisegewerbe ist verboten.",
+        "consequence_en": "Distribution, offering, purchasing, or brokering in itinerant trade is prohibited."
+      },
+      "elements": [
+        {
+          "id": "reisegewerbe_betrieb",
+          "kind": "BOOL",
+          "label_de": "Handeln im Reisegewerbe (§ 56 Abs. 1)",
+          "label_en": "Conduct within itinerant trade (§ 56(1))",
+          "xml_anchor": "Im Reisegewerbe sind verboten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbot_nr1_oder_nr3_ohne_ausnahme",
+          "kind": "BOOL",
+          "label_de": "Verbotener Vertrieb von Giften, Medizinprodukten, Schriften (Nr. 1) oder Alkohol (Nr. 3b) ohne Ausnahmetatbestand",
+          "label_en": "Prohibited sale of poisons, medical aids, prize literature (no. 1) or alcohol (no. 3b) without statutory exception",
+          "xml_anchor": "Giften und gifthaltigen Waren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbot_nr1h_oder_nr6",
+          "kind": "BOOL",
+          "label_de": "Wertpapiere/Lotterielose ohne gemeinnützige Ausnahme (Nr. 1h) oder Rückkauf-/entgeltliche Darlehensvermittlung (Nr. 6)",
+          "label_en": "Securities/lottery tickets without charity exception (no. 1h) or repurchase/paid loan brokering (no. 6)",
+          "xml_anchor": "Wertpapieren, Lotterielosen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "edelmetall_nr2a",
+          "kind": "BOOL",
+          "label_de": "Feilbieten oder Ankauf von Edelmetallen oder edelmetallhaltigen Legierungen (Nr. 2a)",
+          "label_en": "Offering or purchasing precious metals or alloys (no. 2a)",
+          "xml_anchor": "Edelmetallen (Gold, Silber, Platin und Platinbeimetallen)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "silberschmuck_privileg",
+          "kind": "BOOL",
+          "label_de": "Gegenstand ist zugelassener Silberschmuck oder Ware mit Silberauflage (Nr. 2a)",
+          "label_en": "Item is permitted silver jewelry or silver-plated goods (no. 2a)",
+          "xml_anchor": "Silberschmuck bis zu einem Verkaufspreis von 40 Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verkaufspreis_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verkaufspreis des Silberschmucks in Cent (Grenze 40 Euro = 4000 Cent)",
+          "label_en": "Sale price of silver jewelry in cents (40 EUR = 4000 cents limit)",
+          "xml_anchor": "Verkaufspreis von 40 Euro",
+          "min": 0,
+          "max": 50000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "edelsteine_oder_perlen_nr2b",
+          "kind": "BOOL",
+          "label_de": "Feilbieten oder Ankauf von Edelsteinen, Schmucksteinen, synthetischen Steinen oder Perlen (Nr. 2b)",
+          "label_en": "Offering or purchasing gemstones, synthetic stones, or pearls (no. 2b)",
+          "xml_anchor": "Edelsteinen, Schmucksteinen und synthetischen Steinen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_s55b_abs1",
+          "kind": "BOOL",
+          "label_de": "Privilegierte Tätigkeit im Sinne des § 55b Abs. 1 (§ 56 Abs. 3)",
+          "label_en": "Exempt commercial activity under § 55b(1) (§ 56(3))",
+          "xml_anchor": "in § 55b Abs. 1 bezeichneten gewerblichen Tätigkeiten keine Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kreditinstitut_abs4",
+          "kind": "BOOL",
+          "label_de": "Bankübliche Geschäfte im nicht ortsfesten Geschäftsraum eines Kreditinstituts (§ 56 Abs. 4)",
+          "label_en": "Customary banking business in mobile branch of credit institution (§ 56(4))",
+          "xml_anchor": "Geschäftsraum eines Kreditinstituts",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "reisegewerbe_betrieb"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "reisegewerbe_betrieb"
+          },
+          {
+            "not": {
+              "var": "ausnahme_s55b_abs1"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "verbot_nr1_oder_nr3_ohne_ausnahme"
+              },
+              {
+                "var": "edelsteine_oder_perlen_nr2b"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "kreditinstitut_abs4"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "verbot_nr1h_oder_nr6"
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "edelmetall_nr2a"
+                          },
+                          {
+                            "not": {
+                              "all": [
+                                {
+                                  "var": "silberschmuck_privileg"
+                                },
+                                {
+                                  "le": [
+                                    {
+                                      "var": "verkaufspreis_cents"
+                                    },
+                                    {
+                                      "int": 4000
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s55b",
+          "relation": "excludes",
+          "xml_anchor": "in § 55b Abs. 1 bezeichneten gewerblichen Tätigkeiten",
+          "note": "§ 56 Abs. 1 ist auf Tätigkeiten nach § 55b Abs. 1 nicht anwendbar."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Encodes § 56(1) prohibitions with Nr. 2a 40-EUR silver jewelry threshold, § 56(3) (§ 55b(1)) exclusion, and § 56(4) credit-institution exception.",
+      "seats": [
+        {
+          "party_id": "haendler",
+          "role_de": "Reisegewerbetreibender",
+          "role_en": "Itinerant trader",
+          "questions": {
+            "reisegewerbe_betrieb": {
+              "de": "Biete ich die Waren oder Geschäfte im Reisegewerbe an?",
+              "en": "Am I offering these goods or transactions in itinerant trade?"
+            },
+            "verbot_nr1_oder_nr3_ohne_ausnahme": {
+              "de": "Vertreibe ich Gifte, verbotene Medizinprodukte, Prämienschriften oder offenen Alkohol?",
+              "en": "Am I selling poisons, banned medical aids, prize print, or open alcohol?"
+            },
+            "verbot_nr1h_oder_nr6": {
+              "de": "Betrifft mein Angebot Wertpapiere, Lose oder entgeltliche Darlehens-/Rückkaufvermittlung?",
+              "en": "Does my offer involve securities, lottery tickets, or paid loan/repurchase brokering?"
+            },
+            "edelmetall_nr2a": {
+              "de": "Handle ich mit Gold, Silber, Platin oder Legierungen daraus?",
+              "en": "Am I trading in gold, silver, platinum, or alloys thereof?"
+            },
+            "silberschmuck_privileg": {
+              "de": "Handelt es sich lediglich um einfachen Silberschmuck oder Silberauflagen?",
+              "en": "Is the item limited to permitted silver jewelry or silver-plated ware?"
+            },
+            "verkaufspreis_cents": {
+              "de": "Welchen Verkaufspreis in Cent verlange ich pro Silberschmuckstück?",
+              "en": "What sale price in cents am I charging per silver jewelry piece?"
+            },
+            "edelsteine_oder_perlen_nr2b": {
+              "de": "Biete ich Edelsteine, Schmucksteine, synthetische Steine oder Perlen an?",
+              "en": "Am I offering gemstones, synthetic stones, or pearls?"
+            },
+            "ausnahme_s55b_abs1": {
+              "de": "Fällt mein Gewerbe unter die Befreiung für unselbständige/geschäftsmäßige Besuche nach § 55b?",
+              "en": "Does my trade qualify for the § 55b(1) statutory carve-out?"
+            },
+            "kreditinstitut_abs4": {
+              "de": "Erfolgen die Geschäfte in einer mobilen Geschäftsstelle eines zugelassenen Kreditinstituts?",
+              "en": "Are the transactions conducted in a licensed bank's mobile office?"
+            }
+          }
+        },
+        {
+          "party_id": "gewerbeaufsicht",
+          "role_de": "Gewerbeaufsichtsbehörde",
+          "role_en": "Trade inspectorate",
+          "questions": {
+            "reisegewerbe_betrieb": {
+              "de": "Wurde das beanstandete Geschäft außerhalb einer Niederlassung im Reisegewerbe betrieben?",
+              "en": "Was the challenged transaction conducted in itinerant trade?"
+            },
+            "verbot_nr1_oder_nr3_ohne_ausnahme": {
+              "de": "Fehlt für die vertriebenen Gifte, Sehhilfen, Geräte oder Alkohole eine Katalogausnahme?",
+              "en": "Do the distributed poisons, devices, or alcohol lack a statutory exception?"
+            },
+            "verbot_nr1h_oder_nr6": {
+              "de": "Liegt ein verbotenes Finanz-, Lotterie- oder Rückkaufgeschäft nach Nr. 1h oder Nr. 6 vor?",
+              "en": "Is a prohibited securities, lottery, or repurchase transaction under no. 1h/6 established?"
+            },
+            "edelmetall_nr2a": {
+              "de": "Wurden Edelmetalle oder edelmetallhaltige Waren feilgeboten oder angekauft?",
+              "en": "Were precious metals or alloys offered or bought?"
+            },
+            "silberschmuck_privileg": {
+              "de": "Greift die gesetzliche Privilegierung für Silberschmuck nach Nr. 2a Buchstabe a?",
+              "en": "Does the statutory silver-jewelry carve-out under no. 2a apply?"
+            },
+            "verkaufspreis_cents": {
+              "de": "Übersteigt der festgestellte Verkaufspreis 4.000 Cent (40 Euro)?",
+              "en": "Does the recorded sale price exceed 4,000 cents (40 EUR)?"
+            },
+            "edelsteine_oder_perlen_nr2b": {
+              "de": "Umfasste das Sortiment verbotene Edelsteine oder Perlen nach Nr. 2b?",
+              "en": "Did the inventory include prohibited gemstones or pearls under no. 2b?"
+            },
+            "ausnahme_s55b_abs1": {
+              "de": "Greift der Ausschlussgrund des Absatzes 3 zugunsten von § 55b Abs. 1 ein?",
+              "en": "Does the subsection 3 carve-out for § 55b(1) apply?"
+            },
+            "kreditinstitut_abs4": {
+              "de": "Handelt es sich um ausschließlich bankübliche Geschäfte nach Absatz 4?",
+              "en": "Are only customary banking transactions under subsection 4 involved?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s56a",
+      "enbez": "§ 56a",
+      "unit_slug": "s56a_wanderlager",
+      "citation": "GewO § 56a Abs. 1–7",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 302486,
+      "byte_end": 308489,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zuständige Behörde ist zur Untersagung des Wanderlagers befugt oder es greift ein Vertriebsverbot ein.",
+        "consequence_en": "The competent authority is empowered to restrain the itinerant sales event or distribution restrictions apply."
+      },
+      "elements": [
+        {
+          "id": "wanderlager_abs1",
+          "kind": "BOOL",
+          "label_de": "Veranstaltung eines Wanderlagers von fester Verkaufsstätte aus (§ 56a Abs. 1)",
+          "label_en": "Organizing an itinerant sales event from a fixed sales venue (§ 56a(1))",
+          "xml_anchor": "Ein Wanderlager veranstaltet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeigepflichtig_abs2",
+          "kind": "BOOL",
+          "label_de": "Öffentliche Ankündigung und geschäftsmäßige Beförderung (§ 56a Abs. 2 S. 1)",
+          "label_en": "Public announcement and commercial participant transport (§ 56a(2) s. 1)",
+          "xml_anchor": "durch öffentliche Ankündigung hingewiesen werden soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeigefrist_tage",
+          "kind": "DAYS",
+          "label_de": "Tage zwischen Anzeige und Beginn des Wanderlagers (Frist 4 Wochen = 28 Tage)",
+          "label_en": "Days between notification and event start (4 weeks = 28 days minimum)",
+          "xml_anchor": "spätestens vier Wochen vor Beginn",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_inhalt_und_leitung_ok",
+          "kind": "BOOL",
+          "label_de": "Anzeige wahrheitsgemäß und vollständig (§ 56a Abs. 3) sowie zulässige Leitung (§ 56a Abs. 5)",
+          "label_en": "Notification truthful and complete (§ 56a(3)) and compliant on-site management (§ 56a(5))",
+          "xml_anchor": "nicht wahrheitsgemäß oder nicht vollständig erstattet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ankuendigung_abs4_fehlerhaft",
+          "kind": "BOOL",
+          "label_de": "Öffentliche Ankündigung verstößt gegen Pflichtangaben oder Zuwendungsverbot (§ 56a Abs. 4)",
+          "label_en": "Public announcement violates disclosure duties or free-gift ban (§ 56a(4))",
+          "xml_anchor": "die öffentliche Ankündigung nicht Absatz 4 entspricht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbotene_produkte_abs6",
+          "kind": "BOOL",
+          "label_de": "Vertrieb oder Vermittlung von Finanzanlagen, Versicherungen, Medizinprodukten oder Nahrungsergänzungsmitteln (§ 56a Abs. 6)",
+          "label_en": "Distribution or brokering of financial products, medical devices, or supplements (§ 56a(6))",
+          "xml_anchor": "Nahrungsergänzungsmittel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslich_geschaeftsbetrieb_abs6",
+          "kind": "BOOL",
+          "label_de": "Wanderlager richtet sich ausschließlich an Personen im Rahmen ihres Geschäftsbetriebes (§ 56a Abs. 6 S. 2)",
+          "label_en": "Event directed exclusively at persons acting within their business operations (§ 56a(6) s. 2)",
+          "xml_anchor": "im Rahmen ihres Geschäftsbetriebes aufsuchen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wanderlager_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wanderlager_abs1"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "anzeigepflichtig_abs2"
+                  },
+                  {
+                    "any": [
+                      {
+                        "lt": [
+                          {
+                            "var": "anzeigefrist_tage"
+                          },
+                          {
+                            "int": 28
+                          }
+                        ]
+                      },
+                      {
+                        "not": {
+                          "var": "anzeige_inhalt_und_leitung_ok"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "ankuendigung_abs4_fehlerhaft"
+              },
+              {
+                "all": [
+                  {
+                    "var": "verbotene_produkte_abs6"
+                  },
+                  {
+                    "not": {
+                      "var": "ausschliesslich_geschaeftsbetrieb_abs6"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s56",
+          "relation": "modifies",
+          "xml_anchor": "§ 56 bleibt unberührt",
+          "note": "Allgemeine Verbote des § 56 GewO gelten neben den Sonderregeln für Wanderlager fort."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Models 4-week (28-day) notification deadline, Abs. 3/4/5/7 prohibition grounds, and Abs. 6 B2B-only exception.",
+      "seats": [
+        {
+          "party_id": "veranstalter",
+          "role_de": "Veranstalter des Wanderlagers",
+          "role_en": "Event organizer",
+          "questions": {
+            "wanderlager_abs1": {
+              "de": "Biete ich außerhalb meiner Niederlassung Waren oder Leistungen von einer festen Stätte aus an?",
+              "en": "Am I offering goods or services from a fixed site outside my establishment?"
+            },
+            "anzeigepflichtig_abs2": {
+              "de": "Erfolgen öffentliche Werbung und geschäftsmäßige Beförderung der Teilnehmer?",
+              "en": "Are public advertising and commercial participant transport used?"
+            },
+            "anzeigefrist_tage": {
+              "de": "Wie viele Tage vor Beginn habe ich das Wanderlager angezeigt?",
+              "en": "How many days before the start did I notify the authority?"
+            },
+            "anzeige_inhalt_und_leitung_ok": {
+              "de": "Enthält meine Anzeige alle Pflichtangaben nach Abs. 3 und leite ich oder ein Bevollmächtigter vor Ort?",
+              "en": "Does my notice include all § 56a(3) items and is on-site management compliant?"
+            },
+            "ankuendigung_abs4_fehlerhaft": {
+              "de": "Fehlen in unserer Werbung Pflichtangaben oder werden unentgeltliche Zuwendungen versprochen?",
+              "en": "Does our advertisement omit required disclosures or promise free gifts?"
+            },
+            "verbotene_produkte_abs6": {
+              "de": "Sollen Finanzprodukte, Medizinprodukte oder Nahrungsergänzungsmittel vertrieben werden?",
+              "en": "Are financial products, medical devices, or dietary supplements to be sold?"
+            },
+            "ausschliesslich_geschaeftsbetrieb_abs6": {
+              "de": "Richtet sich unsere Veranstaltung ausschließlich an Gewerbetreibende im Geschäftsbetrieb?",
+              "en": "Is our event restricted exclusively to business visitors?"
+            }
+          }
+        },
+        {
+          "party_id": "behoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "wanderlager_abs1": {
+              "de": "Liegt nach den Umständen ein Wanderlager außerhalb von Messen oder Märkten vor?",
+              "en": "Do the facts establish an itinerant sales event outside fairs or markets?"
+            },
+            "anzeigepflichtig_abs2": {
+              "de": "Greift die Anzeigepflicht wegen öffentlicher Ankündigung und organisierter Anreise?",
+              "en": "Is the notice duty triggered by public advertising and organized transport?"
+            },
+            "anzeigefrist_tage": {
+              "de": "Unterschreitet die Vorlaufzeit der eingegangenen Anzeige die gesetzlichen vier Wochen (28 Tage)?",
+              "en": "Is the notice lead time shorter than the statutory four weeks (28 days)?"
+            },
+            "anzeige_inhalt_und_leitung_ok": {
+              "de": "Ist die eingegangene Anzeige unvollständig, unrichtig oder die örtliche Leitung nicht legitimiert?",
+              "en": "Is the notice incomplete/untrue or is on-site leadership unauthorized?"
+            },
+            "ankuendigung_abs4_fehlerhaft": {
+              "de": "Verstößt die öffentliche Ankündigung gegen die Transparenz- oder Zugaberegeln des Absatzes 4?",
+              "en": "Does the public notice breach the disclosure or gift rules of subsection 4?"
+            },
+            "verbotene_produkte_abs6": {
+              "de": "Umfasst das Angebot verbotene Finanz-, Medizin- oder Nahrungsergänzungsprodukte?",
+              "en": "Does the event include banned financial, medical, or supplement items?"
+            },
+            "ausschliesslich_geschaeftsbetrieb_abs6": {
+              "de": "Ist der Zugang nachweislich auf Personen im Rahmen ihres Geschäftsbetriebs begrenzt?",
+              "en": "Is access demonstrably restricted to persons acting in their business capacity?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s69",
+      "enbez": "§ 69",
+      "unit_slug": "s69_festsetzung_veranstaltungen",
+      "citation": "GewO § 69 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 323689,
+      "byte_end": 324638,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Veranstaltung ist auf Antrag des Veranstalters von der zuständigen Behörde festzusetzen.",
+        "consequence_en": "The event is to be officially designated by the competent authority upon the organizer's application."
+      },
+      "elements": [
+        {
+          "id": "antrag_veranstalter",
+          "kind": "BOOL",
+          "label_de": "Antrag des Veranstalters auf Festsetzung (§ 69 Abs. 1)",
+          "label_en": "Organizer application for official event designation (§ 69(1))",
+          "xml_anchor": "auf Antrag des Veranstalters",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voraussetzungen_ss64_68",
+          "kind": "BOOL",
+          "label_de": "Veranstaltung erfüllt die Tatbestandsvoraussetzungen der §§ 64–68",
+          "label_en": "Event meets statutory criteria of §§ 64–68",
+          "xml_anchor": "Voraussetzungen der §§ 64, 65, 66, 67 oder 68 erfüllt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einzel_oder_markt_dauerfestsetzung",
+          "kind": "BOOL",
+          "label_de": "Festsetzung für den Einzelfall oder als Volksfest/Markt für längeren Zeitraum (§ 69 Abs. 1)",
+          "label_en": "Designation for single event or as festival/market for extended duration (§ 69(1))",
+          "xml_anchor": "für jeden Fall der Durchführung festzusetzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "messe_oder_ausstellung_mehrfach",
+          "kind": "BOOL",
+          "label_de": "Antrag betrifft mehrere Messen oder Ausstellungen (§ 69 Abs. 1 S. 2)",
+          "label_en": "Application covers multiple trade fairs or exhibitions (§ 69(1) s. 2)",
+          "xml_anchor": "Messen und Ausstellungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "planungshorizont_jahre",
+          "kind": "YEARS",
+          "label_de": "Planungszeitraum für Messen und Ausstellungen in Jahren (Grenze 2 Jahre)",
+          "label_en": "Planning horizon for fairs and exhibitions in years (2-year limit)",
+          "xml_anchor": "innerhalb von zwei Jahren vorgesehenen Veranstaltungen",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentliches_interesse_entgegen",
+          "kind": "BOOL",
+          "label_de": "Gründe des öffentlichen Interesses stehen einer Mehrfach- oder Dauerfestsetzung entgegen (§ 69 Abs. 1 S. 2)",
+          "label_en": "Reasons of public interest oppose multi-event or permanent designation (§ 69(1) s. 2)",
+          "xml_anchor": "Gründe des öffentlichen Interesses nicht entgegenstehen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_veranstalter"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_veranstalter"
+          },
+          {
+            "var": "voraussetzungen_ss64_68"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "einzel_oder_markt_dauerfestsetzung"
+                  },
+                  {
+                    "not": {
+                      "var": "oeffentliches_interesse_entgegen"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "messe_oder_ausstellung_mehrfach"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "planungshorizont_jahre"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "oeffentliches_interesse_entgegen"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s64",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen der §§ 64, 65, 66, 67 oder 68 erfüllt",
+          "note": "Festsetzung setzt die Erfüllung eines der Veranstaltungstypen nach §§ 64–68 GewO voraus."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s68",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen der §§ 64, 65, 66, 67 oder 68 erfüllt",
+          "note": "Umfasst insbesondere Spezial- und Jahrmärkte nach § 68 GewO."
+        }
+      ],
+      "defeater_note": "Public-interest bar (Abs. 1 S. 2) modeled as tier2_penumbra; 2-year limit for fairs/exhibitions explicitly bounded.",
+      "seats": [
+        {
+          "party_id": "veranstalter",
+          "role_de": "Veranstalter",
+          "role_en": "Event organizer",
+          "questions": {
+            "antrag_veranstalter": {
+              "de": "Habe ich einen Antrag auf behördliche Festsetzung eingereicht?",
+              "en": "Have I submitted an application for official designation?"
+            },
+            "voraussetzungen_ss64_68": {
+              "de": "Erfüllt meine Veranstaltung alle Kriterien einer Messe, Ausstellung oder eines Marktes?",
+              "en": "Does my event satisfy all criteria for a fair, exhibition, or market?"
+            },
+            "einzel_oder_markt_dauerfestsetzung": {
+              "de": "Begehre ich die Einzelfestsetzung oder eine Dauerfestsetzung für einen Markt?",
+              "en": "Am I seeking single-event designation or extended designation for a market?"
+            },
+            "messe_oder_ausstellung_mehrfach": {
+              "de": "Beantrage ich eine Sammelfestsetzung für mehrere Messen oder Ausstellungen?",
+              "en": "Am I requesting batch designation for multiple fairs or exhibitions?"
+            },
+            "planungshorizont_jahre": {
+              "de": "Über wie viele Jahre im Voraus sind die beantragten Messen geplant?",
+              "en": "How many years in advance are the requested fairs scheduled?"
+            },
+            "oeffentliches_interesse_entgegen": {
+              "de": "Spricht ausnahmsweise ein überwiegendes öffentliches Interesse gegen die Festsetzung?",
+              "en": "Does an overriding public interest exceptionally oppose designation?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsbehoerde",
+          "role_de": "Festsetzungsbehörde",
+          "role_en": "Designating authority",
+          "questions": {
+            "antrag_veranstalter": {
+              "de": "Liegt ein formgerechter Festsetzungsantrag mit Angaben zu Zeit und Platz vor?",
+              "en": "Is a formal designation application specifying time and venue on file?"
+            },
+            "voraussetzungen_ss64_68": {
+              "de": "Sind die gesetzlichen Tatbestandsmerkmale der §§ 64 bis 68 erfüllt?",
+              "en": "Are the statutory requirements of §§ 64 to 68 met?"
+            },
+            "einzel_oder_markt_dauerfestsetzung": {
+              "de": "Handelt es sich um einen Einzelfall oder einen dauerfestsetzungsfähigen Markt?",
+              "en": "Does the request concern a single event or a market eligible for extended status?"
+            },
+            "messe_oder_ausstellung_mehrfach": {
+              "de": "Steht eine Mehrfachfestsetzung für Messen und Ausstellungen in Rede?",
+              "en": "Is a multi-event designation for fairs and exhibitions requested?"
+            },
+            "planungshorizont_jahre": {
+              "de": "Liegen alle vorgesehenen Messetermine innerhalb der gesetzlichen Zweijahresfrist?",
+              "en": "Do all scheduled fair dates fall within the statutory two-year window?"
+            },
+            "oeffentliches_interesse_entgegen": {
+              "de": "Stehen der begehrten Festsetzung Gründe des öffentlichen Interesses entgegen?",
+              "en": "Do reasons of public interest stand against the requested designation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s148",
+      "enbez": "§ 148",
+      "unit_slug": "s148_strafbare_verletzung_vorschriften",
+      "citation": "GewO § 148 Nr. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 382884,
+      "byte_end": 383511,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Täter wird mit Freiheitsstrafe bis zu einem Jahr oder mit Geldstrafe bestraft.",
+        "consequence_en": "The offender is punishable by imprisonment for up to one year or a monetary fine."
+      },
+      "elements": [
+        {
+          "id": "zuwiderhandlung_katalog_nr1",
+          "kind": "BOOL",
+          "label_de": "Ordnungswidrigkeit nach § 144 Abs. 1, § 145 Abs. 1, 2 Nr. 2/6 oder § 146 Abs. 1 (§ 148 Nr. 1)",
+          "label_en": "Regulatory offense listed in § 144(1), § 145(1)/(2) no. 2/6, or § 146(1) (§ 148 no. 1)",
+          "xml_anchor": "in § 144 Abs. 1, § 145 Abs. 1, 2 Nr. 2 oder 6",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiederholungen_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der beharrlich wiederholten Zuwiderhandlungen (§ 148 Nr. 1)",
+          "label_en": "Number of persistent repeated violations (§ 148 no. 1)",
+          "xml_anchor": "beharrlich wiederholt",
+          "min": 1,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuwiderhandlung_katalog_nr2",
+          "kind": "BOOL",
+          "label_de": "Zuwiderhandlung nach Katalog des § 148 Nr. 2",
+          "label_en": "Violation listed in § 148 no. 2",
+          "xml_anchor": "in § 144 Abs. 1 Nr. 1 Buchstabe b",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefaehrdung_bedeutender_rechtsgueter",
+          "kind": "BOOL",
+          "label_de": "Gefährdung von Leben, Gesundheit oder fremden Sachen von bedeutendem Wert (§ 148 Nr. 2)",
+          "label_en": "Endangerment of life, health, or third-party property of significant value (§ 148 no. 2)",
+          "xml_anchor": "Leben oder Gesundheit eines anderen oder fremde Sachen von bedeutendem Wert gefährdet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "freiheitsstrafe_begehrt_monate",
+          "kind": "MONTHS",
+          "label_de": "Zugemessene Freiheitsstrafe in Monaten (Obergrenze 1 Jahr = 12 Monate)",
+          "label_en": "Assessed imprisonment term in months (1-year = 12-month ceiling)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "min": 1,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "zuwiderhandlung_katalog_nr1"
+          },
+          {
+            "var": "zuwiderhandlung_katalog_nr2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "freiheitsstrafe_begehrt_monate"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "zuwiderhandlung_katalog_nr1"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "wiederholungen_anzahl"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "zuwiderhandlung_katalog_nr2"
+                  },
+                  {
+                    "var": "gefaehrdung_bedeutender_rechtsgueter"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "strafrahmen_obergrenze_monate",
+          "kind": "MONTHS",
+          "label_de": "Gesetzliches Höchstmaß der Freiheitsstrafe (12 Monate)",
+          "label_en": "Statutory maximum imprisonment term (12 months)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "when_holds": {
+            "int": 12
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s144",
+          "relation": "requires",
+          "xml_anchor": "in § 144 Abs. 1",
+          "note": "Strafbarkeit knüpft an Bußgeldtatbestände des § 144 GewO an."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s145",
+          "relation": "requires",
+          "xml_anchor": "§ 145 Abs. 1, 2 Nr. 2 oder 6",
+          "note": "Verweist auf bestimmte Zuwiderhandlungen nach § 145 GewO."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Models disjunctive Nr. 1 (persistent repetition >= 2) and Nr. 2 (endangerment) within the 12-month imprisonment ceiling.",
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Public prosecutor",
+          "questions": {
+            "zuwiderhandlung_katalog_nr1": {
+              "de": "Liegt eine Katalogordnungswidrigkeit nach § 148 Nr. 1 GewO vor?",
+              "en": "Is a listed regulatory violation under § 148 no. 1 established?"
+            },
+            "wiederholungen_anzahl": {
+              "de": "Wie viele wiederholte Verstöße belegen die Beharrlichkeit?",
+              "en": "How many repeated violations demonstrate persistence?"
+            },
+            "zuwiderhandlung_katalog_nr2": {
+              "de": "Ist ein Bezugstatbestand des § 148 Nr. 2 GewO verwirklicht?",
+              "en": "Is a predicate violation under § 148 no. 2 established?"
+            },
+            "gefaehrdung_bedeutender_rechtsgueter": {
+              "de": "Wurden Leben, Gesundheit oder bedeutende Sachwerte konkret gefährdet?",
+              "en": "Were life, health, or property of significant value concretely endangered?"
+            },
+            "freiheitsstrafe_begehrt_monate": {
+              "de": "Bewegt sich die beantragte Freiheitsstrafe innerhalb von 12 Monaten?",
+              "en": "Does the requested sentence fall within 12 months?"
+            }
+          }
+        },
+        {
+          "party_id": "beschuldigter",
+          "role_de": "Beschuldigter",
+          "role_en": "Accused",
+          "questions": {
+            "zuwiderhandlung_katalog_nr1": {
+              "de": "Betrifft der Vorwurf überhaupt eine der in Nr. 1 genannten Vorschriften?",
+              "en": "Does the allegation even concern one of the provisions listed in no. 1?"
+            },
+            "wiederholungen_anzahl": {
+              "de": "Handelt es sich lediglich um einen einmaligen Verstoß ohne Wiederholung?",
+              "en": "Was this merely an isolated incident without repetition?"
+            },
+            "zuwiderhandlung_katalog_nr2": {
+              "de": "Fällt das vorgeworfene Verhalten unter die engen Verweisungen der Nr. 2?",
+              "en": "Does the alleged conduct fall under the narrow cross-references of no. 2?"
+            },
+            "gefaehrdung_bedeutender_rechtsgueter": {
+              "de": "Blieb eine reale Gefahr für Gesundheit oder hochwertige fremde Sachen aus?",
+              "en": "Was there no actual danger to health or high-value property?"
+            },
+            "freiheitsstrafe_begehrt_monate": {
+              "de": "Wahrt das zugrunde gelegte Strafmaß die gesetzliche Einjahresgrenze?",
+              "en": "Does the proposed sentence respect the statutory one-year limit?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s148a",
+      "enbez": "§ 148a",
+      "unit_slug": "s148a_verletzung_prueferpflichten",
+      "citation": "GewO § 148a Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 383785,
+      "byte_end": 384306,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Falschberichterstattung oder das Verschweigen durch den Prüfer ist mit Freiheitsstrafe bis zu drei oder fünf Jahren strafbar.",
+        "consequence_en": "False reporting or omission by the auditor is punishable by imprisonment up to three or five years."
+      },
+      "elements": [
+        {
+          "id": "pruefer_oder_gehilfe_mabv",
+          "kind": "BOOL",
+          "label_de": "Handeln als Prüfer oder Gehilfe eines Prüfers nach § 16 Abs. 1 oder 2 MaBV",
+          "label_en": "Acting as auditor or assistant under § 16(1) or (2) MaBV",
+          "xml_anchor": "als Prüfer oder als Gehilfe eines Prüfers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "falsch_berichtet",
+          "kind": "BOOL",
+          "label_de": "Falsche Berichterstattung über das Prüfungsergebnis (§ 148a Abs. 1)",
+          "label_en": "False reporting regarding the audit result (§ 148a(1))",
+          "xml_anchor": "falsch berichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhebliche_umstaende_verschwiegen",
+          "kind": "BOOL",
+          "label_de": "Verschweigen erheblicher Umstände im Prüfungsbericht (§ 148a Abs. 1)",
+          "label_en": "Concealment of material circumstances in the audit report (§ 148a(1))",
+          "xml_anchor": "erhebliche Umstände im Bericht verschweigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "qualifikation_entgelt_absicht_abs2",
+          "kind": "BOOL",
+          "label_de": "Handeln gegen Entgelt oder in Bereicherungs- bzw. Schädigungsabsicht (§ 148a Abs. 2)",
+          "label_en": "Acting for remuneration or with intent to enrich or harm (§ 148a(2))",
+          "xml_anchor": "gegen Entgelt oder in der Absicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsstrafe_jahre",
+          "kind": "YEARS",
+          "label_de": "Strafmaß der Freiheitsstrafe in Jahren (3 Jahre Grundtatbestand, 5 Jahre Qualifikation)",
+          "label_en": "Imprisonment term in years (3 years base offense, 5 years aggravated)",
+          "xml_anchor": "Freiheitsstrafe bis zu drei Jahren",
+          "min": 1,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "pruefer_oder_gehilfe_mabv"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pruefer_oder_gehilfe_mabv"
+          },
+          {
+            "any": [
+              {
+                "var": "falsch_berichtet"
+              },
+              {
+                "var": "erhebliche_umstaende_verschwiegen"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "freiheitsstrafe_jahre"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "qualifikation_entgelt_absicht_abs2"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "freiheitsstrafe_jahre"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "strafrahmen_grund_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchststrafe Grundtatbestand (§ 148a Abs. 1 GewO)",
+          "label_en": "Maximum imprisonment base offense (§ 148a(1) GewO)",
+          "xml_anchor": "Freiheitsstrafe bis zu drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "strafrahmen_qualifikation_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchststrafe Qualifikation (§ 148a Abs. 2 GewO)",
+          "label_en": "Maximum imprisonment aggravated offense (§ 148a(2) GewO)",
+          "xml_anchor": "Freiheitsstrafe bis zu fünf Jahren",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "defeater_note": "Encodes both 3-year base limit (Abs. 1) and 5-year aggravated limit for remuneration/enrichment/harm intent (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "anklage",
+          "role_de": "Anklagebehörde",
+          "role_en": "Prosecution",
+          "questions": {
+            "pruefer_oder_gehilfe_mabv": {
+              "de": "Wurde die Pflichtprüfung nach § 16 MaBV durch den Beschuldigten als Prüfer oder Gehilfe durchgeführt?",
+              "en": "Did the accused perform the § 16 MaBV audit as auditor or assistant?"
+            },
+            "falsch_berichtet": {
+              "de": "Stimmt der schriftliche Prüfungsbericht inhaltlich nicht mit dem Prüfungsergebnis überein?",
+              "en": "Does the written audit report contradict the actual audit findings?"
+            },
+            "erhebliche_umstaende_verschwiegen": {
+              "de": "Wurden für die gewerberechtliche Beurteilung erhebliche Mängel ausgelassen?",
+              "en": "Were deficiencies material to regulatory assessment omitted?"
+            },
+            "qualifikation_entgelt_absicht_abs2": {
+              "de": "Erhielt der Prüfer ein unzulässiges Entgelt oder handelte er in Bereicherungsabsicht?",
+              "en": "Did the auditor receive illicit payment or act with intent to enrich or harm?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Hält die beantragte Freiheitsstrafe den anwendbaren Strafrahmen von 3 bzw. 5 Jahren ein?",
+              "en": "Does the sought term stay within the applicable 3- or 5-year cap?"
+            }
+          }
+        },
+        {
+          "party_id": "verteidigung",
+          "role_de": "Verteidigung",
+          "role_en": "Defense",
+          "questions": {
+            "pruefer_oder_gehilfe_mabv": {
+              "de": "Fehlte der angeklagten Person die gesetzliche Stellung als Prüfer oder Prüfungsgehilfe?",
+              "en": "Did the accused lack statutory status as auditor or audit assistant?"
+            },
+            "falsch_berichtet": {
+              "de": "Gab der Bericht das damalige Prüfungsergebnis nach bestem Wissen zutreffend wieder?",
+              "en": "Did the report accurately reflect the audit findings at the time?"
+            },
+            "erhebliche_umstaende_verschwiegen": {
+              "de": "Waren die nicht erwähnten Punkte aus Prüfersicht objektiv unerheblich?",
+              "en": "Were the unmentioned facts objectively immaterial from an audit perspective?"
+            },
+            "qualifikation_entgelt_absicht_abs2": {
+              "de": "Lagen weder Sonderentgelt noch Bereicherungs- oder Schädigungsabsicht vor?",
+              "en": "Were both illicit remuneration and enrichment/harm intent absent?"
+            },
+            "freiheitsstrafe_jahre": {
+              "de": "Überschreitet das angestrebte Strafmaß die gesetzliche Drei- oder Fünfjahresgrenze?",
+              "en": "Does the proposed sentence exceed the statutory 3- or 5-year limit?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s148b",
+      "enbez": "§ 148b",
+      "unit_slug": "s148b_fahrlaessige_hehlerei_edelmetalle",
+      "citation": "GewO § 148b",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 384582,
+      "byte_end": 385390,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Wegen fahrlässiger Hehlerei von Edelmetallen oder Edelsteinen wird Freiheitsstrafe bis zu einem Jahr oder Geldstrafe verhängt.",
+        "consequence_en": "Negligent handling of stolen precious metals or gemstones is punishable by up to one year imprisonment or a fine."
+      },
+      "elements": [
+        {
+          "id": "edelmetall_gewerbe_betrieb",
+          "kind": "BOOL",
+          "label_de": "Gewerbsmäßiger Handel, Schmelzen, Scheiden oder Wiedergewinnen von Edelmetallen nach § 147a Abs. 1",
+          "label_en": "Commercial trading, melting, refining, or recovery of § 147a(1) precious metals",
+          "xml_anchor": "gewerbsmäßig mit den in § 147a Abs. 1 bezeichneten Gegenständen Handel treibt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_s147a_abs1",
+          "kind": "BOOL",
+          "label_de": "Tatobjekt ist ein in § 147a Abs. 1 bezeichneter Gegenstand",
+          "label_en": "Object falls within § 147a(1) categories",
+          "xml_anchor": "in § 147a Abs. 1 bezeichneten Gegenstände",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vortat_vermoegensdelikt",
+          "kind": "BOOL",
+          "label_de": "Gegenstand wurde gestohlen oder durch rechtswidrige Vermögenstat erlangt",
+          "label_en": "Item was stolen or obtained through an unlawful property offense",
+          "xml_anchor": "gestohlen oder sonst durch eine gegen ein fremdes Vermögen gerichtete rechtswidrige Tat erlangt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fahrlaessig_nicht_erkannt",
+          "kind": "BOOL",
+          "label_de": "Täter hat die rechtswidrige Vortat beim Gewerbetrieb fahrlässig nicht erkannt",
+          "label_en": "Offender negligently failed to recognize the predicate property offense",
+          "xml_anchor": "fahrlässig nicht erkannt hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "hehlerei_handlung_bereicherung",
+          "kind": "BOOL",
+          "label_de": "Ankauf, Verschaffen oder Absetzen in Bereicherungsabsicht",
+          "label_en": "Purchasing, procuring, or disposing with intent to enrich",
+          "xml_anchor": "ankauft oder sich oder einem Dritten verschafft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsstrafe_monate",
+          "kind": "MONTHS",
+          "label_de": "Freiheitsstrafe in Monaten (Höchstgrenze 1 Jahr = 12 Monate)",
+          "label_en": "Imprisonment duration in months (1-year = 12-month ceiling)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "min": 1,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "edelmetall_gewerbe_betrieb"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "edelmetall_gewerbe_betrieb"
+          },
+          {
+            "var": "gegenstand_s147a_abs1"
+          },
+          {
+            "var": "vortat_vermoegensdelikt"
+          },
+          {
+            "var": "fahrlaessig_nicht_erkannt"
+          },
+          {
+            "var": "hehlerei_handlung_bereicherung"
+          },
+          {
+            "le": [
+              {
+                "var": "freiheitsstrafe_monate"
+              },
+              {
+                "int": 12
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechststrafe_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstmaß Freiheitsstrafe (§ 148b GewO)",
+          "label_en": "Maximum imprisonment (§ 148b GewO)",
+          "xml_anchor": "Freiheitsstrafe bis zu einem Jahr",
+          "when_holds": {
+            "int": 12
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s147a",
+          "relation": "requires",
+          "xml_anchor": "in § 147a Abs. 1 bezeichneten Gegenständen",
+          "note": "Tatobjekt bestimmt sich nach dem Edelmetall- und Edelsteinkatalog des § 147a Abs. 1 GewO."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anklage",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Prosecutor",
+          "questions": {
+            "edelmetall_gewerbe_betrieb": {
+              "de": "Handelt der Beschuldigte gewerbsmäßig mit Edelmetallen oder deren Schmelzung?",
+              "en": "Does the accused commercially trade or smelt precious metals?"
+            },
+            "gegenstand_s147a_abs1": {
+              "de": "Zählt der erworbene Gegenstand zum Katalog des § 147a Abs. 1 GewO?",
+              "en": "Does the acquired item fall under § 147a(1) GewO?"
+            },
+            "vortat_vermoegensdelikt": {
+              "de": "Stammte der Gegenstand nachweislich aus Diebstahl oder sonstigem Vermögensdelikt?",
+              "en": "Was the item demonstrably derived from theft or another property crime?"
+            },
+            "fahrlaessig_nicht_erkannt": {
+              "de": "Verletzte der Händler beim Ankauf die im Edelmetallhandel gebotene Sorgfalt?",
+              "en": "Did the dealer breach due care required in precious-metal trading?"
+            },
+            "hehlerei_handlung_bereicherung": {
+              "de": "Erfolgte der Ankauf oder Absatz zur eigenen oder fremden Bereicherung?",
+              "en": "Was the purchase or disposal carried out with intent to enrich?"
+            },
+            "freiheitsstrafe_monate": {
+              "de": "Liegt das begehrte Strafmaß innerhalb des gesetzlichen Rahmens bis 12 Monate?",
+              "en": "Is the sought sentence within the statutory 12-month ceiling?"
+            }
+          }
+        },
+        {
+          "party_id": "gewerbetreibender",
+          "role_de": "Beschuldigter Gewerbetreibender",
+          "role_en": "Accused trader",
+          "questions": {
+            "edelmetall_gewerbe_betrieb": {
+              "de": "Geschah das Geschäft außerhalb meines gewerblichen Edelmetallbetriebs?",
+              "en": "Did the transaction occur outside my commercial precious-metal business?"
+            },
+            "gegenstand_s147a_abs1": {
+              "de": "Handelt es sich bei dem Stück überhaupt um einen in § 147a Abs. 1 genannten Stoff?",
+              "en": "Does the piece actually qualify as a § 147a(1) material?"
+            },
+            "vortat_vermoegensdelikt": {
+              "de": "Fehlt der Nachweis einer rechtswidrigen Vortat gegen fremdes Vermögen?",
+              "en": "Is proof of an unlawful predicate property offense lacking?"
+            },
+            "fahrlaessig_nicht_erkannt": {
+              "de": "Habe ich alle erforderlichen Identitäts- und Herkunftsprüfungen sorgfältig vorgenommen?",
+              "en": "Did I carefully conduct all identity and provenance checks?"
+            },
+            "hehlerei_handlung_bereicherung": {
+              "de": "Fehlte es an einer auf Bereicherung gerichteten Absatz- oder Erwerbshandlung?",
+              "en": "Was an acquisition or disposal with enrichment intent absent?"
+            },
+            "freiheitsstrafe_monate": {
+              "de": "Beachtet die Sanktionierung die Einjahresgrenze des § 148b GewO?",
+              "en": "Does the sanction respect the one-year limit of § 148b GewO?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s149",
+      "enbez": "§ 149",
+      "unit_slug": "s149_einrichtung_gewerbezentralregister",
+      "citation": "GewO § 149 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 386856,
+      "byte_end": 391957,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Entscheidung, der Verzicht oder die Verurteilung ist in das Gewerbezentralregister einzutragen.",
+        "consequence_en": "The decision, waiver, or conviction must be entered into the Central Trade Register."
+      },
+      "elements": [
+        {
+          "id": "eintragungspflichtiges_ereignis",
+          "kind": "BOOL",
+          "label_de": "Mitteilungspflichtige Entscheidung oder Verzicht liegt vor (§ 149 Abs. 2, 3)",
+          "label_en": "Reportable decision or waiver exists (§ 149(2), (3))",
+          "xml_anchor": "In das Register sind einzutragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltungsentscheidung_oder_verzicht_nr1_2",
+          "kind": "BOOL",
+          "label_de": "Untersagung/Ablehnung/Widerruf oder Verzicht wegen Unzuverlässigkeit oder Ungeeignetheit (§ 149 Abs. 2 Nr. 1, 2)",
+          "label_en": "Administrative denial/revocation/prohibition or waiver due to unreliability or unsuitability (§ 149(2) nos. 1, 2)",
+          "xml_anchor": "wegen Unzuverlässigkeit oder Ungeeignetheit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bussgeldentscheidung_nr3",
+          "kind": "BOOL",
+          "label_de": "Rechtskräftige Bußgeldentscheidung bei gewerblicher Tätigkeit (§ 149 Abs. 2 Nr. 3)",
+          "label_en": "Final administrative fine decision in connection with a trade (§ 149(2) no. 3)",
+          "xml_anchor": "rechtskräftige Bußgeldentscheidungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der Geldbuße in Cent (Schwelle über 200 Euro = 20000 Cent)",
+          "label_en": "Amount of administrative fine in cents (threshold over 200 EUR = 20000 cents)",
+          "xml_anchor": "Geldbuße mehr als 200 Euro beträgt",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "strafurteil_nr4",
+          "kind": "BOOL",
+          "label_de": "Rechtskräftige Verurteilung nach SchwarzArbG, AÜG oder § 266a StGB (§ 149 Abs. 2 Nr. 4)",
+          "label_en": "Final criminal conviction under SchwarzArbG, AÜG, or § 266a StGB (§ 149(2) no. 4)",
+          "xml_anchor": "rechtskräftige strafgerichtliche Verurteilungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsstrafe_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer der erkannten Freiheitsstrafe in Monaten (Schwelle > 3 Monate)",
+          "label_en": "Imposed imprisonment term in months (> 3 months threshold)",
+          "xml_anchor": "Freiheitsstrafe von mehr als drei Monaten",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldstrafe_tagessaetze",
+          "kind": "COUNT",
+          "label_de": "Anzahl der Tagessätze bei Geldstrafe (Schwelle > 90 Tagessätze)",
+          "label_en": "Number of daily fine units (> 90 daily units threshold)",
+          "xml_anchor": "Geldstrafe von mehr als 90 Tagessätzen",
+          "min": 0,
+          "max": 360,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_fahreignungsregister",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Eintragung erfolgt nach § 28 StVG in das Fahreignungsregister (§ 149 Abs. 2 S. 2)",
+          "label_en": "Exclusion: decision is entered in the Driving Fitness Register under § 28 StVG (§ 149(2) s. 2)",
+          "xml_anchor": "Fahreignungsregister einzutragen sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "eintragungspflichtiges_ereignis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eintragungspflichtiges_ereignis"
+          },
+          {
+            "not": {
+              "var": "ausnahme_fahreignungsregister"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "verwaltungsentscheidung_oder_verzicht_nr1_2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "bussgeldentscheidung_nr3"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 20000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "strafurteil_nr4"
+                  },
+                  {
+                    "any": [
+                      {
+                        "gt": [
+                          {
+                            "var": "freiheitsstrafe_monate"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "var": "geldstrafe_tagessaetze"
+                          },
+                          {
+                            "int": 90
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "stgb",
+          "target_norm_id": "s266a",
+          "relation": "requires",
+          "xml_anchor": "§ 266a Abs. 1, 2 und 4 des Strafgesetzbuches",
+          "note": "Eintragungspflicht nach Nr. 4 erfasst Verurteilungen wegen Vorenthaltens und Veruntreuens von Arbeitsentgelt."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Encodes Nr. 1–4 thresholds (> 200 EUR fine, > 3 months prison, > 90 daily units) and the § 28 StVG driving-register exclusion.",
+      "seats": [
+        {
+          "party_id": "registerbehoerde",
+          "role_de": "Bundesamt für Justiz (Registerbehörde)",
+          "role_en": "Federal Office of Justice (Registry)",
+          "questions": {
+            "eintragungspflichtiges_ereignis": {
+              "de": "Ging eine gerichtliche oder behördliche Mitteilung über eine Maßnahme ein?",
+              "en": "Was a court or authority notification of a measure received?"
+            },
+            "verwaltungsentscheidung_oder_verzicht_nr1_2": {
+              "de": "Beruht die gemeldete Entscheidung oder der Verzicht auf Unzuverlässigkeit oder Ungeeignetheit?",
+              "en": "Does the reported decision or waiver rest on unreliability or unsuitability?"
+            },
+            "bussgeldentscheidung_nr3": {
+              "de": "Handelt es sich um eine rechtskräftige gewerbliche Bußgeldentscheidung nach Nr. 3?",
+              "en": "Is it a final trade-related administrative fine order under no. 3?"
+            },
+            "geldbusse_cents": {
+              "de": "Wie hoch ist die festgesetzte Geldbuße in Cent?",
+              "en": "What is the imposed fine amount in cents?"
+            },
+            "strafurteil_nr4": {
+              "de": "Betrifft das Urteil eine Katalogstraftat nach SchwarzArbG, AÜG oder § 266a StGB?",
+              "en": "Does the judgment concern a listed offense under SchwarzArbG, AÜG, or § 266a StGB?"
+            },
+            "freiheitsstrafe_monate": {
+              "de": "Auf wie viele Monate Freiheitsstrafe wurde im Urteil erkannt?",
+              "en": "How many months of imprisonment were imposed?"
+            },
+            "geldstrafe_tagessaetze": {
+              "de": "Wie viele Tagessätze umfasst die verhängte Geldstrafe?",
+              "en": "How many daily units comprise the monetary fine?"
+            },
+            "ausnahme_fahreignungsregister": {
+              "de": "Unterliegt der Vorgang vorrangig der Eintragung im Fahreignungsregister nach § 28 StVG?",
+              "en": "Is the matter subject to entry in the Driving Fitness Register under § 28 StVG?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffene Person / Unternehmen",
+          "role_en": "Affected individual / entity",
+          "questions": {
+            "eintragungspflichtiges_ereignis": {
+              "de": "Liegt überhaupt eine vollziehbare oder rechtskräftige Entscheidung gegen mich vor?",
+              "en": "Is an enforceable or final decision actually in force against me?"
+            },
+            "verwaltungsentscheidung_oder_verzicht_nr1_2": {
+              "de": "Erfolgte die Rücknahme oder der Verzicht aus anderen Gründen als Unzuverlässigkeit?",
+              "en": "Did the revocation or waiver occur for reasons other than unreliability?"
+            },
+            "bussgeldentscheidung_nr3": {
+              "de": "Fehlt der gewerbliche Zusammenhang bei dem gegen mich verhängten Bußgeld?",
+              "en": "Does the administrative fine lack connection to a trade activity?"
+            },
+            "geldbusse_cents": {
+              "de": "Bleibt mein Bußgeld bei höchstens 20.000 Cent (200 Euro)?",
+              "en": "Does my fine remain at or below 20,000 cents (200 EUR)?"
+            },
+            "strafurteil_nr4": {
+              "de": "Betrifft die Verurteilung eine andere als die in Nr. 4 genannten Strafnormen?",
+              "en": "Does the conviction involve a statute outside those listed in no. 4?"
+            },
+            "freiheitsstrafe_monate": {
+              "de": "Beträgt die erkannte Freiheitsstrafe drei Monate oder weniger?",
+              "en": "Is the imposed imprisonment term three months or less?"
+            },
+            "geldstrafe_tagessaetze": {
+              "de": "Bleibt die Geldstrafe bei höchstens 90 Tagessätzen?",
+              "en": "Does the fine stay at or below 90 daily units?"
+            },
+            "ausnahme_fahreignungsregister": {
+              "de": "Gehört die Maßnahme stattdessen in das Fahreignungsregister nach § 28 StVG?",
+              "en": "Does the measure belong in the Driving Fitness Register under § 28 StVG instead?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s150",
+      "enbez": "§ 150",
+      "unit_slug": "s150_auskunft_auf_antrag_betroffene",
+      "citation": "GewO § 150 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 392229,
+      "byte_end": 394347,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Registerbehörde erteilt die beantragte Auskunft aus dem Gewerbezentralregister.",
+        "consequence_en": "The registry authority provides the requested extract from the Central Trade Register."
+      },
+      "elements": [
+        {
+          "id": "antrag_betroffene_person",
+          "kind": "BOOL",
+          "label_de": "Antrag der betroffenen Person auf Registerauskunft (§ 150 Abs. 1)",
+          "label_en": "Application by the data subject for register extract (§ 150(1))",
+          "xml_anchor": "Auf Antrag erteilt die Registerbehörde einer Person Auskunft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "identitaet_vertretung_nachgewiesen",
+          "kind": "BOOL",
+          "label_de": "Nachweis von Identität sowie ggf. gesetzlicher oder registerlicher Vertretungsmacht (§ 150 Abs. 2 S. 2)",
+          "label_en": "Proof of identity and statutory or registered power of representation (§ 150(2) s. 2)",
+          "xml_anchor": "hat seine Identität und, wenn er als gesetzlicher Vertreter handelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_im_inland",
+          "kind": "BOOL",
+          "label_de": "Wohnsitz des Antragstellers innerhalb des Geltungsbereichs der GewO (§ 150 Abs. 2, 3)",
+          "label_en": "Applicant resides within the territorial scope of GewO (§ 150(2), (3))",
+          "xml_anchor": "innerhalb des Geltungsbereichs dieses Gesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kostenfreier_dsgvo_auszug",
+          "kind": "BOOL",
+          "label_de": "Antrag betrifft den formlosen kostenfreien Auszug nach Art. 15 DSGVO (§ 150 Abs. 1 S. 2)",
+          "label_en": "Request seeks the informal free extract under Art. 15 GDPR (§ 150(1) s. 2)",
+          "xml_anchor": "formlosen kostenfreien Auszug",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebuehr_entrichtet_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Entrichtete Auskunftsgebühr in Cent (§ 150 Abs. 2 S. 3: 3/8 Behörde, 5/8 Bundeskasse)",
+          "label_en": "Paid extract fee in cents (§ 150(2) s. 3: 3/8 local authority, 5/8 federal treasury)",
+          "xml_anchor": "behält davon drei Achtel ein",
+          "min": 0,
+          "max": 5000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebersendung_an_dritte_ohne_abs5",
+          "kind": "BOOL",
+          "label_de": "Begehrte Übersendung an eine andere Person außerhalb behördlicher Vorlage nach Abs. 5 (§ 150 Abs. 4)",
+          "label_en": "Requested dispatch to a third party outside authority submission under subsec. 5 (§ 150(4))",
+          "xml_anchor": "Übersendung der Auskunft an eine andere Person als die betroffene Person ist nicht zulässig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_betroffene_person"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_betroffene_person"
+          },
+          {
+            "var": "identitaet_vertretung_nachgewiesen"
+          },
+          {
+            "not": {
+              "var": "uebersendung_an_dritte_ohne_abs5"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "antrag_im_inland"
+                }
+              },
+              {
+                "var": "kostenfreier_dsgvo_auszug"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "gebuehr_entrichtet_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "behoerdenanteil_drei_achtel_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Einbehaltener Gebührenanteil der zuständigen Behörde (3/8 nach § 150 Abs. 2 S. 3)",
+          "label_en": "Fee share retained by local authority (3/8 under § 150(2) s. 3)",
+          "xml_anchor": "behält davon drei Achtel ein",
+          "when_holds": {
+            "div_half_up": [
+              {
+                "mul": [
+                  {
+                    "var": "gebuehr_entrichtet_cents"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "int": 8
+              }
+            ]
+          }
+        },
+        {
+          "id": "bundeskasse_rest_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "An die Bundeskasse abzuführender Restbetrag (5/8 nach § 150 Abs. 2 S. 3)",
+          "label_en": "Remainder remitted to federal treasury (5/8 under § 150(2) s. 3)",
+          "xml_anchor": "führt den Restbetrag an die Bundeskasse ab",
+          "when_holds": {
+            "sub": [
+              {
+                "var": "gebuehr_entrichtet_cents"
+              },
+              {
+                "div_half_up": [
+                  {
+                    "mul": [
+                      {
+                        "var": "gebuehr_entrichtet_cents"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "int": 8
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s155",
+          "relation": "requires",
+          "xml_anchor": "nach § 155 Absatz 2 zuständigen Behörde",
+          "note": "Inlandsanträge sind bei der nach § 155 Abs. 2 GewO bestimmten Behörde zu stellen."
+        }
+      ],
+      "defeater_note": "Encodes third-party dispatch bar (Abs. 4), GDPR Art. 15 fee-free branch (Abs. 1 S. 2), and exact 3/8 vs. 5/8 fee split remedies.",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragsteller",
+          "role_en": "Applicant",
+          "questions": {
+            "antrag_betroffene_person": {
+              "de": "Beantrage ich Auskunft über die zu meiner Person gespeicherten Daten?",
+              "en": "Am I requesting register information concerning myself?"
+            },
+            "identitaet_vertretung_nachgewiesen": {
+              "de": "Habe ich meinen Ausweis sowie ggf. meine Vertretungsmacht vorgelegt?",
+              "en": "Have I presented my ID and, if applicable, power of representation?"
+            },
+            "antrag_im_inland": {
+              "de": "Befindet sich mein Wohnsitz im Geltungsbereich der Gewerbeordnung?",
+              "en": "Is my residence within the territorial scope of the GewO?"
+            },
+            "kostenfreier_dsgvo_auszug": {
+              "de": "Verlange ich den unentgeltlichen Auszug nach Artikel 15 DSGVO?",
+              "en": "Am I requesting the free extract under Art. 15 GDPR?"
+            },
+            "gebuehr_entrichtet_cents": {
+              "de": "Welchen Gebührenbetrag in Cent habe ich bei der Behörde eingezahlt?",
+              "en": "What fee amount in cents did I pay to the authority?"
+            },
+            "uebersendung_an_dritte_ohne_abs5": {
+              "de": "Soll der Auszug an eine private Drittperson statt an mich oder eine Behörde gehen?",
+              "en": "Is the extract requested to be sent to a private third party?"
+            }
+          }
+        },
+        {
+          "party_id": "registerstelle",
+          "role_de": "Behörde / Registerbehörde",
+          "role_en": "Authority / Registry",
+          "questions": {
+            "antrag_betroffene_person": {
+              "de": "Liegt ein zulässiger Auskunftsantrag der betroffenen Person vor?",
+              "en": "Is a valid application by the data subject on file?"
+            },
+            "identitaet_vertretung_nachgewiesen": {
+              "de": "Sind Identität und eventuelle Registervollmacht zweifelsfrei nachgewiesen?",
+              "en": "Are identity and any registered power of attorney verified?"
+            },
+            "antrag_im_inland": {
+              "de": "Unterfällt der Antrag der Inlandszuständigkeit nach Absatz 2?",
+              "en": "Does the application fall under domestic jurisdiction per subsection 2?"
+            },
+            "kostenfreier_dsgvo_auszug": {
+              "de": "Handelt es sich um ein gebührenfreies Auskunftsersuchen nach Art. 15 DSGVO?",
+              "en": "Is this a fee-exempt request under Art. 15 GDPR?"
+            },
+            "gebuehr_entrichtet_cents": {
+              "de": "Wurde die gesetzliche Auskunftsgebühr vollständig entrichtet?",
+              "en": "Has the statutory extract fee been paid in full?"
+            },
+            "uebersendung_an_dritte_ohne_abs5": {
+              "de": "Greift das gesetzliche Übersendungsverbot an Dritte nach Absatz 4 ein?",
+              "en": "Does the statutory bar on dispatch to third parties under subsection 4 apply?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s150a",
+      "enbez": "§ 150a",
+      "unit_slug": "s150a_auskunft_an_behoerden",
+      "citation": "GewO § 150a Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 394599,
+      "byte_end": 399435,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Auskunft aus dem Gewerbezentralregister wird der ersuchenden Behörde erteilt.",
+        "consequence_en": "Information from the Central Trade Register is disclosed to the requesting authority."
+      },
+      "elements": [
+        {
+          "id": "auskunftsberechtigte_stelle",
+          "kind": "BOOL",
+          "label_de": "Ersuchende Stelle ist nach § 150a Abs. 1 oder 2 auskunftsberechtigt",
+          "label_en": "Requesting body is authorized under § 150a(1) or (2)",
+          "xml_anchor": "Auskunftsberechtigt sind die Behörden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zweck_angegeben_abs4",
+          "kind": "BOOL",
+          "label_de": "Zweckangabe durch die auskunftsberechtigte Stelle (§ 150a Abs. 4)",
+          "label_en": "Statement of purpose provided by the requesting body (§ 150a(4))",
+          "xml_anchor": "haben den Zweck anzugeben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "steuerordnungswidrigkeit_abs3",
+          "kind": "BOOL",
+          "label_de": "Eintragung betrifft Bußgeldentscheidung wegen einer Steuerordnungswidrigkeit (§ 150a Abs. 3)",
+          "label_en": "Entry concerns fine decision for a tax regulatory offense (§ 150a(3))",
+          "xml_anchor": "wegen einer Steuerordnungswidrigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zweck_abs1_s1_nr1_oder_2",
+          "kind": "BOOL",
+          "label_de": "Auskunftsersuchen dient Zwecken des Abs. 1 S. 1 Nr. 1 oder 2 (§ 150a Abs. 3)",
+          "label_en": "Request serves purposes under § 150a(1) s. 1 no. 1 or 2 (§ 150a(3))",
+          "xml_anchor": "in Absatz 1 Satz 1 Nr. 1 und 2 genannten Fällen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bussgeld_eintrag_nr3_betroffen",
+          "kind": "BOOL",
+          "label_de": "Auskunft betrifft Bußgeldentscheidung nach § 149 Abs. 2 S. 1 Nr. 3",
+          "label_en": "Disclosure concerns fine decision under § 149(2) s. 1 no. 3",
+          "xml_anchor": "in § 149 Absatz 2 Satz 1 Nr. 3 bezeichneten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebung_bussgeld_abs2_nr3",
+          "kind": "BOOL",
+          "label_de": "Auskunft für Aufhebung einer Bußgeldentscheidung (§ 150a Abs. 2 Nr. 3)",
+          "label_en": "Disclosure for setting aside a fine decision (§ 150a(2) no. 3)",
+          "xml_anchor": "auch wenn die Geldbuße weniger als 200 Euro beträgt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der zugrundeliegenden Geldbuße in Cent (Grenze 200 Euro = 20000 Cent)",
+          "label_en": "Amount of underlying administrative fine in cents (200 EUR = 20000 cents)",
+          "xml_anchor": "weniger als 200 Euro",
+          "min": 0,
+          "max": 200000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auskunftsberechtigte_stelle"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auskunftsberechtigte_stelle"
+          },
+          {
+            "var": "zweck_angegeben_abs4"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "steuerordnungswidrigkeit_abs3"
+                }
+              },
+              {
+                "var": "zweck_abs1_s1_nr1_oder_2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "bussgeld_eintrag_nr3_betroffen"
+                }
+              },
+              {
+                "var": "aufhebung_bussgeld_abs2_nr3"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "geldbusse_cents"
+                  },
+                  {
+                    "int": 20000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s149",
+          "relation": "requires",
+          "xml_anchor": "in § 149 Absatz 2 Satz 1 Nr. 3 bezeichneten",
+          "note": "Behördenauskunft knüpft an die Eintragungsgruppen des § 149 Abs. 2 GewO an."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s150",
+          "relation": "excludes",
+          "xml_anchor": "Vorlage einer Auskunft nach § 150 Absatz 1",
+          "note": "Bei eingeschränkten Auskunftszwecken darf keine Eigenauskunft nach § 150 Abs. 1 verlangt werden."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Encodes purpose disclosure (Abs. 4), tax-offense restriction to Abs. 1 Nr. 1/2 (Abs. 3), and the < 200 EUR exception for fine revocation (Abs. 2 Nr. 3).",
+      "seats": [
+        {
+          "party_id": "ersuchende_behoerde",
+          "role_de": "Ersuchende Behörde / Gericht",
+          "role_en": "Requesting authority / court",
+          "questions": {
+            "auskunftsberechtigte_stelle": {
+              "de": "Gehören wir zu den in Absatz 1 oder 2 genannten auskunftsberechtigten Stellen?",
+              "en": "Are we among the authorized authorities listed in subsection 1 or 2?"
+            },
+            "zweck_angegeben_abs4": {
+              "de": "Haben wir im Auskunftsersuchen den konkreten Verwendungszweck benannt?",
+              "en": "Have we stated the specific purpose in our request?"
+            },
+            "steuerordnungswidrigkeit_abs3": {
+              "de": "Betrifft unser Ersuchen eine Bußgeldentscheidung wegen einer Steuerordnungswidrigkeit?",
+              "en": "Does our inquiry concern a tax regulatory fine?"
+            },
+            "zweck_abs1_s1_nr1_oder_2": {
+              "de": "Dient die Abfrage der Verfolgung oder Entscheidungsvorbereitung nach Abs. 1 Nr. 1 oder 2?",
+              "en": "Is the query for prosecution or licensing preparation under subsec. 1 no. 1 or 2?"
+            },
+            "bussgeld_eintrag_nr3_betroffen": {
+              "de": "Begehren wir Auskunft über Bußgeldeintragungen nach § 149 Abs. 2 Nr. 3?",
+              "en": "Are we seeking disclosure of fine entries under § 149(2) no. 3?"
+            },
+            "aufhebung_bussgeld_abs2_nr3": {
+              "de": "Benötigen wir die Auskunft zur Aufhebung eines Bußgeldbescheids nach Abs. 2 Nr. 3?",
+              "en": "Do we need the disclosure to revoke a fine order under subsec. 2 no. 3?"
+            },
+            "geldbusse_cents": {
+              "de": "Wie hoch war die festgesetzte Geldbuße in Cent?",
+              "en": "What was the imposed administrative fine in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "registerbehoerde",
+          "role_de": "Registerbehörde",
+          "role_en": "Registry authority",
+          "questions": {
+            "auskunftsberechtigte_stelle": {
+              "de": "Ist der gesetzliche Aufgabenbereich der abfragenden Stelle im Katalog gedeckt?",
+              "en": "Is the requesting body's statutory remit covered by the catalog?"
+            },
+            "zweck_angegeben_abs4": {
+              "de": "Liegt eine ausdrückliche Zweckbezeichnung nach Absatz 4 vor?",
+              "en": "Is an explicit purpose specification under subsection 4 provided?"
+            },
+            "steuerordnungswidrigkeit_abs3": {
+              "de": "Greift die Auskunftssperre des Absatzes 3 wegen einer Steuerordnungswidrigkeit?",
+              "en": "Does the subsection 3 restriction for tax regulatory offenses apply?"
+            },
+            "zweck_abs1_s1_nr1_oder_2": {
+              "de": "Ist die Abfrage auf die privilegierten Zwecke des Abs. 1 Nr. 1 oder 2 beschränkt?",
+              "en": "Is the request confined to the privileged purposes of subsec. 1 no. 1 or 2?"
+            },
+            "bussgeld_eintrag_nr3_betroffen": {
+              "de": "Bezieht sich das Ersuchen auf Bußgeldeintragungen nach Nr. 3?",
+              "en": "Does the request target administrative fine entries under no. 3?"
+            },
+            "aufhebung_bussgeld_abs2_nr3": {
+              "de": "Handelt es sich um ein Aufhebungsverfahren gemäß Absatz 2 Nr. 3?",
+              "en": "Does the request concern a revocation proceeding under subsection 2 no. 3?"
+            },
+            "geldbusse_cents": {
+              "de": "Überschreitet die eingetragene Geldbuße den Schwellenwert von 20.000 Cent?",
+              "en": "Does the recorded fine exceed the 20,000-cent threshold?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s152",
+      "enbez": "§ 152",
+      "unit_slug": "s152_entfernung_von_eintragungen",
+      "citation": "GewO § 152 Abs. 1–7",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 413138,
+      "byte_end": 414840,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eintragung ist aus dem Gewerbezentralregister zu entfernen.",
+        "consequence_en": "The entry must be removed from the Central Trade Register."
+      },
+      "elements": [
+        {
+          "id": "eintragung_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Bestehende Eintragung im Gewerbezentralregister (§ 152)",
+          "label_en": "Existing entry in the Central Trade Register (§ 152)",
+          "xml_anchor": "aus dem Register entfernt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebung_fristablauf_oder_vollziehbarkeit_entfallen",
+          "kind": "BOOL",
+          "label_de": "Aufhebung, Gegenstandslosigkeit, Befristungsablauf oder Wegfall der Vollziehbarkeit (§ 152 Abs. 1–3, 5)",
+          "label_en": "Annulment, mootness, expiration of fixed period, or loss of enforceability (§ 152(1)–(3), (5))",
+          "xml_anchor": "Entscheidung aufgehoben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "juristische_person_nr1_2",
+          "kind": "BOOL",
+          "label_de": "Eintragung betrifft eine juristische Person oder Personenvereinigung (§ 152 Abs. 7)",
+          "label_en": "Entry concerns a legal person or association of persons (§ 152(7))",
+          "xml_anchor": "über juristische Personen und Personenvereinigungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alter_person_jahre",
+          "kind": "YEARS",
+          "label_de": "Lebensalter der eingetragenen natürlichen Person in Jahren (§ 152 Abs. 4: über 80 Jahre)",
+          "label_en": "Age of registered natural person in years (§ 152(4): over 80 years)",
+          "xml_anchor": "über 80 Jahre alte Person",
+          "min": 18,
+          "max": 110,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tod_amtlich_mitgeteilt",
+          "kind": "BOOL",
+          "label_de": "Tod der natürlichen Person wurde der Registerbehörde amtlich mitgeteilt (§ 152 Abs. 6)",
+          "label_en": "Death of the natural person officially notified to registry (§ 152(6))",
+          "xml_anchor": "deren Tod der Registerbehörde amtlich mitgeteilt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_todesmitteilung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Eingang der amtlichen Todesmitteilung (§ 152 Abs. 6: 1 Jahr = 12 Monate)",
+          "label_en": "Months since receipt of official death notice (§ 152(6): 1 year = 12 months)",
+          "xml_anchor": "ein Jahr nach dem Eingang der Mitteilung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_eintragung",
+          "kind": "YEARS",
+          "label_de": "Jahre seit dem Tag der Eintragung bei juristischen Personen (§ 152 Abs. 7: 20 Jahre)",
+          "label_en": "Years since date of entry for legal persons (§ 152(7): 20 years)",
+          "xml_anchor": "Ablauf von zwanzig Jahren seit dem Tag der Eintragung",
+          "min": 0,
+          "max": 40,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "weitere_nicht_entfernungsreife_eintragung",
+          "kind": "BOOL",
+          "label_de": "Weitere Eintragung vorhanden, bei der Entfernungsvoraussetzungen noch fehlen (§ 152 Abs. 7 S. 2)",
+          "label_en": "Additional entry exists for which removal prerequisites are not yet met (§ 152(7) s. 2)",
+          "xml_anchor": "Enthält das Register mehrere Eintragungen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "eintragung_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eintragung_vorhanden"
+          },
+          {
+            "not": {
+              "var": "weitere_nicht_entfernungsreife_eintragung"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "aufhebung_fristablauf_oder_vollziehbarkeit_entfallen"
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "juristische_person_nr1_2"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "alter_person_jahre"
+                      },
+                      {
+                        "int": 80
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "tod_amtlich_mitgeteilt"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "monate_seit_todesmitteilung"
+                      },
+                      {
+                        "int": 12
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "juristische_person_nr1_2"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "jahre_seit_eintragung"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s149",
+          "relation": "modifies",
+          "xml_anchor": "nach § 149 Absatz 2 Satz 1 Nr. 1 eingetragene Entscheidung",
+          "note": "Regelt die Löschung der nach § 149 Abs. 2 GewO vorgenommenen Eintragungen."
+        }
+      ],
+      "defeater_note": "Encodes Abs. 1–7 removal triggers (>80 age, 12-month post-death, 20-year corporate limit) and the multi-entry blocking rule in Abs. 7 S. 2.",
+      "seats": [
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffener / Rechtsnachfolger",
+          "role_en": "Data subject / successor",
+          "questions": {
+            "eintragung_vorhanden": {
+              "de": "Besteht im Gewerbezentralregister noch eine mich betreffende Eintragung?",
+              "en": "Does an entry concerning me still exist in the register?"
+            },
+            "aufhebung_fristablauf_oder_vollziehbarkeit_entfallen": {
+              "de": "Wurde die zugrundeliegende Entscheidung aufgehoben, befristet oder ausgesetzt?",
+              "en": "Was the underlying decision annulled, time-limited, or suspended?"
+            },
+            "juristische_person_nr1_2": {
+              "de": "Betrifft die Eintragung eine juristische Person statt einer natürlichen Person?",
+              "en": "Does the entry concern a legal entity rather than a natural person?"
+            },
+            "alter_person_jahre": {
+              "de": "Welches Lebensalter in Jahren habe ich erreicht?",
+              "en": "What age in years have I reached?"
+            },
+            "tod_amtlich_mitgeteilt": {
+              "de": "Wurde der Todesfall der Registerbehörde bereits amtlich gemeldet?",
+              "en": "Was the death officially reported to the registry?"
+            },
+            "monate_seit_todesmitteilung": {
+              "de": "Wie viele Monate sind seit Eingang der Todesmitteilung vergangen?",
+              "en": "How many months have elapsed since receipt of the death notice?"
+            },
+            "jahre_seit_eintragung": {
+              "de": "Wie viele Jahre liegt die Eintragung der juristischen Person zurück?",
+              "en": "How many years ago was the legal entity's entry recorded?"
+            },
+            "weitere_nicht_entfernungsreife_eintragung": {
+              "de": "Sind noch andere aktive Eintragungen ohne Löschungsreife vorhanden?",
+              "en": "Are there other active entries not yet eligible for removal?"
+            }
+          }
+        },
+        {
+          "party_id": "registerbehoerde",
+          "role_de": "Registerbehörde",
+          "role_en": "Registry authority",
+          "questions": {
+            "eintragung_vorhanden": {
+              "de": "Ist der betroffene Datensatz aktuell noch im Register gespeichert?",
+              "en": "Is the relevant record currently still stored in the register?"
+            },
+            "aufhebung_fristablauf_oder_vollziehbarkeit_entfallen": {
+              "de": "Liegt ein gerichtlicher oder behördlicher Aufhebungs- bzw. Fristablaufnachweis vor?",
+              "en": "Is proof of judicial/administrative annulment or expiry on file?"
+            },
+            "juristische_person_nr1_2": {
+              "de": "Handelt es sich um einen Datensatz nach Absatz 7 für Personenvereinigungen?",
+              "en": "Is it a subsection 7 record for corporate entities or associations?"
+            },
+            "alter_person_jahre": {
+              "de": "Hat die eingetragene natürliche Person das 80. Lebensjahr überschritten?",
+              "en": "Has the registered natural person exceeded 80 years of age?"
+            },
+            "tod_amtlich_mitgeteilt": {
+              "de": "Ging eine amtliche Sterbemitteilung beim Bundesamt für Justiz ein?",
+              "en": "Was an official death notification received by the Federal Office of Justice?"
+            },
+            "monate_seit_todesmitteilung": {
+              "de": "Ist seit Eingang der Mitteilung die einjährige Wartefrist (12 Monate) abgelaufen?",
+              "en": "Has the one-year waiting period (12 months) since notice expired?"
+            },
+            "jahre_seit_eintragung": {
+              "de": "Sind seit dem Eintragungstag zwanzig Jahre verstrichen?",
+              "en": "Have twenty years passed since the entry date?"
+            },
+            "weitere_nicht_entfernungsreife_eintragung": {
+              "de": "Sperrt eine weitere nicht löschungsreife Eintragung die Entfernung nach Abs. 7 S. 2?",
+              "en": "Does another non-removable entry bar removal under subsec. 7 s. 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s153",
+      "enbez": "§ 153",
+      "unit_slug": "s153_tilgung_von_eintragungen",
+      "citation": "GewO § 153 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 415094,
+      "byte_end": 417475,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eintragung ist tilgungsreif und darf nicht mehr zum Nachteil der betroffenen Person verwertet werden.",
+        "consequence_en": "The entry is eligible for expungement and may no longer be used to the detriment of the person concerned."
+      },
+      "elements": [
+        {
+          "id": "eintragung_nr3_oder_nr4",
+          "kind": "BOOL",
+          "label_de": "Eintragung einer Bußgeldentscheidung (§ 149 Abs. 2 Nr. 3) oder Verurteilung (§ 149 Abs. 2 Nr. 4)",
+          "label_en": "Register entry for administrative fine (§ 149(2) no. 3) or conviction (§ 149(2) no. 4)",
+          "xml_anchor": "Die Eintragungen nach § 149 Absatz 2 Satz 1 Nr. 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "strafurteil_nr4",
+          "kind": "BOOL",
+          "label_de": "Eintragung betrifft strafgerichtliche Verurteilung nach § 149 Abs. 2 S. 1 Nr. 4 (§ 153 Abs. 2)",
+          "label_en": "Entry concerns criminal conviction under § 149(2) s. 1 no. 4 (§ 153(2))",
+          "xml_anchor": "Eintragungen nach § 149 Absatz 2 Satz 1 Nr. 4",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der Geldbuße in Cent (300 Euro = 30000 Cent; 200 Euro = 20000 Cent)",
+          "label_en": "Amount of administrative fine in cents (300 EUR = 30000 cents; 200 EUR = 20000 cents)",
+          "xml_anchor": "nicht mehr als 300 Euro beträgt",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_fristbeginn",
+          "kind": "YEARS",
+          "label_de": "Abgelaufene Jahre seit Rechtskraft bzw. erstem Urteil (§ 153 Abs. 1–3, 7)",
+          "label_en": "Years elapsed since finality or first judgment (§ 153(1)–(3), (7))",
+          "xml_anchor": "nach Ablauf einer Frist",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "im_zentralregister_getilgt",
+          "kind": "BOOL",
+          "label_de": "Eintragung ist bereits im Bundeszentralregister getilgt (§ 153 Abs. 2 S. 2)",
+          "label_en": "Conviction already expunged in Federal Central Register (§ 153(2) s. 2)",
+          "xml_anchor": "im Zentralregister getilgt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alle_eintragungen_frist_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Tilgungsfrist ist bei allen im Register vorhandenen Eintragungen abgelaufen (§ 153 Abs. 4)",
+          "label_en": "Expungement period has expired for all entries in the register (§ 153(4))",
+          "xml_anchor": "bei allen Eintragungen die Frist des Absatzes 1 oder 2 abgelaufen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_gefaehrdung_oder_aufhebung",
+          "kind": "BOOL",
+          "label_de": "Verwertungsausnahme wegen erheblicher Allgemeingefährdung oder Aufhebungsantrag (§ 153 Abs. 6 S. 2)",
+          "label_en": "Exception to non-use bar due to serious public danger or revocation-lifting request (§ 153(6) s. 2)",
+          "xml_anchor": "erheblichen Gefährdung der Allgemeinheit",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "eintragung_nr3_oder_nr4"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eintragung_nr3_oder_nr4"
+          },
+          {
+            "not": {
+              "var": "ausnahme_gefaehrdung_oder_aufhebung"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "strafurteil_nr4"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 20000
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "jahre_seit_fristbeginn"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "alle_eintragungen_frist_abgelaufen"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "not": {
+                              "var": "strafurteil_nr4"
+                            }
+                          },
+                          {
+                            "any": [
+                              {
+                                "all": [
+                                  {
+                                    "le": [
+                                      {
+                                        "var": "geldbusse_cents"
+                                      },
+                                      {
+                                        "int": 30000
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "ge": [
+                                      {
+                                        "var": "jahre_seit_fristbeginn"
+                                      },
+                                      {
+                                        "int": 3
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "ge": [
+                                  {
+                                    "var": "jahre_seit_fristbeginn"
+                                  },
+                                  {
+                                    "int": 5
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "strafurteil_nr4"
+                          },
+                          {
+                            "any": [
+                              {
+                                "ge": [
+                                  {
+                                    "var": "jahre_seit_fristbeginn"
+                                  },
+                                  {
+                                    "int": 5
+                                  }
+                                ]
+                              },
+                              {
+                                "var": "im_zentralregister_getilgt"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ueberliegefrist_entfernung_jahre",
+          "kind": "YEARS",
+          "label_de": "Überliegefrist bis zur Entfernung nach Eintritt der Tilgungsvoraussetzungen (§ 153 Abs. 5)",
+          "label_en": "Post-expungement retention period before removal (§ 153(5))",
+          "xml_anchor": "ein Jahr nach Eintritt der Voraussetzungen für die Tilgung",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s149",
+          "relation": "modifies",
+          "xml_anchor": "Eintragungen nach § 149 Absatz 2 Satz 1 Nr. 3",
+          "note": "Befristet die Verwertbarkeit und Speicherung von Eintragungen nach § 149 Abs. 2 Nr. 3 und 4."
+        },
+        {
+          "target_law_slug": "bzrg",
+          "target_norm_id": "s51",
+          "relation": "analogous",
+          "xml_anchor": "§§ 51 und 52 des Bundeszentralregistergesetzes",
+          "note": "Für strafgerichtliche Verurteilungen gelten die Verwertungsverbote der §§ 51, 52 BZRG."
+        }
+      ],
+      "soweit_verified": true,
+      "defeater_note": "Encodes 3-year (<=300 EUR) vs 5-year expungement tiers, <=200 EUR/3-year non-use rule (Abs. 7), multi-entry lock (Abs. 4), and danger exception (Abs. 6).",
+      "seats": [
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffene Person",
+          "role_en": "Affected person",
+          "questions": {
+            "eintragung_nr3_oder_nr4": {
+              "de": "Liegt gegen mich eine Bußgeld- oder Strafeintragung nach § 149 Abs. 2 Nr. 3 oder 4 vor?",
+              "en": "Is there a fine or conviction entry against me under § 149(2) no. 3 or 4?"
+            },
+            "strafurteil_nr4": {
+              "de": "Handelt es sich bei dem Eintrag um eine strafgerichtliche Verurteilung nach Nr. 4?",
+              "en": "Is the entry a criminal conviction under no. 4?"
+            },
+            "geldbusse_cents": {
+              "de": "Wie hoch war meine verhängte Geldbuße in Cent?",
+              "en": "What was the amount of my imposed fine in cents?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Wie viele Jahre sind seit Rechtskraft bzw. erstem Urteil vergangen?",
+              "en": "How many years have passed since finality or first judgment?"
+            },
+            "im_zentralregister_getilgt": {
+              "de": "Wurde die Verurteilung bereits aus dem Bundeszentralregister getilgt?",
+              "en": "Has the conviction already been expunged from the Federal Central Register?"
+            },
+            "alle_eintragungen_frist_abgelaufen": {
+              "de": "Sind die Fristen sämtlicher Registereintragungen vollständig abgelaufen?",
+              "en": "Have the periods for all register entries expired?"
+            },
+            "ausnahme_gefaehrdung_oder_aufhebung": {
+              "de": "Beantrage ich eine Gewerbezulassung trotz erheblicher Gefährdungslage oder eine Aufhebung?",
+              "en": "Am I applying for trade admission despite serious danger or for lifting a ban?"
+            }
+          }
+        },
+        {
+          "party_id": "verwertende_behoerde",
+          "role_de": "Register- / Zulassungsbehörde",
+          "role_en": "Registry / licensing authority",
+          "questions": {
+            "eintragung_nr3_oder_nr4": {
+              "de": "Betrifft die Prüfung eine nach § 149 Abs. 2 Nr. 3 oder 4 gespeicherte Entscheidung?",
+              "en": "Does the review concern a decision stored under § 149(2) no. 3 or 4?"
+            },
+            "strafurteil_nr4": {
+              "de": "Steht eine nach Nr. 4 eingetragene Straftat in Rede?",
+              "en": "Is a criminal offense recorded under no. 4 at issue?"
+            },
+            "geldbusse_cents": {
+              "de": "Überschreitet die Geldbuße 20.000 Cent bzw. 30.000 Cent?",
+              "en": "Does the fine exceed 20,000 cents or 30,000 cents?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Erreicht der Zeitablauf ab Fristbeginn mindestens drei bzw. fünf Jahre?",
+              "en": "Has the elapsed time since commencement reached at least three or five years?"
+            },
+            "im_zentralregister_getilgt": {
+              "de": "Liegt eine vorzeitige Tilgung im Bundeszentralregister nach Abs. 2 S. 2 vor?",
+              "en": "Has prior expungement in the Federal Central Register under subsec. 2 s. 2 occurred?"
+            },
+            "alle_eintragungen_frist_abgelaufen": {
+              "de": "Hemmt eine weitere Eintragung die Tilgung nach Absatz 4?",
+              "en": "Does another entry block expungement under subsection 4?"
+            },
+            "ausnahme_gefaehrdung_oder_aufhebung": {
+              "de": "Würde eine Gewerbezulassung zu einer erheblichen Gefährdung der Allgemeinheit führen?",
+              "en": "Would trade admission create a serious danger to the public?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
