@@ -1,0 +1,1753 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "wbo",
+  "jurabk": "WBO",
+  "batch_id": "wbo_w1",
+  "domain_id": "procedure_courts",
+  "wave": 1,
+  "xml_sha256": "24b9541f6ac1e18c425534afa82b23ba97014cf72e8c48a81f4e811c661974c5",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_beschwerderecht_soldat",
+      "citation": "WBO § 1 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 6582,
+      "byte_end": 7337,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Soldaten oder früheren Soldaten steht das individuelle Beschwerderecht zu.",
+        "consequence_en": "The soldier or former soldier is entitled to lodge an individual complaint."
+      },
+      "elements": [
+        {
+          "id": "soldat_oder_frueherer_soldat",
+          "kind": "BOOL",
+          "label_de": "Aktiver Soldat oder früherer Soldat mit Beschwerdeanlass in der Wehrdienstzeit (§ 1 Abs. 1, 3)",
+          "label_en": "Active soldier or former soldier with complaint arising during military service (§ 1(1),(3))",
+          "xml_anchor": "Der Soldat kann sich beschweren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unrichtige_behandlung_oder_verletzung",
+          "kind": "BOOL",
+          "label_de": "Subjektive Beschwer wegen unrichtiger Behandlung oder Kameraden-Pflichtverletzung (§ 1 Abs. 1)",
+          "label_en": "Perceived improper treatment or breach of duty by comrades (§ 1(1))",
+          "xml_anchor": "unrichtig behandelt oder durch pflichtwidriges Verhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_ohne_bescheid_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ohne Bescheidung eines Antrags (Untätigkeitsbeschwerde ab 1 Monat, § 1 Abs. 2)",
+          "label_en": "Months without decision on an application (inaction complaint from 1 month, § 1(2))",
+          "xml_anchor": "innerhalb eines Monats kein Bescheid",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gemeinschaftliche_beschwerde",
+          "kind": "BOOL",
+          "label_de": "Unzulässige gemeinschaftliche Beschwerde mehrerer Soldaten (§ 1 Abs. 4)",
+          "label_en": "Inadmissible joint complaint by multiple soldiers (§ 1(4))",
+          "xml_anchor": "Gemeinschaftliche Beschwerden sind unzulässig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "soldat_oder_frueherer_soldat"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "soldat_oder_frueherer_soldat"
+          },
+          {
+            "not": {
+              "var": "gemeinschaftliche_beschwerde"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "unrichtige_behandlung_oder_verletzung"
+              },
+              {
+                "ge": [
+                  {
+                    "var": "antrag_ohne_bescheid_monate"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "untaetigkeitsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Wartefrist bis zur Untätigkeitsbeschwerde auf einen Antrag (§ 1 Abs. 2 WBO)",
+          "label_en": "Waiting period before inaction complaint on an application (§ 1(2) WBO)",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "defeater_note": "Excludes collective complaints (Abs. 4) while allowing either substantive mistreatment/violation (Abs. 1) or 1-month inaction (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführender Soldat",
+          "role_en": "Complaining soldier",
+          "questions": {
+            "soldat_oder_frueherer_soldat": {
+              "de": "Stehe ich im Wehrdienst oder fällt der Anlass in meine frühere Dienstzeit?",
+              "en": "Am I serving or did the incident occur during my former service?"
+            },
+            "unrichtige_behandlung_oder_verletzung": {
+              "de": "Fühle ich mich durch Vorgesetzte, Dienststellen oder Kameraden verletzt?",
+              "en": "Do I consider myself wronged by superiors, offices, or comrades?"
+            },
+            "antrag_ohne_bescheid_monate": {
+              "de": "Wie viele Monate warte ich bereits ohne Bescheid auf meinen Antrag?",
+              "en": "For how many months have I awaited a decision on my application?"
+            },
+            "gemeinschaftliche_beschwerde": {
+              "de": "Handelt es sich um eine verbotene gemeinschaftliche Sammelbeschwerde?",
+              "en": "Is this a prohibited collective complaint?"
+            }
+          }
+        },
+        {
+          "party_id": "disziplinarvorgesetzter",
+          "role_de": "Zuständiger Disziplinarvorgesetzter",
+          "role_en": "Competent disciplinary superior",
+          "questions": {
+            "soldat_oder_frueherer_soldat": {
+              "de": "Besitzt der Einsender persönliche Beschwerdebefugnis nach § 1 Abs. 1 oder 3?",
+              "en": "Does the filer hold personal standing under § 1(1) or (3)?"
+            },
+            "unrichtige_behandlung_oder_verletzung": {
+              "de": "Wird eine unrichtige Behandlung oder kameradschaftliche Pflichtverletzung gerügt?",
+              "en": "Is improper treatment or comrade breach of duty alleged?"
+            },
+            "antrag_ohne_bescheid_monate": {
+              "de": "Ist die einmonatige Bescheidungsfrist ab Antragstellung abgelaufen?",
+              "en": "Has the one-month decision period since filing expired?"
+            },
+            "gemeinschaftliche_beschwerde": {
+              "de": "Wurde das Schreiben gemeinschaftlich durch mehrere Soldaten eingereicht?",
+              "en": "Was the complaint submitted jointly by multiple soldiers?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_vermittlung_und_aussprache",
+      "citation": "WBO § 4 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 9034,
+      "byte_end": 10320,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das vorgeschaltete Vermittlungs- oder Ausspracheverfahren wird wirksam durchgeführt (ohne Hemmung der Beschwerdefrist).",
+        "consequence_en": "The pre-complaint mediation or personal discussion procedure is validly carried out (without tolling the complaint deadline)."
+      },
+      "elements": [
+        {
+          "id": "persoenlich_gekraenkt",
+          "kind": "BOOL",
+          "label_de": "Persönliche Kränkung mit Aussicht auf gütlichen Ausgleich vor Beschwerdeeinlegung (§ 4 Abs. 1)",
+          "label_en": "Personal grievance with prospect of amicable settlement before filing (§ 4(1))",
+          "xml_anchor": "sich persönlich gekränkt fühlt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ablauf_eine_nacht",
+          "kind": "BOOL",
+          "label_de": "Anrufung des Vermittlers erfolgt frühestens nach Ablauf einer Nacht (§ 4 Abs. 2)",
+          "label_en": "Mediator approached no earlier than after one night has passed (§ 4(2))",
+          "xml_anchor": "frühestens nach Ablauf einer Nacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anrufung_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Kenntnis vom Beschwerdeanlass bis zur Anrufung (Frist 1 Woche = 7 Tage, § 4 Abs. 2)",
+          "label_en": "Days from knowledge of incident until approaching mediator (1-week = 7-day limit, § 4(2))",
+          "xml_anchor": "innerhalb einer Woche",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermittler_unbeteiligt_kein_vorgesetzter",
+          "kind": "BOOL",
+          "label_de": "Gewählter Soldat genießt Vertrauen, ist unbeteiligt und kein unmittelbarer Vorgesetzter (§ 4 Abs. 3)",
+          "label_en": "Chosen soldier holds trust, is uninvolved, and is not an immediate superior (§ 4(3))",
+          "xml_anchor": "Unmittelbare Vorgesetzte des Beschwerdeführers",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ablehnung_wichtiger_grund",
+          "kind": "BOOL",
+          "label_de": "Angerufener Vermittler lehnt die Durchführung aus wichtigem Grund ab (§ 4 Abs. 3 S. 2)",
+          "label_en": "Approached mediator declines mediation for compelling cause (§ 4(3) s. 2)",
+          "xml_anchor": "nur aus wichtigem Grund ablehnen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "persoenlich_gekraenkt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "persoenlich_gekraenkt"
+          },
+          {
+            "var": "ablauf_eine_nacht"
+          },
+          {
+            "le": [
+              {
+                "var": "anrufung_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "var": "vermittler_unbeteiligt_kein_vorgesetzter"
+          },
+          {
+            "not": {
+              "var": "ablehnung_wichtiger_grund"
+            }
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "vermittlungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Wochenfrist für die Anrufung des Vermittlers in Tagen (7 Tage, § 4 Abs. 2 WBO)",
+          "label_en": "One-week deadline for invoking a mediator in days (7 days, § 4(2) WBO)",
+          "xml_anchor": "innerhalb einer Woche",
+          "when_holds": {
+            "int": 7
+          }
+        }
+      ],
+      "defeater_note": "Captures the cooling-off night rule, 7-day (1-week) deadline, conflict-of-interest exclusion of immediate superiors, and compelling-cause refusal defeater.",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Complainant",
+          "questions": {
+            "persoenlich_gekraenkt": {
+              "de": "Fühle ich mich persönlich gekränkt und halte eine gütliche Einigung für möglich?",
+              "en": "Do I feel personally slighted and see a prospect of amicable resolution?"
+            },
+            "ablauf_eine_nacht": {
+              "de": "Habe ich vor Anrufung des Vermittlers mindestens eine Nacht abgewartet?",
+              "en": "Did I wait at least one night before contacting the mediator?"
+            },
+            "anrufung_tage": {
+              "de": "Wie viele Tage sind seit Kenntnis bis zur Vermittleranrufung vergangen?",
+              "en": "How many days elapsed from awareness to invoking the mediator?"
+            },
+            "vermittler_unbeteiligt_kein_vorgesetzter": {
+              "de": "Ist meine Vertrauensperson unbeteiligt und kein direkter Vorgesetzter?",
+              "en": "Is my trusted soldier uninvolved and not an immediate superior?"
+            },
+            "ablehnung_wichtiger_grund": {
+              "de": "Hat der gewählte Vermittler die Aufgabe wegen eines wichtigen Grundes abgelehnt?",
+              "en": "Did the chosen mediator decline for a compelling reason?"
+            }
+          }
+        },
+        {
+          "party_id": "vermittler_oder_betroffener",
+          "role_de": "Vermittler / Betroffener",
+          "role_en": "Mediator / Respondent",
+          "questions": {
+            "persoenlich_gekraenkt": {
+              "de": "Wurde das Ersuchen vor Einlegung einer förmlichen Beschwerde gestellt?",
+              "en": "Was the request made prior to lodging a formal complaint?"
+            },
+            "ablauf_eine_nacht": {
+              "de": "Wurde die gesetzliche Wartefrist von einer Nacht eingehalten?",
+              "en": "Was the statutory one-night cooling-off period observed?"
+            },
+            "anrufung_tage": {
+              "de": "Erfolgte die Anrufung rechtzeitig innerhalb von sieben Tagen?",
+              "en": "Was the request timely within seven days?"
+            },
+            "vermittler_unbeteiligt_kein_vorgesetzter": {
+              "de": "Fehlt jegliche unmittelbare Vorgesetztenstellung auf beiden Seiten?",
+              "en": "Is immediate-superior status absent on both sides?"
+            },
+            "ablehnung_wichtiger_grund": {
+              "de": "Besteht für den angerufenen Soldaten ein wichtiger Ablehnungsgrund?",
+              "en": "Does a compelling ground justify the soldier declining mediation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_frist_und_form_beschwerde",
+      "citation": "WBO § 6 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 11632,
+      "byte_end": 12161,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beschwerde ist frist- und formgerecht eingelegt.",
+        "consequence_en": "The complaint is filed in due time and proper form."
+      },
+      "elements": [
+        {
+          "id": "kenntnis_beschwerdeanlass",
+          "kind": "BOOL",
+          "label_de": "Beschwerdeführer hat vom Beschwerdeanlass Kenntnis erlangt (§ 6 Abs. 1)",
+          "label_en": "Complainant gained knowledge of the grounds for complaint (§ 6(1))",
+          "xml_anchor": "von dem Beschwerdeanlass Kenntnis erhalten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eine_nacht_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Beschwerde nicht vor Ablauf einer Nacht eingelegt (§ 6 Abs. 1)",
+          "label_en": "Complaint not filed before one night has elapsed (§ 6(1))",
+          "xml_anchor": "frühestens nach Ablauf einer Nacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einlegungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Kenntniserlangung bis zur Einlegung (Frist 1 Monat, § 6 Abs. 1)",
+          "label_en": "Months from knowledge until filing (1-month limit, § 6(1))",
+          "xml_anchor": "innerhalb eines Monats eingelegt",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "form_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Schriftlich oder mündlich mit vom Aufnehmenden unterschriebener Niederschrift (§ 6 Abs. 2)",
+          "label_en": "Filed in writing or orally with signed written record by receiving officer (§ 6(2))",
+          "xml_anchor": "schriftlich oder mündlich einzulegen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kenntnis_beschwerdeanlass"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kenntnis_beschwerdeanlass"
+          },
+          {
+            "var": "eine_nacht_abgelaufen"
+          },
+          {
+            "le": [
+              {
+                "var": "einlegungsfrist_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "form_gewahrt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "beschwerdefrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Gesetzliche Einlegungsfrist der Beschwerde (§ 6 Abs. 1 WBO)",
+          "label_en": "Statutory filing period for a complaint (§ 6(1) WBO)",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "defeater_note": "Models the one-night cooling-off period, 1-month deadline from knowledge, and written/recorded-oral formal validity.",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Complainant",
+          "questions": {
+            "kenntnis_beschwerdeanlass": {
+              "de": "Wann habe ich vom zugrunde liegenden Beschwerdeanlass erfahren?",
+              "en": "When did I become aware of the underlying incident?"
+            },
+            "eine_nacht_abgelaufen": {
+              "de": "Habe ich nach dem Vorfall mindestens eine Nacht bis zur Einlegung gewartet?",
+              "en": "Did I wait at least one night after the event before filing?"
+            },
+            "einlegungsfrist_monate": {
+              "de": "Habe ich meine Beschwerde binnen eines Monats nach Kenntnis eingereicht?",
+              "en": "Did I file my complaint within one month of awareness?"
+            },
+            "form_gewahrt": {
+              "de": "Habe ich die Beschwerde schriftlich eingereicht oder ordnungsgemäß zu Protokoll gegeben?",
+              "en": "Did I submit the complaint in writing or properly for the record?"
+            }
+          }
+        },
+        {
+          "party_id": "zustaendige_stelle",
+          "role_de": "Aufnehmende / Entscheidende Stelle",
+          "role_en": "Receiving / Deciding authority",
+          "questions": {
+            "kenntnis_beschwerdeanlass": {
+              "de": "Ab welchem Zeitpunkt lag beim Soldaten positive Kenntnis des Anlasses vor?",
+              "en": "From what point did the soldier have positive knowledge of the incident?"
+            },
+            "eine_nacht_abgelaufen": {
+              "de": "Wurde die Sperrfrist der ersten Nacht beachtet?",
+              "en": "Was the initial one-night waiting rule respected?"
+            },
+            "einlegungsfrist_monate": {
+              "de": "Lag der Eingang noch innerhalb der einmonatigen Frist?",
+              "en": "Was receipt still within the one-month time limit?"
+            },
+            "form_gewahrt": {
+              "de": "Liegt ein unterschriebenes Schriftstück oder eine unterschriebene Niederschrift vor?",
+              "en": "Is there a signed document or a signed official oral transcript?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_fristversaeumnis",
+      "citation": "WBO § 7 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 12404,
+      "byte_end": 12795,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die versäumte Beschwerde- oder Antragsfrist gilt wegen Fristhemmung bis zwei Wochen nach Beseitigung des Hindernisses als gewahrt.",
+        "consequence_en": "The missed complaint or application deadline is deemed preserved up to two weeks after removal of the impediment."
+      },
+      "elements": [
+        {
+          "id": "dienst_oder_zufall_hindernis",
+          "kind": "BOOL",
+          "label_de": "Hinderung durch militärischen Dienst, Naturereignisse oder andere unabwendbare Zufälle (§ 7 Abs. 1)",
+          "label_en": "Prevented by military duty, natural events, or other unavoidable circumstances (§ 7(1))",
+          "xml_anchor": "durch militärischen Dienst, durch Naturereignisse",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsbehelfsbelehrung_fehlerhaft",
+          "kind": "BOOL",
+          "label_de": "Vorgeschriebene Rechtsbehelfsbelehrung unterblieben oder unrichtig (§ 7 Abs. 2)",
+          "label_en": "Prescribed instruction on legal remedies omitted or incorrect (§ 7(2))",
+          "xml_anchor": "vorgeschriebene Rechtsbehelfsbelehrung unterblieben oder unrichtig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_beseitigung",
+          "kind": "DAYS",
+          "label_de": "Tage nach Beseitigung des Hindernisses bis zur Einlegung (Frist 2 Wochen = 14 Tage, § 7 Abs. 1)",
+          "label_en": "Days after removal of the impediment until filing (2-week = 14-day period, § 7(1))",
+          "xml_anchor": "zwei Wochen nach Beseitigung des Hindernisses",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "dienst_oder_zufall_hindernis"
+          },
+          {
+            "var": "rechtsbehelfsbelehrung_fehlerhaft"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "dienst_oder_zufall_hindernis"
+              },
+              {
+                "var": "rechtsbehelfsbelehrung_fehlerhaft"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "tage_nach_beseitigung"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nachfrist_beseitigung_tage",
+          "kind": "DAYS",
+          "label_de": "Zweiwöchige Ablauffrist nach Beseitigung des Hindernisses in Tagen (14 Tage, § 7 Abs. 1 WBO)",
+          "label_en": "Two-week grace period after impediment removal in days (14 days, § 7(1) WBO)",
+          "xml_anchor": "zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "defeater_note": "Models disjunctive impediment grounds (military duty/force majeure OR missing/defective remedy instruction) plus the 14-day post-removal clock.",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Complainant",
+          "questions": {
+            "dienst_oder_zufall_hindernis": {
+              "de": "Wurde ich durch militärischen Dienst oder unabwendbaren Zufall an der Fristwahrung gehindert?",
+              "en": "Was I prevented from meeting the deadline by military duty or unavoidable event?"
+            },
+            "rechtsbehelfsbelehrung_fehlerhaft": {
+              "de": "Fehlte dem Bescheid eine ordnungsgemäße Rechtsbehelfsbelehrung?",
+              "en": "Did the decision omit or misstate the required instruction on remedies?"
+            },
+            "tage_nach_beseitigung": {
+              "de": "Habe ich den Rechtsbehelf innerhalb von 14 Tagen nach Wegfall des Hindernisses eingelegt?",
+              "en": "Did I file within 14 days after removal of the impediment?"
+            }
+          }
+        },
+        {
+          "party_id": "entscheidungsstelle",
+          "role_de": "Entscheidungsstelle",
+          "role_en": "Deciding authority",
+          "questions": {
+            "dienst_oder_zufall_hindernis": {
+              "de": "Lag objektiv ein zwingendes dienstliches oder naturbedingtes Hindernis vor?",
+              "en": "Did an objective service-related or force-majeure impediment exist?"
+            },
+            "rechtsbehelfsbelehrung_fehlerhaft": {
+              "de": "War die erteilte Rechtsbehelfsbelehrung nach Abs. 2 fehlerhaft oder fehlend?",
+              "en": "Was the remedy notice defective or absent under § 7(2)?"
+            },
+            "tage_nach_beseitigung": {
+              "de": "Wurde die Zweiwochenfrist nach Beseitigung des Hindernisses gewahrt?",
+              "en": "Was the two-week deadline after impediment removal observed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_beschwerden_abgesetzte_truppenteile",
+      "citation": "WBO § 11",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 16125,
+      "byte_end": 17078,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beschwerde beim abgesetzten Truppenteil ist rechtzeitig nach Wegfall der Behinderung oder wirksam beim höchsten anwesenden Offizier eingelegt.",
+        "consequence_en": "The complaint with a detached unit is timely filed after removal of the impediment or validly lodged with the highest-ranking officer present."
+      },
+      "elements": [
+        {
+          "id": "vorgesetzter_unerreichbar",
+          "kind": "BOOL",
+          "label_de": "Zuständiger Disziplinarvorgesetzter bei abgesetztem Truppenteil/Schiff nicht anwesend und postalisch unerreichbar (§ 11)",
+          "label_en": "Competent disciplinary superior absent from detached unit/ship and unreachable by ordinary mail (§ 11)",
+          "xml_anchor": "nicht anwesend und auf dem gewöhnlichen Postweg schriftlich nicht erreichbar",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_wegfall_behinderung",
+          "kind": "DAYS",
+          "label_de": "Tage nach Beseitigung der Erreichbarkeitsbehinderung bis Einlegung nach Buchst. a (Frist 2 Wochen = 14 Tage)",
+          "label_en": "Days after removal of reachability obstacle until filing under item a (2 weeks = 14 days)",
+          "xml_anchor": "zwei Wochen nach Beseitigung des Hindernisses",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einlegung_hoechster_offizier",
+          "kind": "BOOL",
+          "label_de": "Einlegung beim höchsten anwesenden Offizier nach Buchst. b (§ 11 Buchst. b)",
+          "label_en": "Filed with the highest-ranking officer present under item b (§ 11 item b)",
+          "xml_anchor": "bei dem höchsten anwesenden Offizier eingelegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "akten_unverzueglich_zugeleitet",
+          "kind": "BOOL",
+          "label_de": "Akten nach Behebung des Hindernisses unverzüglich der zuständigen Stelle zugeleitet (§ 11 Buchst. b)",
+          "label_en": "Case files forwarded without undue delay to competent authority once obstacle ends (§ 11 item b)",
+          "xml_anchor": "unverzüglich der für die Entscheidung zuständigen Stelle",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "vorgesetzter_unerreichbar"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorgesetzter_unerreichbar"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "tage_nach_wegfall_behinderung"
+                  },
+                  {
+                    "int": 14
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "einlegung_hoechster_offizier"
+                  },
+                  {
+                    "var": "akten_unverzueglich_zugeleitet"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nachfrist_abgesetzt_tage",
+          "kind": "DAYS",
+          "label_de": "Frist nach Beseitigung des Hindernisses bei abgesetzten Truppenteilen (14 Tage, § 11 Buchst. a)",
+          "label_en": "Filing period after obstacle removal for detached units (14 days, § 11 item a)",
+          "xml_anchor": "zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wbo",
+          "target_norm_id": "s10",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 10 vorzubereiten",
+          "note": "Vorbereitung der Beschwerdeentscheidung richtet sich nach § 10 WBO."
+        },
+        {
+          "target_law_slug": "wbo",
+          "target_norm_id": "s3",
+          "relation": "modifies",
+          "xml_anchor": "Maßnahmen gemäß § 3 Absatz 2",
+          "note": "Befugnis zu vorläufigen Maßnahmen nach § 3 Abs. 2 WBO."
+        }
+      ],
+      "defeater_note": "Models the two detached-unit paths: filing within 14 days after obstacle removal (item a) or immediate filing with highest present officer plus prompt forwarding (item b).",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer beim abgesetzten Truppenteil",
+          "role_en": "Complainant in detached unit",
+          "questions": {
+            "vorgesetzter_unerreichbar": {
+              "de": "War mein Disziplinarvorgesetzter abwesend und auf dem Postweg nicht erreichbar?",
+              "en": "Was my disciplinary superior absent and unreachable by ordinary mail?"
+            },
+            "tage_nach_wegfall_behinderung": {
+              "de": "Habe ich die Beschwerde binnen 14 Tagen nach Wegfall der Behinderung eingereicht?",
+              "en": "Did I file within 14 days after the obstacle ended?"
+            },
+            "einlegung_hoechster_offizier": {
+              "de": "Habe ich die Beschwerde alternativ beim höchsten anwesenden Offizier eingelegt?",
+              "en": "Did I alternatively lodge the complaint with the highest officer present?"
+            },
+            "akten_unverzueglich_zugeleitet": {
+              "de": "Wurden die vorbereiteten Vorgänge nach Verbindungswiederherstellung unverzüglich weitergeleitet?",
+              "en": "Were the prepared files forwarded without undue delay once contact resumed?"
+            }
+          }
+        },
+        {
+          "party_id": "offizier_oder_vorgesetzter",
+          "role_de": "Höchster Offizier / Disziplinarvorgesetzter",
+          "role_en": "Highest officer / Disciplinary superior",
+          "questions": {
+            "vorgesetzter_unerreichbar": {
+              "de": "Bestand eine tatsächliche Abwesenheits- und Postunterbrechungslage?",
+              "en": "Did an actual absence and mail-disruption situation exist?"
+            },
+            "tage_nach_wegfall_behinderung": {
+              "de": "Blieb die Einlegung nach Buchstabe a innerhalb von zwei Wochen?",
+              "en": "Was filing under item a within two weeks?"
+            },
+            "einlegung_hoechster_offizier": {
+              "de": "Ging die Beschwerde ordnungsgemäß beim dienstältesten Offizier vor Ort ein?",
+              "en": "Was the complaint properly received by the senior officer on site?"
+            },
+            "akten_unverzueglich_zugeleitet": {
+              "de": "Erfolgte die Zuleitung der vorbereiteten Akten ohne schuldhaftes Zögern?",
+              "en": "Were the prepared case files forwarded without culpable delay?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_weitere_beschwerde",
+      "citation": "WBO § 16 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 21212,
+      "byte_end": 21796,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die weitere Beschwerde an den nächsthöheren Disziplinarvorgesetzten ist zulässig und fristgerecht.",
+        "consequence_en": "The further complaint to the next higher disciplinary superior is admissible and timely."
+      },
+      "elements": [
+        {
+          "id": "erstbeschwerde_erfolglos",
+          "kind": "BOOL",
+          "label_de": "Erstbeschwerde in truppendienstlicher Angelegenheit erfolglos beschieden (§ 16 Abs. 1)",
+          "label_en": "Initial complaint in troop-service matter rejected (§ 16(1))",
+          "xml_anchor": "Beschwerde in truppendienstlichen Angelegenheiten erfolglos geblieben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "untaetigkeit_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ohne Entscheidung über die Erstbeschwerde (Untätigkeit ab 1 Monat, § 16 Abs. 2)",
+          "label_en": "Months without decision on initial complaint (inaction from 1 month, § 16(2))",
+          "xml_anchor": "innerhalb eines Monats nicht entschieden worden",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einlegung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Zustellung des Beschwerdebescheids bis zur weiteren Beschwerde (Frist 1 Monat, § 16 Abs. 1)",
+          "label_en": "Months after service of complaint decision until further complaint (1-month limit, § 16(1))",
+          "xml_anchor": "innerhalb eines Monats nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "form_und_vorgesetzter_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Allgemeine Beschwerdeform nach § 6 und Zuständigkeit des nächsthöheren Vorgesetzten gewahrt (§ 16 Abs. 3, 4)",
+          "label_en": "Form under § 6 and jurisdiction of next higher superior observed (§ 16(3),(4))",
+          "xml_anchor": "nächsthöhere Disziplinarvorgesetzte zuständig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "erstbeschwerde_erfolglos"
+          },
+          {
+            "ge": [
+              {
+                "var": "untaetigkeit_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "form_und_vorgesetzter_gewahrt"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "erstbeschwerde_erfolglos"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "einlegung_monate"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "untaetigkeit_monate"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "weitere_beschwerde_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist für die weitere Beschwerde sowie Untätigkeitsfrist (§ 16 Abs. 1, 2 WBO)",
+          "label_en": "Deadline for further complaint and inaction waiting period (§ 16(1)-(2) WBO)",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "defeater_note": "Separates post-decision 1-month deadline (Abs. 1) from 1-month administrative inaction route (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Complainant",
+          "questions": {
+            "erstbeschwerde_erfolglos": {
+              "de": "Wurde meine Erstbeschwerde zurückgewiesen?",
+              "en": "Was my initial complaint dismissed?"
+            },
+            "untaetigkeit_monate": {
+              "de": "Warte ich seit mindestens einem Monat vergeblich auf den Beschwerdebescheid?",
+              "en": "Have I waited at least one month without a decision on my complaint?"
+            },
+            "einlegung_monate": {
+              "de": "Habe ich die weitere Beschwerde binnen eines Monats nach Zustellung eingelegt?",
+              "en": "Did I file the further complaint within one month of service?"
+            },
+            "form_und_vorgesetzter_gewahrt": {
+              "de": "Wurden die Formvorschriften des § 6 für die weitere Beschwerde eingehalten?",
+              "en": "Were the formal requirements of § 6 met for the further complaint?"
+            }
+          }
+        },
+        {
+          "party_id": "naechsthoeherer_vorgesetzter",
+          "role_de": "Nächsthöherer Disziplinarvorgesetzter",
+          "role_en": "Next higher disciplinary superior",
+          "questions": {
+            "erstbeschwerde_erfolglos": {
+              "de": "Liegt ein erfolgloser Erstbeschwerdebescheid in einer truppendienstlichen Sache vor?",
+              "en": "Was an initial troop-service complaint dismissed?"
+            },
+            "untaetigkeit_monate": {
+              "de": "Ist über die Erstbeschwerde binnen eines Monats nicht entschieden worden?",
+              "en": "Was the initial complaint left undecided for one month?"
+            },
+            "einlegung_monate": {
+              "de": "Ging die weitere Beschwerde innerhalb eines Monats ab Zustellung ein?",
+              "en": "Was the further complaint received within one month of service?"
+            },
+            "form_und_vorgesetzter_gewahrt": {
+              "de": "Ist die Einlegung beim nächsthöheren Disziplinarvorgesetzten formgültig erfolgt?",
+              "en": "Was filing with the next higher superior formally valid?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_antrag_truppendienstgericht",
+      "citation": "WBO § 17 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 23732,
+      "byte_end": 26297,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Antrag auf gerichtliche Entscheidung durch das Truppendienstgericht ist zulässig.",
+        "consequence_en": "The application for judicial decision by the Military Service Court is admissible."
+      },
+      "elements": [
+        {
+          "id": "weitere_beschwerde_erfolglos_oder_untaetig",
+          "kind": "BOOL",
+          "label_de": "Weitere Beschwerde erfolglos oder 1 Monat ohne Entscheidung geblieben (§ 17 Abs. 1)",
+          "label_en": "Further complaint failed or undecided for 1 month (§ 17(1))",
+          "xml_anchor": "weitere Beschwerde erfolglos geblieben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sg_pflicht_oder_missbrauch",
+          "kind": "BOOL",
+          "label_de": "Verletzung geschützter Soldatengesetz-Rechte/-Pflichten oder Befugnismissbrauch (§ 17 Abs. 1, 3)",
+          "label_en": "Violation of protected Soldiers Act rights/duties or abuse of powers (§ 17(1),(3))",
+          "xml_anchor": "Überschreitung oder Missbrauch dienstlicher Befugnisse",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "antragsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Bescheidzustellung bzw. Untätigkeitsablauf bis Antragstellung (Frist 1 Monat, § 17 Abs. 4)",
+          "label_en": "Months after notice service or inaction expiry until filing (1-month limit, § 17(4))",
+          "xml_anchor": "innerhalb eines Monats nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_weitere_beschwerde",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Einlegung der weiteren Beschwerde (Ausschluss nach 1 Jahr = 12 Monate, § 17 Abs. 5)",
+          "label_en": "Months since lodging further complaint (barred after 1 year = 12 months, § 17(5))",
+          "xml_anchor": "Nach Ablauf eines Jahres",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aussetzung_dringend_oder_normal",
+          "kind": "BOOL",
+          "label_de": "Antragsform gewahrt (inkl. optionaler Eilaussetzung nach Abs. 6 bei dringendem Fall)",
+          "label_en": "Application form observed (including urgent stay request under § 17(6) where urgent)",
+          "xml_anchor": "in dringenden Fällen sein Vorsitzender",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "weitere_beschwerde_erfolglos_oder_untaetig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "weitere_beschwerde_erfolglos_oder_untaetig"
+          },
+          {
+            "var": "sg_pflicht_oder_missbrauch"
+          },
+          {
+            "le": [
+              {
+                "var": "antragsfrist_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "monate_seit_weitere_beschwerde"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "var": "aussetzung_dringend_oder_normal"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "antragsfrist_monate_tdg",
+          "kind": "MONTHS",
+          "label_de": "Einmonatige Frist für den Antrag auf Entscheidung des Truppendienstgerichts (§ 17 Abs. 4)",
+          "label_en": "One-month deadline for application to the Military Service Court (§ 17(4))",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "jahresausschlussfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Absolute Ausschlussfrist von einem Jahr (12 Monate) ab weiterer Beschwerde (§ 17 Abs. 5)",
+          "label_en": "Absolute one-year (12-month) bar from further complaint (§ 17(5))",
+          "xml_anchor": "eines Jahres",
+          "when_holds": {
+            "int": 12
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sg",
+          "target_norm_id": "s82",
+          "relation": "modifies",
+          "xml_anchor": "Verwaltungsrechtsweges gemäß § 82 des Soldatengesetzes",
+          "note": "Truppendienstgerichtliches Verfahren tritt an die Stelle des § 82 SG."
+        },
+        {
+          "target_law_slug": "wbo",
+          "target_norm_id": "s7",
+          "relation": "modifies",
+          "xml_anchor": "§ 7 gilt entsprechend",
+          "note": "Fristversäumnisregel des § 7 WBO gilt entsprechend."
+        }
+      ],
+      "defeater_note": "Captures both 1-month post-decision filing limit and 1-year (12-month) absolute cutoff from initial further complaint, plus SG subject-matter scope.",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Beschwerdeführender Soldat",
+          "role_en": "Complaining soldier",
+          "questions": {
+            "weitere_beschwerde_erfolglos_oder_untaetig": {
+              "de": "Blieb meine weitere Beschwerde erfolglos oder über einen Monat unbeschieden?",
+              "en": "Did my further complaint fail or remain undecided for one month?"
+            },
+            "sg_pflicht_oder_missbrauch": {
+              "de": "Rüge ich eine Rechtsverletzung nach dem Soldatengesetz oder Befugnismissbrauch?",
+              "en": "Am I alleging a Soldiers Act rights breach or abuse of authority?"
+            },
+            "antragsfrist_monate": {
+              "de": "Habe ich den Gerichtsantrag innerhalb eines Monats nach Zustellung gestellt?",
+              "en": "Did I file the court application within one month of service?"
+            },
+            "monate_seit_weitere_beschwerde": {
+              "de": "Liegt meine Antragstellung noch innerhalb eines Jahres (12 Monate) seit der weiteren Beschwerde?",
+              "en": "Is my filing within one year (12 months) of the further complaint?"
+            },
+            "aussetzung_dringend_oder_normal": {
+              "de": "Sind Antragsschrift und ggf. Eilaussetzungsbegründung ordnungsgemäß vorgelegt?",
+              "en": "Were the application and any urgent stay grounds properly submitted?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesministerium_vorgesetzter",
+          "role_de": "Zuständiger Vorgesetzter / BMVg",
+          "role_en": "Competent superior / Ministry of Defense",
+          "questions": {
+            "weitere_beschwerde_erfolglos_oder_untaetig": {
+              "de": "Ist das Vorverfahren über die weitere Beschwerde abgeschlossen oder untätig abgelaufen?",
+              "en": "Has the further-complaint stage concluded or timed out?"
+            },
+            "sg_pflicht_oder_missbrauch": {
+              "de": "Fällt der Streitgegenstand in den Katalog des § 17 Abs. 1, 3 WBO?",
+              "en": "Does the dispute fall within § 17(1),(3) WBO?"
+            },
+            "antragsfrist_monate": {
+              "de": "Wurde die einmonatige Antragsfrist des § 17 Abs. 4 eingehalten?",
+              "en": "Was the one-month application deadline under § 17(4) observed?"
+            },
+            "monate_seit_weitere_beschwerde": {
+              "de": "Greift bereits der Jahresausschluss nach § 17 Abs. 5?",
+              "en": "Does the one-year statutory bar under § 17(5) already apply?"
+            },
+            "aussetzung_dringend_oder_normal": {
+              "de": "Liegen wirksamer Antrag sowie ein etwaiger dringender Aussetzungsgrund vor?",
+              "en": "Are a valid application and any urgent stay ground established?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_verfahren_truppendienstgericht",
+      "citation": "WBO § 18 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 26560,
+      "byte_end": 28257,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das gerichtliche Verfahren vor dem Truppendienstgericht (einschließlich etwaiger Vorlage an das Bundesverwaltungsgericht) ist ordnungsgemäß durchgeführt.",
+        "consequence_en": "Proceedings before the Military Service Court (including any referral to the Federal Administrative Court) are properly conducted."
+      },
+      "elements": [
+        {
+          "id": "besetzung_dienstgrad_konform",
+          "kind": "BOOL",
+          "label_de": "Besetzung des Truppendienstgerichts entspricht dem Dienstgrad des Beschwerdeführers (§ 18 Abs. 1)",
+          "label_en": "Military Service Court bench conforms to complainant's military rank (§ 18(1))",
+          "xml_anchor": "Dienstgrad des Beschwerdeführers maßgebend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beweisaufnahme_durchgefuehrt",
+          "kind": "BOOL",
+          "label_de": "Beweiserhebung durch das Truppendienstgericht hat stattgefunden (§ 18 Abs. 2 S. 4)",
+          "label_en": "Evidentiary taking conducted by the Military Service Court (§ 18(2) s. 4)",
+          "xml_anchor": "Haben Beweiserhebungen stattgefunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stellungnahme_frist_tage",
+          "kind": "DAYS",
+          "label_de": "Frist zur Akteneinsicht und Stellungnahme nach Beweisaufnahme in Tagen (mind. 3 Tage, § 18 Abs. 2 S. 4)",
+          "label_en": "Period for file inspection and comment after evidence taking in days (min 3 days, § 18(2) s. 4)",
+          "xml_anchor": "wenigstens drei Tage",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "muendliche_verhandlung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Gericht beraumt mündliche Verhandlung wegen Erforderlichkeit an oder entscheidet sachgerecht schriftlich (§ 18 Abs. 2)",
+          "label_en": "Court schedules oral hearing where necessary or properly decides in writing (§ 18(2))",
+          "xml_anchor": "wenn es dies für erforderlich hält",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vorlage_grundsaetzliche_bedeutung",
+          "kind": "BOOL",
+          "label_de": "Rechtsfrage von grundsätzlicher Bedeutung dem Bundesverwaltungsgericht vorgelegt (§ 18 Abs. 4)",
+          "label_en": "Question of fundamental significance referred to Federal Administrative Court (§ 18(4))",
+          "xml_anchor": "Rechtsfragen von grundsätzlicher Bedeutung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bvwg_senat_richter_anzahl",
+          "kind": "COUNT",
+          "label_de": "Berufsrichter im Wehrdienstsenat des Bundesverwaltungsgerichts bei Vorlagebeschluss (3 Richter, § 18 Abs. 4 S. 2)",
+          "label_en": "Career judges in Federal Administrative Court military senate upon referral (3 judges, § 18(4) s. 2)",
+          "xml_anchor": "Besetzung von drei Richtern",
+          "min": 1,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "besetzung_dienstgrad_konform"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "besetzung_dienstgrad_konform"
+          },
+          {
+            "var": "muendliche_verhandlung_erforderlich"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "beweisaufnahme_durchgefuehrt"
+                }
+              },
+              {
+                "ge": [
+                  {
+                    "var": "stellungnahme_frist_tage"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "vorlage_grundsaetzliche_bedeutung"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "var": "bvwg_senat_richter_anzahl"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "stellungnahmefrist_mindest_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestfrist für Akteneinsicht und Stellungnahme nach Beweisaufnahme (§ 18 Abs. 2 S. 4)",
+          "label_en": "Minimum period for inspection and comment after taking evidence (§ 18(2) s. 4)",
+          "xml_anchor": "wenigstens drei Tage",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "defeater_note": "Guards mandatory >=3-day comment window whenever evidence is taken and 3-judge bench rule upon BVerwG referral.",
+      "seats": [
+        {
+          "party_id": "gericht",
+          "role_de": "Truppendienstgericht",
+          "role_en": "Military Service Court",
+          "questions": {
+            "besetzung_dienstgrad_konform": {
+              "de": "Ist die Kammer entsprechend dem Dienstgrad des Beschwerdeführers besetzt?",
+              "en": "Is the chamber composed according to the complainant's rank?"
+            },
+            "beweisaufnahme_durchgefuehrt": {
+              "de": "Hat das Gericht förmliche Beweise erhoben?",
+              "en": "Did the court take formal evidence?"
+            },
+            "stellungnahme_frist_tage": {
+              "de": "Beträgt die gesetzte Stellungnahmefrist mindestens drei Tage?",
+              "en": "Is the granted period for comment at least three days?"
+            },
+            "muendliche_verhandlung_erforderlich": {
+              "de": "Wurde über die Erforderlichkeit einer mündlichen Verhandlung sachgerecht entschieden?",
+              "en": "Was the necessity of an oral hearing properly determined?"
+            },
+            "vorlage_grundsaetzliche_bedeutung": {
+              "de": "Erfordert eine Rechtsfrage von grundsätzlicher Bedeutung die Vorlage an das BVerwG?",
+              "en": "Does a question of fundamental importance require referral to the BVerwG?"
+            },
+            "bvwg_senat_richter_anzahl": {
+              "de": "Entscheidet der Wehrdienstsenat in der Besetzung mit drei Berufsrichtern?",
+              "en": "Does the military senate sit with three career judges?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligte",
+          "role_de": "Beschwerdeführer / BMVg",
+          "role_en": "Complainant / Ministry",
+          "questions": {
+            "besetzung_dienstgrad_konform": {
+              "de": "Entspricht die ehrenamtliche Richterbank meinem Dienstgrad?",
+              "en": "Does the lay-judge panel match my military rank?"
+            },
+            "beweisaufnahme_durchgefuehrt": {
+              "de": "Wurden Beweisergebnisse vor Beschlussfassung mitgeteilt?",
+              "en": "Were evidentiary findings disclosed prior to decision?"
+            },
+            "stellungnahme_frist_tage": {
+              "de": "Wurde mir eine Frist von wenigstens drei Tagen zur Akteneinsicht gewährt?",
+              "en": "Was I given at least three days for file inspection and comment?"
+            },
+            "muendliche_verhandlung_erforderlich": {
+              "de": "War eine mündliche Verhandlung zur Sachaufklärung geboten?",
+              "en": "Was an oral hearing necessary for fact-finding?"
+            },
+            "vorlage_grundsaetzliche_bedeutung": {
+              "de": "Steht eine Rechtsfrage von grundsätzlicher Bedeutung zur Vorlage an?",
+              "en": "Is a legal question of fundamental significance at issue for referral?"
+            },
+            "bvwg_senat_richter_anzahl": {
+              "de": "War der entscheidende BVerwG-Senat vorschriftsmäßig mit drei Richtern besetzt?",
+              "en": "Was the deciding BVerwG senate properly composed of three judges?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s22a",
+      "enbez": "§ 22a",
+      "unit_slug": "s22a_rechtsbeschwerde",
+      "citation": "WBO § 22a Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 32876,
+      "byte_end": 34850,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Rechtsbeschwerde an das Bundesverwaltungsgericht ist zuzulassen und frist- sowie vertretungsgerecht eingelegt.",
+        "consequence_en": "The appeal on points of law to the Federal Administrative Court must be admitted and is timely and properly represented."
+      },
+      "elements": [
+        {
+          "id": "beschluss_angefochten",
+          "kind": "BOOL",
+          "label_de": "Beschluss des Truppendienstgerichts durch Beschwerdeführer oder BMVg angefochten (§ 22a Abs. 1)",
+          "label_en": "Order of Military Service Court challenged by complainant or Ministry (§ 22a(1))",
+          "xml_anchor": "Beschluss des Truppendienstgerichts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundsatz_abweichung_oder_mangel",
+          "kind": "BOOL",
+          "label_de": "Zulassungsgrund: grundsätzliche Bedeutung, Divergenz oder Verfahrensmangel (§ 22a Abs. 2 Nr. 1–3)",
+          "label_en": "Admission ground: fundamental significance, divergence, or procedural error (§ 22a(2) nos. 1-3)",
+          "xml_anchor": "Beschwerdesache grundsätzliche Bedeutung hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einlegung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Zustellung bis zur schriftlichen Einlegung beim TDG (Frist 1 Monat, § 22a Abs. 4)",
+          "label_en": "Months after service until written filing with TDG (1-month limit, § 22a(4))",
+          "xml_anchor": "innerhalb eines Monats nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "begruendung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Zustellung bis zur schriftlichen Begründung (Frist 2 Monate, § 22a Abs. 4)",
+          "label_en": "Months after service until written reasoning (2-month limit, § 22a(4))",
+          "xml_anchor": "innerhalb von zwei Monaten nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertretung_anwalt_oder_richteramt",
+          "kind": "BOOL",
+          "label_de": "Vertretung durch Rechtsanwalt oder Person mit Befähigung zum Richteramt (§ 22a Abs. 5)",
+          "label_en": "Representation by attorney or person qualified for judicial office (§ 22a(5))",
+          "xml_anchor": "Befähigung zum Richteramt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beschluss_angefochten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschluss_angefochten"
+          },
+          {
+            "var": "grundsatz_abweichung_oder_mangel"
+          },
+          {
+            "le": [
+              {
+                "var": "einlegung_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "begruendung_monate"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "vertretung_anwalt_oder_richteramt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "einlegungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist zur schriftlichen Einlegung der Rechtsbeschwerde (§ 22a Abs. 4 WBO)",
+          "label_en": "Deadline for written filing of appeal on points of law (§ 22a(4) WBO)",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "begruendungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist zur schriftlichen Begründung der Rechtsbeschwerde (§ 22a Abs. 4 WBO)",
+          "label_en": "Deadline for written reasoning of appeal on points of law (§ 22a(4) WBO)",
+          "xml_anchor": "innerhalb von zwei Monaten",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wbo",
+          "target_norm_id": "s21",
+          "relation": "requires",
+          "xml_anchor": "§ 21 Absatz 2 und 3 Satz 2 gilt entsprechend",
+          "note": "Vertretungsregelungen des § 21 Abs. 2, 3 S. 2 WBO gelten entsprechend."
+        }
+      ],
+      "defeater_note": "Captures the 3 disjunctive admission criteria (Abs. 2), 1-month filing + 2-month reasoning deadlines (Abs. 4), and mandatory legal representation (Abs. 5).",
+      "seats": [
+        {
+          "party_id": "rechtsbeschwerdefuehrer",
+          "role_de": "Rechtsbeschwerdeführer",
+          "role_en": "Appellant",
+          "questions": {
+            "beschluss_angefochten": {
+              "de": "Greife ich einen Beschluss des Truppendienstgerichts mit Rechtsbeschwerde an?",
+              "en": "Am I challenging a Military Service Court order by appeal on points of law?"
+            },
+            "grundsatz_abweichung_oder_mangel": {
+              "de": "Liegt grundsätzliche Bedeutung, Divergenz oder ein Verfahrensmangel vor?",
+              "en": "Is there fundamental significance, divergence, or procedural error?"
+            },
+            "einlegung_monate": {
+              "de": "Habe ich die Rechtsbeschwerde binnen eines Monats beim TDG eingelegt?",
+              "en": "Did I file the appeal within one month at the Military Service Court?"
+            },
+            "begruendung_monate": {
+              "de": "Habe ich die Begründung binnen zwei Monaten schriftlich eingereicht?",
+              "en": "Did I submit the written reasoning within two months?"
+            },
+            "vertretung_anwalt_oder_richteramt": {
+              "de": "Werde ich bei Antragstellung durch Rechtsanwalt oder Volljurist vertreten?",
+              "en": "Am I represented by an attorney or qualified lawyer when filing motions?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesverwaltungsgericht",
+          "role_de": "Bundesverwaltungsgericht / Gegner",
+          "role_en": "Federal Administrative Court / Respondent",
+          "questions": {
+            "beschluss_angefochten": {
+              "de": "Richtet sich das Rechtsmittel formell gegen einen TDG-Beschluss?",
+              "en": "Is the appeal formally directed against a Military Service Court order?"
+            },
+            "grundsatz_abweichung_oder_mangel": {
+              "de": "Greift einer der drei abschließenden Zulassungsgründe des Abs. 2 ein?",
+              "en": "Does one of the three closed admission grounds under § 22a(2) apply?"
+            },
+            "einlegung_monate": {
+              "de": "Wurde die Einlegungsfrist von einem Monat ab Zustellung gewahrt?",
+              "en": "Was the one-month filing deadline from service observed?"
+            },
+            "begruendung_monate": {
+              "de": "Ging die Begründung innerhalb der Zweimonatsfrist ein?",
+              "en": "Was the reasoning received within the two-month deadline?"
+            },
+            "vertretung_anwalt_oder_richteramt": {
+              "de": "Erfüllt der Prozessbevollmächtigte den Vertretungszwang nach Abs. 5?",
+              "en": "Does counsel satisfy mandatory representation under § 22a(5)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s22b",
+      "enbez": "§ 22b",
+      "unit_slug": "s22b_nichtzulassungsbeschwerde",
+      "citation": "WBO § 22b Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 35104,
+      "byte_end": 36668,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Nichtzulassungsbeschwerde hemmt die Rechtskraft und wird bei Erfolg als Rechtsbeschwerdeverfahren fortgesetzt.",
+        "consequence_en": "The non-admission complaint stays finality and, if successful, continues as an appeal on points of law."
+      },
+      "elements": [
+        {
+          "id": "nichtzulassung_durch_tdg",
+          "kind": "BOOL",
+          "label_de": "Truppendienstgericht hat die Rechtsbeschwerde nicht zugelassen (§ 22b Abs. 1)",
+          "label_en": "Military Service Court declined to admit the appeal on points of law (§ 22b(1))",
+          "xml_anchor": "Bei Nichtzulassung der Rechtsbeschwerde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einlegung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Zustellung bis zur Einlegung beim TDG (Frist 1 Monat, § 22b Abs. 2)",
+          "label_en": "Months after service until filing with TDG (1-month limit, § 22b(2))",
+          "xml_anchor": "innerhalb eines Monats nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "begruendung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Zustellung bis zur Begründung (Frist 2 Monate, § 22b Abs. 2)",
+          "label_en": "Months after service until written reasoning (2-month limit, § 22b(2))",
+          "xml_anchor": "innerhalb von zwei Monaten nach Zustellung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundsatz_oder_mangel_dargelegt",
+          "kind": "BOOL",
+          "label_de": "Grundsätzliche Bedeutung dargelegt oder Divergenz/Verfahrensmangel bezeichnet (§ 22b Abs. 2 S. 2)",
+          "label_en": "Fundamental significance substantiated or divergence/procedural error specified (§ 22b(2) s. 2)",
+          "xml_anchor": "grundsätzliche Bedeutung der Beschwerdesache dargelegt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fortsetzung_begruendung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Zulassungsentscheidung bis Rechtsbeschwerde-Begründung (Frist 1 Monat, § 22b Abs. 5)",
+          "label_en": "Months from admission decision until appeal reasoning (1-month limit, § 22b(5))",
+          "xml_anchor": "innerhalb eines Monats nach Zustellung der Entscheidung über die Zulassung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "nichtzulassung_durch_tdg"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nichtzulassung_durch_tdg"
+          },
+          {
+            "le": [
+              {
+                "var": "einlegung_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "begruendung_monate"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "grundsatz_oder_mangel_dargelegt"
+          },
+          {
+            "le": [
+              {
+                "var": "fortsetzung_begruendung_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nzb_einlegungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Einlegungsfrist der Nichtzulassungsbeschwerde und Folgebegründungsfrist (§ 22b Abs. 2, 5)",
+          "label_en": "Filing deadline for non-admission complaint and follow-up reasoning period (§ 22b(2),(5))",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "nzb_begruendungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Begründungsfrist der Nichtzulassungsbeschwerde (§ 22b Abs. 2 WBO)",
+          "label_en": "Reasoning deadline for non-admission complaint (§ 22b(2) WBO)",
+          "xml_anchor": "innerhalb von zwei Monaten",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wbo",
+          "target_norm_id": "s22a",
+          "relation": "requires",
+          "xml_anchor": "§ 22a Absatz 5 gilt entsprechend",
+          "note": "Vertretungszwang nach § 22a Abs. 5 gilt entsprechend."
+        }
+      ],
+      "defeater_note": "Models the 1-month filing, 2-month reasoning, substantiation duty, and 1-month post-admission continuation deadline.",
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Complainant",
+          "questions": {
+            "nichtzulassung_durch_tdg": {
+              "de": "Hat das Truppendienstgericht die Rechtsbeschwerde nicht zugelassen?",
+              "en": "Did the Military Service Court decline to admit the appeal?"
+            },
+            "einlegung_monate": {
+              "de": "Habe ich die Nichtzulassungsbeschwerde innerhalb eines Monats beim TDG eingereicht?",
+              "en": "Did I file the non-admission complaint within one month at the TDG?"
+            },
+            "begruendung_monate": {
+              "de": "Habe ich sie binnen zwei Monaten schriftlich begründet?",
+              "en": "Did I submit written grounds within two months?"
+            },
+            "grundsatz_oder_mangel_dargelegt": {
+              "de": "Habe ich die grundsätzliche Bedeutung, Abweichung oder den Mangel dargelegt?",
+              "en": "Did I substantiate fundamental significance, divergence, or procedural error?"
+            },
+            "fortsetzung_begruendung_monate": {
+              "de": "Habe ich nach Zulassung die Rechtsbeschwerde binnen eines Monats begründet?",
+              "en": "Did I file appeal reasoning within one month after admission?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesverwaltungsgericht",
+          "role_de": "Bundesverwaltungsgericht / Kammer",
+          "role_en": "Federal Administrative Court / Chamber",
+          "questions": {
+            "nichtzulassung_durch_tdg": {
+              "de": "Liegt eine Nichtzulassungsentscheidung des Truppendienstgerichts vor?",
+              "en": "Is there a non-admission decision by the Military Service Court?"
+            },
+            "einlegung_monate": {
+              "de": "Wurde die Einmonatsfrist des Abs. 2 S. 1 eingehalten?",
+              "en": "Was the one-month deadline under § 22b(2) s. 1 observed?"
+            },
+            "begruendung_monate": {
+              "de": "Wurde die Zweimonatsfrist zur Begründung gewahrt?",
+              "en": "Was the two-month reasoning deadline met?"
+            },
+            "grundsatz_oder_mangel_dargelegt": {
+              "de": "Genügt die Darlegung den Anforderungen des Abs. 2 Satz 2?",
+              "en": "Does the substantiation satisfy § 22b(2) s. 2?"
+            },
+            "fortsetzung_begruendung_monate": {
+              "de": "Ging nach Zulassung die Fortsetzungsbegründung innerhalb eines Monats ein?",
+              "en": "Was the post-admission appeal reasoning received within one month?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
