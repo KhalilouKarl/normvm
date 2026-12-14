@@ -93,7 +93,17 @@ jobs:
           else
             python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
             if [ -n "${PACK_FILES// /}" ]; then
-              python3 scripts/verify_pack.py --lite $PACK_FILES
+              rm -rf /tmp/ci_lite_packs
+              mkdir -p /tmp/ci_lite_packs
+              TMP_PACKS=()
+              for pf in $PACK_FILES; do
+                cp --parents "$pf" /tmp/ci_lite_packs/
+                TMP_PACKS+=("/tmp/ci_lite_packs/$pf")
+              done
+              if [ -f scripts/strip_verified_interstitial_skips.py ] && [ -f site/federal/batches.json ]; then
+                python3 scripts/strip_verified_interstitial_skips.py --batches site/federal/batches.json "${TMP_PACKS[@]}"
+              fi
+              python3 scripts/verify_pack.py --lite "${TMP_PACKS[@]}"
             fi
             if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
               for d in "${CLUSTER_ARGS[@]}"; do

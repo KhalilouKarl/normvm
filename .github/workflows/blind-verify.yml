@@ -137,7 +137,11 @@ jobs:
               dest.write_bytes(raw)
               local_packs.append(dest)
 
-          # 1. Always enforce Draft 2020-12 pack schema + strict 15-gate semantic audit via verify_pack.py --lite on trusted main code
+          # 1. Strip verified non-batch interstitial skip_norms on temp copies ONLY (requires 100% batch coverage), then run 15-gate semantic audit
+          subprocess.run(
+              ["python3", "scripts/strip_verified_interstitial_skips.py", "--batches", "site/federal/batches.json", *(str(p) for p in local_packs)],
+              check=True,
+          )
           aud = subprocess.run(
               ["python3", "scripts/verify_pack.py", "--lite", *(str(p) for p in local_packs)],
               text=True, capture_output=True, check=False,
