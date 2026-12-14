@@ -42,10 +42,11 @@ jobs:
       - name: Install verification dependencies (jsonschema + z3-solver)
         run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
 
-      - name: Run 12-Gate Semantic Audit + Free GitHub Models + Z3 Equivalence Proof
+      - name: Run 15-Gate Semantic Audit + Multi-Endpoint Blind Z3 Equivalence Proof
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
           INPUT_PR: ${{ github.event.inputs.pr_number }}
@@ -102,6 +103,29 @@ jobs:
               print(f"PR #{pr_num} modifies 0 .pack.json files; skipping.")
               sys.exit(0)
 
+          # 0. Zero-token pre-filter: abort immediately if independent Codex review flagged unresolved P1 findings on head_sha
+          comments = gh_json("api", "--paginate", f"repos/{repo}/issues/{pr_num}/comments?per_page=100")
+          for c in reversed(comments or []):
+              body_txt = str(c.get("body") or "")
+              m_codex = re.search(r"<!--\s*codex-review-state:v1\s*(\{.*?\})\s*-->", body_txt, re.S)
+              if not m_codex:
+                  continue
+              try:
+                  cstate = json.loads(m_codex.group(1))
+              except Exception:
+                  continue
+              cr = cstate.get("code_review") or {}
+              if cr.get("commit_sha") == head_sha and cr.get("has_unresolved_findings") is True:
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "needs-fix"], check=False)
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
+                  subprocess.run(
+                      ["gh", "pr", "comment", pr_num, "-R", repo, "--body",
+                       f"Skipped blind LLM inference (0 tokens spent): unresolved Codex review findings already exist for `{head_sha[:12]}`."],
+                      check=False,
+                  )
+                  print(f"CODEX_UNRESOLVED_PREFILTER PR #{pr_num} ({head_sha[:12]})")
+                  sys.exit(1)
+
           tmp_dir = pathlib.Path("/tmp/pr_packs")
           tmp_dir.mkdir(parents=True, exist_ok=True)
           local_packs = []
@@ -113,32 +137,47 @@ jobs:
               dest.write_bytes(raw)
               local_packs.append(dest)
 
-          # 1. Always enforce strict 12-gate semantic audit on trusted main code
+          # 1. Always enforce Draft 2020-12 pack schema + strict 15-gate semantic audit via verify_pack.py --lite on trusted main code
           aud = subprocess.run(
-              ["python3", "scripts/audit_tatbestand_semantic.py", "--strict", "--json", "--pack", *(str(p) for p in local_packs)],
+              ["python3", "scripts/verify_pack.py", "--lite", *(str(p) for p in local_packs)],
               text=True, capture_output=True, check=False,
           )
           if aud.returncode != 0:
               subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "needs-fix"], check=False)
               subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
               body = (
-                  f"### Automated 12-Gate Semantic Check Failed (`{head_sha[:12]}`)\n\n"
-                  f"```text\n{(aud.stdout or aud.stderr)[-1800:]}\n```"
+                  f"### Automated 15-Gate Semantic Check Failed (`{head_sha[:12]}`)\n\n"
+                  f"```text\n{(aud.stderr or aud.stdout)[-1800:]}\n```"
               )
               subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
               sys.exit(1)
 
-          # 2. Blind verification via free GitHub Models (GITHUB_TOKEN + models:read) + Z3 SMT
+          # 2. Blind verification via multi-endpoint Models (GitHub Models / OpenRouter) + Z3 SMT (compact AST saves ~85% tokens)
           failures = []
+          endpoint_state_file = tmp_dir / "endpoint_state.json"
           for p in local_packs:
               vp = subprocess.run(
                   ["python3", "scripts/blind_verify_pack.py", "--pack", str(p),
-                   "--github-models", "--model", model, "--chunk-size", "1", "--json"],
+                   "--github-models", "--model", model, "--chunk-size", "10", "--compact-ast",
+                   "--max-workers", "3", "--endpoint-state-file", str(endpoint_state_file), "--json"],
                   text=True, capture_output=True, check=False,
               )
               if vp.returncode == 2:
-                  print(f"RATE_LIMITED_OR_UNAVAILABLE on {p.name}; leaving unlabeled for retry: {vp.stdout[-400:]}")
-                  sys.exit(0)
+                  detail = (vp.stdout or vp.stderr)[-800:]
+                  subprocess.run(
+                      ["gh", "label", "create", "verifier-infra-blocked", "-R", repo, "--color", "fbca04", "--description", "Blind verifier endpoint blocked or rate-limited (no silent approval)", "--force"],
+                      check=False,
+                  )
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "verifier-infra-blocked"], check=False)
+                  subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "blind-verified"], check=False)
+                  body = (
+                      f"### Blind Verifier Infrastructure Blocked (`{head_sha[:12]}`, `{model}`)\n\n"
+                      f"The blind model verifier returned `returncode=2` (`RATE_LIMITED_OR_UNAVAILABLE`). Failing closed (`exit 1`) rather than silently approving:\n\n"
+                      f"```text\n{detail}\n```"
+                  )
+                  subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=False)
+                  print(f"RATE_LIMITED_OR_UNAVAILABLE on {p.name}; labeled verifier-infra-blocked and exiting 1: {detail}")
+                  sys.exit(1)
               if vp.returncode != 0:
                   failures.append((p.name, (vp.stdout or vp.stderr)[-1500:]))
 
@@ -152,8 +191,9 @@ jobs:
 
           subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--add-label", "blind-verified"], check=True)
           subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "needs-fix"], check=False)
+          subprocess.run(["gh", "pr", "edit", pr_num, "-R", repo, "--remove-label", "verifier-infra-blocked"], check=False)
           body = (
-              f"`Z3_EQUIVALENCE_PROVED` — All {len(local_packs)} pack(s) passed the 12-gate semantic audit "
+              f"`Z3_EQUIVALENCE_PROVED` — All {len(local_packs)} pack(s) passed the 15-gate semantic audit "
               f"and blind Z3 equivalence verification at commit `{head_sha}` using `{model}`."
           )
           subprocess.run(["gh", "pr", "comment", pr_num, "-R", repo, "--body", body], check=True)

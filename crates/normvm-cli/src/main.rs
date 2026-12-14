@@ -69,6 +69,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct StateDto {
     gf_count: i64,
     gf_cooperative: bool,
@@ -578,7 +579,105 @@ fn eval_fixtures_json_in(base_dir: &Path, path: &str) -> Result<Value, String> {
     }))
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[allow(dead_code)]
+struct Ustg1980InputDto {
+    prev_year_turnover_cents: i64,
+    curr_year_turnover_cents: i64,
+    std_taxable_supply_cents: i64,
+    reduced_taxable_supply_cents: i64,
+    inbound_13b_net_cents: i64,
+    input_vat_paid_cents: i64,
+    improper_invoiced_vat_14c_cents: i64,
+    opted_out_19_3: bool,
+    tax_exempt_4_no_option: bool,
+    prev_year_vat_cents: i64,
+    period_year: i64,
+    next_month: i64,
+    holiday_mask: i64,
+}
+
+fn reject_unknown_keys(args: &Value, allowed: &[&str]) -> Result<(), String> {
+    let obj = args
+        .as_object()
+        .ok_or_else(|| "tool arguments must be a JSON object".to_string())?;
+    for key in obj.keys() {
+        if !allowed.contains(&key.as_str()) {
+            return Err(format!("unexpected argument '{key}'"));
+        }
+    }
+    Ok(())
+}
+
+fn require_input(args: &Value) -> Result<&Value, String> {
+    args.get("input")
+        .ok_or_else(|| "missing required argument 'input'".to_string())
+}
+
+fn allowed_top_level_keys(tool: &str) -> Option<&'static [&'static str]> {
+    match tool {
+        // Tools omitting `additionalProperties: false` at top level in schemas/mcp_tools.json:
+        "normvm_bgb_deadline" | "normvm_estg_32a_2026" | "normvm_household_2026" => None,
+        // Tools with custom top-level keys (`additionalProperties: false`):
+        "normvm_einheits_kg_step" => Some(&["state", "action_id"]),
+        "normvm_einheits_kg_run_trace" => Some(&["state", "action_ids"]),
+        "normvm_einheits_kg_find_cure" => Some(&["state", "max_depth"]),
+        "normvm_einheits_kg_verify_fixtures" => Some(&["fixtures_path"]),
+        "normvm_bgb_192_month_marker" => Some(&["year", "month", "marker"]),
+        "normvm_bgb_is_valid_date" => Some(&["year", "month", "day"]),
+        "eval_statute_v2" => Some(&["slug", "input"]),
+        "eval_tatbestand_v1" | "eval_tatbestand_v2" => Some(&["spec", "input", "inputs"]),
+        "eval_norm_graph_v2" => Some(&["spec", "input", "bindings"]),
+        // All remaining 40 tools accept only `{ "input": ... }` (`additionalProperties: false`):
+        "eval_erbstg_2026"
+        | "eval_verbund_13b9"
+        | "eval_cliffmap_2026"
+        | "scan_erbstg_cliff_2026"
+        | "eval_corp_ebilanz_2026"
+        | "parse_xjustiz_rep_clause"
+        | "eval_waterfall_nash_2026"
+        | "eval_gmbhg_governance_2026"
+        | "scan_waterfall_breakpoints_2026"
+        | "eval_deontic_ruleset_v2"
+        | "eval_horty_precedent_v2"
+        | "eval_director_insolvency_2026"
+        | "synthesize_survival_plan_c1"
+        | "scan_cluster1_phase_grid"
+        | "eval_corporate_deal_2026"
+        | "synthesize_clause_rewrite_c2"
+        | "scan_cluster2_phase_grid"
+        | "eval_eu_de_regulatory_2026"
+        | "synthesize_compliance_repair_c3"
+        | "scan_cluster3_phase_grid"
+        | "eval_norm_ir_farkas"
+        | "eval_norm_ir_horty_extreme"
+        | "eval_norm_ir_date_3mode"
+        | "eval_norm_ir_ctd"
+        | "eval_norm_ir_lex_dominates"
+        | "eval_starug_cramdown_2026"
+        | "eval_inso_doctrine_2026"
+        | "eval_corporate_validity_bghz18"
+        | "eval_erbstg_13c_vs_28a_tradeoff"
+        | "verify_inso_15b8_legislative_patch"
+        | "eval_eu_crr3_2026"
+        | "eval_wphg_2026"
+        | "eval_kagb_2026"
+        | "eval_vag_solvency2_2026"
+        | "eval_vvg_insurance_2026"
+        | "eval_zpo_2026"
+        | "eval_vwvfg_2026"
+        | "eval_vwgo_2026"
+        | "eval_famfg_2026"
+        | "eval_sgb2_reform_2026" => Some(&["input"]),
+        _ => None,
+    }
+}
+
 fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
+    if let Some(allowed) = allowed_top_level_keys(req.tool.as_str()) {
+        reject_unknown_keys(&req.arguments, allowed)?;
+    }
     match req.tool.as_str() {
         "normvm_einheits_kg_step" => {
             let state_val = req
@@ -786,14 +885,14 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize household output: {e}"))
         }
         "eval_erbstg_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: ErbStGInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid ErbStG input: {e}"))?;
             let out: ErbStGOutputDto = eval_erbstg_2026(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize ErbStG output: {e}"))
         }
         "eval_verbund_13b9" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: Verbund13b9InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid Verbund13b9 input: {e}"))?;
             let core_in: Verbund13b9Input = input_dto.try_into()?;
@@ -801,7 +900,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize Verbund13b9 output: {e}"))
         }
         "eval_cliffmap_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: CliffMap2026InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CliffMap2026 input: {e}"))?;
             let out: CliffMap2026OutputDto = try_eval_cliffmap_2026(input_dto.into())
@@ -810,28 +909,28 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize CliffMap2026 output: {e}"))
         }
         "scan_erbstg_cliff_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: ErbStGCliffScanInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid ErbStGCliffScan input: {e}"))?;
             let resp = eval_scan_erbstg_cliff(input_dto)?;
             serde_json::to_value(resp).map_err(|e| format!("serialize scan output: {e}"))
         }
         "eval_corp_ebilanz_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: CorpEBilanzInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorpEBilanz input: {e}"))?;
             let out: CorpEBilanzOutputDto = eval_corp_ebilanz_2026(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize CorpEBilanz output: {e}"))
         }
         "parse_xjustiz_rep_clause" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: XJustizRepInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid XJustizRep input: {e}"))?;
             let out: XJustizRepOutputDto = parse_xjustiz_rep_clause(&input_dto.clause_text).into();
             serde_json::to_value(out).map_err(|e| format!("serialize XJustizRep output: {e}"))
         }
         "eval_waterfall_nash_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: WaterfallInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid WaterfallInput: {e}"))?;
             let out: WaterfallOutputDto = try_eval_waterfall_nash_2026(input_dto.into())
@@ -840,7 +939,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize Waterfall output: {e}"))
         }
         "eval_gmbhg_governance_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: GmbhgGovernanceInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid GmbhgGovernanceInput: {e}"))?;
             let out: GmbhgGovernanceOutputDto = try_eval_gmbhg_governance_2026(input_dto.into())
@@ -850,7 +949,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize GmbhgGovernance output: {e}"))
         }
         "scan_waterfall_breakpoints_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: WaterfallBreakpointScanInputDto =
                 serde_json::from_value(input_val.clone())
                     .map_err(|e| format!("invalid WaterfallBreakpointScanInput: {e}"))?;
@@ -862,7 +961,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize WaterfallBreakpointScan output: {e}"))
         }
         "eval_deontic_ruleset_v2" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: DeonticQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid DeonticQueryInput: {e}"))?;
             let core_in: DeonticQueryInput = input_dto.try_into()?;
@@ -871,7 +970,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize DeonticQueryOutput: {e}"))
         }
         "eval_horty_precedent_v2" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: HortyQueryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid HortyQueryInput: {e}"))?;
             let core_in: HortyQueryInput = input_dto.try_into()?;
@@ -880,7 +979,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize HortyQueryOutput: {e}"))
         }
         "eval_director_insolvency_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: DirectorInsolvencyInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid DirectorInsolvencyInput: {e}"))?;
             let out: DirectorInsolvencyOutputDto =
@@ -889,7 +988,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize DirectorInsolvencyOutput: {e}"))
         }
         "synthesize_survival_plan_c1" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: DirectorInsolvencyInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid DirectorInsolvencyInput: {e}"))?;
             let out: SurvivalPlanOutputDto = synthesize_survival_plan_c1(input_dto.into()).into();
@@ -897,14 +996,14 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("serialize SurvivalPlanOutput: {e}"))
         }
         "scan_cluster1_phase_grid" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: PhaseGridRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequest: {e}"))?;
             let out: PhaseGridResultDto = scan_cluster1_phase_grid(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResult: {e}"))
         }
         "eval_corporate_deal_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
             let out: CorporateDealOutputDto = try_eval_corporate_deal_2026(input_dto.into())
@@ -913,7 +1012,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize CorporateDealOutput: {e}"))
         }
         "synthesize_clause_rewrite_c2" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: CorporateDealInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateDealInput: {e}"))?;
             let out: ClauseRewriteOutputDto = try_synthesize_clause_rewrite_c2(input_dto.into())
@@ -922,7 +1021,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize ClauseRewriteOutput: {e}"))
         }
         "scan_cluster2_phase_grid" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: PhaseGridRequestC2Dto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequestC2: {e}"))?;
             let out: PhaseGridResultC2Dto = try_scan_cluster2_phase_grid(input_dto.into())
@@ -931,14 +1030,14 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC2: {e}"))
         }
         "eval_eu_de_regulatory_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: EuDeRegulatoryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid EuDeRegulatoryInput: {e}"))?;
             let out: EuDeRegulatoryOutputDto = eval_eu_de_regulatory_2026(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize EuDeRegulatoryOutput: {e}"))
         }
         "synthesize_compliance_repair_c3" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: EuDeRegulatoryInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid EuDeRegulatoryInput: {e}"))?;
             let out: ComplianceRepairOutputDto =
@@ -946,14 +1045,14 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             serde_json::to_value(out).map_err(|e| format!("serialize ComplianceRepairOutput: {e}"))
         }
         "scan_cluster3_phase_grid" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let input_dto: PhaseGridRequestC3Dto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid PhaseGridRequestC3: {e}"))?;
             let out: PhaseGridResultC3Dto = scan_cluster3_phase_grid(input_dto.into()).into();
             serde_json::to_value(out).map_err(|e| format!("serialize PhaseGridResultC3: {e}"))
         }
         "eval_norm_ir_farkas" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: NormIrFarkasRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid NormIrFarkasRequest: {e}"))?;
             let rows = dto.a_matrix.len();
@@ -986,7 +1085,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             }))
         }
         "eval_norm_ir_horty_extreme" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: NormIrHortyExtremeRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid NormIrHortyExtremeRequest: {e}"))?;
             let mut facts = Vec::with_capacity(dto.facts.len());
@@ -1024,7 +1123,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             }))
         }
         "eval_norm_ir_date_3mode" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: NormIrDate3ModeRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid NormIrDate3ModeRequest: {e}"))?;
             let mode = normvm_core::norm_ir::RoundMode::from_u8(dto.round_mode)
@@ -1055,7 +1154,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             }))
         }
         "eval_norm_ir_ctd" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: NormIrCtdRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid NormIrCtdRequest: {e}"))?;
             let effective = normvm_core::norm_ir::eval_reparational_steps(
@@ -1069,7 +1168,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             }))
         }
         "eval_norm_ir_lex_dominates" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: NormIrLexDominatesRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid NormIrLexDominatesRequest: {e}"))?;
             let a = normvm_core::norm_ir::LexLoss {
@@ -1093,7 +1192,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 eval_inso245_cramdown, eval_starug_cramdown, verify_cramdown_farkas_robust,
                 ClassPlanState, ClassRole,
             };
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: StarugCramDownRequestDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid StarugCramDownRequest: {e}"))?;
             let mut classes = Vec::with_capacity(dto.classes.len());
@@ -1168,7 +1267,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 eval_inso_doctrine_2026, validity_code, validity_str, InsoDoctrineInput,
             };
             use normvm_core::norm_ir::InstitutionalValidity;
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: InsoDoctrine2026InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid InsoDoctrine2026Input: {e}"))?;
             let inp = InsoDoctrineInput {
@@ -1232,7 +1331,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 eval_corporate_validity_bghz18, validity_code, validity_str,
                 CorporateValidityBghz18Input,
             };
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: CorporateValidityBghz18InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid CorporateValidityBghz18Input: {e}"))?;
             let inp = CorporateValidityBghz18Input {
@@ -1263,7 +1362,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
         }
         "eval_erbstg_13c_vs_28a_tradeoff" => {
             use normvm_core::inso_doctrine_2026::{eval_erbstg_13c_vs_28a, ErbStg13c28aInput};
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: ErbStg13c28aInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid ErbStg13c28aInput: {e}"))?;
             let inp = ErbStg13c28aInput {
@@ -1289,7 +1388,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
         }
         "verify_inso_15b8_legislative_patch" => {
             use normvm_core::inso_doctrine_2026::{eval_inso_15b8_with_patch, Patch15b8Input};
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: Patch15b8InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid Patch15b8Input: {e}"))?;
             let inp = Patch15b8Input {
@@ -1320,59 +1419,61 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
             }))
         }
         "eval_eu_crr3_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: Crr3InputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid Crr3Input: {e}"))?;
             Ok(eval_crr3_dto_json(&dto))
         }
         "eval_wphg_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: WphgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid WphgInput: {e}"))?;
             Ok(eval_wphg_dto_json(&dto))
         }
         "eval_kagb_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: KagbInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid KagbInput: {e}"))?;
             Ok(eval_kagb_dto_json(&dto))
         }
         "eval_vag_solvency2_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: VagInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VagInput: {e}"))?;
-            Ok(eval_vag_dto_json(&dto))
+            eval_vag_dto_json(&dto)
         }
         "eval_vvg_insurance_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: VvgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VvgInput: {e}"))?;
-            Ok(eval_vvg_dto_json(&dto))
+            eval_vvg_dto_json(&dto)
         }
         "eval_zpo_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: ZpoInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid ZpoInput: {e}"))?;
-            Ok(eval_zpo_dto_json(&dto))
+            eval_zpo_dto_json(&dto)
         }
         "eval_tatbestand_v1" => tatbestand_cli::eval_json(&req.arguments),
+        "eval_tatbestand_v2" => tatbestand_cli::eval_v2_json(&req.arguments),
+        "eval_norm_graph_v2" => tatbestand_cli::eval_graph_v2_json(&req.arguments),
         "eval_vwvfg_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: VwvfgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VwvfgInput: {e}"))?;
-            Ok(eval_vwvfg_dto_json(&dto))
+            eval_vwvfg_dto_json(&dto)
         }
         "eval_vwgo_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: VwgoInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid VwgoInput: {e}"))?;
-            Ok(eval_vwgo_dto_json(&dto))
+            eval_vwgo_dto_json(&dto)
         }
         "eval_famfg_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: FamfgInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid FamfgInput: {e}"))?;
-            Ok(eval_famfg_dto_json(&dto))
+            eval_famfg_dto_json(&dto)
         }
         "eval_statute_v2" => {
             let slug = req
@@ -1380,7 +1481,11 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .get("slug")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| "missing string field 'slug'".to_string())?;
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
+            if slug == "ustg_1980" || slug == "ustg" {
+                let _: Ustg1980InputDto = serde_json::from_value(input_val.clone())
+                    .map_err(|e| format!("invalid Ustg1980Input: {e}"))?;
+            }
             let input_str = serde_json::to_string(input_val)
                 .map_err(|e| format!("invalid input JSON: {e}"))?;
             let out_str =
@@ -1390,7 +1495,7 @@ fn handle_json_request(req: JsonToolRequest) -> Result<Value, String> {
                 .map_err(|e| format!("invalid internal registry JSON: {e}"))
         }
         "eval_sgb2_reform_2026" => {
-            let input_val = req.arguments.get("input").unwrap_or(&req.arguments);
+            let input_val = require_input(&req.arguments)?;
             let dto: Sgb2ReformInputDto = serde_json::from_value(input_val.clone())
                 .map_err(|e| format!("invalid Sgb2ReformInput: {e}"))?;
             Ok(eval_sgb2_reform_dto_json(&dto))
@@ -1551,9 +1656,9 @@ struct FamfgInputDto {
     horty_con_mask: i64,
 }
 
-fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_zpo_2026, ZpoInput};
-    let o = eval_zpo_2026(ZpoInput {
+fn eval_zpo_dto_json(d: &ZpoInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_zpo_2026, ZpoInput};
+    let o = try_eval_zpo_2026(ZpoInput {
         venue_general_or_29_ok: d.venue_general_or_29_ok,
         grievance_cents: d.grievance_cents,
         leave_granted_511_2_2: d.leave_granted_511_2_2,
@@ -1570,8 +1675,9 @@ fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
         claimant_fact_proven: d.claimant_fact_proven,
         respondent_defense_proven: d.respondent_defense_proven,
         epistemic_mode: d.epistemic_mode,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "venue_ok": o.venue_ok,
         "appeal_admissible_511": o.appeal_admissible_511,
         "deadline_ymd": o.deadline_ymd,
@@ -1581,12 +1687,12 @@ fn eval_zpo_dto_json(d: &ZpoInputDto) -> Value {
         "claimant_claim_strict": o.claimant_claim_strict,
         "respondent_defense_strict": o.respondent_defense_strict,
         "non_liquet_claim_defeated": o.non_liquet_claim_defeated
-    })
+    }))
 }
 
-fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_vwvfg_2026, VwvfgInput};
-    let o = eval_vwvfg_2026(VwvfgInput {
+fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_vwvfg_2026, VwvfgInput};
+    let o = try_eval_vwvfg_2026(VwvfgInput {
         is_administrative_act_35: d.is_administrative_act_35,
         dispatch_mode_41: d.dispatch_mode_41,
         dispatch_year: d.dispatch_year,
@@ -1603,20 +1709,21 @@ fn eval_vwvfg_dto_json(d: &VwvfgInputDto) -> Value {
         fraud_or_coercion_48_2_s3_1: d.fraud_or_coercion_48_2_s3_1,
         years_since_knowledge_48_4: d.years_since_knowledge_48_4,
         revocation_ground_49_2: d.revocation_ground_49_2,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "service_effective_ymd": o.service_effective_ymd,
         "va_validity_code": o.va_validity_code,
         "va_legally_effective_43": o.va_legally_effective_43,
         "withdrawal_48_permitted": o.withdrawal_48_permitted,
         "revocation_49_permitted": o.revocation_49_permitted,
         "limitation_tolled_53": o.limitation_tolled_53
-    })
+    }))
 }
 
-fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_vwgo_2026, VwgoInput};
-    let o = eval_vwgo_2026(VwgoInput {
+fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_vwgo_2026, VwgoInput};
+    let o = try_eval_vwgo_2026(VwgoInput {
         public_law_non_const_40: d.public_law_non_const_40,
         special_court_assigned_40: d.special_court_assigned_40,
         standing_42_2: d.standing_42_2,
@@ -1635,8 +1742,9 @@ fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
         immediate_exec_kind_80_2: d.immediate_exec_kind_80_2,
         written_reason_80_3: d.written_reason_80_3,
         prior_agency_stay_denied_80_6: d.prior_agency_stay_denied_80_6,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "recourse_40_ok": o.recourse_40_ok,
         "vorverfahren_satisfied": o.vorverfahren_satisfied,
         "deadline_months_58": o.deadline_months_58,
@@ -1645,12 +1753,12 @@ fn eval_vwgo_dto_json(d: &VwgoInputDto) -> Value {
         "action_admissible": o.action_admissible,
         "suspensive_effect_80_1": o.suspensive_effect_80_1,
         "interim_80_5_admissible": o.interim_80_5_admissible
-    })
+    }))
 }
 
-fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
-    use normvm_core::cluster5_proc::{eval_famfg_2026, FamfgInput};
-    let o = eval_famfg_2026(FamfgInput {
+fn eval_famfg_dto_json(d: &FamfgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster5_proc::{try_eval_famfg_2026, FamfgInput};
+    let o = try_eval_famfg_2026(FamfgInput {
         is_family_dispute_113: d.is_family_dispute_113,
         is_pecuniary_matter_61: d.is_pecuniary_matter_61,
         grievance_cents: d.grievance_cents,
@@ -1666,8 +1774,9 @@ fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
         holiday_mask: d.holiday_mask,
         horty_pro_mask: d.horty_pro_mask,
         horty_con_mask: d.horty_con_mask,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "ex_officio_investigation_26": o.ex_officio_investigation_26,
         "zpo_regime_113": o.zpo_regime_113,
         "complaint_admissible_61": o.complaint_admissible_61,
@@ -1675,7 +1784,7 @@ fn eval_famfg_dto_json(d: &FamfgInputDto) -> Value {
         "filing_timely_63": o.filing_timely_63,
         "reinstatement_no_fault_presumed_17_2": o.reinstatement_no_fault_presumed_17_2,
         "horty_reinstatement_code": o.horty_reinstatement_code
-    })
+    }))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -1890,9 +1999,9 @@ fn eval_kagb_dto_json(d: &KagbInputDto) -> Value {
     })
 }
 
-fn eval_vag_dto_json(d: &VagInputDto) -> Value {
-    use normvm_core::cluster4_capital::{eval_vag_2026, VagInput};
-    let o = eval_vag_2026(VagInput {
+fn eval_vag_dto_json(d: &VagInputDto) -> Result<Value, String> {
+    use normvm_core::cluster4_capital::{try_eval_vag_2026, VagInput};
+    let o = try_eval_vag_2026(VagInput {
         basic_own_funds_cents: d.basic_own_funds_cents,
         ancillary_own_funds_approved_cents: d.ancillary_own_funds_approved_cents,
         scr_cents: d.scr_cents,
@@ -1904,8 +2013,9 @@ fn eval_vag_dto_json(d: &VagInputDto) -> Value {
         detect_day: d.detect_day,
         holiday_mask: d.holiday_mask,
         bafin_notified_immediately: d.bafin_notified_immediately,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "total_own_funds_cents": o.total_own_funds_cents,
         "scr_ratio_bps": o.scr_ratio_bps,
         "mcr_ratio_bps": o.mcr_ratio_bps,
@@ -1916,12 +2026,12 @@ fn eval_vag_dto_json(d: &VagInputDto) -> Value {
         "restore_deadline_months": o.restore_deadline_months,
         "plan_due_ymd": o.plan_due_ymd,
         "immediate_notify_breach": o.immediate_notify_breach
-    })
+    }))
 }
 
-fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
-    use normvm_core::cluster4_capital::{eval_vvg_2026, VvgInput};
-    let o = eval_vvg_2026(VvgInput {
+fn eval_vvg_dto_json(d: &VvgInputDto) -> Result<Value, String> {
+    use normvm_core::cluster4_capital::{try_eval_vvg_2026, VvgInput};
+    let o = try_eval_vvg_2026(VvgInput {
         claim_cents: d.claim_cents,
         disclosure_breach_19: d.disclosure_breach_19,
         disclosure_fault_tier: d.disclosure_fault_tier,
@@ -1952,8 +2062,9 @@ fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
         holiday_mask_cure: d.holiday_mask_cure,
         horty_pro_mask: d.horty_pro_mask,
         horty_con_mask: d.horty_con_mask,
-    });
-    serde_json::json!({
+    })
+    .map_err(|e| e.to_string())?;
+    Ok(serde_json::json!({
         "remedy_19_code": o.remedy_19_code,
         "expiry_years_21_3": o.expiry_years_21_3,
         "disclosure_bars_payout": o.disclosure_bars_payout,
@@ -1966,7 +2077,7 @@ fn eval_vvg_dto_json(d: &VvgInputDto) -> Value {
         "total_reduction_bps": o.total_reduction_bps,
         "payout_cents": o.payout_cents,
         "horty_classification_code": o.horty_classification_code
-    })
+    }))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -2130,6 +2241,7 @@ struct Patch15b8InputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct BgbInputDto {
     start_year: i64,
     start_month: i64,
@@ -2194,6 +2306,7 @@ impl From<BgbOutput> for BgbOutputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct HouseholdInputDto {
     monthly_gross_cents: i64,
     adults: i64,
@@ -2587,6 +2700,7 @@ fn run_json() -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct VerbundEntityInputDto {
     share_bps: i64,
     gemeiner_wert_cents: i64,
@@ -2635,6 +2749,7 @@ impl From<VerbundEntityInputDto> for VerbundEntityInput {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct Verbund13b9InputDto {
     entities: Vec<VerbundEntityInputDto>,
     intercompany_loan_cents: i64,
@@ -2695,6 +2810,7 @@ impl From<Verbund13b9Output> for Verbund13b9OutputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct ErbStGInputDto {
     gemeiner_wert_cents: i64,
     vw_1_to_4_non_young_cents: i64,
@@ -2809,6 +2925,7 @@ impl From<ErbStGOutput> for ErbStGOutputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct CliffMap2026InputDto {
     household: HouseholdInputDto,
     single_parent_24b: bool,
@@ -2893,6 +3010,7 @@ impl From<CliffMap2026Output> for CliffMap2026OutputDto {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct ErbStGCliffScanInputDto {
     base_input: ErbStGInputDto,
     sweep_field: String,
@@ -3379,6 +3497,7 @@ fn run_scan_erbstg_json(arg: Option<&String>) -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct CorpEBilanzInputDto {
     is_ug_5a: bool,
     stammkapital_cents: i64,
@@ -3493,6 +3612,7 @@ impl From<CorpEBilanzOutput> for CorpEBilanzOutputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct XJustizRepInputDto {
     clause_text: String,
 }
@@ -3772,6 +3892,7 @@ fn run_batch_b3_xjustiz() -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct WaterfallSeriesInputDto {
     shares: i64,
     invested_cents: i64,
@@ -3799,6 +3920,7 @@ impl From<WaterfallSeriesInputDto> for WaterfallSeriesInput {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct WaterfallInputDto {
     exit_proceeds_cents: i64,
     common_shares: i64,
@@ -3881,6 +4003,7 @@ impl From<WaterfallOutput> for WaterfallOutputDto {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct GmbhgGovernanceInputDto {
     resolution_kind: i64,
     eligible_shares_total: i64,
@@ -3953,6 +4076,7 @@ impl From<GmbhgGovernanceOutput> for GmbhgGovernanceOutputDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct WaterfallBreakpointScanInputDto {
     base_input: WaterfallInputDto,
     start_exit_cents: i64,
@@ -4334,6 +4458,7 @@ fn default_true() -> bool {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct NormRuleDto {
     rule_id: i64,
     modality: i64,
@@ -4376,6 +4501,7 @@ impl From<NormRuleDto> for NormRule {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct DeonticQueryInputDto {
     rules: Vec<NormRuleDto>,
     do_action: i64,
@@ -4469,6 +4595,7 @@ impl From<DeonticQueryOutput> for DeonticQueryOutputDto {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct PrecedentCaseDto {
     case_id: i64,
     pro_mask: i64,
@@ -4488,6 +4615,7 @@ impl From<PrecedentCaseDto> for PrecedentCase {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct HortyQueryInputDto {
     cases: Vec<PrecedentCaseDto>,
     query_pro_mask: i64,
@@ -4799,6 +4927,7 @@ fn run_batch_core_horty() -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct DirectorInsolvencyInputDto {
     due_obligations_cents: i64,
     liquid_assets_3w_cents: i64,
@@ -5005,6 +5134,7 @@ const fn default_c1_bps_step() -> i64 {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct PhaseGridRequestDto {
     base_input: DirectorInsolvencyInputDto,
     #[serde(default = "default_c1_max_day")]
@@ -5347,6 +5477,7 @@ fn run_batch_c1_eval() -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct CorporateDealInputDto {
     transaction_value_cents: i64,
     approval_threshold_cents: i64,
@@ -5604,6 +5735,7 @@ const fn default_c2_bps_step() -> i64 {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct PhaseGridRequestC2Dto {
     base_input: CorporateDealInputDto,
     #[serde(default = "default_c2_max_day_offset")]
@@ -5989,6 +6121,7 @@ fn run_batch_c2_eval() -> Result<(), String> {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct EuDeRegulatoryInputDto {
     is_financial_entity_dora: bool,
     is_important_nis2_entity: bool,
@@ -6244,6 +6377,7 @@ const fn default_c3_employee_step() -> i64 {
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 struct PhaseGridRequestC3Dto {
     base_input: EuDeRegulatoryInputDto,
     #[serde(default = "default_c3_max_day_offset")]
@@ -7462,12 +7596,12 @@ fn run_fixtures_c4(path: &str) -> Result<bool, String> {
             "VAG" => {
                 let dto: VagInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VagInput: {e}"))?;
-                eval_vag_dto_json(&dto)
+                eval_vag_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VVG" => {
                 let dto: VvgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VvgInput: {e}"))?;
-                eval_vvg_dto_json(&dto)
+                eval_vvg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             other => return Err(format!("{id}: unknown kind '{other}'")),
         };
@@ -7763,22 +7897,22 @@ fn run_fixtures_c5_proc(path: &str) -> Result<bool, String> {
             "ZPO" => {
                 let dto: ZpoInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid ZpoInput: {e}"))?;
-                eval_zpo_dto_json(&dto)
+                eval_zpo_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VWVFG" => {
                 let dto: VwvfgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VwvfgInput: {e}"))?;
-                eval_vwvfg_dto_json(&dto)
+                eval_vwvfg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "VWGO" => {
                 let dto: VwgoInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid VwgoInput: {e}"))?;
-                eval_vwgo_dto_json(&dto)
+                eval_vwgo_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             "FAMFG" => {
                 let dto: FamfgInputDto = serde_json::from_value(input.clone())
                     .map_err(|e| format!("{id}: invalid FamfgInput: {e}"))?;
-                eval_famfg_dto_json(&dto)
+                eval_famfg_dto_json(&dto).map_err(|e| format!("{id}: {e}"))?
             }
             other => return Err(format!("{id}: unknown kind '{other}'")),
         };
@@ -8242,10 +8376,12 @@ mod tests {
         let ok_req = JsonToolRequest {
             tool: "eval_deontic_ruleset_v2".to_string(),
             arguments: json!({
-                "rules": rules_ok,
-                "do_action": 1,
-                "omit_action": 2,
-                "contested_dim_k": 8
+                "input": {
+                    "rules": rules_ok,
+                    "do_action": 1,
+                    "omit_action": 2,
+                    "contested_dim_k": 8
+                }
             }),
         };
         let ok_resp = handle_json_request(ok_req).expect("boundary rule count should succeed");
@@ -8257,10 +8393,12 @@ mod tests {
         let over_req = JsonToolRequest {
             tool: "eval_deontic_ruleset_v2".to_string(),
             arguments: json!({
-                "rules": rules_over,
-                "do_action": 1,
-                "omit_action": 2,
-                "contested_dim_k": 8
+                "input": {
+                    "rules": rules_over,
+                    "do_action": 1,
+                    "omit_action": 2,
+                    "contested_dim_k": 8
+                }
             }),
         };
         let err = handle_json_request(over_req).expect_err("over-limit rule count must fail");
@@ -8270,10 +8408,12 @@ mod tests {
         let defeats_req = JsonToolRequest {
             tool: "eval_deontic_ruleset_v2".to_string(),
             arguments: json!({
-                "rules": [mk_deontic_rule_json(1, defeats_over)],
-                "do_action": 1,
-                "omit_action": 2,
-                "contested_dim_k": 0
+                "input": {
+                    "rules": [mk_deontic_rule_json(1, defeats_over)],
+                    "do_action": 1,
+                    "omit_action": 2,
+                    "contested_dim_k": 0
+                }
             }),
         };
         let err = handle_json_request(defeats_req).expect_err("over-limit defeats must fail");
@@ -8295,9 +8435,11 @@ mod tests {
         let ok_req = JsonToolRequest {
             tool: "eval_horty_precedent_v2".to_string(),
             arguments: json!({
-                "cases": cases_ok,
-                "query_pro_mask": 1,
-                "query_con_mask": 0
+                "input": {
+                    "cases": cases_ok,
+                    "query_pro_mask": 1,
+                    "query_con_mask": 0
+                }
             }),
         };
         let ok_resp = handle_json_request(ok_req).expect("boundary case count should succeed");
@@ -8316,9 +8458,11 @@ mod tests {
         let over_req = JsonToolRequest {
             tool: "eval_horty_precedent_v2".to_string(),
             arguments: json!({
-                "cases": cases_over,
-                "query_pro_mask": 1,
-                "query_con_mask": 0
+                "input": {
+                    "cases": cases_over,
+                    "query_pro_mask": 1,
+                    "query_con_mask": 0
+                }
             }),
         };
         let err = handle_json_request(over_req).expect_err("over-limit case count must fail");
@@ -8578,7 +8722,11 @@ mod tests {
         }
     }
 
-    fn synthesize_value(schema: &Value, defs: &serde_json::Map<String, Value>) -> Value {
+    fn synthesize_value(
+        schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        required_only: bool,
+    ) -> Value {
         let s = resolve_schema(schema, defs);
         if let Some(c) = s.get("const") {
             return c.clone();
@@ -8631,7 +8779,7 @@ mod tests {
                 let mut items = Vec::with_capacity(min_items);
                 if let Some(item_schema) = s.get("items") {
                     for _ in 0..min_items {
-                        items.push(synthesize_value(item_schema, defs));
+                        items.push(synthesize_value(item_schema, defs, required_only));
                     }
                 }
                 Value::Array(items)
@@ -8639,8 +8787,26 @@ mod tests {
             "object" => {
                 let mut obj = serde_json::Map::new();
                 if let Some(props) = s.get("properties").and_then(|v| v.as_object()) {
+                    let req_keys: Option<Vec<&str>> = if required_only {
+                        Some(
+                            s.get("required")
+                                .and_then(|v| v.as_array())
+                                .map(|arr| arr.iter().filter_map(|v| v.as_str()).collect())
+                                .unwrap_or_default(),
+                        )
+                    } else {
+                        None
+                    };
                     for (k, prop_schema) in props {
-                        obj.insert(k.clone(), synthesize_value(prop_schema, defs));
+                        if let Some(ref reqs) = req_keys {
+                            if !reqs.contains(&k.as_str()) {
+                                continue;
+                            }
+                        }
+                        obj.insert(
+                            k.clone(),
+                            synthesize_value(prop_schema, defs, required_only),
+                        );
                     }
                 }
                 Value::Object(obj)
@@ -8782,7 +8948,7 @@ mod tests {
             missing_from_schema.is_empty() && extra_in_schema.is_empty(),
             "MCP tool parity mismatch! missing_from_schema={missing_from_schema:?}, extra_in_schema={extra_in_schema:?}"
         );
-        assert_eq!(dispatched_set.len(), 51, "expected 51 dispatched CLI tools");
+        assert_eq!(dispatched_set.len(), 53, "expected 53 dispatched CLI tools");
         assert!(schema_set.contains("normvm_bgb_192_month_marker"));
         assert!(schema_set.contains("normvm_bgb_is_valid_date"));
 
@@ -8816,8 +8982,62 @@ mod tests {
         }
     }
 
+    fn synthesize_domain_valid_args(
+        name: &str,
+        input_schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        required_only: bool,
+    ) -> Value {
+        let mut args = synthesize_value(input_schema, defs, required_only);
+        // Minimal domain-valid adjustments for tools with cross-field or path preconditions
+        if name == "normvm_einheits_kg_verify_fixtures" {
+            args["fixtures_path"] = json!("fixtures/week_01.json");
+        }
+        if name == "eval_tatbestand_v1" {
+            args.as_object_mut().unwrap().remove("inputs");
+            args["spec"] = json!({
+                "protocol": "normvm.tatbestand.v1",
+                "elements": [{"id": "a", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
+                "trigger": {"var": "a"},
+                "holds": {"ge": [{"var": "n"}, {"int": 14}]}
+            });
+            args["input"] = json!({"a": true, "n": 14});
+        }
+        if name == "eval_tatbestand_v2" {
+            args.as_object_mut().unwrap().remove("inputs");
+            args["spec"] = json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [{"id": "a", "kind": "BOOL"}, {"id": "o", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]}
+            });
+            args["input"] = json!({"a": true, "o": "penumbra", "n": 14});
+        }
+        if name == "eval_norm_graph_v2" {
+            args["spec"] = json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [{"id": "a", "kind": "BOOL"}, {"id": "dep", "kind": "BOOL"}],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "a"}, {"var": "dep"}]}
+            });
+            args["input"] = json!({"a": true, "dep": false});
+            args["bindings"] = json!([{
+                "bind_elem_id": "dep",
+                "relation": "requires",
+                "target_spec": {
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "x", "kind": "BOOL"}],
+                    "trigger": null,
+                    "holds": {"var": "x"}
+                },
+                "target_input": {"x": true}
+            }]);
+        }
+        args
+    }
+
     #[test]
-    fn test_mcp_tools_all_48_accept_schema_compliant_payload() {
+    fn test_mcp_tools_all_accept_schema_compliant_payload() {
         let schema = load_mcp_tools_schema();
         let defs = schema["definitions"]
             .as_object()
@@ -8825,25 +9045,43 @@ mod tests {
         let tools_arr = schema["tools"]
             .as_array()
             .expect("schemas/mcp_tools.json must contain a 'tools' array");
-        assert_eq!(tools_arr.len(), 51);
+        assert_eq!(tools_arr.len(), 53);
 
         for tool in tools_arr {
             let name = tool["name"].as_str().expect("tool name");
             let input_schema = &tool["inputSchema"];
-            let mut args = synthesize_value(input_schema, defs);
-
-            // Minimal domain-valid adjustments for tools with cross-field or path preconditions
-            if name == "normvm_einheits_kg_verify_fixtures" {
-                args["fixtures_path"] = json!("fixtures/week_01.json");
-            }
+            let args = synthesize_domain_valid_args(name, input_schema, defs, false);
             if name == "eval_tatbestand_v1" {
-                args["spec"] = json!({
-                    "protocol": "normvm.tatbestand.v1",
-                    "elements": [{"id": "a", "kind": "BOOL"}, {"id": "n", "kind": "DAYS", "min": 0, "max": 30}],
-                    "trigger": {"var": "a"},
-                    "holds": {"ge": [{"var": "n"}, {"int": 14}]}
+                let batch_args = json!({
+                    "spec": args["spec"],
+                    "inputs": [{"a": true, "n": 14}, {"a": false, "n": 0}]
                 });
-                args["input"] = json!({"a": true, "n": 14});
+                assert_conforms_to_schema(&batch_args, input_schema, defs, &format!("{name}[batch]"));
+                let batch_res = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: batch_args,
+                });
+                assert!(
+                    batch_res.is_ok(),
+                    "tool '{name}' rejected schema-compliant batch payload: {:?}",
+                    batch_res.err()
+                );
+            }
+            if name == "eval_tatbestand_v2" {
+                let batch_args = json!({
+                    "spec": args["spec"],
+                    "inputs": [{"a": true, "o": "penumbra", "n": 14}, {"a": false, "o": false, "n": 0}]
+                });
+                assert_conforms_to_schema(&batch_args, input_schema, defs, &format!("{name}[batch]"));
+                let batch_res = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: batch_args,
+                });
+                assert!(
+                    batch_res.is_ok(),
+                    "tool '{name}' rejected schema-compliant batch payload: {:?}",
+                    batch_res.err()
+                );
             }
 
             assert_conforms_to_schema(&args, input_schema, defs, name);
@@ -8880,6 +9118,478 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn test_cluster4_5_json_rejects_extreme_dates_and_offsets() {
+        let cases = [
+            (
+                "eval_zpo_2026",
+                "event_year",
+                serde_json::json!({
+                    "input": {
+                        "venue_general_or_29_ok": true,
+                        "grievance_cents": 100001,
+                        "leave_granted_511_2_2": false,
+                        "is_default_judgment_339": false,
+                        "service_abroad_339_2": false,
+                        "judgment_served_517": true,
+                        "event_year": 1_000_000_000_000_000_i64,
+                        "event_month": 5,
+                        "event_day": 4,
+                        "filing_year": 2026,
+                        "filing_month": 6,
+                        "filing_day": 5,
+                        "holiday_mask": 0,
+                        "claimant_fact_proven": true,
+                        "respondent_defense_proven": false,
+                        "epistemic_mode": 1
+                    }
+                }),
+            ),
+            (
+                "eval_vwvfg_2026",
+                "actual_receipt_days_after_dispatch",
+                serde_json::json!({
+                    "input": {
+                        "is_administrative_act_35": true,
+                        "dispatch_mode_41": 0,
+                        "dispatch_year": 2026,
+                        "dispatch_month": 5,
+                        "dispatch_day": 31,
+                        "actual_receipt_days_after_dispatch": i64::MAX,
+                        "holiday_mask": 0,
+                        "is_lawful": true,
+                        "nullity_catalogue_44_2": false,
+                        "grave_manifest_defect_44_1": false,
+                        "is_beneficial_money_va_48_2": false,
+                        "trust_worthy_48_2": false,
+                        "trust_excluded_48_2_s3": false,
+                        "fraud_or_coercion_48_2_s3_1": false,
+                        "years_since_knowledge_48_4": 0,
+                        "revocation_ground_49_2": false
+                    }
+                }),
+            ),
+            (
+                "eval_vwgo_2026",
+                "service_year",
+                serde_json::json!({
+                    "input": {
+                        "public_law_non_const_40": true,
+                        "special_court_assigned_40": false,
+                        "standing_42_2": true,
+                        "remedy_instruction_valid_58": false,
+                        "vorverfahren_completed_68": true,
+                        "vorverfahren_waived_68_1": false,
+                        "months_without_decision_75": 0,
+                        "sufficient_cause_75": false,
+                        "service_year": i64::MIN,
+                        "service_month": 5,
+                        "service_day": 4,
+                        "filing_year": 2027,
+                        "filing_month": 5,
+                        "filing_day": 4,
+                        "holiday_mask": 0,
+                        "immediate_exec_kind_80_2": 0,
+                        "written_reason_80_3": false,
+                        "prior_agency_stay_denied_80_6": false
+                    }
+                }),
+            ),
+            (
+                "eval_famfg_2026",
+                "notice_year",
+                serde_json::json!({
+                    "input": {
+                        "is_family_dispute_113": false,
+                        "is_pecuniary_matter_61": true,
+                        "grievance_cents": 100001,
+                        "leave_granted_61_2": false,
+                        "is_expedited_2w_63_2": true,
+                        "remedy_instruction_valid_17_2": false,
+                        "notice_year": i64::MAX,
+                        "notice_month": 5,
+                        "notice_day": 21,
+                        "filing_year": 2026,
+                        "filing_month": 6,
+                        "filing_day": 5,
+                        "holiday_mask": 0,
+                        "horty_pro_mask": 7,
+                        "horty_con_mask": 1
+                    }
+                }),
+            ),
+            (
+                "eval_vag_solvency2_2026",
+                "detect_year",
+                serde_json::json!({
+                    "input": {
+                        "basic_own_funds_cents": 1000000,
+                        "ancillary_own_funds_approved_cents": 0,
+                        "scr_cents": 1000000,
+                        "mcr_cents": 500000,
+                        "threatened_breach_3m": false,
+                        "eiopa_adverse_situation_134_4": false,
+                        "detect_year": 1_000_000_000_000_000_i64,
+                        "detect_month": 5,
+                        "detect_day": 4,
+                        "holiday_mask": 0,
+                        "bafin_notified_immediately": true
+                    }
+                }),
+            ),
+            (
+                "eval_vvg_insurance_2026",
+                "subseq_grace_days_specified",
+                serde_json::json!({
+                    "input": {
+                        "claim_cents": 10000000,
+                        "disclosure_breach_19": false,
+                        "disclosure_fault_tier": 0,
+                        "textform_warning_19_5": true,
+                        "insurer_knew_fact_19_5": false,
+                        "would_contract_other_terms_19_4": false,
+                        "disclosure_breach_causal_21_2": false,
+                        "years_since_contract_21_3": 1,
+                        "obligation_breach_28": false,
+                        "obligation_fault_tier": 0,
+                        "obligation_causal_28_3": false,
+                        "post_claim_info_warning_28_4": true,
+                        "insured_event_fault_tier_81": 0,
+                        "gross_negligence_cut_bps": 0,
+                        "first_premium_unpaid_37": false,
+                        "first_premium_fault_37": false,
+                        "first_premium_warning_37_2": false,
+                        "subseq_dunning_valid_38_1": true,
+                        "subseq_grace_days_specified": i64::MAX,
+                        "dunning_year": 2026,
+                        "dunning_month": 5,
+                        "dunning_day": 21,
+                        "claim_year": 2026,
+                        "claim_month": 6,
+                        "claim_day": 5,
+                        "subseq_unpaid_at_claim": true,
+                        "holiday_mask_grace": 0,
+                        "holiday_mask_cure": 0,
+                        "horty_pro_mask": 7,
+                        "horty_con_mask": 1
+                    }
+                }),
+            ),
+        ];
+
+        for (tool, field, arguments) in cases {
+            let err = handle_json_request(JsonToolRequest {
+                tool: tool.to_string(),
+                arguments,
+            })
+            .expect_err(&format!("{tool} must reject out-of-range {field}"));
+            assert!(
+                err.contains("domain error:") && err.contains(field),
+                "{tool} returned unexpected error: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_optional_omission_accepted() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+
+        let find_tool = |target: &str| -> &Value {
+            tools_arr
+                .iter()
+                .find(|t| t["name"].as_str() == Some(target))
+                .unwrap_or_else(|| panic!("tool '{target}' missing from schema"))
+        };
+
+        // 1. normvm_einheits_kg_find_cure: omit optional `max_depth`
+        let cure_schema = &find_tool("normvm_einheits_kg_find_cure")["inputSchema"];
+        let cure_args = synthesize_value(cure_schema, defs, true);
+        assert!(cure_args.get("max_depth").is_none());
+        assert_conforms_to_schema(&cure_args, cure_schema, defs, "normvm_einheits_kg_find_cure");
+        handle_json_request(JsonToolRequest {
+            tool: "normvm_einheits_kg_find_cure".to_string(),
+            arguments: cure_args,
+        })
+        .expect("normvm_einheits_kg_find_cure must accept omitted optional max_depth");
+
+        // 2. normvm_estg_32a_2026: omit optional `splitting` and `adults`
+        let estg_schema = &find_tool("normvm_estg_32a_2026")["inputSchema"];
+        let estg_args = synthesize_value(estg_schema, defs, true);
+        assert!(estg_args.get("splitting").is_none());
+        assert!(estg_args.get("adults").is_none());
+        assert_conforms_to_schema(&estg_args, estg_schema, defs, "normvm_estg_32a_2026");
+        handle_json_request(JsonToolRequest {
+            tool: "normvm_estg_32a_2026".to_string(),
+            arguments: estg_args,
+        })
+        .expect("normvm_estg_32a_2026 must accept omitted optional splitting/adults");
+
+        // 3. normvm_bgb_deadline: optional `input` wrapper (flat payload fallback)
+        let bgb_schema = &find_tool("normvm_bgb_deadline")["inputSchema"];
+        let bgb_flat = synthesize_value(&bgb_schema["properties"]["input"], defs, true);
+        assert!(bgb_flat.get("input").is_none());
+        assert_conforms_to_schema(&bgb_flat, bgb_schema, defs, "normvm_bgb_deadline.flat");
+        handle_json_request(JsonToolRequest {
+            tool: "normvm_bgb_deadline".to_string(),
+            arguments: bgb_flat,
+        })
+        .expect("normvm_bgb_deadline must accept flat payload without 'input' wrapper");
+
+        // 4. normvm_household_2026: optional `input` wrapper (flat payload fallback)
+        let hh_schema = &find_tool("normvm_household_2026")["inputSchema"];
+        let hh_flat = synthesize_value(&hh_schema["properties"]["input"], defs, true);
+        assert!(hh_flat.get("input").is_none());
+        assert_conforms_to_schema(&hh_flat, hh_schema, defs, "normvm_household_2026.flat");
+        handle_json_request(JsonToolRequest {
+            tool: "normvm_household_2026".to_string(),
+            arguments: hh_flat,
+        })
+        .expect("normvm_household_2026 must accept flat payload without 'input' wrapper");
+
+        // 5. All tools with required keys must also succeed when optional nested properties are omitted
+        for tool in tools_arr {
+            let name = tool["name"].as_str().expect("tool name");
+            if matches!(
+                name,
+                "normvm_bgb_deadline"
+                    | "normvm_household_2026"
+                    | "normvm_einheits_kg_verify_fixtures"
+            ) {
+                continue;
+            }
+            let input_schema = &tool["inputSchema"];
+            let args = synthesize_domain_valid_args(name, input_schema, defs, true);
+            assert_conforms_to_schema(&args, input_schema, defs, name);
+            let res = handle_json_request(JsonToolRequest {
+                tool: name.to_string(),
+                arguments: args.clone(),
+            });
+            assert!(
+                res.is_ok(),
+                "tool '{name}' rejected required-only payload {args}: {:?}",
+                res.err()
+            );
+        }
+    }
+
+    #[test]
+    fn test_mcp_tools_missing_required_fields_rejected() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+
+        let mut tools_with_required = 0usize;
+        for tool in tools_arr {
+            let name = tool["name"].as_str().expect("tool name");
+            let input_schema = &tool["inputSchema"];
+            let Some(req_arr) = input_schema.get("required").and_then(|v| v.as_array()) else {
+                continue;
+            };
+            if req_arr.is_empty() {
+                continue;
+            }
+            tools_with_required += 1;
+
+            let valid_args = synthesize_domain_valid_args(name, input_schema, defs, false);
+            for req_key_val in req_arr {
+                let req_key = req_key_val.as_str().expect("required key string");
+                let mut mutated = valid_args.clone();
+                mutated
+                    .as_object_mut()
+                    .expect("top-level args must be object")
+                    .remove(req_key);
+
+                let err = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: mutated.clone(),
+                })
+                .expect_err(&format!(
+                    "tool '{name}' must reject payload missing required key '{req_key}': {mutated}"
+                ));
+
+                if name == "normvm_einheits_kg_verify_fixtures" {
+                    assert_ne!(
+                        err, INVALID_FIXTURE_PATH_MSG,
+                        "tool '{name}' must fail argument validation when '{req_key}' is missing"
+                    );
+                }
+                if name == "eval_tatbestand_v1"
+                    || name == "eval_tatbestand_v2"
+                    || name == "eval_norm_graph_v2"
+                {
+                    assert!(
+                        err.contains(req_key),
+                        "tool '{name}' error should reference missing '{req_key}', got: {err}"
+                    );
+                }
+            }
+        }
+        assert_eq!(
+            tools_with_required, 51,
+            "expected 51 tools with top-level required fields"
+        );
+    }
+
+    fn collect_nested_strict_object_paths(
+        schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        prefix: &mut Vec<String>,
+        out: &mut Vec<Vec<String>>,
+    ) {
+        let s = resolve_schema(schema, defs);
+        if let Some(props) = s.get("properties").and_then(|v| v.as_object()) {
+            for (k, prop_schema) in props {
+                let resolved = resolve_schema(prop_schema, defs);
+                let is_strict_obj = resolved.get("additionalProperties").and_then(|v| v.as_bool())
+                    == Some(false)
+                    && resolved.get("properties").is_some();
+                prefix.push(k.clone());
+                if is_strict_obj {
+                    out.push(prefix.clone());
+                    collect_nested_strict_object_paths(resolved, defs, prefix, out);
+                } else if resolved.get("type").and_then(|v| v.as_str()) == Some("array") {
+                    if let Some(items_schema) = resolved.get("items") {
+                        let resolved_item = resolve_schema(items_schema, defs);
+                        if resolved_item
+                            .get("additionalProperties")
+                            .and_then(|v| v.as_bool())
+                            == Some(false)
+                            && resolved_item.get("properties").is_some()
+                        {
+                            prefix.push("[0]".to_string());
+                            out.push(prefix.clone());
+                            collect_nested_strict_object_paths(resolved_item, defs, prefix, out);
+                            prefix.pop();
+                        }
+                    }
+                }
+                prefix.pop();
+            }
+        }
+    }
+
+    fn inject_unknown_at_path(
+        root: &mut Value,
+        schema: &Value,
+        defs: &serde_json::Map<String, Value>,
+        path: &[String],
+    ) {
+        let mut cur_val = root;
+        let mut cur_schema = resolve_schema(schema, defs);
+        for seg in path {
+            if seg == "[0]" {
+                let item_schema = resolve_schema(&cur_schema["items"], defs);
+                let arr = cur_val.as_array_mut().expect("expected array at [0]");
+                if arr.is_empty() {
+                    arr.push(synthesize_value(item_schema, defs, false));
+                }
+                cur_val = &mut arr[0];
+                cur_schema = item_schema;
+            } else {
+                let next_schema = resolve_schema(&cur_schema["properties"][seg], defs);
+                let obj = cur_val.as_object_mut().expect("expected object at property");
+                if !obj.contains_key(seg) || obj.get(seg).map_or(false, |v| v.is_null()) {
+                    obj.insert(seg.clone(), synthesize_value(next_schema, defs, false));
+                }
+                cur_val = obj.get_mut(seg).expect("property inserted");
+                cur_schema = next_schema;
+            }
+        }
+        cur_val
+            .as_object_mut()
+            .expect("target nested path must be object")
+            .insert("__unexpected_unknown_field__".to_string(), json!(1));
+    }
+
+    #[test]
+    fn test_mcp_tools_unknown_fields_rejected_top_and_nested() {
+        let schema = load_mcp_tools_schema();
+        let defs = schema["definitions"]
+            .as_object()
+            .expect("schemas/mcp_tools.json must contain a 'definitions' object");
+        let tools_arr = schema["tools"]
+            .as_array()
+            .expect("schemas/mcp_tools.json must contain a 'tools' array");
+
+        let mut top_level_tested = 0usize;
+        let mut nested_tested = 0usize;
+
+        for tool in tools_arr {
+            let name = tool["name"].as_str().expect("tool name");
+            let input_schema = &tool["inputSchema"];
+            let valid_args = synthesize_domain_valid_args(name, input_schema, defs, false);
+
+            // Top-level unknown key injection on all 50 tools with additionalProperties: false
+            if input_schema
+                .get("additionalProperties")
+                .and_then(|v| v.as_bool())
+                == Some(false)
+            {
+                top_level_tested += 1;
+                let mut top_mutated = valid_args.clone();
+                top_mutated
+                    .as_object_mut()
+                    .expect("top-level args must be object")
+                    .insert("__unexpected_unknown_field__".to_string(), json!(1));
+                let err = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: top_mutated.clone(),
+                })
+                .expect_err(&format!(
+                    "tool '{name}' must reject top-level unknown field: {top_mutated}"
+                ));
+                if name == "normvm_einheits_kg_verify_fixtures" {
+                    assert_ne!(
+                        err, INVALID_FIXTURE_PATH_MSG,
+                        "tool '{name}' must fail unknown-key guard before fixture path check"
+                    );
+                }
+            }
+
+            // Nested unknown key injection across every nested object with additionalProperties: false
+            let mut paths = Vec::new();
+            let mut prefix = Vec::new();
+            collect_nested_strict_object_paths(input_schema, defs, &mut prefix, &mut paths);
+            for path in paths {
+                nested_tested += 1;
+                let mut nested_mutated = valid_args.clone();
+                inject_unknown_at_path(&mut nested_mutated, input_schema, defs, &path);
+                let err = handle_json_request(JsonToolRequest {
+                    tool: name.to_string(),
+                    arguments: nested_mutated.clone(),
+                })
+                .expect_err(&format!(
+                    "tool '{name}' must reject nested unknown field at {}: {nested_mutated}",
+                    path.join(".")
+                ));
+                assert!(
+                    err.contains("unknown field") || err.contains("unexpected"),
+                    "tool '{name}' nested unknown field at {} should fail with unknown-field error, got: {err}",
+                    path.join(".")
+                );
+            }
+        }
+
+        assert_eq!(
+            top_level_tested, 50,
+            "expected 50 tools with additionalProperties: false at top level"
+        );
+        assert!(
+            nested_tested >= 40,
+            "expected at least 40 nested strict object paths tested, got {nested_tested}"
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -8889,20 +9599,50 @@ mod tests {
 
 mod tatbestand_cli {
     use normvm_core::deontic::StatutoryVerdict;
+    use normvm_core::horty::PrecedentCase;
     use normvm_core::tatbestand::{
-        eval_tatbestand, validate_spec, BoolExpr, CmpOp, FactValue, IntExpr, TatbestandSpec,
+        eval_norm_graph_v2, eval_tatbestand, eval_tatbestand_v2, validate_spec, validate_spec_v2,
+        BoolExpr, BoolExprV2, CmpOp, FactValue, FactValueV2, FarkasConeV2, HortyHookV2, IntExpr,
+        IntExprV2, IntInterval, KleeneBool, NormRefBindingV2, NormRefRelation, RemedySpecV2,
+        TatbestandSpec, TatbestandSpecV2, TatbestandV2Outcome, Tier3HookV2, VERDICT_BIT_HOLDS,
+        VERDICT_BIT_NEGATED, VERDICT_BIT_SILENT,
     };
     use serde_json::{json, Map, Value};
 
     pub const PROTOCOL: &str = "normvm.tatbestand.v1";
+    pub const PROTOCOL_V2: &str = "normvm.tatbestand.v2";
+    pub const PROTOCOL_GRAPH_V2: &str = "normvm.norm_graph.v2";
     const BOOL_KIND: &str = "BOOL";
     const INT_KINDS: [&str; 8] = ["EUR_CENTS", "BPS", "DAYS", "MONTHS", "YEARS", "COUNT", "ISO_DATE", "ENUM"];
 
     pub struct Element {
         pub id: String,
         pub is_bool: bool,
+        pub is_iso_date: bool,
         pub min: Option<i64>,
         pub max: Option<i64>,
+    }
+
+    fn is_valid_iso_date(v: i64) -> bool {
+        let y = v / 10000;
+        let m = (v / 100) % 100;
+        let d = v % 100;
+        if !(1800..=2999).contains(&y) || !(1..=12).contains(&m) {
+            return false;
+        }
+        let max_d = match m {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 => {
+                if (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0) {
+                    29
+                } else {
+                    28
+                }
+            }
+            _ => return false,
+        };
+        (1..=max_d).contains(&d)
     }
 
     fn single_key(obj: &Map<String, Value>) -> Result<(&String, &Value), String> {
@@ -8988,12 +9728,7 @@ mod tatbestand_cli {
         }
     }
 
-    pub fn parse_spec(spec: &Value) -> Result<(Vec<Element>, TatbestandSpec), String> {
-        let obj = spec.as_object().ok_or("'spec' must be the manifest 'tatbestand' object")?;
-        match obj.get("protocol").and_then(|p| p.as_str()) {
-            Some(PROTOCOL) => {}
-            other => return Err(format!("spec.protocol must be '{PROTOCOL}', got {other:?}")),
-        }
+    fn parse_elements(obj: &Map<String, Value>) -> Result<Vec<Element>, String> {
         let raw = obj.get("elements").and_then(|e| e.as_array()).ok_or("spec.elements must be an array")?;
         let mut elems: Vec<Element> = Vec::with_capacity(raw.len());
         for e in raw {
@@ -9005,6 +9740,7 @@ mod tatbestand_cli {
                 return Err(format!("duplicate element id '{id}'"));
             }
             let kind = e.get("kind").and_then(|x| x.as_str()).ok_or("element.kind must be a string")?;
+            let is_iso_date = kind == "ISO_DATE";
             let is_bool = if kind == BOOL_KIND {
                 true
             } else if INT_KINDS.contains(&kind) {
@@ -9020,9 +9756,22 @@ mod tatbestand_cli {
                 if lo > hi {
                     return Err(format!("element '{id}': min > max"));
                 }
+                if is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{id}': ISO_DATE bounds [{lo}, {hi}] must be valid YYYYMMDD dates"));
+                }
             }
-            elems.push(Element { id: id.to_string(), is_bool, min, max });
+            elems.push(Element { id: id.to_string(), is_bool, is_iso_date, min, max });
         }
+        Ok(elems)
+    }
+
+    pub fn parse_spec(spec: &Value) -> Result<(Vec<Element>, TatbestandSpec), String> {
+        let obj = spec.as_object().ok_or("'spec' must be the manifest 'tatbestand' object")?;
+        match obj.get("protocol").and_then(|p| p.as_str()) {
+            Some(PROTOCOL) => {}
+            other => return Err(format!("spec.protocol must be '{PROTOCOL}', got {other:?}")),
+        }
+        let elems = parse_elements(obj)?;
         let trigger = match obj.get("trigger") {
             None | Some(Value::Null) => None,
             Some(t) => Some(parse_bool(t, &elems)?),
@@ -9033,27 +9782,28 @@ mod tatbestand_cli {
         Ok((elems, spec))
     }
 
-    pub fn eval_json(arguments: &Value) -> Result<Value, String> {
-        let spec_v = arguments.get("spec").ok_or("missing 'spec' (the cluster manifest 'tatbestand' object)")?;
-        let input = arguments.get("input").and_then(|i| i.as_object()).ok_or("missing object 'input'")?;
-        let (elems, spec) = parse_spec(spec_v)?;
+    fn eval_single_v1(elems: &[Element], spec: &TatbestandSpec, input_v: &Value) -> Result<Value, String> {
+        let input = input_v.as_object().ok_or("missing object 'input'")?;
         if input.len() != elems.len() {
             return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
         }
         let mut facts = Vec::with_capacity(elems.len());
-        for e in &elems {
+        for e in elems {
             let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
             if e.is_bool {
                 facts.push(FactValue::Bool(val.as_bool().ok_or_else(|| format!("element '{}' must be a boolean", e.id))?));
             } else {
                 let iv = val.as_i64().ok_or_else(|| format!("element '{}' must be an integer (no floats)", e.id))?;
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
                 if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
                     return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
                 }
                 facts.push(FactValue::Int(iv));
             }
         }
-        let out = eval_tatbestand(&spec, &facts).map_err(|e| format!("evaluation error: {e:?}"))?;
+        let out = eval_tatbestand(spec, &facts).map_err(|e| format!("evaluation error: {e:?}"))?;
         let verdict = match out.verdict {
             StatutoryVerdict::Holds => "Holds",
             StatutoryVerdict::Negated => "Negated",
@@ -9065,5 +9815,596 @@ mod tatbestand_cli {
             "engaged": out.engaged,
             "requirements_met": out.holds,
         }))
+    }
+
+    pub fn eval_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec' (the cluster manifest 'tatbestand' object)")?;
+        match (arguments.get("input"), arguments.get("inputs")) {
+            (Some(_), Some(_)) => Err("specify either 'input' or 'inputs', not both".to_string()),
+            (None, None) => Err("missing 'input' or 'inputs'".to_string()),
+            (Some(input_v), None) => {
+                let (elems, spec) = parse_spec(spec_v)?;
+                eval_single_v1(&elems, &spec, input_v)
+            }
+            (None, Some(inputs_v)) => {
+                let inputs_arr = inputs_v.as_array().ok_or("'inputs' must be an array of input objects")?;
+                let (elems, spec) = parse_spec(spec_v)?;
+                let mut results = Vec::with_capacity(inputs_arr.len());
+                for input_v in inputs_arr {
+                    results.push(eval_single_v1(&elems, &spec, input_v)?);
+                }
+                Ok(json!({
+                    "protocol": PROTOCOL,
+                    "results": results,
+                }))
+            }
+        }
+    }
+
+    fn parse_int_v2(v: &Value, elems: &[Element]) -> Result<IntExprV2, String> {
+        let obj = v.as_object().ok_or("integer v2 expression must be an object")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if elems[i].is_bool {
+                    return Err(format!("element '{id}' is BOOL but used as integer"));
+                }
+                Ok(IntExprV2::Var(i))
+            }
+            "int" => arg.as_i64().map(|x| IntExprV2::Const(x as i128)).ok_or_else(|| "'int' expects an integer literal (no floats)".to_string()),
+            "add" | "sub" | "mul" | "div_floor" | "div_half_up" | "min" | "max" => {
+                let (a, b) = pair(arg, k)?;
+                let (a, b) = (Box::new(parse_int_v2(a, elems)?), Box::new(parse_int_v2(b, elems)?));
+                Ok(match k.as_str() {
+                    "add" => IntExprV2::Add(a, b),
+                    "sub" => IntExprV2::Sub(a, b),
+                    "mul" => IntExprV2::Mul(a, b),
+                    "div_floor" => IntExprV2::DivFloor(a, b),
+                    "div_half_up" => IntExprV2::DivHalfUp(a, b),
+                    "min" => IntExprV2::Min(a, b),
+                    _ => IntExprV2::Max(a, b),
+                })
+            }
+            other => Err(format!("unknown v2 integer operator '{other}'")),
+        }
+    }
+
+    fn parse_bool_v2(v: &Value, elems: &[Element]) -> Result<BoolExprV2, String> {
+        if let Some(b) = v.as_bool() {
+            return Ok(BoolExprV2::Const(b));
+        }
+        let obj = v.as_object().ok_or("boolean v2 expression must be an object or true/false")?;
+        let (k, arg) = single_key(obj)?;
+        match k.as_str() {
+            "var" => {
+                let id = arg.as_str().ok_or("'var' expects an element id string")?;
+                let i = elem_index(elems, id)?;
+                if !elems[i].is_bool {
+                    return Err(format!("element '{id}' is an integer but used as BOOL"));
+                }
+                Ok(BoolExprV2::Var(i))
+            }
+            "not" => Ok(BoolExprV2::Not(Box::new(parse_bool_v2(arg, elems)?))),
+            "all" | "any" => {
+                let xs = arg.as_array().ok_or_else(|| format!("'{k}' expects an array"))?;
+                let parsed = xs.iter().map(|x| parse_bool_v2(x, elems)).collect::<Result<Vec<_>, _>>()?;
+                Ok(if k == "all" { BoolExprV2::All(parsed) } else { BoolExprV2::Any(parsed) })
+            }
+            "lt" | "le" | "eq" | "ne" | "ge" | "gt" => {
+                let (a, b) = pair(arg, k)?;
+                let op = match k.as_str() {
+                    "lt" => CmpOp::Lt,
+                    "le" => CmpOp::Le,
+                    "eq" => CmpOp::Eq,
+                    "ne" => CmpOp::Ne,
+                    "ge" => CmpOp::Ge,
+                    _ => CmpOp::Gt,
+                };
+                Ok(BoolExprV2::Cmp(op, parse_int_v2(a, elems)?, parse_int_v2(b, elems)?))
+            }
+            other => Err(format!("unknown v2 boolean operator '{other}'")),
+        }
+    }
+
+    fn parse_tier3_hook(v: &Value, elems: &[Element]) -> Result<Tier3HookV2, String> {
+        let obj = v.as_object().ok_or("tier3_hook must be an object")?;
+        let atypik_ventil_idx = match obj.get("atypik_ventil_id").and_then(|x| x.as_str()) {
+            Some(id) => Some(elem_index(elems, id)?),
+            None => obj.get("atypik_ventil_idx").and_then(|x| x.as_u64()).map(|i| i as usize),
+        };
+        let rosenberg = if let Some(rb) = obj.get("rosenberg").and_then(|x| x.as_object()) {
+            let c = elem_index(elems, rb.get("claim").and_then(|x| x.as_str()).ok_or("rosenberg.claim missing")?)?;
+            let p = elem_index(elems, rb.get("presumption").and_then(|x| x.as_str()).ok_or("rosenberg.presumption missing")?)?;
+            let r = elem_index(elems, rb.get("rebuttal").and_then(|x| x.as_str()).ok_or("rosenberg.rebuttal missing")?)?;
+            Some((c, p, r))
+        } else {
+            None
+        };
+        let horty = if let Some(hk) = obj.get("horty").and_then(|x| x.as_object()) {
+            let mut cases = Vec::new();
+            for c in hk.get("cases").and_then(|x| x.as_array()).ok_or("horty.cases array missing")? {
+                cases.push(PrecedentCase {
+                    case_id: c.get("case_id").and_then(|x| x.as_i64()).ok_or("case_id missing")?,
+                    pro_mask: c.get("pro_mask").and_then(|x| x.as_i64()).ok_or("pro_mask missing")?,
+                    con_mask: c.get("con_mask").and_then(|x| x.as_i64()).ok_or("con_mask missing")?,
+                    verdict: c.get("verdict").and_then(|x| x.as_i64()).ok_or("verdict missing")?,
+                });
+            }
+            let parse_idx_bits = |arr: Option<&Value>| -> Result<Vec<(usize, u32)>, String> {
+                let mut out = Vec::new();
+                if let Some(xs) = arr.and_then(|x| x.as_array()) {
+                    for p in xs {
+                        let id = p.get("element_id").and_then(|x| x.as_str()).ok_or("horty index missing element_id")?;
+                        let bit = p.get("bit").and_then(|x| x.as_u64()).ok_or("horty index missing bit")? as u32;
+                        out.push((elem_index(elems, id)?, bit));
+                    }
+                }
+                Ok(out)
+            };
+            Some(HortyHookV2 {
+                cases,
+                pro_indices: parse_idx_bits(hk.get("pro_factors"))?,
+                con_indices: parse_idx_bits(hk.get("con_factors"))?,
+            })
+        } else {
+            None
+        };
+        let farkas_cone = if let Some(fk) = obj.get("farkas_cone").and_then(|x| x.as_object()) {
+            let to_i128_vec = |key: &str| -> Result<Vec<i128>, String> {
+                let arr = fk.get(key).and_then(|x| x.as_array()).ok_or_else(|| format!("farkas_cone.{key} missing"))?;
+                arr.iter().map(|x| x.as_i64().map(|n| n as i128).ok_or_else(|| format!("farkas_cone.{key} expects integers"))).collect()
+            };
+            let rows_arr = fk.get("a_rows").and_then(|x| x.as_array()).ok_or("farkas_cone.a_rows missing")?;
+            let mut a_rows = Vec::with_capacity(rows_arr.len());
+            for row in rows_arr {
+                let r = row.as_array().ok_or("farkas_cone.a_rows must be arrays")?;
+                a_rows.push(r.iter().map(|x| x.as_i64().map(|n| n as i128).ok_or_else(|| "a_rows expects ints".to_string())).collect::<Result<Vec<_>, _>>()?);
+            }
+            Some(FarkasConeV2 {
+                a_rows,
+                b: to_i128_vec("b")?,
+                c: to_i128_vec("c")?,
+                lam: to_i128_vec("lam")?,
+                k: fk.get("k").and_then(|x| x.as_i64()).ok_or("farkas_cone.k missing")? as i128,
+                tau: fk.get("tau").and_then(|x| x.as_i64()).ok_or("farkas_cone.tau missing")? as i128,
+            })
+        } else {
+            None
+        };
+        Ok(Tier3HookV2 { atypik_ventil_idx, rosenberg, horty, farkas_cone })
+    }
+
+    pub fn parse_spec_v2(spec: &Value) -> Result<(Vec<Element>, TatbestandSpecV2), String> {
+        let obj = spec.as_object().ok_or("'spec' must be an object")?;
+        if let Some(p) = obj.get("protocol").and_then(|p| p.as_str()) {
+            if !matches!(p, PROTOCOL | PROTOCOL_V2 | "normvm.pack.v1" | "normvm.pack.v2") {
+                return Err(format!("unsupported protocol '{p}' for eval_tatbestand_v2"));
+            }
+        }
+        let elems = parse_elements(obj)?;
+        let trigger = match obj.get("trigger") {
+            None | Some(Value::Null) => None,
+            Some(t) => Some(parse_bool_v2(t, &elems)?),
+        };
+        let holds = parse_bool_v2(obj.get("holds").ok_or("spec.holds is required")?, &elems)?;
+        let mut remedies = Vec::new();
+        if let Some(rem_arr) = obj.get("remedies").and_then(|x| x.as_array()) {
+            for r in rem_arr {
+                let wh = r.get("when_holds").ok_or("remedy.when_holds is required")?;
+                let wn = match r.get("when_negated") {
+                    None | Some(Value::Null) => None,
+                    Some(x) => Some(parse_int_v2(x, &elems)?),
+                };
+                remedies.push(RemedySpecV2 {
+                    when_holds: parse_int_v2(wh, &elems)?,
+                    when_negated: wn,
+                });
+            }
+        }
+        let tier3_hook = match obj.get("tier3_hook") {
+            None | Some(Value::Null) => None,
+            Some(t3) => Some(parse_tier3_hook(t3, &elems)?),
+        };
+        let parsed = TatbestandSpecV2 {
+            element_is_bool: elems.iter().map(|e| e.is_bool).collect(),
+            trigger,
+            holds,
+            remedies,
+            tier3_hook,
+        };
+        validate_spec_v2(&parsed).map_err(|e| format!("invalid tatbestand v2 spec: {e:?}"))?;
+        Ok((elems, parsed))
+    }
+
+    fn mask_to_verdicts(mask: u8) -> Vec<&'static str> {
+        let mut out = Vec::new();
+        if (mask & VERDICT_BIT_HOLDS) != 0 {
+            out.push("Holds");
+        }
+        if (mask & VERDICT_BIT_NEGATED) != 0 {
+            out.push("Negated");
+        }
+        if (mask & VERDICT_BIT_SILENT) != 0 {
+            out.push("Silent");
+        }
+        out
+    }
+
+    fn mask_to_elem_ids(mask: u64, elems: &[Element]) -> Vec<String> {
+        elems
+            .iter()
+            .enumerate()
+            .filter_map(|(i, e)| if i < 64 && ((mask >> i) & 1) != 0 { Some(e.id.clone()) } else { None })
+            .collect()
+    }
+
+    fn parse_facts_v2(input_val: &Value, elems: &[Element]) -> Result<Vec<FactValueV2>, String> {
+        let input = input_val.as_object().ok_or("missing object 'input'")?;
+        if input.len() != elems.len() {
+            return Err(format!("input has {} keys, spec declares {} elements", input.len(), elems.len()));
+        }
+        let mut facts = Vec::with_capacity(elems.len());
+        for e in elems {
+            let val = input.get(&e.id).ok_or_else(|| format!("input missing element '{}'", e.id))?;
+            if e.is_bool {
+                if let Some(b) = val.as_bool() {
+                    facts.push(FactValueV2::Bool(if b { KleeneBool::CoreTrue } else { KleeneBool::CoreFalse }));
+                } else if let Some(s) = val.as_str() {
+                    match s {
+                        "penumbra" => facts.push(FactValueV2::Bool(KleeneBool::Penumbra)),
+                        "missing" => facts.push(FactValueV2::Missing),
+                        "true" => facts.push(FactValueV2::Bool(KleeneBool::CoreTrue)),
+                        "false" => facts.push(FactValueV2::Bool(KleeneBool::CoreFalse)),
+                        other => return Err(format!("element '{}' invalid bool token '{other}'", e.id)),
+                    }
+                } else {
+                    return Err(format!("element '{}' must be bool, 'penumbra', or 'missing'", e.id));
+                }
+            } else if let Some(iv) = val.as_i64() {
+                if e.is_iso_date && !is_valid_iso_date(iv) {
+                    return Err(format!("element '{}' invalid ISO_DATE {iv} (expected valid Gregorian YYYYMMDD)", e.id));
+                }
+                if e.min.map_or(false, |lo| iv < lo) || e.max.map_or(false, |hi| iv > hi) {
+                    return Err(format!("element '{}' value {iv} outside [{:?}, {:?}]", e.id, e.min, e.max));
+                }
+                facts.push(FactValueV2::Int(iv as i128));
+            } else if val.as_str() == Some("missing") {
+                let lo = e.min.ok_or_else(|| format!("element '{}' missing min for missing interval", e.id))?;
+                let hi = e.max.ok_or_else(|| format!("element '{}' missing max for missing interval", e.id))?;
+                facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
+            } else if let Some(robj) = val.as_object() {
+                let lo = robj.get("lo").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'lo'", e.id))?;
+                let hi = robj.get("hi").and_then(|x| x.as_i64()).ok_or_else(|| format!("element '{}' range requires integer 'hi'", e.id))?;
+                if e.is_iso_date && (!is_valid_iso_date(lo) || !is_valid_iso_date(hi)) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] contains invalid ISO_DATE", e.id));
+                }
+                if lo > hi {
+                    return Err(format!("element '{}' range lo ({lo}) > hi ({hi})", e.id));
+                }
+                if e.min.map_or(false, |m| lo < m) || e.max.map_or(false, |m| hi > m) {
+                    return Err(format!("element '{}' range [{lo}, {hi}] outside [{:?}, {:?}]", e.id, e.min, e.max));
+                }
+                facts.push(FactValueV2::IntRange(IntInterval { lo: lo as i128, hi: hi as i128 }));
+            } else {
+                return Err(format!("element '{}' must be integer, 'missing', or {{lo, hi}} object", e.id));
+            }
+        }
+        Ok(facts)
+    }
+
+    fn outcome_v2_to_json(out: &TatbestandV2Outcome, elems: &[Element]) -> Value {
+        let implicants: Vec<Value> = out
+            .minimal_holds_implicants
+            .iter()
+            .map(|&(pos, neg)| {
+                json!({
+                    "pos": mask_to_elem_ids(pos, elems),
+                    "neg": mask_to_elem_ids(neg, elems),
+                })
+            })
+            .collect();
+        let rem_envs: Vec<Value> = out
+            .remedy_envelopes
+            .iter()
+            .map(|&(lo, hi)| json!({"lo": i64::try_from(lo).unwrap_or(i64::MAX), "hi": i64::try_from(hi).unwrap_or(i64::MAX)}))
+            .collect();
+        let tier3_json = out.tier3_result.as_ref().map(|t3| {
+            let rv = t3.rosenberg_verdict.map(|v| match v {
+                StatutoryVerdict::Holds => "Holds",
+                StatutoryVerdict::Negated => "Negated",
+                StatutoryVerdict::Silent => "Silent",
+            });
+            json!({
+                "atypik_routed_to_human": t3.atypik_routed_to_human,
+                "rosenberg_verdict": rv,
+                "horty_classification": t3.horty_classification,
+                "horty_supporting_safe": t3.horty_supporting_safe,
+                "horty_supporting_liable": t3.horty_supporting_liable,
+                "farkas_cone_verified": t3.farkas_cone_verified,
+            })
+        });
+
+        json!({
+            "protocol": PROTOCOL_V2,
+            "verdict_envelope": mask_to_verdicts(out.exact_verdict_mask),
+            "kleene_verdict_envelope": mask_to_verdicts(out.kleene_verdict_mask),
+            "exact_supervaluation": out.exact_supervaluation,
+            "causally_irrelevant": out.causally_irrelevant,
+            "decisive_elements": mask_to_elem_ids(out.decisive_penumbra_mask, elems),
+            "irrelevant_elements": mask_to_elem_ids(out.irrelevant_penumbra_mask, elems),
+            "minimal_holds_implicants": implicants,
+            "remedy_envelopes": rem_envs,
+            "atypik_routed_to_human": out.atypik_routed_to_human,
+            "tier3_result": tier3_json,
+        })
+    }
+
+    pub fn eval_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        match (arguments.get("input"), arguments.get("inputs")) {
+            (Some(_), Some(_)) => Err("specify either 'input' or 'inputs', not both".to_string()),
+            (None, None) => Err("missing 'input' or 'inputs'".to_string()),
+            (Some(input_v), None) => {
+                let (elems, spec) = parse_spec_v2(spec_v)?;
+                let facts = parse_facts_v2(input_v, &elems)?;
+                let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+                Ok(outcome_v2_to_json(&out, &elems))
+            }
+            (None, Some(inputs_v)) => {
+                let inputs_arr = inputs_v.as_array().ok_or("'inputs' must be an array of input objects")?;
+                let (elems, spec) = parse_spec_v2(spec_v)?;
+                let mut results = Vec::with_capacity(inputs_arr.len());
+                for input_v in inputs_arr {
+                    let facts = parse_facts_v2(input_v, &elems)?;
+                    let out = eval_tatbestand_v2(&spec, &facts).map_err(|e| format!("v2 evaluation error: {e:?}"))?;
+                    results.push(outcome_v2_to_json(&out, &elems));
+                }
+                Ok(json!({
+                    "protocol": PROTOCOL_V2,
+                    "results": results,
+                }))
+            }
+        }
+    }
+
+    fn parse_relation(rel: &str) -> Result<NormRefRelation, String> {
+        match rel {
+            "requires" => Ok(NormRefRelation::Requires),
+            "excludes" => Ok(NormRefRelation::Excludes),
+            "modifies" => Ok(NormRefRelation::Modifies),
+            "quantifies" => Ok(NormRefRelation::Quantifies),
+            "analogous" => Ok(NormRefRelation::Analogous),
+            other => Err(format!("invalid norm_ref relation '{other}'")),
+        }
+    }
+
+    fn parse_bindings_v2(bindings_v: &Value, parent_elems: &[Element], depth: usize) -> Result<Vec<NormRefBindingV2>, String> {
+        if depth > 8 {
+            return Err("nested bindings exceed parser depth limit".to_string());
+        }
+        let arr = bindings_v.as_array().ok_or("'bindings' must be an array")?;
+        let mut out = Vec::with_capacity(arr.len());
+        for b in arr {
+            let bind_id = b.get("bind_elem_id").and_then(|x| x.as_str()).ok_or("binding missing string 'bind_elem_id'")?;
+            let bind_elem_idx = elem_index(parent_elems, bind_id)?;
+            let rel_s = b.get("relation").and_then(|x| x.as_str()).ok_or("binding missing string 'relation'")?;
+            let relation = parse_relation(rel_s)?;
+            let t_spec_v = b.get("target_spec").ok_or("binding missing 'target_spec'")?;
+            let t_input_v = b.get("target_input").ok_or("binding missing 'target_input'")?;
+            let (t_elems, target_spec) = parse_spec_v2(t_spec_v)?;
+            let target_facts = parse_facts_v2(t_input_v, &t_elems)?;
+            let nested_refs = match b.get("nested_refs") {
+                None | Some(Value::Null) => Vec::new(),
+                Some(nv) => parse_bindings_v2(nv, &t_elems, depth + 1)?,
+            };
+            out.push(NormRefBindingV2 {
+                bind_elem_idx,
+                relation,
+                target_spec,
+                target_facts,
+                nested_refs,
+            });
+        }
+        Ok(out)
+    }
+
+    pub fn eval_graph_v2_json(arguments: &Value) -> Result<Value, String> {
+        let spec_v = arguments.get("spec").ok_or("missing 'spec'")?;
+        let input_v = arguments.get("input").ok_or("missing object 'input'")?;
+        let bindings_v = arguments.get("bindings").ok_or("missing array 'bindings'")?;
+        let (elems, spec) = parse_spec_v2(spec_v)?;
+        let facts = parse_facts_v2(input_v, &elems)?;
+        let bindings = parse_bindings_v2(bindings_v, &elems, 0)?;
+        let out = eval_norm_graph_v2(&spec, &bindings, &facts).map_err(|e| format!("norm_graph v2 error: {e:?}"))?;
+        let resolved_json: Vec<Value> = out
+            .resolved_ref_envelopes
+            .iter()
+            .zip(out.resolved_ref_remedy_bounds.iter())
+            .map(|(&(idx, mask, kb), &(_, rem_opt))| {
+                let kb_str = match kb {
+                    KleeneBool::CoreTrue => "true",
+                    KleeneBool::CoreFalse => "false",
+                    KleeneBool::Penumbra => "penumbra",
+                };
+                if let Some((lo, hi)) = rem_opt {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                        "injected_int_range": {
+                            "lo": i64::try_from(lo).unwrap_or(i64::MAX),
+                            "hi": i64::try_from(hi).unwrap_or(i64::MAX),
+                        },
+                    })
+                } else {
+                    json!({
+                        "elem_id": elems[idx].id,
+                        "verdict_envelope": mask_to_verdicts(mask),
+                        "injected_kleene": kb_str,
+                    })
+                }
+            })
+            .collect();
+        Ok(json!({
+            "protocol": PROTOCOL_GRAPH_V2,
+            "root": outcome_v2_to_json(&out.root, &elems),
+            "resolved_ref_envelopes": resolved_json,
+        }))
+    }
+
+    #[cfg(test)]
+    mod batch_tests {
+        use super::*;
+
+        fn sample_spec_v1() -> Value {
+            json!({
+                "protocol": "normvm.tatbestand.v1",
+                "elements": [
+                    {"id": "a", "kind": "BOOL"},
+                    {"id": "n", "kind": "DAYS", "min": 0, "max": 30}
+                ],
+                "trigger": {"var": "a"},
+                "holds": {"ge": [{"var": "n"}, {"int": 14}]}
+            })
+        }
+
+        fn sample_spec_v2() -> Value {
+            json!({
+                "protocol": "normvm.tatbestand.v2",
+                "elements": [
+                    {"id": "a", "kind": "BOOL"},
+                    {"id": "o", "kind": "BOOL"},
+                    {"id": "n", "kind": "DAYS", "min": 0, "max": 30}
+                ],
+                "trigger": {"var": "a"},
+                "holds": {"all": [{"var": "o"}, {"ge": [{"var": "n"}, {"int": 14}]}]},
+                "remedies": [
+                    {"when_holds": {"mul": [{"var": "n"}, {"int": 100}]}}
+                ]
+            })
+        }
+
+        #[test]
+        fn test_eval_v1_single_and_batch_inputs() {
+            let spec = sample_spec_v1();
+            let v_holds = json!({"a": true, "n": 14});
+            let v_neg = json!({"a": true, "n": 5});
+            let v_silent = json!({"a": false, "n": 20});
+
+            let s1 = eval_json(&json!({"spec": spec, "input": v_holds})).expect("single holds");
+            let s2 = eval_json(&json!({"spec": spec, "input": v_neg})).expect("single neg");
+            let s3 = eval_json(&json!({"spec": spec, "input": v_silent})).expect("single silent");
+
+            assert_eq!(s1["protocol"], json!(PROTOCOL));
+            assert_eq!(s1["statutory_verdict"], json!("Holds"));
+            assert_eq!(s2["statutory_verdict"], json!("Negated"));
+            assert_eq!(s3["statutory_verdict"], json!("Silent"));
+
+            let batch = eval_json(&json!({
+                "spec": spec,
+                "inputs": [v_holds, v_neg, v_silent]
+            }))
+            .expect("batch v1");
+            assert_eq!(batch["protocol"], json!(PROTOCOL));
+            assert_eq!(batch["results"], json!([s1, s2, s3]));
+        }
+
+        #[test]
+        fn test_eval_v1_empty_inputs_and_errors() {
+            let spec = sample_spec_v1();
+
+            let empty = eval_json(&json!({"spec": spec, "inputs": []})).expect("empty inputs");
+            assert_eq!(empty, json!({"protocol": PROTOCOL, "results": []}));
+
+            // Mutual exclusion: both provided
+            let both = eval_json(&json!({
+                "spec": spec,
+                "input": {"a": true, "n": 14},
+                "inputs": [{"a": true, "n": 14}]
+            }))
+            .expect_err("both input and inputs must error");
+            assert!(both.contains("not both"), "unexpected err: {both}");
+
+            // Mutual exclusion: neither provided
+            let neither = eval_json(&json!({"spec": spec}))
+                .expect_err("neither input nor inputs must error");
+            assert!(neither.contains("missing"), "unexpected err: {neither}");
+
+            // Non-array inputs
+            let non_arr = eval_json(&json!({"spec": spec, "inputs": {"a": true, "n": 14}}))
+                .expect_err("non-array inputs must error");
+            assert!(non_arr.contains("array"), "unexpected err: {non_arr}");
+
+            // Invalid vector inside batch
+            let invalid = eval_json(&json!({
+                "spec": spec,
+                "inputs": [{"a": true, "n": 14}, {"a": true, "n": 999}]
+            }))
+            .expect_err("out-of-bounds vector in batch must error");
+            assert!(invalid.contains("outside"), "unexpected err: {invalid}");
+        }
+
+        #[test]
+        fn test_eval_v2_single_and_batch_inputs() {
+            let spec = sample_spec_v2();
+            let v_holds = json!({"a": true, "o": true, "n": 14});
+            let v_pen = json!({"a": true, "o": "penumbra", "n": 20});
+            let v_silent = json!({"a": false, "o": false, "n": 0});
+
+            let s1 = eval_v2_json(&json!({"spec": spec, "input": v_holds})).expect("single v2 holds");
+            let s2 = eval_v2_json(&json!({"spec": spec, "input": v_pen})).expect("single v2 penumbra");
+            let s3 = eval_v2_json(&json!({"spec": spec, "input": v_silent})).expect("single v2 silent");
+
+            assert_eq!(s1["protocol"], json!(PROTOCOL_V2));
+            assert_eq!(s1["verdict_envelope"], json!(["Holds"]));
+            assert_eq!(s1["remedy_envelopes"], json!([{"lo": 1400, "hi": 1400}]));
+            assert_eq!(s2["verdict_envelope"], json!(["Holds", "Negated"]));
+            assert_eq!(s3["verdict_envelope"], json!(["Silent"]));
+
+            let batch = eval_v2_json(&json!({
+                "spec": spec,
+                "inputs": [v_holds, v_pen, v_silent]
+            }))
+            .expect("batch v2");
+            assert_eq!(batch["protocol"], json!(PROTOCOL_V2));
+            assert_eq!(batch["results"], json!([s1, s2, s3]));
+        }
+
+        #[test]
+        fn test_eval_v2_empty_inputs_and_errors() {
+            let spec = sample_spec_v2();
+
+            let empty = eval_v2_json(&json!({"spec": spec, "inputs": []})).expect("empty v2 inputs");
+            assert_eq!(empty, json!({"protocol": PROTOCOL_V2, "results": []}));
+
+            // Mutual exclusion: both provided
+            let both = eval_v2_json(&json!({
+                "spec": spec,
+                "input": {"a": true, "o": true, "n": 14},
+                "inputs": [{"a": true, "o": true, "n": 14}]
+            }))
+            .expect_err("both input and inputs must error");
+            assert!(both.contains("not both"), "unexpected err: {both}");
+
+            // Mutual exclusion: neither provided
+            let neither = eval_v2_json(&json!({"spec": spec}))
+                .expect_err("neither input nor inputs must error");
+            assert!(neither.contains("missing"), "unexpected err: {neither}");
+
+            // Non-array inputs
+            let non_arr = eval_v2_json(&json!({"spec": spec, "inputs": "bad"}))
+                .expect_err("non-array inputs must error");
+            assert!(non_arr.contains("array"), "unexpected err: {non_arr}");
+
+            // Invalid vector inside batch
+            let invalid = eval_v2_json(&json!({
+                "spec": spec,
+                "inputs": [{"a": true, "o": true, "n": 14}, {"a": true, "o": "bogus", "n": 14}]
+            }))
+            .expect_err("invalid bool token in batch must error");
+            assert!(invalid.contains("invalid bool token"), "unexpected err: {invalid}");
+        }
     }
 }
