@@ -6,9 +6,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
-    paths-ignore:
-      - 'site/federal/**'
-      - 'site/laender/**'
 
 permissions:
   contents: read
@@ -66,7 +63,7 @@ jobs:
           fi
 
   lite-gate:
-    # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
+    # Contributor PRs: toolchain-free 15-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
     if: github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
     needs: [gate1-path-dco-guard]
@@ -76,7 +73,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Lite gate (schema, verbatim XML, 12 semantic gates, RDG lint)
+      - name: Lite gate (schema, verbatim XML, 15 semantic gates, RDG lint)
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
@@ -94,7 +91,7 @@ jobs:
             fi
             echo "No pack file or cluster dir changed on trusted same-repo PR; skipping pack/cluster checks."
           else
-            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver
+            python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
             if [ -n "${PACK_FILES// /}" ]; then
               python3 scripts/verify_pack.py --lite $PACK_FILES
             fi
@@ -111,11 +108,42 @@ jobs:
           fi
           python3 scripts/lint_rdg_stberg.py --discover
 
+  push-scope-guard:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      run_heavy: ${{ steps.scope.outputs.run_heavy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE_SHA" 2>/dev/null; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" || true)
+          if [ -z "$CHANGED" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NON_QUEUE=$(printf '%s\n' "$CHANGED" | grep -Ev '^(site/federal/|site/laender/)' || true)
+          if [ -n "$NON_QUEUE" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Queue-only push under site/federal/** or site/laender/**; skipping heavy Rust/Lean judge."
+            echo "run_heavy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   gate2-to-5-deterministic:
     runs-on: ubuntu-latest
-    needs: [gate1-path-dco-guard]
-    # Full Lean/Rust gates run on main, trusted same-repo infra branches, and the final federal batch PR.
-    if: needs.gate1-path-dco-guard.result == 'success' && (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
+    needs: [gate1-path-dco-guard, push-scope-guard]
+    # Full Lean/Rust gates run on non-queue main pushes, trusted same-repo infra branches, and the final federal batch PR.
+    if: always() && needs.gate1-path-dco-guard.result == 'success' && ((github.event_name == 'push' && needs.push-scope-guard.outputs.run_heavy == 'true') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -126,13 +154,55 @@ jobs:
           toolchain: stable
           components: clippy
           targets: wasm32-unknown-unknown
+      - name: Capture Rust toolchain version
+        id: rust-version
+        run: echo "version=$(rustc --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache Cargo registry and target
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            crates/target/
+          key: ${{ runner.os }}-cargo-judge-${{ steps.rust-version.outputs.version }}-${{ hashFiles('crates/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-judge-${{ steps.rust-version.outputs.version }}-
+      - name: Cache Lean toolchain (~/.elan)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-elan-${{ hashFiles('lean/lean-toolchain') }}
+      - name: Cache Lean .lake/build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: ${{ runner.os }}-lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}-
       - name: Install Lean 4.14.0 & build NormVM kernel
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean/lean-toolchain)"
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean/lean-toolchain)"
+          fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lake" -d lean build
       - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
         run: python3 scripts/srcrefs.py
+      - name: Gate 2a — Python Regression Tests (tests/)
+        run: |
+          set +e
+          UNITTEST_OUT="$(python3 -m unittest discover -s tests -v 2>&1)"
+          UNITTEST_RC=$?
+          set -e
+          printf '%s\n' "$UNITTEST_OUT"
+          if [ "$UNITTEST_RC" -ne 0 ]; then
+            exit "$UNITTEST_RC"
+          fi
+          if ! printf '%s\n' "$UNITTEST_OUT" | grep -Eq '^Ran [1-9][0-9]* tests? in '; then
+            echo "ERROR: expected non-zero passing Python unit tests in tests/" >&2
+            exit 1
+          fi
       - name: Gate 2b — Bounty Brief & Contract Drift Check
         run: python3 scripts/sync_bounty_briefs.py --check
       - name: Gate 3 — Lean 4 Soundness & Non-Emptiness Witnesses
@@ -165,7 +235,8 @@ jobs:
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/compile_tatbestand.py --fuzz 30
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py --self-test
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_pack.py examples/agg_v2_showcase.pack.json
-          python3 scripts/verify_architectural_invariants.py
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/fuzz_tatbestand_v2.py --specs 40
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_architectural_invariants.py --require-full-lean
           python3 scripts/sync_bounty_briefs.py --check
           PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify_tatbestand.py
           shopt -s nullglob
@@ -175,9 +246,17 @@ jobs:
           fi
       - name: Verify Public Progress Atlas Consistency
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
+      - name: Upload release normvm-cli artifact for Gate 6
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: normvm-cli-${{ github.sha }}
+          path: crates/target/release/normvm-cli
+          if-no-files-found: error
+          retention-days: 1
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))
     needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -197,14 +276,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+      - name: Download release normvm-cli artifact from Gate 2-5
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          toolchain: stable
-      - name: Build PR normvm-cli evaluator
-        run: cargo build --release --manifest-path pr_repo/crates/Cargo.toml -p normvm-cli
+          name: normvm-cli-${{ github.sha }}
+          path: pr_repo/crates/target/release
+      - name: Restore executable permissions on normvm-cli
+        run: chmod +x pr_repo/crates/target/release/normvm-cli
       - name: Run Black-Box XML Oracle Against PR Evaluator
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
+          PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
         run: |
           set -f
           CLUSTER_ARGS=()
@@ -223,18 +305,18 @@ jobs:
             ORACLE_SCRIPT="pr_repo/scripts/run_blind_oracle.py"
           fi
           python3 "$ORACLE_SCRIPT" --self-test
+          ORACLE_ARGS=(
+            --base-dir base_repo
+            --pr-dir pr_repo
+            --cli-bin pr_repo/crates/target/release/normvm-cli
+            --tamper-test
+          )
           if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
-            python3 "$ORACLE_SCRIPT" \
-              --base-dir base_repo \
-              --pr-dir pr_repo \
-              --cli-bin pr_repo/crates/target/release/normvm-cli \
-              --clusters "${CLUSTER_ARGS[@]}" \
-              --tamper-test
-          else
-            python3 "$ORACLE_SCRIPT" \
-              --base-dir base_repo \
-              --pr-dir pr_repo \
-              --cli-bin pr_repo/crates/target/release/normvm-cli \
-              --tamper-test
+            ORACLE_ARGS+=(--clusters "${CLUSTER_ARGS[@]}")
           fi
+          if [ -n "${PACK_FILES// /}" ]; then
+            read -r -a PACK_ARGS <<< "$PACK_FILES"
+            ORACLE_ARGS+=(--packs "${PACK_ARGS[@]}")
+          fi
+          python3 "$ORACLE_SCRIPT" "${ORACLE_ARGS[@]}"
 

@@ -70,15 +70,101 @@ def scan_lean_stats(root: pathlib.Path) -> dict[str, int]:
         return len(files), loc, thms
 
     n_files, n_loc, n_thms = _measure(normvm_files)
+    c_files, c_loc, c_thms = _measure(cluster_files)
     a_files, a_loc, a_thms = _measure(all_files)
     return {
         "normvm_files": n_files,
         "normvm_loc": n_loc,
         "normvm_theorems": n_thms,
+        "cluster_files": c_files,
+        "cluster_loc": c_loc,
+        "cluster_theorems": c_thms,
         "all_files": a_files,
         "all_loc": a_loc,
         "all_theorems": a_thms,
     }
+
+
+def reconcile_lean_stats(
+    lean_stats: dict[str, int],
+    bund: dict,
+    allow_pending_clusters: bool = False,
+) -> tuple[dict[str, int], str | None]:
+    required_keys = (
+        "lean_normvm_files",
+        "lean_normvm_loc",
+        "lean_normvm_theorems",
+        "lean_files_total",
+        "lean_total_loc",
+        "lean_public_theorems",
+    )
+    missing = [k for k in required_keys if k not in bund]
+    assert not missing, f"progress_atlas.json pyramid.level_1_bund missing required Lean keys: {missing}"
+
+    atlas_normvm_files = int(bund["lean_normvm_files"])
+    atlas_normvm_loc = int(bund["lean_normvm_loc"])
+    atlas_normvm_thms = int(bund["lean_normvm_theorems"])
+    atlas_files = int(bund["lean_files_total"])
+    atlas_loc = int(bund["lean_total_loc"])
+    atlas_thms = int(bund["lean_public_theorems"])
+
+    if (
+        lean_stats["normvm_files"] != atlas_normvm_files
+        or lean_stats["normvm_loc"] != atlas_normvm_loc
+        or lean_stats["normvm_theorems"] != atlas_normvm_thms
+    ):
+        raise AssertionError(
+            "Core lean/NormVM/ drift detected: "
+            f"live=({lean_stats['normvm_files']} files, {lean_stats['normvm_loc']} LOC, "
+            f"{lean_stats['normvm_theorems']} theorems) != "
+            f"atlas=({atlas_normvm_files} files, {atlas_normvm_loc} LOC, {atlas_normvm_thms} theorems)"
+        )
+
+    delta_files = lean_stats["all_files"] - atlas_files
+    delta_loc = lean_stats["all_loc"] - atlas_loc
+    delta_thms = lean_stats["all_theorems"] - atlas_thms
+
+    if delta_files < 0 or delta_loc < 0 or delta_thms < 0:
+        raise AssertionError(
+            "Atlas Lean totals exceed live scanned counts: "
+            f"live=({lean_stats['all_files']} files, {lean_stats['all_loc']} LOC, "
+            f"{lean_stats['all_theorems']} theorems) < "
+            f"atlas=({atlas_files} files, {atlas_loc} LOC, {atlas_thms} theorems)"
+        )
+
+    if delta_files == 0 and delta_loc == 0 and delta_thms == 0:
+        return {**lean_stats, "pending_cluster_files": 0}, None
+
+    if not allow_pending_clusters:
+        raise AssertionError(
+            "Overall Lean metrics drift detected in clusters/ "
+            f"(+{delta_files} files, +{delta_loc} LOC, +{delta_thms} theorems): "
+            f"live=({lean_stats['all_files']} files, {lean_stats['all_loc']} LOC, "
+            f"{lean_stats['all_theorems']} theorems) != "
+            f"atlas=({atlas_files} files, {atlas_loc} LOC, {atlas_thms} theorems). "
+            "Sync public artifacts or pass --allow-pending-clusters for unsynced contributor cluster PRs."
+        )
+
+    cluster_files = int(lean_stats.get("cluster_files", 0))
+    cluster_loc = int(lean_stats.get("cluster_loc", 0))
+    cluster_thms = int(lean_stats.get("cluster_theorems", 0))
+    assert delta_files <= cluster_files and delta_loc <= cluster_loc and delta_thms <= cluster_thms, (
+        "Pending cluster delta exceeds actual clusters/ totals: "
+        f"delta=({delta_files} files, {delta_loc} LOC, {delta_thms} theorems) > "
+        f"clusters=({cluster_files} files, {cluster_loc} LOC, {cluster_thms} theorems)"
+    )
+
+    reconciled = {
+        **lean_stats,
+        "all_loc": atlas_loc,
+        "all_theorems": atlas_thms,
+        "pending_cluster_files": delta_files,
+    }
+    note = (
+        f"NOTE: {delta_files} files / {delta_thms} theorems / {delta_loc} LOC in clusters/ pending atlas sync "
+        "(permitted by --allow-pending-clusters; maintainer sync updates the atlas after merge)"
+    )
+    return reconciled, note
 
 
 def _check_german_separator(raw: str, expected: int, label: str, errors: list[str]) -> None:
@@ -261,11 +347,16 @@ def verify_markdown_metrics(
     if not pk_files:
         errors.append("PRESS_KIT.md: missing overall Lean file count")
     pending_files = int(expected.get("pending_cluster_files", 0))
+    expected_pk_files = af - pending_files if pending_files else af
     for got in pk_files:
-        if pending_files and af - pending_files <= int(got) <= af:
-            continue  # contributor cluster files not yet synced into docs (post-merge sync updates them)
-        if int(got) != af:
-            errors.append(f"PRESS_KIT.md: overall Lean files '{got}' != {af}")
+        if int(got) != expected_pk_files:
+            if pending_files:
+                errors.append(
+                    f"PRESS_KIT.md: overall Lean files '{got}' != {expected_pk_files} "
+                    f"(live {af} minus {pending_files} pending cluster files)"
+                )
+            else:
+                errors.append(f"PRESS_KIT.md: overall Lean files '{got}' != {af}")
 
     pk_loc_en = re.findall(r"`([\d,]+)`\s+LOC", pk_overall)
     if not pk_loc_en:
@@ -486,6 +577,106 @@ def run_self_test() -> int:
         f"Expected stale German open statutes error, got {de_open_errs}"
     )
 
+    # Strict file count check in default mode and exact pending delta check under --allow-pending-clusters
+    stale_files_press = clean_press.replace("`36` `.lean` files", "`35` `.lean` files")
+    stale_files_errs = verify_markdown_metrics(clean_readme, stale_files_press, expected)
+    assert any("overall Lean files" in e for e in stale_files_errs), (
+        f"Expected stale overall Lean files error in default mode, got {stale_files_errs}"
+    )
+
+    pending_expected = {**expected, "all_files": 38, "pending_cluster_files": 2}
+    pending_ok_errs = verify_markdown_metrics(clean_readme, clean_press, pending_expected)
+    assert not pending_ok_errs, f"Expected 0 errors for exact pending cluster file delta, got {pending_ok_errs}"
+    pending_bad_errs = verify_markdown_metrics(clean_readme, stale_files_press, pending_expected)
+    assert any("overall Lean files" in e for e in pending_bad_errs), (
+        f"Expected error when file count deviates from exact pending delta, got {pending_bad_errs}"
+    )
+
+    # Core lean/NormVM/ vs clusters/ drift reconciliation checks
+    baseline_bund = {
+        "lean_normvm_files": 30,
+        "lean_normvm_loc": 29179,
+        "lean_normvm_theorems": 576,
+        "lean_files_total": 36,
+        "lean_total_loc": 29423,
+        "lean_public_theorems": 588,
+    }
+    synced_stats = {
+        "normvm_files": 30,
+        "normvm_loc": 29179,
+        "normvm_theorems": 576,
+        "cluster_files": 6,
+        "cluster_loc": 244,
+        "cluster_theorems": 12,
+        "all_files": 36,
+        "all_loc": 29423,
+        "all_theorems": 588,
+    }
+    rec_ok, note_ok = reconcile_lean_stats(synced_stats, baseline_bund, allow_pending_clusters=False)
+    assert note_ok is None and rec_ok["pending_cluster_files"] == 0, f"Expected clean reconcile, got {rec_ok}, {note_ok}"
+
+    # Core lean/NormVM/ drift must fail in both default and --allow-pending-clusters modes even when clusters/ has files
+    core_drift_stats = {
+        **synced_stats,
+        "normvm_files": 31,
+        "normvm_loc": 29508,
+        "normvm_theorems": 587,
+        "all_files": 37,
+        "all_loc": 29752,
+        "all_theorems": 599,
+    }
+    for allow_flag in (False, True):
+        try:
+            reconcile_lean_stats(core_drift_stats, baseline_bund, allow_pending_clusters=allow_flag)
+        except AssertionError as exc:
+            assert "Core lean/NormVM/ drift" in str(exc), f"Unexpected error: {exc}"
+        else:
+            raise AssertionError(f"Expected core lean/NormVM/ drift failure with allow_pending_clusters={allow_flag}")
+
+    # Genuine cluster-only delta must fail in default mode and pass under --allow-pending-clusters
+    cluster_drift_stats = {
+        **synced_stats,
+        "cluster_files": 8,
+        "cluster_loc": 324,
+        "cluster_theorems": 16,
+        "all_files": 38,
+        "all_loc": 29503,
+        "all_theorems": 592,
+    }
+    try:
+        reconcile_lean_stats(cluster_drift_stats, baseline_bund, allow_pending_clusters=False)
+    except AssertionError as exc:
+        assert "--allow-pending-clusters" in str(exc), f"Unexpected default-mode cluster drift error: {exc}"
+    else:
+        raise AssertionError("Expected cluster-only delta to fail in default strict mode")
+
+    rec_cluster, note_cluster = reconcile_lean_stats(cluster_drift_stats, baseline_bund, allow_pending_clusters=True)
+    assert rec_cluster["pending_cluster_files"] == 2, f"Expected exact pending delta 2, got {rec_cluster}"
+    assert rec_cluster["all_theorems"] == 588 and rec_cluster["all_loc"] == 29423, f"Unexpected reconciled stats: {rec_cluster}"
+    assert note_cluster is not None and "2 files / 4 theorems / 80 LOC" in note_cluster, f"Unexpected note: {note_cluster}"
+
+    # scan_lean_stats separation check in a temporary directory
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_root = pathlib.Path(tmp)
+        (tmp_root / "lean" / "NormVM").mkdir(parents=True)
+        (tmp_root / "clusters" / "bgb" / "s1").mkdir(parents=True)
+        (tmp_root / "lean" / "NormVM" / "Core.lean").write_text("theorem core_ok : True := trivial\n", encoding="utf-8")
+        (tmp_root / "clusters" / "bgb" / "s1" / "core.lean").write_text(
+            "theorem c1 : True := trivial\nlemma c2 : True := trivial\n", encoding="utf-8"
+        )
+        scanned = scan_lean_stats(tmp_root)
+        assert scanned == {
+            "normvm_files": 1,
+            "normvm_loc": 1,
+            "normvm_theorems": 1,
+            "cluster_files": 1,
+            "cluster_loc": 2,
+            "cluster_theorems": 2,
+            "all_files": 2,
+            "all_loc": 3,
+            "all_theorems": 3,
+        }, f"Unexpected scan_lean_stats output: {scanned}"
+
     # Path checks (valid + excluded templates/URLs vs missing files)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = pathlib.Path(tmp)
@@ -533,7 +724,8 @@ def run_self_test() -> int:
         json.dumps(
             {
                 "status": "PUBLIC_PROGRESS_ATLAS_SELFTEST_PASS",
-                "metric_checks": 5,
+                "metric_checks": 8,
+                "core_vs_cluster_checks": 4,
                 "path_checks": 2,
             }
         )
@@ -548,6 +740,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     prov = int(bund["norms_proved"])
     form_open = int(bund["norms_formalizable_open"])
     thms = int(bund["lean_public_theorems"])
+    loc = int(bund["lean_total_loc"])
     eu_ver = int(eu["verified"])
     eu_tot = int(eu["total"])
     eu_open = int(eu["open"])
@@ -591,7 +784,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     en_about = ABOUT_EN.read_text(encoding="utf-8")
     for snippet in (
         f"Current Verified Snapshot ({v_stat} / {fmt_en(tot_stat)} Bund · {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
-        f"{thms} public Lean 4 theorems",
+        f"{thms} public Lean 4 theorems ({fmt_en(loc)} LOC,",
         f"{prov} verified federal provisions, {eu_ver} of {eu_tot} tracked EU acts",
         f"Only {v_stat} of {fmt_en(tot_stat)} federal statutes currently have machine-checked Lean 4 proofs, leaving {fmt_en(o_stat)} open.",
     ):
@@ -600,7 +793,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     de_about = ABOUT_DE.read_text(encoding="utf-8")
     for snippet in (
         f"Aktueller Projektstand ({v_stat} / {fmt_de(tot_stat)} Bund · {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
-        f"{thms} öffentliche Lean-4-Theoreme",
+        f"{thms} öffentliche Lean-4-Theoreme ({fmt_de(loc)} Zeilen,",
         f"{prov} geprüfte Bundesvorschriften, {eu_ver} von {eu_tot} EU-Rechtsakten",
         f"Von {fmt_de(tot_stat)} Bundesgesetzen verfügen derzeit erst {v_stat} über maschinengeprüfte Lean-4-Beweise.",
     ):
@@ -626,6 +819,9 @@ def verify_forensics_parity(atlas: dict, bund: dict, eu: dict) -> None:
     )
     assert int(summary["lean_public_theorems"]) == int(bund["lean_public_theorems"]), (
         "forensics lean_public_theorems mismatch"
+    )
+    assert int(summary["lean_total_loc"]) == int(bund["lean_total_loc"]), (
+        "forensics lean_total_loc mismatch"
     )
     assert int(summary["eu_tracked_open"]) == int(eu["open"]), "forensics eu_tracked_open mismatch"
 
@@ -662,6 +858,11 @@ def main() -> int:
         action="store_true",
         help="Run built-in self-tests for stale metrics, German separators, and missing repo paths",
     )
+    parser.add_argument(
+        "--allow-pending-clusters",
+        action="store_true",
+        help="Permit positive clusters/ deltas when lean/NormVM/ counts match the atlas exactly",
+    )
     args = parser.parse_args()
 
     if args.self_test:
@@ -694,31 +895,13 @@ def main() -> int:
     laender = pyr.get("level_2_laender", {})
 
     lean_stats = scan_lean_stats(ROOT)
-    atlas_thms = int(bund["lean_public_theorems"])
-    atlas_loc = int(bund["lean_total_loc"])
-    # External contributors may only edit clusters/<law>/<sinneinheit>/ (path guard), never
-    # the atlas/README/PRESS_KIT. Their new cluster theorems therefore appear in the live scan
-    # before the maintainer sync updates the atlas on main. Rule: the atlas is an exact floor —
-    # live counts may exceed it (pending cluster work), never fall below it.
-    assert lean_stats["all_theorems"] >= atlas_thms, (
-        f"Atlas theorems {atlas_thms} > live scanned {lean_stats['all_theorems']} (theorems removed?)"
+    lean_stats, pending_note = reconcile_lean_stats(
+        lean_stats,
+        bund,
+        allow_pending_clusters=args.allow_pending_clusters,
     )
-    assert lean_stats["all_loc"] >= atlas_loc, (
-        f"Atlas LOC {atlas_loc} > live scanned {lean_stats['all_loc']} (Lean code removed?)"
-    )
-    pending_thms = lean_stats["all_theorems"] - atlas_thms
-    pending_loc = lean_stats["all_loc"] - atlas_loc
-    if pending_thms or pending_loc:
-        print(
-            f"NOTE: {pending_thms} theorems / {pending_loc} LOC in clusters/ pending atlas sync "
-            "(normal for contributor PRs; maintainer sync updates the atlas after merge)"
-        )
-        lean_stats = {
-            **lean_stats,
-            "all_theorems": atlas_thms,
-            "all_loc": atlas_loc,
-            "pending_cluster_files": len(sorted((ROOT / "clusters").rglob("*.lean"))),
-        }
+    if pending_note:
+        print(pending_note)
 
     eu_insts = eu.get("instruments", [])
     assert len(eu_insts) == 6, "Expected 6 tracked EU instruments"

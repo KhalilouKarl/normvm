@@ -44,6 +44,17 @@ THEOREMS: tuple[str, ...] = (
     "NormVM.Sgb2Reform2026.sgb2_31a7_total_sanction_preserves_one_euro_bridge",
     "NormVM.Sgb2Reform2026.sgb2_31a_non_vacuous",
     "NormVM.Sgb2Reform2026.verifySgb2ReformWitnesses_eq_true",
+    "NormVM.TatbestandV2.kleene_sound_not",
+    "NormVM.TatbestandV2.kleene_sound_and",
+    "NormVM.TatbestandV2.kleene_sound_or",
+    "NormVM.TatbestandV2.kleene_sound_eval",
+    "NormVM.TatbestandV2.kleene_coreTrue_sound",
+    "NormVM.TatbestandV2.kleene_coreFalse_sound",
+    "NormVM.TatbestandV2.superval_irrelevance_sound",
+    "NormVM.TatbestandV2.superval_list_irrelevance_sound",
+    "NormVM.TatbestandV2.atypik_ventil_sound",
+    "NormVM.TatbestandV2.verdictEnvelopeToKleene_atypik_penumbra",
+    "NormVM.TatbestandV2.verdictEnvelopeToKleene_sound",
 )
 
 NO_AX_RE = re.compile(r"^'([^']+)' does not depend on any axioms$")

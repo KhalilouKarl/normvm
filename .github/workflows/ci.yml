@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'site/federal/**'
-      - 'site/laender/**'
   pull_request:
   workflow_dispatch:
 
@@ -18,8 +15,60 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  queue-schemas:
+    runs-on: ubuntu-latest
+    outputs:
+      run_heavy: ${{ steps.scope.outputs.run_heavy }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Validate manifests, packs, corpus pins, and queue JSON Schemas
+        run: |
+          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python3 scripts/validate_schemas.py
+
+      - name: Determine whether heavy Rust/Lean jobs are required
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ] && [ -n "$PR_HEAD_SHA" ]; then
+            CHANGED=$(git diff --name-only "$PR_BASE_SHA"..."$PR_HEAD_SHA" || true)
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE_SHA" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" || true)
+          fi
+          if [ -z "$CHANGED" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NON_QUEUE=$(printf '%s\n' "$CHANGED" | grep -Ev '^(site/federal/|site/laender/)' || true)
+          if [ -n "$NON_QUEUE" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Queue-only change detected under site/federal/** or site/laender/**; skipping heavy Rust/Lean builds."
+            echo "run_heavy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   rust-and-compliance:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
+    needs: [queue-schemas]
+    if: needs.queue-schemas.outputs.run_heavy == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -39,21 +88,42 @@ jobs:
           components: clippy
           targets: wasm32-unknown-unknown
 
-      - name: Run zero-float workspace Clippy, wasm32 checks, workspace tests, and normvm-py tests
-        run: bash scripts/verify_rust_wasm.sh --workspace-tests
+      - name: Capture Rust toolchain version
+        id: rust-version
+        run: echo "version=$(rustc --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
-      - name: Verify Rust CLI golden fixtures
+      - name: Cache Cargo registry and target
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            crates/target/
+          key: ${{ runner.os }}-cargo-ci-${{ steps.rust-version.outputs.version }}-${{ hashFiles('crates/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-ci-${{ steps.rust-version.outputs.version }}-
+
+      - name: Run zero-float workspace Clippy, wasm32 checks, workspace tests, normvm-py tests, and build release normvm-cli
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: '1'
         run: |
-          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
-          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
-          cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
+          bash scripts/verify_rust_wasm.sh --workspace-tests
+          cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
+
+      - name: Verify Rust CLI golden fixtures
+        run: |
+          ./crates/target/release/normvm-cli --fixtures fixtures/week_01.json
+          ./crates/target/release/normvm-cli --fixtures-c1 fixtures/cluster_1.json
+          ./crates/target/release/normvm-cli --fixtures-c2 fixtures/cluster_2.json
 
       - name: Run RDG / StBerG / § 203 StGB compliance linter
         run: |
           python3 scripts/lint_rdg_stberg.py --self-test
           python3 scripts/lint_rdg_stberg.py --discover
+
+      - name: Install Python verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
 
       - name: Run prose-accretion guard, Gate 1 self-test, ablation harness, and blind oracle checks
         run: |
@@ -65,7 +135,23 @@ jobs:
           fi
           python3 scripts/ci_gate1_guard.py --self-test
           python3 evals/ablation_harness.py --self-test
+          python3 evals/ablation_harness.py --verify-baseline
           python3 scripts/run_blind_oracle.py --self-test
+
+      - name: Run Python regression tests (tests/)
+        run: |
+          set +e
+          UNITTEST_OUT="$(python3 -m unittest discover -s tests -v 2>&1)"
+          UNITTEST_RC=$?
+          set -e
+          printf '%s\n' "$UNITTEST_OUT"
+          if [ "$UNITTEST_RC" -ne 0 ]; then
+            exit "$UNITTEST_RC"
+          fi
+          if ! printf '%s\n' "$UNITTEST_OUT" | grep -Eq '^Ran [1-9][0-9]* tests? in '; then
+            echo "ERROR: expected non-zero passing Python unit tests in tests/" >&2
+            exit 1
+          fi
 
       - name: Check bounty briefs, join instructions, and XML references
         run: python3 scripts/sync_bounty_briefs.py --check
@@ -89,10 +175,11 @@ jobs:
       - name: Audit Lean 4 sources for soundness escapes
         run: python3 scripts/audit_lean.py --self-test && python3 scripts/audit_lean.py
 
-      - name: Validate cluster manifests, bounty packs, and architectural invariants
+      - name: Validate schemas, offline Z3 canaries, fast v2 fuzzer, and fail-closed invariants
         run: |
-          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
           python3 scripts/validate_schemas.py
+          python3 scripts/canary_blind_verifier.py --offline-z3
+          python3 scripts/fuzz_tatbestand_v2.py --specs 12 --fast
           python3 scripts/verify_architectural_invariants.py
 
       - name: Audit GitHub Actions SHA pinning
@@ -101,11 +188,30 @@ jobs:
           python3 scripts/audit_actions_sha_pinning.py
 
   lean-kernel:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
+    needs: [queue-schemas]
+    if: needs.queue-schemas.outputs.run_heavy == 'true' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+
+      - name: Cache Lean .lake/build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/build
+          key: ${{ runner.os }}-lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-build-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}-
 
       - name: Build Lean 4 kernel proofs
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
@@ -121,6 +227,18 @@ jobs:
           ./lean/.lake/build/bin/normvm-lean-cli --verify-c1
           ./lean/.lake/build/bin/normvm-lean-cli --verify-c2
           ./lean/.lake/build/bin/normvm-lean-cli --verify-sgb2
+
+      - name: Run full 3-way Lean differential verification and invariants
+        env:
+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: '1'
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan default "$(cat lean/lean-toolchain)"
+          python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
+          cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
+          lake -d lean build NormVM.TatbestandV2
+          python3 scripts/fuzz_tatbestand_v2.py --specs 40
+          python3 scripts/verify_architectural_invariants.py --require-full-lean
 
       - name: Verify Lean 4 kernel axioms
         run: |
