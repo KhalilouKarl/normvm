@@ -1,0 +1,1207 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "vwvg",
+  "jurabk": "VwVG",
+  "batch_id": "vwvg_w1",
+  "domain_id": "procedure_courts",
+  "wave": 1,
+  "xml_sha256": "18c240c4ba2a0a5c471e607105bf5503754f883a50038bd6f60960087a7efb31",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_vollstreckungsanordnung",
+      "citation": "VwVG § 3 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 3215,
+      "byte_end": 4236,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Vollstreckung gegen den Vollstreckungsschuldner darf durch Vollstreckungsanordnung der anspruchsberechtigten Behörde eingeleitet werden.",
+        "consequence_en": "Administrative enforcement against the debtor may be initiated via enforcement order by the entitled authority without a court judgment."
+      },
+      "elements": [
+        {
+          "id": "leistungsbescheid_und_faelligkeit",
+          "kind": "BOOL",
+          "label_de": "Leistungsbescheid mit Leistungsaufforderung wurde erlassen und Leistung ist fällig (§ 3 Abs. 2 lit. a–b)",
+          "label_en": "Payment assessment order demanding performance issued and obligation is due (§ 3(2) lit. a–b)",
+          "xml_anchor": "der Leistungsbescheid, durch den der Schuldner zur Leistung aufgefordert worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wartefrist_nach_bekanntgabe_faelligkeit_tage",
+          "kind": "DAYS",
+          "label_de": "Abgelaufene Tage seit Bekanntgabe des Leistungsbescheides bzw. späterem Fälligkeitseintritt (1 Woche = 7 Tage, § 3 Abs. 2 lit. c)",
+          "label_en": "Days elapsed since notice of assessment or later maturity (1 week = 7 days, § 3(2) lit. c)",
+          "xml_anchor": "Ablauf einer Frist von einer Woche seit Bekanntgabe des Leistungsbescheides",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mahnungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Zusätzliche Zahlungsfrist aus besonderer Mahnung vor Anordnung in Tagen (Sollfrist 1 Woche = 7 Tage, § 3 Abs. 3)",
+          "label_en": "Additional payment deadline in special dunning notice before enforcement order in days (1 week = 7 days, § 3(3))",
+          "xml_anchor": "mit einer Zahlungsfrist von einer weiteren Woche besonders gemahnt werden",
+          "min": 0,
+          "max": 21,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerde_anspruchsberechtigt",
+          "kind": "BOOL",
+          "label_de": "Vollstreckungsanordnung wird von der Behörde erlassen, die den Anspruch geltend machen darf (§ 3 Abs. 4)",
+          "label_en": "Enforcement order issued by the authority entitled to assert the claim (§ 3(4))",
+          "xml_anchor": "wird von der Behörde erlassen, die den Anspruch geltend machen darf",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "leistungsbescheid_und_faelligkeit"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "leistungsbescheid_und_faelligkeit"
+          },
+          {
+            "ge": [
+              {
+                "var": "wartefrist_nach_bekanntgabe_faelligkeit_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "mahnungsfrist_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "var": "behoerde_anspruchsberechtigt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "wartefrist_bescheid_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzliche Wochenfrist nach Bekanntgabe bzw. Fälligkeit vor Vollstreckung (§ 3 Abs. 2 lit. c)",
+          "label_en": "Statutory one-week waiting period after notice or due date (§ 3(2) lit. c)",
+          "xml_anchor": "Frist von einer Woche",
+          "when_holds": {
+            "int": 7
+          }
+        },
+        {
+          "id": "mahnzahlungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Zahlungsfrist bei besonderer Mahnung vor Anordnung der Vollstreckung (§ 3 Abs. 3)",
+          "label_en": "Payment grace period in pre-enforcement dunning notice (§ 3(3))",
+          "xml_anchor": "einer weiteren Woche",
+          "when_holds": {
+            "int": 7
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Establishes self-titling enforcement order preconditions: payment notice, maturity, 7-day post-notice/maturity wait, 7-day dunning period, and issuance by the claiming authority (§ 3(1)–(4)).",
+      "seats": [
+        {
+          "party_id": "anordnungsbehoerde_s3",
+          "role_de": "Anordnende Vollstreckungsbehörde",
+          "role_en": "Enforcing Authority",
+          "questions": {
+            "leistungsbescheid_und_faelligkeit": {
+              "de": "Liegen ein wirksamer Leistungsbescheid und Fälligkeit der Geldforderung vor?",
+              "en": "Is there an effective payment assessment order and matured claim?"
+            },
+            "wartefrist_nach_bekanntgabe_faelligkeit_tage": {
+              "de": "Sind seit Bekanntgabe bzw. Fälligkeit mindestens sieben Tage vergangen?",
+              "en": "Have at least seven days elapsed since notice or due date?"
+            },
+            "mahnungsfrist_tage": {
+              "de": "Wurde der Schuldner mit einer weiteren Wochenfrist besonders gemahnt?",
+              "en": "Was the debtor specially dunned with an additional one-week period?"
+            },
+            "behoerde_anspruchsberechtigt": {
+              "de": "Erlässt die zur Geltendmachung des Anspruchs berufene Behörde die Anordnung?",
+              "en": "Does the claim-holding authority issue the enforcement order?"
+            }
+          }
+        },
+        {
+          "party_id": "vollstreckungsschuldner_s3",
+          "role_de": "Vollstreckungsschuldner",
+          "role_en": "Enforcement Debtor",
+          "questions": {
+            "leistungsbescheid_und_faelligkeit": {
+              "de": "Fehlt ein bekanntgegebener Leistungsbescheid oder ist die Forderung noch nicht fällig?",
+              "en": "Is a notified payment order missing or is the claim not yet due?"
+            },
+            "wartefrist_nach_bekanntgabe_faelligkeit_tage": {
+              "de": "Wurde die einwöchige Wartefrist nach Bescheidbekanntgabe unterschritten?",
+              "en": "Was the one-week post-notice waiting period cut short?"
+            },
+            "mahnungsfrist_tage": {
+              "de": "Unterblieb vor Vollstreckungsanordnung die einwöchige Mahnung nach Abs. 3?",
+              "en": "Was the one-week pre-enforcement dunning notice under § 3(3) omitted?"
+            },
+            "behoerde_anspruchsberechtigt": {
+              "de": "Handelt eine unzuständige Stelle außerhalb Abs. 4?",
+              "en": "Is an authority lacking claim-assertion competence acting?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5a",
+      "enbez": "§ 5a",
+      "unit_slug": "s5a_ermittlung_aufenthaltsort_schuldner",
+      "citation": "VwVG § 5a Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 5936,
+      "byte_end": 8900,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Vollstreckungsbehörde ist zur Erhebung und Weiterübermittlung der Aufenthalts- und Anschriftenangaben des Vollstreckungsschuldners nach § 5a VwVG berechtigt.",
+        "consequence_en": "The enforcement authority may collect and onward-transmit the debtor's residence and address data under § 5a VwVG."
+      },
+      "elements": [
+        {
+          "id": "meldebehoerde_ohne_ergebnis",
+          "kind": "BOOL",
+          "label_de": "Wohnsitz oder gewöhnlicher Aufenthaltsort ist durch Anfrage bei der Meldebehörde nicht zu ermitteln (§ 5a Abs. 1)",
+          "label_en": "Domicile or habitual residence cannot be ascertained via municipal registry inquiry (§ 5a(1))",
+          "xml_anchor": "nicht durch Anfrage bei der Meldebehörde zu ermitteln",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "azr_abfrage_durchgefuehrt",
+          "kind": "BOOL",
+          "label_de": "Erhebung erfolgt beim Ausländerzentralregister/Ausländerbehörde (Abs. 1 Nr. 1) statt Register-/Renten-/KBA-Abfrage",
+          "label_en": "Inquiry directed to Central Aliens Register / immigration office (§ 5a(1) nr. 1) rather than commercial/pension/KBA",
+          "xml_anchor": "beim Ausländerzentralregister die Angaben zur aktenführenden Ausländerbehörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unionsbuerger_mit_freizuegigkeitsverlust",
+          "kind": "BOOL",
+          "label_de": "Bei Unionsbürgern liegen Anhaltspunkte bzw. Feststellung des Nichtbestehens/Verlusts des Freizügigkeitsrechts vor (§ 5a Abs. 4 S. 1–2)",
+          "label_en": "For EU citizens, indications or determination of non-existence/loss of free-movement right exist (§ 5a(4) s. 1–2)",
+          "xml_anchor": "das Nichtbestehen oder der Verlust des Freizügigkeitsrechts festgestellt worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berufsstaendische_anhaltspunkte_ok",
+          "kind": "BOOL",
+          "label_de": "Bei berufsständischer Versorgungseinrichtung bestehen Anhaltspunkte für Mitgliedschaft (§ 5a Abs. 4 S. 3)",
+          "label_en": "For occupational pension funds, factual indications of membership exist (§ 5a(4) s. 3)",
+          "xml_anchor": "Mitglied dieser berufsständischen Versorgungseinrichtung ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "datenalter_weitergabe_monate",
+          "kind": "MONTHS",
+          "label_de": "Alter erhobener Daten bei Weitergabe an weitere Vollstreckungsbehörde in Monaten (max. 3 Monate, § 5a Abs. 3)",
+          "label_en": "Age of collected data when transferred to another enforcement authority in months (max 3 months, § 5a(3))",
+          "xml_anchor": "innerhalb der letzten drei Monate bei der Vollstreckungsbehörde eingegangen sind",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "meldebehoerde_ohne_ergebnis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "meldebehoerde_ohne_ergebnis"
+          },
+          {
+            "var": "berufsstaendische_anhaltspunkte_ok"
+          },
+          {
+            "le": [
+              {
+                "var": "datenalter_weitergabe_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "azr_abfrage_durchgefuehrt"
+                }
+              },
+              {
+                "var": "unionsbuerger_mit_freizuegigkeitsverlust"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "datenaktualitaet_weitergabe_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstalter erhobener Anschriften- und Aufenthaltsdaten für Weitergabe an weitere Behörde (§ 5a Abs. 3)",
+          "label_en": "Maximum age of traced address data eligible for onward transfer (§ 5a(3))",
+          "xml_anchor": "innerhalb der letzten drei Monate",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_6",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 1 Satz 1 Nummer 1 des Sechsten Buches Sozialgesetzbuch"
+        },
+        {
+          "target_law_slug": "stvg",
+          "target_norm_id": "s35",
+          "relation": "requires",
+          "xml_anchor": "§ 35 Absatz 4c Nummer 2 des Straßenverkehrsgesetzes"
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s14",
+          "relation": "requires",
+          "xml_anchor": "§ 14 Absatz 1 der Gewerbeordnung"
+        }
+      ],
+      "defeater_note": "Authorizes AZR, pension-fund, KBA, and trade-register address tracing once municipal registration fails (§ 5a(1)–(2)), bars AZR access for EU citizens retaining free-movement rights (§ 5a(4)), and caps onward-transfer freshness at 3 months (§ 5a(3)).",
+      "seats": [
+        {
+          "party_id": "vollstreckungsbehoerde_s5a",
+          "role_de": "Vollstreckungsbehörde",
+          "role_en": "Enforcement Authority",
+          "questions": {
+            "meldebehoerde_ohne_ergebnis": {
+              "de": "Blieb eine vorangehende Einwohnermeldeamtsanfrage erfolglos?",
+              "en": "Did a prior municipal residence-registry inquiry fail to locate the debtor?"
+            },
+            "azr_abfrage_durchgefuehrt": {
+              "de": "Soll eine Abfrage beim Ausländerzentralregister oder der Ausländerbehörde erfolgen?",
+              "en": "Is an inquiry to the Central Aliens Register / immigration office sought?"
+            },
+            "unionsbuerger_mit_freizuegigkeitsverlust": {
+              "de": "Liegt bei Unionsbürgern eine Verlustfeststellung der Freizügigkeit vor?",
+              "en": "Has loss/non-existence of EU free movement been established?"
+            },
+            "berufsstaendische_anhaltspunkte_ok": {
+              "de": "Bestehen bei Abfrage berufsständischer Versorgungswerke Anhaltspunkte zur Mitgliedschaft?",
+              "en": "Do indications of occupational-fund membership support the inquiry?"
+            },
+            "datenalter_weitergabe_monate": {
+              "de": "Sind weiterzugebende Daten höchstens drei Monate alt?",
+              "en": "Were onward-shared data received within the last three months?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener_schuldner_s5a",
+          "role_de": "Betroffener Schuldner / Datenschutz",
+          "role_en": "Affected Debtor / Data Protection",
+          "questions": {
+            "meldebehoerde_ohne_ergebnis": {
+              "de": "War die Anschrift nicht doch einfach über das Meldeamt ermittelbar?",
+              "en": "Could the address have been obtained directly from the municipal registry?"
+            },
+            "azr_abfrage_durchgefuehrt": {
+              "de": "Richtet sich die Datenerhebung an AZR bzw. Ausländerbehörde?",
+              "en": "Does data collection target the AZR or immigration authority?"
+            },
+            "unionsbuerger_mit_freizuegigkeitsverlust": {
+              "de": "Fehlt bei einem Unionsbürger die Feststellung zum Freizügigkeitsverlust (Sperre)?",
+              "en": "Is a free-movement loss finding lacking for an EU citizen (barring disclosure)?"
+            },
+            "berufsstaendische_anhaltspunkte_ok": {
+              "de": "Wird ins Blaue hinein ohne Anhaltspunkt ein berufsständisches Versorgungswerk befragt?",
+              "en": "Is an occupational pension fund queried without concrete membership clues?"
+            },
+            "datenalter_weitergabe_monate": {
+              "de": "Sind die an eine andere Behörde übermittelten Daten älter als drei Monate?",
+              "en": "Are data transferred to another authority older than three months?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5b",
+      "enbez": "§ 5b",
+      "unit_slug": "s5b_auskunftsrechte_vermoegen_kba",
+      "citation": "VwVG § 5b Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 9171,
+      "byte_end": 12111,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Erhebung von Arbeitgeber- und Fahrzeug-/Halterdaten bei Rentenversicherung, berufsständischem Werk oder KBA (sowie deren Weitergabe) ist nach § 5b VwVG zulässig.",
+        "consequence_en": "Collection of employer and vehicle-holder data from pension funds or the KBA (and onward sharing) is lawful under § 5b VwVG."
+      },
+      "elements": [
+        {
+          "id": "auskunftsgrund_nr1_bis_3",
+          "kind": "BOOL",
+          "label_de": "Ladung zur Vermögensauskunft unzustellbar (Nr. 1), Verweigerung der Vermögensauskunft (Nr. 2) oder voraussichtliche Nichtbefriedigung (Nr. 3) (§ 5b Abs. 1 S. 2)",
+          "label_en": "Asset-disclosure summons undeliverable (nr. 1), refusal to disclose assets (nr. 2), or insufficient asset coverage (nr. 3) (§ 5b(1) s. 2)",
+          "xml_anchor": "Ladung zu dem Termin zur Abgabe der Vermögensauskunft an den Vollstreckungsschuldner nicht zustellbar ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auskunftsaktualitaet_monate",
+          "kind": "MONTHS",
+          "label_de": "Zeitabstand zwischen Melde-/ZPO-Anschrift bzw. Dateneingang und Maßnahme/Weitergabe in Monaten (max. 3 Monate, § 5b Abs. 1–2)",
+          "label_en": "Age gap for § 755 ZPO / registry address or data onward sharing in months (max 3 months, § 5b(1)–(2))",
+          "xml_anchor": "innerhalb von drei Monaten vor Erlass der Vollstreckungsanordnung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berufsstaendische_mitgliedschaft_vermutung",
+          "kind": "BOOL",
+          "label_de": "Bei Arbeitgeberabfrage über Versorgungswerk legen tatsächliche Anhaltspunkte Mitgliedschaft nahe (§ 5b Abs. 1 S. 3)",
+          "label_en": "For employer query via occupational fund, factual indications suggest membership (§ 5b(1) s. 3)",
+          "xml_anchor": "tatsächliche Anhaltspunkte nahelegen, dass der Vollstreckungsschuldner Mitglied",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auskunftsgrund_nr1_bis_3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auskunftsgrund_nr1_bis_3"
+          },
+          {
+            "le": [
+              {
+                "var": "auskunftsaktualitaet_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "berufsstaendische_mitgliedschaft_vermutung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "aktualitaet_auskunft_monate",
+          "kind": "MONTHS",
+          "label_de": "Dreimonatsfrist für Aktualität von Meldeauskünften und weiterzugebenden Schuldnerdaten (§ 5b Abs. 1–2)",
+          "label_en": "Three-month freshness window for registry replies and onward-shared debtor data (§ 5b(1)–(2))",
+          "xml_anchor": "innerhalb von drei Monaten",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_6",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 1 Satz 1 Nummer 1 des Sechsten Buches Sozialgesetzbuch"
+        },
+        {
+          "target_law_slug": "stvg",
+          "target_norm_id": "s33",
+          "relation": "requires",
+          "xml_anchor": "§ 33 Absatz 1 des Straßenverkehrsgesetzes"
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s755",
+          "relation": "requires",
+          "xml_anchor": "§ 755 Absatz 1 und 2 der Zivilprozessordnung"
+        }
+      ],
+      "defeater_note": "Authorizes third-party employer/vehicle asset inquiries upon failed summons, non-disclosure, or partial recovery (§ 5b(1)), enforcing a 3-month freshness ceiling for registry lookups and inter-agency sharing (§ 5b(1)–(2)).",
+      "seats": [
+        {
+          "party_id": "vollstreckungsbehoerde_s5b",
+          "role_de": "Vollstreckungsbehörde",
+          "role_en": "Enforcement Authority",
+          "questions": {
+            "auskunftsgrund_nr1_bis_3": {
+              "de": "Liegt Unzustellbarkeit, Verweigerung der Vermögensauskunft oder unzureichende Befriedigung vor?",
+              "en": "Is summons undeliverable, asset disclosure refused, or recovery insufficient?"
+            },
+            "auskunftsaktualitaet_monate": {
+              "de": "Liegen Melde-/ZPO-Abgleich und Datenalter innerhalb von drei Monaten?",
+              "en": "Do § 755 ZPO/registry alignment and data age stay within three months?"
+            },
+            "berufsstaendische_mitgliedschaft_vermutung": {
+              "de": "Bestätigen Anhaltspunkte ggf. die Zugehörigkeit zu einem berufsständischen Werk?",
+              "en": "Do factual indications support occupational-pension membership if queried?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_drittauskunft_s5b",
+          "role_de": "Vollstreckungsschuldner",
+          "role_en": "Enforcement Debtor",
+          "questions": {
+            "auskunftsgrund_nr1_bis_3": {
+              "de": "Wurde die Vermögensauskunft abgegeben und reicht das angegebene Vermögen zur Deckung?",
+              "en": "Was asset disclosure given and do listed assets cover the debt?"
+            },
+            "auskunftsaktualitaet_monate": {
+              "de": "Sind die zugrundegelegten Melde- oder Weiterleitungsdaten älter als drei Monate?",
+              "en": "Are underlying registry checks or onward-shared records older than three months?"
+            },
+            "berufsstaendische_mitgliedschaft_vermutung": {
+              "de": "Fehlt jeder konkrete Anhaltspunkt für eine berufsständische Mitgliedschaft?",
+              "en": "Is any concrete clue of occupational-fund membership lacking?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_zwangsgeld_hoehe",
+      "citation": "VwVG § 11 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 16075,
+      "byte_end": 16737,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Festsetzung eines Zwangsgeldes bis zu 25 000 Euro gegen den Pflichtigen ist nach § 11 VwVG zulässig.",
+        "consequence_en": "Imposition of a coercive fine up to EUR 25,000 against the obligated person is lawful under § 11 VwVG."
+      },
+      "elements": [
+        {
+          "id": "unvertretbare_oder_untunliche_pflicht",
+          "kind": "BOOL",
+          "label_de": "Unvertretbare Handlung (willensabhängig), Duldungs-/Unterlassungspflicht oder bei vertretbarer Handlung untunliche Ersatzvornahme (§ 11 Abs. 1–2)",
+          "label_en": "Non-fungible act, toleration/forbearance duty, or fungible act where substitute performance is impracticable (§ 11(1)–(2))",
+          "xml_anchor": "Bei vertretbaren Handlungen kann es verhängt werden, wenn die Ersatzvornahme untunlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zwangsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe des festgesetzten Zwangsgeldes in Eurocent (1 bis 25 000 Euro = 2 500 000 Cent, § 11 Abs. 3)",
+          "label_en": "Imposed coercive fine amount in euro cents (up to EUR 25,000 = 2,500,000 cents, § 11(3))",
+          "xml_anchor": "Die Höhe des Zwangsgeldes beträgt bis zu 25 000 Euro",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unvertretbare_oder_untunliche_pflicht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unvertretbare_oder_untunliche_pflicht"
+          },
+          {
+            "ge": [
+              {
+                "var": "zwangsgeld_cents"
+              },
+              {
+                "int": 100
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "zwangsgeld_cents"
+              },
+              {
+                "int": 2500000
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstzwangsgeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzlicher Höchstbetrag eines einzelnen Zwangsgeldes (25 000 Euro, § 11 Abs. 3)",
+          "label_en": "Statutory ceiling for a single coercive fine (EUR 25,000, § 11(3))",
+          "xml_anchor": "bis zu 25 000 Euro",
+          "when_holds": {
+            "int": 2500000
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Restricts coercive fines to non-fungible acts, forbearances, or fungible acts where substitute execution is impracticable (§ 11(1)–(2)), capped at EUR 25,000 (§ 11(3)).",
+      "seats": [
+        {
+          "party_id": "vollzugsbehoerde_s11",
+          "role_de": "Vollzugsbehörde",
+          "role_en": "Enforcing Authority",
+          "questions": {
+            "unvertretbare_oder_untunliche_pflicht": {
+              "de": "Liegt eine unvertretbare Handlung, Unterlassungspflicht oder Mittellosigkeit vor?",
+              "en": "Is there a non-fungible duty, forbearance, or inability to fund substitute work?"
+            },
+            "zwangsgeld_cents": {
+              "de": "Liegt das Zwangsgeld zwischen 1 Euro und der Obergrenze von 25 000 Euro?",
+              "en": "Is the coercive fine between EUR 1 and the EUR 25,000 cap?"
+            }
+          }
+        },
+        {
+          "party_id": "pflichtiger_s11",
+          "role_de": "Pflichtiger Bürger / Betrieb",
+          "role_en": "Obligated Citizen / Business",
+          "questions": {
+            "unvertretbare_oder_untunliche_pflicht": {
+              "de": "Wäre bei einer vertretbaren Handlung die Ersatzvornahme ohne Weiteres tunlich?",
+              "en": "Is substitute performance readily practicable for a fungible duty?"
+            },
+            "zwangsgeld_cents": {
+              "de": "Überschreitet das festgesetzte Zwangsgeld 25 000 Euro?",
+              "en": "Does the imposed coercive fine exceed EUR 25,000?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_ersatzzwangshaft",
+      "citation": "VwVG § 16 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 20464,
+      "byte_end": 21102,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Verwaltungsgericht darf auf Antrag der Vollzugsbehörde Ersatzzwangshaft zwischen einem Tag und höchstens zwei Wochen durch Beschluß anordnen (§ 16 VwVG).",
+        "consequence_en": "The administrative court may order substitute coercive detention of between one day and two weeks upon application (§ 16 VwVG)."
+      },
+      "elements": [
+        {
+          "id": "zwangsgeld_uneinbringlich_mit_hinweis",
+          "kind": "BOOL",
+          "label_de": "Zwangsgeld ist uneinbringlich und bei seiner Androhung wurde auf Ersatzzwangshaft hingewiesen (§ 16 Abs. 1 S. 1)",
+          "label_en": "Coercive fine is uncollectible and prior warning expressly flagged substitute detention (§ 16(1) s. 1)",
+          "xml_anchor": "Ist das Zwangsgeld uneinbringlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_und_anhoerung_vg",
+          "kind": "BOOL",
+          "label_de": "Antrag der Vollzugsbehörde, Anhörung des Pflichtigen und richterlicher Beschluß des Verwaltungsgerichts (§ 16 Abs. 1 S. 1)",
+          "label_en": "Application by enforcing authority, hearing of obligated person, and administrative-court order (§ 16(1) s. 1)",
+          "xml_anchor": "auf Antrag der Vollzugsbehörde nach Anhörung des Pflichtigen durch Beschluß",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "haftdauer_tage",
+          "kind": "DAYS",
+          "label_de": "Dauer der angeordneten Ersatzzwangshaft in Tagen (1 Tag bis 2 Wochen = 14 Tage, § 16 Abs. 2)",
+          "label_en": "Duration of substitute coercive detention in days (1 day to 2 weeks = 14 days, § 16(2))",
+          "xml_anchor": "mindestens einen Tag, höchstens zwei Wochen",
+          "min": 0,
+          "max": 21,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zwangsgeld_uneinbringlich_mit_hinweis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zwangsgeld_uneinbringlich_mit_hinweis"
+          },
+          {
+            "var": "antrag_und_anhoerung_vg"
+          },
+          {
+            "ge": [
+              {
+                "var": "haftdauer_tage"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "haftdauer_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestdauer_ersatzzwangshaft_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestdauer der Ersatzzwangshaft (§ 16 Abs. 2)",
+          "label_en": "Minimum duration of substitute coercive detention (§ 16(2))",
+          "xml_anchor": "mindestens einen Tag",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "hoechstdauer_ersatzzwangshaft_tage",
+          "kind": "DAYS",
+          "label_de": "Höchstdauer der Ersatzzwangshaft (2 Wochen = 14 Tage, § 16 Abs. 2)",
+          "label_en": "Maximum duration of substitute coercive detention (2 weeks = 14 days, § 16(2))",
+          "xml_anchor": "höchstens zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gg",
+          "target_norm_id": "art2",
+          "relation": "modifies",
+          "xml_anchor": "Grundrecht des Artikels 2 Abs. 2 Satz 2 des Grundgesetzes"
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s802g",
+          "relation": "requires",
+          "xml_anchor": "§§ 802g, 802h und 802j Abs. 2 der Zivilprozeßordnung"
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s802h",
+          "relation": "requires",
+          "xml_anchor": "§§ 802g, 802h und 802j Abs. 2 der Zivilprozeßordnung"
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s802j",
+          "relation": "requires",
+          "xml_anchor": "§§ 802g, 802h und 802j Abs. 2 der Zivilprozeßordnung"
+        }
+      ],
+      "defeater_note": "Conditions judicial substitute detention on uncollectible coercive fine, prior warning notice, hearing, and 1–14 day bounds (§ 16(1)–(2)), executed under §§ 802g–802j ZPO.",
+      "seats": [
+        {
+          "party_id": "vollzugsbehoerde_s16",
+          "role_de": "Antragstellende Vollzugsbehörde",
+          "role_en": "Applicant Enforcing Authority",
+          "questions": {
+            "zwangsgeld_uneinbringlich_mit_hinweis": {
+              "de": "Ist das Zwangsgeld uneinbringlich und wurde in der Androhung darauf hingewiesen?",
+              "en": "Is the fine uncollectible and did the warning include a detention notice?"
+            },
+            "antrag_und_anhoerung_vg": {
+              "de": "Liegen Behördenantrag, Anhörung des Pflichtigen und VG-Beschluß vor?",
+              "en": "Are agency motion, debtor hearing, and court order complete?"
+            },
+            "haftdauer_tage": {
+              "de": "Liegt die Haftdauer zwischen einem Tag und vierzehn Tagen?",
+              "en": "Is detention between one day and fourteen days?"
+            }
+          }
+        },
+        {
+          "party_id": "pflichtiger_s16",
+          "role_de": "Betroffener Pflichtiger",
+          "role_en": "Affected Obligated Person",
+          "questions": {
+            "zwangsgeld_uneinbringlich_mit_hinweis": {
+              "de": "Fehlte in der Androhung der Hinweis auf die Ersatzzwangshaft oder ist Vermögen vorhanden?",
+              "en": "Was detention warning omitted or are collectible assets available?"
+            },
+            "antrag_und_anhoerung_vg": {
+              "de": "Unterblieb meine vorherige Anhörung durch das Verwaltungsgericht?",
+              "en": "Was my prior hearing by the administrative court omitted?"
+            },
+            "haftdauer_tage": {
+              "de": "Überschreitet die angeordnete Haftdauer zwei Wochen?",
+              "en": "Does ordered detention exceed two weeks?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s19",
+      "enbez": "§ 19",
+      "unit_slug": "s19_kosten_mahngebuehr",
+      "citation": "VwVG § 19 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 23202,
+      "byte_end": 23887,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Erhebung der Vollstreckungskosten nach der AO (bzw. BGebG bei Bundespolizei) und der Mahngebühr zwischen 5 und 150 Euro ist nach § 19 VwVG rechtmäßig.",
+        "consequence_en": "Assessment of enforcement costs under AO (or BGebG for federal police) and the dunning fee between EUR 5 and EUR 150 is lawful under § 19 VwVG."
+      },
+      "elements": [
+        {
+          "id": "mahnung_nach_s3_abs3_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Besondere Mahnung nach § 3 Abs. 3 wurde erlassen (löst Mahngebühr aus, § 19 Abs. 2)",
+          "label_en": "Special dunning notice under § 3(3) issued (triggering dunning fee, § 19(2))",
+          "xml_anchor": "Für die Mahnung nach § 3 Abs. 3 wird eine Mahngebühr erhoben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mahngebuehr_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Erhobene Mahngebühr in Eurocent (0,5 % des Mahnbetrages, mindestens 5 Euro = 500 Cent, höchstens 150 Euro = 15 000 Cent, § 19 Abs. 2)",
+          "label_en": "Assessed dunning fee in euro cents (0.5% of dunned amount, min EUR 5 = 500 cents, max EUR 150 = 15,000 cents, § 19(2))",
+          "xml_anchor": "ein halbes Prozent des Mahnbetrages, mindestens jedoch 5 Euro und höchstens 150 Euro",
+          "min": 0,
+          "max": 30000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ao_oder_bpol_kostenerhebung",
+          "kind": "BOOL",
+          "label_de": "Übrige Gebühren/Auslagen nach §§ 337–346 AO (bzw. BGebG bei Bundespolizei) und Entschädigungen nach §§ 107, 318 AO (§ 19 Abs. 1, 3)",
+          "label_en": "Other fees/expenses charged per §§ 337–346 AO (or BGebG for federal police) and witness fees per §§ 107, 318 AO (§ 19(1), (3))",
+          "xml_anchor": "Kosten (Gebühren und Auslagen) gemäß § 337 Abs. 1, §§ 338 bis 346 der Abgabenordnung erhoben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mahnung_nach_s3_abs3_erfolgt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mahnung_nach_s3_abs3_erfolgt"
+          },
+          {
+            "ge": [
+              {
+                "var": "mahngebuehr_cents"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "mahngebuehr_cents"
+              },
+              {
+                "int": 15000
+              }
+            ]
+          },
+          {
+            "var": "ao_oder_bpol_kostenerhebung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mahngebuehr_mindestbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Mindestbetrag der Mahngebühr für Mahnungen nach § 3 Abs. 3 (5 Euro, § 19 Abs. 2 S. 2)",
+          "label_en": "Minimum dunning fee for § 3(3) notices (EUR 5, § 19(2) s. 2)",
+          "xml_anchor": "mindestens jedoch 5 Euro",
+          "when_holds": {
+            "int": 500
+          }
+        },
+        {
+          "id": "mahngebuehr_hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstbetrag der Mahngebühr für Mahnungen nach § 3 Abs. 3 (150 Euro, § 19 Abs. 2 S. 2)",
+          "label_en": "Maximum dunning fee for § 3(3) notices (EUR 150, § 19(2) s. 2)",
+          "xml_anchor": "höchstens 150 Euro",
+          "when_holds": {
+            "int": 15000
+          }
+        },
+        {
+          "id": "mahngebuehr_satz_bps",
+          "kind": "BPS",
+          "label_de": "Prozentsatz der Mahngebühr bezogen auf den Mahnbetrag (0,5 % = 50 bps, § 19 Abs. 2 S. 2)",
+          "label_en": "Dunning fee rate relative to dunned amount (0.5% = 50 bps, § 19(2) s. 2)",
+          "xml_anchor": "ein halbes Prozent des Mahnbetrages",
+          "when_holds": {
+            "int": 50
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "vwvg",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "Mahnung nach § 3 Abs. 3"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s107",
+          "relation": "requires",
+          "xml_anchor": "§§ 107 und 318 Abs. 5 der Abgabenordnung"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s318",
+          "relation": "requires",
+          "xml_anchor": "§§ 107 und 318 Abs. 5 der Abgabenordnung"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s337",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 337 Abs. 1"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s338",
+          "relation": "requires",
+          "xml_anchor": "§§ 338 bis 346 der Abgabenordnung"
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s346",
+          "relation": "requires",
+          "xml_anchor": "§§ 338 bis 346 der Abgabenordnung"
+        }
+      ],
+      "defeater_note": "Links general enforcement costs to §§ 337–346 AO (or BGebG for federal police) and bounds § 3(3) dunning fees to 0.5% within a EUR 5–150 corridor (§ 19(2)).",
+      "seats": [
+        {
+          "party_id": "kostenbehoerde_s19",
+          "role_de": "Vollstreckungsbehörde / Bundespolizei",
+          "role_en": "Enforcing Authority / Federal Police",
+          "questions": {
+            "mahnung_nach_s3_abs3_erfolgt": {
+              "de": "Wurde eine kostenauslösende Mahnung nach § 3 Abs. 3 versandt?",
+              "en": "Was a fee-triggering § 3(3) dunning notice dispatched?"
+            },
+            "mahngebuehr_cents": {
+              "de": "Bewegt sich die (auf volle Euro gerundete) Mahngebühr zwischen 5 und 150 Euro?",
+              "en": "Does the rounded dunning fee sit between EUR 5 and EUR 150?"
+            },
+            "ao_oder_bpol_kostenerhebung": {
+              "de": "Entsprechen die übrigen Kosten §§ 337–346 AO bzw. dem Bundesgebührengesetz?",
+              "en": "Do remaining charges match §§ 337–346 AO or BGebG?"
+            }
+          }
+        },
+        {
+          "party_id": "kostenschuldner_s19",
+          "role_de": "Vollstreckungsschuldner",
+          "role_en": "Enforcement Debtor",
+          "questions": {
+            "mahnung_nach_s3_abs3_erfolgt": {
+              "de": "Fehlt eine wirksame Mahnung nach § 3 Abs. 3?",
+              "en": "Was an effective § 3(3) dunning notice omitted?"
+            },
+            "mahngebuehr_cents": {
+              "de": "Unterschreitet oder überschreitet der Ansatz den Korridor 5 bis 150 Euro?",
+              "en": "Does the assessed fee fall outside EUR 5 to EUR 150?"
+            },
+            "ao_oder_bpol_kostenerhebung": {
+              "de": "Werden über die Abgabenordnung bzw. das BGebG hinausgehende Kosten verlangt?",
+              "en": "Are costs beyond AO or BGebG authority demanded?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s19a",
+      "enbez": "§ 19a",
+      "unit_slug": "s19a_vollstreckungspauschale",
+      "citation": "VwVG § 19a Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 24166,
+      "byte_end": 26123,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Erhebung und dreijährliche Überprüfung der Vollstreckungspauschale gegenüber bundesunmittelbaren Körperschaften entspricht § 19a VwVG.",
+        "consequence_en": "Collection and triennial review of the enforcement flat fee from direct federal public-law bodies comply with § 19a VwVG."
+      },
+      "elements": [
+        {
+          "id": "anordnung_uebermittlungsdatum",
+          "kind": "ISO_DATE",
+          "label_de": "Übermittlungsdatum der Vollstreckungsanordnung an Bundesfinanzverwaltung nach § 4 lit. b (ab 1. Juli 2014 = 20140701, § 19a Abs. 1)",
+          "label_en": "Date enforcement order transmitted to Federal Finance Administration under § 4 lit. b (from 1 July 2014 = 20140701, § 19a(1))",
+          "xml_anchor": "für jede ab dem 1. Juli 2014 übermittelte Vollstreckungsanordnung einen Pauschalbetrag",
+          "min": 20100101,
+          "max": 20301231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_bkgg_und_keine_abwaelzung",
+          "kind": "BOOL",
+          "label_de": "Keine Geldforderung nach Bundeskindergeldgesetz (Abs. 1 S. 2) und keine Abwälzung der Pauschale auf Vollstreckungsschuldner (Abs. 5)",
+          "label_en": "Not a Federal Child Benefit Act claim (§ 19a(1) s. 2) and flat fee not passed on to debtor (§ 19a(5))",
+          "xml_anchor": "nicht berechtigt, den Vollstreckungsschuldner mit der Vollstreckungspauschale zu belasten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberpruefungsintervall_jahre",
+          "kind": "YEARS",
+          "label_de": "Turnus der BMF-Überprüfung der Pauschale in Jahren (alle 3 Jahre, § 19a Abs. 4)",
+          "label_en": "BMF review interval for flat-fee amount in years (every 3 years, § 19a(4))",
+          "xml_anchor": "alle drei Jahre zu überprüfen",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_pauschale_bps",
+          "kind": "BPS",
+          "label_de": "Abweichung der neu berechneten von der geltenden Pauschale in Basispunkten (> 20 % = 2000 bps erzwingt Anpassung, § 19a Abs. 4)",
+          "label_en": "Deviation between recalculated and current flat fee in basis points (> 20% = 2000 bps mandates adjustment, § 19a(4))",
+          "xml_anchor": "um mehr als 20 Prozent von der Vollstreckungspauschale in der geltenden Fassung abweicht",
+          "min": 0,
+          "max": 5000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verordnung_bei_abweichung_angepasst",
+          "kind": "BOOL",
+          "label_de": "Bei > 20 % Abweichung hat BMF die Rechtsverordnung im Einvernehmen mit BMAS und BMG angepaßt (§ 19a Abs. 3–4)",
+          "label_en": "Where deviation > 20%, BMF amended the ordinance in agreement with BMAS and BMG (§ 19a(3)–(4))",
+          "xml_anchor": "durch Rechtsverordnung nach Absatz 3 anzupassen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "anordnung_uebermittlungsdatum"
+          },
+          {
+            "int": 20140701
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "anordnung_uebermittlungsdatum"
+              },
+              {
+                "int": 20140701
+              }
+            ]
+          },
+          {
+            "var": "keine_bkgg_und_keine_abwaelzung"
+          },
+          {
+            "le": [
+              {
+                "var": "ueberpruefungsintervall_jahre"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "abweichung_pauschale_bps"
+                  },
+                  {
+                    "int": 2000
+                  }
+                ]
+              },
+              {
+                "var": "verordnung_bei_abweichung_angepasst"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ueberpruefungsturnus_pauschale_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzlicher Überprüfungsturnus der Vollstreckungspauschale durch das BMF (§ 19a Abs. 4)",
+          "label_en": "Statutory BMF review interval for enforcement flat fee (§ 19a(4))",
+          "xml_anchor": "alle drei Jahre",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "anpassungsschwelle_abweichung_bps",
+          "kind": "BPS",
+          "label_de": "Abweichungsschwelle für verpflichtende Anpassung der Pauschale (> 20 %, § 19a Abs. 4)",
+          "label_en": "Deviation threshold requiring ordinance adjustment of flat fee (> 20%, § 19a(4))",
+          "xml_anchor": "mehr als 20 Prozent",
+          "when_holds": {
+            "int": 2000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "vwvg",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "nach § 4 Buchstabe b Vollstreckungsanordnungen"
+        }
+      ],
+      "defeater_note": "Imposes flat recovery fees on post-2014-07-01 § 4(b) enforcement referrals (excluding child-benefit claims and forbidding debtor pass-through) with 3-year BMF reviews and >20% trigger for adjustment.",
+      "seats": [
+        {
+          "party_id": "bundesfinanzverwaltung_bmf_s19a",
+          "role_de": "Bundesfinanzverwaltung / BMF",
+          "role_en": "Federal Finance Administration / BMF",
+          "questions": {
+            "anordnung_uebermittlungsdatum": {
+              "de": "Wurde die Vollstreckungsanordnung ab dem 1. Juli 2014 übermittelt?",
+              "en": "Was the enforcement order transmitted on or after 1 July 2014?"
+            },
+            "keine_bkgg_und_keine_abwaelzung": {
+              "de": "Liegt keine BKGG-Forderung vor und unterbleibt jede Belastung des Schuldners?",
+              "en": "Is BKGG excluded and is debtor pass-through barred?"
+            },
+            "ueberpruefungsintervall_jahre": {
+              "de": "Erfolgt die BMF-Überprüfung der Pauschale alle drei Jahre?",
+              "en": "Does BMF review the flat fee every three years?"
+            },
+            "abweichung_pauschale_bps": {
+              "de": "Beträgt die Abweichung von der geltenden Pauschale mehr als 20 Prozent?",
+              "en": "Does recalculation deviate by more than 20 percent from current fee?"
+            },
+            "verordnung_bei_abweichung_angepasst": {
+              "de": "Wurde die Rechtsverordnung bei > 20 % Abweichung angepaßt?",
+              "en": "Was the ordinance adjusted where deviation exceeded 20%?"
+            }
+          }
+        },
+        {
+          "party_id": "koerperschaft_oder_schuldner_s19a",
+          "role_de": "Bundesunmittelbare Körperschaft / Schuldner",
+          "role_en": "Federal Public Body / Debtor",
+          "questions": {
+            "anordnung_uebermittlungsdatum": {
+              "de": "Stammt die Übermittlung noch aus der Zeit vor dem 1. Juli 2014?",
+              "en": "Did transmission occur prior to 1 July 2014?"
+            },
+            "keine_bkgg_und_keine_abwaelzung": {
+              "de": "Wird der Vollstreckungsschuldner unzulässig mit der Pauschale belastet?",
+              "en": "Is the enforcement debtor unlawfully charged the flat fee?"
+            },
+            "ueberpruefungsintervall_jahre": {
+              "de": "Hat das BMF die dreijährliche Überprüfungspflicht versäumt?",
+              "en": "Did BMF miss the three-year mandatory review cycle?"
+            },
+            "abweichung_pauschale_bps": {
+              "de": "Überschreitet die Kostenabweichung die gesetzliche 20-%-Schwelle?",
+              "en": "Does cost deviation exceed the statutory 20% trigger?"
+            },
+            "verordnung_bei_abweichung_angepasst": {
+              "de": "Unterblieb trotz > 20 % Abweichung die gebotene Anpassungsverordnung?",
+              "en": "Was an amending ordinance omitted despite >20% deviation?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
