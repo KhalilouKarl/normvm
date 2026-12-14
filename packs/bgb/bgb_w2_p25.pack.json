@@ -1,0 +1,3940 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p25",
+  "wave": 2,
+  "domain_id": "civil_commercial",
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s940",
+      "enbez": "§ 940",
+      "unit_slug": "s940_unterbrechung_durch_besitzverlust",
+      "citation": "BGB § 940 Abs. 1–2",
+      "byte_start": 1407393,
+      "byte_end": 1407714,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die laufende Ersitzung wird durch den Verlust des Eigenbesitzes unterbrochen (sofern der Verlust nicht unfreiwillig erfolgte mit Wiedererlangung oder Klage binnen Jahresfrist).",
+        "consequence_en": "Running acquisitive prescription is interrupted by loss of proprietary possession (unless lost involuntarily and recovered or sued for within one year)."
+      },
+      "elements": [
+        {
+          "id": "ersitzung_laufend",
+          "kind": "BOOL",
+          "label_de": "Es läuft eine Ersitzungsfrist durch Eigenbesitz",
+          "label_en": "An acquisitive-prescription period through proprietary possession is running",
+          "xml_anchor": "Die Ersitzung wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigenbesitz_verloren",
+          "kind": "BOOL",
+          "label_de": "Der Eigenbesitzer hat den Eigenbesitz an der Sache verloren (Abs. 1)",
+          "label_en": "The proprietary possessor lost proprietary possession of the thing (Abs. 1)",
+          "xml_anchor": "durch den Verlust des Eigenbesitzes unterbrochen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verlust_ohne_willen",
+          "kind": "BOOL",
+          "label_de": "Der Verlust des Eigenbesitzes erfolgte ohne Willen des Eigenbesitzers (Abs. 2)",
+          "label_en": "Loss of proprietary possession occurred without possessor's will (Abs. 2)",
+          "xml_anchor": "den Eigenbesitz ohne seinen Willen verloren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiedererlangt_oder_klage_erhoben",
+          "kind": "BOOL",
+          "label_de": "Der Eigenbesitzer hat den Besitz wiedererlangt oder Klage auf Wiedererlangung erhoben (Abs. 2)",
+          "label_en": "Possessor recovered possession or filed a lawsuit for recovery (Abs. 2)",
+          "xml_anchor": "wiedererlangt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiedererlangung_frist_tage",
+          "kind": "DAYS",
+          "min": 0,
+          "max": 1000,
+          "label_de": "Tage zwischen unfreiwilligem Verlust und Wiedererlangung bzw. Klageerhebung (Abs. 2: <= 365 Tage)",
+          "label_en": "Days between involuntary loss and recovery or lawsuit filing (Abs. 2: <= 365 days)",
+          "xml_anchor": "binnen Jahresfrist oder mittels einer innerhalb dieser Frist erhobenen Klage",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ersitzung_laufend"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ersitzung_laufend"
+          },
+          {
+            "var": "eigenbesitz_verloren"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "verlust_ohne_willen"
+                },
+                {
+                  "var": "wiedererlangt_oder_klage_erhoben"
+                },
+                {
+                  "le": [
+                    {
+                      "var": "wiedererlangung_frist_tage"
+                    },
+                    {
+                      "int": 365
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Bisheriger Eigentümer",
+          "role_en": "Original owner",
+          "questions": {
+            "ersitzung_laufend": {
+              "de": "Befand sich der Besitzer im laufenden Eigenbesitz zur Ersitzung?",
+              "en": "Was the possessor in ongoing proprietary possession toward prescription?"
+            },
+            "eigenbesitz_verloren": {
+              "de": "Hat der Eigenbesitzer zwischenzeitlich seinen Eigenbesitz eingebüßt?",
+              "en": "Did the proprietary possessor lose proprietary possession in the meantime?"
+            },
+            "verlust_ohne_willen": {
+              "de": "Gab der Eigenbesitzer den Besitz freiwillig auf statt unfreiwilligen Verlusts?",
+              "en": "Did the possessor give up possession voluntarily rather than involuntarily?"
+            },
+            "wiedererlangt_oder_klage_erhoben": {
+              "de": "Blieb der Besitz ohne rechtzeitige Wiedererlangung oder Klage?",
+              "en": "Did possession remain unrecovered and without lawsuit?"
+            },
+            "wiedererlangung_frist_tage": {
+              "de": "Wie viele Tage lagen zwischen Verlust und Wiedererlangung bzw. Klage?",
+              "en": "How many days elapsed between loss and recovery or suit?"
+            }
+          }
+        },
+        {
+          "party_id": "eigenbesitzer",
+          "role_de": "Ersitzender Eigenbesitzer",
+          "role_en": "Proprietary possessor",
+          "questions": {
+            "ersitzung_laufend": {
+              "de": "Lief vor dem Besitzverlust bereits eine Ersitzungsfrist für mich?",
+              "en": "Was an acquisitive-prescription period already running for me before loss?"
+            },
+            "eigenbesitz_verloren": {
+              "de": "Ist mein Eigenbesitz tatsächlich untergegangen?",
+              "en": "Was my proprietary possession actually lost?"
+            },
+            "verlust_ohne_willen": {
+              "de": "Verlor ich den Eigenbesitz ohne meinen Willen (z.B. Diebstahl/Verlust)?",
+              "en": "Did I lose proprietary possession involuntarily (e.g. theft/loss)?"
+            },
+            "wiedererlangt_oder_klage_erhoben": {
+              "de": "Habe ich den Besitz selbst wiedererlangt oder fristgerecht eingeklagt?",
+              "en": "Did I recover possession or sue timely for recovery?"
+            },
+            "wiedererlangung_frist_tage": {
+              "de": "Gelang mir die Wiedererlangung bzw. Klageerhebung innerhalb von 365 Tagen?",
+              "en": "Did recovery or lawsuit filing occur within 365 days?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "defeater_note": "Abs. 2 Fiktion der Nichtunterbrechung bei unfreiwilligem Besitzverlust und Wiedererlangung/Klageerhebung binnen 365 Tagen abgebildet."
+    },
+    {
+      "norm_id": "s945",
+      "enbez": "§ 945",
+      "unit_slug": "s945_erloeschen_rechten_dritter",
+      "citation": "BGB § 945",
+      "byte_start": 1409746,
+      "byte_end": 1410217,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Jedes vor dem Erwerb des Eigenbesitzes begründete Recht eines Dritten an der Sache erlischt mit dem Eigentumserwerb durch Ersitzung.",
+        "consequence_en": "Any third-party right in the thing established prior to acquisition of proprietary possession extinguishes upon acquisition of ownership by prescription."
+      },
+      "elements": [
+        {
+          "id": "eigentum_durch_ersitzung_erworben",
+          "kind": "BOOL",
+          "label_de": "Der Eigenbesitzer hat das Eigentum an der Sache durch Ersitzung erworben",
+          "label_en": "Proprietary possessor acquired ownership of the thing by prescription",
+          "xml_anchor": "Mit dem Erwerb des Eigentums durch Ersitzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "drittrecht_vor_eigenbesitz_begruendet",
+          "kind": "BOOL",
+          "label_de": "Das Recht des Dritten bestand bereits vor dem Erwerb des Eigenbesitzes",
+          "label_en": "The third party's right was established prior to acquisition of proprietary possession",
+          "xml_anchor": "vor dem Erwerb des Eigenbesitzes begründeten Rechte Dritter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_gutglaeubig_oder_spaeter_erfahren",
+          "kind": "BOOL",
+          "label_de": "Eigenbesitzer war beim Erwerb hinsichtlich des Drittrechts nicht gutgläubig oder erfuhr es später",
+          "label_en": "Possessor lacked good faith regarding third-party right at acquisition or learned later",
+          "xml_anchor": "in Ansehung dieser Rechte nicht in gutem Glauben ist oder ihr Bestehen später erfährt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gutgläubigkeit hinsichtlich Belastungsfreiheit (keine grobe Fahrlässigkeit)"
+        },
+        {
+          "id": "ersitzungsfrist_auch_gegen_drittrecht_verstrichen",
+          "kind": "BOOL",
+          "label_de": "Die Ersitzungsfrist (inkl. Hemmung/Unterbrechung §§ 939–944) ist auch bezüglich des Drittrechts verstrichen",
+          "label_en": "Prescription period (including suspension/interruption §§ 939–944) also elapsed regarding third-party right",
+          "xml_anchor": "Ersitzungsfrist muss auch in Ansehung des Rechts des Dritten verstrichen sein",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "eigentum_durch_ersitzung_erworben"
+          },
+          {
+            "var": "drittrecht_vor_eigenbesitz_begruendet"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigentum_durch_ersitzung_erworben"
+          },
+          {
+            "var": "drittrecht_vor_eigenbesitz_begruendet"
+          },
+          {
+            "not": {
+              "var": "nicht_gutglaeubig_oder_spaeter_erfahren"
+            }
+          },
+          {
+            "var": "ersitzungsfrist_auch_gegen_drittrecht_verstrichen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ersitzender_eigentuemer",
+          "role_de": "Ersitzender Eigentümer",
+          "role_en": "Prescriptive owner",
+          "questions": {
+            "eigentum_durch_ersitzung_erworben": {
+              "de": "Habe ich das Haupteigentum an der beweglichen Sache durch zehnjährige Ersitzung erworben?",
+              "en": "Did I acquire ownership of the movable by ten-year prescription?"
+            },
+            "drittrecht_vor_eigenbesitz_begruendet": {
+              "de": "Bestand das Pfand- oder Nutzungsrecht des Dritten schon vor meinem Besitzerwerb?",
+              "en": "Did the third party's pledge or use right already exist before my possession?"
+            },
+            "nicht_gutglaeubig_oder_spaeter_erfahren": {
+              "de": "Blieb mir das Drittrecht sowohl bei Erwerb (ohne grobe Fahrlässigkeit) als auch während der Frist unbekannt?",
+              "en": "Did the right remain unknown to me at acquisition (without gross negligence) and during the period?"
+            },
+            "ersitzungsfrist_auch_gegen_drittrecht_verstrichen": {
+              "de": "Ist die volle Ersitzungsfrist nach §§ 939–944 auch gegen das Drittrecht abgelaufen?",
+              "en": "Did the full prescription period under §§ 939–944 elapse against the third-party right too?"
+            }
+          }
+        },
+        {
+          "party_id": "drittberechtigter",
+          "role_de": "Dritter Rechtsinhaber (z.B. Pfandgläubiger)",
+          "role_en": "Third-party right holder",
+          "questions": {
+            "eigentum_durch_ersitzung_erworben": {
+              "de": "Sind beim Erwerber alle Voraussetzungen des Eigentumserwerbs durch Ersitzung erfüllt?",
+              "en": "Are all requirements for prescriptive ownership acquisition met?"
+            },
+            "drittrecht_vor_eigenbesitz_begruendet": {
+              "de": "Wurde mein dingliches Drittrecht bereits vor dem Eigenbesitzerwerb begründet?",
+              "en": "Was my real third-party right established before acquisition of proprietary possession?"
+            },
+            "nicht_gutglaeubig_oder_spaeter_erfahren": {
+              "de": "War der Besitzer bezüglich meines Rechts bösgläubig oder erfuhr er es während der Ersitzungszeit?",
+              "en": "Was the possessor in bad faith regarding my right or did they learn of it later?"
+            },
+            "ersitzungsfrist_auch_gegen_drittrecht_verstrichen": {
+              "de": "Wurde die Frist gegenüber meinem Drittrecht etwa durch Hemmung nach §§ 939 ff. aufgehalten?",
+              "en": "Was the period suspended against my third-party right under §§ 939 et seq.?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s939",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 939 bis 944",
+          "note": "Entsprechende Anwendung der Hemmungsregeln des § 939 BGB auf Drittrechte."
+        }
+      ]
+    },
+    {
+      "norm_id": "s948",
+      "enbez": "§ 948",
+      "unit_slug": "s948_vermischung",
+      "citation": "BGB § 948 Abs. 1–2",
+      "byte_start": 1412060,
+      "byte_end": 1412385,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei untrennbarer (oder nur mit unverhältnismäßigen Kosten trennbarer) Vermischung oder Vermengung beweglicher Sachen entsteht Miteigentum bzw. Alleineigentum an einer Hauptsache gemäß § 947 BGB.",
+        "consequence_en": "Upon inseparable (or disproportionately costly to separate) mixing or commingling of movables, co-ownership or sole ownership of a principal thing arises under § 947 BGB."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sachen_vermischt_vermengt",
+          "kind": "BOOL",
+          "label_de": "Bewegliche Sachen mehrerer Eigentümer sind miteinander vermischt oder vermengt worden",
+          "label_en": "Movables of multiple owners were mixed or commingled",
+          "xml_anchor": "bewegliche Sachen miteinander untrennbar vermischt oder vermengt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "physisch_untrennbar",
+          "kind": "BOOL",
+          "label_de": "Die vermischten oder vermengten Sachen sind physisch untrennbar (Abs. 1)",
+          "label_en": "The mixed or commingled things are physically inseparable (Abs. 1)",
+          "xml_anchor": "untrennbar vermischt oder vermengt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverhaeltnismaessige_trennungskosten",
+          "kind": "BOOL",
+          "label_de": "Die Trennung wäre mit unverhältnismäßigen Kosten verbunden (Abs. 2)",
+          "label_en": "Separation would entail disproportionate costs (Abs. 2)",
+          "xml_anchor": "mit unverhältnismäßigen Kosten verbunden sein würde",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wirtschaftliche Unzumutbarkeit der Trennung gegenüber Sachwert"
+        },
+        {
+          "id": "trennungskosten_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Geschätzte Kosten der Trennung in Cent (Abs. 2)",
+          "label_en": "Estimated costs of separation in cents (Abs. 2)",
+          "xml_anchor": "mit unverhältnismäßigen Kosten verbunden sein würde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtsachwert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Gesamtwert der vermischten/vermengten Sachen in Cent",
+          "label_en": "Total value of the mixed/commingled things in cents",
+          "xml_anchor": "bewegliche Sachen miteinander",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bewegliche_sachen_vermischt_vermengt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bewegliche_sachen_vermischt_vermengt"
+          },
+          {
+            "gt": [
+              {
+                "var": "gesamtsachwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "physisch_untrennbar"
+              },
+              {
+                "all": [
+                  {
+                    "var": "unverhaeltnismaessige_trennungskosten"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "trennungskosten_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer_a",
+          "role_de": "Eigentümer A / Hauptsacheneigentümer",
+          "role_en": "Owner A / principal owner",
+          "questions": {
+            "bewegliche_sachen_vermischt_vermengt": {
+              "de": "Wurden flüssige/gasförmige Stoffe vermischt oder feste Kleinstkörper vermengt?",
+              "en": "Were fluids/gases mixed or solid bulk goods commingled?"
+            },
+            "physisch_untrennbar": {
+              "de": "Lassen sich die vermischten oder vermengten Stoffe technisch nicht mehr trennen?",
+              "en": "Can the mixed or commingled goods no longer be technically separated?"
+            },
+            "unverhaeltnismaessige_trennungskosten": {
+              "de": "Steht der Trennungsaufwand wirtschaftlich außer Verhältnis zum Wert der Sachen?",
+              "en": "Is separation expense economically disproportionate to the goods' value?"
+            },
+            "trennungskosten_cents": {
+              "de": "Wie hoch wären die technischen Kosten einer Trennung (Cent)?",
+              "en": "What would technical separation costs be in cents?"
+            },
+            "gesamtsachwert_cents": {
+              "de": "Welchen Verkehrswert hat die vermischte Gesamtmenge (Cent)?",
+              "en": "What is the market value of the commingled mass in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer_b",
+          "role_de": "Eigentümer B",
+          "role_en": "Owner B",
+          "questions": {
+            "bewegliche_sachen_vermischt_vermengt": {
+              "de": "Liegt tatsächlich eine Vermischung oder Vermengung beweglicher Sachen vor?",
+              "en": "Did a mixing or commingling of movables actually occur?"
+            },
+            "physisch_untrennbar": {
+              "de": "Ist eine physische Sortierung oder Trennung faktisch unmöglich?",
+              "en": "Is physical sorting or separation factually impossible?"
+            },
+            "unverhaeltnismaessige_trennungskosten": {
+              "de": "Wären die Kosten einer Entmischung noch verhältnismäßig zum Gesamtwert?",
+              "en": "Would separation costs still be proportionate to total value?"
+            },
+            "trennungskosten_cents": {
+              "de": "Welcher geschätzte Trennungsaufwand fällt an (Cent)?",
+              "en": "What estimated separation cost would arise in cents?"
+            },
+            "gesamtsachwert_cents": {
+              "de": "Wie hoch ist der Gesamtwert aller betroffenen Sachen (Cent)?",
+              "en": "What is the total value of all affected goods in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s947",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften des § 947 entsprechende Anwendung",
+          "note": "Rechtsfolge (Miteigentum oder Hauptsachen-Alleineigentum) richtet sich entsprechend nach § 947 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s950",
+      "enbez": "§ 950",
+      "unit_slug": "s950_verarbeitung",
+      "citation": "BGB § 950 Abs. 1–2",
+      "byte_start": 1413301,
+      "byte_end": 1413815,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Hersteller erwirbt das Alleineigentum an der durch Verarbeitung oder Umbildung geschaffenen neuen beweglichen Sache, und frühere Rechte an den Stoffen erlöschen.",
+        "consequence_en": "The manufacturer acquires sole ownership of the new movable created by processing or transformation, and prior rights in the materials extinguish."
+      },
+      "elements": [
+        {
+          "id": "neue_bewegliche_sache_hergestellt",
+          "kind": "BOOL",
+          "label_de": "Durch Verarbeitung oder Umbildung (einschließlich Oberflächenbearbeitung nach S. 2) wurde eine neue bewegliche Sache hergestellt",
+          "label_en": "A new movable thing was produced by processing or transformation (including surface work under s. 2)",
+          "xml_anchor": "eine neue bewegliche Sache herstellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stoffwert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Objektiver Wert der verarbeiteten Stoffe in Cent (Abs. 1)",
+          "label_en": "Objective value of the processed materials in cents (Abs. 1)",
+          "xml_anchor": "Wert des Stoffes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verarbeitungswert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Objektiver Wert der Verarbeitung oder Umbildung in Cent (Abs. 1)",
+          "label_en": "Objective value of the processing or transformation in cents (Abs. 1)",
+          "xml_anchor": "Wert der Verarbeitung oder der Umbildung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verarbeitungswert_erheblich_geringer",
+          "kind": "BOOL",
+          "label_de": "Der Wert der Verarbeitung oder Umbildung ist erheblich geringer als der Wert des Stoffes (Abs. 1)",
+          "label_en": "The value of processing or transformation is considerably lower than the material value (Abs. 1)",
+          "xml_anchor": "Wert der Verarbeitung oder der Umbildung erheblich geringer ist als der Wert des Stoffes",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wertverhältnisprüfung (~60%-Grenze nach BGH-Rechtsprechung)"
+        }
+      ],
+      "trigger": {
+        "var": "neue_bewegliche_sache_hergestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "neue_bewegliche_sache_hergestellt"
+          },
+          {
+            "gt": [
+              {
+                "var": "stoffwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "verarbeitungswert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "verarbeitungswert_erheblich_geringer"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "hersteller",
+          "role_de": "Verarbeiter / Hersteller",
+          "role_en": "Processor / manufacturer",
+          "questions": {
+            "neue_bewegliche_sache_hergestellt": {
+              "de": "Entstand durch meine Arbeit oder Oberflächenbearbeitung eine neue bewegliche Sache?",
+              "en": "Did my work or surface treatment produce a new movable thing?"
+            },
+            "stoffwert_cents": {
+              "de": "Welchen Verkehrswert hatten die verwendeten Ausgangsmaterialien (Cent)?",
+              "en": "What was the market value of the input materials in cents?"
+            },
+            "verarbeitungswert_cents": {
+              "de": "Welchen Wertzuwachs hat meine Verarbeitung oder Umbildung geschaffen (Cent)?",
+              "en": "What value increase did my processing or transformation create in cents?"
+            },
+            "verarbeitungswert_erheblich_geringer": {
+              "de": "Hält der Verarbeitungswert dem Stoffwert stand (nicht erheblich geringer)?",
+              "en": "Does processing value hold up against material value (not considerably lower)?"
+            }
+          }
+        },
+        {
+          "party_id": "stoffeigentuemer",
+          "role_de": "Bisheriger Stoffeigentümer",
+          "role_en": "Prior material owner",
+          "questions": {
+            "neue_bewegliche_sache_hergestellt": {
+              "de": "Wurde tatsächlich eine neue Sache im Verkehrsanschauungssinne geschaffen?",
+              "en": "Was a new movable item actually created in commercial perception?"
+            },
+            "stoffwert_cents": {
+              "de": "Wie hoch war der Wert meines eingebrachten Stoffes (Cent)?",
+              "en": "What was the value of my supplied material in cents?"
+            },
+            "verarbeitungswert_cents": {
+              "de": "Wie hoch bemisst sich objektiv der Wert der Verarbeitungsleistung (Cent)?",
+              "en": "What is the objective value of the processing labor in cents?"
+            },
+            "verarbeitungswert_erheblich_geringer": {
+              "de": "Ist der Verarbeitungswert im Vergleich zum Materialwert erheblich geringer?",
+              "en": "Is the processing value considerably lower than the material value?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "neue_sache_gesamtwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der dem Hersteller zugefallenen neuen Sache (§ 950 Abs. 1 BGB)",
+          "label_en": "Value of new thing acquired by manufacturer (§ 950(1) BGB)",
+          "xml_anchor": "erwirbt das Eigentum an der neuen Sache",
+          "when_holds": {
+            "add": [
+              {
+                "var": "stoffwert_cents"
+              },
+              {
+                "var": "verarbeitungswert_cents"
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Sofern-nicht-Ausnahme bei erheblich geringerem Verarbeitungswert (Abs. 1) und Rechtsfolge des Erlöschens alter Stoffrechte (Abs. 2) abgebildet."
+    },
+    {
+      "norm_id": "s951",
+      "enbez": "§ 951",
+      "unit_slug": "s951_entschaedigung_rechtsverlust",
+      "citation": "BGB § 951 Abs. 1–2",
+      "byte_start": 1414080,
+      "byte_end": 1414912,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der durch §§ 946–950 Betroffene kann Vergütung in Geld nach Bereicherungsrecht fordern (ohne Wiederherstellungsanspruch, unberührt von Delikts-, Verwendungs- und Wegnahmerechten).",
+        "consequence_en": "A party losing a right under §§ 946–950 may claim monetary compensation under unjust-enrichment rules (with no restoration claim, without prejudice to tort, expenditure, and removal rights)."
+      },
+      "elements": [
+        {
+          "id": "rechtsverlust_946_bis_950",
+          "kind": "BOOL",
+          "label_de": "Anspruchsteller erleidet infolge der §§ 946 bis 950 einen gesetzlichen Rechtsverlust",
+          "label_en": "Claimant suffers a statutory loss of right under §§ 946 to 950",
+          "xml_anchor": "infolge der Vorschriften der §§ 946 bis 950 einen Rechtsverlust erleidet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiederherstellung_frueherer_zustand_begehrt",
+          "kind": "BOOL",
+          "label_de": "Es wird Wiederherstellung des früheren Zustands verlangt (Abs. 1 S. 2)",
+          "label_en": "Restoration of the previous state is demanded (Abs. 1 s. 2)",
+          "xml_anchor": "Wiederherstellung des früheren Zustands kann nicht verlangt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bereicherungsrechtlich_bereichert",
+          "kind": "BOOL",
+          "label_de": "Begünstigter ist nach Bereicherungsvorschriften (§§ 812, 818) noch bereichert",
+          "label_en": "Beneficiary remains enriched under unjust-enrichment rules (§§ 812, 818)",
+          "xml_anchor": "nach den Vorschriften über die Herausgabe einer ungerechtfertigten Bereicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verguetung_in_geld_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Geschuldete Vergütung in Geld in Cent (Abs. 1 S. 1)",
+          "label_en": "Monetary compensation owed in cents (Abs. 1 s. 1)",
+          "xml_anchor": "Vergütung in Geld",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsverlust_946_bis_950"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsverlust_946_bis_950"
+          },
+          {
+            "not": {
+              "var": "wiederherstellung_frueherer_zustand_begehrt"
+            }
+          },
+          {
+            "var": "bereicherungsrechtlich_bereichert"
+          },
+          {
+            "gt": [
+              {
+                "var": "verguetung_in_geld_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verlierender",
+          "role_de": "Rechtsverlierender ehemaliger Eigentümer",
+          "role_en": "Former owner losing right",
+          "questions": {
+            "rechtsverlust_946_bis_950": {
+              "de": "Habe ich durch Verbindung, Vermischung oder Verarbeitung nach §§ 946–950 mein Recht verloren?",
+              "en": "Did I lose my right via attachment, mixing, or processing under §§ 946–950?"
+            },
+            "wiederherstellung_frueherer_zustand_begehrt": {
+              "de": "Fordere ich Geldersatz statt Naturalwiederherstellung (die nach S. 2 verwehrt ist)?",
+              "en": "Am I demanding monetary compensation rather than physical restoration (barred by s. 2)?"
+            },
+            "bereicherungsrechtlich_bereichert": {
+              "de": "Fehlt im Verhältnis zum Begünstigten ein Rechtsgrund bei fortdauernder Bereicherung?",
+              "en": "Is a legal ground lacking toward the beneficiary with continuing enrichment?"
+            },
+            "verguetung_in_geld_cents": {
+              "de": "Welchen Geldwert beanspruche ich als Vergütung (Cent)?",
+              "en": "What monetary value am I claiming as compensation in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "beguenstigter",
+          "role_de": "Durch §§ 946–950 Begünstigter",
+          "role_en": "Beneficiary under §§ 946–950",
+          "questions": {
+            "rechtsverlust_946_bis_950": {
+              "de": "Hat der Kläger tatsächlich Eigentum oder ein Recht nach §§ 946–950 eingebüßt?",
+              "en": "Did the claimant actually lose ownership or a right under §§ 946–950?"
+            },
+            "wiederherstellung_frueherer_zustand_begehrt": {
+              "de": "Begehrt der Kläger unzulässig Trennung/Wiederherstellung statt bloßer Geldvergütung?",
+              "en": "Is the claimant impermissibly demanding restoration rather than monetary payment?"
+            },
+            "bereicherungsrechtlich_bereichert": {
+              "de": "Kann ich mich auf einen wirksamen Rechtsgrund oder Entreicherung berufen?",
+              "en": "Can I rely on a valid legal ground or disenrichment?"
+            },
+            "verguetung_in_geld_cents": {
+              "de": "Wie hoch bemisst sich der noch vorhandene Bereicherungswert (Cent)?",
+              "en": "What is the remaining enrichment value in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "rechtsverlust_geldverguetung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bereicherungsrechtlicher Geldvergütungsanspruch nach Rechtsverlust (§ 951 Abs. 1 S. 1 BGB)",
+          "label_en": "Unjust-enrichment monetary compensation claim after loss of right (§ 951(1) s. 1 BGB)",
+          "xml_anchor": "Vergütung in Geld nach den Vorschriften über die Herausgabe einer ungerechtfertigten Bereicherung fordern",
+          "when_holds": {
+            "var": "verguetung_in_geld_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s946",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 946 bis 950",
+          "note": "Verweist auf Grundstücksverbindung nach § 946 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s950",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 946 bis 950",
+          "note": "Verweist auf Verarbeitung nach § 950 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s812",
+          "relation": "requires",
+          "xml_anchor": "Herausgabe einer ungerechtfertigten Bereicherung",
+          "note": "Rechtsgrundverweisung auf §§ 812 ff. BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s953",
+      "enbez": "§ 953",
+      "unit_slug": "s953_eigentum_an_getrennten_erzeugnissen",
+      "citation": "BGB § 953",
+      "byte_start": 1416278,
+      "byte_end": 1416475,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Erzeugnisse und sonstige Bestandteile der Sache gehören auch nach ihrer Trennung dem Eigentümer der Muttersache (sofern kein Sondererwerb nach §§ 954–957 eingreift).",
+        "consequence_en": "Products and other components of a thing continue to belong to the thing's owner after separation (unless special acquisition rules under §§ 954–957 apply)."
+      },
+      "elements": [
+        {
+          "id": "erzeugnis_oder_bestandteil",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um ein Erzeugnis oder einen sonstigen Bestandteil einer Sache",
+          "label_en": "The item is a product or other component of a thing",
+          "xml_anchor": "Erzeugnisse und sonstige Bestandteile einer Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "trennung_von_muttersache",
+          "kind": "BOOL",
+          "label_de": "Das Erzeugnis oder der Bestandteil wurde von der Muttersache getrennt",
+          "label_en": "The product or component was separated from the principal thing",
+          "xml_anchor": "auch nach der Trennung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_der_muttersache",
+          "kind": "BOOL",
+          "label_de": "Anspruchsteller war zur Zeit der Trennung Eigentümer der Muttersache",
+          "label_en": "Claimant was owner of the principal thing at separation",
+          "xml_anchor": "dem Eigentümer der Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sondererwerb_954_bis_957",
+          "kind": "BOOL",
+          "label_de": "Ein vorrangiger Eigentumserwerb nach §§ 954 bis 957 greift ein",
+          "label_en": "A priority ownership acquisition under §§ 954 to 957 applies",
+          "xml_anchor": "soweit sich nicht aus den §§ 954 bis 957 ein anderes ergibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "erzeugnis_oder_bestandteil"
+          },
+          {
+            "var": "trennung_von_muttersache"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erzeugnis_oder_bestandteil"
+          },
+          {
+            "var": "trennung_von_muttersache"
+          },
+          {
+            "var": "eigentuemer_der_muttersache"
+          },
+          {
+            "not": {
+              "var": "sondererwerb_954_bis_957"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer der Muttersache",
+          "role_en": "Owner of principal thing",
+          "questions": {
+            "erzeugnis_oder_bestandteil": {
+              "de": "Handelt es sich bei dem getrennten Objekt um ein Erzeugnis oder einen Bestandteil?",
+              "en": "Is the separated item a product or component?"
+            },
+            "trennung_von_muttersache": {
+              "de": "Ist die körperliche Trennung von der Hauptsache bereits erfolgt?",
+              "en": "Has physical separation from the principal thing already occurred?"
+            },
+            "eigentuemer_der_muttersache": {
+              "de": "Stand die Muttersache zum Trennungszeitpunkt in meinem Eigentum?",
+              "en": "Was the principal thing owned by me at the time of separation?"
+            },
+            "sondererwerb_954_bis_957": {
+              "de": "Fehlt dem Besitzer ein vorrangiges Aneignungsrecht aus §§ 954–957?",
+              "en": "Does the possessor lack a priority acquisition right under §§ 954–957?"
+            }
+          }
+        },
+        {
+          "party_id": "trennender_besitzer",
+          "role_de": "Besitzer / Fruchtzieher",
+          "role_en": "Possessor / fruit taker",
+          "questions": {
+            "erzeugnis_oder_bestandteil": {
+              "de": "Gilt das Objekt rechtlich als Erzeugnis oder Bestandteil der Sache?",
+              "en": "Does the object legally count as product or component of the thing?"
+            },
+            "trennung_von_muttersache": {
+              "de": "Wurde der Bestandteil tatsächlich von der Muttersache abgetrennt?",
+              "en": "Was the component actually separated from the principal thing?"
+            },
+            "eigentuemer_der_muttersache": {
+              "de": "War der Anspruchsteller überhaupt Eigentümer der Muttersache?",
+              "en": "Was the claimant actually owner of the principal thing?"
+            },
+            "sondererwerb_954_bis_957": {
+              "de": "Greift zugunsten des Besitzers eine Sonderregelung der §§ 954 bis 957 ein?",
+              "en": "Does a priority rule under §§ 954 to 957 apply in the possessor's favor?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s954",
+          "relation": "excludes",
+          "xml_anchor": "aus den §§ 954 bis 957 ein anderes ergibt",
+          "note": "Vorrang dinglich Nutzungsberechtigter nach § 954 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s957",
+          "relation": "excludes",
+          "xml_anchor": "aus den §§ 954 bis 957 ein anderes ergibt",
+          "note": "Vorrang gutgläubiger Aneignung nach § 957 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s955",
+      "enbez": "§ 955",
+      "unit_slug": "s955_erwerb_durch_gutglaeubigen_eigenbesitzer",
+      "citation": "BGB § 955 Abs. 1–3",
+      "byte_start": 1417263,
+      "byte_end": 1418055,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der redliche Eigenbesitzer (oder Nutzungsrechtsbesitzer nach Abs. 2) erwirbt das Eigentum an den Erzeugnissen und Früchten mit der Trennung (unbeschadet §§ 956, 957).",
+        "consequence_en": "The good-faith proprietary possessor (or usage-right possessor under Abs. 2) acquires ownership of products and fruits upon separation (subject to §§ 956, 957)."
+      },
+      "elements": [
+        {
+          "id": "eigen_oder_nutzungsbesitz",
+          "kind": "BOOL",
+          "label_de": "Besitzer hat die Sache im Eigenbesitz (Abs. 1) oder zum Zweck eines Nutzungsrechts (Abs. 2; inkl. § 940 Abs. 2)",
+          "label_en": "Possessor holds proprietary possession (Abs. 1) or possession for a use right (Abs. 2; incl. § 940(2))",
+          "xml_anchor": "Wer eine Sache im Eigenbesitz hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erzeugnisse_oder_fruechte_getrennt",
+          "kind": "BOOL",
+          "label_de": "Erzeugnisse oder sonstige zu den Früchten gehörende Bestandteile wurden getrennt",
+          "label_en": "Products or other components belonging to fruits were separated",
+          "xml_anchor": "Erzeugnissen und sonstigen zu den Früchten der Sache gehörenden Bestandteilen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_berechtigt_oder_anderer_fruchtberechtigt",
+          "kind": "BOOL",
+          "label_de": "Besitzer ist nicht zum Eigenbesitz berechtigt oder ein anderer ist dinglich zum Fruchtbezug berechtigt",
+          "label_en": "Possessor lacks proprietary-possession right or another holds real fruit-taking right",
+          "xml_anchor": "nicht zum Eigenbesitz oder ein anderer vermöge eines Rechts an der Sache zum Fruchtbezug berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "boesglaeubig_bei_erwerb_oder_vor_trennung",
+          "kind": "BOOL",
+          "label_de": "Besitzer war beim Besitzerwerb nicht in gutem Glauben oder erfuhr Rechtsmangel vor Trennung",
+          "label_en": "Possessor lacked good faith at possession acquisition or learned defect before separation",
+          "xml_anchor": "bei dem Erwerb des Eigenbesitzes nicht in gutem Glauben ist oder vor der Trennung den Rechtsmangel erfährt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Redlichkeit beim Eigenbesitzerwerb und fehlende Kenntnis vor Trennung"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "eigen_oder_nutzungsbesitz"
+          },
+          {
+            "var": "erzeugnisse_oder_fruechte_getrennt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "eigen_oder_nutzungsbesitz"
+          },
+          {
+            "var": "erzeugnisse_oder_fruechte_getrennt"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "nicht_berechtigt_oder_anderer_fruchtberechtigt"
+                },
+                {
+                  "var": "boesglaeubig_bei_erwerb_oder_vor_trennung"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigenbesitzer",
+          "role_de": "Eigenbesitzer / Nutzungsbesitzer",
+          "role_en": "Proprietary / usage possessor",
+          "questions": {
+            "eigen_oder_nutzungsbesitz": {
+              "de": "Besitze ich die Muttersache als vermeintlicher Eigentümer oder Nutzungsberechtigter?",
+              "en": "Do I possess the principal thing as purported owner or usage right holder?"
+            },
+            "erzeugnisse_oder_fruechte_getrennt": {
+              "de": "Wurden die Erzeugnisse oder Früchte während meines Besitzes getrennt?",
+              "en": "Were the products or fruits separated during my possession?"
+            },
+            "nicht_berechtigt_oder_anderer_fruchtberechtigt": {
+              "de": "Fehlt eine fremde dingliche Fruchtberechtigung bzw. ein Besitzmangel?",
+              "en": "Is a rival real fruit right or lack of possession entitlement absent?"
+            },
+            "boesglaeubig_bei_erwerb_oder_vor_trennung": {
+              "de": "Blieb ich bis zur Trennung gutgläubig hinsichtlich meiner Fruchtberechtigung?",
+              "en": "Did I remain in good faith regarding my fruit entitlement until separation?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer_oder_berechtigter",
+          "role_de": "Wahrer Eigentümer / Fruchtberechtigter",
+          "role_en": "True owner / fruit right holder",
+          "questions": {
+            "eigen_oder_nutzungsbesitz": {
+              "de": "Lag beim Trennenden tatsächlich Eigen- oder Nutzungsbesitz vor?",
+              "en": "Did proprietary or usage possession actually exist for the separator?"
+            },
+            "erzeugnisse_oder_fruechte_getrennt": {
+              "de": "Fand die Trennung der Früchte bereits statt?",
+              "en": "Did separation of the fruits already occur?"
+            },
+            "nicht_berechtigt_oder_anderer_fruchtberechtigt": {
+              "de": "Fehlt dem Besitzer das Recht zum Eigenbesitz oder hat ein anderer das Fruchtbezugsrecht?",
+              "en": "Does the possessor lack proprietary entitlement or does another hold the fruit right?"
+            },
+            "boesglaeubig_bei_erwerb_oder_vor_trennung": {
+              "de": "War der Besitzer bei Erwerb bösgläubig oder erfuhr er den Mangel vor Trennung?",
+              "en": "Was the possessor in bad faith at acquisition or did they learn of the defect before separation?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s940",
+          "relation": "analogous",
+          "xml_anchor": "Vorschrift des § 940 Abs. 2 entsprechende Anwendung",
+          "note": "Abs. 3 wendet § 940 Abs. 2 auf den unfreiwilligen Besitzverlust entsprechend an."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s956",
+          "relation": "modifies",
+          "xml_anchor": "unbeschadet der Vorschriften der §§ 956, 957",
+          "note": "Vorrang der Aneignungsgestattung nach § 956 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s957",
+          "relation": "modifies",
+          "xml_anchor": "unbeschadet der Vorschriften der §§ 956, 957",
+          "note": "Vorrang gutgläubiger Gestattung nach § 957 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s956",
+      "enbez": "§ 956",
+      "unit_slug": "s956_erwerb_durch_persoenlich_berechtigten",
+      "citation": "BGB § 956 Abs. 1–2",
+      "byte_start": 1418325,
+      "byte_end": 1418960,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Gestattungsempfänger erwirbt Eigentum an den Erzeugnissen/Bestandteilen mit Trennung (bei überlassenem Sachbesitz) bzw. mit Besitzergreifung (unwiderruflich bei Verpflichtung während Besitzüberlassung).",
+        "consequence_en": "The grantee of appropriation permission acquires ownership of products/components upon separation (if possession of the thing was transferred) or upon taking possession (irrevocable while obliged and possession transferred)."
+      },
+      "elements": [
+        {
+          "id": "gestattung_durch_berechtigten",
+          "kind": "BOOL",
+          "label_de": "Eigentümer (Abs. 1) oder sonst nach Trennung Berechtigter (Abs. 2) gestattet Aneignung von Erzeugnissen/Bestandteilen",
+          "label_en": "Owner (Abs. 1) or post-separation entitled person (Abs. 2) permits appropriation of products/components",
+          "xml_anchor": "Gestattet der Eigentümer einem anderen, sich Erzeugnisse oder sonstige Bestandteile der Sache anzueignen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitz_der_sache_ueberlassen",
+          "kind": "BOOL",
+          "label_de": "Der Besitz der Muttersache wurde dem anderen überlassen (Abs. 1 S. 1 Alt. 1)",
+          "label_en": "Possession of the principal thing was transferred to the grantee (Abs. 1 s. 1 alt. 1)",
+          "xml_anchor": "der Besitz der Sache ihm überlassen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "trennung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Die Trennung der Erzeugnisse oder Bestandteile ist erfolgt",
+          "label_en": "Separation of the products or components occurred",
+          "xml_anchor": "mit der Trennung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitzergreifung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Bei fehlender Sachüberlassung hat der andere die Erzeugnisse/Bestandteile in Besitz genommen (Alt. 2)",
+          "label_en": "Absent principal possession transfer, grantee took possession of products/components (Alt. 2)",
+          "xml_anchor": "anderenfalls mit der Besitzergreifung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gestattung_wirksam_widerrufen",
+          "kind": "BOOL",
+          "label_de": "Gestattung wurde vor Eigentumserwerb wirksam widerrufen (ohne Verpflichtung/Besitzüberlassung)",
+          "label_en": "Permission was validly revoked before acquisition (absent obligation and possession transfer)",
+          "xml_anchor": "kann er sie nicht widerrufen, solange sich der andere in dem ihm überlassenen Besitz der Sache befindet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gestattung_durch_berechtigten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gestattung_durch_berechtigten"
+          },
+          {
+            "var": "trennung_erfolgt"
+          },
+          {
+            "not": {
+              "var": "gestattung_wirksam_widerrufen"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "besitz_der_sache_ueberlassen"
+              },
+              {
+                "var": "besitzergreifung_erfolgt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aneignender",
+          "role_de": "Aneignungsberechtigter (z.B. Pächter/Käufer)",
+          "role_en": "Grantee (e.g. lessee/buyer)",
+          "questions": {
+            "gestattung_durch_berechtigten": {
+              "de": "Hat mir der Eigentümer oder Berechtigte die Aneignung der Erzeugnisse gestattet?",
+              "en": "Did the owner or entitled party permit me to appropriate the products?"
+            },
+            "besitz_der_sache_ueberlassen": {
+              "de": "War mir der Besitz an der Muttersache selbst überlassen (z.B. Pachtgrundstück)?",
+              "en": "Was possession of the principal thing itself transferred to me?"
+            },
+            "trennung_erfolgt": {
+              "de": "Wurden die Früchte oder Bestandteile bereits von der Sache getrennt?",
+              "en": "Were the fruits or components already separated from the thing?"
+            },
+            "besitzergreifung_erfolgt": {
+              "de": "Habe ich bei fehlendem Sachbesitz die getrennten Erzeugnisse in Besitz genommen?",
+              "en": "Absent principal possession, did I take possession of the separated products?"
+            },
+            "gestattung_wirksam_widerrufen": {
+              "de": "Blieb die Gestattung bis zum Erwerb (oder mangels Widerrufsbefugnis) bestehen?",
+              "en": "Did the permission remain effective until acquisition (or unrevocable)?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Gestattender Eigentümer / Berechtigter",
+          "role_en": "Granting owner / right holder",
+          "questions": {
+            "gestattung_durch_berechtigten": {
+              "de": "Lag eine wirksame Gestattungserklärung nach Abs. 1 oder Abs. 2 vor?",
+              "en": "Did a valid permission declaration under Abs. 1 or Abs. 2 exist?"
+            },
+            "besitz_der_sache_ueberlassen": {
+              "de": "Hatte der Erwerber unmittelbaren Sachbesitz an der Muttersache?",
+              "en": "Did the grantee hold possession of the principal thing?"
+            },
+            "trennung_erfolgt": {
+              "de": "Hat die Abtrennung der Erzeugnisse stattgefunden?",
+              "en": "Has separation of the products taken place?"
+            },
+            "besitzergreifung_erfolgt": {
+              "de": "Hat der Andere mangels Überlassung der Sache von den Früchten Besitz ergriffen?",
+              "en": "Absent principal possession, did the other take possession of the fruits?"
+            },
+            "gestattung_wirksam_widerrufen": {
+              "de": "Habe ich die Gestattung rechtzeitig und zulässig vor Erwerb widerrufen?",
+              "en": "Did I validly and timely revoke permission prior to acquisition?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic"
+    },
+    {
+      "norm_id": "s957",
+      "enbez": "§ 957",
+      "unit_slug": "s957_gestattung_durch_den_nichtberechtigten",
+      "citation": "BGB § 957",
+      "byte_start": 1419230,
+      "byte_end": 1419671,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gutgläubige Empfänger erwirbt trotz fehlender Berechtigung des Gestattenden nach § 956 Eigentum an Erzeugnissen und Bestandteilen.",
+        "consequence_en": "The good-faith grantee acquires ownership of products and components under § 956 despite the grantor's lack of authority."
+      },
+      "elements": [
+        {
+          "id": "gestattung_durch_nichtberechtigten",
+          "kind": "BOOL",
+          "label_de": "Ein Nichtberechtigter hat einem anderen die Aneignung von Erzeugnissen/Bestandteilen gestattet",
+          "label_en": "A non-entitled person permitted another to appropriate products/components",
+          "xml_anchor": "welcher die Aneignung einem anderen gestattet, hierzu nicht berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitz_ueberlassen_956",
+          "kind": "BOOL",
+          "label_de": "Dem anderen wurde der Besitz der Muttersache überlassen (Alt. 1)",
+          "label_en": "Possession of the principal thing was transferred to the grantee (Alt. 1)",
+          "xml_anchor": "falls ihm der Besitz der Sache überlassen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitz_erzeugnisse_ergriffen",
+          "kind": "BOOL",
+          "label_de": "Bei fehlender Überlassung der Sache hat der andere Besitz an Erzeugnissen/Bestandteilen ergriffen (Alt. 2)",
+          "label_en": "Absent transfer of principal thing, grantee took possession of products/components (Alt. 2)",
+          "xml_anchor": "Ergreifung des Besitzes der Erzeugnisse oder der sonstigen Bestandteile",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_gutglaeubig_oder_kenntnis_vor_trennung",
+          "kind": "BOOL",
+          "label_de": "Empfänger war bei Überlassung/Besitzergreifung nicht gutgläubig oder erfuhr Mangel vor Trennung",
+          "label_en": "Grantee lacked good faith at transfer/taking or learned defect before separation",
+          "xml_anchor": "nicht in gutem Glauben ist oder vor der Trennung den Rechtsmangel erfährt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gutglaubensstichtag bei Überlassung bzw. Besitzergreifung sowie vor Trennung"
+        }
+      ],
+      "trigger": {
+        "var": "gestattung_durch_nichtberechtigten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gestattung_durch_nichtberechtigten"
+          },
+          {
+            "any": [
+              {
+                "var": "besitz_ueberlassen_956"
+              },
+              {
+                "var": "besitz_erzeugnisse_ergriffen"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "nicht_gutglaeubig_oder_kenntnis_vor_trennung"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erwerber",
+          "role_de": "Gutgläubiger Aneignender",
+          "role_en": "Good-faith grantee",
+          "questions": {
+            "gestattung_durch_nichtberechtigten": {
+              "de": "Gestattete mir ein vermeintlich Berechtigter die Aneignung der Erzeugnisse?",
+              "en": "Did a purportedly entitled person permit me to appropriate the products?"
+            },
+            "besitz_ueberlassen_956": {
+              "de": "Wurde mir aufgrund der Gestattung der Besitz an der Muttersache überlassen?",
+              "en": "Was possession of the principal thing transferred to me under the permission?"
+            },
+            "besitz_erzeugnisse_ergriffen": {
+              "de": "Habe ich andernfalls die getrennten Erzeugnisse selbst in Besitz genommen?",
+              "en": "Otherwise, did I take possession of the separated products myself?"
+            },
+            "nicht_gutglaeubig_oder_kenntnis_vor_trennung": {
+              "de": "War ich am Stichtag gutgläubig und bis zur Trennung ohne Kenntnis des Mangels?",
+              "en": "Was I in good faith at the cutoff and unaware of the defect before separation?"
+            }
+          }
+        },
+        {
+          "party_id": "wahrer_eigentuemer",
+          "role_de": "Wahrer Eigentümer",
+          "role_en": "True owner",
+          "questions": {
+            "gestattung_durch_nichtberechtigten": {
+              "de": "Ging die Aneignungsgestattung von einem Nichtberechtigten aus?",
+              "en": "Did the appropriation permission come from an unauthorized party?"
+            },
+            "besitz_ueberlassen_956": {
+              "de": "Hatte der Dritte dem Erwerber die Muttersache überlassen?",
+              "en": "Did the third party transfer possession of the principal thing to the grantee?"
+            },
+            "besitz_erzeugnisse_ergriffen": {
+              "de": "Ergriff der Empfänger mangels Sachüberlassung Besitz an den Bestandteilen?",
+              "en": "Absent transfer of the thing, did the recipient take possession of the components?"
+            },
+            "nicht_gutglaeubig_oder_kenntnis_vor_trennung": {
+              "de": "War der Empfänger bei Erhalt bösgläubig oder erfuhr er den Rechtsmangel vor Trennung?",
+              "en": "Was the recipient in bad faith upon receipt or aware of the defect before separation?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s956",
+          "relation": "requires",
+          "xml_anchor": "Die Vorschrift des § 956 findet auch dann Anwendung",
+          "note": "Erweitert § 956 BGB auf den gutgläubigen Erwerb vom Nichtberechtigten."
+        }
+      ]
+    },
+    {
+      "norm_id": "s958",
+      "enbez": "§ 958",
+      "unit_slug": "s958_eigentumserwerb_an_beweglichen_herrenlosen",
+      "citation": "BGB § 958 Abs. 1–2",
+      "byte_start": 1420341,
+      "byte_end": 1420637,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Eigenbesitzer erwirbt durch Inbesitznahme das Eigentum an der herrenlosen beweglichen Sache (sofern kein gesetzliches Verbot oder fremdes Aneignungsrecht entgegensteht).",
+        "consequence_en": "The taker acquires ownership of the ownerless movable by taking proprietary possession (unless precluded by statutory prohibition or another's appropriation right)."
+      },
+      "elements": [
+        {
+          "id": "herrenlose_bewegliche_sache",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine herrenlose bewegliche Sache (Abs. 1)",
+          "label_en": "The item is an ownerless movable thing (Abs. 1)",
+          "xml_anchor": "eine herrenlose bewegliche Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "in_eigenbesitz_genommen",
+          "kind": "BOOL",
+          "label_de": "Die Person nimmt die Sache in Eigenbesitz (Abs. 1)",
+          "label_en": "The person takes proprietary possession of the thing (Abs. 1)",
+          "xml_anchor": "in Eigenbesitz nimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aneignung_gesetzlich_verboten",
+          "kind": "BOOL",
+          "label_de": "Die Aneignung ist gesetzlich verboten (z.B. Naturschutz/Jagdrecht, Abs. 2 Alt. 1)",
+          "label_en": "Appropriation is statutorily prohibited (Abs. 2 alt. 1)",
+          "xml_anchor": "wenn die Aneignung gesetzlich verboten ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aneignungsrecht_anderer_verletzt",
+          "kind": "BOOL",
+          "label_de": "Durch die Besitzergreifung wird das Aneignungsrecht eines anderen verletzt (Abs. 2 Alt. 2)",
+          "label_en": "Taking possession violates another's right of appropriation (Abs. 2 alt. 2)",
+          "xml_anchor": "das Aneignungsrecht eines anderen verletzt wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "herrenlose_bewegliche_sache"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "herrenlose_bewegliche_sache"
+          },
+          {
+            "var": "in_eigenbesitz_genommen"
+          },
+          {
+            "not": {
+              "var": "aneignung_gesetzlich_verboten"
+            }
+          },
+          {
+            "not": {
+              "var": "aneignungsrecht_anderer_verletzt"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aneignender",
+          "role_de": "Aneignender (Finder/Erwerber)",
+          "role_en": "Appropriating party",
+          "questions": {
+            "herrenlose_bewegliche_sache": {
+              "de": "War die bewegliche Sache im Zeitpunkt der Ergreifung tatsächlich herrenlos?",
+              "en": "Was the movable actually ownerless at the time of taking?"
+            },
+            "in_eigenbesitz_genommen": {
+              "de": "Habe ich die Sache mit Eigenbesitzwillen an mich genommen?",
+              "en": "Did I take the item with intent of proprietary possession?"
+            },
+            "aneignung_gesetzlich_verboten": {
+              "de": "Unterliegt die Sache keinem gesetzlichen Aneignungsverbot?",
+              "en": "Is the item free from any statutory prohibition on appropriation?"
+            },
+            "aneignungsrecht_anderer_verletzt": {
+              "de": "Verletzt die Ansichnahme kein ausschließliches fremdes Aneignungsrecht (z.B. Jagd-/Fischereirecht)?",
+              "en": "Does taking avoid violating another's exclusive appropriation right?"
+            }
+          }
+        },
+        {
+          "party_id": "staat_oder_aneignungsberechtigter",
+          "role_de": "Behörde / Aneignungsberechtigter",
+          "role_en": "Authority / appropriation right holder",
+          "questions": {
+            "herrenlose_bewegliche_sache": {
+              "de": "Stand die Sache nicht vielmehr im Eigentum eines anderen statt herrenlos zu sein?",
+              "en": "Was the item rather owned by another instead of being ownerless?"
+            },
+            "in_eigenbesitz_genommen": {
+              "de": "Hat eine echte Ineigenbesitznahme stattgefunden?",
+              "en": "Did an actual taking of proprietary possession occur?"
+            },
+            "aneignung_gesetzlich_verboten": {
+              "de": "Greift ein gesetzliches Verbot der Aneignung (Abs. 2 Alt. 1)?",
+              "en": "Does a statutory prohibition on appropriation apply (Abs. 2 alt. 1)?"
+            },
+            "aneignungsrecht_anderer_verletzt": {
+              "de": "Wird durch die Besitzergreifung mein Aneignungsrecht verletzt (Abs. 2 Alt. 2)?",
+              "en": "Does the taking violate my appropriation right (Abs. 2 alt. 2)?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "defeater_note": "Abs. 2 Sperren bei gesetzlichem Aneignungsverbot und Verletzung fremden Aneignungsrechts abgebildet."
+    },
+    {
+      "norm_id": "s959",
+      "enbez": "§ 959",
+      "unit_slug": "s959_aufgabe_eigentums",
+      "citation": "BGB § 959",
+      "byte_start": 1420890,
+      "byte_end": 1421052,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die bewegliche Sache wird durch Dereliktion herrenlos (Eigentumsverzicht durch Besitzaufgabe).",
+        "consequence_en": "The movable thing becomes ownerless through abandonment (relinquishment of possession with intent to waive ownership)."
+      },
+      "elements": [
+        {
+          "id": "bewegliche_sache",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine bewegliche Sache",
+          "label_en": "The object is a movable thing",
+          "xml_anchor": "Eine bewegliche Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_handelt",
+          "kind": "BOOL",
+          "label_de": "Der bisherige Eigentümer (oder dessen Vertreter) handelt",
+          "label_en": "The existing owner (or representative) acts",
+          "xml_anchor": "wenn der Eigentümer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "absicht_auf_eigentum_zu_verzichten",
+          "kind": "BOOL",
+          "label_de": "Die Handlung erfolgt in der Absicht, auf das Eigentum zu verzichten",
+          "label_en": "The act occurs with intent to waive ownership",
+          "xml_anchor": "in der Absicht, auf das Eigentum zu verzichten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitz_aufgegeben",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer gibt den Besitz an der Sache tatsächlich auf",
+          "label_en": "The owner actually abandons possession of the thing",
+          "xml_anchor": "den Besitz der Sache aufgibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bewegliche_sache"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bewegliche_sache"
+          },
+          {
+            "var": "eigentuemer_handelt"
+          },
+          {
+            "var": "absicht_auf_eigentum_zu_verzichten"
+          },
+          {
+            "var": "besitz_aufgegeben"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "aneignungsinteressent",
+          "role_de": "Dritter / Behörde",
+          "role_en": "Third party / authority",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Handelt es sich um eine bewegliche Sache (nicht um ein Grundstück)?",
+              "en": "Is the object a movable thing (not real estate)?"
+            },
+            "eigentuemer_handelt": {
+              "de": "Ging die Aufgabe vom wirklichen Eigentümer der Sache aus?",
+              "en": "Did abandonment originate from the true owner of the thing?"
+            },
+            "absicht_auf_eigentum_zu_verzichten": {
+              "de": "Wollte der Eigentümer erkennbar auf das Eigentum verzichten?",
+              "en": "Did the owner recognizably intend to waive ownership?"
+            },
+            "besitz_aufgegeben": {
+              "de": "Wurde der tatsächliche Besitz an der Sache vollständig aufgegeben?",
+              "en": "Was actual possession of the thing completely abandoned?"
+            }
+          }
+        },
+        {
+          "party_id": "bisheriger_eigentuemer",
+          "role_de": "Bisheriger Eigentümer",
+          "role_en": "Former owner",
+          "questions": {
+            "bewegliche_sache": {
+              "de": "Betrifft der Vorgang eine bewegliche Sache?",
+              "en": "Does the matter concern a movable thing?"
+            },
+            "eigentuemer_handelt": {
+              "de": "War ich überhaupt verfügungsbefugter Eigentümer der Sache?",
+              "en": "Was I actually the owner entitled to dispose of the thing?"
+            },
+            "absicht_auf_eigentum_zu_verzichten": {
+              "de": "Habe ich mit Dereliktionswillen gehandelt statt bloß vorübergehenden Abstellens?",
+              "en": "Did I act with intent to abandon rather than merely setting aside temporarily?"
+            },
+            "besitz_aufgegeben": {
+              "de": "Habe ich meine Sachherrschaft endgültig aufgegeben?",
+              "en": "Did I definitively relinquish my physical control?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic"
+    },
+    {
+      "norm_id": "s960",
+      "enbez": "§ 960",
+      "unit_slug": "s960_wilde_tiere",
+      "citation": "BGB § 960 Abs. 1–3",
+      "byte_start": 1421294,
+      "byte_end": 1421813,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das wilde oder gezähmte Tier ist herrenlos (ausgenommen wilde Tiere in Tiergärten, Fische in geschlossenen Privatgewässern sowie unverzüglich verfolgte entkommene Tiere).",
+        "consequence_en": "The wild or tamed animal is ownerless (excluding wild animals in zoos/enclosures, fish in closed private waters, and escaped wild animals pursued without undue delay)."
+      },
+      "elements": [
+        {
+          "id": "wildes_tier_in_freiheit",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um ein wildes Tier, das sich in der Freiheit befindet (Abs. 1 S. 1)",
+          "label_en": "Animal is a wild animal living in freedom (Abs. 1 s. 1)",
+          "xml_anchor": "Wilde Tiere sind herrenlos, solange sie sich in der Freiheit befinden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tiergarten_oder_geschlossenes_gewaesser",
+          "kind": "BOOL",
+          "label_de": "Tier befindet sich in Tiergarten oder Fisch in Teich/geschlossenem Privatgewässer (Abs. 1 S. 2)",
+          "label_en": "Animal is in a zoological enclosure or fish in pond/closed private water (Abs. 1 s. 2)",
+          "xml_anchor": "Wilde Tiere in Tiergärten und Fische in Teichen oder anderen geschlossenen Privatgewässern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefangenes_tier_wieder_frei",
+          "kind": "BOOL",
+          "label_de": "Ein zuvor gefangenes wildes Tier hat die Freiheit wiedererlangt (Abs. 2)",
+          "label_en": "A previously captured wild animal regained its freedom (Abs. 2)",
+          "xml_anchor": "Erlangt ein gefangenes wildes Tier die Freiheit wieder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzueglich_verfolgt_und_nicht_aufgegeben",
+          "kind": "BOOL",
+          "label_de": "Eigentümer verfolgt das entkommene Tier unverzüglich und gibt die Verfolgung nicht auf (Abs. 2)",
+          "label_en": "Owner pursues the escaped animal without undue delay and does not abandon pursuit (Abs. 2)",
+          "xml_anchor": "unverzüglich verfolgt oder wenn er die Verfolgung aufgibt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unverzügliche und fortgesetzte Verfolgung des entkommenen Tieres"
+        },
+        {
+          "id": "gezaehmtes_tier_ohne_rueckkehrgewohnheit",
+          "kind": "BOOL",
+          "label_de": "Ein gezähmtes Tier hat die Gewohnheit abgelegt, an den bestimmten Ort zurückzukehren (Abs. 3)",
+          "label_en": "A tamed animal lost the habit of returning to its designated place (Abs. 3)",
+          "xml_anchor": "die Gewohnheit ablegt, an den ihm bestimmten Ort zurückzukehren",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "wildes_tier_in_freiheit"
+          },
+          {
+            "var": "gefangenes_tier_wieder_frei"
+          },
+          {
+            "var": "gezaehmtes_tier_ohne_rueckkehrgewohnheit"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "tiergarten_oder_geschlossenes_gewaesser"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "wildes_tier_in_freiheit"
+                  },
+                  {
+                    "not": {
+                      "var": "gefangenes_tier_wieder_frei"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "gefangenes_tier_wieder_frei"
+                  },
+                  {
+                    "not": {
+                      "var": "unverzueglich_verfolgt_und_nicht_aufgegeben"
+                    }
+                  }
+                ]
+              },
+              {
+                "var": "gezaehmtes_tier_ohne_rueckkehrgewohnheit"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "dritter_finder",
+          "role_de": "Dritter / Jagd- oder Fischereiberechtigter",
+          "role_en": "Third party / hunting or fishing right holder",
+          "questions": {
+            "wildes_tier_in_freiheit": {
+              "de": "Lebt das wilde Tier frei in der Natur?",
+              "en": "Does the wild animal live freely in the wild?"
+            },
+            "tiergarten_oder_geschlossenes_gewaesser": {
+              "de": "Befindet sich das Tier außerhalb eines Tiergartens bzw. geschlossenen Privatgewässers?",
+              "en": "Is the animal outside a zoological enclosure or closed private water?"
+            },
+            "gefangenes_tier_wieder_frei": {
+              "de": "Ist ein zuvor gefangen gehaltenes wildes Tier wieder entkommen?",
+              "en": "Did a previously captured wild animal escape back to freedom?"
+            },
+            "unverzueglich_verfolgt_und_nicht_aufgegeben": {
+              "de": "Blieb der Eigentümer untätig oder brach er die Verfolgung ab?",
+              "en": "Did the owner remain inactive or abandon pursuit?"
+            },
+            "gezaehmtes_tier_ohne_rueckkehrgewohnheit": {
+              "de": "Hat das gezähmte Tier seinen Rückkehrinstinkt zum Heimatort dauerhaft verloren?",
+              "en": "Did the tamed animal permanently lose its habit of returning home?"
+            }
+          }
+        },
+        {
+          "party_id": "bisheriger_eigentuemer",
+          "role_de": "Bisheriger Tiereigentümer",
+          "role_en": "Former animal owner",
+          "questions": {
+            "wildes_tier_in_freiheit": {
+              "de": "Handelt es sich um ein in Freiheit befindliches wildes Tier?",
+              "en": "Is this a wild animal in freedom?"
+            },
+            "tiergarten_oder_geschlossenes_gewaesser": {
+              "de": "Steht das Tier in meinem Tiergarten oder Fisch in meinem geschlossenen Teich (Abs. 1 S. 2)?",
+              "en": "Is the animal in my zoo/enclosure or fish in my closed pond (Abs. 1 s. 2)?"
+            },
+            "gefangenes_tier_wieder_frei": {
+              "de": "Befand sich das entkommene Tier zuvor in meinem Eigentum und Gewahrsam?",
+              "en": "Was the escaped animal previously in my ownership and custody?"
+            },
+            "unverzueglich_verfolgt_und_nicht_aufgegeben": {
+              "de": "Habe ich das entkommene Tier unverzüglich verfolgt und die Suche nicht aufgegeben?",
+              "en": "Did I pursue the escaped animal without undue delay and not abandon pursuit?"
+            },
+            "gezaehmtes_tier_ohne_rueckkehrgewohnheit": {
+              "de": "Kehrt das gezähmte Tier trotz zwischenzeitlicher Abwesenheit gewohnheitsmäßig zurück?",
+              "en": "Does the tamed animal still habitually return despite temporary absence?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s961",
+      "enbez": "§ 961",
+      "unit_slug": "s961_eigentumsverlust_bienenschwaermen",
+      "citation": "BGB § 961",
+      "byte_start": 1422083,
+      "byte_end": 1422263,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der ausgezogene Bienenschwarm wird herrenlos, weil der Eigentümer ihn nicht unverzüglich verfolgt oder die Verfolgung aufgegeben hat.",
+        "consequence_en": "The departed bee swarm becomes ownerless because the owner failed to pursue it without undue delay or abandoned pursuit."
+      },
+      "elements": [
+        {
+          "id": "bienenschwarm_ausgezogen",
+          "kind": "BOOL",
+          "label_de": "Ein Bienenschwarm ist aus dem Bienenstock des Eigentümers ausgezogen",
+          "label_en": "A swarm of bees departed from the owner's hive",
+          "xml_anchor": "Zieht ein Bienenschwarm aus",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentuemer_verfolgt_unverzueglich",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer verfolgt den Bienenschwarm unverzüglich",
+          "label_en": "The owner pursues the bee swarm without undue delay",
+          "xml_anchor": "ihn unverzüglich verfolgt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unverzügliche Aufnahme der Schwarmverfolgung"
+        },
+        {
+          "id": "eigentuemer_gibt_verfolgung_auf",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer gibt die begonnene Verfolgung des Schwarms wieder auf",
+          "label_en": "The owner abandons pursuit of the swarm",
+          "xml_anchor": "die Verfolgung aufgibt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bienenschwarm_ausgezogen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bienenschwarm_ausgezogen"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "eigentuemer_verfolgt_unverzueglich"
+                }
+              },
+              {
+                "var": "eigentuemer_gibt_verfolgung_auf"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "neuer_imker",
+          "role_de": "Aufgreifender Dritter / Nachbarimker",
+          "role_en": "Capturing third party / neighboring beekeeper",
+          "questions": {
+            "bienenschwarm_ausgezogen": {
+              "de": "Ist der Bienenschwarm aus dem Stock des bisherigen Eigentümers ausgeschwärmt?",
+              "en": "Did the bee swarm depart from the former owner's hive?"
+            },
+            "eigentuemer_verfolgt_unverzueglich": {
+              "de": "Unterblieb eine unverzügliche Verfolgung durch den bisherigen Imker?",
+              "en": "Did the former beekeeper fail to pursue without undue delay?"
+            },
+            "eigentuemer_gibt_verfolgung_auf": {
+              "de": "Hat der Eigentümer die begonnene Schwarmverfolgung abgebrochen?",
+              "en": "Did the owner abandon the commenced swarm pursuit?"
+            }
+          }
+        },
+        {
+          "party_id": "bisheriger_eigentuemer",
+          "role_de": "Bisheriger Bieneneigentümer",
+          "role_en": "Former bee owner",
+          "questions": {
+            "bienenschwarm_ausgezogen": {
+              "de": "Handelt es sich um einen aus meiner Beute ausgezogenen Bienenschwarm?",
+              "en": "Is this a bee swarm that departed from my hive?"
+            },
+            "eigentuemer_verfolgt_unverzueglich": {
+              "de": "Habe ich sofort nach Bemerken des Auszugs die Verfolgung aufgenommen?",
+              "en": "Did I start pursuing immediately upon noticing the departure?"
+            },
+            "eigentuemer_gibt_verfolgung_auf": {
+              "de": "Habe ich die Verfolgung noch fortgesetzt und nicht aufgegeben?",
+              "en": "Did I continue pursuit without abandoning it?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s976",
+      "enbez": "§ 976",
+      "unit_slug": "s976_eigentumserwerb_gemeinde",
+      "citation": "BGB § 976 Abs. 1–2",
+      "byte_start": 1431538,
+      "byte_end": 1432086,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Erwerbsrecht bzw. erworbene Eigentum des Finders an Fundsache oder Versteigerungserlös geht auf die Gemeinde des Fundorts über.",
+        "consequence_en": "The finder's acquisition right or acquired ownership of the found item or auction proceeds passes to the municipality of the place of finding."
+      },
+      "elements": [
+        {
+          "id": "fund_bei_behoerde_abgeliefert",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein bei der zuständigen Behörde bearbeiteter Fund vor",
+          "label_en": "A found item handled by the competent authority exists",
+          "xml_anchor": "Ablieferung der Sache oder des Versteigerungserlöses an die zuständige Behörde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "finder_verzichtet_gegenueber_behoerde",
+          "kind": "BOOL",
+          "label_de": "Finder verzichtet gegenüber der zuständigen Behörde auf das Eigentumserwerbsrecht (Abs. 1)",
+          "label_en": "Finder waives right to acquire ownership toward competent authority (Abs. 1)",
+          "xml_anchor": "Verzichtet der Finder der zuständigen Behörde gegenüber auf das Recht zum Erwerb des Eigentums",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentum_nach_973_974_erworben",
+          "kind": "BOOL",
+          "label_de": "Finder hat nach Ablieferung gemäß §§ 973, 974 Eigentum erworben (Abs. 2)",
+          "label_en": "Finder acquired ownership after delivery under §§ 973, 974 (Abs. 2)",
+          "xml_anchor": "auf Grund der Vorschriften der §§ 973, 974 das Eigentum erworben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdenfrist_abgelaufen",
+          "kind": "BOOL",
+          "label_de": "Von der zuständigen Behörde bestimmte Herausgabefrist ist abgelaufen (Abs. 2)",
+          "label_en": "Surrender deadline set by competent authority has expired (Abs. 2)",
+          "xml_anchor": "vor dem Ablauf einer ihm von der zuständigen Behörde bestimmten Frist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "herausgabe_rechtzeitig_verlangt",
+          "kind": "BOOL",
+          "label_de": "Finder hat vor Fristablauf die Herausgabe der Sache/des Erlöses verlangt (Abs. 2)",
+          "label_en": "Finder demanded surrender before expiry of the deadline (Abs. 2)",
+          "xml_anchor": "die Herausgabe verlangt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "fund_bei_behoerde_abgeliefert"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fund_bei_behoerde_abgeliefert"
+          },
+          {
+            "any": [
+              {
+                "var": "finder_verzichtet_gegenueber_behoerde"
+              },
+              {
+                "all": [
+                  {
+                    "var": "eigentum_nach_973_974_erworben"
+                  },
+                  {
+                    "var": "behoerdenfrist_abgelaufen"
+                  },
+                  {
+                    "not": {
+                      "var": "herausgabe_rechtzeitig_verlangt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gemeinde",
+          "role_de": "Gemeinde des Fundorts",
+          "role_en": "Municipality of finding place",
+          "questions": {
+            "fund_bei_behoerde_abgeliefert": {
+              "de": "Wurde der Fund beim zuständigen Fundbüro gemeldet bzw. abgeliefert?",
+              "en": "Was the found item reported or delivered to the competent lost-property office?"
+            },
+            "finder_verzichtet_gegenueber_behoerde": {
+              "de": "Hat der Finder ausdrücklich auf sein Erwerbsrecht verzichtet?",
+              "en": "Did the finder expressly waive their acquisition right?"
+            },
+            "eigentum_nach_973_974_erworben": {
+              "de": "War das Eigentum nach §§ 973, 974 zunächst auf den Finder übergegangen?",
+              "en": "Had ownership initially passed to the finder under §§ 973, 974?"
+            },
+            "behoerdenfrist_abgelaufen": {
+              "de": "Hat das Fundbüro eine Abholfrist gesetzt und ist diese verstrichen?",
+              "en": "Did the lost-property office set a pickup deadline and has it expired?"
+            },
+            "herausgabe_rechtzeitig_verlangt": {
+              "de": "Unterließ der Finder die rechtzeitige Abholung binnen Frist?",
+              "en": "Did the finder fail to demand surrender before deadline expiry?"
+            }
+          }
+        },
+        {
+          "party_id": "finder",
+          "role_de": "Finder",
+          "role_en": "Finder",
+          "questions": {
+            "fund_bei_behoerde_abgeliefert": {
+              "de": "Betrifft der Vorgang eine bei der Behörde bearbeitete Fundsache?",
+              "en": "Does the matter concern a found item handled by the authority?"
+            },
+            "finder_verzichtet_gegenueber_behoerde": {
+              "de": "Habe ich gegenüber der Behörde auf mein Finder-Erwerbsrecht verzichtet (Abs. 1)?",
+              "en": "Did I waive my finder's acquisition right toward the authority (Abs. 1)?"
+            },
+            "eigentum_nach_973_974_erworben": {
+              "de": "Habe ich nach Fristablauf gemäß §§ 973, 974 Eigentum an Sache oder Erlös erworben?",
+              "en": "Did I acquire ownership of item or proceeds under §§ 973, 974?"
+            },
+            "behoerdenfrist_abgelaufen": {
+              "de": "Wurde mir eine behördliche Herausgabefrist wirksam gesetzt und ist sie abgelaufen?",
+              "en": "Was an authority deadline validly set for me and has it expired?"
+            },
+            "herausgabe_rechtzeitig_verlangt": {
+              "de": "Habe ich vor Ablauf der Behördenfrist die Herausgabe verlangt?",
+              "en": "Did I demand surrender before expiry of the authority deadline?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s973",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 973, 974",
+          "note": "Eigentumserwerb des Finders nach sechs Monaten (§ 973 BGB)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s974",
+          "relation": "requires",
+          "xml_anchor": "Vorschriften der §§ 973, 974",
+          "note": "Eigentumserwerb nach Verzicht/Versteigerung (§ 974 BGB)."
+        }
+      ]
+    },
+    {
+      "norm_id": "s980",
+      "enbez": "§ 980",
+      "unit_slug": "s980_offentliche_bekanntmachung_fundes",
+      "citation": "BGB § 980 Abs. 1–2",
+      "byte_start": 1436446,
+      "byte_end": 1436936,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die öffentliche Versteigerung der Fundsache ist nach öffentlicher Bekanntmachung und fruchtlosem Ablauf der Anmeldefrist (oder bei drohendem Verderb bzw. unverhältnismäßigen Aufbewahrungskosten) zulässig.",
+        "consequence_en": "Public auction of the found item is permissible after public announcement and expiry of the claim-registration deadline without timely claim (or upon threatened spoilage or disproportionate storage costs)."
+      },
+      "elements": [
+        {
+          "id": "versteigerungsfall_fund",
+          "kind": "BOOL",
+          "label_de": "Versteigerung einer abgelieferten Fundsache steht bevor",
+          "label_en": "Auction of a delivered found item is pending",
+          "xml_anchor": "Die Versteigerung ist erst zulässig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bekanntmachung_mit_frist_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Fund wurde öffentlich bekannt gemacht unter Bestimmung einer Anmeldefrist (Abs. 1)",
+          "label_en": "Find was publicly announced with a registration deadline (Abs. 1)",
+          "xml_anchor": "in einer öffentlichen Bekanntmachung des Fundes zur Anmeldung ihrer Rechte unter Bestimmung einer Frist aufgefordert worden sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldefrist_verstrichen",
+          "kind": "BOOL",
+          "label_de": "Die bestimmte Anmeldefrist ist verstrichen (Abs. 1)",
+          "label_en": "The designated registration deadline has elapsed (Abs. 1)",
+          "xml_anchor": "die Frist verstrichen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtzeitige_anmeldung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Ein Empfangsberechtigter hat sein Recht rechtzeitig angemeldet (Abs. 1 Hs. 2)",
+          "label_en": "An entitled recipient timely registered their right (Abs. 1 cl. 2)",
+          "xml_anchor": "eine Anmeldung rechtzeitig erfolgt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verderb_zu_besorgen",
+          "kind": "BOOL",
+          "label_de": "Der Verderb der Sache ist zu besorgen (Notfallausnahme Abs. 2)",
+          "label_en": "Spoilage of the item is to be feared (emergency exception Abs. 2)",
+          "xml_anchor": "wenn der Verderb der Sache zu besorgen",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Drohender Sachverderb während Aufbewahrungsfrist"
+        },
+        {
+          "id": "unverhaeltnismaessige_aufbewahrungskosten",
+          "kind": "BOOL",
+          "label_de": "Die Aufbewahrung ist mit unverhältnismäßigen Kosten verbunden (Abs. 2)",
+          "label_en": "Storage entails disproportionate costs (Abs. 2)",
+          "xml_anchor": "die Aufbewahrung mit unverhältnismäßigen Kosten verbunden ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Wirtschaftliche Unverhältnismäßigkeit von Lagerkosten zu Sachwert"
+        },
+        {
+          "id": "aufbewahrungskosten_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 10000000,
+          "label_de": "Voraussichtliche Aufbewahrungskosten in Cent (Abs. 2)",
+          "label_en": "Expected storage costs in cents (Abs. 2)",
+          "xml_anchor": "Aufbewahrung mit unverhältnismäßigen Kosten verbunden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "versteigerungsfall_fund"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "versteigerungsfall_fund"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "bekanntmachung_mit_frist_erfolgt"
+                  },
+                  {
+                    "var": "anmeldefrist_verstrichen"
+                  },
+                  {
+                    "not": {
+                      "var": "rechtzeitige_anmeldung_erfolgt"
+                    }
+                  }
+                ]
+              },
+              {
+                "var": "verderb_zu_besorgen"
+              },
+              {
+                "all": [
+                  {
+                    "var": "unverhaeltnismaessige_aufbewahrungskosten"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "aufbewahrungskosten_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "behoerde",
+          "role_de": "Versteigernde Behörde (Fundbüro)",
+          "role_en": "Auctioning authority",
+          "questions": {
+            "versteigerungsfall_fund": {
+              "de": "Soll eine amtlich verwahrte Fundsache versteigert werden?",
+              "en": "Is an officially stored found item to be auctioned?"
+            },
+            "bekanntmachung_mit_frist_erfolgt": {
+              "de": "Wurde der Fund öffentlich unter Setzung einer Anmeldefrist ausgeschrieben?",
+              "en": "Was the find publicly announced with a registration deadline?"
+            },
+            "anmeldefrist_verstrichen": {
+              "de": "Ist die in der Bekanntmachung gesetzte Anmeldefrist abgelaufen?",
+              "en": "Has the registration deadline set in the announcement expired?"
+            },
+            "rechtzeitige_anmeldung_erfolgt": {
+              "de": "Blieb eine rechtzeitige Rechteanmeldung vor Fristende aus?",
+              "en": "Was timely claim registration omitted before deadline expiry?"
+            },
+            "verderb_zu_besorgen": {
+              "de": "Droht ohne sofortige Verwertung der Verderb der Sache (Abs. 2)?",
+              "en": "Is spoilage of the item to be feared without immediate sale (Abs. 2)?"
+            },
+            "unverhaeltnismaessige_aufbewahrungskosten": {
+              "de": "Übersteigen die Lagerkosten den wirtschaftlich vertretbaren Rahmen?",
+              "en": "Do storage costs exceed an economically reasonable level?"
+            },
+            "aufbewahrungskosten_cents": {
+              "de": "Wie hoch belaufen sich die geschätzten Lagerungskosten (Cent)?",
+              "en": "What are the estimated storage costs in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "empfangsberechtigter",
+          "role_de": "Empfangsberechtigter (Eigentümer/Verlierer)",
+          "role_en": "Entitled recipient (owner)",
+          "questions": {
+            "versteigerungsfall_fund": {
+              "de": "Betrifft die Maßnahme die Versteigerung einer abgelieferten Sache?",
+              "en": "Does the measure concern auctioning a delivered item?"
+            },
+            "bekanntmachung_mit_frist_erfolgt": {
+              "de": "Fehlte es etwa an einer ordnungsgemäßen öffentlichen Bekanntmachung?",
+              "en": "Was a proper public announcement lacking?"
+            },
+            "anmeldefrist_verstrichen": {
+              "de": "Lief die gesetzte Anmeldefrist bei Versteigerung noch?",
+              "en": "Was the set registration deadline still running at auction?"
+            },
+            "rechtzeitige_anmeldung_erfolgt": {
+              "de": "Habe ich meine Rechte rechtzeitig vor Fristablauf beim Fundbüro angemeldet?",
+              "en": "Did I timely register my rights with the authority before expiry?"
+            },
+            "verderb_zu_besorgen": {
+              "de": "Handelte es sich tatsächlich um eine verderbliche Sache im Sinne des Abs. 2?",
+              "en": "Was it actually a perishable item under Abs. 2?"
+            },
+            "unverhaeltnismaessige_aufbewahrungskosten": {
+              "de": "Sind die Aufbewahrungskosten im Verhältnis zum Sachwert unverhältnismäßig (Abs. 2)?",
+              "en": "Are storage costs disproportionate relative to item value (Abs. 2)?"
+            },
+            "aufbewahrungskosten_cents": {
+              "de": "Welcher Kostenbetrag entsteht durch weitere Verwahrung (Cent)?",
+              "en": "What cost amount arises from continued storage in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra"
+    },
+    {
+      "norm_id": "s983",
+      "enbez": "§ 983",
+      "unit_slug": "s983_unanbringbare_sachen_behoerden",
+      "citation": "BGB § 983",
+      "byte_start": 1438925,
+      "byte_end": 1439248,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf eine nicht vertraglich herauszugebende Sache im Besitz einer öffentlichen Behörde bei unbekanntem Empfangsberechtigten finden die §§ 979 bis 982 BGB entsprechende Anwendung.",
+        "consequence_en": "Where a public authority holds a thing subject to a non-contractual duty to surrender and the recipient or their whereabouts are unknown, §§ 979 to 982 BGB apply mutatis mutandis."
+      },
+      "elements": [
+        {
+          "id": "oeffentliche_behoerde_im_besitz",
+          "kind": "BOOL",
+          "label_de": "Eine öffentliche Behörde befindet sich im Besitz der Sache",
+          "label_en": "A public authority is in possession of the thing",
+          "xml_anchor": "Ist eine öffentliche Behörde im Besitz einer Sache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "herausgabepflicht_ohne_vertrag",
+          "kind": "BOOL",
+          "label_de": "Die Behörde ist zur Herausgabe verpflichtet, ohne dass die Pflicht auf Vertrag beruht",
+          "label_en": "Authority is obliged to surrender without the obligation resting on contract",
+          "xml_anchor": "ohne dass die Verpflichtung auf Vertrag beruht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "empfangsberechtigter_unbekannt",
+          "kind": "BOOL",
+          "label_de": "Der Empfangsberechtigte selbst ist der Behörde unbekannt",
+          "label_en": "The entitled recipient is unknown to the authority",
+          "xml_anchor": "der Behörde der Empfangsberechtigte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufenthalt_unbekannt",
+          "kind": "BOOL",
+          "label_de": "Der Aufenthalt des Empfangsberechtigten ist der Behörde unbekannt",
+          "label_en": "The whereabouts of the entitled recipient are unknown to the authority",
+          "xml_anchor": "oder dessen Aufenthalt unbekannt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "oeffentliche_behoerde_im_besitz"
+          },
+          {
+            "var": "herausgabepflicht_ohne_vertrag"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "oeffentliche_behoerde_im_besitz"
+          },
+          {
+            "var": "herausgabepflicht_ohne_vertrag"
+          },
+          {
+            "any": [
+              {
+                "var": "empfangsberechtigter_unbekannt"
+              },
+              {
+                "var": "aufenthalt_unbekannt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "oeffentliche_behoerde",
+          "role_de": "Öffentliche Behörde",
+          "role_en": "Public authority",
+          "questions": {
+            "oeffentliche_behoerde_im_besitz": {
+              "de": "Verwahrt unsere Behörde die Sache im hoheitlichen oder amtlichen Besitz?",
+              "en": "Does our authority hold the item in official possession?"
+            },
+            "herausgabepflicht_ohne_vertrag": {
+              "de": "Beruht die Herausgabepflicht auf Gesetz (z.B. nach Sicherstellung) statt Vertragsrechts?",
+              "en": "Does the surrender duty rest on statute (e.g. post-seizure) rather than contract?"
+            },
+            "empfangsberechtigter_unbekannt": {
+              "de": "Ist uns unbekannt, wer als Eigentümer/Berechtigter empfangsberechtigt ist?",
+              "en": "Is it unknown to us who is entitled to receive the item?"
+            },
+            "aufenthalt_unbekannt": {
+              "de": "Konnte keine ladungsfähige Anschrift des bekannten Berechtigten ermittelt werden?",
+              "en": "Could no deliverable address of the known recipient be ascertained?"
+            }
+          }
+        },
+        {
+          "party_id": "empfangsberechtigter",
+          "role_de": "Empfangsberechtigter",
+          "role_en": "Entitled recipient",
+          "questions": {
+            "oeffentliche_behoerde_im_besitz": {
+              "de": "Befindet sich die Sache tatsächlich im Besitz einer öffentlichen Behörde?",
+              "en": "Is the item actually in possession of a public authority?"
+            },
+            "herausgabepflicht_ohne_vertrag": {
+              "de": "Handelt es sich nicht etwa um ein vertragliches Verwahrungsverhältnis?",
+              "en": "Is this not rather a contractual safekeeping relationship?"
+            },
+            "empfangsberechtigter_unbekannt": {
+              "de": "War meine Identität als Empfangsberechtigter der Behörde unbekannt?",
+              "en": "Was my identity as entitled recipient unknown to the authority?"
+            },
+            "aufenthalt_unbekannt": {
+              "de": "War mein Aufenthaltsort der Behörde tatsächlich nicht bekannt?",
+              "en": "Were my whereabouts actually unknown to the authority?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s979",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 979 bis 982 entsprechende Anwendung",
+          "note": "Verweist auf Verwertungs- und Bekanntmachungsregeln §§ 979–982 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s982",
+          "relation": "analogous",
+          "xml_anchor": "Vorschriften der §§ 979 bis 982 entsprechende Anwendung",
+          "note": "Bekanntmachungserlass nach § 982 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s986",
+      "enbez": "§ 986",
+      "unit_slug": "s986_einwendungen_besitzers",
+      "citation": "BGB § 986 Abs. 1–2",
+      "byte_start": 1440828,
+      "byte_end": 1441586,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer darf dem Eigentümer die Herausgabe verweigern, wenn er (oder sein zur Überlassung befugter mittelbarer Besitzer) ein Recht zum Besitz hat oder ihm bei § 931-Abtretung Einwendungen zustehen.",
+        "consequence_en": "The possessor may refuse surrender to the owner if the possessor (or indirect possessor authorized to sub-transfer) holds a right to possession, or holds defenses against the § 931 assigned claim."
+      },
+      "elements": [
+        {
+          "id": "herausgabeverlangen_985",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer verlangt vom Besitzer Herausgabe der Sache (§ 985)",
+          "label_en": "Owner demands surrender of the thing from possessor (§ 985)",
+          "xml_anchor": "kann die Herausgabe der Sache verweigern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigenes_besitzrecht",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer selbst ist dem Eigentümer gegenüber zum Besitz berechtigt (Abs. 1 S. 1 Alt. 1)",
+          "label_en": "Possessor themselves is entitled to possession toward owner (Abs. 1 s. 1 alt. 1)",
+          "xml_anchor": "dem Eigentümer gegenüber zum Besitz berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mittelbarer_besitzer_berechtigt",
+          "kind": "BOOL",
+          "label_de": "Mittelbarer Besitzer, von dem Besitzrecht abgeleitet wird, ist zum Besitz berechtigt (Abs. 1 S. 1 Alt. 2)",
+          "label_en": "Indirect possessor from whom right derives is entitled to possession (Abs. 1 s. 1 alt. 2)",
+          "xml_anchor": "der mittelbare Besitzer, von dem er sein Recht zum Besitz ableitet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mittelbarer_zur_ueberlassung_befugt",
+          "kind": "BOOL",
+          "label_de": "Der mittelbare Besitzer war dem Eigentümer gegenüber zur Überlassung an den Besitzer befugt (Abs. 1 S. 2)",
+          "label_en": "Indirect possessor was authorized toward owner to pass possession to possessor (Abs. 1 s. 2)",
+          "xml_anchor": "zur Überlassung des Besitzes an den Besitzer nicht befugt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwendung_aus_931_abtretung",
+          "kind": "BOOL",
+          "label_de": "Bei Veräußerung nach § 931 besteht Einwendung gegen den abgetretenen Herausgabeanspruch (Abs. 2)",
+          "label_en": "Upon § 931 transfer, possessor holds defense against assigned restitution claim (Abs. 2)",
+          "xml_anchor": "Einwendungen entgegensetzen, welche ihm gegen den abgetretenen Anspruch zustehen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "herausgabeverlangen_985"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "herausgabeverlangen_985"
+          },
+          {
+            "any": [
+              {
+                "var": "eigenes_besitzrecht"
+              },
+              {
+                "all": [
+                  {
+                    "var": "mittelbarer_besitzer_berechtigt"
+                  },
+                  {
+                    "var": "mittelbarer_zur_ueberlassung_befugt"
+                  }
+                ]
+              },
+              {
+                "var": "einwendung_aus_931_abtretung"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Besitzer (Einwendender)",
+          "role_en": "Possessor (asserting right)",
+          "questions": {
+            "herausgabeverlangen_985": {
+              "de": "Verlangt der Eigentümer von mir Herausgabe gemäß § 985 BGB?",
+              "en": "Is the owner demanding surrender from me under § 985 BGB?"
+            },
+            "eigenes_besitzrecht": {
+              "de": "Steht mir selbst (etwa aus Miete, Leihe, Pfand- oder Zurückbehaltungsrecht) ein Besitzrecht zu?",
+              "en": "Do I myself hold a right to possession (e.g. lease, loan, pledge, retention)?"
+            },
+            "mittelbarer_besitzer_berechtigt": {
+              "de": "Ist mein Vermieter/Verleiher (mittelbarer Besitzer) gegenüber dem Eigentümer besitzberechtigt?",
+              "en": "Is my landlord/bailor (indirect possessor) entitled toward the owner?"
+            },
+            "mittelbarer_zur_ueberlassung_befugt": {
+              "de": "Durfte der mittelbare Besitzer den Besitz an mich weiterüberlassen (z.B. Untervermietung)?",
+              "en": "Was the indirect possessor authorized to sub-transfer possession to me?"
+            },
+            "einwendung_aus_931_abtretung": {
+              "de": "Steht mir gegen den neuen § 931-Eigentümer eine Einwendung aus dem alten Vertrag zu?",
+              "en": "Do I hold a defense from the old contract against the new § 931 owner?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Herausgabe verlangender Eigentümer",
+          "role_en": "Owner demanding surrender",
+          "questions": {
+            "herausgabeverlangen_985": {
+              "de": "Mache ich meinen Eigentumsherausgabeanspruch geltend?",
+              "en": "Am I asserting my ownership restitution claim?"
+            },
+            "eigenes_besitzrecht": {
+              "de": "Hat der unmittelbare Besitzer mir gegenüber ein wirksames eigenes Besitzrecht?",
+              "en": "Does the direct possessor hold a valid own right to possession toward me?"
+            },
+            "mittelbarer_besitzer_berechtigt": {
+              "de": "Fehlt auch dem mittelbaren Besitzer eine Besitzberechtigung mir gegenüber?",
+              "en": "Does the indirect possessor also lack entitlement toward me?"
+            },
+            "mittelbarer_zur_ueberlassung_befugt": {
+              "de": "War der mittelbare Besitzer mir gegenüber zur Weitergabe unbefugt (Abs. 1 S. 2)?",
+              "en": "Was the indirect possessor unauthorized toward me to sub-transfer (Abs. 1 s. 2)?"
+            },
+            "einwendung_aus_931_abtretung": {
+              "de": "Handelt es sich um einen § 931-Erwerb ohne Durchgreifen von Einwendungen?",
+              "en": "Is this a § 931 acquisition free of defenses?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s931",
+          "relation": "requires",
+          "xml_anchor": "nach § 931 durch Abtretung des Anspruchs",
+          "note": "Erhält schuldrechtliche Einwendungen bei Erwerb durch Abtretung nach § 931 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s987",
+      "enbez": "§ 987",
+      "unit_slug": "s987_nutzungen_nach_rechtshaengigkeit",
+      "citation": "BGB § 987 Abs. 1–2",
+      "byte_start": 1441850,
+      "byte_end": 1442250,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer hat ab Eintritt der Rechtshängigkeit dem Eigentümer die gezogenen sowie die schuldhaft entgegen ordnungsmäßiger Wirtschaft nicht gezogenen Nutzungen herauszugeben bzw. zu ersetzen.",
+        "consequence_en": "From lis pendens onward, the possessor must surrender drawn fruits/benefits and compensate those culpably not drawn contrary to proper management."
+      },
+      "elements": [
+        {
+          "id": "vindikationslage_rechtshaengig",
+          "kind": "BOOL",
+          "label_de": "Zwischen Eigentümer und unberechtigtem Besitzer ist der Herausgabeanspruch rechtshängig geworden",
+          "label_en": "Restitution claim between owner and unentitled possessor became pending in court",
+          "xml_anchor": "nach dem Eintritt der Rechtshängigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gezogene_nutzungen_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Nach Rechtshängigkeit tatsächlich gezogene Nutzungen in Cent (Abs. 1)",
+          "label_en": "Benefits actually drawn after lis pendens in cents (Abs. 1)",
+          "xml_anchor": "Nutzungen herauszugeben, die er nach dem Eintritt der Rechtshängigkeit zieht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_gezogene_nutzungen_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Nach ordnungsmäßiger Wirtschaft ziehbare, aber nicht gezogene Nutzungen in Cent (Abs. 2)",
+          "label_en": "Benefits obtainable under proper management but not drawn in cents (Abs. 2)",
+          "xml_anchor": "nach den Regeln einer ordnungsmäßigen Wirtschaft ziehen könnte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungswidrig_schuldhaft_unterlassen",
+          "kind": "BOOL",
+          "label_de": "Nichtziehung beruht auf Verschulden entgegen den Regeln ordnungsmäßiger Wirtschaft (Abs. 2)",
+          "label_en": "Failure to draw rests on fault contrary to rules of proper management (Abs. 2)",
+          "xml_anchor": "soweit ihm ein Verschulden zur Last fällt",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Schuldhafte Verletzung ordnungsmäßiger Wirtschaftsführung"
+        }
+      ],
+      "trigger": {
+        "var": "vindikationslage_rechtshaengig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vindikationslage_rechtshaengig"
+          },
+          {
+            "any": [
+              {
+                "eq": [
+                  {
+                    "var": "nicht_gezogene_nutzungen_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "var": "ordnungswidrig_schuldhaft_unterlassen"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "gezogene_nutzungen_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "gt": [
+                  {
+                    "var": "nicht_gezogene_nutzungen_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "vindikationslage_rechtshaengig": {
+              "de": "Ist die Herausgabeklage gegen den nichtberechtigten Besitzer rechtshängig?",
+              "en": "Is the restitution lawsuit pending against the unentitled possessor?"
+            },
+            "gezogene_nutzungen_cents": {
+              "de": "Welchen Wert an Mieten, Früchten oder Gebrauchsvorteilen zog der Besitzer ab Klage (Cent)?",
+              "en": "What value of rents, fruits, or use benefits did possessor draw from suit in cents?"
+            },
+            "nicht_gezogene_nutzungen_cents": {
+              "de": "Welche weiteren Erträge wären bei ordentlicher Bewirtschaftung angefallen (Cent)?",
+              "en": "What further yields would have accrued under proper management in cents?"
+            },
+            "ordnungswidrig_schuldhaft_unterlassen": {
+              "de": "Trifft den Besitzer ein Verschulden an der Nichtziehung der Nutzungen?",
+              "en": "Is the possessor at fault for failing to draw the benefits?"
+            }
+          }
+        },
+        {
+          "party_id": "verklagter_besitzer",
+          "role_de": "Verklagter Besitzer",
+          "role_en": "Sued possessor",
+          "questions": {
+            "vindikationslage_rechtshaengig": {
+              "de": "Lag eine unberechtigte Besitzlage im Zeitpunkt der Klagezustellung vor?",
+              "en": "Did unentitled possession exist at service of the lawsuit?"
+            },
+            "gezogene_nutzungen_cents": {
+              "de": "Welche Nutzungen habe ich nach Eintritt der Rechtshängigkeit tatsächlich erlangt (Cent)?",
+              "en": "What benefits did I actually draw after lis pendens in cents?"
+            },
+            "nicht_gezogene_nutzungen_cents": {
+              "de": "Welchen Betrag hätte man theoretisch darüber hinaus ziehen können (Cent)?",
+              "en": "What amount could theoretically have been drawn beyond that in cents?"
+            },
+            "ordnungswidrig_schuldhaft_unterlassen": {
+              "de": "Fällt mir wirklich ein Verschulden entgegen ordnungsmäßiger Wirtschaft zur Last?",
+              "en": "Am I actually at fault contrary to proper management?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "nutzungsersatz_987_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Herausgabe gezogener und Ersatz schuldhaft nicht gezogener Nutzungen (§ 987 Abs. 1–2 BGB)",
+          "label_en": "Surrender of drawn and compensation for culpably undrawn benefits (§ 987(1)–(2) BGB)",
+          "xml_anchor": "hat dem Eigentümer die Nutzungen herauszugeben",
+          "when_holds": {
+            "add": [
+              {
+                "var": "gezogene_nutzungen_cents"
+              },
+              {
+                "var": "nicht_gezogene_nutzungen_cents"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s990",
+      "enbez": "§ 990",
+      "unit_slug": "s990_haftung_besitzers_kenntnis",
+      "citation": "BGB § 990 Abs. 1–2",
+      "byte_start": 1443788,
+      "byte_end": 1444189,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bei Besitzerwerb unredliche (oder später bösgläubig gewordene) Besitzer haftet dem Eigentümer für Nutzungen und Schäden nach §§ 987, 989 (vorbehaltlich weitergehender Verzugshaftung).",
+        "consequence_en": "A possessor lacking good faith at acquisition (or learning later of lack of right) is liable to the owner for benefits and damages under §§ 987, 989 (saving further default liability)."
+      },
+      "elements": [
+        {
+          "id": "unberechtigter_besitzer",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer besitzt die Sache ohne Recht zum Besitz gegenüber dem Eigentümer",
+          "label_en": "Possessor holds the thing without right to possession toward owner",
+          "xml_anchor": "dass er zum Besitz nicht berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_gutglaeubig_bei_erwerb",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer war beim Erwerb des Besitzes nicht in gutem Glauben (Abs. 1 S. 1)",
+          "label_en": "Possessor was not in good faith upon acquiring possession (Abs. 1 s. 1)",
+          "xml_anchor": "bei dem Erwerb des Besitzes nicht in gutem Glauben",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Bösgläubigkeit oder grobe Fahrlässigkeit bei Besitzerwerb"
+        },
+        {
+          "id": "spaeter_mangel_erfahren",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer hat später positiv erfahren, dass er zum Besitz nicht berechtigt ist (Abs. 1 S. 2)",
+          "label_en": "Possessor later positively learned they lack right to possession (Abs. 1 s. 2)",
+          "xml_anchor": "Erfährt der Besitzer später, dass er zum Besitz nicht berechtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzug_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Es liegt Verzug des Besitzers mit der Herausgabe vor (Abs. 2)",
+          "label_en": "Possessor is in default of surrender (Abs. 2)",
+          "xml_anchor": "Haftung des Besitzers wegen Verzugs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nutzungs_und_schadensbetrag_987_989_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Ersatzbetrag nach §§ 987, 989 BGB (inkl. etwaigen Verzugsschadens) in Cent",
+          "label_en": "Liability amount under §§ 987, 989 BGB (including any default damages) in cents",
+          "xml_anchor": "nach den §§ 987, 989",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unberechtigter_besitzer"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unberechtigter_besitzer"
+          },
+          {
+            "any": [
+              {
+                "var": "nicht_gutglaeubig_bei_erwerb"
+              },
+              {
+                "var": "spaeter_mangel_erfahren"
+              },
+              {
+                "var": "verzug_vorliegend"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "nutzungs_und_schadensbetrag_987_989_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "unberechtigter_besitzer": {
+              "de": "Fehlte dem Besitzer jedes Besitzrecht gegenüber mir als Eigentümer?",
+              "en": "Did the possessor lack any right to possession toward me as owner?"
+            },
+            "nicht_gutglaeubig_bei_erwerb": {
+              "de": "Kannte der Besitzer beim Erwerb den Mangel oder handelte grob fahrlässig?",
+              "en": "Did possessor know of lack of right at acquisition or act with gross negligence?"
+            },
+            "spaeter_mangel_erfahren": {
+              "de": "Hat der Besitzer nach Erwerb positive Kenntnis von seiner Nichtberechtigung erlangt?",
+              "en": "Did possessor gain positive knowledge of lack of entitlement later?"
+            },
+            "verzug_vorliegend": {
+              "de": "Befand sich der Besitzer mit der Herausgabe bereits in Schuldnerverzug?",
+              "en": "Was the possessor already in debtor default on surrender?"
+            },
+            "nutzungs_und_schadensbetrag_987_989_cents": {
+              "de": "Welcher Nutzungs- und Substanzschaden nach §§ 987, 989 ist entstanden (Cent)?",
+              "en": "What benefit and property loss under §§ 987, 989 arose in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "unredlicher_besitzer",
+          "role_de": "Unredlicher Besitzer",
+          "role_en": "Bad-faith possessor",
+          "questions": {
+            "unberechtigter_besitzer": {
+              "de": "Bestand tatsächlich kein Recht zum Besitz im Verhältnis zum Eigentümer?",
+              "en": "Did no right to possession actually exist toward the owner?"
+            },
+            "nicht_gutglaeubig_bei_erwerb": {
+              "de": "War ich beim Besitzerwerb redlich und nicht grob fahrlässig?",
+              "en": "Was I in good faith and not grossly negligent at possession acquisition?"
+            },
+            "spaeter_mangel_erfahren": {
+              "de": "Habe ich tatsächlich erst später sicher von meiner fehlenden Berechtigung erfahren?",
+              "en": "Did I actually only later learn with certainty of my lack of entitlement?"
+            },
+            "verzug_vorliegend": {
+              "de": "Liegt eine weitergehende Verzugshaftung nach Abs. 2 vor?",
+              "en": "Does further default liability under Abs. 2 apply?"
+            },
+            "nutzungs_und_schadensbetrag_987_989_cents": {
+              "de": "Wie hoch beziffert sich der geltend gemachte Ersatzbetrag (Cent)?",
+              "en": "What is the asserted compensation amount in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "unredlicher_besitzer_ersatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nutzungs- und Schadensersatzhaftung des unredlichen Besitzers (§ 990 Abs. 1 BGB)",
+          "label_en": "Benefits and damages liability of bad-faith possessor (§ 990(1) BGB)",
+          "xml_anchor": "haftet er dem Eigentümer von der Zeit des Erwerbs an nach den §§ 987, 989",
+          "when_holds": {
+            "var": "nutzungs_und_schadensbetrag_987_989_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s987",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 987, 989",
+          "note": "Verweist auf Nutzungsherausgabe nach § 987 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s989",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 987, 989",
+          "note": "Verweist auf Schadensersatz bei Verschlechterung/Untergang nach § 989 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s991",
+      "enbez": "§ 991",
+      "unit_slug": "s991_haftung_besitzmittlers",
+      "citation": "BGB § 991 Abs. 1–2",
+      "byte_start": 1444447,
+      "byte_end": 1445020,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzmittler haftet auf Nutzungen nach § 990 nur, wenn dies auch beim mittelbaren Besitzer vorliegt, haftet jedoch bei eigenem Gutglauben für § 989-Schäden im Umfang seiner Innenverantwortlichkeit.",
+        "consequence_en": "A derivative possessor is liable for benefits under § 990 only if prerequisites also exist for the indirect possessor, yet if in good faith at acquisition remains liable for § 989 damage insofar as liable to the indirect possessor."
+      },
+      "elements": [
+        {
+          "id": "besitzrecht_abgeleitet_besitzmittler",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer leitet sein Besitzrecht von einem mittelbaren Besitzer ab",
+          "label_en": "Possessor derives right to possession from an indirect possessor",
+          "xml_anchor": "Leitet der Besitzer das Recht zum Besitz von einem mittelbaren Besitzer ab",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unredlich_990_besitzmittler",
+          "kind": "BOOL",
+          "label_de": "Beim unmittelbaren Besitzer liegen die Voraussetzungen des § 990 vor (Abs. 1)",
+          "label_en": "Prerequisites of § 990 exist for the direct possessor (Abs. 1)",
+          "xml_anchor": "findet die Vorschrift des § 990",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unredlichkeit des Besitzmittlers nach § 990"
+        },
+        {
+          "id": "unredlich_oder_rechtshaengig_oberbesitzer",
+          "kind": "BOOL",
+          "label_de": "Beim mittelbaren Besitzer liegen § 990-Voraussetzungen oder Rechtshängigkeit vor (Abs. 1)",
+          "label_en": "For indirect possessor, § 990 prerequisites or lis pendens exist (Abs. 1)",
+          "xml_anchor": "auch bei dem mittelbaren Besitzer vorliegen oder diesem gegenüber die Rechtshängigkeit eingetreten ist",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unredlichkeit oder Rechtshängigkeit des mittelbaren Besitzers"
+        },
+        {
+          "id": "nutzungen_herausgabe_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Herauszugebende Nutzungen bei Doppelunredlichkeit nach Abs. 1 in Cent",
+          "label_en": "Benefits to surrender upon dual bad faith under Abs. 1 in cents",
+          "xml_anchor": "in Ansehung der Nutzungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besitzmittler_gutglaeubig_abs2",
+          "kind": "BOOL",
+          "label_de": "Der Besitzmittler war beim Erwerb des Besitzes in gutem Glauben (Abs. 2)",
+          "label_en": "Derivative possessor was in good faith at possession acquisition (Abs. 2)",
+          "xml_anchor": "bei dem Erwerb des Besitzes in gutem Glauben",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Gutgläubiger Besitzmittler mit Innenhaftung"
+        },
+        {
+          "id": "innenhaftung_989_schaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "§ 989-Schaden, für den der gutgläubige Besitzer dem mittelbaren Besitzer verantwortlich ist (Abs. 2) in Cent",
+          "label_en": "§ 989 damage for which good-faith possessor is liable to indirect possessor (Abs. 2) in cents",
+          "xml_anchor": "insoweit zu vertreten, als er dem mittelbaren Besitzer verantwortlich ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "besitzrecht_abgeleitet_besitzmittler"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "besitzrecht_abgeleitet_besitzmittler"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "unredlich_990_besitzmittler"
+                  },
+                  {
+                    "var": "unredlich_oder_rechtshaengig_oberbesitzer"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "nutzungen_herausgabe_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "besitzmittler_gutglaeubig_abs2"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "innenhaftung_989_schaden_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "besitzrecht_abgeleitet_besitzmittler": {
+              "de": "Leitete der Beklagte seinen Besitz etwa aus Miete/Pacht von einem Dritten ab?",
+              "en": "Did defendant derive possession via lease/bailment from a third party?"
+            },
+            "unredlich_990_besitzmittler": {
+              "de": "War der Besitzmittler selbst nach § 990 unredlich?",
+              "en": "Was the derivative possessor themselves in bad faith under § 990?"
+            },
+            "unredlich_oder_rechtshaengig_oberbesitzer": {
+              "de": "War auch der mittelbare Oberbesitzer unredlich oder bereits verklagt?",
+              "en": "Was the indirect possessor also in bad faith or already sued?"
+            },
+            "nutzungen_herausgabe_cents": {
+              "de": "Welcher Nutzungswert ist nach Abs. 1 herauszugeben (Cent)?",
+              "en": "What benefit value is to be surrendered under Abs. 1 in cents?"
+            },
+            "besitzmittler_gutglaeubig_abs2": {
+              "de": "War der Besitzmittler bei Erwerb gutgläubig nach Abs. 2?",
+              "en": "Was the derivative possessor in good faith at acquisition under Abs. 2?"
+            },
+            "innenhaftung_989_schaden_cents": {
+              "de": "In welcher Höhe haftete mir bzw. dem Oberbesitzer der Besitzmittler für den § 989-Schaden (Cent)?",
+              "en": "To what extent was the possessor liable to the indirect possessor for § 989 damage in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "besitzmittler",
+          "role_de": "Unmittelbarer Besitzmittler",
+          "role_en": "Direct derivative possessor",
+          "questions": {
+            "besitzrecht_abgeleitet_besitzmittler": {
+              "de": "Halte ich die Sache als Besitzmittler für einen mittelbaren Besitzer?",
+              "en": "Do I hold the thing as derivative possessor for an indirect possessor?"
+            },
+            "unredlich_990_besitzmittler": {
+              "de": "War ich beim Besitzerwerb bösgläubig oder erfuhr später den Mangel?",
+              "en": "Was I in bad faith at acquisition or did I learn of the defect later?"
+            },
+            "unredlich_oder_rechtshaengig_oberbesitzer": {
+              "de": "Fehlen beim mittelbaren Besitzer sowohl Bösgläubigkeit als auch Rechtshängigkeit?",
+              "en": "Are both bad faith and lis pendens lacking for the indirect possessor?"
+            },
+            "nutzungen_herausgabe_cents": {
+              "de": "Welche Nutzungen fallen bei doppelter Unredlichkeit an (Cent)?",
+              "en": "What benefits accrue upon dual bad faith in cents?"
+            },
+            "besitzmittler_gutglaeubig_abs2": {
+              "de": "Hafte ich als gutgläubiger Fremdbesitzer nach Maßgabe des Abs. 2?",
+              "en": "Am I liable as a good-faith derivative possessor under Abs. 2?"
+            },
+            "innenhaftung_989_schaden_cents": {
+              "de": "Bis zu welchem Betrag besteht meine Verantwortlichkeit gegenüber dem mittelbaren Besitzer (Cent)?",
+              "en": "Up to what amount does my liability to the indirect possessor extend in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "besitzmittler_haftung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nutzungs- bzw. Schadenshaftung des Besitzmittlers (§ 991 Abs. 1–2 BGB)",
+          "label_en": "Benefits or damage liability of derivative possessor (§ 991(1)–(2) BGB)",
+          "xml_anchor": "dem Eigentümer gegenüber insoweit zu vertreten",
+          "when_holds": {
+            "add": [
+              {
+                "var": "nutzungen_herausgabe_cents"
+              },
+              {
+                "var": "innenhaftung_989_schaden_cents"
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s989",
+          "relation": "requires",
+          "xml_anchor": "im § 989 bezeichneten Schaden",
+          "note": "Verweist auf Verschlechterungs-/Untergangsschäden nach § 989 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s990",
+          "relation": "modifies",
+          "xml_anchor": "Vorschrift des § 990",
+          "note": "Modifiziert die § 990-Nutzungshaftung beim Besitzmittlungsverhältnis."
+        }
+      ]
+    },
+    {
+      "norm_id": "s992",
+      "enbez": "§ 992",
+      "unit_slug": "s992_haftung_deliktischen_besitzers",
+      "citation": "BGB § 992",
+      "byte_start": 1445286,
+      "byte_end": 1445514,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer, der sich den Besitz durch verbotene Eigenmacht oder Straftat verschafft hat, haftet dem Eigentümer nach den Vorschriften über Schadensersatz wegen unerlaubter Handlungen.",
+        "consequence_en": "A possessor who obtained possession by unlawful self-help or a criminal offense is liable to the owner under the rules on tort damages."
+      },
+      "elements": [
+        {
+          "id": "besitzverschaffung_ohne_recht",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer hat sich den Besitz an der Sache des Eigentümers verschafft",
+          "label_en": "Possessor procured possession of the owner's thing",
+          "xml_anchor": "den Besitz verschafft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_verbotene_eigenmacht",
+          "kind": "BOOL",
+          "label_de": "Die Besitzverschaffung erfolgte durch schuldhafte verbotene Eigenmacht (§ 858)",
+          "label_en": "Procurement occurred through culpable unlawful self-help (§ 858)",
+          "xml_anchor": "durch verbotene Eigenmacht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_straftat",
+          "kind": "BOOL",
+          "label_de": "Die Besitzverschaffung erfolgte durch eine Straftat (z.B. Diebstahl/Raub/Betrug)",
+          "label_en": "Procurement occurred through a criminal offense",
+          "xml_anchor": "durch eine Straftat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deliktischer_schaden_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Nach Deliktsrecht zu ersetzender Schaden des Eigentümers in Cent",
+          "label_en": "Owner's damage compensable under tort law in cents",
+          "xml_anchor": "Schadensersatz wegen unerlaubter Handlungen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "besitzverschaffung_ohne_recht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "besitzverschaffung_ohne_recht"
+          },
+          {
+            "any": [
+              {
+                "var": "durch_verbotene_eigenmacht"
+              },
+              {
+                "var": "durch_straftat"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "deliktischer_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Geschädigter Eigentümer",
+          "role_en": "Injured owner",
+          "questions": {
+            "besitzverschaffung_ohne_recht": {
+              "de": "Hat der Beklagte meine Sache eigenmächtig in Besitz genommen?",
+              "en": "Did the defendant take possession of my thing on their own?"
+            },
+            "durch_verbotene_eigenmacht": {
+              "de": "Erfolgte die Inbesitznahme durch verbotene Eigenmacht nach § 858?",
+              "en": "Did taking occur via unlawful self-help under § 858?"
+            },
+            "durch_straftat": {
+              "de": "Wurde der Besitz durch eine strafbare Handlung erlangt?",
+              "en": "Was possession obtained by a criminal offense?"
+            },
+            "deliktischer_schaden_cents": {
+              "de": "Welcher deliktische Schaden ist mir dadurch entstanden (Cent)?",
+              "en": "What tortious damage did I suffer therefrom in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "deliktischer_besitzer",
+          "role_de": "Besitzverschaffer",
+          "role_en": "Unlawful possessor",
+          "questions": {
+            "besitzverschaffung_ohne_recht": {
+              "de": "Habe ich mir den Besitz an der Sache des Klägers verschafft?",
+              "en": "Did I procure possession of the claimant's thing?"
+            },
+            "durch_verbotene_eigenmacht": {
+              "de": "Lag in meinem Verhalten tatsächlich schuldhafte verbotene Eigenmacht?",
+              "en": "Did my conduct actually constitute culpable unlawful self-help?"
+            },
+            "durch_straftat": {
+              "de": "Verwirklichte die Besitzerlangung einen Straftatbestand?",
+              "en": "Did obtaining possession constitute a criminal offense?"
+            },
+            "deliktischer_schaden_cents": {
+              "de": "Wie hoch ist der geltend gemachte Deliktsschaden (Cent)?",
+              "en": "What is the asserted tort damage in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "deliktshaftung_992_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Deliktischer Schadensersatzanspruch bei rechtswidriger Besitzverschaffung (§ 992 BGB)",
+          "label_en": "Tortious damages claim upon unlawful possession procurement (§ 992 BGB)",
+          "xml_anchor": "haftet er dem Eigentümer nach den Vorschriften über den Schadensersatz wegen unerlaubter Handlungen",
+          "when_holds": {
+            "var": "deliktischer_schaden_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s858",
+          "relation": "requires",
+          "xml_anchor": "durch verbotene Eigenmacht",
+          "note": "Verweist auf den Begriff der verbotenen Eigenmacht in § 858 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s823",
+          "relation": "requires",
+          "xml_anchor": "Schadensersatz wegen unerlaubter Handlungen",
+          "note": "Rechtsgrundverweisung auf die §§ 823 ff. BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s993",
+      "enbez": "§ 993",
+      "unit_slug": "s993_haftung_redlichen_besitzers",
+      "citation": "BGB § 993 Abs. 1–2",
+      "byte_start": 1445776,
+      "byte_end": 1446345,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der redliche unverklagte Besitzer hat nur Übermaßfrüchte nach Bereicherungsrecht herauszugeben (mit zeitlicher Fruchtverteilung nach § 101) und haftet im Übrigen weder auf Nutzungen noch auf Schadensersatz.",
+        "consequence_en": "The good-faith unsued possessor must surrender only excess fruits under unjust-enrichment rules (with § 101 time allocation) and is otherwise free from benefit or damage liability."
+      },
+      "elements": [
+        {
+          "id": "keine_haftung_987_bis_992",
+          "kind": "BOOL",
+          "label_de": "Die Voraussetzungen verschärfter Haftung nach §§ 987 bis 992 liegen nicht vor (redlicher unverklagter Besitzer)",
+          "label_en": "Prerequisites for strict liability under §§ 987–992 do not apply (good-faith unsued possessor)",
+          "xml_anchor": "in den §§ 987 bis 992 bezeichneten Voraussetzungen nicht vor",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fruechte_gezogen",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer hat während seines Besitzes Früchte der Sache gezogen",
+          "label_en": "The possessor drew fruits of the thing during possession",
+          "xml_anchor": "hat der Besitzer die gezogenen Früchte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_ertrag_ordnungsgemaesser_wirtschaft",
+          "kind": "BOOL",
+          "label_de": "Die Früchte sind nach den Regeln ordnungsmäßiger Wirtschaft nicht als Ertrag der Sache anzusehen (Übermaßfrüchte)",
+          "label_en": "Fruits are not ordinary yield under rules of proper management (excess fruits)",
+          "xml_anchor": "nach den Regeln einer ordnungsmäßigen Wirtschaft nicht als Ertrag der Sache anzusehen sind",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Abgrenzung von Übermaßfrüchten und ordentlichem Ertrag"
+        },
+        {
+          "id": "uebermassfruechte_wert_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Bereicherungsrechtlicher Wert der herauszugebenden Übermaßfrüchte in Cent",
+          "label_en": "Unjust-enrichment value of excess fruits to be surrendered in cents",
+          "xml_anchor": "nach den Vorschriften über die Herausgabe einer ungerechtfertigten Bereicherung herauszugeben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "keine_haftung_987_bis_992"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "keine_haftung_987_bis_992"
+          },
+          {
+            "var": "fruechte_gezogen"
+          },
+          {
+            "var": "nicht_ertrag_ordnungsgemaesser_wirtschaft"
+          },
+          {
+            "gt": [
+              {
+                "var": "uebermassfruechte_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "keine_haftung_987_bis_992": {
+              "de": "War der Besitzer unverklagt, redlich und nicht deliktisch im Sinne der §§ 987–992?",
+              "en": "Was the possessor unsued, in good faith, and non-tortious under §§ 987–992?"
+            },
+            "fruechte_gezogen": {
+              "de": "Hat der Besitzer körperliche oder rechtliche Früchte aus der Sache entnommen?",
+              "en": "Did the possessor take natural or legal fruits from the thing?"
+            },
+            "nicht_ertrag_ordnungsgemaesser_wirtschaft": {
+              "de": "Überschreiten die entnommenen Früchte den regelmäßigen Ertrag ordentlicher Wirtschaft (Substanzauszehrung)?",
+              "en": "Do the taken fruits exceed regular yield under proper management (capital depletion)?"
+            },
+            "uebermassfruechte_wert_cents": {
+              "de": "Welcher bereicherungsrechtlich noch vorhandene Wert der Übermaßfrüchte ist zu erstatten (Cent)?",
+              "en": "What remaining unjust-enrichment value of excess fruits must be returned in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "redlicher_besitzer",
+          "role_de": "Redlicher unverklagter Besitzer",
+          "role_en": "Good-faith unsued possessor",
+          "questions": {
+            "keine_haftung_987_bis_992": {
+              "de": "Greifen die Privilegien des redlichen unverklagten Besitzers ohne §§ 987–992 ein?",
+              "en": "Do the privileges of a good-faith unsued possessor absent §§ 987–992 apply?"
+            },
+            "fruechte_gezogen": {
+              "de": "Habe ich während der Besitzzeit Früchte gezogen?",
+              "en": "Did I draw fruits during the period of possession?"
+            },
+            "nicht_ertrag_ordnungsgemaesser_wirtschaft": {
+              "de": "Handelte es sich nicht vielmehr um normale Früchte statt Übermaßfrüchten?",
+              "en": "Were these rather normal fruits instead of excess fruits?"
+            },
+            "uebermassfruechte_wert_cents": {
+              "de": "Wie hoch ist der noch vorhandene Bereicherungswert der Übermaßfrüchte (Cent)?",
+              "en": "What is the remaining enrichment value of excess fruits in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "remedies": [
+        {
+          "id": "uebermassfruechte_herausgabe_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bereicherungsrechtliche Herausgabe von Übermaßfrüchten (§ 993 Abs. 1 BGB)",
+          "label_en": "Unjust-enrichment surrender of excess fruits (§ 993(1) BGB)",
+          "xml_anchor": "nach den Vorschriften über die Herausgabe einer ungerechtfertigten Bereicherung herauszugeben",
+          "when_holds": {
+            "var": "uebermassfruechte_wert_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s987",
+          "relation": "excludes",
+          "xml_anchor": "§§ 987 bis 992 bezeichneten Voraussetzungen nicht vor",
+          "note": "Sperrwirkung des EBV bei Fehlen der §§ 987–992-Tatbestände."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s812",
+          "relation": "requires",
+          "xml_anchor": "Herausgabe einer ungerechtfertigten Bereicherung",
+          "note": "Rechtsfolgenverweisung auf §§ 812, 818 BGB für Übermaßfrüchte."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s101",
+          "relation": "requires",
+          "xml_anchor": "Vorschrift des § 101 Anwendung",
+          "note": "Zeitanteilige Verteilung verbleibender Früchte nach § 101 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s997",
+      "enbez": "§ 997",
+      "unit_slug": "s997_wegnahmerecht",
+      "citation": "BGB § 997 Abs. 1–2",
+      "byte_start": 1448588,
+      "byte_end": 1449094,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer darf eine als wesentlichen Bestandteil verbundene Sache gemäß § 258 BGB abtrennen und sich aneignen (sofern kein Ausschlussgrund nach Abs. 2 vorliegt).",
+        "consequence_en": "The possessor may detach and appropriate a thing attached as an essential component pursuant to § 258 BGB (unless excluded under Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "sache_als_wesentlicher_bestandteil_verbunden",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer hat mit der fremden Sache eine andere Sache als wesentlichen Bestandteil verbunden",
+          "label_en": "Possessor attached another thing to owner's thing as an essential component",
+          "xml_anchor": "andere Sache als wesentlichen Bestandteil verbunden",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Verbindung als wesentlicher Bestandteil (§§ 93, 94 BGB)"
+        },
+        {
+          "id": "kein_ersatz_nach_994_1_2",
+          "kind": "BOOL",
+          "label_de": "Besitzer kann für die Verwendung nach § 994 Abs. 1 S. 2 Ersatz nicht verlangen (Abs. 2 Alt. 1)",
+          "label_en": "Possessor cannot claim expenditure reimbursement under § 994(1) s. 2 (Abs. 2 alt. 1)",
+          "xml_anchor": "nach § 994 Abs. 1 Satz 2 für die Verwendung Ersatz nicht verlangen kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abtrennung_ohne_nutzen",
+          "kind": "BOOL",
+          "label_de": "Die Abtrennung hat für den Besitzer keinen Nutzen (Abs. 2 Alt. 2)",
+          "label_en": "Detachment has no benefit for the possessor (Abs. 2 alt. 2)",
+          "xml_anchor": "die Abtrennung für ihn keinen Nutzen hat",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Fehlendes wirtschaftliches Eigeninteresse an Wegnahme"
+        },
+        {
+          "id": "wert_nach_abtrennung_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Wert des Bestandteils für den Besitzer nach Abtrennung in Cent (Abs. 2 Alt. 3)",
+          "label_en": "Value of component to possessor after detachment in cents (Abs. 2 alt. 3)",
+          "xml_anchor": "Wert ersetzt wird, den der Bestandteil nach der Abtrennung für ihn haben würde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angebotener_wertersatz_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Vom Eigentümer zur Abwendung der Abtrennung angebotener/geleisteter Ersatz in Cent (Abs. 2 Alt. 3)",
+          "label_en": "Reimbursement offered or paid by owner to avert detachment in cents (Abs. 2 alt. 3)",
+          "xml_anchor": "mindestens der Wert ersetzt wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sache_als_wesentlicher_bestandteil_verbunden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sache_als_wesentlicher_bestandteil_verbunden"
+          },
+          {
+            "not": {
+              "var": "kein_ersatz_nach_994_1_2"
+            }
+          },
+          {
+            "not": {
+              "var": "abtrennung_ohne_nutzen"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "wert_nach_abtrennung_cents"
+              },
+              {
+                "var": "angebotener_wertersatz_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Abtrennungsberechtigter Besitzer",
+          "role_en": "Possessor seeking detachment",
+          "questions": {
+            "sache_als_wesentlicher_bestandteil_verbunden": {
+              "de": "Habe ich eine fremde oder eigene Sache fest als wesentlichen Bestandteil eingebaut?",
+              "en": "Did I attach an item firmly as an essential component?"
+            },
+            "kein_ersatz_nach_994_1_2": {
+              "de": "Handelt es sich nicht um bloße gewöhnliche Erhaltungskosten nach § 994 Abs. 1 S. 2?",
+              "en": "Are these not merely ordinary upkeep expenses under § 994(1) s. 2?"
+            },
+            "abtrennung_ohne_nutzen": {
+              "de": "Bringt mir das abgetrennte Teil nach dem Ausbau noch echten Gebrauchswert?",
+              "en": "Does the detached part still hold real use value for me after removal?"
+            },
+            "wert_nach_abtrennung_cents": {
+              "de": "Welchen Wert hätte das Teil für mich nach dem Ausbau (Cent)?",
+              "en": "What value would the part have for me after detachment in cents?"
+            },
+            "angebotener_wertersatz_cents": {
+              "de": "Welchen Ablösebetrag hat mir der Eigentümer angeboten (Cent)?",
+              "en": "What buyout sum did the owner offer me in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer der Hauptsache",
+          "role_en": "Owner of principal thing",
+          "questions": {
+            "sache_als_wesentlicher_bestandteil_verbunden": {
+              "de": "Wurde die abzutrennende Einrichtung überhaupt wesentlicher Bestandteil meiner Sache?",
+              "en": "Did the detachable item even become an essential component of my thing?"
+            },
+            "kein_ersatz_nach_994_1_2": {
+              "de": "Greift die Sperre wegen § 994 Abs. 1 S. 2 bei gewöhnlicher Erhaltung?",
+              "en": "Does the bar under § 994(1) s. 2 for ordinary upkeep apply?"
+            },
+            "abtrennung_ohne_nutzen": {
+              "de": "Ist die Abtrennung für den Besitzer wirtschaftlich nutzlos (Schikane)?",
+              "en": "Is detachment economically useless to the possessor?"
+            },
+            "wert_nach_abtrennung_cents": {
+              "de": "Wie hoch ist der Restwert des Bestandteils nach Abtrennung (Cent)?",
+              "en": "What is the residual value of the component after detachment in cents?"
+            },
+            "angebotener_wertersatz_cents": {
+              "de": "Welchen Ersatzbetrag biete ich dem Besitzer zur Abwendung der Wegnahme an (Cent)?",
+              "en": "What compensation amount am I offering the possessor to avert removal in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier2_penumbra",
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s258",
+          "relation": "requires",
+          "xml_anchor": "Vorschrift des § 258 findet Anwendung",
+          "note": "Verweist auf Duldungs- und Wiederherstellungspflichten bei Wegnahme nach § 258 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s994",
+          "relation": "requires",
+          "xml_anchor": "nach § 994 Abs. 1 Satz 2",
+          "note": "Ausschluss des Wegnahmerechts bei bloßen gewöhnlichen Erhaltungskosten des § 994 Abs. 1 S. 2."
+        }
+      ],
+      "defeater_note": "Alle drei Ausschlussgründe des Abs. 2 (fehlender § 994(1) S. 2 Ersatz, fehlender Eigennutzen, volle Wertabwendung durch Eigentümer) abgebildet."
+    },
+    {
+      "norm_id": "s999",
+      "enbez": "§ 999",
+      "unit_slug": "s999_ersatz_verwendungen_rechtsvorgaengers",
+      "citation": "BGB § 999 Abs. 1–2",
+      "byte_start": 1450076,
+      "byte_end": 1450508,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer als Rechtsnachfolger kann Ersatz der Verwendungen seines Vorbesitzers verlangen, und der neue Eigentümer haftet auch für Verwendungen vor seinem Eigentumserwerb.",
+        "consequence_en": "The possessor as legal successor may claim reimbursement for expenditures of their predecessor in possession, and the current owner is also liable for expenditures made prior to acquiring ownership."
+      },
+      "elements": [
+        {
+          "id": "verwendungsanspruch_dem_grunde_nach",
+          "kind": "BOOL",
+          "label_de": "Es wurden ersatzfähige Verwendungen auf die Sache gemacht (§§ 994–996)",
+          "label_en": "Reimbursable expenditures were made on the thing (§§ 994–996)",
+          "xml_anchor": "Ersatz von Verwendungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsnachfolger_des_vorbesitzers",
+          "kind": "BOOL",
+          "label_de": "Der aktuelle Besitzer ist Rechtsnachfolger des Vorbesitzers geworden (Abs. 1)",
+          "label_en": "Current possessor became legal successor of prior possessor (Abs. 1)",
+          "xml_anchor": "dessen Rechtsnachfolger er geworden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentumswechsel_nach_verwendung",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer hat das Eigentum erst nach Vornahme der Verwendungen erworben (Abs. 2)",
+          "label_en": "Owner acquired ownership only after the expenditures were made (Abs. 2)",
+          "xml_anchor": "bevor er das Eigentum erworben hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendungsersatz_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Umfang des ersatzfähigen Verwendungsanspruchs in Cent",
+          "label_en": "Scope of reimbursable expenditure claim in cents",
+          "xml_anchor": "in demselben Umfang Ersatz verlangen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verwendungsanspruch_dem_grunde_nach"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verwendungsanspruch_dem_grunde_nach"
+          },
+          {
+            "any": [
+              {
+                "var": "rechtsnachfolger_des_vorbesitzers"
+              },
+              {
+                "var": "eigentumswechsel_nach_verwendung"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "verwendungsersatz_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Aktueller Besitzer (Rechtsnachfolger)",
+          "role_en": "Current possessor (successor)",
+          "questions": {
+            "verwendungsanspruch_dem_grunde_nach": {
+              "de": "Bestand zugunsten des Besitzers dem Grunde nach ein Verwendungsersatzanspruch?",
+              "en": "Did an expenditure reimbursement claim exist in principle for the possessor?"
+            },
+            "rechtsnachfolger_des_vorbesitzers": {
+              "de": "Bin ich durch Erbschaft oder Rechtsgeschäft Rechtsnachfolger des Vorbesitzers?",
+              "en": "Am I legal successor of the prior possessor by inheritance or transaction?"
+            },
+            "eigentumswechsel_nach_verwendung": {
+              "de": "Erwarb der jetzige Eigentümer die Sache erst nach den Investitionen (Abs. 2)?",
+              "en": "Did the current owner acquire the thing only after the expenditures (Abs. 2)?"
+            },
+            "verwendungsersatz_cents": {
+              "de": "Welcher ersatzfähige Verwendungsbetrag ist noch unbefriedigt (Cent)?",
+              "en": "What reimbursable expenditure amount remains unpaid in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Aktueller Eigentümer",
+          "role_en": "Current owner",
+          "questions": {
+            "verwendungsanspruch_dem_grunde_nach": {
+              "de": "Handelte es sich um überhaupt nach §§ 994–996 ersatzfähige Verwendungen?",
+              "en": "Were these expenditures reimbursable under §§ 994–996 at all?"
+            },
+            "rechtsnachfolger_des_vorbesitzers": {
+              "de": "Fehlt es etwa an einer wirksamen Rechtsnachfolge im Besitz (Abs. 1)?",
+              "en": "Is valid legal succession in possession lacking (Abs. 1)?"
+            },
+            "eigentumswechsel_nach_verwendung": {
+              "de": "Wurden die Verwendungen bereits vor meinem Eigentumserwerb vorgenommen?",
+              "en": "Were the expenditures already made before I acquired ownership?"
+            },
+            "verwendungsersatz_cents": {
+              "de": "In welcher Höhe stand dem Vorbesitzer bei Herausgabe Ersatz zu (Cent)?",
+              "en": "To what extent would the prior possessor have had a claim on surrender in cents?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "verwendungsersatz_rechtsnachfolge_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ersatzanspruch für Vorbesitzerverwendungen bzw. gegen Erwerbereigentümer (§ 999 Abs. 1–2 BGB)",
+          "label_en": "Reimbursement claim for predecessor expenditures or against successor owner (§ 999(1)–(2) BGB)",
+          "xml_anchor": "Ersatz verlangen, in welchem ihn der Vorbesitzer fordern könnte",
+          "when_holds": {
+            "var": "verwendungsersatz_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s1000",
+      "enbez": "§ 1000",
+      "unit_slug": "s1000_zurueckbehaltungsrecht_besitzers",
+      "citation": "BGB § 1000",
+      "byte_start": 1450777,
+      "byte_end": 1451055,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Besitzer darf die Herausgabe der Sache zurückbehalten, bis er wegen seiner ersatzfähigen Verwendungen befriedigt wird (außer bei Erlangung durch vorsätzliche unerlaubte Handlung).",
+        "consequence_en": "The possessor may withhold surrender of the thing until satisfied for reimbursable expenditures (unless the thing was obtained by an intentional tort)."
+      },
+      "elements": [
+        {
+          "id": "herausgabeanspruch_gegen_besitzer",
+          "kind": "BOOL",
+          "label_de": "Der Eigentümer verlangt die Herausgabe der Sache vom Besitzer",
+          "label_en": "The owner demands surrender of the thing from the possessor",
+          "xml_anchor": "Herausgabe der Sache verweigern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "offener_verwendungsersatz_cents",
+          "kind": "EUR_CENTS",
+          "min": 0,
+          "max": 1000000000,
+          "label_de": "Dem Besitzer zu ersetzender, noch unbefriedigter Verwendungsbetrag in Cent",
+          "label_en": "Reimbursable unpaid expenditure amount owed to possessor in cents",
+          "xml_anchor": "wegen der ihm zu ersetzenden Verwendungen befriedigt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "durch_vorsaetzliche_unerlaubte_handlung_erlangt",
+          "kind": "BOOL",
+          "label_de": "Der Besitzer hat die Sache durch eine vorsätzlich begangene unerlaubte Handlung erlangt (Satz 2)",
+          "label_en": "Possessor obtained the thing through an intentionally committed tort (sentence 2)",
+          "xml_anchor": "durch eine vorsätzlich begangene unerlaubte Handlung erlangt hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "herausgabeanspruch_gegen_besitzer"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "herausgabeanspruch_gegen_besitzer"
+          },
+          {
+            "gt": [
+              {
+                "var": "offener_verwendungsersatz_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "durch_vorsaetzliche_unerlaubte_handlung_erlangt"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "besitzer",
+          "role_de": "Zurückbehaltender Besitzer",
+          "role_en": "Withholding possessor",
+          "questions": {
+            "herausgabeanspruch_gegen_besitzer": {
+              "de": "Fordert der Eigentümer die Herausgabe meiner Sache nach § 985?",
+              "en": "Is the owner demanding surrender of the thing under § 985?"
+            },
+            "offener_verwendungsersatz_cents": {
+              "de": "Welcher mir zu ersetzende Verwendungsbetrag ist noch nicht beglichen (Cent)?",
+              "en": "What reimbursable expenditure sum owed to me remains unpaid in cents?"
+            },
+            "durch_vorsaetzliche_unerlaubte_handlung_erlangt": {
+              "de": "Habe ich den Besitz redlich oder jedenfalls ohne vorsätzliches Delikt erworben?",
+              "en": "Did I acquire possession honestly or at least without intentional tort?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer",
+          "role_de": "Eigentümer",
+          "role_en": "Owner",
+          "questions": {
+            "herausgabeanspruch_gegen_besitzer": {
+              "de": "Verlange ich als Eigentümer vom Besitzer die Herausgabe der Sache?",
+              "en": "Am I as owner demanding surrender of the thing from the possessor?"
+            },
+            "offener_verwendungsersatz_cents": {
+              "de": "Wie hoch beläuft sich der tatsächlich noch offene Verwendungsersatz (Cent)?",
+              "en": "What is the actual remaining unpaid expenditure reimbursement in cents?"
+            },
+            "durch_vorsaetzliche_unerlaubte_handlung_erlangt": {
+              "de": "Erlangte der Besitzer die Sache durch eine vorsätzlich begangene unerlaubte Handlung?",
+              "en": "Did the possessor obtain the thing through an intentionally committed tort?"
+            }
+          }
+        }
+      ],
+      "norm_tier": "tier1_deterministic",
+      "remedies": [
+        {
+          "id": "zurueckbehaltungsanspruch_verwendungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Durch Zurückbehaltungsrecht gesicherter Verwendungsersatz (§ 1000 S. 1 BGB)",
+          "label_en": "Expenditure reimbursement secured by retention right (§ 1000 s. 1 BGB)",
+          "xml_anchor": "bis er wegen der ihm zu ersetzenden Verwendungen befriedigt wird",
+          "when_holds": {
+            "var": "offener_verwendungsersatz_cents"
+          }
+        }
+      ],
+      "defeater_note": "Satz 2 Ausschluss des Zurückbehaltungsrechts bei Besitzerlangung durch vorsätzliche unerlaubte Handlung abgebildet."
+    }
+  ]
+}
