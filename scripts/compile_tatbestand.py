@@ -42,13 +42,42 @@ from audit_tatbestand_semantic import (  # noqa: E402
 from verify_tatbestand import INT_KINDS, VERDICT_LEAN, generate_vectors, run_kernel  # noqa: E402
 from xml_pins import ensure_xml, jurisdiction_for, load_pins  # noqa: E402
 
-FORBIDDEN_LEAN_RX = re.compile(r"\b(sorry|Float|axiom|admit|native_decide)\b")
+FORBIDDEN_LEAN_RX = re.compile(
+    r"(?:#(?:eval|check|reduce|print)\b|"
+    r"\b(?:sorry|Float|axiom|admit|native_decide|sorryAx|"
+    r"IO|unsafe|extern|implemented_by|macro|elab|syntax|"
+    r"ofReduceBool|ofReduceNat)\b)"
+)
+SINGLE_LINE_CONTROL_RX = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 LEAN_KEYWORDS = frozenset({
-    "end", "match", "in", "do", "let", "with", "if", "then", "else", "true", "false",
-    "type", "class", "where", "by", "at", "def", "theorem", "lemma", "example",
-    "structure", "inductive", "namespace", "open", "import", "fun", "return", "have",
-    "show", "from", "rec", "mut", "partial", "unsafe", "noncomputable", "private", "protected",
+    "end", "match", "nomatch", "in", "do", "let", "with", "if", "then", "else",
+    "true", "false", "type", "Type", "Prop", "Sort", "class", "where", "by", "at",
+    "def", "theorem", "lemma", "example", "structure", "inductive", "coinductive",
+    "namespace", "open", "import", "export", "section", "variable", "variables",
+    "universe", "universes", "axiom", "opaque", "abbrev", "instance", "mutual",
+    "local", "scoped", "attribute", "deriving", "extends", "notation", "prefix",
+    "postfix", "infix", "infixl", "infixr", "macro", "macro_rules", "elab",
+    "elab_rules", "syntax", "set_option", "calc", "fun", "forall", "exists",
+    "return", "have", "show", "from", "rec", "mut", "partial", "unsafe",
+    "noncomputable", "private", "protected", "for", "unless", "until", "while",
+    "repeat", "matches", "seal", "unseal", "termination_by", "decreasing_by",
+    "partial_fixpoint", "initialize", "builtin_initialize", "register_simp_attr",
+    "declare_syntax_cat", "try", "catch",
+    "finally", "break", "continue", "yield", "sorry", "admit", "extern",
+    "implemented_by", "sorryAx", "native_decide", "Float", "IO",
+    "mk", "recOn", "casesOn", "noConfusion", "trig", "cond", "verdict", "evalVerdict",
 })
+
+
+def sanitize_single_line_comment(text: str, *, field_name: str = "header_comment") -> str:
+    """Validate that a comment/heading string is single-line without control characters."""
+    if not isinstance(text, str):
+        raise ValueError(f"{field_name} must be a string")
+    if SINGLE_LINE_CONTROL_RX.search(text):
+        raise ValueError(
+            f"{field_name} must be a single-line string without line breaks or control characters: {text!r}"
+        )
+    return text
 
 PACK_LEAN_HELPERS = """import NormVM.DeonticCore
 import NormVM.TatbestandV2
@@ -104,6 +133,18 @@ private def svEq : StatutoryVerdict → StatutoryVerdict → Bool
   | .negated, .negated => true
   | .silent, .silent => true
   | _, _ => false
+
+private def bNot : Bool → Bool
+  | true => false
+  | false => true
+
+private def bAnd : Bool → Bool → Bool
+  | true, true => true
+  | _, _ => false
+
+private def bOr : Bool → Bool → Bool
+  | false, false => false
+  | _, _ => true
 
 private def c16 (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 : Bool) : Bool :=
   a1 && a2 && a3 && a4 && a5 && a6 && a7 && a8 && a9 && a10 && a11 && a12 && a13 && a14 && a15 && a16
@@ -218,7 +259,7 @@ DOMAIN_DEFAULT_BY_LAW = {
 def to_pascal(s: str) -> str:
     parts = [p for p in re.split(r"[^A-Za-z0-9]+", s) if p]
     res = "".join(p[:1].upper() + p[1:] for p in parts)
-    if not res or res[0].isdigit():
+    if not res or res[0].isdigit() or res in {"Float", "IO", "Prop", "Type", "Sort", "Int", "Nat", "Bool", "Facts"}:
         res = "N" + res
     return res
 
@@ -277,8 +318,17 @@ def bool_expr_to_lean(expr: Any, field_ref: dict[str, str], *, fast_cmp: bool = 
     if k == "var":
         return field_ref[a]
     if k == "not":
-        return f"(!({bool_expr_to_lean(a, field_ref, fast_cmp=fast_cmp)}))"
+        inner = bool_expr_to_lean(a, field_ref, fast_cmp=fast_cmp)
+        return f"(bNot {inner})" if fast_cmp else f"(!({inner}))"
     if k in ("all", "any"):
+        if fast_cmp:
+            if not a:
+                return "true" if k == "all" else "false"
+            fn = "bAnd" if k == "all" else "bOr"
+            cur = bool_expr_to_lean(a[0], field_ref, fast_cmp=True)
+            for x in a[1:]:
+                cur = f"({fn} {cur} {bool_expr_to_lean(x, field_ref, fast_cmp=True)})"
+            return cur
         op = " && " if k == "all" else " || "
         return "(" + op.join(f"({bool_expr_to_lean(x, field_ref, fast_cmp=fast_cmp)})" for x in a) + ")"
     if k in ("lt", "le", "eq", "ne", "ge", "gt"):
@@ -350,26 +400,44 @@ def find_witnesses(
     # Find minimal 1-element boundary transition between Holds and Negated
     b_holds, b_neg = None, None
     best_dist = None
-    vec_lookup = {tuple(v[el["id"]] for el in elems): out for v, out in evaluated}
-    for el in elems:
+    eids = [e["id"] for e in elems]
+    idx_by_eid = {eid: idx for idx, eid in enumerate(eids)}
+    vec_lookup = {tuple(v[eid] for eid in eids): out for v, out in evaluated}
+    ordered_elems = [e for e in elems if e["kind"] == "BOOL"] + [e for e in elems if e["kind"] != "BOOL"]
+    holds_rows = [(v, tuple(v[eid] for eid in eids)) for v, out in evaluated if out == "Holds"]
+    for el in ordered_elems:
+        if best_dist == 0:
+            break
         eid = el["id"]
+        is_bool = el["kind"] == "BOOL"
+        orig_pos = idx_by_eid[eid]
         dom = sorted({v[eid] for v in vectors})
-        for v, out in evaluated:
-            if out != "Holds":
-                continue
+        for v, key_t in holds_rows:
+            if best_dist == 0:
+                break
+            cur_val = v[eid]
             for alt in dom:
-                if alt == v[eid]:
+                if alt == cur_val:
                     continue
-                v2 = dict(v)
-                v2[eid] = alt
-                out2 = vec_lookup.get(tuple(v2[x["id"]] for x in elems))
+                dist = 0 if is_bool else abs(int(cur_val) - int(alt))
+                if best_dist is not None and dist >= best_dist:
+                    continue
+                key_list = list(key_t)
+                key_list[orig_pos] = alt
+                out2 = vec_lookup.get(tuple(key_list))
+                v2: dict[str, Any] | None = None
                 if out2 is None:
+                    v2 = dict(v)
+                    v2[eid] = alt
                     out2 = eval_spec_python(spec, v2)
                 if out2 == "Negated":
-                    dist = 0 if el["kind"] == "BOOL" else abs(int(v[eid]) - int(alt))
-                    if best_dist is None or dist < best_dist:
-                        best_dist = dist
-                        b_holds, b_neg = v, v2
+                    if v2 is None:
+                        v2 = dict(v)
+                        v2[eid] = alt
+                    best_dist = dist
+                    b_holds, b_neg = v, v2
+                    if best_dist == 0:
+                        break
     if b_holds is None:
         b_holds, b_neg = holds_vec, neg_vec
 
@@ -432,6 +500,7 @@ def render_norm_lean_block(
     v2_checks: dict[str, Any] | None = None,
 ) -> str:
     validate_ast_structure(spec)
+    safe_header = sanitize_single_line_comment(header_comment, field_name="header_comment")
     elems = spec["elements"]
     t3_struct = spec.get("tier3_structure")
     atyp_id = (
@@ -453,7 +522,17 @@ def render_norm_lean_block(
         )
     w = find_witnesses(spec, vectors, verdicts=verdicts)
 
-    field_names = {el["id"]: to_lean_ident(el["id"]) for el in elems}
+    field_names: dict[str, str] = {}
+    used_fnames: set[str] = set()
+    for el in elems:
+        cand = to_lean_ident(el["id"])
+        if cand in used_fnames:
+            sfx = 2
+            while f"{cand}_{sfx}" in used_fnames:
+                sfx += 1
+            cand = f"{cand}_{sfx}"
+        used_fnames.add(cand)
+        field_names[el["id"]] = cand
     field_ref = {el["id"]: f"f.{field_names[el['id']]}" for el in elems}
     param_names = {el["id"]: f"p_{field_names[el['id']]}" for el in elems}
     param_ref = {el["id"]: param_names[el['id']] for el in elems}
@@ -464,8 +543,14 @@ def render_norm_lean_block(
     trig_p_lean = bool_expr_to_lean(trig_expr, param_ref, fast_cmp=fast_pack) if trig_expr is not None else "true"
     cond_p_lean = bool_expr_to_lean(spec["holds"], param_ref, fast_cmp=fast_pack)
     if atyp_id:
-        trig_f_lean = f"((!({field_ref[atyp_id]})) && ({trig_f_lean}))" if trig_expr is not None else f"(!({field_ref[atyp_id]}))"
-        trig_p_lean = f"((!({param_ref[atyp_id]})) && ({trig_p_lean}))" if trig_expr is not None else f"(!({param_ref[atyp_id]}))"
+        if fast_pack:
+            nf = f"(bNot {field_ref[atyp_id]})"
+            np = f"(bNot {param_ref[atyp_id]})"
+            trig_f_lean = f"(bAnd {nf} {trig_f_lean})" if trig_expr is not None else nf
+            trig_p_lean = f"(bAnd {np} {trig_p_lean})" if trig_expr is not None else np
+        else:
+            trig_f_lean = f"((!({field_ref[atyp_id]})) && ({trig_f_lean}))" if trig_expr is not None else f"(!({field_ref[atyp_id]}))"
+            trig_p_lean = f"((!({param_ref[atyp_id]})) && ({trig_p_lean}))" if trig_expr is not None else f"(!({param_ref[atyp_id]}))"
 
     params_sig = " ".join(
         f"({param_names[el['id']]} : {'Bool' if el['kind'] == 'BOOL' else 'Int'})" for el in elems
@@ -477,7 +562,7 @@ def render_norm_lean_block(
         lines = [
             "import NormVM.DeonticCore",
             "",
-            f"-- Public verified interface: {header_comment}",
+            f"-- Public verified interface: {safe_header}",
             "-- Research artifact. Provides no legal or tax advice.",
             "",
             f"namespace {namespace}",
@@ -513,7 +598,7 @@ def render_norm_lean_block(
             return "(Facts.mk " + " ".join(lean_val(el, vec[el["id"]], fast=True) for el in elems) + ")"
 
         lines = [
-            f"-- {header_comment}",
+            f"-- {safe_header}",
             f"namespace {namespace}",
             "structure Facts where",
         ]
@@ -801,7 +886,7 @@ def render_norm_lean_block(
         return "{ " + fields + " }"
 
     lines = [
-        f"-- {header_comment}",
+        f"-- {safe_header}",
         "-- Research artifact (NormVM canonical compiler). Provides no legal or tax advice.",
         f"namespace {namespace}",
         "open NormVM.DeonticCore",
@@ -963,6 +1048,7 @@ def render_cluster_files(
     """Deterministically materialize all 7 files of clusters/<law>/<unit>/ from one pack item."""
     law = pack["law_slug"]
     uid = item["unit_slug"]
+    safe_citation = sanitize_single_line_comment(item["citation"], field_name="citation")
     cluster_id = f"{law}_{uid}"
     ns_base = f"NormVM.Clusters.{to_pascal(law)}{to_pascal(uid)}"
     sha = pack["xml_sha256"]
@@ -1020,7 +1106,7 @@ def render_cluster_files(
         "cluster_id": cluster_id,
         "law_slug": law,
         "sinneinheit_slug": uid,
-        "statutory_citation": item["citation"],
+        "statutory_citation": safe_citation,
         "jurisdiction": jurisdiction_for(law),
         "domain_id": domain_id,
         "xml_sha256": sha,
@@ -1035,8 +1121,8 @@ def render_cluster_files(
         "seats": [{"party_id": s["party_id"], "path": f"seats/{s['party_id']}.json"} for s in item["seats"]],
         "rdg_banner_required": True,
         "ui_calculator": {
-            "title_en": item["citation"],
-            "title_de": item["citation"],
+            "title_en": safe_citation,
+            "title_de": safe_citation,
             "cli_tool": "eval_tatbestand_v1",
             "output_verdict": "StatutoryVerdict",
             "showcase_anchor": "#" + re.sub(r"[^a-z0-9_-]+", "-", uid)[:40].strip("-"),
@@ -1050,10 +1136,10 @@ def render_cluster_files(
     files: dict[str, str] = {
         "manifest.json": json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         "core.lean": "import NormVM.DeonticCore\n\n" + render_norm_lean_block(
-            namespace=ns_base, spec=spec, header_comment=item["citation"], export_only=False
+            namespace=ns_base, spec=spec, header_comment=safe_citation, export_only=False
         ),
         "export.lean": render_norm_lean_block(
-            namespace=f"{ns_base}.Export", spec=spec, header_comment=item["citation"], export_only=True
+            namespace=f"{ns_base}.Export", spec=spec, header_comment=safe_citation, export_only=True
         ),
     }
 
@@ -1096,7 +1182,7 @@ def render_cluster_files(
         for el in item["elements"]
     )
     lit = (
-        f"# {item['citation']}\n\n"
+        f"# {safe_citation}\n\n"
         "> Forschungsartefakt. Keine Rechtsberatung, keine Steuerberatung (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB).\n\n"
         "## Verbatim source (byte-exact, pinned)\n\n"
         f"<!-- @ref({law}, {item['enbez']}, {bs}, {be}, {sha}) -->\n"
@@ -1310,8 +1396,114 @@ def fuzz_test(count: int, cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
     return 0
 
 
+def self_test() -> int:
+    import copy
+    import shutil
+    from audit_tatbestand_semantic import _make_self_test_pack
+
+    # Valid Unicode statutory citations must pass sanitization
+    for ok_cit in (
+        "BGB § 37 Abs. 1",
+        "BGB § 12 Satz 1 – Namensrecht (Übersicht, ÄÖÜäöüß)",
+    ):
+        assert sanitize_single_line_comment(ok_cit) == ok_cit
+
+    # Forbidden Lean directives, IO, metaprogramming, and proof-escape tokens must match
+    for bad_tok in (
+        "#eval IO.Process.output",
+        "#check (0 : Nat)",
+        "#reduce 0",
+        "#print Nat",
+        "def x : IO Unit := pure ()",
+        "unsafe def u : Nat := 0",
+        '@[extern "c_fn"] opaque e : Nat',
+        "@[implemented_by u] def i : Nat := 1",
+        "macro \"foo\" : term => `(0)",
+        "elab \"bar\" : term => pure default",
+        "syntax \"baz\" : term",
+        "def s : True := sorryAx True false",
+        "def rb := Lean.ofReduceBool",
+        "def rn := Lean.ofReduceNat",
+    ):
+        assert FORBIDDEN_LEAN_RX.search(bad_tok), f"FORBIDDEN_LEAN_RX failed to match {bad_tok!r}"
+
+    # Clean pack renders valid Lean shards and cluster files
+    clean_pack, xml_bytes = _make_self_test_pack()
+    clean_shards = render_pack_lean_shards([(clean_pack["law_slug"], clean_pack["norms"][0], None)], num_shards=1)
+    assert len(clean_shards) == 1 and "-- BGB § 37 Abs. 1" in clean_shards[0]
+    clean_cluster = render_cluster_files(clean_pack, clean_pack["norms"][0], xml_bytes)
+    assert "# BGB § 37 Abs. 1" in clean_cluster["literate.norm.md"]
+
+    # Injected citations with CR, LF, CRLF, NEL, LS, PS, or ASCII control chars must be rejected
+    injected_citations = [
+        "BGB § 37 Abs. 1\n#check (0 : Nat)",
+        "BGB § 37 Abs. 1\r#eval (0 : Nat)",
+        "BGB § 37 Abs. 1\r\n#print Nat",
+        "BGB § 37 Abs. 1\u0085#reduce 0",
+        "BGB § 37 Abs. 1\u2028#check (0 : Nat)",
+        "BGB § 37 Abs. 1\u2029axiom bad : False",
+        "BGB § 37 Abs. 1\x00null",
+    ]
+    for bad_cit in injected_citations:
+        bad_pack = copy.deepcopy(clean_pack)
+        bad_pack["norms"][0]["citation"] = bad_cit
+        try:
+            render_pack_lean_shards([(bad_pack["law_slug"], bad_pack["norms"][0], None)], num_shards=1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"render_pack_lean_shards accepted injected citation {bad_cit!r}")
+
+        try:
+            render_cluster_files(bad_pack, bad_pack["norms"][0], xml_bytes)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"render_cluster_files accepted injected citation {bad_cit!r}")
+
+    # Reserved Lean 4 keywords/modifiers/projections as element IDs must escape cleanly via to_lean_ident
+    kw_ids = [
+        "local", "exists", "section", "variable", "instance", "export",
+        "mutual", "notation", "prefix", "macro", "unsafe",
+        "matches", "repeat", "seal", "until",
+    ]
+    for kw in kw_ids:
+        esc = to_lean_ident(kw)
+        assert esc == f"v_{kw}", f"Expected v_{kw}, got {esc}"
+    kw_pack = copy.deepcopy(clean_pack)
+    kw_n = copy.deepcopy(kw_pack["norms"][0])
+    kw_n["norm_id"] = "s_kw_test"
+    kw_n["unit_slug"] = "s_kw_test"
+    kw_n["elements"] = [
+        {"id": kw, "kind": "BOOL", "label_de": kw, "label_en": kw, "xml_anchor": kw_n["elements"][0]["xml_anchor"], "epistemic": "tier1_fact"}
+        for kw in kw_ids
+    ]
+    kw_n["trigger"] = {"var": "local"}
+    kw_n["holds"] = {"all": [{"var": kw} for kw in kw_ids]}
+    kw_shards = render_pack_lean_shards([(kw_pack["law_slug"], kw_n, None)], num_shards=1)
+    assert len(kw_shards) == 1 and "  v_local : Bool" in kw_shards[0] and "  v_exists : Bool" in kw_shards[0]
+    if shutil.which("lake") or (pathlib.Path.home() / ".elan" / "bin" / "lake").is_file():
+        old_path = os.environ.get("PATH", "")
+        elan_dir = str(pathlib.Path.home() / ".elan" / "bin")
+        if elan_dir not in old_path:
+            os.environ["PATH"] = f"{elan_dir}:{old_path}"
+        run_lean_sources(kw_shards, ROOT / "lean", label="<selftest-lean-keywords>")
+
+    print(
+        json.dumps(
+            {
+                "status": "COMPILE_TATBESTAND_SELFTEST_PASS",
+                "injected_citations_rejected": len(injected_citations),
+                "lean_keywords_escaped": len(kw_ids),
+            }
+        )
+    )
+    return 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--self-test", action="store_true", help="Run built-in citation sanitization and Lean emission checks")
     ap.add_argument("--fuzz", type=int, default=0, help="Run N randomized specs against Rust + Lean")
     ap.add_argument("--emit-pack-lean", nargs=2, metavar=("PACK_JSON", "OUT_LEAN"))
     ap.add_argument("--emit-clusters", type=pathlib.Path, help="Materialize 7-file cluster folders from pack")
@@ -1320,6 +1512,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--cli-bin", type=pathlib.Path, default=ROOT / "crates" / "target" / "release" / "normvm-cli")
     ap.add_argument("--lean-dir", type=pathlib.Path, default=ROOT / "lean")
     args = ap.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
 
     if args.fuzz:
         return fuzz_test(args.fuzz, args.cli_bin, args.lean_dir)

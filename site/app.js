@@ -10,19 +10,99 @@
   const DATA_BASE = APP_BASE + "data/";
 
   const CHUNK_FILES = {
-    core: "data/forensics_core.js",
-    graph: "data/forensics_graph.js",
+    progress_en: "data/forensics_progress.en.js",
+    progress_de: "data/forensics_progress.de.js",
+    defects: "data/forensics_defects.js",
+    cliffs: "data/forensics_cliffs.js",
+    corpus: "data/forensics_corpus.js",
+    jenga: "data/forensics_jenga.js",
     dna: "data/forensics_dna.js",
-    atlas: "data/progress_atlas.js",
+    contrast: "data/forensics_contrast.js",
+    atlas_core_en: "data/progress_atlas_core.en.js",
+    atlas_core_de: "data/progress_atlas_core.de.js",
+    atlas_ir_en: "data/progress_atlas_ir.en.js",
+    atlas_ir_de: "data/progress_atlas_ir.de.js",
+    atlas_timeline_en: "data/progress_atlas_timeline.en.js",
+    atlas_timeline_de: "data/progress_atlas_timeline.de.js",
     progress_ui: "progress_explorer.js",
     leaderboard: "data/leaderboard.js",
     share: "share_engine.js",
   };
+  const LOCALE_CHUNK_SPECS = {
+    atlas_core: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: [
+        "schema_version",
+        "generated_utc",
+        "corpus_pin",
+        "pyramid",
+        "domains",
+        "seeded_clusters",
+        "bounties",
+        "statutes_catalog",
+        "verification_feed_count",
+      ],
+    },
+    atlas_ir: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: ["ir_draft_statutes"],
+    },
+    atlas_timeline: {
+      target: () => (window.NORMVM_PROGRESS_ATLAS = window.NORMVM_PROGRESS_ATLAS || {}),
+      keys: ["verification_feed", "timeline_series"],
+    },
+    progress: {
+      target: () => (window.NORMVM_FORENSICS = window.NORMVM_FORENSICS || {}),
+      keys: ["totals", "progress_ledger"],
+    },
+  };
   const chunkPromises = {};
   const loadedChunks = {};
+  const localeSnapshots = {};
+  const loadedLocaleBases = new Set();
+  const activeLocaleByBase = {};
+  let desiredLocale = (document.documentElement.lang || "en").toLowerCase().startsWith("de") ? "de" : "en";
+
+  function parseLocaleChunkName(name) {
+    const m = /^(atlas_core|atlas_ir|atlas_timeline|progress)_(en|de)$/.exec(String(name || ""));
+    return m ? { base: m[1], lang: m[2] } : null;
+  }
+
+  function snapshotLocaleChunk(base, lang) {
+    const spec = LOCALE_CHUNK_SPECS[base];
+    if (!spec) return;
+    const target = spec.target();
+    const snap = {};
+    spec.keys.forEach((k) => {
+      if (Object.prototype.hasOwnProperty.call(target, k)) snap[k] = target[k];
+    });
+    localeSnapshots[`${base}_${lang}`] = snap;
+    loadedLocaleBases.add(base);
+    activeLocaleByBase[base] = lang;
+  }
+
+  function restoreLocaleChunk(base, lang) {
+    const spec = LOCALE_CHUNK_SPECS[base];
+    const snap = localeSnapshots[`${base}_${lang}`];
+    if (!spec || !snap) return false;
+    Object.assign(spec.target(), snap);
+    activeLocaleByBase[base] = lang;
+    return true;
+  }
+
+  function localeChunkName(base, lang) {
+    const l = (lang || desiredLocale) === "de" ? "de" : "en";
+    return `${base}_${l}`;
+  }
 
   function loadChunk(name) {
-    if (loadedChunks[name]) return Promise.resolve();
+    const locInfo = parseLocaleChunkName(name);
+    if (loadedChunks[name]) {
+      if (locInfo && activeLocaleByBase[locInfo.base] !== locInfo.lang) {
+        restoreLocaleChunk(locInfo.base, locInfo.lang);
+      }
+      return Promise.resolve();
+    }
     if (chunkPromises[name]) return chunkPromises[name];
     const file = CHUNK_FILES[name];
     if (!file) return Promise.resolve();
@@ -32,6 +112,12 @@
       s.async = true;
       s.onload = () => {
         loadedChunks[name] = true;
+        if (locInfo) {
+          snapshotLocaleChunk(locInfo.base, locInfo.lang);
+          if (desiredLocale !== locInfo.lang && localeSnapshots[`${locInfo.base}_${desiredLocale}`]) {
+            restoreLocaleChunk(locInfo.base, desiredLocale);
+          }
+        }
         resolve();
       };
       s.onerror = () => {
@@ -49,6 +135,7 @@
 
   window.NORMVM_ENSURE_CHUNK = loadChunk;
   window.NORMVM_ENSURE_CHUNKS = loadChunks;
+  window.NORMVM_ENSURE_LOCALE_CHUNK = (base, lang) => loadChunk(localeChunkName(base, lang));
 
   const B = (v) => BigInt(v);
   const maxB = (a, b) => (a > b ? a : b);
@@ -912,23 +999,31 @@
     const getDataUrl = (file) => (typeof DATA_BASE !== "undefined" ? DATA_BASE : "data/") + file;
 
     function ensureProgressAtlas() {
-      return loadChunk("atlas").then((data) => {
+      return loadChunk(localeChunkName("atlas_core", currentLang)).then((data) => {
         refreshSummaryCounters();
         return data;
       });
     }
 
     function ensureForensics() {
-      return loadChunks(["core", "graph"]).then((data) => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then((data) => {
         refreshSummaryCounters();
         syncCoreIndices();
-        syncGraphIndices();
         return data;
       });
     }
 
     function ensureAllData() {
-      return loadChunks(["atlas", "core", "graph", "dna"]).then((data) => {
+      return loadChunks([
+        localeChunkName("atlas_core", currentLang),
+        localeChunkName("progress", currentLang),
+        "defects",
+        "cliffs",
+        "corpus",
+        "jenga",
+        "dna",
+        "contrast",
+      ]).then((data) => {
         refreshSummaryCounters();
         syncCoreIndices();
         syncGraphIndices();
@@ -945,6 +1040,7 @@
         if (!document.documentElement.getAttribute("data-default-lang")) currentLang = savedL;
       }
     } catch (_) {}
+    desiredLocale = currentLang;
 
     const fmtLocN = (n) => Number(n || 0).toLocaleString(currentLang === "de" ? "de-DE" : "en-US");
     const dynDef = () => getTotals().total_defect_ledger_count ?? 990;
@@ -978,8 +1074,8 @@
         lb_title: "Verified-Work Leaderboard (Zero Points for Empty PR Volume)",
         lb_sub: "Computed strictly from merged clusters, machine-checked Lean 4 theorems, cross-code bridges, and seat mirror checks under EUPL-1.2 (code) + CC-BY-4.0 (data) + DCO.",
         contrast_lbl: "ARCHITECTURAL CONTRAST · SIX FALSIFIABLE AXES",
-        contrast_title: "How Statute-Scoped Bitemporal Semantics Differ From Clause-Translation Pipelines",
-        contrast_lead: "Every distinction below is anchored to inspectable repository files rather than naming or evaluating external projects.",
+        contrast_title: "What Makes NormVM Architecturally Different",
+        contrast_lead: "Text-oriented statutory markup, deterministic tax-transfer calculators, and heuristic LLM wrappers each address real layers of computational law—yet NormVM’s whole-corpus audit of 6,153 German federal statutes (102,333 active norms) shows why reliable compliance engineering must unite structural XML provenance, checked integer arithmetic, defeasible deontic and institutional logic, procedural burden of proof, and principled judicial-discretion abstention under one machine-checked roof.",
         meth_sub_kicker: "LOCAL REPRODUCIBILITY · ZERO NETWORK",
         fig6_open_lbl: "REPRODUCIBILITY, EUPL-1.2 / CC-BY-4.0 GOVERNANCE & STANDALONE EXPLORERS",
         lic_1_k: "EUPL-1.2 Code & Attribution",
@@ -1058,7 +1154,7 @@
         fig10_sub: "Default view decomposes 10 flagship federal statutes §-by-§ into a 36-stone tower showing 1st-order shear and 2nd-order cascade inside the code. Toggle to view the full 6,153-law tower.",
         l2_rep_lbl: "Authority Kind", l2_umwg_lbl: "Transformation Kind", l2_mopeg_lbl: "MoPeG Regime",
         l2_app: "Internal Approval Present", l2_deed: "Notarial Deed (§ 15(3) GmbHG)", l2_side: "Informal Earn-Out Side Letter", l2_re: "Real Estate (§ 49(2) HGB)", l2_ekg: "Einheits-KG Mode",
-        corners_lbl: "32 Doctrinal & Evidentiary Corners", share_proof_lbl: "Export proof card:", share_lbl: "Export chart card:",
+        corners_lbl: "32 Doctrinal & Evidentiary Corners", share_proof_lbl: "Export proof card:", share_lbl: "Export chart card:", cliff_brief_btn: "Print Brief",
         art5_kicker: "ARTICLE V · LONG-RUN LEGISLATIVE STRUCTURE",
         art5_h2: "Seven Decades of Federal Lawmaking: Decrees, Dependencies & Readability",
         fig8_lbl: "FIGURE 8 · ENACTMENT ERAS & DECREE SHARE",
@@ -1078,7 +1174,53 @@
         art6_kicker: "ARTICLE VI · ARCHITECTURE, METHODS & OPEN VERIFICATION",
         art6_h2: "Why Controlled Bitemporal Verification Differs From Clause-Translation Pipelines",
         export_card_lbl: "Export archival summary card:", brief_btn: "2-Page Print Brief (PDF)",
+        print_brief_btn: "Print Brief",
         rdg_title: "Mandatory Legal Notice (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
+        exp1_desc: "Offline WebAssembly evaluator for InsO § 15b, StGB § 266a, and 32-world cure synthesis.",
+        exp2_desc: "Offline WebAssembly evaluator for corporate representation powers, UmwG § 125/134, and BGB § 199.",
+        exp3_title: "All-Laws Coverage Treemap →",
+        exp3_desc: "Interactive atlas across EU tracked laws, 6,153 federal statutes, and 16 Bundesländer.",
+        exp4_desc: "Offline Kleene evaluator for § 10 SGB II × § 15 BEEG parental-leave collision & § 35a VwVfG cure.",
+        l1_ep_opt_strict: "Non Liquet (ZPO · Strict Burden)",
+        l1_ep_opt_advisory: "Advisory Mode",
+        jenga_search_ph: "Find § or law (e.g. § 281, BGB)…",
+        phrase_search_ph: "Search indexed terms (Telefax, Telegramm, KI, Fräulein)…",
+        aria_nav_primary: "Primary",
+        aria_lang_switch: "Language",
+        aria_hero_ledger: "Verification Ledger Summary",
+        aria_live_ticker: "Live Verification Ticker",
+        aria_join_box: "Automated Agent Onboarding",
+        aria_chapter_index: "Contents",
+        aria_dual_progress: "Dual-Layer Progress Summary",
+        aria_progress_svg: "Three-Level Formalization Progress",
+        aria_lb_table: "Verified-Work Leaderboard table",
+        aria_prog_table: "Statute-by-statute progress ledger table",
+        aria_tapestry_canvas: "6,153-Statute National Tapestry",
+        aria_defect_svg: "Summary of All 990 Findings",
+        aria_defect_table: "Defect and anomaly ledger table",
+        aria_cliff_svg: "Exact Step Discontinuity Chart",
+        aria_dilemma_svg: "Insolvency Double-Bind Decision Diagram",
+        aria_era_svg: "Surviving Federal Laws by Chancellor Era",
+        aria_gg_svg: "Grundgesetz Amendment Ring",
+        aria_jenga_canvas: "Interactive Paragraph and Statute Dependency Jenga Tower",
+        aria_readability_svg: "Ranked Wiener Sachtextformel Scores",
+        aria_phrase_svg: "Phrase Occurrence by Enactment Decade",
+        aria_contrast_table: "Architectural contrast table",
+        aria_repro_code: "Local reproducibility verification commands",
+        share_modal_aria: "Export Archival Summary Card",
+        share_modal_title: "Export Summary Card",
+        modal_close: "Close",
+        share_fmt_landscape: "Article Card (1200×630)",
+        share_fmt_story: "Portrait Card (1080×1920)",
+        share_open_brief: "2-Page Print Brief",
+        share_preview_alt: "Exported editorial summary card",
+        share_copy_url: "Copy Link",
+        share_download_png: "Download PNG ↓",
+        about_modal_aria: "About NormVM",
+        about_modal_title: "NormVM — Open Statutory Verification (EUPL-1.2 & CC-BY-4.0)",
+        about_modal_body: "NormVM narrows its claims to machine-checkable structures—deadlines, tax cliffs, agency powers, insolvency obligations, and civil burden-of-proof rules—while keeping 28.87% of norms explicitly tagged out of scope. Code ships under EUPL-1.2 (EU/German public-sector standard with mandatory attribution and SaaS reciprocity) and datasets/showcase ship under CC-BY-4.0 + DCO.",
+        lightbox_title: "Chart View",
+        lightbox_close: "Close Fullscreen (Esc)",
       },
       de: {
         skip_main: "Zum Hauptinhalt springen",
@@ -1099,8 +1241,8 @@
         lb_title: "Wertung ausschließlich nach verifizierten Artefakten",
         lb_sub: "Berechnet aus gemergten Clustern, geprüften Normblöcken und öffentlichen Lean-4-Theoremen unter EUPL-1.2 (Code) + CC-BY-4.0 (Daten) + DCO.",
         contrast_lbl: "ARCHITEKTURVERGLEICH · SECHS PRÜFBARE ACHSEN",
-        contrast_title: "Warum gesetzesgebundene bitemporale Semantik anders aufgebaut ist als satzweise Klauselübersetzung",
-        contrast_lead: "Jeder Gegensatz unten lässt sich anhand konkreter Dateien im Repository widerlegen — ohne Namensnennung anderer Projekte.",
+        contrast_title: "Was NormVM architektonisch unterscheidet",
+        contrast_lead: "Text- und verweisorientierte Gesetzesformalisierungen, deterministische Tarif- und Fristenrechner sowie heuristische Sprachmodelle leisten jeweils wertvolle Vorarbeit für eigene Teilbereiche. Die empirische Vermessung aller 6.153 deutschen Bundesgesetze (102.333 aktive Normen) zeigt jedoch, warum belastbare Normprüfung alle Ebenen verbinden muss: kryptographisch verankerte Textprovenienz, gleitkommafreie Ganzzahlarithmetik, durchbrechbare deontische Regel-Ausnahme-Logik, objektive Beweislast und die methodisch gebotene Ausklammerung richterlicher Abwägung.",
         meth_sub_kicker: "LOKALE PRÜFUNG & REPRODUZIERBARKEIT",
         art1_kicker: "TEIL I · REICHWEITE & EHRLICHE BILANZ",
         art1_h2: "Stand der Formalisierung: Was maschinell bewiesen ist — und was offen bleibt",
@@ -1159,7 +1301,7 @@
         l2_yes_lbl: "Ja-Stimmen", l2_conf_lbl: "Stimmverbot (§ 47 Abs. 4 GmbHG)",
         l2_rep_lbl: "Vertretungsmacht", l2_umwg_lbl: "Umwandlung (UmwG)", l2_mopeg_lbl: "MoPeG-Stichtag",
         l2_app: "Gesellschafterbeschluss liegt vor", l2_deed: "Notarielle Beurkundung (§ 15 Abs. 3 GmbHG)", l2_side: "Unbeurkundete Nebenabrede (Side-Letter)", l2_re: "Grundstücksgeschäft (§ 49 Abs. 2 HGB)", l2_ekg: "Einheits-KG",
-        corners_lbl: "32 Auslegungs- und Beweislast-Konstellationen", share_proof_lbl: "Nachweiskarte exportieren:", share_lbl: "Grafik exportieren:",
+        corners_lbl: "32 Auslegungs- und Beweislast-Konstellationen", share_proof_lbl: "Nachweiskarte exportieren:", share_lbl: "Grafik exportieren:", cliff_brief_btn: "Druckbericht",
         art5_kicker: "TEIL V · HISTORISCHE STRUKTUR DES BUNDESRECHTS",
         art5_h2: "Sieben Jahrzehnte Gesetzgebung: Verordnungsanteil, Zitationsnetz & Verständlichkeit",
         fig8_lbl: "ABBILDUNG 8 · BUNDESREGIERUNGEN IM ZEITVERGLEICH",
@@ -1196,7 +1338,53 @@
         lic_2_k: "Nachweisformat & Herkunft", lic_2_d: "Offene Nachweisumschläge unter schemas/ mit kryptografischer Herkunftskennung sowie Pflichtangaben in NOTICE und CITATION.cff.",
         lic_3_k: "Beiträge ohne CLA-Hürde", lic_3_d: "Beiträge erfolgen nach CONTRIBUTING.md mit git commit -s unter EUPL-1.2 (Code) und CC-BY-4.0 (Daten) auf Grundlage gemeinfreier Amtserlasse (§ 5 UrhG).",
         export_card_lbl: "Zusammenfassung exportieren:", brief_btn: "2-Seiten-Druckbericht (PDF)",
+        print_brief_btn: "Druckbericht",
         rdg_title: "Pflichthinweis (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):",
+        exp1_desc: "Offline-WebAssembly-Rechner zu § 15b InsO, § 266a StGB und 32-Konstellationen-Prüfung.",
+        exp2_desc: "Offline-WebAssembly-Rechner zu Vertretungsmacht, §§ 125, 134 UmwG und Verjährung (§ 199 BGB).",
+        exp3_title: "Gesamt-Treemap aller Rechtsakte →",
+        exp3_desc: "Interaktive Kachelkarte zu EU-Recht, 6.153 Bundesgesetzen und 16 Landesrechten.",
+        exp4_desc: "Offline-Prüfrechner zur Kollision § 10 SGB II × § 15 BEEG Elternzeit & § 35a VwVfG-Heilung.",
+        l1_ep_opt_strict: "Non Liquet (ZPO · Strenge Beweislast)",
+        l1_ep_opt_advisory: "Hinweismodus",
+        jenga_search_ph: "§ oder Gesetz (z. B. § 281, BGB)…",
+        phrase_search_ph: "Begriff filtern (Telefax, Telegramm, KI, Fräulein)…",
+        aria_nav_primary: "Hauptnavigation",
+        aria_lang_switch: "Sprache",
+        aria_hero_ledger: "Übersicht des Verifikationsregisters",
+        aria_live_ticker: "Live-Beweis-Ticker",
+        aria_join_box: "Einstieg für KI-Agenten",
+        aria_chapter_index: "Inhaltsverzeichnis",
+        aria_dual_progress: "Zweischichtige Fortschrittsübersicht",
+        aria_progress_svg: "Dreistufiger Formalisierungsfortschritt",
+        aria_lb_table: "Rangliste verifizierter Beiträge",
+        aria_prog_table: "Fortschrittstabelle nach Einzelgesetzen",
+        aria_tapestry_canvas: "Gesamtbild aller 6.153 Bundesgesetze",
+        aria_defect_svg: "Übersicht aller 990 Befunde",
+        aria_defect_table: "Tabelle aller dokumentierten Befunde und Anomalien",
+        aria_cliff_svg: "Diagramm der exakten Schwellenwertsprünge",
+        aria_dilemma_svg: "Entscheidungsdiagramm zur Insolvenz-Pflichtenkollision",
+        aria_era_svg: "Fortgeltende Bundesgesetze nach Kanzler-Ära",
+        aria_gg_svg: "Änderungsring des Grundgesetzes",
+        aria_jenga_canvas: "Interaktiver Paragraphen- und Gesetzes-Jenga-Turm",
+        aria_readability_svg: "Rangliste der Wiener-Sachtextformel-Werte",
+        aria_phrase_svg: "Begriffshäufigkeit nach Ausfertigungsjahrzehnt",
+        aria_contrast_table: "Architekturvergleichstabelle",
+        aria_repro_code: "Befehle zur lokalen Reproduzierbarkeit",
+        share_modal_aria: "Übersichtskarte exportieren",
+        share_modal_title: "Karte exportieren",
+        modal_close: "Schließen",
+        share_fmt_landscape: "Beitrag (1200×630)",
+        share_fmt_story: "Hochformat (1080×1920)",
+        share_open_brief: "2-Seiten-Druckbericht",
+        share_preview_alt: "Exportierte Übersichtskarte",
+        share_copy_url: "Link kopieren",
+        share_download_png: "PNG laden ↓",
+        about_modal_aria: "Über NormVM",
+        about_modal_title: "NormVM — Offene Gesetzesverifikation (EUPL-1.2 & CC-BY-4.0)",
+        about_modal_body: "NormVM beschränkt sich bewusst auf formal fassbare Strukturen — Fristen, Tarifsprünge, Vertretungsmacht, Insolvenzpflichten und Beweislast — und markiert 28,87\u00A0% der Normen ausdrücklich als nicht formalisierbar. Quellcode steht unter EUPL-1.2 (EU-/Verwaltungsstandard mit Pflichtnennung und SaaS-Reziprozität), Datensätze und Beiträge unter CC-BY-4.0 + DCO.",
+        lightbox_title: "Diagrammansicht",
+        lightbox_close: "Vollbild schließen (Esc)",
       },
     };
 
@@ -1258,10 +1446,36 @@
       }
     }
 
-    function redrawDynamicCanvases() {
-      cancelPendingResizeRedraw();
-      if (drawTapestryFn && (hydrated.ledgerTapestry || hydratedActs.has("progress"))) drawTapestryFn();
-      if (drawJengaFn && (hydrated.jenga || hydratedActs.has("corpus"))) drawJengaFn();
+    function isNarrowChart(el) {
+      let w = 0;
+      if (el) {
+        w = el.getBoundingClientRect().width;
+        if (!w && el.parentElement) w = el.parentElement.getBoundingClientRect().width;
+        if (!w) {
+          const stage = el.closest(".figure-stage, #chartLightboxBody, main");
+          if (stage) w = stage.getBoundingClientRect().width;
+        }
+      }
+      return (w > 0 ? w : window.innerWidth) < 640;
+    }
+
+    function wrapSvgLines(text, maxChars) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (!cur) {
+          cur = w;
+        } else if (cur.length + 1 + w.length <= maxChars) {
+          cur += " " + w;
+        } else {
+          lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
     }
 
     function scheduleResizeRedraw() {
@@ -1273,15 +1487,27 @@
     }
 
     function redrawDynamicCanvases() {
-      if (!F) return;
-      const tapEl = hydratedActs.has("progress") && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
-      const jengaEl = hydratedActs.has("corpus") && drawJengaFn ? document.getElementById("jengaCanvas") : null;
-      // Separate layout reads from DOM/canvas writes
-      const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
-      const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
-      if (tapEl) drawTapestryFn(tapW);
-      if (jengaEl) drawJengaFn(jengaW);
-      window.NORMVM_PROGRESS_EXPLORER?.redraw?.();
+      cancelPendingResizeRedraw();
+      if (F) {
+        const tapEl = (hydrated.ledgerTapestry || hydratedActs.has("progress")) && drawTapestryFn ? document.getElementById("tapestryCanvas") : null;
+        const jengaEl = (hydrated.jenga || hydratedActs.has("corpus")) && drawJengaFn ? document.getElementById("jengaCanvas") : null;
+        // Separate layout reads from DOM/canvas writes
+        const tapW = tapEl ? tapEl.getBoundingClientRect().width : 0;
+        const jengaW = jengaEl ? jengaEl.getBoundingClientRect().width : 0;
+        if (tapEl) drawTapestryFn(tapW);
+        if (jengaEl) drawJengaFn(jengaW);
+        window.NORMVM_PROGRESS_EXPLORER?.redraw?.();
+      }
+      if (hydrated.progressAtlas) renderProgressStackedSvg();
+      if (hydrated.defects && F) renderDefectSummarySvg();
+      if (hydrated.cliffs && (cliffTab === "erbstg" || F)) renderCliffSection();
+      if (hydrated.dilemmas) renderLab1();
+      if (hydrated.corpusCore && F) {
+        renderEraChart();
+        renderGgRing();
+        renderVocabPanel();
+      }
+      if (hydrated.dna && F) renderReadabilityLollipop();
     }
 
     function updateThemeBtnLabel() {
@@ -1289,6 +1515,9 @@
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       const full = isDark ? (isDe() ? "Warmes Papier" : "Warm Paper") : (isDe() ? "Anthrazit" : "Charcoal Dark");
       const short = isDark ? (isDe() ? "Papier" : "Paper") : (isDe() ? "Dunkel" : "Dark");
+      const aria = isDark
+        ? (isDe() ? "Zu Warmes Papier wechseln" : "Switch to Warm Paper theme")
+        : (isDe() ? "Dunkelmodus umschalten (Anthrazit)" : "Switch to Charcoal Dark theme");
       const dEl = themeBtn.querySelector(".theme-label-desktop");
       const mEl = themeBtn.querySelector(".theme-label-mobile");
       if (dEl && mEl) {
@@ -1297,6 +1526,7 @@
       } else {
         themeBtn.textContent = full;
       }
+      themeBtn.setAttribute("aria-label", aria);
       window.NORMVM_A11Y?.setPressed(themeBtn, isDark);
     }
 
@@ -1457,23 +1687,14 @@
       },
     };
 
-    function applyStaticTranslations() {
-      refreshSummaryCounters();
-      const dict = I18N[currentLang];
-      const hDict = HTML_PROSE[currentLang];
-      document.documentElement.lang = currentLang;
-      document.title = isDe()
-        ? "NormVM — Formale Verifikation und Strukturanalyse des deutschen Bundesrechts"
-        : "NormVM — Formal Verification & Structural Audit of German Federal Law";
-
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
-        const k = el.getAttribute("data-i18n-html");
-        if (hDict[k]) el.innerHTML = hDict[k]();
-      });
+    function updateLiveProgressCounters(includeProse) {
+      if (includeProse) {
+        const hDict = HTML_PROSE[currentLang];
+        document.querySelectorAll('[data-i18n-html="hero_lede"], [data-i18n-html="art1_p2"]').forEach((el) => {
+          const k = el.getAttribute("data-i18n-html");
+          if (hDict[k]) el.innerHTML = hDict[k]();
+        });
+      }
       const heroVerEl = document.getElementById("heroVerifiedStatutes");
       if (heroVerEl) {
         heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
@@ -1483,12 +1704,6 @@
         led2.textContent = isDe()
           ? `Gesetze mit Lean-4-Beweisen (${provTot} Normen, ${thmTot} Theoreme)`
           : `Statutes with Lean 4 proofs (${provTot} provisions, ${thmTot} theorems)`;
-      }
-      const led4 = document.querySelector('[data-i18n="led4_lbl"]');
-      if (led4) {
-        led4.textContent = isDe()
-          ? `Strukturell formalisierbar (${fmtPct(D.corpus.abstention_pct, 2)} richterliches Ermessen)`
-          : `Estimated formalizable frontier (${fmtPct(D.corpus.abstention_pct, 2)} judicial discretion)`;
       }
       const fig2El = document.getElementById("fig2Title");
       if (fig2El) {
@@ -1514,20 +1729,58 @@
           ? `Beweisstand (${vStat} Kerngesetze)`
           : `Verification Progress (${vStat} Proved Core)`;
       }
-      const joinCmdEl = document.getElementById("heroJoinCmd");
-      if (joinCmdEl) {
-        const jUrl = isDe() ? "https://khaliloukarl.github.io/normvm/de/join.txt" : "https://khaliloukarl.github.io/normvm/join.txt";
-        joinCmdEl.textContent = isDe() ? `Lies ${jUrl} und führe die Schritte aus.` : `Read ${jUrl} and follow it.`;
-      }
       const atDom = document.getElementById("atlasTabDomains");
       if (atDom) atDom.textContent = isDe() ? `9 Rechtsgebiete (Bund · ${fmtInt(totStat)})` : `9 Law Domains (Bund · ${fmtInt(totStat)})`;
-      const atLa = document.getElementById("atlasTabLaender");
-      if (atLa) atLa.textContent = "16 Bundesländer";
       const atEu = document.getElementById("atlasTabEu");
       if (atEu) atEu.textContent = `EU (${euVer}/${euTot})`;
       const atB = document.getElementById("atlasTabBounties");
       const bCnt = Number(A?.bounties?.total ?? 25);
       if (atB) atB.textContent = isDe() ? `Offene Prüfaufgaben (${bCnt})` : `Open Agent Queue (${bCnt})`;
+    }
+
+    function applyStaticTranslations() {
+      refreshSummaryCounters();
+      const dict = I18N[currentLang];
+      const hDict = HTML_PROSE[currentLang];
+      document.documentElement.lang = currentLang;
+      document.title = isDe()
+        ? "NormVM — Formale Verifikation und Strukturanalyse des deutschen Bundesrechts"
+        : "NormVM — Formal Verification & Structural Audit of German Federal Law";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const k = el.getAttribute("data-i18n-html");
+        if (hDict[k]) el.innerHTML = hDict[k]();
+      });
+      const ALLOWED_I18N_ATTRS = new Set(["aria-label", "placeholder", "title", "alt", "aria-roledescription"]);
+      document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+        const spec = el.getAttribute("data-i18n-attr") || "";
+        spec.split(/[;,]/).forEach((pair) => {
+          const idx = pair.indexOf(":");
+          if (idx <= 0) return;
+          const attrName = pair.slice(0, idx).trim().toLowerCase();
+          const key = pair.slice(idx + 1).trim();
+          if (!ALLOWED_I18N_ATTRS.has(attrName) || !key) return;
+          if (dict[key]) el.setAttribute(attrName, dict[key]);
+        });
+      });
+      updateLiveProgressCounters(false);
+      const led4 = document.querySelector('[data-i18n="led4_lbl"]');
+      if (led4) {
+        led4.textContent = isDe()
+          ? `Strukturell formalisierbar (${fmtPct(D.corpus.abstention_pct, 2)} richterliches Ermessen)`
+          : `Estimated formalizable frontier (${fmtPct(D.corpus.abstention_pct, 2)} judicial discretion)`;
+      }
+      const joinCmdEl = document.getElementById("heroJoinCmd");
+      if (joinCmdEl) {
+        const jUrl = isDe() ? "https://khaliloukarl.github.io/normvm/de/join.txt" : "https://khaliloukarl.github.io/normvm/join.txt";
+        joinCmdEl.textContent = isDe() ? `Lies ${jUrl} und führe die Schritte aus.` : `Read ${jUrl} and follow it.`;
+      }
+      const atLa = document.getElementById("atlasTabLaender");
+      if (atLa) atLa.textContent = "16 Bundesländer";
       if (typeof window.NORMVM_RENDER_V4 === "function") window.NORMVM_RENDER_V4();
 
       const progSearchEl = document.getElementById("progressSearch");
@@ -1536,12 +1789,17 @@
       if (defSearchEl) defSearchEl.placeholder = dict.def_search_ph;
       const jengaSearchEl = document.getElementById("jengaSearch");
       if (jengaSearchEl) {
-        jengaSearchEl.placeholder = isDe()
-          ? "§ oder Gesetz (z. B. § 281, BGB)…"
-          : "Find § or law (e.g. § 281, BGB)…";
+        jengaSearchEl.placeholder = dict.jenga_search_ph;
+      }
+      const phraseSearchEl = document.getElementById("phraseSearchInput");
+      if (phraseSearchEl && dict.phrase_search_ph) {
+        phraseSearchEl.placeholder = dict.phrase_search_ph;
       }
       const ggPlayEl = document.getElementById("ggPlayBtn");
       if (ggPlayEl && typeof updateGgPlayBtn === "function") updateGgPlayBtn();
+
+      tapCursor?.refreshLocale?.();
+      jengaCursor?.refreshLocale?.();
 
       const langBtns = document.querySelectorAll("[data-set-lang]");
       let activeLangBtn = null;
@@ -1569,8 +1827,13 @@
       const curLaenderVer = Number(lPyr.laws_verified ?? 16);
       const curThms = thmTot;
 
-      const W = 960, padL = 176, padR = 24;
-      const barW = W - padL - padR; // 760
+      const narrow = isNarrowChart(progSvg);
+      const W = narrow ? 360 : 960;
+      const H = narrow ? 266 : 250;
+      progSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const padL = narrow ? 12 : 176;
+      const padR = narrow ? 12 : 24;
+      const barW = W - padL - padR; // 336 narrow, 760 wide
       const capGap = 2.0;
 
       // Level 0: EU Supremacy (euTot tracked instruments)
@@ -1631,51 +1894,114 @@
         : `${Math.max(0, totLaenderLaws - curLaenderVer)} state codes open (BauO · LDSG · PolG)`;
 
       let svg = "";
-      // Level 0
-      svg += `<text x="${padL - 12}" y="58" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl0)}</text>`;
-      svg += `<text x="${padL}" y="35" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top0)}</text>`;
-      if (wEuVerPx > 0) svg += `<rect x="${padL}" y="42" width="${wEuVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
-      svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="42" width="${wEuOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.55" />`;
-      if (wEuVerPx > 140) {
-        svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
-      }
-      if (wEuOpnPx > 96) {
-        svg += `<text x="${(padL + barW - 8).toFixed(1)}" y="58" text-anchor="end" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in0)}</text>`;
-      }
-
-      // Level 1
-      svg += `<text x="${padL - 12}" y="120" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl1)}</text>`;
-      svg += `<text x="${padL}" y="96" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top1)}</text>`;
-      if (wVerNPx > 0) svg += `<rect x="${padL}" y="103" width="${wVerNPx.toFixed(1)}" height="26" fill="var(--verified)" />`;
-      const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
-      svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.92" />`;
-      svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="103" width="${wAbsNPx.toFixed(1)}" height="26" fill="var(--abstain)" opacity="0.48" />`;
-      svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
-      svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in1Abs)}</text>`;
-
-      // Level 2
-      svg += `<text x="${padL - 12}" y="182" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl2)}</text>`;
-      svg += `<text x="${padL}" y="158" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top2)}</text>`;
-      if (wLaVerPx > 0) svg += `<rect x="${padL}" y="165" width="${wLaVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
-      const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
-      svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.92" />`;
-      if (wLaVerPx > 72) {
-        svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
-      }
-      if (wLaOpnPx > 240) {
-        svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
-      }
-
-      // Legend Row (y=220, cleanly inside 250 height)
       const legItems = isDe()
         ? [["var(--verified)", "In Lean 4 bewiesen"], ["var(--open)", "Formalisierbar (offen)"], ["var(--abstain)", "Richterliche Abwägung / Verzicht"]]
         : [["var(--verified)", "Proved in Lean 4"], ["var(--open)", "Formalizable (open)"], ["var(--abstain)", "Judicial balancing (abstained)"]];
-      const lxStarts = [padL, padL + 195, padL + 435];
-      legItems.forEach((it, idx) => {
-        const lx = lxStarts[idx];
-        svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.92 : 0.48}" />`;
-        svg += `<text x="${lx + 16}" y="225.5" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
-      });
+
+      if (narrow) {
+        const nTop0 = isDe()
+          ? `${curEuVer}/${euTot} EU-Rechtsakte in Lean 4 geprüft`
+          : `${curEuVer}/${euTot} EU acts proved in Lean 4`;
+        const nTop1 = isDe()
+          ? `${curBundStat}/${fmtInt(totStat)} Gesetze · ${fmtInt(curProvedNorms)} Normen bewiesen`
+          : `${curBundStat}/${fmtInt(totStat)} statutes · ${fmtInt(curProvedNorms)} norms proved`;
+        const nTop2 = isDe()
+          ? `${curLaenderVer}/${totLaenderLaws} Landesgesetze (16/16 Feiertage)`
+          : `${curLaenderVer}/${totLaenderLaws} state acts (16/16 holiday laws)`;
+        const nIn1Opn = isDe()
+          ? `${fmtPct((100 * openFormNorms) / totNorms, 1)} offen`
+          : `${fmtPct((100 * openFormNorms) / totNorms, 1)} open`;
+        const nIn1Abs = isDe() ? "28,9\u00A0% Erm." : "28.9% abs.";
+        const nIn2Opn = isDe()
+          ? `${Math.max(0, totLaenderLaws - curLaenderVer)} offen (BauO · LDSG · PolG)`
+          : `${Math.max(0, totLaenderLaws - curLaenderVer)} open (BauO · LDSG · PolG)`;
+
+        // Level 0
+        svg += `<text x="${padL}" y="18" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl0)}</text>`;
+        svg += `<text x="${padL}" y="33" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop0)}</text>`;
+        if (wEuVerPx > 0) svg += `<rect x="${padL}" y="39" width="${wEuVerPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="39" width="${wEuOpnPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.55" />`;
+        if (wEuVerPx > 60) {
+          svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="54" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
+        }
+        if (wEuOpnPx > 46) {
+          svg += `<text x="${(padL + barW - 6).toFixed(1)}" y="54" text-anchor="end" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${Math.max(0, euTot - curEuVer)} ${isDe() ? "offen" : "open"}</text>`;
+        }
+
+        // Level 1
+        svg += `<text x="${padL}" y="86" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl1)}</text>`;
+        svg += `<text x="${padL}" y="101" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop1)}</text>`;
+        if (wVerNPx > 0) svg += `<rect x="${padL}" y="107" width="${wVerNPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
+        svg += `<rect x="${x1Opn.toFixed(1)}" y="107" width="${wOpnNPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.92" />`;
+        svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="107" width="${wAbsNPx.toFixed(1)}" height="22" fill="var(--abstain)" opacity="0.48" />`;
+        svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="122" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn1Opn)}</text>`;
+        svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="122" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn1Abs)}</text>`;
+
+        // Level 2
+        svg += `<text x="${padL}" y="154" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">${esc(lbl2)}</text>`;
+        svg += `<text x="${padL}" y="169" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nTop2)}</text>`;
+        if (wLaVerPx > 0) svg += `<rect x="${padL}" y="175" width="${wLaVerPx.toFixed(1)}" height="22" fill="var(--verified)" />`;
+        const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
+        svg += `<rect x="${x2Opn.toFixed(1)}" y="175" width="${wLaOpnPx.toFixed(1)}" height="22" fill="var(--open)" opacity="0.92" />`;
+        if (wLaVerPx > 46) {
+          svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="190" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
+        }
+        if (wLaOpnPx > 140) {
+          svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="190" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.5" font-weight="600" font-family="var(--mono)">${esc(nIn2Opn)}</text>`;
+        }
+
+        // 2-row stacked legend
+        const legCoords = [[padL, 218], [padL + 168, 218], [padL, 240]];
+        legItems.forEach((it, idx) => {
+          const [lx, ly] = legCoords[idx];
+          svg += `<rect x="${lx}" y="${ly}" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.92 : 0.48}" />`;
+          svg += `<text x="${lx + 16}" y="${ly + 9.5}" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
+        });
+      } else {
+        // Level 0
+        svg += `<text x="${padL - 12}" y="58" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl0)}</text>`;
+        svg += `<text x="${padL}" y="35" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top0)}</text>`;
+        if (wEuVerPx > 0) svg += `<rect x="${padL}" y="42" width="${wEuVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
+        svg += `<rect x="${(padL + (wEuVerPx > 0 ? wEuVerPx + capGap : 0)).toFixed(1)}" y="42" width="${wEuOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.55" />`;
+        if (wEuVerPx > 140) {
+          svg += `<text x="${(padL + wEuVerPx * 0.5).toFixed(1)}" y="58" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${curEuVer}/${euTot}</text>`;
+        }
+        if (wEuOpnPx > 96) {
+          svg += `<text x="${(padL + barW - 8).toFixed(1)}" y="58" text-anchor="end" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in0)}</text>`;
+        }
+
+        // Level 1
+        svg += `<text x="${padL - 12}" y="120" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl1)}</text>`;
+        svg += `<text x="${padL}" y="96" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top1)}</text>`;
+        if (wVerNPx > 0) svg += `<rect x="${padL}" y="103" width="${wVerNPx.toFixed(1)}" height="26" fill="var(--verified)" />`;
+        const x1Opn = padL + (wVerNPx > 0 ? wVerNPx + capGap : 0);
+        svg += `<rect x="${x1Opn.toFixed(1)}" y="103" width="${wOpnNPx.toFixed(1)}" height="26" fill="var(--open)" opacity="0.92" />`;
+        svg += `<rect x="${(x1Opn + wOpnNPx).toFixed(1)}" y="103" width="${wAbsNPx.toFixed(1)}" height="26" fill="var(--abstain)" opacity="0.48" />`;
+        svg += `<text x="${(x1Opn + wOpnNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--bar-label-ink)" font-size="11" font-weight="600" font-family="var(--mono)">${esc(in1Opn)}</text>`;
+        svg += `<text x="${(x1Opn + wOpnNPx + wAbsNPx * 0.5).toFixed(1)}" y="120" text-anchor="middle" fill="var(--ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in1Abs)}</text>`;
+
+        // Level 2
+        svg += `<text x="${padL - 12}" y="182" text-anchor="end" fill="var(--ink)" font-size="12" font-weight="600" font-family="var(--sans)">${esc(lbl2)}</text>`;
+        svg += `<text x="${padL}" y="158" text-anchor="start" fill="var(--verified)" font-size="11.2" font-weight="600" font-family="var(--mono)">${esc(top2)}</text>`;
+        if (wLaVerPx > 0) svg += `<rect x="${padL}" y="165" width="${wLaVerPx.toFixed(1)}" height="24" fill="var(--verified)" />`;
+        const x2Opn = padL + (wLaVerPx > 0 ? wLaVerPx + capGap : 0);
+        svg += `<rect x="${x2Opn.toFixed(1)}" y="165" width="${wLaOpnPx.toFixed(1)}" height="24" fill="var(--open)" opacity="0.92" />`;
+        if (wLaVerPx > 72) {
+          svg += `<text x="${(padL + wLaVerPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${curLaenderVer}/${totLaenderLaws}</text>`;
+        }
+        if (wLaOpnPx > 240) {
+          svg += `<text x="${(x2Opn + wLaOpnPx * 0.5).toFixed(1)}" y="181" text-anchor="middle" fill="var(--bar-label-ink)" font-size="10.8" font-weight="600" font-family="var(--mono)">${esc(in2Opn)}</text>`;
+        }
+
+        // Legend Row (y=220, cleanly inside 250 height)
+        const lxStarts = [padL, padL + 195, padL + 435];
+        legItems.forEach((it, idx) => {
+          const lx = lxStarts[idx];
+          svg += `<rect x="${lx}" y="216" width="11" height="11" fill="${it[0]}" opacity="${idx === 0 ? 1 : idx === 1 ? 0.92 : 0.48}" />`;
+          svg += `<text x="${lx + 16}" y="225.5" fill="var(--mute)" font-size="11" font-family="var(--sans)">${esc(it[1])}</text>`;
+        });
+      }
 
       progSvg.innerHTML = svg;
     }
@@ -2106,7 +2432,11 @@
       b.addEventListener("click", () => selectAtlasTab(b));
     });
     if (atlasTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, selectAtlasTab);
+      window.NORMVM_A11Y?.bindTablist(atlasTabsAll[0].closest("[role='tablist']"), atlasTabsAll, {
+        label: isDe() ? "Ansichten des Formalisierungsfortschritts" : "Formalization progress views",
+        panel: "atlasPanel",
+        onSelect: selectAtlasTab,
+      });
     }
 
     // Figure 2: Progress Ledger Table (Verified / Top 40 Open / All 6153 / EU Tracked)
@@ -2125,11 +2455,13 @@
       const atlasNow = getAtlas();
       const hasAtlas = Boolean(atlasNow?.domains?.length);
       const hasCore = Boolean(F?.progress_ledger);
-      const hasGraph = Boolean(F?.compact_6153?.rows?.length);
+      const hasCatalog = Boolean(atlasNow?.statutes_catalog?.length);
+      const hasDefects = Boolean(F?.dangling_findings || D?.traps?.length);
+      if (hasDefects && !defSearchIndexesReady) ensureDefSearchIndexes();
       if (
         (!hasAtlas || atlasIndicesSynced) &&
         (!hasCore || coreIndicesSynced) &&
-        (!hasGraph || graphIndicesSynced)
+        (!hasCatalog || graphIndicesSynced)
       ) {
         return;
       }
@@ -2162,14 +2494,20 @@
         ensureDefSearchIndexes();
       }
 
-      if (hasGraph && !graphIndicesSynced) {
+      if (hasCatalog && !graphIndicesSynced) {
         graphIndicesSynced = true;
-        fullStatRows = (F.compact_6153.rows || []).map((r) => {
+        fullStatRows = (atlasNow.statutes_catalog || []).map((r) => {
           const slug = r[0];
           const jurabk = r[1];
           return {
-            slug, jurabk, active_norms: r[2], depth: r[3], year: r[4],
-            in_deg: r[5], words: r[6], wstf: r[7],
+            slug,
+            jurabk,
+            active_norms: r[3],
+            year: r[7],
+            in_deg: r[8],
+            depth: r[9],
+            words: r[10],
+            wstf: r[11],
             slugLower: String(slug || "").toLowerCase(),
             jurabkLower: String(jurabk || "").toLowerCase(),
             titleLower: String(titleLookup[slug] || "").toLowerCase(),
@@ -2184,7 +2522,6 @@
         tapBucketsReady = false;
         jengaGraphReady = false;
         syncTapestryBuckets();
-        syncJengaIndices();
       } else if (fullStatRows.length && metaUpdated) {
         fullStatRows.forEach((r) => {
           r.titleLower = String(titleLookup[r.slug] || "").toLowerCase();
@@ -2383,7 +2720,11 @@
       b.addEventListener("click", () => selectProgTab(b));
     });
     if (progTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, selectProgTab);
+      window.NORMVM_A11Y?.bindTablist(progTabsAll[0].closest("[role='tablist']"), progTabsAll, {
+        label: isDe() ? "Ansichten des Fortschrittsregisters" : "Statute progress ledger views",
+        panel: "progressLedgerPanel",
+        onSelect: selectProgTab,
+      });
     }
     progSearch?.addEventListener("input", debouncedProgSearch);
 
@@ -2428,7 +2769,8 @@
         ? measuredWidth
         : tapCanvas.getBoundingClientRect().width;
       const cssW = Math.max(320, Math.round(rawW || 1000));
-      const cssH = 230;
+      const isNarrow = cssW < 640;
+      const cssH = isNarrow ? 258 : 230;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       tapCanvas.width = cssW * dpr;
       tapCanvas.height = cssH * dpr;
@@ -2446,7 +2788,7 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      const padX = 16, topY = 34, botY = 202, maxH = botY - topY, plotW = cssW - 2 * padX;
+      const padX = isNarrow ? 12 : 16, topY = 34, botY = 202, maxH = botY - topY, plotW = cssW - 2 * padX;
       const total = fullStatRows.length || 6153;
 
       // Subtle architectural datum guidelines
@@ -2461,18 +2803,27 @@
       });
       ctx.setLineDash([]);
 
-      const gapTot = (decKeys.length - 1) * 10;
+      const decShortKeys = ["<49", "'49", "'70", "'90", "'00", "'10", "'20"];
+      const colGap = isNarrow ? 6 : 10;
+      const gapTot = (decKeys.length - 1) * colGap;
       const minW = Math.min(72, Math.floor((plotW - gapTot) / decKeys.length));
       const flexW = Math.max(0, (plotW - gapTot) - minW * decKeys.length);
       let curX = padX;
       tapBoxes = [];
       let hoverRect = null;
+      let lastLblRight = -Infinity;
       ctx.font = "600 10px ui-monospace, monospace";
       ctx.textAlign = "left";
       tapBuckets.forEach((b, di) => {
         const w = minW + (b.length / total) * flexW;
-        ctx.fillStyle = cMute;
-        ctx.fillText(decKeys[di], curX + 2, 16);
+        const decLbl = isNarrow ? decShortKeys[di] : decKeys[di];
+        const lblW = ctx.measureText(decLbl).width;
+        const lblX = curX + 2;
+        if (!isNarrow || (lblX >= lastLblRight + 6 && lblX + lblW <= cssW - padX)) {
+          ctx.fillStyle = cMute;
+          ctx.fillText(decLbl, lblX, 16);
+          lastLblRight = lblX + lblW;
+        }
         const colStep = w / Math.max(1, b.length);
         const peaks = [];
         for (let i = 0; i < b.length; i++) {
@@ -2511,7 +2862,7 @@
           ctx.fillStyle = cVer;
           ctx.fill();
         });
-        curX += w + 10;
+        curX += w + colGap;
       });
 
       if (hoverRect) {
@@ -2541,26 +2892,40 @@
         ctx.fill();
       }
 
-      // Bottom scale & crisp right-aligned 3-swatch legend
+      // Bottom scale & 3-swatch legend (stacked into two rows on narrow viewports)
       ctx.font = "500 10px ui-monospace, monospace";
       ctx.textAlign = "left";
       ctx.fillStyle = cMute;
-      ctx.fillText(isDe() ? "Höhe = log₂(1 + aktive Normen)" : "Spire height = log₂(1 + active norms)", padX, 220);
+      const capStr = isDe() ? "Höhe = log₂(1 + aktive Normen)" : "Spire height = log₂(1 + active norms)";
       const tapLeg = isDe()
         ? [[cVer, "Lean 4"], [cOpn, "Formalisierbar"], [cAbs, "Ermessen"]]
         : [[cVer, "Lean 4"], [cOpn, "Formalizable"], [cAbs, "Abstained"]];
-      let rx = cssW - padX;
-      ctx.textAlign = "right";
-      for (let li = tapLeg.length - 1; li >= 0; li--) {
-        const [col, txt] = tapLeg[li];
-        const tw = ctx.measureText(txt).width;
-        ctx.fillStyle = cMute;
-        ctx.fillText(txt, rx, 220);
-        ctx.fillStyle = col;
-        ctx.fillRect(rx - tw - 14, 212, 9, 9);
-        rx -= (tw + 28);
+      if (isNarrow) {
+        ctx.fillText(capStr, padX, 222);
+        let lx = padX;
+        for (let li = 0; li < tapLeg.length; li++) {
+          const [col, txt] = tapLeg[li];
+          ctx.fillStyle = col;
+          ctx.fillRect(lx, 236, 9, 9);
+          ctx.fillStyle = cMute;
+          ctx.fillText(txt, lx + 13, 244);
+          lx += 13 + ctx.measureText(txt).width + 14;
+        }
+      } else {
+        ctx.fillText(capStr, padX, 220);
+        let rx = cssW - padX;
+        ctx.textAlign = "right";
+        for (let li = tapLeg.length - 1; li >= 0; li--) {
+          const [col, txt] = tapLeg[li];
+          const tw = ctx.measureText(txt).width;
+          ctx.fillStyle = cMute;
+          ctx.fillText(txt, rx, 220);
+          ctx.fillStyle = col;
+          ctx.fillRect(rx - tw - 14, 212, 9, 9);
+          rx -= (tw + 28);
+        }
+        ctx.textAlign = "left";
       }
-      ctx.textAlign = "left";
     }
     drawTapestryFn = drawTapestry;
     const tapModeBtns = document.querySelectorAll("[data-tap-mode]");
@@ -2612,7 +2977,7 @@
         tapCursor = window.NormVmA11y.bindCanvasKeyboardCursor(tapCanvas, {
           pageStep: 50,
           rowStep: 1,
-          roleDescription: isDe() ? "Interaktive Korpus-Grafik (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter)" : "Interactive statute skyline (Arrow keys, PageUp/PageDown, Home/End, Enter)",
+          roleDescription: () => (isDe() ? "Interaktive Korpus-Grafik (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter)" : "Interactive statute skyline (Arrow keys, PageUp/PageDown, Home/End, Enter)"),
           getCount: () => tapBoxes.length,
           onFocusChange: (idx) => {
             const box = tapBoxes[idx];
@@ -2626,6 +2991,7 @@
             const box = tapBoxes[idx];
             if (!box) return;
             if (typeof selectJengaStatute === "function") {
+              ensureActHydrated("corpus");
               selectJengaStatute(box.item.slug, true);
               document.getElementById("jengaCanvas")?.closest(".figure-stage")?.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth", block: "start" });
             }
@@ -2653,6 +3019,45 @@
     // =========================================================================
     // ARTICLE II: COMPLETE 990-FINDING DEFECT SUMMARY & EXPLORER
     // =========================================================================
+    const narrowTouchMql = typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 960px), (pointer: coarse)")
+      : null;
+    const isNarrowTouch = () => Boolean(narrowTouchMql && narrowTouchMql.matches);
+
+    function ensureMobileChartPicker(svgEl, pickerId, labelText, options, selectedValue, onSelect) {
+      const anchor = svgEl?.closest(".svg-frame") || svgEl;
+      if (!anchor || !anchor.parentNode) return null;
+      let wrap = document.getElementById(`${pickerId}Wrap`);
+      let sel = document.getElementById(pickerId);
+      let lbl = wrap ? wrap.querySelector("label") : null;
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "mobile-chart-picker";
+        wrap.id = `${pickerId}Wrap`;
+        lbl = document.createElement("label");
+        lbl.setAttribute("for", pickerId);
+        sel = document.createElement("select");
+        sel.id = pickerId;
+        sel.className = "ctrl-select";
+        wrap.appendChild(lbl);
+        wrap.appendChild(sel);
+        anchor.insertAdjacentElement("afterend", wrap);
+      }
+      if (lbl) lbl.textContent = labelText;
+      if (sel) {
+        const keySig = options.map((o) => `${o.value}\u001f${o.label}`).join("\u001e");
+        if (sel.dataset.optSig !== keySig) {
+          sel.innerHTML = options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
+          sel.dataset.optSig = keySig;
+        }
+        if (selectedValue !== undefined && selectedValue !== null) {
+          sel.value = String(selectedValue);
+        }
+        sel.onchange = () => onSelect(sel.value);
+      }
+      return sel;
+    }
+
     const defSummarySvg = document.getElementById("defectSummarySvg");
     function renderDefectSummarySvg() {
       if (!defSummarySvg || !F) return;
@@ -2665,9 +3070,18 @@
         { key: "traps", cnt: (D.traps || []).length, color: "var(--verified)", en: "Machine-Proved Cross-Code Collisions & Cliffs", de: "In Lean 4 bewiesene Normkollisionen & Sprünge" },
         { key: "cycles", cnt: (F.definitional_cycles || []).length, color: "var(--ink)", en: "Circular Definitional Loop (InvZulG 1991)", de: "Zirkuläre Legaldefinition (InvZulG 1991)" },
       ];
-      const W = 940, padL = 395, padR = 65, rowH = 34, topY = 20;
+      const narrow = isNarrowChart(defSummarySvg);
+      const W = narrow ? 360 : 940;
+      const padL = narrow ? 10 : 395;
+      const padR = narrow ? 10 : 65;
+      const rowH = narrow ? 44 : 34;
+      const topY = narrow ? 10 : 20;
+      const H = narrow ? (topY + items.length * rowH + 8) : 245;
+      defSummarySvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
       const maxC = 550;
+      const compactSvg = isNarrowTouch();
+      const roleAttrs = compactSvg ? "" : ' role="button" focusable="true"';
       let svg = "";
       items.forEach((it, idx) => {
         const y = topY + idx * rowH;
@@ -2676,27 +3090,48 @@
         const ariaLbl = isDe()
           ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
           : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
-        svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
-        svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
-        svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+        svg += `<g class="def-sum-row" data-jump-def="${it.key}"${roleAttrs} aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
+        svg += `<rect x="0" y="${y - 5}" width="${W}" height="44" fill="transparent" />`;
+        if (narrow) {
+          svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="var(--ink-2)" font-size="11" font-family="var(--sans)">${esc(lbl)}</text>`;
+          svg += `<text x="${W - padR}" y="${y + 13}" text-anchor="end" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${plotW}" height="14" fill="var(--bg-inset)" rx="1" />`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${bw.toFixed(1)}" height="14" fill="${it.color}" opacity="0.88" rx="1" />`;
+        } else {
+          svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
+          svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
+        }
         svg += `</g>`;
       });
       defSummarySvg.innerHTML = svg;
-      const activateDefRow = (g) => {
-        defTab = g.getAttribute("data-jump-def");
+      const jumpDefByKey = (key) => {
+        if (!key) return;
+        defTab = key;
         defPage = 0;
         renderDefectExplorer();
         document.getElementById("defectLedgerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
       };
+      const activateDefRow = (g) => jumpDefByKey(g.getAttribute("data-jump-def"));
       defSummarySvg.querySelectorAll("[data-jump-def]").forEach((g) => {
         g.addEventListener("click", () => activateDefRow(g));
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactSvg) {
         window.NormVmA11y.bindRovingGroup(defSummarySvg, "g.def-sum-row", {
           onActivate: activateDefRow,
+          getAccessibleSuffix: () => (isDe()
+            ? "Einträge. Enter öffnet das Register."
+            : "findings. Press Enter to open ledger."),
         });
       }
+      ensureMobileChartPicker(
+        defSummarySvg,
+        "defectSummaryPicker",
+        isDe() ? "Befund-Kategorie öffnen:" : "Jump to finding category:",
+        items.map((it) => ({ value: it.key, label: `${isDe() ? it.de : it.en} (${fmtInt(it.cnt)})` })),
+        defTab,
+        (val) => jumpDefByKey(val),
+      );
     }
 
     let defTab = "traps";
@@ -3075,7 +3510,11 @@
       b.addEventListener("click", () => selectDefTab(b));
     });
     if (defTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, selectDefTab);
+      window.NORMVM_A11Y?.bindTablist(defTabsAll[0].closest("[role='tablist']"), defTabsAll, {
+        label: isDe() ? "Kategorien der Befunde und Anomalien" : "Defect and anomaly categories",
+        panel: "defectLedgerPanel",
+        onSelect: selectDefTab,
+      });
     }
     defSearch?.addEventListener("input", debouncedDefSearch);
     defDistinct?.addEventListener("change", () => {
@@ -3085,7 +3524,7 @@
       if (defNote?.textContent) window.NORMVM_A11Y?.announcePolite(defNote.textContent, 300);
     });
     window.NORMVM_HASH_HANDLERS.defect = (tab) => {
-      loadChunk("core").then(() => {
+      loadChunk("defects").then(() => {
         syncCoreIndices();
         debouncedDefSearch.cancel();
         if (["traps", "dangling", "dm", "zombies", "ghosts", "cycles"].includes(tab)) { defTab = tab; defPage = 0; }
@@ -3105,7 +3544,7 @@
     let erbstgVal = 89999999;
     let erbOpt = true;
     let erbScen = 0;
-    let wfExitM = 45;
+    let wfExitM = 43.999999;
     let cliffPulseAnim = false;
     const cliffSvg = document.getElementById("cliffChartSvg");
     const cliffControls = document.getElementById("cliffControlsGroup");
@@ -3115,14 +3554,23 @@
 
     const SVG_NS = "http://www.w3.org/2000/svg";
     const erbCurveCache = new Map();
-    let bkggCurveCache = null;
-    let wfCurveCache = null;
+    const bkggCurveCache = new Map();
+    const wfCurveCache = new Map();
     let cliffMountKey = "";
     let cliffDom = null;
 
-    function getBkggCurveData() {
-      if (bkggCurveCache) return bkggCurveCache;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+    function getCliffGeom(narrow) {
+      if (narrow) {
+        return { W: 360, H: 280, padL: 58, padR: 16, padT: 36, padB: 36, narrow: true };
+      }
+      return { W: 940, H: 300, padL: 94, padR: 48, padT: 36, padB: 46, narrow: false };
+    }
+
+    function getBkggCurveData(narrow) {
+      const cacheKey = narrow ? "n" : "w";
+      const hit = bkggCurveCache.get(cacheKey);
+      if (hit) return hit;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const pts = (F.transfer_mountains?.[0]?.points || []).filter((p) => p.gross_eur >= 1500 && p.gross_eur <= 2600);
       const byGross = new Map(pts.map((p) => [p.gross_eur, p]));
@@ -3138,15 +3586,16 @@
         polyD = `M${firstX},${baseY} ` + pts.map((p) => `L${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ") + ` L${lastX},${baseY} Z`;
         pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.gross_eur).toFixed(1)},${yOf(p.net_cents / 100).toFixed(1)}`).join(" ");
       }
-      bkggCurveCache = { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD };
-      return bkggCurveCache;
+      const entry = { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD };
+      bkggCurveCache.set(cacheKey, entry);
+      return entry;
     }
 
-    function getErbCurveData(opt, scen) {
-      const key = `${opt ? 1 : 0}:${scen}`;
+    function getErbCurveData(opt, scen, narrow) {
+      const key = `${narrow ? "n" : "w"}:${opt ? 1 : 0}:${scen}`;
       const hit = erbCurveCache.get(key);
       if (hit) return hit;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const xOf = (m) => padL + ((m - 26) / 70) * plotW;
       const yMax = 30;
@@ -3163,7 +3612,7 @@
       const pathD = grid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ");
       let areaD = "", diffPoly = "", ghostD = "";
       if (scen > 0) {
-        const base = getErbCurveData(opt, 0);
+        const base = getErbCurveData(opt, 0, narrow);
         const baseGrid = base.grid;
         if (baseGrid.length === grid.length) {
           diffPoly = baseGrid.map((g, i) => `${i === 0 ? "M" : "L"}${xOf(g.m).toFixed(1)},${yOf(g.taxM).toFixed(1)}`).join(" ") +
@@ -3179,9 +3628,29 @@
       return entry;
     }
 
-    function getWfCurveData() {
-      if (wfCurveCache) return wfCurveCache;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+    function evalWaterfallAt(exitM) {
+      const exitCents = BigInt(Math.round(Number(exitM) * 1e6)) * 100n;
+      const hurdleCents = 4400000000n;
+      const calcSplit = (rem) => {
+        const s0 = (rem * 20n) / 100n;
+        return rem - s0;
+      };
+      if (exitCents < hurdleCents) {
+        const common = calcSplit(exitCents);
+        return { binaryCommonCents: common, gessiCommonCents: common };
+      }
+      const binVsop = (exitCents * 15n) / 100n;
+      const binaryCommonCents = calcSplit(exitCents - binVsop);
+      const gessiVsop = (exitCents - hurdleCents) / 6n;
+      const gessiCommonCents = calcSplit(exitCents - gessiVsop);
+      return { binaryCommonCents, gessiCommonCents };
+    }
+
+    function getWfCurveData(narrow) {
+      const cacheKey = narrow ? "n" : "w";
+      const hit = wfCurveCache.get(cacheKey);
+      if (hit) return hit;
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const cPts = F.waterfall_curves?.cliff || [];
       const gPts = F.waterfall_curves?.gessi || [];
@@ -3194,10 +3663,19 @@
         polyGap = gGap.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") +
           " " + [...cGap].reverse().map((p) => `L${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") + " Z";
       }
+      const gAt44 = gPts.find((p) => p.exit_m === 44);
+      const cPlotPts = [];
+      cPts.forEach((p) => {
+        if (p.exit_m === 44) {
+          cPlotPts.push({ exit_m: 44, common_cents: gAt44 ? gAt44.common_cents : 3520000000 });
+        }
+        cPlotPts.push(p);
+      });
       const dG = gPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ");
-      const dC = cPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
-      wfCurveCache = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
-      return wfCurveCache;
+      const dC = cPlotPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
+      const entry = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
+      wfCurveCache.set(cacheKey, entry);
+      return entry;
     }
 
     function syncCliffPulse(dotX, dotY, doPulse, beforeEl) {
@@ -3232,7 +3710,9 @@
       });
       window.NORMVM_A11Y?.setTabSelected(cliffTabBtns, activeCliffBtn);
       if (!cliffSvg || (cliffTab !== "erbstg" && !F)) return;
-      const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
+      const narrow = isNarrowChart(cliffSvg);
+      const { W, H, padL, padR, padT, padB } = getCliffGeom(narrow);
+      cliffSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const doPulse = cliffPulseAnim && !prefersReduced();
       cliffPulseAnim = false;
@@ -3248,29 +3728,36 @@
         </linearGradient>
       </defs>`;
 
-      const mountKey = `${cliffTab}:${currentLang}:${cliffTab === "erbstg" ? `${erbOpt ? 1 : 0}:${erbScen}` : ""}`;
+      const mountKey = `${cliffTab}:${currentLang}:${narrow ? "n" : "w"}:${cliffTab === "erbstg" ? `${erbOpt ? 1 : 0}:${erbScen}` : ""}`;
       const needsMount = mountKey !== cliffMountKey || !cliffDom;
 
       if (cliffTab === "bkgg") {
-        const { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD } = getBkggCurveData();
+        const { pts, byGross, xOf, yMin, yMax, yOf, polyD, pathD } = getBkggCurveData(narrow);
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
             cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="bkggSlider"><span>${isDe() ? "Monatliches Bruttoeinkommen (Paar + 1 Kind)" : "Monthly Gross Wage (Couple + 1 Child)"}</span><strong id="bkggWageVal">${fmtEurWhole(bkggGross)}</strong></label><input type="range" id="bkggSlider" min="1500" max="2500" step="1" value="${bkggGross}"></div>`;
-            document.getElementById("bkggSlider")?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
+            const bkggEl = document.getElementById("bkggSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(bkggEl, (v) => fmtEurWhole(Number(v)));
+            bkggEl?.addEventListener("input", (e) => { bkggGross = Number(e.target.value); renderCliffSection(true); });
           }
 
           let svg = areaDefs;
-          for (let t = 0; t <= 4; t++) {
-            const val = Math.round(yMin + (t / 4) * (yMax - yMin));
+          const yTicks = narrow ? 3 : 4;
+          for (let t = 0; t <= yTicks; t++) {
+            const val = Math.round(yMin + (t / yTicks) * (yMax - yMin));
             const y = yOf(val).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtEurWhole(val))}</text>`;
           }
-          [1500, 1800, 2008, 2200, 2500].forEach((gx) => {
+          const bkggXTicks = narrow ? [1500, 2008, 2500] : [1500, 1800, 2008, 2200, 2500];
+          bkggXTicks.forEach((gx) => {
             const x = xOf(gx).toFixed(1);
-            svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
+            const anc = narrow ? (gx === 1500 ? "start" : (gx === 2500 ? "end" : "middle")) : "middle";
+            svg += `<text x="${x}" y="${narrow ? (H - 22) : (padT + plotH + 17)}" text-anchor="${anc}" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Monatliches Bruttoeinkommen (€)" : "Monthly Gross Wage (€)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Verfügbares Netto (€)" : "Net Disposable Income (€)"}</text>`;
 
           const cx = xOf(2008);
           svg += `<rect x="${(cx - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
@@ -3289,7 +3776,11 @@
             svg += `<path d="M${(bx + 5).toFixed(1)},${yA.toFixed(1)} H${bx.toFixed(1)} V${yB.toFixed(1)} H${(bx + 5).toFixed(1)}" fill="none" stroke="var(--defect)" stroke-width="1.5" />`;
           }
           svg += `<line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-          svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          } else {
+            svg += `<text x="${(cx + 12).toFixed(1)}" y="${padT + 14}" text-anchor="start" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Δ −99,64\u00A0€ (−9.964\u00A0% auf +1\u00A0€)" : "Δ −€99.64 (−9,964% on +€1)"}</text>`;
+          }
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           cliffSvg.innerHTML = svg;
 
@@ -3317,6 +3808,7 @@
           cliffMountKey = mountKey;
         } else {
           if (cliffDom.slider && cliffDom.slider.value !== String(bkggGross)) cliffDom.slider.value = String(bkggGross);
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtEurWhole(Number(v)));
           if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(bkggGross);
         }
 
@@ -3349,7 +3841,7 @@
           );
         }
       } else if (cliffTab === "erbstg") {
-        const { xOf, yOf, pathD, areaD, diffPoly, ghostD } = getErbCurveData(erbOpt, erbScen);
+        const { xOf, yOf, pathD, areaD, diffPoly, ghostD } = getErbCurveData(erbOpt, erbScen, narrow);
         if (needsMount) {
           if (cliffControls) {
             const scens = isDe()
@@ -3364,7 +3856,9 @@
             cliffSliderRow.innerHTML = `
               <div class="ctrl-group"><label for="erbSlider"><span>${isDe() ? "Begünstigtes Betriebsvermögen" : "Eligible Business Value"}</span><strong id="erbAssetVal">${esc(fmtEurWhole(erbstgVal))}</strong></label><input type="range" id="erbSlider" min="26000000" max="95000000" step="500000" value="${erbstgVal}"></div>
               <div class="ctrl-group" style="display:flex;align-items:flex-end"><label><input type="checkbox" id="erbOptChk" ${erbOpt ? "checked" : ""}> Optionsverschonung (§ 13a Abs. 10)</label></div>`;
-            document.getElementById("erbSlider")?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
+            const erbEl = document.getElementById("erbSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(erbEl, (v) => fmtEurWhole(Number(v)));
+            erbEl?.addEventListener("input", (e) => { erbstgVal = Number(e.target.value); renderCliffSection(true); });
             document.getElementById("erbOptChk")?.addEventListener("change", (e) => { erbOpt = Boolean(e.target.checked); renderCliffSection(true); });
           }
 
@@ -3372,25 +3866,33 @@
           [0, 10, 20, 30].forEach((ym) => {
             const y = yOf(ym).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${ym}M` : `€${ym}M`) : fmtMio(ym))}</text>`;
           });
-          [26, 45, 60, 75, 90].forEach((mx) => {
-            svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
+          const erbXTicks = narrow ? [26, 60, 90] : [26, 45, 60, 75, 90];
+          erbXTicks.forEach((mx) => {
+            const anc = narrow ? (mx === 26 ? "start" : (mx === 90 ? "end" : "middle")) : "middle";
+            svg += `<text x="${xOf(mx).toFixed(1)}" y="${narrow ? (H - 22) : (padT + plotH + 17)}" text-anchor="${anc}" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Begünstigtes Betriebsvermögen (Mio. €)" : "Eligible Business Value (€M)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Erbschaftsteuer (Mio. €)" : "Inheritance Tax (€M)"}</text>`;
           const c90 = xOf(90);
           svg += `<rect x="${(c90 - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
 
           if (erbScen > 0 && diffPoly) {
             svg += `<path d="${diffPoly}" fill="var(--open)" opacity="0.11" />`;
             svg += `<path d="${ghostD}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4,3" />`;
-            svg += `<line x1="${padL + 12}" y1="${padT + 11}" x2="${padL + 38}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
-            svg += `<text x="${padL + 44}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
+            svg += `<line x1="${padL + 8}" y1="${padT + 11}" x2="${padL + 28}" y2="${padT + 11}" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="4,3" />`;
+            svg += `<text x="${padL + 33}" y="${padT + 15}" text-anchor="start" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--sans)">${isDe() ? "Geltendes Recht (§ 13c)" : "Current Law (§ 13c)"}</text>`;
           } else if (areaD) {
             svg += `<path d="${areaD}" fill="url(#cliffAreaGrad)" />`;
           }
           svg += `<path d="${pathD}" fill="none" stroke="var(--open)" stroke-width="2.5" />`;
           svg += `<line x1="${c90.toFixed(1)}" y1="${padT}" x2="${c90.toFixed(1)}" y2="${padT + plotH}" stroke="var(--defect)" stroke-dasharray="4,3" />`;
-          svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          } else {
+            svg += `<text x="${(c90 - 10).toFixed(1)}" y="${padT + 15}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "90-Mio.-€-Klippe (+4,05 Mio.\u00A0€)" : "€90M Cutoff (+€4.05M)"}</text>`;
+          }
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           cliffSvg.innerHTML = svg;
 
@@ -3417,6 +3919,7 @@
           cliffMountKey = mountKey;
         } else {
           if (cliffDom.slider && cliffDom.slider.value !== String(erbstgVal)) cliffDom.slider.value = String(erbstgVal);
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtEurWhole(Number(v)));
           if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtEurWhole(erbstgVal);
         }
 
@@ -3449,23 +3952,32 @@
           );
         }
       } else {
-        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData();
+        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData(narrow);
+        const wfExitEur = Math.round(wfExitM * 1e6);
+        const wfExitFmt = fmtEurWhole(wfExitEur);
+        const wfSliderVal = String(Math.floor(wfExitM));
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
-            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
-            document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(wfExitFmt)}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfSliderVal}"></div>`;
+            const wfEl = document.getElementById("wfExitSlider");
+            window.NORMVM_A11Y?.syncSliderValueText(wfEl, (v) => fmtEurWhole(Number(v) * 1e6));
+            wfEl?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
           }
 
           let svg = areaDefs;
           [28, 32, 36, 40].forEach((ym) => {
             const y = yOf(ym).toFixed(1);
             svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-            svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
+            svg += `<text x="${padL - (narrow ? 6 : 10)}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${ym}M` : `€${ym}M`) : fmtMio(ym))}</text>`;
           });
-          [36, 38, 40, 42, 44, 46, 48, 50].forEach((em) => {
-            svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
+          const wfXTicks = narrow ? [36, 40, 44, 50] : [36, 38, 40, 42, 44, 46, 48, 50];
+          wfXTicks.forEach((em) => {
+            const anc = narrow ? (em === 36 ? "start" : (em === 50 ? "end" : "middle")) : "middle";
+            svg += `<text x="${xOf(em).toFixed(1)}" y="${narrow ? (H - 22) : (padT + plotH + 17)}" text-anchor="${anc}" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">${esc(narrow ? (isDe() ? `${em}M` : `€${em}M`) : fmtMio(em))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Exit-Bewertung (Mio. €)" : "Exit Valuation (€M)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Stammanteil (Mio. €)" : "Common Equity (€M)"}</text>`;
 
           if (polyGap) svg += `<path d="${polyGap}" fill="url(#wfGapGrad)" />`;
           const c44 = xOf(44);
@@ -3475,8 +3987,13 @@
           svg += `<line id="cliffWfHairline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="var(--ink)" stroke-width="1" opacity="0.32" />`;
           svg += `<circle id="cliffWfGessiDot" cx="0" cy="0" r="5" fill="var(--verified)" stroke="var(--bg)" stroke-width="1.5" />`;
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
-          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
-          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
+          if (narrow) {
+            svg += `<text x="${padL}" y="${padT - 12}" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig" : "GESSI Continuous"}</text>`;
+            svg += `<text x="${W - padR}" y="${padT - 12}" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "VSOP (−2,2 Mio.)" : "VSOP (−€2.2M)"}</text>`;
+          } else {
+            svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
+            svg += `<text id="cliffWfCallout" x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)"></text>`;
+          }
           cliffSvg.innerHTML = svg;
 
           if (cliffMetrics) {
@@ -3497,21 +4014,21 @@
             hairline: cliffSvg.querySelector("#cliffWfHairline"),
             gessiDot: cliffSvg.querySelector("#cliffWfGessiDot"),
             dot: cliffSvg.querySelector("#cliffPrimaryDot"),
+            wfCallout: cliffSvg.querySelector("#cliffWfCallout"),
             pulseEl: null,
             metricVals: cliffMetrics ? Array.from(cliffMetrics.querySelectorAll(".val")) : [],
           };
           cliffMountKey = mountKey;
         } else {
-          if (cliffDom.slider && cliffDom.slider.value !== String(wfExitM)) cliffDom.slider.value = String(wfExitM);
-          if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtMio(wfExitM);
+          if (cliffDom.slider && cliffDom.slider.value !== wfSliderVal) cliffDom.slider.value = wfSliderVal;
+          if (cliffDom.slider) window.NORMVM_A11Y?.syncSliderValueText(cliffDom.slider, (v) => fmtEurWhole(Number(v) * 1e6));
+          if (cliffDom.valLbl) cliffDom.valLbl.textContent = wfExitFmt;
         }
 
-        const nearPoint = (arr, targetM) => arr.reduce((a, b) => Math.abs(b.exit_m - targetM) < Math.abs(a.exit_m - targetM) ? b : a, arr[0] || { exit_m: targetM, common_cents: 0 });
-        const curG = nearPoint(gPts, wfExitM);
-        const curC = nearPoint(cPts, wfExitM);
+        const { binaryCommonCents, gessiCommonCents } = evalWaterfallAt(wfExitM);
         const mx = xOf(wfExitM).toFixed(1);
-        const gy = yOf(curG.common_cents / 1e8).toFixed(1);
-        const cy = yOf(curC.common_cents / 1e8).toFixed(1);
+        const gy = yOf(Number(gessiCommonCents) / 1e8).toFixed(1);
+        const cy = yOf(Number(binaryCommonCents) / 1e8).toFixed(1);
         if (cliffDom.hairline) {
           cliffDom.hairline.setAttribute("x1", mx);
           cliffDom.hairline.setAttribute("x2", mx);
@@ -3526,13 +4043,29 @@
         }
         syncCliffPulse(mx, cy, doPulse, cliffDom.gessiDot);
 
-        const gapCents = BigInt(Math.round(curC.common_cents)) - BigInt(Math.round(curG.common_cents));
+        const gapCents = binaryCommonCents - gessiCommonCents;
+        if (cliffDom.wfCallout) {
+          if (gapCents < 0n) {
+            const gapM = Math.abs(Number(gapCents)) / 1e8;
+            const gapStr = isDe()
+              ? `−${gapM.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Mio.\u00A0€`
+              : `−€${gapM.toFixed(2)}M`;
+            const exitShort = Number.isInteger(wfExitM) ? fmtMio(wfExitM) : wfExitFmt;
+            cliffDom.wfCallout.textContent = isDe()
+              ? `Binäres VSOP (${gapStr} bei ${exitShort})`
+              : `Binary VSOP (${gapStr} at ${exitShort})`;
+          } else {
+            cliffDom.wfCallout.textContent = isDe()
+              ? "Binäres VSOP (0,00 Mio.\u00A0€ vor Klippe)"
+              : "Binary VSOP (€0.00M pre-cliff)";
+          }
+        }
         const mv = cliffDom.metricVals;
         if (mv.length >= 4) {
-          mv[0].textContent = fmtMio(wfExitM);
-          mv[1].textContent = fmtEurLoc(BigInt(Math.round(curC.common_cents)));
+          mv[0].textContent = wfExitFmt;
+          mv[1].textContent = fmtEurLoc(binaryCommonCents);
           mv[1].className = `val ${wfExitM >= 44 ? "def" : "ver"}`;
-          mv[2].textContent = fmtEurLoc(BigInt(Math.round(curG.common_cents)));
+          mv[2].textContent = fmtEurLoc(gessiCommonCents);
           mv[3].textContent = fmtEurLoc(gapCents);
           mv[3].className = `val ${gapCents < 0n ? "def" : "ver"}`;
         }
@@ -3540,8 +4073,8 @@
         if (shouldAnnounce) {
           window.NORMVM_A11Y?.announcePolite(
             isDe()
-              ? `Exit ${fmtMio(wfExitM)}, Stammanteil Binär ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, Differenz ${fmtEurLoc(gapCents)}`
-              : `Exit ${fmtMio(wfExitM)}, binary common equity ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, gap ${fmtEurLoc(gapCents)}`,
+              ? `Exit ${wfExitFmt}, Stammanteil Binär ${fmtEurLoc(binaryCommonCents)}, Differenz ${fmtEurLoc(gapCents)}`
+              : `Exit ${wfExitFmt}, binary common equity ${fmtEurLoc(binaryCommonCents)}, gap ${fmtEurLoc(gapCents)}`,
             300
           );
         }
@@ -3554,8 +4087,9 @@
       const scrubCliffAt = (clientX) => {
         const rect = cliffSvg.getBoundingClientRect();
         if (!rect.width) return;
-        const svgX = ((clientX - rect.left) / rect.width) * 940;
-        const t = Math.max(0, Math.min(1, (svgX - 94) / (940 - 94 - 48)));
+        const geom = getCliffGeom(isNarrowChart(cliffSvg));
+        const svgX = ((clientX - rect.left) / rect.width) * geom.W;
+        const t = Math.max(0, Math.min(1, (svgX - geom.padL) / (geom.W - geom.padL - geom.padR)));
         if (cliffTab === "bkgg") {
           bkggGross = Math.max(1500, Math.min(2500, Math.round(1500 + t * 1100)));
         } else if (cliffTab === "erbstg") {
@@ -3581,23 +4115,27 @@
       b.addEventListener("click", () => selectCliffTab(b));
     });
     if (cliffTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, selectCliffTab);
+      window.NORMVM_A11Y?.bindTablist(cliffTabsAll[0].closest("[role='tablist']"), cliffTabsAll, {
+        label: isDe() ? "Schwellenwert-Modelle" : "Statutory cliff models",
+        panel: "cliffPanel",
+        onSelect: selectCliffTab,
+      });
     }
     document.getElementById("cliffPreBtn")?.addEventListener("click", () => {
       if (cliffTab === "bkgg") bkggGross = 2007;
       else if (cliffTab === "erbstg") erbstgVal = 89999999;
-      else wfExitM = 41;
+      else wfExitM = 43.999999;
       renderCliffSection(true);
     });
     document.getElementById("cliffPlus1Btn")?.addEventListener("click", () => {
       cliffPulseAnim = true;
       if (cliffTab === "bkgg") bkggGross = 2008;
       else if (cliffTab === "erbstg") erbstgVal = 90000000;
-      else wfExitM = 45;
+      else wfExitM = 44;
       renderCliffSection(true);
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
-      loadChunk("core").then(() => {
+      loadChunk("cliffs").then(() => {
         syncCoreIndices();
         cliffTab = ["bkgg", "erbstg", "waterfall"].includes(mode) ? mode : "bkgg";
         if (cliffTab === "bkgg") bkggGross = 2008;
@@ -3633,7 +4171,10 @@
       b.addEventListener("click", () => selectDilTab(b));
     });
     if (dilTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, selectDilTab);
+      window.NORMVM_A11Y?.bindTablist(dilTabsAll[0].closest("[role='tablist']"), dilTabsAll, {
+        label: isDe() ? "Kollisionsrechner-Module" : "Normative collision labs",
+        onSelect: selectDilTab,
+      });
     }
 
     const holLookup = Object.fromEntries((D.holidays_2026 || []).map((h) => [h.code || h.state_code, h]));
@@ -3652,9 +4193,10 @@
     const l1ForkSvg = document.getElementById("dilemmaForkSvg");
     const l1CornerHint = document.getElementById("l1CornerHint");
     if (window.NormVmA11y) {
-      window.NormVmA11y.bindLiveReadout(l1Gutachten);
       window.NormVmA11y.bindLiveReadout(l1CornerHint);
     }
+    const syncL1DaysText = window.NORMVM_A11Y?.syncSliderValueText(l1Days, (v) => `${v} ${isDe() ? "Tage" : "days"}`);
+    const syncL1LiqText = window.NORMVM_A11Y?.syncSliderValueText(l1Liq, (v) => fmtEurLoc(Number(v)));
 
     function gatherL1Input() {
       const st = l1State?.value || "DE-BY";
@@ -3688,12 +4230,18 @@
       };
     }
 
-    function cornerLabelText(idx) {
+    let l1ActiveCornerIdx = 0;
+    function cornerLabelText(idx, isSafe) {
       const b0 = Boolean(idx & 1), b1 = Boolean(idx & 2), b2 = Boolean(idx & 4), b3 = Boolean(idx & 8), b4 = Boolean(idx & 16);
+      const statusKnown = typeof isSafe === "boolean";
       if (isDe()) {
-        return `Welt #${idx + 1}/32 — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a Abs. 6 rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
+        const statusStr = statusKnown ? (isSafe ? "Sicher" : "Pflichtverletzung") : "";
+        const prefix = statusStr ? `Welt #${idx + 1}/32 (${statusStr})` : `Welt #${idx + 1}/32`;
+        return `${prefix} — Sorgfalt § 15b: ${b0 ? "erfüllt" : "offen"} · SV-Fälligkeit: ${b1 ? "bestritten" : "fällig"} · Verwalterzustimmung: ${b2 ? "erteilt" : "fehlt"} · § 266a Abs. 6 rechtzeitig: ${b3 ? "ja" : "nein"} · ZPO-Beweis: ${b4 ? "erbracht" : "non liquet"}`;
       }
-      return `World #${idx + 1}/32 — § 15b Sorgfalt: ${b0 ? "met" : "contested"} · SV Due: ${b1 ? "disputed" : "due"} · Admin Consent: ${b2 ? "granted" : "absent"} · § 266a(6) Cure: ${b3 ? "timely" : "absent"} · ZPO Proof: ${b4 ? "proven" : "non liquet"}`;
+      const statusStr = statusKnown ? (isSafe ? "Safe" : "Breach") : "";
+      const prefix = statusStr ? `World #${idx + 1}/32 (${statusStr})` : `World #${idx + 1}/32`;
+      return `${prefix} — § 15b Sorgfalt: ${b0 ? "met" : "contested"} · SV Due: ${b1 ? "disputed" : "due"} · Admin Consent: ${b2 ? "granted" : "absent"} · § 266a(6) Cure: ${b3 ? "timely" : "absent"} · ZPO Proof: ${b4 ? "proven" : "non liquet"}`;
     }
 
     function applyL1Choice(choice) {
@@ -3753,27 +4301,86 @@
         },
       ];
 
-      let out = `<rect x="12" y="62" width="196" height="80" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1.3" />`;
-      out += `<text x="110" y="86" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
-      out += `<text x="110" y="106" text-anchor="middle" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="10.8" font-weight="600" font-family="var(--sans)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
-      out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
-
+      const narrow = isNarrowChart(l1ForkSvg);
       const hadForkFocus = l1ForkSvg.contains(document.activeElement);
-      branches.forEach((br) => {
-        const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
-        out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
-        out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
-        out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
-        out += `<text x="408" y="${br.by + 37}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(br.sub)}</text>`;
-        out += `</g>`;
-      });
+      const compactFork = isNarrowTouch();
+      const forkRoleAttrs = compactFork ? "" : ' role="button" focusable="true"';
+      let out = "";
+
+      if (narrow) {
+        const W = 360;
+        const banX = 4, banY = 4, banW = W - 8, banH = 54;
+        out += `<rect x="${banX}" y="${banY}" width="${banW}" height="${banH}" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1" />`;
+        out += `<text x="${banX + 12}" y="${banY + 21}" text-anchor="start" fill="var(--ink)" font-size="12.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
+        out += `<text x="${banX + 12}" y="${banY + 41}" text-anchor="start" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
+
+        const railX = 11;
+        const cardX = 24;
+        const cardW = W - cardX - 4;
+        let curY = banY + banH + 12;
+        const cardGap = 10;
+        let lastTickY = curY + 20;
+        let cardsMarkup = "";
+
+        branches.forEach((br) => {
+          const titleLines = wrapSvgLines(br.title, 40);
+          const subLines = wrapSvgLines(br.sub, 44);
+          const cardH = 14 + titleLines.length * 16 + 4 + subLines.length * 15 + 10;
+          const tickY = curY + 22;
+          lastTickY = tickY;
+
+          cardsMarkup += `<g class="fork-branch" data-fork-choice="${br.id}"${forkRoleAttrs} aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          cardsMarkup += `<line x1="${railX}" y1="${tickY}" x2="${cardX}" y2="${tickY}" stroke="${br.isActive ? br.stroke : "var(--rule-strong)"}" stroke-width="${br.isActive ? 1.8 : 1.1}" />`;
+          cardsMarkup += `<rect x="${cardX}" y="${curY}" width="${cardW}" height="${cardH}" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 1.4 : 1.0}" opacity="${br.isActive ? 1.0 : 0.85}" />`;
+          if (br.isActive) {
+            cardsMarkup += `<rect x="${cardX}" y="${curY}" width="${cardW}" height="${cardH}" rx="4" fill="${br.stroke}" opacity="0.06" />`;
+            cardsMarkup += `<rect x="${cardX}" y="${curY}" width="4" height="${cardH}" rx="1.5" fill="${br.stroke}" />`;
+          }
+          const tx = cardX + 12;
+          let ty = curY + 22;
+          cardsMarkup += `<text x="${tx}" y="${ty}" text-anchor="start" fill="var(--ink)" font-size="12" font-weight="700" font-family="var(--sans)">`;
+          titleLines.forEach((ln, li) => {
+            cardsMarkup += `<tspan x="${tx}" dy="${li === 0 ? 0 : 16}">${esc(ln)}</tspan>`;
+          });
+          cardsMarkup += `</text>`;
+          ty += (titleLines.length - 1) * 16 + 19;
+          cardsMarkup += `<text x="${tx}" y="${ty}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--sans)">`;
+          subLines.forEach((ln, li) => {
+            cardsMarkup += `<tspan x="${tx}" dy="${li === 0 ? 0 : 15}">${esc(ln)}</tspan>`;
+          });
+          cardsMarkup += `</text>`;
+          cardsMarkup += `</g>`;
+          curY += cardH + cardGap;
+        });
+
+        out += `<line x1="${railX}" y1="${banY + banH}" x2="${railX}" y2="${lastTickY}" stroke="var(--rule-strong)" stroke-width="1.2" />`;
+        out += cardsMarkup;
+        const totalH = curY - cardGap + 6;
+        l1ForkSvg.setAttribute("viewBox", `0 0 ${W} ${totalH}`);
+      } else {
+        l1ForkSvg.setAttribute("viewBox", "0 0 940 205");
+        out += `<rect x="12" y="62" width="196" height="80" rx="4" fill="var(--bg-elev)" stroke="var(--rule-strong)" stroke-width="1.3" />`;
+        out += `<text x="110" y="86" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--mono)">${isDe() ? `Tag ${inp.days_since_insolvency} · Lücke ${esc(gapStr)}` : `Day ${inp.days_since_insolvency} · Gap ${esc(gapStr)}`}</text>`;
+        out += `<text x="110" y="106" text-anchor="middle" fill="${past21 ? "var(--defect)" : "var(--open)"}" font-size="10.8" font-weight="600" font-family="var(--sans)">${isDe() ? (past21 ? "21-Tage-Frist überschritten" : "Innerhalb 21-Tage-Frist") : (past21 ? "Past 21d Filing Limit" : "Inside 21d Window")}</text>`;
+        out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
+
+        branches.forEach((br) => {
+          const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
+          out += `<g class="fork-branch" data-fork-choice="${br.id}"${forkRoleAttrs} aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          out += `<rect x="388" y="${br.by - 2}" width="544" height="52" fill="transparent" />`;
+          out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
+          out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
+          out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
+          out += `<text x="408" y="${br.by + 37}" text-anchor="start" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(br.sub)}</text>`;
+          out += `</g>`;
+        });
+      }
 
       l1ForkSvg.innerHTML = out;
       l1ForkSvg.querySelectorAll("[data-fork-choice]").forEach((g) => {
         g.addEventListener("click", () => applyL1Choice(g.getAttribute("data-fork-choice")));
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactFork) {
         window.NormVmA11y.bindRovingGroup(l1ForkSvg, "g.fork-branch", {
           isSelected: (g) => g.getAttribute("aria-pressed") === "true",
           restoreFocus: hadForkFocus,
@@ -3790,6 +4397,8 @@
       const lEl = document.getElementById("l1LiqVal");
       if (dEl) dEl.textContent = `${inp.days_since_insolvency} ${isDe() ? "T." : "d"}`;
       if (lEl) lEl.textContent = fmtEurLoc(inp.liquid_assets_3w_cents);
+      syncL1DaysText?.();
+      syncL1LiqText?.();
 
       const effChoice = ev.universally_safe_all_32_corners ? "cure" : (l1Choice === "cure" ? "pay" : l1Choice);
       const l1PayBtn = document.getElementById("l1PaySvBtn");
@@ -3813,32 +4422,40 @@
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Universally Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_sv_count} / 32</div></div>`;
       }
       if (l1Corners) {
+        const hadL1Focus = l1Corners.contains(document.activeElement);
         l1Corners.setAttribute("role", "group");
         l1Corners.setAttribute("aria-label", isDe() ? "32 Beweislast- und Auslegungswelten" : "32 doctrinal and evidentiary worlds");
         l1Corners.innerHTML = ev.corners.map((c, idx) => {
-          const lbl = cornerLabelText(idx);
-          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
+          const lbl = cornerLabelText(idx, Boolean(c.safe));
+          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" data-safe="${c.safe ? "1" : "0"}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
         }).join("");
-        const showCorner = (cell) => {
-          if (l1CornerHint) l1CornerHint.textContent = cornerLabelText(Number(cell.getAttribute("data-cidx")));
+        const showCorner = (cell, announce) => {
+          const idx = Number(cell.getAttribute("data-cidx"));
+          const safe = cell.getAttribute("data-safe") === "1";
+          l1ActiveCornerIdx = idx;
+          const txt = cornerLabelText(idx, safe);
+          if (l1CornerHint) l1CornerHint.textContent = txt;
+          if (announce) window.NORMVM_A11Y?.announcePolite(txt, 180);
         };
         l1Corners.querySelectorAll("[data-cidx]").forEach((cell) => {
-          cell.addEventListener("mouseenter", () => showCorner(cell));
-          cell.addEventListener("click", () => showCorner(cell));
+          cell.addEventListener("mouseenter", () => showCorner(cell, false));
+          cell.addEventListener("click", () => showCorner(cell, true));
         });
         if (window.NormVmA11y) {
           window.NormVmA11y.bindRovingGroup(l1Corners, ".corner-cell", {
-            activateOnFocus: true,
+            initialIndex: l1ActiveCornerIdx,
+            restoreFocus: hadL1Focus,
+            activateOnFocus: false,
             pageStep: 8,
-            onFocus: showCorner,
-            onActivate: showCorner,
+            onFocus: (cell) => showCorner(cell, true),
+            onActivate: (cell) => showCorner(cell, true),
           });
         }
       }
       if (l1CornerHint) {
         l1CornerHint.textContent = isDe()
-          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_sv_count}/32 grün = sicher, rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
-          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_sv_count}/32 green = compliant, red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
+          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_sv_count}/32 gepunktet/grün = sicher, schraffiert/rot = Pflichtverletzung), um die 5 Beweislast-Dimensionen anzuzeigen.`
+          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_sv_count}/32 dotted/green = safe, hatched/red = breach) to inspect its 5 contested judicial & evidentiary assumptions.`;
       }
       if (l1Gutachten) {
         let choiceExpl = "";
@@ -3889,7 +4506,34 @@
     const l2Ekg = document.getElementById("l2Einheits");
     const l2Metrics = document.getElementById("l2Metrics");
     const l2Corners = document.getElementById("l2Corners");
+    let l2CornerHint = document.getElementById("l2CornerHint");
+    if (!l2CornerHint && l2Corners && l2Corners.parentElement) {
+      l2CornerHint = document.createElement("div");
+      l2CornerHint.id = "l2CornerHint";
+      l2CornerHint.className = "fig-source";
+      l2CornerHint.style.margin = "6px 0 10px 0";
+      l2Corners.insertAdjacentElement("afterend", l2CornerHint);
+    }
+    if (window.NormVmA11y && l2CornerHint) {
+      window.NormVmA11y.bindLiveReadout(l2CornerHint);
+    }
+    let l2ActiveCornerIdx = 0;
+    function l2CornerLabelText(idx, isSafe) {
+      const c0 = Boolean(idx & 1), c1 = Boolean(idx & 2), c2 = Boolean(idx & 4), c3 = Boolean(idx & 8), c4 = Boolean(idx & 16);
+      if (isDe()) {
+        const statusStr = isSafe ? "Sicher" : "Pflichtverletzung";
+        return `Welt #${idx + 1}/32 (${statusStr}) — BGH Evidenz: ${c0 ? "widerlegt" : "streitig"} · § 14 UmwG § 193: ${c1 ? "verschoben" : "streng"} · § 203 Hemmung: ${c2 ? "streng" : "gehemmt"} · § 134 UmwG: ${c3 ? "ausgenommen" : "haftbar"} · § 15 Abs. 4 Side-Letter: ${c4 ? "nichtig" : "geheilt"}`;
+      }
+      const statusStr = isSafe ? "Safe" : "Breach";
+      return `World #${idx + 1}/32 (${statusStr}) — BGH Evidenz: ${c0 ? "rebutted" : "contested"} · § 14 UmwG § 193: ${c1 ? "shifted" : "raw"} · § 203 Tolling: ${c2 ? "strict" : "tolled"} · § 134 UmwG: ${c3 ? "exempt" : "liable"} · § 15(4) Side-Letter: ${c4 ? "void" : "cured"}`;
+    }
     const l2Gut = document.getElementById("l2Gutachten");
+    const fmtBpsSliderText = (v) => {
+      const n = Number(v);
+      return `${(n / 100).toFixed(0)}% (${fmtInt(n)} bps)`;
+    };
+    const syncL2VoteText = window.NORMVM_A11Y?.syncSliderValueText(l2Vote, fmtBpsSliderText);
+    const syncL2ConfText = window.NORMVM_A11Y?.syncSliderValueText(l2Conf, fmtBpsSliderText);
 
     function gatherL2Input() {
       const pre = l2Reg?.value === "pre";
@@ -3927,6 +4571,8 @@
       const cEl = document.getElementById("l2ConflictedVal");
       if (yEl) yEl.textContent = `${fmtInt(inp.vote_yes_bps)} bps`;
       if (cEl) cEl.textContent = `${fmtInt(inp.conflicted_shares_bps)} bps`;
+      syncL2VoteText?.();
+      syncL2ConfText?.();
 
       if (l2Metrics) {
         const extLbl = ev.external_power_valid ? (isDe() ? "WIRKSAM" : "VALID") : (isDe() ? "UNWIRKSAM" : "VOID");
@@ -3937,7 +4583,42 @@
           <div class="metric-cell"><div class="lbl">${isDe() ? "Stimmquote (§ 47(4))" : "§ 47(4) Net Ratio"}</div><div class="val">${esc(fmtBpsLoc(ev.effective_vote_bps))}</div></div>
           <div class="metric-cell"><div class="lbl">${isDe() ? "Sichere Welten" : "Safe Corners"}</div><div class="val ${ev.universally_safe_all_32_corners ? "ver" : "def"}">${ev.safe_corners_count} / 32</div></div>`;
       }
-      if (l2Corners) l2Corners.innerHTML = ev.corners.map((c) => `<div class="corner-cell ${c.safe ? "" : "fail"}"></div>`).join("");
+      if (l2Corners) {
+        const hadL2Focus = l2Corners.contains(document.activeElement);
+        l2Corners.setAttribute("role", "group");
+        l2Corners.setAttribute("aria-label", isDe() ? "32 Gesellschaftsrechts- und Beweislastwelten" : "32 corporate deal doctrinal and evidentiary worlds");
+        l2Corners.innerHTML = ev.corners.map((c, idx) => {
+          const lbl = l2CornerLabelText(idx, Boolean(c.safe));
+          return `<div class="corner-cell ${c.safe ? "" : "fail"}" data-cidx="${idx}" data-safe="${c.safe ? "1" : "0"}" role="button" aria-label="${esc(lbl)}" title="${esc(lbl)}"></div>`;
+        }).join("");
+        const showL2Corner = (cell, announce) => {
+          const idx = Number(cell.getAttribute("data-cidx"));
+          const safe = cell.getAttribute("data-safe") === "1";
+          l2ActiveCornerIdx = idx;
+          const txt = l2CornerLabelText(idx, safe);
+          if (l2CornerHint) l2CornerHint.textContent = txt;
+          if (announce) window.NORMVM_A11Y?.announcePolite(txt, 180);
+        };
+        l2Corners.querySelectorAll("[data-cidx]").forEach((cell) => {
+          cell.addEventListener("mouseenter", () => showL2Corner(cell, false));
+          cell.addEventListener("click", () => showL2Corner(cell, true));
+        });
+        if (window.NormVmA11y) {
+          window.NormVmA11y.bindRovingGroup(l2Corners, ".corner-cell", {
+            initialIndex: l2ActiveCornerIdx,
+            restoreFocus: hadL2Focus,
+            activateOnFocus: false,
+            pageStep: 8,
+            onFocus: (cell) => showL2Corner(cell, true),
+            onActivate: (cell) => showL2Corner(cell, true),
+          });
+        }
+      }
+      if (l2CornerHint) {
+        l2CornerHint.textContent = isDe()
+          ? `Zeigen Sie auf eines der 32 Felder oder navigieren Sie per Pfeiltasten (${ev.safe_corners_count}/32 gepunktet/grün = sicher, schraffiert/rot = Pflichtverletzung), um die 5 Auslegungs-Dimensionen anzuzeigen.`
+          : `Hover or focus any of the 32 world cells with Arrow keys (${ev.safe_corners_count}/32 dotted/green = safe, hatched/red = breach) to inspect its 5 corporate deal doctrinal assumptions.`;
+      }
       if (l2Gut) {
         const umwgKind = Number(l2Umwg?.value || 0);
         const confBpsVal = Number(l2Conf?.value || 0);
@@ -3989,9 +4670,21 @@
       const rows = F.era_scorecard;
       const key = eraMetric === "norms" ? "active_norms" : (eraMetric === "words" ? "words" : "statutes");
       const maxVal = Math.max(1, ...rows.map((r) => r[key]));
-      const W = 960, padL = 215, padR = 175, rowH = 32, topY = 24;
+      const narrow = isNarrowChart(eraSvg);
+      const W = narrow ? 360 : 960;
+      const padL = narrow ? 10 : (isDe() ? 245 : 215);
+      const padR = narrow ? 10 : 175;
+      const rowH = narrow ? 42 : 32;
+      const topY = narrow ? 30 : 24;
+      const H = narrow ? (topY + rows.length * rowH + 34) : 310;
+      eraSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
-      let svg = `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
+      const eraLabel = (r) => (isDe() && r.id === "pre_1949") ? "Vor 1949 (Kaiserreich & Weimar)" : r.label;
+      const compactEra = isNarrowTouch();
+      const eraRoleAttrs = compactEra ? "" : ' role="button" focusable="true"';
+      let svg = narrow
+        ? `<text x="${padL}" y="16" text-anchor="start" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "VO-Anteil: 21,2\u00A0% (Vor 49) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-49) → 59.7% (Merkel)"}</text>`
+        : `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
       rows.forEach((r, idx) => {
         const y = topY + idx * rowH;
         const totW = Math.max(4, (r[key] / maxVal) * plotW);
@@ -4002,36 +4695,63 @@
         const lblVal = eraMetric === "words"
           ? (isDe() ? `${(r.words / 1e6).toFixed(1).replace(".", ",")} Mio.` : `${(r.words / 1e6).toFixed(1)}M`)
           : fmtInt(r[key]);
-        const eraAria = `${r.label}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
-        svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(r.label)}</text>`;
-        svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
-        svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
-        svg += `<text x="${(padL + totW + 8).toFixed(1)}" y="${y + 16}" fill="var(--ink-2)" font-size="11.5" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+        const rLabel = eraLabel(r);
+        const eraAria = `${rLabel}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
+        svg += `<g class="era-row" data-era-id="${esc(r.id)}"${eraRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        svg += `<rect x="0" y="${y - 6}" width="${W}" height="44" fill="transparent" />`;
+        if (narrow) {
+          svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="11.5" font-family="var(--sans)">${esc(rLabel)}</text>`;
+          svg += `<text x="${W - padR}" y="${y + 13}" text-anchor="end" fill="var(--ink-2)" font-size="11" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${plotW}" height="14" fill="var(--bg-inset)" rx="1" />`;
+          svg += `<rect x="${padL}" y="${y + 19}" width="${wG.toFixed(1)}" height="14" fill="var(--open)" opacity="0.88" />`;
+          svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 19}" width="${wV.toFixed(1)}" height="14" fill="var(--caution)" opacity="0.82" />`;
+        } else {
+          svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(rLabel)}</text>`;
+          svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
+          svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
+          svg += `<text x="${(padL + totW + 8).toFixed(1)}" y="${y + 16}" fill="var(--ink-2)" font-size="11.5" font-family="var(--mono)">${lblVal} (${fmtPct(r.verordnung_pct, 1)} VO)</text>`;
+        }
         svg += `</g>`;
       });
       // Legend bottom cleanly placed inside viewBox
-      svg += `<rect x="${padL}" y="290" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
-      svg += `<text x="${padL + 16}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
-      svg += `<rect x="${padL + 110}" y="290" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
-      svg += `<text x="${padL + 126}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Executive Decrees)"}</text>`;
+      if (narrow) {
+        const ly = topY + rows.length * rowH + 10;
+        svg += `<rect x="${padL}" y="${ly}" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
+        svg += `<text x="${padL + 16}" y="${ly + 9}" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
+        svg += `<rect x="${padL + 92}" y="${ly}" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
+        svg += `<text x="${padL + 108}" y="${ly + 9}" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Decrees)"}</text>`;
+      } else {
+        svg += `<rect x="${padL}" y="290" width="11" height="10" fill="var(--open)" opacity="0.88" />`;
+        svg += `<text x="${padL + 16}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">Gesetze</text>`;
+        svg += `<rect x="${padL + 110}" y="290" width="11" height="10" fill="var(--caution)" opacity="0.82" />`;
+        svg += `<text x="${padL + 126}" y="299" fill="var(--mute)" font-size="11" font-family="var(--sans)">${isDe() ? "Rechtsverordnungen" : "Rechtsverordnungen (Executive Decrees)"}</text>`;
+      }
       eraSvg.innerHTML = svg;
       eraSvg.querySelectorAll("[data-era-id]").forEach((g) => {
         g.addEventListener("click", () => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); });
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactEra) {
         window.NormVmA11y.bindRovingGroup(eraSvg, "g.era-row", {
           isSelected: (g) => g.getAttribute("data-era-id") === selEraId,
           restoreFocus: hadEraFocus,
           onActivate: (g) => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); },
+          getAccessibleSuffix: () => (isDe() ? "VO = Verordnungen" : "VO = executive decrees"),
         });
       }
+      ensureMobileChartPicker(
+        eraSvg,
+        "eraChartPicker",
+        isDe() ? "Kanzler-Ära auswählen:" : "Inspect chancellor era:",
+        rows.map((r) => ({ value: r.id, label: `${r.label} (${fmtInt(r[key])} · ${fmtPct(r.verordnung_pct, 1)} VO)` })),
+        selEraId,
+        (val) => { selEraId = val; renderEraChart(); },
+      );
       const sel = rows.find((r) => r.id === selEraId) || rows[0];
       if (eraDetail && sel) {
         const normLbl = isDe() ? "Normen" : "norms";
         const wordLbl = isDe() ? "Wörter" : "words";
         const t5 = (sel.top5 || []).map((t) => `<li class="mono" style="font-size:0.79rem"><strong>${esc(t.jurabk)}</strong> (${t.year}) — ${fmtInt(t.norms)} ${normLbl} · ${fmtInt(t.words)} ${wordLbl}</li>`).join("");
-        eraDetail.innerHTML = `<strong>${esc(sel.label)}</strong><br><span class="mute">${fmtInt(sel.gesetze)} Gesetze · ${fmtInt(sel.verordnungen)} Verordnungen (${fmtPct(sel.verordnung_pct, 1)} VO)</span><ul style="margin:8px 0 0 0;padding-left:18px">${t5}</ul>`;
+        eraDetail.innerHTML = `<strong>${esc(eraLabel(sel))}</strong><br><span class="mute">${fmtInt(sel.gesetze)} Gesetze · ${fmtInt(sel.verordnungen)} Verordnungen (${fmtPct(sel.verordnung_pct, 1)} VO)</span><ul style="margin:8px 0 0 0;padding-left:18px">${t5}</ul>`;
       }
     }
     const eraMetricBtns = document.querySelectorAll("[data-era-metric]");
@@ -4056,6 +4776,7 @@
     const ggMBox = document.getElementById("ggMilestoneBox");
     const ggDetail = document.getElementById("ggDetail");
     if (window.NormVmA11y) window.NormVmA11y.bindLiveReadout(ggDetail);
+    const syncGgSliderText = window.NORMVM_A11Y?.syncSliderValueText(ggSlider, (v) => `${isDe() ? "Jahr" : "Year"} ${v}`);
 
     updateGgPlayBtn = () => {
       if (!ggPlayBtn) return;
@@ -4089,14 +4810,20 @@
     let ggRingDom = null;
     const ggArticleByCode = new Map();
     let ggLastLang = "";
+    let ggLastNarrow = null;
+    let ggClickBound = false;
     let ggLastMilestoneKey = "";
     let ggLastDetailKey = "";
 
-    function initGgRingDom(ring) {
-      if (ggRingDom || !ggSvg || !ring) return;
+    function initGgRingDom(ring, narrow) {
+      if (ggRingDom && ggLastNarrow === narrow) return;
+      if (!ggSvg || !ring) return;
+      ggLastNarrow = narrow;
+      ggLastLang = "";
+      ggSvg.setAttribute("viewBox", narrow ? "0 0 480 546" : "0 0 480 500");
       const arts = ring.articles || [];
       const N = arts.length || 201;
-      const cx = 240, cy = 236, rIn = 78, rOutMax = 148, rArc = 158;
+      const cx = 240, cy = narrow ? 228 : 236, rIn = narrow ? 88 : 78, rOutMax = 148, rArc = 158;
 
       let arcs = "";
       [
@@ -4117,53 +4844,64 @@
       let leaders = "";
       const meta = [];
 
+      const compactGgInit = isNarrowTouch();
+      const ggRoleAttrs = compactGgInit ? "" : ' role="button" focusable="true"';
       arts.forEach((a, i) => {
         ggArticleByCode.set(a.code, a);
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
         const cosA = Math.cos(ang), sinA = Math.sin(ang);
-        const lenDef = rIn + 28 + Math.min(40, (a.rev_count || 0) * 6);
-        const lenRep = rIn + 20;
+        const lenDef = rIn + (narrow ? 22 : 28) + Math.min(narrow ? 34 : 40, (a.rev_count || 0) * (narrow ? 5 : 6));
+        const lenRep = rIn + (narrow ? 16 : 20);
         const x1 = (cx + cosA * rIn).toFixed(1), y1 = (cy + sinA * rIn).toFixed(1);
         const x2Def = (cx + cosA * lenDef).toFixed(1), y2Def = (cy + sinA * lenDef).toFixed(1);
         const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
         spokes += `<line data-gg-spoke="${i}" x1="${x1}" y1="${y1}" x2="${x2Def}" y2="${y2Def}" stroke="var(--abstain)" stroke-width="1.35" opacity="0.82" />`;
         const hx2 = (cx + cosA * (rOutMax + 6)).toFixed(1), hy2 = (cy + sinA * (rOutMax + 6)).toFixed(1);
-        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}" role="button" focusable="true" aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
+        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}"${ggRoleAttrs} aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
 
         if (a.code === "1" || a.code === "20" || a.code === "79" || a.code === "146") {
           let lx = cx + cosA * (rArc + 18);
           let ly = cy + sinA * (rArc + 18);
           let anc = "middle";
-          if (a.code === "1") { lx = 278; ly = 34; anc = "start"; }
-          else if (a.code === "146") { lx = 202; ly = 34; anc = "end"; }
+          if (a.code === "1") { lx = 278; ly = narrow ? 30 : 34; anc = "start"; }
+          else if (a.code === "146") { lx = 202; ly = narrow ? 30 : 34; anc = "end"; }
           else if (a.code === "20") { lx += 10; anc = "start"; }
           else if (a.code === "79") {
             lx = cx + cosA * (rArc + 18) - 8;
-            ly = Math.min(432, cy + sinA * (rArc + 18) + 6);
+            ly = Math.min(narrow ? 420 : 432, cy + sinA * (rArc + 18) + 6);
             anc = "end";
           }
           const txEdge = anc === "start" ? lx - 4 : (anc === "end" ? lx + 4 : lx);
           const tyEdge = ly - 3;
           leaders += `<line x1="${x2Def}" y1="${y2Def}" x2="${txEdge.toFixed(1)}" y2="${tyEdge.toFixed(1)}" stroke="${a.eternity ? "var(--verified)" : "var(--rule-strong)"}" stroke-width="1" />`;
-          leaders += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" fill="${a.eternity ? "var(--verified)" : "var(--ink-2)"}" font-size="10.5" font-weight="700" font-family="var(--mono)">${esc(a.art)}</text>`;
+          leaders += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}" fill="${a.eternity ? "var(--verified)" : "var(--ink-2)"}" font-size="${narrow ? "13.5" : "10.5"}" font-weight="700" font-family="var(--mono)">${esc(a.art)}</text>`;
         }
         meta.push({ a, x2Def, y2Def, x2Rep, y2Rep, el: null, lastStroke: "var(--abstain)", lastSw: "1.35", lastOp: "0.82", lastRep: false });
       });
 
       const center = `<circle cx="${cx}" cy="${cy}" r="${rIn - 8}" fill="none" stroke="var(--verified)" stroke-width="1.6" stroke-dasharray="4,3" />` +
         `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="var(--bg-elev)" stroke="var(--rule)" />` +
-        `<text x="${cx}" y="${cy - 22}" text-anchor="middle" fill="var(--verified)" font-size="9.8" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
-        `<text id="ggCenterCount" x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-size="21" font-weight="700" font-family="var(--serif)"></text>` +
-        `<text id="ggCenterNote" x="${cx}" y="${cy + 23}" text-anchor="middle" fill="var(--mute)" font-size="9.8" font-family="var(--sans)"></text>` +
-        `<text id="ggCenterSel" x="${cx}" y="${cy + 39}" text-anchor="middle" fill="var(--open)" font-size="9.4" font-weight="600" font-family="var(--mono)"></text>`;
+        `<text x="${cx}" y="${cy - (narrow ? 28 : 22)}" text-anchor="middle" fill="var(--verified)" font-size="${narrow ? "12.5" : "9.8"}" font-weight="700" font-family="var(--mono)">ART. 79 ABS. 3 GG</text>` +
+        `<text id="ggCenterCount" x="${cx}" y="${cy + (narrow ? 3 : 5)}" text-anchor="middle" fill="var(--ink)" font-size="${narrow ? "22" : "21"}" font-weight="700" font-family="var(--serif)"></text>` +
+        `<text id="ggCenterNote" x="${cx}" y="${cy + (narrow ? 24 : 23)}" text-anchor="middle" fill="var(--mute)" font-size="${narrow ? "12.5" : "9.8"}" font-family="var(--sans)"></text>` +
+        `<text id="ggCenterSel" x="${cx}" y="${cy + (narrow ? 43 : 39)}" text-anchor="middle" fill="var(--open)" font-size="${narrow ? "12.5" : "9.4"}" font-weight="600" font-family="var(--mono)"></text>`;
 
-      let legend = `<line x1="20" y1="444" x2="460" y2="444" stroke="var(--rule)" stroke-width="1" />`;
+      const lgSepY = narrow ? 434 : 444;
+      let legend = `<line x1="20" y1="${lgSepY}" x2="460" y2="${lgSepY}" stroke="var(--rule)" stroke-width="1" />`;
       const lgCols = ["var(--verified)", "var(--open)", "var(--defect)", "var(--abstain)"];
       lgCols.forEach((col, idx) => {
-        legend += `<rect data-gg-lgr="${idx}" x="20" y="456" width="9" height="9" fill="${col}" />`;
-        legend += `<text data-gg-lgt="${idx}" x="33" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)"></text>`;
+        if (narrow) {
+          const row = Math.floor(idx / 2);
+          const ry = 450 + row * 28;
+          const rx = idx % 2 === 0 ? 22 : 244;
+          legend += `<rect data-gg-lgr="${idx}" x="${rx}" y="${ry}" width="11" height="11" fill="${col}" />`;
+          legend += `<text data-gg-lgt="${idx}" x="${rx + 17}" y="${ry + 10}" fill="var(--mute)" font-size="13.5" font-family="var(--sans)"></text>`;
+        } else {
+          legend += `<rect data-gg-lgr="${idx}" x="20" y="456" width="9" height="9" fill="${col}" />`;
+          legend += `<text data-gg-lgt="${idx}" x="33" y="464" fill="var(--mute)" font-size="10" font-family="var(--sans)"></text>`;
+        }
       });
-      legend += `<text id="ggLegendCap" x="${cx}" y="486" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)"></text>`;
+      legend += `<text id="ggLegendCap" x="${cx}" y="${narrow ? 528 : 486}" text-anchor="middle" fill="var(--mute)" font-size="${narrow ? "13" : "10"}" font-family="${narrow ? "var(--sans)" : "var(--mono)"}"></text>`;
 
       ggSvg.innerHTML = center + arcs + spokes + leaders + hits + legend;
 
@@ -4174,13 +4912,16 @@
         meta[i].hitEl = hitNodes[i] || null;
       }
 
-      ggSvg.addEventListener("click", (e) => {
-        const hit = e.target.closest("[data-gg]");
-        if (!hit) return;
-        ggSel = hit.getAttribute("data-gg");
-        renderGgRing();
-      });
-      if (window.NormVmA11y) {
+      if (!ggClickBound) {
+        ggClickBound = true;
+        ggSvg.addEventListener("click", (e) => {
+          const hit = e.target.closest("[data-gg]");
+          if (!hit) return;
+          ggSel = hit.getAttribute("data-gg");
+          renderGgRing();
+        });
+      }
+      if (window.NormVmA11y && !isNarrowTouch()) {
         window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
           pageStep: 10,
           isSelected: (el) => el.getAttribute("data-gg") === ggSel,
@@ -4191,6 +4932,7 @@
       ggRingDom = {
         N,
         spokes: meta,
+        lastCompact: compactGgInit,
         countEl: ggSvg.querySelector("#ggCenterCount"),
         noteEl: ggSvg.querySelector("#ggCenterNote"),
         selEl: ggSvg.querySelector("#ggCenterSel"),
@@ -4200,11 +4942,50 @@
       };
     }
 
+    function syncGgSpokeRoles() {
+      if (!ggRingDom || !ggSvg) return;
+      const compact = isNarrowTouch();
+      if (compact === ggRingDom.lastCompact) return;
+      ggRingDom.lastCompact = compact;
+      for (let i = 0; i < ggRingDom.spokes.length; i++) {
+        const hitEl = ggRingDom.spokes[i].hitEl;
+        if (!hitEl) continue;
+        if (compact) {
+          hitEl.removeAttribute("role");
+          hitEl.removeAttribute("focusable");
+          hitEl.removeAttribute("tabindex");
+        } else {
+          hitEl.setAttribute("role", "button");
+          hitEl.setAttribute("focusable", "true");
+        }
+      }
+      if (window.NormVmA11y && !compact) {
+        window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
+          pageStep: 10,
+          isSelected: (el) => el.getAttribute("data-gg") === ggSel,
+          onActivate: (el) => { ggSel = el.getAttribute("data-gg"); renderGgRing(); },
+        });
+      }
+    }
+
     function renderGgRing() {
       const ring = F?.grundgesetz_ring;
       if (!ggSvg || !ring) return;
-      initGgRingDom(ring);
+      const narrow = isNarrowChart(ggSvg);
+      initGgRingDom(ring, narrow);
       if (!ggRingDom) return;
+      syncGgSpokeRoles();
+      ensureMobileChartPicker(
+        ggSvg,
+        "ggArticlePicker",
+        isDe() ? "Grundgesetz-Artikel auswählen:" : "Select Basic Law article:",
+        (ring.articles || []).map((a) => ({
+          value: a.code,
+          label: `${a.art} GG${a.section ? ` — ${String(a.section).slice(0, 36)}` : ""}`,
+        })),
+        ggSel,
+        (val) => { ggSel = val; renderGgRing(); },
+      );
 
       const { N, spokes, countEl, noteEl, selEl, lgRects, lgTexts, lgCap } = ggRingDom;
       let untouched = 0, amended = 0, repealedShown = 0;
@@ -4249,9 +5030,10 @@
       }
 
       const selArt = ggArticleByCode.get(ggSel) || (ring.articles && ring.articles[0]);
-      const secShort = selArt ? String(selArt.section || "").slice(0, 26) : "";
+      const rawSec = selArt ? String(selArt.section || "") : "";
+      const secShort = narrow ? (rawSec.length > 9 ? rawSec.slice(0, 9) + "…" : rawSec) : rawSec.slice(0, 26);
       const baseNote = ggYear >= 1976
-        ? (isDe() ? `XML ≥ 1976 · ${repealedShown} aufgehoben` : `XML ≥ 1976 · ${repealedShown} repealed`)
+        ? (isDe() ? (narrow ? `≥ 1976 · ${repealedShown} aufg.` : `XML ≥ 1976 · ${repealedShown} aufgehoben`) : (narrow ? `≥ 1976 · ${repealedShown} rep.` : `XML ≥ 1976 · ${repealedShown} repealed`))
         : (isDe() ? `Stand ${ggYear}` : `As of ${ggYear}`);
 
       if (countEl) countEl.textContent = `${untouched} / ${N}`;
@@ -4264,10 +5046,14 @@
           ? [[20, "Art. 79 III"], [118, "Geändert/Neu"], [236, "Aufgehoben"], [342, "Unverändert (XML ≥ 76)"]]
           : [[20, "Art. 79 III"], [118, "Amended/New"], [236, "Repealed"], [332, "Unchanged (XML ≥ 76)"]];
         lgItems.forEach(([lx, lbl], idx) => {
-          if (lgRects[idx]) lgRects[idx].setAttribute("x", String(lx));
-          if (lgTexts[idx]) {
-            lgTexts[idx].setAttribute("x", String(lx + 13));
-            lgTexts[idx].textContent = lbl;
+          if (narrow) {
+            if (lgTexts[idx]) lgTexts[idx].textContent = lbl;
+          } else {
+            if (lgRects[idx]) lgRects[idx].setAttribute("x", String(lx));
+            if (lgTexts[idx]) {
+              lgTexts[idx].setAttribute("x", String(lx + 13));
+              lgTexts[idx].textContent = lbl;
+            }
           }
         });
         if (lgCap) lgCap.textContent = isDe() ? "Strichlänge = Änderungshäufigkeit je Vorschrift" : "Spoke height = revision count per constitutional provision";
@@ -4275,6 +5061,7 @@
 
       if (ggYearLbl) ggYearLbl.textContent = String(ggYear);
       if (ggSlider && ggSlider.value !== String(ggYear)) ggSlider.value = String(ggYear);
+      syncGgSliderText?.();
       if (ggMiles) {
         const ggBtns = ggMiles.querySelectorAll("[data-ggy]");
         let activeGgBtn = null;
@@ -4375,7 +5162,7 @@
     function ensureJengaGraph() {
       if (jengaGraphReady) return;
       ensureCorpusIndexes();
-      if (!fullStatRows.length && !D.paragraph_jenga?.laws?.length) return;
+      if (!F?.compact_6153?.edges?.length && !D.paragraph_jenga?.laws?.length) return;
       jengaGraphReady = true;
       paraLaws = Array.isArray(D.paragraph_jenga?.laws) ? D.paragraph_jenga.laws : [];
       paraLawBySlug.clear();
@@ -4541,7 +5328,26 @@
         : jengaCanvas.getBoundingClientRect().width;
       const cssW = Math.max(320, Math.round(rawW || (isLightbox ? 1160 : 1080)));
       const isNarrow = cssW < 720;
-      const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
+      const panelY = isNarrow ? (isLightbox ? 380 : 356) : 22;
+      let cssH;
+      if (isNarrow) {
+        if (isPara && curLaw) {
+          const stonesCnt = (curLaw.stones || []).length || 36;
+          const rowsG = Math.max(1, Math.ceil(stonesCnt / 6));
+          const cellH = 26, gap = 4;
+          const gridH = rowsG * cellH + (rowsG - 1) * gap;
+          // panelY + 66 (header+subtitle) + 3*35 (bars) + 12 (grid header gap) + 6 (grid top offset) + gridH + 16 (bottom pad)
+          cssH = panelY + 189 + gridH + 16;
+        } else {
+          const totalLaws = fullStatRows.length || 6153;
+          const rowsG = Math.ceil(totalLaws / 104);
+          const gridH = Math.max(156, Math.ceil(rowsG * 2.8));
+          // panelY + 52 (header) + 3*35 (bars) + 12 (grid header gap) + 6 (grid top offset) + gridH + 16 (bottom pad)
+          cssH = panelY + 175 + gridH + 16;
+        }
+      } else {
+        cssH = isLightbox ? 640 : 540;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       jengaCanvas.width = cssW * dpr;
       jengaCanvas.height = cssH * dpr;
@@ -4565,7 +5371,6 @@
 
       const towerW = isNarrow ? cssW : Math.round(cssW * 0.55);
       const panelX = isNarrow ? 16 : towerW + 18;
-      const panelY = isNarrow ? (isLightbox ? 380 : 356) : 22;
       const panelW = isNarrow ? cssW - 32 : cssW - panelX - 18;
       const panelH = isNarrow ? (cssH - panelY - 12) : (cssH - 44);
 
@@ -4854,19 +5659,33 @@
         }
       }
 
-      // Architectural callout pill next to pulled stone
+      // Architectural callout pill anchored to bottom-left tower margin with leader line
       const pulledB = blocks.find((b) => b.isPulled);
       if (pulledB && pPull > 0.15) {
         const prefix = isPara && curLaw ? `${curLaw.jurabk} ` : "";
         const tag = `${isDe() ? "GEZOGEN" : "PULLED"}: ${prefix}${pulledB.labelText}`;
         ctx.font = "700 10.5px ui-monospace, monospace";
-        const tw = ctx.measureText(tag).width + 14;
-        const px = Math.min(towerW - tw - 8, Math.max(12, pulledB.center2d.x + 28));
-        const py = Math.min(isNarrow ? panelY - 26 : cssH - 22, pulledB.center2d.y + 18);
+        const tw = Math.min(towerW - 28, ctx.measureText(tag).width + 14);
+        const px = 14;
+        const py = isNarrow ? panelY - 28 : cssH - 22;
+        ctx.save();
+        ctx.strokeStyle = isDark ? "rgba(234,229,219,0.55)" : "rgba(28,27,24,0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px + tw, py - 1);
+        ctx.lineTo(pulledB.center2d.x, pulledB.center2d.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = isDark ? "#EAE5DB" : "#1C1B18";
+        ctx.beginPath();
+        ctx.arc(pulledB.center2d.x, pulledB.center2d.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
         ctx.fillStyle = isDark ? "#EAE5DB" : "#1C1B18";
         ctx.fillRect(px, py - 11, tw, 20);
         ctx.fillStyle = isDark ? "#161513" : "#FAF8F3";
-        ctx.fillText(tag, px + 7, py + 2.5);
+        ctx.fillText(tag, px + 7, py + 2.5, tw - 14);
       }
 
       // Hover tooltip near upper-left corner of tower stage
@@ -4929,10 +5748,41 @@
           : `${st?.enbez || "§"} ${isDe() ? "gezogen" : "Pulled"}${vMark}`;
         ctx.fillText(headStr, panelX, panelY + 32, panelW);
 
+        let titleExtraH = 0;
         if (st?.titel) {
           ctx.font = "400 12px ui-sans-serif, system-ui, sans-serif";
           ctx.fillStyle = cMute;
-          ctx.fillText(st.titel, panelX, panelY + 50, panelW);
+          const words = String(st.titel).trim().split(/\s+/);
+          const lines = [];
+          let curLine = "";
+          const clipToFit = (str) => {
+            let s = str;
+            while (s.length > 1 && ctx.measureText(s + "…").width > panelW) {
+              s = s.slice(0, -1).trimEnd();
+            }
+            return s + "…";
+          };
+          for (let wi = 0; wi < words.length; wi++) {
+            const w = words[wi];
+            const cand = curLine ? `${curLine} ${w}` : w;
+            if (ctx.measureText(cand).width <= panelW || !curLine) {
+              curLine = cand;
+            } else {
+              lines.push(curLine);
+              const rest = words.slice(wi).join(" ");
+              lines.push(ctx.measureText(rest).width <= panelW ? rest : clipToFit(rest));
+              curLine = "";
+              break;
+            }
+          }
+          if (curLine) {
+            lines.push(ctx.measureText(curLine).width <= panelW ? curLine : clipToFit(curLine));
+          }
+          const lineH = 15;
+          lines.slice(0, 2).forEach((ln, li) => {
+            ctx.fillText(ln, panelX, panelY + 50 + li * lineH);
+          });
+          if (lines.length > 1) titleExtraH = lineH;
         }
 
         const pBars = [
@@ -4959,7 +5809,7 @@
           },
         ];
 
-        let by = panelY + 66;
+        let by = panelY + 66 + titleExtraH;
         pBars.forEach((br) => {
           ctx.font = "600 11px ui-monospace, monospace";
           ctx.fillStyle = cInk;
@@ -5370,7 +6220,7 @@
         jengaCursor = window.NormVmA11y.bindCanvasKeyboardCursor(jengaCanvas, {
           rowStep: 3,
           pageStep: 9,
-          roleDescription: isDe() ? "Interaktiver Jenga-Abhängigkeitsturm (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter zum Ziehen)" : "Interactive dependency Jenga tower (Arrow keys, PageUp/PageDown, Home/End, Enter to pull stone)",
+          roleDescription: () => (isDe() ? "Interaktiver Jenga-Abhängigkeitsturm (Pfeiltasten, Bild↑/↓, Pos1/Ende, Enter zum Ziehen)" : "Interactive dependency Jenga tower (Arrow keys, PageUp/PageDown, Home/End, Enter to pull stone)"),
           getCount: () => jengaHitPolys.length,
           onFocusChange: (idx) => {
             const ordered = getOrderedJengaHits();
@@ -5379,6 +6229,26 @@
             jengaKeyFocused = true;
             jengaHoverSlot = hit.slot;
             drawJengaCanvas(jengaLastBlast.h1, jengaLastBlast.h2);
+            if (window.NORMVM_A11Y) {
+              let msg = "";
+              if (jengaMode === "para" && paraLaws.length) {
+                const law = getActiveParaLaw();
+                const fSt = law?.stones?.[hit.itemIdx];
+                if (law && fSt) {
+                  msg = isDe()
+                    ? `Jenga-Stein ${idx + 1} von ${ordered.length}: ${law.jurabk} ${fSt.enbez} (${fmtInt(fSt.intra_1st_total)} direkte Verweise). Enter zum Ziehen.`
+                    : `Jenga stone ${idx + 1} of ${ordered.length}: ${law.jurabk} ${fSt.enbez} (${fmtInt(fSt.intra_1st_total)} direct callers). Press Enter to pull.`;
+                }
+              } else {
+                const fRow = fullStatRows[hit.itemIdx];
+                if (fRow) {
+                  msg = isDe()
+                    ? `Jenga-Stein ${idx + 1} von ${ordered.length}: ${fRow.jurabk}. Enter zum Ziehen.`
+                    : `Jenga stone ${idx + 1} of ${ordered.length}: ${fRow.jurabk}. Press Enter to pull.`;
+                }
+              }
+              if (msg) window.NORMVM_A11Y.announcePolite(msg, 180);
+            }
           },
           onActivate: (idx) => {
             const ordered = getOrderedJengaHits();
@@ -5398,12 +6268,20 @@
             }
           },
           getFallbackText: (idx) => {
+            const de = isDe();
             const ordered = getOrderedJengaHits();
             const focusedHit = ordered[idx];
             if (jengaMode === "para" && paraLaws.length) {
               const law = getActiveParaLaw();
               const st = law?.stones?.[jengaParaPos];
               const fSt = focusedHit ? law?.stones?.[focusedHit.itemIdx] : null;
+              if (de) {
+                const pulledSummary = law && st
+                  ? `${law.jurabk} ${st.enbez} (${fmtInt(st.intra_1st_total)} direkte Verweise, ${fmtInt(st.intra_2nd_total)} Kaskade 2. Ordnung, ${fmtInt(st.ext_laws_count)} externe Gesetze)`
+                  : "Paragraphen-Turm";
+                const focusPart = fSt ? ` Fokussierter Stein (${idx + 1}/${ordered.length}): ${law.jurabk} ${fSt.enbez}.` : "";
+                return `Gezogen: ${pulledSummary}.${focusPart} Pfeiltasten zur Navigation zwischen den Steinen und Enter zum Ziehen.`;
+              }
               const pulledSummary = law && st
                 ? `${law.jurabk} ${st.enbez} (${fmtInt(st.intra_1st_total)} direct callers, ${fmtInt(st.intra_2nd_total)} 2nd-order cascade, ${fmtInt(st.ext_laws_count)} external laws)`
                 : "Paragraph tower";
@@ -5414,6 +6292,13 @@
             const fRow = focusedHit ? fullStatRows[focusedHit.itemIdx] : null;
             const blast1 = jengaLastBlast?.h1?.size || 0;
             const blast2 = jengaLastBlast?.h2?.size || 0;
+            if (de) {
+              const pulledSummary = row
+                ? `${row.jurabk} (${fmtInt(blast1)} direkte Verweise, ${fmtInt(blast2)} Kaskade 2. Ordnung)`
+                : "Gesetzes-Turm";
+              const focusPart = fRow ? ` Fokussierter Stein (${idx + 1}/${ordered.length}): ${fRow.jurabk}.` : "";
+              return `Gezogen: ${pulledSummary}.${focusPart} Pfeiltasten zur Navigation zwischen den Steinen und Enter zum Ziehen.`;
+            }
             const pulledSummary = row
               ? `${row.jurabk} (${fmtInt(blast1)} direct callers, ${fmtInt(blast2)} 2nd-order cascade)`
               : "Statute tower";
@@ -5431,9 +6316,10 @@
       }
     });
     window.NORMVM_HASH_HANDLERS.repeal = (slug) => {
-      loadChunks(["core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), "jenga"]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
+        ensureJengaGraph();
         jengaMode = "laws";
         selectJengaStatute(slug, true);
         hydrated.jenga = true;
@@ -5472,13 +6358,13 @@
         if (panel) panel.hidden = k !== t;
       });
       if (t === "read" || t === "dna") {
-        loadChunks(["core", "dna"]).then(() => {
+        loadChunk("dna").then(() => {
           syncCoreIndices();
           renderReadabilityLollipop();
           renderDnaStrips();
         });
       } else {
-        loadChunk("core").then(() => {
+        loadChunk("corpus").then(() => {
           syncCoreIndices();
           if (t === "defs") renderDefsPanel();
           else if (t === "states") renderStatesPanel();
@@ -5488,7 +6374,10 @@
     }
     corpTabsAll.forEach((b) => b.addEventListener("click", () => switchCorpTab(b.getAttribute("data-corp-tab"))));
     if (corpTabsAll.length) {
-      window.NORMVM_A11Y?.initTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, (b) => switchCorpTab(b.getAttribute("data-corp-tab")));
+      window.NORMVM_A11Y?.bindTablist(corpTabsAll[0].closest("[role='tablist']"), corpTabsAll, {
+        label: isDe() ? "Ansichten der Korpusanalyse" : "Corpus analysis views",
+        onSelect: (b) => switchCorpTab(b.getAttribute("data-corp-tab")),
+      });
     }
 
     const readSvg = document.getElementById("readabilitySvg");
@@ -5499,7 +6388,14 @@
       const hadReadFocus = readSvg.contains(document.activeElement);
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
-      const W = 920, padL = 140, padR = 175, rowH = 27.5, topY = 38;
+      const narrow = isNarrowChart(readSvg);
+      const W = narrow ? 360 : 920;
+      const padL = narrow ? 12 : 140;
+      const padR = narrow ? 12 : 175;
+      const rowH = narrow ? 40 : 25.5;
+      const topY = narrow ? 44 : 36;
+      const H = narrow ? (topY + items.length * rowH + 44) : 290;
+      readSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const plotW = W - padL - padR;
       const xMin = 8, xMax = 15;
       const xOf = (w) => padL + ((w - xMin) / (xMax - xMin)) * plotW;
@@ -5510,43 +6406,73 @@
       svg += `<rect x="${xOf(8).toFixed(1)}" y="${topY - 6}" width="${(xOf(10) - xOf(8)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--verified)" opacity="0.045" />`;
       svg += `<rect x="${xOf(10).toFixed(1)}" y="${topY - 6}" width="${(xOf(12) - xOf(10)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--open)" opacity="0.035" />`;
       svg += `<rect x="${xOf(12).toFixed(1)}" y="${topY - 6}" width="${(xOf(15) - xOf(12)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--defect)" opacity="0.045" />`;
-      svg += `<text x="${xOf(9).toFixed(1)}" y="26" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
-      svg += `<text x="${xOf(13.6).toFixed(1)}" y="26" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
+      if (narrow) {
+        svg += `<text x="${padL}" y="31" text-anchor="start" fill="var(--verified)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
+        svg += `<text x="${W - padR}" y="31" text-anchor="end" fill="var(--defect)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex (12–15)"}</text>`;
+      } else {
+        svg += `<text x="${xOf(9).toFixed(1)}" y="24" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
+        svg += `<text x="${xOf(13.6).toFixed(1)}" y="24" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
+      }
 
       [8, 10, 12, 14].forEach((tick) => {
         const tx = xOf(tick).toFixed(1);
         svg += `<line x1="${tx}" y1="${topY - 6}" x2="${tx}" y2="${zBot}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-        svg += `<text x="${tx}" y="276" text-anchor="middle" fill="var(--mute)" font-size="11" font-family="var(--mono)">WSTF ${tick}</text>`;
+        const anc = narrow && tick === 8 ? "start" : "middle";
+        svg += `<text x="${tx}" y="${narrow ? (zBot + 17) : 258}" text-anchor="${anc}" fill="var(--mute)" font-size="${narrow ? "10.5" : "11"}" font-family="var(--mono)">WSTF ${tick}</text>`;
       });
+      svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${narrow ? (zBot + 36) : 280}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Wiener Sachtextformel (WSTF-Klassenstufe)" : "Wiener Sachtextformel (WSTF Grade Level)"}</text>`;
       const mx = xOf(11.4).toFixed(1);
       svg += `<line x1="${mx}" y1="${topY - 10}" x2="${mx}" y2="${zBot}" stroke="var(--caution)" stroke-dasharray="4,2" />`;
-      svg += `<text x="${mx}" y="13" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
+      svg += `<text x="${mx}" y="${narrow ? 14 : 12}" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
 
+      const compactLol = isNarrowTouch();
+      const lolRoleAttrs = compactLol ? "" : ' role="button" focusable="true"';
       items.forEach((it, idx) => {
-        const y = topY + idx * rowH + 10;
+        const yRow = topY + idx * rowH;
+        const y = narrow ? (yRow + 26) : (yRow + 10);
         const cx = xOf(it.wstf).toFixed(1);
         const col = it.wstf >= 13 ? "var(--defect)" : (it.wstf >= 12 ? "var(--caution)" : "var(--verified)");
         const isSel = it.slug === selReadSlug;
+        const readSuffix = isDe() ? `WSTF-Index ${it.wstf}` : `WSTF grade ${it.wstf}`;
         const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
-        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" style="cursor:pointer">`;
-        svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
-        svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
-        if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
-        svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" />`;
-        svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}"${lolRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
+        if (narrow) {
+          svg += `<rect x="0" y="${yRow}" width="${W}" height="44" fill="transparent" />`;
+          svg += `<text x="${padL}" y="${yRow + 12}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="11.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
+          svg += `<text x="${W - padR}" y="${yRow + 12}" text-anchor="end" fill="var(--ink-2)" font-size="10.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">WSTF ${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule)" stroke-width="1" />`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
+          if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="8.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
+          svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6 : 4.8}" fill="${col}" />`;
+        } else {
+          svg += `<rect x="0" y="${(y - 22).toFixed(1)}" width="${W}" height="44" fill="transparent" />`;
+          svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
+          if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
+          svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" />`;
+          svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+        }
         svg += `</g>`;
       });
       readSvg.innerHTML = svg;
       readSvg.querySelectorAll("[data-lol-slug]").forEach((g) => {
         g.addEventListener("click", () => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); });
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactLol) {
         window.NormVmA11y.bindRovingGroup(readSvg, "g.lol-row", {
           isSelected: (g) => g.getAttribute("data-lol-slug") === selReadSlug,
           restoreFocus: hadReadFocus,
           onActivate: (g) => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); },
         });
       }
+      ensureMobileChartPicker(
+        readSvg,
+        "readabilityPicker",
+        isDe() ? "Gesetz für Lesbarkeitswert auswählen:" : "Inspect statute readability:",
+        items.map((it) => ({ value: it.slug, label: `${it.jurabk} (${it.year}) — WSTF ${it.wstf}` })),
+        selReadSlug,
+        (val) => { selReadSlug = val; renderReadabilityLollipop(); },
+      );
       if (readDetail) {
         const hs = F.hardest_sentence || {};
         const selIt = items.find((x) => x.slug === selReadSlug) || items[items.length - 1];
@@ -5608,11 +6534,15 @@
       if (!tabsEl || !gridEl || !F?.legal_definitions) return;
       const hadFocusInTabs = tabsEl.contains(document.activeElement);
       const keys = Object.keys(F.legal_definitions);
-      tabsEl.innerHTML = keys.map((k) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
+      tabsEl.innerHTML = keys.map((k, idx) => `<button type="button" class="tab-btn ${k === selDef ? "active" : ""}" id="defTab_${idx}" role="tab" aria-selected="${k === selDef ? "true" : "false"}" tabindex="${k === selDef ? "0" : "-1"}" aria-controls="defCardsGrid" data-def="${esc(k)}">${esc(k)} (${F.legal_definitions[k].length})</button>`).join("");
       const defBtns = tabsEl.querySelectorAll("[data-def]");
       const selectDef = (b) => { selDef = b.getAttribute("data-def"); renderDefsPanel(); };
       defBtns.forEach((b) => b.addEventListener("click", () => selectDef(b)));
-      window.NORMVM_A11Y?.initTablist(tabsEl, defBtns, selectDef);
+      window.NORMVM_A11Y?.bindTablist(tabsEl, defBtns, {
+        label: isDe() ? "Widersprüchliche Legaldefinitionen" : "Conflicting statutory terms",
+        panel: gridEl,
+        onSelect: selectDef,
+      });
       if (hadFocusInTabs) {
         const activeBtn = Array.from(defBtns).find((b) => b.getAttribute("data-def") === selDef);
         activeBtn?.focus();
@@ -5667,20 +6597,80 @@
       grid.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => { debouncedPhraseSearch.cancel(); selPhrase = b.getAttribute("data-ph"); renderVocabPanel(); }));
       const p = F.phrase_index[selPhrase];
       if (svg && p) {
-        const decs = Object.keys(p.decade_hits || {}).sort();
-        const maxH = Math.max(1, ...decs.map((d) => p.decade_hits[d]));
-        const W = 920, padL = 46, padR = 24, barW = (W - padL - padR) / Math.max(1, decs.length);
+        const hitsMap = p.decade_hits || {};
+        const narrow = isNarrowChart(svg);
+        const W = narrow ? 360 : 920;
+        const H = narrow ? 215 : 205;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         let out = "";
-        decs.forEach((d, i) => {
-          const v = p.decade_hits[d];
-          const bh = Math.max(2, (v / maxH) * 140);
-          const x = padL + i * barW + barW * 0.15;
-          const bw = barW * 0.7;
-          const y = 165 - bh;
-          out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(14, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${v}</text>`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="185" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)">${esc(d)}</text>`;
-        });
+        if (narrow) {
+          const decs = Object.keys(hitsMap).sort();
+          const maxH = Math.max(1, ...decs.map((d) => hitsMap[d] || 0));
+          const padL = 10, padR = 10;
+          const barW = (W - padL - padR) / Math.max(1, decs.length);
+          let lastXLabelRight = -Infinity;
+          let lastValRight = -Infinity;
+          decs.forEach((d, i) => {
+            const v = hitsMap[d] || 0;
+            const bh = Math.max(2, (v / maxH) * 140);
+            const x = padL + i * barW + barW * 0.15;
+            const bw = barW * 0.7;
+            const xc = x + bw / 2;
+            const y = 174 - bh;
+            out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
+            const vStr = String(v);
+            const vHalf = (vStr.length * 6.4) * 0.5;
+            if (v > 0 && xc - vHalf >= lastValRight + 3) {
+              out += `<text x="${xc.toFixed(1)}" y="${Math.max(16, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${vStr}</text>`;
+              lastValRight = xc + vHalf;
+            }
+            const shortDec = /^(19|20)\d{2}/.test(d) ? `'${d.slice(2, 4)}` : (/^\d{4}/.test(d) ? d.slice(0, 4) : d.slice(0, 4));
+            const lHalf = (shortDec.length * 6.4) * 0.5;
+            if (xc - lHalf >= lastXLabelRight + 5 && xc + lHalf <= W - 4) {
+              out += `<text x="${xc.toFixed(1)}" y="196" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-family="var(--mono)">${esc(shortDec)}</text>`;
+              lastXLabelRight = xc + lHalf;
+            }
+          });
+        } else {
+          const decNums = Object.keys(hitsMap).map((d) => parseInt(d, 10)).filter((n) => Number.isFinite(n));
+          const decs = [];
+          if (decNums.length) {
+            const minDec = Math.min(...decNums);
+            const maxDec = Math.max(...decNums);
+            for (let yr = minDec; yr <= maxDec; yr += 10) decs.push(`${yr}s`);
+          }
+          const maxH = Math.max(1, ...decs.map((d) => hitsMap[d] || 0));
+          const padL = 62, padR = 24, padT = 22, baseY = 158;
+          const plotW = W - padL - padR, plotH = baseY - padT;
+          const barW = plotW / Math.max(1, decs.length);
+          const bw = Math.min(barW * 0.68, 72);
+          const rawTicks = maxH <= 3
+            ? Array.from({ length: maxH + 1 }, (_, i) => i)
+            : [0, Math.round(maxH / 3), Math.round((2 * maxH) / 3), maxH];
+          const yTicks = Array.from(new Set(rawTicks));
+          yTicks.forEach((tv) => {
+            const ty = baseY - (tv / maxH) * plotH;
+            out += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${W - padR}" y2="${ty.toFixed(1)}" stroke="var(--rule)" ${tv === 0 ? "" : 'stroke-dasharray="2,3"'} />`;
+            out += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="10" font-family="var(--mono)">${tv}</text>`;
+          });
+          out += `<text x="14" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 14, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Normtreffer" : "Statute Hits"}</text>`;
+          decs.forEach((d, i) => {
+            const v = hitsMap[d] || 0;
+            const cx = padL + (i + 0.5) * barW;
+            const x = cx - bw / 2;
+            if (v > 0) {
+              const bh = Math.max(2, (v / maxH) * plotH);
+              const y = baseY - bh;
+              out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
+              out += `<text x="${cx.toFixed(1)}" y="${Math.max(13, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10" font-family="var(--mono)">${v}</text>`;
+            } else {
+              out += `<rect x="${x.toFixed(1)}" y="${baseY}" width="${bw.toFixed(1)}" height="0" fill="var(--open)" opacity="0.82" />`;
+            }
+            const decLbl = isDe() ? d.replace(/^(\d{4})s$/, "$1er") : d;
+            out += `<text x="${cx.toFixed(1)}" y="175" text-anchor="middle" fill="var(--mute)" font-size="9.5" font-family="var(--mono)">${esc(decLbl)}</text>`;
+          });
+          out += `<text x="${(padL + plotW / 2).toFixed(1)}" y="197" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Ausfertigungsjahrzehnt" : "Enactment Decade"}</text>`;
+        }
         svg.innerHTML = out;
       }
       if (exOut && p) {
@@ -5698,7 +6688,7 @@
     document.getElementById("phraseSearchInput")?.addEventListener("input", debouncedPhraseSearch);
 
     window.NORMVM_HASH_HANDLERS.phrase = (term) => {
-      loadChunk("core").then(() => {
+      loadChunk("corpus").then(() => {
         syncCoreIndices();
         switchCorpTab("vocab");
         const keys = Object.keys(F.phrase_index || {});
@@ -5712,7 +6702,7 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.def = (term) => {
-      loadChunk("core").then(() => {
+      loadChunk("corpus").then(() => {
         syncCoreIndices();
         switchCorpTab("defs");
         const keys = Object.keys(F.legal_definitions || {});
@@ -5724,9 +6714,10 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.pr = (prId) => {
-      loadChunk("core").then(() => {
+      const isErbstg = /erbstg/i.test(String(prId));
+      loadChunk(isErbstg ? "cliffs" : "defects").then(() => {
         syncCoreIndices();
-        if (/erbstg/i.test(String(prId))) {
+        if (isErbstg) {
           cliffTab = "erbstg";
           erbstgVal = 90000000;
           renderCliffSection();
@@ -5743,7 +6734,7 @@
       });
     };
     window.NORMVM_HASH_HANDLERS.progress = (tab) => {
-      loadChunks(["atlas", "core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang), "progress_ui"]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
         if (["domains", "laender", "bounties"].includes(tab)) {
@@ -5769,9 +6760,20 @@
     };
 
     const hydrated = {};
+    function markStageHydrated(target) {
+      if (!target) return;
+      const stages = target.classList?.contains("figure-stage")
+        ? [target]
+        : Array.from(target.querySelectorAll?.(".figure-stage[data-stage-pending]") || []);
+      stages.forEach((stage) => {
+        stage.removeAttribute("data-stage-pending");
+        stage.querySelectorAll("tbody[aria-busy]").forEach((tb) => tb.removeAttribute("aria-busy"));
+        stage.querySelectorAll(".skel-row").forEach((row) => row.remove());
+      });
+    }
     function hydrateProgressAtlas() {
       if (hydrated.progressAtlas) return Promise.resolve();
-      return loadChunks(["atlas", "core", "progress_ui"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang), "progress_ui"]).then(() => {
         if (hydrated.progressAtlas) return;
         hydrated.progressAtlas = true;
         hydratedActs.add("progress");
@@ -5783,6 +6785,7 @@
         requestAnimationFrame(() => window.NORMVM_PROGRESS_EXPLORER?.mount(A));
         renderProgressAtlas();
         renderStartHereQueue();
+        markStageHydrated(document.querySelector("#progress .figure-stage"));
         initFigureLightboxes(document.getElementById("progress"));
       });
     }
@@ -5793,11 +6796,12 @@
         hydrated.leaderboard = true;
         hydratedActs.add("progress");
         renderLeaderboard();
+        markStageHydrated(document.getElementById("leaderboardStage"));
       });
     }
     function hydrateLedgerAndTapestry() {
       if (hydrated.ledgerTapestry) return Promise.resolve();
-      return loadChunks(["core", "graph"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then(() => {
         if (hydrated.ledgerTapestry) return;
         hydrated.ledgerTapestry = true;
         hydratedActs.add("progress");
@@ -5806,29 +6810,33 @@
         const tapW = tapCanvas ? tapCanvas.getBoundingClientRect().width : 0;
         renderProgressLedger();
         drawTapestry(tapW);
+        markStageHydrated(document.getElementById("progressLedgerStage"));
+        markStageHydrated(document.getElementById("tapestryCanvas")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("progress"));
       });
     }
     function hydrateDefects() {
       if (hydrated.defects) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("defects").then(() => {
         if (hydrated.defects) return;
         hydrated.defects = true;
         hydratedActs.add("defects");
         syncCoreIndices();
         renderDefectSummarySvg();
         renderDefectExplorer();
+        markStageHydrated(document.getElementById("defects"));
         initFigureLightboxes(document.getElementById("defects"));
       });
     }
     function hydrateCliffs() {
       if (hydrated.cliffs) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("cliffs").then(() => {
         if (hydrated.cliffs) return;
         hydrated.cliffs = true;
         hydratedActs.add("cliffs");
         syncCoreIndices();
         renderCliffSection();
+        markStageHydrated(document.getElementById("cliffs"));
         initFigureLightboxes(document.getElementById("cliffs"));
       });
     }
@@ -5838,12 +6846,13 @@
       hydratedActs.add("dilemmas");
       renderLab1();
       renderLab2();
+      markStageHydrated(document.getElementById("dilemmas"));
       initFigureLightboxes(document.getElementById("dilemmas"));
       return Promise.resolve();
     }
     function hydrateCorpusCore() {
       if (hydrated.corpusCore) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("corpus").then(() => {
         if (hydrated.corpusCore) return;
         hydrated.corpusCore = true;
         hydratedActs.add("corpus");
@@ -5854,42 +6863,48 @@
         renderDefsPanel();
         renderStatesPanel();
         renderVocabPanel();
+        markStageHydrated(document.getElementById("eraChartSvg")?.closest(".figure-stage"));
+        markStageHydrated(document.getElementById("ggRingSvg")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
     function hydrateJenga() {
       if (hydrated.jenga) return Promise.resolve();
-      return loadChunks(["core", "graph"]).then(() => {
+      return loadChunks([localeChunkName("atlas_core", currentLang), "jenga"]).then(() => {
         if (hydrated.jenga) return;
         hydrated.jenga = true;
         hydratedActs.add("corpus");
         syncCoreIndices();
         syncGraphIndices();
+        ensureJengaGraph();
         const jengaW = jengaCanvas ? jengaCanvas.getBoundingClientRect().width : 0;
         renderJengaActive(false, jengaW);
+        markStageHydrated(document.getElementById("jengaCanvas")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
     function hydrateDna() {
       if (hydrated.dna) return Promise.resolve();
-      return loadChunks(["core", "dna"]).then(() => {
+      return loadChunk("dna").then(() => {
         if (hydrated.dna) return;
         hydrated.dna = true;
         hydratedActs.add("corpus");
         syncCoreIndices();
         renderReadabilityLollipop();
         renderDnaStrips();
+        markStageHydrated(document.getElementById("corpPanelRead")?.closest(".figure-stage"));
         initFigureLightboxes(document.getElementById("corpus"));
       });
     }
     function hydrateContrast() {
       if (hydrated.contrast) return Promise.resolve();
-      return loadChunk("core").then(() => {
+      return loadChunk("contrast").then(() => {
         if (hydrated.contrast) return;
         hydrated.contrast = true;
         hydratedActs.add("architecture");
         syncCoreIndices();
         renderArchitecturalContrast();
+        markStageHydrated(document.getElementById("contrastStage"));
         initFigureLightboxes(document.getElementById("architecture"));
       });
     }
@@ -5899,7 +6914,7 @@
       debouncedDefSearch.cancel();
       debouncedPhraseSearch.cancel();
       applyStaticTranslations();
-      bindLightboxGlobals();
+      initFigureLightboxes(document);
       if (hydrated.dilemmas) {
         renderLab1();
         renderLab2();
@@ -5947,13 +6962,38 @@
       });
     }
 
+    let langSwitchSeq = 0;
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextL = btn.getAttribute("data-set-lang");
-        if (nextL === currentLang) return;
-        currentLang = nextL;
-        try { localStorage.setItem("normvm_lang", currentLang); } catch (_) {}
-        renderAll();
+        if (nextL !== "en" && nextL !== "de") return;
+        if (nextL === currentLang && nextL === desiredLocale) return;
+        const seq = ++langSwitchSeq;
+        desiredLocale = nextL;
+        const basesToSync = new Set(loadedLocaleBases);
+        if (hydrated.progressAtlas) {
+          basesToSync.add("atlas_core");
+          basesToSync.add("progress");
+        }
+        if (hydrated.ledgerTapestry) {
+          basesToSync.add("atlas_core");
+          basesToSync.add("progress");
+        }
+        if (hydrated.jenga) basesToSync.add("atlas_core");
+        const needed = Array.from(basesToSync).map((base) => localeChunkName(base, nextL));
+        loadChunks(needed).then(() => {
+          if (seq !== langSwitchSeq) return;
+          basesToSync.forEach((base) => {
+            if (activeLocaleByBase[base] !== nextL) restoreLocaleChunk(base, nextL);
+          });
+          currentLang = nextL;
+          try { localStorage.setItem("normvm_lang", currentLang); } catch (_) {}
+          atlasIndicesSynced = false;
+          coreIndicesSynced = false;
+          ensureCorpusIndexes();
+          renderAll();
+          renderLiveTicker();
+        }).catch(() => {});
       });
     });
 
@@ -6271,40 +7311,20 @@
       root.querySelectorAll("main.editorial .figure-stage, .figure-stage").forEach((stage) => {
         if (scopeEl && !scopeEl.contains(stage)) return;
         if (stage.hasAttribute("data-no-lightbox") || stage.closest("#leaderboardStage") || stage.closest("#progressLedgerStage")) return;
-        let btn = stage.querySelector(".fig-max-btn");
-        if (!btn) {
-          btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "ed-btn fig-max-btn";
+        const btn = stage.querySelector(".fig-max-btn");
+        if (!btn) return;
+        if (!btn.dataset.lbBound) {
+          btn.dataset.lbBound = "1";
           btn.addEventListener("click", () => {
             if (activeLightboxRestore && activeLightboxRestore.stage === stage) closeChartLightbox();
             else openChartLightbox(stage, btn);
           });
-          const atlasBar = stage.querySelector(".atlas-header-bar");
-          if (atlasBar) {
-            atlasBar.appendChild(btn);
-          } else {
-            const firstLbl = stage.querySelector(":scope > p.fig-label");
-            const firstH3 = stage.querySelector(":scope > h3");
-            if (firstLbl && firstH3) {
-              const row = document.createElement("div");
-              row.className = "fig-head-row";
-              const titles = document.createElement("div");
-              titles.className = "fig-head-titles";
-              firstLbl.parentNode.insertBefore(row, firstLbl);
-              titles.appendChild(firstLbl);
-              titles.appendChild(firstH3);
-              row.appendChild(titles);
-              row.appendChild(btn);
-            } else {
-              stage.insertBefore(btn, stage.firstChild);
-            }
-          }
         }
         const isOpen = activeLightboxRestore && activeLightboxRestore.stage === stage;
-        btn.textContent = isOpen
+        const nextLabel = isOpen
           ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
           : (isDe() ? "⤢ Vollbild" : "⤢ Maximize");
+        if (btn.textContent !== nextLabel) btn.textContent = nextLabel;
       });
       bindLightboxGlobals();
     }
@@ -6471,7 +7491,7 @@
     window.addEventListener("hashchange", hydratePlainHashTarget);
     window.addEventListener("beforeprint", hydrateAllActs);
 
-    // Wire IntersectionObserver (600px vertical prefetch margin) on below-the-fold stages
+    // Wire IntersectionObserver on below-the-fold stages (600px vertical prefetch margin, preserving per-article chunk isolation)
     const stageHydrators = [
       [document.querySelector("#progress .figure-stage"), hydrateProgressAtlas],
       [document.getElementById("progressAtlasStage"), hydrateProgressAtlas],
@@ -6492,43 +7512,54 @@
 
     if ("IntersectionObserver" in window) {
       const obsMap = new WeakMap();
-      const io = new IntersectionObserver((entries) => {
+      const pendingTargets = new Set();
+      let activeIo = null;
+      const createStageObserver = (margin) => new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           if (!userScrolled && window.scrollY === 0 && entry.boundingClientRect.top >= window.innerHeight) {
             deferredColdTargets.add(entry.target);
-            io.unobserve(entry.target);
+            activeIo?.unobserve(entry.target);
             return;
           }
           const fn = obsMap.get(entry.target);
-          io.unobserve(entry.target);
+          pendingTargets.delete(entry.target);
+          deferredColdTargets.delete(entry.target);
+          activeIo?.unobserve(entry.target);
           if (fn) fn();
         });
-      }, { rootMargin: "600px 0px" });
+      }, { rootMargin: margin });
+
+      activeIo = createStageObserver("600px 0px");
       stageHydrators.forEach(([el, fn]) => {
         obsMap.set(el, fn);
-        io.observe(el);
+        pendingTargets.add(el);
+        activeIo.observe(el);
       });
       const onFirstScroll = () => {
         if (window.scrollY > 0) {
           userScrolled = true;
           window.removeEventListener("scroll", onFirstScroll);
-          deferredColdTargets.forEach((el) => io.observe(el));
+          activeIo.disconnect();
+          activeIo = createStageObserver("600px 0px");
+          pendingTargets.forEach((el) => activeIo.observe(el));
           deferredColdTargets.clear();
         }
       };
-      window.addEventListener("scroll", onFirstScroll, { passive: true });
+      if (!userScrolled) {
+        window.addEventListener("scroll", onFirstScroll, { passive: true });
+      }
     } else {
       stageHydrators.forEach(([, fn]) => fn());
     }
 
-    // Global "/" search shortcut loads forensics_graph.js and focuses the 6,153-statute search
+    // Global "/" search shortcut loads unified catalog (without Jenga graph edges) and focuses the 6,153-statute search
     document.addEventListener("keydown", (e) => {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (document.activeElement?.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
       e.preventDefault();
-      loadChunks(["core", "graph"]).then(() => {
+      loadChunks([localeChunkName("atlas_core", currentLang), localeChunkName("progress", currentLang)]).then(() => {
         syncCoreIndices();
         syncGraphIndices();
         hydrated.ledgerTapestry = true;
@@ -6542,7 +7573,7 @@
       });
     });
 
-    // Ensure graph chunk loads if user focuses search inputs directly
+    // Ensure unified catalog loads if user focuses search inputs directly
     progSearch?.addEventListener("focus", hydrateLedgerAndTapestry);
     jengaSearch?.addEventListener("focus", hydrateJenga);
 
@@ -6565,7 +7596,10 @@
       if (!btn) return;
       const action = btn.getAttribute("data-share-action");
       const ctx = btn.getAttribute("data-share-ctx") || "hero";
-      loadChunks(["share", "core"]).then(() => {
+      const shareChunks = ["share", localeChunkName("progress", currentLang)];
+      if (ctx === "cliff") shareChunks.push("cliffs");
+      else if (ctx === "defect") shareChunks.push("defects");
+      loadChunks(shareChunks).then(() => {
         const sh = window.NORMVM_SHARE;
         if (!sh) return;
         if (action === "card") sh.openShareModal(ctx, "landscape", btn);
@@ -6575,8 +7609,49 @@
     });
     window.addEventListener("hashchange", dispatchShareHash);
 
-    let tickerPaused = false;
+    let tickerPaused = prefersReduced();
     let tickerRefreshing = false;
+
+    const tickerReducedMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    const onTickerReducedChange = (ev) => {
+      tickerPaused = Boolean(ev.matches);
+      renderLiveTicker();
+    };
+    if (tickerReducedMq) {
+      if (typeof tickerReducedMq.addEventListener === "function") {
+        tickerReducedMq.addEventListener("change", onTickerReducedChange);
+      } else if (typeof tickerReducedMq.addListener === "function") {
+        tickerReducedMq.addListener(onTickerReducedChange);
+      }
+    }
+
+    function getLiveProgressFingerprint(data) {
+      const src = data || {};
+      const events = Array.isArray(src.latest_verifications) ? src.latest_verifications : [];
+      let newestTs = "";
+      for (let i = 0; i < events.length; i += 1) {
+        const ts = String(events[i]?.ts_utc || "");
+        if (ts > newestTs) newestTs = ts;
+      }
+      return JSON.stringify([
+        String(src.atlas_synced_utc || "").trim(),
+        src.verified_core_count ?? null,
+        src.ir_draft_quarantined_count ?? null,
+        src.progress_summary ?? null,
+        newestTs,
+      ]);
+    }
+
+    let lastLiveProgressFingerprint = getLiveProgressFingerprint(D);
+
+    function updateTickerRefreshButton() {
+      const refreshBtn = document.getElementById("tickerRefreshBtn");
+      if (refreshBtn) {
+        refreshBtn.textContent = tickerRefreshing
+          ? (isDe() ? "Lädt…" : "Refreshing…")
+          : (isDe() ? "Aktualisieren" : "Refresh");
+      }
+    }
 
     function renderLiveTicker() {
       const bar = document.getElementById("liveProofTicker");
@@ -6585,9 +7660,8 @@
       const tsEl = document.getElementById("tickerSyncTs");
       const track = document.getElementById("tickerTrack");
       const pauseBtn = document.getElementById("tickerPauseBtn");
-      const refreshBtn = document.getElementById("tickerRefreshBtn");
       const coreCount = Number(D.verified_core_count ?? D.progress_summary?.verified_statutes ?? vStat ?? 33);
-      const irCount = Number(D.ir_draft_quarantined_count ?? 64);
+      const irCount = Number(D.ir_draft_quarantined_count ?? 364);
       if (pill) {
         const loc = isDe() ? "de-DE" : "en-US";
         pill.textContent = isDe()
@@ -6600,20 +7674,19 @@
         tsEl.textContent = isDe() ? `Stand ${fmtTs}` : `Synced ${fmtTs}`;
       }
       if (pauseBtn) {
-        pauseBtn.textContent = tickerPaused
-          ? (isDe() ? "Fortsetzen" : "Resume")
-          : "Pause";
-        pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+        pauseBtn.textContent = isDe() ? "Pausieren" : "Pause";
+        if (window.NORMVM_A11Y?.setPressed) {
+          window.NORMVM_A11Y.setPressed(pauseBtn, tickerPaused);
+        } else {
+          pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+        }
       }
-      if (refreshBtn) {
-        refreshBtn.textContent = tickerRefreshing
-          ? (isDe() ? "Lädt…" : "Refreshing…")
-          : (isDe() ? "Aktualisieren" : "Refresh");
-      }
+      updateTickerRefreshButton();
       bar.classList.toggle("paused", tickerPaused);
       if (!track) return;
       const events = Array.isArray(D.latest_verifications) ? D.latest_verifications : [];
       if (!events.length) {
+        track.classList.add("ticker-static");
         track.innerHTML = `<span class="mono mute" style="font-size:0.75rem">${isDe() ? "Keine aktuellen Verifikationsereignisse" : "No recent verification events"}</span>`;
         return;
       }
@@ -6621,18 +7694,42 @@
         const isCore = ev.kind === "verified_core";
         const note = isDe() ? (ev.note_de || ev.note_en || "") : (ev.note_en || ev.note_de || "");
         const hhmm = String(ev.ts_utc || "").slice(11, 16);
+        const dupClass = dup ? " ticker-chip-dup" : "";
         const dupAttr = dup ? ' tabindex="-1" aria-hidden="true"' : "";
-        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
+        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}${dupClass}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
       }).join("");
       const firstPass = mkChips(false);
-      track.innerHTML = events.length > 3 ? firstPass + mkChips(true) : firstPass;
+      const shouldDuplicate = events.length > 3 && !tickerPaused && !prefersReduced();
+      track.classList.toggle("ticker-static", events.length <= 3);
+      track.innerHTML = shouldDuplicate ? firstPass + mkChips(true) : firstPass;
     }
 
-    function reloadScriptTagSafe(file) {
+    if (narrowTouchMql) {
+      const onViewportModeChange = () => {
+        if (F) {
+          renderDefectSummarySvg();
+          renderEraChart();
+          renderGgRing();
+          renderReadabilityLollipop();
+        }
+        if (typeof renderLab1 === "function") renderLab1(false);
+      };
+      if (typeof narrowTouchMql.addEventListener === "function") {
+        narrowTouchMql.addEventListener("change", onViewportModeChange);
+      } else if (typeof narrowTouchMql.addListener === "function") {
+        narrowTouchMql.addListener(onViewportModeChange);
+      }
+    }
+
+    function reloadScriptTagSafe(file, versionToken) {
       return new Promise((resolve) => {
         const s = document.createElement("script");
         const sep = file.includes("?") ? "&" : "?";
-        s.src = getDataUrl(file) + sep + "v=" + Date.now();
+        const rawToken = versionToken != null ? String(versionToken).trim() : "";
+        const token = rawToken
+          ? (/^[A-Za-z0-9._:-]+$/.test(rawToken) ? rawToken : encodeURIComponent(rawToken))
+          : String(Date.now());
+        s.src = getDataUrl(file) + sep + "v=" + token;
         s.async = true;
         const done = () => { try { s.remove(); } catch (_) {} resolve(); };
         s.onload = done;
@@ -6641,24 +7738,107 @@
       });
     }
 
-    function refreshLiveProgressData() {
-      if (tickerRefreshing) return Promise.resolve();
-      tickerRefreshing = true;
-      renderLiveTicker();
-      const tasks = [reloadScriptTagSafe("showcase_data.js")];
-      if (hydrated.progressAtlas || window.NORMVM_PROGRESS_ATLAS) {
-        tasks.push(reloadScriptTagSafe("progress_atlas.js"));
-      }
-      return Promise.all(tasks).then(() => {
-        if (window.NORMVM_DATA && window.NORMVM_DATA !== D) Object.assign(D, window.NORMVM_DATA);
-        if (F?.progress_ledger?.summary && D.progress_summary) {
-          Object.assign(F.progress_ledger.summary, D.progress_summary);
+    function nextAnimationFrame() {
+      return new Promise((resolve) => {
+        if (typeof requestAnimationFrame === "function" && document.visibilityState !== "hidden") {
+          requestAnimationFrame(() => resolve());
+        } else {
+          setTimeout(resolve, 0);
         }
-        refreshSummaryCounters();
-        renderAll();
+      });
+    }
+
+    function renderLiveProgressUpdate() {
+      if (F?.progress_ledger?.summary && D.progress_summary) {
+        Object.assign(F.progress_ledger.summary, D.progress_summary);
+      }
+      refreshSummaryCounters();
+      atlasIndicesSynced = false;
+      ensureCorpusIndexes();
+      updateLiveProgressCounters(true);
+      renderLiveTicker();
+
+      const steps = [];
+      if (hydrated.progressAtlas) {
+        steps.push(() => {
+          renderProgressStackedSvg();
+          renderDualProgressCard();
+          renderStartHereQueue();
+        });
+        steps.push(() => {
+          window.NORMVM_PROGRESS_EXPLORER?.refresh?.(A);
+        });
+        steps.push(() => {
+          renderProgressAtlas();
+        });
+      }
+      if (hydrated.ledgerTapestry) {
+        steps.push(() => {
+          renderProgressLedger();
+        });
+        steps.push(() => {
+          drawTapestry();
+        });
+      }
+
+      return steps.reduce(
+        (chain, step) => chain.then(() => nextAnimationFrame()).then(() => { step(); }),
+        Promise.resolve()
+      );
+    }
+
+    function refreshLiveProgressData(manual = false) {
+      if (tickerRefreshing) return Promise.resolve();
+      const prevFingerprint = lastLiveProgressFingerprint;
+      tickerRefreshing = true;
+      updateTickerRefreshButton();
+      return reloadScriptTagSafe("showcase_data.js").then(() => {
+        if (window.NORMVM_DATA && window.NORMVM_DATA !== D) Object.assign(D, window.NORMVM_DATA);
+        const nextFingerprint = getLiveProgressFingerprint(D);
+        const lang = currentLang === "de" ? "de" : "en";
+        const atlasActive = Boolean(hydrated.progressAtlas || loadedLocaleBases.has("atlas_core") || window.NORMVM_PROGRESS_ATLAS);
+        const nextAtlasUtc = String(D.atlas_synced_utc || "").trim();
+        const loadedAtlasUtc = String(window.NORMVM_PROGRESS_ATLAS?.generated_utc || "").trim();
+        const fingerprintChanged = nextFingerprint !== prevFingerprint;
+        const atlasOutOfSync = atlasActive && Boolean(nextAtlasUtc) && loadedAtlasUtc !== nextAtlasUtc;
+        if (!fingerprintChanged && !atlasOutOfSync) {
+          return;
+        }
+        const vTok = nextAtlasUtc || String(Date.now());
+        const tasks = [];
+        const reloadedBases = [];
+        if (atlasActive) {
+          tasks.push(reloadScriptTagSafe(`progress_atlas_core.${lang}.js`, vTok));
+          reloadedBases.push("atlas_core");
+        }
+        if (loadedLocaleBases.has("atlas_ir")) {
+          tasks.push(reloadScriptTagSafe(`progress_atlas_ir.${lang}.js`, vTok));
+          reloadedBases.push("atlas_ir");
+        }
+        if (loadedLocaleBases.has("atlas_timeline")) {
+          tasks.push(reloadScriptTagSafe(`progress_atlas_timeline.${lang}.js`, vTok));
+          reloadedBases.push("atlas_timeline");
+        }
+        return Promise.all(tasks).then(() => {
+          reloadedBases.forEach((base) => {
+            snapshotLocaleChunk(base, lang);
+            if (desiredLocale !== lang && localeSnapshots[`${base}_${desiredLocale}`]) {
+              restoreLocaleChunk(base, desiredLocale);
+            }
+          });
+          lastLiveProgressFingerprint = nextFingerprint;
+          return renderLiveProgressUpdate().then(() => {
+            if (manual) {
+              window.NORMVM_A11Y?.announcePolite(
+                isDe() ? "Live-Beweis-Ticker aktualisiert." : "Live verification ticker refreshed.",
+                0
+              );
+            }
+          });
+        });
       }).finally(() => {
         tickerRefreshing = false;
-        renderLiveTicker();
+        updateTickerRefreshButton();
       });
     }
 
@@ -6673,15 +7853,21 @@
     document.getElementById("tickerPauseBtn")?.addEventListener("click", () => {
       tickerPaused = !tickerPaused;
       renderLiveTicker();
+      window.NORMVM_A11Y?.announcePolite(
+        tickerPaused
+          ? (isDe() ? "Live-Beweis-Ticker pausiert." : "Live verification ticker paused.")
+          : (isDe() ? "Live-Beweis-Ticker fortgesetzt." : "Live verification ticker resumed."),
+        0
+      );
     });
     document.getElementById("tickerRefreshBtn")?.addEventListener("click", () => {
-      refreshLiveProgressData();
+      refreshLiveProgressData(true);
     });
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
       btn.addEventListener("click", () => { renderLiveTicker(); });
     });
     window.setInterval(() => {
-      if (!tickerPaused && document.visibilityState === "visible") {
+      if (!tickerPaused && !prefersReduced() && document.visibilityState === "visible") {
         refreshLiveProgressData();
       }
     }, 60000);

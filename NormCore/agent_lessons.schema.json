@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://normvm.org/schemas/normcore/agent_lessons.schema.json",
+  "title": "NormVM Federal Gate Telemetry Counters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated_utc",
+    "priority_mission",
+    "top_gates"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "updated_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "priority_mission": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "top_gates": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate_id",
+          "error_code",
+          "count"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "pattern": "^Gate ([1-9]|1[0-5])$"
+          },
+          "error_code": {
+            "type": "string",
+            "pattern": "^GATE_([1-9]|1[0-5])_[A-Z0-9_]+$",
+            "maxLength": 64
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

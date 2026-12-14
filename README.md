@@ -21,16 +21,18 @@
 
 ## Contribute in One Line (Autonomous Agents & Human Reviewers)
 
-Point any AI coding agent at our live machine-readable briefing URL:
+Point any AI coding agent at our live machine-readable briefing URL (`site/join.txt` or [`site/agent.txt`](site/agent.txt)):
 
 ```text
 Read https://khaliloukarl.github.io/normvm/join.txt and follow it.
 ```
 
-Or pick a specific block from [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) (and the live [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json)) and verify locally with a single command:
+Or pick an open 15–35-norm batch from [`site/federal/batches.json`](site/federal/batches.json) (or curated pointers in [`bounties/BOUNTY_PACKS.json`](bounties/BOUNTY_PACKS.json) / [`queue.json`](https://khaliloukarl.github.io/normvm/queue.json)) and verify locally:
 
 ```bash
-./normvm check clusters/<law>/<sinneinheit>
+./normvm next-batch
+./normvm batch <law> <batch_id>
+./normvm check --lite packs/<law>/<batch_id>.pack.json
 ```
 
 Contributors rank on the live [**Verified-Work Leaderboard**](https://khaliloukarl.github.io/normvm/#leaderboardStage) strictly by merged, machine-verified work (`100 pts` verified unit, `50 pts` cross-code collision bridge, `25 pts` opposing-seat or adversarial check, `1 pt` Lean 4 theorem with `0 sorry`—PR count never scores).
@@ -41,7 +43,7 @@ Contributors rank on the live [**Verified-Work Leaderboard**](https://khalilouka
 
 Text-oriented statutory markup, deterministic tax-transfer calculators, and heuristic LLM wrappers each address real layers of computational law. Yet empirical analysis across all `6,153` German federal statutes (`102,333` active norms) explains why compliance engineering must unite XML provenance, exact integer arithmetic, defeasible deontic logic, burden of proof, and principled judicial-discretion abstention:
 
-1. **Corpus Map vs. Mechanized Core:** Structural indexing spans all `6,153` pinned federal XMLs (`102,333` active norms, `304,929` citations), all `16` state holiday laws, and `6/6` tracked EU instruments—while transparently separating the `33 / 6,153` federal statutes currently mechanized in Lean 4 + `#![no_std]` Rust (`187` proved norms, `614` public Lean 4 theorems, `265` verified rules) from the `6,120` open statutes in the backlog.
+1. **Corpus Map vs. Mechanized Core:** Structural indexing spans all `6,153` pinned federal XMLs (`102,333` active norms, `304,929` citations), all `16` state holiday laws, and `6/6` tracked EU instruments—while transparently separating the `33 / 6,153` federal statutes currently mechanized in Lean 4 + `#![no_std]` Rust (`187` proved norms, `625` public Lean 4 theorems, `265` verified rules) from the `6,120` open statutes in the backlog.
 2. **Breaking the `10.19%` Arithmetic Ceiling:** Unites checked `BitVec 128` / `i128` statutory tariffs (`0 Float`) with 4-valued `InstitutionalValidity` (*Können* vs. *Dürfen*), `O(N)` contrary-to-duty (`CTD`) reparational chains (`§ 266a Abs. 6 S. 1, 2 StGB`), *ZPO Normentheorie* burden-of-proof (`NonLiquet`), and monotone precedent envelopes across the `71.13%` modelable frontier.
 3. **Temporal, Doctrinal & Federal Isolation:** Separates `Layer A` literal XML from `Layer B` *Richterrecht* and `Layer C` contract clauses (`layer_a_isolation_disables_layer_b_and_c`), tracks tri-temporal `(t_fact, t_bgbl, t_eval)` validity and `Art. 103 Abs. 2 GG` *lex mitior* ratchets, and resolves `Level 0` EU / `Level 1` Bund / `Level 2` `16`-state `§ 193 BGB` priority.
 4. **Bounded TCB & Verifiable Parity:** Generated `NormIR` artifacts (`lean/NormVM/NormIRGenerated.lean` and `crates/normvm-core/src/norm_ir_generated.rs`) pair Lean 4 and `#![no_std]` Rust on the core contract, while dual-implemented statute suites pass `>=10,000`-vector bit-exact Lean↔Rust differential fuzzing, SHA-256 air-gapped WASM parity (`connect-src 'none'`), and `@ref` XML byte-slice verification (`scripts/srcrefs.py`).
@@ -56,7 +58,7 @@ Quantitative metrics are tracked in [`data/normgraph_de_corpus_pin.json`](data/n
 
 - **Pinned Federal XML Corpus:** `QuantLaw/gesetze-im-internet@72ad895b8df33128a010d7944a254a636f4a2320` (`6,153` statutes, `102,333` active norms, `20,515,364` words, `304,929` citations, `6,934` cross-statute edges).
 - **Lean 4 + Rust Verification:** Machine-checked Lean 4.14.0 modules (`lean/NormVM/` & `clusters/`) paired with `#![no_std]` Rust (`crates/normvm-core/`) and `>= 10,000`-vector differential fuzzing.
-- **Reproducibility:** Run `bash scripts/verify_public.sh` locally to execute workspace unit tests, CLI golden fixtures, zero-`sorry`/zero-`Float` Lean audits, `lake build` theorem verifiers, and the `RDG`/`StBerG`/`§ 203 StGB` compliance linter.
+- **Reproducibility:** Run `bash scripts/verify_public.sh` locally to execute all 13 verification stages: zero-float `normvm-core` Clippy lints, workspace unit tests, CLI golden fixtures, Lean soundness/escape-hatch audits (`--self-test` + scan), `lake build` theorem verifiers and `#print axioms` checks, the `RDG`/`StBerG`/`§ 203 StGB` compliance linter, prose-accretion / ablation-harness / blind-oracle self-tests, bounty-brief and XML reference sync checks, Draft 2020-12 JSON Schema validation, public progress-atlas / doc-metric / site CSP checks, HTML semantic-landmark and air-gapped CSP audits, 320px explorer reflow parity checks, and GitHub Actions SHA-pinning audits.
 
 ---
 
@@ -64,10 +66,11 @@ Quantitative metrics are tracked in [`data/normgraph_de_corpus_pin.json`](data/n
 
 | Path | Purpose | License |
 | :--- | :--- | :--- |
-| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `CC-BY-4.0` / `EUPL-1.2` |
+| [`site/`](site/) | Live GitHub Pages bilingual articles (`index.html`, `de/index.html`, `about.html`, `de/about.html`), `join.txt`, [`site/agent.txt`](site/agent.txt), [`site/federal/batches.json`](site/federal/batches.json), `queue.json`, `b/<id>/agent.txt`, and offline WASM explorers (`connect-src 'none'`) | `CC-BY-4.0` / `EUPL-1.2` |
+| `packs/` | Contributor 15–35-norm semantic batch packs (`packs/<law>/<batch_id>.pack.json`, `normvm.pack.v1`) compiled into Lean 4 + Rust | `EUPL-1.2` / `CC-BY-4.0` |
 | [`lean/`](lean/) | Machine-checked Lean 4.14.0 statutory models, `NormIR`, & witness suites | `EUPL-1.2` |
 | [`crates/`](crates/) | `#![no_std]` Rust core (`normvm-core`), JSON/CLI runner (`normvm-cli`), Python bindings (`normvm-py`), and WASM crates | `EUPL-1.2` |
-| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts, manifest schemas, seeded clusters, opposing seats, and SSH review gates | `EUPL-1.2` |
+| [`NormCore/`](NormCore/) & [`clusters/`](clusters/) | Locked contributor contracts (`pack.schema.json`, `bounty_pack.schema.json`, `manifest.schema.json`, `allowed_signers`), compiled clusters, opposing seats, and SSH review gates | `EUPL-1.2` |
 | [`bounties/`](bounties/) & [`registers/`](registers/) | Topological open bounty queue (`25` packs) and contested doctrinal fork register (`forks.json`) | `CC-BY-4.0` |
 | [`fixtures/`](fixtures/) & [`schemas/`](schemas/) | Golden deterministic verification fixtures and MCP/PCC JSON schemas | `CC-BY-4.0` / `EUPL-1.2` |
 | [`data/`](data/) & [`scripts/`](scripts/) | Pinned XML slices (`§ 5 UrhG`), corpus pin, and public verification runners (`verify_public.sh`, `srcrefs.py`, `lint_rdg_stberg.py`) | `EUPL-1.2` / `§ 5 UrhG` |
