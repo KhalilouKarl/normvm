@@ -20,6 +20,149 @@
     return String(value || "").replace(/\s+/g, " ").trim();
   }
 
+  function escapeAttr(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function normalizePressedState(value) {
+    if (value === true || value === "true") return "true";
+    if (value === false || value === "false") return "false";
+    if (value === "mixed") return "mixed";
+    return null;
+  }
+
+  function roleSupportsPressed(role) {
+    return String(role || "").trim().toLowerCase() === "button";
+  }
+
+  /**
+   * Returns an attribute string (prefixed with a leading space when non-empty)
+   * for string-built SVG elements so role, focusable, aria-label, and optional
+   * aria-pressed stay synchronized atomically (WCAG 2.2 SC 4.1.2).
+   * When interactive is false, omits all interactive ARIA attributes while
+   * storing data-a11y-label / data-a11y-pressed for lossless resize restoration.
+   */
+  function svgInteractiveAttrs(options) {
+    const opts = options || {};
+    const interactive = Boolean(opts.interactive);
+    const role = String(opts.role || "button").trim() || "button";
+    const label = opts.label != null ? String(opts.label) : "";
+    const pressed = normalizePressedState(opts.pressed);
+    let out = "";
+    if (label) {
+      out += ` data-a11y-label="${escapeAttr(label)}"`;
+    }
+    if (pressed !== null) {
+      out += ` data-a11y-pressed="${pressed}"`;
+    }
+    if (!interactive) {
+      return out;
+    }
+    out += ` role="${escapeAttr(role)}" focusable="true"`;
+    if (label) {
+      out += ` aria-label="${escapeAttr(label)}"`;
+    }
+    if (pressed !== null && roleSupportsPressed(role)) {
+      out += ` aria-pressed="${pressed}"`;
+    }
+    return out;
+  }
+
+  /**
+   * Atomically toggles interactive ARIA semantics on an existing SVG DOM element.
+   * When interactive is false, removes role, focusable, tabindex, aria-label,
+   * and aria-pressed together while preserving label/pressed in data-a11y-*
+   * attributes so returning to interactive mode is lossless.
+   */
+  function setSvgInteractiveSemantics(element, interactive, options) {
+    if (!element) return element;
+    const opts = options || {};
+    const role = String(opts.role || "button").trim() || "button";
+
+    let label = "";
+    if (opts.label !== undefined) {
+      label = opts.label == null ? "" : String(opts.label);
+      if (label) {
+        element.setAttribute("data-a11y-label", label);
+      } else {
+        element.removeAttribute("data-a11y-label");
+      }
+    } else {
+      label = element.getAttribute("data-a11y-label") || element.getAttribute("aria-label") || "";
+      if (label && !element.hasAttribute("data-a11y-label")) {
+        element.setAttribute("data-a11y-label", label);
+      }
+    }
+
+    let pressed = null;
+    if (opts.pressed !== undefined) {
+      pressed = normalizePressedState(opts.pressed);
+      if (pressed !== null) {
+        element.setAttribute("data-a11y-pressed", pressed);
+      } else {
+        element.removeAttribute("data-a11y-pressed");
+      }
+    } else {
+      pressed = normalizePressedState(element.getAttribute("data-a11y-pressed"));
+      if (pressed === null) {
+        pressed = normalizePressedState(element.getAttribute("aria-pressed"));
+      }
+      if (pressed !== null && !element.hasAttribute("data-a11y-pressed")) {
+        element.setAttribute("data-a11y-pressed", pressed);
+      }
+    }
+
+    if (interactive) {
+      element.setAttribute("role", role);
+      element.setAttribute("focusable", "true");
+      if (label) {
+        element.setAttribute("aria-label", label);
+      } else {
+        element.removeAttribute("aria-label");
+      }
+      if (pressed !== null && roleSupportsPressed(role)) {
+        element.setAttribute("aria-pressed", pressed);
+      } else {
+        element.removeAttribute("aria-pressed");
+      }
+    } else {
+      element.removeAttribute("role");
+      element.removeAttribute("focusable");
+      element.removeAttribute("tabindex");
+      element.removeAttribute("aria-label");
+      element.removeAttribute("aria-pressed");
+    }
+    return element;
+  }
+
+  /**
+   * Guarded pressed-state updater for interactive SVG elements.
+   * Always records the normalized state in data-a11y-pressed, but writes
+   * aria-pressed only when the element currently has a role that permits it
+   * (role="button"); otherwise removes aria-pressed to prevent prohibited ARIA.
+   */
+  function setSvgInteractivePressed(element, pressed) {
+    if (!element) return false;
+    const normalized = normalizePressedState(pressed);
+    if (normalized === null) {
+      element.removeAttribute("data-a11y-pressed");
+      element.removeAttribute("aria-pressed");
+      return false;
+    }
+    element.setAttribute("data-a11y-pressed", normalized);
+    if (roleSupportsPressed(element.getAttribute("role"))) {
+      element.setAttribute("aria-pressed", normalized);
+      return true;
+    }
+    element.removeAttribute("aria-pressed");
+    return false;
+  }
+
   function isVisibleSvgText(node) {
     if (!node) return false;
     if (node.getAttribute("aria-hidden") === "true" || node.hasAttribute("hidden")) {
@@ -756,6 +899,9 @@
     bindCanvasKeyboardCursor: bindCanvasKeyboardCursor,
     bindLiveReadout: bindLiveReadout,
     syncSvgControlName: syncSvgControlName,
+    svgInteractiveAttrs: svgInteractiveAttrs,
+    setSvgInteractiveSemantics: setSvgInteractiveSemantics,
+    setSvgInteractivePressed: setSvgInteractivePressed,
     PHASE_PATTERNS: PHASE_PATTERNS,
     createPhasePatternDefs: createPhasePatternDefs,
     createPatternSwatchSvg: createPatternSwatchSvg,
@@ -767,6 +913,9 @@
   global.bindCanvasKeyboardCursor = bindCanvasKeyboardCursor;
   global.bindLiveReadout = bindLiveReadout;
   global.syncSvgControlName = syncSvgControlName;
+  global.svgInteractiveAttrs = svgInteractiveAttrs;
+  global.setSvgInteractiveSemantics = setSvgInteractiveSemantics;
+  global.setSvgInteractivePressed = setSvgInteractivePressed;
   global.createPhasePatternDefs = createPhasePatternDefs;
   global.createPatternSwatchSvg = createPatternSwatchSvg;
 })(typeof window !== "undefined" ? window : globalThis);
