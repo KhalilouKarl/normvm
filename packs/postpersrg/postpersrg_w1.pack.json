@@ -1,0 +1,1149 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "postpersrg",
+  "jurabk": "PostPersRG",
+  "batch_id": "postpersrg_w1",
+  "domain_id": "constitutional_state",
+  "wave": 1,
+  "xml_sha256": "2634c170895b3da29645cb89ab587d86919d09c72f68aa55bffb56d18b7b7fef",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_beamtenrechtliche_regelungen_sonderurlaub_zuweisung",
+      "citation": "PostPersRG § 4 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 23505,
+      "byte_end": 27743,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beurlaubung oder die vorübergehende bzw. dauerhafte Tätigkeitszuweisung an ein Unternehmen ist beamtenrechtlich zulässig.",
+        "consequence_en": "Special leave or temporary or permanent assignment of duties to a company is permissible under civil-service law."
+      },
+      "elements": [
+        {
+          "id": "massnahme_art_code",
+          "kind": "ENUM",
+          "label_de": "Maßnahme (1=Sonderurlaub unter Fortzahlung Abs. 3, 2=vorübergehende/dauerhafte Zuweisung Abs. 4)",
+          "label_en": "Measure type (1=paid special leave § 4(3), 2=temporary/permanent assignment § 4(4))",
+          "xml_anchor": "Sonderurlaub unter Fortzahlung der Dienstbezüge",
+          "min": 0,
+          "max": 2,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonderurlaub_jahre",
+          "kind": "YEARS",
+          "label_de": "Bewilligte Dauer des Sonderurlaubs nach Abs. 3 in Jahren (bis 5 Jahre + Verlängerung bis 3 Jahre = max. 8 Jahre)",
+          "label_en": "Granted special-leave duration under § 4(3) in years (up to 5 years + 3-year extension = max 8 years)",
+          "xml_anchor": "Dauer von fünf Jahren",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zumutbar_und_betriebsinteresse",
+          "kind": "BOOL",
+          "label_de": "Anderweitige Verwendung unzumutbar bzw. Zuweisung zumutbar und dringendes betriebliches Interesse (§ 4 Abs. 3, 4)",
+          "label_en": "Alternative placement unreasonable or assignment reasonable with urgent operational interest (§ 4(3),(4))",
+          "xml_anchor": "nach allgemeinen beamtenrechtlichen Grundsätzen zumutbar",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mehrheitsanteil_oder_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Anteilsmehrheit nach Abs. 4 Nr. 1–2 oder ausdrückliche Zustimmung des Beamten erteilt (§ 4 Abs. 4)",
+          "label_en": "Majority shareholding under § 4(4) nos. 1-2 or explicit consent of civil servant given (§ 4(4))",
+          "xml_anchor": "mit seiner Zustimmung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "massnahme_art_code"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "massnahme_art_code"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "zumutbar_und_betriebsinteresse"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "massnahme_art_code"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "sonderurlaub_jahre"
+                      },
+                      {
+                        "int": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "massnahme_art_code"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "var": "mehrheitsanteil_oder_zustimmung"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erstbewilligung_sonderurlaub_jahre",
+          "kind": "YEARS",
+          "label_de": "Regel-Höchstdauer der Erstbewilligung von Sonderurlaub bei Personalüberhang (5 Jahre, § 4 Abs. 3)",
+          "label_en": "Maximum initial duration of paid special leave for surplus staff (5 years, § 4(3))",
+          "xml_anchor": "fünf Jahren",
+          "when_holds": {
+            "int": 5
+          }
+        },
+        {
+          "id": "verlaengerung_sonderurlaub_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer der Verlängerung des Sonderurlaubs nach Abs. 3 S. 4 (3 Jahre)",
+          "label_en": "Maximum extension duration of special leave under § 4(3) s. 4 (3 years)",
+          "xml_anchor": "drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "postpersrg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "in § 6 genannten Voraussetzungen",
+          "note": "Vorübergehende geringwertigere Zuweisung setzt die Bedingungen des § 6 PostPersRG voraus."
+        },
+        {
+          "target_law_slug": "bbg_2009",
+          "target_norm_id": "s106",
+          "relation": "analogous",
+          "xml_anchor": "§ 106 Absatz 2 Satz 3 des Bundesbeamtengesetzes",
+          "note": "Nebenaktenführung bei dauerhafter Zuweisung entsprechend § 106 Abs. 2 S. 3 BBG."
+        }
+      ],
+      "defeater_note": "Branches between 5+3=8 year surplus-staff special leave (Abs. 3) and majority-owned/consent-based corporate assignment (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "postnachfolgeunternehmen",
+          "role_de": "Postnachfolgeunternehmen / Dienstherr",
+          "role_en": "Successor postal enterprise / Employer",
+          "questions": {
+            "massnahme_art_code": {
+              "de": "Wird Sonderurlaub bei Personalüberhang (1) oder eine Unternehmenszuweisung (2) geprüft?",
+              "en": "Is surplus-staff special leave (1) or corporate assignment (2) under review?"
+            },
+            "sonderurlaub_jahre": {
+              "de": "Liegt die gesamte Beurlaubungsdauer innerhalb von fünf plus drei Jahren?",
+              "en": "Does total special-leave duration stay within five plus three years?"
+            },
+            "zumutbar_und_betriebsinteresse": {
+              "de": "Ist die Zuweisung zumutbar bzw. anderweitige Verwendung unzumutbar?",
+              "en": "Is the assignment reasonable or alternative placement unreasonable?"
+            },
+            "mehrheitsanteil_oder_zustimmung": {
+              "de": "Besteht eine Mehrheitsbeteiligung nach Abs. 4 Nr. 1–2 oder liegt Zustimmung vor?",
+              "en": "Does majority ownership under § 4(4) nos. 1-2 or employee consent exist?"
+            }
+          }
+        },
+        {
+          "party_id": "beamter",
+          "role_de": "Beamtin / Beamter",
+          "role_en": "Civil servant",
+          "questions": {
+            "massnahme_art_code": {
+              "de": "Beantrage ich Sonderurlaub nach Abs. 3 oder erhalte ich eine Zuweisung nach Abs. 4?",
+              "en": "Am I requesting § 4(3) special leave or receiving a § 4(4) assignment?"
+            },
+            "sonderurlaub_jahre": {
+              "de": "Für wie viele Jahre soll mein Sonderurlaub bewilligt bzw. verlängert werden?",
+              "en": "For how many years is my special leave to be granted or extended?"
+            },
+            "zumutbar_und_betriebsinteresse": {
+              "de": "Ist mir die Tätigkeit nach allgemeinen beamtenrechtlichen Grundsätzen zumutbar?",
+              "en": "Is the assigned duty reasonable under general civil-service principles?"
+            },
+            "mehrheitsanteil_oder_zustimmung": {
+              "de": "Habe ich einer vorübergehenden, Auslands- oder Konzernmutter-Zuweisung zugestimmt?",
+              "en": "Did I consent to a temporary, foreign, or parent-company assignment?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_verwendung_geringere_wertigkeit",
+      "citation": "PostPersRG § 6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 29247,
+      "byte_end": 29811,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die vorübergehende Verwendung des Beamten auf einem geringerwertigen Arbeitsposten unter Fortzahlung der Dienstbezüge ist zulässig.",
+        "consequence_en": "Temporary assignment of the civil servant to a lower-graded position with continued salary is permissible."
+      },
+      "elements": [
+        {
+          "id": "betriebliche_gruende_erfordern",
+          "kind": "BOOL",
+          "label_de": "Betriebliche Gründe erfordern die vorübergehende Verwendung auf geringerwertigem Arbeitsposten (§ 6 S. 1)",
+          "label_en": "Operational reasons require temporary placement in a lower-graded post (§ 6 s. 1)",
+          "xml_anchor": "wenn betriebliche Gründe es erfordern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "taetigkeit_zumutbar",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit ist aufgrund der Vorbildung oder Berufsausbildung zumutbar (§ 6 S. 1)",
+          "label_en": "Work is reasonable given prior education or vocational training (§ 6 s. 1)",
+          "xml_anchor": "Berufsausbildung zumutbar ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verwendungsdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Dauer der vorübergehenden Verwendung in Jahren (Zustimmungspflicht über 2 Jahre, § 6 S. 3)",
+          "label_en": "Duration of temporary placement in years (consent required beyond 2 years, § 6 s. 3)",
+          "xml_anchor": "länger als zwei Jahre dauert",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_beamter",
+          "kind": "BOOL",
+          "label_de": "Zustimmung des Beamten bei über zweijähriger Verwendungsdauer liegt vor (§ 6 S. 3)",
+          "label_en": "Consent of civil servant obtained where placement exceeds two years (§ 6 s. 3)",
+          "xml_anchor": "bedarf sie der Zustimmung des Beamten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "betriebliche_gruende_erfordern"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebliche_gruende_erfordern"
+          },
+          {
+            "var": "taetigkeit_zumutbar"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "verwendungsdauer_jahre"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "zustimmung_beamter"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "zustimmungsfreie_hoechstdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer der Verwendung ohne Zustimmung des Beamten (2 Jahre, § 6 S. 3 PostPersRG)",
+          "label_en": "Maximum duration of placement without civil servant's consent (2 years, § 6 s. 3 PostPersRG)",
+          "xml_anchor": "zwei Jahre",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "defeater_note": "Captures operational necessity, training-based reasonableness (tier2_penumbra), and mandatory consent once duration exceeds 2 years.",
+      "seats": [
+        {
+          "party_id": "unternehmen",
+          "role_de": "Postnachfolgeunternehmen",
+          "role_en": "Successor postal enterprise",
+          "questions": {
+            "betriebliche_gruende_erfordern": {
+              "de": "Liegen konkrete betriebliche Gründe für die vorübergehende Umsetzung vor?",
+              "en": "Do concrete operational reasons require the temporary placement?"
+            },
+            "taetigkeit_zumutbar": {
+              "de": "Entspricht die Aufgabe der Vor- oder Berufsausbildung in zumutbarer Weise?",
+              "en": "Is the role reasonable in light of prior education or training?"
+            },
+            "verwendungsdauer_jahre": {
+              "de": "Bleibt die angeordnete Verwendung innerhalb von höchstens zwei Jahren?",
+              "en": "Does the ordered placement remain within at most two years?"
+            },
+            "zustimmung_beamter": {
+              "de": "Liegt bei Verlängerung über zwei Jahre die Zustimmung des Beamten vor?",
+              "en": "Was the civil servant's consent obtained if exceeding two years?"
+            }
+          }
+        },
+        {
+          "party_id": "beamter",
+          "role_de": "Beamtin / Beamter",
+          "role_en": "Civil servant",
+          "questions": {
+            "betriebliche_gruende_erfordern": {
+              "de": "Besteht tatsächlich eine betriebliche Notwendigkeit für den geringeren Posten?",
+              "en": "Is there an actual operational need for the lower-graded post?"
+            },
+            "taetigkeit_zumutbar": {
+              "de": "Ist mir die geringerwertige Beschäftigung nach meiner Ausbildung zumutbar?",
+              "en": "Is the lower-graded work reasonable given my qualification?"
+            },
+            "verwendungsdauer_jahre": {
+              "de": "Wie viele Jahre dauert die unterwertige Verwendung bereits an?",
+              "en": "For how many years has the lower-graded placement lasted?"
+            },
+            "zustimmung_beamter": {
+              "de": "Habe ich einer über zwei Jahre hinausgehenden Verwendung zugestimmt?",
+              "en": "Did I consent to placement continuing beyond two years?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_ausgleichszahlung_altersgeld_nachversicherung",
+      "citation": "PostPersRG § 18 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 45352,
+      "byte_end": 46210,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Postnachfolgeunternehmen leistet fristgerecht die Ausgleichszahlung an die Postbeamtenversorgungskasse oder führt die Nachversicherung durch.",
+        "consequence_en": "The successor enterprise timely pays the equalization contribution to the postal pension fund or performs retroactive SGB VI insurance."
+      },
+      "elements": [
+        {
+          "id": "ausscheiden_beamtenverhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Beamter scheidet aus dem Beamtenverhältnis beim Postnachfolgeunternehmen aus (§ 18 Abs. 1, 2)",
+          "label_en": "Civil servant leaves civil-service status with successor enterprise (§ 18(1),(2))",
+          "xml_anchor": "aus dem Beamtenverhältnis ausscheidet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "altersgeld_anspruch",
+          "kind": "BOOL",
+          "label_de": "Anspruch auf Altersgeld nach dem Altersgeldgesetz besteht (§ 18 Abs. 1)",
+          "label_en": "Entitlement to age allowance under the Age Allowance Act exists (§ 18(1))",
+          "xml_anchor": "Anspruch auf Altersgeld nach dem Altersgeldgesetz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zahlungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Entlassung bis zur Fälligkeit der Ausgleichszahlung (Frist 3 Monate, § 18 Abs. 1 S. 2)",
+          "label_en": "Months after discharge until equalization payment due date (3 months, § 18(1) s. 2)",
+          "xml_anchor": "drei Monate nach der Entlassung",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachversicherung_durchgefuehrt",
+          "kind": "BOOL",
+          "label_de": "Nachversicherung nach dem Sechsten Buch Sozialgesetzbuch bei fehlendem Altersgeld durchgeführt (§ 18 Abs. 2)",
+          "label_en": "Retroactive SGB VI pension insurance effected where no age allowance exists (§ 18(2))",
+          "xml_anchor": "nach dem Sechsten Buch Sozialgesetzbuch nachversichert",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ausscheiden_beamtenverhaeltnis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ausscheiden_beamtenverhaeltnis"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "altersgeld_anspruch"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "zahlungsfrist_monate"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "altersgeld_anspruch"
+                    }
+                  },
+                  {
+                    "var": "nachversicherung_durchgefuehrt"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ausgleichszahlung_faelligkeit_monate",
+          "kind": "MONTHS",
+          "label_de": "Fälligkeitsfrist der Ausgleichszahlung nach der Entlassung (3 Monate, § 18 Abs. 1 S. 2 PostPersRG)",
+          "label_en": "Due-date period for equalization payment after discharge (3 months, § 18(1) s. 2 PostPersRG)",
+          "xml_anchor": "drei Monate",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "defeater_note": "Branches between Altersgeld equalization payment due within 3 months (Abs. 1) and SGB VI retroactive insurance (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "unternehmen",
+          "role_de": "Letztbeschäftigendes Postnachfolgeunternehmen",
+          "role_en": "Last employing postal enterprise",
+          "questions": {
+            "ausscheiden_beamtenverhaeltnis": {
+              "de": "Ist der Beamte aus dem aktiven Beamtenverhältnis ausgeschieden oder gewechselt?",
+              "en": "Did the civil servant leave active civil-service status or transfer?"
+            },
+            "altersgeld_anspruch": {
+              "de": "Besteht für den ausgeschiedenen Beamten ein Altersgeldanspruch?",
+              "en": "Does the departing civil servant hold an Altersgeld entitlement?"
+            },
+            "zahlungsfrist_monate": {
+              "de": "Wurde die Ausgleichszahlung binnen drei Monaten nach Entlassung geleistet?",
+              "en": "Was the equalization payment made within three months of discharge?"
+            },
+            "nachversicherung_durchgefuehrt": {
+              "de": "Wurde mangels Altersgeld die Nachversicherung in der gesetzlichen Rentenversicherung durchgeführt?",
+              "en": "Was retroactive SGB VI insurance effected absent Altersgeld?"
+            }
+          }
+        },
+        {
+          "party_id": "versorgungskasse_beamter",
+          "role_de": "Postbeamtenversorgungskasse / Ausgeschiedener",
+          "role_en": "Postal Pension Fund / Departing official",
+          "questions": {
+            "ausscheiden_beamtenverhaeltnis": {
+              "de": "Liegt eine Entlassung oder ein dauerhafter Arbeitsverhältnis-Wechsel vor?",
+              "en": "Did discharge or permanent shift to private employment occur?"
+            },
+            "altersgeld_anspruch": {
+              "de": "Erfüllt der Ausscheidende die Voraussetzungen des Altersgeldgesetzes?",
+              "en": "Does the departing individual satisfy the Age Allowance Act?"
+            },
+            "zahlungsfrist_monate": {
+              "de": "Sind seit der Entlassung bereits drei Monate bis zur Fälligkeit verstrichen?",
+              "en": "Have three months since discharge elapsed until due date?"
+            },
+            "nachversicherung_durchgefuehrt": {
+              "de": "Hat der Rentenversicherungsträger die Nachversicherungsbeiträge erhalten?",
+              "en": "Did the statutory pension carrier receive the retroactive contributions?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s26",
+      "enbez": "§ 26",
+      "unit_slug": "s26_betriebsratswahlen_ersatzmitglieder",
+      "citation": "PostPersRG § 26",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 53022,
+      "byte_end": 55333,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Wahl, Gruppenzusammensetzung und Ersatzmitglieder-Nachrücken des Betriebsrats entsprechen den Sondermaßgaben des § 26 PostPersRG.",
+        "consequence_en": "Election, group composition, and substitute-member succession of the works council comply with § 26 PostPersRG."
+      },
+      "elements": [
+        {
+          "id": "betrieb_mit_beamten",
+          "kind": "BOOL",
+          "label_de": "Betrieb eines Postnachfolgeunternehmens mit beschäftigten Beamten (§ 26 Nr. 1, 6)",
+          "label_en": "Establishment of successor enterprise employing civil servants (§ 26 nos. 1, 6)",
+          "xml_anchor": "in den Betrieben der Postnachfolgeunternehmen beschäftigten Beamten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betriebsrat_groesse",
+          "kind": "COUNT",
+          "label_de": "Mitgliederzahl des Betriebsrats (Verhältnisvertretung ab mindestens 3 Mitgliedern, § 26 Nr. 2)",
+          "label_en": "Works council member count (proportional representation from at least 3 members, § 26 no. 2)",
+          "xml_anchor": "mindestens drei Mitgliedern",
+          "min": 1,
+          "max": 35,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzicht_oder_gemeinsame_wahl",
+          "kind": "BOOL",
+          "label_de": "Geheimer Gruppenverzicht bzw. gemeinsame Wahl nach Nr. 1/Nr. 3 oder § 14a BetrVG beschlossen",
+          "label_en": "Secret group waiver or joint ballot under no. 1/no. 3 or § 14a BetrVG adopted",
+          "xml_anchor": "in geheimer Abstimmung hierauf verzichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "getrennte_wahl_oder_proporz",
+          "kind": "BOOL",
+          "label_de": "Getrennte Wahlgänge und zahlenmäßiges Verhältnis von Arbeitnehmern und Beamten gewahrt (§ 26 Nr. 2, 3)",
+          "label_en": "Separate ballots and proportional representation of employees and civil servants observed (§ 26 nos. 2, 3)",
+          "xml_anchor": "in getrennten Wahlgängen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beamter_im_wahlvorstand",
+          "kind": "BOOL",
+          "label_de": "Dem Wahlvorstand gehört mindestens ein Beamter an (§ 26 Nr. 6)",
+          "label_en": "Electoral board includes at least one civil servant (§ 26 no. 6)",
+          "xml_anchor": "muss dem Wahlvorstand ein Beamter angehören",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "betrieb_mit_beamten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betrieb_mit_beamten"
+          },
+          {
+            "var": "beamter_im_wahlvorstand"
+          },
+          {
+            "any": [
+              {
+                "lt": [
+                  {
+                    "var": "betriebsrat_groesse"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "verzicht_oder_gemeinsame_wahl"
+              },
+              {
+                "var": "getrennte_wahl_oder_proporz"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "proporz_schwelle_mitglieder",
+          "kind": "COUNT",
+          "label_de": "Mindestgröße des Betriebsrats für zwingende Gruppen-Verhältnisvertretung (3 Mitglieder, § 26 Nr. 2)",
+          "label_en": "Minimum works council size triggering proportional group representation (3 members, § 26 no. 2)",
+          "xml_anchor": "mindestens drei Mitgliedern",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "betrvg",
+          "target_norm_id": "s14",
+          "relation": "modifies",
+          "xml_anchor": "§ 14 Abs. 4 des Betriebsverfassungsgesetzes",
+          "note": "Unterzeichnungsberechtigung für Wahlvorschläge bei getrennten Wahlgängen."
+        },
+        {
+          "target_law_slug": "betrvg",
+          "target_norm_id": "s25",
+          "relation": "modifies",
+          "xml_anchor": "§ 25 des Betriebsverfassungsgesetzes",
+          "note": "Nachrücken von Ersatzmitgliedern unter Berücksichtigung des Gruppenproporzes."
+        }
+      ],
+      "defeater_note": "Captures both 'es sei denn' secret-ballot waiver/joint-election defeaters (nos. 1 & 3), >=3-member proportional representation threshold (no. 2), and mandatory civil servant on electoral board (no. 6).",
+      "seats": [
+        {
+          "party_id": "wahlvorstand",
+          "role_de": "Wahlvorstand",
+          "role_en": "Electoral board",
+          "questions": {
+            "betrieb_mit_beamten": {
+              "de": "Sind im wählenden Betrieb Beamte beschäftigt?",
+              "en": "Are civil servants employed in the voting establishment?"
+            },
+            "betriebsrat_groesse": {
+              "de": "Wie viele Mitglieder soll der zu wählende Betriebsrat umfassen?",
+              "en": "How many members will the works council have?"
+            },
+            "verzicht_oder_gemeinsame_wahl": {
+              "de": "Haben die Gruppen geheim auf die Gruppenbildung verzichtet oder gemeinsame Wahl beschlossen?",
+              "en": "Did groups secretly waive separate status or adopt a joint ballot?"
+            },
+            "getrennte_wahl_oder_proporz": {
+              "de": "Wurden getrennte Wahlgänge und der Sitzproporz eingehalten?",
+              "en": "Were separate ballots and seat proportionality maintained?"
+            },
+            "beamter_im_wahlvorstand": {
+              "de": "Ist mindestens ein Beamter als Mitglied im Wahlvorstand bestellt?",
+              "en": "Is at least one civil servant appointed to the electoral board?"
+            }
+          }
+        },
+        {
+          "party_id": "belegschaft_gewerkschaft",
+          "role_de": "Wahlberechtigte / Gewerkschaft",
+          "role_en": "Eligible voters / Union",
+          "questions": {
+            "betrieb_mit_beamten": {
+              "de": "Greifen die Beamtenschutzregeln des § 26 PostPersRG im Betrieb?",
+              "en": "Do § 26 PostPersRG civil-servant election rules apply in the plant?"
+            },
+            "betriebsrat_groesse": {
+              "de": "Besteht der Betriebsrat aus mindestens drei Mitgliedern (Proporzpflicht)?",
+              "en": "Does the works council have at least three members (proportionality)?"
+            },
+            "verzicht_oder_gemeinsame_wahl": {
+              "de": "Liegt ein wirksamer Gruppenbeschluss zur gemeinsamen Wahl vor?",
+              "en": "Was a valid group resolution for a joint ballot adopted?"
+            },
+            "getrennte_wahl_oder_proporz": {
+              "de": "Entspricht die Sitzverteilung dem zahlenmäßigen Gruppenverhältnis?",
+              "en": "Does seat allocation reflect numerical group proportions?"
+            },
+            "beamter_im_wahlvorstand": {
+              "de": "Fehlt im Wahlvorstand die vorgeschriebene Vertretung eines Beamten?",
+              "en": "Does the electoral board lack the mandatory civil-servant member?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s29",
+      "enbez": "§ 29",
+      "unit_slug": "s29_mitbestimmungs_mitwirkungsverfahren",
+      "citation": "PostPersRG § 29 Abs. 1–9",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 57215,
+      "byte_end": 60163,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Mitbestimmungs- oder Mitwirkungsverfahren des Betriebsrats in Personalangelegenheiten der Beamten ist frist- und formgerecht durchgeführt.",
+        "consequence_en": "The works council's co-determination or participation procedure in civil-servant personnel matters is properly and timely conducted."
+      },
+      "elements": [
+        {
+          "id": "mitbestimmung_oder_mitwirkung",
+          "kind": "BOOL",
+          "label_de": "Mitbestimmungs- oder Mitwirkungsangelegenheit von Beamten (§ 29 Abs. 1, 5)",
+          "label_en": "Co-determination or participation matter involving civil servants (§ 29(1),(5))",
+          "xml_anchor": "Personalangelegenheiten der Beamten ein Mitbestimmungsrecht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verweigerung_tage",
+          "kind": "DAYS",
+          "label_de": "Tage bis zur schriftlichen Zustimmungsverweigerung des Betriebsrats (1 Woche = 7 Tage, § 29 Abs. 2)",
+          "label_en": "Days until works council's written refusal of consent (1 week = 7 days, § 29(2))",
+          "xml_anchor": "innerhalb einer Woche nach Unterrichtung",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einigungsstelle_monate",
+          "kind": "MONTHS",
+          "label_de": "Entscheidungsfrist der Einigungsstelle in Monaten (2 Monate, § 29 Abs. 3 S. 1)",
+          "label_en": "Conciliation board decision period in months (2 months, § 29(3) s. 1)",
+          "xml_anchor": "binnen zwei Monaten entscheiden",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bmf_vorlage_arbeitstage",
+          "kind": "DAYS",
+          "label_de": "Arbeitstage bis Vorlage an das BMF bei Nichtbefolgung der Empfehlung (10 Arbeitstage, § 29 Abs. 3 S. 4)",
+          "label_en": "Working days until submission to Finance Ministry if recommendation not followed (10 days, § 29(3) s. 4)",
+          "xml_anchor": "innerhalb von zehn Arbeitstagen",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitwirkung_vorlage_tage",
+          "kind": "DAYS",
+          "label_de": "Tage für Vorlage an das Vorstandsmitglied bei Mitwirkung (3 Tage, § 29 Abs. 6)",
+          "label_en": "Days to submit participation objection to board member (3 days, § 29(6))",
+          "xml_anchor": "binnen drei Tagen nach Zugang",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mitbestimmung_oder_mitwirkung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mitbestimmung_oder_mitwirkung"
+          },
+          {
+            "le": [
+              {
+                "var": "verweigerung_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "einigungsstelle_monate"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "bmf_vorlage_arbeitstage"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "mitwirkung_vorlage_tage"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "zustimmungsverweigerung_frist_tage",
+          "kind": "DAYS",
+          "label_de": "Wochenfrist des Betriebsrats zur begründeten Zustimmungsverweigerung (7 Tage, § 29 Abs. 2)",
+          "label_en": "One-week deadline for works council reasoned consent refusal (7 days, § 29(2))",
+          "xml_anchor": "innerhalb einer Woche",
+          "when_holds": {
+            "int": 7
+          }
+        },
+        {
+          "id": "einigungsstelle_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Soll-Entscheidungsfrist der Einigungsstelle (2 Monate, § 29 Abs. 3 S. 1)",
+          "label_en": "Target conciliation board decision period (2 months, § 29(3) s. 1)",
+          "xml_anchor": "binnen zwei Monaten",
+          "when_holds": {
+            "int": 2
+          }
+        },
+        {
+          "id": "mitwirkung_vorlage_frist_tage",
+          "kind": "DAYS",
+          "label_de": "Vorlagefrist an das Vorstandsmitglied bei Mitwirkung (3 Tage, § 29 Abs. 6)",
+          "label_en": "Submission deadline to board member in participation matters (3 days, § 29(6))",
+          "xml_anchor": "binnen drei Tagen",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "postpersrg",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "Zuweisung nach § 4 Abs. 4 Satz 1 und 2",
+          "note": "Mitbestimmung umfasst Zuweisungen nach § 4 Abs. 4 S. 1, 2 PostPersRG."
+        }
+      ],
+      "defeater_note": "Encodes the 7-day refusal deadline (Abs. 2), 2-month conciliation target (Abs. 3), 10-working-day BMF escalation (Abs. 3 s. 4), and 3-day board-member submission deadline (Abs. 6).",
+      "seats": [
+        {
+          "party_id": "betriebsrat",
+          "role_de": "Betriebsrat",
+          "role_en": "Works council",
+          "questions": {
+            "mitbestimmung_oder_mitwirkung": {
+              "de": "Betrifft die Personalmaßnahme ein Mitbestimmungs- oder Mitwirkungsrecht nach § 29?",
+              "en": "Does the personnel action involve co-determination or participation under § 29?"
+            },
+            "verweigerung_tage": {
+              "de": "Haben wir die begründete Ablehnung innerhalb einer Woche (7 Tage) schriftlich mitgeteilt?",
+              "en": "Did we submit written reasoned refusal within one week (7 days)?"
+            },
+            "einigungsstelle_monate": {
+              "de": "Entschied die Einigungsstelle binnen zwei Monaten nach Anrufung?",
+              "en": "Did the conciliation board decide within two months of referral?"
+            },
+            "bmf_vorlage_arbeitstage": {
+              "de": "Legte der Arbeitgeber bei Abweichung binnen zehn Arbeitstagen dem BMF vor?",
+              "en": "Did the employer escalate to the Finance Ministry within ten working days?"
+            },
+            "mitwirkung_vorlage_tage": {
+              "de": "Haben wir im Mitwirkungsverfahren binnen drei Tagen beim Vorstand beantragt?",
+              "en": "Did we apply to the board member within three days in participation?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber_vorstand",
+          "role_de": "Arbeitgeber / Vorstand",
+          "role_en": "Employer / Executive board",
+          "questions": {
+            "mitbestimmung_oder_mitwirkung": {
+              "de": "Fällt die geplante Beamtenmaßnahme unter die §§ 78, 84 BPersVG bzw. § 4 Abs. 4?",
+              "en": "Does the planned measure fall under §§ 78, 84 BPersVG or § 4(4)?"
+            },
+            "verweigerung_tage": {
+              "de": "Trat mangels fristgerechter Wochen-Verweigerung Zustimmungsfiktion ein?",
+              "en": "Was consent deemed granted for lack of timely seven-day refusal?"
+            },
+            "einigungsstelle_monate": {
+              "de": "Lag der Einigungsstellenspruch innerhalb von zwei Monaten vor?",
+              "en": "Was the conciliation board ruling issued within two months?"
+            },
+            "bmf_vorlage_arbeitstage": {
+              "de": "Wurde die zehntägige Vorlagefrist an das Bundesfinanzministerium gewahrt?",
+              "en": "Was the ten-working-day Finance Ministry submission deadline observed?"
+            },
+            "mitwirkung_vorlage_tage": {
+              "de": "Ging der Vorlageantrag des Betriebsrats innerhalb von drei Tagen ein?",
+              "en": "Was the works council's submission received within three days?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s39",
+      "enbez": "§ 39",
+      "unit_slug": "s39_umwandlung_und_aufloesung",
+      "citation": "PostPersRG § 39 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 69101,
+      "byte_end": 72878,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Umwandlung oder Auflösung des Postnachfolgeunternehmens wahrt Anzeigefrist, Sicherheitsleistung und beamtenbezogene Haftungsmaßgaben.",
+        "consequence_en": "Conversion or dissolution of the successor enterprise observes notification deadlines, security posting, and civil-servant liability safeguards."
+      },
+      "elements": [
+        {
+          "id": "umwandlung_oder_aufloesung",
+          "kind": "BOOL",
+          "label_de": "Umwandlung (Verschmelzung, Spaltung, Vermögensübertragung) oder Auflösung des Postnachfolgeunternehmens (§ 39 Abs. 1, 5)",
+          "label_en": "Conversion (merger, split, asset transfer) or dissolution of successor postal enterprise (§ 39(1),(5))",
+          "xml_anchor": "Umwandlung eines Postnachfolgeunternehmens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_vor_versammlung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate zwischen schriftlicher Anzeige beim BMF und Anteilsinhaberversammlung (mind. 3 Monate, § 39 Abs. 1 S. 2)",
+          "label_en": "Months between written notice to Finance Ministry and shareholders' meeting (min 3 months, § 39(1) s. 2)",
+          "xml_anchor": "spätestens drei Monate vor der Anteilsinhaberversammlung",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichterfuellung_gefaehrdet",
+          "kind": "BOOL",
+          "label_de": "Erfüllung gegenwärtiger und zukünftiger Zahlungspflichten nach der Umwandlung nicht ausgeschlossen gefährdet (§ 39 Abs. 2)",
+          "label_en": "Fulfillment of present and future payment obligations endangered (cannot be ruled out, § 39(2))",
+          "xml_anchor": "Zahlungs- und Kostentragungspflichten des Postnachfolgeunternehmens nach den in Absatz 1 Satz 1 Nummer 2 genannten Vorschriften gefährdet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sicherheit_geleistet",
+          "kind": "BOOL",
+          "label_de": "Vom BMF angeordnete Sicherheit gegenüber der Bundesrepublik Deutschland geleistet (§ 39 Abs. 2, 3)",
+          "label_en": "Security ordered by Finance Ministry posted to Federal Republic of Germany (§ 39(2),(3))",
+          "xml_anchor": "festgesetzte Sicherheit geleistet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schadensersatz_verjaehrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Verjährungsfrist des Schadensersatzanspruchs gegen Vorstand/Aufsichtsrat in Jahren (10 Jahre, § 39 Abs. 3 S. 3)",
+          "label_en": "Limitation period for damages claim against management/supervisory board in years (10 years, § 39(3) s. 3)",
+          "xml_anchor": "verjährt in zehn Jahren",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "umwandlung_oder_aufloesung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "umwandlung_oder_aufloesung"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzeige_vor_versammlung_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "schadensersatz_verjaehrung_jahre"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "pflichterfuellung_gefaehrdet"
+                }
+              },
+              {
+                "var": "sicherheit_geleistet"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "anzeigefrist_mindest_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestvorlauf für die schriftliche Anzeige beim BMF vor Beschlussfassung (3 Monate, § 39 Abs. 1 S. 2)",
+          "label_en": "Minimum advance notice to Finance Ministry before shareholders' resolution (3 months, § 39(1) s. 2)",
+          "xml_anchor": "drei Monate",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "organhaftung_verjaehrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Verjährungsfrist der gesamtschuldnerischen Organhaftung (10 Jahre, § 39 Abs. 3 S. 3)",
+          "label_en": "Limitation period for joint-and-several board liability (10 years, § 39(3) s. 3)",
+          "xml_anchor": "zehn Jahren",
+          "when_holds": {
+            "int": 10
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "umwg_1995",
+          "target_norm_id": "s123",
+          "relation": "requires",
+          "xml_anchor": "§ 123 des Umwandlungsgesetzes",
+          "note": "Erfasst Spaltungen nach § 123 UmwG."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s249",
+          "relation": "analogous",
+          "xml_anchor": "249 Absatz 1 sowie die §§ 251 und 252 des Bürgerlichen Gesetzbuchs",
+          "note": "Schadensberechnung nach § 249 Abs. 1, §§ 251, 252 BGB entsprechend."
+        }
+      ],
+      "defeater_note": "Captures the 3-month pre-meeting Finance Ministry notice, security posting whenever obligation fulfillment is endangered, and 10-year director liability limitation.",
+      "seats": [
+        {
+          "party_id": "vorstand_aufsichtsrat",
+          "role_de": "Vorstand / Aufsichtsrat",
+          "role_en": "Management / Supervisory board",
+          "questions": {
+            "umwandlung_oder_aufloesung": {
+              "de": "Steht eine Verschmelzung, Spaltung, Vermögensübertragung oder Auflösung an?",
+              "en": "Is a merger, split, asset transfer, or dissolution planned?"
+            },
+            "anzeige_vor_versammlung_monate": {
+              "de": "Wurde die Maßnahme dem BMF mindestens drei Monate vor Versammlung angezeigt?",
+              "en": "Was the measure notified to the Finance Ministry at least three months prior?"
+            },
+            "pflichterfuellung_gefaehrdet": {
+              "de": "Besteht trotz Umwandlung eine Gefährdung künftiger Versorgungszahlungen?",
+              "en": "Does conversion create any endangerment to future benefit payments?"
+            },
+            "sicherheit_geleistet": {
+              "de": "Haben wir die vom BMF angeordnete Sicherheitsleistung erbracht?",
+              "en": "Did we post the security ordered by the Finance Ministry?"
+            },
+            "schadensersatz_verjaehrung_jahre": {
+              "de": "Liegt eine etwaige Haftungsinanspruchnahme innerhalb der zehnjährigen Verjährung?",
+              "en": "Is any liability claim brought within the ten-year limitation period?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesministerium_finanzen",
+          "role_de": "Bundesministerium der Finanzen",
+          "role_en": "Federal Ministry of Finance",
+          "questions": {
+            "umwandlung_oder_aufloesung": {
+              "de": "Fällt der gesellschaftsrechtliche Vorgang in den Anwendungsbereich des § 39?",
+              "en": "Does the corporate restructuring fall within § 39?"
+            },
+            "anzeige_vor_versammlung_monate": {
+              "de": "Ging die schriftliche Anzeige mindestens drei Monate vor Beschluss ein?",
+              "en": "Was written notice received at least three months before the meeting?"
+            },
+            "pflichterfuellung_gefaehrdet": {
+              "de": "Erscheint die Erfüllung künftiger Pflichten nach der Umstrukturierung gefährdet?",
+              "en": "Does fulfillment of future obligations appear endangered post-conversion?"
+            },
+            "sicherheit_geleistet": {
+              "de": "Wurde Art und Höhe der festgesetzten Sicherheit vollständig geleistet?",
+              "en": "Was the ordered security posted in full as to type and amount?"
+            },
+            "schadensersatz_verjaehrung_jahre": {
+              "de": "Greift die zehnjährige Verjährungsfrist ab Schluss des Wirksamwerdens-Jahres?",
+              "en": "Does the ten-year limitation run from year-end of conversion effectiveness?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
