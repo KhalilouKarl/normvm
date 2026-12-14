@@ -51,11 +51,22 @@ pub const fn clamp_bps(x: i64) -> i64 {
 }
 
 #[inline]
+pub const fn clamp_i128_to_i64(x: i128) -> i64 {
+    if x < (i64::MIN as i128) {
+        i64::MIN
+    } else if x > (i64::MAX as i128) {
+        i64::MAX
+    } else {
+        x as i64
+    }
+}
+
+#[inline]
 pub const fn nonneg_div_i128(num: i128, den: i128) -> i64 {
     if num <= 0 || den <= 0 {
         0
     } else {
-        (num / den) as i64
+        clamp_i128_to_i64(num / den)
     }
 }
 
@@ -136,8 +147,8 @@ pub fn eval_crr3_2026(inp: Crr3Input) -> Crr3Output {
     let cet1 = clamp_nonneg(inp.cet1_cents) as i128;
     let at1 = clamp_nonneg(inp.at1_cents) as i128;
     let t2 = clamp_nonneg(inp.tier2_cents) as i128;
-    let tier1 = cet1 + at1;
-    let total_cap = tier1 + t2;
+    let tier1 = cet1.saturating_add(at1);
+    let total_cap = tier1.saturating_add(t2);
 
     let sme_exp = clamp_nonneg(inp.sme_qualifying_exposure_cents) as i128;
     let sme_rw = clamp_nonneg(inp.sme_risk_weight_bps) as i128;
@@ -151,21 +162,26 @@ pub fn eval_crr3_2026(inp: Crr3Input) -> Crr3Output {
     } else {
         0
     };
-    let sme_raw_t1 = nonneg_div_i128(sme_t1 * sme_rw, 10_000) as i128;
-    let sme_raw_t2 = nonneg_div_i128(sme_t2 * sme_rw, 10_000) as i128;
-    let sme_raw_rwa = sme_raw_t1 + sme_raw_t2;
+    let sme_raw_t1 = nonneg_div_i128(sme_t1.saturating_mul(sme_rw), 10_000) as i128;
+    let sme_raw_t2 = nonneg_div_i128(sme_t2.saturating_mul(sme_rw), 10_000) as i128;
+    let sme_raw_rwa = sme_raw_t1.saturating_add(sme_raw_t2);
     let sme_adj_rwa = if inp.sme_eligible_art501 {
-        (nonneg_div_i128(sme_raw_t1 * CRR3_SME_FACTOR_LOW_BPS, 10_000) as i128)
-            + (nonneg_div_i128(sme_raw_t2 * CRR3_SME_FACTOR_HIGH_BPS, 10_000) as i128)
+        (nonneg_div_i128(sme_raw_t1.saturating_mul(CRR3_SME_FACTOR_LOW_BPS), 10_000) as i128)
+            .saturating_add(
+                nonneg_div_i128(sme_raw_t2.saturating_mul(CRR3_SME_FACTOR_HIGH_BPS), 10_000)
+                    as i128,
+            )
     } else {
         sme_raw_rwa
     };
-    let sme_relief = sme_raw_rwa - sme_adj_rwa;
+    let sme_relief = sme_raw_rwa.saturating_sub(sme_adj_rwa);
 
-    let mod_rwa = (clamp_nonneg(inp.modelled_rwa_non_sme_cents) as i128) + sme_adj_rwa;
-    let std_rwa = (clamp_nonneg(inp.standardized_rwa_non_sme_cents) as i128) + sme_adj_rwa;
+    let mod_rwa =
+        (clamp_nonneg(inp.modelled_rwa_non_sme_cents) as i128).saturating_add(sme_adj_rwa);
+    let std_rwa =
+        (clamp_nonneg(inp.standardized_rwa_non_sme_cents) as i128).saturating_add(sme_adj_rwa);
     let floor_bps = crr3_output_floor_bps(inp.reporting_year);
-    let floor_trea = nonneg_div_i128(std_rwa * (floor_bps as i128), 10_000) as i128;
+    let floor_trea = nonneg_div_i128(std_rwa.saturating_mul(floor_bps as i128), 10_000) as i128;
     let floor_binding = floor_trea > mod_rwa;
     let eff_trea = if floor_trea > mod_rwa {
         floor_trea
@@ -173,30 +189,31 @@ pub fn eval_crr3_2026(inp: Crr3Input) -> Crr3Output {
         mod_rwa
     };
 
-    let cet1_ok = cet1 * 10_000 >= eff_trea * CRR3_CET1_MIN_BPS;
-    let tier1_ok = tier1 * 10_000 >= eff_trea * CRR3_TIER1_MIN_BPS;
-    let total_cap_ok = total_cap * 10_000 >= eff_trea * CRR3_TOTAL_CAP_MIN_BPS;
+    let cet1_ok = cet1.saturating_mul(10_000) >= eff_trea.saturating_mul(CRR3_CET1_MIN_BPS);
+    let tier1_ok = tier1.saturating_mul(10_000) >= eff_trea.saturating_mul(CRR3_TIER1_MIN_BPS);
+    let total_cap_ok =
+        total_cap.saturating_mul(10_000) >= eff_trea.saturating_mul(CRR3_TOTAL_CAP_MIN_BPS);
     let pillar1_ok = cet1_ok && tier1_ok && total_cap_ok;
 
     let cbr_req_bps = CRR3_CET1_MIN_BPS
-        + CRR3_CONSERVATION_BUFFER_BPS
-        + (clamp_nonneg(inp.extra_buffer_bps) as i128);
-    let mda_triggered = cet1 * 10_000 < eff_trea * cbr_req_bps;
+        .saturating_add(CRR3_CONSERVATION_BUFFER_BPS)
+        .saturating_add(clamp_nonneg(inp.extra_buffer_bps) as i128);
+    let mda_triggered = cet1.saturating_mul(10_000) < eff_trea.saturating_mul(cbr_req_bps);
 
     let cet1_ratio = if eff_trea == 0 {
         100_000
     } else {
-        nonneg_div_i128(cet1 * 10_000, eff_trea)
+        nonneg_div_i128(cet1.saturating_mul(10_000), eff_trea)
     };
     let tier1_ratio = if eff_trea == 0 {
         100_000
     } else {
-        nonneg_div_i128(tier1 * 10_000, eff_trea)
+        nonneg_div_i128(tier1.saturating_mul(10_000), eff_trea)
     };
     let total_cap_ratio = if eff_trea == 0 {
         100_000
     } else {
-        nonneg_div_i128(total_cap * 10_000, eff_trea)
+        nonneg_div_i128(total_cap.saturating_mul(10_000), eff_trea)
     };
 
     let le_cap_bps = if inp.is_gsii_to_gsii_exposure {
@@ -205,7 +222,7 @@ pub fn eval_crr3_2026(inp: Crr3Input) -> Crr3Output {
         CRR3_LARGE_EXP_CAP_BPS
     };
     let max_exp = clamp_nonneg(inp.max_single_exposure_cents) as i128;
-    let le_breach = max_exp * 10_000 > tier1 * le_cap_bps;
+    let le_breach = max_exp.saturating_mul(10_000) > tier1.saturating_mul(le_cap_bps);
 
     let crr3_breached = !pillar1_ok || le_breach;
     let dq = eval_deontic_query(&DeonticQueryInput {
@@ -265,10 +282,10 @@ pub fn eval_crr3_2026(inp: Crr3Input) -> Crr3Output {
 
     Crr3Output {
         output_floor_bps: floor_bps,
-        sme_adj_rwa_cents: sme_adj_rwa as i64,
-        sme_rwa_relief_cents: sme_relief as i64,
-        floor_trea_cents: floor_trea as i64,
-        effective_trea_cents: eff_trea as i64,
+        sme_adj_rwa_cents: clamp_i128_to_i64(sme_adj_rwa),
+        sme_rwa_relief_cents: clamp_i128_to_i64(sme_relief),
+        floor_trea_cents: clamp_i128_to_i64(floor_trea),
+        effective_trea_cents: clamp_i128_to_i64(eff_trea),
         output_floor_binding: floor_binding,
         cet1_ratio_bps: cet1_ratio,
         tier1_ratio_bps: tier1_ratio,
@@ -517,7 +534,7 @@ pub struct VagOutput {
 pub fn eval_vag_2026(inp: VagInput) -> VagOutput {
     let bof = clamp_nonneg(inp.basic_own_funds_cents) as i128;
     let aof = clamp_nonneg(inp.ancillary_own_funds_approved_cents) as i128;
-    let total_of = bof + aof;
+    let total_of = bof.saturating_add(aof);
     let scr = clamp_nonneg(inp.scr_cents) as i128;
     let mcr = clamp_nonneg(inp.mcr_cents) as i128;
     let scr_cov = total_of >= scr;
@@ -525,12 +542,12 @@ pub fn eval_vag_2026(inp: VagInput) -> VagOutput {
     let scr_ratio = if scr == 0 {
         100_000
     } else {
-        nonneg_div_i128(total_of * 10_000, scr)
+        nonneg_div_i128(total_of.saturating_mul(10_000), scr)
     };
     let mcr_ratio = if mcr == 0 {
         100_000
     } else {
-        nonneg_div_i128(bof * 10_000, mcr)
+        nonneg_div_i128(bof.saturating_mul(10_000), mcr)
     };
     let level = if !mcr_cov {
         3
@@ -580,7 +597,7 @@ pub fn eval_vag_2026(inp: VagInput) -> VagOutput {
     let notify_breach = level >= 1 && !inp.bafin_notified_immediately;
 
     VagOutput {
-        total_own_funds_cents: total_of as i64,
+        total_own_funds_cents: clamp_i128_to_i64(total_of),
         scr_ratio_bps: scr_ratio,
         mcr_ratio_bps: mcr_ratio,
         scr_covered: scr_cov,
@@ -814,6 +831,102 @@ mod tests {
         assert!(out.large_exposure_breach); // 120M > 25% of 400M (100M)
         assert!(out.eu_primacy_preempted_kwg);
         assert!(out.deontic_strict_forbidden);
+    }
+
+    #[test]
+    fn test_crr3_max_rwa_and_extra_buffer_no_panic() {
+        let out = eval_crr3_2026(Crr3Input {
+            reporting_year: 2026,
+            cet1_cents: 1000,
+            at1_cents: 0,
+            tier2_cents: 0,
+            modelled_rwa_non_sme_cents: i64::MAX,
+            standardized_rwa_non_sme_cents: 0,
+            sme_qualifying_exposure_cents: i64::MAX,
+            sme_risk_weight_bps: 10_000,
+            sme_eligible_art501: false,
+            extra_buffer_bps: i64::MAX,
+            max_single_exposure_cents: 0,
+            is_gsii_to_gsii_exposure: false,
+            kwg_national_waiver_claimed: false,
+            epistemic_mode: 1,
+        });
+        assert_eq!(out.sme_adj_rwa_cents, i64::MAX);
+        assert_eq!(out.sme_rwa_relief_cents, 0);
+        assert_eq!(out.effective_trea_cents, i64::MAX);
+        assert!(!out.pillar1_compliant);
+        assert!(out.mda_restriction_triggered);
+    }
+
+    #[test]
+    fn test_crr3_high_sme_risk_weight_zero_capital_no_wrap() {
+        let out = eval_crr3_2026(Crr3Input {
+            reporting_year: 2026,
+            cet1_cents: 0,
+            at1_cents: 0,
+            tier2_cents: 0,
+            modelled_rwa_non_sme_cents: 0,
+            standardized_rwa_non_sme_cents: 0,
+            sme_qualifying_exposure_cents: i64::MAX,
+            sme_risk_weight_bps: 20_000,
+            sme_eligible_art501: false,
+            extra_buffer_bps: 0,
+            max_single_exposure_cents: 0,
+            is_gsii_to_gsii_exposure: false,
+            kwg_national_waiver_claimed: false,
+            epistemic_mode: 1,
+        });
+        assert!(out.sme_adj_rwa_cents >= 0);
+        assert_eq!(out.sme_adj_rwa_cents, i64::MAX);
+        assert_eq!(out.sme_rwa_relief_cents, 0);
+        assert!(out.effective_trea_cents > 0);
+        assert_eq!(out.effective_trea_cents, i64::MAX);
+        assert!(!out.pillar1_compliant);
+        assert!(out.mda_restriction_triggered);
+
+        let out_art501 = eval_crr3_2026(Crr3Input {
+            reporting_year: 2026,
+            cet1_cents: 0,
+            at1_cents: 0,
+            tier2_cents: 0,
+            modelled_rwa_non_sme_cents: 0,
+            standardized_rwa_non_sme_cents: 0,
+            sme_qualifying_exposure_cents: i64::MAX,
+            sme_risk_weight_bps: i64::MAX,
+            sme_eligible_art501: true,
+            extra_buffer_bps: i64::MAX,
+            max_single_exposure_cents: i64::MAX,
+            is_gsii_to_gsii_exposure: false,
+            kwg_national_waiver_claimed: false,
+            epistemic_mode: 1,
+        });
+        assert!(out_art501.sme_adj_rwa_cents >= 0);
+        assert!(out_art501.sme_rwa_relief_cents >= 0);
+        assert!(out_art501.effective_trea_cents > 0);
+        assert!(!out_art501.pillar1_compliant);
+        assert!(out_art501.mda_restriction_triggered);
+    }
+
+    #[test]
+    fn test_vag_max_own_funds_no_wrap() {
+        let out = eval_vag_2026(VagInput {
+            basic_own_funds_cents: i64::MAX,
+            ancillary_own_funds_approved_cents: i64::MAX,
+            scr_cents: 1,
+            mcr_cents: 1,
+            threatened_breach_3m: false,
+            eiopa_adverse_situation_134_4: false,
+            detect_year: 2026,
+            detect_month: 5,
+            detect_day: 4,
+            holiday_mask: 0,
+            bafin_notified_immediately: true,
+        });
+        assert_eq!(out.total_own_funds_cents, i64::MAX);
+        assert_eq!(out.scr_ratio_bps, i64::MAX);
+        assert_eq!(out.mcr_ratio_bps, i64::MAX);
+        assert!(out.scr_covered);
+        assert!(out.mcr_covered);
     }
 
     #[test]
