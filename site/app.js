@@ -3105,7 +3105,7 @@
     let erbstgVal = 89999999;
     let erbOpt = true;
     let erbScen = 0;
-    let wfExitM = 45;
+    let wfExitM = 43.999999;
     let cliffPulseAnim = false;
     const cliffSvg = document.getElementById("cliffChartSvg");
     const cliffControls = document.getElementById("cliffControlsGroup");
@@ -3179,6 +3179,24 @@
       return entry;
     }
 
+    function evalWaterfallAt(exitM) {
+      const exitCents = BigInt(Math.round(Number(exitM) * 1e6)) * 100n;
+      const hurdleCents = 4400000000n;
+      const calcSplit = (rem) => {
+        const s0 = (rem * 20n) / 100n;
+        return rem - s0;
+      };
+      if (exitCents < hurdleCents) {
+        const common = calcSplit(exitCents);
+        return { binaryCommonCents: common, gessiCommonCents: common };
+      }
+      const binVsop = (exitCents * 15n) / 100n;
+      const binaryCommonCents = calcSplit(exitCents - binVsop);
+      const gessiVsop = (exitCents - hurdleCents) / 6n;
+      const gessiCommonCents = calcSplit(exitCents - gessiVsop);
+      return { binaryCommonCents, gessiCommonCents };
+    }
+
     function getWfCurveData() {
       if (wfCurveCache) return wfCurveCache;
       const W = 940, H = 300, padL = 94, padR = 48, padT = 36, padB = 46;
@@ -3194,8 +3212,16 @@
         polyGap = gGap.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") +
           " " + [...cGap].reverse().map((p) => `L${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ") + " Z";
       }
+      const gAt44 = gPts.find((p) => p.exit_m === 44);
+      const cPlotPts = [];
+      cPts.forEach((p) => {
+        if (p.exit_m === 44) {
+          cPlotPts.push({ exit_m: 44, common_cents: gAt44 ? gAt44.common_cents : 3520000000 });
+        }
+        cPlotPts.push(p);
+      });
       const dG = gPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 1e8).toFixed(1)}`).join(" ");
-      const dC = cPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
+      const dC = cPlotPts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.exit_m).toFixed(1)},${yOf(p.common_cents / 100000000).toFixed(1)}`).join(" ");
       wfCurveCache = { cPts, gPts, xOf, yOf, polyGap, dG, dC };
       return wfCurveCache;
     }
@@ -3269,8 +3295,10 @@
           }
           [1500, 1800, 2008, 2200, 2500].forEach((gx) => {
             const x = xOf(gx).toFixed(1);
-            svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
+            svg += `<text x="${x}" y="${padT + plotH + 17}" text-anchor="middle" fill="${gx === 2008 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtEurWhole(gx))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Monatliches Bruttoeinkommen (€)" : "Monthly Gross Wage (€)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Verfügbares Netto (€)" : "Net Disposable Income (€)"}</text>`;
 
           const cx = xOf(2008);
           svg += `<rect x="${(cx - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
@@ -3375,8 +3403,10 @@
             svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
           });
           [26, 45, 60, 75, 90].forEach((mx) => {
-            svg += `<text x="${xOf(mx).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
+            svg += `<text x="${xOf(mx).toFixed(1)}" y="${padT + plotH + 17}" text-anchor="middle" fill="${mx === 90 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(mx))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Begünstigtes Betriebsvermögen (Mio. €)" : "Eligible Business Value (€M)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Erbschaftsteuer (Mio. €)" : "Inheritance Tax (€M)"}</text>`;
           const c90 = xOf(90);
           svg += `<rect x="${(c90 - 3).toFixed(1)}" y="${padT}" width="6" height="${plotH}" fill="var(--defect)" opacity="0.11" />`;
 
@@ -3449,11 +3479,14 @@
           );
         }
       } else {
-        const { cPts, gPts, xOf, yOf, polyGap, dG, dC } = getWfCurveData();
+        const { xOf, yOf, polyGap, dG, dC } = getWfCurveData();
+        const wfExitEur = Math.round(wfExitM * 1e6);
+        const wfExitFmt = fmtEurWhole(wfExitEur);
+        const wfSliderVal = String(Math.floor(wfExitM));
         if (needsMount) {
           if (cliffControls) cliffControls.innerHTML = "";
           if (cliffSliderRow) {
-            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(fmtMio(wfExitM))}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfExitM}"></div>`;
+            cliffSliderRow.innerHTML = `<div class="ctrl-group" style="grid-column:1 / -1"><label for="wfExitSlider"><span>${isDe() ? "Exit-Bewertung (Liquidationswasserfall)" : "Exit Valuation (Liquidation Waterfall)"}</span><strong id="wfExitVal">${esc(wfExitFmt)}</strong></label><input type="range" id="wfExitSlider" min="36" max="50" step="1" value="${wfSliderVal}"></div>`;
             document.getElementById("wfExitSlider")?.addEventListener("input", (e) => { wfExitM = Number(e.target.value); renderCliffSection(true); });
           }
 
@@ -3464,8 +3497,10 @@
             svg += `<text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--mute)" font-size="11" font-family="var(--mono)">${esc(fmtMio(ym))}</text>`;
           });
           [36, 38, 40, 42, 44, 46, 48, 50].forEach((em) => {
-            svg += `<text x="${xOf(em).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
+            svg += `<text x="${xOf(em).toFixed(1)}" y="${padT + plotH + 17}" text-anchor="middle" fill="${em === 44 ? "var(--defect)" : "var(--mute)"}" font-size="11" font-family="var(--mono)">${esc(fmtMio(em))}</text>`;
           });
+          svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Exit-Bewertung (Mio. €)" : "Exit Valuation (€M)"}</text>`;
+          svg += `<text x="12" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 12, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Stammanteil (Mio. €)" : "Common Equity (€M)"}</text>`;
 
           if (polyGap) svg += `<path d="${polyGap}" fill="url(#wfGapGrad)" />`;
           const c44 = xOf(44);
@@ -3476,7 +3511,7 @@
           svg += `<circle id="cliffWfGessiDot" cx="0" cy="0" r="5" fill="var(--verified)" stroke="var(--bg)" stroke-width="1.5" />`;
           svg += `<circle id="cliffPrimaryDot" cx="0" cy="0" r="5.5" fill="var(--defect)" stroke="var(--bg)" stroke-width="1.5" />`;
           svg += `<text x="${xOf(49.6).toFixed(1)}" y="${padT + 14}" text-anchor="end" fill="var(--verified)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "GESSI stetig (schattierte Lücke)" : "GESSI Continuous"}</text>`;
-          svg += `<text x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Binäres VSOP (−2,20 Mio.\u00A0€ bei 45 Mio.)" : "Binary VSOP (−€2.20M at €45M)"}</text>`;
+          svg += `<text id="cliffWfCallout" x="${xOf(49.6).toFixed(1)}" y="${yOf(28.9).toFixed(1)}" text-anchor="end" fill="var(--defect)" font-size="11.5" font-weight="600" font-family="var(--mono)"></text>`;
           cliffSvg.innerHTML = svg;
 
           if (cliffMetrics) {
@@ -3497,21 +3532,20 @@
             hairline: cliffSvg.querySelector("#cliffWfHairline"),
             gessiDot: cliffSvg.querySelector("#cliffWfGessiDot"),
             dot: cliffSvg.querySelector("#cliffPrimaryDot"),
+            wfCallout: cliffSvg.querySelector("#cliffWfCallout"),
             pulseEl: null,
             metricVals: cliffMetrics ? Array.from(cliffMetrics.querySelectorAll(".val")) : [],
           };
           cliffMountKey = mountKey;
         } else {
-          if (cliffDom.slider && cliffDom.slider.value !== String(wfExitM)) cliffDom.slider.value = String(wfExitM);
-          if (cliffDom.valLbl) cliffDom.valLbl.textContent = fmtMio(wfExitM);
+          if (cliffDom.slider && cliffDom.slider.value !== wfSliderVal) cliffDom.slider.value = wfSliderVal;
+          if (cliffDom.valLbl) cliffDom.valLbl.textContent = wfExitFmt;
         }
 
-        const nearPoint = (arr, targetM) => arr.reduce((a, b) => Math.abs(b.exit_m - targetM) < Math.abs(a.exit_m - targetM) ? b : a, arr[0] || { exit_m: targetM, common_cents: 0 });
-        const curG = nearPoint(gPts, wfExitM);
-        const curC = nearPoint(cPts, wfExitM);
+        const { binaryCommonCents, gessiCommonCents } = evalWaterfallAt(wfExitM);
         const mx = xOf(wfExitM).toFixed(1);
-        const gy = yOf(curG.common_cents / 1e8).toFixed(1);
-        const cy = yOf(curC.common_cents / 1e8).toFixed(1);
+        const gy = yOf(Number(gessiCommonCents) / 1e8).toFixed(1);
+        const cy = yOf(Number(binaryCommonCents) / 1e8).toFixed(1);
         if (cliffDom.hairline) {
           cliffDom.hairline.setAttribute("x1", mx);
           cliffDom.hairline.setAttribute("x2", mx);
@@ -3526,13 +3560,29 @@
         }
         syncCliffPulse(mx, cy, doPulse, cliffDom.gessiDot);
 
-        const gapCents = BigInt(Math.round(curC.common_cents)) - BigInt(Math.round(curG.common_cents));
+        const gapCents = binaryCommonCents - gessiCommonCents;
+        if (cliffDom.wfCallout) {
+          if (gapCents < 0n) {
+            const gapM = Math.abs(Number(gapCents)) / 1e8;
+            const gapStr = isDe()
+              ? `−${gapM.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Mio.\u00A0€`
+              : `−€${gapM.toFixed(2)}M`;
+            const exitShort = Number.isInteger(wfExitM) ? fmtMio(wfExitM) : wfExitFmt;
+            cliffDom.wfCallout.textContent = isDe()
+              ? `Binäres VSOP (${gapStr} bei ${exitShort})`
+              : `Binary VSOP (${gapStr} at ${exitShort})`;
+          } else {
+            cliffDom.wfCallout.textContent = isDe()
+              ? "Binäres VSOP (0,00 Mio.\u00A0€ vor Klippe)"
+              : "Binary VSOP (€0.00M pre-cliff)";
+          }
+        }
         const mv = cliffDom.metricVals;
         if (mv.length >= 4) {
-          mv[0].textContent = fmtMio(wfExitM);
-          mv[1].textContent = fmtEurLoc(BigInt(Math.round(curC.common_cents)));
+          mv[0].textContent = wfExitFmt;
+          mv[1].textContent = fmtEurLoc(binaryCommonCents);
           mv[1].className = `val ${wfExitM >= 44 ? "def" : "ver"}`;
-          mv[2].textContent = fmtEurLoc(BigInt(Math.round(curG.common_cents)));
+          mv[2].textContent = fmtEurLoc(gessiCommonCents);
           mv[3].textContent = fmtEurLoc(gapCents);
           mv[3].className = `val ${gapCents < 0n ? "def" : "ver"}`;
         }
@@ -3540,8 +3590,8 @@
         if (shouldAnnounce) {
           window.NORMVM_A11Y?.announcePolite(
             isDe()
-              ? `Exit ${fmtMio(wfExitM)}, Stammanteil Binär ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, Differenz ${fmtEurLoc(gapCents)}`
-              : `Exit ${fmtMio(wfExitM)}, binary common equity ${fmtEurLoc(BigInt(Math.round(curC.common_cents)))}, gap ${fmtEurLoc(gapCents)}`,
+              ? `Exit ${wfExitFmt}, Stammanteil Binär ${fmtEurLoc(binaryCommonCents)}, Differenz ${fmtEurLoc(gapCents)}`
+              : `Exit ${wfExitFmt}, binary common equity ${fmtEurLoc(binaryCommonCents)}, gap ${fmtEurLoc(gapCents)}`,
             300
           );
         }
@@ -3586,14 +3636,14 @@
     document.getElementById("cliffPreBtn")?.addEventListener("click", () => {
       if (cliffTab === "bkgg") bkggGross = 2007;
       else if (cliffTab === "erbstg") erbstgVal = 89999999;
-      else wfExitM = 41;
+      else wfExitM = 43.999999;
       renderCliffSection(true);
     });
     document.getElementById("cliffPlus1Btn")?.addEventListener("click", () => {
       cliffPulseAnim = true;
       if (cliffTab === "bkgg") bkggGross = 2008;
       else if (cliffTab === "erbstg") erbstgVal = 90000000;
-      else wfExitM = 45;
+      else wfExitM = 44;
       renderCliffSection(true);
     });
     window.NORMVM_HASH_HANDLERS.cliff = (mode) => {
@@ -4541,7 +4591,7 @@
         : jengaCanvas.getBoundingClientRect().width;
       const cssW = Math.max(320, Math.round(rawW || (isLightbox ? 1160 : 1080)));
       const isNarrow = cssW < 720;
-      const cssH = isLightbox ? 640 : (isNarrow ? 590 : 540);
+      const cssH = isNarrow ? (isLightbox ? 690 : 676) : (isLightbox ? 640 : 540);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       jengaCanvas.width = cssW * dpr;
       jengaCanvas.height = cssH * dpr;
@@ -4854,19 +4904,33 @@
         }
       }
 
-      // Architectural callout pill next to pulled stone
+      // Architectural callout pill anchored to bottom-left tower margin with leader line
       const pulledB = blocks.find((b) => b.isPulled);
       if (pulledB && pPull > 0.15) {
         const prefix = isPara && curLaw ? `${curLaw.jurabk} ` : "";
         const tag = `${isDe() ? "GEZOGEN" : "PULLED"}: ${prefix}${pulledB.labelText}`;
         ctx.font = "700 10.5px ui-monospace, monospace";
-        const tw = ctx.measureText(tag).width + 14;
-        const px = Math.min(towerW - tw - 8, Math.max(12, pulledB.center2d.x + 28));
-        const py = Math.min(isNarrow ? panelY - 26 : cssH - 22, pulledB.center2d.y + 18);
+        const tw = Math.min(towerW - 28, ctx.measureText(tag).width + 14);
+        const px = 14;
+        const py = isNarrow ? panelY - 28 : cssH - 22;
+        ctx.save();
+        ctx.strokeStyle = isDark ? "rgba(234,229,219,0.55)" : "rgba(28,27,24,0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px + tw, py - 1);
+        ctx.lineTo(pulledB.center2d.x, pulledB.center2d.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = isDark ? "#EAE5DB" : "#1C1B18";
+        ctx.beginPath();
+        ctx.arc(pulledB.center2d.x, pulledB.center2d.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
         ctx.fillStyle = isDark ? "#EAE5DB" : "#1C1B18";
         ctx.fillRect(px, py - 11, tw, 20);
         ctx.fillStyle = isDark ? "#161513" : "#FAF8F3";
-        ctx.fillText(tag, px + 7, py + 2.5);
+        ctx.fillText(tag, px + 7, py + 2.5, tw - 14);
       }
 
       // Hover tooltip near upper-left corner of tower stage
@@ -4929,10 +4993,41 @@
           : `${st?.enbez || "§"} ${isDe() ? "gezogen" : "Pulled"}${vMark}`;
         ctx.fillText(headStr, panelX, panelY + 32, panelW);
 
+        let titleExtraH = 0;
         if (st?.titel) {
           ctx.font = "400 12px ui-sans-serif, system-ui, sans-serif";
           ctx.fillStyle = cMute;
-          ctx.fillText(st.titel, panelX, panelY + 50, panelW);
+          const words = String(st.titel).trim().split(/\s+/);
+          const lines = [];
+          let curLine = "";
+          const clipToFit = (str) => {
+            let s = str;
+            while (s.length > 1 && ctx.measureText(s + "…").width > panelW) {
+              s = s.slice(0, -1).trimEnd();
+            }
+            return s + "…";
+          };
+          for (let wi = 0; wi < words.length; wi++) {
+            const w = words[wi];
+            const cand = curLine ? `${curLine} ${w}` : w;
+            if (ctx.measureText(cand).width <= panelW || !curLine) {
+              curLine = cand;
+            } else {
+              lines.push(curLine);
+              const rest = words.slice(wi).join(" ");
+              lines.push(ctx.measureText(rest).width <= panelW ? rest : clipToFit(rest));
+              curLine = "";
+              break;
+            }
+          }
+          if (curLine) {
+            lines.push(ctx.measureText(curLine).width <= panelW ? curLine : clipToFit(curLine));
+          }
+          const lineH = 15;
+          lines.slice(0, 2).forEach((ln, li) => {
+            ctx.fillText(ln, panelX, panelY + 50 + li * lineH);
+          });
+          if (lines.length > 1) titleExtraH = lineH;
         }
 
         const pBars = [
@@ -4959,7 +5054,7 @@
           },
         ];
 
-        let by = panelY + 66;
+        let by = panelY + 66 + titleExtraH;
         pBars.forEach((br) => {
           ctx.font = "600 11px ui-monospace, monospace";
           ctx.fillStyle = cInk;
@@ -5499,7 +5594,7 @@
       const hadReadFocus = readSvg.contains(document.activeElement);
       const codes = ["gg", "bgb", "stgb", "hgb", "inso", "ao_1977", "estg", "sgb_2"];
       const items = codes.map((c) => ({ slug: c, ...F.dna_barcodes[c] })).filter((x) => x.jurabk).sort((a, b) => a.wstf - b.wstf);
-      const W = 920, padL = 140, padR = 175, rowH = 27.5, topY = 38;
+      const W = 920, padL = 140, padR = 175, rowH = 25.5, topY = 36;
       const plotW = W - padL - padR;
       const xMin = 8, xMax = 15;
       const xOf = (w) => padL + ((w - xMin) / (xMax - xMin)) * plotW;
@@ -5510,17 +5605,18 @@
       svg += `<rect x="${xOf(8).toFixed(1)}" y="${topY - 6}" width="${(xOf(10) - xOf(8)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--verified)" opacity="0.045" />`;
       svg += `<rect x="${xOf(10).toFixed(1)}" y="${topY - 6}" width="${(xOf(12) - xOf(10)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--open)" opacity="0.035" />`;
       svg += `<rect x="${xOf(12).toFixed(1)}" y="${topY - 6}" width="${(xOf(15) - xOf(12)).toFixed(1)}" height="${(zBot - topY + 6).toFixed(1)}" fill="var(--defect)" opacity="0.045" />`;
-      svg += `<text x="${xOf(9).toFixed(1)}" y="26" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
-      svg += `<text x="${xOf(13.6).toFixed(1)}" y="26" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
+      svg += `<text x="${xOf(9).toFixed(1)}" y="24" text-anchor="middle" fill="var(--verified)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Verständlich (8–10)" : "Plain Prose (8–10)"}</text>`;
+      svg += `<text x="${xOf(13.6).toFixed(1)}" y="24" text-anchor="middle" fill="var(--defect)" font-size="10" font-weight="600" font-family="var(--mono)">${isDe() ? "Hochkomplex (12–15)" : "Complex Tax/Comm (12–15)"}</text>`;
 
       [8, 10, 12, 14].forEach((tick) => {
         const tx = xOf(tick).toFixed(1);
         svg += `<line x1="${tx}" y1="${topY - 6}" x2="${tx}" y2="${zBot}" stroke="var(--rule)" stroke-dasharray="2,3" />`;
-        svg += `<text x="${tx}" y="276" text-anchor="middle" fill="var(--mute)" font-size="11" font-family="var(--mono)">WSTF ${tick}</text>`;
+        svg += `<text x="${tx}" y="258" text-anchor="middle" fill="var(--mute)" font-size="11" font-family="var(--mono)">WSTF ${tick}</text>`;
       });
+      svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="280" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Wiener Sachtextformel (WSTF-Klassenstufe)" : "Wiener Sachtextformel (WSTF Grade Level)"}</text>`;
       const mx = xOf(11.4).toFixed(1);
       svg += `<line x1="${mx}" y1="${topY - 10}" x2="${mx}" y2="${zBot}" stroke="var(--caution)" stroke-dasharray="4,2" />`;
-      svg += `<text x="${mx}" y="13" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
+      svg += `<text x="${mx}" y="12" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
 
       items.forEach((it, idx) => {
         const y = topY + idx * rowH + 10;
@@ -5533,7 +5629,7 @@
         svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
         if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
         svg += `<circle cx="${cx}" cy="${y}" r="${isSel ? 6.5 : 5}" fill="${col}" />`;
-        svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
+        svg += `<text x="${Number(cx) + 12}" y="${y + 4}" text-anchor="start" fill="var(--ink-2)" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="11.5" font-weight="${isSel ? "700" : "400"}" font-family="var(--mono)">${it.wstf} · ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}</text>`;
         svg += `</g>`;
       });
       readSvg.innerHTML = svg;
@@ -5667,20 +5763,45 @@
       grid.querySelectorAll("[data-ph]").forEach((b) => b.addEventListener("click", () => { debouncedPhraseSearch.cancel(); selPhrase = b.getAttribute("data-ph"); renderVocabPanel(); }));
       const p = F.phrase_index[selPhrase];
       if (svg && p) {
-        const decs = Object.keys(p.decade_hits || {}).sort();
-        const maxH = Math.max(1, ...decs.map((d) => p.decade_hits[d]));
-        const W = 920, padL = 46, padR = 24, barW = (W - padL - padR) / Math.max(1, decs.length);
+        const hitsMap = p.decade_hits || {};
+        const decNums = Object.keys(hitsMap).map((d) => parseInt(d, 10)).filter((n) => Number.isFinite(n));
+        const decs = [];
+        if (decNums.length) {
+          const minDec = Math.min(...decNums);
+          const maxDec = Math.max(...decNums);
+          for (let yr = minDec; yr <= maxDec; yr += 10) decs.push(`${yr}s`);
+        }
+        const maxH = Math.max(1, ...decs.map((d) => hitsMap[d] || 0));
+        const W = 920, padL = 62, padR = 24, padT = 22, baseY = 158;
+        const plotW = W - padL - padR, plotH = baseY - padT;
+        const barW = plotW / Math.max(1, decs.length);
+        const bw = Math.min(barW * 0.68, 72);
+        const rawTicks = maxH <= 3
+          ? Array.from({ length: maxH + 1 }, (_, i) => i)
+          : [0, Math.round(maxH / 3), Math.round((2 * maxH) / 3), maxH];
+        const yTicks = Array.from(new Set(rawTicks));
         let out = "";
-        decs.forEach((d, i) => {
-          const v = p.decade_hits[d];
-          const bh = Math.max(2, (v / maxH) * 140);
-          const x = padL + i * barW + barW * 0.15;
-          const bw = barW * 0.7;
-          const y = 165 - bh;
-          out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="${Math.max(14, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-family="var(--mono)">${v}</text>`;
-          out += `<text x="${(x + bw / 2).toFixed(1)}" y="185" text-anchor="middle" fill="var(--mute)" font-size="10" font-family="var(--mono)">${esc(d)}</text>`;
+        yTicks.forEach((tv) => {
+          const ty = baseY - (tv / maxH) * plotH;
+          out += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${W - padR}" y2="${ty.toFixed(1)}" stroke="var(--rule)" ${tv === 0 ? "" : 'stroke-dasharray="2,3"'} />`;
+          out += `<text x="${padL - 8}" y="${(ty + 3.5).toFixed(1)}" text-anchor="end" fill="var(--mute)" font-size="10" font-family="var(--mono)">${tv}</text>`;
         });
+        out += `<text x="14" y="${(padT + plotH / 2).toFixed(1)}" text-anchor="middle" fill="var(--mute)" font-size="10" font-weight="600" font-family="var(--sans)" transform="rotate(-90, 14, ${(padT + plotH / 2).toFixed(1)})">${isDe() ? "Normtreffer" : "Statute Hits"}</text>`;
+        decs.forEach((d, i) => {
+          const v = hitsMap[d] || 0;
+          const cx = padL + (i + 0.5) * barW;
+          const x = cx - bw / 2;
+          if (v > 0) {
+            const bh = Math.max(2, (v / maxH) * plotH);
+            const y = baseY - bh;
+            out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--open)" opacity="0.82" />`;
+            out += `<text x="${cx.toFixed(1)}" y="${Math.max(13, y - 5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10" font-family="var(--mono)">${v}</text>`;
+          } else {
+            out += `<rect x="${x.toFixed(1)}" y="${baseY}" width="${bw.toFixed(1)}" height="0" fill="var(--open)" opacity="0.82" />`;
+          }
+          out += `<text x="${cx.toFixed(1)}" y="175" text-anchor="middle" fill="var(--mute)" font-size="9.5" font-family="var(--mono)">${esc(d)}</text>`;
+        });
+        out += `<text x="${(padL + plotW / 2).toFixed(1)}" y="197" text-anchor="middle" fill="var(--mute)" font-size="10.5" font-weight="600" font-family="var(--sans)">${isDe() ? "Ausfertigungsjahrzehnt" : "Enactment Decade"}</text>`;
         svg.innerHTML = out;
       }
       if (exOut && p) {
