@@ -1,0 +1,2012 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "wofg",
+  "jurabk": "WoFG",
+  "batch_id": "wofg_w1",
+  "domain_id": "social_labor",
+  "wave": 1,
+  "xml_sha256": "bd3557b356f19b3b4066f03b6de8f4bd2abf7e4cb401997057404a39d6391cd2",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_foerdergegenstaende_und_foerdermittel",
+      "citation": "WoFG § 2 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 21498,
+      "byte_end": 22823,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Es liegt ein zulässiger Fördergegenstand samt gesetzlichem Fördermittel nach dem Wohnraumförderungsgesetz vor.",
+        "consequence_en": "A permissible funding object and statutory funding instrument under the Housing Promotion Act are established."
+      },
+      "elements": [
+        {
+          "id": "wohnungsbau_neubau",
+          "kind": "BOOL",
+          "label_de": "Fördergegenstand Wohnungsbau ohne Ersterwerb (§ 2 Abs. 1 Nr. 1)",
+          "label_en": "Housing construction excluding first acquisition (§ 2(1) no. 1)",
+          "xml_anchor": "Wohnungsbau",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ist_ersterwerb",
+          "kind": "BOOL",
+          "label_de": "Erstmaliger Erwerb des Wohnraums nach Fertigstellung (§ 2 Abs. 1 Nr. 1)",
+          "label_en": "First-time acquisition of residential space after completion (§ 2(1) no. 1)",
+          "xml_anchor": "erstmaligen Erwerbs des Wohnraums innerhalb von zwei Jahren nach Fertigstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_fertigstellung",
+          "kind": "MONTHS",
+          "label_de": "Monate zwischen Fertigstellung und Ersterwerb (Höchstfrist 24 Monate)",
+          "label_en": "Months elapsed between completion and first acquisition (max 24 months)",
+          "xml_anchor": "innerhalb von zwei Jahren nach Fertigstellung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "modernisierung_belegung_oder_bestandserwerb",
+          "kind": "BOOL",
+          "label_de": "Modernisierung, Erwerb von Belegungsrechten oder gebundener Bestandserwerb (§ 2 Abs. 1 Nr. 2–4)",
+          "label_en": "Modernization, acquisition of occupancy rights, or bound existing-housing acquisition (§ 2(1) nos. 2–4)",
+          "xml_anchor": "Modernisierung von Wohnraum",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "darlehen_zuschuss_oder_gewaehrleistung",
+          "kind": "BOOL",
+          "label_de": "Förderung durch öffentliche Darlehen, Zuschüsse, Bürgschaften oder Garantien (§ 2 Abs. 2 Nr. 1–2)",
+          "label_en": "Support via public loans, grants, guarantees, or sureties (§ 2(2) nos. 1–2)",
+          "xml_anchor": "Gewährung von Fördermitteln",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbilligtes_bauland",
+          "kind": "BOOL",
+          "label_de": "Bereitstellung von verbilligtem Bauland (§ 2 Abs. 2 Nr. 3)",
+          "label_en": "Provision of discounted building land (§ 2(2) no. 3)",
+          "xml_anchor": "Bereitstellung von verbilligtem Bauland",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "wohnungsbau_neubau"},
+          {"var": "ist_ersterwerb"},
+          {"var": "modernisierung_belegung_oder_bestandserwerb"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {"var": "wohnungsbau_neubau"},
+              {"all": [{"var": "ist_ersterwerb"}, {"le": [{"var": "monate_seit_fertigstellung"}, {"int": 24}]}]},
+              {"var": "modernisierung_belegung_oder_bestandserwerb"}
+            ]
+          },
+          {
+            "any": [
+              {"var": "darlehen_zuschuss_oder_gewaehrleistung"},
+              {"var": "verbilligtes_bauland"}
+            ]
+          }
+        ]
+      },
+      "soweit_verified": true,
+      "defeater_note": "Models all four Abs. 1 funding objects with the exact 24-month first-acquisition cutoff and both Abs. 2 instrument branches.",
+      "seats": [
+        {
+          "party_id": "antragsteller_bautraeger",
+          "role_de": "Förderantragsteller",
+          "role_en": "Funding applicant",
+          "questions": {
+            "wohnungsbau_neubau": {"de": "Beantrage ich Mittel für einen neu errichteten Wohnungsbau?", "en": "Am I applying for new residential construction?"},
+            "ist_ersterwerb": {"de": "Erwerbe ich den Wohnraum erstmalig direkt nach Fertigstellung?", "en": "Am I acquiring the dwelling for the first time after completion?"},
+            "monate_seit_fertigstellung": {"de": "Wie viele Monate liegen zwischen Baufertigstellung und meinem Ersterwerb?", "en": "How many months elapsed between completion and my first acquisition?"},
+            "modernisierung_belegung_oder_bestandserwerb": {"de": "Dient mein Vorhaben der Modernisierung, Belegungsrechten oder gebundenem Bestandserwerb?", "en": "Does my project concern modernization, occupancy rights, or bound existing stock?"},
+            "darlehen_zuschuss_oder_gewaehrleistung": {"de": "Begehren wir ein Vorzugsdarlehen, einen Zuschuss oder eine öffentliche Bürgschaft?", "en": "Are we seeking a preferential loan, grant, or public guarantee?"},
+            "verbilligtes_bauland": {"de": "Erfolgt die Unterstützung über verbilligt bereitgestelltes Bauland?", "en": "Is support provided via discounted building land?"}
+          }
+        },
+        {
+          "party_id": "foerderstelle",
+          "role_de": "Zuständige Förderstelle",
+          "role_en": "Funding authority",
+          "questions": {
+            "wohnungsbau_neubau": {"de": "Handelt es sich bei dem Projekt um echten Wohnungsneubau im Sinne von Absatz 1 Nummer 1?", "en": "Does the project constitute residential construction under § 2(1) no. 1?"},
+            "ist_ersterwerb": {"de": "Liegt ein erstmaliger Erwerbsvorgang an neu geschaffenem Wohnraum vor?", "en": "Is this a first-time acquisition of newly created housing?"},
+            "monate_seit_fertigstellung": {"de": "Überschreitet die Zeitspanne seit Fertigstellung 24 Monate?", "en": "Does the time since completion exceed 24 months?"},
+            "modernisierung_belegung_oder_bestandserwerb": {"de": "Erfüllt die Maßnahme die Voraussetzungen einer Modernisierung oder Bindungsbegründung?", "en": "Does the measure meet modernization or binding creation requirements?"},
+            "darlehen_zuschuss_oder_gewaehrleistung": {"de": "Stehen öffentliche Haushaltsmittel als Darlehen, Zuschuss oder Gewährleistung bereit?", "en": "Are public budget funds available as loans, grants, or guarantees?"},
+            "verbilligtes_bauland": {"de": "Liegt eine förderrechtskonforme Verbilligung des Baugrundstücks vor?", "en": "Is there a compliant price reduction for the building land?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_einkommensgrenzen",
+      "citation": "WoFG § 9 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 33694,
+      "byte_end": 35913,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Haushalt hält die maßgebliche Einkommensgrenze für die soziale Wohnraumförderung ein.",
+        "consequence_en": "The household satisfies the applicable income limit for social housing support."
+      },
+      "elements": [
+        {
+          "id": "personen_im_haushalt",
+          "kind": "COUNT",
+          "label_de": "Anzahl der zum Haushalt rechnenden Personen (§ 9 Abs. 2 S. 1)",
+          "label_en": "Number of persons belonging to the household (§ 9(2) s. 1)",
+          "xml_anchor": "für einen Einpersonenhaushalt 12.000 Euro, für einen Zweipersonenhaushalt 18.000 Euro, zuzüglich für jede weitere zum Haushalt rechnende Person 4.100 Euro",
+          "min": 0,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kinder_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der zum Haushalt rechnenden Kinder i.S.d. § 32 Abs. 1–5 EStG (§ 9 Abs. 2 S. 2)",
+          "label_en": "Number of qualifying household children under § 32(1)–(5) EStG (§ 9(2) s. 2)",
+          "xml_anchor": "für jedes Kind um weitere 500 Euro",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landesabweichung_gilt",
+          "kind": "BOOL",
+          "label_de": "Abweichende Landes-Einkommensgrenze durch Rechtsverordnung festgelegt (§ 9 Abs. 3)",
+          "label_en": "Deviating Land income threshold set by ordinance (§ 9(3))",
+          "xml_anchor": "von den Ländern nach Absatz 3 abweichend festgelegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landesgrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abweichende Landes-Einkommensgrenze in Cent (§ 9 Abs. 3)",
+          "label_en": "Deviating Land income threshold in cents (§ 9(3))",
+          "xml_anchor": "durch Rechtsverordnung von den in Absatz 2 bezeichneten Einkommensgrenzen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahreseinkommen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ermitteltes jährliches Haushaltseinkommen in Cent (§ 9 Abs. 1)",
+          "label_en": "Determined annual household income in cents (§ 9(1))",
+          "xml_anchor": "Grenzen für das jährliche Einkommen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [{"var": "personen_im_haushalt"}, {"int": 1}]
+      },
+      "holds": {
+        "all": [
+          {"ge": [{"var": "personen_im_haushalt"}, {"int": 1}]},
+          {
+            "any": [
+              {
+                "all": [
+                  {"var": "landesabweichung_gilt"},
+                  {"le": [{"var": "jahreseinkommen_cents"}, {"var": "landesgrenze_cents"}]}
+                ]
+              },
+              {
+                "all": [
+                  {"not": {"var": "landesabweichung_gilt"}},
+                  {"eq": [{"var": "personen_im_haushalt"}, {"int": 1}]},
+                  {
+                    "le": [
+                      {"var": "jahreseinkommen_cents"},
+                      {"add": [{"int": 1200000}, {"mul": [{"int": 50000}, {"var": "kinder_anzahl"}]}]}
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {"not": {"var": "landesabweichung_gilt"}},
+                  {"ge": [{"var": "personen_im_haushalt"}, {"int": 2}]},
+                  {
+                    "le": [
+                      {"var": "jahreseinkommen_cents"},
+                      {
+                        "add": [
+                          {"add": [{"int": 1800000}, {"mul": [{"int": 410000}, {"sub": [{"var": "personen_im_haushalt"}, {"int": 2}]}]}]},
+                          {"mul": [{"int": 50000}, {"var": "kinder_anzahl"}]}
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bundes_einkommensgrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Bundes-Einkommensgrenze nach § 9 Abs. 2 WoFG (Cent)",
+          "label_en": "Statutory federal income limit under § 9(2) WoFG (cents)",
+          "xml_anchor": "Die Einkommensgrenze beträgt",
+          "when_holds": {
+            "add": [
+              {
+                "min": [
+                  {"add": [{"int": 1200000}, {"mul": [{"int": 600000}, {"sub": [{"var": "personen_im_haushalt"}, {"int": 1}]}]}]},
+                  {"add": [{"int": 1800000}, {"mul": [{"int": 410000}, {"sub": [{"var": "personen_im_haushalt"}, {"int": 2}]}]}]}
+                ]
+              },
+              {"mul": [{"int": 50000}, {"var": "kinder_anzahl"}]}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s20",
+          "relation": "requires",
+          "xml_anchor": "sind die §§ 20 bis 24 anzuwenden",
+          "note": "Einkommensermittlung richtet sich nach §§ 20 bis 24 WoFG."
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s32",
+          "relation": "requires",
+          "xml_anchor": "§ 32 Abs. 1 bis 5 des Einkommensteuergesetzes",
+          "note": "Kindesbegriff richtet sich nach § 32 Abs. 1–5 EStG."
+        }
+      ],
+      "defeater_note": "Encodes exact 12,000 / 18,000 / +4,100 / +500 EUR federal thresholds and Land ordinance override under Abs. 3.",
+      "seats": [
+        {
+          "party_id": "haushalt",
+          "role_de": "Wohnungssuchender Haushalt",
+          "role_en": "Applicant household",
+          "questions": {
+            "personen_im_haushalt": {"de": "Wie viele Personen gehören insgesamt zu meinem Haushalt?", "en": "How many persons belong to my household in total?"},
+            "kinder_anzahl": {"de": "Wie viele berücksichtigungsfähige Kinder leben in meinem Haushalt?", "en": "How many qualifying children live in my household?"},
+            "landesabweichung_gilt": {"de": "Gilt an meinem Wohnort eine erhöhte Landes-Einkommensgrenze?", "en": "Does an elevated Land income limit apply at my residence?"},
+            "landesgrenze_cents": {"de": "Welche konkrete Einkommensgrenze sieht die Landesverordnung vor?", "en": "What specific income limit does the Land ordinance prescribe?"},
+            "jahreseinkommen_cents": {"de": "Wie hoch ist mein maßgebliches Gesamteinkommen in Cent?", "en": "What is my relevant total annual income in cents?"}
+          }
+        },
+        {
+          "party_id": "bewilligungsstelle",
+          "role_de": "Bewilligungsbehörde",
+          "role_en": "Granting authority",
+          "questions": {
+            "personen_im_haushalt": {"de": "Welche haushaltsangehörigen Personen sind nach § 18 WoFG anzuerkennen?", "en": "Which household members are recognizable under § 18 WoFG?"},
+            "kinder_anzahl": {"de": "Für wie viele Kinder liegen die Voraussetzungen des § 32 Abs. 1–5 EStG vor?", "en": "For how many children are § 32(1)–(5) EStG requirements met?"},
+            "landesabweichung_gilt": {"de": "Hat das Land nach Absatz 3 eine abweichende Rechtsverordnung erlassen?", "en": "Has the Land enacted a deviating ordinance under § 9(3)?"},
+            "landesgrenze_cents": {"de": "Welcher Höchstbetrag gilt nach der einschlägigen Landesverordnung?", "en": "What maximum amount applies under the pertinent Land ordinance?"},
+            "jahreseinkommen_cents": {"de": "Übersteigt das nach §§ 20–24 ermittelte Einkommen den zulässigen Grenzwert?", "en": "Does income determined under §§ 20–24 exceed the permitted limit?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_begriff_des_jahreseinkommens",
+      "citation": "WoFG § 21 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 53712,
+      "byte_end": 63930,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das anrechenbare Jahreseinkommen wird unter Einbeziehung der Hinzurechnungen und Werbungskostenabzüge ordnungsgemäß bestimmt.",
+        "consequence_en": "Credible annual income is properly determined including statutory additions and income-acquisition deductions."
+      },
+      "elements": [
+        {
+          "id": "haushaltsangehoeriger_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Einkommensermittlung betrifft einen Haushaltsangehörigen (§ 21 Abs. 1)",
+          "label_en": "Income determination concerns a household member (§ 21(1))",
+          "xml_anchor": "jedes Haushaltsangehörigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "positive_einkuenfte_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der positiven Einkünfte nach § 2 Abs. 1, 2, 5a EStG in Cent (§ 21 Abs. 1)",
+          "label_en": "Sum of positive income under § 2(1), (2), (5a) EStG in cents (§ 21(1))",
+          "xml_anchor": "Summe der positiven Einkünfte",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "negativer_ausgleich_begehrt",
+          "kind": "BOOL",
+          "label_de": "Unzulässiger Ausgleich mit negativen Einkünften anderer Einkunftsarten oder des Ehegatten (§ 21 Abs. 1 S. 3)",
+          "label_en": "Impermissible offset with negative income from other sources or spouse (§ 21(1) s. 3)",
+          "xml_anchor": "Ausgleich mit negativen Einkünften",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kapitalertraege_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der Kapitalerträge zur Prüfung der 100-Euro-Freigrenze (§ 21 Abs. 2 Nr. 3.1)",
+          "label_en": "Capital income amount for testing the 100 EUR threshold (§ 21(2) no. 3.1)",
+          "xml_anchor": "soweit die Kapitalerträge 100 Euro übersteigen",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sparer_pauschbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Hinzurechnung des steuerfreien Sparer-Pauschbetrags in Cent (§ 21 Abs. 2 Nr. 3.1)",
+          "label_en": "Add-back of tax-exempt saver allowance in cents (§ 21(2) no. 3.1)",
+          "xml_anchor": "Sparer-Pauschbetrag",
+          "min": 0,
+          "max": 200000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "haelfte_bezuege_brutto_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bruttobetrag der zur Hälfte anzurechnenden steuerfreien Bezüge, Pflegegelder und Stipendien (§ 21 Abs. 2 Nr. 1.7, 1.9, 5.4–6.3)",
+          "label_en": "Gross amount of half-counted tax-free benefits, care allowances, and stipends (§ 21(2))",
+          "xml_anchor": "die Hälfte der nach § 3 Nr. 7 des Einkommensteuergesetzes steuerfreien",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erwerbsaufwendungen_abs3_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abzugsfähige Aufwendungen zur Erzielung von Einnahmen nach Abs. 2 (§ 21 Abs. 3)",
+          "label_en": "Deductible expenses for acquiring/maintaining § 21(2) receipts (§ 21(3))",
+          "xml_anchor": "Aufwendungen zum Erwerb, zur Sicherung und zur Erhaltung von Einnahmen nach Absatz 2",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "haushaltsangehoeriger_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {"var": "haushaltsangehoeriger_vorhanden"},
+          {"not": {"var": "negativer_ausgleich_begehrt"}},
+          {"any": [{"eq": [{"var": "sparer_pauschbetrag_cents"}, {"int": 0}]}, {"gt": [{"var": "kapitalertraege_cents"}, {"int": 10000}]}]},
+          {
+            "ge": [
+              {
+                "add": [
+                  {"add": [{"var": "positive_einkuenfte_cents"}, {"var": "sparer_pauschbetrag_cents"}]},
+                  {"div_floor": [{"var": "haelfte_bezuege_brutto_cents"}, {"int": 2}]}
+                ]
+              },
+              {"var": "erwerbsaufwendungen_abs3_cents"}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "anrechenbares_jahreseinkommen_s21_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Berechnetes Jahreseinkommen nach § 21 WoFG (Cent)",
+          "label_en": "Computed annual income under § 21 WoFG (cents)",
+          "xml_anchor": "Jahreseinkommen im Sinne dieses Gesetzes",
+          "when_holds": {
+            "sub": [
+              {
+                "add": [
+                  {"add": [{"var": "positive_einkuenfte_cents"}, {"var": "sparer_pauschbetrag_cents"}]},
+                  {"div_floor": [{"var": "haelfte_bezuege_brutto_cents"}, {"int": 2}]}
+                ]
+              },
+              {"var": "erwerbsaufwendungen_abs3_cents"}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "§ 2 Abs. 1, 2 und 5a des Einkommensteuergesetzes",
+          "note": "Einkunftsbegriff knüpft an § 2 EStG an."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s22",
+          "relation": "requires",
+          "xml_anchor": "im Sinne des § 22 Abs. 1 und 2",
+          "note": "Ermittlungszeitraum nach § 22 WoFG."
+        }
+      ],
+      "defeater_note": "Bars negative-loss offsetting (Abs. 1 s. 3), enforces the 100 EUR capital income threshold (Nr. 3.1), halves Abs. 2 half-counted benefits via div_floor(x, 2), and subtracts Abs. 3 expenses.",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Haushaltsangehöriger Antragsteller",
+          "role_en": "Household applicant",
+          "questions": {
+            "haushaltsangehoeriger_vorhanden": {"de": "Wird mein eigenes Einkommen als Haushaltsangehöriger ermittelt?", "en": "Is my own income being determined as a household member?"},
+            "positive_einkuenfte_cents": {"de": "Wie hoch ist die Summe meiner positiven Einkünfte nach dem EStG?", "en": "What is the sum of my positive EStG income in cents?"},
+            "negativer_ausgleich_begehrt": {"de": "Begehre ich eine Verrechnung mit negativen Einkünften anderer Einkunftsarten?", "en": "Am I seeking to offset losses from other income categories?"},
+            "kapitalertraege_cents": {"de": "Wie hoch waren meine Kapitalerträge insgesamt in Cent?", "en": "What were my total capital earnings in cents?"},
+            "sparer_pauschbetrag_cents": {"de": "Welcher Betrag wurde als Sparer-Pauschbetrag steuerfrei belassen?", "en": "What amount was exempt as saver allowance?"},
+            "haelfte_bezuege_brutto_cents": {"de": "Wie hoch sind meine nach Absatz 2 zur Hälfte anzurechnenden Bezüge?", "en": "What are my half-counted benefits under § 21(2) in cents?"},
+            "erwerbsaufwendungen_abs3_cents": {"de": "Welche abzugsfähigen Erwerbsaufwendungen sind für Absatz-2-Einnahmen entstanden?", "en": "What deductible acquisition expenses arose for § 21(2) income?"}
+          }
+        },
+        {
+          "party_id": "sachbearbeitung",
+          "role_de": "Einkommensprüfstelle",
+          "role_en": "Income verification office",
+          "questions": {
+            "haushaltsangehoeriger_vorhanden": {"de": "Zählt die geprüfte Person zum berechtigten Haushalt?", "en": "Does the examined person belong to the household?"},
+            "positive_einkuenfte_cents": {"de": "Welcher positive Einkünftebetrag ergibt sich ohne Verlustausgleich?", "en": "What positive income sum results without loss offsetting?"},
+            "negativer_ausgleich_begehrt": {"de": "Liegt ein nach Absatz 1 Satz 3 unzulässiger Verlustausgleich vor?", "en": "Is an impermissible loss offset under § 21(1) s. 3 claimed?"},
+            "kapitalertraege_cents": {"de": "Übersteigen die nachgewiesenen Kapitalerträge die 10.000-Cent-Grenze?", "en": "Do proven capital earnings exceed the 10,000-cent limit?"},
+            "sparer_pauschbetrag_cents": {"de": "Welcher Sparer-Pauschbetrag ist dem Jahreseinkommen hinzuzurechnen?", "en": "Which saver allowance must be added back to annual income?"},
+            "haelfte_bezuege_brutto_cents": {"de": "Welcher volle Bruttobetrag unterliegt der hälftigen Anrechnung nach Absatz 2?", "en": "Which gross amount is subject to half-inclusion under § 21(2)?"},
+            "erwerbsaufwendungen_abs3_cents": {"de": "In welcher Höhe sind nachgewiesene Werbungskosten nach Absatz 3 abzuziehen?", "en": "In what amount are proven § 21(3) expenses deductible?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s22",
+      "enbez": "§ 22",
+      "unit_slug": "s22_zeitraum_ermittlung_jahreseinkommen",
+      "citation": "WoFG § 22 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 64210,
+      "byte_end": 65878,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gesetzliche Ermittlungszeitraum und die zeitliche Zurechnung von Einkommensänderungen sowie einmaligem Einkommen sind gewahrt.",
+        "consequence_en": "The statutory assessment period and temporal attribution of income changes and lump-sum receipts are satisfied."
+      },
+      "elements": [
+        {
+          "id": "ermittlungszeitraum_monate",
+          "kind": "MONTHS",
+          "label_de": "Maßgeblicher Prognose- oder Rückblickszeitraum in Monaten (12 Monate nach Abs. 1/2)",
+          "label_en": "Relevant forecast or lookback period in months (12 months under § 22(1)/(2))",
+          "xml_anchor": "in den zwölf Monaten ab dem Monat der Antragstellung",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vergangenheits_oder_steuerbescheid_basis",
+          "kind": "BOOL",
+          "label_de": "Rückgriff auf letzte zwölf Monate oder Einkommensteuerbescheid (§ 22 Abs. 1 S. 2, Abs. 2, Abs. 3)",
+          "label_en": "Recourse to prior 12 months or income tax assessment (§ 22(1) s. 2, (2), (3))",
+          "xml_anchor": "letzten zwölf Monate vor Antragstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sichere_aenderung_beruecksichtigt",
+          "kind": "BOOL",
+          "label_de": "Berücksichtigung mit Sicherheit erwarteter Einkommensänderung (§ 22 Abs. 1 S. 3)",
+          "label_en": "Inclusion of income change expected with certainty (§ 22(1) s. 3)",
+          "xml_anchor": "mit Sicherheit zu erwarten sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aenderung_eintritt_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Antragstellung bis zum Eintritt der Änderung (Höchstfrist 12 Monate)",
+          "label_en": "Months from application until expected change occurs (max 12 months)",
+          "xml_anchor": "innerhalb von zwölf Monaten mit Sicherheit zu erwarten",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einmaliges_einkommen_zuzurechnen",
+          "kind": "BOOL",
+          "label_de": "Zurechnung einmaligen früheren Einkommens (§ 22 Abs. 4 S. 2–3)",
+          "label_en": "Attribution of earlier one-off income (§ 22(4) s. 2–3)",
+          "xml_anchor": "Einmaliges Einkommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einmaliges_einkommen_vor_jahren",
+          "kind": "YEARS",
+          "label_de": "Zeitraum vor Antragstellung beim Anfall einmaligen Einkommens (höchstens 3 Jahre, § 22 Abs. 4 S. 3)",
+          "label_en": "Years prior to application when one-off income accrued (max 3 years, § 22(4) s. 3)",
+          "xml_anchor": "innerhalb von drei Jahren vor Antragstellung",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [{"var": "ermittlungszeitraum_monate"}, {"int": 1}]
+      },
+      "holds": {
+        "all": [
+          {"eq": [{"var": "ermittlungszeitraum_monate"}, {"int": 12}]},
+          {"any": [{"var": "vergangenheits_oder_steuerbescheid_basis"}, {"var": "sichere_aenderung_beruecksichtigt"}]},
+          {"any": [{"not": {"var": "sichere_aenderung_beruecksichtigt"}}, {"le": [{"var": "aenderung_eintritt_monate"}, {"int": 12}]}]},
+          {"any": [{"not": {"var": "einmaliges_einkommen_zuzurechnen"}}, {"le": [{"var": "einmaliges_einkommen_vor_jahren"}, {"int": 3}]}]}
+        ]
+      },
+      "defeater_note": "Enforces the 12-month assessment window (Abs. 1–2), 12-month certainty limit for changes (Abs. 1 s. 3), and 3-year cutoff for prior one-off income (Abs. 4 s. 3).",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragsteller",
+          "role_en": "Applicant",
+          "questions": {
+            "ermittlungszeitraum_monate": {"de": "Wurde meinem Antrag ein 12-Monats-Zeitraum zugrunde gelegt?", "en": "Was a 12-month period applied to my application?"},
+            "vergangenheits_oder_steuerbescheid_basis": {"de": "Beruht die Berechnung auf meinen letzten zwölf Monaten oder dem Steuerbescheid?", "en": "Does calculation rest on my prior 12 months or tax assessment?"},
+            "sichere_aenderung_beruecksichtigt": {"de": "Tritt bei meinem Einkommen eine bereits feststehende Änderung ein?", "en": "Is an already certain income change occurring?"},
+            "aenderung_eintritt_monate": {"de": "In wie vielen Monaten ab Antragstellung wird diese Änderung wirksam?", "en": "In how many months from application does that change take effect?"},
+            "einmaliges_einkommen_zuzurechnen": {"de": "Wird mir eine frühere Einmalzahlung dem maßgeblichen Zeitraum zugerechnet?", "en": "Is an earlier lump-sum payment attributed to the assessment period?"},
+            "einmaliges_einkommen_vor_jahren": {"de": "Wie viele Jahre vor Antragstellung ist diese Einmalzahlung zugeflossen?", "en": "How many years before application did that lump-sum payment accrue?"}
+          }
+        },
+        {
+          "party_id": "behoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "ermittlungszeitraum_monate": {"de": "Umfasst der angesetzte Ermittlungszeitraum exakt zwölf Monate?", "en": "Does the applied assessment period cover exactly 12 months?"},
+            "vergangenheits_oder_steuerbescheid_basis": {"de": "Liegen belastbare Vorjahresdaten oder ein letzter Einkommensteuerbescheid vor?", "en": "Are reliable prior-year data or a recent tax assessment available?"},
+            "sichere_aenderung_beruecksichtigt": {"de": "Sind Beginn und Ausmaß der künftigen Einkommensänderung sicher ermittelt?", "en": "Are onset and extent of the future income change ascertained?"},
+            "aenderung_eintritt_monate": {"de": "Liegt der Änderungszeitpunkt innerhalb der gesetzlichen Zwölf-Monats-Frist?", "en": "Does the change fall within the statutory 12-month window?"},
+            "einmaliges_einkommen_zuzurechnen": {"de": "Ist eine frühere Einmalzahlung wirtschaftlich diesem Zeitraum zuzurechnen?", "en": "Is an earlier one-off payment economically attributable to this period?"},
+            "einmaliges_einkommen_vor_jahren": {"de": "Fiel der Zufluss noch innerhalb der Ausschlussfrist von drei Jahren an?", "en": "Did the inflow occur within the three-year cutoff?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s23",
+      "enbez": "§ 23",
+      "unit_slug": "s23_pauschaler_abzug",
+      "citation": "WoFG § 23 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 66116,
+      "byte_end": 67383,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein pauschaler Abzug von bis zu jeweils 10 Prozent für Steuern und soziale Sicherungsbeiträge ist vom Jahreseinkommen vorzunehmen.",
+        "consequence_en": "A flat-rate deduction of up to 10 percent each for taxes and social security contributions applies to annual income."
+      },
+      "elements": [
+        {
+          "id": "basis_einkommen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Nach §§ 21 und 22 ermitteltes Ausgangseinkommen in Cent (§ 23 Abs. 1)",
+          "label_en": "Baseline income determined under §§ 21 and 22 in cents (§ 23(1))",
+          "xml_anchor": "nach den §§ 21 und 22 ermittelten Betrag",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "steuer_oder_pflichtbeitrag_abs1",
+          "kind": "BOOL",
+          "label_de": "Leistung von Einkommensteuer oder gesetzlichen Pflichtbeiträgen zur KV/PV/RV (§ 23 Abs. 1 Nr. 1–3)",
+          "label_en": "Payment of income tax or mandatory health/care/pension contributions (§ 23(1) nos. 1–3)",
+          "xml_anchor": "Pflichtbeiträgen zur gesetzlichen Kranken- und Pflegeversicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "private_vorsorge_abs2",
+          "kind": "BOOL",
+          "label_de": "Laufende zweckentsprechende Beiträge zu öffentlichen oder privaten Versicherungen (§ 23 Abs. 2 S. 1–2)",
+          "label_en": "Ongoing matching contributions to public or private insurance (§ 23(2) s. 1–2)",
+          "xml_anchor": "laufende Beiträge zu öffentlichen oder privaten Versicherungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beitragsfreie_oder_drittsicherung",
+          "kind": "BOOL",
+          "label_de": "Vorliegen einer im Wesentlichen beitragsfreien Sicherung oder Beitragszahlung durch Dritte (§ 23 Abs. 2 S. 3)",
+          "label_en": "Existence of substantially contribution-free coverage or third-party payment (§ 23(2) s. 3)",
+          "xml_anchor": "im Wesentlichen beitragsfreie Sicherung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abzugssatz_bps",
+          "kind": "BPS",
+          "label_de": "Anzuwendender Abzugssatz in Basispunkten (höchstens 1000 BPS = 10 Prozent)",
+          "label_en": "Applicable deduction rate in basis points (maximum 1000 BPS = 10 percent)",
+          "xml_anchor": "in Höhe von jeweils 10 Prozent",
+          "min": 0,
+          "max": 2000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [{"var": "basis_einkommen_cents"}, {"int": 0}]
+      },
+      "holds": {
+        "all": [
+          {"gt": [{"var": "basis_einkommen_cents"}, {"int": 0}]},
+          {"gt": [{"var": "abzugssatz_bps"}, {"int": 0}]},
+          {"le": [{"var": "abzugssatz_bps"}, {"int": 1000}]},
+          {
+            "any": [
+              {"var": "steuer_oder_pflichtbeitrag_abs1"},
+              {"all": [{"var": "private_vorsorge_abs2"}, {"not": {"var": "beitragsfreie_oder_drittsicherung"}}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "pauschaler_abzug_einzel_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Errechneter Abzugsbetrag je Position (Cent)",
+          "label_en": "Computed deduction amount per category (cents)",
+          "xml_anchor": "pauschaler Abzug in Höhe von jeweils 10 Prozent",
+          "when_holds": {
+            "div_floor": [
+              {"mul": [{"var": "basis_einkommen_cents"}, {"var": "abzugssatz_bps"}]},
+              {"int": 10000}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s21",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 21 und 22",
+          "note": "Ausgangsbetrag ergibt sich aus §§ 21, 22 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s22",
+          "relation": "requires",
+          "xml_anchor": "nach den §§ 21 und 22",
+          "note": "Ermittlungszeitraum nach § 22 WoFG."
+        }
+      ],
+      "defeater_note": "Models the 10% (1000 BPS) cap and the Abs. 2 s. 3 exclusion for substantially contribution-free or third-party funded coverage.",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Einkommensbezieher",
+          "role_en": "Income earner",
+          "questions": {
+            "basis_einkommen_cents": {"de": "Welcher Ausgangsbetrag wurde nach §§ 21 und 22 ermittelt?", "en": "What baseline income was determined under §§ 21 and 22?"},
+            "steuer_oder_pflichtbeitrag_abs1": {"de": "Zahle ich Einkommensteuer oder gesetzliche Pflichtbeiträge zur Sozialversicherung?", "en": "Do I pay income tax or mandatory social security contributions?"},
+            "private_vorsorge_abs2": {"de": "Leiste ich stattdessen laufende Beiträge an eine private Kranken- oder Rentenversicherung?", "en": "Do I instead pay ongoing contributions to private health or pension insurance?"},
+            "beitragsfreie_oder_drittsicherung": {"de": "Bin ich im Wesentlichen beitragsfrei oder durch Zahlungen Dritter abgesichert?", "en": "Am I covered substantially contribution-free or via third-party payments?"},
+            "abzugssatz_bps": {"de": "Welcher prozentuale Abzugssatz (in Basispunkten bis 1.000) steht mir zu?", "en": "What percentage deduction rate (in BPS up to 1,000) applies to me?"}
+          }
+        },
+        {
+          "party_id": "foerderbehoerde",
+          "role_de": "Förderbehörde",
+          "role_en": "Housing authority",
+          "questions": {
+            "basis_einkommen_cents": {"de": "Wie hoch ist das zu bereinigende Ausgangseinkommen in Cent?", "en": "What is the baseline income to be adjusted in cents?"},
+            "steuer_oder_pflichtbeitrag_abs1": {"de": "Sind Abzüge für Steuern oder Pflichtbeiträge nach Absatz 1 nachgewiesen?", "en": "Are deductions for taxes or mandatory contributions under § 23(1) proven?"},
+            "private_vorsorge_abs2": {"de": "Entsprechen die privaten Beiträge der Zweckbestimmung gesetzlicher Pflichtbeiträge?", "en": "Do the private contributions match the purpose of statutory contributions?"},
+            "beitragsfreie_oder_drittsicherung": {"de": "Greift der Ausschluss wegen beitragsfreier oder drittfinanzierter Sicherung ein?", "en": "Does the exclusion for contribution-free or third-party coverage apply?"},
+            "abzugssatz_bps": {"de": "Hält sich der angesetzte Abzug im gesetzlichen 10-Prozent-Höchstrahmen?", "en": "Does the applied deduction remain within the 10-percent statutory cap?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_frei_und_abzugsbetraege",
+      "citation": "WoFG § 24 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 67627,
+      "byte_end": 70477,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesetzlichen Frei- und Abzugsbeträge wegen Schwerbehinderung, jungen Ehepaaren, Kindern oder Unterhaltsverpflichtungen sind vom Gesamteinkommen abzusetzen.",
+        "consequence_en": "Statutory allowances for severe disability, young couples, children, or maintenance obligations are deductible from total income."
+      },
+      "elements": [
+        {
+          "id": "anzahl_schwerbehindert_4500",
+          "kind": "COUNT",
+          "label_de": "Personen mit GdB 100 oder GdB >= 80 und häuslicher Pflegebedürftigkeit (4.500 EUR, § 24 Abs. 1 Nr. 1)",
+          "label_en": "Persons with disability degree 100 or >=80 and home care need (4,500 EUR, § 24(1) no. 1)",
+          "xml_anchor": "4.500 Euro für jeden schwerbehinderten Menschen",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_schwerbehindert_2100",
+          "kind": "COUNT",
+          "label_de": "Personen mit GdB unter 80 und häuslicher Pflegebedürftigkeit (2.100 EUR, § 24 Abs. 1 Nr. 2)",
+          "label_en": "Persons with disability degree <80 and home care need (2,100 EUR, § 24(1) no. 2)",
+          "xml_anchor": "2.100 Euro für jeden schwerbehinderten Menschen",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "junges_ehepaar_berechtigt",
+          "kind": "BOOL",
+          "label_de": "Junges Ehepaar innerhalb 5 Kalenderjahren, beide unter 40 Jahre (4.000 EUR, § 24 Abs. 1 Nr. 3)",
+          "label_en": "Young married couple within 5 calendar years, both under age 40 (4,000 EUR, § 24(1) no. 3)",
+          "xml_anchor": "4.000 Euro bei jungen Ehepaaren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kinder_unter_12_alleinerziehend",
+          "kind": "COUNT",
+          "label_de": "Kinder unter 12 Jahren bei alleinerziehender Erwerbstätigkeit/Ausbildung (600 EUR, § 24 Abs. 1 Nr. 4)",
+          "label_en": "Children under age 12 with single employed/training parent (600 EUR, § 24(1) no. 4)",
+          "xml_anchor": "600 Euro für jedes Kind unter zwölf Jahren",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhalt_ausbildung_person_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Unterhaltsaufwendungen bis 3.000 EUR für auswärtig auszubildende oder sonstige Person (§ 24 Abs. 2 S. 2 Nr. 1, 3)",
+          "label_en": "Maintenance expenses up to 3,000 EUR for away-training or other person (§ 24(2) s. 2 nos. 1, 3)",
+          "xml_anchor": "bis zu 3.000 Euro für einen Haushaltsangehörigen",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterhalt_ehegatte_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Unterhaltsaufwendungen bis 6.000 EUR für getrennten oder früheren Ehegatten/Lebenspartner (§ 24 Abs. 2 S. 2 Nr. 2)",
+          "label_en": "Maintenance expenses up to 6,000 EUR for separated or former spouse/partner (§ 24(2) s. 2 no. 2)",
+          "xml_anchor": "bis zu 6.000 Euro für einen nicht zum Haushalt rechnenden früheren oder dauernd getrennt lebenden Ehegatten",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"gt": [{"var": "anzahl_schwerbehindert_4500"}, {"int": 0}]},
+          {"gt": [{"var": "anzahl_schwerbehindert_2100"}, {"int": 0}]},
+          {"var": "junges_ehepaar_berechtigt"},
+          {"gt": [{"var": "kinder_unter_12_alleinerziehend"}, {"int": 0}]},
+          {"gt": [{"var": "unterhalt_ausbildung_person_cents"}, {"int": 0}]},
+          {"gt": [{"var": "unterhalt_ehegatte_cents"}, {"int": 0}]}
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {"gt": [{"var": "anzahl_schwerbehindert_4500"}, {"int": 0}]},
+              {"gt": [{"var": "anzahl_schwerbehindert_2100"}, {"int": 0}]},
+              {"var": "junges_ehepaar_berechtigt"},
+              {"gt": [{"var": "kinder_unter_12_alleinerziehend"}, {"int": 0}]},
+              {"gt": [{"var": "unterhalt_ausbildung_person_cents"}, {"int": 0}]},
+              {"gt": [{"var": "unterhalt_ehegatte_cents"}, {"int": 0}]}
+            ]
+          },
+          {"le": [{"var": "unterhalt_ausbildung_person_cents"}, {"int": 300000}]},
+          {"le": [{"var": "unterhalt_ehegatte_cents"}, {"int": 600000}]}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "freibetrag_summe_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der absetzbaren Frei- und Abzugsbeträge in Cent (§ 24 WoFG)",
+          "label_en": "Total deductible allowances under § 24 WoFG in cents",
+          "xml_anchor": "werden folgende Freibeträge abgesetzt",
+          "when_holds": {
+            "add": [
+              {
+                "add": [
+                  {"mul": [{"var": "anzahl_schwerbehindert_4500"}, {"int": 450000}]},
+                  {"mul": [{"var": "anzahl_schwerbehindert_2100"}, {"int": 210000}]}
+                ]
+              },
+              {
+                "add": [
+                  {"mul": [{"var": "kinder_unter_12_alleinerziehend"}, {"int": 60000}]},
+                  {"add": [{"var": "unterhalt_ausbildung_person_cents"}, {"var": "unterhalt_ehegatte_cents"}]}
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_11",
+          "target_norm_id": "s14",
+          "relation": "requires",
+          "xml_anchor": "§ 14 des Elften Buches Sozialgesetzbuch",
+          "note": "Pflegebedürftigkeitsbegriff nach § 14 SGB XI."
+        }
+      ],
+      "defeater_note": "Encodes statutory allowances (4,500 EUR, 2,100 EUR, 4,000 EUR, 600 EUR) and maintenance caps (3,000 EUR / 6,000 EUR) with exact EUR_CENTS arithmetic.",
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellender Haushalt",
+          "role_en": "Applicant household",
+          "questions": {
+            "anzahl_schwerbehindert_4500": {"de": "Wie viele schwerbehinderte Haushaltsmitglieder erfüllen die Voraussetzungen für 4.500 EUR?", "en": "How many severely disabled members qualify for the 4,500 EUR allowance?"},
+            "anzahl_schwerbehindert_2100": {"de": "Wie viele pflegebedürftige Mitglieder mit GdB unter 80 leben im Haushalt?", "en": "How many care-needing members with disability degree <80 live in the household?"},
+            "junges_ehepaar_berechtigt": {"de": "Sind beide Ehegatten unter 40 und innerhalb von fünf Kalenderjahren seit Heirat?", "en": "Are both spouses under 40 and within five calendar years of marriage?"},
+            "kinder_unter_12_alleinerziehend": {"de": "Wie viele Kinder unter zwölf Jahren betreue ich als Alleinerziehender erwerbstätig?", "en": "How many children under 12 am I raising alone while working/training?"},
+            "unterhalt_ausbildung_person_cents": {"de": "Wie viel Unterhalt leiste ich für eine auszubildende oder sonstige Person?", "en": "How much maintenance do I pay for an away-training or other person?"},
+            "unterhalt_ehegatte_cents": {"de": "Wie viel Unterhalt zahle ich an einen getrennt lebenden oder früheren Ehegatten?", "en": "How much maintenance do I pay to a separated or former spouse?"}
+          }
+        },
+        {
+          "party_id": "pruefstelle",
+          "role_de": "Förderprüfstelle",
+          "role_en": "Verification office",
+          "questions": {
+            "anzahl_schwerbehindert_4500": {"de": "Für wie viele Personen ist GdB 100 oder GdB >= 80 samt Pflegebedürftigkeit belegt?", "en": "For how many persons is disability >=80 with care need documented?"},
+            "anzahl_schwerbehindert_2100": {"de": "Für wie viele Personen greift der niedrigere Pflege-Freibetrag nach Nummer 2?", "en": "For how many persons does the lower care allowance under no. 2 apply?"},
+            "junges_ehepaar_berechtigt": {"de": "Sind Heiratsjahr und Altersgrenze von 40 Jahren beim Ehepaar gewahrt?", "en": "Are marriage year and age-40 limit met for the couple?"},
+            "kinder_unter_12_alleinerziehend": {"de": "Liegen Alleinwohnen, Kindergeldbezug und Erwerbstätigkeit für jedes Kind vor?", "en": "Are solo residence, child benefit, and employment verified for each child?"},
+            "unterhalt_ausbildung_person_cents": {"de": "Bleibt der abgesetzte Unterhalt innerhalb der Höchstgrenze von 3.000 Euro?", "en": "Does deducted maintenance stay within the 3,000 EUR ceiling?"},
+            "unterhalt_ehegatte_cents": {"de": "Bleibt der Ehegattenunterhalt innerhalb der Höchstgrenze von 6.000 Euro?", "en": "Does spousal maintenance stay within the 6,000 EUR ceiling?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s26",
+      "enbez": "§ 26",
+      "unit_slug": "s26_gegenstaende_und_arten_belegungsrechte",
+      "citation": "WoFG § 26 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 71957,
+      "byte_end": 73577,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das in der Förderzusage begründete Belegungsrecht ist nach Gegenstand und Ausübungsart rechtswirksam bestimmt.",
+        "consequence_en": "The occupancy right established in the funding commitment is validly defined as to object and mode of exercise."
+      },
+      "elements": [
+        {
+          "id": "belegungsgegenstand_wirksam",
+          "kind": "BOOL",
+          "label_de": "Belegungsgegenstand (unmittelbare, verbundene oder mittelbare Belegung nach § 26 Abs. 1 Nr. 1–3)",
+          "label_en": "Occupancy object (direct, combined, or indirect allocation under § 26(1) nos. 1–3)",
+          "xml_anchor": "an den geförderten Wohnungen (unmittelbare Belegung)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "allgemeines_oder_besetzungsrecht",
+          "kind": "BOOL",
+          "label_de": "Ausgestaltung als allgemeines Belegungsrecht oder Besetzungsrecht (§ 26 Abs. 2 S. 2, 4)",
+          "label_en": "Configuration as general occupancy right or allocation right (§ 26(2) s. 2, 4)",
+          "xml_anchor": "allgemeines Belegungsrecht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "benennungsrecht_gewaehlt",
+          "kind": "BOOL",
+          "label_de": "Ausgestaltung oder Ausübung als Benennungsrecht (§ 26 Abs. 2 S. 3, Abs. 3)",
+          "label_en": "Configuration or exercise as nomination right (§ 26(2) s. 3, (3))",
+          "xml_anchor": "Benennungsrecht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "benannte_wohnungssuchende_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der zur Auswahl benannten Wohnungssuchenden (mindestens 3 beim Benennungsrecht, § 26 Abs. 2 S. 3)",
+          "label_en": "Number of nominated housing applicants (at least 3 for nomination right, § 26(2) s. 3)",
+          "xml_anchor": "mindestens drei Wohnungssuchende zur Auswahl",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "foerderzusage_bestimmt_umwandlung",
+          "kind": "BOOL",
+          "label_de": "Ausübungswechsel nach in der Förderzusage festgelegten Voraussetzungen (§ 26 Abs. 3)",
+          "label_en": "Mode conversion under conditions specified in funding commitment (§ 26(3))",
+          "xml_anchor": "In der Förderzusage kann bestimmt werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "belegungsgegenstand_wirksam"
+      },
+      "holds": {
+        "all": [
+          {"var": "belegungsgegenstand_wirksam"},
+          {
+            "any": [
+              {"var": "allgemeines_oder_besetzungsrecht"},
+              {
+                "all": [
+                  {"var": "benennungsrecht_gewaehlt"},
+                  {"ge": [{"var": "benannte_wohnungssuchende_anzahl"}, {"int": 3}]}
+                ]
+              }
+            ]
+          },
+          {"any": [{"not": {"var": "benennungsrecht_gewaehlt"}}, {"var": "foerderzusage_bestimmt_umwandlung"}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s27",
+          "relation": "requires",
+          "xml_anchor": "Bescheinigung nach § 27",
+          "note": "Wohnberechtigung beim allgemeinen Belegungsrecht ergibt sich aus § 27 WoFG."
+        }
+      ],
+      "defeater_note": "Enforces the minimum of 3 nominated applicants whenever a Benennungsrecht is exercised under Abs. 2 s. 3 or Abs. 3.",
+      "seats": [
+        {
+          "party_id": "zustaendige_stelle",
+          "role_de": "Zuständige Wohnungsstelle",
+          "role_en": "Competent housing authority",
+          "questions": {
+            "belegungsgegenstand_wirksam": {"de": "Sind unmittelbare, verbundene oder mittelbare Bindungswohnungen bestimmt?", "en": "Are direct, combined, or indirect bound dwellings designated?"},
+            "allgemeines_oder_besetzungsrecht": {"de": "Üben wir ein allgemeines Belegungsrecht oder ein Besetzungsrecht aus?", "en": "Are we exercising a general occupancy right or direct allocation right?"},
+            "benennungsrecht_gewaehlt": {"de": "Macht die Stelle von einem Benennungsrecht Gebrauch?", "en": "Is the authority exercising a nomination right?"},
+            "benannte_wohnungssuchende_anzahl": {"de": "Wie viele berechtigte Wohnungssuchende haben wir zur Auswahl benannt?", "en": "How many eligible housing applicants did we nominate for selection?"},
+            "foerderzusage_bestimmt_umwandlung": {"de": "Ermächtigt die Förderzusage ausdrücklich zu dieser Ausübungsart?", "en": "Does the funding commitment expressly authorize this mode?"}
+          }
+        },
+        {
+          "party_id": "verfuegungsberechtigter",
+          "role_de": "Verfügungsberechtigter Eigentümer",
+          "role_en": "Entitled landlord",
+          "questions": {
+            "belegungsgegenstand_wirksam": {"de": "Betrifft die Belegungsanforderung überhaupt eine rechtmäßig gebundene Wohnung?", "en": "Does the occupancy demand even concern a lawfully bound dwelling?"},
+            "allgemeines_oder_besetzungsrecht": {"de": "Liegt stattdessen ein verbindliches Besetzungsrecht oder allgemeines Recht vor?", "en": "Does a binding allocation right or general right apply instead?"},
+            "benennungsrecht_gewaehlt": {"de": "Stützt die Behörde ihr Verlangen auf ein Benennungsrecht?", "en": "Does the authority base its demand on a nomination right?"},
+            "benannte_wohnungssuchende_anzahl": {"de": "Wurden mir tatsächlich weniger als drei Wohnungssuchende zur Auswahl vorgeschlagen?", "en": "Were fewer than three applicants actually nominated to me?"},
+            "foerderzusage_bestimmt_umwandlung": {"de": "Fehlt in meiner Förderzusage die vertragliche Grundlage für einen Rechtswechsel?", "en": "Does my funding commitment lack a basis for switching modes?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s27",
+      "enbez": "§ 27",
+      "unit_slug": "s27_wohnberechtigungsschein_sicherung",
+      "citation": "WoFG § 27 Abs. 1–8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 73852,
+      "byte_end": 79539,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7, 8],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Wohnberechtigung und die bindungskonforme Überlassung, Eigennutzung oder Nutzungsänderung der geförderten Wohnung liegen vor.",
+        "consequence_en": "Housing eligibility and compliant letting, own-use, or change of use of the subsidized dwelling are established."
+      },
+      "elements": [
+        {
+          "id": "wbs_antragsberechtigt_abs2",
+          "kind": "BOOL",
+          "label_de": "Antragsberechtigung für Wohnberechtigungsschein bei dauerhaftem Aufenthalt (§ 27 Abs. 1–2)",
+          "label_en": "Eligibility to apply for WBS based on non-temporary residence (§ 27(1)–(2))",
+          "xml_anchor": "nicht nur vorübergehend im Geltungsbereich dieses Gesetzes aufhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einkommensgrenze_eingehalten",
+          "kind": "BOOL",
+          "label_de": "Einhaltung der maßgeblichen Einkommensgrenze nach § 9 Abs. 2 oder 3 (§ 27 Abs. 3 S. 1–2)",
+          "label_en": "Compliance with applicable income limit under § 9(2) or (3) (§ 27(3) s. 1–2)",
+          "xml_anchor": "Einkommensgrenze nach § 9 Abs. 2 eingehalten wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besondere_haerte_oder_freimachung",
+          "kind": "BOOL",
+          "label_de": "Abweichung wegen besonderer Härte oder Freimachen einer günstigeren/größeren Wohnung (§ 27 Abs. 3 S. 4, Abs. 4)",
+          "label_en": "Exception for special hardship or vacating cheaper/larger subsidized flat (§ 27(3) s. 4, (4))",
+          "xml_anchor": "eine besondere Härte bedeuten würde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "offensichtlich_nicht_gerechtfertigt",
+          "kind": "BOOL",
+          "label_de": "Versagungsgrund der offensichtlich nicht gerechtfertigten WBS-Erteilung (§ 27 Abs. 3 S. 5)",
+          "label_en": "Denial ground where WBS issuance would be manifestly unjustified (§ 27(3) s. 5)",
+          "xml_anchor": "offensichtlich nicht gerechtfertigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "leerstand_genehmigungsfrei_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer eines ungenehmigten Leerstands in Monaten (unzulässig ab 3 Monaten, § 27 Abs. 7 S. 1 Nr. 2)",
+          "label_en": "Duration of unpermitted vacancy in months (prohibited from 3 months, § 27(7) s. 1 no. 2)",
+          "xml_anchor": "mindestens drei Monate, leer stehen lassen",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberwiegendes_interesse_genehmigung",
+          "kind": "BOOL",
+          "label_de": "Genehmigung wegen überwiegenden öffentlichen oder berechtigten Interesses (§ 27 Abs. 7 S. 4)",
+          "label_en": "Permit based on overriding public or legitimate interest (§ 27(7) s. 4)",
+          "xml_anchor": "überwiegendes öffentliches Interesse oder ein überwiegendes berechtigtes Interesse",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unverzuegliche_anzeige_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Unverzügliche schriftliche Anzeige des Freiwerdens oder der Bezugsfertigkeit (§ 27 Abs. 8)",
+          "label_en": "Prompt written notice of vacancy or readiness for occupancy (§ 27(8))",
+          "xml_anchor": "unverzüglich schriftlich anzuzeigen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "wbs_antragsberechtigt_abs2"
+      },
+      "holds": {
+        "all": [
+          {"var": "wbs_antragsberechtigt_abs2"},
+          {"any": [{"var": "einkommensgrenze_eingehalten"}, {"var": "besondere_haerte_oder_freimachung"}]},
+          {"not": {"var": "offensichtlich_nicht_gerechtfertigt"}},
+          {"any": [{"lt": [{"var": "leerstand_genehmigungsfrei_monate"}, {"int": 3}]}, {"var": "ueberwiegendes_interesse_genehmigung"}]},
+          {"var": "unverzuegliche_anzeige_erfolgt"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "Einkommensgrenze nach § 9 Abs. 2",
+          "note": "Maßgebliche Einkommensgrenze richtet sich nach § 9 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s30",
+          "relation": "modifies",
+          "xml_anchor": "Freistellung von Belegungsbindungen nach § 30",
+          "note": "Freistellung nach § 30 geht der Leerstandsgenehmigung vor."
+        }
+      ],
+      "defeater_note": "Captures WBS eligibility, hardship exception, manifest-unjustness defeater (Abs. 3 s. 5), 3-month vacancy limit (Abs. 7), and prompt-notice duty (Abs. 8).",
+      "seats": [
+        {
+          "party_id": "wohnungssuchender_vermieter",
+          "role_de": "Wohnungssuchender / Verfügungsberechtigter",
+          "role_en": "Applicant / Landlord",
+          "questions": {
+            "wbs_antragsberechtigt_abs2": {"de": "Halte ich mich dauerhaft im Bundesgebiet auf und kann einen Haushalt führen?", "en": "Do I reside permanently in Germany and maintain an independent household?"},
+            "einkommensgrenze_eingehalten": {"de": "Liegt mein Haushaltseinkommen innerhalb der geltenden § 9-Grenze?", "en": "Is my household income within the applicable § 9 limit?"},
+            "besondere_haerte_oder_freimachung": {"de": "Begründet die Versagung eine besondere Härte oder gebe ich günstigeren Wohnraum frei?", "en": "Does denial cause special hardship or do I vacate cheaper housing?"},
+            "offensichtlich_nicht_gerechtfertigt": {"de": "Stehen Vermögen oder sonstige Umstände einer offensichtlichen Unbilligkeit entgegen?", "en": "Do assets or circumstances render issuance manifestly unjustified?"},
+            "leerstand_genehmigungsfrei_monate": {"de": "Wie viele Monate steht die gebundene Wohnung bereits ungenehmigt leer?", "en": "How many months has the bound dwelling been vacant without permit?"},
+            "ueberwiegendes_interesse_genehmigung": {"de": "Liegt ein überwiegendes Interesse an der Genehmigung der anderen Nutzung vor?", "en": "Is there an overriding interest supporting a change-of-use permit?"},
+            "unverzuegliche_anzeige_erfolgt": {"de": "Habe ich das Freiwerden unverzüglich schriftlich angezeigt?", "en": "Did I report the impending vacancy promptly in writing?"}
+          }
+        },
+        {
+          "party_id": "wohnungsamt",
+          "role_de": "Zuständige Wohnungsbehörde",
+          "role_en": "Competent housing office",
+          "questions": {
+            "wbs_antragsberechtigt_abs2": {"de": "Fehlt es beim Antragsteller an einem nicht nur vorübergehenden Aufenthalt?", "en": "Does the applicant lack non-temporary residence status?"},
+            "einkommensgrenze_eingehalten": {"de": "Wurde die maßgebliche Landes- oder Bundeseinkommensgrenze überschritten?", "en": "Was the applicable Land or federal income limit exceeded?"},
+            "besondere_haerte_oder_freimachung": {"de": "Sind die strengen Voraussetzungen einer besonderen Härte nach Absatz 3 belegt?", "en": "Are the strict requirements for special hardship under § 27(3) substantiated?"},
+            "offensichtlich_nicht_gerechtfertigt": {"de": "Erscheint die Erteilung des WBS bei Gesamtwürdigung offensichtlich ungerechtfertigt?", "en": "Does issuance appear manifestly unjustified on overall assessment?"},
+            "leerstand_genehmigungsfrei_monate": {"de": "Dauert der ungenehmigte Leerstand mindestens drei Monate an?", "en": "Has the unpermitted vacancy lasted at least three months?"},
+            "ueberwiegendes_interesse_genehmigung": {"de": "Überwiegt das Förderinteresse den geltend gemachten Umnutzungswunsch?", "en": "Does the public promotion interest outweigh the requested change of use?"},
+            "unverzuegliche_anzeige_erfolgt": {"de": "Unterblieb eine rechtzeitige schriftliche Mitteilung des Verfügungsberechtigten?", "en": "Did the landlord fail to give timely written notice?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s33",
+      "enbez": "§ 33",
+      "unit_slug": "s33_geldleistung_bei_gesetzesverstoessen",
+      "citation": "WoFG § 33",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 92009,
+      "byte_end": 92744,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zuständige Stelle darf für die Dauer des schuldhaften Verstoßes Geldleistungen bis zu 5 Euro je Quadratmeter Wohnfläche monatlich erheben.",
+        "consequence_en": "The competent authority may levy monthly monetary payments of up to 5 EUR per square meter of living space for the duration of the culpable breach."
+      },
+      "elements": [
+        {
+          "id": "verstoss_gegen_bindungsnorm",
+          "kind": "BOOL",
+          "label_de": "Verstoß gegen §§ 27, 28 oder 32 Abs. 3 S. 1 WoFG",
+          "label_en": "Breach of §§ 27, 28, or 32(3) s. 1 WoFG",
+          "xml_anchor": "gegen die Vorschriften des § 27 Abs. 1 oder 6 Satz 1 oder Abs. 7 Satz 1 oder Abs. 8 oder des § 28 Abs. 2 bis 4 oder des § 32 Abs. 3 Satz 1 verstößt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldhaft_verstossen",
+          "kind": "BOOL",
+          "label_de": "Schuldhaftes Handeln des Verfügungsberechtigten oder seines Beauftragten (§ 33 S. 1)",
+          "label_en": "Culpable conduct by the entitled landlord or agent (§ 33 s. 1)",
+          "xml_anchor": "schuldhaft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "wohnflaeche_qm",
+          "kind": "COUNT",
+          "label_de": "Wohnfläche der betroffenen Wohnung in Quadratmetern (§ 33 S. 1)",
+          "label_en": "Living area of the affected dwelling in square meters (§ 33 s. 1)",
+          "xml_anchor": "je Quadratmeter Wohnfläche",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatlicher_satz_je_qm_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzter Betrag je Quadratmeter monatlich in Cent (höchstens 500 Cent = 5 Euro)",
+          "label_en": "Assessed monthly rate per square meter in cents (maximum 500 cents = 5 EUR)",
+          "xml_anchor": "bis zu monatlich 5 Euro je Quadratmeter Wohnfläche",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verstoss_dauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer des Verstoßes in Monaten (§ 33 S. 1)",
+          "label_en": "Duration of the breach in months (§ 33 s. 1)",
+          "xml_anchor": "für die Dauer des Verstoßes",
+          "min": 0,
+          "max": 120,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verstoss_gegen_bindungsnorm"
+      },
+      "holds": {
+        "all": [
+          {"var": "verstoss_gegen_bindungsnorm"},
+          {"var": "schuldhaft_verstossen"},
+          {"gt": [{"var": "wohnflaeche_qm"}, {"int": 0}]},
+          {"gt": [{"var": "monatlicher_satz_je_qm_cents"}, {"int": 0}]},
+          {"le": [{"var": "monatlicher_satz_je_qm_cents"}, {"int": 500}]},
+          {"gt": [{"var": "verstoss_dauer_monate"}, {"int": 0}]}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gesamt_geldleistung_s33_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Errechnete Geldleistung für die Gesamtdauer des Verstoßes in Cent (§ 33 S. 1 WoFG)",
+          "label_en": "Total monetary levy for breach duration in cents (§ 33 s. 1 WoFG)",
+          "xml_anchor": "Geldleistungen bis zu monatlich 5 Euro je Quadratmeter Wohnfläche",
+          "when_holds": {
+            "mul": [
+              {"mul": [{"var": "wohnflaeche_qm"}, {"var": "monatlicher_satz_je_qm_cents"}]},
+              {"var": "verstoss_dauer_monate"}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s27",
+          "relation": "requires",
+          "xml_anchor": "des § 27 Abs. 1",
+          "note": "Sanktionierter Pflichtverstoß gegen § 27 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s28",
+          "relation": "requires",
+          "xml_anchor": "des § 28 Abs. 2 bis 4",
+          "note": "Sanktionierter Pflichtverstoß gegen Mietpreisbindung nach § 28 WoFG."
+        }
+      ],
+      "defeater_note": "Enforces culpability requirement, 5 EUR/sqm monthly cap (500 cents), and exact duration-based total calculation.",
+      "seats": [
+        {
+          "party_id": "zustaendige_stelle",
+          "role_de": "Zuständige Wohnungsstelle",
+          "role_en": "Competent housing authority",
+          "questions": {
+            "verstoss_gegen_bindungsnorm": {"de": "Liegt ein objektiver Verstoß gegen die in § 33 genannten Belegungs- oder Mietvorschriften vor?", "en": "Did an objective breach of the occupancy or rent provisions cited in § 33 occur?"},
+            "schuldhaft_verstossen": {"de": "Handelte der Verfügungsberechtigte oder sein Beauftragter schuldhaft?", "en": "Did the landlord or agent act culpably?"},
+            "wohnflaeche_qm": {"de": "Wie groß ist die Wohnfläche der betroffenen Wohnung in Quadratmetern?", "en": "What is the living area of the affected dwelling in square meters?"},
+            "monatlicher_satz_je_qm_cents": {"de": "Welcher monatliche Satz bis 500 Cent je Quadratmeter entspricht Wohnwert und Schwere?", "en": "Which monthly rate up to 500 cents per sqm matches dwelling value and severity?"},
+            "verstoss_dauer_monate": {"de": "Über wie viele Monate dauerte der Verstoß an?", "en": "For how many months did the breach continue?"}
+          }
+        },
+        {
+          "party_id": "verfuegungsberechtigter",
+          "role_de": "Verfügungsberechtigter",
+          "role_en": "Entitled landlord",
+          "questions": {
+            "verstoss_gegen_bindungsnorm": {"de": "Habe ich tatsächlich gegen eine bindungsrechtliche Pflicht verstoßen?", "en": "Did I actually breach a statutory occupancy or rent duty?"},
+            "schuldhaft_verstossen": {"de": "Fehlt mir oder meinem Beauftragten jegliches Verschulden am Verstoß?", "en": "Do I and my agent lack any culpability for the breach?"},
+            "wohnflaeche_qm": {"de": "Weicht die von der Behörde angesetzte Wohnfläche von den tatsächlichen Quadratmetern ab?", "en": "Does the authority's area figure differ from the actual square meters?"},
+            "monatlicher_satz_je_qm_cents": {"de": "Überschreitet die Festsetzung 5 Euro je Quadratmeter oder ist sie unverhältnismäßig hoch?", "en": "Does the assessment exceed 5 EUR per sqm or ignore severity criteria?"},
+            "verstoss_dauer_monate": {"de": "War der tatsächliche Zeitraum des Verstoßes kürzer als im Bescheid berechnet?", "en": "Was the actual breach duration shorter than assessed?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s34",
+      "enbez": "§ 34",
+      "unit_slug": "s34_grundlagen_der_ausgleichszahlung",
+      "citation": "WoFG § 34 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 93388,
+      "byte_end": 97214,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4, 5, 6, 7],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die landesrechtliche Verpflichtung zur Leistung einer Ausgleichszahlung wegen Fehlförderung ist dem Grunde nach zulässig.",
+        "consequence_en": "The Land-law obligation to pay a misallocation compensation levy is substantively permissible."
+      },
+      "elements": [
+        {
+          "id": "landesregelung_und_gemeinde_festgelegt",
+          "kind": "BOOL",
+          "label_de": "Landesrechtliche Ermächtigung und Gemeindefestlegung bei Fehlförderung (§ 34 Abs. 1–2)",
+          "label_en": "Land-law enactment and municipal designation for misallocation (§ 34(1)–(2))",
+          "xml_anchor": "landesrechtliche Vorschriften über die Erhebung einer Ausgleichszahlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltungsaufwand_unangemessen",
+          "kind": "BOOL",
+          "label_de": "Unangemessenes Verhältnis von Verwaltungsaufwand zu erwarteten Einnahmen (§ 34 Abs. 2 S. 2 Nr. 2)",
+          "label_en": "Disproportionate administrative effort relative to expected revenue (§ 34(2) s. 2 no. 2)",
+          "xml_anchor": "in einem unangemessenen Verhältnis zu den erwarteten Einnahmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einkommen_uebersteigt_mehr_als_unerheblich",
+          "kind": "BOOL",
+          "label_de": "Gesamteinkommen übersteigt maßgebliche Einkommensgrenze mehr als unerheblich (§ 34 Abs. 3)",
+          "label_en": "Total income exceeds applicable income threshold more than insignificantly (§ 34(3))",
+          "xml_anchor": "mehr als unerheblich übersteigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ausschluss_wohngeld_sozialleistung_freistellung",
+          "kind": "BOOL",
+          "label_de": "Ausschlussgrund durch Wohngeld, SGB II/XII/BVG-Leistungen oder § 30-Freistellung (§ 34 Abs. 4)",
+          "label_en": "Exclusion ground via housing benefit, SGB II/XII/BVG aid, or § 30 exemption (§ 34(4))",
+          "xml_anchor": "Eine Verpflichtung zur Leistung einer Ausgleichszahlung darf nicht vorgesehen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "selbstnutzung_absehen_schwelle",
+          "kind": "BOOL",
+          "label_de": "Ausnahme bei Selbstnutzung durch Verfügungsberechtigten ab 4 geförderten Wohnungen (§ 34 Abs. 5 S. 2)",
+          "label_en": "Exemption for owner-occupation where landlord created at least 4 subsidized units (§ 34(5) s. 2)",
+          "xml_anchor": "mindestens vier geförderte Wohnungen geschaffen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefoerderte_wohnungen_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der vom selbstnutzenden Verfügungsberechtigten geschaffenen geförderten Wohnungen (§ 34 Abs. 5 S. 2)",
+          "label_en": "Number of subsidized dwellings created by owner-occupying landlord (§ 34(5) s. 2)",
+          "xml_anchor": "mindestens vier geförderte Wohnungen",
+          "min": 0,
+          "max": 50,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "landesregelung_und_gemeinde_festgelegt"
+      },
+      "holds": {
+        "all": [
+          {"var": "landesregelung_und_gemeinde_festgelegt"},
+          {"not": {"var": "verwaltungsaufwand_unangemessen"}},
+          {"var": "einkommen_uebersteigt_mehr_als_unerheblich"},
+          {"not": {"var": "ausschluss_wohngeld_sozialleistung_freistellung"}},
+          {
+            "not": {
+              "all": [
+                {"var": "selbstnutzung_absehen_schwelle"},
+                {"ge": [{"var": "gefoerderte_wohnungen_anzahl"}, {"int": 4}]}
+              ]
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "entsprechend § 9 maßgebliche Einkommensgrenze",
+          "note": "Einkommensgrenze bemisst sich nach § 9 WoFG."
+        },
+        {
+          "target_law_slug": "wogg",
+          "target_norm_id": "s1",
+          "relation": "excludes",
+          "xml_anchor": "Wohngeld nach dem Wohngeldgesetz",
+          "note": "Wohngeldempfänger sind nach Abs. 4 Nr. 1 ausgenommen."
+        }
+      ],
+      "defeater_note": "Models Abs. 1–7 including all Abs. 4 statutory exemptions and the Abs. 5 >=4 subsidized dwellings self-occupation exception.",
+      "seats": [
+        {
+          "party_id": "erhebungsstelle",
+          "role_de": "Ausgleichszahlungsstelle",
+          "role_en": "Compensation levy office",
+          "questions": {
+            "landesregelung_und_gemeinde_festgelegt": {"de": "Liegt die Wohnung in einer durch Landesrecht bestimmten Fehlförderungsgemeinde?", "en": "Is the dwelling in a municipality designated by Land law?"},
+            "verwaltungsaufwand_unangemessen": {"de": "Steht der Verwaltungsaufwand in vertretbarem Verhältnis zu den Einnahmen?", "en": "Is administrative effort proportionate to expected revenue?"},
+            "einkommen_uebersteigt_mehr_als_unerheblich": {"de": "Übersteigt das Gesamteinkommen die § 9-Grenze mehr als unerheblich?", "en": "Does total income exceed the § 9 threshold more than insignificantly?"},
+            "ausschluss_wohngeld_sozialleistung_freistellung": {"de": "Fehlt ein nachgewiesener Befreiungsgrund nach Absatz 4?", "en": "Is a proven exemption ground under § 34(4) absent?"},
+            "selbstnutzung_absehen_schwelle": {"de": "Beruft sich ein selbstnutzender Verfügungsberechtigter auf das Absehen nach Absatz 5?", "en": "Does an owner-occupying landlord claim the § 34(5) exemption?"},
+            "gefoerderte_wohnungen_anzahl": {"de": "Wie viele geförderte Wohnungen hat der Verfügungsberechtigte geschaffen?", "en": "How many subsidized dwellings did the landlord create?"}
+          }
+        },
+        {
+          "party_id": "wohnungsinhaber",
+          "role_de": "Mieter / Wohnungsinhaber",
+          "role_en": "Tenant / Occupant",
+          "questions": {
+            "landesregelung_und_gemeinde_festgelegt": {"de": "Fehlt eine wirksame Landesverordnung oder Gemeindefestlegung für meine Wohnung?", "en": "Does my dwelling lack an effective Land ordinance or municipal designation?"},
+            "verwaltungsaufwand_unangemessen": {"de": "Steht der Erhebungsaufwand außer Verhältnis zum erwarteten Ausgleichsbetrag?", "en": "Is collection effort disproportionate to expected levy proceeds?"},
+            "einkommen_uebersteigt_mehr_als_unerheblich": {"de": "Bleibt mein Einkommen unterhalb einer mehr als unerheblichen Überschreitung?", "en": "Does my income stay below a more than insignificant excess?"},
+            "ausschluss_wohngeld_sozialleistung_freistellung": {"de": "Beziehe ich Wohngeld, Grundsicherung oder liegt eine Gebietsfreistellung vor?", "en": "Do I receive housing benefit, basic security, or is the area exempted?"},
+            "selbstnutzung_absehen_schwelle": {"de": "Nutze ich die von mir geschaffene geförderte Wohnung selbst?", "en": "Do I self-occupy the subsidized dwelling I created?"},
+            "gefoerderte_wohnungen_anzahl": {"de": "Habe ich insgesamt mindestens vier geförderte Wohnungen errichtet?", "en": "Did I build at least four subsidized dwellings in total?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s35",
+      "enbez": "§ 35",
+      "unit_slug": "s35_einkommensermittlung_einkommensnachweis",
+      "citation": "WoFG § 35 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 97493,
+      "byte_end": 99965,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einkommensermittlung für die Ausgleichszahlung ist verfahrensrechtlich ordnungsgemäß ohne Auslösung der Höchstbetragsvermutung abgeschlossen.",
+        "consequence_en": "Income verification for the compensation levy is procedurally compliant without triggering the maximum-levy presumption."
+      },
+      "elements": [
+        {
+          "id": "stichtag_vorlauf_monate",
+          "kind": "MONTHS",
+          "label_de": "Vorlauf des Stichtags vor Beginn des Leistungszeitraums in Monaten (9 Monate nach § 35 Abs. 1 S. 3)",
+          "label_en": "Lead time of reference date before levy period start in months (9 months under § 35(1) s. 3)",
+          "xml_anchor": "neun Monate vor Beginn des durch landesrechtliche Vorschriften nach § 36 Abs. 1 Nr. 3 bestimmten Leistungszeitraums",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antragsfall_s37_abs2",
+          "kind": "BOOL",
+          "label_de": "Abweichender Stichtag des Antragszeitpunkts bei Herabsetzungsantrag nach § 37 Abs. 2 (§ 35 Abs. 1 S. 4)",
+          "label_en": "Deviating application-date cutoff in § 37(2) reduction cases (§ 35(1) s. 4)",
+          "xml_anchor": "in den Fällen des § 37 Abs. 2 der Zeitpunkt der Antragstellung maßgebend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessene_frist_eingeraeumt",
+          "kind": "BOOL",
+          "label_de": "Einräumung einer angemessenen Frist zum Einkommensnachweis (§ 35 Abs. 2 S. 2)",
+          "label_en": "Grant of a reasonable deadline for income proof (§ 35(2) s. 2)",
+          "xml_anchor": "eine angemessene Frist einzuräumen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "nachweis_rechtzeitig_oder_nachgeholt",
+          "kind": "BOOL",
+          "label_de": "Einkommensnachweis innerhalb der Frist erbracht oder nachträglich erfüllt (§ 35 Abs. 2–3)",
+          "label_en": "Income proof submitted within deadline or fulfilled subsequently (§ 35(2)–(3))",
+          "xml_anchor": "Wird die Verpflichtung nach Absatz 2 Satz 1 nachträglich erfüllt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerdliche_auskunft_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Auskunftsersuchen an Finanzbehörde/Arbeitgeber bei begründeten Zweifeln erforderlich (§ 35 Abs. 4)",
+          "label_en": "Information request to tax office/employer necessary given substantiated doubts (§ 35(4))",
+          "xml_anchor": "soweit dies für die Festsetzung der Ausgleichszahlung erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "auskunftsersuchen_veranlasst",
+          "kind": "BOOL",
+          "label_de": "Zuständige Stelle holt Drittauskunft nach Abs. 4 ein",
+          "label_en": "Competent office initiates third-party information request under § 35(4)",
+          "xml_anchor": "Finanzbehörden und Arbeitgeber haben der zuständigen Stelle Auskunft",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"gt": [{"var": "stichtag_vorlauf_monate"}, {"int": 0}]},
+          {"var": "antragsfall_s37_abs2"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {"any": [{"eq": [{"var": "stichtag_vorlauf_monate"}, {"int": 9}]}, {"var": "antragsfall_s37_abs2"}]},
+          {"var": "angemessene_frist_eingeraeumt"},
+          {"var": "nachweis_rechtzeitig_oder_nachgeholt"},
+          {"any": [{"not": {"var": "auskunftsersuchen_veranlasst"}}, {"var": "behoerdliche_auskunft_erforderlich"}]}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s20",
+          "relation": "requires",
+          "xml_anchor": "sind die §§ 20 bis 24",
+          "note": "Einkommensermittlung richtet sich nach §§ 20–24 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s37",
+          "relation": "modifies",
+          "xml_anchor": "in den Fällen des § 37 Abs. 2",
+          "note": "Stichtagsausnahme für Herabsetzungsanträge nach § 37 Abs. 2 WoFG."
+        }
+      ],
+      "defeater_note": "Encodes the 9-month lookback rule (Abs. 1 s. 3), § 37(2) exception, reasonable deadline, presumption avoidance, and necessity guard for tax/employer inquiries.",
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Nachweispflichtiger Mieter",
+          "role_en": "Tenant subject to proof duty",
+          "questions": {
+            "stichtag_vorlauf_monate": {"de": "Wurde das Einkommen exakt neun Monate vor Beginn des Leistungszeitraums zugrunde gelegt?", "en": "Was income assessed exactly nine months before the levy period started?"},
+            "antragsfall_s37_abs2": {"de": "Handelt es sich um einen Herabsetzungsantrag nach § 37 Absatz 2?", "en": "Is this a reduction request under § 37(2)?"},
+            "angemessene_frist_eingeraeumt": {"de": "Wurde mir eine angemessene Frist zur Beschaffung der Unterlagen gesetzt?", "en": "Was I granted a reasonable deadline to obtain documents?"},
+            "nachweis_rechtzeitig_oder_nachgeholt": {"de": "Habe ich die Einkommensbelege rechtzeitig oder nachträglich vollständig eingereicht?", "en": "Did I submit the income proofs timely or cure them subsequently?"},
+            "behoerdliche_auskunft_erforderlich": {"de": "Bestanden tatsächlich begründete Zweifel, die eine Arbeitgeberanfrage erforderlich machten?", "en": "Were there substantiated doubts making an employer inquiry necessary?"},
+            "auskunftsersuchen_veranlasst": {"de": "Hat die Behörde bei meinem Arbeitgeber oder Finanzamt angefragt?", "en": "Did the authority query my employer or tax office?"}
+          }
+        },
+        {
+          "party_id": "stelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment authority",
+          "questions": {
+            "stichtag_vorlauf_monate": {"de": "Entspricht der gewählte Stichtag den gesetzlichen neun Monaten vor Periodenbeginn?", "en": "Does the chosen reference date match the statutory 9-month lead time?"},
+            "antragsfall_s37_abs2": {"de": "Gilt abweichend das Antragsdatum wegen § 37 Absatz 2?", "en": "Does the application date apply instead due to § 37(2)?"},
+            "angemessene_frist_eingeraeumt": {"de": "Bot die gesetzte Nachweisfrist objektiv ausreichend Vorbereitungszeit?", "en": "Did the set deadline objectively allow sufficient preparation time?"},
+            "nachweis_rechtzeitig_oder_nachgeholt": {"de": "Führt Fristversäumnis ohne Nachholung zur Vermutung des Höchstbetrags nach Absatz 3?", "en": "Does unexcused default without cure trigger the § 35(3) maximum presumption?"},
+            "behoerdliche_auskunft_erforderlich": {"de": "War die Drittauskunft zur Sachverhaltsaufklärung bei Zweifeln erforderlich?", "en": "Was third-party inquiry necessary to clarify substantiated doubts?"},
+            "auskunftsersuchen_veranlasst": {"de": "Wurde ein Auskunftsersuchen an Finanzamt oder Arbeitgeber gerichtet?", "en": "Was an information request sent to the tax office or employer?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s36",
+      "enbez": "§ 36",
+      "unit_slug": "s36_hoehe_ausgleichszahlung_und_zeitraum",
+      "citation": "WoFG § 36 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 100236,
+      "byte_end": 102132,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die festgesetzte Ausgleichszahlung je Quadratmeter Wohnfläche wahrt den landesrechtlichen Höchstbetrag und die Begrenzung durch die ortsübliche Vergleichsmiete.",
+        "consequence_en": "The assessed compensation levy per square meter complies with the Land maximum rate and the local comparative rent cap."
+      },
+      "elements": [
+        {
+          "id": "landesstaffel_festgelegt",
+          "kind": "BOOL",
+          "label_de": "Landesrechtliche Festlegung von Höchstbetrag, Einkommensstaffel und Leistungszeitraum (§ 36 Abs. 1)",
+          "label_en": "Land-law specification of maximum rate, income scale, and levy period (§ 36(1))",
+          "xml_anchor": "monatlichen Höchstbetrag je Quadratmeter Wohnfläche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wohnflaeche_qm",
+          "kind": "COUNT",
+          "label_de": "Wohnfläche der geförderten Wohnung in Quadratmetern (§ 36 Abs. 1)",
+          "label_en": "Living space of the subsidized dwelling in square meters (§ 36(1))",
+          "xml_anchor": "je Quadratmeter Wohnfläche",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgleich_je_qm_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatliche Ausgleichszahlung je Quadratmeter in Cent (§ 36 Abs. 1 Nr. 2)",
+          "label_en": "Monthly compensation levy per square meter in cents (§ 36(1) no. 2)",
+          "xml_anchor": "monatlichen Ausgleichszahlung je Quadratmeter Wohnfläche",
+          "min": 0,
+          "max": 2000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landes_hoechstsatz_je_qm_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Landesrechtlicher monatlicher Höchstsatz je Quadratmeter in Cent (§ 36 Abs. 1 Nr. 1)",
+          "label_en": "Land monthly maximum rate per square meter in cents (§ 36(1) no. 1)",
+          "xml_anchor": "monatlichen Höchstbetrag je Quadratmeter Wohnfläche, auf den die Ausgleichszahlung festgesetzt werden kann",
+          "min": 0,
+          "max": 2000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hoechstzulaessige_miete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstzulässige Monatsmiete der Wohnung in Cent (§ 36 Abs. 2)",
+          "label_en": "Maximum permitted monthly rent of the dwelling in cents (§ 36(2))",
+          "xml_anchor": "höchstzulässiger Miete",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ortsuebliche_vergleichsmiete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ortsübliche Vergleichsmiete nach § 558 Abs. 2 BGB / Mietspiegel in Cent (§ 36 Abs. 2–3)",
+          "label_en": "Local comparative rent under § 558(2) BGB / rent index in cents (§ 36(2)–(3))",
+          "xml_anchor": "ortsübliche Vergleichsmiete im Sinne des § 558 Abs. 2 des Bürgerlichen Gesetzbuchs",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "landesstaffel_festgelegt"
+      },
+      "holds": {
+        "all": [
+          {"var": "landesstaffel_festgelegt"},
+          {"gt": [{"var": "wohnflaeche_qm"}, {"int": 0}]},
+          {"le": [{"var": "ausgleich_je_qm_cents"}, {"var": "landes_hoechstsatz_je_qm_cents"}]},
+          {
+            "le": [
+              {"add": [{"var": "hoechstzulaessige_miete_cents"}, {"mul": [{"var": "wohnflaeche_qm"}, {"var": "ausgleich_je_qm_cents"}]}]},
+              {"var": "ortsuebliche_vergleichsmiete_cents"}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "monatliche_ausgleichszahlung_gedeckt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Durch die ortsübliche Vergleichsmiete gedeckelte monatliche Ausgleichszahlung (Cent)",
+          "label_en": "Monthly compensation levy capped by local comparative rent (cents)",
+          "xml_anchor": "darf die ortsübliche Vergleichsmiete im Sinne des § 558 Abs. 2 des Bürgerlichen Gesetzbuchs nicht überschreiten",
+          "when_holds": {
+            "min": [
+              {"mul": [{"var": "wohnflaeche_qm"}, {"var": "ausgleich_je_qm_cents"}]},
+              {"sub": [{"var": "ortsuebliche_vergleichsmiete_cents"}, {"var": "hoechstzulaessige_miete_cents"}]}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s558",
+          "relation": "requires",
+          "xml_anchor": "§ 558 Abs. 2 des Bürgerlichen Gesetzbuchs",
+          "note": "Kappungsgrenze verweist auf die ortsübliche Vergleichsmiete nach § 558 Abs. 2 BGB."
+        }
+      ],
+      "defeater_note": "Encodes per-sqm levy multiplication, Land per-sqm cap (Abs. 1), and absolute rent+levy <= local comparative rent ceiling (Abs. 2–3).",
+      "seats": [
+        {
+          "party_id": "behoerde",
+          "role_de": "Landesbehörde / Erhebungsstelle",
+          "role_en": "Land / Levy authority",
+          "questions": {
+            "landesstaffel_festgelegt": {"de": "Liegen wirksame Landesvorgaben zu Staffel, Höchstbetrag und Leistungszeitraum vor?", "en": "Are valid Land scales, caps, and levy periods established?"},
+            "wohnflaeche_qm": {"de": "Welche verbindliche Wohnfläche in Quadratmetern liegt der Berechnung zugrunde?", "en": "What binding living area in square meters underlies the calculation?"},
+            "ausgleich_je_qm_cents": {"de": "Welcher einkommensgestaffelte Quadratmetersatz greift ein?", "en": "Which income-scaled rate per square meter applies?"},
+            "landes_hoechstsatz_je_qm_cents": {"de": "Welcher monatliche Höchstbetrag je Quadratmeter gilt landesrechtlich?", "en": "What monthly maximum per square meter applies under Land law?"},
+            "hoechstzulaessige_miete_cents": {"de": "Wie hoch ist die höchstzulässige Kosten- oder Bewilligungsmiete?", "en": "What is the maximum permitted rent in cents?"},
+            "ortsuebliche_vergleichsmiete_cents": {"de": "Welcher Wert gilt nach Mietspiegel oder Gutachten als ortsübliche Vergleichsmiete?", "en": "What value applies as local comparative rent under index or appraisal?"}
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Zahlungspflichtiger Mieter",
+          "role_en": "Liable tenant",
+          "questions": {
+            "landesstaffel_festgelegt": {"de": "Fehlt es an einer wirksamen Landesbestimmung über Staffelung und Leistungszeitraum?", "en": "Is a valid Land regulation on scales and levy period missing?"},
+            "wohnflaeche_qm": {"de": "Wurde in meinem Bescheid eine zu hohe Quadratmeterzahl angesetzt?", "en": "Was an overstated square-meter figure applied in my notice?"},
+            "ausgleich_je_qm_cents": {"de": "Übersteigt der festgesetzte Quadratmetersatz meine Einkommensstufe?", "en": "Does the assessed per-sqm rate exceed my income bracket?"},
+            "landes_hoechstsatz_je_qm_cents": {"de": "Verstößt der Quadratmeterbetrag gegen den landesrechtlichen Höchstsatz?", "en": "Does the per-sqm amount violate the Land maximum rate?"},
+            "hoechstzulaessige_miete_cents": {"de": "Zahle ich bereits eine höhere höchstzulässige Miete, die den Spielraum mindert?", "en": "Do I already pay a higher maximum permitted rent reducing the margin?"},
+            "ortsuebliche_vergleichsmiete_cents": {"de": "Übersteigt die Summe aus Miete und Ausgleichszahlung meine ortsübliche Vergleichsmiete?", "en": "Does rent plus compensation levy exceed my local comparative rent?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s37",
+      "enbez": "§ 37",
+      "unit_slug": "s37_wegfall_und_minderung_ausgleichszahlung",
+      "citation": "WoFG § 37 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 102395,
+      "byte_end": 104041,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Pflicht zur Ausgleichszahlung fällt weg oder ist auf Antrag auf den geringeren Betrag herabzusetzen.",
+        "consequence_en": "The compensation levy obligation ceases or must be reduced upon application to the lower amount."
+      },
+      "elements": [
+        {
+          "id": "mietbindung_beendet_oder_auszug",
+          "kind": "BOOL",
+          "label_de": "Ende der Mietbindung oder Auszug sämtlicher Mieter (§ 37 Abs. 1)",
+          "label_en": "End of rent binding or departure of all tenants (§ 37(1))",
+          "xml_anchor": "sobald die Wohnung nicht mehr der Mietbindung unterliegt oder von keinem der Mieter mehr genutzt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einkommen_unter_grenze_oder_mehr_personen",
+          "kind": "BOOL",
+          "label_de": "Unterschreiten der Einkommensgrenze oder Erhöhung der Nutzerzahl (§ 37 Abs. 2 S. 1 Nr. 1, 3)",
+          "label_en": "Income falling below limit or increase in household/occupant count (§ 37(2) s. 1 nos. 1, 3)",
+          "xml_anchor": "die nach Absatz 2 oder auf Grund des Absatzes 3 des § 9 maßgebliche Einkommensgrenze unterschreitet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einkommensrueckgang_bps",
+          "kind": "BPS",
+          "label_de": "Prozentualer Rückgang des Gesamteinkommens in Basispunkten (> 1500 BPS = 15 Prozent, § 37 Abs. 2 S. 1 Nr. 2)",
+          "label_en": "Percentage decrease in total income in basis points (> 1500 BPS = 15 percent, § 37(2) s. 1 no. 2)",
+          "xml_anchor": "Gesamteinkommen um mehr als 15 Prozent verringert hat",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mieterhoehung_bps",
+          "kind": "BPS",
+          "label_de": "Prozentuale Mieterhöhung nach § 28 Abs. 1 S. 1 in Basispunkten (> 1500 BPS = 15 Prozent, § 37 Abs. 2 S. 1 Nr. 4)",
+          "label_en": "Percentage rent increase under § 28(1) s. 1 in basis points (> 1500 BPS = 15 percent, § 37(2) s. 1 no. 4)",
+          "xml_anchor": "Miete nach § 28 Abs. 1 Satz 1 um mehr als 15 Prozent erhöht hat",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "restlaufzeit_monate_vor_ablauf",
+          "kind": "MONTHS",
+          "label_de": "Verbleibende Monate bis Ablauf des Leistungszeitraums bei Antragstellung (mindestens 6 Monate nach Abs. 2 S. 3)",
+          "label_en": "Remaining months until end of levy period at application (at least 6 months under § 37(2) s. 3)",
+          "xml_anchor": "bis sechs Monate vor Ablauf des Leistungszeitraums",
+          "min": 0,
+          "max": 48,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "amtliche_bescheinigung_spaeter",
+          "kind": "BOOL",
+          "label_de": "Nachweis durch später beigebrachte amtliche Bescheinigung bis Ablauf Leistungszeitraum (§ 37 Abs. 2 S. 2–3)",
+          "label_en": "Proof via subsequently obtained official certificate up to end of levy period (§ 37(2) s. 2–3)",
+          "xml_anchor": "durch eine amtliche Bescheinigung nachgewiesen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_unvertretbarer_aufwand_landesabweichung",
+          "kind": "BOOL",
+          "label_de": "Kein Ausschluss durch Landesregelung zur Vermeidung unvertretbaren Verwaltungsaufwands (§ 37 Abs. 2 S. 4)",
+          "label_en": "No exclusion by Land rule avoiding unreasonable administrative effort (§ 37(2) s. 4)",
+          "xml_anchor": "zur Vermeidung eines unvertretbaren Verwaltungsaufwands",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "mietbindung_beendet_oder_auszug"},
+          {"var": "einkommen_unter_grenze_oder_mehr_personen"},
+          {"gt": [{"var": "einkommensrueckgang_bps"}, {"int": 1500}]},
+          {"gt": [{"var": "mieterhoehung_bps"}, {"int": 1500}]}
+        ]
+      },
+      "holds": {
+        "any": [
+          {"var": "mietbindung_beendet_oder_auszug"},
+          {
+            "all": [
+              {
+                "any": [
+                  {"var": "einkommen_unter_grenze_oder_mehr_personen"},
+                  {"gt": [{"var": "einkommensrueckgang_bps"}, {"int": 1500}]},
+                  {"gt": [{"var": "mieterhoehung_bps"}, {"int": 1500}]}
+                ]
+              },
+              {
+                "any": [
+                  {"ge": [{"var": "restlaufzeit_monate_vor_ablauf"}, {"int": 6}]},
+                  {"var": "amtliche_bescheinigung_spaeter"}
+                ]
+              },
+              {"var": "kein_unvertretbarer_aufwand_landesabweichung"}
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "des § 9 maßgebliche Einkommensgrenze",
+          "note": "Maßgebliche Einkommensgrenze richtet sich nach § 9 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s28",
+          "relation": "requires",
+          "xml_anchor": "Miete nach § 28 Abs. 1 Satz 1",
+          "note": "Mieterhöhungsmaßstab nach § 28 Abs. 1 S. 1 WoFG."
+        }
+      ],
+      "defeater_note": "Distinguishes automatic termination (Abs. 1) from application-based reduction (Abs. 2) with exact >15% (1500 BPS) triggers and 6-month cutoff.",
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Antragstellender Mieter",
+          "role_en": "Applicant tenant",
+          "questions": {
+            "mietbindung_beendet_oder_auszug": {"de": "Ist die Mietbindung abgelaufen oder haben wir die Wohnung vollständig geräumt?", "en": "Has the rent binding expired or have we fully vacated the dwelling?"},
+            "einkommen_unter_grenze_oder_mehr_personen": {"de": "Unterschreitet mein Einkommen die Grenze oder sind weitere Personen eingezogen?", "en": "Did my income fall below the limit or did additional occupants move in?"},
+            "einkommensrueckgang_bps": {"de": "Um wie viel Prozent (Basispunkte) hat sich mein Gesamteinkommen verringert?", "en": "By what percentage (in BPS) did my total income decrease?"},
+            "mieterhoehung_bps": {"de": "Um wie viel Prozent (Basispunkte) ist meine zulässige Miete gestiegen?", "en": "By what percentage (in BPS) did my permitted rent increase?"},
+            "restlaufzeit_monate_vor_ablauf": {"de": "Wie viele Monate verblieben bei meinem Antrag noch bis Ende des Leistungszeitraums?", "en": "How many months remained until the end of the levy period when applying?"},
+            "amtliche_bescheinigung_spaeter": {"de": "Kann ich die verspätete Vorlage mit einer amtlichen Bescheinigung belegen?", "en": "Can I substantiate late submission with an official certificate?"},
+            "kein_unvertretbarer_aufwand_landesabweichung": {"de": "Steht der Herabsetzung keine Landesregelung wegen unvertretbaren Aufwands entgegen?", "en": "Does no Land rule on unreasonable administrative effort block reduction?"}
+          }
+        },
+        {
+          "party_id": "erhebungsbehoerde",
+          "role_de": "Erhebungsbehörde",
+          "role_en": "Levy authority",
+          "questions": {
+            "mietbindung_beendet_oder_auszug": {"de": "Dauert die Mietbindung und Nutzung durch mindestens einen Mieter noch an?", "en": "Do rent binding and occupancy by at least one tenant still continue?"},
+            "einkommen_unter_grenze_oder_mehr_personen": {"de": "Liegen die Voraussetzungen einer Änderung nach Absatz 2 Nummer 1 oder 3 vor?", "en": "Are the change grounds under § 37(2) nos. 1 or 3 established?"},
+            "einkommensrueckgang_bps": {"de": "Erreicht der Einkommensrückgang die Erheblichkeitsschwelle von über 1.500 BPS?", "en": "Does the income drop exceed the 1,500 BPS materiality threshold?"},
+            "mieterhoehung_bps": {"de": "Übersteigt die Mieterhöhung nach § 28 die Schwelle von 1.500 BPS?", "en": "Does the rent increase under § 28 exceed the 1,500 BPS threshold?"},
+            "restlaufzeit_monate_vor_ablauf": {"de": "Wurde der Antrag rechtzeitig mindestens sechs Monate vor Ablauf gestellt?", "en": "Was the application filed at least six months before expiry?"},
+            "amtliche_bescheinigung_spaeter": {"de": "Liegt ein Ausnahmefall rückwirkender Vorlage einer amtlichen Bescheinigung vor?", "en": "Does an exception for subsequent official certification apply?"},
+            "kein_unvertretbarer_aufwand_landesabweichung": {"de": "Greift eine landesrechtliche Ausschlussklausel nach Absatz 2 Satz 4 ein?", "en": "Does a Land exclusion clause under § 37(2) s. 4 apply?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s52",
+      "enbez": "§ 52",
+      "unit_slug": "s52_bussgeldvorschriften",
+      "citation": "WoFG § 52 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 123770,
+      "byte_end": 125139,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Es liegt eine nach § 52 WoFG bußgeldbewehrte Ordnungswidrigkeit innerhalb des gesetzlichen Bußgeldrahmens vor.",
+        "consequence_en": "An administrative offense punishable by fine under § 52 WoFG within the statutory fine range is established."
+      },
+      "elements": [
+        {
+          "id": "mitteilungspflicht_verstoss_nr6",
+          "kind": "BOOL",
+          "label_de": "Verstoß gegen Mitteilungspflicht nach § 32 Abs. 3 S. 1 (§ 52 Abs. 1 Nr. 6)",
+          "label_en": "Breach of notification duty under § 32(3) s. 1 (§ 52(1) no. 6)",
+          "xml_anchor": "entgegen § 32 Abs. 3 Satz 1 eine Mitteilung nicht, nicht richtig, nicht vollständig oder nicht rechtzeitig macht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wbs_oder_leerstand_verstoss_nr1_2",
+          "kind": "BOOL",
+          "label_de": "Überlassung entgegen § 27 Abs. 1 oder Selbstnutzung/Leerstand ab 3 Monaten ohne Genehmigung (§ 52 Abs. 1 Nr. 1–2)",
+          "label_en": "Letting contrary to § 27(1) or unpermitted own-use/vacancy >=3 months (§ 52(1) nos. 1–2)",
+          "xml_anchor": "mindestens drei Monate, leer stehen lässt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leerstand_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer eines gerügten Leerstands in Monaten (mindestens 3 Monate bei Leerstand, § 52 Abs. 1 Nr. 2)",
+          "label_en": "Duration of alleged vacancy in months (at least 3 months for vacancy, § 52(1) no. 2)",
+          "xml_anchor": "mindestens drei Monate",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schwerer_verstoss_nr3_4_5",
+          "kind": "BOOL",
+          "label_de": "Zweckentfremdung, Mietpreisverstoß oder Nebenleistungsforderung nach § 52 Abs. 1 Nr. 3–5",
+          "label_en": "Misuse, rent breach, or side-payment demand under § 52(1) nos. 3–5",
+          "xml_anchor": "anderen als Wohnzwecken zuführt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bussgeld_festgesetzt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzte Geldbuße in Cent (Höchstgrenzen 250.000 / 1.000.000 / 5.000.000 Cent, § 52 Abs. 2)",
+          "label_en": "Assessed fine in cents (caps 250,000 / 1,000,000 / 5,000,000 cents, § 52(2))",
+          "xml_anchor": "Geldbuße bis zu fünfzigtausend Euro",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "mitteilungspflicht_verstoss_nr6"},
+          {"var": "wbs_oder_leerstand_verstoss_nr1_2"},
+          {"var": "schwerer_verstoss_nr3_4_5"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {"gt": [{"var": "bussgeld_festgesetzt_cents"}, {"int": 0}]},
+          {
+            "any": [
+              {"all": [{"var": "mitteilungspflicht_verstoss_nr6"}, {"le": [{"var": "bussgeld_festgesetzt_cents"}, {"int": 250000}]}]},
+              {
+                "all": [
+                  {"var": "wbs_oder_leerstand_verstoss_nr1_2"},
+                  {"ge": [{"var": "leerstand_monate"}, {"int": 3}]},
+                  {"le": [{"var": "bussgeld_festgesetzt_cents"}, {"int": 1000000}]}
+                ]
+              },
+              {"all": [{"var": "schwerer_verstoss_nr3_4_5"}, {"le": [{"var": "bussgeld_festgesetzt_cents"}, {"int": 5000000}]}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bussgeld_rahmen_obergrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzliche Höchstgeldbuße im einschlägigen Tatbestand in Cent (§ 52 Abs. 2 WoFG)",
+          "label_en": "Statutory maximum fine for applicable offense in cents (§ 52(2) WoFG)",
+          "xml_anchor": "mit einer Geldbuße bis zu zweitausendfünfhundert Euro",
+          "when_holds": {
+            "max": [
+              {"int": 250000},
+              {"var": "bussgeld_festgesetzt_cents"}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s27",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 27 Abs. 1",
+          "note": "Bewehrung der Pflichten aus § 27 Abs. 1 und Abs. 7 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s28",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 28 Abs. 2",
+          "note": "Bewehrung der Mietbindungspflichten aus § 28 WoFG."
+        },
+        {
+          "target_law_slug": "wofg",
+          "target_norm_id": "s32",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 32 Abs. 3 Satz 1",
+          "note": "Bewehrung der Mitteilungspflicht aus § 32 Abs. 3 S. 1 WoFG."
+        }
+      ],
+      "defeater_note": "Encodes the 3-month vacancy threshold and all three statutory fine ceilings (2,500 EUR / 10,000 EUR / 50,000 EUR) under Abs. 2.",
+      "seats": [
+        {
+          "party_id": "bussgeldstelle",
+          "role_de": "Bußgeldbehörde",
+          "role_en": "Fine authority",
+          "questions": {
+            "mitteilungspflicht_verstoss_nr6": {"de": "Hat der Verpflichtete eine Mitteilung nach § 32 Absatz 3 versäumt oder falsch erstattet?", "en": "Did the obligor omit or misstate a notification under § 32(3)?"},
+            "wbs_oder_leerstand_verstoss_nr1_2": {"de": "Erfolgte eine Überlassung ohne WBS oder eine ungenehmigte Eigennutzung bzw. Leerstand?", "en": "Did letting without WBS or unpermitted own-use/vacancy occur?"},
+            "leerstand_monate": {"de": "Wie viele Monate bestand der ungenehmigte Leerstand im Fall von Nummer 2?", "en": "How many months did unpermitted vacancy last under no. 2?"},
+            "schwerer_verstoss_nr3_4_5": {"de": "Liegt eine ungenehmigte Zweckentfremdung, Mietüberschreitung oder Nebenleistungsannahme vor?", "en": "Did unpermitted misuse, rent excess, or side-payment receipt occur?"},
+            "bussgeld_festgesetzt_cents": {"de": "Welcher Geldbußenbetrag in Cent hält die jeweilige Höchstgrenze nach Absatz 2 ein?", "en": "What fine amount in cents complies with the applicable § 52(2) ceiling?"}
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffener Verfügungsberechtigter",
+          "role_en": "Accused landlord",
+          "questions": {
+            "mitteilungspflicht_verstoss_nr6": {"de": "Habe ich sämtliche Mitteilungen nach § 32 fristgerecht und vollständig erstattet?", "en": "Did I submit all notifications under § 32 timely and completely?"},
+            "wbs_oder_leerstand_verstoss_nr1_2": {"de": "Lag eine gültige Genehmigung oder ein nachgewiesener WBS vor?", "en": "Did a valid permit or documented WBS exist?"},
+            "leerstand_monate": {"de": "Blieb eine Übergangszeit zwischen zwei Mietverhältnissen unter drei Monaten?", "en": "Did the transition between tenancies remain below three months?"},
+            "schwerer_verstoss_nr3_4_5": {"de": "Wurde die Wohnung weiterhin wohnwirtschaftlich und mietpreisgebunden genutzt?", "en": "Was the dwelling continuously used for residential purposes within rent caps?"},
+            "bussgeld_festgesetzt_cents": {"de": "Überschreitet die verhängte Geldbuße die gesetzliche Obergrenze meines Tatbestands?", "en": "Does the imposed fine exceed the statutory ceiling for my offense?"}
+          }
+        }
+      ]
+    }
+  ]
+}
