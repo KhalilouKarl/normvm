@@ -1591,6 +1591,57 @@
       },
     };
 
+    function updateLiveProgressCounters(includeProse) {
+      if (includeProse) {
+        const hDict = HTML_PROSE[currentLang];
+        document.querySelectorAll('[data-i18n-html="hero_lede"], [data-i18n-html="art1_p2"]').forEach((el) => {
+          const k = el.getAttribute("data-i18n-html");
+          if (hDict[k]) el.innerHTML = hDict[k]();
+        });
+      }
+      const heroVerEl = document.getElementById("heroVerifiedStatutes");
+      if (heroVerEl) {
+        heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
+      }
+      const led2 = document.querySelector('[data-i18n="led2_lbl"]');
+      if (led2) {
+        led2.textContent = isDe()
+          ? `Gesetze mit Lean-4-Beweisen (${provTot} Normen, ${thmTot} Theoreme)`
+          : `Statutes with Lean 4 proofs (${provTot} provisions, ${thmTot} theorems)`;
+      }
+      const fig2El = document.getElementById("fig2Title");
+      if (fig2El) {
+        fig2El.textContent = isDe()
+          ? `Geprüfte Kernnormen (${vStat} Gesetze) im Vergleich zum offenen Bestand (${fmtInt(oStat)} Gesetze)`
+          : `Verified Core Clauses (${vStat} Statutes) vs. Open Statutory Backlog (${fmtInt(oStat)} Statutes)`;
+      }
+      const progVerTab = document.getElementById("progTabVerified");
+      if (progVerTab) {
+        progVerTab.textContent = isDe()
+          ? `Verifizierter Kern (${vStat} Gesetze · ${provTot} Normen)`
+          : `Verified Core (${vStat} Laws · ${provTot} Provisions)`;
+      }
+      const progEuTab = document.getElementById("progTabEu");
+      if (progEuTab) {
+        progEuTab.textContent = isDe()
+          ? `EU-Verordnungen (${euVer} geprüft · ${euOpen} offen)`
+          : `EU Regulations (${euVer} Verified · ${euOpen} Open)`;
+      }
+      const tapProgBtn = document.getElementById("tapProgressBtn");
+      if (tapProgBtn) {
+        tapProgBtn.textContent = isDe()
+          ? `Beweisstand (${vStat} Kerngesetze)`
+          : `Verification Progress (${vStat} Proved Core)`;
+      }
+      const atDom = document.getElementById("atlasTabDomains");
+      if (atDom) atDom.textContent = isDe() ? `9 Rechtsgebiete (Bund · ${fmtInt(totStat)})` : `9 Law Domains (Bund · ${fmtInt(totStat)})`;
+      const atEu = document.getElementById("atlasTabEu");
+      if (atEu) atEu.textContent = `EU (${euVer}/${euTot})`;
+      const atB = document.getElementById("atlasTabBounties");
+      const bCnt = Number(A?.bounties?.total ?? 25);
+      if (atB) atB.textContent = isDe() ? `Offene Prüfaufgaben (${bCnt})` : `Open Agent Queue (${bCnt})`;
+    }
+
     function applyStaticTranslations() {
       refreshSummaryCounters();
       const dict = I18N[currentLang];
@@ -1620,60 +1671,20 @@
           if (dict[key]) el.setAttribute(attrName, dict[key]);
         });
       });
-      const heroVerEl = document.getElementById("heroVerifiedStatutes");
-      if (heroVerEl) {
-        heroVerEl.innerHTML = `${fmtInt(vStat)}<span class="mute" style="font-size:1.05rem;font-weight:400"> / ${fmtInt(totStat)}</span>`;
-      }
-      const led2 = document.querySelector('[data-i18n="led2_lbl"]');
-      if (led2) {
-        led2.textContent = isDe()
-          ? `Gesetze mit Lean-4-Beweisen (${provTot} Normen, ${thmTot} Theoreme)`
-          : `Statutes with Lean 4 proofs (${provTot} provisions, ${thmTot} theorems)`;
-      }
+      updateLiveProgressCounters(false);
       const led4 = document.querySelector('[data-i18n="led4_lbl"]');
       if (led4) {
         led4.textContent = isDe()
           ? `Strukturell formalisierbar (${fmtPct(D.corpus.abstention_pct, 2)} richterliches Ermessen)`
           : `Estimated formalizable frontier (${fmtPct(D.corpus.abstention_pct, 2)} judicial discretion)`;
       }
-      const fig2El = document.getElementById("fig2Title");
-      if (fig2El) {
-        fig2El.textContent = isDe()
-          ? `Geprüfte Kernnormen (${vStat} Gesetze) im Vergleich zum offenen Bestand (${fmtInt(oStat)} Gesetze)`
-          : `Verified Core Clauses (${vStat} Statutes) vs. Open Statutory Backlog (${fmtInt(oStat)} Statutes)`;
-      }
-      const progVerTab = document.getElementById("progTabVerified");
-      if (progVerTab) {
-        progVerTab.textContent = isDe()
-          ? `Verifizierter Kern (${vStat} Gesetze · ${provTot} Normen)`
-          : `Verified Core (${vStat} Laws · ${provTot} Provisions)`;
-      }
-      const progEuTab = document.getElementById("progTabEu");
-      if (progEuTab) {
-        progEuTab.textContent = isDe()
-          ? `EU-Verordnungen (${euVer} geprüft · ${euOpen} offen)`
-          : `EU Regulations (${euVer} Verified · ${euOpen} Open)`;
-      }
-      const tapProgBtn = document.getElementById("tapProgressBtn");
-      if (tapProgBtn) {
-        tapProgBtn.textContent = isDe()
-          ? `Beweisstand (${vStat} Kerngesetze)`
-          : `Verification Progress (${vStat} Proved Core)`;
-      }
       const joinCmdEl = document.getElementById("heroJoinCmd");
       if (joinCmdEl) {
         const jUrl = isDe() ? "https://khaliloukarl.github.io/normvm/de/join.txt" : "https://khaliloukarl.github.io/normvm/join.txt";
         joinCmdEl.textContent = isDe() ? `Lies ${jUrl} und führe die Schritte aus.` : `Read ${jUrl} and follow it.`;
       }
-      const atDom = document.getElementById("atlasTabDomains");
-      if (atDom) atDom.textContent = isDe() ? `9 Rechtsgebiete (Bund · ${fmtInt(totStat)})` : `9 Law Domains (Bund · ${fmtInt(totStat)})`;
       const atLa = document.getElementById("atlasTabLaender");
       if (atLa) atLa.textContent = "16 Bundesländer";
-      const atEu = document.getElementById("atlasTabEu");
-      if (atEu) atEu.textContent = `EU (${euVer}/${euTot})`;
-      const atB = document.getElementById("atlasTabBounties");
-      const bCnt = Number(A?.bounties?.total ?? 25);
-      if (atB) atB.textContent = isDe() ? `Offene Prüfaufgaben (${bCnt})` : `Open Agent Queue (${bCnt})`;
       if (typeof window.NORMVM_RENDER_V4 === "function") window.NORMVM_RENDER_V4();
 
       const progSearchEl = document.getElementById("progressSearch");
@@ -7480,6 +7491,34 @@
       }
     }
 
+    function getLiveProgressFingerprint(data) {
+      const src = data || {};
+      const events = Array.isArray(src.latest_verifications) ? src.latest_verifications : [];
+      let newestTs = "";
+      for (let i = 0; i < events.length; i += 1) {
+        const ts = String(events[i]?.ts_utc || "");
+        if (ts > newestTs) newestTs = ts;
+      }
+      return JSON.stringify([
+        String(src.atlas_synced_utc || "").trim(),
+        src.verified_core_count ?? null,
+        src.ir_draft_quarantined_count ?? null,
+        src.progress_summary ?? null,
+        newestTs,
+      ]);
+    }
+
+    let lastLiveProgressFingerprint = getLiveProgressFingerprint(D);
+
+    function updateTickerRefreshButton() {
+      const refreshBtn = document.getElementById("tickerRefreshBtn");
+      if (refreshBtn) {
+        refreshBtn.textContent = tickerRefreshing
+          ? (isDe() ? "Lädt…" : "Refreshing…")
+          : (isDe() ? "Aktualisieren" : "Refresh");
+      }
+    }
+
     function renderLiveTicker() {
       const bar = document.getElementById("liveProofTicker");
       if (!bar) return;
@@ -7487,7 +7526,6 @@
       const tsEl = document.getElementById("tickerSyncTs");
       const track = document.getElementById("tickerTrack");
       const pauseBtn = document.getElementById("tickerPauseBtn");
-      const refreshBtn = document.getElementById("tickerRefreshBtn");
       const coreCount = Number(D.verified_core_count ?? D.progress_summary?.verified_statutes ?? vStat ?? 33);
       const irCount = Number(D.ir_draft_quarantined_count ?? 364);
       if (pill) {
@@ -7509,11 +7547,7 @@
           pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
         }
       }
-      if (refreshBtn) {
-        refreshBtn.textContent = tickerRefreshing
-          ? (isDe() ? "Lädt…" : "Refreshing…")
-          : (isDe() ? "Aktualisieren" : "Refresh");
-      }
+      updateTickerRefreshButton();
       bar.classList.toggle("paused", tickerPaused);
       if (!track) return;
       const events = Array.isArray(D.latest_verifications) ? D.latest_verifications : [];
@@ -7553,11 +7587,15 @@
       }
     }
 
-    function reloadScriptTagSafe(file) {
+    function reloadScriptTagSafe(file, versionToken) {
       return new Promise((resolve) => {
         const s = document.createElement("script");
         const sep = file.includes("?") ? "&" : "?";
-        s.src = getDataUrl(file) + sep + "v=" + Date.now();
+        const rawToken = versionToken != null ? String(versionToken).trim() : "";
+        const token = rawToken
+          ? (/^[A-Za-z0-9._:-]+$/.test(rawToken) ? rawToken : encodeURIComponent(rawToken))
+          : String(Date.now());
+        s.src = getDataUrl(file) + sep + "v=" + token;
         s.async = true;
         const done = () => { try { s.remove(); } catch (_) {} resolve(); };
         s.onload = done;
@@ -7566,30 +7604,88 @@
       });
     }
 
+    function nextAnimationFrame() {
+      return new Promise((resolve) => {
+        if (typeof requestAnimationFrame === "function" && document.visibilityState !== "hidden") {
+          requestAnimationFrame(() => resolve());
+        } else {
+          setTimeout(resolve, 0);
+        }
+      });
+    }
+
+    function renderLiveProgressUpdate() {
+      if (F?.progress_ledger?.summary && D.progress_summary) {
+        Object.assign(F.progress_ledger.summary, D.progress_summary);
+      }
+      refreshSummaryCounters();
+      atlasIndicesSynced = false;
+      ensureCorpusIndexes();
+      updateLiveProgressCounters(true);
+      renderLiveTicker();
+
+      const steps = [];
+      if (hydrated.progressAtlas) {
+        steps.push(() => {
+          renderProgressStackedSvg();
+          renderDualProgressCard();
+          renderStartHereQueue();
+        });
+        steps.push(() => {
+          window.NORMVM_PROGRESS_EXPLORER?.refresh?.(A);
+        });
+        steps.push(() => {
+          renderProgressAtlas();
+        });
+      }
+      if (hydrated.ledgerTapestry) {
+        steps.push(() => {
+          renderProgressLedger();
+        });
+        steps.push(() => {
+          drawTapestry();
+        });
+      }
+
+      return steps.reduce(
+        (chain, step) => chain.then(() => nextAnimationFrame()).then(() => { step(); }),
+        Promise.resolve()
+      );
+    }
+
     function refreshLiveProgressData(manual = false) {
       if (tickerRefreshing) return Promise.resolve();
+      const prevFingerprint = lastLiveProgressFingerprint;
       tickerRefreshing = true;
-      renderLiveTicker();
-      const tasks = [reloadScriptTagSafe("showcase_data.js")];
-      if (hydrated.progressAtlas || window.NORMVM_PROGRESS_ATLAS) {
-        tasks.push(reloadScriptTagSafe("progress_atlas.js"));
-      }
-      return Promise.all(tasks).then(() => {
+      updateTickerRefreshButton();
+      return reloadScriptTagSafe("showcase_data.js").then(() => {
         if (window.NORMVM_DATA && window.NORMVM_DATA !== D) Object.assign(D, window.NORMVM_DATA);
-        if (F?.progress_ledger?.summary && D.progress_summary) {
-          Object.assign(F.progress_ledger.summary, D.progress_summary);
+        const nextFingerprint = getLiveProgressFingerprint(D);
+        const atlasActive = Boolean(hydrated.progressAtlas || window.NORMVM_PROGRESS_ATLAS);
+        const nextAtlasUtc = String(D.atlas_synced_utc || "").trim();
+        const loadedAtlasUtc = String(window.NORMVM_PROGRESS_ATLAS?.generated_utc || "").trim();
+        const fingerprintChanged = nextFingerprint !== prevFingerprint;
+        const atlasOutOfSync = atlasActive && Boolean(nextAtlasUtc) && loadedAtlasUtc !== nextAtlasUtc;
+        if (!fingerprintChanged && !atlasOutOfSync) {
+          return;
         }
-        refreshSummaryCounters();
-        renderAll();
-        if (manual) {
-          window.NORMVM_A11Y?.announcePolite(
-            isDe() ? "Live-Beweis-Ticker aktualisiert." : "Live verification ticker refreshed.",
-            0
-          );
-        }
+        const atlasLoad = atlasActive
+          ? reloadScriptTagSafe("progress_atlas.js", nextAtlasUtc || String(Date.now()))
+          : Promise.resolve();
+        return atlasLoad.then(() => {
+          lastLiveProgressFingerprint = nextFingerprint;
+          return renderLiveProgressUpdate().then(() => {
+            if (manual) {
+              window.NORMVM_A11Y?.announcePolite(
+                isDe() ? "Live-Beweis-Ticker aktualisiert." : "Live verification ticker refreshed.",
+                0
+              );
+            }
+          });
+        });
       }).finally(() => {
         tickerRefreshing = false;
-        renderLiveTicker();
+        updateTickerRefreshButton();
       });
     }
 
