@@ -7611,11 +7611,194 @@
 
     let tickerPaused = prefersReduced();
     let tickerRefreshing = false;
+    let tickerPages = [];
+    let tickerPageIndex = 0;
+    let tickerRotateTimer = null;
+    let tickerHovered = false;
+    let tickerFocused = false;
+    let tickerLayoutRaf = 0;
+    const TICKER_PAGE_INTERVAL_MS = 6500;
+
+    function updateTickerControlsState() {
+      const bar = document.getElementById("liveProofTicker");
+      const pauseBtn = document.getElementById("tickerPauseBtn");
+      const prevBtn = document.getElementById("tickerPrevBtn");
+      const nextBtn = document.getElementById("tickerNextBtn");
+      if (pauseBtn) {
+        pauseBtn.textContent = isDe() ? "Pausieren" : "Pause";
+        if (window.NORMVM_A11Y?.setPressed) {
+          window.NORMVM_A11Y.setPressed(pauseBtn, tickerPaused);
+        } else {
+          pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
+        }
+      }
+      if (prevBtn) {
+        const lbl = isDe() ? "Vorherige Verifikationsereignisse" : "Previous verification events";
+        prevBtn.setAttribute("aria-label", lbl);
+        prevBtn.setAttribute("title", lbl);
+      }
+      if (nextBtn) {
+        const lbl = isDe() ? "Nächste Verifikationsereignisse" : "Next verification events";
+        nextBtn.setAttribute("aria-label", lbl);
+        nextBtn.setAttribute("title", lbl);
+      }
+      if (bar) bar.classList.toggle("paused", tickerPaused);
+    }
+
+    function syncTickerRotation() {
+      if (tickerRotateTimer !== null) {
+        window.clearInterval(tickerRotateTimer);
+        tickerRotateTimer = null;
+      }
+      if (tickerPaused || prefersReduced() || tickerPages.length <= 1) return;
+      tickerRotateTimer = window.setInterval(() => {
+        if (
+          tickerPaused ||
+          prefersReduced() ||
+          tickerHovered ||
+          tickerFocused ||
+          document.visibilityState !== "visible" ||
+          tickerPages.length <= 1
+        ) {
+          return;
+        }
+        applyTickerPage(tickerPageIndex + 1, false);
+      }, TICKER_PAGE_INTERVAL_MS);
+    }
+
+    function applyTickerPage(index, announce = false) {
+      const track = document.getElementById("tickerTrack");
+      const prevBtn = document.getElementById("tickerPrevBtn");
+      const nextBtn = document.getElementById("tickerNextBtn");
+      const totalPages = tickerPages.length;
+      if (prevBtn) prevBtn.hidden = totalPages <= 1;
+      if (nextBtn) nextBtn.hidden = totalPages <= 1;
+      if (!track || totalPages === 0) return;
+      tickerPageIndex = ((index % totalPages) + totalPages) % totalPages;
+      const activeSet = new Set(tickerPages[tickerPageIndex]);
+      const chips = track.querySelectorAll(".ticker-chip");
+      chips.forEach((chip, i) => {
+        chip.hidden = !activeSet.has(i);
+      });
+      if (announce) {
+        window.NORMVM_A11Y?.announcePolite(
+          isDe()
+            ? `Ticker-Seite ${tickerPageIndex + 1} von ${totalPages}.`
+            : `Ticker page ${tickerPageIndex + 1} of ${totalPages}.`,
+          0
+        );
+      }
+    }
+
+    function measureViewportInnerWidth(viewport) {
+      const vpStyle = window.getComputedStyle(viewport);
+      const padL = parseFloat(vpStyle.paddingLeft) || 0;
+      const padR = parseFloat(vpStyle.paddingRight) || 0;
+      return Math.floor(viewport.clientWidth - padL - padR);
+    }
+
+    function layoutTickerPages(resetIndex = false) {
+      const viewport = document.getElementById("tickerViewport");
+      const track = document.getElementById("tickerTrack");
+      const prevBtn = document.getElementById("tickerPrevBtn");
+      const nextBtn = document.getElementById("tickerNextBtn");
+      if (!viewport || !track) return;
+      const chips = Array.from(track.querySelectorAll(".ticker-chip"));
+      if (!chips.length) {
+        tickerPages = [];
+        tickerPageIndex = 0;
+        if (prevBtn) prevBtn.hidden = true;
+        if (nextBtn) nextBtn.hidden = true;
+        syncTickerRotation();
+        return;
+      }
+
+      const activeFocused = document.activeElement;
+      const focusedIdx = chips.indexOf(activeFocused);
+
+      // Reveal all chips without wrapping in one synchronous batch to measure natural widths.
+      for (let i = 0; i < chips.length; i += 1) {
+        chips[i].hidden = false;
+        chips[i].classList.remove("ticker-chip-wrap");
+      }
+      const trackStyle = window.getComputedStyle(track);
+      const gap = parseFloat(trackStyle.columnGap || trackStyle.gap) || 8;
+      const widths = chips.map((chip) => Math.ceil(chip.getBoundingClientRect().width));
+
+      // Check whether all chips fit on a single page without step buttons.
+      if (prevBtn) prevBtn.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+      let availWidth = measureViewportInnerWidth(viewport);
+      const totalWidth = widths.reduce((sum, w, idx) => sum + w + (idx > 0 ? gap : 0), 0);
+
+      if (availWidth <= 0) {
+        tickerPages = [chips.map((_, i) => i)];
+      } else if (totalWidth <= availWidth) {
+        tickerPages = [chips.map((_, i) => i)];
+      } else {
+        // Show step buttons first so viewport inner width accounts for their space.
+        if (prevBtn) prevBtn.hidden = false;
+        if (nextBtn) nextBtn.hidden = false;
+        availWidth = measureViewportInnerWidth(viewport);
+        const pages = [];
+        let currentPage = [];
+        let currentWidth = 0;
+        for (let i = 0; i < chips.length; i += 1) {
+          const w = widths[i];
+          if (currentPage.length === 0) {
+            currentPage.push(i);
+            currentWidth = w;
+          } else if (currentWidth + gap + w <= availWidth) {
+            currentPage.push(i);
+            currentWidth += gap + w;
+          } else {
+            pages.push(currentPage);
+            currentPage = [i];
+            currentWidth = w;
+          }
+        }
+        if (currentPage.length) pages.push(currentPage);
+        tickerPages = pages;
+      }
+
+      // Allow any lone chip wider than the viewport to wrap inside a full-width button.
+      for (let i = 0; i < chips.length; i += 1) {
+        if (availWidth > 0 && widths[i] > availWidth) {
+          chips[i].classList.add("ticker-chip-wrap");
+        }
+      }
+
+      if (resetIndex) {
+        tickerPageIndex = 0;
+      } else if (focusedIdx >= 0) {
+        const pageWithFocus = tickerPages.findIndex((p) => p.includes(focusedIdx));
+        if (pageWithFocus >= 0) tickerPageIndex = pageWithFocus;
+      } else if (tickerPageIndex >= tickerPages.length) {
+        tickerPageIndex = 0;
+      }
+
+      applyTickerPage(tickerPageIndex, false);
+      syncTickerRotation();
+    }
+
+    function scheduleTickerLayout() {
+      if (tickerLayoutRaf) return;
+      const run = () => {
+        tickerLayoutRaf = 0;
+        layoutTickerPages(false);
+      };
+      if (typeof requestAnimationFrame === "function") {
+        tickerLayoutRaf = requestAnimationFrame(run);
+      } else {
+        tickerLayoutRaf = window.setTimeout(run, 16);
+      }
+    }
 
     const tickerReducedMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     const onTickerReducedChange = (ev) => {
       tickerPaused = Boolean(ev.matches);
-      renderLiveTicker();
+      updateTickerControlsState();
+      syncTickerRotation();
     };
     if (tickerReducedMq) {
       if (typeof tickerReducedMq.addEventListener === "function") {
@@ -7659,7 +7842,6 @@
       const pill = document.getElementById("tickerStatusPill");
       const tsEl = document.getElementById("tickerSyncTs");
       const track = document.getElementById("tickerTrack");
-      const pauseBtn = document.getElementById("tickerPauseBtn");
       const coreCount = Number(D.verified_core_count ?? D.progress_summary?.verified_statutes ?? vStat ?? 33);
       const irCount = Number(D.ir_draft_quarantined_count ?? 364);
       if (pill) {
@@ -7673,35 +7855,22 @@
         const fmtTs = rawTs ? rawTs.replace("T", " ").replace("Z", " UTC") : "live";
         tsEl.textContent = isDe() ? `Stand ${fmtTs}` : `Synced ${fmtTs}`;
       }
-      if (pauseBtn) {
-        pauseBtn.textContent = isDe() ? "Pausieren" : "Pause";
-        if (window.NORMVM_A11Y?.setPressed) {
-          window.NORMVM_A11Y.setPressed(pauseBtn, tickerPaused);
-        } else {
-          pauseBtn.setAttribute("aria-pressed", tickerPaused ? "true" : "false");
-        }
-      }
+      updateTickerControlsState();
       updateTickerRefreshButton();
-      bar.classList.toggle("paused", tickerPaused);
       if (!track) return;
       const events = Array.isArray(D.latest_verifications) ? D.latest_verifications : [];
       if (!events.length) {
-        track.classList.add("ticker-static");
         track.innerHTML = `<span class="mono mute" style="font-size:0.75rem">${isDe() ? "Keine aktuellen Verifikationsereignisse" : "No recent verification events"}</span>`;
+        layoutTickerPages(true);
         return;
       }
-      const mkChips = (dup) => events.map((ev) => {
+      track.innerHTML = events.map((ev) => {
         const isCore = ev.kind === "verified_core";
         const note = isDe() ? (ev.note_de || ev.note_en || "") : (ev.note_en || ev.note_de || "");
         const hhmm = String(ev.ts_utc || "").slice(11, 16);
-        const dupClass = dup ? " ticker-chip-dup" : "";
-        const dupAttr = dup ? ' tabindex="-1" aria-hidden="true"' : "";
-        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}${dupClass}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"${dupAttr}><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
+        return `<button type="button" class="ticker-chip ${isCore ? "core" : "ir"}" data-ticker-slug="${esc(ev.slug || "")}" title="${esc(note)}"><span>${isCore ? "✓" : "◫"}</span><strong>${esc(ev.jurabk || ev.slug || "")}</strong><span>${Number(ev.sections_count || 0)} §§</span>${hhmm ? `<span class="mute">${esc(hhmm)} UTC</span>` : ""}</button>`;
       }).join("");
-      const firstPass = mkChips(false);
-      const shouldDuplicate = events.length > 3 && !tickerPaused && !prefersReduced();
-      track.classList.toggle("ticker-static", events.length <= 3);
-      track.innerHTML = shouldDuplicate ? firstPass + mkChips(true) : firstPass;
+      layoutTickerPages(false);
     }
 
     if (narrowTouchMql) {
@@ -7850,9 +8019,20 @@
         window.NORMVM_PROGRESS_EXPLORER?.focusStatute?.(slug);
       });
     });
+    document.getElementById("tickerPrevBtn")?.addEventListener("click", () => {
+      if (tickerPages.length <= 1) return;
+      applyTickerPage(tickerPageIndex - 1, true);
+      syncTickerRotation();
+    });
+    document.getElementById("tickerNextBtn")?.addEventListener("click", () => {
+      if (tickerPages.length <= 1) return;
+      applyTickerPage(tickerPageIndex + 1, true);
+      syncTickerRotation();
+    });
     document.getElementById("tickerPauseBtn")?.addEventListener("click", () => {
       tickerPaused = !tickerPaused;
-      renderLiveTicker();
+      updateTickerControlsState();
+      syncTickerRotation();
       window.NORMVM_A11Y?.announcePolite(
         tickerPaused
           ? (isDe() ? "Live-Beweis-Ticker pausiert." : "Live verification ticker paused.")
@@ -7860,6 +8040,25 @@
         0
       );
     });
+    const tickerBarEl = document.getElementById("liveProofTicker");
+    if (tickerBarEl) {
+      tickerBarEl.addEventListener("mouseenter", () => { tickerHovered = true; });
+      tickerBarEl.addEventListener("mouseleave", () => { tickerHovered = false; });
+      tickerBarEl.addEventListener("focusin", () => { tickerFocused = true; });
+      tickerBarEl.addEventListener("focusout", (e) => {
+        tickerFocused = tickerBarEl.contains(e.relatedTarget);
+      });
+    }
+    const tickerViewportEl = document.getElementById("tickerViewport");
+    if (tickerViewportEl && typeof ResizeObserver === "function") {
+      const tickerRo = new ResizeObserver(() => { scheduleTickerLayout(); });
+      tickerRo.observe(tickerViewportEl);
+    } else {
+      window.addEventListener("resize", scheduleTickerLayout);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { scheduleTickerLayout(); }).catch(() => {});
+    }
     document.getElementById("tickerRefreshBtn")?.addEventListener("click", () => {
       refreshLiveProgressData(true);
     });
