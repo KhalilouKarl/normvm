@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-0ou7dSYKsfmjxSFRB3YYPMYiJXyzLWX61XyHBWTp0Cc=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-vPyihnS27ntIx1IEazsKklNcsCcUSfLXCVrUJvgdoSE=' 'sha256-cN23K3hJvy8PqT7/GghMaNGO0IwwWAB55uvCHQ2ybb0=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>Pflichtenkollision-DE v2.0 — NormVM Cluster #1 Air-Gapped WASM Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <script src="../explorer_chrome.js"></script>
   <style>
     :root {
       --bg: #090e1a;
@@ -77,12 +80,12 @@
     .pill.indigo { color: var(--indigo); border-color: rgba(129,140,248,0.4); background: var(--indigo-dim); }
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; margin-bottom: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: border-color .14s, background .14s; }
+    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--control-border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: border-color .14s, background .14s; }
     button:hover, .btn:hover { border-color: var(--cyan); }
     .btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
-    .btn.safe-btn { background: var(--green-dim); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+    .btn.safe-btn { background: var(--green-dim); border-color: var(--green); color: #6ee7b7; }
     .btn.safe-btn:hover { background: rgba(16,185,129,0.24); border-color: var(--green); }
-    .btn.warn-btn { background: var(--amber-dim); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
+    .btn.warn-btn { background: var(--amber-dim); border-color: var(--amber); color: #fcd34d; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) { .kpi-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -101,15 +104,24 @@
     .fl { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
     .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; font-size: 0.76rem; font-family: var(--mono); }
+    input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--control-border); border-radius: 5px; padding: 5px 7px; font-size: 0.76rem; font-family: var(--mono); }
     input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 2px 0; }
-    .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; cursor: pointer; }
+    .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; cursor: pointer; }
     .chk-row input { width: auto; accent-color: var(--cyan); }
     .banner { border-radius: 8px; padding: 9px 12px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; }
     .banner.ok { border-color: rgba(16,185,129,0.45); background: var(--green-dim); }
     .banner.warn { border-color: rgba(245,158,11,0.45); background: var(--amber-dim); }
     .banner.err { border-color: rgba(239,68,68,0.45); background: var(--red-dim); }
     .svg-box { background: #070b14; border: 1px solid var(--border); border-radius: 7px; padding: 6px; overflow-x: auto; }
+    #phase-grid-svg rect[role="gridcell"] { cursor: pointer; }
+    #phase-grid-svg rect[role="gridcell"]:focus { outline: none; }
+    .phase-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 7px; font-size: 0.72rem; color: var(--text); font-family: var(--mono); }
+    .phase-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .phase-readout-bar { margin-top: 8px; background: #070b14; border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .phase-readout-text { font-family: var(--mono); font-size: 0.72rem; color: var(--cyan); line-height: 1.4; flex: 1 1 220px; }
+    .phase-steppers { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+    .phase-step-btn { min-width: 24px; min-height: 24px; padding: 3px 8px; font-family: var(--mono); font-size: 0.71rem; font-weight: 600; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; cursor: pointer; }
+    .phase-step-btn:hover { border-color: var(--cyan); background: var(--surface-3); }
     .gutachten { background: #0b1220; border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-size: 0.78rem; line-height: 1.5; }
     .gutachten h3 { margin: 8px 0 3px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
     .gutachten h3:first-child { margin-top: 0; }
@@ -129,6 +141,203 @@
     .share-inp { width: 220px !important; }
     details summary { cursor: pointer; font-weight: 600; font-size: 0.78rem; color: var(--cyan); margin-bottom: 6px; }
     /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece5;
+      --surface-3: #e5e0d5;
+      --surface-alt: #f1f5f9;
+      --border: #d4cec2;
+      --text: #181a1f;
+      --muted: #525965;
+      --green: #0b5d56;
+      --green-dim: rgba(11, 93, 86, 0.10);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --amber: #9a4708;
+      --amber-dim: rgba(180, 83, 9, 0.10);
+      --cyan: #0369a1;
+      --cyan-dim: rgba(3, 105, 161, 0.10);
+      --indigo: #4338ca;
+      --indigo-dim: rgba(67, 56, 202, 0.10);
+      --code-bg: #f1ede4;
+      --topbar-bg: #ebe7de;
+      --topbar-border: #d4cec2;
+      --d4: #1e3a5f;
+      --d3: #2c7a7b;
+      --d2: #d97706;
+      --d1: #cbd5e1;
+    }
+    :root[data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #0f1624;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --surface-alt: #162033;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --code-bg: #060a12;
+      --topbar-bg: #070b14;
+      --topbar-border: #1e293b;
+      --d4: #60a5fa;
+      --d3: #2dd4bf;
+      --d2: #fbbf24;
+      --d1: #94a3b8;
+    }
+    [data-theme="light"] .gutachten,
+    [data-theme="light"] .diff-box {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    [data-theme="light"] .json-box {
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    [data-theme="light"] .disclaimer {
+      color: var(--text);
+    }
+    [data-theme="light"] .btn.safe-btn {
+      color: var(--green);
+      border-color: rgba(11, 93, 86, 0.45);
+    }
+    [data-theme="light"] .btn.warn-btn {
+      color: var(--amber);
+      border-color: rgba(154, 71, 8, 0.45);
+    }
+    [data-theme="dark"] #treemap-svg {
+      background: #1e293b;
+    }
+    [data-theme="dark"] .panel th,
+    [data-theme="dark"] .panel td {
+      border-bottom-color: var(--border);
+    }
+    [data-theme="dark"] .b-d1 {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .explorer-topbar {
+      width: 100%;
+      background: var(--topbar-bg, #070b14);
+      border-bottom: 1px solid var(--topbar-border, var(--border));
+    }
+    .explorer-topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 7px 18px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    .explorer-topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .explorer-topbar-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .explorer-back-link,
+    .explorer-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--sans, var(--font-sans, system-ui, sans-serif));
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .explorer-back-link:hover,
+    .explorer-theme-btn:hover {
+      border-color: var(--cyan, #38bdf8);
+      background: var(--surface-2, var(--surface-alt));
+    }
+    .explorer-context-label {
+      font-family: var(--mono, var(--font-mono, monospace));
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .explorer-theme-icon {
+      display: inline-block;
+      vertical-align: -2px;
+      color: var(--amber, #f59e0b);
+      flex-shrink: 0;
+    }
+    [data-theme-icon] {
+      display: inline-flex;
+      width: 14px;
+      height: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pills {
+      min-height: 30px;
+    }
+    #wasm-status {
+      min-width: 188px;
+      justify-content: center;
+    }
+    #wasm-version {
+      min-width: 210px;
+      justify-content: center;
+    }
+    #wasm-ping {
+      min-width: 224px;
+      justify-content: center;
+    }
+    #regime-pill {
+      min-width: 230px;
+      justify-content: center;
+    }
+    .card-hd {
+      min-height: 64px;
+      align-content: flex-start;
+    }
+    #layer-delta-readout {
+      min-height: 44px;
+    }
+    .banner {
+      min-height: 54px;
+      contain: layout style;
+    }
+    .kpi-grid {
+      contain: layout style;
+    }
+    .kpi {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      contain: layout style;
+    }
     .kpi-grid > *,
     .main-grid > *,
     .two-col > *,
@@ -184,23 +393,232 @@
     }
     @media (max-width: 640px) {
       .diff-grid { grid-template-columns: minmax(0, 1fr); }
+      .banner { min-height: 118px; }
+      .pills { min-height: 62px; }
     }
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    .mobile-statute-picker {
+      display: none;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      button,
+      .btn,
+      button.flt,
+      select,
+      input[type="text"],
+      input[type="number"],
+      input[type="range"] {
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      .btn,
+      button.flt {
+        min-width: 44px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chk-row {
+        min-height: 44px;
+        padding: 6px 10px;
+      }
+      .chk-row input[type="checkbox"],
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+      }
+      .chk-row input[type="checkbox"]::before,
+      input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        inset: 13px;
+        border: 1.5px solid var(--border, #94a3b8);
+        border-radius: 3px;
+        background: var(--bg, #090e1a);
+      }
+      .chk-row input[type="checkbox"]:checked::before,
+      input[type="checkbox"]:checked::before {
+        background: var(--cyan, #38bdf8);
+        border-color: var(--cyan, #38bdf8);
+      }
+      .chk-row input[type="checkbox"]:checked::after,
+      input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 19px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+        border: solid var(--bg, #090e1a);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      details summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .mobile-statute-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .mobile-statute-picker label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted, #475569);
+      }
+      .mobile-statute-picker select {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--border, #cbd5e1);
+        border-radius: 6px;
+        background: var(--surface, #ffffff);
+        color: var(--text, #0f172a);
+        font-size: 0.85rem;
+      }
+    }
     /* END CANONICAL EXPLORER REFLOW CSS */
+    /* BEGIN CANONICAL EXPLORER CONTRAST CSS */
+    :root {
+      --pill-ok-fg-light: #0b5d56;
+      --pill-ok-bg-light: #d9ece8;
+      --pill-ok-bd-light: #0f766e;
+      --pill-warn-fg-light: #8a3c05;
+      --pill-warn-bg-light: #f7e6cf;
+      --pill-warn-bd-light: #b45309;
+      --pill-err-fg-light: #991b1b;
+      --pill-err-bg-light: #f9dede;
+      --pill-err-bd-light: #b91c1c;
+      --pill-cyan-fg-light: #075985;
+      --pill-cyan-bg-light: #dcecf7;
+      --pill-cyan-bd-light: #0369a1;
+      --pill-indigo-fg-light: #3730a3;
+      --pill-indigo-bg-light: #e3e5fa;
+      --pill-indigo-bd-light: #4338ca;
+      --control-border-light: #767268;
+      --control-border-treemap: #64748b;
+
+      --pill-ok-fg-dark: #34d399;
+      --pill-ok-bg-dark: #0d2c26;
+      --pill-ok-bd-dark: #10b981;
+      --pill-warn-fg-dark: #fbbf24;
+      --pill-warn-bg-dark: #2f2209;
+      --pill-warn-bd-dark: #f59e0b;
+      --pill-err-fg-dark: #fca5a5;
+      --pill-err-bg-dark: #3b151a;
+      --pill-err-bd-dark: #ef4444;
+      --pill-cyan-fg-dark: #7dd3fc;
+      --pill-cyan-bg-dark: #0d2a3d;
+      --pill-cyan-bd-dark: #38bdf8;
+      --pill-indigo-fg-dark: #c7d2fe;
+      --pill-indigo-bg-dark: #21234d;
+      --pill-indigo-bd-dark: #818cf8;
+      --control-border-dark: #6c7f99;
+
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    [data-theme="light"] {
+      --pill-ok-fg: var(--pill-ok-fg-light);
+      --pill-ok-bg: var(--pill-ok-bg-light);
+      --pill-ok-bd: var(--pill-ok-bd-light);
+      --pill-warn-fg: var(--pill-warn-fg-light);
+      --pill-warn-bg: var(--pill-warn-bg-light);
+      --pill-warn-bd: var(--pill-warn-bd-light);
+      --pill-err-fg: var(--pill-err-fg-light);
+      --pill-err-bg: var(--pill-err-bg-light);
+      --pill-err-bd: var(--pill-err-bd-light);
+      --pill-cyan-fg: var(--pill-cyan-fg-light);
+      --pill-cyan-bg: var(--pill-cyan-bg-light);
+      --pill-cyan-bd: var(--pill-cyan-bd-light);
+      --pill-indigo-fg: var(--pill-indigo-fg-light);
+      --pill-indigo-bg: var(--pill-indigo-bg-light);
+      --pill-indigo-bd: var(--pill-indigo-bd-light);
+      --control-border: var(--control-border-light);
+    }
+    [data-theme="dark"] {
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    .pill.ok { color: var(--pill-ok-fg); background: var(--pill-ok-bg); border-color: var(--pill-ok-bd); }
+    .pill.warn { color: var(--pill-warn-fg); background: var(--pill-warn-bg); border-color: var(--pill-warn-bd); }
+    .pill.err { color: var(--pill-err-fg); background: var(--pill-err-bg); border-color: var(--pill-err-bd); }
+    .pill.cyan { color: var(--pill-cyan-fg); background: var(--pill-cyan-bg); border-color: var(--pill-cyan-bd); }
+    .pill.indigo { color: var(--pill-indigo-fg); background: var(--pill-indigo-bg); border-color: var(--pill-indigo-bd); }
+    button, .btn, input[type="number"], input[type="text"], select, .chk-row { border-color: var(--control-border); }
+    button.flt { border-color: var(--control-border-treemap); }
+    /* END CANONICAL EXPLORER CONTRAST CSS */
   </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Zum Hauptinhalt springen</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="explorer-topbar" data-explorer-topbar aria-label="Explorer navigation">
+  <div class="explorer-topbar-inner">
+    <div class="explorer-topbar-left">
+      <a class="explorer-back-link" href="../index.html#dilemmas">← Back to Overview</a>
+      <span class="explorer-context-label">NormVM Standalone Explorer · Offline Air-Gapped</span>
+    </div>
+    <div class="explorer-topbar-right">
+      <button type="button" class="explorer-theme-btn" data-explorer-theme-toggle aria-pressed="true">
+        <span data-theme-icon aria-hidden="true"></span>
+        <span data-theme-label>Light Mode</span>
+      </button>
+    </div>
+  </div>
+</nav>
 <div class="wrap">
   <header>
     <div>
       <h1 class="brand">
-        <span>Pflichtenkollision-DE v2.0</span>
+        <span lang="de">Pflichtenkollision-DE</span><span> v2.0</span>
         <span class="pill cyan">Cluster #1 · InsO §§ 15a, 15b, 17, 19 · StGB § 266a · AO § 69 · GmbHG § 30</span>
       </h1>
-      <div class="sub">100% Air-Gapped Zero-Float Rust/WASM Formal Engine · 32-Corner Contested-Doctrine Verification · 16 Bundesländer BGB § 193</div>
+      <div class="sub">100% Air-Gapped Zero-Float Rust/WASM Formal Engine · 32-Corner Contested-Doctrine Verification · 16 <span lang="de">Bundesländer</span> BGB § 193</div>
     </div>
     <div class="pills">
       <span id="wasm-status" class="pill warn" role="status" aria-live="polite">WASM: Initializing…</span>
@@ -212,8 +630,8 @@
 
   <main id="main-content" tabindex="-1">
   <div class="toolbar">
-    <div class="btn-row">
-      <span class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
+    <div id="c1-preset-group" class="btn-row" role="group" aria-labelledby="c1-presets-label">
+      <span id="c1-presets-label" class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
       <button class="btn active" data-c1-preset="C1-01" aria-pressed="true">C1-01 (Day-10 Gap)</button>
       <button class="btn" data-c1-preset="C1-02" aria-pressed="false">C1-02 (Day-22 Bind)</button>
       <button class="btn" data-c1-preset="C1-06" aria-pressed="false">C1-06 Bavaria</button>
@@ -268,7 +686,7 @@
         </div>
 
         <div class="fg">
-          <label class="fl" for="inp-bundesland"><span>Bundesland (16 Feiertagsgesetze → BGB § 193)</span><span id="state-statute-lbl" class="mono text-cyan">FTG BE</span></label>
+          <label class="fl" for="inp-bundesland"><span><span lang="de">Bundesland</span> (16 <span lang="de">Feiertagsgesetze</span> → BGB § 193)</span><span id="state-statute-lbl" class="mono text-cyan">FTG BE</span></label>
           <select id="inp-bundesland">
             <option value="DE-BW">DE-BW · Baden-Württemberg (FeiertG BW)</option>
             <option value="DE-BY">DE-BY · Bayern (FTG BY · Fronleichnam / Mariä Himmelfahrt)</option>
@@ -299,7 +717,7 @@
             </select>
           </div>
           <div class="fg">
-            <label class="fl" for="inp-epistemic-mode"><span>Beweislast / Epistemic</span></label>
+            <label class="fl" for="inp-epistemic-mode"><span><span lang="de">Beweislast</span> / Epistemic</span></label>
             <select id="inp-epistemic-mode">
               <option value="1">NonLiquetZPO (1)</option>
               <option value="0">Advisory (0)</option>
@@ -308,11 +726,11 @@
         </div>
 
         <label class="chk-row" for="toggle-layer-b">
-          <span><strong>Layer B:</strong> BGH Richterrecht (BR-02 / II ZR 48/06)</span>
+          <span><strong>Layer B:</strong> BGH <span lang="de">Richterrecht</span> (BR-02 / II ZR 48/06)</span>
           <input id="toggle-layer-b" type="checkbox" checked>
         </label>
         <label class="chk-row" for="toggle-layer-c">
-          <span><strong>Layer C:</strong> Satzung / Charter Waiver (R12)</span>
+          <span><strong>Layer C:</strong> <span lang="de">Satzung</span> / Charter Waiver (R12)</span>
           <input id="toggle-layer-c" type="checkbox" checked>
         </label>
         <div id="layer-delta-readout" class="kpi-sub" style="padding:4px 6px;background:var(--surface-2);border-radius:5px;border:1px solid var(--border);margin-bottom:8px;">Layer-B Δ: — · Layer-C Δ: —</div>
@@ -354,7 +772,7 @@
             <div class="fg"><label class="fl" for="inp-asof"><span>as_of_ymd</span></label><input id="inp-asof" type="number" min="19000101" value="20261209"></div>
           </div>
           <div class="g2">
-            <label class="chk-row" for="chk-fortf"><span>Fortführungsprognose +</span><input id="chk-fortf" type="checkbox" checked></label>
+            <label class="chk-row" for="chk-fortf"><span><span lang="de">Fortführungsprognose</span> +</span><input id="chk-fortf" type="checkbox" checked></label>
             <label class="chk-row" for="chk-pet"><span>Petition Filed (§ 15a)</span><input id="chk-pet" type="checkbox"></label>
             <label class="chk-row" for="chk-adm-app"><span>Prov. Admin Appointed</span><input id="chk-adm-app" type="checkbox"></label>
             <label class="chk-row" for="chk-adm-cons"><span>Admin Consent (§ 15b II 3)</span><input id="chk-adm-cons" type="checkbox"></label>
@@ -393,13 +811,24 @@
             <span id="phase-grid-meta" class="pill mono">336 cells</span>
           </div>
           <div class="svg-box">
-            <svg id="phase-grid-svg" viewBox="0 0 560 325" width="100%" height="305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2D Insolvency Phase Diagram"></svg>
+            <svg id="phase-grid-svg" viewBox="0 0 560 325" width="100%" height="305" xmlns="http://www.w3.org/2000/svg" role="grid" aria-label="2D Insolvency Phase Diagram (Days 0 to 45 by Liquidity Gap 0 to 20 percent)" aria-describedby="phase-grid-readout"></svg>
           </div>
-          <div id="phase-legend" class="kpi-sub" style="margin-top:6px;">
-            <span class="text-green">■ Safe (32/32)</span> ·
-            <span class="text-amber">■ Contested BR-02</span> ·
-            <span class="text-red">■ Strict Double-Bind</span> ·
-            <span class="text-indigo">■ AO / Upstream Exposure</span> · Click any cell to jump.
+          <div id="phase-legend" class="phase-legend" aria-label="Phase diagram state legend">
+            <span class="phase-legend-item"><span class="text-green">■</span> Safe (32/32)</span>
+            <span class="phase-legend-item"><span class="text-amber">■</span> Contested BR-02</span>
+            <span class="phase-legend-item"><span class="text-red">■</span> Strict Double-Bind</span>
+            <span class="phase-legend-item"><span class="text-indigo">■</span> AO / Upstream Exposure</span>
+          </div>
+          <div class="phase-readout-bar">
+            <div id="phase-grid-readout" class="phase-readout-text" role="status" aria-live="polite">
+              Focused: Day 10 · Gap 15.0% · Arrow keys move · Enter jumps
+            </div>
+            <div class="phase-steppers" role="group" aria-label="Phase diagram coordinate steppers">
+              <button type="button" id="btn-phase-day-minus" class="phase-step-btn" aria-label="Previous day column">Day -</button>
+              <button type="button" id="btn-phase-day-plus" class="phase-step-btn" aria-label="Next day column">Day +</button>
+              <button type="button" id="btn-phase-gap-minus" class="phase-step-btn" aria-label="Decrease liquidity gap row">Gap -</button>
+              <button type="button" id="btn-phase-gap-plus" class="phase-step-btn" aria-label="Increase liquidity gap row">Gap +</button>
+            </div>
           </div>
         </div>
 
@@ -423,10 +852,10 @@
       <div class="two-col">
         <div class="card">
           <div class="card-hd">
-            <h2 class="card-title">#73 Gutachtenstil (Obersatz → Definition → Subsumtion → Ergebnis)</h2>
+            <h2 class="card-title">#73 <span lang="de">Gutachtenstil (Obersatz → Definition → Subsumtion → Ergebnis)</span></h2>
             <span id="gutachten-badge" class="pill cyan">DE / EN</span>
           </div>
-          <div id="gutachten-panel" class="gutachten"></div>
+          <div id="gutachten-panel" class="gutachten" lang="de"></div>
         </div>
 
         <div>
@@ -445,7 +874,7 @@
 
           <div class="card">
             <div class="card-hd">
-              <h2 class="card-title">#36 Minimal Evidentiary Checklist (ZPO Beweislast)</h2>
+              <h2 class="card-title">#36 Minimal Evidentiary Checklist (ZPO <span lang="de">Beweislast</span>)</h2>
               <span id="checklist-badge" class="pill ok">0 Missing</span>
             </div>
             <div id="checklist-panel"></div>
@@ -461,11 +890,11 @@
         <div class="two-col">
           <div>
             <div class="kpi-sub" style="margin-bottom:4px;">eval_director_insolvency_json</div>
-            <pre id="c1-raw-json" class="json-box" tabindex="0" role="region" aria-label="Rohausgabe eval_director_insolvency_json"></pre>
+            <pre id="c1-raw-json" class="json-box" tabindex="0" role="region" aria-label="Raw output eval_director_insolvency_json"></pre>
           </div>
           <div>
             <div class="kpi-sub" style="margin-bottom:4px;">synthesize_survival_plan_json</div>
-            <pre id="c1-synth-json" class="json-box" tabindex="0" role="region" aria-label="Rohausgabe synthesize_survival_plan_json"></pre>
+            <pre id="c1-synth-json" class="json-box" tabindex="0" role="region" aria-label="Raw output synthesize_survival_plan_json"></pre>
           </div>
         </div>
       </div>
@@ -476,7 +905,7 @@
   <footer id="rdg-disclaimer" class="disclaimer">
     <strong>Mandatory Air-Gapped Non-Advice Banner (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong>
     <code>Pflichtenkollision-DE v2.0</code> (<code>normvm-wasm-cluster1</code>) executes 100% locally in your browser with <code>connect-src 'none'</code>, zero telemetry, and zero external requests over pinned German federal XML statutes (<code>QuantLaw/gesetze-im-internet</code> @ <code>72ad895b</code>: <code>InsO</code>, <code>GmbHG</code>, <code>StGB</code>, <code>AO 1977</code>, <code>BGB</code>, <code>HGB</code>).
-    It is a formal legal-informatics research &amp; simulation tool and does <strong>NOT</strong> constitute legal advice (<em>Rechtsdienstleistung</em>, <code>§ 2 RDG</code>), tax advice (<code>§§ 2, 5 StBerG</code>), or privileged counsel (<code>§ 203 StGB</code>).
+    It is a formal legal-informatics research &amp; simulation tool and does <strong>NOT</strong> constitute legal advice (<em lang="de">Rechtsdienstleistung</em>, <code>§ 2 RDG</code>), tax advice (<code>§§ 2, 5 StBerG</code>), or privileged counsel (<code>§ 203 StGB</code>).
     <div id="provenance-hashes" class="mono" style="margin-top:5px;font-size:0.7rem;color:var(--muted);"></div>
   </footer>
 </div>
@@ -784,6 +1213,7 @@ async function __wbg_init_once(module_or_path) {
 })();
 </script>
 <script src="../a11y_helpers.js"></script>
+<script src="../a11y_viz.js"></script>
 <script>
 (function () {
   "use strict";
@@ -890,6 +1320,11 @@ async function __wbg_init_once(module_or_path) {
   let cachedGrid = null;
   let renderedGridKey = null;
   let phaseGridOverlay = null;
+  let phaseGridController = null;
+  let phaseGridMetaState = null;
+  let phaseFocusRow = 0;
+  let phaseFocusCol = 0;
+  let phaseFocusInitialized = false;
   let renderRafId = 0;
 
   const MAX_CENTS = 100000000000000; // €1 trillion in cents, safely within Number.MAX_SAFE_INTEGER and i64 arithmetic
@@ -1018,8 +1453,10 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("toggle-layer-b").checked = Boolean(state.enable_layer_b);
     document.getElementById("toggle-layer-c").checked = Boolean(state.enable_layer_c);
 
-    document.getElementById("rng-days").value = String(Math.min(45, Math.max(0, state.days_since_insolvency)));
+    const rngDays = document.getElementById("rng-days");
+    rngDays.value = String(Math.min(45, Math.max(0, state.days_since_insolvency)));
     document.getElementById("lbl-days").textContent = `${state.days_since_insolvency}d`;
+    rngDays.setAttribute("aria-valuetext", `${state.days_since_insolvency} days`);
     const due = Math.max(1, state.due_obligations_cents);
     const rngLiq = document.getElementById("rng-liq");
     rngLiq.min = String(Math.max(0, Math.round(due * 0.75)));
@@ -1027,7 +1464,9 @@ async function __wbg_init_once(module_or_path) {
     rngLiq.step = String(Math.max(1000, Math.round(due / 200)));
     rngLiq.value = String(Math.min(due, Math.max(Number(rngLiq.min), state.liquid_assets_3w_cents)));
     const gapBps = Math.max(0, Math.floor((Math.max(0, due - state.liquid_assets_3w_cents) * 10000) / due));
-    document.getElementById("lbl-liq").textContent = `${fmtEur(state.liquid_assets_3w_cents)} (${(gapBps/100).toFixed(2)}% gap)`;
+    const liqText = `${fmtEur(state.liquid_assets_3w_cents)} (${(gapBps/100).toFixed(2)}% gap)`;
+    document.getElementById("lbl-liq").textContent = liqText;
+    rngLiq.setAttribute("aria-valuetext", liqText);
 
     document.getElementById("inp-trig-y").value = state.trigger_year;
     document.getElementById("inp-trig-m").value = state.trigger_month;
@@ -1066,6 +1505,98 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("ep-def").value = String(state.creditor_deferral_epistemic);
   }
 
+  function phaseCellKindAndLabel(c) {
+    if (c.universally_safe_all_32_corners) {
+      return { kind: "safe", label: "Safe (32/32)" };
+    }
+    if (c.sv_double_bind_strict) {
+      return { kind: "strict", label: "Strict Double-Bind" };
+    }
+    if (c.sv_double_bind_possible) {
+      return { kind: "contested", label: "Contested BR-02" };
+    }
+    return { kind: "exposure", label: "AO / Upstream Exposure" };
+  }
+
+  function renderPhaseLegendSwatches() {
+    const leg = document.getElementById("phase-legend");
+    if (!leg || !window.NormVmA11y || typeof window.NormVmA11y.createPatternSwatchSvg !== "function") return;
+    const mk = window.NormVmA11y.createPatternSwatchSvg;
+    leg.innerHTML =
+      `<span class="phase-legend-item">${mk("safe", "c1-leg")}<span>Safe (32/32)</span></span>` +
+      `<span class="phase-legend-item">${mk("contested", "c1-leg")}<span>Contested BR-02</span></span>` +
+      `<span class="phase-legend-item">${mk("strict", "c1-leg")}<span>Strict Double-Bind</span></span>` +
+      `<span class="phase-legend-item">${mk("exposure", "c1-leg")}<span>AO / Upstream Exposure</span></span>`;
+  }
+
+  function updatePhaseFocusVisual(cell, announce) {
+    if (!cell || !phaseGridOverlay) return;
+    const x = Number(cell.getAttribute("x") || 0);
+    const y = Number(cell.getAttribute("y") || 0);
+    const w = Number(cell.getAttribute("width") || 0);
+    const h = Number(cell.getAttribute("height") || 0);
+    if (phaseGridOverlay.focusOuter && phaseGridOverlay.focusInner) {
+      phaseGridOverlay.focusOuter.setAttribute("x", (x - 1.5).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("y", (y - 1.5).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("width", (w + 3).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("height", (h + 3).toFixed(1));
+      phaseGridOverlay.focusOuter.setAttribute("opacity", "1");
+      phaseGridOverlay.focusInner.setAttribute("x", (x - 0.5).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("y", (y - 0.5).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("width", (w + 1).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("height", (h + 1).toFixed(1));
+      phaseGridOverlay.focusInner.setAttribute("opacity", "1");
+    }
+    const day = cell.getAttribute("data-grid-day");
+    const bps = Number(cell.getAttribute("data-grid-bps") || 0);
+    const stateLbl = cell.getAttribute("data-state-label") || "";
+    const safeCnt = cell.getAttribute("data-safe-count") || "0";
+    const summary = `Focused: Day ${day} · Gap ${(bps / 100).toFixed(1)}% · ${stateLbl} · Safe ${safeCnt}/32 · Arrow keys move · Enter jumps`;
+    const readout = document.getElementById("phase-grid-readout");
+    if (readout) readout.textContent = summary;
+    if (announce && window.NORMVM_A11Y) {
+      window.NORMVM_A11Y.announcePolite(
+        `Day ${day}, Gap ${(bps / 100).toFixed(1)} percent, ${stateLbl}, Safe ${safeCnt} of 32 corners.`,
+        180
+      );
+    }
+  }
+
+  function activatePhaseCell(cell) {
+    if (!cell) return;
+    const r = Number(cell.getAttribute("data-row"));
+    const c = Number(cell.getAttribute("data-col"));
+    if (Number.isFinite(r) && Number.isFinite(c)) {
+      phaseFocusRow = r;
+      phaseFocusCol = c;
+      phaseFocusInitialized = true;
+    }
+    const d = Number(cell.getAttribute("data-grid-day"));
+    const g = Number(cell.getAttribute("data-grid-bps"));
+    state.days_since_insolvency = d;
+    const due = Math.max(1, state.due_obligations_cents);
+    state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
+    activePreset = "Custom";
+    document.getElementById("preset-badge").textContent = "Custom";
+    updatePhaseFocusVisual(cell, true);
+    renderAll();
+  }
+
+  function stepPhaseGrid(dRow, dCol) {
+    if (!phaseGridMetaState || !phaseGridController) return;
+    const rows = phaseGridMetaState.rows;
+    const cols = phaseGridMetaState.cols;
+    const nextRow = Math.max(0, Math.min(rows - 1, phaseFocusRow + dRow));
+    const nextCol = Math.max(0, Math.min(cols - 1, phaseFocusCol + dCol));
+    phaseFocusRow = nextRow;
+    phaseFocusCol = nextCol;
+    phaseFocusInitialized = true;
+    const target = phaseGridController.setActiveCoords(nextRow, nextCol, false);
+    if (target) {
+      activatePhaseCell(target);
+    }
+  }
+
   function updatePhaseGridOverlay(grid, out) {
     if (!phaseGridOverlay) return;
     const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
@@ -1073,9 +1604,13 @@ async function __wbg_init_once(module_or_path) {
     const cols = days.length, rows = bps.length;
     const cliffDeadlineDays = out.base_limit_days > 0 ? out.base_limit_days : 21;
     const cliffX = padL + (cliffDeadlineDays / Math.max(1, days[cols - 1])) * (W - padL - padR);
+    const deadlineLblX = Math.min(W - 65, cliffX + 4);
     phaseGridOverlay.deadlineLine.setAttribute("x1", cliffX.toFixed(1));
     phaseGridOverlay.deadlineLine.setAttribute("x2", cliffX.toFixed(1));
-    phaseGridOverlay.deadlineText.setAttribute("x", Math.min(W - 65, cliffX + 4).toFixed(1));
+    if (phaseGridOverlay.deadlineBg) {
+      phaseGridOverlay.deadlineBg.setAttribute("x", (deadlineLblX - 3).toFixed(1));
+    }
+    phaseGridOverlay.deadlineText.setAttribute("x", deadlineLblX.toFixed(1));
     phaseGridOverlay.deadlineText.textContent = `${cliffDeadlineDays}d §15a`;
 
     const curX = padL + (Math.min(days[cols - 1], Math.max(0, state.days_since_insolvency)) / Math.max(1, days[cols - 1])) * (W - padL - padR);
@@ -1084,6 +1619,9 @@ async function __wbg_init_once(module_or_path) {
     phaseGridOverlay.crosshairOuter.setAttribute("cy", curY.toFixed(1));
     phaseGridOverlay.crosshairInner.setAttribute("cx", curX.toFixed(1));
     phaseGridOverlay.crosshairInner.setAttribute("cy", curY.toFixed(1));
+    const svg = document.getElementById("phase-grid-svg");
+    const activeCell = svg ? svg.querySelector(`rect[data-row="${phaseFocusRow}"][data-col="${phaseFocusCol}"]`) : null;
+    if (activeCell) updatePhaseFocusVisual(activeCell, false);
   }
 
   function renderPhaseGrid(grid, out, gridKey) {
@@ -1092,6 +1630,8 @@ async function __wbg_init_once(module_or_path) {
       svg.innerHTML = `<text x="280" y="162" text-anchor="middle" fill="#fca5a5" font-size="12" font-family="monospace">Phase grid unavailable: ${esc(wasmErrorMessage(isWasmError(grid) ? grid : out))}</text>`;
       document.getElementById("phase-grid-meta").textContent = "WASM Error";
       phaseGridOverlay = null;
+      phaseGridController = null;
+      phaseGridMetaState = null;
       renderedGridKey = null;
       return;
     }
@@ -1099,57 +1639,114 @@ async function __wbg_init_once(module_or_path) {
       updatePhaseGridOverlay(grid, out);
       return;
     }
+    const hadGridFocus = svg.contains(document.activeElement);
     const W = 560, H = 325, padL = 50, padR = 14, padT = 18, padB = 34;
     const days = grid.day_values, bps = grid.bps_values;
     const cols = days.length, rows = bps.length;
     const cellW = (W - padL - padR) / cols, cellH = (H - padT - padB) / rows;
-    let h = "";
-    for (let di = 0; di < cols; di++) {
+    if (!phaseFocusInitialized) {
+      let bestCol = 0, bestColDiff = Infinity;
+      for (let di = 0; di < cols; di++) {
+        const diff = Math.abs(days[di] - state.days_since_insolvency);
+        if (diff < bestColDiff) { bestColDiff = diff; bestCol = di; }
+      }
+      let bestBi = 0, bestBiDiff = Infinity;
       for (let bi = 0; bi < rows; bi++) {
+        const diff = Math.abs(bps[bi] - out.liquidity_gap_bps);
+        if (diff < bestBiDiff) { bestBiDiff = diff; bestBi = bi; }
+      }
+      phaseFocusCol = bestCol;
+      phaseFocusRow = rows - 1 - bestBi;
+      phaseFocusInitialized = true;
+    } else {
+      phaseFocusRow = Math.max(0, Math.min(rows - 1, phaseFocusRow));
+      phaseFocusCol = Math.max(0, Math.min(cols - 1, phaseFocusCol));
+    }
+    let h = window.NormVmA11y && typeof window.NormVmA11y.createPhasePatternDefs === "function"
+      ? window.NormVmA11y.createPhasePatternDefs("c1-phase")
+      : "";
+    for (let rowIdx = 0; rowIdx < rows; rowIdx++) {
+      const bi = rows - 1 - rowIdx;
+      const y = padT + rowIdx * cellH;
+      h += `<g role="row" aria-label="Liquidity gap ${(bps[bi] / 100).toFixed(1)} percent">`;
+      for (let di = 0; di < cols; di++) {
         const c = grid.cells[di * rows + bi];
         const x = padL + di * cellW;
-        const y = padT + (rows - 1 - bi) * cellH;
-        let fill = "#10b981";
-        if (!c.universally_safe_all_32_corners) {
-          if (c.sv_double_bind_strict) fill = "#ef4444";
-          else if (c.sv_double_bind_possible) fill = "#f59e0b";
-          else fill = "#818cf8";
-        }
-        h += `<rect data-grid-day="${c.days_since_insolvency}" data-grid-bps="${c.gap_bps}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, cellW - 1).toFixed(1)}" height="${Math.max(1, cellH - 1).toFixed(1)}" fill="${fill}" fill-opacity="0.82" style="cursor:pointer;"><title>Day ${c.days_since_insolvency} · ${(c.gap_bps/100).toFixed(1)}% · Safe ${c.safe_corners_sv_count}/32 · DB ${c.double_bind_corners_count}</title></rect>`;
+        const info = phaseCellKindAndLabel(c);
+        const fill = window.NormVmA11y && window.NormVmA11y.createPhasePatternDefs
+          ? `url(#c1-phase-${info.kind})`
+          : (info.kind === "safe" ? "#10b981" : info.kind === "strict" ? "#ef4444" : info.kind === "contested" ? "#f59e0b" : "#818cf8");
+        const ariaLbl = `Day ${c.days_since_insolvency}, Gap ${(c.gap_bps / 100).toFixed(1)}%, ${info.label}, Safe ${c.safe_corners_sv_count} of 32 corners, Double-bind ${c.double_bind_corners_count}`;
+        h += `<rect role="gridcell" data-row="${rowIdx}" data-col="${di}" data-grid-day="${c.days_since_insolvency}" data-grid-bps="${c.gap_bps}" data-state-label="${esc(info.label)}" data-safe-count="${c.safe_corners_sv_count}" data-db-count="${c.double_bind_corners_count}" aria-label="${esc(ariaLbl)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, cellW - 1).toFixed(1)}" height="${Math.max(1, cellH - 1).toFixed(1)}" fill="${fill}" fill-opacity="0.92"><title>${esc(ariaLbl)}</title></rect>`;
       }
+      h += `</g>`;
     }
     // Axis ticks
     for (let di = 0; di < cols; di += 3) {
       const x = padL + (di + 0.5) * cellW;
-      h += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace">${days[di]}d</text>`;
+      h += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="monospace" aria-hidden="true">${days[di]}d</text>`;
     }
     for (let bi = 0; bi < rows; bi += 5) {
       const y = padT + (rows - 1 - bi + 0.65) * cellH;
-      h += `<text x="${padL - 6}" y="${y.toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace">${(bps[bi]/100).toFixed(0)}%</text>`;
+      h += `<text x="${padL - 6}" y="${y.toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="9.5" font-family="monospace" aria-hidden="true">${(bps[bi]/100).toFixed(0)}%</text>`;
     }
     // 10% cliff line
     const cliffY = padT + (1 - grid.cliff_10pct_bps / Math.max(1, bps[rows - 1])) * (H - padT - padB);
-    h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-    h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace">10% §17 Cliff</text>`;
+    h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3" pointer-events="none"/>`;
+    h += `<rect x="${(W - padR - 84).toFixed(1)}" y="${(cliffY - 14).toFixed(1)}" width="82" height="13" rx="3" fill="#090e1a" stroke="#64748b" stroke-width="0.8" pointer-events="none" aria-hidden="true"/>`;
+    h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">10% §17 Cliff</text>`;
     // Deadline cliff line
     const cliffDeadlineDays = out.base_limit_days > 0 ? out.base_limit_days : 21;
     const cliffX = padL + (cliffDeadlineDays / Math.max(1, days[cols - 1])) * (W - padL - padR);
-    h += `<line id="phase-grid-deadline-line" x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    h += `<text id="phase-grid-deadline-text" x="${Math.min(W - 65, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace">${cliffDeadlineDays}d §15a</text>`;
+    const deadlineLblX = Math.min(W - 65, cliffX + 4);
+    h += `<line id="phase-grid-deadline-line" x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
+    h += `<rect id="phase-grid-deadline-bg" x="${(deadlineLblX - 3).toFixed(1)}" y="${padT + 1}" width="58" height="13" rx="3" fill="#090e1a" stroke="#7dd3fc" stroke-width="0.8" pointer-events="none" aria-hidden="true"/>`;
+    h += `<text id="phase-grid-deadline-text" x="${deadlineLblX.toFixed(1)}" y="${padT + 11}" fill="#7dd3fc" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">${cliffDeadlineDays}d §15a</text>`;
     // Current state crosshair
     const curX = padL + (Math.min(days[cols - 1], Math.max(0, state.days_since_insolvency)) / Math.max(1, days[cols - 1])) * (W - padL - padR);
     const curY = padT + (1 - Math.min(bps[rows - 1], Math.max(0, out.liquidity_gap_bps)) / Math.max(1, bps[rows - 1])) * (H - padT - padB);
-    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>`;
-    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff"/>`;
+    h += `<circle id="phase-grid-crosshair-outer" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="none" stroke="#ffffff" stroke-width="2" pointer-events="none"/>`;
+    h += `<circle id="phase-grid-crosshair-inner" cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="2.5" fill="#ffffff" pointer-events="none"/>`;
+    // High-contrast keyboard focus ring rendered above all cells
+    h += `<rect id="phase-grid-focus-ring-outer" x="0" y="0" width="0" height="0" rx="2" fill="none" stroke="#22d3ee" stroke-width="3" opacity="0" pointer-events="none"/>`;
+    h += `<rect id="phase-grid-focus-ring-inner" x="0" y="0" width="0" height="0" rx="1.5" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0" pointer-events="none"/>`;
 
     svg.innerHTML = h;
     phaseGridOverlay = {
       deadlineLine: svg.querySelector("#phase-grid-deadline-line"),
+      deadlineBg: svg.querySelector("#phase-grid-deadline-bg"),
       deadlineText: svg.querySelector("#phase-grid-deadline-text"),
       crosshairOuter: svg.querySelector("#phase-grid-crosshair-outer"),
-      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner")
+      crosshairInner: svg.querySelector("#phase-grid-crosshair-inner"),
+      focusOuter: svg.querySelector("#phase-grid-focus-ring-outer"),
+      focusInner: svg.querySelector("#phase-grid-focus-ring-inner")
     };
+    phaseGridMetaState = { rows, cols };
     renderedGridKey = gridKey;
+    renderPhaseLegendSwatches();
+    if (window.NormVmA11y && typeof window.NormVmA11y.bindRovingGrid2D === "function") {
+      window.NormVmA11y.bindLiveReadout(document.getElementById("phase-grid-readout"));
+      phaseGridController = window.NormVmA11y.bindRovingGrid2D(svg, {
+        rows: rows,
+        cols: cols,
+        cellSelector: 'rect[role="gridcell"]',
+        initialRow: phaseFocusRow,
+        initialCol: phaseFocusCol,
+        pageStep: 4,
+        preventScroll: true,
+        restoreFocus: hadGridFocus,
+        onFocus: (cell, r, c) => {
+          phaseFocusRow = r;
+          phaseFocusCol = c;
+          updatePhaseFocusVisual(cell, true);
+        },
+        onActivate: (cell) => {
+          activatePhaseCell(cell);
+        }
+      });
+    }
+    const initCell = svg.querySelector(`rect[data-row="${phaseFocusRow}"][data-col="${phaseFocusCol}"]`);
+    if (initCell) updatePhaseFocusVisual(initCell, false);
     document.getElementById("phase-grid-meta").textContent = `${grid.total_cells} cells · ${grid.universally_safe_cells} safe · ${grid.strict_double_bind_cells} strict DB`;
   }
 
@@ -1212,13 +1809,13 @@ async function __wbg_init_once(module_or_path) {
       const hit = a.trig && a.status !== "defeated" && b.trig;
       const x1 = a.x + (a.x > b.x ? 0 : nw), y1 = a.y + nh / 2;
       const x2 = b.x + (a.x > b.x ? nw : 0), y2 = b.y + nh / 2;
-      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hit ? "#f59e0b" : "#334155"}" stroke-width="${hit ? "2" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hit ? "#f59e0b" : "#64748b"}" stroke-width="${hit ? "2" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
     });
     const colors = {
       active: { bg: "#0f2e25", bd: "#10b981", tx: "#6ee7b7" },
       contested: { bg: "#2c210b", bd: "#f59e0b", tx: "#fcd34d" },
       defeated: { bg: "#2e1216", bd: "#ef4444", tx: "#fca5a5" },
-      inactive: { bg: "#111827", bd: "#334155", tx: "#94a3b8" }
+      inactive: { bg: "#111827", bd: "#64748b", tx: "#94a3b8" }
     };
     const lBadge = { A: "#38bdf8", B: "#f59e0b", C: "#818cf8" };
     nodes.forEach((n) => {
@@ -1411,6 +2008,12 @@ async function __wbg_init_once(module_or_path) {
     if ((m & 8) !== 0) state.upstream_payment_cents = 0;
     if ((m & 16) !== 0) { state.restructuring_measures_viable = true; state.restructuring_plan_certified = true; state.sorgfalt_epistemic = 3; }
     activePreset = "Survival Plan Applied";
+    window.NORMVM_A11Y?.syncPresetGroup(
+      document.getElementById("c1-preset-group"),
+      document.querySelectorAll("[data-c1-preset]"),
+      null,
+      "c1-presets-label"
+    );
     document.getElementById("preset-badge").textContent = `Cured (mask=${m})`;
     renderAll();
   }
@@ -1467,8 +2070,9 @@ async function __wbg_init_once(module_or_path) {
   }
 
   function bindEvents() {
+    const presetGroup = document.getElementById("c1-preset-group");
     const presetBtns = document.querySelectorAll("[data-c1-preset]");
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, document.querySelector("[data-c1-preset].active"));
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, document.querySelector("[data-c1-preset].active"), "c1-presets-label");
     presetBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const pid = btn.getAttribute("data-c1-preset");
@@ -1477,8 +2081,7 @@ async function __wbg_init_once(module_or_path) {
         state = clone(EMBED.presets[pid]);
         activePreset = pid;
         selectedState = EMBED.preset_meta[pid].default_state;
-        presetBtns.forEach((b) => b.classList.toggle("active", b === btn));
-        window.NORMVM_A11Y?.setPressedGroup(presetBtns, btn);
+        window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, btn, "c1-presets-label");
         document.getElementById("preset-badge").textContent = pid;
         renderAll();
       });
@@ -1521,12 +2124,21 @@ async function __wbg_init_once(module_or_path) {
       state.enable_layer_c = Boolean(e.target.checked);
       renderAll();
     });
-    document.getElementById("rng-days").addEventListener("input", (e) => {
+    const rngDaysEl = document.getElementById("rng-days");
+    const rngLiqEl = document.getElementById("rng-liq");
+    window.NORMVM_A11Y?.syncSliderValueText(rngDaysEl, (v) => `${v} days`);
+    window.NORMVM_A11Y?.syncSliderValueText(rngLiqEl, (v) => {
+      const liq = Math.max(0, Math.trunc(Number(v) || 0));
+      const due = Math.max(1, state.due_obligations_cents);
+      const gapBps = Math.max(0, Math.floor((Math.max(0, due - liq) * 10000) / due));
+      return `${fmtEur(liq)} (${(gapBps / 100).toFixed(2)}% gap)`;
+    });
+    rngDaysEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.days_since_insolvency = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-liq").addEventListener("input", (e) => {
+    rngLiqEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.liquid_assets_3w_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
@@ -1534,15 +2146,20 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("phase-grid-svg").addEventListener("click", (e) => {
       const r = e.target && e.target.closest ? e.target.closest("rect[data-grid-day]") : null;
       if (!r) return;
-      const d = Number(r.getAttribute("data-grid-day"));
-      const g = Number(r.getAttribute("data-grid-bps"));
-      state.days_since_insolvency = d;
-      const due = Math.max(1, state.due_obligations_cents);
-      state.liquid_assets_3w_cents = Math.floor((due * (10000 - g)) / 10000);
-      activePreset = "Custom";
-      document.getElementById("preset-badge").textContent = "Custom";
-      renderAll();
+      if (phaseGridController) {
+        const row = Number(r.getAttribute("data-row"));
+        const col = Number(r.getAttribute("data-col"));
+        if (Number.isFinite(row) && Number.isFinite(col)) {
+          phaseGridController.setActiveCoords(row, col, false);
+        }
+      }
+      window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, null, "c1-presets-label");
+      activatePhaseCell(r);
     });
+    document.getElementById("btn-phase-day-minus").addEventListener("click", () => stepPhaseGrid(0, -1));
+    document.getElementById("btn-phase-day-plus").addEventListener("click", () => stepPhaseGrid(0, 1));
+    document.getElementById("btn-phase-gap-minus").addEventListener("click", () => stepPhaseGrid(1, 0));
+    document.getElementById("btn-phase-gap-plus").addEventListener("click", () => stepPhaseGrid(-1, 0));
 
     const numBind = (id, key, scale, minV, maxV) => {
       document.getElementById(id).addEventListener("change", (e) => {
