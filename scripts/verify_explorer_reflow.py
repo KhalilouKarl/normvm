@@ -55,13 +55,30 @@ REQUIRED_CSS_TOKENS = [
 ]
 
 PILL_ROLES = ("ok", "warn", "err", "cyan", "indigo")
+PAIRED_TEXT_TOKENS = ("readout", "depth-d4", "depth-d3", "dir-toggle-active")
 CONTROL_BORDER_SURFACES: dict[str, tuple[str, ...]] = {
     "--control-border-light": ("#ffffff", "#f6f4ef", "#efece5"),
     "--control-border-dark": ("#090e1a", "#101827", "#162033"),
     "--control-border-treemap": ("#ffffff", "#f8fafc"),
 }
 MIN_TEXT_CONTRAST = 4.5
+MIN_LARGE_TEXT_CONTRAST = 3.0
 MIN_NON_TEXT_CONTRAST = 3.0
+
+DUAL_THEME_CONTRAST_SELECTORS = [
+    ".phase-readout-text",
+    ".card-v",
+    ".b-d4",
+    ".b-d3",
+    "button.flt.active",
+    "button.dir-toggle.active",
+    "button.dir-btn.active",
+]
+REQUIRED_CONTRAST_SELECTORS_BY_EXPLORER: dict[str, tuple[str, ...]] = {
+    "pflichtenkollision_de_explorer.html": (".phase-readout-text",),
+    "corporate_deal_de_explorer.html": (".phase-readout-text",),
+    "all_laws_coverage_treemap.html": (".card-v", ".b-d4", ".b-d3", "button.flt.active"),
+}
 
 CLS_MAX = 0.01
 CLS_VIEWPORTS = [
@@ -155,6 +172,19 @@ def _verify_contrast_tokens(contrast_block: str) -> None:
                     f"Canonical contrast token pair {fg_key}={tokens[fg_key]} on "
                     f"{bg_key}={tokens[bg_key]} has contrast {ratio:.2f}:1 < {MIN_TEXT_CONTRAST}:1"
                 )
+        for prefix in PAIRED_TEXT_TOKENS:
+            fg_key = f"--{prefix}-fg-{theme}"
+            bg_key = f"--{prefix}-bg-{theme}"
+            if fg_key not in tokens or bg_key not in tokens:
+                raise AssertionError(
+                    f"Canonical contrast CSS missing required token pair ({fg_key}, {bg_key})"
+                )
+            ratio = contrast_ratio(tokens[fg_key], tokens[bg_key])
+            if ratio < MIN_TEXT_CONTRAST:
+                raise AssertionError(
+                    f"Canonical contrast token pair {fg_key}={tokens[fg_key]} on "
+                    f"{bg_key}={tokens[bg_key]} has contrast {ratio:.2f}:1 < {MIN_TEXT_CONTRAST}:1"
+                )
 
     for border_key, surfaces in CONTROL_BORDER_SURFACES.items():
         if border_key not in tokens:
@@ -215,6 +245,37 @@ def _verify_explorer_svg_contrast(name: str, text: str) -> None:
             raise AssertionError(f"{name}: JS DEPTH_3_LAYER_A_LEAN_DIFFSAT does not match --d3={d3_hex}")
         if 'fill: darkText ? "#1e293b" : "#ffffff"' not in text:
             raise AssertionError(f"{name}: Depth 3 tile subtitle fill is not #ffffff")
+
+        for theme, expected_fg, surface_bg in (
+            ("light", "#ffffff", "#ffffff"),
+            ("dark", "#090e1a", "#0f1624"),
+        ):
+            theme_block = re.search(
+                rf':root\[data-theme="{theme}"\]\s*\{{([^}}]+)\}}',
+                text,
+                re.S,
+            )
+            if not theme_block:
+                raise AssertionError(f'{name}: missing :root[data-theme="{theme}"] token block')
+            theme_tokens = dict(
+                re.findall(r"(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;", theme_block.group(1))
+            )
+            for depth_key in ("--d4", "--d3"):
+                if depth_key not in theme_tokens:
+                    raise AssertionError(f'{name}: missing {depth_key} in :root[data-theme="{theme}"]')
+                depth_hex = theme_tokens[depth_key]
+                badge_ratio = contrast_ratio(expected_fg, depth_hex)
+                if badge_ratio < MIN_TEXT_CONTRAST:
+                    raise AssertionError(
+                        f"{name}: {theme} {depth_key}={depth_hex} with {expected_fg} fails "
+                        f"{MIN_TEXT_CONTRAST}:1 ({badge_ratio:.2f}:1)"
+                    )
+                surface_ratio = contrast_ratio(depth_hex, surface_bg)
+                if surface_ratio < MIN_TEXT_CONTRAST:
+                    raise AssertionError(
+                        f"{name}: {theme} {depth_key}={depth_hex} on surface {surface_bg} fails "
+                        f"{MIN_TEXT_CONTRAST}:1 ({surface_ratio:.2f}:1)"
+                    )
 
         d1_bar_match = re.search(r"--d1-bar\s*:\s*(#[0-9a-fA-F]{6})\s*;", text)
         if not d1_bar_match:
@@ -317,6 +378,109 @@ def check_static_invariants() -> None:
     _verify_contrast_tokens(reference_contrast_block)
 
 
+def _evaluate_theme_contrast(page, name: str, theme: str | None) -> None:
+    report = page.evaluate(
+        """(args) => {
+            const { selectors, minNormal, minLarge } = args;
+            function parseRgba(str) {
+                const m = str && str.match(/rgba?\\(\\s*([\\d.]+),\\s*([\\d.]+),\\s*([\\d.]+)(?:,\\s*([\\d.]+))?\\s*\\)/);
+                if (!m) return null;
+                return [
+                    parseFloat(m[1]),
+                    parseFloat(m[2]),
+                    parseFloat(m[3]),
+                    m[4] === undefined ? 1 : parseFloat(m[4]),
+                ];
+            }
+            function blend(fg, bg) {
+                const a = fg[3];
+                return [
+                    fg[0] * a + bg[0] * (1 - a),
+                    fg[1] * a + bg[1] * (1 - a),
+                    fg[2] * a + bg[2] * (1 - a),
+                    1,
+                ];
+            }
+            function effectiveBg(el) {
+                const layers = [];
+                let cur = el;
+                while (cur && cur.nodeType === 1) {
+                    const c = parseRgba(getComputedStyle(cur).backgroundColor);
+                    if (c && c[3] > 0) layers.push(c);
+                    cur = cur.parentElement;
+                }
+                let bg = [255, 255, 255, 1];
+                for (let i = layers.length - 1; i >= 0; i--) {
+                    bg = blend(layers[i], bg);
+                }
+                return bg;
+            }
+            function lum(rgb) {
+                const f = (v) => {
+                    const s = v / 255;
+                    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+                };
+                return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+            }
+            function ratio(fg, bg) {
+                const l1 = lum(fg);
+                const l2 = lum(bg);
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            }
+            const counts = {};
+            const failures = [];
+            for (const sel of selectors) {
+                const els = Array.from(document.querySelectorAll(sel));
+                let visibleCount = 0;
+                for (const el of els) {
+                    const cs = getComputedStyle(el);
+                    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) {
+                        continue;
+                    }
+                    const rect = el.getBoundingClientRect();
+                    if (rect.width === 0 || rect.height === 0) continue;
+                    visibleCount += 1;
+                    const fg = parseRgba(cs.color);
+                    if (!fg) continue;
+                    const bg = effectiveBg(el);
+                    const fgEff = fg[3] < 1 ? blend(fg, bg) : fg;
+                    const r = ratio(fgEff, bg);
+                    const fs = parseFloat(cs.fontSize) || 16;
+                    const fw = parseInt(cs.fontWeight, 10) || 400;
+                    const isLarge = fs >= 24 || (fs >= 18.66 && fw >= 700);
+                    const required = isLarge ? minLarge : minNormal;
+                    if (r < required) {
+                        failures.push({
+                            selector: sel,
+                            text: (el.textContent || '').trim().slice(0, 40),
+                            fg: cs.color,
+                            bg: `rgb(${Math.round(bg[0])}, ${Math.round(bg[1])}, ${Math.round(bg[2])})`,
+                            ratio: Math.round(r * 100) / 100,
+                            required,
+                        });
+                    }
+                }
+                counts[sel] = visibleCount;
+            }
+            return { counts, failures };
+        }""",
+        {
+            "selectors": DUAL_THEME_CONTRAST_SELECTORS,
+            "minNormal": MIN_TEXT_CONTRAST,
+            "minLarge": MIN_LARGE_TEXT_CONTRAST,
+        },
+    )
+    for req_sel in REQUIRED_CONTRAST_SELECTORS_BY_EXPLORER.get(name, ()):
+        if report["counts"].get(req_sel, 0) < 1:
+            raise AssertionError(
+                f"{name} ({theme}): expected at least 1 visible element for {req_sel!r}, got {report['counts']}"
+            )
+    if report["failures"]:
+        raise AssertionError(
+            f"{name} ({theme}): computed contrast failures: {report['failures']}"
+        )
+
+
 def _check_with_playwright() -> dict[str, int]:
     from playwright.sync_api import sync_playwright
 
@@ -404,7 +568,10 @@ def _check_with_playwright() -> dict[str, int]:
                 if not chrome_info.get("hasToggle") or chrome_info.get("initialPressed") not in ("true", "false"):
                     raise AssertionError(f"{name}: missing visible theme toggle with aria-pressed: {chrome_info}")
 
+                _evaluate_theme_contrast(page, name, chrome_info["initialTheme"])
+
                 page.click("[data-explorer-theme-toggle]")
+                page.wait_for_timeout(250)
                 after_toggle = page.evaluate("""() => {
                     const toggle = document.querySelector('[data-explorer-theme-toggle]');
                     let stored = null;
@@ -421,6 +588,8 @@ def _check_with_playwright() -> dict[str, int]:
                     raise AssertionError(f"{name}: theme toggle did not update aria-pressed: {after_toggle}")
                 if after_toggle["stored"] is not None and after_toggle["stored"] != after_toggle["theme"]:
                     raise AssertionError(f"{name}: localStorage normvm_theme mismatch: {after_toggle}")
+
+                _evaluate_theme_contrast(page, name, after_toggle["theme"])
 
                 page.close()
 
