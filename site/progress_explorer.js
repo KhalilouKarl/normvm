@@ -28,11 +28,17 @@
     return Number(n || 0).toLocaleString(isDe() ? "de-DE" : "en-US");
   }
 
+  let cssColorCache = { theme: null, colors: null };
+
   function readCssColors() {
+    const theme = document.documentElement.getAttribute("data-theme") || "light";
+    if (cssColorCache.colors && cssColorCache.theme === theme) {
+      return cssColorCache.colors;
+    }
     const cs = getComputedStyle(document.documentElement);
     const get = (v, fb) => (cs.getPropertyValue(v) || "").trim() || fb;
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    return {
+    const isDark = theme === "dark";
+    const colors = {
       isDark,
       bg: get("--bg", isDark ? "#151412" : "#FAF8F3"),
       bgElev: get("--bg-elev", isDark ? "#1E1C19" : "#F2EFE7"),
@@ -49,6 +55,9 @@
       abstain: get("--abstain", isDark ? "#7D776E" : "#9C968C"),
       focus: get("--focus-ring", isDark ? "#7CC4FF" : "#0B4F8A"),
     };
+    cssColorCache.theme = theme;
+    cssColorCache.colors = colors;
+    return colors;
   }
 
   // Squarified treemap layout (returns rects for each weighted item inside [x, y, w, h])
@@ -63,27 +72,15 @@
       sorted[i]._area = (sorted[i]._w / totalW) * totalArea;
     }
 
-    function worstRatio(row, side) {
-      if (!row.length || side <= 0) return Infinity;
-      let s = 0;
-      let maxA = 0;
-      let minA = Infinity;
-      for (let i = 0; i < row.length; i++) {
-        const a = row[i]._area;
-        s += a;
-        if (a > maxA) maxA = a;
-        if (a < minA) minA = a;
-      }
-      if (minA <= 0) return Infinity;
+    function worstRatioStats(s, minA, maxA, side) {
+      if (side <= 0 || minA <= 0) return Infinity;
       const s2 = s * s;
       const side2 = side * side;
       return Math.max((side2 * maxA) / s2, s2 / (side2 * minA));
     }
 
     const out = [];
-    function layoutRow(row, rect) {
-      let s = 0;
-      for (let i = 0; i < row.length; i++) s += row[i]._area;
+    function layoutRow(row, s, rect) {
       if (rect.w >= rect.h) {
         const rw = rect.h > 0 ? s / rect.h : 0;
         let cy = rect.y;
@@ -107,17 +104,37 @@
 
     let rect = { x, y, w, h };
     let row = [];
+    let rowSum = 0;
+    let rowMin = Infinity;
+    let rowMax = 0;
     for (let i = 0; i < sorted.length; i++) {
       const c = sorted[i];
+      const a = c._area;
       const side = Math.min(rect.w, rect.h);
-      if (row.length === 0 || worstRatio(row.concat([c]), side) <= worstRatio(row, side)) {
+      if (row.length === 0) {
         row.push(c);
+        rowSum = a;
+        rowMin = a;
+        rowMax = a > 0 ? a : 0;
       } else {
-        rect = layoutRow(row, rect);
-        row = [c];
+        const nextSum = rowSum + a;
+        const nextMin = a < rowMin ? a : rowMin;
+        const nextMax = a > rowMax ? a : rowMax;
+        if (worstRatioStats(nextSum, nextMin, nextMax, side) <= worstRatioStats(rowSum, rowMin, rowMax, side)) {
+          row.push(c);
+          rowSum = nextSum;
+          rowMin = nextMin;
+          rowMax = nextMax;
+        } else {
+          rect = layoutRow(row, rowSum, rect);
+          row = [c];
+          rowSum = a;
+          rowMin = a;
+          rowMax = a > 0 ? a : 0;
+        }
       }
     }
-    if (row.length) layoutRow(row, rect);
+    if (row.length) layoutRow(row, rowSum, rect);
     return out;
   }
 
@@ -162,10 +179,96 @@
   let animRaf = 0;
   let hatchPattern = null;
   let hatchKey = "";
+  let searchDebounceTimer = 0;
+  const SEARCH_DEBOUNCE_MS = 120;
+
+  let treemapBitmapCache = {
+    canvas: null,
+    ctx: null,
+    key: "",
+  };
+
+  let canvasSizeCache = {
+    canvas: null,
+    cssW: 0,
+    dirty: true,
+    isLight: false,
+  };
+  let canvasResizeObserver = null;
+
+  function invalidateRenderCaches() {
+    cssColorCache.theme = null;
+    cssColorCache.colors = null;
+    hatchPattern = null;
+    hatchKey = "";
+    treemapBitmapCache.key = "";
+    canvasSizeCache.dirty = true;
+  }
+
+  function observeTreemapCanvas(canvas) {
+    if (canvasResizeObserver) {
+      canvasResizeObserver.disconnect();
+      canvasResizeObserver = null;
+    }
+    canvasSizeCache.canvas = canvas || null;
+    canvasSizeCache.cssW = 0;
+    canvasSizeCache.dirty = true;
+    canvasSizeCache.isLight = Boolean(canvas && canvas.closest("#chartLightbox"));
+    if (!canvas || typeof ResizeObserver !== "function") return;
+    canvasResizeObserver = new ResizeObserver((entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        const borderW = entry.borderBoxSize && entry.borderBoxSize[0] ? entry.borderBoxSize[0].inlineSize : 0;
+        const w = Math.round(borderW || entry.contentRect.width || 0);
+        if (w <= 0) continue;
+        const isLight = Boolean(canvas.closest("#chartLightbox"));
+        if (w !== canvasSizeCache.cssW || isLight !== canvasSizeCache.isLight || canvasSizeCache.dirty) {
+          canvasSizeCache.canvas = canvas;
+          canvasSizeCache.cssW = w;
+          canvasSizeCache.isLight = isLight;
+          canvasSizeCache.dirty = false;
+          drawTreemap();
+        }
+      }
+    });
+    canvasResizeObserver.observe(canvas);
+  }
+
+  let irChunkLoading = false;
+  let timelineChunkLoading = false;
+
+  function ensureIrChunk() {
+    if (irChunkLoading || typeof window.NORMVM_ENSURE_LOCALE_CHUNK !== "function") return;
+    irChunkLoading = true;
+    const reqLang = isDe() ? "de" : "en";
+    window.NORMVM_ENSURE_LOCALE_CHUNK("atlas_ir", reqLang).then(() => {
+      irChunkLoading = false;
+      atlasRef = window.NORMVM_PROGRESS_ATLAS || atlasRef;
+      ensureLookups(atlasRef);
+      renderInspector();
+    }).catch(() => {
+      irChunkLoading = false;
+    });
+  }
+
+  function ensureTimelineChunk() {
+    if (timelineChunkLoading || typeof window.NORMVM_ENSURE_LOCALE_CHUNK !== "function") return;
+    timelineChunkLoading = true;
+    const reqLang = isDe() ? "de" : "en";
+    window.NORMVM_ENSURE_LOCALE_CHUNK("atlas_timeline", reqLang).then(() => {
+      timelineChunkLoading = false;
+      atlasRef = window.NORMVM_PROGRESS_ATLAS || atlasRef;
+      ensureLookups(atlasRef);
+      renderTimeline();
+    }).catch(() => {
+      timelineChunkLoading = false;
+    });
+  }
 
   function ensureLookups(atlas) {
     if (!atlas) return;
-    const tag = `${atlas.generated_utc || ""}:${(atlas.statutes_catalog || []).length}:${(atlas.verification_feed || []).length}`;
+    const langTag = isDe() ? "de" : "en";
+    const tag = `${langTag}:${atlas.generated_utc || ""}:${(atlas.statutes_catalog || []).length}:${(atlas.ir_draft_statutes || []).length}:${(atlas.verification_feed || []).length}`;
     if (lookup.refTag === tag) return;
     lookup.refTag = tag;
     lookup.verifiedBySlug.clear();
@@ -519,9 +622,20 @@
   function drawTreemap() {
     const canvas = document.getElementById("zoomTreemapCanvas");
     if (!canvas || !atlasRef) return;
-    const rectCss = canvas.getBoundingClientRect();
-    const cssW = Math.max(300, Math.round(rectCss.width || 900));
     const isLight = Boolean(canvas.closest("#chartLightbox"));
+    if (
+      canvasSizeCache.dirty ||
+      canvasSizeCache.canvas !== canvas ||
+      canvasSizeCache.cssW <= 0 ||
+      canvasSizeCache.isLight !== isLight
+    ) {
+      const rectCss = canvas.getBoundingClientRect();
+      canvasSizeCache.canvas = canvas;
+      canvasSizeCache.cssW = rectCss.width > 0 ? Math.round(rectCss.width) : 0;
+      canvasSizeCache.dirty = false;
+      canvasSizeCache.isLight = isLight;
+    }
+    const cssW = Math.max(300, canvasSizeCache.cssW || 900);
     const cssH = isLight ? Math.max(460, Math.round(cssW * 0.48)) : Math.max(320, Math.round(Math.min(470, cssW * 0.48)));
     if (canvas.style.height !== cssH + "px") canvas.style.height = cssH + "px";
 
@@ -540,110 +654,155 @@
     const scaleX = (cssW / WORLD_W) * cam.zoom;
     const scaleY = (cssH / WORLD_H) * cam.zoom;
 
-    ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = colors.bgInset;
-    ctx.fillRect(0, 0, cssW, cssH);
-
     // Viewport world bounds
     const vx0 = cam.panX;
     const vy0 = cam.panY;
     const vx1 = cam.panX + WORLD_W / cam.zoom;
     const vy1 = cam.panY + WORLD_H / cam.zoom;
 
-    // 1. Domain containers background
-    for (let i = 0; i < layout.domainRects.length; i++) {
-      const dr = layout.domainRects[i];
-      if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
-      const sx = (dr.x - vx0) * scaleX;
-      const sy = (dr.y - vy0) * scaleY;
-      const sw = dr.w * scaleX;
-      const sh = dr.h * scaleY;
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(sx, sy, sw, sh);
-      ctx.strokeStyle = colors.ruleStrong;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(sx + 0.5, sy + 0.5, Math.max(0, sw - 1), Math.max(0, sh - 1));
+    const theme = document.documentElement.getAttribute("data-theme") || "light";
+    const de = isDe();
+    const bitmapKey = `${layout.key}|${cam.zoom}|${cam.panX}|${cam.panY}|${pw}x${ph}|${dpr}|${theme}|${de ? 1 : 0}`;
+
+    if (!treemapBitmapCache.canvas || treemapBitmapCache.key !== bitmapKey) {
+      if (!treemapBitmapCache.canvas) {
+        treemapBitmapCache.canvas = document.createElement("canvas");
+        treemapBitmapCache.ctx = treemapBitmapCache.canvas.getContext("2d");
+      }
+      const offCanvas = treemapBitmapCache.canvas;
+      const offCtx = treemapBitmapCache.ctx;
+      if (offCanvas.width !== pw || offCanvas.height !== ph) {
+        offCanvas.width = pw;
+        offCanvas.height = ph;
+      }
+
+      offCtx.save();
+      offCtx.scale(dpr, dpr);
+      offCtx.fillStyle = colors.bgInset;
+      offCtx.fillRect(0, 0, cssW, cssH);
+
+      // 1. Domain containers background
+      for (let i = 0; i < layout.domainRects.length; i++) {
+        const dr = layout.domainRects[i];
+        if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
+        const sx = (dr.x - vx0) * scaleX;
+        const sy = (dr.y - vy0) * scaleY;
+        const sw = dr.w * scaleX;
+        const sh = dr.h * scaleY;
+        offCtx.fillStyle = colors.bg;
+        offCtx.fillRect(sx, sy, sw, sh);
+        offCtx.strokeStyle = colors.ruleStrong;
+        offCtx.lineWidth = 1;
+        offCtx.strokeRect(sx + 0.5, sy + 0.5, Math.max(0, sw - 1), Math.max(0, sh - 1));
+      }
+
+      // 2. Individual federal statute tiles (base layer without hover/selection overlays)
+      const sRects = layout.statuteRects;
+      for (let i = 0; i < sRects.length; i++) {
+        const r = sRects[i];
+        if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) continue;
+        const sx = (r.x - vx0) * scaleX;
+        const sy = (r.y - vy0) * scaleY;
+        const sw = r.w * scaleX;
+        const sh = r.h * scaleY;
+        if (sw < 0.7 || sh < 0.7) continue;
+
+        const it = r.item;
+        if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5) continue;
+        offCtx.fillStyle = fillForStatus(it.st, offCtx, colors);
+        offCtx.fillRect(sx, sy, sw, sh);
+
+        if (sw > 3.5 && sh > 3.5) {
+          offCtx.strokeStyle = colors.bg;
+          offCtx.lineWidth = Math.min(1, sw * 0.12);
+          offCtx.strokeRect(sx + 0.25, sy + 0.25, sw - 0.5, sh - 0.5);
+        }
+
+        if (sw >= 42 && sh >= 18) {
+          const darkText = it.st <= 1 || it.st === 3;
+          offCtx.fillStyle = darkText ? colors.ink : "#FAF8F3";
+          const fs = sw >= 100 && sh >= 34 ? 11.5 : 10;
+          offCtx.font = `600 ${fs}px system-ui, -apple-system, sans-serif`;
+          offCtx.textBaseline = "top";
+          const maxCh = Math.max(3, Math.floor((sw - 8) / (fs * 0.58)));
+          const lbl = it.jurabk.length > maxCh ? it.jurabk.slice(0, maxCh - 1) + "…" : it.jurabk;
+          offCtx.fillText(lbl, sx + 4, sy + 3);
+          if (sw >= 78 && sh >= 32) {
+            offCtx.font = `500 9.2px ui-monospace, Menlo, monospace`;
+            offCtx.fillStyle = darkText ? colors.ink2 : "rgba(250, 248, 243, 0.88)";
+            const sub = it.proved > 0
+              ? `${it.proved}/${fmtInt(it.active)} §§`
+              : `${fmtInt(it.active)} §§`;
+            offCtx.fillText(sub, sx + 4, sy + 16);
+          }
+        }
+      }
+
+      // 3. Domain titles drawn last so headers always stay legible
+      for (let i = 0; i < layout.domainRects.length; i++) {
+        const dr = layout.domainRects[i];
+        if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
+        const sx = (dr.x - vx0) * scaleX;
+        const sy = (dr.y - vy0) * scaleY;
+        const sw = dr.w * scaleX;
+        const sh = dr.h * scaleY;
+        if (sw < 68 || sh < 26) continue;
+        const d = dr.domain;
+        const title = de ? d.short_de : d.short_en;
+        const hdrH = Math.min(18, Math.max(14, (dr.padTop || 18) * cam.zoom * 0.55));
+        offCtx.fillStyle = colors.isDark ? "rgba(30,28,25,0.92)" : "rgba(242,239,231,0.92)";
+        offCtx.fillRect(sx + 1, sy + 1, Math.max(0, sw - 2), hdrH);
+        offCtx.fillStyle = colors.ink;
+        offCtx.font = "700 10.5px system-ui, -apple-system, sans-serif";
+        offCtx.textBaseline = "middle";
+        const label = sw > 170
+          ? `${title} (${fmtInt(dr.count)} · ${d.statutes_verified}★)`
+          : title;
+        const maxChars = Math.max(5, Math.floor((sw - 10) / 6.1));
+        const cut = label.length > maxChars ? label.slice(0, maxChars - 1) + "…" : label;
+        offCtx.fillText(cut, sx + 5, sy + 1 + hdrH * 0.5);
+      }
+
+      offCtx.restore();
+      treemapBitmapCache.key = bitmapKey;
     }
 
-    // 2. Individual federal statute tiles
-    const sRects = layout.statuteRects;
-    for (let i = 0; i < sRects.length; i++) {
-      const r = sRects[i];
-      if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) continue;
+    // Blit cached base treemap bitmap in a single drawImage call
+    ctx.drawImage(treemapBitmapCache.canvas, 0, 0);
+
+    // Draw only hovered and selected highlight overlays via O(1) rectBySlug lookup
+    const drawOverlay = (slug, isSel) => {
+      if (!slug) return;
+      const r = layout.rectBySlug.get(slug);
+      if (!r) return;
+      if (r.x + r.w < vx0 || r.x > vx1 || r.y + r.h < vy0 || r.y > vy1) return;
       const sx = (r.x - vx0) * scaleX;
       const sy = (r.y - vy0) * scaleY;
       const sw = r.w * scaleX;
       const sh = r.h * scaleY;
-      if (sw < 0.7 || sh < 0.7) continue;
+      if (sw < 0.7 || sh < 0.7) return;
 
       const it = r.item;
-      if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5 && it.slug !== state.selectedSlug && it.slug !== state.hoveredSlug) continue;
-      ctx.fillStyle = fillForStatus(it.st, ctx, colors);
-      ctx.fillRect(sx, sy, sw, sh);
-
-      if (sw > 3.5 && sh > 3.5) {
-        ctx.strokeStyle = colors.bg;
-        ctx.lineWidth = Math.min(1, sw * 0.12);
-        ctx.strokeRect(sx + 0.25, sy + 0.25, sw - 0.5, sh - 0.5);
+      if (it.st <= 1 && cam.zoom < 2 && (sw * sh) < 1.5) {
+        ctx.fillStyle = fillForStatus(it.st, ctx, colors);
+        ctx.fillRect(sx, sy, sw, sh);
       }
+      ctx.strokeStyle = isSel ? colors.focus : colors.ink;
+      ctx.lineWidth = isSel ? 2.4 : 1.5;
+      ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
+    };
 
-      const isSel = it.slug === state.selectedSlug;
-      const isHov = it.slug === state.hoveredSlug;
-      if (isSel || isHov) {
-        ctx.save();
-        ctx.strokeStyle = isSel ? colors.focus : colors.ink;
-        ctx.lineWidth = isSel ? 2.4 : 1.5;
-        ctx.strokeRect(sx + 1, sy + 1, Math.max(0, sw - 2), Math.max(0, sh - 2));
-        ctx.restore();
+    if (state.hoveredSlug || state.selectedSlug) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      if (state.hoveredSlug && state.hoveredSlug !== state.selectedSlug) {
+        drawOverlay(state.hoveredSlug, false);
       }
-
-      if (sw >= 42 && sh >= 18) {
-        const darkText = it.st <= 1 || it.st === 3;
-        ctx.fillStyle = darkText ? colors.ink : "#FAF8F3";
-        const fs = sw >= 100 && sh >= 34 ? 11.5 : 10;
-        ctx.font = `600 ${fs}px system-ui, -apple-system, sans-serif`;
-        ctx.textBaseline = "top";
-        const maxCh = Math.max(3, Math.floor((sw - 8) / (fs * 0.58)));
-        const lbl = it.jurabk.length > maxCh ? it.jurabk.slice(0, maxCh - 1) + "…" : it.jurabk;
-        ctx.fillText(lbl, sx + 4, sy + 3);
-        if (sw >= 78 && sh >= 32) {
-          ctx.font = `500 9.2px ui-monospace, Menlo, monospace`;
-          ctx.fillStyle = darkText ? colors.ink2 : "rgba(250, 248, 243, 0.88)";
-          const sub = it.proved > 0
-            ? `${it.proved}/${fmtInt(it.active)} §§`
-            : `${fmtInt(it.active)} §§`;
-          ctx.fillText(sub, sx + 4, sy + 16);
-        }
+      if (state.selectedSlug) {
+        drawOverlay(state.selectedSlug, true);
       }
+      ctx.restore();
     }
-
-    // 3. Domain titles drawn last so headers always stay legible
-    for (let i = 0; i < layout.domainRects.length; i++) {
-      const dr = layout.domainRects[i];
-      if (dr.x + dr.w < vx0 || dr.x > vx1 || dr.y + dr.h < vy0 || dr.y > vy1) continue;
-      const sx = (dr.x - vx0) * scaleX;
-      const sy = (dr.y - vy0) * scaleY;
-      const sw = dr.w * scaleX;
-      const sh = dr.h * scaleY;
-      if (sw < 68 || sh < 26) continue;
-      const d = dr.domain;
-      const title = isDe() ? d.short_de : d.short_en;
-      const hdrH = Math.min(18, Math.max(14, (dr.padTop || 18) * cam.zoom * 0.55));
-      ctx.fillStyle = colors.isDark ? "rgba(30,28,25,0.92)" : "rgba(242,239,231,0.92)";
-      ctx.fillRect(sx + 1, sy + 1, Math.max(0, sw - 2), hdrH);
-      ctx.fillStyle = colors.ink;
-      ctx.font = "700 10.5px system-ui, -apple-system, sans-serif";
-      ctx.textBaseline = "middle";
-      const label = sw > 170
-        ? `${title} (${fmtInt(dr.count)} · ${d.statutes_verified}★)`
-        : title;
-      const maxChars = Math.max(5, Math.floor((sw - 10) / 6.1));
-      const cut = label.length > maxChars ? label.slice(0, maxChars - 1) + "…" : label;
-      ctx.fillText(cut, sx + 5, sy + 1 + hdrH * 0.5);
-    }
-
-    ctx.restore();
     updateCanvasFallback();
   }
 
@@ -677,11 +836,19 @@
     return null;
   }
 
+  function formatZoomText(rawVal) {
+    const z = Number(rawVal) / 100;
+    return `${(Number.isFinite(z) ? z : 1).toFixed(1)}×`;
+  }
+
   function syncZoomControls() {
     const rng = document.getElementById("zoomRangeInput");
     const lbl = document.getElementById("zoomLevelPill");
     const zVal = state.targetCam.zoom;
-    if (rng) rng.value = String(Math.round(zVal * 100));
+    if (rng) {
+      rng.value = String(Math.round(zVal * 100));
+      rng.setAttribute("aria-valuetext", `${zVal.toFixed(1)}×`);
+    }
     if (lbl) lbl.textContent = `${zVal.toFixed(1)}×`;
 
     const leftBtn = document.getElementById("zoomPanLeftBtn");
@@ -715,6 +882,41 @@
     updateCanvasFallback();
   }
 
+  function explorerUiLabels() {
+    if (isDe()) {
+      return {
+        zoomOutAria: "Verkleinern",
+        zoomRangeAria: "Zoomstufe",
+        zoomInAria: "Vergrößern",
+        zoomFitText: "Einpassen 1×",
+        zoomExpandText: "⤢ Vollbild",
+        zoomCollapseText: "✕ Verkleinern",
+        domainAria: "Rechtsgebiet",
+        sizeAria: "Flächengewichtung",
+        searchPlaceholder: "Gesetz anfliegen (SGB II, BEEG, BGB)…",
+        searchAria: "Gesetz in der Treemap suchen",
+        flyBtnText: "Anfliegen",
+        canvasAria: "Interaktive Treemap aller 6.153 Bundesgesetze mit stufenlosem Zoom (+/- zum Zoomen, Pfeiltasten zur Navigation)",
+        lawToggleText: "Alle 6.153 Gesetze als Tabelle anzeigen",
+      };
+    }
+    return {
+      zoomOutAria: "Zoom out",
+      zoomRangeAria: "Zoom level",
+      zoomInAria: "Zoom in",
+      zoomFitText: "Fit 1×",
+      zoomExpandText: "⤢ Fullscreen",
+      zoomCollapseText: "✕ Exit Fullscreen",
+      domainAria: "Law domain",
+      sizeAria: "Tile size weight",
+      searchPlaceholder: "Fly to statute (SGB II, BEEG, BGB)…",
+      searchAria: "Search statute in treemap",
+      flyBtnText: "Fly to",
+      canvasAria: "6,153 Federal Laws Interactive Smooth-Zoom Treemap (Press +/- to zoom, Arrow keys to browse)",
+      lawToggleText: "Show filtered 6,153-law table",
+    };
+  }
+
   function renderToolbar() {
     const bc = document.getElementById("zoomBreadcrumb");
     const pills = document.getElementById("zoomFilterPills");
@@ -722,7 +924,15 @@
     const domSel = document.getElementById("zoomDomainSelect");
     const searchEl = document.getElementById("zoomTreemapSearch");
     const maxBtn = document.getElementById("zoomExpandBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomRangeInput = document.getElementById("zoomRangeInput");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomFitBtn = document.getElementById("zoomFitBtn");
+    const zoomFlyBtn = document.getElementById("zoomFlyBtn");
+    const zoomCanvas = document.getElementById("zoomTreemapCanvas");
+    const zoomLawToggleBtn = document.getElementById("zoomLawToggleBtn");
     if (!atlasRef) return;
+    const ui = explorerUiLabels();
     const doms = atlasRef.domains || [];
     const bund = atlasRef.pyramid?.level_1_bund || {};
     const layout = computeLayout(atlasRef);
@@ -810,8 +1020,16 @@
       inspEl.setAttribute("aria-label", isDe() ? "Details zum ausgewählten Gesetz" : "Selected statute details");
     }
 
+    if (zoomOutBtn) zoomOutBtn.setAttribute("aria-label", ui.zoomOutAria);
+    if (zoomRangeInput) zoomRangeInput.setAttribute("aria-label", ui.zoomRangeAria);
+    if (zoomInBtn) zoomInBtn.setAttribute("aria-label", ui.zoomInAria);
+    if (zoomFitBtn) zoomFitBtn.textContent = ui.zoomFitText;
+    if (zoomFlyBtn) zoomFlyBtn.textContent = ui.flyBtnText;
+    if (zoomCanvas) zoomCanvas.setAttribute("aria-label", ui.canvasAria);
+    if (zoomLawToggleBtn) zoomLawToggleBtn.textContent = ui.lawToggleText;
+
     if (domSel) {
-      domSel.setAttribute("aria-label", isDe() ? "Rechtsgebiet" : "Law domain");
+      domSel.setAttribute("aria-label", ui.domainAria);
       domSel.innerHTML = [
         `<option value="">${isDe() ? "Alle 9 Rechtsgebiete" : "All 9 Law Domains"}</option>`,
         ...doms.map((d, idx) => `<option value="${idx}" ${state.domFilter === idx ? "selected" : ""}>${esc(isDe() ? d.short_de : d.short_en)} (${d.statutes_verified}/${d.statutes_total})</option>`),
@@ -819,7 +1037,7 @@
     }
 
     if (sizeSel) {
-      sizeSel.setAttribute("aria-label", isDe() ? "Kachelgröße nach" : "Tile size weight");
+      sizeSel.setAttribute("aria-label", ui.sizeAria);
       const opts = isDe()
         ? [["norms", "Fläche: Aktive Normen"], ["formalizable", "Fläche: Formalisierbar"], ["in_deg", "Fläche: Zitationen"]]
         : [["norms", "Area: Active Norms"], ["formalizable", "Area: Formalizable"], ["in_deg", "Area: Citations"]];
@@ -827,15 +1045,14 @@
     }
 
     if (searchEl) {
-      searchEl.placeholder = isDe() ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…";
-      if (searchEl.value !== state.searchQuery) searchEl.value = state.searchQuery;
+      searchEl.placeholder = ui.searchPlaceholder;
+      searchEl.setAttribute("aria-label", ui.searchAria);
+      if (!searchDebounceTimer && searchEl.value !== state.searchQuery) searchEl.value = state.searchQuery;
     }
 
     if (maxBtn) {
       const inLb = Boolean(document.getElementById("chartLightbox")?.contains(maxBtn));
-      maxBtn.textContent = inLb
-        ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
-        : (isDe() ? "⤢ Vollbild" : "⤢ Fullscreen");
+      maxBtn.textContent = inLb ? ui.zoomCollapseText : ui.zoomExpandText;
     }
 
     if (pills) {
@@ -922,6 +1139,13 @@
         </div>
         <div class="mono" style="font-size:0.76rem;margin:4px 0">${esc(ir.proved_sections_list)} · <code>${esc(ir.lean_module)}</code> · XML ${esc((ir.source_xml_sha256 || "").slice(0, 12))}… · ${esc(ir.ts_utc)} (${esc(ir.worker)})</div>
         <p style="font-size:0.85rem;margin:4px 0">${esc(isDe() ? ir.scope_de : ir.scope_en)}</p>`;
+    } else if (item.st === 3) {
+      ensureIrChunk();
+      detailHtml = `
+        <div class="mono" style="font-size:0.76rem;color:var(--caution);margin:6px 0">
+          ⚠ ${isDe() ? "QUARANTÄNE — NICHT ALS VERIFIZIERTER KERN GEZÄHLT (Texttreue-/BPF-Prüfung ausstehend)" : "QUARANTINED IR DRAFT — EXCLUDED FROM VERIFIED CORE (Pending BPF Faithfulness Audit)"}
+        </div>
+        <p class="mute" style="font-size:0.84rem;margin:4px 0">${isDe() ? "Quarantäne-Details werden geladen…" : "Loading quarantined draft metadata…"}</p>`;
     } else if (bty) {
       const prompt = (isDe() ? bty.agent_prompt_3line_de : bty.agent_prompt_3line) || "";
       detailHtml = `
@@ -1124,6 +1348,7 @@
     const irCnt = bund.ir_draft_quarantined_count ?? (atlasRef.ir_draft_statutes || []).length ?? 0;
     const feed = atlasRef.verification_feed || [];
     const series = atlasRef.timeline_series || [];
+    const totalEvents = feed.length || Number(atlasRef.verification_feed_count || 0);
 
     const filteredFeed = feed.filter((ev) => state.timelineFilter === "all" || ev.kind === state.timelineFilter);
     const orderedFeed = state.timelineOrder === "asc" ? filteredFeed.slice().reverse() : filteredFeed;
@@ -1175,13 +1400,14 @@
             <span class="start-here-chevron" aria-hidden="true">▸</span>
             <strong class="serif" style="font-size:0.98rem">${esc(headText)}</strong>
           </span>
-          <span class="mono mute" style="font-size:0.74rem">${isDe() ? `${feed.length} Einträge · aufklappen` : `${feed.length} events · expand`}</span>
+          <span class="mono mute" style="font-size:0.74rem">${isDe() ? `${totalEvents} Einträge · aufklappen` : `${totalEvents} events · expand`}</span>
         </summary>
         <div class="timeline-drawer-body">
+          ${state.timelineOpen && !feed.length ? `<p class="mute mono" style="font-size:0.8rem;margin:8px 0">${isDe() ? "Beweisprotokoll wird geladen…" : "Loading chronological verification log…"}</p>` : `
           ${sparkHtml}
           <div class="controls-bar" style="margin:8px 0">
             <div class="btn-group">
-              <button type="button" class="ed-btn ${state.timelineFilter === "all" ? "primary" : ""}" data-tl-flt="all" aria-pressed="${state.timelineFilter === "all" ? "true" : "false"}">${isDe() ? "Alle" : "All"} (${feed.length})</button>
+              <button type="button" class="ed-btn ${state.timelineFilter === "all" ? "primary" : ""}" data-tl-flt="all" aria-pressed="${state.timelineFilter === "all" ? "true" : "false"}">${isDe() ? "Alle" : "All"} (${totalEvents})</button>
               <button type="button" class="ed-btn ${state.timelineFilter === "verified_core" ? "primary" : ""}" data-tl-flt="verified_core" aria-pressed="${state.timelineFilter === "verified_core" ? "true" : "false"}">${isDe() ? "Verifizierter Kern" : "Verified Core"} (${vCnt})</button>
               <button type="button" class="ed-btn ${state.timelineFilter === "ir_draft_quarantined" ? "primary" : ""}" data-tl-flt="ir_draft_quarantined" aria-pressed="${state.timelineFilter === "ir_draft_quarantined" ? "true" : "false"}">${isDe() ? "Quarantäne-Entwürfe" : "Quarantined Drafts"} (${irCnt})</button>
             </div>
@@ -1197,12 +1423,16 @@
                 <span class="mute" style="font-size:0.8rem">${esc(isDe() ? ev.note_de : ev.note_en)}</span>
               </button>`;
             }).join("")}
-          </div>
+          </div>`}
         </div>
       </details>`;
 
     mount.querySelector("details.timeline-details")?.addEventListener("toggle", (e) => {
       state.timelineOpen = Boolean(e.currentTarget.open);
+      if (state.timelineOpen && !(atlasRef?.verification_feed || []).length) {
+        renderTimeline();
+        ensureTimelineChunk();
+      }
     });
     mount.querySelectorAll("[data-tl-flt]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1245,22 +1475,26 @@
     if (!canvas || canvas._zoomBound) return;
     canvas._zoomBound = true;
     let dragState = null;
+    let hoverRaf = 0;
+    let pendingMove = null;
 
-    canvas.addEventListener("pointerdown", (e) => {
-      dragState = {
-        x0: e.clientX,
-        y0: e.clientY,
-        panX0: state.cam.panX,
-        panY0: state.cam.panY,
-        moved: false,
-      };
-      canvas.setPointerCapture?.(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", (e) => {
-      const { wx, wy, r } = screenToWorld(e.clientX, e.clientY);
+    function cancelPendingMove() {
+      if (hoverRaf) {
+        cancelAnimationFrame(hoverRaf);
+        hoverRaf = 0;
+      }
+      pendingMove = null;
+    }
+
+    function flushPointerMove() {
+      hoverRaf = 0;
+      const move = pendingMove;
+      pendingMove = null;
+      if (!move) return;
+      const { wx, wy, r } = screenToWorld(move.clientX, move.clientY);
       if (dragState) {
-        const dxPx = e.clientX - dragState.x0;
-        const dyPx = e.clientY - dragState.y0;
+        const dxPx = move.clientX - dragState.x0;
+        const dyPx = move.clientY - dragState.y0;
         if (Math.abs(dxPx) > 4 || Math.abs(dyPx) > 4) dragState.moved = true;
         if (dragState.moved && state.cam.zoom > 1.01) {
           const dw = (dxPx / Math.max(1, r.width)) * (WORLD_W / state.cam.zoom);
@@ -1276,9 +1510,33 @@
         drawTreemap();
         renderInspector();
       }
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragState = {
+        x0: e.clientX,
+        y0: e.clientY,
+        panX0: state.cam.panX,
+        panY0: state.cam.panY,
+        moved: false,
+      };
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      pendingMove = { clientX: e.clientX, clientY: e.clientY };
+      if (dragState && !dragState.moved && (Math.abs(e.clientX - dragState.x0) > 4 || Math.abs(e.clientY - dragState.y0) > 4)) {
+        dragState.moved = true;
+      }
+      if (!hoverRaf) {
+        hoverRaf = requestAnimationFrame(flushPointerMove);
+      }
     });
     canvas.addEventListener("pointerup", (e) => {
-      const wasMoved = dragState && dragState.moved;
+      cancelPendingMove();
+      const wasMoved = Boolean(
+        dragState &&
+        (dragState.moved || Math.abs(e.clientX - dragState.x0) > 4 || Math.abs(e.clientY - dragState.y0) > 4)
+      );
       dragState = null;
       if (wasMoved) return;
       const { wx, wy } = screenToWorld(e.clientX, e.clientY);
@@ -1292,6 +1550,7 @@
       }
     });
     canvas.addEventListener("pointerleave", () => {
+      cancelPendingMove();
       dragState = null;
       if (state.hoveredSlug) {
         state.hoveredSlug = null;
@@ -1381,17 +1640,18 @@
   }
 
   function buildMountDom(mountEl) {
+    const ui = explorerUiLabels();
     mountEl.innerHTML = `
       <div class="zoom-explorer-shell">
         <div class="zoom-topbar">
           <div class="zoom-breadcrumb" id="zoomBreadcrumb"></div>
           <div class="zoom-controls-group">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="${isDe() ? "Verkleinern" : "Zoom out"}">−</button>
-            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="${isDe() ? "Zoomstufe" : "Zoom level"}">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="${isDe() ? "Vergrößern" : "Zoom in"}">+</button>
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="${esc(ui.zoomOutAria)}">−</button>
+            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="${esc(ui.zoomRangeAria)}">
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="${esc(ui.zoomInAria)}">+</button>
             <span class="mono pill-mini" id="zoomLevelPill">1.0×</span>
-            <button type="button" class="ed-btn" id="zoomFitBtn">${isDe() ? "1× einpassen" : "Fit 1×"}</button>
-            <button type="button" class="ed-btn" id="zoomExpandBtn">${isDe() ? "⤢ Vollbild" : "⤢ Fullscreen"}</button>
+            <button type="button" class="ed-btn" id="zoomFitBtn">${esc(ui.zoomFitText)}</button>
+            <button type="button" class="ed-btn" id="zoomExpandBtn">${esc(ui.zoomExpandText)}</button>
             <div class="zoom-pan-group" id="zoomPanGroup" role="group" aria-label="${isDe() ? "Verschiebesteuerung" : "Pan controls"}">
               <button type="button" class="ed-btn zoom-pan-btn" id="zoomPanLeftBtn" aria-label="${isDe() ? "Nach links verschieben" : "Pan left"}" disabled>←</button>
               <button type="button" class="ed-btn zoom-pan-btn" id="zoomPanUpBtn" aria-label="${isDe() ? "Nach oben verschieben" : "Pan up"}" disabled>↑</button>
@@ -1403,25 +1663,27 @@
         <div class="zoom-filter-row">
           <div class="btn-group" id="zoomFilterPills"></div>
           <div class="zoom-search-wrap">
-            <select id="zoomDomainSelect" class="ctrl-select" aria-label="${isDe() ? "Rechtsgebiet" : "Law domain"}"></select>
-            <select id="zoomSizeSelect" class="ctrl-select" aria-label="${isDe() ? "Kachelgröße nach" : "Tile size weight"}"></select>
+            <select id="zoomDomainSelect" class="ctrl-select" aria-label="${esc(ui.domainAria)}"></select>
+            <select id="zoomSizeSelect" class="ctrl-select" aria-label="${esc(ui.sizeAria)}"></select>
             <label for="zoomTreemapSearch" class="search-field-label" id="zoomTreemapSearchLabel">${isDe() ? "Gesetz" : "Statute"}</label>
-            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="${isDe() ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…"}">
-            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${isDe() ? "Anfliegen" : "Fly to"}</button>
+            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchAria)}">
+            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${esc(ui.flyBtnText)}</button>
           </div>
         </div>
         <div class="zoom-canvas-wrap">
-          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" role="group" aria-roledescription="${isDe() ? "interaktive Treemap" : "interactive treemap"}" aria-label="${isDe() ? "Interaktive Zoom-Treemap aller 6.153 Bundesgesetze" : "6,153 Federal Laws Interactive Smooth-Zoom Treemap"}" aria-describedby="zoomCanvasHint"></canvas>
+          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" role="group" aria-roledescription="${isDe() ? "interaktive Treemap" : "interactive treemap"}" aria-label="${esc(ui.canvasAria)}" aria-describedby="zoomCanvasHint"></canvas>
         </div>
         <p id="zoomCanvasHint" class="zoom-canvas-hint">${isDe() ? "Mit + und - zoomen, Pfeiltasten zum Durchsuchen der Gesetze, Umschalt + Pfeiltasten oder WASD zum Verschieben bei Zoom, 0 zum Zurücksetzen." : "Use + and - to zoom, arrow keys to browse statutes, Shift + arrows or WASD to pan when zoomed, 0 to reset."}</p>
         <div id="zoomInspector" class="inset-note zoom-inspector" role="region" aria-label="${isDe() ? "Details zum ausgewählten Gesetz" : "Selected statute details"}"></div>
         <details class="zoom-law-details" id="zoomLawDetails" style="margin-top:8px">
-          <summary class="ed-btn" id="zoomLawToggleBtn">${isDe() ? "Alle 6.153 Gesetze als Tabelle anzeigen" : "Show filtered 6,153-law table"}</summary>
+          <summary class="ed-btn" id="zoomLawToggleBtn">${esc(ui.lawToggleText)}</summary>
           <div id="zoomLawList" class="zoom-law-list"></div>
         </details>
       </div>`;
 
-    wireCanvasInteractions(document.getElementById("zoomTreemapCanvas"));
+    const canvasEl = document.getElementById("zoomTreemapCanvas");
+    wireCanvasInteractions(canvasEl);
+    observeTreemapCanvas(canvasEl);
     document.getElementById("zoomLawDetails")?.addEventListener("toggle", (e) => {
       if (e.currentTarget.open) renderLawTable();
     });
@@ -1438,7 +1700,9 @@
       setTargetCam({ zoom: 1, panX: 0, panY: 0 }, false);
       announce(isDe() ? "Zoom auf 1,0× zurückgesetzt." : "Zoom reset to 1.0×.", 0);
     });
-    document.getElementById("zoomRangeInput")?.addEventListener("input", (e) => {
+    const zoomRangeEl = document.getElementById("zoomRangeInput");
+    window.NORMVM_A11Y?.syncSliderValueText(zoomRangeEl, formatZoomText);
+    zoomRangeEl?.addEventListener("input", (e) => {
       const z = Number(e.target.value) / 100;
       zoomAroundPoint(z, state.cam.panX + (WORLD_W / state.cam.zoom) * 0.5, state.cam.panY + (WORLD_H / state.cam.zoom) * 0.5, true);
       announce(isDe() ? `Zoom ${state.targetCam.zoom.toFixed(1).replace(".", ",")}×.` : `Zoom ${state.targetCam.zoom.toFixed(1)}×.`, 250);
@@ -1491,7 +1755,13 @@
       announce(isDe() ? `Kachelgröße: ${optLbl}.` : `Tile size: ${optLbl}.`, 0);
     });
     const searchEl = document.getElementById("zoomTreemapSearch");
-    searchEl?.addEventListener("input", () => {
+    if (searchDebounceTimer) {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = 0;
+    }
+    const applySearchQuery = () => {
+      searchDebounceTimer = 0;
+      if (!searchEl) return;
       state.searchQuery = searchEl.value;
       state.lawPage = 0;
       drawTreemap();
@@ -1504,8 +1774,25 @@
           : `${fmtInt(cnt)} matching statutes.`,
         350
       );
+    };
+    const flushPendingSearch = () => {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = 0;
+      }
+      if (searchEl && state.searchQuery !== searchEl.value) {
+        state.searchQuery = searchEl.value;
+        state.lawPage = 0;
+        return true;
+      }
+      return false;
+    };
+    searchEl?.addEventListener("input", () => {
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(applySearchQuery, SEARCH_DEBOUNCE_MS);
     });
     const runFly = () => {
+      const changed = flushPendingSearch();
       const layout = computeLayout(atlasRef);
       if (layout.filteredRows.length) {
         const target = layout.filteredRows[0];
@@ -1517,6 +1804,11 @@
           0
         );
       } else {
+        if (changed) {
+          drawTreemap();
+          renderToolbar();
+          renderLawTable();
+        }
         announce(isDe() ? "Kein passendes Gesetz gefunden." : "No matching statute found.", 0);
       }
     };
@@ -1546,14 +1838,20 @@
   function refresh(atlas) {
     atlasRef = atlas || window.NORMVM_PROGRESS_ATLAS;
     if (!atlasRef) return;
+    invalidateRenderCaches();
     layoutCache.key = "";
     mount(atlasRef);
+  }
+
+  function redraw() {
+    invalidateRenderCaches();
+    drawTreemap();
   }
 
   window.NORMVM_PROGRESS_EXPLORER = {
     mount,
     refresh,
-    redraw: drawTreemap,
+    redraw,
     flyToStatute,
     focusStatute: (slug) => {
       if (!mounted || !document.getElementById("zoomTreemapCanvas")) {

@@ -739,10 +739,13 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     v_stat = int(bund["statutes_verified"])
     tot_stat = int(bund["statutes_total"])
     o_stat = int(bund["statutes_open"])
+    ir_drafts = int(bund["ir_draft_quarantined_count"])
+    norms_tot = int(bund["norms_total"])
     prov = int(bund["norms_proved"])
     form_open = int(bund["norms_formalizable_open"])
     thms = int(bund["lean_public_theorems"])
-    loc = int(bund["lean_total_loc"])
+    lean_loc = int(bund["lean_total_loc"])
+    loc = lean_loc
     eu_ver = int(eu["verified"])
     eu_tot = int(eu["total"])
     eu_open = int(eu["open"])
@@ -755,6 +758,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_en(o_stat)} statutes</strong> transparently open",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_en(tot_stat)}</span>',
         f"Statutes with Lean 4 proofs ({prov} provisions, {thms} theorems)",
+        f'id="tickerStatusPill">{v_stat} Verified Core · {fmt_en(ir_drafts)} Quarantined Drafts</span>',
         f"<strong>{v_stat} / {fmt_en(tot_stat)} Bund laws</strong> · {prov} provisions",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
         f"({fmt_en(form_open)} open across {fmt_en(o_stat)} laws)",
@@ -763,6 +767,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verified Core ({v_stat} Laws · {prov} Provisions)",
         f"EU Regulations ({eu_ver} Verified · {eu_open} Open)",
         f"Verification Progress ({v_stat} Proved Core)",
+        f"<strong>{fmt_en(lean_loc)} lines of Lean 4</strong> ({thms} public theorems,",
     ):
         assert snippet in en_index, f"site/index.html missing expected synced snippet: {snippet!r}"
 
@@ -772,6 +777,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_de(o_stat)} Gesetze</strong> noch offen stehen",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_de(tot_stat)}</span>',
         f"Gesetze mit Lean-4-Beweisen ({prov} Normen, {thms} Theoreme)",
+        f'id="tickerStatusPill">{v_stat} Verifizierter Kern · {fmt_de(ir_drafts)} Quarantäne-Entwürfe</span>',
         f"<strong>{v_stat} / {fmt_de(tot_stat)} Bundesgesetze</strong> · {prov} Normen",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
         f"({fmt_de(form_open)} noch offen in {fmt_de(o_stat)} Gesetzen)",
@@ -780,8 +786,19 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verifizierter Kern ({v_stat} Gesetze · {prov} Normen)",
         f"EU-Verordnungen ({eu_ver} geprüft · {eu_open} offen)",
         f"Beweisstand ({v_stat} Kerngesetze)",
+        '<span class="mute" data-i18n="share_lbl">Grafik exportieren:</span>',
+        'data-i18n="print_brief_btn">Druckbericht</button>',
+        'id="l1LiqVal">90.000,00 €</strong>',
+        'id="l2VoteYesVal">8.500 bps</strong>',
+        'id="l2ConflictedVal">4.000 bps</strong>',
+        f'data-i18n="era_t1" aria-pressed="true">Gesetzesanzahl ({fmt_de(tot_stat)})</button>',
+        f'data-i18n="era_t2" aria-pressed="false">Aktive Normen ({fmt_de(norms_tot)})</button>',
+        f"<strong>{fmt_de(lean_loc)} Zeilen Lean 4</strong> ({thms} Theoreme,",
     ):
         assert snippet in de_index, f"site/de/index.html missing expected synced snippet: {snippet!r}"
+
+    for forbidden in ("Export chart card:", ">Print Brief</button>"):
+        assert forbidden not in de_index, f"site/de/index.html contains untranslated English snippet: {forbidden!r}"
 
     en_about = ABOUT_EN.read_text(encoding="utf-8")
     for snippet in (
@@ -1058,6 +1075,112 @@ def verify_progress_explorer_browser() -> dict[str, dict[str, object]]:
     return results
 
 
+def _parse_assign_chunk(path: pathlib.Path, global_name: str) -> dict:
+    txt = path.read_text(encoding="utf-8")
+    prefix = f"window.{global_name}=Object.assign(window.{global_name}||{{}},"
+    assert txt.startswith(prefix), f"{path.name} prefix mismatch"
+    body = txt[len(prefix):].strip()
+    assert body.endswith(");"), f"{path.name} suffix mismatch"
+    return json.loads(body[:-2])
+
+
+def _strip_locale_keys(obj, lang: str):
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        return {
+            k: _strip_locale_keys(v, lang)
+            for k, v in obj.items()
+            if k != drop_exact and not k.endswith(drop_suffix)
+        }
+    if isinstance(obj, list):
+        return [_strip_locale_keys(v, lang) for v in obj]
+    return obj
+
+
+def _assert_no_opposite_locale_keys(obj, lang: str, ctx: str) -> None:
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            assert k != drop_exact and not k.endswith(drop_suffix), (
+                f"{ctx} contains opposite-locale key {k!r} for lang={lang}"
+            )
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}.{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}[{i}]")
+
+
+def verify_progress_atlas_chunks(atlas: dict) -> None:
+    """Validate all generated progress_atlas_{core,ir,timeline}.{en,de}.js chunks."""
+    fv2 = json.loads(FORENSICS_JSON.read_text(encoding="utf-8"))
+    c6153_by_slug = {r[0]: r for r in fv2["compact_6153"]["rows"]}
+    expected_catalog = []
+    for row in atlas.get("statutes_catalog", []):
+        c_row = c6153_by_slug.get(row[0])
+        expected_catalog.append([
+            row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8],
+            c_row[3] if c_row else "D0",
+            c_row[8] if c_row else 0,
+            c_row[10] if c_row else 0,
+        ])
+
+    expected_core_base = {
+        "schema_version": atlas.get("schema_version"),
+        "generated_utc": atlas.get("generated_utc"),
+        "corpus_pin": atlas.get("corpus_pin"),
+        "pyramid": atlas.get("pyramid"),
+        "domains": atlas.get("domains"),
+        "seeded_clusters": atlas.get("seeded_clusters"),
+        "bounties": atlas.get("bounties"),
+        "statutes_catalog": expected_catalog,
+        "verification_feed_count": len(atlas.get("verification_feed", [])),
+    }
+    expected_ir_base = {
+        "ir_draft_statutes": [
+            {k: v for k, v in entry.items() if k != "fuzz_summary"}
+            for entry in atlas.get("ir_draft_statutes", [])
+        ],
+    }
+    expected_timeline_base = {
+        "verification_feed": atlas.get("verification_feed", []),
+        "timeline_series": atlas.get("timeline_series", []),
+    }
+
+    data_dir = ATLAS_JSON.parent
+    for lang in ("en", "de"):
+        core_path = data_dir / f"progress_atlas_core.{lang}.js"
+        ir_path = data_dir / f"progress_atlas_ir.{lang}.js"
+        tl_path = data_dir / f"progress_atlas_timeline.{lang}.js"
+        for p in (core_path, ir_path, tl_path):
+            assert p.is_file(), f"Missing generated atlas chunk: {p}"
+
+        core_obj = _parse_assign_chunk(core_path, "NORMVM_PROGRESS_ATLAS")
+        assert core_obj == _strip_locale_keys(expected_core_base, lang), (
+            f"{core_path.name} is out of sync with progress_atlas.json / forensics_v2.json"
+        )
+        assert "waves" not in core_obj, f"{core_path.name} must strip dead field 'waves'"
+        assert "ir_draft_statutes" not in core_obj, f"{core_path.name} must not bundle ir_draft_statutes"
+        assert "verification_feed" not in core_obj, f"{core_path.name} must not bundle verification_feed"
+        assert "timeline_series" not in core_obj, f"{core_path.name} must not bundle timeline_series"
+        _assert_no_opposite_locale_keys(core_obj, lang, core_path.name)
+
+        ir_obj = _parse_assign_chunk(ir_path, "NORMVM_PROGRESS_ATLAS")
+        assert ir_obj == _strip_locale_keys(expected_ir_base, lang), (
+            f"{ir_path.name} is out of sync with progress_atlas.json"
+        )
+        for entry in ir_obj.get("ir_draft_statutes", []):
+            assert "fuzz_summary" not in entry, f"{ir_path.name} must strip fuzz_summary"
+        _assert_no_opposite_locale_keys(ir_obj, lang, ir_path.name)
+
+        tl_obj = _parse_assign_chunk(tl_path, "NORMVM_PROGRESS_ATLAS")
+        assert tl_obj == _strip_locale_keys(expected_timeline_base, lang), (
+            f"{tl_path.name} is out of sync with progress_atlas.json"
+        )
+        _assert_no_opposite_locale_keys(tl_obj, lang, tl_path.name)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."
@@ -1068,14 +1191,14 @@ def main() -> int:
         help="Run built-in self-tests for stale metrics, German separators, and missing repo paths",
     )
     parser.add_argument(
-        "--browser",
-        action="store_true",
-        help="Run live Playwright accessibility and pan-control verification on /index.html and /de/index.html",
-    )
-    parser.add_argument(
         "--allow-pending-clusters",
         action="store_true",
         help="Permit positive clusters/ deltas when lean/NormVM/ counts match the atlas exactly",
+    )
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Run live Playwright accessibility and pan-control verification on /index.html and /de/index.html",
     )
     args = parser.parse_args()
 
@@ -1089,14 +1212,16 @@ def main() -> int:
         return 0
 
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
-    atlas_js = ATLAS_JS.read_text(encoding="utf-8")
-    prefix = "window.NORMVM_PROGRESS_ATLAS = "
-    assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
-    atlas_js_payload = atlas_js[len(prefix):].strip()
-    if atlas_js_payload.endswith(";"):
-        atlas_js_payload = atlas_js_payload[:-1].strip()
-    atlas_from_js = json.loads(atlas_js_payload)
-    assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    if ATLAS_JS.is_file():
+        atlas_js = ATLAS_JS.read_text(encoding="utf-8")
+        prefix = "window.NORMVM_PROGRESS_ATLAS = "
+        assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
+        atlas_js_payload = atlas_js[len(prefix):].strip()
+        if atlas_js_payload.endswith(";"):
+            atlas_js_payload = atlas_js_payload[:-1].strip()
+        atlas_from_js = json.loads(atlas_js_payload)
+        assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    verify_progress_atlas_chunks(atlas)
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))
