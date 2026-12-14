@@ -1,0 +1,2338 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "avbfernw_rmev",
+  "jurabk": "AVBFernwärmeV",
+  "batch_id": "avbfernw_rmev_w1",
+  "domain_id": "civil_commercial",
+  "wave": 1,
+  "xml_sha256": "564b2c397659d2cc94ec1ab766c33c10afe7af5596e1a47dfa70aaac6c211d45",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_anpassung_der_leistung",
+      "citation": "AVBFernwärmeV § 3 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 5784,
+      "byte_end": 6624,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Kunde kann die vertraglich vereinbarte Wärmeleistung wirksam anpassen oder den Versorgungsvertrag wegen Umstellung auf erneuerbare Energien kündigen.",
+        "consequence_en": "The customer may effectively adjust the contractually agreed heat capacity or terminate the supply contract to switch to renewable energy."
+      },
+      "elements": [
+        {
+          "id": "anpassung_beantragt",
+          "kind": "BOOL",
+          "label_de": "Kunde macht jährliche Leistungsanpassung oder Kündigung nach § 3 geltend (§ 3 Abs. 1–2)",
+          "label_en": "Customer invokes annual capacity adjustment or termination under § 3 (§ 3(1)–(2))",
+          "xml_anchor": "Anpassung der vertraglich vereinbarten Wärmeleistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reduktion_bps",
+          "kind": "BPS",
+          "label_de": "Umfang der gewünschten Leistungsreduktion in Basispunkten (50 % = 5000 bps, § 3 Abs. 1–2)",
+          "label_en": "Extent of requested heat capacity reduction in basis points (50% = 5000 bps, § 3(1)–(2))",
+          "xml_anchor": "um mehr als 50 Prozent reduziert",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erste_anpassung_im_jahr",
+          "kind": "BOOL",
+          "label_de": "Einmal jährliche Anpassung zum Kalendermonatsende (§ 3 Abs. 1 S. 2)",
+          "label_en": "Once-annual adjustment effective at calendar month end (§ 3(1) s. 2)",
+          "xml_anchor": "einmal jährlich mit einer Frist von vier Wochen zum Ende eines Kalendermonats",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ankuendigungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Eingehaltene Anzeigefrist in Tagen (vier Wochen = 28 Tage bzw. zwei Monate = 60 Tage, § 3 Abs. 1–2)",
+          "label_en": "Observed notice period in days (four weeks = 28 days or two months = 60 days, § 3(1)–(2))",
+          "xml_anchor": "Frist von vier Wochen",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erneuerbare_energien_belegt",
+          "kind": "BOOL",
+          "label_de": "Ersatz der Leistung durch den Einsatz erneuerbarer Energien ist belegt (§ 3 Abs. 2)",
+          "label_en": "Replacement of capacity by renewable energy sources is substantiated (§ 3(2))",
+          "xml_anchor": "durch den Einsatz erneuerbarer Energien ersetzen will",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anpassung_beantragt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anpassung_beantragt"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "reduktion_bps"
+                      },
+                      {
+                        "int": 5000
+                      }
+                    ]
+                  },
+                  {
+                    "var": "erste_anpassung_im_jahr"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "ankuendigungsfrist_tage"
+                      },
+                      {
+                        "int": 28
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "gt": [
+                      {
+                        "var": "reduktion_bps"
+                      },
+                      {
+                        "int": 5000
+                      }
+                    ]
+                  },
+                  {
+                    "var": "erneuerbare_energien_belegt"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "ankuendigungsfrist_tage"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nachweisfreie_reduktionsgrenze_bps",
+          "kind": "BPS",
+          "label_de": "Grenze für nachweisfreie Leistungsreduktion (50 %, § 3 Abs. 1 S. 2)",
+          "label_en": "Threshold for proof-free capacity reduction (50%, § 3(1) s. 2)",
+          "xml_anchor": "nicht um mehr als 50 Prozent reduziert",
+          "when_holds": {
+            "int": 5000
+          }
+        },
+        {
+          "id": "anpassungsfrist_wochen_tage",
+          "kind": "DAYS",
+          "label_de": "Frist für jährliche Leistungsanpassung (vier Wochen = 28 Tage, § 3 Abs. 1 S. 2)",
+          "label_en": "Notice period for annual capacity adjustment (four weeks = 28 days, § 3(1) s. 2)",
+          "xml_anchor": "Frist von vier Wochen",
+          "when_holds": {
+            "int": 28
+          }
+        },
+        {
+          "id": "erneuerbare_kuendigungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist bei Umstellung auf erneuerbare Energien (§ 3 Abs. 2 S. 1)",
+          "label_en": "Notice period for switching to renewable energy (§ 3(2) s. 1)",
+          "xml_anchor": "mit zweimonatiger Frist",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Distinguishes proof-free annual reductions up to 50% (4 weeks notice) from >50% reductions or terminations requiring proof of renewable energy use (2 months notice).",
+      "seats": [
+        {
+          "party_id": "fernwaermekunde",
+          "role_de": "Fernwärmekunde",
+          "role_en": "District Heating Customer",
+          "questions": {
+            "anpassung_beantragt": {
+              "de": "Habe ich eine Leistungsanpassung oder Umstellungskündigung erklärt?",
+              "en": "Did I declare a capacity adjustment or renewable-switch termination?"
+            },
+            "reduktion_bps": {
+              "de": "Um wie viel Prozent sinkt meine vertragliche Wärmeleistung?",
+              "en": "By what percentage is my contracted heat capacity reduced?"
+            },
+            "erste_anpassung_im_jahr": {
+              "de": "Handelt es sich um meine jährliche Anpassung zum Monatsende?",
+              "en": "Is this my once-annual adjustment to the end of a calendar month?"
+            },
+            "ankuendigungsfrist_tage": {
+              "de": "Wie viele Tage vor Wirksamwerden ging die Erklärung zu?",
+              "en": "How many days before taking effect was notice received?"
+            },
+            "erneuerbare_energien_belegt": {
+              "de": "Habe ich den geplanten Einsatz erneuerbarer Energien belegt?",
+              "en": "Did I document the planned deployment of renewable energy?"
+            }
+          }
+        },
+        {
+          "party_id": "versorgungsunternehmen",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "anpassung_beantragt": {
+              "de": "Liegt ein formwirksames Anpassungs- oder Kündigungsverlangen vor?",
+              "en": "Is there a valid adjustment or termination request?"
+            },
+            "reduktion_bps": {
+              "de": "Überschreitet die gewünschte Reduktion 50 Prozent der vereinbarten Leistung?",
+              "en": "Does the requested reduction exceed 50 percent of contracted capacity?"
+            },
+            "erste_anpassung_im_jahr": {
+              "de": "Wurde bereits eine Leistungsanpassung im laufenden Jahr durchgeführt?",
+              "en": "Has a capacity adjustment already occurred this year?"
+            },
+            "ankuendigungsfrist_tage": {
+              "de": "Wurde die Vierwochen- bzw. Zweimonatsfrist unterschritten?",
+              "en": "Was the four-week or two-month notice period missed?"
+            },
+            "erneuerbare_energien_belegt": {
+              "de": "Fehlt bei über 50 % Reduktion der Nachweis erneuerbarer Energien?",
+              "en": "Is proof of renewable energy lacking for a reduction over 50%?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_haftung_versorgungsstoerungen",
+      "citation": "AVBFernwärmeV § 6 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 10258,
+      "byte_end": 13186,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Fernwärmeversorgungsunternehmen haftet dem Kunden oder berechtigten Dritten auf Schadensersatz wegen Versorgungsstörung nach § 6.",
+        "consequence_en": "The district heating utility is liable for damages to the customer or authorized third party due to supply disruption under § 6."
+      },
+      "elements": [
+        {
+          "id": "schaden_durch_versorgungsstoerung",
+          "kind": "BOOL",
+          "label_de": "Schaden des Kunden (oder berechtigten Dritten) durch Unterbrechung oder Unregelmäßigkeit der Belieferung (§ 6 Abs. 1, 4)",
+          "label_en": "Damage to customer (or authorized third party) from supply interruption or irregularity (§ 6(1), (4))",
+          "xml_anchor": "Unterbrechung der Fernwärmeversorgung oder durch Unregelmäßigkeiten in der Belieferung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schadensbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Eingetretener Schaden in Eurocent (Bagatellgrenze 15 Euro = 1500 Cent, § 6 Abs. 3)",
+          "label_en": "Incurred damage amount in euro cents (15 EUR = 1500 cents threshold, § 6(3))",
+          "xml_anchor": "Ersatzpflicht entfällt für Schäden unter 15 Euro",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verschulden_haftungsmassstab",
+          "kind": "BOOL",
+          "label_de": "Einschlägiges Verschulden (Fahrlässigkeit bei Personenschaden; Vorsatz/grobe Fahrlässigkeit bei Sach-/Vermögensschaden, § 6 Abs. 1)",
+          "label_en": "Applicable fault standard (negligence for personal injury; intent/gross negligence for property/financial loss, § 6(1))",
+          "xml_anchor": "weder durch Vorsatz noch durch grobe Fahrlässigkeit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schaden_unverzueglich_mitgeteilt",
+          "kind": "BOOL",
+          "label_de": "Kunde (bzw. Dritter) hat den Schaden dem Unternehmen unverzüglich mitgeteilt (§ 6 Abs. 6)",
+          "label_en": "Customer (or third party) notified the utility of the damage immediately (§ 6(6))",
+          "xml_anchor": "Der Kunde hat den Schaden unverzüglich dem ihn beliefernden Fernwärmeversorgungsunternehmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "auskunftspflicht_drittversorger_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Bei Drittverursachung: zumutbare und zur Geltendmachung erforderliche Tatsachenaufklärung möglich/gewahrt (§ 6 Abs. 2, 5)",
+          "label_en": "For third-party causation: reasonable and necessary factual disclosure/contractual pass-through preserved (§ 6(2), (5))",
+          "xml_anchor": "in zumutbarer Weise aufgeklärt werden können und ihre Kenntnis zur Geltendmachung des Schadensersatzes erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "schaden_durch_versorgungsstoerung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schaden_durch_versorgungsstoerung"
+          },
+          {
+            "ge": [
+              {
+                "var": "schadensbetrag_cents"
+              },
+              {
+                "int": 1500
+              }
+            ]
+          },
+          {
+            "var": "verschulden_haftungsmassstab"
+          },
+          {
+            "var": "schaden_unverzueglich_mitgeteilt"
+          },
+          {
+            "var": "auskunftspflicht_drittversorger_erfuellt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bagatellgrenze_schaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Mindestschadenshöhe für Eintritt der Ersatzpflicht (15 Euro = 1500 Cent, § 6 Abs. 3)",
+          "label_en": "Minimum damage threshold for liability (15 EUR = 1500 cents, § 6(3))",
+          "xml_anchor": "Schäden unter 15 Euro",
+          "when_holds": {
+            "int": 1500
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s831",
+          "relation": "modifies",
+          "xml_anchor": "§ 831 Abs. 1 Satz 2 des Bürgerlichen Gesetzbuches"
+        }
+      ],
+      "defeater_note": "Captures the 15 EUR de minimis bar (§ 6(3)), differentiated fault standards across personal/property/pure economic loss (§ 6(1)), § 831 BGB restriction, and prompt notice (§ 6(6)).",
+      "seats": [
+        {
+          "party_id": "geschaedigter_kunde",
+          "role_de": "Geschädigter Kunde / Berechtigter Dritter",
+          "role_en": "Injured Customer / Authorized Third Party",
+          "questions": {
+            "schaden_durch_versorgungsstoerung": {
+              "de": "Beruht mein Schaden auf einer Versorgungsunterbrechung oder Unregelmäßigkeit?",
+              "en": "Does my damage stem from a supply interruption or irregularity?"
+            },
+            "schadensbetrag_cents": {
+              "de": "Erreicht mein Schaden mindestens 15 Euro?",
+              "en": "Does my damage reach at least EUR 15.00?"
+            },
+            "verschulden_haftungsmassstab": {
+              "de": "Liegt mindestens einfache Fahrlässigkeit (Personen) bzw. grobe Fahrlässigkeit (Sach/Vermögen) vor?",
+              "en": "Is simple negligence (injury) or gross negligence/intent (property/economic) established?"
+            },
+            "schaden_unverzueglich_mitgeteilt": {
+              "de": "Habe ich den Schaden nach Entdeckung unverzüglich gemeldet?",
+              "en": "Did I notify the utility immediately upon discovering the damage?"
+            },
+            "auskunftspflicht_drittversorger_erfuellt": {
+              "de": "Wurde erforderliche Auskunft über einen Drittversorger eingeholt bzw. weitergeleitet?",
+              "en": "Were necessary disclosures regarding a third-party utility handled properly?"
+            }
+          }
+        },
+        {
+          "party_id": "haftendes_unternehmen",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "schaden_durch_versorgungsstoerung": {
+              "de": "Liegt überhaupt eine Störung aus unserem Versorgungsbereich vor?",
+              "en": "Did a disruption actually arise within our supply sphere?"
+            },
+            "schadensbetrag_cents": {
+              "de": "Bleibt die geltend gemachte Schadenssumme unter der 15-Euro-Grenze?",
+              "en": "Does the claimed damage fall below the 15-euro threshold?"
+            },
+            "verschulden_haftungsmassstab": {
+              "de": "Gelingt dem Unternehmen der Entlastungsbeweis fehlender grober bzw. einfacher Fahrlässigkeit?",
+              "en": "Can the utility rebut fault under the applicable statutory standard?"
+            },
+            "schaden_unverzueglich_mitgeteilt": {
+              "de": "Versäumte der Kunde die unverzügliche Schadensanzeige?",
+              "en": "Did the customer fail to give immediate notice of the damage?"
+            },
+            "auskunftspflicht_drittversorger_erfuellt": {
+              "de": "Unterließ der weiterleitende Kunde den Haftungsausschluss nach Abs. 5?",
+              "en": "Did an onward-supplying customer omit the § 6(5) third-party liability limitation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_grundstuecksbenutzung",
+      "citation": "AVBFernwärmeV § 8 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 13701,
+      "byte_end": 16167,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Grundstückseigentümer hat die unentgeltliche Inanspruchnahme des Grundstücks oder Gebäudes für Fernwärmeleitungen und Verteilungsanlagen nach § 8 zu dulden.",
+        "consequence_en": "The property owner must tolerate gratuitous use of the land or building for district heating lines and distribution facilities under § 8."
+      },
+      "elements": [
+        {
+          "id": "grundstueck_im_versorgungsgebiet_vorteilhaft",
+          "kind": "BOOL",
+          "label_de": "Grundstück liegt im Versorgungsgebiet und ist angeschlossen, wirtschaftlich verknüpft oder vorteilhaft (§ 8 Abs. 1 S. 2)",
+          "label_en": "Property is in supply area and connected, economically linked, or advantaged (§ 8(1) s. 2)",
+          "xml_anchor": "Grundstücke, die an die Fernwärmeversorgung angeschlossen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentlicher_verkehrsweg_ausnahme",
+          "kind": "BOOL",
+          "label_de": "Fläche ist öffentlicher Verkehrsweg oder durch Planfeststellung hierfür bestimmt (§ 8 Abs. 7)",
+          "label_en": "Area is a public trafficway or designated for public transport infrastructure (§ 8(7))",
+          "xml_anchor": "öffentliche Verkehrswege und Verkehrsflächen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehr_als_notwendig_oder_unzumutbar",
+          "kind": "BOOL",
+          "label_de": "Inanspruchnahme belastet Eigentümer mehr als notwendig oder in unzumutbarer Weise (§ 8 Abs. 1 S. 3, Abs. 3)",
+          "label_en": "Use burdens owner more than necessary or in an unreasonable manner (§ 8(1) s. 3, (3))",
+          "xml_anchor": "mehr als notwendig oder in unzumutbarer Weise belasten würde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "rechtzeitig_benachrichtigt_und_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Rechtzeitige Benachrichtigung erfolgt und bei Nichteigentümern schriftliche Eigentümerzustimmung erteilt (§ 8 Abs. 2, 5)",
+          "label_en": "Timely notice given and written owner consent obtained where customer is non-owner (§ 8(2), (5))",
+          "xml_anchor": "rechtzeitig über Art und Umfang der beabsichtigten Inanspruchnahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bezugseinstellung_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Einstellung des Fernwärmebezugs bei Verlangen weiterer Duldung (§ 8 Abs. 4)",
+          "label_en": "Years since cessation of heat off-take when continued toleration is demanded (§ 8(4))",
+          "xml_anchor": "noch fünf Jahre unentgeltlich zu dulden",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "grundstueck_im_versorgungsgebiet_vorteilhaft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grundstueck_im_versorgungsgebiet_vorteilhaft"
+          },
+          {
+            "not": {
+              "var": "oeffentlicher_verkehrsweg_ausnahme"
+            }
+          },
+          {
+            "not": {
+              "var": "mehr_als_notwendig_oder_unzumutbar"
+            }
+          },
+          {
+            "var": "rechtzeitig_benachrichtigt_und_zustimmung"
+          },
+          {
+            "le": [
+              {
+                "var": "bezugseinstellung_jahre"
+              },
+              {
+                "int": 5
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "nachlauf_duldungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer unentgeltlicher Duldung nach Einstellung des Fernwärmebezugs (§ 8 Abs. 4)",
+          "label_en": "Maximum gratuitous toleration period after cessation of supply (§ 8(4))",
+          "xml_anchor": "noch fünf Jahre unentgeltlich zu dulden",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Encodes gratuitous property-use duty, necessity/unreasonableness defeater (§ 8(1) s. 3), 5-year post-cessation toleration (§ 8(4)), and public trafficway exclusion (§ 8(7)).",
+      "seats": [
+        {
+          "party_id": "versorgungsunternehmen_leitung",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "grundstueck_im_versorgungsgebiet_vorteilhaft": {
+              "de": "Liegt ein Anschluss oder wirtschaftlicher Versorgungszusammenhang vor?",
+              "en": "Is the land connected or economically tied to supply?"
+            },
+            "oeffentlicher_verkehrsweg_ausnahme": {
+              "de": "Handelt es sich nicht um öffentliche Verkehrsflächen nach Abs. 7?",
+              "en": "Is the property outside the public trafficway exclusion of § 8(7)?"
+            },
+            "mehr_als_notwendig_oder_unzumutbar": {
+              "de": "Bleibt die Leitungsführung im notwendigen und zumutbaren Rahmen?",
+              "en": "Does pipe routing stay within necessary and reasonable limits?"
+            },
+            "rechtzeitig_benachrichtigt_und_zustimmung": {
+              "de": "Wurde der Kunde benachrichtigt und Eigentümerzustimmung beigebracht?",
+              "en": "Was the customer notified and owner consent provided?"
+            },
+            "bezugseinstellung_jahre": {
+              "de": "Wie viele Jahre sind seit einer etwaigen Bezugseinstellung vergangen?",
+              "en": "How many years have passed since any cessation of supply?"
+            }
+          }
+        },
+        {
+          "party_id": "grundstueckseigentuemer",
+          "role_de": "Grundstückseigentümer / Anschlußnehmer",
+          "role_en": "Property Owner / Connection Holder",
+          "questions": {
+            "grundstueck_im_versorgungsgebiet_vorteilhaft": {
+              "de": "Fehlt meinem Grundstück jeder wirtschaftliche Vorteil durch die Fernwärme?",
+              "en": "Does my property lack any economic connection or benefit from heating?"
+            },
+            "oeffentlicher_verkehrsweg_ausnahme": {
+              "de": "Ist die Fläche als öffentlicher Verkehrsweg nach Abs. 7 ausgenommen?",
+              "en": "Is the area exempt as a public trafficway under § 8(7)?"
+            },
+            "mehr_als_notwendig_oder_unzumutbar": {
+              "de": "Belastet mich die Anlage über das Notwendige hinaus oder unzumutbar?",
+              "en": "Does the installation burden me beyond necessity or unreasonably?"
+            },
+            "rechtzeitig_benachrichtigt_und_zustimmung": {
+              "de": "Fehlte rechtzeitige Ankündigung oder meine schriftliche Eigentümerzustimmung?",
+              "en": "Was timely notice or my written owner consent missing?"
+            },
+            "bezugseinstellung_jahre": {
+              "de": "Sind seit Einstellung des Wärmebezugs bereits mehr als fünf Jahre verstrichen?",
+              "en": "Have more than five years elapsed since heat supply ended?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_baukostenzuschuesse",
+      "citation": "AVBFernwärmeV § 9 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 16420,
+      "byte_end": 18175,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Fernwärmeversorgungsunternehmen ist berechtigt, den geltend gemachten Baukostenzuschuß vom Anschlußnehmer zu verlangen.",
+        "consequence_en": "The district heating utility is entitled to demand the claimed construction cost contribution from the connection holder."
+      },
+      "elements": [
+        {
+          "id": "anschluss_oder_verstaerkung_versorgungsbereich",
+          "kind": "BOOL",
+          "label_de": "Erstellung oder Verstärkung örtlicher Verteilungsanlagen im zugeordneten Versorgungsbereich (§ 9 Abs. 1 S. 1)",
+          "label_en": "Construction or reinforcement of local distribution facilities in the assigned supply zone (§ 9(1) s. 1)",
+          "xml_anchor": "Erstellung oder Verstärkung von der örtlichen Versorgung dienenden Verteilungsanlagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuschuss_angemessen_und_notwendig",
+          "kind": "BOOL",
+          "label_de": "Baukostenzuschuß ist angemessen und auf bei wirtschaftlicher Betriebsführung notwendige Kosten gestützt (§ 9 Abs. 1–2)",
+          "label_en": "Contribution is reasonable and limited to costs necessary under economical operation (§ 9(1)–(2))",
+          "xml_anchor": "angemessenen Baukostenzuschuß zur teilweisen Abdeckung der bei wirtschaftlicher Betriebsführung notwendigen Kosten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kostendeckung_bps",
+          "kind": "BPS",
+          "label_de": "Durch Baukostenzuschüsse abgedeckter Kostenanteil in Basispunkten (höchstens 70 % = 7000 bps, § 9 Abs. 1 S. 2)",
+          "label_en": "Share of eligible costs covered by construction subsidies in basis points (max 70% = 7000 bps, § 9(1) s. 2)",
+          "xml_anchor": "dürfen höchstens 70 vom Hundert dieser Kosten abdecken",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "weiterer_zuschuss_gefordert",
+          "kind": "BOOL",
+          "label_de": "Es wird ein weiterer Baukostenzuschuß nach Erstanschluß verlangt (§ 9 Abs. 3)",
+          "label_en": "An additional construction subsidy is demanded after initial connection (§ 9(3))",
+          "xml_anchor": "Ein weiterer Baukostenzuschuß darf nur dann verlangt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_wesentlich_erhoeht",
+          "kind": "BOOL",
+          "label_de": "Anschlußnehmer hat seine Leistungsanforderung wesentlich erhöht (§ 9 Abs. 3 S. 1)",
+          "label_en": "Connection holder substantially increased capacity demand (§ 9(3) s. 1)",
+          "xml_anchor": "seine Leistungsanforderung wesentlich erhöht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "getrennt_ausgewiesen",
+          "kind": "BOOL",
+          "label_de": "Baukostenzuschuß und Hausanschlußkosten nach § 10 Abs. 5 getrennt errechnet und ausgewiesen (§ 9 Abs. 5)",
+          "label_en": "Construction subsidy and § 10(5) connection costs separately calculated and itemized (§ 9(5))",
+          "xml_anchor": "getrennt zu errechnen und dem Anschlußnehmer aufgegliedert auszuweisen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anschluss_oder_verstaerkung_versorgungsbereich"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anschluss_oder_verstaerkung_versorgungsbereich"
+          },
+          {
+            "var": "zuschuss_angemessen_und_notwendig"
+          },
+          {
+            "le": [
+              {
+                "var": "kostendeckung_bps"
+              },
+              {
+                "int": 7000
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "weiterer_zuschuss_gefordert"
+                }
+              },
+              {
+                "var": "leistung_wesentlich_erhoeht"
+              }
+            ]
+          },
+          {
+            "var": "getrennt_ausgewiesen"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_baukostenzuschuss_quote_bps",
+          "kind": "BPS",
+          "label_de": "Höchstquote für Baukostenzuschüsse an den notwendigen Kosten (70 %, § 9 Abs. 1 S. 2)",
+          "label_en": "Maximum construction cost contribution cap (70%, § 9(1) s. 2)",
+          "xml_anchor": "höchstens 70 vom Hundert dieser Kosten",
+          "when_holds": {
+            "int": 7000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "avbfernw_rmev",
+          "target_norm_id": "s10",
+          "relation": "requires",
+          "xml_anchor": "die in § 10 Abs. 5 geregelten Hausanschlußkosten"
+        }
+      ],
+      "defeater_note": "Enforces the 70% cap on construction subsidies (§ 9(1) s. 2), capacity-ratio allocation (§ 9(2)), substantial-increase gate for subsequent charges (§ 9(3)), and itemization apart from § 10(5) (§ 9(5)).",
+      "seats": [
+        {
+          "party_id": "fernwaermeversorger_bkz",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "anschluss_oder_verstaerkung_versorgungsbereich": {
+              "de": "Betrifft der Zuschuß örtliche Verteilungsanlagen im Versorgungsbereich?",
+              "en": "Does the subsidy relate to local distribution assets in the zone?"
+            },
+            "zuschuss_angemessen_und_notwendig": {
+              "de": "Entspricht der Ansatz notwendigen Kosten bei wirtschaftlicher Betriebsführung?",
+              "en": "Does the charge reflect necessary costs under economical operation?"
+            },
+            "kostendeckung_bps": {
+              "de": "Welcher Prozentsatz der zuordnungsfähigen Kosten wird umgelegt?",
+              "en": "What percentage of allocable costs is passed on?"
+            },
+            "weiterer_zuschuss_gefordert": {
+              "de": "Handelt es sich um einen weiteren Zuschuß nach Erstanschluß?",
+              "en": "Is this an additional contribution demanded after initial connection?"
+            },
+            "leistung_wesentlich_erhoeht": {
+              "de": "Hat der Anschlußnehmer seine Leistungsanforderung wesentlich gesteigert?",
+              "en": "Did the customer substantially raise contracted heat demand?"
+            },
+            "getrennt_ausgewiesen": {
+              "de": "Wurden Baukostenzuschuß und Hausanschlußkosten getrennt aufgeschlüsselt?",
+              "en": "Were subsidy and house-connection fees separately itemized?"
+            }
+          }
+        },
+        {
+          "party_id": "anschlussnehmer_bkz",
+          "role_de": "Anschlußnehmer",
+          "role_en": "Connection Holder",
+          "questions": {
+            "anschluss_oder_verstaerkung_versorgungsbereich": {
+              "de": "Sind die Anlagen überhaupt diesem Versorgungsbereich zuzuordnen?",
+              "en": "Are the facilities actually attributable to this supply zone?"
+            },
+            "zuschuss_angemessen_und_notwendig": {
+              "de": "Übersteigt der Betrag die bei wirtschaftlicher Betriebsführung angemessenen Kosten?",
+              "en": "Does the amount exceed reasonable costs of economical operation?"
+            },
+            "kostendeckung_bps": {
+              "de": "Überschreitet die Umlagequote das gesetzliche Limit von 70 vom Hundert?",
+              "en": "Does the cost-coverage ratio exceed the 70 percent statutory cap?"
+            },
+            "weiterer_zuschuss_gefordert": {
+              "de": "Wird nachträglich ein zweiter Baukostenzuschuß erhoben?",
+              "en": "Is a second construction contribution demanded subsequently?"
+            },
+            "leistung_wesentlich_erhoeht": {
+              "de": "Fehlt es an einer wesentlichen Erhöhung meiner Leistungsanforderung?",
+              "en": "Is a substantial increase in my heat-capacity demand missing?"
+            },
+            "getrennt_ausgewiesen": {
+              "de": "Wurden Zuschuß und Hausanschlußkosten intransparent vermischt?",
+              "en": "Were subsidy and house-connection charges mixed without breakdown?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_hausanschluss",
+      "citation": "AVBFernwärmeV § 10 Abs. 1–8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 18421,
+      "byte_end": 21247,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Errichtung, Unterhaltung und Kostenerstattung für den Hausanschluß durch das Fernwärmeversorgungsunternehmen entsprechen § 10.",
+        "consequence_en": "Installation, maintenance, and cost reimbursement for the house connection by the utility comply with § 10."
+      },
+      "elements": [
+        {
+          "id": "hausanschluss_veranlasst_oder_geprueft",
+          "kind": "BOOL",
+          "label_de": "Erstellung oder vom Anschlußnehmer veranlaßte Änderung des Hausanschlusses (§ 10 Abs. 1–2, 5)",
+          "label_en": "Creation or customer-induced modification of the house connection (§ 10(1)–(2), (5))",
+          "xml_anchor": "Verbindung des Verteilungsnetzes mit der Kundenanlage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anhoerung_und_berechtigte_interessen",
+          "kind": "BOOL",
+          "label_de": "Bestimmung nach Anhörung des Anschlußnehmers unter Wahrung seiner berechtigten Interessen (§ 10 Abs. 3)",
+          "label_en": "Determined after hearing the connection holder while safeguarding legitimate interests (§ 10(3))",
+          "xml_anchor": "nach Anhörung des Anschlußnehmers und unter Wahrung seiner berechtigten Interessen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kosten_notwendig_oder_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Geltend gemachte Kosten für Erstellung oder erforderliche Änderung entsprechen wirtschaftlicher Betriebsführung (§ 10 Abs. 5)",
+          "label_en": "Claimed costs for installation or necessary change reflect economical operation (§ 10(5))",
+          "xml_anchor": "Erstattung der bei wirtschaftlicher Betriebsführung notwendigen Kosten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "weitere_anschluesse_binnen_fuenf_jahren",
+          "kind": "BOOL",
+          "label_de": "Weitere Anschlüsse machen Hausanschluß teilweise zum Bestandteil des Verteilungsnetzes (§ 10 Abs. 6)",
+          "label_en": "Additional connections turn house connection partially into distribution network asset (§ 10(6))",
+          "xml_anchor": "dadurch teilweise zum Bestandteil des Verteilungsnetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anschlussalter_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre zwischen Herstellung des Hausanschlusses und Hinzutreten weiterer Anschlüsse (§ 10 Abs. 6)",
+          "label_en": "Years between house-connection installation and addition of further connections (§ 10(6))",
+          "xml_anchor": "innerhalb von fünf Jahren nach Herstellung des Hausanschlusses weitere Anschlüsse",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kostenneuaufteilung_erstattet",
+          "kind": "BOOL",
+          "label_de": "Bei Hinzutreten binnen fünf Jahren wurden Kosten neu aufgeteilt und Überzahlung erstattet (§ 10 Abs. 6)",
+          "label_en": "Where new connections joined within five years, costs were reallocated and excess refunded (§ 10(6))",
+          "xml_anchor": "Kosten neu aufzuteilen und dem Anschlußnehmer den etwa zuviel gezahlten Betrag zu erstatten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stoerung_unverzueglich_und_eigentuemer_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Störungen unverzüglich mitgeteilt und ggf. schriftliche Eigentümerzustimmung beigebracht (§ 10 Abs. 7–8)",
+          "label_en": "Malfunctions reported immediately and written owner consent provided if non-owner (§ 10(7)–(8))",
+          "xml_anchor": "sonstige Störungen sind dem Fernwärmeversorgungsunternehmen unverzüglich mitzuteilen",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "hausanschluss_veranlasst_oder_geprueft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hausanschluss_veranlasst_oder_geprueft"
+          },
+          {
+            "var": "anhoerung_und_berechtigte_interessen"
+          },
+          {
+            "var": "kosten_notwendig_oder_erforderlich"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "weitere_anschluesse_binnen_fuenf_jahren"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "anschlussalter_jahre"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "var": "kostenneuaufteilung_erstattet"
+              }
+            ]
+          },
+          {
+            "var": "stoerung_unverzueglich_und_eigentuemer_zustimmung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "kostenneuaufteilung_frist_jahre",
+          "kind": "YEARS",
+          "label_de": "Frist für Kostenneuaufteilung bei Nutzung des Hausanschlusses für weitere Anschlüsse (§ 10 Abs. 6)",
+          "label_en": "Period for cost reallocation when further connections share the house connection (§ 10(6))",
+          "xml_anchor": "innerhalb von fünf Jahren nach Herstellung des Hausanschlusses",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "avbfernw_rmev",
+          "target_norm_id": "s18",
+          "relation": "modifies",
+          "xml_anchor": "§ 18 Abs. 5 Satz 1 bleibt unberührt"
+        }
+      ],
+      "defeater_note": "Captures legitimate-interest hearing (§ 10(3)), necessary cost reimbursement (§ 10(5)), 5-year cost reallocation & refund trigger (§ 10(6)), and prompt damage notice (§ 10(7)).",
+      "seats": [
+        {
+          "party_id": "versorger_hausanschluss",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "hausanschluss_veranlasst_oder_geprueft": {
+              "de": "Liegt eine beantragte Herstellung oder Änderung des Hausanschlusses vor?",
+              "en": "Is there a requested house-connection installation or modification?"
+            },
+            "anhoerung_und_berechtigte_interessen": {
+              "de": "Wurde der Anschlußnehmer angehört und wurden seine Interessen gewahrt?",
+              "en": "Was the connection holder heard with legitimate interests respected?"
+            },
+            "kosten_notwendig_oder_erforderlich": {
+              "de": "Entsprechen die berechneten Kosten wirtschaftlicher Betriebsführung?",
+              "en": "Do the billed costs correspond to economical operation?"
+            },
+            "weitere_anschluesse_binnen_fuenf_jahren": {
+              "de": "Wurden weitere Abnehmer über diesen Anschluß angebunden?",
+              "en": "Were additional customers connected via this service line?"
+            },
+            "anschlussalter_jahre": {
+              "de": "Wie viele Jahre nach Herstellung traten weitere Anschlüsse hinzu?",
+              "en": "How many years after installation were new connections added?"
+            },
+            "kostenneuaufteilung_erstattet": {
+              "de": "Wurden die Kosten neu aufgeteilt und etwaige Überzahlungen erstattet?",
+              "en": "Were costs reallocated and overpayments refunded?"
+            },
+            "stoerung_unverzueglich_und_eigentuemer_zustimmung": {
+              "de": "Wurden Beschädigungen unverzüglich gemeldet und Eigentümerzustimmung erteilt?",
+              "en": "Were damages promptly reported and owner consent obtained?"
+            }
+          }
+        },
+        {
+          "party_id": "anschlussnehmer_hausanschluss",
+          "role_de": "Anschlußnehmer / Kunde",
+          "role_en": "Connection Holder / Customer",
+          "questions": {
+            "hausanschluss_veranlasst_oder_geprueft": {
+              "de": "Habe ich die Anschlußmaßnahme tatsächlich beantragt oder veranlaßt?",
+              "en": "Did I actually request or cause the house-connection work?"
+            },
+            "anhoerung_und_berechtigte_interessen": {
+              "de": "Unterblieb meine Anhörung bei Lage und Ausführung des Anschlusses?",
+              "en": "Was my hearing omitted regarding placement and design of the connection?"
+            },
+            "kosten_notwendig_oder_erforderlich": {
+              "de": "Werden überhöhte oder nicht erforderliche Baukosten verlangt?",
+              "en": "Are excessive or unnecessary connection costs being charged?"
+            },
+            "weitere_anschluesse_binnen_fuenf_jahren": {
+              "de": "Dient mein bezahlter Hausanschluß inzwischen auch weiteren Grundstücken?",
+              "en": "Does my paid connection now also serve additional properties?"
+            },
+            "anschlussalter_jahre": {
+              "de": "Erfolgte die Erweiterung noch innerhalb der Fünfjahresfrist?",
+              "en": "Did the expansion take place within the five-year refund window?"
+            },
+            "kostenneuaufteilung_erstattet": {
+              "de": "Verweigert das Unternehmen die fällige Kostenneuaufteilung und Erstattung?",
+              "en": "Is the utility withholding the mandatory reallocation and refund?"
+            },
+            "stoerung_unverzueglich_und_eigentuemer_zustimmung": {
+              "de": "Wurden Störungen rechtzeitig angezeigt und Zugänglichkeit gewährleistet?",
+              "en": "Were faults reported timely and access kept unobstructed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_berechnungsfehler_korrektur",
+      "citation": "AVBFernwärmeV § 21 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 33499,
+      "byte_end": 34527,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der zuviel oder zuwenig berechnete Rechnungsbetrag ist zu erstatten oder nachzuentrichten.",
+        "consequence_en": "The overbilled or underbilled invoice amount must be refunded or paid retroactively."
+      },
+      "elements": [
+        {
+          "id": "erhebliche_ungenauigkeit_oder_rechnungsfehler",
+          "kind": "BOOL",
+          "label_de": "Nicht unerhebliche Meßungenauigkeit oder Fehler in der Ermittlung des Rechnungsbetrags (§ 21 Abs. 1 S. 1)",
+          "label_en": "Not insignificant metering inaccuracy or billing calculation error (§ 21(1) s. 1)",
+          "xml_anchor": "nicht unerhebliche Ungenauigkeit oder werden Fehler in der Ermittlung des Rechnungsbetrages festgestellt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schaetzung_angemessen_wenn_noetig",
+          "kind": "BOOL",
+          "label_de": "Bei fehlender exakter Fehlergröße wurden Vor-/Folgeverbrauch und tatsächliche Verhältnisse angemessen berücksichtigt (§ 21 Abs. 1 S. 2)",
+          "label_en": "Where exact error is indeterminable, prior/subsequent consumption and actual circumstances appropriately weighed (§ 21(1) s. 2)",
+          "xml_anchor": "die tatsächlichen Verhältnisse sind angemessen zu berücksichtigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "rueckwirkungszeitraum_jahre",
+          "kind": "YEARS",
+          "label_de": "Geltend gemachter Rückwirkungszeitraum in Jahren (längstens zwei Jahre, § 21 Abs. 2)",
+          "label_en": "Claimed retroactive adjustment span in years (maximum two years, § 21(2))",
+          "xml_anchor": "Anspruch auf längstens zwei Jahre beschränkt",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nur_letzter_ablesezeitraum",
+          "kind": "BOOL",
+          "label_de": "Anspruch beschränkt sich auf den der Fehlerfeststellung vorhergehenden Ablesezeitraum (§ 21 Abs. 2 Hs. 1)",
+          "label_en": "Claim is limited to the billing period immediately preceding error detection (§ 21(2) cl. 1)",
+          "xml_anchor": "auf den der Feststellung des Fehlers vorhergehenden Ablesezeitraum beschränkt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fehlerauswirkung_laenger_feststellbar",
+          "kind": "BOOL",
+          "label_de": "Auswirkung des Fehlers kann über einen größeren Zeitraum als einen Ablesezeitraum festgestellt werden (§ 21 Abs. 2 Hs. 2)",
+          "label_en": "Impact of the error can be established over a longer span than one reading period (§ 21(2) cl. 2)",
+          "xml_anchor": "Auswirkung des Fehlers kann über einen größeren Zeitraum festgestellt werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erhebliche_ungenauigkeit_oder_rechnungsfehler"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erhebliche_ungenauigkeit_oder_rechnungsfehler"
+          },
+          {
+            "var": "schaetzung_angemessen_wenn_noetig"
+          },
+          {
+            "le": [
+              {
+                "var": "rueckwirkungszeitraum_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "nur_letzter_ablesezeitraum"
+              },
+              {
+                "var": "fehlerauswirkung_laenger_feststellbar"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_rueckforderungszeitraum_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer für Rückerstattungs- und Nachforderungsansprüche bei Berechnungsfehlern (§ 21 Abs. 2)",
+          "label_en": "Maximum retroactive period for refund or back-billing claims on billing errors (§ 21(2))",
+          "xml_anchor": "längstens zwei Jahre beschränkt",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Restricts correction claims to non-trivial metering/billing errors (§ 21(1)), enforces appropriate estimation, and caps retroactive claims at 1 reading period or max 2 years (§ 21(2)).",
+      "seats": [
+        {
+          "party_id": "anspruchsteller_rechnungskorrektur",
+          "role_de": "Kunde / Nachforderndes Versorgungsunternehmen",
+          "role_en": "Customer / Claiming Utility",
+          "questions": {
+            "erhebliche_ungenauigkeit_oder_rechnungsfehler": {
+              "de": "Liegt eine nicht unerhebliche Meßabweichung oder ein Rechenfehler vor?",
+              "en": "Is there a non-trivial metering inaccuracy or calculation error?"
+            },
+            "schaetzung_angemessen_wenn_noetig": {
+              "de": "Berücksichtigt eine erforderliche Verbrauchsschätzung die tatsächlichen Verhältnisse angemessen?",
+              "en": "Does any necessary estimate properly reflect actual conditions?"
+            },
+            "rueckwirkungszeitraum_jahre": {
+              "de": "Für wie viele Jahre wird der Korrekturbetrag geltend gemacht?",
+              "en": "For how many years is the billing correction claimed?"
+            },
+            "nur_letzter_ablesezeitraum": {
+              "de": "Betrifft der Anspruch nur die letzte Ableseperiode?",
+              "en": "Is the claim restricted to the immediately preceding reading period?"
+            },
+            "fehlerauswirkung_laenger_feststellbar": {
+              "de": "Läßt sich die Fehlerauswirkung nachweisbar über einen längeren Zeitraum belegen?",
+              "en": "Can the error's impact be proven across a longer period?"
+            }
+          }
+        },
+        {
+          "party_id": "anspruchsgegner_rechnungskorrektur",
+          "role_de": "Anspruchsgegner (Unternehmen / Kunde)",
+          "role_en": "Respondent (Utility / Customer)",
+          "questions": {
+            "erhebliche_ungenauigkeit_oder_rechnungsfehler": {
+              "de": "Bewegt sich die Meßtoleranz noch innerhalb unerheblicher Verkehrsgrenzen?",
+              "en": "Does the measurement deviation stay within trivial tolerance bounds?"
+            },
+            "schaetzung_angemessen_wenn_noetig": {
+              "de": "Wurden bei der Ersatzschätzung atypische Leerstände oder Verhältnisse ignoriert?",
+              "en": "Were actual occupancy or usage shifts ignored in the estimate?"
+            },
+            "rueckwirkungszeitraum_jahre": {
+              "de": "Überschreitet die Nach- oder Rückforderung die absolute Zweijahresgrenze?",
+              "en": "Does the claim exceed the hard two-year cap?"
+            },
+            "nur_letzter_ablesezeitraum": {
+              "de": "Geht die Forderung über den unmittelbar vorhergehenden Ablesezeitraum hinaus?",
+              "en": "Does the claim reach beyond the last reading period?"
+            },
+            "fehlerauswirkung_laenger_feststellbar": {
+              "de": "Fehlt der Nachweis, wie lange der Fehler genau zurückwirkte?",
+              "en": "Is proof missing as to how far back the error's effect extended?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s23",
+      "enbez": "§ 23",
+      "unit_slug": "s23_vertragsstrafe_unbefugte_entnahme",
+      "citation": "AVBFernwärmeV § 23 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 35591,
+      "byte_end": 36207,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Fernwärmeversorgungsunternehmen ist berechtigt, die Vertragsstrafe wegen unbefugter Wärmeentnahme zu verlangen.",
+        "consequence_en": "The district heating utility is entitled to demand the contractual penalty for unauthorized heat extraction."
+      },
+      "elements": [
+        {
+          "id": "unbefugte_entnahme_gegeben",
+          "kind": "BOOL",
+          "label_de": "Wärmeentnahme unter Umgehung/Beeinflussung/vor Anbringung von Meßeinrichtungen oder nach Versorgungseinstellung (§ 23 Abs. 1 S. 1)",
+          "label_en": "Heat extracted by bypassing/tampering/prior to metering or after supply cut-off (§ 23(1) s. 1)",
+          "xml_anchor": "Dauer der unbefugten Entnahme",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "dauer_unbekannt",
+          "kind": "BOOL",
+          "label_de": "Konkrete Dauer der unbefugten Entnahme ist nicht festzustellen (§ 23 Abs. 2)",
+          "label_en": "Exact duration of unauthorized extraction cannot be established (§ 23(2))",
+          "xml_anchor": "Ist die Dauer der unbefugten Entnahme nicht festzustellen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "pauschale_berechnungsjahre",
+          "kind": "YEARS",
+          "label_de": "Zugrunde gelegter Schätzzeitraum über festgestellte Dauer hinaus in Jahren (längstens ein Jahr, § 23 Abs. 2)",
+          "label_en": "Assumed penalty duration beyond established span in years (max one year, § 23(2))",
+          "xml_anchor": "über einen festgestellten Zeitraum hinaus für längstens ein Jahr erhoben werden",
+          "min": 0,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "strafbetrag_verhaeltnis_bps",
+          "kind": "BPS",
+          "label_de": "Verhältnis der Vertragsstrafe zum bei höchstmöglichem Verbrauch geschuldeten Entgelt in Basispunkten (max 200 % = 20000 bps, § 23 Abs. 1 S. 2)",
+          "label_en": "Ratio of contractual penalty to maximum-consumption tariff in basis points (max 200% = 20000 bps, § 23(1) s. 2)",
+          "xml_anchor": "das Zweifache des für diese Zeit bei höchstmöglichem Wärmeverbrauch zu zahlenden Entgelts nicht übersteigen",
+          "min": 0,
+          "max": 30000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unbefugte_entnahme_gegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unbefugte_entnahme_gegeben"
+          },
+          {
+            "le": [
+              {
+                "var": "strafbetrag_verhaeltnis_bps"
+              },
+              {
+                "int": 20000
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "dauer_unbekannt"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "pauschale_berechnungsjahre"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "vertragsstrafe_hoehe_faktor_bps",
+          "kind": "BPS",
+          "label_de": "Höchstfaktor der Vertragsstrafe bezogen auf das Höchstverbrauchsentgelt (200 % = Zweifache, § 23 Abs. 1 S. 2)",
+          "label_en": "Maximum penalty multiplier relative to peak-consumption fee (200% = twofold, § 23(1) s. 2)",
+          "xml_anchor": "das Zweifache",
+          "when_holds": {
+            "int": 20000
+          }
+        },
+        {
+          "id": "vertragsstrafe_max_pauschaldauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer für Schätzung bei nicht feststellbarer Entnahmedauer (§ 23 Abs. 2)",
+          "label_en": "Maximum penalty duration when extraction span cannot be determined (§ 23(2))",
+          "xml_anchor": "für längstens ein Jahr",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Caps contractual penalty at 2x peak hypothetical consumption tariff (§ 23(1) s. 2) and 1 year beyond proven duration when duration is unknown (§ 23(2)).",
+      "seats": [
+        {
+          "party_id": "versorger_vertragsstrafe",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "unbefugte_entnahme_gegeben": {
+              "de": "Hat der Kunde Wärme unter Umgehung oder Manipulation der Meßeinrichtung bezogen?",
+              "en": "Did the customer extract heat bypassing or tampering with metering?"
+            },
+            "dauer_unbekannt": {
+              "de": "Muß auf den Schätzmaßstab wegen nicht feststellbarer Dauer zurückgegriffen werden?",
+              "en": "Must statutory duration estimation apply because exact duration is unknown?"
+            },
+            "pauschale_berechnungsjahre": {
+              "de": "Für wie viele Jahre über den festgestellten Zeitraum hinaus wird berechnet?",
+              "en": "For how many years beyond the established period is penalty charged?"
+            },
+            "strafbetrag_verhaeltnis_bps": {
+              "de": "Wie hoch ist die Strafe im Verhältnis zum Höchstverbrauchsentgelt (200 % = 20000 bps)?",
+              "en": "What is the penalty ratio vs. peak consumption charge (200% = 20000 bps)?"
+            }
+          }
+        },
+        {
+          "party_id": "kunde_vertragsstrafe",
+          "role_de": "In Anspruch genommener Kunde",
+          "role_en": "Charged Customer",
+          "questions": {
+            "unbefugte_entnahme_gegeben": {
+              "de": "Lag überhaupt ein Zählerbypass oder eine eigenmächtige Entnahme vor?",
+              "en": "Did any meter bypass or unauthorized extraction actually take place?"
+            },
+            "dauer_unbekannt": {
+              "de": "Läßt sich die tatsächliche Entnahmedauer anhand von Daten nicht doch eingrenzen?",
+              "en": "Can the actual extraction duration actually be determined from records?"
+            },
+            "pauschale_berechnungsjahre": {
+              "de": "Überschreitet der angesetzte Zusatzzeitraum das gesetzliche Maximum von einem Jahr?",
+              "en": "Does the assumed additional duration exceed the one-year maximum?"
+            },
+            "strafbetrag_verhaeltnis_bps": {
+              "de": "Übersteigt die Strafforderung das Zweifache des höchstmöglichen Entgelts?",
+              "en": "Does the penalty exceed twice the highest possible consumption charge?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_abrechnung_preisaenderungsklauseln",
+      "citation": "AVBFernwärmeV § 24 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 36470,
+      "byte_end": 42060,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Abrechnung und Preisanpassung durch das Fernwärmeversorgungsunternehmen genügen den Transparenz-, Markt-, Kosten- und Fristanforderungen des § 24.",
+        "consequence_en": "Billing and price adjustment by the district heating utility comply with the transparency, market, cost, and timing requirements of § 24."
+      },
+      "elements": [
+        {
+          "id": "ffvav_und_klausel_transparenz_angemessen",
+          "kind": "BOOL",
+          "label_de": "FFVAV-Abrechnung, zeitanteilige Schwankungsberücksichtigung sowie angemessene kosten- und marktorientierte Klausel (§ 24 Abs. 1, 3, 4)",
+          "label_en": "FFVAV billing, pro-rata seasonal calculation, and appropriate cost/market price-adjustment clause (§ 24(1), (3), (4))",
+          "xml_anchor": "sowohl die Kostenentwicklung bei Erzeugung und Bereitstellung der Fernwärme durch das Unternehmen als auch die jeweiligen Verhältnisse auf dem Wärmemarkt angemessen berücksichtigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ensig_preisanpassung_geltend",
+          "kind": "BOOL",
+          "label_de": "Gaspreisanpassung nach § 24 EnSiG (Fristbeginn, Textformbegründung, Kundenprüfrecht, § 24 Abs. 5–7)",
+          "label_en": "Gas-cost price adjustment under § 24 EnSiG (waiting periods, text-form reasons, review rights, § 24(5)–(7))",
+          "xml_anchor": "§ 24 Absatz 1 oder Absatz 4 des Energiesicherungsgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wartezeit_preisanpassung_tage",
+          "kind": "DAYS",
+          "label_de": "Wartezeit nach Gaspreiserhöhung und nach Zugang begründeter Mitteilung in Tagen (mind. 2 Wochen = 14 Tage, § 24 Abs. 5)",
+          "label_en": "Waiting period after gas price hike and after reasoned notice receipt in days (min 2 weeks = 14 days, § 24(5))",
+          "xml_anchor": "frühestens zwei Wochen nach der Gaspreiserhöhung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberpruefung_beantwortet_und_unverzueglich_angepasst",
+          "kind": "BOOL",
+          "label_de": "Überprüfungsmitteilung binnen zwei Wochen erteilt, ggf. unverzügliche Preissenkung auf angemessenes Niveau, Kündigungshinweis (§ 24 Abs. 5–6)",
+          "label_en": "Review result sent within two weeks, immediate reduction to appropriate level if applicable, termination notice included (§ 24(5)–(6))",
+          "xml_anchor": "unverzügliche Preissenkung auf ein angemessenes Niveau zu verlangen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "absenkungsfrist_nach_aufhebung_tage",
+          "kind": "DAYS",
+          "label_de": "Umsetzungsfrist für Unterrichtung und Preisabsenkung nach BNetzA-Aufhebung in Tagen (6 Wochen = 42 Tage, § 24 Abs. 7)",
+          "label_en": "Implementation period for notice and price reduction after BNetzA lift in days (6 weeks = 42 days, § 24(7))",
+          "xml_anchor": "sechs Wochen nach Aufhebung der Feststellung",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ffvav_und_klausel_transparenz_angemessen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ffvav_und_klausel_transparenz_angemessen"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ensig_preisanpassung_geltend"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "wartezeit_preisanpassung_tage"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  },
+                  {
+                    "var": "ueberpruefung_beantwortet_und_unverzueglich_angepasst"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "absenkungsfrist_nach_aufhebung_tage"
+                      },
+                      {
+                        "int": 42
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "frueheste_preisanpassung_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestwartezeit für EnSiG-Preisanpassung nach Gaspreiserhöhung/Zugang (2 Wochen = 14 Tage, § 24 Abs. 5)",
+          "label_en": "Minimum waiting period for EnSiG price adjustment (2 weeks = 14 days, § 24(5))",
+          "xml_anchor": "frühestens zwei Wochen",
+          "when_holds": {
+            "int": 14
+          }
+        },
+        {
+          "id": "kunden_pruefintervall_monate",
+          "kind": "MONTHS",
+          "label_de": "Turnus für Überprüfungsverlangen des Kunden (alle 2 Monate, § 24 Abs. 6 S. 1)",
+          "label_en": "Customer price-review request interval (every 2 months, § 24(6) s. 1)",
+          "xml_anchor": "alle zwei Monate ab Wirksamwerden",
+          "when_holds": {
+            "int": 2
+          }
+        },
+        {
+          "id": "sonderkuendigungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Frist für außerordentliche Kundenkündigung nach Preisänderung (4 Wochen = 28 Tage, § 24 Abs. 5–6)",
+          "label_en": "Extraordinary customer termination deadline after price adjustment (4 weeks = 28 days, § 24(5)–(6))",
+          "xml_anchor": "binnen vier Wochen nach Wirksamwerden",
+          "when_holds": {
+            "int": 28
+          }
+        },
+        {
+          "id": "absenkungsfrist_aufhebung_tage",
+          "kind": "DAYS",
+          "label_de": "Frist zur Preisabsenkung nach Aufhebung der § 24 EnSiG-Feststellung (6 Wochen = 42 Tage, § 24 Abs. 7)",
+          "label_en": "Deadline for price reduction after lift of § 24 EnSiG determination (6 weeks = 42 days, § 24(7))",
+          "xml_anchor": "sechs Wochen nach Aufhebung der Feststellung",
+          "when_holds": {
+            "int": 42
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "ffvav",
+          "target_norm_id": "s4",
+          "relation": "requires",
+          "xml_anchor": "§§ 4 und 5 der Fernwärme- oder Fernkälte-Verbrauchserfassungs- und -Abrechnungsverordnung"
+        },
+        {
+          "target_law_slug": "ffvav",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "§§ 4 und 5 der Fernwärme- oder Fernkälte-Verbrauchserfassungs- und -Abrechnungsverordnung"
+        },
+        {
+          "target_law_slug": "ensig_1975",
+          "target_norm_id": "s24",
+          "relation": "modifies",
+          "xml_anchor": "§ 24 Absatz 1 oder Absatz 4 des Energiesicherungsgesetzes"
+        }
+      ],
+      "defeater_note": "Combines general price-adjustment clause validity (cost + market elements, § 24(4)) with § 24 EnSiG emergency pass-through timelines (14-day wait, 2-month review cycle, 28-day termination window, 42-day post-lift reduction).",
+      "seats": [
+        {
+          "party_id": "versorger_preisgestaltung",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "ffvav_und_klausel_transparenz_angemessen": {
+              "de": "Bildet die Preisänderungsklausel Kosten- und Wärmemarktentwicklung angemessen ab?",
+              "en": "Does the price-adjustment clause appropriately reflect cost and market factors?"
+            },
+            "ensig_preisanpassung_geltend": {
+              "de": "Wird eine vorgezogene Gaspreisweitergabe nach § 24 Abs. 5–7 angewandt?",
+              "en": "Is accelerated gas-price pass-through under § 24(5)–(7) applied?"
+            },
+            "wartezeit_preisanpassung_tage": {
+              "de": "Wurden mindestens zwei Wochen nach Gaserhöhung und Mitteilungszugang abgewartet?",
+              "en": "Were at least two weeks observed after gas hike and notice receipt?"
+            },
+            "ueberpruefung_beantwortet_und_unverzueglich_angepasst": {
+              "de": "Wurde auf Prüfantrag binnen zwei Wochen begründet geantwortet und auf Kündigungsrechte hingewiesen?",
+              "en": "Was a review request answered with reasons within two weeks and exit rights stated?"
+            },
+            "absenkungsfrist_nach_aufhebung_tage": {
+              "de": "Wurden Unterrichtung und Absenkung binnen sechs Wochen nach Aufhebung umgesetzt?",
+              "en": "Were notice and price reduction implemented within six weeks after lift?"
+            }
+          }
+        },
+        {
+          "party_id": "kunde_preisanpassung",
+          "role_de": "Fernwärmekunde",
+          "role_en": "District Heating Customer",
+          "questions": {
+            "ffvav_und_klausel_transparenz_angemessen": {
+              "de": "Verstößt die Klausel gegen Kostensymmetrie, Marktelement oder Transparenz?",
+              "en": "Does the clause violate cost/market balance or transparency rules?"
+            },
+            "ensig_preisanpassung_geltend": {
+              "de": "Beruft sich der Versorger auf die Sonderbefugnis aus § 24 EnSiG?",
+              "en": "Does the utility rely on the special § 24 EnSiG adjustment power?"
+            },
+            "wartezeit_preisanpassung_tage": {
+              "de": "Wurde die Preiserhöhung vor Ablauf der Zweiwochenfrist wirksam gestellt?",
+              "en": "Was the price increase made effective before the two-week period elapsed?"
+            },
+            "ueberpruefung_beantwortet_und_unverzueglich_angepasst": {
+              "de": "Blieb eine verlangte Überprüfung oder Preissenkung auf ein angemessenes Niveau aus?",
+              "en": "Did the utility fail to review or reduce the price to an appropriate level?"
+            },
+            "absenkungsfrist_nach_aufhebung_tage": {
+              "de": "Wurde die Sechswochenfrist zur Absenkung nach Aufhebung der Gasnotlage verletzt?",
+              "en": "Was the six-week reduction deadline after lifting the gas emergency missed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s27",
+      "enbez": "§ 27",
+      "unit_slug": "s27_zahlung_und_verzug",
+      "citation": "AVBFernwärmeV § 27 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 44219,
+      "byte_end": 44662,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Rechnungs- oder Abschlagsforderung ist fällig und pauschale Mahn- oder Einzugskosten bei Zahlungsverzug können verlangt werden.",
+        "consequence_en": "The invoice or installment claim is due and flat reminder or collection costs upon payment default may be charged."
+      },
+      "elements": [
+        {
+          "id": "zahlungsaufforderung_zugegangen",
+          "kind": "BOOL",
+          "label_de": "Rechnung oder Abschlagsforderung wurde mit Zahlungstermin an den Kunden zugestellt (§ 27 Abs. 1)",
+          "label_en": "Invoice or installment demand specifying payment date reached the customer (§ 27(1))",
+          "xml_anchor": "Zugang der Zahlungsaufforderung fällig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "frist_seit_zugang_tage",
+          "kind": "DAYS",
+          "label_de": "Vergangene Tage zwischen Zugang der Zahlungsaufforderung und Fälligkeitstermin (mind. 2 Wochen = 14 Tage, § 27 Abs. 1)",
+          "label_en": "Days elapsed between receipt of payment demand and due date (min 2 weeks = 14 days, § 27(1))",
+          "xml_anchor": "frühestens jedoch zwei Wochen nach Zugang der Zahlungsaufforderung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verzugskosten_nur_bei_mahnung_einzug",
+          "kind": "BOOL",
+          "label_de": "Entweder kein Verzugskostenansatz oder Mahnung/Einzug durch Beauftragten im Zahlungsverzug (§ 27 Abs. 2)",
+          "label_en": "Either no default charges claimed or renewed dunning/collection by agent occurred upon default (§ 27(2))",
+          "xml_anchor": "wenn es erneut zur Zahlung auffordert oder den Betrag durch einen Beauftragten einziehen läßt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zahlungsaufforderung_zugegangen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zahlungsaufforderung_zugegangen"
+          },
+          {
+            "ge": [
+              {
+                "var": "frist_seit_zugang_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "var": "verzugskosten_nur_bei_mahnung_einzug"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestzahlungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzliche Mindestzahlungsfrist nach Zugang der Zahlungsaufforderung (2 Wochen = 14 Tage, § 27 Abs. 1)",
+          "label_en": "Statutory minimum payment period after receipt of demand (2 weeks = 14 days, § 27(1))",
+          "xml_anchor": "frühestens jedoch zwei Wochen nach Zugang",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Enforces the 14-day (two-week) minimum maturity floor from receipt of the payment demand (§ 27(1)) and links flat collection fees to post-default dunning or agent collection (§ 27(2)).",
+      "seats": [
+        {
+          "party_id": "glaeubiger_versorger",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "zahlungsaufforderung_zugegangen": {
+              "de": "Ist dem Kunden die Zahlungsaufforderung mit angegebenem Fälligkeitsdatum zugegangen?",
+              "en": "Did the customer receive the payment notice stating a due date?"
+            },
+            "frist_seit_zugang_tage": {
+              "de": "Liegen zwischen Zugang und Fälligkeitstermin mindestens zwei Wochen?",
+              "en": "Are there at least two weeks between receipt and the due date?"
+            },
+            "verzugskosten_nur_bei_mahnung_einzug": {
+              "de": "Erfolgte eine Verzugskostenpauschale erst nach erneuter Mahnung oder Einzug?",
+              "en": "Were flat default fees charged only after renewed dunning or collection?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_kunde",
+          "role_de": "Zahlungspflichtiger Kunde",
+          "role_en": "Debtor Customer",
+          "questions": {
+            "zahlungsaufforderung_zugegangen": {
+              "de": "Habe ich die Abrechnung oder Abschlagsforderung überhaupt erhalten?",
+              "en": "Did I actually receive the invoice or installment notice?"
+            },
+            "frist_seit_zugang_tage": {
+              "de": "Wurde das Zahlungsziel vor Ablauf von zwei Wochen ab Zugang angesetzt?",
+              "en": "Was the due date set earlier than two weeks after receipt?"
+            },
+            "verzugskosten_nur_bei_mahnung_einzug": {
+              "de": "Werden Pauschalkosten ohne vorherigen Verzug oder ohne Mahnung verlangt?",
+              "en": "Are flat fees demanded without prior default or renewed reminder?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s30",
+      "enbez": "§ 30",
+      "unit_slug": "s30_zahlungsverweigerung_einwaende",
+      "citation": "AVBFernwärmeV § 30",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 47287,
+      "byte_end": 47834,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Einwände gegen Rechnungen oder Abschlagsberechnungen berechtigen den Kunden zum Zahlungsaufschub oder zur Zahlungsverweigerung.",
+        "consequence_en": "Objections to invoices or installment calculations entitle the customer to defer or refuse payment."
+      },
+      "elements": [
+        {
+          "id": "einwand_gegen_rechnung_erhoben",
+          "kind": "BOOL",
+          "label_de": "Kunde erhebt Einwand gegen Rechnung oder Abschlagsberechnung (§ 30)",
+          "label_en": "Customer raises objection against invoice or installment calculation (§ 30)",
+          "xml_anchor": "Einwände gegen Rechnungen und Abschlagsberechnungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "offensichtlicher_fehler_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Aus den Umständen ergibt sich ein offensichtlicher Fehler (§ 30 Nr. 1)",
+          "label_en": "Circumstances reveal an obvious error (§ 30 nr. 1)",
+          "xml_anchor": "daß offensichtliche Fehler vorliegen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einwendungsalter_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit Zugang der fehlerhaften Rechnung oder Abschlagsberechnung bis zur Geltendmachung (§ 30 Nr. 2)",
+          "label_en": "Years between receipt of erroneous invoice/calculation and assertion of objection (§ 30 nr. 2)",
+          "xml_anchor": "innerhalb von zwei Jahren nach Zugang der fehlerhaften Rechnung",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "einwand_gegen_rechnung_erhoben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einwand_gegen_rechnung_erhoben"
+          },
+          {
+            "var": "offensichtlicher_fehler_vorhanden"
+          },
+          {
+            "le": [
+              {
+                "var": "einwendungsalter_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "einwendungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Ausschlussfrist für Einwände zur Zahlungsverweigerung ab Rechnungszugang (§ 30 Nr. 2)",
+          "label_en": "Cut-off period for payment-refusal objections after invoice receipt (§ 30 nr. 2)",
+          "xml_anchor": "innerhalb von zwei Jahren nach Zugang",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Requires cumulative proof of an obvious billing/installment error (§ 30 nr. 1) asserted within 2 years of receipt (§ 30 nr. 2).",
+      "seats": [
+        {
+          "party_id": "zahlungsverweigernder_kunde",
+          "role_de": "Einwendender Fernwärmekunde",
+          "role_en": "Objecting Customer",
+          "questions": {
+            "einwand_gegen_rechnung_erhoben": {
+              "de": "Habe ich einen konkreten Einwand gegen die Rechnung geltend gemacht?",
+              "en": "Did I assert a concrete objection against the invoice?"
+            },
+            "offensichtlicher_fehler_vorhanden": {
+              "de": "Ergibt sich ein offensichtlicher Berechnungs- oder Zählerfehler aus den Umständen?",
+              "en": "Does an obvious calculation or metering error appear from the circumstances?"
+            },
+            "einwendungsalter_jahre": {
+              "de": "Erfolgte meine Geltendmachung innerhalb von zwei Jahren nach Zugang?",
+              "en": "Did I raise the objection within two years after invoice receipt?"
+            }
+          }
+        },
+        {
+          "party_id": "rechnungssteller_versorger",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "einwand_gegen_rechnung_erhoben": {
+              "de": "Wurde überhaupt ein substanziierter Rechnungseinwand erhoben?",
+              "en": "Was a substantiated invoice objection raised at all?"
+            },
+            "offensichtlicher_fehler_vorhanden": {
+              "de": "Beruht der Einwand auf umstrittenen Rechtsfragen statt eines offensichtlichen Fehlers?",
+              "en": "Does the objection rely on disputed legal claims rather than an obvious error?"
+            },
+            "einwendungsalter_jahre": {
+              "de": "Sind seit Zugang der beanstandeten Abrechnung bereits mehr als zwei Jahre vergangen?",
+              "en": "Have more than two years already passed since the invoice arrived?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s32",
+      "enbez": "§ 32",
+      "unit_slug": "s32_laufzeit_und_kuendigung",
+      "citation": "AVBFernwärmeV § 32 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 48527,
+      "byte_end": 50499,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Laufzeitregelung oder die erklärte Kündigung bzw. Vertragsübernahme des Fernwärmeversorgungsvertrages ist nach § 32 wirksam.",
+        "consequence_en": "The term provision, declared termination, or party succession of the district heating supply contract is effective under § 32."
+      },
+      "elements": [
+        {
+          "id": "vertragslaufzeit_oder_kuendigung_geprueft",
+          "kind": "BOOL",
+          "label_de": "Vertragslaufzeit, ordentliche Kündigung, Mieter-/Sonderkündigung oder Parteieintritt wird nach § 32 beurteilt",
+          "label_en": "Contract term, ordinary/tenant/extraordinary termination, or party succession assessed under § 32",
+          "xml_anchor": "Laufzeit von Versorgungsverträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erstlaufzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Vereinbarte anfängliche Vertragslaufzeit in Jahren (höchstens zehn Jahre, § 32 Abs. 1 S. 1)",
+          "label_en": "Agreed initial contract term in years (maximum ten years, § 32(1) s. 1)",
+          "xml_anchor": "beträgt höchstens zehn Jahre",
+          "min": 1,
+          "max": 15,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_ordentlich_schriftform",
+          "kind": "BOOL",
+          "label_de": "Kündigung in Schriftform mit 9 Monaten Frist (bzw. 2 Monaten bei Mieterauszug, § 32 Abs. 1, 2, 6)",
+          "label_en": "Written termination notice given 9 months ahead (or 2 months upon tenant move-out, § 32(1), (2), (6))",
+          "xml_anchor": "mit einer Frist von neun Monaten vor Ablauf der Vertragsdauer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wichtiger_grund_bei_wechsel",
+          "kind": "BOOL",
+          "label_de": "Bei Sonderkündigung nach Kunden- oder Unternehmenswechsel liegt wichtiger Grund und unverzügliche Anzeige vor (§ 32 Abs. 3–5)",
+          "label_en": "For extraordinary termination upon party change, important cause and immediate notice exist (§ 32(3)–(5))",
+          "xml_anchor": "aus wichtigem Grund mit zweiwöchiger Frist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "vertragslaufzeit_oder_kuendigung_geprueft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vertragslaufzeit_oder_kuendigung_geprueft"
+          },
+          {
+            "le": [
+              {
+                "var": "erstlaufzeit_jahre"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "kuendigung_ordentlich_schriftform"
+              },
+              {
+                "var": "wichtiger_grund_bei_wechsel"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstlaufzeit_vertrag_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzliche Höchstlaufzeit von Fernwärmeversorgungsverträgen (§ 32 Abs. 1 S. 1)",
+          "label_en": "Statutory maximum term of district heating supply contracts (§ 32(1) s. 1)",
+          "xml_anchor": "höchstens zehn Jahre",
+          "when_holds": {
+            "int": 10
+          }
+        },
+        {
+          "id": "ordentliche_kuendigungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Kündigungsfrist vor Ablauf zur Verhinderung stillschweigender Verlängerung (§ 32 Abs. 1 S. 2)",
+          "label_en": "Notice period prior to expiry to prevent tacit extension (§ 32(1) s. 2)",
+          "xml_anchor": "Frist von neun Monaten",
+          "when_holds": {
+            "int": 9
+          }
+        },
+        {
+          "id": "stillschweigende_verlaengerung_jahre",
+          "kind": "YEARS",
+          "label_de": "Dauer jeder stillschweigenden Vertragsverlängerung (§ 32 Abs. 1 S. 2)",
+          "label_en": "Duration of each tacit contract extension (§ 32(1) s. 2)",
+          "xml_anchor": "um jeweils weitere fünf Jahre",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Caps initial contract duration at 10 years, requires 9-month written notice to avoid 5-year renewal (§ 32(1),(6)), grants 2-month tenant move-out exit (§ 32(2)), and 2-week important-cause exit on succession (§ 32(3)–(5)).",
+      "seats": [
+        {
+          "party_id": "kuendigende_partei",
+          "role_de": "Kündigender Kunde / Mieter / Eigentümer",
+          "role_en": "Terminating Customer / Tenant / Owner",
+          "questions": {
+            "vertragslaufzeit_oder_kuendigung_geprueft": {
+              "de": "Wird die Beendigung oder Vertragslaufzeit des Fernwärmevertrags geprüft?",
+              "en": "Are contract duration or termination of the heating contract at issue?"
+            },
+            "erstlaufzeit_jahre": {
+              "de": "Überschreitet die vereinbarte Vertragslaufzeit die Zehnjahresgrenze?",
+              "en": "Does the agreed contract duration exceed the ten-year cap?"
+            },
+            "kuendigung_ordentlich_schriftform": {
+              "de": "Wurde schriftlich mit Neunmonats- bzw. zweimonatiger Mieterfrist gekündigt?",
+              "en": "Was written notice given 9 months ahead or 2 months upon tenant exit?"
+            },
+            "wichtiger_grund_bei_wechsel": {
+              "de": "Besteht beim Kunden- oder Versorgerwechsel ein wichtiger Grund zur Sonderkündigung?",
+              "en": "Is there important cause for two-week termination upon party change?"
+            }
+          }
+        },
+        {
+          "party_id": "vertragsgegenseite",
+          "role_de": "Fernwärmeversorgungsunternehmen / Erwerber",
+          "role_en": "District Heating Utility / Property Buyer",
+          "questions": {
+            "vertragslaufzeit_oder_kuendigung_geprueft": {
+              "de": "Steht der Fortbestand des Versorgungsvertrags nach § 32 in Rede?",
+              "en": "Is continuation of the supply contract under § 32 contested?"
+            },
+            "erstlaufzeit_jahre": {
+              "de": "Hält der Erstvertrag das gesetzliche Höchstmaß von zehn Jahren ein?",
+              "en": "Does the initial contract respect the ten-year statutory limit?"
+            },
+            "kuendigung_ordentlich_schriftform": {
+              "de": "Fehlte die Schriftform oder verlängerte sich der Vertrag um fünf Jahre?",
+              "en": "Was written form omitted or did a five-year tacit renewal take effect?"
+            },
+            "wichtiger_grund_bei_wechsel": {
+              "de": "Mangelt es für die zweiwöchige Kündigung am wichtigen Grund oder Fristbeginn?",
+              "en": "Is important cause or timely notice lacking for two-week termination?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s33",
+      "enbez": "§ 33",
+      "unit_slug": "s33_einstellung_versorgung_kuendigung",
+      "citation": "AVBFernwärmeV § 33 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 50788,
+      "byte_end": 52878,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einstellung der Fernwärmeversorgung bzw. die fristlose Kündigung durch das Unternehmen ist nach § 33 berechtigt.",
+        "consequence_en": "Disconnection of district heating supply or termination without notice by the utility is justified under § 33."
+      },
+      "elements": [
+        {
+          "id": "zuwiderhandlung_kunde",
+          "kind": "BOOL",
+          "label_de": "Kunde handelt den allgemeinen Versorgungsbedingungen oder Zahlungspflicht zuwider (§ 33 Abs. 1–2)",
+          "label_en": "Customer breaches general supply terms or payment obligations despite dunning (§ 33(1)–(2))",
+          "xml_anchor": "wenn der Kunde den allgemeinen Versorgungsbedingungen zuwiderhandelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gefahr_oder_umgehung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Fristlose Einstellung zur Abwehr unmittelbarer Gefahr/Störung oder gegen Zählerumgehung erforderlich (§ 33 Abs. 1)",
+          "label_en": "Immediate disconnection necessary to avert imminent hazard/interference or meter bypass (§ 33(1))",
+          "xml_anchor": "und die Einstellung erforderlich ist, um 1. eine unmittelbare Gefahr",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "androhungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Tage seit Zugang der Androhung der Versorgungseinstellung (mind. 2 Wochen = 14 Tage, § 33 Abs. 2 S. 1)",
+          "label_en": "Days elapsed since notice threatening supply disconnection (min 2 weeks = 14 days, § 33(2) s. 1)",
+          "xml_anchor": "die Versorgung zwei Wochen nach Androhung einzustellen",
+          "min": 0,
+          "max": 45,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "folgen_unverhaeltnismaessig_und_hinreichend_aussicht",
+          "kind": "BOOL",
+          "label_de": "Folgen außer Verhältnis zur Schwere der Zuwiderhandlung und hinreichende Aussicht auf Erfüllung (§ 33 Abs. 2 S. 2)",
+          "label_en": "Consequences disproportionate to breach gravity and sufficient prospect of performance (§ 33(2) s. 2)",
+          "xml_anchor": "hinreichende Aussicht besteht, daß der Kunde seinen Verpflichtungen nachkommt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gruende_noch_nicht_entfallen_unverzueglich",
+          "kind": "BOOL",
+          "label_de": "Einstellungsgründe bestehen fort bzw. Kostenersatz fehlt (keine unverzügliche Wiederaufnahmepflicht, § 33 Abs. 3)",
+          "label_en": "Disconnection grounds persist or cost reimbursement missing (no immediate reconnection duty yet, § 33(3))",
+          "xml_anchor": "unverzüglich wieder aufzunehmen, sobald die Gründe für ihre Einstellung entfallen sind",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "zuwiderhandlung_kunde"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zuwiderhandlung_kunde"
+          },
+          {
+            "var": "gruende_noch_nicht_entfallen_unverzueglich"
+          },
+          {
+            "any": [
+              {
+                "var": "gefahr_oder_umgehung_erforderlich"
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "androhungsfrist_tage"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "folgen_unverhaeltnismaessig_und_hinreichend_aussicht"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "androhungsfrist_einstellung_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestandrohungsfrist vor Versorgungseinstellung und fristloser Kündigung wegen Zahlungsverzugs (2 Wochen = 14 Tage, § 33 Abs. 2, 4)",
+          "label_en": "Minimum warning period prior to disconnection and termination for arrears (2 weeks = 14 days, § 33(2), (4))",
+          "xml_anchor": "zwei Wochen nach Androhung",
+          "when_holds": {
+            "int": 14
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Separates immediate disconnection for safety/meter tampering (§ 33(1)) from general arrears requiring 14-day threat notice and failing upon disproportionate hardship + sufficient cure prospect (§ 33(2)), plus prompt reconnection (§ 33(3)).",
+      "seats": [
+        {
+          "party_id": "unternehmen_einstellung",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "zuwiderhandlung_kunde": {
+              "de": "Liegt ein Zahlungsrückstand trotz Mahnung oder eine Bedingungsverletzung vor?",
+              "en": "Is there payment default despite dunning or breach of supply terms?"
+            },
+            "gefahr_oder_umgehung_erforderlich": {
+              "de": "Besteht eine unmittelbare Gefahr oder Meßumgehung nach Abs. 1?",
+              "en": "Is immediate hazard, interference, or meter bypass present under § 33(1)?"
+            },
+            "androhungsfrist_tage": {
+              "de": "Sind seit der Androhung mindestens zwei Wochen vergangen?",
+              "en": "Have at least two weeks elapsed since the disconnection warning?"
+            },
+            "folgen_unverhaeltnismaessig_und_hinreichend_aussicht": {
+              "de": "Fehlt eine glaubhafte Erfüllungsaussicht bzw. Unverhältnismäßigkeit?",
+              "en": "Is disproportionate hardship combined with sufficient cure prospect absent?"
+            },
+            "gruende_noch_nicht_entfallen_unverzueglich": {
+              "de": "Besteht der Rückstand oder die Störung ohne Kostenerstattung noch fort?",
+              "en": "Do arrears or breach persist without cost reimbursement?"
+            }
+          }
+        },
+        {
+          "party_id": "gesperrter_kunde",
+          "role_de": "Betroffener Kunde",
+          "role_en": "Affected Customer",
+          "questions": {
+            "zuwiderhandlung_kunde": {
+              "de": "Habe ich tatsächlich eine Zuwiderhandlung begangen oder gemahnte Beträge geschuldet?",
+              "en": "Did I actually breach terms or owe dunned sums?"
+            },
+            "gefahr_oder_umgehung_erforderlich": {
+              "de": "Fehlt es an einer unmittelbaren Gefahr für Personen oder Anlagen?",
+              "en": "Is an immediate hazard to persons or plant lacking?"
+            },
+            "androhungsfrist_tage": {
+              "de": "Wurde die Versorgung vor Ablauf der Zweiwochenfrist gesperrt?",
+              "en": "Was supply cut off before the two-week warning period expired?"
+            },
+            "folgen_unverhaeltnismaessig_und_hinreichend_aussicht": {
+              "de": "Steht die Sperre außer Verhältnis und werde ich die Rückstände begleichen?",
+              "en": "Is disconnection disproportionate and will I settle the arrears?"
+            },
+            "gruende_noch_nicht_entfallen_unverzueglich": {
+              "de": "Sind Sperrgründe weggefallen und Kosten gezahlt, sodass sofort anzuschließen ist?",
+              "en": "Have cut-off grounds ceased and costs been paid, requiring immediate reconnection?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s37",
+      "enbez": "§ 37",
+      "unit_slug": "s37_inkrafttreten_altvertraege",
+      "citation": "AVBFernwärmeV § 37 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 55401,
+      "byte_end": 56249,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der vor dem 1. April 1980 geschlossene Altvertrag unterliegt den §§ 2 bis 34 unmittelbar und kann mit Neunmonatsfrist nach § 37 Abs. 2 gekündigt werden.",
+        "consequence_en": "The legacy pre-1 April 1980 contract is directly subject to §§ 2 to 34 and may be terminated with nine months' notice under § 37(2)."
+      },
+      "elements": [
+        {
+          "id": "altvertrag_vor_19800401",
+          "kind": "ISO_DATE",
+          "label_de": "Abschlußdatum des Versorgungsvertrages (Altvertrag vor dem 1. April 1980 = 19800401, § 37 Abs. 1–2)",
+          "label_en": "Conclusion date of supply contract (legacy contract prior to 1 April 1980 = 19800401, § 37(1)–(2))",
+          "xml_anchor": "vor dem 1. April 1980 zustande gekommen sind",
+          "min": 19500101,
+          "max": 20251231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geeignete_unterrichtung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Unterrichtung der Kunden durch das Unternehmen in geeigneter Weise erfolgt (§ 37 Abs. 2 S. 2)",
+          "label_en": "Utility notified customers in a suitable manner (§ 37(2) s. 2)",
+          "xml_anchor": "in geeigneter Weise hierüber zu unterrichten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "noch_nicht_nach_s32_verlaengert",
+          "kind": "BOOL",
+          "label_de": "Vertrag hat sich noch nicht nach § 32 Abs. 1 S. 2 verlängert (§ 37 Abs. 2 S. 5)",
+          "label_en": "Contract has not yet automatically extended under § 32(1) s. 2 (§ 37(2) s. 5)",
+          "xml_anchor": "solange sich der Vertrag nicht nach § 32 Absatz 1 Satz 2 verlängert hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigungsfrist_altvertrag_monate",
+          "kind": "MONTHS",
+          "label_de": "Eingehaltene Kündigungsfrist ab dem 12. November 2010 in Monaten (mind. neun Monate, § 37 Abs. 2 S. 5)",
+          "label_en": "Observed termination notice period from 12 November 2010 in months (min nine months, § 37(2) s. 5)",
+          "xml_anchor": "mit einer Frist von neun Monaten gekündigt werden",
+          "min": 0,
+          "max": 18,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "lt": [
+          {
+            "var": "altvertrag_vor_19800401"
+          },
+          {
+            "int": 19800401
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "lt": [
+              {
+                "var": "altvertrag_vor_19800401"
+              },
+              {
+                "int": 19800401
+              }
+            ]
+          },
+          {
+            "var": "geeignete_unterrichtung_erfolgt"
+          },
+          {
+            "var": "noch_nicht_nach_s32_verlaengert"
+          },
+          {
+            "ge": [
+              {
+                "var": "kuendigungsfrist_altvertrag_monate"
+              },
+              {
+                "int": 9
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "altvertrag_kuendigungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Kündigungsfrist für vor dem 1. April 1980 geschlossene Altverträge ab 12.11.2010 (§ 37 Abs. 2 S. 5)",
+          "label_en": "Termination notice period for legacy pre-1 April 1980 contracts from 12 Nov 2010 (§ 37(2) s. 5)",
+          "xml_anchor": "Frist von neun Monaten",
+          "when_holds": {
+            "int": 9
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "avbfernw_rmev",
+          "target_norm_id": "s32",
+          "relation": "requires",
+          "xml_anchor": "nach § 32 Absatz 1 Satz 2 verlängert hat"
+        }
+      ],
+      "defeater_note": "Captures the 1980-04-01 legacy-contract boundary, suitable customer notice duty, and 9-month termination window prior to § 32(1) s. 2 renewal; Abs. 3 and 4 are repealed.",
+      "seats": [
+        {
+          "party_id": "altvertrag_kunde",
+          "role_de": "Altvertragskunde",
+          "role_en": "Legacy Contract Customer",
+          "questions": {
+            "altvertrag_vor_19800401": {
+              "de": "Wurde der Versorgungsvertrag bereits vor dem 1. April 1980 abgeschlossen?",
+              "en": "Was the supply contract concluded before 1 April 1980?"
+            },
+            "geeignete_unterrichtung_erfolgt": {
+              "de": "Wurde ich in geeigneter Weise über die Geltung der §§ 2 bis 34 informiert?",
+              "en": "Was I informed suitably about direct application of §§ 2 to 34?"
+            },
+            "noch_nicht_nach_s32_verlaengert": {
+              "de": "Steht noch keine stillschweigende Verlängerung nach § 32 Abs. 1 S. 2 entgegen?",
+              "en": "Has no tacit § 32(1) s. 2 extension taken place yet?"
+            },
+            "kuendigungsfrist_altvertrag_monate": {
+              "de": "Habe ich die neunmonatige Übergangskündigungsfrist eingehalten?",
+              "en": "Did I observe the nine-month transitional termination period?"
+            }
+          }
+        },
+        {
+          "party_id": "versorgungsunternehmen_altvertrag",
+          "role_de": "Fernwärmeversorgungsunternehmen",
+          "role_en": "District Heating Utility",
+          "questions": {
+            "altvertrag_vor_19800401": {
+              "de": "Stammt der zugrundeliegende Vertrag aus der Zeit vor Inkrafttreten am 1.4.1980?",
+              "en": "Does the contract date from before the 1 April 1980 effective date?"
+            },
+            "geeignete_unterrichtung_erfolgt": {
+              "de": "Hat das Unternehmen seine Unterrichtungspflicht nach § 37 Abs. 2 S. 2 erfüllt?",
+              "en": "Did the utility fulfill its customer-notice duty under § 37(2) s. 2?"
+            },
+            "noch_nicht_nach_s32_verlaengert": {
+              "de": "Hat sich der Altvertrag bereits wirksam nach § 32 Abs. 1 S. 2 verlängert?",
+              "en": "Did the legacy contract already extend under § 32(1) s. 2?"
+            },
+            "kuendigungsfrist_altvertrag_monate": {
+              "de": "Unterschritt die ausgesprochene Kündigung neun Monate Frist?",
+              "en": "Did the termination notice fall short of nine months?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
