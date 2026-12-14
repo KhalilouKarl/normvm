@@ -1,0 +1,62 @@
+name: Scheduled Live LLM Blind Verifier Canary
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  models: read
+
+concurrency:
+  group: canary-live-llm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  canary-live-llm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
+
+      - name: Run live LLM doctrinal bug canary probe (fail closed)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+
+          proc = subprocess.run(
+              [sys.executable, "scripts/canary_blind_verifier.py", "--live-llm"],
+              text=True,
+              capture_output=True,
+              check=False,
+          )
+          if proc.stdout:
+              print(proc.stdout)
+          if proc.stderr:
+              print(proc.stderr, file=sys.stderr)
+          if proc.returncode != 0:
+              print(f"CANARY_LIVE_LLM_FAIL: canary_blind_verifier exited with rc={proc.returncode}", file=sys.stderr)
+              sys.exit(1)
+
+          lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+          if not lines:
+              print("CANARY_LIVE_LLM_FAIL: empty output from canary_blind_verifier", file=sys.stderr)
+              sys.exit(1)
+          rep = json.loads(lines[-1])
+          if rep.get("returncode") == 2 or not rep.get("bugs_caught_expected"):
+              print(f"CANARY_LIVE_LLM_FAIL: unexpected report {rep}", file=sys.stderr)
+              sys.exit(1)
+          print("CANARY_LIVE_LLM_PASS")
+          PY

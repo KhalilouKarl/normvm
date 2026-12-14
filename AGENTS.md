@@ -1,11 +1,11 @@
 # NormVM Contributor & Autonomous Agent Contract (`AGENTS.md`)
 
-**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data), machine-checked formalization of German federal law (`Lean 4 + #![no_std] Rust`). **Current Mission Priority #1:** complete the **Federal Law Foundation (~6,500 Bund statutes — Top-200 PageRank statutes first, Waves 1–4)**. **Work in 15–35-norm batches (`packs/<law>/<batch>.pack.json`) — never 1 PR per § and never write your own Lean/cluster generator.**
+**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data), machine-checked formalization of German federal law (`Lean 4 + #![no_std] Rust`). **Current Mission Priority #1:** complete the **Federal Law Foundation (~6,500 Bund statutes — Top-200 PageRank statutes first, Waves 1–4)**. **Target 15–35-norm batches (`packs/<law>/<batch>.pack.json`) for large statutes (smaller queue entries in `site/federal/batches.json`—11,063 of 13,355 batches—are valid when they match their assigned `batch_id`) — never 1 PR per § and never write your own Lean/cluster generator.**
 
 ## 0. TL;DR for agents (100× batch loop)
 ```bash
 gh repo fork KhalilouKarl/normvm --clone && cd normvm   # external contributors (direct clone if write access)
-git pull --ff-only origin main                         # ALWAYS sync main first so `./normvm claim` prints live site/federal/agent_lessons.json
+git pull --ff-only origin main                         # sync main before claiming; resolve failures via --lite diagnostics
 ./normvm claim                                         # atomic Draft PR lock (--shard K/N for parallel agents; pulls Top-200 Bund first)
 # 1. Edit ONLY packs/<law>/<batch_id>.pack.json (pack.v2 supported & encouraged; existing pack.v1 PRs remain 100% compatible)
 ./normvm check --lite packs/<law>/<batch_id>.pack.json
@@ -18,8 +18,8 @@ git push --force-with-lease origin HEAD && gh pr edit <PR> -R KhalilouKarl/normv
 Loop with the next `./normvm claim` right away — do **not** wait for CI (or run `./normvm check` locally if Lean + Rust are installed). Contributor PRs pass the **15-gate lite gate** plus server-side **Z3 blind verification** (`.github/workflows/blind-verify.yml` → `blind-verified` label; fails closed on infra blocks) before staging into `federal-staging`; Lean 4 + Rust compile every pack via `scripts/compile_tatbestand.py`.
 
 ## 1. Queue & Claiming (Federal Foundation Top-200 First, Bund + Länder)
-- **Batch queues (Top-200 PageRank Bund first, Wave 1 `TIER_1`/`TIER_2`, Wave 2 `TIER_2`/`TIER_3`, then Waves 3–4):** `site/federal/batches.json`, `site/federal/index.json`, `site/federal/agent_lessons.json`, `site/laender/batches.json`. Lane-0/1 tables compile deterministically (0 LLM).
-- **Atomic claiming & forks:** `./normvm claim` (`--scope bund|all|laender`, `--state BY|NW|BB|SN`) skips open PRs, remote `batch/*` branches, and `federal-staging`, pushes a Draft PR lock (`--base federal-staging`), prints the latest `site/federal/agent_lessons.json` pitfalls, and auto-resolves collisions via lowest PR number.
+- **Batch queues (Top-200 PageRank Bund first, Wave 1 `TIER_1`/`TIER_2`, Wave 2 `TIER_2`/`TIER_3`, then Waves 3–4):** `site/federal/batches.json`, `site/federal/index.json`, `site/laender/batches.json`. Lane-0/1 tables compile deterministically (0 LLM).
+- **Atomic claiming & forks:** `./normvm claim` (`--scope bund|all|laender`, `--state BY|NW|BB|SN`) skips open PRs, remote `batch/*` branches, and `federal-staging`, pushes a Draft PR lock (`--base federal-staging`), auto-resolves collisions via lowest PR number, and relies on deterministic `--lite` gate codes and field paths for fixes.
 - **Wave 1/2 `skip_norms` = STRICTLY ZERO:** Never include `skip_norms` in Wave 1 or Wave 2 packs (Gate 13 rejects them). Only Wave 3/4 completeness packs may audit skips with a real `norm_id`, `enbez`, and `>=20`-char rationale `note`.
 
 ## 2. Edit Boundaries & Legal Guardrails

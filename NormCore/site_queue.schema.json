@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://normvm.org/schemas/normcore/site_queue.schema.json",
+  "title": "NormVM Public Bounty & Corpus Queue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_version",
+    "backward_compatible_with",
+    "priority_mission",
+    "license",
+    "total_open",
+    "join_url",
+    "agent_url",
+    "batches_url",
+    "repository",
+    "verification_command",
+    "full_corpus_queues",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "protocol_version": {
+      "type": "string",
+      "enum": ["normvm.pack.v1", "normvm.pack.v2"]
+    },
+    "backward_compatible_with": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "priority_mission": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_lessons_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "total_open": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "join_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "agent_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "batches_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "verification_command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "full_corpus_queues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommended_command",
+        "federal_batches_url",
+        "federal_index_url",
+        "laender_batches_url",
+        "laender_index_url",
+        "coverage_policy"
+      ],
+      "properties": {
+        "recommended_command": { "type": "string", "minLength": 1 },
+        "federal_batches_url": { "type": "string", "pattern": "^https://" },
+        "federal_index_url": { "type": "string", "pattern": "^https://" },
+        "laender_batches_url": { "type": "string", "pattern": "^https://" },
+        "laender_index_url": { "type": "string", "pattern": "^https://" },
+        "coverage_policy": { "type": "string", "minLength": 1 }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "bounty_id",
+          "jurabk",
+          "law_slug",
+          "sinneinheit",
+          "jurisdiction",
+          "domain_id",
+          "good_first_agent_task",
+          "active_norms_count",
+          "target_dir",
+          "xml_sha256",
+          "byte_start",
+          "byte_end",
+          "agent_url",
+          "one_line_prompt_en",
+          "one_line_prompt_de",
+          "points_estimate",
+          "status"
+        ],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "bounty_id": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+          "jurabk": { "type": "string", "minLength": 1 },
+          "law_slug": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+          "sinneinheit": { "type": "string", "minLength": 1 },
+          "jurisdiction": { "type": "string", "enum": ["Bund", "Land", "EU"] },
+          "domain_id": {
+            "type": "string",
+            "enum": [
+              "civil_commercial",
+              "tax_fiscal",
+              "social_labor",
+              "constitutional_state",
+              "criminal_misdemeanor",
+              "procedure_courts",
+              "banking_markets_econ",
+              "admin_data_env",
+              "transport_health_misc",
+              "eu_supranational",
+              "state_laender"
+            ]
+          },
+          "good_first_agent_task": { "type": "boolean" },
+          "active_norms_count": { "type": "integer", "minimum": 0 },
+          "target_dir": { "type": "string", "minLength": 1 },
+          "xml_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "byte_start": { "type": "integer", "minimum": 0 },
+          "byte_end": { "type": "integer", "minimum": 0 },
+          "agent_url": { "type": "string", "pattern": "^https://" },
+          "one_line_prompt_en": { "type": "string", "minLength": 1 },
+          "one_line_prompt_de": { "type": "string", "minLength": 1 },
+          "points_estimate": { "type": "integer", "minimum": 0 },
+          "status": {
+            "type": "string",
+            "enum": ["open", "claimed", "staged", "done", "verified"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -522,12 +522,50 @@
     window.NORMVM_A11Y?.setPressedGroup(fmtBtns, activeFmtBtn);
   }
 
+  let activeBriefCleanup = null;
+
   function triggerBrief(kind) {
     return ensureShareData().then(() => {
       if (typeof window.NORMVM_HYDRATE_ALL_ACTS === "function") window.NORMVM_HYDRATE_ALL_ACTS();
       const info = getShareContext(kind || activeCtxKey);
       populateBriefSheet(info);
-      try { window.print(); } catch (_) {}
+
+      if (activeBriefCleanup) {
+        activeBriefCleanup();
+        activeBriefCleanup = null;
+      }
+
+      const hasBriefSheet = !!document.getElementById("printBriefSheet");
+      let fallbackTimer = null;
+      let cleaned = false;
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        if (fallbackTimer !== null) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        window.removeEventListener("afterprint", cleanup);
+        document.body.classList.remove("printing-brief");
+        if (activeBriefCleanup === cleanup) activeBriefCleanup = null;
+      };
+
+      if (hasBriefSheet) {
+        activeBriefCleanup = cleanup;
+        document.body.classList.add("printing-brief");
+        window.addEventListener("afterprint", cleanup, { once: true });
+      }
+
+      try {
+        window.print();
+      } catch (_) {
+        cleanup();
+        return;
+      }
+
+      if (hasBriefSheet && !cleaned) {
+        fallbackTimer = setTimeout(cleanup, 1000);
+      }
     });
   }
 

@@ -16,8 +16,9 @@ SITE_DIR = ROOT / "site"
 DATA_DIR = SITE_DIR / "data"
 
 # Initial boot ceiling including shared UI/a11y scripts (dialog_manager, a11y_helpers, a11y_viz, nav)
-# alongside German edition parity, retaining ~88% initial-load reduction vs. unsplit ~4.2 MB data.
-MAX_INITIAL_BYTES = 560_000
+# and post-WCAG/reflow/mobile/live-poll-gating site assets, retaining ~85% initial-load reduction
+# vs. unsplit ~4.2 MB data.
+MAX_INITIAL_BYTES = 680_000
 MAX_INITIAL_REQUESTS = 9
 
 # Article I full-scroll transfer ceiling (raw and gzip bytes) after initial boot
