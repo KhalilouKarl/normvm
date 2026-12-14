@@ -1,0 +1,965 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "brrg",
+  "jurabk": "BRRG",
+  "batch_id": "brrg_w1",
+  "domain_id": "constitutional_state",
+  "wave": 1,
+  "xml_sha256": "13731909464d20b4727a259860652c3a325c429f8c44f0d71f10c5c828fc47d6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s125a",
+      "enbez": "§ 125a",
+      "unit_slug": "s125a_nachteilsausgleich_polizeivollzug_bgs",
+      "citation": "BRRG § 125a Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 12316,
+      "byte_end": 14669,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Anstellung, Beförderung oder Ernennung des ehemaligen Polizeivollzugsbeamten auf Widerruf darf wegen des Vollzugsdienstes zeitlich nicht hinausgeschoben werden.",
+        "consequence_en": "Appointment, promotion, or lifetime tenure of the former revocable police officer may not be delayed due to prior enforcement service."
+      },
+      "elements": [
+        {
+          "id": "polizeivollzug_auf_widerruf",
+          "kind": "BOOL",
+          "label_de": "Aktiver oder früherer Polizeivollzugsbeamter auf Widerruf im BGS/Bundespolizei (§ 125a Abs. 1, 2)",
+          "label_en": "Active or former revocable police enforcement officer in BGS/Federal Police (§ 125a(1),(2))",
+          "xml_anchor": "Polizeivollzugsbeamter auf Widerruf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dienstverhaeltnis_monate",
+          "kind": "MONTHS",
+          "label_de": "Eingegangenes Dienstverhältnis und geleisteter Vollzugsdienst in Monaten (24 bis 36 Monate, § 125a Abs. 1)",
+          "label_en": "Entered service term and completed enforcement service in months (24 to 36 months, § 125a(1))",
+          "xml_anchor": "nicht mehr als drei Jahren eingegangen ist und mindestens zwei Jahre Vollzugsdienst",
+          "min": 0,
+          "max": 48,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bewerbung_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Dienstende bzw. Ausbildungsabschluss bis zur Bewerbung (max. 6 Monate, § 125a Abs. 1, 2)",
+          "label_en": "Months after end of service or training until application (max 6 months, § 125a(1),(2))",
+          "xml_anchor": "bis zum Ablauf von sechs Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "laufbahnbefaehigung_erworben",
+          "kind": "BOOL",
+          "label_de": "Einstellung in Vorbereitungsdienst/Ausbildung erfolgt und Laufbahnbefähigung erworben (§ 125a Abs. 1–3)",
+          "label_en": "Entry into preparatory service/training and career qualification acquired (§ 125a(1)-(3))",
+          "xml_anchor": "nach Erwerb der Befähigung für die Laufbahn",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "polizeivollzug_auf_widerruf"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "polizeivollzug_auf_widerruf"
+          },
+          {
+            "ge": [
+              {
+                "var": "dienstverhaeltnis_monate"
+              },
+              {
+                "int": 24
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "dienstverhaeltnis_monate"
+              },
+              {
+                "int": 36
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "bewerbung_monate"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "laufbahnbefaehigung_erworben"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bewerbungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Bewerbungsfrist nach Beendigung des Polizeivollzugsdienstes bzw. der Ausbildung (6 Monate, § 125a Abs. 1, 2)",
+          "label_en": "Application deadline after end of police enforcement service or training (6 months, § 125a(1),(2))",
+          "xml_anchor": "sechs Monaten",
+          "when_holds": {
+            "int": 6
+          }
+        },
+        {
+          "id": "mindest_vollzugsdienst_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestdauer des geleisteten Vollzugsdienstes (2 Jahre = 24 Monate, § 125a Abs. 1)",
+          "label_en": "Minimum completed enforcement service (2 years = 24 months, § 125a(1))",
+          "xml_anchor": "mindestens zwei Jahre",
+          "when_holds": {
+            "int": 24
+          }
+        }
+      ],
+      "defeater_note": "Encodes the 2–3 year (24–36 month) service bracket, 6-month post-service/post-training application deadline, and career qualification.",
+      "seats": [
+        {
+          "party_id": "bewerber",
+          "role_de": "Ehemaliger Polizeivollzugsbeamter auf Widerruf",
+          "role_en": "Former revocable police officer",
+          "questions": {
+            "polizeivollzug_auf_widerruf": {
+              "de": "War ich als Polizeivollzugsbeamter auf Widerruf bei BGS/Bundespolizei tätig?",
+              "en": "Did I serve as a revocable police officer in BGS/Federal Police?"
+            },
+            "dienstverhaeltnis_monate": {
+              "de": "Lag meine Dienstzeit zwischen mindestens zwei und höchstens drei Jahren?",
+              "en": "Was my service period between two and three years?"
+            },
+            "bewerbung_monate": {
+              "de": "Habe ich mich binnen sechs Monaten nach Dienstende bzw. Ausbildung beworben?",
+              "en": "Did I apply within six months after service or training ended?"
+            },
+            "laufbahnbefaehigung_erworben": {
+              "de": "Habe ich im Anschluss die Laufbahnbefähigung erworben?",
+              "en": "Did I subsequently acquire the civil-service career qualification?"
+            }
+          }
+        },
+        {
+          "party_id": "einstellungsbehoerde",
+          "role_de": "Einstellungsbehörde",
+          "role_en": "Appointing authority",
+          "questions": {
+            "polizeivollzug_auf_widerruf": {
+              "de": "Unterfällt der Bewerber dem Anwendungsbereich des § 125a BRRG?",
+              "en": "Does the applicant fall within § 125a BRRG?"
+            },
+            "dienstverhaeltnis_monate": {
+              "de": "Betrug das Dienstverhältnis maximal 36 Monate bei mindestens 24 Monaten Vollzugsdienst?",
+              "en": "Did the term last at most 36 months with at least 24 months enforcement duty?"
+            },
+            "bewerbung_monate": {
+              "de": "Ging die Bewerbung innerhalb der Sechsmonatsfrist ein?",
+              "en": "Was the application received within the six-month deadline?"
+            },
+            "laufbahnbefaehigung_erworben": {
+              "de": "Liegen Einstellung und abgeschlossener Erwerb der Laufbahnbefähigung vor?",
+              "en": "Are appointment and acquired career qualification documented?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s125b",
+      "enbez": "§ 125b",
+      "unit_slug": "s125b_einstellung_verzoegerung_kinderbetreuung_pflege",
+      "citation": "BRRG § 125b Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 14874,
+      "byte_end": 16576,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die fachliche Eignung wird nach den früheren Anforderungen vor der familien- oder pflegebedingten Verzögerung geprüft und der Bewerber kann vorrangig eingestellt werden.",
+        "consequence_en": "Professional suitability is assessed under the earlier standards prior to childcare/caregiving delay and priority appointment applies."
+      },
+      "elements": [
+        {
+          "id": "verzoegerung_kind_oder_pflege",
+          "kind": "BOOL",
+          "label_de": "Bewerbungsverzögerung infolge Geburt/Kinderbetreuung (Abs. 1) oder ärztlich begutachteter Angehörigenpflege (Abs. 2)",
+          "label_en": "Application delayed due to childbirth/childcare (§ 125b(1)) or certified relative caregiving (§ 125b(2))",
+          "xml_anchor": "infolge der Geburt oder der Betreuung eines Kindes verzögert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anforderungen_erhoeht",
+          "kind": "BOOL",
+          "label_de": "Einstellungsanforderungen an die fachliche Eignung haben sich in der Verzögerungszeit erhöht (§ 125b Abs. 1)",
+          "label_en": "Professional suitability requirements increased during the delay period (§ 125b(1))",
+          "xml_anchor": "Anforderungen an die fachliche Eignung für die Einstellung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_nach_geburt_oder_pflege",
+          "kind": "MONTHS",
+          "label_de": "Verzögerungs-/Bewerbungszeitraum seit Geburt bzw. Pflege in Monaten (max. 3 Jahre = 36 Monate, § 125b Abs. 1, 2)",
+          "label_en": "Delay/application period since birth or caregiving in months (max 3 years = 36 months, § 125b(1),(2))",
+          "xml_anchor": "innerhalb von drei Jahren nach der Geburt",
+          "min": 0,
+          "max": 48,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_nach_ausbildung",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Erfüllung ausbildungsmäßiger Voraussetzungen bis Bewerbung (max. 6 Monate, § 125b Abs. 1)",
+          "label_en": "Months after meeting training requirements until application (max 6 months, § 125b(1))",
+          "xml_anchor": "sechs Monate nach Erfüllung der ausbildungsmäßigen Einstellungsvoraussetzungen",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verzoegerung_kind_oder_pflege"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verzoegerung_kind_oder_pflege"
+          },
+          {
+            "var": "anforderungen_erhoeht"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_nach_geburt_oder_pflege"
+              },
+              {
+                "int": 36
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "monate_nach_ausbildung"
+              },
+              {
+                "int": 6
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstzeitraum_betreuung_monate",
+          "kind": "MONTHS",
+          "label_de": "Maximal berücksichtigungsfähiger Betreuungs-/Pflegezeitraum (3 Jahre = 36 Monate, § 125b Abs. 1, 2)",
+          "label_en": "Maximum eligible childcare or caregiving delay period (3 years = 36 months, § 125b(1),(2))",
+          "xml_anchor": "drei Jahren",
+          "when_holds": {
+            "int": 36
+          }
+        },
+        {
+          "id": "nachfrist_ausbildung_monate",
+          "kind": "MONTHS",
+          "label_de": "Bewerbungsfrist nach Erfüllung der Ausbildungsvoraussetzungen (6 Monate, § 125b Abs. 1 S. 1)",
+          "label_en": "Application window after meeting educational prerequisites (6 months, § 125b(1) s. 1)",
+          "xml_anchor": "sechs Monate",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "beeg",
+          "target_norm_id": "s15",
+          "relation": "requires",
+          "xml_anchor": "§ 15 Abs. 1 Satz 1 und Abs. 2 des Bundeselterngeld- und Elternzeitgesetzes",
+          "note": "Verzögerungsberechnung richtet sich nach Elternzeitzeiten des § 15 BEEG."
+        },
+        {
+          "target_law_slug": "muschg_2018",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "§ 3 des Mutterschutzgesetzes",
+          "note": "Zusätzliche Anrechnung von Schutzfristen nach § 3 MuSchG."
+        }
+      ],
+      "defeater_note": "Captures 36-month childcare/caregiving ceiling, 6-month post-qualification window, and increased-requirements prerequisite.",
+      "seats": [
+        {
+          "party_id": "bewerber",
+          "role_de": "Bewerberin / Bewerber",
+          "role_en": "Applicant",
+          "questions": {
+            "verzoegerung_kind_oder_pflege": {
+              "de": "Verzögerte sich meine Bewerbung allein wegen Kinderbetreuung oder Angehörigenpflege?",
+              "en": "Was my application delayed solely by childcare or relative caregiving?"
+            },
+            "anforderungen_erhoeht": {
+              "de": "Sind die fachlichen Einstellungsanforderungen zwischenzeitlich gestiegen?",
+              "en": "Did professional entry standards increase in the meantime?"
+            },
+            "monate_nach_geburt_oder_pflege": {
+              "de": "Erfolgte meine Bewerbung binnen drei Jahren ab Geburt bzw. innerhalb des 3-Jahres-Pflegerahmens?",
+              "en": "Did I apply within three years of birth or within the 3-year caregiving window?"
+            },
+            "monate_nach_ausbildung": {
+              "de": "Lag meine Bewerbung binnen sechs Monaten nach Abschluss der Ausbildungsvoraussetzungen?",
+              "en": "Was my application within six months of completing training requirements?"
+            }
+          }
+        },
+        {
+          "party_id": "einstellungsbehoerde",
+          "role_de": "Einstellungsbehörde",
+          "role_en": "Appointing authority",
+          "questions": {
+            "verzoegerung_kind_oder_pflege": {
+              "de": "Sind BEEG-Elternzeit, Mutterschutz oder ärztlich bescheinigte Pflege nachgewiesen?",
+              "en": "Are BEEG parental leave, maternity protection, or certified care proven?"
+            },
+            "anforderungen_erhoeht": {
+              "de": "Wäre der Bewerber nach den früheren Maßstäben eingestellt worden?",
+              "en": "Would the applicant have been appointed under the earlier standards?"
+            },
+            "monate_nach_geburt_oder_pflege": {
+              "de": "Bleibt der berücksichtigungsfähige Zeitraum innerhalb von höchstens 36 Monaten?",
+              "en": "Does the eligible delay period remain within at most 36 months?"
+            },
+            "monate_nach_ausbildung": {
+              "de": "Wurde die Sechsmonatsfrist ab Erfüllung der Ausbildungsvoraussetzungen gewahrt?",
+              "en": "Was the six-month limit after meeting training prerequisites observed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s128",
+      "enbez": "§ 128",
+      "unit_slug": "s128_uebertritt_uebernahme_umbildung",
+      "citation": "BRRG § 128 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 23235,
+      "byte_end": 24753,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beamten treten bei Körperschaftsumbildung kraft Gesetzes über oder sind binnen sechs Monaten anteilig bzw. verhältnismäßig zu übernehmen.",
+        "consequence_en": "Civil servants transfer by operation of law upon corporate restructuring or must be taken over proportionally within six months."
+      },
+      "elements": [
+        {
+          "id": "umbildung_koerperschaft",
+          "kind": "BOOL",
+          "label_de": "Vollständige oder teilweise Eingliederung, Zusammenschluss oder Aufgabenübergang (§ 128 Abs. 1–4)",
+          "label_en": "Full or partial merger, amalgamation, or transfer of duties between public bodies (§ 128(1)-(4))",
+          "xml_anchor": "vollständig in eine andere Körperschaft eingegliedert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vollstaendige_eingliederung_ein_traeger",
+          "kind": "BOOL",
+          "label_de": "Vollständige Eingliederung in genau eine aufnehmende Körperschaft (Übertritt kraft Gesetzes, § 128 Abs. 1)",
+          "label_en": "Complete merger into a single receiving body (statutory transfer, § 128(1))",
+          "xml_anchor": "mit der Umbildung kraft Gesetzes in den Dienst der aufnehmenden Körperschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebernahme_einvernehmen_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate nach Vollzug der Umbildung bis zur Übernahmebestimmung (Frist 6 Monate, § 128 Abs. 2 S. 2)",
+          "label_en": "Months after restructuring until takeover allocation agreement (6-month limit, § 128(2) s. 2)",
+          "xml_anchor": "innerhalb einer Frist von sechs Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhaeltnismaessige_anteilige_uebernahme",
+          "kind": "BOOL",
+          "label_de": "Bei Teileingliederung oder mehreren Aufnehmenden anteilige bzw. verhältnismäßige Übernahme vereinbart (§ 128 Abs. 2, 3)",
+          "label_en": "Proportional takeover agreed in partial merger or multi-recipient restructuring (§ 128(2),(3))",
+          "xml_anchor": "zu einem verhältnismäßigen Teil, bei mehreren Körperschaften anteilig",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "umbildung_koerperschaft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "umbildung_koerperschaft"
+          },
+          {
+            "any": [
+              {
+                "var": "vollstaendige_eingliederung_ein_traeger"
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "uebernahme_einvernehmen_monate"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  },
+                  {
+                    "var": "verhaeltnismaessige_anteilige_uebernahme"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "uebernahmefrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist der beteiligten Körperschaften zur Bestimmung der Übernahme (6 Monate, § 128 Abs. 2 S. 2 BRRG)",
+          "label_en": "Period for participating public bodies to determine takeover allocation (6 months, § 128(2) s. 2 BRRG)",
+          "xml_anchor": "sechs Monaten",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "defeater_note": "Distinguishes automatic statutory transfer on single-body merger (Abs. 1) from 6-month proportional allocation in split/partial restructurings (Abs. 2-4).",
+      "seats": [
+        {
+          "party_id": "aufnehmende_koerperschaft",
+          "role_de": "Aufnehmende Körperschaft",
+          "role_en": "Receiving public body",
+          "questions": {
+            "umbildung_koerperschaft": {
+              "de": "Liegt eine Körperschaftsumbildung oder ein Aufgabenübergang nach § 128 vor?",
+              "en": "Has a public-body restructuring or transfer of duties under § 128 occurred?"
+            },
+            "vollstaendige_eingliederung_ein_traeger": {
+              "de": "Wurde die abgebende Körperschaft vollständig in nur eine Körperschaft eingegliedert?",
+              "en": "Was the outgoing body merged completely into a single receiving body?"
+            },
+            "uebernahme_einvernehmen_monate": {
+              "de": "Wurde die Übernahmebestimmung binnen sechs Monaten nach Vollzug getroffen?",
+              "en": "Was the takeover determination made within six months of completion?"
+            },
+            "verhaeltnismaessige_anteilige_uebernahme": {
+              "de": "Erfolgte bei Mehrfach- oder Teilübernahme ein verhältnismäßiger Ausgleich?",
+              "en": "Was a proportional share agreed in partial or multi-body takeover?"
+            }
+          }
+        },
+        {
+          "party_id": "beamter",
+          "role_de": "Betroffener Beamter",
+          "role_en": "Affected civil servant",
+          "questions": {
+            "umbildung_koerperschaft": {
+              "de": "Wurde mein bisheriger Dienstherr umgebildet oder Aufgaben übertragen?",
+              "en": "Was my previous employer restructured or were duties transferred?"
+            },
+            "vollstaendige_eingliederung_ein_traeger": {
+              "de": "Bin ich kraft Gesetzes unmittelbar in den neuen Dienst übergetreten?",
+              "en": "Did I transfer automatically by statute into the receiving service?"
+            },
+            "uebernahme_einvernehmen_monate": {
+              "de": "Haben die Körperschaften meine Übernahme binnen sechs Monaten geklärt (sonst Gesamtschuld)?",
+              "en": "Did the bodies allocate my takeover within six months (else joint liability)?"
+            },
+            "verhaeltnismaessige_anteilige_uebernahme": {
+              "de": "Entspricht die Verteilung dem verhältnismäßigen Anteil der übergehenden Aufgaben?",
+              "en": "Does allocation match the proportional share of transferred tasks?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s130",
+      "enbez": "§ 130",
+      "unit_slug": "s130_amtsuebertragung_einstweiliger_ruhestand",
+      "citation": "BRRG § 130 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 26045,
+      "byte_end": 27629,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem übernommenen Beamten wird ein gleichzubewertendes Amt übertragen oder entbehrliche Beamte werden binnen sechs Monaten in den einstweiligen Ruhestand versetzt.",
+        "consequence_en": "The transferred civil servant receives an equivalent office or surplus officials are placed in temporary retirement within six months."
+      },
+      "elements": [
+        {
+          "id": "nach_s128_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Beamter ist nach § 128 in den Dienst der aufnehmenden Körperschaft übergetreten/übernommen (§ 130 Abs. 1)",
+          "label_en": "Civil servant transferred to or taken over by receiving body under § 128 (§ 130(1))",
+          "xml_anchor": "Dem nach § 128 in den Dienst einer anderen Körperschaft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gleichwertiges_amt_uebertragen",
+          "kind": "BOOL",
+          "label_de": "Gleichzubewertendes Amt nach Bedeutung und Inhalt übertragen (Abs. 1 S. 1)",
+          "label_en": "Equivalent office in importance and content assigned (§ 130(1) s. 1)",
+          "xml_anchor": "gleichzubewertendes Amt übertragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "personalueberhang_entbehrlich",
+          "kind": "BOOL",
+          "label_de": "Zahl vorhandener Beamter übersteigt Bedarf und Aufgabengebiet von Umbildung berührt (§ 130 Abs. 2)",
+          "label_en": "Number of civil servants exceeds actual need and duty area affected by restructuring (§ 130(2))",
+          "xml_anchor": "den tatsächlichen Bedarf übersteigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einstweiliger_ruhestand_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Übertritt/Übernahmebestimmung bis Versetzung in einstweiligen Ruhestand (Frist 6 Monate, § 130 Abs. 2)",
+          "label_en": "Months from transfer/allocation until placement in temporary retirement (6-month limit, § 130(2))",
+          "xml_anchor": "innerhalb einer Frist von sechs Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "nach_s128_uebernommen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nach_s128_uebernommen"
+          },
+          {
+            "any": [
+              {
+                "var": "gleichwertiges_amt_uebertragen"
+              },
+              {
+                "all": [
+                  {
+                    "var": "personalueberhang_entbehrlich"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "einstweiliger_ruhestand_monate"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ruhestand_versetzungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Ausschlussfrist für die Versetzung entbehrlicher Beamter in den einstweiligen Ruhestand (6 Monate, § 130 Abs. 2)",
+          "label_en": "Deadline for placing surplus civil servants in temporary retirement (6 months, § 130(2))",
+          "xml_anchor": "sechs Monaten",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "brrg",
+          "target_norm_id": "s128",
+          "relation": "requires",
+          "xml_anchor": "nach § 128",
+          "note": "Rechtsfolge knüpft an den Übertritt oder die Übernahme nach § 128 BRRG an."
+        }
+      ],
+      "defeater_note": "Branches between equivalent-office assignment (Abs. 1) and 6-month window for temporary retirement due to restructuring surplus (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "koerperschaft",
+          "role_de": "Aufnehmende / neue Körperschaft",
+          "role_en": "Receiving / new public body",
+          "questions": {
+            "nach_s128_uebernommen": {
+              "de": "Ist der Beamte nach § 128 BRRG in unseren Dienst übergegangen?",
+              "en": "Did the civil servant transfer into our service under § 128 BRRG?"
+            },
+            "gleichwertiges_amt_uebertragen": {
+              "de": "Steht dem Beamten ein nach Bedeutung und Inhalt gleichwertiges Amt zur Verfügung?",
+              "en": "Is an equivalent office in importance and substance available?"
+            },
+            "personalueberhang_entbehrlich": {
+              "de": "Übersteigt die Beamtenzahl im betroffenen Aufgabengebiet den tatsächlichen Bedarf?",
+              "en": "Does civil-servant headcount in the affected area exceed actual need?"
+            },
+            "einstweiliger_ruhestand_monate": {
+              "de": "Erfolgt die Versetzung in den einstweiligen Ruhestand binnen sechs Monaten?",
+              "en": "Is placement in temporary retirement effected within six months?"
+            }
+          }
+        },
+        {
+          "party_id": "beamter",
+          "role_de": "Übernommener Beamter",
+          "role_en": "Transferred civil servant",
+          "questions": {
+            "nach_s128_uebernommen": {
+              "de": "Wurde mein Dienstverhältnis im Zuge einer Umbildung nach § 128 übernommen?",
+              "en": "Was my service relationship taken over in a § 128 restructuring?"
+            },
+            "gleichwertiges_amt_uebertragen": {
+              "de": "Entspricht das übertragene neue Amt meinem bisherigen Amt nach Bedeutung und Inhalt?",
+              "en": "Does the new office match my former office in importance and content?"
+            },
+            "personalueberhang_entbehrlich": {
+              "de": "Wurde mein konkretes Aufgabengebiet durch die Umbildung berührt und entbehrlich?",
+              "en": "Was my specific duty area affected and rendered surplus by restructuring?"
+            },
+            "einstweiliger_ruhestand_monate": {
+              "de": "War die Sechsmonatsfrist ab Übertritt bzw. Bestimmung bei Verfügung bereits abgelaufen?",
+              "en": "Had the six-month deadline from transfer or allocation already expired?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s133c",
+      "enbez": "§ 133c",
+      "unit_slug": "s133c_hinausschieben_entlassung_ruhestand_verteidigung",
+      "citation": "BRRG § 133c",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 31963,
+      "byte_end": 32685,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Entlassung auf Antrag, Amtszeitablauf oder Ruhestandseintritt können für Zwecke der Verteidigung bis zur Vollendung des 65. Lebensjahres hinausgeschoben werden.",
+        "consequence_en": "Voluntary discharge, fixed-term expiry, or retirement may be deferred for defense purposes up to age 65."
+      },
+      "elements": [
+        {
+          "id": "entlassung_amtszeit_oder_ruhestand",
+          "kind": "BOOL",
+          "label_de": "Antrag auf Entlassung, Ablauf Beamtenverhältnis auf Zeit oder Ruhestandseintritt steht an (§ 133c)",
+          "label_en": "Request for discharge, fixed-term expiry, or retirement entry pending (§ 133c)",
+          "xml_anchor": "Entlassung eines Beamten auf seinen Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verteidigung_kein_freiwilliger_ersatz",
+          "kind": "BOOL",
+          "label_de": "Maßnahme dient Verteidigungszwecken und Personalbedarf ist freiwillig nicht deckbar (§ 133c S. 1)",
+          "label_en": "Measure serves defense purposes and staffing need cannot be met voluntarily (§ 133c s. 1)",
+          "xml_anchor": "auf freiwilliger Grundlage nicht gedeckt werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentliches_interesse_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Hinausschieben ist im öffentlichen Interesse erforderlich (§ 133c S. 1)",
+          "label_en": "Deferral is required in the public interest (§ 133c s. 1)",
+          "xml_anchor": "im öffentlichen Interesse erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Lebensalter des Beamten in Jahren (Hinausschieben des Ruhestands längstens bis 65. Lebensjahr, § 133c S. 3)",
+          "label_en": "Civil servant's age in years (retirement deferral at most until age 65, § 133c s. 3)",
+          "xml_anchor": "das 65. Lebensjahr vollendet",
+          "min": 25,
+          "max": 70,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ruhestandseintritt_betroffen",
+          "kind": "BOOL",
+          "label_de": "Betrifft Eintritt in den Ruhestand wegen Altersgrenze oder Antrag ohne Dienstunfähigkeit (§ 133c S. 3)",
+          "label_en": "Concerns retirement upon age limit or voluntary request without unfitness (§ 133c s. 3)",
+          "xml_anchor": "Eintritt des Beamten in den Ruhestand",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "entlassung_amtszeit_oder_ruhestand"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "entlassung_amtszeit_oder_ruhestand"
+          },
+          {
+            "var": "verteidigung_kein_freiwilliger_ersatz"
+          },
+          {
+            "var": "oeffentliches_interesse_erforderlich"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ruhestandseintritt_betroffen"
+                }
+              },
+              {
+                "lt": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 65
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstalter_hinausschieben_jahre",
+          "kind": "YEARS",
+          "label_de": "Altersgrenze für das Hinausschieben des Ruhestands zu Verteidigungszwecken (65 Jahre, § 133c S. 3)",
+          "label_en": "Age cap for deferring retirement for defense purposes (65 years, § 133c s. 3)",
+          "xml_anchor": "65. Lebensjahr",
+          "when_holds": {
+            "int": 65
+          }
+        }
+      ],
+      "defeater_note": "Branches between discharge/fixed-term deferral (s. 1-2) and retirement deferral bounded by age 65 (s. 3), guarded by public-interest necessity.",
+      "seats": [
+        {
+          "party_id": "dienstherr",
+          "role_de": "Dienstherr",
+          "role_en": "Public employer",
+          "questions": {
+            "entlassung_amtszeit_oder_ruhestand": {
+              "de": "Liegt ein Entlassungsantrag, ein Zeitablauf oder ein Ruhestandseintritt vor?",
+              "en": "Is a discharge request, term expiry, or retirement pending?"
+            },
+            "verteidigung_kein_freiwilliger_ersatz": {
+              "de": "Dient die Maßnahme der Verteidigung und fehlt freiwilliges Ersatzpersonal?",
+              "en": "Does deferral serve defense and lack voluntary replacement staff?"
+            },
+            "oeffentliches_interesse_erforderlich": {
+              "de": "Ist die Weiterverwendung im öffentlichen Interesse erforderlich?",
+              "en": "Is continued service required in the public interest?"
+            },
+            "alter_jahre": {
+              "de": "Hat der Beamte das 65. Lebensjahr noch nicht vollendet?",
+              "en": "Has the civil servant not yet reached age 65?"
+            },
+            "ruhestandseintritt_betroffen": {
+              "de": "Geht es um das Hinausschieben des regulären oder vorzeitigen Ruhestands?",
+              "en": "Does the deferral concern regular or early retirement entry?"
+            }
+          }
+        },
+        {
+          "party_id": "beamter",
+          "role_de": "Betroffener Beamter",
+          "role_en": "Affected civil servant",
+          "questions": {
+            "entlassung_amtszeit_oder_ruhestand": {
+              "de": "Habe ich meine Entlassung bzw. Ruhestandsversetzung beantragt oder endet meine Amtszeit?",
+              "en": "Did I request discharge/retirement or is my fixed term ending?"
+            },
+            "verteidigung_kein_freiwilliger_ersatz": {
+              "de": "Lässt sich die Lücke nicht durch freiwillige Bewerber im Dienstbereich schließen?",
+              "en": "Cannot the staffing gap be filled voluntarily within the service?"
+            },
+            "oeffentliches_interesse_erforderlich": {
+              "de": "Stehen überwiegende öffentliche Verteidigungsbelange meinem Ausscheiden entgegen?",
+              "en": "Do compelling public defense interests require deferring my departure?"
+            },
+            "alter_jahre": {
+              "de": "Wie alt bin ich aktuell in vollendeten Lebensjahren?",
+              "en": "What is my current age in completed years?"
+            },
+            "ruhestandseintritt_betroffen": {
+              "de": "Greift für mein Ruhestandsbegehren die absolute 65-Jahres-Grenze des Satzes 3?",
+              "en": "Does the strict age-65 cap of sentence 3 apply to my retirement?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s133d",
+      "enbez": "§ 133d",
+      "unit_slug": "s133d_wiederberufung_ruhestandsbeamter_verteidigung",
+      "citation": "BRRG § 133d",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 32876,
+      "byte_end": 33395,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Ruhestandsbeamte darf für Zwecke der Verteidigung bis zum Ablauf des Monats der Vollendung des 65. Lebensjahres erneut in ein Beamtenverhältnis berufen werden.",
+        "consequence_en": "The retired civil servant may be recalled into civil-service status for defense purposes until the end of the month of turning 65."
+      },
+      "elements": [
+        {
+          "id": "ruhestandsbeamter_status",
+          "kind": "BOOL",
+          "label_de": "Person befindet sich im Status eines Ruhestandsbeamten beim bisherigen Dienstherrn (§ 133d S. 1)",
+          "label_en": "Person holds retired civil-servant status with former public employer (§ 133d s. 1)",
+          "xml_anchor": "Ein Ruhestandsbeamter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Lebensalter des Ruhestandsbeamten in Jahren (unter 65 Jahre, § 133d S. 1, 2)",
+          "label_en": "Age of retired civil servant in years (under 65 years, § 133d s. 1, 2)",
+          "xml_anchor": "das 65. Lebensjahr noch nicht vollendet hat",
+          "min": 40,
+          "max": 75,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verteidigung_oeffentliches_interesse_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Wiederberufung für Verteidigung im öffentlichen Interesse erforderlich und freiwillig nicht deckbar (§ 133d S. 1)",
+          "label_en": "Recall required in public interest for defense and unmet voluntarily (§ 133d s. 1)",
+          "xml_anchor": "wenn dies im öffentlichen Interesse erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "ruhestandsbeamter_status"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ruhestandsbeamter_status"
+          },
+          {
+            "lt": [
+              {
+                "var": "alter_jahre"
+              },
+              {
+                "int": 65
+              }
+            ]
+          },
+          {
+            "var": "verteidigung_oeffentliches_interesse_erforderlich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "altersgrenze_wiederberufung_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstalter für Wiederberufung und gesetzliches Ende des Beamtenverhältnisses (65 Jahre, § 133d)",
+          "label_en": "Maximum age for recall and statutory termination of service (65 years, § 133d)",
+          "xml_anchor": "65. Lebensjahr",
+          "when_holds": {
+            "int": 65
+          }
+        }
+      ],
+      "defeater_note": "Encodes retired-official status, strict <65 age boundary, and defense/public-interest necessity without voluntary alternative.",
+      "seats": [
+        {
+          "party_id": "dienstherr",
+          "role_de": "Bisheriger Dienstherr",
+          "role_en": "Former public employer",
+          "questions": {
+            "ruhestandsbeamter_status": {
+              "de": "Steht die berufene Person im Ruhestandsbeamtenverhältnis?",
+              "en": "Does the recalled person hold retired civil-servant status?"
+            },
+            "alter_jahre": {
+              "de": "Hat der Ruhestandsbeamte das 65. Lebensjahr noch nicht erreicht?",
+              "en": "Has the retired civil servant not yet reached age 65?"
+            },
+            "verteidigung_oeffentliches_interesse_erforderlich": {
+              "de": "Erfordert die Verteidigungslage die Rückberufung mangels freiwilligen Personals?",
+              "en": "Does defense require recall due to lack of voluntary staff?"
+            }
+          }
+        },
+        {
+          "party_id": "ruhestandsbeamter",
+          "role_de": "Ruhestandsbeamter",
+          "role_en": "Retired civil servant",
+          "questions": {
+            "ruhestandsbeamter_status": {
+              "de": "Beziehe ich Ruhegehalt als Ruhestandsbeamter des Dienstherrn?",
+              "en": "Am I receiving pension as a retired civil servant of the employer?"
+            },
+            "alter_jahre": {
+              "de": "Habe ich das 65. Lebensjahr bereits vollendet (Ende des Verhältnisses)?",
+              "en": "Have I already reached age 65 (termination of service)?"
+            },
+            "verteidigung_oeffentliches_interesse_erforderlich": {
+              "de": "Ist meine erneute Berufung für Verteidigungsaufgaben zwingend erforderlich?",
+              "en": "Is my recall strictly necessary for defense tasks?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
