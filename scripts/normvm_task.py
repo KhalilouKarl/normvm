@@ -641,7 +641,7 @@ def cmd_claim(
         print("\n" + "=" * 72)
         print(f"CLAIMED_OK pr=#{my_pr_num} law={law_slug} batch={bid} branch={branch} pack={pack_rel}")
         print(f"Mission: All federal laws formalized cleanly (Top-200 PageRank first; pack.v2 & v1 both accepted; 0 auto-skips).")
-        _print_agent_lessons()
+        _print_gate_counters()
         print(f"Finish commands after editing {pack_rel}:")
         print(f"  ./normvm check --lite {pack_rel}")
         print(f"  git add {pack_rel} && git commit --amend -s -m \"feat({law_slug}): formalize {bid} ({ncount} norms)\"")
@@ -661,23 +661,39 @@ def compute_batch_skips(_law_doc: dict, _batch: dict) -> list[dict]:
     return []
 
 
-def _print_agent_lessons(limit: int = 4) -> None:
-    lessons_path = ROOT / "site" / "federal" / "agent_lessons.json"
-    if not lessons_path.is_file():
+def _format_gate_counters(doc: dict[str, Any], limit: int = 4) -> list[str]:
+    """Format structured gate hit counters without reading any free-form prose fields."""
+    gates = doc.get("top_gates")
+    if not isinstance(gates, list) or not gates:
+        return []
+    lines: list[str] = []
+    for item in gates[:limit]:
+        if not isinstance(item, dict):
+            continue
+        gate_id = item.get("gate_id")
+        error_code = item.get("error_code")
+        count = item.get("count")
+        if isinstance(gate_id, str) and isinstance(error_code, str) and isinstance(count, int) and not isinstance(count, bool):
+            lines.append(f"   - gate_id={gate_id} error_code={error_code} count={count}")
+    return lines
+
+
+def _print_gate_counters(limit: int = 4) -> None:
+    telemetry_path = ROOT / "site" / "federal" / "agent_lessons.json"
+    if not telemetry_path.is_file():
         return
     try:
-        doc = json.loads(lessons_path.read_text(encoding="utf-8"))
-        lessons = doc.get("top_lessons") or []
+        doc = json.loads(telemetry_path.read_text(encoding="utf-8"))
     except Exception:
         return
-    if not lessons:
+    if not isinstance(doc, dict):
         return
-    print("== Live recurring pitfalls to avoid (from site/federal/agent_lessons.json):")
-    for item in lessons[:limit]:
-        gate = item.get("gate", "Gate")
-        count = item.get("count", 0)
-        tip = item.get("fix_tip") or item.get("summary") or ""
-        print(f"   - [{gate}, hits={count}] {tip}")
+    lines = _format_gate_counters(doc, limit=limit)
+    if not lines:
+        return
+    print("== Top gate hit counters (site/federal/agent_lessons.json; fix failures via `./normvm check --lite`):")
+    for line in lines:
+        print(line)
 
 
 CROSSLAW_SLUG_MAP = {
@@ -916,7 +932,7 @@ def cmd_batch(law: str, batch_id: str | None = None, batch: dict | None = None) 
         print("== Wave 1/2 rule: skip_norms[] MUST remain []. Formalize every norm in this batch; add remedies/norm_refs/tier3_structure when present in statute.")
     else:
         print("== Wave 3/4 completeness batch: formalize EVERY substantive rule (including Tier-2 penumbra & Tier-3 balancing via tier3_structure) into norms[]; skip ONLY genuinely non-rule meta/repealed/delegation/definition norms with >=20-char note.")
-    _print_agent_lessons()
+    _print_gate_counters()
     print("=" * 72)
 
     import re as _re
@@ -1310,6 +1326,13 @@ def _self_test() -> int:
         globals()["_load_batches_for_scope"] = orig_load_scope
         globals()["_load_law_doc"] = orig_load_law
         xml_pins.ensure_xml = orig_ensure_xml
+    # 10. Structured gate telemetry formatting (never emits prose fix_tip/summary)
+    gc_lines = _format_gate_counters({
+        "top_gates": [{"gate_id": "Gate 13", "error_code": "GATE_13_WAVE_SKIP", "count": 19, "fix_tip": "NO_PROSE"}],
+        "top_lessons": [{"gate": "Gate 3", "count": 7, "summary": "NO_PROSE"}],
+    })
+    assert gc_lines == ["   - gate_id=Gate 13 error_code=GATE_13_WAVE_SKIP count=19"], gc_lines
+    assert "NO_PROSE" not in "\n".join(gc_lines)
 
     print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
                       "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b),

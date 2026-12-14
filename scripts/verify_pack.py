@@ -370,26 +370,32 @@ def _check_pack_preflight(
     validator = _get_validator()
     errs = sorted(validator.iter_errors(pack), key=lambda e: [str(p) for p in e.absolute_path])
     if errs:
-        msg = "; ".join(f"{format_path(list(e.absolute_path))}: {e.message}" for e in errs[:10])
-        raise AssertionError(f"{label}: pack schema violation: {msg}")
+        msg = "\n  ".join(
+            f"[SCHEMA_VIOLATION path={format_path(list(e.absolute_path))}]: {e.message}"
+            for e in errs[:10]
+        )
+        raise AssertionError(f"{label}: pack schema violation:\n  {msg}")
 
     sem = audit_pack_data(pack, strict=True, xml_bytes=xml_bytes)
     if not sem["ok"]:
         raise AssertionError(f"{label}: semantic audit failed:\n  " + "\n  ".join(sem["errors"]))
 
-    for item in pack.get("norms") or []:
+    for norm_idx, item in enumerate(pack.get("norms") or []):
         t3 = item.get("tier3_structure")
         if isinstance(t3, dict) and t3.get("mode") == "alexy_balancing":
             el_ids = {e["id"] for e in (item.get("elements") or [])}
             pros = [p for p in (t3.get("pro_factors") or []) if p in el_ids]
             cons = [c for c in (t3.get("con_factors") or []) if c in el_ids]
+            t3_path = f"$.norms[{norm_idx}].tier3_structure"
             if not (pros or cons):
                 raise AssertionError(
-                    f"{label}/{item.get('unit_slug')}: alexy_balancing requires grounded pro_factors or con_factors"
+                    f"{label}/{item.get('unit_slug')} Gate 14 [GATE_14_V2_STRUCTURE path={t3_path}]: "
+                    "alexy_balancing requires grounded pro_factors or con_factors"
                 )
             if not (str(t3.get("balancing_rule_de") or "").strip() and str(t3.get("balancing_rule_en") or "").strip()):
                 raise AssertionError(
-                    f"{label}/{item.get('unit_slug')}: alexy_balancing requires balancing_rule_de and balancing_rule_en"
+                    f"{label}/{item.get('unit_slug')} Gate 14 [GATE_14_V2_STRUCTURE path={t3_path}]: "
+                    "alexy_balancing requires balancing_rule_de and balancing_rule_en"
                 )
 
 

@@ -22,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_SCHEMA_PATH = ROOT / "NormCore" / "manifest.schema.json"
 BOUNTY_SCHEMA_PATH = ROOT / "NormCore" / "bounty_pack.schema.json"
 PACK_SCHEMA_PATH = ROOT / "NormCore" / "pack.schema.json"
+AGENT_LESSONS_SCHEMA_PATH = ROOT / "NormCore" / "agent_lessons.schema.json"
 
 
 def format_path(path_parts: Any) -> str:
@@ -95,7 +96,15 @@ def main() -> int:
         "statute pack",
         allow_empty=True,
     )
-    print(f"SCHEMA_VALIDATION_PASS manifests={manifest_count} bounties={bounty_count} packs={pack_count}")
+    agent_lessons_count = validate_glob(
+        AGENT_LESSONS_SCHEMA_PATH,
+        "site/federal/agent_lessons.json",
+        "agent lessons telemetry",
+    )
+    print(
+        f"SCHEMA_VALIDATION_PASS manifests={manifest_count} bounties={bounty_count} "
+        f"packs={pack_count} agent_lessons={agent_lessons_count}"
+    )
     return 0
 
 
