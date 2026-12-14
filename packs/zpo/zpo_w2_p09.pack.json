@@ -1,0 +1,3748 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "zpo",
+  "jurabk": "ZPO",
+  "batch_id": "zpo_w2_p09",
+  "wave": 2,
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s379",
+      "enbez": "§ 379",
+      "unit_slug": "s379_auslagenvorschuss",
+      "citation": "ZPO § 379",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 532445,
+      "byte_end": 532961,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Zeugenladung ist bei ausreichend gedecktem oder ohne Verfahrensverzögerung nachgeholtem Auslagenvorschuss durchzuführen (§ 379 ZPO).",
+        "consequence_en": "The witness summons is executed once the expense advance is sufficiently paid or belatedly cured without procedural delay (§ 379 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "gericht_macht_ladung_von_vorschuss_abhaengig",
+          "kind": "BOOL",
+          "label_de": "S. 1: Gericht macht die Ladung des Zeugen von Zahlung eines Auslagenvorschusses abhängig (§ 379 S. 1)",
+          "label_en": "S. 1: court conditions witness summons on payment of an expense advance (§ 379 s. 1)",
+          "xml_anchor": "die Ladung des Zeugen davon abhängig machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderlicher_auslagenvorschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "S. 1: Erforderlicher Auslagenvorschuss zur Deckung der Staatskassenauslagen in Cent (§ 379 S. 1)",
+          "label_en": "S. 1: required expense advance to cover treasury expenses in cents (§ 379 s. 1)",
+          "xml_anchor": "einen hinreichenden Vorschuss zur Deckung der Auslagen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 200000
+        },
+        {
+          "id": "gezahlter_auslagenvorschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "S. 1: Vom Beweisführer gezahlter Vorschussbetrag in Cent (§ 379 S. 1)",
+          "label_en": "S. 1: advance amount paid by the proponent in cents (§ 379 s. 1)",
+          "xml_anchor": "dass der Beweisführer einen hinreichenden Vorschuss zur Deckung der Auslagen zahlt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 200000
+        },
+        {
+          "id": "innerhalb_bestimmter_frist_gezahlt",
+          "kind": "BOOL",
+          "label_de": "S. 2: Der Vorschuss wird innerhalb der vom Gericht bestimmten Frist gezahlt (§ 379 S. 2)",
+          "label_en": "S. 2: the advance is paid within the court-ordered deadline (§ 379 s. 2)",
+          "xml_anchor": "innerhalb der bestimmten Frist gezahlt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachholung_ohne_verfahrensverzoegerung",
+          "kind": "BOOL",
+          "label_de": "S. 2: Verspätete Zahlung wird so zeitig nachgeholt, dass Vernehmung nach freier Überzeugung ohne Verfahrensverzögerung erfolgen kann (§ 379 S. 2)",
+          "label_en": "S. 2: late payment is made early enough that examination can proceed without delaying the action (§ 379 s. 2)",
+          "xml_anchor": "ohne dass dadurch nach der freien Überzeugung des Gerichts das Verfahren verzögert wird",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "gericht_macht_ladung_von_vorschuss_abhaengig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gericht_macht_ladung_von_vorschuss_abhaengig"
+          },
+          {
+            "ge": [
+              {
+                "var": "gezahlter_auslagenvorschuss_cents"
+              },
+              {
+                "var": "erforderlicher_auslagenvorschuss_cents"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "erforderlicher_auslagenvorschuss_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "innerhalb_bestimmter_frist_gezahlt"
+              },
+              {
+                "var": "nachholung_ohne_verfahrensverzoegerung"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent of evidence",
+          "questions": {
+            "gericht_macht_ladung_von_vorschuss_abhaengig": {
+              "de": "Hat das Gericht die Zeugenladung von einem Vorschuss abhängig gemacht?",
+              "en": "Did the court condition the witness summons on an expense advance?"
+            },
+            "erforderlicher_auslagenvorschuss_cents": {
+              "de": "Welchen Vorschussbetrag in Cent hat das Gericht zur Auslagendeckung angesetzt?",
+              "en": "What advance amount in cents did the court assess to cover expenses?"
+            },
+            "gezahlter_auslagenvorschuss_cents": {
+              "de": "Wie viele Cent habe ich bei der Gerichtskasse eingezahlt?",
+              "en": "How many cents have I paid into the court treasury?"
+            },
+            "innerhalb_bestimmter_frist_gezahlt": {
+              "de": "Habe ich den Vorschuss rechtzeitig innerhalb der gesetzten Frist eingezahlt?",
+              "en": "Did I pay the advance timely within the fixed deadline?"
+            },
+            "nachholung_ohne_verfahrensverzoegerung": {
+              "de": "Ermöglicht meine nachträgliche Einzahlung noch eine Vernehmung ohne Terminsverzögerung?",
+              "en": "Does my late payment still permit examination without delaying the trial?"
+            }
+          }
+        },
+        {
+          "party_id": "gericht_staatskasse",
+          "role_de": "Prozessgericht / Staatskasse",
+          "role_en": "Trial court / Treasury",
+          "questions": {
+            "gericht_macht_ladung_von_vorschuss_abhaengig": {
+              "de": "Wurde die Ladung des benannten Zeugen unter Vorschussauflage angeordnet?",
+              "en": "Was summoning the named witness ordered subject to an advance payment?"
+            },
+            "erforderlicher_auslagenvorschuss_cents": {
+              "de": "Welcher voraussichtliche Betrag in Cent erwächst der Staatskasse durch die Vernehmung?",
+              "en": "What expected amount in cents will the treasury incur for the examination?"
+            },
+            "gezahlter_auslagenvorschuss_cents": {
+              "de": "Deckt der eingegangene Zahlungsbetrag den festgesetzten Vorschuss vollständig ab?",
+              "en": "Does the received payment fully cover the assessed advance?"
+            },
+            "innerhalb_bestimmter_frist_gezahlt": {
+              "de": "Erfolgte die Zahlung noch vor Ablauf der gerichtlichen Ausschlussfrist?",
+              "en": "Was payment received before expiry of the court-fixed deadline?"
+            },
+            "nachholung_ohne_verfahrensverzoegerung": {
+              "de": "Kann die Ladung nach freier Überzeugung ohne Verfahrensverzögerung nachgeholt werden?",
+              "en": "Can summons be issued without delaying the action in the court's assessment?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "festgesetzter_auslagenvorschuss_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Erforderlicher Auslagenvorschuss für die Zeugenladung in Cent (§ 379 S. 1 ZPO)",
+          "label_en": "Required expense advance for witness summons in cents (§ 379 s. 1 ZPO)",
+          "xml_anchor": "einen hinreichenden Vorschuss zur Deckung der Auslagen",
+          "when_holds": {
+            "var": "erforderlicher_auslagenvorschuss_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s381",
+      "enbez": "§ 381",
+      "unit_slug": "s381_genuegende_entschuldigung_ausbleibens",
+      "citation": "ZPO § 381",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 534053,
+      "byte_end": 534852,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Auferlegung der Kosten und die Festsetzung eines Ordnungsmittels gegen den ausgebliebenen Zeugen unterbleiben bzw. werden aufgehoben (§ 381 ZPO).",
+        "consequence_en": "Imposition of costs and an administrative sanction against the absent witness are omitted or vacated (§ 381 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "zeuge_im_termin_ausgeblieben_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der geladene Zeuge ist im Vernehmungstermin ausgeblieben (§ 381 Abs. 1)",
+          "label_en": "Para. 1: the summoned witness failed to appear at the examination hearing (§ 381(1))",
+          "xml_anchor": "das Ausbleiben des Zeugen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausbleiben_genuegend_entschuldigt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Das Ausbleiben des Zeugen wird genügend entschuldigt (§ 381 Abs. 1)",
+          "label_en": "Para. 1: the witness's absence is sufficiently excused (§ 381(1))",
+          "xml_anchor": "genügend entschuldigt wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "entschuldigung_rechtzeitig_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Die genügende Entschuldigung erfolgt rechtzeitig vor bzw. zum Termin (§ 381 Abs. 1 S. 1)",
+          "label_en": "Para. 1 s. 1: the sufficient excuse is submitted timely before or at the hearing (§ 381(1) s. 1)",
+          "xml_anchor": "rechtzeitig genügend entschuldigt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verspaetung_unverschuldet_glaubhaft_abs1_s2_3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2–3: Bei verspäteter Entschuldigung wird glaubhaft gemacht, dass den Zeugen an der Verspätung kein Verschulden trifft (§ 381 Abs. 1 S. 2–3)",
+          "label_en": "Para. 1 s. 2–3: upon late excuse, it is shown prima facie that the witness was without fault for the delay (§ 381(1) s. 2–3)",
+          "xml_anchor": "dass den Zeugen an der Verspätung der Entschuldigung kein Verschulden trifft",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "formgerecht_schriftlich_protokoll_oder_muendlich_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Anzeige/Gesuch wird schriftlich, zum Protokoll der Geschäftsstelle oder mündlich im neuen Vernehmungstermin angebracht (§ 381 Abs. 2)",
+          "label_en": "Para. 2: notice/application is made in writing, recorded by the clerk, or orally at the new examination hearing (§ 381(2))",
+          "xml_anchor": "schriftlich oder zum Protokoll der Geschäftsstelle oder mündlich in dem zur Vernehmung bestimmten neuen Termin angebracht werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zeuge_im_termin_ausgeblieben_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zeuge_im_termin_ausgeblieben_abs1"
+          },
+          {
+            "var": "ausbleiben_genuegend_entschuldigt_abs1"
+          },
+          {
+            "var": "formgerecht_schriftlich_protokoll_oder_muendlich_abs2"
+          },
+          {
+            "any": [
+              {
+                "var": "entschuldigung_rechtzeitig_abs1_s1"
+              },
+              {
+                "var": "verspaetung_unverschuldet_glaubhaft_abs1_s2_3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zeuge",
+          "role_de": "Ausgebliebener Zeuge",
+          "role_en": "Absent witness",
+          "questions": {
+            "zeuge_im_termin_ausgeblieben_abs1": {
+              "de": "Bin ich trotz ordnungsgemäßer Zeugenladung dem Termin ferngeblieben?",
+              "en": "Did I fail to appear at the hearing despite a valid witness summons?"
+            },
+            "ausbleiben_genuegend_entschuldigt_abs1": {
+              "de": "Habe ich einen objektiven, triftigen Entschuldigungsgrund (z. B. Arbeitsunfähigkeit) belegt?",
+              "en": "Did I substantiate an objective, valid excuse (e.g., medical incapacity)?"
+            },
+            "entschuldigung_rechtzeitig_abs1_s1": {
+              "de": "Habe ich das Gericht noch rechtzeitig vor Verhängung der Säumnisfolgen informiert?",
+              "en": "Did I notify the court in time before default sanctions were imposed?"
+            },
+            "verspaetung_unverschuldet_glaubhaft_abs1_s2_3": {
+              "de": "Kann ich glaubhaft machen, warum ich mich nicht früher entschuldigen konnte?",
+              "en": "Can I show prima facie why I could not submit the excuse earlier?"
+            },
+            "formgerecht_schriftlich_protokoll_oder_muendlich_abs2": {
+              "de": "Habe ich mein Gesuch schriftlich, zu Protokoll der Geschäftsstelle oder im neuen Termin vorgebracht?",
+              "en": "Did I present my application in writing, to the clerk's record, or orally at the new hearing?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "zeuge_im_termin_ausgeblieben_abs1": {
+              "de": "Ist der Zeuge im anberaumten Beweistermin nicht erschienen?",
+              "en": "Did the witness fail to appear at the scheduled evidence hearing?"
+            },
+            "ausbleiben_genuegend_entschuldigt_abs1": {
+              "de": "Rechtfertigt der dargelegte Grund das Fernbleiben nach § 381 genügend?",
+              "en": "Does the stated ground sufficiently excuse the absence under § 381?"
+            },
+            "entschuldigung_rechtzeitig_abs1_s1": {
+              "de": "Ging die Entschuldigung rechtzeitig vor bzw. zum Vernehmungstermin ein?",
+              "en": "Did the excuse arrive timely prior to or at the examination hearing?"
+            },
+            "verspaetung_unverschuldet_glaubhaft_abs1_s2_3": {
+              "de": "Ist mangelndes Verschulden an der Verspätung für Absehen/Aufhebung glaubhaft gemacht?",
+              "en": "Is lack of fault for the late excuse substantiated prima facie for relief?"
+            },
+            "formgerecht_schriftlich_protokoll_oder_muendlich_abs2": {
+              "de": "Wurde die Form des Abs. 2 bei Einreichung der Entschuldigung gewahrt?",
+              "en": "Was the submission form under para. 2 observed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s382",
+      "enbez": "§ 382",
+      "unit_slug": "s382_vernehmung_an_bestimmten_orten",
+      "citation": "ZPO § 382",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 535114,
+      "byte_end": 535970,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mitglieder von Bundes-/Landesregierungen sowie von Bundestag, Bundesrat, Landtagen oder zweiten Kammern werden am gesetzlichen privilegierten Ort vernommen (Abweichung nur mit Genehmigung nach Abs. 3) (§ 382 ZPO).",
+        "consequence_en": "Members of federal or state governments and parliaments/Bundesrat are examined at their privileged official location (deviation requires approval under para. 3) (§ 382 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "mitglied_bundes_oder_landesregierung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Zeuge ist Mitglied der Bundesregierung oder einer Landesregierung (§ 382 Abs. 1)",
+          "label_en": "Para. 1: witness is a member of the Federal Government or a Land government (§ 382(1))",
+          "xml_anchor": "Die Mitglieder der Bundesregierung oder einer Landesregierung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitglied_parlament_oder_bundesrat_am_sitz_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Zeuge ist Mitglied des Bundestages, Bundesrates, Landtages oder einer zweiten Kammer während des Aufenthalts am Sitz der Versammlung (§ 382 Abs. 2)",
+          "label_en": "Para. 2: witness is a member of the Bundestag, Bundesrat, Landtag, or second chamber while staying at the assembly's seat (§ 382(2))",
+          "xml_anchor": "Die Mitglieder des Bundestages, des Bundesrates, eines Landtages oder einer zweiten Kammer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vernehmung_am_privilegierten_ort_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1–2: Vernehmung erfolgt am Amtssitz/Aufenthaltsort (Abs. 1) bzw. am Sitz der Versammlung (Abs. 2) (§ 382 Abs. 1–2)",
+          "label_en": "Para. 1–2: examination takes place at official seat/stay location (para. 1) or at the assembly's seat (para. 2) (§ 382(1)–(2))",
+          "xml_anchor": "an ihrem Amtssitz oder, wenn sie sich außerhalb ihres Amtssitzes aufhalten, an ihrem Aufenthaltsort zu vernehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichung_vom_vernehmungsort_beabsichtigt_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Es soll abweichend von Abs. 1–2 an einem anderen Ort (etwa Gerichtssitz) vernommen werden (§ 382 Abs. 3)",
+          "label_en": "Para. 3: examination is sought at another location deviating from paras. 1–2 (§ 382(3))",
+          "xml_anchor": "Zu einer Abweichung von den vorstehenden Vorschriften",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "genehmigung_regierung_oder_versammlung_vorhanden_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Genehmigung der Bundesregierung, Landesregierung oder Versammlung liegt vor (§ 382 Abs. 3)",
+          "label_en": "Para. 3: approval of the Federal Government, Land government, or assembly has been granted (§ 382(3))",
+          "xml_anchor": "der Genehmigung der Bundesregierung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "mitglied_bundes_oder_landesregierung_abs1"
+          },
+          {
+            "var": "mitglied_parlament_oder_bundesrat_am_sitz_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "mitglied_bundes_oder_landesregierung_abs1"
+              },
+              {
+                "var": "mitglied_parlament_oder_bundesrat_am_sitz_abs2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "vernehmung_am_privilegierten_ort_abs1_2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "abweichung_vom_vernehmungsort_beabsichtigt_abs3"
+                  },
+                  {
+                    "var": "genehmigung_regierung_oder_versammlung_vorhanden_abs3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "regierung_parlament_zeuge",
+          "role_de": "Regierungs- / Parlamentsmitglied (Zeuge)",
+          "role_en": "Government / Parliament member (Witness)",
+          "questions": {
+            "mitglied_bundes_oder_landesregierung_abs1": {
+              "de": "Bin ich amtierendes Mitglied der Bundesregierung oder einer Landesregierung?",
+              "en": "Am I an incumbent member of the Federal Government or a Land government?"
+            },
+            "mitglied_parlament_oder_bundesrat_am_sitz_abs2": {
+              "de": "Halte ich mich als Abgeordneter oder Bundesratsmitglied am Versammlungssitz auf?",
+              "en": "Am I a parliament or Bundesrat member staying at the assembly's seat?"
+            },
+            "vernehmung_am_privilegierten_ort_abs1_2": {
+              "de": "Findet meine Vernehmung an meinem Amtssitz, Aufenthaltsort bzw. Versammlungssitz statt?",
+              "en": "Is my examination held at my official seat, stay location, or assembly seat?"
+            },
+            "abweichung_vom_vernehmungsort_beabsichtigt_abs3": {
+              "de": "Soll ich außerhalb dieses privilegierten Ortes (z. B. beim Prozessgericht) aussagen?",
+              "en": "Am I requested to testify outside that privileged location (e.g., at the trial court)?"
+            },
+            "genehmigung_regierung_oder_versammlung_vorhanden_abs3": {
+              "de": "Hat meine Regierung bzw. meine parlamentarische Versammlung dieser Abweichung zugestimmt?",
+              "en": "Has my government or legislative assembly approved that deviation?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "mitglied_bundes_oder_landesregierung_abs1": {
+              "de": "Unterfällt der Zeuge als Regierungsmitglied dem privilegierten Vernehmungsort nach Abs. 1?",
+              "en": "Does the witness qualify as a government member under para. 1?"
+            },
+            "mitglied_parlament_oder_bundesrat_am_sitz_abs2": {
+              "de": "Greift für den Mandatsträger der besondere Vernehmungsort am Sitz der Versammlung nach Abs. 2?",
+              "en": "Does the assembly-seat venue rule under para. 2 apply to the officeholder?"
+            },
+            "vernehmung_am_privilegierten_ort_abs1_2": {
+              "de": "Erfolgt die Vernehmung unmittelbar am gesetzlich vorgeschriebenen Sonderort?",
+              "en": "Is examination carried out directly at the statutorily prescribed location?"
+            },
+            "abweichung_vom_vernehmungsort_beabsichtigt_abs3": {
+              "de": "Beabsichtigt das Gericht eine Abweichung von Abs. 1 oder Abs. 2?",
+              "en": "Does the court intend to deviate from the venue mandated by para. 1 or 2?"
+            },
+            "genehmigung_regierung_oder_versammlung_vorhanden_abs3": {
+              "de": "Liegt die nach Abs. 3 zwingende Genehmigung des Organs zur Abweichung vor?",
+              "en": "Has the mandatory approval under para. 3 been obtained from the relevant body?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s383",
+      "enbez": "§ 383",
+      "unit_slug": "s383_zeugnisverweigerung_aus_persoenlichen_gruenden",
+      "citation": "ZPO § 383",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 536247,
+      "byte_end": 538327,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Zeuge ist zur Verweigerung des Zeugnisses aus persönlichen oder beruflichen Gründen berechtigt (mit Belehrungspflicht nach Abs. 2 bzw. Frageschranke nach Abs. 3) (§ 383 ZPO).",
+        "consequence_en": "The witness is entitled to refuse testimony on personal or professional grounds (with mandatory instruction under para. 2 and questioning restriction under para. 3) (§ 383 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "verlobter_ehegatte_oder_lebenspartner_nr1_2a",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 1–2a: Zeuge ist Verlobter, (auch geschiedener) Ehegatte oder Lebenspartner einer Partei (§ 383 Abs. 1 Nr. 1–2a)",
+          "label_en": "Para. 1 nos. 1–2a: witness is fiancé(e), spouse (even former), or civil partner of a party (§ 383(1) nos. 1–2a)",
+          "xml_anchor": "der Ehegatte einer Partei, auch wenn die Ehe nicht mehr besteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwandt_oder_verschwaegert_nr3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 3: Zeuge ist mit einer Partei in gerader Linie oder in der Seitenlinie verwandt oder verschwägert (§ 383 Abs. 1 Nr. 3)",
+          "label_en": "Para. 1 no. 3: witness is related by blood or marriage in direct or collateral line to a party (§ 383(1) no. 3)",
+          "xml_anchor": "mit einer Partei in gerader Linie verwandt oder verschwägert",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grad_seitenlinie_nr3",
+          "kind": "COUNT",
+          "label_de": "Abs. 1 Nr. 3: Verwandtschafts- bzw. Schwägerschaftsgrad (Seitenlinie bis 3. Grad verwandt bzw. 2. Grad verschwägert; 0 = gerade Linie) (§ 383 Abs. 1 Nr. 3)",
+          "label_en": "Para. 1 no. 3: degree of collateral kinship/affinity (collateral blood up to 3rd degree / affinity up to 2nd degree; 0 = direct line) (§ 383(1) no. 3)",
+          "xml_anchor": "in der Seitenlinie bis zum dritten Grad verwandt oder bis zum zweiten Grad verschwägert sind oder waren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "belehrung_vor_vernehmung_erteilt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Personen nach Nr. 1 bis 3 sind vor der Vernehmung über ihr Zeugnisverweigerungsrecht belehrt worden (§ 383 Abs. 2)",
+          "label_en": "Para. 2: persons under nos. 1 to 3 have been instructed prior to examination on their right to refuse testimony (§ 383(2))",
+          "xml_anchor": "vor der Vernehmung über ihr Recht zur Verweigerung des Zeugnisses zu belehren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geistlicher_presse_oder_berufsgeheimnis_nr4_6",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 4–6: Zeuge ist Geistlicher (Seelsorge), berufsmäßiger Medienmitarbeiter (redaktioneller Teil) oder amtlicher/standesrechtlicher Geheimnisträger (§ 383 Abs. 1 Nr. 4–6)",
+          "label_en": "Para. 1 nos. 4–6: witness is clergy (pastoral care), media staff (editorial part), or professional secrecy holder (§ 383(1) nos. 4–6)",
+          "xml_anchor": "kraft ihres Amtes, Standes oder Gewerbes Tatsachen anvertraut sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tatsachen_von_schweigepflicht_oder_seelsorge_umfasst_nr4_6_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 4–6, Abs. 3: Beweisthema betrifft seelsorgerisch anvertraute, redaktionelle oder geheimhaltungspflichtige Tatsachen (§ 383 Abs. 1 Nr. 4–6, Abs. 3)",
+          "label_en": "Para. 1 nos. 4–6, para. 3: inquiry concerns pastoral, editorial, or confidential facts covered by secrecy (§ 383(1) nos. 4–6, (3))",
+          "xml_anchor": "ohne Verletzung der Verpflichtung zur Verschwiegenheit ein Zeugnis nicht abgelegt werden kann",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "verlobter_ehegatte_oder_lebenspartner_nr1_2a"
+          },
+          {
+            "var": "verwandt_oder_verschwaegert_nr3"
+          },
+          {
+            "var": "geistlicher_presse_oder_berufsgeheimnis_nr4_6"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "verlobter_ehegatte_oder_lebenspartner_nr1_2a"
+              },
+              {
+                "var": "belehrung_vor_vernehmung_erteilt_abs2"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "verwandt_oder_verschwaegert_nr3"
+              },
+              {
+                "le": [
+                  {
+                    "var": "grad_seitenlinie_nr3"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "belehrung_vor_vernehmung_erteilt_abs2"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "geistlicher_presse_oder_berufsgeheimnis_nr4_6"
+              },
+              {
+                "var": "tatsachen_von_schweigepflicht_oder_seelsorge_umfasst_nr4_6_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zeuge",
+          "role_de": "Zeuge",
+          "role_en": "Witness",
+          "questions": {
+            "verlobter_ehegatte_oder_lebenspartner_nr1_2a": {
+              "de": "Bin ich mit einer Partei verlobt, verheiratet oder verpartnert (gewesen)?",
+              "en": "Am I engaged, married, or in a civil partnership (including former) with a party?"
+            },
+            "verwandt_oder_verschwaegert_nr3": {
+              "de": "Bin ich mit einer der Prozessparteien verwandt oder verschwägert?",
+              "en": "Am I related by blood or marriage to one of the parties?"
+            },
+            "grad_seitenlinie_nr3": {
+              "de": "Welcher Grad der Seitenlinie (0 bei gerader Linie, sonst 1–5) besteht?",
+              "en": "What degree of collateral relationship applies (0 for direct line, else 1–5)?"
+            },
+            "belehrung_vor_vernehmung_erteilt_abs2": {
+              "de": "Wurde ich als Angehöriger vor Beginn meiner Aussage ordnungsgemäß belehrt?",
+              "en": "Was I duly instructed as a relative prior to testifying?"
+            },
+            "geistlicher_presse_oder_berufsgeheimnis_nr4_6": {
+              "de": "Übe ich eines der geschützten Ämter oder Berufe der Nr. 4–6 aus (z. B. Arzt, Rechtsanwalt, Journalist, Geistlicher)?",
+              "en": "Do I hold a protected office or profession under nos. 4–6 (e.g., clergy, press, lawyer, physician)?"
+            },
+            "tatsachen_von_schweigepflicht_oder_seelsorge_umfasst_nr4_6_abs3": {
+              "de": "Betrifft die Frage gerade eine geschützte vertrauliche oder redaktionelle Tatsache?",
+              "en": "Does the question specifically target a protected confidential or editorial fact?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht_parteien",
+          "role_de": "Prozessgericht / Parteien",
+          "role_en": "Trial court / Parties",
+          "questions": {
+            "verlobter_ehegatte_oder_lebenspartner_nr1_2a": {
+              "de": "Besteht ein Verlöbnis, eine Ehe oder eine Lebenspartnerschaft i. S. d. Nr. 1–2a?",
+              "en": "Is there an engagement, marriage, or civil partnership under nos. 1–2a?"
+            },
+            "verwandt_oder_verschwaegert_nr3": {
+              "de": "Liegt ein Verwandtschafts- oder Schwägerschaftsverhältnis nach Nr. 3 vor?",
+              "en": "Is there kinship by blood or marriage under no. 3?"
+            },
+            "grad_seitenlinie_nr3": {
+              "de": "Liegt der Grad innerhalb der gesetzlichen Grenze (bis 3. Grad verwandt / 2. Grad verschwägert)?",
+              "en": "Is the degree within the statutory threshold (up to 3rd degree blood / 2nd degree affinity)?"
+            },
+            "belehrung_vor_vernehmung_erteilt_abs2": {
+              "de": "Hat das Gericht die nach Abs. 2 zwingende Belehrung der Nr. 1–3 vorgenommen?",
+              "en": "Did the court administer the mandatory instruction under para. 2?"
+            },
+            "geistlicher_presse_oder_berufsgeheimnis_nr4_6": {
+              "de": "Gehört der Zeuge dem Kreis der Geistlichen, Medienmitarbeiter oder Berufsträger nach Nr. 4–6 an?",
+              "en": "Does the witness belong to clergy, media staff, or protected professions under nos. 4–6?"
+            },
+            "tatsachen_von_schweigepflicht_oder_seelsorge_umfasst_nr4_6_abs3": {
+              "de": "Greift die Verschwiegenheitspflicht bzw. das Frageverbot nach Abs. 3 ein?",
+              "en": "Does the secrecy duty or questioning restriction under para. 3 apply?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s385",
+      "enbez": "§ 385",
+      "unit_slug": "s385_ausnahmen_vom_zeugnisverweigerungsrecht",
+      "citation": "ZPO § 385",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 539703,
+      "byte_end": 540721,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Zeugnisverweigerung ist ausgeschlossen; der Zeuge darf das Zeugnis nicht verweigern (§ 385 ZPO).",
+        "consequence_en": "Refusal of testimony is excluded; the witness may not refuse to testify (§ 385 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "persoenliches_verweigerungsrecht_383_384_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Grundsätzlich greift ein Verweigerungsrecht nach § 383 Nr. 1–3 oder § 384 Nr. 1 (§ 385 Abs. 1)",
+          "label_en": "Para. 1: a refusal right under § 383 nos. 1–3 or § 384 no. 1 would otherwise apply (§ 385(1))",
+          "xml_anchor": "In den Fällen des § 383 Nr. 1 bis 3 und des § 384 Nr. 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsgeschaeft_als_zeuge_zugezogen_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 1: Aussage betrifft Errichtung und Inhalt eines Rechtsgeschäfts, bei dessen Errichtung Zeuge zugezogen war (§ 385 Abs. 1 Nr. 1)",
+          "label_en": "Para. 1 no. 1: testimony concerns execution and contents of a legal transaction witnessed by the witness (§ 385(1) no. 1)",
+          "xml_anchor": "über die Errichtung und den Inhalt eines Rechtsgeschäfts, bei dessen Errichtung er als Zeuge zugezogen war",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geburten_verheiratungen_sterbefaelle_familie_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 2: Aussage betrifft Geburten, Verheiratungen oder Sterbefälle von Familienmitgliedern (§ 385 Abs. 1 Nr. 2)",
+          "label_en": "Para. 1 no. 2: testimony concerns births, marriages, or deaths of family members (§ 385(1) no. 2)",
+          "xml_anchor": "über Geburten, Verheiratungen oder Sterbefälle von Familienmitgliedern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "familienverhaeltnis_vermoegensangelegenheiten_nr3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 3: Aussage betrifft durch das Familienverhältnis bedingte Vermögensangelegenheiten (§ 385 Abs. 1 Nr. 3)",
+          "label_en": "Para. 1 no. 3: testimony concerns financial matters conditioned by the family relationship (§ 385(1) no. 3)",
+          "xml_anchor": "über Tatsachen, welche die durch das Familienverhältnis bedingten Vermögensangelegenheiten betreffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigene_handlung_rechtsvorgaenger_vertreter_nr4",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 4: Aussage betrifft auf streitiges Rechtsverhältnis bezogene eigene Handlungen als Rechtsvorgänger oder Vertreter (§ 385 Abs. 1 Nr. 4)",
+          "label_en": "Para. 1 no. 4: testimony concerns acts related to the disputed legal relationship performed by the witness as predecessor or representative (§ 385(1) no. 4)",
+          "xml_anchor": "über die auf das streitige Rechtsverhältnis sich beziehenden Handlungen, die von ihm selbst als Rechtsvorgänger oder Vertreter einer Partei vorgenommen sein sollen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geistlicher_oder_berufsgeheimnis_383_nr4_6_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Es handelt sich um eine der in § 383 Nr. 4, 6 bezeichneten Personen (§ 385 Abs. 2)",
+          "label_en": "Para. 2: the witness is a person designated in § 383 nos. 4, 6 (§ 385(2))",
+          "xml_anchor": "Die im § 383 Nr. 4, 6 bezeichneten Personen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "von_schweigepflicht_entbunden_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die Person ist von der Verpflichtung zur Verschwiegenheit entbunden (§ 385 Abs. 2)",
+          "label_en": "Para. 2: the person has been released from the obligation of confidentiality (§ 385(2))",
+          "xml_anchor": "wenn sie von der Verpflichtung zur Verschwiegenheit entbunden sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "persoenliches_verweigerungsrecht_383_384_abs1"
+          },
+          {
+            "var": "geistlicher_oder_berufsgeheimnis_383_nr4_6_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "persoenliches_verweigerungsrecht_383_384_abs1"
+              },
+              {
+                "any": [
+                  {
+                    "var": "rechtsgeschaeft_als_zeuge_zugezogen_nr1"
+                  },
+                  {
+                    "var": "geburten_verheiratungen_sterbefaelle_familie_nr2"
+                  },
+                  {
+                    "var": "familienverhaeltnis_vermoegensangelegenheiten_nr3"
+                  },
+                  {
+                    "var": "eigene_handlung_rechtsvorgaenger_vertreter_nr4"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "geistlicher_oder_berufsgeheimnis_383_nr4_6_abs2"
+              },
+              {
+                "var": "von_schweigepflicht_entbunden_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zeuge",
+          "role_de": "Zeuge",
+          "role_en": "Witness",
+          "questions": {
+            "persoenliches_verweigerungsrecht_383_384_abs1": {
+              "de": "Berufe ich mich auf ein familiäres oder vermögensbezogenes Weigerungsrecht nach §§ 383 Nr. 1–3, 384 Nr. 1?",
+              "en": "Am I invoking a family or pecuniary refusal right under §§ 383 nos. 1–3, 384 no. 1?"
+            },
+            "rechtsgeschaeft_als_zeuge_zugezogen_nr1": {
+              "de": "War ich bei Errichtung des streitigen Rechtsgeschäfts als Urkunds-/Geschäftszeuge zugezogen?",
+              "en": "Was I called in as a witness to the execution of the legal transaction?"
+            },
+            "geburten_verheiratungen_sterbefaelle_familie_nr2": {
+              "de": "Geht es um Geburten, Eheschließungen oder Sterbefälle innerhalb der Familie?",
+              "en": "Does the question concern family births, marriages, or deaths?"
+            },
+            "familienverhaeltnis_vermoegensangelegenheiten_nr3": {
+              "de": "Handelt es sich um familienrechtlich bedingte Vermögensfragen (z. B. Unterhalt, Zugewinn)?",
+              "en": "Does the question concern family-law financial matters (e.g., maintenance, marital assets)?"
+            },
+            "eigene_handlung_rechtsvorgaenger_vertreter_nr4": {
+              "de": "Betrifft die Frage mein eigenes Handeln als Rechtsvorgänger oder Stellvertreter einer Partei?",
+              "en": "Does the question concern my own acts as legal predecessor or agent of a party?"
+            },
+            "geistlicher_oder_berufsgeheimnis_383_nr4_6_abs2": {
+              "de": "Berufe ich mich auf das Seelsorge- oder Berufsgeheimnis nach § 383 Nr. 4 oder Nr. 6?",
+              "en": "Am I invoking pastoral or professional secrecy under § 383 no. 4 or no. 6?"
+            },
+            "von_schweigepflicht_entbunden_abs2": {
+              "de": "Hat der Geheimnisherr mich wirksam von meiner Schweigepflicht entbunden?",
+              "en": "Did the beneficiary validly release me from my confidentiality duty?"
+            }
+          }
+        },
+        {
+          "party_id": "beweisfuehrer_gericht",
+          "role_de": "Beweisführer / Prozessgericht",
+          "role_en": "Proponent / Trial court",
+          "questions": {
+            "persoenliches_verweigerungsrecht_383_384_abs1": {
+              "de": "Steht dem Zeugen dem Grunde nach ein Verweigerungsrecht nach § 383 Nr. 1–3 oder § 384 Nr. 1 zu?",
+              "en": "Does the witness prima facie hold a refusal right under § 383 nos. 1–3 or § 384 no. 1?"
+            },
+            "rechtsgeschaeft_als_zeuge_zugezogen_nr1": {
+              "de": "Greift die Ausnahme der Nr. 1 wegen Zuziehung zum Rechtsgeschäft ein?",
+              "en": "Does the exception under no. 1 apply due to witnessing the transaction?"
+            },
+            "geburten_verheiratungen_sterbefaelle_familie_nr2": {
+              "de": "Betrifft das Beweisthema Familienstandstatsachen nach Nr. 2?",
+              "en": "Does the inquiry concern family civil-status events under no. 2?"
+            },
+            "familienverhaeltnis_vermoegensangelegenheiten_nr3": {
+              "de": "Unterfällt die vermögensrechtliche Tatsache dem Ausnahmekatalog der Nr. 3?",
+              "en": "Does the financial fact fall under the no. 3 exception?"
+            },
+            "eigene_handlung_rechtsvorgaenger_vertreter_nr4": {
+              "de": "Geht es um eigene Vertretungs- oder Rechtsvorgängerhandlungen des Zeugen nach Nr. 4?",
+              "en": "Does the inquiry target the witness's own acts as predecessor or agent under no. 4?"
+            },
+            "geistlicher_oder_berufsgeheimnis_383_nr4_6_abs2": {
+              "de": "Steht ein berufliches Geheimhaltungsrecht nach § 383 Nr. 4, 6 im Raum?",
+              "en": "Is a pastoral or professional secrecy right under § 383 nos. 4, 6 asserted?"
+            },
+            "von_schweigepflicht_entbunden_abs2": {
+              "de": "Liegt eine wirksame Schweigepflichtentbindung nach Abs. 2 vor?",
+              "en": "Has a valid waiver of confidentiality been granted under para. 2?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s383",
+          "relation": "modifies",
+          "xml_anchor": "§ 383 Nr. 1 bis 3",
+          "note": "Durchbricht in Abs. 1 und 2 das persönliche und berufliche Zeugnisverweigerungsrecht nach § 383 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s384",
+          "relation": "modifies",
+          "xml_anchor": "§ 384 Nr. 1",
+          "note": "Durchbricht in Abs. 1 auch das Zeugnisverweigerungsrecht wegen drohenden Vermögensschadens nach § 384 Nr. 1 ZPO."
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s389",
+      "enbez": "§ 389",
+      "unit_slug": "s389_zeugnisverweigerung_vor_beauftragtem_oder",
+      "citation": "ZPO § 389",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 543166,
+      "byte_end": 543902,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Über die Zeugnisverweigerung vor dem beauftragten oder ersuchten Richter wird vor dem Prozessgericht nach Protokollierung, Amtsladung und Berichterstattung mündlich verhandelt und entschieden (§ 389 ZPO).",
+        "consequence_en": "Refusal of testimony before a delegated or requested judge is heard and decided by the trial court following recording, ex officio summons, and report (§ 389 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "weigerung_vor_beauftragtem_oder_ersuchtem_richter_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Zeugnisverweigerung erfolgt vor einem beauftragten oder ersuchten Richter (§ 389 Abs. 1)",
+          "label_en": "Para. 1: refusal of testimony occurs before a delegated or requested judge (§ 389(1))",
+          "xml_anchor": "vor einem beauftragten oder ersuchten Richter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerungen_protokolliert_oder_schriftlich_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Erklärungen des Zeugen (sofern nicht schriftlich oder zu Protokoll der Geschäftsstelle) und der Parteien werden ins Protokoll aufgenommen (§ 389 Abs. 1)",
+          "label_en": "Para. 1: statements of witness (if not written or clerk-recorded) and parties are entered into the hearing record (§ 389(1))",
+          "xml_anchor": "nebst den Erklärungen der Parteien in das Protokoll aufzunehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ladung_von_amts_wegen_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Zeuge und Parteien werden zur mündlichen Verhandlung vor dem Prozessgericht von Amts wegen geladen (§ 389 Abs. 2)",
+          "label_en": "Para. 2: witness and parties are summoned ex officio to the oral hearing before the trial court (§ 389(2))",
+          "xml_anchor": "werden der Zeuge und die Parteien von Amts wegen geladen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berichterstattung_und_anhoerung_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 1–2: Ein Mitglied des Prozessgerichts erstattet Bericht, danach können Zeuge und Parteien zur Antragsbegründung das Wort nehmen (§ 389 Abs. 3 S. 1–2)",
+          "label_en": "Para. 3 s. 1–2: a panel member delivers a report, after which witness and parties may speak to support their motions (§ 389(3) s. 1–2)",
+          "xml_anchor": "hat ein Mitglied des Prozessgerichts Bericht zu erstatten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_neuen_tatsachen_oder_beweismittel_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 2 Hs. 2: Im Zwischenstreit vor dem Prozessgericht werden keine neuen Tatsachen oder Beweismittel geltend gemacht (§ 389 Abs. 3 S. 2)",
+          "label_en": "Para. 3 s. 2 cl. 2: no new facts or evidence are asserted in the oral hearing before the trial court (§ 389(3) s. 2)",
+          "xml_anchor": "neue Tatsachen oder Beweismittel dürfen nicht geltend gemacht werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "weigerung_vor_beauftragtem_oder_ersuchtem_richter_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "weigerung_vor_beauftragtem_oder_ersuchtem_richter_abs1"
+          },
+          {
+            "var": "erklaerungen_protokolliert_oder_schriftlich_abs1"
+          },
+          {
+            "var": "ladung_von_amts_wegen_abs2"
+          },
+          {
+            "var": "berichterstattung_und_anhoerung_abs3"
+          },
+          {
+            "var": "keine_neuen_tatsachen_oder_beweismittel_abs3"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zeuge",
+          "role_de": "Zeuge",
+          "role_en": "Witness",
+          "questions": {
+            "weigerung_vor_beauftragtem_oder_ersuchtem_richter_abs1": {
+              "de": "Habe ich die Aussage vor einem beauftragten oder ersuchten Richter verweigert?",
+              "en": "Did I refuse testimony before a delegated or requested judge?"
+            },
+            "erklaerungen_protokolliert_oder_schriftlich_abs1": {
+              "de": "Wurden meine Weigerungsgründe nebst Parteierklärungen protokolliert oder schriftlich festgehalten?",
+              "en": "Were my refusal grounds and party statements recorded or filed in writing?"
+            },
+            "ladung_von_amts_wegen_abs2": {
+              "de": "Wurde ich von Amts wegen zur Verhandlung vor das Prozessgericht geladen?",
+              "en": "Was I summoned ex officio to the hearing before the trial court?"
+            },
+            "berichterstattung_und_anhoerung_abs3": {
+              "de": "Erfolgten Berichterstattung durch das Gerichtsmitglied und Gelegenheit zum Vortrag?",
+              "en": "Did the panel member deliver the report and allow oral submissions?"
+            },
+            "keine_neuen_tatsachen_oder_beweismittel_abs3": {
+              "de": "Beschränkt sich der mündliche Vortrag unter Ausschluss neuer Tatsachen/Beweise auf den Protokollstand?",
+              "en": "Do oral arguments refrain from new facts or evidence beyond the recorded posture?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht_parteien",
+          "role_de": "Prozessgericht / Parteien",
+          "role_en": "Trial court / Parties",
+          "questions": {
+            "weigerung_vor_beauftragtem_oder_ersuchtem_richter_abs1": {
+              "de": "Erfolgte die Zeugnisverweigerung im Rahmen einer übertragenen Beweisaufnahme?",
+              "en": "Did witness refusal occur during delegated evidence-taking?"
+            },
+            "erklaerungen_protokolliert_oder_schriftlich_abs1": {
+              "de": "Liegen die nach Abs. 1 vorgeschriebenen Erklärungen im Protokoll vor?",
+              "en": "Are the statements required under para. 1 included in the record?"
+            },
+            "ladung_von_amts_wegen_abs2": {
+              "de": "Sind Zeuge und beide Parteien von Amts wegen zum Zwischenstreittermin geladen worden?",
+              "en": "Were the witness and both parties summoned ex officio to the incidental hearing?"
+            },
+            "berichterstattung_und_anhoerung_abs3": {
+              "de": "Wurde nach dem Sachbericht des Berichterstatters rechtliches Gehör gewährt?",
+              "en": "Was an opportunity to be heard granted after the rapporteur's report?"
+            },
+            "keine_neuen_tatsachen_oder_beweismittel_abs3": {
+              "de": "Werden in der Verhandlung nach Abs. 3 keine neuen Tatsachen oder Beweismittel nachgeschoben?",
+              "en": "Is the hearing under (3) free of newly introduced facts or evidence?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s391",
+      "enbez": "§ 391",
+      "unit_slug": "s391_zeugenbeeidigung",
+      "citation": "ZPO § 391",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 545180,
+      "byte_end": 545490,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Zeuge ist vorbehaltlich § 393 zu beeidigen (§ 391 ZPO).",
+        "consequence_en": "The witness must be sworn subject to the exceptions in § 393 (§ 391 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "zeuge_wird_vernommen",
+          "kind": "BOOL",
+          "label_de": "Ein Zeuge wird im Rechtsstreit vernommen (§ 391)",
+          "label_en": "A witness is examined in the proceeding (§ 391)",
+          "xml_anchor": "Ein Zeuge ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_ausnahme_nach_393",
+          "kind": "BOOL",
+          "label_de": "Es greift keine gesetzliche Eidesunfähigkeit/-ausnahme nach § 393 ein (§ 391)",
+          "label_en": "No statutory exemption from oath under § 393 applies (§ 391)",
+          "xml_anchor": "vorbehaltlich der sich aus § 393 ergebenden Ausnahmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beeidigung_fuer_geboten_erachtet",
+          "kind": "BOOL",
+          "label_de": "Das Gericht erachtet die Beeidigung mit Rücksicht auf die Bedeutung der Aussage oder zur Herbeiführung einer wahrheitsgemäßen Aussage für geboten (§ 391)",
+          "label_en": "The court considers the oath necessary in view of the testimony's significance or to elicit truthful testimony (§ 391)",
+          "xml_anchor": "wenn das Gericht dies mit Rücksicht auf die Bedeutung der Aussage oder zur Herbeiführung einer wahrheitsgemäßen Aussage für geboten erachtet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "parteien_verzichten_auf_beeidigung",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Die Parteien verzichten auf die Beeidigung (§ 391)",
+          "label_en": "Exception: the parties waive administration of the oath (§ 391)",
+          "xml_anchor": "und die Parteien auf die Beeidigung nicht verzichten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zeuge_wird_vernommen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zeuge_wird_vernommen"
+          },
+          {
+            "var": "keine_ausnahme_nach_393"
+          },
+          {
+            "var": "beeidigung_fuer_geboten_erachtet"
+          },
+          {
+            "not": {
+              "var": "parteien_verzichten_auf_beeidigung"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "zeuge_wird_vernommen": {
+              "de": "Wird der Zeuge zu beweiserheblichen Tatsachen vernommen?",
+              "en": "Is the witness being examined on relevant facts?"
+            },
+            "keine_ausnahme_nach_393": {
+              "de": "Hat der Zeuge das 16. Lebensjahr vollendet und ausreichende Verstandesreife nach § 393?",
+              "en": "Is the witness at least 16 years old and sufficiently mature under § 393?"
+            },
+            "beeidigung_fuer_geboten_erachtet": {
+              "de": "Gebieten Aussagegewicht oder Wahrheitssicherung ausnahmsweise den Zeugeneid?",
+              "en": "Do testimony weight or truth-ensuring exceptionally warrant an oath?"
+            },
+            "parteien_verzichten_auf_beeidigung": {
+              "de": "Haben beide Parteien übereinstimmend auf die Beeidigung verzichtet?",
+              "en": "Have both parties mutually waived administration of the oath?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_zeuge",
+          "role_de": "Parteien / Zeuge",
+          "role_en": "Parties / Witness",
+          "questions": {
+            "zeuge_wird_vernommen": {
+              "de": "Habe ich eine Zeugenaussage vor Gericht abgegeben?",
+              "en": "Have I given witness testimony before the court?"
+            },
+            "keine_ausnahme_nach_393": {
+              "de": "Greift kein gesetzliches Vereidigungsverbot nach § 393 ZPO?",
+              "en": "Does no statutory bar to swearing under § 393 ZPO apply?"
+            },
+            "beeidigung_fuer_geboten_erachtet": {
+              "de": "Hält das Gericht die Vereidigung angesichts der Bedeutung der Aussage für erforderlich?",
+              "en": "Does the court deem swearing necessary given the testimony's importance?"
+            },
+            "parteien_verzichten_auf_beeidigung": {
+              "de": "Erklären wir als Parteien unseren Verzicht auf die Vereidigung des Zeugen?",
+              "en": "Are we as parties waiving the witness oath?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s393",
+          "relation": "excludes",
+          "xml_anchor": "sich aus § 393 ergebenden Ausnahmen",
+          "note": "Schließt die Beeidigung bei Eidesunfähigkeit unter 16 Jahren oder mangelnder Verstandesreife nach § 393 ZPO aus."
+        }
+      ],
+      "defeater_note": "Die Beeidigung unterbleibt bei Eidesunfähigkeit nach § 393 ZPO sowie bei Verzicht der Parteien (§ 391 ZPO)."
+    },
+    {
+      "norm_id": "s399",
+      "enbez": "§ 399",
+      "unit_slug": "s399_verzicht_zeugen",
+      "citation": "ZPO § 399",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 550269,
+      "byte_end": 550511,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die vorschlagende Partei kann wirksam auf den Zeugen verzichten, sodass die Vernehmung unterbleibt (sofern nicht der Gegner Vernehmung/Fortsetzung verlangt) (§ 399 ZPO).",
+        "consequence_en": "The proposing party may validly waive the witness so examination is omitted (unless the opponent demands examination or continuation) (§ 399 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "partei_verzichtet_auf_vorgeschlagenen_zeugen",
+          "kind": "BOOL",
+          "label_de": "Die Partei verzichtet auf einen von ihr vorgeschlagenen Zeugen (§ 399)",
+          "label_en": "The party waives a witness it proposed (§ 399)",
+          "xml_anchor": "auf einen Zeugen, den sie vorgeschlagen hat, verzichten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegner_verlangt_vernehmung_oder_fortsetzung",
+          "kind": "BOOL",
+          "label_de": "Der Gegner verlangt, dass der Zeuge dennoch vernommen bzw. seine Vernehmung fortgesetzt werde (§ 399)",
+          "label_en": "The opponent demands that the witness nevertheless be examined or examination continued (§ 399)",
+          "xml_anchor": "der Gegner kann aber verlangen, dass der erschienene Zeuge vernommen und, wenn die Vernehmung bereits begonnen hat, dass sie fortgesetzt werde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeuge_ist_erschienen",
+          "kind": "BOOL",
+          "label_de": "Der Zeuge ist bereits zum Termin erschienen (§ 399)",
+          "label_en": "The witness has already appeared at the hearing (§ 399)",
+          "xml_anchor": "dass der erschienene Zeuge vernommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vernehmung_bereits_begonnen",
+          "kind": "BOOL",
+          "label_de": "Die Vernehmung des Zeugen hat bereits begonnen (§ 399)",
+          "label_en": "Examination of the witness has already begun (§ 399)",
+          "xml_anchor": "wenn die Vernehmung bereits begonnen hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "partei_verzichtet_auf_vorgeschlagenen_zeugen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "partei_verzichtet_auf_vorgeschlagenen_zeugen"
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "gegner_verlangt_vernehmung_oder_fortsetzung"
+                },
+                {
+                  "any": [
+                    {
+                      "var": "zeuge_ist_erschienen"
+                    },
+                    {
+                      "var": "vernehmung_bereits_begonnen"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Vorschlagende Partei (Verzichtender)",
+          "role_en": "Proposing party (Waiving party)",
+          "questions": {
+            "partei_verzichtet_auf_vorgeschlagenen_zeugen": {
+              "de": "Erkläre ich den Verzicht auf den von mir benannten Zeugen?",
+              "en": "Am I waiving the witness whom I nominated?"
+            },
+            "gegner_verlangt_vernehmung_oder_fortsetzung": {
+              "de": "Verlangt mein Gegner trotzdem die Vernehmung oder deren Fortsetzung?",
+              "en": "Does my opponent nevertheless demand examination or its continuation?"
+            },
+            "zeuge_ist_erschienen": {
+              "de": "Ist der Zeuge überhaupt schon im Gerichtstermin erschienen?",
+              "en": "Has the witness even appeared at the court hearing yet?"
+            },
+            "vernehmung_bereits_begonnen": {
+              "de": "Hat die Vernehmung des Zeugen durch das Gericht schon angefangen?",
+              "en": "Has judicial examination of the witness already commenced?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "partei_verzichtet_auf_vorgeschlagenen_zeugen": {
+              "de": "Hat der Beweisführer auf seinen eigenen Zeugen verzichtet?",
+              "en": "Did the proponent waive its own nominated witness?"
+            },
+            "gegner_verlangt_vernehmung_oder_fortsetzung": {
+              "de": "Mache ich mein Widerspruchs- bzw. Vernehmungsrecht nach § 399 geltend?",
+              "en": "Am I exercising my right to insist on examination under § 399?"
+            },
+            "zeuge_ist_erschienen": {
+              "de": "Befindet sich der Zeuge bereits präsent bei Gericht?",
+              "en": "Is the witness already present at court?"
+            },
+            "vernehmung_bereits_begonnen": {
+              "de": "Wurde mit der Einvernahme des Zeugen bereits begonnen?",
+              "en": "Has examination of the witness already started?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Hs. 2 gewährt dem Gegner ein Widerspruchsrecht: Ist der Zeuge bereits erschienen oder hat seine Vernehmung schon begonnen, muss auf Verlangen des Gegners vernommen bzw. fortgesetzt werden (§ 399 ZPO)."
+    },
+    {
+      "norm_id": "s400",
+      "enbez": "§ 400",
+      "unit_slug": "s400_befugnisse_beweisaufnahme_betrauten_richters",
+      "citation": "ZPO § 400",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 550798,
+      "byte_end": 551230,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der mit der Beweisaufnahme betraute Richter trifft gesetzliche Verfügungen bei Säumnis/Weigerung, hebt sie soweit zulässig wieder auf, entscheidet vorläufig über Fragen und nimmt nochmalige Vernehmungen vor (§ 400 ZPO).",
+        "consequence_en": "The delegated evidence-taking judge is empowered to issue statutory orders on absence/refusal, revoke them insofar as lawful, provisionally decide question admissibility, and re-examine witnesses (§ 400 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "richter_mit_beweisaufnahme_betraut",
+          "kind": "BOOL",
+          "label_de": "Ein Richter ist vom Prozessgericht mit der Beweisaufnahme betraut (beauftragter oder ersuchter Richter) (§ 400)",
+          "label_en": "A judge is entrusted with taking evidence by the trial court (delegated or requested judge) (§ 400)",
+          "xml_anchor": "Der mit der Beweisaufnahme betraute Richter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verfuegung_nichterscheinen_oder_verweigerung",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Gesetzliche Verfügung bei Nichterscheinen oder Zeugnisverweigerung (oder deren Aufhebung) (§ 400)",
+          "label_en": "Alt. 1: statutory order upon non-appearance or refusal to testify (or revocation thereof) (§ 400)",
+          "xml_anchor": "im Falle des Nichterscheinens oder der Zeugnisverweigerung die gesetzlichen Verfügungen zu treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufhebung_ueberhaupt_zulaessig",
+          "kind": "BOOL",
+          "label_de": "Alt. 1 Schranke: Eine Aufhebung selbst nach Auftragserledigung bleibt im Rahmen dessen, soweit dies überhaupt zulässig ist (§ 400)",
+          "label_en": "Alt. 1 limit: revocation even after completion of mandate remains within what is legally permissible (§ 400)",
+          "xml_anchor": "soweit dies überhaupt zulässig ist, selbst nach Erledigung des Auftrages wieder aufzuheben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlaeufige_entscheidung_fragenzulaessigkeit",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Vorläufige Entscheidung über die Zulässigkeit einer dem Zeugen vorgelegten Frage (§ 400)",
+          "label_en": "Alt. 2: provisional decision on the admissibility of a question put to the witness (§ 400)",
+          "xml_anchor": "über die Zulässigkeit einer dem Zeugen vorgelegten Frage vorläufig zu entscheiden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nochmalige_vernehmung_des_zeugen",
+          "kind": "BOOL",
+          "label_de": "Alt. 3: Vornahme der nochmaligen Vernehmung eines Zeugen (§ 400)",
+          "label_en": "Alt. 3: conducting a repeated examination of a witness (§ 400)",
+          "xml_anchor": "die nochmalige Vernehmung eines Zeugen vorzunehmen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "richter_mit_beweisaufnahme_betraut"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "richter_mit_beweisaufnahme_betraut"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "verfuegung_nichterscheinen_oder_verweigerung"
+                  },
+                  {
+                    "var": "aufhebung_ueberhaupt_zulaessig"
+                  }
+                ]
+              },
+              {
+                "var": "vorlaeufige_entscheidung_fragenzulaessigkeit"
+              },
+              {
+                "var": "nochmalige_vernehmung_des_zeugen"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betrauter_richter",
+          "role_de": "Beauftragter / Ersuchter Richter",
+          "role_en": "Delegated / Requested judge",
+          "questions": {
+            "richter_mit_beweisaufnahme_betraut": {
+              "de": "Bin ich als beauftragter oder ersuchter Richter zur Zeugenvernehmung berufen?",
+              "en": "Am I serving as delegated or requested judge for witness examination?"
+            },
+            "verfuegung_nichterscheinen_oder_verweigerung": {
+              "de": "Treffe oder prüfe ich Ordnungsmittel/Kosten bei Ausbleiben oder Zeugnisverweigerung?",
+              "en": "Am I issuing or reviewing sanctions/costs for absence or refusal?"
+            },
+            "aufhebung_ueberhaupt_zulaessig": {
+              "de": "Ist eine spätere Aufhebung der Verfügung (auch nach Auftragserledigung) gesetzlich statthaft?",
+              "en": "Is subsequent revocation of the order (even after completion) statutorily permitted?"
+            },
+            "vorlaeufige_entscheidung_fragenzulaessigkeit": {
+              "de": "Entscheide ich vorläufig über die Beanstandung einer Zeugenfrage?",
+              "en": "Am I provisionally ruling on an objection to a witness question?"
+            },
+            "nochmalige_vernehmung_des_zeugen": {
+              "de": "Ordne ich zur Klärung eine erneute Zeugenvernehmung an?",
+              "en": "Am I ordering a repeat witness examination for clarification?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_zeuge",
+          "role_de": "Parteien / Zeuge",
+          "role_en": "Parties / Witness",
+          "questions": {
+            "richter_mit_beweisaufnahme_betraut": {
+              "de": "Handelt der Richter im Rahmen einer nach § 375 übertragenen Beweisaufnahme?",
+              "en": "Is the judge acting under a delegated evidence-taking mandate under § 375?"
+            },
+            "verfuegung_nichterscheinen_oder_verweigerung": {
+              "de": "Betrifft die Maßnahme eine Reaktion auf Säumnis oder Weigerung des Zeugen?",
+              "en": "Does the measure respond to witness absence or refusal?"
+            },
+            "aufhebung_ueberhaupt_zulaessig": {
+              "de": "Hält sich die Aufhebungsentscheidung in den gesetzlichen Schranken (insbes. § 381)?",
+              "en": "Does revocation stay within statutory limits (especially § 381)?"
+            },
+            "vorlaeufige_entscheidung_fragenzulaessigkeit": {
+              "de": "Steht eine nur vorläufige Zurückweisung/Zulassung einer Frage zur Debatte?",
+              "en": "Is a provisional ruling on question admissibility at issue?"
+            },
+            "nochmalige_vernehmung_des_zeugen": {
+              "de": "Führt der betraute Richter selbst eine nochmalige Vernehmung durch?",
+              "en": "Is the entrusted judge conducting a repeat examination?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s404",
+      "enbez": "§ 404",
+      "unit_slug": "s404_sachverstaendigenauswahl",
+      "citation": "ZPO § 404",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 553087,
+      "byte_end": 554015,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Auswahl und Anzahl der Sachverständigen erfolgt durch das Prozessgericht (unter Vorrang öffentlich bestellter Sachverständiger nach Abs. 3) bzw. gemäß Einigung der Parteien nach Abs. 5 (§ 404 ZPO).",
+        "consequence_en": "Selection and number of experts are determined by the trial court (preferring publicly appointed experts under para. 3) or according to party agreement under para. 5 (§ 404 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "sachverstaendigenbeweis_angeordnet_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Zuziehung von Sachverständigen durch das Prozessgericht erfolgt (§ 404 Abs. 1)",
+          "label_en": "Para. 1: appointment of experts by the trial court takes place (§ 404(1))",
+          "xml_anchor": "Die Auswahl der zuzuziehenden Sachverständigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_sachverstaendiger_abs1_5",
+          "kind": "COUNT",
+          "label_de": "Abs. 1, 5: Anzahl der zugezogenen bzw. durch Gerichtszulassung begrenzten Sachverständigen (mindestens 1) (§ 404 Abs. 1, 5)",
+          "label_en": "Para. 1, 5: number of appointed experts (or number capped by the court under para. 5; at least 1) (§ 404(1), (5))",
+          "xml_anchor": "die Bestimmung ihrer Anzahl",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 5
+        },
+        {
+          "id": "parteieneinigung_ueber_personen_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5: Die Parteien einigen sich über bestimmte Personen als Sachverständige (§ 404 Abs. 5)",
+          "label_en": "Para. 5: the parties agree on specific persons as experts (§ 404(5))",
+          "xml_anchor": "Einigen sich die Parteien über bestimmte Personen als Sachverständige",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentlich_bestellte_vorhanden_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Für die betreffende Gutachtenart sind Sachverständige öffentlich bestellt (§ 404 Abs. 3)",
+          "label_en": "Para. 3: publicly appointed experts exist for that type of expert opinion (§ 404(3))",
+          "xml_anchor": "Sind für gewisse Arten von Gutachten Sachverständige öffentlich bestellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentlich_bestellt_gewaehlt_oder_besondere_umstaende_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Es wird ein öffentlich bestellter Sachverständiger gewählt, oder besondere Umstände erfordern eine andere Person (§ 404 Abs. 3)",
+          "label_en": "Para. 3: a publicly appointed expert is chosen, or special circumstances require selecting another person (§ 404(3))",
+          "xml_anchor": "wenn besondere Umstände es erfordern",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "sachverstaendigenbeweis_angeordnet_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sachverstaendigenbeweis_angeordnet_abs1"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzahl_sachverstaendiger_abs1_5"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "parteieneinigung_ueber_personen_abs5"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "var": "oeffentlich_bestellte_vorhanden_abs3"
+                    }
+                  },
+                  {
+                    "var": "oeffentlich_bestellt_gewaehlt_oder_besondere_umstaende_abs3"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "sachverstaendigenbeweis_angeordnet_abs1": {
+              "de": "Bedarf es für die Beweisfrage der Begutachtung durch Sachverständige?",
+              "en": "Does the evidentiary issue require an expert opinion?"
+            },
+            "anzahl_sachverstaendiger_abs1_5": {
+              "de": "Wie viele Sachverständige (mindestens 1, z. B. Einzelgutachter nach Abs. 1 S. 2) werden bestellt?",
+              "en": "How many experts (at least 1, e.g. single expert under (1) s. 2) are appointed?"
+            },
+            "parteieneinigung_ueber_personen_abs5": {
+              "de": "Haben sich beide Parteien übereinstimmend auf bestimmte Sachverständige geeinigt?",
+              "en": "Have both parties mutually agreed on specific experts?"
+            },
+            "oeffentlich_bestellte_vorhanden_abs3": {
+              "de": "Stehen für dieses Fachgebiet öffentlich bestellte und vereidigte Sachverständige zur Verfügung?",
+              "en": "Are publicly appointed and sworn experts available in this field?"
+            },
+            "oeffentlich_bestellt_gewaehlt_oder_besondere_umstaende_abs3": {
+              "de": "Wird ein öffentlich bestellter Gutachter gewählt oder erfordern besondere Umstände eine Ausnahme?",
+              "en": "Is a publicly appointed expert chosen or do special circumstances justify an exception?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien",
+          "role_de": "Prozessparteien",
+          "role_en": "Litigating parties",
+          "questions": {
+            "sachverstaendigenbeweis_angeordnet_abs1": {
+              "de": "Ist im Verfahren ein Sachverständiger auszuwählen oder auszutauschen?",
+              "en": "Is an expert to be selected or replaced in the proceeding?"
+            },
+            "anzahl_sachverstaendiger_abs1_5": {
+              "de": "Wie viele Sachverständige umfasst der Beweisbeschluss (ggf. nach Begrenzung gemäß Abs. 5)?",
+              "en": "How many experts are appointed (including any court cap under para. 5)?"
+            },
+            "parteieneinigung_ueber_personen_abs5": {
+              "de": "Bindet unsere gemeinsame Benennung das Gericht nach Abs. 5?",
+              "en": "Does our joint designation bind the court under para. 5?"
+            },
+            "oeffentlich_bestellte_vorhanden_abs3": {
+              "de": "Existiert eine einschlägige öffentliche Bestellung für diese Gutachtenart?",
+              "en": "Does public appointment exist for this type of opinion?"
+            },
+            "oeffentlich_bestellt_gewaehlt_oder_besondere_umstaende_abs3": {
+              "de": "Liegen bei Wahl eines nicht öffentlich bestellten Gutachters besondere Umstände nach Abs. 3 vor?",
+              "en": "Are there special circumstances justifying a non-publicly-appointed expert under (3)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s404a",
+      "enbez": "§ 404a",
+      "unit_slug": "s404a_leitung_taetigkeit_sachverstaendigen",
+      "citation": "ZPO § 404a",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 554291,
+      "byte_end": 555271,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht leitet die Tätigkeit des Sachverständigen durch Weisungen, Festlegung streitiger Anknüpfungstatsachen, Befugnisabgrenzung und Parteienmitteilung (§ 404a ZPO).",
+        "consequence_en": "The court directs the expert's work through instructions, fixing disputed predicate facts, defining investigation scope, and notifying the parties (§ 404a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "sachverstaendiger_beauftragt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Ein Sachverständiger ist mit einer Begutachtung betraut (§ 404a Abs. 1)",
+          "label_en": "Para. 1: an expert has been commissioned with an assessment (§ 404a(1))",
+          "xml_anchor": "die Tätigkeit des Sachverständigen zu leiten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besonderheit_erfordert_anhoerung_einweisung_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Besonderheit des Falles erfordert vorherige Anhörung/Einweisung/Erläuterung gegenüber dem Sachverständigen (§ 404a Abs. 2)",
+          "label_en": "Para. 2: case specifics require hearing/briefing/explaining the mandate to the expert (§ 404a(2))",
+          "xml_anchor": "Soweit es die Besonderheit des Falles erfordert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "streitiger_sachverhalt_anknuepfungstatsachen_bestimmt_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Bei streitigem Sachverhalt bestimmt das Gericht, welche Tatsachen der Sachverständige zugrunde legen soll (§ 404a Abs. 3)",
+          "label_en": "Para. 3: on disputed facts, the court specifies which facts the expert must assume (§ 404a(3))",
+          "xml_anchor": "Bei streitigem Sachverhalt bestimmt das Gericht, welche Tatsachen der Sachverständige der Begutachtung zugrunde legen soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufklaerungsbefugnis_und_parteikontakt_bestimmt_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4: Soweit erforderlich, bestimmt das Gericht Aufklärungsbefugnis, Parteikontakt und Ermittlungsteilnahme (§ 404a Abs. 4)",
+          "label_en": "Para. 4: insofar as necessary, the court defines inquiry scope, party contact, and party attendance at investigations (§ 404a(4))",
+          "xml_anchor": "Soweit es erforderlich ist, bestimmt das Gericht",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "weisungen_mitgeteilt_und_teilnahme_gestattet_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5: Weisungen werden den Parteien mitgeteilt und zu einem Einweisungstermin wird Teilnahme gestattet (§ 404a Abs. 5)",
+          "label_en": "Para. 5: instructions are notified to the parties and attendance is permitted at any briefing session (§ 404a(5))",
+          "xml_anchor": "Weisungen an den Sachverständigen sind den Parteien mitzuteilen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sachverstaendiger_beauftragt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sachverstaendiger_beauftragt_abs1"
+          },
+          {
+            "var": "weisungen_mitgeteilt_und_teilnahme_gestattet_abs5"
+          },
+          {
+            "any": [
+              {
+                "var": "besonderheit_erfordert_anhoerung_einweisung_abs2"
+              },
+              {
+                "var": "streitiger_sachverhalt_anknuepfungstatsachen_bestimmt_abs3"
+              },
+              {
+                "var": "aufklaerungsbefugnis_und_parteikontakt_bestimmt_abs4"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "sachverstaendiger_beauftragt_abs1": {
+              "de": "Leite ich die Tätigkeit eines gerichtlich bestellten Sachverständigen?",
+              "en": "Am I directing the work of a court-appointed expert?"
+            },
+            "besonderheit_erfordert_anhoerung_einweisung_abs2": {
+              "de": "Gebieten Besonderheiten des Falles eine vorherige Anhörung und Einweisung des Gutachters?",
+              "en": "Do case specifics call for prior hearing and briefing of the expert?"
+            },
+            "streitiger_sachverhalt_anknuepfungstatsachen_bestimmt_abs3": {
+              "de": "Habe ich bei streitigen Tatsachen verbindliche Anknüpfungstatsachen vorgegeben?",
+              "en": "Did I specify binding predicate facts where facts are disputed?"
+            },
+            "aufklaerungsbefugnis_und_parteikontakt_bestimmt_abs4": {
+              "de": "Habe ich Umfang der Tatsachenermittlung und Parteikontakte sachgerecht abgegrenzt?",
+              "en": "Did I properly delimit fact-finding authority and party contact?"
+            },
+            "weisungen_mitgeteilt_und_teilnahme_gestattet_abs5": {
+              "de": "Sind alle gerichtlichen Weisungen an den Gutachter den Parteien mitgeteilt worden?",
+              "en": "Were all judicial instructions to the expert communicated to the parties?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_sachverstaendiger",
+          "role_de": "Parteien / Sachverständiger",
+          "role_en": "Parties / Expert",
+          "questions": {
+            "sachverstaendiger_beauftragt_abs1": {
+              "de": "Unterliege ich als Sachverständiger bzw. Partei der gerichtlichen Leitungsbefugnis nach § 404a?",
+              "en": "Are the expert and parties subject to judicial direction under § 404a?"
+            },
+            "besonderheit_erfordert_anhoerung_einweisung_abs2": {
+              "de": "Hat das Gericht bei komplexem Thema den Auftrag vorab erläutert oder eingewiesen?",
+              "en": "Did the court clarify or brief the mandate beforehand given case complexity?"
+            },
+            "streitiger_sachverhalt_anknuepfungstatsachen_bestimmt_abs3": {
+              "de": "Hat das Gericht klargestellt, von welchem streitigen Sachverhalt auszugehen ist?",
+              "en": "Did the court specify which disputed facts the expert must assume?"
+            },
+            "aufklaerungsbefugnis_und_parteikontakt_bestimmt_abs4": {
+              "de": "Steht eindeutig fest, inwieweit der Gutachter Ortstermine mit Parteibeteiligung abhält?",
+              "en": "Is it clearly defined how far the expert may contact parties or hold site visits?"
+            },
+            "weisungen_mitgeteilt_und_teilnahme_gestattet_abs5": {
+              "de": "Wurde mir jede Weisung offenlegt und ggf. Teilnahme am Einweisungstermin gewährt?",
+              "en": "Were all instructions disclosed to me and attendance at any briefing permitted?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s407",
+      "enbez": "§ 407",
+      "unit_slug": "s407_pflicht_erstattung_gutachtens",
+      "citation": "ZPO § 407",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 557575,
+      "byte_end": 558100,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Ernannte hat der Ernennung Folge zu leisten und ist zur Erstattung des Gutachtens verpflichtet (§ 407 ZPO).",
+        "consequence_en": "The appointed person must comply with the appointment and is obligated to render the expert opinion (§ 407 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "zum_sachverstaendigen_ernannt_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Die Person wurde vom Gericht zum Sachverständigen ernannt (§ 407 Abs. 1–2)",
+          "label_en": "The person was appointed as expert by the court (§ 407(1)–(2))",
+          "xml_anchor": "Der zum Sachverständigen Ernannte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeffentlich_bestellt_gutachtenart_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 1: Ernannte Person ist zur Erstattung von Gutachten der erforderten Art öffentlich bestellt (§ 407 Abs. 1)",
+          "label_en": "Para. 1 alt. 1: appointee is publicly appointed to render opinions of the required kind (§ 407(1))",
+          "xml_anchor": "zur Erstattung von Gutachten der erforderten Art öffentlich bestellt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wissenschaft_kunst_gewerbe_oeffentlich_erwerb_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 2: Sie übt die Wissenschaft, Kunst oder das Gewerbe, deren Kenntnis Voraussetzung der Begutachtung ist, öffentlich zum Erwerb aus (§ 407 Abs. 1)",
+          "label_en": "Para. 1 alt. 2: appointee publicly practices the science, art, or trade whose knowledge is a prerequisite for assessment for gain (§ 407(1))",
+          "xml_anchor": "die Wissenschaft, die Kunst oder das Gewerbe, deren Kenntnis Voraussetzung der Begutachtung ist, öffentlich zum Erwerb ausübt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausuebung_oeffentlich_bestellt_oder_ermaechtigt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 3: Sie ist zur Ausübung derselben öffentlich bestellt oder ermächtigt (§ 407 Abs. 1)",
+          "label_en": "Para. 1 alt. 3: appointee is publicly appointed or authorized to practice that discipline (§ 407(1))",
+          "xml_anchor": "zur Ausübung derselben öffentlich bestellt oder ermächtigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vor_gericht_bereit_erklaert_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die Person hat sich vor Gericht zur Erstattung des Gutachtens bereit erklärt (§ 407 Abs. 2)",
+          "label_en": "Para. 2: the person declared willingness before the court to render the opinion (§ 407(2))",
+          "xml_anchor": "der sich hierzu vor Gericht bereit erklärt hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zum_sachverstaendigen_ernannt_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zum_sachverstaendigen_ernannt_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "oeffentlich_bestellt_gutachtenart_abs1"
+              },
+              {
+                "var": "wissenschaft_kunst_gewerbe_oeffentlich_erwerb_abs1"
+              },
+              {
+                "var": "ausuebung_oeffentlich_bestellt_oder_ermaechtigt_abs1"
+              },
+              {
+                "var": "vor_gericht_bereit_erklaert_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sachverstaendiger",
+          "role_de": "Ernannter Sachverständiger",
+          "role_en": "Appointed expert",
+          "questions": {
+            "zum_sachverstaendigen_ernannt_abs1_2": {
+              "de": "Wurde ich vom Prozessgericht förmlich zum Sachverständigen ernannt?",
+              "en": "Was I formally appointed as an expert by the trial court?"
+            },
+            "oeffentlich_bestellt_gutachtenart_abs1": {
+              "de": "Bin ich für Gutachten genau dieser Fachrichtung öffentlich bestellt?",
+              "en": "Am I publicly appointed for expert opinions of this specific kind?"
+            },
+            "wissenschaft_kunst_gewerbe_oeffentlich_erwerb_abs1": {
+              "de": "Übe ich die einschlägige Wissenschaft, Kunst oder das Gewerbe freiberuflich/gewerblich öffentlich aus?",
+              "en": "Do I publicly practice the relevant science, art, or trade for gain?"
+            },
+            "ausuebung_oeffentlich_bestellt_oder_ermaechtigt_abs1": {
+              "de": "Bin ich zur Berufsausübung öffentlich bestellt oder staatlich ermächtigt (z. B. Approbation)?",
+              "en": "Am I publicly licensed or authorized to practice the profession?"
+            },
+            "vor_gericht_bereit_erklaert_abs2": {
+              "de": "Habe ich mich unabhängig davon gegenüber dem Gericht zur Begutachtung bereit erklärt?",
+              "en": "Did I independently declare willingness to the court to render the opinion?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "zum_sachverstaendigen_ernannt_abs1_2": {
+              "de": "Liegt eine gerichtliche Ernennung zum Sachverständigen vor?",
+              "en": "Has the court formally appointed this person as expert?"
+            },
+            "oeffentlich_bestellt_gutachtenart_abs1": {
+              "de": "Trägt die öffentliche Gutachterbestellung die Erstattungspflicht nach Abs. 1 Alt. 1?",
+              "en": "Does public appointment as expert trigger the duty under (1) alt. 1?"
+            },
+            "wissenschaft_kunst_gewerbe_oeffentlich_erwerb_abs1": {
+              "de": "Besteht eine öffentliche Erwerbsausübung auf dem maßgeblichen Fachgebiet?",
+              "en": "Does public professional practice for gain exist in the required field?"
+            },
+            "ausuebung_oeffentlich_bestellt_oder_ermaechtigt_abs1": {
+              "de": "Greift die gesetzliche Gutachtenpflicht kraft öffentlicher Berufsermächtigung?",
+              "en": "Does the duty apply via public professional authorization?"
+            },
+            "vor_gericht_bereit_erklaert_abs2": {
+              "de": "Begründet die ausdrückliche Bereitschaftserklärung vor Gericht die Pflicht nach Abs. 2?",
+              "en": "Does express readiness before the court create the duty under (2)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s407a",
+      "enbez": "§ 407a",
+      "unit_slug": "s407a_weitere_pflichten_sachverstaendigen",
+      "citation": "ZPO § 407a",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 558370,
+      "byte_end": 560072,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Sachverständige erfüllt seine gesetzlichen Prüfungs-, Anzeige-, Persönlichkeits-, Kostenhinweis- und Herausgabepflichten (§ 407a ZPO).",
+        "consequence_en": "The expert complies with statutory duties of prompt competence/conflict screening, personal execution, cost warning, and file return (§ 407a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "sachverstaendigenauftrag_erteilt",
+          "kind": "BOOL",
+          "label_de": "Dem Sachverständigen ist ein gerichtlicher Begutachtungsauftrag erteilt (§ 407a)",
+          "label_en": "A court expert assignment has been issued to the expert (§ 407a)",
+          "xml_anchor": "Der Sachverständige",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fachgebiet_frist_einzelbearbeitung_geprueft_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Unverzügliche Prüfung (und ggf. Verständigung des Gerichts), ob Auftrag ins Fachgebiet fällt und ohne weitere Gutachter fristgerecht erledigt werden kann (§ 407a Abs. 1)",
+          "label_en": "Para. 1: prompt check (and notice if negative) whether assignment falls within expertise and can be completed alone within deadline (§ 407a(1))",
+          "xml_anchor": "ob der Auftrag in sein Fachgebiet fällt und ohne die Hinzuziehung weiterer Sachverständiger sowie innerhalb der vom Gericht gesetzten Frist erledigt werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unparteilichkeit_geprueft_und_angezeigt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Unverzügliche Prüfung und Mitteilung etwaiger Gründe, die Misstrauen gegen Unparteilichkeit rechtfertigen (§ 407a Abs. 2)",
+          "label_en": "Para. 2: prompt check and disclosure of any grounds justifying doubts as to impartiality (§ 407a(2))",
+          "xml_anchor": "ob ein Grund vorliegt, der geeignet ist, Misstrauen gegen seine Unparteilichkeit zu rechtfertigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "persoenliche_ausfuehrung_mitarbeiter_benannt_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Keine Auftragsübertragung auf andere; Namhaftmachung von Mitarbeitern und Tätigkeitsumfang außer bei Hilfsdiensten untergeordneter Bedeutung (§ 407a Abs. 3)",
+          "label_en": "Para. 3: no delegation of mandate to others; identification of assistants and scope except subordinate support tasks (§ 407a(3))",
+          "xml_anchor": "falls es sich nicht um Hilfsdienste von untergeordneter Bedeutung handelt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zweifel_und_kostenmissverhaeltnis_rechtzeitig_angezeigt_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4: Unverzügliche Klärung bei Auftragszweifeln und rechtzeitiger Hinweis bei erkennbar unverhältnismäßigen oder vorschussübersteigenden Kosten (§ 407a Abs. 4)",
+          "label_en": "Para. 4: prompt clarification of mandate doubts and timely notice if costs are manifestly disproportionate or substantially exceed the advance (§ 407a(4))",
+          "xml_anchor": "einen angeforderten Kostenvorschuss erheblich übersteigen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "akten_herausgabe_auf_verlangen_unverzuglich_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5: Unverzügliche Herausgabe/Mitteilung von Akten, beigezogenen Unterlagen und Untersuchungsergebnissen auf Verlangen des Gerichts (§ 407a Abs. 5)",
+          "label_en": "Para. 5: prompt return/disclosure of files, records, and test results upon court demand (§ 407a(5))",
+          "xml_anchor": "auf Verlangen des Gerichts die Akten und sonstige für die Begutachtung beigezogene Unterlagen sowie Untersuchungsergebnisse unverzüglich herauszugeben",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "sachverstaendigenauftrag_erteilt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sachverstaendigenauftrag_erteilt"
+          },
+          {
+            "var": "fachgebiet_frist_einzelbearbeitung_geprueft_abs1"
+          },
+          {
+            "var": "unparteilichkeit_geprueft_und_angezeigt_abs2"
+          },
+          {
+            "var": "persoenliche_ausfuehrung_mitarbeiter_benannt_abs3"
+          },
+          {
+            "var": "zweifel_und_kostenmissverhaeltnis_rechtzeitig_angezeigt_abs4"
+          },
+          {
+            "var": "akten_herausgabe_auf_verlangen_unverzuglich_abs5"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sachverstaendiger",
+          "role_de": "Sachverständiger",
+          "role_en": "Expert",
+          "questions": {
+            "sachverstaendigenauftrag_erteilt": {
+              "de": "Habe ich den gerichtlichen Gutachtenauftrag erhalten?",
+              "en": "Did I receive the court's expert assignment?"
+            },
+            "fachgebiet_frist_einzelbearbeitung_geprueft_abs1": {
+              "de": "Habe ich unverzüglich Fachkunde, Alleinbearbeitung und Fristeinhaltung geprüft?",
+              "en": "Did I promptly verify expertise, sole execution, and deadline compliance?"
+            },
+            "unparteilichkeit_geprueft_und_angezeigt_abs2": {
+              "de": "Habe ich etwaige Befangenheitsgründe unverzüglich dem Gericht offengelegt?",
+              "en": "Did I promptly disclose any potential conflict or bias grounds to the court?"
+            },
+            "persoenliche_ausfuehrung_mitarbeiter_benannt_abs3": {
+              "de": "Erstatte ich das Gutachten höchstpersönlich unter Benennung wesentlicher Mitarbeiter?",
+              "en": "Am I preparing the opinion personally and naming any substantive assistants?"
+            },
+            "zweifel_und_kostenmissverhaeltnis_rechtzeitig_angezeigt_abs4": {
+              "de": "Habe ich Auftragszweifel sowie absehbare Kostenüberschreitungen rechtzeitig angezeigt?",
+              "en": "Did I promptly raise mandate doubts and foreseeable cost overruns?"
+            },
+            "akten_herausgabe_auf_verlangen_unverzuglich_abs5": {
+              "de": "Gebe ich Akten und Untersuchungsergebnisse auf gerichtliches Verlangen unverzüglich heraus?",
+              "en": "Am I promptly returning files and test results upon judicial demand?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht_parteien",
+          "role_de": "Prozessgericht / Parteien",
+          "role_en": "Trial court / Parties",
+          "questions": {
+            "sachverstaendigenauftrag_erteilt": {
+              "de": "Ist ein gerichtlicher Sachverständiger nach § 404 bestellt und beauftragt worden?",
+              "en": "Has a court expert been appointed and commissioned under § 404?"
+            },
+            "fachgebiet_frist_einzelbearbeitung_geprueft_abs1": {
+              "de": "Kam der Gutachter seiner unverzüglichen Prüfungs- und Anzeigepflicht nach Abs. 1 nach?",
+              "en": "Did the expert comply with prompt capability and deadline screening under (1)?"
+            },
+            "unparteilichkeit_geprueft_und_angezeigt_abs2": {
+              "de": "Fehlten meldepflichtige Befangenheitsumstände bzw. wurden sie rechtzeitig mitgeteilt?",
+              "en": "Were any bias-relevant facts absent or timely disclosed?"
+            },
+            "persoenliche_ausfuehrung_mitarbeiter_benannt_abs3": {
+              "de": "Wurde der Auftrag nicht unbefugt übertragen und sind Hilfskräfte offen benannt?",
+              "en": "Was the mandate not improperly delegated and were substantive assistants named?"
+            },
+            "zweifel_und_kostenmissverhaeltnis_rechtzeitig_angezeigt_abs4": {
+              "de": "Erfolgte vor Auslösung unverhältnismäßiger oder vorschusssprengender Kosten ein Hinweis?",
+              "en": "Did the expert warn before incurring disproportionate or advance-exceeding costs?"
+            },
+            "akten_herausgabe_auf_verlangen_unverzuglich_abs5": {
+              "de": "Hat der Sachverständige angeforderte Akten/Ergebnisse vollständig herausgegeben?",
+              "en": "Did the expert promptly return demanded files and investigation results?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s409",
+      "enbez": "§ 409",
+      "unit_slug": "s409_folgen_ausbleibens_oder_gutachtenverweigerung",
+      "citation": "ZPO § 409",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 561405,
+      "byte_end": 561880,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem pflichtwidrig säumigen oder verweigernden Sachverständigen werden die verursachten Kosten auferlegt und es wird gegen ihn ein Ordnungsgeld festgesetzt (bei wiederholtem Ungehorsam erneut) (§ 409 ZPO).",
+        "consequence_en": "Caused costs are imposed on the defaulting or refusing expert and an administrative fine is assessed (re-assessed upon repeated disobedience) (§ 409 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "sachverstaendiger_zur_erstattung_verpflichtet_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der Sachverständige ist nach § 407 zur Erstattung des Gutachtens verpflichtet (§ 409 Abs. 1)",
+          "label_en": "Para. 1: the expert is obligated to render the opinion under § 407 (§ 409(1))",
+          "xml_anchor": "obgleich er dazu verpflichtet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_erschienen_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 1: Der Sachverständige erscheint nicht zum Termin (§ 409 Abs. 1)",
+          "label_en": "Para. 1 alt. 1: the expert fails to appear (§ 409(1))",
+          "xml_anchor": "Wenn ein Sachverständiger nicht erscheint",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gutachtenerstattung_verweigert_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 2: Der Sachverständige weigert sich, das Gutachten zu erstatten (§ 409 Abs. 1)",
+          "label_en": "Para. 1 alt. 2: the expert refuses to render the opinion (§ 409(1))",
+          "xml_anchor": "sich weigert, ein Gutachten zu erstatten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "akten_oder_unterlagen_zurueckbehalten_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 3: Der Sachverständige behält Akten oder sonstige Unterlagen zurück (§ 409 Abs. 1)",
+          "label_en": "Para. 1 alt. 3: the expert withholds files or other documents (§ 409(1))",
+          "xml_anchor": "wenn er Akten oder sonstige Unterlagen zurückbehält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiederholter_ungehorsam_abs1_s3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 3: Es liegt wiederholter Ungehorsam vor (erneute Festsetzung des Ordnungsgeldes) (§ 409 Abs. 1 S. 3)",
+          "label_en": "Para. 1 s. 3: repeated disobedience has occurred (re-assessment of administrative fine) (§ 409(1) s. 3)",
+          "xml_anchor": "Im Falle wiederholten Ungehorsams kann das Ordnungsgeld noch einmal festgesetzt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgeld_einzelbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abs. 1 S. 2: Festgesetztes Ordnungsgeld je Festsetzung in Cent (§ 409 Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: assessed administrative fine per imposition in cents (§ 409(1) s. 2)",
+          "xml_anchor": "wird gegen ihn ein Ordnungsgeld festgesetzt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "anzahl_ordnungsgeld_festsetzungen",
+          "kind": "COUNT",
+          "label_de": "Abs. 1 S. 2–3: Anzahl der Ordnungsgeldfestsetzungen (1 erstmalig, 2 bei wiederholtem Ungehorsam) (§ 409 Abs. 1 S. 2–3)",
+          "label_en": "Para. 1 s. 2–3: number of fine assessments (1 initial, 2 upon repeated disobedience) (§ 409(1) s. 2–3)",
+          "xml_anchor": "das Ordnungsgeld noch einmal festgesetzt werden",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "trigger": {
+        "var": "sachverstaendiger_zur_erstattung_verpflichtet_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sachverstaendiger_zur_erstattung_verpflichtet_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "nicht_erschienen_abs1"
+              },
+              {
+                "var": "gutachtenerstattung_verweigert_abs1"
+              },
+              {
+                "var": "akten_oder_unterlagen_zurueckbehalten_abs1"
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "ordnungsgeld_einzelbetrag_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "wiederholter_ungehorsam_abs1_s3"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "anzahl_ordnungsgeld_festsetzungen"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "wiederholter_ungehorsam_abs1_s3"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "anzahl_ordnungsgeld_festsetzungen"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "sachverstaendiger_zur_erstattung_verpflichtet_abs1": {
+              "de": "Besteht eine rechtswirksame Gutachtenpflicht des Ernannten ohne durchgreifendes Weigerungsrecht?",
+              "en": "Is the appointee legally obligated to testify with no valid refusal ground?"
+            },
+            "nicht_erschienen_abs1": {
+              "de": "Ist der Sachverständige trotz Ladung dem Verhandlungstermin ferngeblieben?",
+              "en": "Did the expert fail to appear at the hearing despite summons?"
+            },
+            "gutachtenerstattung_verweigert_abs1": {
+              "de": "Verweigert der Sachverständige unberechtigt die Erstellung oder Ergänzung des Gutachtens?",
+              "en": "Is the expert unjustifiably refusing to deliver or supplement the opinion?"
+            },
+            "akten_oder_unterlagen_zurueckbehalten_abs1": {
+              "de": "Hält der Sachverständige Gerichtsakten oder Unterlagen pflichtwidrig zurück?",
+              "en": "Is the expert unlawfully withholding court files or documents?"
+            },
+            "wiederholter_ungehorsam_abs1_s3": {
+              "de": "Widersetzt sich der Sachverständige wiederholt, sodass eine zweite Festsetzung erfolgt?",
+              "en": "Is the expert repeatedly disobedient, warranting a second fine?"
+            },
+            "ordnungsgeld_einzelbetrag_cents": {
+              "de": "Welches Ordnungsgeld in Cent wird pro Festsetzung verhängt?",
+              "en": "What administrative fine in cents is imposed per assessment?"
+            },
+            "anzahl_ordnungsgeld_festsetzungen": {
+              "de": "Wie viele Festsetzungen greifen (1 erstmalig oder 2 bei Wiederholung)?",
+              "en": "How many fine assessments apply (1 initial or 2 upon repetition)?"
+            }
+          }
+        },
+        {
+          "party_id": "sachverstaendiger",
+          "role_de": "Sachverständiger",
+          "role_en": "Expert",
+          "questions": {
+            "sachverstaendiger_zur_erstattung_verpflichtet_abs1": {
+              "de": "Bin ich als Sachverständiger nach § 407 verpflichtet (und nicht berechtigt entschuldigt)?",
+              "en": "Am I obligated as expert under § 407 without a valid excuse?"
+            },
+            "nicht_erschienen_abs1": {
+              "de": "Bin ich dem gerichtlichen Termin unentschuldigt ferngeblieben?",
+              "en": "Did I fail to attend the court hearing without excuse?"
+            },
+            "gutachtenerstattung_verweigert_abs1": {
+              "de": "Habe ich die Erstattung des Gutachtens ohne gesetzlichen Grund abgelehnt?",
+              "en": "Did I refuse to render the expert opinion without statutory justification?"
+            },
+            "akten_oder_unterlagen_zurueckbehalten_abs1": {
+              "de": "Behalte ich beigezogene Akten oder Unterlagen entgegen Herausgabepflicht zurück?",
+              "en": "Am I withholding court files or documents contrary to return duties?"
+            },
+            "wiederholter_ungehorsam_abs1_s3": {
+              "de": "Liegt nach erster Sanktionierung ein wiederholter Pflichtverstoß vor?",
+              "en": "Has a repeated breach occurred following an initial sanction?"
+            },
+            "ordnungsgeld_einzelbetrag_cents": {
+              "de": "Welcher Ordnungsgeldbetrag in Cent wurde mir durch Beschluss auferlegt?",
+              "en": "What administrative fine amount in cents was imposed on me by order?"
+            },
+            "anzahl_ordnungsgeld_festsetzungen": {
+              "de": "Ergeht die erste Ordnungsgeldfestsetzung (1) oder auch die wiederholte (2)?",
+              "en": "Is this the first fine assessment (1) or also the repeated assessment (2)?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ordnungsgeld_gesamt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbetrag des festgesetzten Ordnungsgeldes in Cent (inkl. etwaiger Wiederholung) (§ 409 Abs. 1 ZPO)",
+          "label_en": "Total administrative fine assessed in cents (including any repetition) (§ 409(1) ZPO)",
+          "xml_anchor": "wird gegen ihn ein Ordnungsgeld festgesetzt",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "ordnungsgeld_einzelbetrag_cents"
+              },
+              {
+                "var": "anzahl_ordnungsgeld_festsetzungen"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s412",
+      "enbez": "§ 412",
+      "unit_slug": "s412_neues_gutachten",
+      "citation": "ZPO § 412",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 564905,
+      "byte_end": 565260,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht kann eine neue Begutachtung durch dieselben oder andere Sachverständige anordnen (§ 412 ZPO).",
+        "consequence_en": "The court may order a new expert assessment by the same or different experts (§ 412 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "erstgutachten_bereits_erstattet_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1–2: Ein Sachverständigengutachten ist bereits erstattet worden (§ 412 Abs. 1–2)",
+          "label_en": "Para. 1–2: an initial expert opinion has already been rendered (§ 412(1)–(2))",
+          "xml_anchor": "nach Erstattung des Gutachtens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gutachten_ungenuegend_erachtet_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Das Gericht erachtet das Gutachten für ungenügend (§ 412 Abs. 1)",
+          "label_en": "Para. 1: the court considers the expert opinion insufficient (§ 412(1))",
+          "xml_anchor": "wenn es das Gutachten für ungenügend erachtet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "sachverstaendiger_erfolgreich_abgelehnt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Ein Sachverständiger ist nach Erstattung des Gutachtens mit Erfolg abgelehnt worden (§ 412 Abs. 2)",
+          "label_en": "Para. 2: an expert has been successfully challenged for bias after rendering the opinion (§ 412(2))",
+          "xml_anchor": "wenn ein Sachverständiger nach Erstattung des Gutachtens mit Erfolg abgelehnt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beauftragung_anderer_bei_ablehnung_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Im Ablehnungsfall erfolgt die neue Begutachtung durch einen anderen Sachverständigen (§ 412 Abs. 2)",
+          "label_en": "Para. 2: upon successful challenge, the new assessment is ordered from a different expert (§ 412(2))",
+          "xml_anchor": "die Begutachtung durch einen anderen Sachverständigen anordnen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erstgutachten_bereits_erstattet_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erstgutachten_bereits_erstattet_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "gutachten_ungenuegend_erachtet_abs1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "sachverstaendiger_erfolgreich_abgelehnt_abs2"
+                  },
+                  {
+                    "var": "beauftragung_anderer_bei_ablehnung_abs2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "erstgutachten_bereits_erstattet_abs1_2": {
+              "de": "Liegt bereits ein erstattetes gerichtliches Sachverständigengutachten in der Akte vor?",
+              "en": "Is a court-appointed expert opinion already on file?"
+            },
+            "gutachten_ungenuegend_erachtet_abs1": {
+              "de": "Erweist sich das Gutachten als unvollständig, widersprüchlich oder nicht überzeugend?",
+              "en": "Does the opinion prove incomplete, contradictory, or unconvincing?"
+            },
+            "sachverstaendiger_erfolgreich_abgelehnt_abs2": {
+              "de": "Wurde einem Befangenheitsantrag nach Gutachtenerstattung rechtskräftig stattgegeben?",
+              "en": "Was a bias challenge granted after the opinion was rendered?"
+            },
+            "beauftragung_anderer_bei_ablehnung_abs2": {
+              "de": "Bestelle ich im Ablehnungsfall zwingend einen anderen Sachverständigen?",
+              "en": "Am I appointing a different expert in the event of a successful challenge?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien",
+          "role_de": "Beweisführer / Prozessgegner",
+          "role_en": "Proponent / Opposing party",
+          "questions": {
+            "erstgutachten_bereits_erstattet_abs1_2": {
+              "de": "Wurde das Ausgangsgutachten dem Gericht schon vorgelegt?",
+              "en": "Has the initial expert opinion already been submitted to the court?"
+            },
+            "gutachten_ungenuegend_erachtet_abs1": {
+              "de": "Halte ich das Gutachten sachlich für ungenügend, sodass ein Obergutachten nötig ist?",
+              "en": "Do I consider the opinion insufficient, warranting a new assessment?"
+            },
+            "sachverstaendiger_erfolgreich_abgelehnt_abs2": {
+              "de": "Schied der bisherige Sachverständige infolge erfolgreicher Ablehnung aus?",
+              "en": "Was the prior expert removed due to a successful bias challenge?"
+            },
+            "beauftragung_anderer_bei_ablehnung_abs2": {
+              "de": "Wird wegen erfolgreicher Ablehnung ein neuer, unbefangener Gutachter beauftragt?",
+              "en": "Is a different, unbiased expert being appointed after the challenge?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s415",
+      "enbez": "§ 415",
+      "unit_slug": "s415_beweiskraft_oeffentlicher_urkunden_ueber",
+      "citation": "ZPO § 415",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 566826,
+      "byte_end": 567398,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die öffentliche Urkunde begründet vollen Beweis des durch die Behörde oder Urkundsperson beurkundeten Vorganges (vorbehaltlich Gegenbeweis nach Abs. 2) (§ 415 ZPO).",
+        "consequence_en": "The public document establishes full proof of the transaction attested by the public authority or certifying official (subject to counter-proof under para. 2) (§ 415 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "behoerde_oder_urkundsperson_amtsbefugnis_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Urkunde ist von öffentlicher Behörde innerhalb ihrer Amtsbefugnisse oder Person mit öffentlichem Glauben innerhalb ihres Geschäftskreises aufgenommen (§ 415 Abs. 1)",
+          "label_en": "Para. 1: document was drawn up by a public authority within official powers or an authorized person within assigned competence (§ 415(1))",
+          "xml_anchor": "von einer öffentlichen Behörde innerhalb der Grenzen ihrer Amtsbefugnisse oder von einer mit öffentlichem Glauben versehenen Person innerhalb des ihr zugewiesenen Geschäftskreises",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorgeschriebene_form_gewahrt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Urkunde ist in der vorgeschriebenen Form aufgenommen (§ 415 Abs. 1)",
+          "label_en": "Para. 1: the document was drawn up in the prescribed form (§ 415(1))",
+          "xml_anchor": "in der vorgeschriebenen Form aufgenommen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueber_abgegebene_erklaerung_errichtet_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Urkunde ist über eine vor der Behörde oder Urkundsperson abgegebene Erklärung errichtet (§ 415 Abs. 1)",
+          "label_en": "Para. 1: the document records a declaration made before the authority or certifying official (§ 415(1))",
+          "xml_anchor": "über eine vor der Behörde oder der Urkundsperson abgegebene Erklärung errichtet sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unrichtige_beurkundung_bewiesen_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Gegenbeweis: Es ist bewiesen, dass der Vorgang unrichtig beurkundet sei (§ 415 Abs. 2)",
+          "label_en": "Para. 2 counter-proof: it is proved that the transaction was inaccurately attested (§ 415(2))",
+          "xml_anchor": "dass der Vorgang unrichtig beurkundet sei",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ueber_abgegebene_erklaerung_errichtet_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "behoerde_oder_urkundsperson_amtsbefugnis_abs1"
+          },
+          {
+            "var": "vorgeschriebene_form_gewahrt_abs1"
+          },
+          {
+            "var": "ueber_abgegebene_erklaerung_errichtet_abs1"
+          },
+          {
+            "not": {
+              "var": "unrichtige_beurkundung_bewiesen_abs2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "behoerde_oder_urkundsperson_amtsbefugnis_abs1": {
+              "de": "Stammt die Urkunde von einer zuständigen Behörde oder Urkundsperson (z. B. Notar)?",
+              "en": "Does the document originate from a competent authority or notary?"
+            },
+            "vorgeschriebene_form_gewahrt_abs1": {
+              "de": "Wurden die gesetzlichen Formvorschriften (z. B. Beurkundungsgesetz) eingehalten?",
+              "en": "Were the statutory formal requirements (e.g., BeurkG) complied with?"
+            },
+            "ueber_abgegebene_erklaerung_errichtet_abs1": {
+              "de": "Dokumentiert die Urkunde eine vor der Urkundsperson abgegebene Erklärung?",
+              "en": "Does the document attest a declaration made before the official?"
+            },
+            "unrichtige_beurkundung_bewiesen_abs2": {
+              "de": "Konnte der Gegner voll beweisen, dass der Vorgang unrichtig protokolliert wurde?",
+              "en": "Did the opponent fully prove that the event was inaccurately recorded?"
+            }
+          }
+        },
+        {
+          "party_id": "beweisgegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "behoerde_oder_urkundsperson_amtsbefugnis_abs1": {
+              "de": "Handelte der Aussteller außerhalb seiner sachlichen oder örtlichen Amtsbefugnis?",
+              "en": "Did the issuer act outside its substantive or territorial competence?"
+            },
+            "vorgeschriebene_form_gewahrt_abs1": {
+              "de": "Leidet die öffentliche Urkunde an einem wesentlichen Formmangel?",
+              "en": "Does the public document suffer from a material formal defect?"
+            },
+            "ueber_abgegebene_erklaerung_errichtet_abs1": {
+              "de": "Bezieht sich der Beweisantritt auf den beurkundeten Erklärungsakt selbst?",
+              "en": "Does the proof concern the attested declaration event itself?"
+            },
+            "unrichtige_beurkundung_bewiesen_abs2": {
+              "de": "Kann ich nach Abs. 2 den vollen Beweis der unrichtigen Beurkundung führen?",
+              "en": "Can I furnish full proof of inaccurate attestation under para. 2?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 lässt den vollen Gegenbeweis zu, dass der beurkundete Vorgang unrichtig beurkundet worden sei (§ 415 Abs. 2 ZPO)."
+    },
+    {
+      "norm_id": "s416",
+      "enbez": "§ 416",
+      "unit_slug": "s416_beweiskraft_privaturkunden",
+      "citation": "ZPO § 416",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 567660,
+      "byte_end": 567928,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Privaturkunde begründet vollen Beweis dafür, dass die in ihr enthaltenen Erklärungen von den Ausstellern abgegeben sind (§ 416 ZPO).",
+        "consequence_en": "The private document establishes full proof that the declarations contained therein were made by the issuers (§ 416 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "privaturkunde_echt_vorgelegt",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine (echte) Privaturkunde vor (§ 416)",
+          "label_en": "An (authentic) private document is presented (§ 416)",
+          "xml_anchor": "Privaturkunden begründen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerungen_im_dokument_enthalten",
+          "kind": "BOOL",
+          "label_de": "Die zu beweisenden Erklärungen sind in der Privaturkunde enthalten (§ 416)",
+          "label_en": "The declarations to be proved are contained in the private document (§ 416)",
+          "xml_anchor": "dass die in ihnen enthaltenen Erklärungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "von_ausstellern_unterschrieben",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Die Privaturkunde ist von den Ausstellern eigenhändig unterschrieben (§ 416)",
+          "label_en": "Alt. 1: the private document is signed by the issuers (§ 416)",
+          "xml_anchor": "von den Ausstellern unterschrieben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mittels_notariell_beglaubigten_handzeichens",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Die Privaturkunde ist mittels notariell beglaubigten Handzeichens unterzeichnet (§ 416)",
+          "label_en": "Alt. 2: the private document is executed by a notarially certified mark (§ 416)",
+          "xml_anchor": "mittels notariell beglaubigten Handzeichens unterzeichnet sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "privaturkunde_echt_vorgelegt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "privaturkunde_echt_vorgelegt"
+          },
+          {
+            "var": "erklaerungen_im_dokument_enthalten"
+          },
+          {
+            "any": [
+              {
+                "var": "von_ausstellern_unterschrieben"
+              },
+              {
+                "var": "mittels_notariell_beglaubigten_handzeichens"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "privaturkunde_echt_vorgelegt": {
+              "de": "Habe ich eine echte, unversehrte Privaturkunde im Prozess vorgelegt?",
+              "en": "Have I submitted an authentic, intact private document in court?"
+            },
+            "erklaerungen_im_dokument_enthalten": {
+              "de": "Stehen die streitigen Willens- oder Wissenserklärungen im Urkundentext über der Unterschrift?",
+              "en": "Are the disputed statements contained in the text above the signature?"
+            },
+            "von_ausstellern_unterschrieben": {
+              "de": "Trägt das Schriftstück die Namensunterschrift des Ausstellers?",
+              "en": "Does the document bear the issuer's personal signature?"
+            },
+            "mittels_notariell_beglaubigten_handzeichens": {
+              "de": "Liegt alternativ ein notariell beglaubigtes Handzeichen vor?",
+              "en": "Alternatively, is there a notarially certified mark?"
+            }
+          }
+        },
+        {
+          "party_id": "aussteller_gegner",
+          "role_de": "Aussteller / Prozessgegner",
+          "role_en": "Issuer / Opposing party",
+          "questions": {
+            "privaturkunde_echt_vorgelegt": {
+              "de": "Ist die Echtheit der Privaturkunde festgestellt oder nach § 439 unstreitig?",
+              "en": "Is authenticity of the private document established or undisputed under § 439?"
+            },
+            "erklaerungen_im_dokument_enthalten": {
+              "de": "Umfasst die formelle Beweiskraft gerade die Abgabe dieser Erklärung?",
+              "en": "Does formal probative force cover the making of this specific declaration?"
+            },
+            "von_ausstellern_unterschrieben": {
+              "de": "Fehlt meiner Privaturkunde eine eigenhändige Namensunterschrift?",
+              "en": "Does the private document lack a personal signature?"
+            },
+            "mittels_notariell_beglaubigten_handzeichens": {
+              "de": "Wurde bei Schreibunfähigkeit oder Handzeichen notariell beglaubigt?",
+              "en": "Was a mark notarially certified as an alternative to signature?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s418",
+      "enbez": "§ 418",
+      "unit_slug": "s418_beweiskraft_oeffentlicher_urkunden_anderem",
+      "citation": "ZPO § 418",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 569606,
+      "byte_end": 570225,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die öffentliche Urkunde mit anderem Inhalt begründet vollen Beweis der darin bezeugten Tatsachen (vorbehaltlich Gegenbeweis nach Abs. 2 und eigener Wahrnehmung nach Abs. 3) (§ 418 ZPO).",
+        "consequence_en": "The public document with other content establishes full proof of the facts attested therein (subject to counter-proof under para. 2 and personal observation under para. 3) (§ 418 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "oeffentliche_urkunde_anderer_inhalt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Öffentliche Urkunde hat einen anderen Inhalt als Erklärungen (§ 415) oder amtliche Anordnungen/Entscheidungen (§ 417) (§ 418 Abs. 1)",
+          "label_en": "Para. 1: public document has content other than declarations (§ 415) or official orders/decisions (§ 417) (§ 418(1))",
+          "xml_anchor": "einen anderen als den in den §§ 415, 417 bezeichneten Inhalt haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beruht_auf_eigener_wahrnehmung_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Das Zeugnis beruht auf eigener Wahrnehmung der Behörde oder Urkundsperson (§ 418 Abs. 3)",
+          "label_en": "Para. 3: the attestation is based on personal observation by the authority or certifying official (§ 418(3))",
+          "xml_anchor": "auf eigener Wahrnehmung der Behörde oder der Urkundsperson",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landesgesetz_erlaubt_fremdwahrnehmung_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 Ausnahme: Aus den Landesgesetzen ergibt sich, dass Beweiskraft von eigener Wahrnehmung unabhängig ist (§ 418 Abs. 3)",
+          "label_en": "Para. 3 exception: Land legislation provides that probative force does not depend on personal observation (§ 418(3))",
+          "xml_anchor": "wenn sich aus den Landesgesetzen ergibt, dass die Beweiskraft des Zeugnisses von der eigenen Wahrnehmung unabhängig ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unrichtigkeit_bezeugter_tatsachen_bewiesen_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Gegenbeweis: Die Unrichtigkeit der bezeugten Tatsachen ist bewiesen (§ 418 Abs. 2)",
+          "label_en": "Para. 2 counter-proof: inaccuracy of the attested facts is proved (§ 418(2))",
+          "xml_anchor": "Der Beweis der Unrichtigkeit der bezeugten Tatsachen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "landesgesetz_schliesst_gegenbeweis_aus_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Ausnahme: Landesgesetze schließen den Unrichtigkeitsbeweis aus oder beschränken ihn (§ 418 Abs. 2)",
+          "label_en": "Para. 2 exception: Land legislation excludes or restricts proof of inaccuracy (§ 418(2))",
+          "xml_anchor": "sofern nicht die Landesgesetze diesen Beweis ausschließen oder beschränken",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "oeffentliche_urkunde_anderer_inhalt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "oeffentliche_urkunde_anderer_inhalt_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "beruht_auf_eigener_wahrnehmung_abs3"
+              },
+              {
+                "var": "landesgesetz_erlaubt_fremdwahrnehmung_abs3"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "unrichtigkeit_bezeugter_tatsachen_bewiesen_abs2"
+                }
+              },
+              {
+                "var": "landesgesetz_schliesst_gegenbeweis_aus_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "oeffentliche_urkunde_anderer_inhalt_abs1": {
+              "de": "Bezeugt die öffentliche Urkunde sonstige Tatsachen (z. B. Zustellungsurkunde, Personenstandsregister) außerhalb §§ 415, 417?",
+              "en": "Does the public document attest facts (e.g., service certificate, civil register) outside §§ 415, 417?"
+            },
+            "beruht_auf_eigener_wahrnehmung_abs3": {
+              "de": "Hat der Amtsträger die bezeugten Tatsachen selbst wahrgenommen?",
+              "en": "Did the public official personally observe the attested facts?"
+            },
+            "landesgesetz_erlaubt_fremdwahrnehmung_abs3": {
+              "de": "Erklärt ein Landesgesetz die Beweiskraft ausnahmsweise für wahrnehmungsunabhängig?",
+              "en": "Does a Land statute exceptionally dispense with personal observation?"
+            },
+            "unrichtigkeit_bezeugter_tatsachen_bewiesen_abs2": {
+              "de": "Konnte die Unrichtigkeit der bezeugten Tatsachen voll bewiesen werden?",
+              "en": "Was the inaccuracy of the attested facts fully proved?"
+            },
+            "landesgesetz_schliesst_gegenbeweis_aus_abs2": {
+              "de": "Schließen Landesgesetze den Unrichtigkeitsgegenbeweis aus?",
+              "en": "Do Land statutes exclude proof of inaccuracy?"
+            }
+          }
+        },
+        {
+          "party_id": "beweisgegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "oeffentliche_urkunde_anderer_inhalt_abs1": {
+              "de": "Handelt es sich um ein behördliches Tatsachenzeugnis i. S. d. § 418 Abs. 1?",
+              "en": "Is this an official attestation of facts under § 418(1)?"
+            },
+            "beruht_auf_eigener_wahrnehmung_abs3": {
+              "de": "Stützt sich das Zeugnis nur auf Hörensagen oder Angaben Dritter statt eigener Wahrnehmung?",
+              "en": "Does the attestation rely on hearsay rather than personal observation?"
+            },
+            "landesgesetz_erlaubt_fremdwahrnehmung_abs3": {
+              "de": "Greift nach Landesrecht eine wahrnehmungsunabhängige Beweiswirkung gemäß Abs. 3?",
+              "en": "Does Land law make probative force independent of observation under (3)?"
+            },
+            "unrichtigkeit_bezeugter_tatsachen_bewiesen_abs2": {
+              "de": "Habe ich den vollen Gegenbeweis der Unrichtigkeit erbracht?",
+              "en": "Have I furnished full counter-proof of inaccuracy?"
+            },
+            "landesgesetz_schliesst_gegenbeweis_aus_abs2": {
+              "de": "Verhindert eine landesgesetzliche Schranke ausnahmsweise den Gegenbeweis nach Abs. 2?",
+              "en": "Does a Land-law restriction bar counter-proof under (2)?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s415",
+          "relation": "modifies",
+          "xml_anchor": "§§ 415, 417",
+          "note": "Grenzt Tatsachenzeugnisse (§ 418) von Beurkundungen über Erklärungen (§ 415 ZPO) ab."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s417",
+          "relation": "modifies",
+          "xml_anchor": "§§ 415, 417",
+          "note": "Grenzt Tatsachenzeugnisse (§ 418) von amtlichen Anordnungen/Entscheidungen (§ 417 ZPO) ab."
+        }
+      ],
+      "defeater_note": "Abs. 2 lässt den Gegenbeweis der Unrichtigkeit zu ('sofern nicht die Landesgesetze diesen Beweis ausschließen oder beschränken'); Abs. 3 verlangt eigene Wahrnehmung vorbehaltlich abweichenden Landesrechts."
+    },
+    {
+      "norm_id": "s422",
+      "enbez": "§ 422",
+      "unit_slug": "s422_vorlegungspflicht_gegners_nach_buergerlichem",
+      "citation": "ZPO § 422",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 571863,
+      "byte_end": 572075,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Prozessgegner ist zur Vorlegung der Urkunde verpflichtet (§ 422 ZPO).",
+        "consequence_en": "The opposing party is obligated to produce the document (§ 422 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "beweisfuehrer_beantragt_vorlegung",
+          "kind": "BOOL",
+          "label_de": "Der Beweisführer beantragt die Vorlegung der Urkunde durch den Gegner (§ 422)",
+          "label_en": "The proponent requests production of the document by the opponent (§ 422)",
+          "xml_anchor": "zur Vorlegung der Urkunde verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegner_besitzt_urkunde",
+          "kind": "BOOL",
+          "label_de": "Die vorzulegende Urkunde befindet sich im Besitz des Gegners (§ 422)",
+          "label_en": "The document to be produced is in the opponent's possession (§ 422)",
+          "xml_anchor": "Der Gegner",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "herausgabeanspruch_nach_buergerlichem_recht",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Beweisführer kann nach bürgerlichem Recht (z. B. §§ 985, 809 BGB) die Herausgabe der Urkunde verlangen (§ 422)",
+          "label_en": "Alt. 1: proponent can demand surrender of the document under civil law (§ 422)",
+          "xml_anchor": "die Herausgabe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlegungsanspruch_nach_buergerlichem_recht",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Beweisführer kann nach bürgerlichem Recht (z. B. §§ 810, 259 BGB, §§ 102, 118 HGB) die Vorlegung der Urkunde verlangen (§ 422)",
+          "label_en": "Alt. 2: proponent can demand inspection/production of the document under civil law (§ 422)",
+          "xml_anchor": "die Vorlegung der Urkunde verlangen kann",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "beweisfuehrer_beantragt_vorlegung"
+          },
+          {
+            "var": "gegner_besitzt_urkunde"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beweisfuehrer_beantragt_vorlegung"
+          },
+          {
+            "var": "gegner_besitzt_urkunde"
+          },
+          {
+            "any": [
+              {
+                "var": "herausgabeanspruch_nach_buergerlichem_recht"
+              },
+              {
+                "var": "vorlegungsanspruch_nach_buergerlichem_recht"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "beweisfuehrer_beantragt_vorlegung": {
+              "de": "Beantrage ich die Urkundenvorlegung durch meinen Prozessgegner?",
+              "en": "Am I requesting document production by my opponent?"
+            },
+            "gegner_besitzt_urkunde": {
+              "de": "Befindet sich das Originaldokument nachweislich in den Händen des Gegners?",
+              "en": "Is the document in the opponent's possession?"
+            },
+            "herausgabeanspruch_nach_buergerlichem_recht": {
+              "de": "Steht mir materiell-rechtlich ein Herausgabeanspruch an der Urkunde (z. B. § 985 BGB) zu?",
+              "en": "Do I have a substantive civil-law surrender claim to the document?"
+            },
+            "vorlegungsanspruch_nach_buergerlichem_recht": {
+              "de": "Habe ich nach § 810 BGB oder Spezialnormen ein Einsichts-/Vorlegungsrecht?",
+              "en": "Do I have an inspection/production right under § 810 BGB or special statutes?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "beweisfuehrer_beantragt_vorlegung": {
+              "de": "Hat der Beweisführer die Vorlegung einer Urkunde nach §§ 421, 422 beantragt?",
+              "en": "Did the proponent move for document production under §§ 421, 422?"
+            },
+            "gegner_besitzt_urkunde": {
+              "de": "Habe ich die begehrte Urkunde tatsächlich in meinem Besitz?",
+              "en": "Do I actually possess the requested document?"
+            },
+            "herausgabeanspruch_nach_buergerlichem_recht": {
+              "de": "Kann der Beweisführer Herausgabe nach BGB/HGB verlangen?",
+              "en": "Can the proponent demand surrender under civil or commercial law?"
+            },
+            "vorlegungsanspruch_nach_buergerlichem_recht": {
+              "de": "Besteht ein materieller Vorlegungsanspruch aus gemeinschaftlicher oder interessenwahrender Urkunde?",
+              "en": "Does a substantive production right under § 810 BGB or equivalent apply?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s423",
+      "enbez": "§ 423",
+      "unit_slug": "s423_vorlegungspflicht_gegners_bezugnahme",
+      "citation": "ZPO § 423",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 572350,
+      "byte_end": 572598,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Prozessgegner ist zur Vorlegung der in seinen Händen befindlichen Urkunden verpflichtet, auf die er im Prozess zur Beweisführung Bezug genommen hat (§ 423 ZPO).",
+        "consequence_en": "The opposing party is obligated to produce documents in its possession to which it referred in the action for evidentiary purposes (§ 423 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "urkunde_in_haenden_des_gegners",
+          "kind": "BOOL",
+          "label_de": "Die Urkunde befindet sich in den Händen des Gegners (§ 423)",
+          "label_en": "The document is in the opponent's hands (§ 423)",
+          "xml_anchor": "in seinen Händen befindlichen Urkunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegner_bezugnahme_zur_beweisfuehrung",
+          "kind": "BOOL",
+          "label_de": "Der Gegner hat auf die Urkunde im Prozess zur Beweisführung Bezug genommen (§ 423)",
+          "label_en": "The opponent referred to the document in the proceeding for evidentiary purposes (§ 423)",
+          "xml_anchor": "auf die er im Prozess zur Beweisführung Bezug genommen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bezugnahme_in_muendlicher_verhandlung",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Die Bezugnahme erfolgte in der mündlichen Verhandlung (§ 423)",
+          "label_en": "Alt. 1: the reference was made during oral argument (§ 423)",
+          "xml_anchor": "im Prozess zur Beweisführung Bezug genommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bezugnahme_im_vorbereitenden_schriftsatz",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Die Bezugnahme ist auch nur in einem vorbereitenden Schriftsatz geschehen (§ 423)",
+          "label_en": "Alt. 2: the reference was made even merely in a preparatory pleading (§ 423)",
+          "xml_anchor": "selbst wenn es nur in einem vorbereitenden Schriftsatz geschehen ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "urkunde_in_haenden_des_gegners"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "urkunde_in_haenden_des_gegners"
+          },
+          {
+            "var": "gegner_bezugnahme_zur_beweisfuehrung"
+          },
+          {
+            "any": [
+              {
+                "var": "bezugnahme_in_muendlicher_verhandlung"
+              },
+              {
+                "var": "bezugnahme_im_vorbereitenden_schriftsatz"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "urkunde_in_haenden_des_gegners": {
+              "de": "Verfügt der Gegner über die Urkunde in seinem Besitz?",
+              "en": "Does the opponent hold the document in its possession?"
+            },
+            "gegner_bezugnahme_zur_beweisfuehrung": {
+              "de": "Hat sich der Gegner zur Stützung seines Vortrags beweismäßig auf die Urkunde berufen?",
+              "en": "Did the opponent cite the document to prove its own factual assertions?"
+            },
+            "bezugnahme_in_muendlicher_verhandlung": {
+              "de": "Erfolgte diese Bezugnahme im Termin zur mündlichen Verhandlung?",
+              "en": "Did that reference occur at the oral hearing?"
+            },
+            "bezugnahme_im_vorbereitenden_schriftsatz": {
+              "de": "Wurde die Urkunde zumindest in einem vorbereitenden Schriftsatz benannt?",
+              "en": "Was the document cited at least in a preparatory pleading?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "urkunde_in_haenden_des_gegners": {
+              "de": "Befindet sich das Dokument noch in meinen Händen?",
+              "en": "Is the document currently in my possession?"
+            },
+            "gegner_bezugnahme_zur_beweisfuehrung": {
+              "de": "Habe ich die Urkunde zum Beweis eigener Behauptungen in Bezug genommen?",
+              "en": "Did I cite the document for evidentiary proof of my allegations?"
+            },
+            "bezugnahme_in_muendlicher_verhandlung": {
+              "de": "Wurde die Urkunde in der mündlichen Verhandlung als Beweismittel angeführt?",
+              "en": "Was the document cited as evidence during oral argument?"
+            },
+            "bezugnahme_im_vorbereitenden_schriftsatz": {
+              "de": "Reicht bereits meine Benennung in einem vorbereitenden Schriftsatz für die Vorlegungspflicht?",
+              "en": "Does my mere citation in a preparatory pleading trigger the production duty?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s425",
+      "enbez": "§ 425",
+      "unit_slug": "s425_anordnung_vorlegung_durch_gegner",
+      "citation": "ZPO § 425",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 573920,
+      "byte_end": 574250,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht ordnet die Vorlegung der Urkunde durch den Gegner an (§ 425 ZPO).",
+        "consequence_en": "The court orders production of the document by the opposing party (§ 425 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "vorlegungsantrag_gestellt",
+          "kind": "BOOL",
+          "label_de": "Der Beweisführer hat einen Antrag auf Urkundenvorlegung gegen den Gegner gestellt (§ 425)",
+          "label_en": "The proponent has filed a motion for document production against the opponent (§ 425)",
+          "xml_anchor": "den Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tatsache_erheblich_erachtet",
+          "kind": "BOOL",
+          "label_de": "Das Gericht erachtet die durch die Urkunde zu beweisende Tatsache für erheblich (§ 425)",
+          "label_en": "The court considers the fact to be proved by the document material (§ 425)",
+          "xml_anchor": "die Tatsache, die durch die Urkunde bewiesen werden soll, für erheblich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "antrag_begruendet_erachtet",
+          "kind": "BOOL",
+          "label_de": "Das Gericht erachtet den Vorlegungsantrag für begründet (§ 425)",
+          "label_en": "The court considers the production motion well-founded (§ 425)",
+          "xml_anchor": "den Antrag für begründet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gegner_gesteht_besitz_zu",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Der Gegner gesteht zu, dass die Urkunde sich in seinen Händen befindet (§ 425)",
+          "label_en": "Alt. 1: the opponent admits that the document is in its hands (§ 425)",
+          "xml_anchor": "wenn der Gegner zugesteht, dass die Urkunde sich in seinen Händen befinde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegner_erklaert_sich_nicht_ueber_antrag",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Der Gegner erklärt sich über den Vorlegungsantrag nicht (§ 425)",
+          "label_en": "Alt. 2: the opponent makes no statement on the production motion (§ 425)",
+          "xml_anchor": "wenn der Gegner sich über den Antrag nicht erklärt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorlegungsantrag_gestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorlegungsantrag_gestellt"
+          },
+          {
+            "var": "tatsache_erheblich_erachtet"
+          },
+          {
+            "var": "antrag_begruendet_erachtet"
+          },
+          {
+            "any": [
+              {
+                "var": "gegner_gesteht_besitz_zu"
+              },
+              {
+                "var": "gegner_erklaert_sich_nicht_ueber_antrag"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer_gericht",
+          "role_de": "Beweisführer / Prozessgericht",
+          "role_en": "Proponent / Trial court",
+          "questions": {
+            "vorlegungsantrag_gestellt": {
+              "de": "Liegt ein formgerechter Vorlegungsantrag nach § 424 ZPO vor?",
+              "en": "Has a formal production motion under § 424 ZPO been filed?"
+            },
+            "tatsache_erheblich_erachtet": {
+              "de": "Ist die zu beweisende Tatsache für die Entscheidung des Rechtsstreits erheblich?",
+              "en": "Is the fact to be proved material to deciding the dispute?"
+            },
+            "antrag_begruendet_erachtet": {
+              "de": "Besteht eine materielle oder prozessuale Vorlegungspflicht (§§ 422, 423)?",
+              "en": "Does a substantive or procedural production duty exist (§§ 422, 423)?"
+            },
+            "gegner_gesteht_besitz_zu": {
+              "de": "Räumt der Gegner ein, die Urkunde in Händen zu halten?",
+              "en": "Does the opponent admit holding the document?"
+            },
+            "gegner_erklaert_sich_nicht_ueber_antrag": {
+              "de": "Unterlässt der Gegner jede Erklärung zum Vorlegungsantrag (ohne § 426-Leistung)?",
+              "en": "Does the opponent fail to respond to the production motion?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "vorlegungsantrag_gestellt": {
+              "de": "Wurde gegen mich ein Antrag auf Urkundenvorlegung gestellt?",
+              "en": "Has a motion for document production been brought against me?"
+            },
+            "tatsache_erheblich_erachtet": {
+              "de": "Kommt es für das Urteil auf die behauptete Urkundentatsache überhaupt an?",
+              "en": "Does the judgment turn on the alleged documentary fact?"
+            },
+            "antrag_begruendet_erachtet": {
+              "de": "Ist der Vorlegungsantrag nach §§ 422–424 ZPO schlüssig und begründet?",
+              "en": "Is the production motion legally substantiated under §§ 422–424 ZPO?"
+            },
+            "gegner_gesteht_besitz_zu": {
+              "de": "Habe ich den Besitz der Urkunde im Prozess zugestanden?",
+              "en": "Did I admit possession of the document in the proceeding?"
+            },
+            "gegner_erklaert_sich_nicht_ueber_antrag": {
+              "de": "Schweige ich ohne Ableistung des Eides bzw. Bestreiten nach § 426 zum Antrag?",
+              "en": "Am I remaining silent on the motion rather than denying possession?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s434",
+      "enbez": "§ 434",
+      "unit_slug": "s434_vorlegung_vor_beauftragtem_oder",
+      "citation": "ZPO § 434",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 579559,
+      "byte_end": 579948,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Prozessgericht kann anordnen, dass die Urkunde vor einem seiner Mitglieder oder vor einem anderen Gericht vorgelegt werde (§ 434 ZPO).",
+        "consequence_en": "The trial court may order that the document be produced before one of its members or before another court (§ 434 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "urkunde_vorzulegen",
+          "kind": "BOOL",
+          "label_de": "Eine Urkunde ist zum Beweis im Verfahren vorzulegen (§ 434)",
+          "label_en": "A document is to be produced for proof in the proceeding (§ 434)",
+          "xml_anchor": "eine Urkunde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlegung_erhebliches_hindernis",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Die Urkunde kann bei der mündlichen Verhandlung wegen erheblicher Hindernisse nicht vorgelegt werden (§ 434)",
+          "label_en": "Alt. 1: the document cannot be produced at the oral hearing due to substantial obstacles (§ 434)",
+          "xml_anchor": "wegen erheblicher Hindernisse nicht vorgelegt werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bedenklich_wegen_wichtigkeit_verlust_beschaedigung",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Vorlegung bei der mündlichen Verhandlung erscheint wegen Wichtigkeit und Besorgnis des Verlustes oder der Beschädigung bedenklich (§ 434)",
+          "label_en": "Alt. 2: production at the oral hearing appears inadvisable given importance and risk of loss or damage (§ 434)",
+          "xml_anchor": "wegen ihrer Wichtigkeit und der Besorgnis ihres Verlustes oder ihrer Beschädigung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vorlegung_vor_mitglied_oder_anderem_gericht",
+          "kind": "BOOL",
+          "label_de": "Anordnung lautet auf Vorlegung vor einem Mitglied des Prozessgerichts oder einem anderen Gericht (§ 434)",
+          "label_en": "Order directs production before a member of the trial court or another court (§ 434)",
+          "xml_anchor": "vor einem seiner Mitglieder oder vor einem anderen Gericht vorgelegt werde",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "urkunde_vorzulegen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "urkunde_vorzulegen"
+          },
+          {
+            "any": [
+              {
+                "var": "vorlegung_erhebliches_hindernis"
+              },
+              {
+                "var": "bedenklich_wegen_wichtigkeit_verlust_beschaedigung"
+              }
+            ]
+          },
+          {
+            "var": "vorlegung_vor_mitglied_oder_anderem_gericht"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "urkunde_vorzulegen": {
+              "de": "Steht eine beweiserhebliche Urkunde zur gerichtlichen Vorlage an?",
+              "en": "Is a probative document due for production before the court?"
+            },
+            "vorlegung_erhebliches_hindernis": {
+              "de": "Bestehen schwerwiegende Transport-, Archiv- oder Behördenhindernisse gegen Vorlage im Termin?",
+              "en": "Do serious transport, archival, or official obstacles prevent production at the hearing?"
+            },
+            "bedenklich_wegen_wichtigkeit_verlust_beschaedigung": {
+              "de": "Droht beim Transport wegen Unersetzlichkeit oder Alters Verlust oder Beschädigung?",
+              "en": "Is there risk of loss or damage in transit due to irreplaceability or fragility?"
+            },
+            "vorlegung_vor_mitglied_oder_anderem_gericht": {
+              "de": "Ordne ich stattdessen die Einsicht vor einem beauftragten Richter oder ersuchten Gericht an?",
+              "en": "Am I instead ordering production before a delegated judge or requested court?"
+            }
+          }
+        },
+        {
+          "party_id": "vorlagepflichtiger_parteien",
+          "role_de": "Vorlagepflichtiger / Parteien",
+          "role_en": "Custodian / Parties",
+          "questions": {
+            "urkunde_vorzulegen": {
+              "de": "Muss eine Originalurkunde im Rahmen der Beweisaufnahme vorgelegt werden?",
+              "en": "Must an original document be produced during evidence-taking?"
+            },
+            "vorlegung_erhebliches_hindernis": {
+              "de": "Lässt sich die Urkunde nur mit erheblichem Aufwand aus dem Verwahrungsort entfernen?",
+              "en": "Can the document only be removed from custody with substantial difficulty?"
+            },
+            "bedenklich_wegen_wichtigkeit_verlust_beschaedigung": {
+              "de": "Überwiegt das Schutzinteresse gegen Beschädigung oder Verlust das Unmittelbarkeitsprinzip?",
+              "en": "Does protection against loss or damage outweigh direct production at trial?"
+            },
+            "vorlegung_vor_mitglied_oder_anderem_gericht": {
+              "de": "Soll die Vorlegung und Protokollierung auswärts vor einem Richterkommissar erfolgen?",
+              "en": "Should production and recording occur externally before a delegated judge?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s437",
+      "enbez": "§ 437",
+      "unit_slug": "s437_echtheit_inlaendischer_oeffentlicher_urkunden",
+      "citation": "ZPO § 437",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 581475,
+      "byte_end": 581922,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Urkunde hat die gesetzliche Vermutung der Echtheit für sich (ggf. nach Einholung einer Echtheitserklärung bei Zweifeln nach Abs. 2) (§ 437 ZPO).",
+        "consequence_en": "The document enjoys the statutory presumption of authenticity (subject to inquiry with the issuing body upon doubts under para. 2) (§ 437 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "form_und_inhalt_oeffentliche_behoerde_oder_urkundsperson_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Urkunde stellt sich nach Form und Inhalt als von einer inländischen öffentlichen Behörde oder Person mit öffentlichem Glauben errichtet dar (§ 437 Abs. 1)",
+          "label_en": "Para. 1: document appears by form and content to be drawn up by a domestic public authority or person vested with public faith (§ 437(1))",
+          "xml_anchor": "nach Form und Inhalt als von einer öffentlichen Behörde oder von einer mit öffentlichem Glauben versehenen Person errichtet sich darstellen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "echtheitsvermutung_nicht_widerlegt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die gesetzliche Vermutung der Echtheit ist nicht durch Gegenbeweis widerlegt (§ 437 Abs. 1)",
+          "label_en": "Para. 1: the statutory presumption of authenticity has not been rebutted (§ 437(1))",
+          "xml_anchor": "haben die Vermutung der Echtheit für sich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gericht_haelt_echtheit_zweifelhaft_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Das Gericht hält die Echtheit der Urkunde für zweifelhaft (§ 437 Abs. 2)",
+          "label_en": "Para. 2: the court considers the authenticity of the document doubtful (§ 437(2))",
+          "xml_anchor": "wenn es die Echtheit für zweifelhaft hält",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerde_bestaetigt_echtheit_auf_veranlassung_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die auf Veranlassung des Gerichts befragte Behörde oder Urkundsperson gibt eine die Echtheit bestätigende Erklärung ab (§ 437 Abs. 2)",
+          "label_en": "Para. 2: the authority or official queried by the court confirms authenticity (§ 437(2))",
+          "xml_anchor": "die Behörde oder die Person, von der die Urkunde errichtet sein soll, zu einer Erklärung über die Echtheit veranlassen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "form_und_inhalt_oeffentliche_behoerde_oder_urkundsperson_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "form_und_inhalt_oeffentliche_behoerde_oder_urkundsperson_abs1"
+          },
+          {
+            "var": "echtheitsvermutung_nicht_widerlegt_abs1"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "gericht_haelt_echtheit_zweifelhaft_abs2"
+                }
+              },
+              {
+                "var": "behoerde_bestaetigt_echtheit_auf_veranlassung_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "form_und_inhalt_oeffentliche_behoerde_oder_urkundsperson_abs1": {
+              "de": "Weist die vorgelegte Urkunde äußerlich die Merkmale einer inländischen öffentlichen Urkunde auf?",
+              "en": "Does the submitted document externally exhibit the hallmarks of a domestic public document?"
+            },
+            "echtheitsvermutung_nicht_widerlegt_abs1": {
+              "de": "Greift die gesetzliche Echtheitsvermutung ohne gelungenen Fälschungsgegenbeweis?",
+              "en": "Does the authenticity presumption stand absent successful forgery proof?"
+            },
+            "gericht_haelt_echtheit_zweifelhaft_abs2": {
+              "de": "Bestehen aus Sicht des Gerichts konkrete äußere Zweifel an der Echtheit?",
+              "en": "Does the court entertain specific doubts as to authenticity?"
+            },
+            "behoerde_bestaetigt_echtheit_auf_veranlassung_abs2": {
+              "de": "Hat die angebliche Ausstellungsbehörde auf gerichtliche Anfrage die Echtheit bestätigt?",
+              "en": "Did the purported issuing authority confirm authenticity upon court inquiry?"
+            }
+          }
+        },
+        {
+          "party_id": "beweisgegner_gericht",
+          "role_de": "Prozessgegner / Gericht",
+          "role_en": "Opposing party / Court",
+          "questions": {
+            "form_und_inhalt_oeffentliche_behoerde_oder_urkundsperson_abs1": {
+              "de": "Stellt sich das Schriftstück nach Siegel, Unterschrift und Inhalt als behördlich/notariell dar?",
+              "en": "Does the document appear official or notarial by seal, signature, and content?"
+            },
+            "echtheitsvermutung_nicht_widerlegt_abs1": {
+              "de": "Wurde die Vermutung der Echtheit durch vollen Gegenbeweis erschüttert?",
+              "en": "Has the presumption of authenticity been rebutted by full counter-proof?"
+            },
+            "gericht_haelt_echtheit_zweifelhaft_abs2": {
+              "de": "Geben Auffälligkeiten der Urkunde dem Gericht Anlass zur Rückfrage nach Abs. 2?",
+              "en": "Do irregularities give the court reason to inquire under para. 2?"
+            },
+            "behoerde_bestaetigt_echtheit_auf_veranlassung_abs2": {
+              "de": "Räumt die amtliche Erklärung der Behörde oder Urkundsperson die Zweifel aus?",
+              "en": "Does the official statement from the authority or notary dispel the doubts?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s439",
+      "enbez": "§ 439",
+      "unit_slug": "s439_erklaerung_ueber_echtheit_privaturkunden",
+      "citation": "ZPO § 439",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 582897,
+      "byte_end": 583387,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Echtheit der Privaturkunde ist als anerkannt anzusehen (§ 439 Abs. 3 ZPO).",
+        "consequence_en": "The authenticity of the private document is deemed admitted (§ 439(3) ZPO)."
+      },
+      "elements": [
+        {
+          "id": "privaturkunde_vorgelegt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Eine Privaturkunde wird im Prozess vom Beweisführer vorgelegt (§ 439 Abs. 1)",
+          "label_en": "Para. 1: a private document is submitted by the proponent in the proceeding (§ 439(1))",
+          "xml_anchor": "Über die Echtheit einer Privaturkunde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erklaerung_nach_138_abgegeben_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der Gegner gibt eine Erklärung über die Echtheit nach § 138 ab (§ 439 Abs. 1)",
+          "label_en": "Para. 1: the opponent gives a statement on authenticity under § 138 (§ 439(1))",
+          "xml_anchor": "nach der Vorschrift des § 138 zu erklären",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "namensunterschrift_vorhanden_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Unter der Privaturkunde befindet sich eine Namensunterschrift (§ 439 Abs. 2)",
+          "label_en": "Para. 2: the private document bears a personal signature underneath (§ 439(2))",
+          "xml_anchor": "Befindet sich unter der Urkunde eine Namensunterschrift",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterschrift_echtheit_bestritten_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die Erklärung des Gegners bestreitet konkret die Echtheit der Unterschrift (§ 439 Abs. 2)",
+          "label_en": "Para. 2: the opponent's statement specifically contests the authenticity of the signature (§ 439(2))",
+          "xml_anchor": "so ist die Erklärung auf die Echtheit der Unterschrift zu richten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestreitensabsicht_aus_uebrigen_erklaerungen_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Die Absicht, die Echtheit bestreiten zu wollen, geht aus den übrigen Erklärungen der Partei hervor (§ 439 Abs. 3)",
+          "label_en": "Para. 3: intent to contest authenticity is apparent from the party's remaining statements (§ 439(3))",
+          "xml_anchor": "wenn nicht die Absicht, die Echtheit bestreiten zu wollen, aus den übrigen Erklärungen der Partei hervorgeht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "privaturkunde_vorgelegt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "privaturkunde_vorgelegt_abs1"
+          },
+          {
+            "not": {
+              "var": "erklaerung_nach_138_abgegeben_abs1"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "namensunterschrift_vorhanden_abs2"
+                },
+                {
+                  "var": "unterschrift_echtheit_bestritten_abs2"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "var": "bestreitensabsicht_aus_uebrigen_erklaerungen_abs3"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beweisfuehrer",
+          "role_de": "Beweisführer",
+          "role_en": "Proponent",
+          "questions": {
+            "privaturkunde_vorgelegt_abs1": {
+              "de": "Habe ich die Privaturkunde als Beweismittel in den Prozess eingeführt?",
+              "en": "Have I introduced the private document as evidence into the action?"
+            },
+            "erklaerung_nach_138_abgegeben_abs1": {
+              "de": "Hat der Gegner sich substantiiert über die Echtheit nach § 138 erklärt?",
+              "en": "Did the opponent respond substantively on authenticity under § 138?"
+            },
+            "namensunterschrift_vorhanden_abs2": {
+              "de": "Befindet sich unter dem Dokument eine Namensunterschrift?",
+              "en": "Is there a personal signature at the bottom of the document?"
+            },
+            "unterschrift_echtheit_bestritten_abs2": {
+              "de": "Hat der Gegner die Echtheit der Namensunterschrift wirksam bestritten?",
+              "en": "Did the opponent validly contest authenticity of the signature?"
+            },
+            "bestreitensabsicht_aus_uebrigen_erklaerungen_abs3": {
+              "de": "Lässt das übrige Prozessvorbringen des Gegners dennoch eine Bestreitensabsicht erkennen?",
+              "en": "Do the opponent's remaining pleadings nevertheless reveal an intent to dispute?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner",
+          "role_de": "Gegner des Beweisführers",
+          "role_en": "Opponent of proponent",
+          "questions": {
+            "privaturkunde_vorgelegt_abs1": {
+              "de": "Hat mir der Beweisführer eine Privaturkunde zur Erklärung vorgelegt?",
+              "en": "Did the proponent submit a private document requiring my response?"
+            },
+            "erklaerung_nach_138_abgegeben_abs1": {
+              "de": "Habe ich mich nach § 138 vollständig zur Echtheit der Urkunde geäußert?",
+              "en": "Did I make a complete statement on authenticity under § 138?"
+            },
+            "namensunterschrift_vorhanden_abs2": {
+              "de": "Weist die vorgelegte Urkunde eine Namensunterschrift auf?",
+              "en": "Does the submitted document bear a signature?"
+            },
+            "unterschrift_echtheit_bestritten_abs2": {
+              "de": "Habe ich gezielt die Echtheit meiner Unterschrift bestritten?",
+              "en": "Did I specifically dispute the authenticity of the signature?"
+            },
+            "bestreitensabsicht_aus_uebrigen_erklaerungen_abs3": {
+              "de": "Geht aus meinem Gesamtvortrag konkludent hervor, dass ich die Echtheit bestreite?",
+              "en": "Does my overall pleading imply an intent to contest authenticity?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s138",
+          "relation": "requires",
+          "xml_anchor": "nach der Vorschrift des § 138",
+          "note": "Bindet in Abs. 1 die Erklärungspflicht des Gegners über die Echtheit einer Privaturkunde an die Wahrheits- und Erklärungspflicht des § 138 ZPO."
+        }
+      ],
+      "defeater_note": "Abs. 3 schließt die Anerkennungsfiktion aus, wenn die Absicht, die Echtheit bestreiten zu wollen, aus den übrigen Erklärungen der Partei hervorgeht (§ 439 Abs. 3 ZPO)."
+    },
+    {
+      "norm_id": "s443",
+      "enbez": "§ 443",
+      "unit_slug": "s443_verwahrung_verdaechtiger_urkunden",
+      "citation": "ZPO § 443",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 586077,
+      "byte_end": 586373,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die verdächtige Urkunde wird bis zur Erledigung des Rechtsstreits auf der Geschäftsstelle verwahrt (§ 443 ZPO).",
+        "consequence_en": "The suspect document is kept in custody at the court clerk's office until final resolution of the action (§ 443 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "echtheit_bestritten_oder_inhalt_veraendert",
+          "kind": "BOOL",
+          "label_de": "Die Echtheit der Urkunde ist bestritten oder ihr Inhalt soll verändert sein (§ 443)",
+          "label_en": "The document's authenticity is contested or its content is alleged to have been altered (§ 443)",
+          "xml_anchor": "deren Echtheit bestritten ist oder deren Inhalt verändert sein soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsstreit_noch_nicht_erledigt",
+          "kind": "BOOL",
+          "label_de": "Der Rechtsstreit ist noch nicht erledigt (Verwahrung bis zur Erledigung) (§ 443)",
+          "label_en": "The action is not yet concluded (custody until resolution) (§ 443)",
+          "xml_anchor": "bis zur Erledigung des Rechtsstreits",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslieferung_oeffentliche_ordnung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Ausnahme ('sofern nicht'): Die Auslieferung an eine andere Behörde ist im Interesse der öffentlichen Ordnung erforderlich (§ 443)",
+          "label_en": "Exception: delivery to another authority is necessary in the interest of public order (§ 443)",
+          "xml_anchor": "sofern nicht ihre Auslieferung an eine andere Behörde im Interesse der öffentlichen Ordnung erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verwahrung_auf_geschaeftsstelle",
+          "kind": "BOOL",
+          "label_de": "Die Urkunde wird in amtliche Verwahrung auf der Geschäftsstelle genommen (§ 443)",
+          "label_en": "The document is placed into custody at the court clerk's office (§ 443)",
+          "xml_anchor": "auf der Geschäftsstelle verwahrt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "echtheit_bestritten_oder_inhalt_veraendert"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "echtheit_bestritten_oder_inhalt_veraendert"
+          },
+          {
+            "var": "rechtsstreit_noch_nicht_erledigt"
+          },
+          {
+            "var": "verwahrung_auf_geschaeftsstelle"
+          },
+          {
+            "not": {
+              "var": "auslieferung_oeffentliche_ordnung_erforderlich"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "gericht_geschaeftsstelle",
+          "role_de": "Prozessgericht / Geschäftsstelle",
+          "role_en": "Trial court / Clerk",
+          "questions": {
+            "echtheit_bestritten_oder_inhalt_veraendert": {
+              "de": "Besteht Fälschungs- oder Verfälschungsverdacht wegen bestrittener Echtheit bzw. behaupteter Manipulation?",
+              "en": "Is there suspicion of forgery or alteration based on contested authenticity or content?"
+            },
+            "rechtsstreit_noch_nicht_erledigt": {
+              "de": "Ist der Zivilrechtsstreit einschließlich etwaiger Rechtsmittel noch anhängig?",
+              "en": "Is the civil litigation including appeals still pending?"
+            },
+            "auslieferung_oeffentliche_ordnung_erforderlich": {
+              "de": "Verlangt das öffentliche Interesse (z. B. Strafverfolgung wegen Urkundenfälschung) die Herausgabe an eine Behörde?",
+              "en": "Does public order (e.g., criminal forgery investigation) require surrender to another authority?"
+            },
+            "verwahrung_auf_geschaeftsstelle": {
+              "de": "Wird das Originaldokument sicher auf der Geschäftsstelle unter Verschluss verwahrt?",
+              "en": "Is the original document safely stored at the court clerk's office?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_behoerde",
+          "role_de": "Parteien / Ermittlungsbehörde",
+          "role_en": "Parties / Investigating authority",
+          "questions": {
+            "echtheit_bestritten_oder_inhalt_veraendert": {
+              "de": "Wird im Prozess die Echtheit der Urkunde bestritten oder eine nachträgliche Veränderung gerügt?",
+              "en": "Is document authenticity contested or subsequent alteration alleged in the suit?"
+            },
+            "rechtsstreit_noch_nicht_erledigt": {
+              "de": "Dauert der Rechtsstreit an, sodass die Urkunde weiter gesichert werden muss?",
+              "en": "Is the action still ongoing so the document must remain secured?"
+            },
+            "auslieferung_oeffentliche_ordnung_erforderlich": {
+              "de": "Greift die Ausnahme wegen vorrangiger Auslieferung an Staatsanwaltschaft oder Polizei?",
+              "en": "Does the exception for surrender to prosecutors or another authority apply?"
+            },
+            "verwahrung_auf_geschaeftsstelle": {
+              "de": "Erfolgt die Sicherung durch amtliche Verwahrung statt Rückgabe an den Vorlegenden?",
+              "en": "Is the document retained in clerk custody rather than returned to the submitter?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Hs. 2 gestattet die Herausgabe vor Erledigung des Rechtsstreits, sofern die Auslieferung an eine andere Behörde im Interesse der öffentlichen Ordnung erforderlich ist (§ 443 ZPO)."
+    }
+  ]
+}
