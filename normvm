@@ -65,14 +65,7 @@ fi
 CDIR="$FULL_TARGET"
 echo "[1/6] NormCore RDG / § 5 UrhG / Forbidden Token Guard: $TARGET"
 python3 "$ROOT/scripts/lint_rdg_stberg.py" "$CDIR/literate.norm.md"
-for lean_f in "$CDIR"/core.lean "$CDIR"/export.lean; do
-  if [ -f "$lean_f" ]; then
-    if grep -En '\b(sorry|Float|axiom|admit|native_decide)\b' "$lean_f" >/dev/null; then
-      echo "NORMVM_CHECK_FAIL: forbidden token in $lean_f" >&2
-      exit 1
-    fi
-  fi
-done
+python3 "$ROOT/scripts/audit_lean.py" --root "$CDIR"
 
 echo "[2/6] Verbatim @ref XML Source-Slice Check (srcrefs.py)"
 python3 "$ROOT/scripts/srcrefs.py" "$CDIR/literate.norm.md"
@@ -86,9 +79,7 @@ fi
 
 echo "[3/6] Lean 4 Kernel + Non-Emptiness Witnesses"
 if [ -f "$CDIR/core.lean" ]; then
-  grep -Eq 'holds|Holds' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Holds witness in core.lean" >&2; exit 1; }
-  grep -Eq 'negated|Negated' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing Negated witness in core.lean" >&2; exit 1; }
-  grep -Eq 'boundary' "$CDIR/core.lean" || { echo "NORMVM_CHECK_FAIL: missing boundary witness in core.lean" >&2; exit 1; }
+  python3 "$ROOT/scripts/audit_lean.py" --root "$CDIR" --check-witnesses
   (cd "$ROOT/lean" && lake env lean "../$TARGET/core.lean" && lake env lean "../$TARGET/export.lean")
 fi
 
@@ -100,7 +91,7 @@ if [ -f "$ROOT/crates/normvm-core/tests/mirror_tests.rs" ]; then
   cargo test --manifest-path "$ROOT/crates/Cargo.toml" -p normvm-core --test mirror_tests --quiet
 fi
 
-echo "[4b] Tatbestand Protocol v1 + 10 Semantic Faithfulness Gates"
+echo "[4b] Tatbestand Protocol v1 + 15 Semantic Faithfulness Gates"
 python3 "$ROOT/scripts/audit_tatbestand_semantic.py" --strict --cluster "$CDIR"
 python3 "$ROOT/scripts/verify_tatbestand.py" "$CDIR"
 
@@ -108,8 +99,23 @@ echo "[5/6] Site Content-Security-Policy Check (connect-src 'none')"
 python3 "$ROOT/scripts/verify_site_csp.py" "$ROOT/site"
 
 echo "[6/6] Review Gate Status (SSH HG1)"
+TRUSTED_SIGNERS="$ROOT/NormCore/allowed_signers"
+if [ ! -f "$TRUSTED_SIGNERS" ]; then
+  echo "NORMVM_CHECK_FAIL: missing trusted immutable signer registry $TRUSTED_SIGNERS" >&2
+  exit 1
+fi
+LOCAL_SIGNERS="$(find "$CDIR" -name 'allowed_signers' 2>/dev/null || true)"
+if [ -n "$LOCAL_SIGNERS" ]; then
+  echo "NORMVM_CHECK_FAIL: forbidden cluster-local allowed_signers inside $TARGET:" >&2
+  echo "$LOCAL_SIGNERS" >&2
+  exit 1
+fi
 if [ -f "$CDIR/gates/HG1.payload.sig" ]; then
-  ssh-keygen -Y verify -f "$CDIR/gates/allowed_signers" -I normvm-reviewer@normvm.org -n normvm-hg1 -s "$CDIR/gates/HG1.payload.sig" < "$CDIR/gates/HG1.payload.txt" >/dev/null
+  if [ ! -f "$CDIR/gates/HG1.payload.txt" ]; then
+    echo "NORMVM_CHECK_FAIL: missing HG1.payload.txt for $CDIR/gates/HG1.payload.sig" >&2
+    exit 1
+  fi
+  ssh-keygen -Y verify -f "$TRUSTED_SIGNERS" -I normvm-reviewer@normvm.org -n normvm-hg1 -s "$CDIR/gates/HG1.payload.sig" < "$CDIR/gates/HG1.payload.txt" >/dev/null
   echo "HG1_LAWYER_REVIEWED=verified ($TARGET)"
 else
   echo "HG1_LAWYER_REVIEWED=pending (verified-auto ready)"

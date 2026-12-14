@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Khalil Ounzarni (NormVM Contributors)
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::deadlines_bgb::{
     add_days, add_months_clamped, bgb_193_shift, days_from_civil, days_in_month, DateYMD,
 };
 use crate::deontic::{
-    eval_deontic_action, eval_deontic_query, BurdenBearer, DeonticQueryInput, EpistemicMode,
-    Modality, NormRule, RuleLayer, RuleOutcome,
+    eval_static_deontic_action, eval_static_outcomes_ctx, BurdenBearer, EpistemicMode, EvalContext,
+    Modality, RuleLayer, RuleOutcome, StaticNormRule,
 };
-use crate::horty::{eval_horty_query, HortyQueryInput, PrecedentCase};
+use crate::horty::{eval_horty_slice, PrecedentCase};
 
 pub const RANK_LEVEL0_EUGH: i64 = 3_900;
 pub const RANK_LEVEL0_EU_SPECIALIS: i64 = 3_600;
@@ -592,7 +591,118 @@ const fn eval_32_corners(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> C
     }
 }
 
-fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec<NormRule> {
+const HORTY_CASES_GDPR_SCHUFA_SCHREMS: [PrecedentCase; 6] = [
+    PrecedentCase {
+        case_id: 101,
+        pro_mask: 31,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 102,
+        pro_mask: 31,
+        con_mask: 1,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 103,
+        pro_mask: 31,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 104,
+        pro_mask: 31,
+        con_mask: 4,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 105,
+        pro_mask: 31,
+        con_mask: 8,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 106,
+        pro_mask: 31,
+        con_mask: 16,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_AI_ACT: [PrecedentCase; 5] = [
+    PrecedentCase {
+        case_id: 201,
+        pro_mask: 15,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 202,
+        pro_mask: 15,
+        con_mask: 1,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 203,
+        pro_mask: 15,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 204,
+        pro_mask: 15,
+        con_mask: 4,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 205,
+        pro_mask: 15,
+        con_mask: 8,
+        verdict: 1,
+    },
+];
+
+const HORTY_CASES_DORA_NIS2_AML: [PrecedentCase; 6] = [
+    PrecedentCase {
+        case_id: 301,
+        pro_mask: 31,
+        con_mask: 0,
+        verdict: 0,
+    },
+    PrecedentCase {
+        case_id: 302,
+        pro_mask: 31,
+        con_mask: 1,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 303,
+        pro_mask: 31,
+        con_mask: 2,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 304,
+        pro_mask: 31,
+        con_mask: 4,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 305,
+        pro_mask: 31,
+        con_mask: 8,
+        verdict: 1,
+    },
+    PrecedentCase {
+        case_id: 306,
+        pro_mask: 31,
+        con_mask: 16,
+        verdict: 1,
+    },
+];
+
+fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> [StaticNormRule; 18] {
     let r5_pk = if !inp.automated_decision_art22_impact {
         0
     } else if (st.human_ep == 0) || (st.human_ep == 1 && st.ep_mode == 1) {
@@ -659,12 +769,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         0
     };
 
-    let r1 = NormRule {
+    let r1 = StaticNormRule {
         rule_id: 1,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.gdpr_art6_basis_present { 3 } else { 0 },
         premise_env_id: 0,
@@ -674,7 +784,7 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r2 = NormRule {
+    let r2 = StaticNormRule {
         rule_id: 2,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_PROCESS_DATA,
@@ -683,7 +793,7 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         } else {
             RANK_LEVEL1_BUND
         },
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.relies_on_bdsg_26_or_ldsg_without_art88_2 {
             3
@@ -697,12 +807,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r3 = NormRule {
+    let r3 = StaticNormRule {
         rule_id: 3,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EUGH,
-        defeats: vec![2],
+        defeats: &[2],
         is_contested_bridge: false,
         premise_kind: if st.eu_c34_21_bdsg26_ldsg_invalid {
             3
@@ -716,12 +826,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r4 = NormRule {
+    let r4 = StaticNormRule {
         rule_id: 4,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: vec![2],
+        defeats: &[2],
         is_contested_bridge: false,
         premise_kind: if st.gdpr_art6_missing
             || st.special_category_art9_violation
@@ -738,12 +848,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r5 = NormRule {
+    let r5 = StaticNormRule {
         rule_id: 5,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EUGH,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r5_pk,
         premise_env_id: 0,
@@ -753,12 +863,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r6 = NormRule {
+    let r6 = StaticNormRule {
         rule_id: 6,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EUGH,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r6_pk,
         premise_env_id: 0,
@@ -768,12 +878,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r7 = NormRule {
+    let r7 = StaticNormRule {
         rule_id: 7,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL1_BUND,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r7_pk,
         premise_env_id: 0,
@@ -783,12 +893,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r8 = NormRule {
+    let r8 = StaticNormRule {
         rule_id: 8,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_DEPLOY_AI,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.ai_prohibited_art5_manipulation_or_social_score {
             3
@@ -802,12 +912,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: AI_ACT_ART5_EFFECTIVE_YMD,
         valid_to_ymd: 99_991_231,
     };
-    let r9 = NormRule {
+    let r9 = StaticNormRule {
         rule_id: 9,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_DEPLOY_AI,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.ai_gpai_model && !inp.ai_risk_mgmt_fria_present {
             3
@@ -821,12 +931,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: AI_ACT_GPAI_EFFECTIVE_YMD,
         valid_to_ymd: 99_991_231,
     };
-    let r10 = NormRule {
+    let r10 = StaticNormRule {
         rule_id: 10,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_DEPLOY_AI,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r10_pk,
         premise_env_id: 0,
@@ -836,12 +946,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: AI_ACT_ANNEX3_EFFECTIVE_YMD,
         valid_to_ymd: 99_991_231,
     };
-    let r11 = NormRule {
+    let r11 = StaticNormRule {
         rule_id: 11,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_INCIDENT_OPS,
         priority_rank: RANK_LEVEL0_EU_SPECIALIS,
-        defeats: vec![12],
+        defeats: &[12],
         is_contested_bridge: false,
         premise_kind: r11_pk,
         premise_env_id: 0,
@@ -851,7 +961,7 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r12 = NormRule {
+    let r12 = StaticNormRule {
         rule_id: 12,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_INCIDENT_OPS,
@@ -860,7 +970,7 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         } else {
             RANK_LEVEL1_BUND
         },
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r12_pk,
         premise_env_id: 0,
@@ -870,12 +980,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r13 = NormRule {
+    let r13 = StaticNormRule {
         rule_id: 13,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_INCIDENT_OPS,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if st.gdpr_72h_missed_strict || st.bsig_final_report_time_barred {
             3
@@ -889,12 +999,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r14 = NormRule {
+    let r14 = StaticNormRule {
         rule_id: 14,
         modality: Modality::Obligated.to_i64(),
         target_action: ACT_SAR_DISCLOSE,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.data_subject_access_req_art15 {
             3
@@ -908,12 +1018,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r15 = NormRule {
+    let r15 = StaticNormRule {
         rule_id: 15,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_SAR_DISCLOSE,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: true,
         premise_kind: if st.sar_art15_gwg47_conflict_active {
             3
@@ -927,12 +1037,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r16 = NormRule {
+    let r16 = StaticNormRule {
         rule_id: 16,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_SLA_CLAUSE,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: vec![17],
+        defeats: &[17],
         is_contested_bridge: false,
         premise_kind: if inp.vendor_sla_waives_audit_or_subcontracting_unrestricted {
             3
@@ -946,12 +1056,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r17 = NormRule {
+    let r17 = StaticNormRule {
         rule_id: 17,
         modality: Modality::Permitted.to_i64(),
         target_action: ACT_SLA_CLAUSE,
         priority_rank: RANK_LAYER_C_SLA,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: if inp.vendor_sla_waives_audit_or_subcontracting_unrestricted {
             3
@@ -965,12 +1075,12 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_from_ymd: 0,
         valid_to_ymd: 99_991_231,
     };
-    let r18 = NormRule {
+    let r18 = StaticNormRule {
         rule_id: 18,
         modality: Modality::Forbidden.to_i64(),
         target_action: ACT_PROCESS_DATA,
         priority_rank: RANK_LEVEL0_EU_GENERAL,
-        defeats: Vec::new(),
+        defeats: &[],
         is_contested_bridge: false,
         premise_kind: r18_pk,
         premise_env_id: 0,
@@ -981,7 +1091,7 @@ fn build_deontic_rules(inp: &EuDeRegulatoryInput, st: &NormalizedStateC3) -> Vec
         valid_to_ymd: 99_991_231,
     };
 
-    vec![
+    [
         r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18,
     ]
 }
@@ -995,44 +1105,23 @@ const fn bit(cond: bool, shift: u32) -> i64 {
     }
 }
 
-#[inline]
-const fn rule_outcome_from_i64(v: i64) -> RuleOutcome {
-    match v {
-        1 => RuleOutcome::Defeated,
-        2 => RuleOutcome::ContestedSurvival,
-        3 => RuleOutcome::Undefeated,
-        _ => RuleOutcome::NotTriggered,
-    }
-}
-
 pub fn eval_eu_de_regulatory_2026(input: EuDeRegulatoryInput) -> EuDeRegulatoryOutput {
     let st = normalize_state(&input);
     let corners = eval_32_corners(&input, &st);
 
-    let ep_mode_enum = EpistemicMode::from_i64(st.ep_mode);
-    let deontic_in = DeonticQueryInput {
-        rules: build_deontic_rules(&input, &st),
-        do_action: ACT_PROCESS_DATA,
-        omit_action: ACT_OMIT_ALL,
-        contested_dim_k: 0,
-        epistemic_mode: ep_mode_enum,
+    let ctx = EvalContext {
+        mode: EpistemicMode::from_i64(st.ep_mode),
         as_of_ymd: st.as_of,
         enable_layer_b: input.enable_layer_b,
         enable_layer_c: input.enable_layer_c,
     };
-    let deontic_out = eval_deontic_query(&deontic_in);
-    let mut base_outcomes = [RuleOutcome::NotTriggered; 18];
-    let mut i = 0usize;
-    while i < 18 && i < deontic_out.rule_outcomes.len() {
-        base_outcomes[i] = rule_outcome_from_i64(deontic_out.rule_outcomes[i]);
-        i += 1;
-    }
-    let proc_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_PROCESS_DATA);
-    let ai_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_DEPLOY_AI);
-    let inc_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_INCIDENT_OPS);
-    let sar_st = eval_deontic_action(&deontic_in.rules, &base_outcomes, ACT_SAR_DISCLOSE);
-    let deontic_sla_clause_defeated =
-        deontic_out.rule_outcomes[16] == RuleOutcome::Defeated.to_i64();
+    let rules = build_deontic_rules(&input, &st);
+    let base_outcomes = eval_static_outcomes_ctx(ctx, &rules);
+    let proc_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_PROCESS_DATA);
+    let ai_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_DEPLOY_AI);
+    let inc_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_INCIDENT_OPS);
+    let sar_st = eval_static_deontic_action(&rules, &base_outcomes, ACT_SAR_DISCLOSE);
+    let deontic_sla_clause_defeated = base_outcomes[16] == RuleOutcome::Defeated;
 
     // HORTY_SPACE_1_GDPR_SCHUFA_SCHREMS
     let h1_pro = bit(input.gdpr_art6_basis_present, 0)
@@ -1045,48 +1134,7 @@ pub fn eval_eu_de_regulatory_2026(input: EuDeRegulatoryInput) -> EuDeRegulatoryO
         | bit(st.special_category_art9_violation, 2)
         | bit(st.art22_schufa_violation_strict, 3)
         | bit(st.schrems2_transfer_violation_strict, 4);
-    let h1_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 101,
-                pro_mask: 31,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 102,
-                pro_mask: 31,
-                con_mask: 1,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 103,
-                pro_mask: 31,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 104,
-                pro_mask: 31,
-                con_mask: 4,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 105,
-                pro_mask: 31,
-                con_mask: 8,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 106,
-                pro_mask: 31,
-                con_mask: 16,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h1_pro,
-        query_con_mask: h1_con,
-    });
+    let h1_out = eval_horty_slice(&HORTY_CASES_GDPR_SCHUFA_SCHREMS, h1_pro, h1_con);
 
     // HORTY_SPACE_2_AI_ACT
     let h2_pro = bit(!st.ai_art5_prohibited_triggered, 0)
@@ -1105,42 +1153,7 @@ pub fn eval_eu_de_regulatory_2026(input: EuDeRegulatoryInput) -> EuDeRegulatoryO
         | bit(st.ai_annex3_violation_strict, 1)
         | bit(st.ai_gpai_violation_strict, 2)
         | bit(st.ai_art6_3_derogation_barred_profiling, 3);
-    let h2_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 201,
-                pro_mask: 15,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 202,
-                pro_mask: 15,
-                con_mask: 1,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 203,
-                pro_mask: 15,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 204,
-                pro_mask: 15,
-                con_mask: 4,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 205,
-                pro_mask: 15,
-                con_mask: 8,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h2_pro,
-        query_con_mask: h2_con,
-    });
+    let h2_out = eval_horty_slice(&HORTY_CASES_AI_ACT, h2_pro, h2_con);
 
     // HORTY_SPACE_3_DORA_NIS2_AML
     let h3_pro = bit(
@@ -1185,48 +1198,7 @@ pub fn eval_eu_de_regulatory_2026(input: EuDeRegulatoryInput) -> EuDeRegulatoryO
                 || (st.dpo_violation_strict && !input.gold_plating_contested),
             4,
         );
-    let h3_out = eval_horty_query(&HortyQueryInput {
-        cases: vec![
-            PrecedentCase {
-                case_id: 301,
-                pro_mask: 31,
-                con_mask: 0,
-                verdict: 0,
-            },
-            PrecedentCase {
-                case_id: 302,
-                pro_mask: 31,
-                con_mask: 1,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 303,
-                pro_mask: 31,
-                con_mask: 2,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 304,
-                pro_mask: 31,
-                con_mask: 4,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 305,
-                pro_mask: 31,
-                con_mask: 8,
-                verdict: 1,
-            },
-            PrecedentCase {
-                case_id: 306,
-                pro_mask: 31,
-                con_mask: 16,
-                verdict: 1,
-            },
-        ],
-        query_pro_mask: h3_pro,
-        query_con_mask: h3_con,
-    });
+    let h3_out = eval_horty_slice(&HORTY_CASES_DORA_NIS2_AML, h3_pro, h3_con);
 
     let missing_evidence_mask = bit(input.automated_decision_art22_impact && st.human_ep == 1, 0)
         | bit(input.cross_border_non_eea && st.supp_ep == 1, 1);
@@ -1433,14 +1405,22 @@ pub fn scan_cluster3_phase_grid(req: PhaseGridRequestC3) -> PhaseGridResultC3 {
     for &day_offset in &day_offsets {
         let shifted_final = add_days(base_final, day_offset);
         let final_report_ymd = ymd(shifted_final);
+        let mut cached: [Option<EuDeRegulatoryOutput>; 2] = [None; 2];
         for &emp_cnt in &employee_counts {
-            let mut cell_in = req.base_input;
-            cell_in.final_report_year = shifted_final.year;
-            cell_in.final_report_month = shifted_final.month;
-            cell_in.final_report_day = shifted_final.day;
-            cell_in.employee_count = emp_cnt;
-
-            let out = eval_eu_de_regulatory_2026(cell_in);
+            let slot = (max0(emp_cnt) >= BDSG_38_DPO_EMPLOYEE_THRESHOLD) as usize;
+            let out = match cached[slot] {
+                Some(out) => out,
+                None => {
+                    let mut cell_in = req.base_input;
+                    cell_in.final_report_year = shifted_final.year;
+                    cell_in.final_report_month = shifted_final.month;
+                    cell_in.final_report_day = shifted_final.day;
+                    cell_in.employee_count = emp_cnt;
+                    let evaluated = eval_eu_de_regulatory_2026(cell_in);
+                    cached[slot] = Some(evaluated);
+                    evaluated
+                }
+            };
             if out.universally_safe_all_32_corners {
                 universally_safe_cells += 1;
             }
@@ -2220,5 +2200,84 @@ mod tests {
         assert_eq!(res.dpo_required_cells, 6);
         assert_eq!(res.time_barred_cells, 8);
         assert_eq!(res.universally_safe_cells, 2);
+    }
+
+    #[test]
+    fn test_scan_cluster3_phase_grid_matches_direct_eval_across_dpo_threshold() {
+        let cases = [
+            ("private_no_dpo", false, false, 19, 0, 30),
+            ("public_authority_no_dpo", true, false, 10, 0, 30),
+            ("private_dpo_appointed", false, true, 50, 0, 30),
+            ("base_excluded_from_grid", false, false, 50, 0, 19),
+        ];
+
+        for (label, is_public, dpo_appointed, base_emp, min_emp, max_emp) in cases {
+            let mut base = base_c3_01();
+            base.is_important_nis2_entity = true;
+            base.cyber_incident_occurred = true;
+            base.holiday_mask = 1;
+            base.is_public_authority_land = is_public;
+            base.dpo_appointed_bdsg_38 = dpo_appointed;
+            base.employee_count = base_emp;
+            base.final_report_year = 2026;
+            base.final_report_month = 6;
+            base.final_report_day = 3;
+
+            let req = PhaseGridRequestC3 {
+                base_input: base,
+                max_day_offset: 4,
+                day_step: 1,
+                min_employees: min_emp,
+                max_employees: max_emp,
+                employee_step: 1,
+            };
+            let res = scan_cluster3_phase_grid(req);
+            let base_final = norm_date(
+                base.final_report_year,
+                base.final_report_month,
+                base.final_report_day,
+            );
+            let expected_base = eval_eu_de_regulatory_2026(base);
+            assert_eq!(
+                res.cliff_bsig_final_report_margin_days,
+                expected_base.bsig_final_report_margin_days,
+                "base margin mismatch for {label}"
+            );
+
+            let mut idx = 0usize;
+            for &day_offset in &res.day_offsets {
+                let shifted_final = add_days(base_final, day_offset);
+                let final_report_ymd = ymd(shifted_final);
+                for &emp_cnt in &res.employee_counts {
+                    let mut cell_in = base;
+                    cell_in.final_report_year = shifted_final.year;
+                    cell_in.final_report_month = shifted_final.month;
+                    cell_in.final_report_day = shifted_final.day;
+                    cell_in.employee_count = emp_cnt;
+                    let direct = eval_eu_de_regulatory_2026(cell_in);
+                    let expected_cell = PhaseGridCellC3 {
+                        day_offset,
+                        final_report_ymd,
+                        employee_count: emp_cnt,
+                        bdsg_38_dpo_required: direct.bdsg_38_dpo_required,
+                        dpo_violation_strict: direct.dpo_violation_strict,
+                        bsig_final_report_time_barred: direct.bsig_final_report_time_barred,
+                        strict_compliant: direct.strict_compliant,
+                        safe_corners_count: direct.safe_corners_count,
+                        universally_safe_all_32_corners: direct.universally_safe_all_32_corners,
+                        deontic_gdpr_processing_forbidden_strict: direct
+                            .deontic_gdpr_processing_forbidden_strict,
+                        deontic_incident_breach_strict: direct.deontic_incident_breach_strict,
+                        horty_dora_nis2_aml_cls: direct.horty_dora_nis2_aml_cls,
+                    };
+                    assert_eq!(
+                        res.cells[idx], expected_cell,
+                        "cell mismatch for {label} at day_offset={day_offset}, emp_cnt={emp_cnt}"
+                    );
+                    idx += 1;
+                }
+            }
+            assert_eq!(idx, res.cells.len(), "cell count mismatch for {label}");
+        }
     }
 }

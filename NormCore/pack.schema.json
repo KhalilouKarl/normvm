@@ -4,6 +4,133 @@
   "title": "NormVM Batch Statute Pack (normvm.pack.v1 / normvm.pack.v2)",
   "type": "object",
   "additionalProperties": false,
+  "if": {
+    "required": [
+      "wave",
+      "skip_norms"
+    ],
+    "properties": {
+      "wave": {
+        "enum": [
+          3,
+          4
+        ]
+      },
+      "skip_norms": {
+        "minItems": 1
+      }
+    }
+  },
+  "then": {},
+  "else": {
+    "properties": {
+      "norms": {
+        "minItems": 1
+      }
+    }
+  },
+  "$defs": {
+    "intExprPair": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intExpr"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "intExpr": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "var": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "int": {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        "add": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "sub": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "mul": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "div_floor": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "div_half_up": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "min": {
+          "$ref": "#/$defs/intExprPair"
+        },
+        "max": {
+          "$ref": "#/$defs/intExprPair"
+        }
+      }
+    },
+    "boolExpr": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "not": {
+              "$ref": "#/$defs/boolExpr"
+            },
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/boolExpr"
+              }
+            },
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/boolExpr"
+              }
+            },
+            "lt": {
+              "$ref": "#/$defs/intExprPair"
+            },
+            "le": {
+              "$ref": "#/$defs/intExprPair"
+            },
+            "eq": {
+              "$ref": "#/$defs/intExprPair"
+            },
+            "ne": {
+              "$ref": "#/$defs/intExprPair"
+            },
+            "ge": {
+              "$ref": "#/$defs/intExprPair"
+            },
+            "gt": {
+              "$ref": "#/$defs/intExprPair"
+            }
+          }
+        }
+      ]
+    }
+  },
   "required": [
     "schema_version",
     "protocol",
@@ -175,7 +302,11 @@
           },
           "citation": {
             "type": "string",
-            "minLength": 3
+            "minLength": 3,
+            "pattern": "^[^\u0000-\u001f\u007f-\u009f\u2028\u2029]+$",
+            "not": {
+              "pattern": "[\u0000-\u001f\u007f-\u009f\u2028\u2029]"
+            }
           },
           "byte_start": {
             "type": "integer",
@@ -322,21 +453,39 @@
                 "max": {
                   "type": "integer"
                 }
+              },
+              "if": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "not": {
+                      "const": "BOOL"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "min",
+                  "max"
+                ]
               }
             }
           },
           "trigger": {
-            "type": [
-              "object",
-              "boolean",
-              "null"
+            "oneOf": [
+              {
+                "$ref": "#/$defs/boolExpr"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "holds": {
-            "type": [
-              "object",
-              "boolean"
-            ]
+            "$ref": "#/$defs/boolExpr"
           },
           "seats": {
             "type": "array",
@@ -412,7 +561,13 @@
                   ]
                 },
                 "input": {
-                  "type": "object"
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "boolean",
+                      "integer"
+                    ]
+                  }
                 }
               }
             }
@@ -485,12 +640,16 @@
                   "minLength": 3
                 },
                 "when_holds": {
-                  "type": "object"
+                  "$ref": "#/$defs/intExpr"
                 },
                 "when_negated": {
-                  "type": [
-                    "object",
-                    "null"
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/intExpr"
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 }
               }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """CI Prose-Accretion Guard for NormVM instructional files.
 
-Blocks pull requests that increase non-excluded instructional lines across the
-31 tracked contributor/agent instruction files unless the same PR adds or updates:
-  - a regression test,
-  - a deterministic linter/verifier check, or
+Blocks pull requests and direct pushes to `main` that increase non-excluded
+instructional lines in any tracked contributor/agent instruction file unless
+the same change adds or updates:
+  - a companion regression test under `tests/`,
+  - a targeted deterministic linter/verifier script under `scripts/`, or
   - a passing blinded ablation record in `evals/results/*.json`.
 
 Explicitly exempts `SECURITY.md` vulnerability disclosure procedures, statutory
@@ -14,6 +15,7 @@ compliance notices from instructional line counts.
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import json
 import pathlib
@@ -23,16 +25,26 @@ import sys
 import tempfile
 from typing import Any
 
+ZERO_SHA = "0" * 40
 EXEMPT_FILES = {"SECURITY.md"}
 CORE_TRACKED_FILES = (
     "AGENTS.md",
     "CONTRIBUTING.md",
     "NormCore/README.md",
+    "site/agent.txt",
     "site/join.txt",
     "site/de/join.txt",
     "SECURITY.md",
 )
 AGENT_TXT_GLOB = "site/b/*/agent.txt"
+VERIFIER_SCRIPT_PREFIXES = (
+    "lint_",
+    "check_",
+    "verify_",
+    "audit_",
+    "validate_",
+    "blind_verify_",
+)
 
 XML_START_RE = re.compile(r"^\s*```(?:xml-slice|quote)\s*$")
 FENCE_END_RE = re.compile(r"^\s*```\s*$")
@@ -177,27 +189,112 @@ def validate_passing_ablation_record(raw_json: str) -> bool:
     return True
 
 
-def is_regression_test_path(rel_path: str) -> bool:
+def is_python_test_path(rel_path: str) -> bool:
     p = rel_path.replace("\\", "/")
-    name = pathlib.PurePosixPath(p).name
-    if p.startswith("tests/") or "/tests/" in p:
-        return True
-    if name.startswith("test_") and name.endswith(".py"):
-        return True
-    if name.endswith("_test.py") or name.endswith("_tests.rs"):
-        return True
-    if p.startswith("fixtures/") and p.endswith(".json"):
-        return True
+    pure = pathlib.PurePosixPath(p)
+    parts = pure.parts
+    if len(parts) < 2 or parts[0] != "tests":
+        return False
+    return fnmatch.fnmatch(pure.name, "test_*.py")
+
+
+def is_rust_test_path(rel_path: str) -> bool:
+    p = rel_path.replace("\\", "/")
+    pure = pathlib.PurePosixPath(p)
+    parts = pure.parts
+    if len(parts) < 4 or parts[0] != "crates":
+        return False
+    return "tests" in parts[2:-1] and pure.name.endswith(".rs") and pure.name != ".rs"
+
+
+def is_regression_test_path(rel_path: str) -> bool:
+    return is_python_test_path(rel_path) or is_rust_test_path(rel_path)
+
+
+def read_candidate_file(repo_dir: pathlib.Path, head_ref: str | None, rel_path: str) -> str:
+    if head_ref:
+        return read_file_at_ref(repo_dir, head_ref, rel_path)
+    fp = repo_dir / rel_path
+    if not fp.is_file() or fp.is_symlink():
+        return ""
+    try:
+        return fp.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _is_unittest_testcase_base(
+    base: ast.expr,
+    unittest_aliases: set[str],
+    testcase_aliases: set[str],
+) -> bool:
+    if isinstance(base, ast.Name):
+        return base.id in testcase_aliases
+    if isinstance(base, ast.Attribute) and base.attr in {"TestCase", "IsolatedAsyncioTestCase"}:
+        if isinstance(base.value, ast.Name) and base.value.id in unittest_aliases:
+            return True
+        if (
+            isinstance(base.value, ast.Attribute)
+            and base.value.attr == "case"
+            and isinstance(base.value.value, ast.Name)
+            and base.value.value.id in unittest_aliases
+        ):
+            return True
+    return False
+
+
+def validate_python_test_source(source: str) -> bool:
+    """Statically validate that Python test source parses and defines at least one test."""
+    if not source or not source.strip():
+        return False
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return False
+
+    unittest_aliases: set[str] = set()
+    testcase_aliases: set[str] = set()
+
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "unittest":
+                    unittest_aliases.add(alias.asname or "unittest")
+                elif alias.name == "unittest.case":
+                    # `import unittest.case` binds `unittest` unless aliased
+                    if alias.asname is None:
+                        unittest_aliases.add("unittest")
+        elif isinstance(node, ast.ImportFrom):
+            if node.module in {"unittest", "unittest.case"}:
+                for alias in node.names:
+                    if alias.name in {"TestCase", "IsolatedAsyncioTestCase"}:
+                        testcase_aliases.add(alias.asname or alias.name)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name.startswith("test_"):
+                return True
+        elif isinstance(node, ast.ClassDef):
+            if any(
+                _is_unittest_testcase_base(base, unittest_aliases, testcase_aliases)
+                for base in node.bases
+            ):
+                testcase_aliases.add(node.name)
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test_"):
+                        return True
     return False
 
 
 def is_linter_or_check_path(rel_path: str) -> bool:
     p = rel_path.replace("\\", "/")
-    if p == "normvm":
-        return True
-    if p.startswith("scripts/") and (p.endswith(".py") or p.endswith(".sh")):
-        return True
-    return False
+    if not p.startswith("scripts/"):
+        return False
+    pure = pathlib.PurePosixPath(p)
+    if pure.parent != pathlib.PurePosixPath("scripts"):
+        return False
+    name = pure.name
+    if not (name.endswith(".py") or name.endswith(".sh")):
+        return False
+    return name.startswith(VERIFIER_SCRIPT_PREFIXES)
 
 
 def is_ablation_record_path(rel_path: str) -> bool:
@@ -205,9 +302,46 @@ def is_ablation_record_path(rel_path: str) -> bool:
     return p.startswith("evals/results/") and p.endswith(".json")
 
 
+def _git_commit_exists(repo_dir: pathlib.Path, ref: str) -> bool:
+    if not ref or ref == ZERO_SHA:
+        return False
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", f"{ref}^{{commit}}"],
+        cwd=str(repo_dir),
+        text=True,
+        capture_output=True,
+    )
+    return proc.returncode == 0
+
+
+def resolve_base_ref(repo_dir: pathlib.Path, base_ref: str, head_ref: str | None) -> str | None:
+    """Resolve base ref safely, handling zero SHAs and initial commits on push events."""
+    if _git_commit_exists(repo_dir, base_ref):
+        return base_ref
+    fallback_target = f"{head_ref or 'HEAD'}~1"
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", f"{fallback_target}^{{commit}}"],
+        cwd=str(repo_dir),
+        text=True,
+        capture_output=True,
+    )
+    if proc.returncode == 0:
+        return proc.stdout.strip()
+    return None
+
+
 def get_changed_files(repo_dir: pathlib.Path, base_ref: str, head_ref: str | None) -> list[str]:
     if head_ref:
-        out = git_run(repo_dir, ["diff", "--name-only", f"{base_ref}...{head_ref}"])
+        proc = subprocess.run(
+            ["git", "diff", "--name-only", f"{base_ref}...{head_ref}"],
+            cwd=str(repo_dir),
+            text=True,
+            capture_output=True,
+        )
+        if proc.returncode == 0:
+            out = proc.stdout
+        else:
+            out = git_run(repo_dir, ["diff", "--name-only", base_ref, head_ref])
         return sorted({line.strip() for line in out.splitlines() if line.strip()})
     # Compare base_ref against current working tree + untracked files
     tracked_diff = git_run(repo_dir, ["diff", "--name-only", base_ref])
@@ -220,7 +354,29 @@ def evaluate_prose_accretion(
     base_ref: str,
     head_ref: str | None = None,
 ) -> dict[str, Any]:
-    base_files = set(list_tracked_files_at_ref(repo_dir, base_ref))
+    resolved_base = resolve_base_ref(repo_dir, base_ref, head_ref)
+    if resolved_base is None:
+        head_files = list_tracked_files_at_ref(repo_dir, head_ref) if head_ref else list_tracked_files_in_worktree(repo_dir)
+        return {
+            "status": "PASS",
+            "tracked_files_count": len(head_files),
+            "base_ref": base_ref,
+            "resolved_base_ref": None,
+            "head_ref": head_ref or "WORKTREE",
+            "base_instructional_lines": 0,
+            "head_instructional_lines": 0,
+            "net_delta": 0,
+            "file_deltas": [],
+            "increased_files": [],
+            "backing": {
+                "tests": [],
+                "linters": [],
+                "passing_ablations": [],
+            },
+            "reason": "initial commit with no parent base ref; skipping accretion diff",
+        }
+
+    base_files = set(list_tracked_files_at_ref(repo_dir, resolved_base))
     head_files = set(list_tracked_files_at_ref(repo_dir, head_ref) if head_ref else list_tracked_files_in_worktree(repo_dir))
     all_files = sorted(base_files | head_files)
 
@@ -229,7 +385,7 @@ def evaluate_prose_accretion(
     file_deltas: list[dict[str, Any]] = []
 
     for rel in all_files:
-        base_txt = read_file_at_ref(repo_dir, base_ref, rel) if rel in base_files else ""
+        base_txt = read_file_at_ref(repo_dir, resolved_base, rel) if rel in base_files else ""
         if head_ref:
             head_txt = read_file_at_ref(repo_dir, head_ref, rel) if rel in head_files else ""
         else:
@@ -252,30 +408,43 @@ def evaluate_prose_accretion(
             )
 
     net_delta = head_total - base_total
-    changed_files = get_changed_files(repo_dir, base_ref, head_ref)
+    increased_files = [d for d in file_deltas if d["delta"] > 0]
+    positive_delta_total = sum(d["delta"] for d in increased_files)
+    changed_files = get_changed_files(repo_dir, resolved_base, head_ref)
 
-    backing_tests = [p for p in changed_files if is_regression_test_path(p)]
+    backing_tests: list[str] = []
+    for p in changed_files:
+        if not is_regression_test_path(p):
+            continue
+        if is_python_test_path(p):
+            raw = read_candidate_file(repo_dir, head_ref, p)
+            if validate_python_test_source(raw):
+                backing_tests.append(p)
+        else:
+            backing_tests.append(p)
     backing_linters = [p for p in changed_files if is_linter_or_check_path(p)]
     backing_ablations: list[str] = []
     for p in changed_files:
         if is_ablation_record_path(p):
-            raw = read_file_at_ref(repo_dir, head_ref, p) if head_ref else (
-                (repo_dir / p).read_text(encoding="utf-8") if (repo_dir / p).is_file() else ""
-            )
+            raw = read_candidate_file(repo_dir, head_ref, p)
             if validate_passing_ablation_record(raw):
                 backing_ablations.append(p)
 
     has_backing = bool(backing_tests or backing_linters or backing_ablations)
-    passed = (net_delta <= 0) or has_backing
+    passed = (not increased_files) or has_backing
 
+    increased_summary = ", ".join(f"{d['file']}(+{d['delta']})" for d in increased_files)
     reason = (
-        f"net non-excluded instructional lines delta={net_delta} (<= 0)"
-        if net_delta <= 0
+        f"no tracked file increased instructional lines (net_delta={net_delta})"
+        if not increased_files
         else (
-            f"net instructional lines increased by +{net_delta}, backed by "
+            f"instructional lines increased by +{positive_delta_total} across [{increased_summary}], backed by "
             f"tests={len(backing_tests)} linters={len(backing_linters)} ablations={len(backing_ablations)}"
             if has_backing
-            else f"BLOCKED: unbacked instructional prose increase (+{net_delta} non-excluded lines) without a companion test, linter check, or passing ablation record"
+            else (
+                f"BLOCKED: unbacked instructional prose increase (+{positive_delta_total} non-excluded lines "
+                f"in [{increased_summary}]) without a companion test, verifier/linter script, or passing ablation record"
+            )
         )
     )
 
@@ -283,11 +452,13 @@ def evaluate_prose_accretion(
         "status": "PASS" if passed else "FAIL",
         "tracked_files_count": len(all_files),
         "base_ref": base_ref,
+        "resolved_base_ref": resolved_base,
         "head_ref": head_ref or "WORKTREE",
         "base_instructional_lines": base_total,
         "head_instructional_lines": head_total,
         "net_delta": net_delta,
         "file_deltas": file_deltas,
+        "increased_files": increased_files,
         "backing": {
             "tests": backing_tests,
             "linters": backing_linters,
@@ -306,7 +477,9 @@ def run_self_test() -> int:
 
         (repo / "AGENTS.md").write_text("# AGENTS\n- Rule 1.\n", encoding="utf-8")
         (repo / "SECURITY.md").write_text("# Security\nReport privately.\n", encoding="utf-8")
-        (repo / "CONTRIBUTING.md").write_text("# Contributing\n- Duplicated rule.\n", encoding="utf-8")
+        (repo / "CONTRIBUTING.md").write_text("# Contributing\n- Duplicated rule 1.\n- Duplicated rule 2.\n", encoding="utf-8")
+        (repo / "site").mkdir()
+        (repo / "site" / "agent.txt").write_text("# Agent Brief\n1. Run ./normvm claim\n", encoding="utf-8")
         git_run(repo, ["add", "."])
         git_run(repo, ["commit", "-q", "-m", "base"])
         base_sha = git_run(repo, ["rev-parse", "HEAD"]).strip()
@@ -318,7 +491,13 @@ def run_self_test() -> int:
 
         # Case 2: Same prose addition + companion test -> MUST PASS
         (repo / "tests").mkdir()
-        (repo / "tests" / "test_rule.py").write_text("assert True\n", encoding="utf-8")
+        (repo / "tests" / "test_rule.py").write_text(
+            "import unittest\n\n\n"
+            "class TestRule(unittest.TestCase):\n"
+            "    def test_rule_holds(self) -> None:\n"
+            "        self.assertTrue(True)\n",
+            encoding="utf-8",
+        )
         res2 = evaluate_prose_accretion(repo, base_sha)
         assert res2["status"] == "PASS" and res2["backing"]["tests"], f"Case 2 failed: {res2}"
         (repo / "tests" / "test_rule.py").unlink()
@@ -349,19 +528,118 @@ def run_self_test() -> int:
         assert res4["status"] == "PASS" and res4["net_delta"] == 0, f"Case 4 failed: {res4}"
 
         # Case 5: Removing duplicated prose -> net negative delta -> MUST PASS
-        (repo / "CONTRIBUTING.md").write_text("# Contributing\n", encoding="utf-8")
+        (repo / "CONTRIBUTING.md").write_text("# Contributing\n- Duplicated rule 1.\n", encoding="utf-8")
         res5 = evaluate_prose_accretion(repo, base_sha)
         assert res5["status"] == "PASS" and res5["net_delta"] == -1, f"Case 5 failed: {res5}"
+
+        # Reset working tree for new cases 6-9
+        git_run(repo, ["checkout", "--", "."])
+
+        # Case 6: site/agent.txt tracking (unbacked addition fails; targeted verifier script grants backing)
+        (repo / "site" / "agent.txt").write_text(
+            "# Agent Brief\n1. Run ./normvm claim\n2. Unbacked extra instruction.\n",
+            encoding="utf-8",
+        )
+        res6a = evaluate_prose_accretion(repo, base_sha)
+        assert res6a["status"] == "FAIL" and any(d["file"] == "site/agent.txt" for d in res6a["increased_files"]), (
+            f"Case 6a failed: {res6a}"
+        )
+        (repo / "scripts").mkdir()
+        (repo / "scripts" / "verify_agent_brief.py").write_text("# verifier\n", encoding="utf-8")
+        res6b = evaluate_prose_accretion(repo, base_sha)
+        assert res6b["status"] == "PASS" and res6b["backing"]["linters"] == ["scripts/verify_agent_brief.py"], (
+            f"Case 6b failed: {res6b}"
+        )
+        (repo / "scripts" / "verify_agent_brief.py").unlink()
+        git_run(repo, ["checkout", "--", "site/agent.txt"])
+
+        # Case 7: Cross-file deletion does not offset an unbacked addition -> MUST FAIL
+        (repo / "AGENTS.md").write_text("# AGENTS\n- Rule 1.\n- Sneaky addition.\n", encoding="utf-8")
+        (repo / "CONTRIBUTING.md").write_text("# Contributing\n", encoding="utf-8")
+        res7 = evaluate_prose_accretion(repo, base_sha)
+        assert res7["status"] == "FAIL" and res7["net_delta"] == -1 and len(res7["increased_files"]) == 1, (
+            f"Case 7 failed: {res7}"
+        )
+
+        # Case 8: Unrelated helper script and fixture edits do NOT grant backing -> MUST FAIL
+        (repo / "scripts" / "helper_util.py").write_text("# unrelated helper\n", encoding="utf-8")
+        (repo / "fixtures").mkdir()
+        (repo / "fixtures" / "sample.json").write_text("{}\n", encoding="utf-8")
+        res8 = evaluate_prose_accretion(repo, base_sha)
+        assert (
+            res8["status"] == "FAIL"
+            and not res8["backing"]["tests"]
+            and not res8["backing"]["linters"]
+        ), f"Case 8 failed: {res8}"
+        (repo / "scripts" / "helper_util.py").unlink()
+        (repo / "fixtures" / "sample.json").unlink()
+        git_run(repo, ["checkout", "--", "."])
+
+        # Case 9: Direct-push commit range evaluation (explicit before..head, zero-SHA fallback, initial commit)
+        res9_init = evaluate_prose_accretion(repo, ZERO_SHA, base_sha)
+        assert res9_init["status"] == "PASS" and res9_init["resolved_base_ref"] is None, (
+            f"Case 9 (initial commit) failed: {res9_init}"
+        )
+        (repo / "site" / "agent.txt").write_text(
+            "# Agent Brief\n1. Run ./normvm claim\n2. Direct push unbacked line.\n",
+            encoding="utf-8",
+        )
+        git_run(repo, ["add", "site/agent.txt"])
+        git_run(repo, ["commit", "-q", "-m", "direct push unbacked prose"])
+        push_sha = git_run(repo, ["rev-parse", "HEAD"]).strip()
+        res9_push = evaluate_prose_accretion(repo, base_sha, push_sha)
+        assert res9_push["status"] == "FAIL" and any(d["file"] == "site/agent.txt" for d in res9_push["increased_files"]), (
+            f"Case 9 (direct push) failed: {res9_push}"
+        )
+        res9_zero = evaluate_prose_accretion(repo, ZERO_SHA, push_sha)
+        assert res9_zero["status"] == "FAIL" and res9_zero["resolved_base_ref"] == base_sha, (
+            f"Case 9 (zero-SHA fallback) failed: {res9_zero}"
+        )
+
+        # Reset to base_sha for negative test-backing cases 10-12
+        git_run(repo, ["reset", "--hard", "-q", base_sha])
+        (repo / "AGENTS.md").write_text("# AGENTS\n- Rule 1.\n- Unbacked new prose rule.\n", encoding="utf-8")
+
+        # Case 10: Non-Python file tests/empty.txt does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "empty.txt").write_text("", encoding="utf-8")
+        res10 = evaluate_prose_accretion(repo, base_sha)
+        assert res10["status"] == "FAIL" and not res10["backing"]["tests"], f"Case 10 failed: {res10}"
+        (repo / "tests" / "empty.txt").unlink()
+
+        # Case 11: Non-test module tests/helper.py does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "helper.py").write_text(
+            "def test_not_discovered() -> None:\n    assert True\n",
+            encoding="utf-8",
+        )
+        res11 = evaluate_prose_accretion(repo, base_sha)
+        assert res11["status"] == "FAIL" and not res11["backing"]["tests"], f"Case 11 failed: {res11}"
+        (repo / "tests" / "helper.py").unlink()
+
+        # Case 12: Syntax-broken or test-less tests/test_*.py does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "test_broken.py").write_text("def test_broken(:\n    pass\n", encoding="utf-8")
+        res12a = evaluate_prose_accretion(repo, base_sha)
+        assert res12a["status"] == "FAIL" and not res12a["backing"]["tests"], f"Case 12a failed: {res12a}"
+        (repo / "tests" / "test_broken.py").unlink()
+
+        (repo / "tests" / "test_no_defs.py").write_text("assert True\n", encoding="utf-8")
+        res12b = evaluate_prose_accretion(repo, base_sha)
+        assert res12b["status"] == "FAIL" and not res12b["backing"]["tests"], f"Case 12b failed: {res12b}"
+        (repo / "tests" / "test_no_defs.py").unlink()
 
     print(
         json.dumps(
             {
                 "status": "PROSE_ACCRETION_GUARD_SELFTEST_PASS",
-                "cases_verified": 5,
+                "cases_verified": 12,
                 "unbacked_prose_blocked": True,
                 "companion_test_allowed": True,
                 "passing_ablation_allowed": True,
                 "exempt_security_and_xml_ignored": True,
+                "site_agent_txt_tracked": True,
+                "cross_file_offset_blocked": True,
+                "unrelated_script_and_fixture_rejected": True,
+                "direct_push_range_enforced": True,
+                "invalid_test_files_rejected": True,
             }
         )
     )
