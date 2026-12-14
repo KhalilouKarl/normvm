@@ -2766,6 +2766,45 @@
     // =========================================================================
     // ARTICLE II: COMPLETE 990-FINDING DEFECT SUMMARY & EXPLORER
     // =========================================================================
+    const narrowTouchMql = typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 960px), (pointer: coarse)")
+      : null;
+    const isNarrowTouch = () => Boolean(narrowTouchMql && narrowTouchMql.matches);
+
+    function ensureMobileChartPicker(svgEl, pickerId, labelText, options, selectedValue, onSelect) {
+      const anchor = svgEl?.closest(".svg-frame") || svgEl;
+      if (!anchor || !anchor.parentNode) return null;
+      let wrap = document.getElementById(`${pickerId}Wrap`);
+      let sel = document.getElementById(pickerId);
+      let lbl = wrap ? wrap.querySelector("label") : null;
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "mobile-chart-picker";
+        wrap.id = `${pickerId}Wrap`;
+        lbl = document.createElement("label");
+        lbl.setAttribute("for", pickerId);
+        sel = document.createElement("select");
+        sel.id = pickerId;
+        sel.className = "ctrl-select";
+        wrap.appendChild(lbl);
+        wrap.appendChild(sel);
+        anchor.insertAdjacentElement("afterend", wrap);
+      }
+      if (lbl) lbl.textContent = labelText;
+      if (sel) {
+        const keySig = options.map((o) => `${o.value}\u001f${o.label}`).join("\u001e");
+        if (sel.dataset.optSig !== keySig) {
+          sel.innerHTML = options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
+          sel.dataset.optSig = keySig;
+        }
+        if (selectedValue !== undefined && selectedValue !== null) {
+          sel.value = String(selectedValue);
+        }
+        sel.onchange = () => onSelect(sel.value);
+      }
+      return sel;
+    }
+
     const defSummarySvg = document.getElementById("defectSummarySvg");
     function renderDefectSummarySvg() {
       if (!defSummarySvg || !F) return;
@@ -2781,28 +2820,36 @@
       const W = 940, padL = 395, padR = 65, rowH = 34, topY = 20;
       const plotW = W - padL - padR;
       const maxC = 550;
+      const compactSvg = isNarrowTouch();
+      const roleAttrs = compactSvg ? "" : ' role="button" focusable="true"';
       let svg = "";
       items.forEach((it, idx) => {
         const y = topY + idx * rowH;
         const bw = Math.max(4, (it.cnt / maxC) * plotW);
         const lbl = isDe() ? it.de : it.en;
-        svg += `<g class="def-sum-row" data-jump-def="${it.key}" role="button" focusable="true" style="cursor:pointer">`;
+        const ariaLbl = isDe()
+          ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
+          : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
+        svg += `<g class="def-sum-row" data-jump-def="${it.key}"${roleAttrs} aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
+        svg += `<rect x="0" y="${y - 5}" width="${W}" height="44" fill="transparent" />`;
         svg += `<text x="${padL - 12}" y="${y + 18}" text-anchor="end" fill="var(--ink-2)" font-size="12.5" font-family="var(--sans)">${esc(lbl)}</text>`;
         svg += `<rect x="${padL}" y="${y + 5}" width="${bw.toFixed(1)}" height="18" fill="${it.color}" opacity="0.88" rx="1" />`;
         svg += `<text x="${(padL + bw + 8).toFixed(1)}" y="${y + 18}" fill="var(--ink)" font-size="12.5" font-weight="600" font-family="var(--mono)">${fmtInt(it.cnt)}</text>`;
         svg += `</g>`;
       });
       defSummarySvg.innerHTML = svg;
-      const activateDefRow = (g) => {
-        defTab = g.getAttribute("data-jump-def");
+      const jumpDefByKey = (key) => {
+        if (!key) return;
+        defTab = key;
         defPage = 0;
         renderDefectExplorer();
         document.getElementById("defectLedgerStage")?.scrollIntoView({ behavior: "smooth", block: "start" });
       };
+      const activateDefRow = (g) => jumpDefByKey(g.getAttribute("data-jump-def"));
       defSummarySvg.querySelectorAll("[data-jump-def]").forEach((g) => {
         g.addEventListener("click", () => activateDefRow(g));
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactSvg) {
         window.NormVmA11y.bindRovingGroup(defSummarySvg, "g.def-sum-row", {
           onActivate: activateDefRow,
           getAccessibleSuffix: () => (isDe()
@@ -2810,6 +2857,14 @@
             : "findings. Press Enter to open ledger."),
         });
       }
+      ensureMobileChartPicker(
+        defSummarySvg,
+        "defectSummaryPicker",
+        isDe() ? "Befund-Kategorie öffnen:" : "Jump to finding category:",
+        items.map((it) => ({ value: it.key, label: `${isDe() ? it.de : it.en} (${fmtInt(it.cnt)})` })),
+        defTab,
+        (val) => jumpDefByKey(val),
+      );
     }
 
     let defTab = "traps";
@@ -3922,9 +3977,12 @@
       out += `<text x="110" y="126" text-anchor="middle" fill="var(--mute)" font-size="10.2" font-family="var(--sans)">${isDe() ? "Pfad wählen oder klicken →" : "Select or click path →"}</text>`;
 
       const hadForkFocus = l1ForkSvg.contains(document.activeElement);
+      const compactFork = isNarrowTouch();
+      const forkRoleAttrs = compactFork ? "" : ' role="button" focusable="true"';
       branches.forEach((br) => {
         const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-        out += `<g class="fork-branch" data-fork-choice="${br.id}" role="button" focusable="true" aria-pressed="${br.isActive ? "true" : "false"}" style="cursor:pointer">`;
+        out += `<g class="fork-branch" data-fork-choice="${br.id}"${forkRoleAttrs} aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+        out += `<rect x="388" y="${br.by - 2}" width="544" height="52" fill="transparent" />`;
         out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
         out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
         out += `<text x="408" y="${br.by + 20}" text-anchor="start" fill="${br.isActive ? br.stroke : "var(--ink)"}" font-size="12" font-weight="700" font-family="var(--sans)">${esc(br.title)}</text>`;
@@ -3936,7 +3994,7 @@
       l1ForkSvg.querySelectorAll("[data-fork-choice]").forEach((g) => {
         g.addEventListener("click", () => applyL1Choice(g.getAttribute("data-fork-choice")));
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactFork) {
         window.NormVmA11y.bindRovingGroup(l1ForkSvg, "g.fork-branch", {
           isSelected: (g) => g.getAttribute("aria-pressed") === "true",
           restoreFocus: hadForkFocus,
@@ -4155,6 +4213,8 @@
       const W = 960, padL = isDe() ? 245 : 215, padR = 175, rowH = 32, topY = 24;
       const plotW = W - padL - padR;
       const eraLabel = (r) => (isDe() && r.id === "pre_1949") ? "Vor 1949 (Kaiserreich & Weimar)" : r.label;
+      const compactEra = isNarrowTouch();
+      const eraRoleAttrs = compactEra ? "" : ' role="button" focusable="true"';
       let svg = `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
       rows.forEach((r, idx) => {
         const y = topY + idx * rowH;
@@ -4168,7 +4228,8 @@
           : fmtInt(r[key]);
         const rLabel = eraLabel(r);
         const eraAria = `${rLabel}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
-        svg += `<g class="era-row" data-era-id="${esc(r.id)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        svg += `<g class="era-row" data-era-id="${esc(r.id)}"${eraRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        svg += `<rect x="0" y="${y - 6}" width="${W}" height="44" fill="transparent" />`;
         svg += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="12" font-family="var(--sans)">${esc(rLabel)}</text>`;
         svg += `<rect x="${padL}" y="${y + 4}" width="${wG.toFixed(1)}" height="16" fill="var(--open)" opacity="0.88" />`;
         svg += `<rect x="${(padL + wG).toFixed(1)}" y="${y + 4}" width="${wV.toFixed(1)}" height="16" fill="var(--caution)" opacity="0.82" />`;
@@ -4184,7 +4245,7 @@
       eraSvg.querySelectorAll("[data-era-id]").forEach((g) => {
         g.addEventListener("click", () => { selEraId = g.getAttribute("data-era-id"); renderEraChart(); });
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactEra) {
         window.NormVmA11y.bindRovingGroup(eraSvg, "g.era-row", {
           isSelected: (g) => g.getAttribute("data-era-id") === selEraId,
           restoreFocus: hadEraFocus,
@@ -4192,6 +4253,14 @@
           getAccessibleSuffix: () => (isDe() ? "VO = Verordnungen" : "VO = executive decrees"),
         });
       }
+      ensureMobileChartPicker(
+        eraSvg,
+        "eraChartPicker",
+        isDe() ? "Kanzler-Ära auswählen:" : "Inspect chancellor era:",
+        rows.map((r) => ({ value: r.id, label: `${r.label} (${fmtInt(r[key])} · ${fmtPct(r.verordnung_pct, 1)} VO)` })),
+        selEraId,
+        (val) => { selEraId = val; renderEraChart(); },
+      );
       const sel = rows.find((r) => r.id === selEraId) || rows[0];
       if (eraDetail && sel) {
         const normLbl = isDe() ? "Normen" : "norms";
@@ -4283,6 +4352,8 @@
       let leaders = "";
       const meta = [];
 
+      const compactGgInit = isNarrowTouch();
+      const ggRoleAttrs = compactGgInit ? "" : ' role="button" focusable="true"';
       arts.forEach((a, i) => {
         ggArticleByCode.set(a.code, a);
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
@@ -4294,7 +4365,7 @@
         const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
         spokes += `<line data-gg-spoke="${i}" x1="${x1}" y1="${y1}" x2="${x2Def}" y2="${y2Def}" stroke="var(--abstain)" stroke-width="1.35" opacity="0.82" />`;
         const hx2 = (cx + cosA * (rOutMax + 6)).toFixed(1), hy2 = (cy + sinA * (rOutMax + 6)).toFixed(1);
-        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}" role="button" focusable="true" aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
+        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}"${ggRoleAttrs} aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
 
         if (a.code === "1" || a.code === "20" || a.code === "79" || a.code === "146") {
           let lx = cx + cosA * (rArc + 18);
@@ -4346,7 +4417,7 @@
         ggSel = hit.getAttribute("data-gg");
         renderGgRing();
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactGgInit) {
         window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
           pageStep: 10,
           isSelected: (el) => el.getAttribute("data-gg") === ggSel,
@@ -4357,6 +4428,7 @@
       ggRingDom = {
         N,
         spokes: meta,
+        lastCompact: compactGgInit,
         countEl: ggSvg.querySelector("#ggCenterCount"),
         noteEl: ggSvg.querySelector("#ggCenterNote"),
         selEl: ggSvg.querySelector("#ggCenterSel"),
@@ -4366,11 +4438,49 @@
       };
     }
 
+    function syncGgSpokeRoles() {
+      if (!ggRingDom || !ggSvg) return;
+      const compact = isNarrowTouch();
+      if (compact === ggRingDom.lastCompact) return;
+      ggRingDom.lastCompact = compact;
+      for (let i = 0; i < ggRingDom.spokes.length; i++) {
+        const hitEl = ggRingDom.spokes[i].hitEl;
+        if (!hitEl) continue;
+        if (compact) {
+          hitEl.removeAttribute("role");
+          hitEl.removeAttribute("focusable");
+          hitEl.removeAttribute("tabindex");
+        } else {
+          hitEl.setAttribute("role", "button");
+          hitEl.setAttribute("focusable", "true");
+        }
+      }
+      if (window.NormVmA11y && !compact) {
+        window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
+          pageStep: 10,
+          isSelected: (el) => el.getAttribute("data-gg") === ggSel,
+          onActivate: (el) => { ggSel = el.getAttribute("data-gg"); renderGgRing(); },
+        });
+      }
+    }
+
     function renderGgRing() {
       const ring = F?.grundgesetz_ring;
       if (!ggSvg || !ring) return;
       initGgRingDom(ring);
       if (!ggRingDom) return;
+      syncGgSpokeRoles();
+      ensureMobileChartPicker(
+        ggSvg,
+        "ggArticlePicker",
+        isDe() ? "Grundgesetz-Artikel auswählen:" : "Select Basic Law article:",
+        (ring.articles || []).map((a) => ({
+          value: a.code,
+          label: `${a.art} GG${a.section ? ` — ${String(a.section).slice(0, 36)}` : ""}`,
+        })),
+        ggSel,
+        (val) => { ggSel = val; renderGgRing(); },
+      );
 
       const { N, spokes, countEl, noteEl, selEl, lgRects, lgTexts, lgCap } = ggRingDom;
       let untouched = 0, amended = 0, repealedShown = 0;
@@ -5749,13 +5859,17 @@
       svg += `<line x1="${mx}" y1="${topY - 10}" x2="${mx}" y2="${zBot}" stroke="var(--caution)" stroke-dasharray="4,2" />`;
       svg += `<text x="${mx}" y="12" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
 
+      const compactLol = isNarrowTouch();
+      const lolRoleAttrs = compactLol ? "" : ' role="button" focusable="true"';
       items.forEach((it, idx) => {
         const y = topY + idx * rowH + 10;
         const cx = xOf(it.wstf).toFixed(1);
         const col = it.wstf >= 13 ? "var(--defect)" : (it.wstf >= 12 ? "var(--caution)" : "var(--verified)");
         const isSel = it.slug === selReadSlug;
         const readSuffix = isDe() ? `WSTF-Index ${it.wstf}` : `WSTF grade ${it.wstf}`;
-        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}" role="button" focusable="true" aria-pressed="${isSel ? "true" : "false"}" data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
+        const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
+        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}"${lolRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
+        svg += `<rect x="0" y="${(y - 22).toFixed(1)}" width="${W}" height="44" fill="transparent" />`;
         svg += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="12.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;
         svg += `<line x1="${padL}" y1="${y}" x2="${cx}" y2="${y}" stroke="${col}" stroke-width="${isSel ? 2.8 : 2}" />`;
         if (isSel) svg += `<circle cx="${cx}" cy="${y}" r="9.5" fill="none" stroke="${col}" stroke-width="1.3" opacity="0.55" />`;
@@ -5767,13 +5881,21 @@
       readSvg.querySelectorAll("[data-lol-slug]").forEach((g) => {
         g.addEventListener("click", () => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); });
       });
-      if (window.NormVmA11y) {
+      if (window.NormVmA11y && !compactLol) {
         window.NormVmA11y.bindRovingGroup(readSvg, "g.lol-row", {
           isSelected: (g) => g.getAttribute("data-lol-slug") === selReadSlug,
           restoreFocus: hadReadFocus,
           onActivate: (g) => { selReadSlug = g.getAttribute("data-lol-slug"); renderReadabilityLollipop(); },
         });
       }
+      ensureMobileChartPicker(
+        readSvg,
+        "readabilityPicker",
+        isDe() ? "Gesetz für Lesbarkeitswert auswählen:" : "Inspect statute readability:",
+        items.map((it) => ({ value: it.slug, label: `${it.jurabk} (${it.year}) — WSTF ${it.wstf}` })),
+        selReadSlug,
+        (val) => { selReadSlug = val; renderReadabilityLollipop(); },
+      );
       if (readDetail) {
         const hs = F.hardest_sentence || {};
         const selIt = items.find((x) => x.slug === selReadSlug) || items[items.length - 1];
@@ -6898,6 +7020,23 @@
       const shouldDuplicate = events.length > 3 && !tickerPaused && !prefersReduced();
       track.classList.toggle("ticker-static", events.length <= 3);
       track.innerHTML = shouldDuplicate ? firstPass + mkChips(true) : firstPass;
+    }
+
+    if (narrowTouchMql) {
+      const onViewportModeChange = () => {
+        if (F) {
+          renderDefectSummarySvg();
+          renderEraChart();
+          renderGgRing();
+          renderReadabilityLollipop();
+        }
+        if (typeof renderLab1 === "function") renderLab1(false);
+      };
+      if (typeof narrowTouchMql.addEventListener === "function") {
+        narrowTouchMql.addEventListener("change", onViewportModeChange);
+      } else if (typeof narrowTouchMql.addListener === "function") {
+        narrowTouchMql.addListener(onViewportModeChange);
+      }
     }
 
     function reloadScriptTagSafe(file) {
