@@ -1,0 +1,1847 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "hrg",
+  "jurabk": "HRG",
+  "batch_id": "hrg_w1",
+  "domain_id": "admin_data_env",
+  "wave": 1,
+  "xml_sha256": "d244290fef2f2571e505ce2cb1a01d0a98e6a554b5a68839cbe5f33a2211724c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_regelstudienzeit_erster_abschluss",
+      "citation": "HRG § 11",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 23921,
+      "byte_end": 24649,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die festgesetzte Regelstudienzeit bis zum ersten berufsqualifizierenden Abschluß entspricht den Vorgaben des § 11 HRG.",
+        "consequence_en": "The prescribed standard period of study up to the first qualifying degree complies with § 11 HRG."
+      },
+      "elements": [
+        {
+          "id": "studiengang_erster_abschluss",
+          "kind": "BOOL",
+          "label_de": "Studiengang führt zu einem ersten berufsqualifizierenden Abschluß (§ 11 S. 1)",
+          "label_en": "Degree program leads to a first professionally qualifying degree (§ 11 s. 1)",
+          "xml_anchor": "bis zum ersten berufsqualifizierenden Abschluß beträgt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fachhochschulstudiengang",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um einen Fachhochschulstudiengang (höchstens 4 Jahre = 8 Semester, § 11 S. 1 Nr. 1)",
+          "label_en": "Program is a university of applied sciences degree (max 4 years = 8 semesters, § 11 s. 1 nr. 1)",
+          "xml_anchor": "bei Fachhochschulstudiengängen höchstens vier Jahre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regelstudienzeit_semester",
+          "kind": "COUNT",
+          "label_de": "Festgesetzte Regelstudienzeit in Semestern (FH max. 8 Semester, sonstige max. 9 Semester, § 11 S. 1)",
+          "label_en": "Standard study duration in semesters (FH max 8 semesters, other max 9 semesters, § 11 s. 1)",
+          "xml_anchor": "2. bei anderen Studiengängen viereinhalb Jahre",
+          "min": 2,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besonders_begruendeter_ausnahmefall_geeignet",
+          "kind": "BOOL",
+          "label_de": "Besonders begründeter Fall, besondere Studienform oder verkürzter Studiengang in geeigneter Fachrichtung (§ 11 S. 2–3)",
+          "label_en": "Specifically justified exception, special study format, or shortened track in suitable discipline (§ 11 s. 2–3)",
+          "xml_anchor": "In geeigneten Fachrichtungen sind Studiengänge einzurichten",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "studiengang_erster_abschluss"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "studiengang_erster_abschluss"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "fachhochschulstudiengang"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "regelstudienzeit_semester"
+                      },
+                      {
+                        "int": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "fachhochschulstudiengang"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "regelstudienzeit_semester"
+                      },
+                      {
+                        "int": 9
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "besonders_begruendeter_ausnahmefall_geeignet"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_regelstudienzeit_fh_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstregelstudienzeit für Fachhochschulstudiengänge (§ 11 S. 1 Nr. 1)",
+          "label_en": "Maximum standard duration for applied-sciences degrees (§ 11 s. 1 nr. 1)",
+          "xml_anchor": "höchstens vier Jahre",
+          "when_holds": {
+            "int": 4
+          }
+        },
+        {
+          "id": "max_regelstudienzeit_andere_semester",
+          "kind": "COUNT",
+          "label_de": "Höchstregelstudienzeit in Semestern für andere Studiengänge (viereinhalb Jahre = 9 Semester, § 11 S. 1 Nr. 2)",
+          "label_en": "Maximum standard duration in semesters for other degrees (4.5 years = 9 semesters, § 11 s. 1 nr. 2)",
+          "xml_anchor": "viereinhalb Jahre",
+          "when_holds": {
+            "int": 9
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "hrg",
+          "target_norm_id": "s19",
+          "relation": "modifies",
+          "xml_anchor": "unbeschadet des § 19 Abs. 2 Satz 2"
+        }
+      ],
+      "defeater_note": "Caps standard study duration at 4 years (8 semesters) for Fachhochschulen and 4.5 years (9 semesters) for other tracks, subject to § 19(2) s. 2 and justified special formats.",
+      "seats": [
+        {
+          "party_id": "hochschule_studienordnung",
+          "role_de": "Hochschule / Fakultät",
+          "role_en": "University / Faculty",
+          "questions": {
+            "studiengang_erster_abschluss": {
+              "de": "Handelt es sich um einen grundständigen berufsqualifizierenden Studiengang?",
+              "en": "Is this a first professionally qualifying degree program?"
+            },
+            "fachhochschulstudiengang": {
+              "de": "Wird der Studiengang an einer Fachhochschule angeboten?",
+              "en": "Is the program offered at a university of applied sciences?"
+            },
+            "regelstudienzeit_semester": {
+              "de": "Wie viele Semester umfasst die vorgesehene Regelstudienzeit?",
+              "en": "How many semesters does the standard study duration span?"
+            },
+            "besonders_begruendeter_ausnahmefall_geeignet": {
+              "de": "Liegt bei Überschreitung ein besonders begründeter Fall oder eine besondere Studienform vor?",
+              "en": "Is there a justified exception or special study format if exceeded?"
+            }
+          }
+        },
+        {
+          "party_id": "landesministerium_studierende",
+          "role_de": "Landeswissenschaftsministerium / Studierende",
+          "role_en": "State Higher-Ed Ministry / Students",
+          "questions": {
+            "studiengang_erster_abschluss": {
+              "de": "Führt der Studiengang erst zu einem weiterführenden statt ersten Abschluß?",
+              "en": "Does the program lead to a postgraduate rather than first degree?"
+            },
+            "fachhochschulstudiengang": {
+              "de": "Gilt für den Studiengang die strengere Vierjahresgrenze statt viereinhalb Jahren?",
+              "en": "Does the stricter four-year cap apply instead of 4.5 years?"
+            },
+            "regelstudienzeit_semester": {
+              "de": "Überschreitet die Studienordnung acht bzw. neun Regelsemester?",
+              "en": "Does the curriculum exceed eight or nine standard semesters?"
+            },
+            "besonders_begruendeter_ausnahmefall_geeignet": {
+              "de": "Fehlt es an einer besonderen Begründung für eine verlängerte Regelstudienzeit?",
+              "en": "Is specific justification missing for an extended standard duration?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "unit_slug": "s12_postgraduale_studiengaenge",
+      "citation": "HRG § 12",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 24893,
+      "byte_end": 25392,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das postgraduale Zusatz-, Ergänzungs- oder Aufbaustudium entspricht den Rahmenvorgaben des § 12 HRG.",
+        "consequence_en": "The postgraduate supplementary or advanced degree program complies with § 12 HRG."
+      },
+      "elements": [
+        {
+          "id": "absolventen_aufbaustudium",
+          "kind": "BOOL",
+          "label_de": "Angebot für Hochschulabsolventen zur wissenschaftlichen/beruflichen Qualifizierung oder Nachwuchsförderung (§ 12 S. 1)",
+          "label_en": "Program offered to university graduates for further scholarly/professional qualification (§ 12 s. 1)",
+          "xml_anchor": "Für Absolventen eines Hochschulstudiums können",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abschluss_diplom_oder_magister",
+          "kind": "BOOL",
+          "label_de": "Postgradualer Studiengang führt zu einem Diplom- oder Magistergrad (§ 12 S. 2)",
+          "label_en": "Postgraduate program leads to a Diplom or Magister degree (§ 12 s. 2)",
+          "xml_anchor": "zu einem Diplom- oder Magistergrad führen, sollen höchstens zwei Jahre dauern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "studiendauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Festgesetzte Dauer des postgradualen Studiengangs in Jahren (Sollgrenze 2 Jahre bei Diplom/Magister, § 12 S. 2)",
+          "label_en": "Duration of postgraduate program in years (2-year limit for Diplom/Magister, § 12 s. 2)",
+          "xml_anchor": "höchstens zwei Jahre dauern",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "absolventen_aufbaustudium"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "absolventen_aufbaustudium"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "abschluss_diplom_oder_magister"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "studiendauer_jahre"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstdauer_postgradual_diplom_jahre",
+          "kind": "YEARS",
+          "label_de": "Regelhöchstdauer postgradualer Diplom- und Magisterstudiengänge (§ 12 S. 2)",
+          "label_en": "Standard maximum duration for postgraduate Diplom/Magister programs (§ 12 s. 2)",
+          "xml_anchor": "höchstens zwei Jahre",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "hrg",
+          "target_norm_id": "s19",
+          "relation": "modifies",
+          "xml_anchor": "§ 19 Abs. 3 bleibt unberührt"
+        }
+      ],
+      "defeater_note": "Distinguishes postgraduate Diplom/Magister tracks capped at 2 years from other postgraduate research/qualification programs, preserving § 19(3) Master limits.",
+      "seats": [
+        {
+          "party_id": "hochschule_postgradual",
+          "role_de": "Anbietende Hochschule",
+          "role_en": "Offering University",
+          "questions": {
+            "absolventen_aufbaustudium": {
+              "de": "Richtet sich das Zusatz- oder Aufbaustudium an Absolventen eines Erststudiums?",
+              "en": "Is the postgraduate program aimed at university graduates?"
+            },
+            "abschluss_diplom_oder_magister": {
+              "de": "Verleiht der Studiengang einen Diplom- oder Magistergrad?",
+              "en": "Does the program confer a Diplom or Magister degree?"
+            },
+            "studiendauer_jahre": {
+              "de": "Bleibt die Dauer des Diplom-/Magister-Aufbaustudiums bei höchstens zwei Jahren?",
+              "en": "Does the Diplom/Magister postgraduate program last at most two years?"
+            }
+          }
+        },
+        {
+          "party_id": "postgrad_studierender",
+          "role_de": "Postgradual-Studierender / Aufsicht",
+          "role_en": "Postgraduate Student / Oversight",
+          "questions": {
+            "absolventen_aufbaustudium": {
+              "de": "Setzt der Studiengang einen abgeschlossenen Hochschulzugang statt Erststudium voraus?",
+              "en": "Does the track lack a prior university-degree prerequisite?"
+            },
+            "abschluss_diplom_oder_magister": {
+              "de": "Handelt es sich um einen regulierten Diplom-/Magisterabschluß statt Master (§ 19)?",
+              "en": "Is it a regulated Diplom/Magister track rather than a § 19 Master?"
+            },
+            "studiendauer_jahre": {
+              "de": "Überschreitet die Studienordnung für Diplom/Magister die Zweijahressollgrenze?",
+              "en": "Does the Diplom/Magister curriculum exceed the two-year ceiling?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "unit_slug": "s15_pruefungen_leistungspunktsystem",
+      "citation": "HRG § 15 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 27413,
+      "byte_end": 28610,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Prüfungsaufbau, Freiversuchsregelung, Leistungspunktsystem und Prüferqualifikation entsprechen den Anforderungen des § 15 HRG.",
+        "consequence_en": "Examination structure, free-attempt rules, credit system, and examiner qualifications comply with § 15 HRG."
+      },
+      "elements": [
+        {
+          "id": "hochschulpruefung_eingerichtet",
+          "kind": "BOOL",
+          "label_de": "Studiengang sieht Abschlußprüfung und Leistungspunktsystem zur Übertragbarkeit vor (§ 15 Abs. 1, 3)",
+          "label_en": "Program provides concluding exam and credit-transfer system (§ 15(1), (3))",
+          "xml_anchor": "Leistungspunktsystem geschaffen werden, das auch die Übertragung erbrachter Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regelstudienzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Regelstudienzeit des Studiengangs in Jahren (ab 4 Jahren Zwischenprüfung vorgeschrieben, § 15 Abs. 1 S. 2)",
+          "label_en": "Standard program duration in years (from 4 years, intermediate exam required, § 15(1) s. 2)",
+          "xml_anchor": "Regelstudienzeit von mindestens vier Jahren findet eine Zwischenprüfung statt",
+          "min": 1,
+          "max": 7,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwischenpruefung_vorgesehen",
+          "kind": "BOOL",
+          "label_de": "Zwischenprüfung ist vorgesehen bzw. für Übergang ins Hauptstudium absolviert (§ 15 Abs. 1 S. 2, 4)",
+          "label_en": "Intermediate examination is scheduled or passed for entry to main study stage (§ 15(1) s. 2, 4)",
+          "xml_anchor": "Übergang in das Hauptstudium setzt in der Regel die erfolgreiche Ablegung einer Zwischenprüfung voraus",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiversuch_geeignet_bestimmt",
+          "kind": "BOOL",
+          "label_de": "Freiversuchsregelung innerhalb der Regelstudienzeit für geeignete Studiengänge bestimmt (§ 15 Abs. 2)",
+          "label_en": "Free-attempt rule within standard study period established for suitable programs (§ 15(2))",
+          "xml_anchor": "Für alle geeigneten Studiengänge sind die Voraussetzungen zu bestimmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "pruefer_mindestqualifikation",
+          "kind": "BOOL",
+          "label_de": "Prüfer besitzen mindestens die festzustellende oder gleichwertige Qualifikation (§ 15 Abs. 4)",
+          "label_en": "Examiners hold at least the qualification being examined or equivalent (§ 15(4))",
+          "xml_anchor": "mindestens die durch die Prüfung festzustellende oder eine gleichwertige Qualifikation besitzen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "hochschulpruefung_eingerichtet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hochschulpruefung_eingerichtet"
+          },
+          {
+            "any": [
+              {
+                "lt": [
+                  {
+                    "var": "regelstudienzeit_jahre"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "zwischenpruefung_vorgesehen"
+              }
+            ]
+          },
+          {
+            "var": "freiversuch_geeignet_bestimmt"
+          },
+          {
+            "var": "pruefer_mindestqualifikation"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "zwischenpruefung_schwelle_jahre",
+          "kind": "YEARS",
+          "label_de": "Mindestregelstudienzeit, ab der zwingend eine Zwischenprüfung stattfindet (§ 15 Abs. 1 S. 2)",
+          "label_en": "Minimum standard study duration requiring an intermediate exam (§ 15(1) s. 2)",
+          "xml_anchor": "mindestens vier Jahren",
+          "when_holds": {
+            "int": 4
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Enforces intermediate exam for >=4-year programs (§ 15(1)), free-attempt rules in suitable disciplines (§ 15(2)), credit transferability (§ 15(3)), and examiner qualification parity (§ 15(4)).",
+      "seats": [
+        {
+          "party_id": "pruefungsamt_hochschule",
+          "role_de": "Prüfungsamt / Hochschule",
+          "role_en": "Examination Board / University",
+          "questions": {
+            "hochschulpruefung_eingerichtet": {
+              "de": "Besteht eine Abschlußprüfung samt übertragbarem Leistungspunktsystem?",
+              "en": "Are final examinations and a transferable credit system established?"
+            },
+            "regelstudienzeit_jahre": {
+              "de": "Wie viele Jahre beträgt die Regelstudienzeit?",
+              "en": "How many years is the standard duration of study?"
+            },
+            "zwischenpruefung_vorgesehen": {
+              "de": "Sieht ein mindestens vierjähriger Studiengang eine Zwischenprüfung vor?",
+              "en": "Does a >=4-year program include an intermediate examination?"
+            },
+            "freiversuch_geeignet_bestimmt": {
+              "de": "Enthält die Prüfungsordnung eine Freiversuchsregelung für geeignete Fächer?",
+              "en": "Do exam rules establish free attempts for suitable programs?"
+            },
+            "pruefer_mindestqualifikation": {
+              "de": "Erfüllen alle eingesetzten Prüfer die Mindestqualifikation nach Abs. 4?",
+              "en": "Do all assigned examiners meet the § 15(4) qualification floor?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefling_studierender",
+          "role_de": "Prüfling / Studierender",
+          "role_en": "Examinee / Student",
+          "questions": {
+            "hochschulpruefung_eingerichtet": {
+              "de": "Wird die Übertragung von Leistungspunkten ohne Grund versagt?",
+              "en": "Is credit transfer under § 15(3) arbitrarily refused?"
+            },
+            "regelstudienzeit_jahre": {
+              "de": "Erreicht der Studiengang mindestens vier Jahre, sodass Zwischenprüfung gilt?",
+              "en": "Does the program reach at least four years, requiring an intermediate exam?"
+            },
+            "zwischenpruefung_vorgesehen": {
+              "de": "Fehlt im mindestens vierjährigen Studiengang eine vorgeschriebene Zwischenprüfung?",
+              "en": "Is a mandatory intermediate exam missing in a >=4-year program?"
+            },
+            "freiversuch_geeignet_bestimmt": {
+              "de": "Wurde ein fristgerecht abgelegter Nicht-Bestanden-Versuch unrechtmäßig nicht als Freiversuch gewertet?",
+              "en": "Was a timely failed attempt improperly denied free-attempt status?"
+            },
+            "pruefer_mindestqualifikation": {
+              "de": "Wurde die Leistung von einer Person ohne gleichwertige Qualifikation bewertet?",
+              "en": "Was the exam graded by someone lacking equivalent qualification?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s19",
+      "enbez": "§ 19",
+      "unit_slug": "s19_bachelor_und_masterstudiengaenge",
+      "citation": "HRG § 19 Abs. 1–6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 32314,
+      "byte_end": 33317,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Bachelor-, Master- oder konsekutive Studiengang hält die gesetzlichen Regelstudienzeitgrenzen (3–4 Jahre, 1–2 Jahre bzw. maximal 5 Jahre) ein.",
+        "consequence_en": "The Bachelor, Master, or consecutive degree program complies with statutory standard duration bounds (3–4, 1–2, or max 5 years)."
+      },
+      "elements": [
+        {
+          "id": "studiengang_typ_code",
+          "kind": "COUNT",
+          "label_de": "Abschlußtyp: 1 = Bachelor/Bakkalaureus (3–4 J.), 2 = Master/Magister (1–2 J.), 3 = Konsekutiv (max. 5 J.) (§ 19 Abs. 2–4)",
+          "label_en": "Degree type: 1 = Bachelor (3–4 y), 2 = Master (1–2 y), 3 = Consecutive (max 5 y) (§ 19(2)–(4))",
+          "xml_anchor": "Bachelor- oder Bakkalaureusgrad und zu einem Master- oder Magistergrad",
+          "min": 1,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regelstudienzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Festgesetzte Regelstudienzeit des jeweiligen Studiengangs in Jahren (§ 19 Abs. 2–4)",
+          "label_en": "Standard study duration of the respective program in years (§ 19(2)–(4))",
+          "xml_anchor": "Die Regelstudienzeit beträgt mindestens drei und höchstens vier Jahre",
+          "min": 0,
+          "max": 8,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "englische_urkunde_auf_antrag",
+          "kind": "BOOL",
+          "label_de": "Hochschule fügt der Abschlußurkunde auf Antrag eine englischsprachige Übersetzung bei (§ 19 Abs. 6)",
+          "label_en": "University attaches an English translation to the degree certificate upon request (§ 19(6))",
+          "xml_anchor": "auf Antrag eine englischsprachige Übersetzung bei",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "regelstudienzeit_jahre"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "englische_urkunde_auf_antrag"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "studiengang_typ_code"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "studiengang_typ_code"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "studiengang_typ_code"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "regelstudienzeit_jahre"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bachelor_hoechststudienzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstregelstudienzeit für Bachelorstudiengänge (§ 19 Abs. 2 S. 2)",
+          "label_en": "Maximum standard duration for Bachelor programs (§ 19(2) s. 2)",
+          "xml_anchor": "höchstens vier Jahre",
+          "when_holds": {
+            "int": 4
+          }
+        },
+        {
+          "id": "master_hoechststudienzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstregelstudienzeit für Masterstudiengänge (§ 19 Abs. 3 S. 2)",
+          "label_en": "Maximum standard duration for Master programs (§ 19(3) s. 2)",
+          "xml_anchor": "höchstens zwei Jahre",
+          "when_holds": {
+            "int": 2
+          }
+        },
+        {
+          "id": "konsekutiv_gesamtstudienzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Maximale Gesamtregelstudienzeit bei konsekutiven Bachelor-/Masterstudiengängen (§ 19 Abs. 4)",
+          "label_en": "Maximum combined standard duration for consecutive Bachelor/Master tracks (§ 19(4))",
+          "xml_anchor": "Gesamtregelstudienzeit höchstens fünf Jahre",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "hrg",
+          "target_norm_id": "s11",
+          "relation": "modifies",
+          "xml_anchor": "§ 11 Satz 2 gilt entsprechend"
+        }
+      ],
+      "defeater_note": "Encodes the two-cycle Bologna degree architecture: Bachelor 3–4 years (§ 19(2)), Master 1–2 years (§ 19(3)), consecutive cap 5 years (§ 19(4)), and English diploma supplement (§ 19(6)).",
+      "seats": [
+        {
+          "party_id": "hochschule_akkreditierung",
+          "role_de": "Hochschule / Akkreditierungsstelle",
+          "role_en": "University / Accreditation Body",
+          "questions": {
+            "studiengang_typ_code": {
+              "de": "Welcher Studientyp (1 = Bachelor, 2 = Master, 3 = Konsekutiv) wird eingerichtet?",
+              "en": "Which degree type (1 = Bachelor, 2 = Master, 3 = Consecutive) is established?"
+            },
+            "regelstudienzeit_jahre": {
+              "de": "Liegt die Regelstudienzeit im gesetzlichen Korridor des jeweiligen Typs?",
+              "en": "Does standard duration fall within the statutory corridor for that type?"
+            },
+            "englische_urkunde_auf_antrag": {
+              "de": "Wird auf Antrag eine englischsprachige Urkundenübersetzung beigefügt?",
+              "en": "Is an English translation of the degree certificate issued on request?"
+            }
+          }
+        },
+        {
+          "party_id": "absolvent_studierender_s19",
+          "role_de": "Studierender / Absolvent",
+          "role_en": "Student / Graduate",
+          "questions": {
+            "studiengang_typ_code": {
+              "de": "Unterfällt mein Studiengang den Grenzen für Bachelor, Master oder konsekutive Programme?",
+              "en": "Is my program governed by Bachelor, Master, or consecutive bounds?"
+            },
+            "regelstudienzeit_jahre": {
+              "de": "Unter- oder überschreitet die Regelstudienzeit 3–4, 1–2 bzw. gesamt 5 Jahre?",
+              "en": "Does standard duration breach 3–4, 1–2, or combined 5 years?"
+            },
+            "englische_urkunde_auf_antrag": {
+              "de": "Wird mir auf Antrag eine englischsprachige Urkunde verweigert?",
+              "en": "Am I denied an English degree-certificate translation upon request?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s34",
+      "enbez": "§ 34",
+      "unit_slug": "s34_benachteiligungsverbot_bewerber",
+      "citation": "HRG § 34",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 46742,
+      "byte_end": 48138,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Studienbewerber dürfen aus dem geschützten Dienst oder der Kindes-/Angehörigenpflege nach § 34 HRG keine Zulassungsnachteile entstehen.",
+        "consequence_en": "No admission disadvantage may accrue to the applicant from qualifying service or child/relative care under § 34 HRG."
+      },
+      "elements": [
+        {
+          "id": "dienst_oder_pflege_nr1_4",
+          "kind": "BOOL",
+          "label_de": "Bewerber leistete Dienst nach Art. 12a GG, Entwicklungshelfer-, FSJ/FÖJ-Dienst oder Kindes-/Angehörigenpflege (§ 34 Nr. 1–4)",
+          "label_en": "Applicant performed Art. 12a GG service, development/voluntary service, or child/relative care (§ 34 nr. 1–4)",
+          "xml_anchor": "Erfüllung von Dienstpflichten nach Artikel 12a des Grundgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeitgebundener_dienst_nr1_oder_4",
+          "kind": "BOOL",
+          "label_de": "Dienst/Pflege unterfällt der Dreijahreshöchstgrenze (Art. 12a GG auf Zeit Nr. 1 oder Pflege Nr. 4) statt Nr. 2/3",
+          "label_en": "Service/care falls under the 3-year cap (Art. 12a GG fixed-term nr. 1 or care nr. 4) rather than nr. 2/3",
+          "xml_anchor": "Dienstleistungen auf Zeit bis zur Dauer von drei Jahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dienstdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Dauer des zeitgebundenen Dienstes oder der Pflege in Jahren (geschützt bis 3 Jahre, § 34 Nr. 1, 4)",
+          "label_en": "Duration of fixed-term service or care in years (protected up to 3 years, § 34 nr. 1, 4)",
+          "xml_anchor": "Betreuung oder Pflege eines Kindes unter 18 Jahren oder eines pflegebedürftigen sonstigen Angehörigen bis zur Dauer von drei Jahren",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betreutes_kind_alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Alter des betreuten Kindes bei Nr. 4 in Jahren (Schutzgrenze unter 18 Jahren; 0 bei anderem Dienst)",
+          "label_en": "Age of cared-for child under nr. 4 in years (protected under age 18; 0 for non-childcare)",
+          "xml_anchor": "Kindes unter 18 Jahren",
+          "min": 0,
+          "max": 25,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "dienst_oder_pflege_nr1_4"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "dienst_oder_pflege_nr1_4"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "zeitgebundener_dienst_nr1_oder_4"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "dienstdauer_jahre"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "betreutes_kind_alter_jahre"
+                      },
+                      {
+                        "int": 18
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "geschuetzte_dienst_pflegedauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Geschützte Höchstdauer bei Zeitsoldatendienst und Kinder-/Angehörigenpflege (§ 34 Nr. 1, 4)",
+          "label_en": "Protected maximum duration for fixed-term military service and child/relative care (§ 34 nr. 1, 4)",
+          "xml_anchor": "bis zur Dauer von drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "kindesalter_hoechstgrenze_jahre",
+          "kind": "YEARS",
+          "label_de": "Altersgrenze des betreuten Kindes für das Benachteiligungsverbot (§ 34 Nr. 4)",
+          "label_en": "Age ceiling of cared-for child for non-discrimination protection (§ 34 nr. 4)",
+          "xml_anchor": "unter 18 Jahren",
+          "when_holds": {
+            "int": 18
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gg",
+          "target_norm_id": "art12a",
+          "relation": "requires",
+          "xml_anchor": "Artikel 12a des Grundgesetzes"
+        }
+      ],
+      "defeater_note": "Protects applicants performing Art. 12a GG service, development/voluntary years, or caring for a minor child (<18) / dependent relative up to 3 years against admission disadvantages.",
+      "seats": [
+        {
+          "party_id": "studienbewerber_s34",
+          "role_de": "Studienbewerber",
+          "role_en": "University Applicant",
+          "questions": {
+            "dienst_oder_pflege_nr1_4": {
+              "de": "Habe ich einen gesetzlich geschützten Dienst oder eine Pflegezeit geleistet?",
+              "en": "Did I complete a statutorily protected service or care period?"
+            },
+            "zeitgebundener_dienst_nr1_oder_4": {
+              "de": "Unterfällt meine Tätigkeit Nr. 1 (bis 3 Jahre) oder Nr. 4 (Pflege)?",
+              "en": "Does my activity fall under nr. 1 (up to 3 years) or nr. 4 (care)?"
+            },
+            "dienstdauer_jahre": {
+              "de": "Blieb die berücksichtigte Dienst- bzw. Pflegezeit innerhalb von drei Jahren?",
+              "en": "Did the protected service or care duration stay within three years?"
+            },
+            "betreutes_kind_alter_jahre": {
+              "de": "War das betreute Kind im Pflegezeitraum unter 18 Jahre alt?",
+              "en": "Was the cared-for child under 18 years old during care?"
+            }
+          }
+        },
+        {
+          "party_id": "zulassungsstelle_s34",
+          "role_de": "Zulassungsstelle / Stiftung für Hochschulzulassung",
+          "role_en": "Admissions Office",
+          "questions": {
+            "dienst_oder_pflege_nr1_4": {
+              "de": "Fehlt ein anerkannter Tatbestand der Nummern 1 bis 4 des § 34?",
+              "en": "Is a qualifying ground under § 34 nr. 1–4 missing?"
+            },
+            "zeitgebundener_dienst_nr1_oder_4": {
+              "de": "Greift die gesetzliche Dreijahres- und Altersbegrenzung ein?",
+              "en": "Do the statutory three-year and child-age caps apply?"
+            },
+            "dienstdauer_jahre": {
+              "de": "Überschritt der Zeitsoldatendienst oder die Pflegezeit drei Jahre?",
+              "en": "Did fixed-term service or care exceed three years?"
+            },
+            "betreutes_kind_alter_jahre": {
+              "de": "Hatte das Kind das 18. Lebensjahr bereits vollendet?",
+              "en": "Had the child already reached age 18?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s37",
+      "enbez": "§ 37",
+      "unit_slug": "s37_mitwirkung_hochschulgremien",
+      "citation": "HRG § 37 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 50631,
+      "byte_end": 52316,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Zusammensetzung und Beschlußfassung des Hochschulgremiums entspricht der Gruppenparität und Hochschullehrer-Stimmenmehrheit nach § 37 HRG.",
+        "consequence_en": "Composition and voting in the university governance body comply with group representation and professorial voting shares under § 37 HRG."
+      },
+      "elements": [
+        {
+          "id": "alle_vier_gruppen_vertreten",
+          "kind": "BOOL",
+          "label_de": "Alle vier Mitgliedergruppen vertreten, weisungsungebunden ohne Benachteiligung, angemessene Frauen-/Männervertretung angestrebt (§ 37 Abs. 1–3)",
+          "label_en": "All four status groups represented, non-instructed without discrimination, appropriate gender representation sought (§ 37(1)–(3))",
+          "xml_anchor": "Eine angemessene Vertretung von Frauen und Männern ist anzustreben",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "stimmen_gesamt_count",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der Stimmen im nach Mitgliedergruppen zusammengesetzten Entscheidungsgremium (§ 37 Abs. 1 S. 5)",
+          "label_en": "Total votes in the status-group decision-making body (§ 37(1) s. 5)",
+          "xml_anchor": "In nach Mitgliedergruppen zusammengesetzten Entscheidungsgremien",
+          "min": 2,
+          "max": 40,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stimmen_hochschullehrer_count",
+          "kind": "COUNT",
+          "label_de": "Zahl der Stimmen der Hochschullehrerinnen und Hochschullehrer im Gremium (§ 37 Abs. 1 S. 5)",
+          "label_en": "Number of votes held by professors in the decision-making body (§ 37(1) s. 5)",
+          "xml_anchor": "verfügen die Hochschullehrerinnen und Hochschullehrer",
+          "min": 0,
+          "max": 40,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betrifft_forschung_berufung",
+          "kind": "BOOL",
+          "label_de": "Gegenstand betrifft unmittelbar Forschung, künstlerische Entwicklungsvorhaben oder Berufung (absolute Mehrheit nötig, § 37 Abs. 1 S. 5)",
+          "label_en": "Matter directly concerns research, artistic development, or professorial appointments (strict majority required, § 37(1) s. 5)",
+          "xml_anchor": "über die Mehrheit der Stimmen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "alle_vier_gruppen_vertreten"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "alle_vier_gruppen_vertreten"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "betrifft_forschung_berufung"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "mul": [
+                          {
+                            "var": "stimmen_hochschullehrer_count"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "var": "stimmen_gesamt_count"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "betrifft_forschung_berufung"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "mul": [
+                          {
+                            "var": "stimmen_hochschullehrer_count"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "var": "stimmen_gesamt_count"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindeststimmen_hochschullehrer_lehre",
+          "kind": "COUNT",
+          "label_de": "Mindeststimmen der Hochschullehrergruppe in Lehrfragen (mindestens Hälfte der Gesamtstimmen, § 37 Abs. 1 S. 5)",
+          "label_en": "Minimum professorial votes on teaching matters (at least half of total votes, § 37(1) s. 5)",
+          "xml_anchor": "mindestens über die Hälfte der Stimmen",
+          "when_holds": {
+            "div_floor": [
+              {
+                "add": [
+                  {
+                    "var": "stimmen_gesamt_count"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Encodes four-group self-governance representation, at-least-half professorial vote share in teaching matters vs. strict >50% majority in research/appointments (§ 37(1) s. 5), and anti-discrimination (§ 37(3)).",
+      "seats": [
+        {
+          "party_id": "hochschullehrer_gremium",
+          "role_de": "Gruppe der Hochschullehrer / Senat",
+          "role_en": "Professorial Group / Senate",
+          "questions": {
+            "alle_vier_gruppen_vertreten": {
+              "de": "Sind alle Mitgliedergruppen weisungsfrei vertreten und wird Gleichstellung beachtet?",
+              "en": "Are all status groups freely represented with gender parity pursued?"
+            },
+            "stimmen_gesamt_count": {
+              "de": "Wie viele Stimmen hat das Gremium insgesamt?",
+              "en": "How many total votes are in the committee?"
+            },
+            "stimmen_hochschullehrer_count": {
+              "de": "Verfügen die Hochschullehrer über die Hälfte bzw. Mehrheit der Stimmen?",
+              "en": "Do professors hold at least half or a strict majority of votes?"
+            },
+            "betrifft_forschung_berufung": {
+              "de": "Betrifft die Entscheidung unmittelbar Forschung, Kunst oder Berufungen?",
+              "en": "Does the decision directly concern research, art, or appointments?"
+            }
+          }
+        },
+        {
+          "party_id": "studierende_mitarbeiter_gremium",
+          "role_de": "Studierende / Akademische & Sonstige Mitarbeiter",
+          "role_en": "Students / Academic & Non-Academic Staff",
+          "questions": {
+            "alle_vier_gruppen_vertreten": {
+              "de": "Wurden Gruppen von der stimmberechtigten Mitwirkung oder wegen Gremienarbeit benachteiligt?",
+              "en": "Were status groups excluded from voting or penalized for governance work?"
+            },
+            "stimmen_gesamt_count": {
+              "de": "Wie hoch ist die stimmberechtigte Gesamtgröße des Gremiums?",
+              "en": "What is the total voting size of the governance body?"
+            },
+            "stimmen_hochschullehrer_count": {
+              "de": "Unterschreitet die Hochschullehrergruppe das nötige Stimmgewicht oder überschreitet es Lehre?",
+              "en": "Does professorial voting weight violate the statutory threshold?"
+            },
+            "betrifft_forschung_berufung": {
+              "de": "Handelt es sich lediglich um eine Lehrfrage (ohne Lehrevaluation), bei der die Hälfte genügt?",
+              "en": "Is it merely a teaching matter where half of votes suffices?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s47",
+      "enbez": "§ 47",
+      "unit_slug": "s47_einstellungsvoraussetzungen_juniorprofessur",
+      "citation": "HRG § 47",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 58564,
+      "byte_end": 59639,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesetzlichen Einstellungsvoraussetzungen für eine Juniorprofessorin oder einen Juniorprofessor nach § 47 HRG sind erfüllt.",
+        "consequence_en": "The statutory hiring prerequisites for a junior professor under § 47 HRG are satisfied."
+      },
+      "elements": [
+        {
+          "id": "studium_eignung_promotion",
+          "kind": "BOOL",
+          "label_de": "Abgeschlossenes Hochschulstudium, pädagogische Eignung und herausragende Promotion liegen vor (§ 47 S. 1 Nr. 1–3)",
+          "label_en": "Completed university degree, pedagogical aptitude, and outstanding doctorate established (§ 47 s. 1 nr. 1–3)",
+          "xml_anchor": "herausragende Qualität einer Promotion nachgewiesen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "medizin_fachbereich",
+          "kind": "BOOL",
+          "label_de": "Berufung erfolgt im Bereich der Medizin (9-Jahres- statt 6-Jahres-Grenze, § 47 S. 2)",
+          "label_en": "Appointment is in the field of medicine (9-year instead of 6-year cap, § 47 s. 2)",
+          "xml_anchor": "im Bereich der Medizin nicht mehr als neun Jahre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "promotions_und_beschaeftigungs_jahre",
+          "kind": "YEARS",
+          "label_de": "Anrechenbare Gesamtdauer von Promotions- und wissenschaftlicher Mitarbeiterphase in Jahren (§ 47 S. 2–4)",
+          "label_en": "Countable combined doctorate and academic-staff employment duration in years (§ 47 s. 2–4)",
+          "xml_anchor": "Promotions- und Beschäftigungsphase zusammen nicht mehr als sechs Jahre",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "studium_eignung_promotion"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "studium_eignung_promotion"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "medizin_fachbereich"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "promotions_und_beschaeftigungs_jahre"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "medizin_fachbereich"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "promotions_und_beschaeftigungs_jahre"
+                      },
+                      {
+                        "int": 9
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstdauer_qualifizierungsphase_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer der Promotions- und Mitarbeiterphase außerhalb der Medizin (§ 47 S. 2)",
+          "label_en": "Maximum combined doctorate and research-staff phase outside medicine (§ 47 s. 2)",
+          "xml_anchor": "nicht mehr als sechs Jahre",
+          "when_holds": {
+            "int": 6
+          }
+        },
+        {
+          "id": "hoechstdauer_medizin_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstdauer der Promotions- und Mitarbeiterphase im Bereich Medizin (§ 47 S. 2)",
+          "label_en": "Maximum combined doctorate and research-staff phase in medicine (§ 47 s. 2)",
+          "xml_anchor": "nicht mehr als neun Jahre",
+          "when_holds": {
+            "int": 9
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wisszeitvg",
+          "target_norm_id": "s2",
+          "relation": "modifies",
+          "xml_anchor": "§ 2 Abs. 5 Satz 1 Nr. 1 und 3 bis 5 des Wissenschaftszeitvertragsgesetzes"
+        }
+      ],
+      "defeater_note": "Encodes academic hiring criteria and the 6-year (9-year medical) combined pre-/post-doc ceiling, deducting WissZeitVG § 2(5) family/disability/committee extensions.",
+      "seats": [
+        {
+          "party_id": "berufungskommission_hochschule",
+          "role_de": "Berufende Hochschule",
+          "role_en": "Appointing University",
+          "questions": {
+            "studium_eignung_promotion": {
+              "de": "Liegen Studium, pädagogische Eignung und herausragende Promotion vor?",
+              "en": "Are university degree, pedagogical aptitude, and outstanding doctorate met?"
+            },
+            "medizin_fachbereich": {
+              "de": "Handelt es sich um eine Juniorprofessur im Fachbereich Medizin?",
+              "en": "Is the junior professorship in the field of medicine?"
+            },
+            "promotions_und_beschaeftigungs_jahre": {
+              "de": "Bleibt die bereinigte Promotions- und Mitarbeiterzeit bei höchstens 6 bzw. 9 Jahren?",
+              "en": "Does adjusted doctoral/staff time stay at or below 6 or 9 years?"
+            }
+          }
+        },
+        {
+          "party_id": "bewerber_juniorprofessur",
+          "role_de": "Bewerber auf Juniorprofessur",
+          "role_en": "Junior Professorship Applicant",
+          "questions": {
+            "studium_eignung_promotion": {
+              "de": "Werden meine Promotionsqualität oder pädagogische Eignung in Frage gestellt?",
+              "en": "Are my doctoral quality or pedagogical aptitude contested?"
+            },
+            "medizin_fachbereich": {
+              "de": "Gilt für meine medizinische Fachrichtung die erweiterte Neunjahresschwelle?",
+              "en": "Does the extended nine-year threshold apply to my medical discipline?"
+            },
+            "promotions_und_beschaeftigungs_jahre": {
+              "de": "Wurden Verlängerungstatbestände nach § 2 Abs. 5 WissZeitVG ordnungsgemäß abgezogen?",
+              "en": "Were § 2(5) WissZeitVG extension periods properly excluded?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s48",
+      "enbez": "§ 48",
+      "unit_slug": "s48_dienstrechtliche_stellung_juniorprofessur",
+      "citation": "HRG § 48 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 59941,
+      "byte_end": 60595,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ausgestaltung und Verlängerung des zweiphasigen Juniorprofessur-Dienstverhältnisses entsprechen den Fristen des § 48 HRG.",
+        "consequence_en": "Structure and extension of the two-phase junior professor service relationship comply with § 48 HRG."
+      },
+      "elements": [
+        {
+          "id": "zweiphasiges_dienstverhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Zweiphasiges Dienstverhältnis (oder Beamtenverhältnis auf Zeit) als Juniorprofessor vorgesehen (§ 48 Abs. 1–2)",
+          "label_en": "Two-phase service relationship (or fixed-term civil-service post) established (§ 48(1)–(2))",
+          "xml_anchor": "zweiphasiges Dienstverhältnis vorzusehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "als_hochschullehrer_bewaehrt",
+          "kind": "BOOL",
+          "label_de": "Juniorprofessorin oder Juniorprofessor hat sich in erster Phase als Hochschullehrer bewährt (§ 48 Abs. 1 S. 2)",
+          "label_en": "Junior professor proved qualified during the first phase (§ 48(1) s. 2)",
+          "xml_anchor": "als Hochschullehrerin oder Hochschullehrer bewährt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtdienstzeit_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesamtdauer des zweiphasigen Dienstverhältnisses in Jahren (soll nicht mehr als 6 Jahre betragen, § 48 Abs. 1 S. 1)",
+          "label_en": "Total duration of two-phase service relationship in years (max 6 years, § 48(1) s. 1)",
+          "xml_anchor": "insgesamt nicht mehr als sechs Jahre betragen soll",
+          "min": 1,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslaufverlaengerung_jahre",
+          "kind": "YEARS",
+          "label_de": "Übergangsverlängerung bei Nichtbewährung in Jahren (höchstens 1 Jahr, 0 bei Bewährung, § 48 Abs. 1 S. 2 Hs. 2)",
+          "label_en": "Fallback extension upon non-confirmation in years (max 1 year, 0 if confirmed, § 48(1) s. 2 cl. 2)",
+          "xml_anchor": "um bis zu einem Jahr verlängert werden",
+          "min": 0,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zweiphasiges_dienstverhaeltnis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zweiphasiges_dienstverhaeltnis"
+          },
+          {
+            "le": [
+              {
+                "var": "gesamtdienstzeit_jahre"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "als_hochschullehrer_bewaehrt"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "auslaufverlaengerung_jahre"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "als_hochschullehrer_bewaehrt"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "auslaufverlaengerung_jahre"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstdauer_juniorprofessur_jahre",
+          "kind": "YEARS",
+          "label_de": "Regelhöchstdauer des zweiphasigen Juniorprofessur-Dienstverhältnisses (§ 48 Abs. 1 S. 1)",
+          "label_en": "Standard maximum duration of two-phase junior professorship (§ 48(1) s. 1)",
+          "xml_anchor": "nicht mehr als sechs Jahre",
+          "when_holds": {
+            "int": 6
+          }
+        },
+        {
+          "id": "max_verlaengerung_nichtbewaehrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Höchstverlängerung bei Nichtbewährung nach erster Phase (§ 48 Abs. 1 S. 2)",
+          "label_en": "Maximum extension when not confirmed after first phase (§ 48(1) s. 2)",
+          "xml_anchor": "bis zu einem Jahr",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Caps two-phase junior professorships at 6 years total and limits non-evaluation-pass bridge extensions to at most 1 year (§ 48(1)).",
+      "seats": [
+        {
+          "party_id": "dienstherr_juniorprof",
+          "role_de": "Dienstherr / Hochschulleitung",
+          "role_en": "Employer / University Leadership",
+          "questions": {
+            "zweiphasiges_dienstverhaeltnis": {
+              "de": "Ist ein zweiphasiges Dienstverhältnis bzw. Beamtenverhältnis auf Zeit eingerichtet?",
+              "en": "Is a two-phase service or fixed-term civil-service post established?"
+            },
+            "als_hochschullehrer_bewaehrt": {
+              "de": "Wurde die Bewährung nach der ersten Phase positiv festgestellt?",
+              "en": "Was positive evaluation achieved after the first phase?"
+            },
+            "gesamtdienstzeit_jahre": {
+              "de": "Liegt die Gesamtdauer innerhalb der Sechsjahresgrenze?",
+              "en": "Does total duration stay within the six-year ceiling?"
+            },
+            "auslaufverlaengerung_jahre": {
+              "de": "Beträgt eine Übergangsverlängerung bei Nichtbewährung höchstens ein Jahr?",
+              "en": "Is any bridge extension upon non-confirmation at most one year?"
+            }
+          }
+        },
+        {
+          "party_id": "juniorprofessor_s48",
+          "role_de": "Juniorprofessorin / Juniorprofessor",
+          "role_en": "Junior Professor",
+          "questions": {
+            "zweiphasiges_dienstverhaeltnis": {
+              "de": "Gelten bei Verbeamtung auf Zeit die Lebenszeitbeamtenvorschriften entsprechend?",
+              "en": "Do lifetime civil-service rules apply mutatis mutandis during fixed-term status?"
+            },
+            "als_hochschullehrer_bewaehrt": {
+              "de": "Habe ich mich bewährt, sodass Anspruch auf Verlängerung in Phase 2 besteht?",
+              "en": "Did I pass evaluation, entitling me to phase-2 extension?"
+            },
+            "gesamtdienstzeit_jahre": {
+              "de": "Übersteigt das Dienstverhältnis sechs Jahre außerhalb gesetzlicher Verlängerungen?",
+              "en": "Does the post exceed six years outside statutory extensions?"
+            },
+            "auslaufverlaengerung_jahre": {
+              "de": "Wurde bei Nichtbewährung von der Einjahres-Auslaufverlängerung Gebrauch gemacht?",
+              "en": "Was the up-to-one-year wrap-up extension granted upon non-confirmation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s50",
+      "enbez": "§ 50",
+      "unit_slug": "s50_dienstrechtliche_sonderregelungen",
+      "citation": "HRG § 50 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 62375,
+      "byte_end": 64672,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Versetzung/Abordnung oder der Verlängerungsanspruch des befristeten Dienst- oder Angestelltenverhältnisses nach § 50 HRG ist begründet.",
+        "consequence_en": "Transfer/secondment or fixed-term service/employment extension under § 50 HRG is lawful and justified."
+      },
+      "elements": [
+        {
+          "id": "verlaengerungsantrag_statt_versetzung",
+          "kind": "BOOL",
+          "label_de": "Fall betrifft Antragsverlängerung bei Zeitbeamten/Befristeten (§ 50 Abs. 3–4) statt Abordnung/Versetzung (§ 50 Abs. 2)",
+          "label_en": "Case concerns extension request (§ 50(3)–(4)) rather than transfer/secondment (§ 50(2))",
+          "xml_anchor": "auf Antrag der Beamtin oder des Beamten nach näherer Maßgabe des Landesrechts zu verlängern",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_oder_aufloesung_hochschule",
+          "kind": "BOOL",
+          "label_de": "Zustimmung des Hochschullehrers zur Abordnung/Versetzung oder Auflösung/Zusammenschluss/Verlegung der Einrichtung (§ 50 Abs. 2)",
+          "label_en": "Professor consented to secondment/transfer or university/unit dissolved, merged, or relocated (§ 50(2))",
+          "xml_anchor": "können nur mit ihrer Zustimmung abgeordnet oder versetzt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mutterschutz_elternzeit_oder_pflege",
+          "kind": "BOOL",
+          "label_de": "Mutterschutz, Elternzeit oder Beurlaubung/Teilzeit wegen Kinderbetreuung oder Angehörigenpflege ohne entgegenstehende dienstliche Gründe (§ 50 Abs. 3–4)",
+          "label_en": "Maternity protection, parental leave, or care leave/part-time without opposing official reasons (§ 50(3)–(4))",
+          "xml_anchor": "sofern dienstliche Gründe nicht entgegenstehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kindesalter_pflege_jahre",
+          "kind": "YEARS",
+          "label_de": "Alter des betreuten Kindes in Jahren bei Kinderbetreuungsverlängerung (unter 18 Jahren, § 50 Abs. 3)",
+          "label_en": "Age of cared-for child in years for childcare extension (under 18 years, § 50(3))",
+          "xml_anchor": "Kindes unter 18 Jahren oder eines pflegebedürftigen sonstigen Angehörigen",
+          "min": 0,
+          "max": 25,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "verlaengerungsantrag_statt_versetzung"
+          },
+          {
+            "var": "zustimmung_oder_aufloesung_hochschule"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "verlaengerungsantrag_statt_versetzung"
+                }
+              },
+              {
+                "var": "zustimmung_oder_aufloesung_hochschule"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "verlaengerungsantrag_statt_versetzung"
+              },
+              {
+                "var": "mutterschutz_elternzeit_oder_pflege"
+              },
+              {
+                "lt": [
+                  {
+                    "var": "kindesalter_pflege_jahre"
+                  },
+                  {
+                    "int": 18
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "kindesalter_verlaengerung_jahre",
+          "kind": "YEARS",
+          "label_de": "Altersgrenze des Kindes für Verlängerung wegen Betreuung (§ 50 Abs. 3)",
+          "label_en": "Child age limit for childcare-based fixed-term extension (§ 50(3))",
+          "xml_anchor": "unter 18 Jahren",
+          "when_holds": {
+            "int": 18
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "hrg",
+          "target_norm_id": "s46",
+          "relation": "requires",
+          "xml_anchor": "im Falle des § 46 zweiter Halbsatz"
+        }
+      ],
+      "defeater_note": "Encodes exemption from standard civil-service career/working-time rules (§ 50(1)), consent-based transfer protection with unit-dissolution override (§ 50(2)), and family/care extensions for children <18 (§ 50(3)–(4)).",
+      "seats": [
+        {
+          "party_id": "hochschullehrer_personal_s50",
+          "role_de": "Hochschullehrer / Wissenschaftlicher Mitarbeiter",
+          "role_en": "Professor / Academic Staff Member",
+          "questions": {
+            "verlaengerungsantrag_statt_versetzung": {
+              "de": "Geht es um die Verlängerung meines befristeten Dienstverhältnisses wegen Familie/Pflege?",
+              "en": "Does this concern extending my fixed-term contract for family/care leave?"
+            },
+            "zustimmung_oder_aufloesung_hochschule": {
+              "de": "Werde ich ohne meine Zustimmung versetzt, ohne dass die Einrichtung aufgelöst wurde?",
+              "en": "Am I transferred without consent absent dissolution or merger of the unit?"
+            },
+            "mutterschutz_elternzeit_oder_pflege": {
+              "de": "Liegen Mutterschutz, Elternzeit oder Kinder-/Angehörigenbetreuung ohne dienstliche Hinderungsgründe vor?",
+              "en": "Do maternity, parental, or care leaves apply without opposing official grounds?"
+            },
+            "kindesalter_pflege_jahre": {
+              "de": "Ist das betreute Kind jünger als 18 Jahre?",
+              "en": "Is the cared-for child under 18 years old?"
+            }
+          }
+        },
+        {
+          "party_id": "hochschule_dienstherr_s50",
+          "role_de": "Hochschule / Landesdienstherr",
+          "role_en": "University / State Employer",
+          "questions": {
+            "verlaengerungsantrag_statt_versetzung": {
+              "de": "Wird eine Personalmaßnahme nach Abs. 2 oder eine Verlängerung nach Abs. 3–4 begehrt?",
+              "en": "Is a § 50(2) transfer or a § 50(3)–(4) term extension at issue?"
+            },
+            "zustimmung_oder_aufloesung_hochschule": {
+              "de": "Rechtfertigen Auflösung, Zusammenschluß oder Verlegung die zustimmungsfreie Versetzung?",
+              "en": "Do unit dissolution, merger, or relocation justify transfer without consent?"
+            },
+            "mutterschutz_elternzeit_oder_pflege": {
+              "de": "Stehen zwingende dienstliche Gründe der Verlängerung entgegen?",
+              "en": "Do compelling official reasons oppose the requested term extension?"
+            },
+            "kindesalter_pflege_jahre": {
+              "de": "Hat das betreute Kind das 18. Lebensjahr bereits vollendet?",
+              "en": "Has the cared-for child already reached age 18?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s72",
+      "enbez": "§ 72",
+      "unit_slug": "s72_anpassungsfristen_laendergesetze",
+      "citation": "HRG § 72",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 74646,
+      "byte_end": 77387,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Landeshochschulgesetze wurden innerhalb der einschlägigen Zwei- bzw. Dreijahres-Anpassungsfristen erlassen (§ 9 gilt unmittelbar).",
+        "consequence_en": "State higher-education statutes were enacted within the applicable two- or three-year adaptation deadlines (§ 9 applies directly)."
+      },
+      "elements": [
+        {
+          "id": "anpassungsfrist_kategorie",
+          "kind": "COUNT",
+          "label_de": "Gesetzgebungsanlass: 1 = Dreijahresfrist (1976/1990 Beitritt/1997/1998/2002/2004), 2 = Zweijahresfrist (1985/1990 sonst/Dez. 2004) (§ 72)",
+          "label_en": "Amendment trigger: 1 = 3-year deadline (1976/1990 accession/1997/1998/2002/2004), 2 = 2-year deadline (1985/1990 rest/Dec 2004) (§ 72)",
+          "xml_anchor": "Innerhalb von drei Jahren nach Inkrafttreten dieses Gesetzes",
+          "min": 1,
+          "max": 2,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umsetzungsdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Benötigte Umsetzungsdauer durch den Landesgesetzgeber nach Inkrafttreten bzw. Beitritt in Jahren (§ 72)",
+          "label_en": "Time elapsed until state legislation enactment after entry into force or accession in years (§ 72)",
+          "xml_anchor": "Innerhalb von zwei Jahren nach Inkrafttreten",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "s9_unmittelbar_angewandt",
+          "kind": "BOOL",
+          "label_de": "Unmittelbare Geltung des § 9 HRG (Rahmenregelung zur Studienreform) wird gewahrt (§ 72 S. 10)",
+          "label_en": "Direct applicability of § 9 HRG is respected (§ 72 s. 10)",
+          "xml_anchor": "§ 9 gilt unmittelbar",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "s9_unmittelbar_angewandt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "s9_unmittelbar_angewandt"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "anpassungsfrist_kategorie"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "umsetzungsdauer_jahre"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "anpassungsfrist_kategorie"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "umsetzungsdauer_jahre"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "regelanpassungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Dreijährige Anpassungsfrist für Landeshochschulgesetze (§ 72 S. 1, 3–8)",
+          "label_en": "Three-year state-law adaptation deadline (§ 72 s. 1, 3–8)",
+          "xml_anchor": "Innerhalb von drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "verkuerzte_anpassungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Zweijährige Anpassungsfrist für 3. HRGÄndG / dienstrechtliche Novellen (§ 72 S. 2, 4, 9)",
+          "label_en": "Two-year state-law adaptation deadline for 1985 / civil-service amendments (§ 72 s. 2, 4, 9)",
+          "xml_anchor": "Innerhalb von zwei Jahren",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "hrg",
+          "target_norm_id": "s9",
+          "relation": "modifies",
+          "xml_anchor": "§ 9 gilt unmittelbar"
+        }
+      ],
+      "defeater_note": "Encodes the 3-year and 2-year state legislative implementation deadlines across all HRG amendments (1976–2004) and the immediate applicability of § 9 (§ 72 s. 10).",
+      "seats": [
+        {
+          "party_id": "landesgesetzgeber_s72",
+          "role_de": "Landesgesetzgeber / Landesregierung",
+          "role_en": "State Legislature / Government",
+          "questions": {
+            "anpassungsfrist_kategorie": {
+              "de": "Greift für das jeweilige Änderungsgesetz die Drei- oder die Zweijahresfrist?",
+              "en": "Does the three-year or two-year deadline apply to the amendment?"
+            },
+            "umsetzungsdauer_jahre": {
+              "de": "Wurde das anpassende Landesgesetz innerhalb von zwei bzw. drei Jahren erlassen?",
+              "en": "Was the adapting state statute enacted within two or three years?"
+            },
+            "s9_unmittelbar_angewandt": {
+              "de": "Wird die unmittelbare Geltung des § 9 HRG anerkannt?",
+              "en": "Is direct applicability of § 9 HRG recognized?"
+            }
+          }
+        },
+        {
+          "party_id": "bund_aufsicht_s72",
+          "role_de": "Bund / Hochschulrechtsaufsicht",
+          "role_en": "Federal Government / Higher-Ed Oversight",
+          "questions": {
+            "anpassungsfrist_kategorie": {
+              "de": "Unterfällt die Novelle der engeren zweijährigen Anpassungsfrist?",
+              "en": "Is the amendment subject to the stricter two-year deadline?"
+            },
+            "umsetzungsdauer_jahre": {
+              "de": "Wurde die bundesrechtliche Umsetzungsfrist vom Land überschritten?",
+              "en": "Did the Land exceed the federal implementation deadline?"
+            },
+            "s9_unmittelbar_angewandt": {
+              "de": "Steht Landesrecht entgegen § 72 Satz 10 der unmittelbaren Wirkung des § 9 entgegen?",
+              "en": "Does state law conflict with direct effect of § 9 under § 72 s. 10?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
