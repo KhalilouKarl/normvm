@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import pathlib
@@ -32,6 +33,8 @@ TABLE_SCROLL_FILES = [
 
 START_MARKER = "/* BEGIN CANONICAL EXPLORER REFLOW CSS */"
 END_MARKER = "/* END CANONICAL EXPLORER REFLOW CSS */"
+CONTRAST_START_MARKER = "/* BEGIN CANONICAL EXPLORER CONTRAST CSS */"
+CONTRAST_END_MARKER = "/* END CANONICAL EXPLORER CONTRAST CSS */"
 VIEWPORT_WIDTH = 320
 VIEWPORT_HEIGHT = 568
 
@@ -47,34 +50,186 @@ REQUIRED_CSS_TOKENS = [
     "max-width: 100%",
 ]
 
+PILL_ROLES = ("ok", "warn", "err", "cyan", "indigo")
+CONTROL_BORDER_SURFACES: dict[str, tuple[str, ...]] = {
+    "--control-border-light": ("#ffffff", "#f6f4ef", "#efece5"),
+    "--control-border-dark": ("#090e1a", "#101827", "#162033"),
+    "--control-border-treemap": ("#ffffff", "#f8fafc"),
+}
+MIN_TEXT_CONTRAST = 4.5
+MIN_NON_TEXT_CONTRAST = 3.0
 
-def extract_canonical_block(path: pathlib.Path, text: str) -> str:
-    start_count = text.count(START_MARKER)
-    end_count = text.count(END_MARKER)
+
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    cleaned = hex_color.strip().lstrip("#")
+    if len(cleaned) != 6 or not re.fullmatch(r"[0-9a-fA-F]{6}", cleaned):
+        raise AssertionError(f"Invalid 6-digit hex color: {hex_color!r}")
+    return int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16)
+
+
+def _relative_luminance(hex_color: str) -> float:
+    def _channel(val: int) -> float:
+        srgb = val / 255.0
+        return srgb / 12.92 if srgb <= 0.04045 else ((srgb + 0.055) / 1.055) ** 2.4
+
+    r, g, b = _hex_to_rgb(hex_color)
+    return 0.2126 * _channel(r) + 0.7152 * _channel(g) + 0.0722 * _channel(b)
+
+
+def contrast_ratio(fg_hex: str, bg_hex: str) -> float:
+    l1 = _relative_luminance(fg_hex)
+    l2 = _relative_luminance(bg_hex)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def extract_marker_block(
+    path: pathlib.Path,
+    text: str,
+    start_marker: str,
+    end_marker: str,
+    label: str,
+) -> str:
+    start_count = text.count(start_marker)
+    end_count = text.count(end_marker)
     if start_count != 1 or end_count != 1:
         raise AssertionError(
-            f"{path.name}: expected 1 start/end canonical reflow CSS marker pair, "
+            f"{path.name}: expected 1 start/end {label} marker pair, "
             f"found start={start_count}, end={end_count}"
         )
-    start_idx = text.index(START_MARKER) + len(START_MARKER)
-    end_idx = text.index(END_MARKER)
+    start_idx = text.index(start_marker) + len(start_marker)
+    end_idx = text.index(end_marker)
     if end_idx <= start_idx:
-        raise AssertionError(f"{path.name}: canonical reflow CSS end marker precedes start marker")
+        raise AssertionError(f"{path.name}: {label} end marker precedes start marker")
     block = text[start_idx:end_idx].strip()
     if not block:
-        raise AssertionError(f"{path.name}: canonical reflow CSS block is empty")
+        raise AssertionError(f"{path.name}: {label} block is empty")
     return block
+
+
+def extract_canonical_block(path: pathlib.Path, text: str) -> str:
+    return extract_marker_block(path, text, START_MARKER, END_MARKER, "canonical reflow CSS")
+
+
+def extract_canonical_contrast_block(path: pathlib.Path, text: str) -> str:
+    return extract_marker_block(
+        path, text, CONTRAST_START_MARKER, CONTRAST_END_MARKER, "canonical contrast CSS"
+    )
+
+
+def _verify_contrast_tokens(contrast_block: str) -> None:
+    tokens = dict(
+        re.findall(r"(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;", contrast_block)
+    )
+    for theme in ("light", "dark"):
+        for role in PILL_ROLES:
+            fg_key = f"--pill-{role}-fg-{theme}"
+            bg_key = f"--pill-{role}-bg-{theme}"
+            if fg_key not in tokens or bg_key not in tokens:
+                raise AssertionError(
+                    f"Canonical contrast CSS missing required token pair ({fg_key}, {bg_key})"
+                )
+            ratio = contrast_ratio(tokens[fg_key], tokens[bg_key])
+            if ratio < MIN_TEXT_CONTRAST:
+                raise AssertionError(
+                    f"Canonical contrast token pair {fg_key}={tokens[fg_key]} on "
+                    f"{bg_key}={tokens[bg_key]} has contrast {ratio:.2f}:1 < {MIN_TEXT_CONTRAST}:1"
+                )
+
+    for border_key, surfaces in CONTROL_BORDER_SURFACES.items():
+        if border_key not in tokens:
+            raise AssertionError(f"Canonical contrast CSS missing required token {border_key}")
+        for surface in surfaces:
+            ratio = contrast_ratio(tokens[border_key], surface)
+            if ratio < MIN_NON_TEXT_CONTRAST:
+                raise AssertionError(
+                    f"Canonical control border {border_key}={tokens[border_key]} on "
+                    f"{surface} has contrast {ratio:.2f}:1 < {MIN_NON_TEXT_CONTRAST}:1"
+                )
+
+
+def _verify_inline_script_csp_hashes(name: str, text: str, csp: str) -> None:
+    csp_hashes = re.findall(r"sha256-[A-Za-z0-9+/=]+", csp)
+    if not csp_hashes:
+        return
+    scripts = [
+        s for s in re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", text, re.S) if s != ""
+    ]
+    computed = [
+        "sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode("ascii")
+        for s in scripts
+    ]
+    if csp_hashes != computed:
+        raise AssertionError(
+            f"{name}: inline <script> CSP SHA-256 mismatch: csp={csp_hashes} computed={computed}"
+        )
+
+
+def _verify_explorer_svg_contrast(name: str, text: str) -> None:
+    if name in ("pflichtenkollision_de_explorer.html", "corporate_deal_de_explorer.html"):
+        if 'fill="#090e1a"' not in text or 'fill="#7dd3fc"' not in text:
+            raise AssertionError(
+                f"{name}: missing #090e1a cliff label backdrop or #7dd3fc cliff label text"
+            )
+        if contrast_ratio("#f8fafc", "#090e1a") < MIN_TEXT_CONTRAST:
+            raise AssertionError(f"{name}: cliff label #f8fafc on #090e1a below {MIN_TEXT_CONTRAST}:1")
+        if contrast_ratio("#7dd3fc", "#090e1a") < MIN_TEXT_CONTRAST:
+            raise AssertionError(f"{name}: cliff label #7dd3fc on #090e1a below {MIN_TEXT_CONTRAST}:1")
+        if re.search(r'inactive\s*:\s*\{[^}]*bd\s*:\s*"#334155"', text) or ': "#334155"' in text:
+            raise AssertionError(
+                f"{name}: inactive deontic edges/nodes still use low-contrast #334155"
+            )
+        if contrast_ratio("#64748b", "#070b14") < MIN_NON_TEXT_CONTRAST:
+            raise AssertionError(f"{name}: inactive deontic edge #64748b on #070b14 below 3.0:1")
+
+    if name == "all_laws_coverage_treemap.html":
+        d3_match = re.search(r"--d3\s*:\s*(#[0-9a-fA-F]{6})\s*;", text)
+        if not d3_match:
+            raise AssertionError(f"{name}: missing --d3 CSS token")
+        d3_hex = d3_match.group(1)
+        if contrast_ratio("#ffffff", d3_hex) < MIN_TEXT_CONTRAST:
+            raise AssertionError(
+                f"{name}: --d3={d3_hex} with #ffffff text fails 4.5:1 ({contrast_ratio('#ffffff', d3_hex):.2f}:1)"
+            )
+        if f'DEPTH_3_LAYER_A_LEAN_DIFFSAT: "{d3_hex}"' not in text:
+            raise AssertionError(f"{name}: JS DEPTH_3_LAYER_A_LEAN_DIFFSAT does not match --d3={d3_hex}")
+        if 'fill: darkText ? "#1e293b" : "#ffffff"' not in text:
+            raise AssertionError(f"{name}: Depth 3 tile subtitle fill is not #ffffff")
+
+        d1_bar_match = re.search(r"--d1-bar\s*:\s*(#[0-9a-fA-F]{6})\s*;", text)
+        if not d1_bar_match:
+            raise AssertionError(f"{name}: missing --d1-bar CSS token for Depth 1 stacked bar")
+        d1_bar_hex = d1_bar_match.group(1)
+        if contrast_ratio(d1_bar_hex, "#f1f5f9") < MIN_NON_TEXT_CONTRAST:
+            raise AssertionError(
+                f"{name}: --d1-bar={d1_bar_hex} on #f1f5f9 fails 3.0:1 ({contrast_ratio(d1_bar_hex, '#f1f5f9'):.2f}:1)"
+            )
+
+        hatch_match = re.search(
+            r'<pattern\s+id="manifestHatch"[^>]*>.*?fill="(#[0-9a-fA-F]{6})".*?stroke="(#[0-9a-fA-F]{6})"',
+            text,
+            re.S,
+        )
+        if not hatch_match:
+            raise AssertionError(f"{name}: missing #manifestHatch fill/stroke colors")
+        hatch_bg, hatch_fg = hatch_match.group(1), hatch_match.group(2)
+        if contrast_ratio(hatch_fg, hatch_bg) < MIN_NON_TEXT_CONTRAST:
+            raise AssertionError(
+                f"{name}: #manifestHatch {hatch_fg} on {hatch_bg} fails 3.0:1 "
+                f"({contrast_ratio(hatch_fg, hatch_bg):.2f}:1)"
+            )
 
 
 def check_static_invariants() -> None:
     blocks: dict[str, str] = {}
+    contrast_blocks: dict[str, str] = {}
     for name in EXPLORER_FILES:
         path = EXPLORERS_DIR / name
         if not path.is_file():
             raise AssertionError(f"Missing explorer file: {path}")
         text = path.read_text(encoding="utf-8")
 
-        # 1. Air-gapped CSP check
+        # 1. Air-gapped CSP check & inline script SHA-256 verification
         csp_match = re.search(
             r'<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"',
             text,
@@ -86,10 +241,15 @@ def check_static_invariants() -> None:
         for directive in ("default-src 'none'", "style-src 'unsafe-inline'", "connect-src 'none'"):
             if directive not in csp:
                 raise AssertionError(f"{name}: CSP missing required directive {directive!r}")
+        _verify_inline_script_csp_hashes(name, text, csp)
 
-        # 2. Canonical reflow CSS block extraction
+        # 2. Canonical reflow & contrast CSS block extraction
         block = extract_canonical_block(path, text)
         blocks[name] = block
+        contrast_blocks[name] = extract_canonical_contrast_block(path, text)
+
+        # 2b. Explorer-specific SVG/chart contrast invariants
+        _verify_explorer_svg_contrast(name, text)
 
         # 3. Accessible .table-scroll wrapper check on WASM explorers
         if name in TABLE_SCROLL_FILES:
@@ -108,13 +268,18 @@ def check_static_invariants() -> None:
                 if attr not in tag:
                     raise AssertionError(f"{name}: .table-scroll wrapper missing {attr}")
 
-    # 4. Byte-for-byte parity across all three files
+    # 4. Byte-for-byte parity across all four files (reflow + contrast)
     reference_name = EXPLORER_FILES[0]
     reference_block = blocks[reference_name]
+    reference_contrast_block = contrast_blocks[reference_name]
     for name in EXPLORER_FILES[1:]:
         if blocks[name] != reference_block:
             raise AssertionError(
                 f"Canonical reflow CSS mismatch between {reference_name} and {name}"
+            )
+        if contrast_blocks[name] != reference_contrast_block:
+            raise AssertionError(
+                f"Canonical contrast CSS mismatch between {reference_name} and {name}"
             )
 
     # 5. Required WCAG tokens & F102 no-overflow-hidden guardrail
@@ -123,6 +288,9 @@ def check_static_invariants() -> None:
             raise AssertionError(f"Canonical reflow CSS block missing required token: {token!r}")
     if re.search(r"overflow-x\s*:\s*hidden", reference_block, re.IGNORECASE):
         raise AssertionError("Canonical reflow CSS must not use overflow-x: hidden (WCAG F102)")
+
+    # 6. WCAG 2.2 AA contrast ratio verification across all canonical token pairs
+    _verify_contrast_tokens(reference_contrast_block)
 
 
 def _check_with_playwright() -> dict[str, int]:
