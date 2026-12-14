@@ -18,6 +18,7 @@ Metrics enforced against the monotone ratchet ledger in `LOOP_STATE.md`:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import functools
 import http.server
 import json
@@ -55,6 +56,8 @@ VIEWPORTS: tuple[dict[str, Any], ...] = (
 )
 
 COLOR_SCHEMES: tuple[str, ...] = ("light", "dark")
+
+ATLAS_DRAWER_PAGES: frozenset[str] = frozenset({"index.html", "de/index.html"})
 
 REQUIRED_METRICS: tuple[str, ...] = (
     "desktop_scroll_cls",
@@ -576,6 +579,57 @@ def _slugify(page_rel: str, viewport_name: str, theme: str) -> str:
     return f"{clean}__{viewport_name}__{theme}"
 
 
+def _contrast_failure_key(cf: dict[str, Any]) -> tuple[Any, ...]:
+    return (
+        cf.get("kind"),
+        cf.get("selector"),
+        cf.get("ratio"),
+        cf.get("threshold"),
+        cf.get("text"),
+    )
+
+
+def _diff_new_contrast_failures(
+    baseline_failures: list[dict[str, Any]],
+    expanded_failures: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return contrast failures newly revealed after expanding interactive drawers."""
+    remaining = Counter(_contrast_failure_key(cf) for cf in baseline_failures)
+    added: list[dict[str, Any]] = []
+    for cf in expanded_failures:
+        key = _contrast_failure_key(cf)
+        if remaining[key] > 0:
+            remaining[key] -= 1
+        else:
+            added.append(cf)
+    return added
+
+
+def _audit_expanded_atlas_drawer(page: Any, is_mobile: bool) -> dict[str, Any] | None:
+    """Expand the Progress Atlas drawer and run DOM_AUDIT_JS on the revealed DOM."""
+    toggle = page.locator('[data-atlas-drill-toggle="open"]')
+    if toggle.count() == 0:
+        page.evaluate(
+            "() => document.getElementById('progressAtlasStage')?.scrollIntoView({ behavior: 'instant' })"
+        )
+        try:
+            toggle.first.wait_for(state="attached", timeout=3000)
+        except Exception:
+            return None
+    if toggle.count() == 0:
+        return None
+    toggle.first.click()
+    try:
+        page.locator("button.book-bar-row").first.wait_for(state="attached", timeout=3000)
+    except Exception:
+        pass
+    page.wait_for_timeout(100)
+    return page.evaluate(
+        DOM_AUDIT_JS,
+        {"isMobile": is_mobile, "checkTapTargets": False},
+    )
+
+
 def _capture_screenshots_for_runs(
     site_dir: pathlib.Path,
     runs_to_capture: list[dict[str, Any]],
@@ -727,9 +781,30 @@ def audit_site(
                                 else:
                                     desktop_max_cls = max(desktop_max_cls, scroll_cls)
 
+                                screenshots: list[str] = []
+                                if screenshot_dir is not None and save_screenshots_always:
+                                    screenshot_dir.mkdir(parents=True, exist_ok=True)
+                                    slug = _slugify(rel_path, vp["name"], theme)
+                                    vp_shot = screenshot_dir / f"{slug}__viewport.png"
+                                    fp_shot = screenshot_dir / f"{slug}__fullpage.png"
+                                    page.screenshot(path=str(vp_shot), full_page=False)
+                                    page.screenshot(path=str(fp_shot), full_page=True)
+                                    screenshots = [str(vp_shot), str(fp_shot)]
+
+                                contrast_failures = list(dom["contrastFailures"])
+                                if rel_path in ATLAS_DRAWER_PAGES:
+                                    expanded_dom = _audit_expanded_atlas_drawer(page, vp["is_mobile"])
+                                    if expanded_dom is not None:
+                                        contrast_failures.extend(
+                                            _diff_new_contrast_failures(
+                                                dom["contrastFailures"],
+                                                expanded_dom["contrastFailures"],
+                                            )
+                                        )
+
                                 tap_count = len(dom["undersizedTapTargets"])
                                 err_count = len(console_errors) + len(http_errors)
-                                contrast_count = len(dom["contrastFailures"])
+                                contrast_count = len(contrast_failures)
                                 clip_count = len(dom["clippedElements"])
                                 overflow_flag = 1 if dom["horizontalOverflow"] else 0
                                 ext_count = len(external_requests)
@@ -740,16 +815,6 @@ def audit_site(
                                 total_clipped_elements += clip_count
                                 total_horizontal_overflow += overflow_flag
                                 total_external_requests += ext_count
-
-                                screenshots: list[str] = []
-                                if screenshot_dir is not None and save_screenshots_always:
-                                    screenshot_dir.mkdir(parents=True, exist_ok=True)
-                                    slug = _slugify(rel_path, vp["name"], theme)
-                                    vp_shot = screenshot_dir / f"{slug}__viewport.png"
-                                    fp_shot = screenshot_dir / f"{slug}__fullpage.png"
-                                    page.screenshot(path=str(vp_shot), full_page=False)
-                                    page.screenshot(path=str(fp_shot), full_page=True)
-                                    screenshots = [str(vp_shot), str(fp_shot)]
 
                                 run_details.append(
                                     {
@@ -766,7 +831,7 @@ def audit_site(
                                         "console_errors": console_errors,
                                         "http_errors": http_errors,
                                         "external_requests": external_requests,
-                                        "contrast_failures": dom["contrastFailures"],
+                                        "contrast_failures": contrast_failures,
                                         "clipped_elements": dom["clippedElements"],
                                         "screenshots": screenshots,
                                     }
@@ -899,7 +964,14 @@ def run_self_test() -> int:
     assert is_external_request_url("https://cdn.example.com/font.woff2")
     assert is_external_request_url("http://fonts.googleapis.com/css")
 
-    print("SITE_QUALITY_SELF_TEST_PASS cases=6")
+    # 7. Expanded-drawer contrast diff avoids double-counting baseline failures
+    base_cf = [{"kind": "text", "selector": "span", "ratio": 3.1, "threshold": 4.5, "text": "Base"}]
+    drawer_cf = {"kind": "text", "selector": "strong", "ratio": 1.01, "threshold": 4.5, "text": "BGB"}
+    diff_cf = _diff_new_contrast_failures(base_cf, [*base_cf, drawer_cf, drawer_cf])
+    assert diff_cf == [drawer_cf, drawer_cf], f"Case 7 failed: {diff_cf}"
+    assert _diff_new_contrast_failures(base_cf, list(base_cf)) == []
+
+    print("SITE_QUALITY_SELF_TEST_PASS cases=7")
     return 0
 
 
