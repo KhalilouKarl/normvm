@@ -1,0 +1,816 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "gvkostg",
+  "jurabk": "GvKostG",
+  "batch_id": "gvkostg_w1",
+  "domain_id": "procedure_courts",
+  "wave": 1,
+  "xml_sha256": "9e577c7ca94bc4ad3da1678883d0b587b63f6868612f81161f0d22215834761e",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_kostenfreiheit",
+      "citation": "GvKostG § 2 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 7891,
+      "byte_end": 9629,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem öffentlichen Rechtsträger oder Sozialleistungsträger steht die gesetzliche Kosten- oder Gebührenfreiheit nach § 2 GvKostG (vorbehaltlich der 5.000-Euro-Grenze bei § 885 ZPO und Erlösentnahme) zu.",
+        "consequence_en": "The public body or social-benefit agency is entitled to statutory cost or fee exemption under § 2 GvKostG (subject to the 5,000 EUR § 885 ZPO limit and proceeds deduction)."
+      },
+      "elements": [
+        {
+          "id": "bund_land_oeffentliche_koerperschaft",
+          "kind": "BOOL",
+          "label_de": "Bund, Land oder auf Rechnung des Bundes/Landes verwaltete öffentliche Körperschaft/Anstalt (§ 2 Abs. 1)",
+          "label_en": "Federation, Land, or public corporation/institution administered on its account (§ 2(1))",
+          "xml_anchor": "der Bund, die Länder und die nach dem Haushaltsplan des Bundes oder eines Landes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sozial_oder_landesrechtliche_gebuehrenfreiheit",
+          "kind": "BOOL",
+          "label_de": "Träger der Sozial-/Jugendhilfe, SGB II/XII/XIV, Soldatenentschädigung oder ausdrückliche Landes-/Spezialbefreiung (§ 2 Abs. 2–3)",
+          "label_en": "Social/youth welfare agency under SGB II/XII/XIV, soldier compensation, or express Land/special exemption (§ 2(2)–(3))",
+          "xml_anchor": "Träger der Sozialhilfe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwangsvollstreckung_s885_zpo",
+          "kind": "BOOL",
+          "label_de": "Räumungsvollstreckung nach § 885 ZPO mit Auslagen (§ 2 Abs. 1 S. 1 Halbsatz 2)",
+          "label_en": "Eviction enforcement under § 885 ZPO involving disbursements (§ 2(1) s. 1 clause 2)",
+          "xml_anchor": "Zwangsvollstreckung nach § 885 der Zivilprozessordnung wegen der Auslagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslagen_s885_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der Auslagen bei § 885 ZPO-Vollstreckung in Cent (Befreiung nur bis 500.000 Cent = 5.000 Euro, § 2 Abs. 1)",
+          "label_en": "Disbursement amount in § 885 ZPO eviction in cents (exemption capped at 500,000 cents = 5,000 EUR, § 2(1))",
+          "xml_anchor": "Betrag von 5 000 Euro nicht übersteigen",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entnahme_aus_erloes_vorrangig",
+          "kind": "BOOL",
+          "label_de": "Vorabentnahme der Kosten aus dem Versteigerungs-/Vollstreckungserlös nach § 15 (§ 2 Abs. 4)",
+          "label_en": "Prior deduction of costs from enforcement proceeds under § 15 (§ 2(4))",
+          "xml_anchor": "Entnahme der Kosten aus dem Erlös (§ 15) nicht entgegen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {"var": "bund_land_oeffentliche_koerperschaft"},
+          {"var": "sozial_oder_landesrechtliche_gebuehrenfreiheit"}
+        ]
+      },
+      "holds": {
+        "all": [
+          {"not": {"var": "entnahme_aus_erloes_vorrangig"}},
+          {
+            "any": [
+              {
+                "all": [
+                  {"var": "bund_land_oeffentliche_koerperschaft"},
+                  {"any": [{"not": {"var": "zwangsvollstreckung_s885_zpo"}}, {"le": [{"var": "auslagen_s885_cents"}, {"int": 500000}]}]}
+                ]
+              },
+              {"var": "sozial_oder_landesrechtliche_gebuehrenfreiheit"}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "befreite_auslagen_obergrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Durch § 2 Abs. 1 GvKostG gedeckelte Auslagenbefreiung bei § 885 ZPO (Cent)",
+          "label_en": "Capped disbursement exemption for § 885 ZPO under § 2(1) GvKostG (cents)",
+          "xml_anchor": "soweit diese einen Betrag von 5 000 Euro nicht übersteigen",
+          "when_holds": {
+            "min": [
+              {"var": "auslagen_s885_cents"},
+              {"int": 500000}
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s885",
+          "relation": "modifies",
+          "xml_anchor": "§ 885 der Zivilprozessordnung",
+          "note": "Auslagen bei Räumung nach § 885 ZPO nur bis 5.000 Euro befreit."
+        },
+        {
+          "target_law_slug": "ao_1977",
+          "target_norm_id": "s252",
+          "relation": "modifies",
+          "xml_anchor": "§ 252 der Abgabenordnung",
+          "note": "Für öffentlich-rechtliche Forderungen ist der wahre Gläubiger ohne § 252 AO maßgeblich."
+        },
+        {
+          "target_law_slug": "gvkostg",
+          "target_norm_id": "s15",
+          "relation": "modifies",
+          "xml_anchor": "aus dem Erlös (§ 15)",
+          "note": "Kostenentnahme aus dem Erlös nach § 15 GvKostG geht Kostenfreiheit vor."
+        }
+      ],
+      "defeater_note": "Encodes public-body cost exemption, social-agency fee exemptions, 5,000 EUR § 885 ZPO disbursement cap, and § 15 proceeds-deduction priority.",
+      "seats": [
+        {
+          "party_id": "oeffentlicher_glaeubiger",
+          "role_de": "Öffentlicher Gläubiger / Sozialträger",
+          "role_en": "Public creditor / Welfare agency",
+          "questions": {
+            "bund_land_oeffentliche_koerperschaft": {"de": "Handelt es sich um Bund, Land oder eine auf deren Rechnung verwaltete Körperschaft?", "en": "Is the creditor the Federation, a Land, or a publicly administered body?"},
+            "sozial_oder_landesrechtliche_gebuehrenfreiheit": {"de": "Vollstrecken wir als Träger nach SGB II, VIII, XII, XIV oder Soldatenentschädigungsgesetz?", "en": "Are we enforcing as an agency under SGB II, VIII, XII, XIV, or SEG?"},
+            "zwangsvollstreckung_s885_zpo": {"de": "Geht es um eine Räumungsvollstreckung nach § 885 ZPO?", "en": "Does enforcement concern an eviction under § 885 ZPO?"},
+            "auslagen_s885_cents": {"de": "Wie hoch sind die angefallenen Räumungsauslagen in Cent?", "en": "What are the incurred eviction disbursements in cents?"},
+            "entnahme_aus_erloes_vorrangig": {"de": "Können die Kosten bereits aus einem Verwertungserlös nach § 15 entnommen werden?", "en": "Can costs already be deducted from realization proceeds under § 15?"}
+          }
+        },
+        {
+          "party_id": "gerichtsvollzieher_justizkasse",
+          "role_de": "Gerichtsvollzieher / Justizkasse",
+          "role_en": "Bailiff / Judicial treasury",
+          "questions": {
+            "bund_land_oeffentliche_koerperschaft": {"de": "Ist der wahre Forderungsinhaber ohne § 252 AO tatsächlich befreit?", "en": "Is the true claim holder without § 252 AO actually exempt?"},
+            "sozial_oder_landesrechtliche_gebuehrenfreiheit": {"de": "Erstreckt sich die spezialgesetzliche Befreiung ausdrücklich auf Gerichtsvollzieherkosten?", "en": "Does the special statutory exemption expressly cover bailiff costs?"},
+            "zwangsvollstreckung_s885_zpo": {"de": "Fallen im Rahmen von § 885 ZPO hohe Speditions- oder Schlosserauslagen an?", "en": "Do high removal or locksmith disbursements arise under § 885 ZPO?"},
+            "auslagen_s885_cents": {"de": "Übersteigen die § 885-Auslagen die Befreiungsgrenze von 5.000 Euro?", "en": "Do § 885 disbursements exceed the 5,000 EUR exemption ceiling?"},
+            "entnahme_aus_erloes_vorrangig": {"de": "Greift der Vorrang der Kostenentnahme aus dem Erlös nach Absatz 4?", "en": "Does priority deduction from proceeds under § 2(4) apply?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_auftrag_einheitlichkeit_durchfuehrung",
+      "citation": "GvKostG § 3 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 9867,
+      "byte_end": 14183,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Amtshandlungen gelten als ein einheitlicher, nicht als durchgeführt oder zurückgenommen zu behandelnder Gerichtsvollzieherauftrag.",
+        "consequence_en": "The official acts constitute a single, unwithdrawn bailiff mandate that remains pending rather than terminated."
+      },
+      "elements": [
+        {
+          "id": "auftrag_erteilt_erforderliche_handlungen",
+          "kind": "BOOL",
+          "label_de": "Wirksam erteilter Auftrag im selben Amtsgerichtsbezirk für zur Durchführung erforderliche Amtshandlungen (§ 3 Abs. 1, 3)",
+          "label_en": "Validly received mandate in same district court for acts necessary for execution (§ 3(1), (3))",
+          "xml_anchor": "alle Amtshandlungen, die zu seiner Durchführung erforderlich sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "derselbe_auftrag_kombination_abs2",
+          "kind": "BOOL",
+          "label_de": "Gleichzeitige Beauftragung nach Abs. 2 (Zustellung+Vollstreckung, selbe Schuldner, § 807 ZPO, § 802a-Einigungsversuch, § 845 ZPO) (§ 3 Abs. 2)",
+          "label_en": "Simultaneous mandate under § 3(2) (service+enforcement, same debtor, § 807 ZPO, § 802a settlement attempt, § 845 ZPO)",
+          "xml_anchor": "Es handelt sich jedoch um denselben Auftrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schuldner_abwesend_vermoegensauskunft",
+          "kind": "BOOL",
+          "label_de": "Abnahme der Vermögensauskunft unterblieb allein wegen Abwesenheit des Schuldners (trennt Auftrag, § 3 Abs. 2 S. 2 Nr. 1)",
+          "label_en": "Asset disclosure failed solely due to debtor absence (severs mandate, § 3(2) s. 2 no. 1)",
+          "xml_anchor": "es sei denn, der Gerichtsvollzieher nimmt die Vermögensauskunft nur deshalb nicht ab, weil der Schuldner nicht anwesend ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortfuehrung_monate_758a_oder_haftbefehl",
+          "kind": "MONTHS",
+          "label_de": "Monate bis Zugang einer § 758a ZPO-Anordnung oder Haftbefehlsauftrags nach Anforderung (<= 3 Monate verhindert Beendigung, § 3 Abs. 4 S. 2–3)",
+          "label_en": "Months until receipt of § 758a ZPO court order or arrest mandate after notice (<= 3 months prevents completion, § 3(4) s. 2–3)",
+          "xml_anchor": "innerhalb eines Zeitraumes von drei Monaten zugeht",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerspruch_oder_vorschuss_rechtzeitig",
+          "kind": "BOOL",
+          "label_de": "Kein Fristversäumnis bei Widerspruch gegen Fruchtlosigkeits-Mitteilung oder bei Vorschusszahlung bis Ablauf des Folgemonats (§ 3 Abs. 4 S. 4–5)",
+          "label_en": "No default on objection to futility notice or on advance payment by end of following month (§ 3(4) s. 4–5)",
+          "xml_anchor": "bis zum Ablauf des auf die Absendung der Mitteilung folgenden Kalendermonats widerspricht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auftrag_erteilt_erforderliche_handlungen"
+      },
+      "holds": {
+        "all": [
+          {"var": "auftrag_erteilt_erforderliche_handlungen"},
+          {"var": "derselbe_auftrag_kombination_abs2"},
+          {"not": {"var": "schuldner_abwesend_vermoegensauskunft"}},
+          {"le": [{"var": "fortfuehrung_monate_758a_oder_haftbefehl"}, {"int": 3}]},
+          {"var": "widerspruch_oder_vorschuss_rechtzeitig"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s807",
+          "relation": "modifies",
+          "xml_anchor": "§ 807 Absatz 1 der Zivilprozessordnung",
+          "note": "Verbindung von Vollstreckungsauftrag und Vermögensauskunft nach § 807 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s758a",
+          "relation": "requires",
+          "xml_anchor": "§ 758a der Zivilprozessordnung",
+          "note": "3-Monats-Frist zur Beibringung der richterlichen Durchsuchungsanordnung nach § 758a ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s802a",
+          "relation": "modifies",
+          "xml_anchor": "§ 802a Absatz 2 Satz 1 Nummer 2",
+          "note": "Kombination mit gütlicher Erledigung gilt als ein Auftrag."
+        }
+      ],
+      "defeater_note": "Encodes same-mandate consolidation (Abs. 1–2), debtor-absence severance (es sei denn), 3-month § 758a/arrest continuation window, and 1-month withdrawal fictions.",
+      "seats": [
+        {
+          "party_id": "glaeubiger",
+          "role_de": "Vollstreckungsgläubiger / Auftraggeber",
+          "role_en": "Enforcing creditor / Client",
+          "questions": {
+            "auftrag_erteilt_erforderliche_handlungen": {"de": "Waren alle Maßnahmen im selben Amtsgerichtsbezirk zur Durchführung erforderlich?", "en": "Were all steps in the same court district necessary for execution?"},
+            "derselbe_auftrag_kombination_abs2": {"de": "Liegt eine nach Absatz 2 einheitliche Auftragskombination vor?", "en": "Does a consolidated mandate combination under § 3(2) apply?"},
+            "schuldner_abwesend_vermoegensauskunft": {"de": "Konnte die Vermögensauskunft trotz Anwesenheit bzw. ohne Abwesenheitsabbruch erfolgen?", "en": "Could asset disclosure proceed without failure due to debtor absence?"},
+            "fortfuehrung_monate_758a_oder_haftbefehl": {"de": "Ging die § 758a-Anordnung bzw. der Haftbefehlsauftrag binnen drei Monaten ein?", "en": "Did the § 758a order or arrest mandate arrive within three months?"},
+            "widerspruch_oder_vorschuss_rechtzeitig": {"de": "Habe ich rechtzeitig widersprochen bzw. den Vorschuss fristgerecht gezahlt?", "en": "Did I timely object or pay the advance before month-end?"}
+          }
+        },
+        {
+          "party_id": "gerichtsvollzieher",
+          "role_de": "Gerichtsvollzieher",
+          "role_en": "Bailiff",
+          "questions": {
+            "auftrag_erteilt_erforderliche_handlungen": {"de": "Betrafen die Handlungen mehrere Bezirke oder einen eigenen Haftbefehlsauftrag?", "en": "Did acts span multiple districts or involve a separate arrest mandate?"},
+            "derselbe_auftrag_kombination_abs2": {"de": "Handelt es sich kostenrechtlich um getrennte Aufträge nach Absatz 1 Satz 3?", "en": "Are these separate mandates for fee purposes under § 3(1) s. 3?"},
+            "schuldner_abwesend_vermoegensauskunft": {"de": "Unterblieb die Vermögensauskunft nach § 807 nur wegen Schuldnerabwesenheit?", "en": "Did § 807 asset disclosure fail solely because the debtor was absent?"},
+            "fortfuehrung_monate_758a_oder_haftbefehl": {"de": "Verstrich die Drei-Monats-Frist ohne gerichtliche Anordnung oder Haftauftrag?", "en": "Did the three-month window expire without court order or arrest mandate?"},
+            "widerspruch_oder_vorschuss_rechtzeitig": {"de": "Gilt der Auftrag wegen fehlenden Widerspruchs oder ausbleibenden Vorschusses als zurückgenommen?", "en": "Is the mandate deemed withdrawn for lack of objection or unpaid advance?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_vorschuss_kostenschuldner",
+      "citation": "GvKostG § 4 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 14942,
+      "byte_end": 16307,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Gerichtsvollzieher darf die Auftragsdurchführung vom Kostenvorschuss abhängig machen bzw. nach zweiwöchiger Zahlungsaufforderung die Vollstreckungsmaßnahme aufheben.",
+        "consequence_en": "The bailiff may condition execution on an advance payment or lift an enforcement measure after a two-week supplemental advance notice."
+      },
+      "elements": [
+        {
+          "id": "vorschuss_fuer_erforderliche_kosten",
+          "kind": "BOOL",
+          "label_de": "Vorschussforderung deckt voraussichtlich entstehende Kosten oder zur Aufrechterhaltung erforderliche Auslagen (§ 4 Abs. 1–2)",
+          "label_en": "Advance demand covers expected costs or disbursements required to maintain enforcement (§ 4(1)–(2))",
+          "xml_anchor": "zur Aufrechterhaltung einer Vollstreckungsmaßnahme voraussichtlich erforderlichen Auslagen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gericht_pkh_oder_arbeitsgericht_befreit",
+          "kind": "BOOL",
+          "label_de": "Befreiung bei Gerichtsauftrag, bewilligter PKH/VKH oder Gebührenvorschuss aus Arbeitsgerichts-Titel (§ 4 Abs. 1 S. 3–4)",
+          "label_en": "Exemption for court-ordered mandate, legal aid (PKH/VKH), or fee advance on labor-court title (§ 4(1) s. 3–4)",
+          "xml_anchor": "Prozess- oder Verfahrenskostenhilfe bewilligt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachforderungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzte Zahlungsfrist bei Nachforderung weiterer Auslagen in Tagen (mindestens 14 Tage = 2 Wochen, § 4 Abs. 2 S. 2)",
+          "label_en": "Set payment deadline for supplemental disbursement advance in days (at least 14 days = 2 weeks, § 4(2) s. 2)",
+          "xml_anchor": "innerhalb einer Frist von mindestens zwei Wochen aufzufordern",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zpo_zustellung_folgenhinweis_und_nichtzahlung",
+          "kind": "BOOL",
+          "label_de": "ZPO-Zustellung der Nachforderung mit Folgenhinweis und fruchtloser Fristablauf vor Aufhebung (§ 4 Abs. 2 S. 3)",
+          "label_en": "ZPO service of notice with consequence warning and non-payment at expiry before lifting (§ 4(2) s. 3)",
+          "xml_anchor": "Hinweis auf die Folgen der Nichtzahlung nach den Vorschriften der Zivilprozessordnung zugestellt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorschuss_fuer_erforderliche_kosten"
+      },
+      "holds": {
+        "all": [
+          {"var": "vorschuss_fuer_erforderliche_kosten"},
+          {"not": {"var": "gericht_pkh_oder_arbeitsgericht_befreit"}},
+          {"ge": [{"var": "nachforderungsfrist_tage"}, {"int": 14}]},
+          {"var": "zpo_zustellung_folgenhinweis_und_nichtzahlung"}
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gvkostg",
+          "target_norm_id": "s3",
+          "relation": "modifies",
+          "xml_anchor": "In den Fällen des § 3 Abs. 4 Satz 2 bis 5",
+          "note": "Vorschusspflicht besteht in den Fortsetzungsfällen des § 3 Abs. 4 S. 2–5 fort."
+        }
+      ],
+      "defeater_note": "Encodes advance obligation, court/PKH/labor-court exemptions (Abs. 1 s. 3–4), >= 2-week (14-day) notice floor, and ZPO warning-service prerequisite for lifting enforcement.",
+      "seats": [
+        {
+          "party_id": "gerichtsvollzieher",
+          "role_de": "Gerichtsvollzieher",
+          "role_en": "Bailiff",
+          "questions": {
+            "vorschuss_fuer_erforderliche_kosten": {"de": "Sind die geforderten Beträge zur Kostendeckung oder Aufrechterhaltung erforderlich?", "en": "Are the demanded sums necessary to cover costs or maintain enforcement?"},
+            "gericht_pkh_oder_arbeitsgericht_befreit": {"de": "Liegt weder Gerichtsauftrag noch PKH/VKH oder Arbeitsgerichts-Gebührenfreiheit vor?", "en": "Are court order, legal aid, and labor-court fee exemption all absent?"},
+            "nachforderungsfrist_tage": {"de": "Wurde dem Auftraggeber eine Nachfrist von mindestens 14 Tagen eingeräumt?", "en": "Was the client granted a supplemental deadline of at least 14 days?"},
+            "zpo_zustellung_folgenhinweis_und_nichtzahlung": {"de": "Wurde die Aufforderung samt Folgenhinweis nach ZPO zugestellt und nicht gezahlt?", "en": "Was the demand with warning served under ZPO and left unpaid?"}
+          }
+        },
+        {
+          "party_id": "auftraggeber",
+          "role_de": "Auftraggeber",
+          "role_en": "Client / Creditor",
+          "questions": {
+            "vorschuss_fuer_erforderliche_kosten": {"de": "Übersteigt der verlangte Vorschuss die voraussichtlich erforderlichen Auslagen?", "en": "Does the demanded advance exceed foreseeably necessary disbursements?"},
+            "gericht_pkh_oder_arbeitsgericht_befreit": {"de": "Bin ich wegen Prozesskostenhilfe oder Arbeitsgerichtsurteils vom Gebührenvorschuss befreit?", "en": "Am I exempt from fee advance due to legal aid or labor-court judgment?"},
+            "nachforderungsfrist_tage": {"de": "Blieb die gesetzte Nachforderungsfrist unter zwei Wochen?", "en": "Did the set supplemental deadline fall below two weeks?"},
+            "zpo_zustellung_folgenhinweis_und_nichtzahlung": {"de": "Fehlte der ausdrückliche Folgenhinweis oder ging meine Zahlung noch rechtzeitig ein?", "en": "Was the explicit consequence warning missing or did payment arrive on time?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_verjaehrung_und_verzinsung",
+      "citation": "GvKostG § 8 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 19378,
+      "byte_end": 20549,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [1, 2, 3, 4],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Anspruch auf Zahlung oder Rückerstattung von Gerichtsvollzieherkosten ist unverjährt (vierjährige Regelverjährung, keine Verzinsung, 25-Euro-Bagatellgrenze für Neubeginn/Hemmung).",
+        "consequence_en": "The bailiff cost payment or refund claim is enforceable and not time-expired (four-year limitation, no interest, 25 EUR threshold for restart/tolling)."
+      },
+      "elements": [
+        {
+          "id": "jahre_seit_jahresende_faelligkeit_zahlung",
+          "kind": "YEARS",
+          "label_de": "Verstrichene volle Kalenderjahre seit Ablauf des Fälligkeits- bzw. Zahlungsjahres (Verjährung nach 4 Jahren, § 8 Abs. 1–2)",
+          "label_en": "Full calendar years elapsed since end of due or payment year (4-year limitation, § 8(1)–(2))",
+          "xml_anchor": "verjähren in vier Jahren nach Ablauf des Kalenderjahres",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kostenbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe des Kostenbetrags in Cent (Neubeginn und Hemmung erst ab >= 2.500 Cent = 25 Euro, § 8 Abs. 3 S. 4)",
+          "label_en": "Cost amount in cents (restart and tolling only from >= 2,500 cents = 25 EUR, § 8(3) s. 4)",
+          "xml_anchor": "Bei Kostenbeträgen unter 25 Euro beginnt die Verjährung weder erneut",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neubeginn_oder_hemmung_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Zahlungsaufforderung, Stundung oder Rechtsbehelf liegt vor (wirksam nur ab 25 Euro, § 8 Abs. 2 S. 3, Abs. 3)",
+          "label_en": "Payment demand, deferral, or refund remedy exists (effective only from 25 EUR, § 8(2) s. 3, (3))",
+          "xml_anchor": "Aufforderung zur Zahlung oder durch eine dem Kostenschuldner mitgeteilte Stundung erneut",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verjaehrung_eingewendet",
+          "kind": "BOOL",
+          "label_de": "Verjährungseinrede wurde erhoben (keine Berücksichtigung von Amts wegen, § 8 Abs. 3 S. 1)",
+          "label_en": "Limitation defense was invoked (not considered ex officio, § 8(3) s. 1)",
+          "xml_anchor": "Verjährung wird nicht von Amts wegen berücksichtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zinsen_begehrt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Geltend gemachte Zinsen auf Kosten oder Rückerstattung in Cent (stets 0 nach § 8 Abs. 4)",
+          "label_en": "Claimed interest on costs or refunds in cents (always 0 under § 8(4))",
+          "xml_anchor": "Ansprüche auf Zahlung und Rückerstattung von Kosten werden nicht verzinst",
+          "min": 0,
+          "max": 100000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [{"var": "kostenbetrag_cents"}, {"int": 0}]
+      },
+      "holds": {
+        "all": [
+          {"gt": [{"var": "kostenbetrag_cents"}, {"int": 0}]},
+          {"eq": [{"var": "zinsen_begehrt_cents"}, {"int": 0}]},
+          {
+            "any": [
+              {"lt": [{"var": "jahre_seit_jahresende_faelligkeit_zahlung"}, {"int": 4}]},
+              {"not": {"var": "verjaehrung_eingewendet"}},
+              {"all": [{"var": "neubeginn_oder_hemmung_vorhanden"}, {"ge": [{"var": "kostenbetrag_cents"}, {"int": 2500}]}]}
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "verjaehrungsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzliche Verjährungsfrist nach § 8 Abs. 1–2 GvKostG (Jahre)",
+          "label_en": "Statutory limitation period under § 8(1)–(2) GvKostG (years)",
+          "xml_anchor": "in vier Jahren nach Ablauf des Kalenderjahres",
+          "when_holds": {
+            "int": 4
+          }
+        }
+      ],
+      "defeater_note": "Encodes 4-year limitation, non-ex-officio plea requirement, 25 EUR floor for restart/tolling, and zero-interest rule (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "anspruchsteller",
+          "role_de": "Justizkasse / Erstattungssuchender",
+          "role_en": "Treasury / Refund claimant",
+          "questions": {
+            "jahre_seit_jahresende_faelligkeit_zahlung": {"de": "Sind seit Ablauf des Fälligkeits- bzw. Zahlungsjahres weniger als vier Jahre verstrichen?", "en": "Have fewer than four years elapsed since end of due or payment year?"},
+            "kostenbetrag_cents": {"de": "Erreicht der offene Kosten- oder Erstattungsbetrag mindestens 2.500 Cent?", "en": "Does the open cost or refund amount reach at least 2,500 cents?"},
+            "neubeginn_oder_hemmung_vorhanden": {"de": "Ergaben sich Neubeginn oder Hemmung durch Zahlungsaufforderung, Stundung oder Rechtsbehelf?", "en": "Did restart or tolling occur via demand, deferral, or legal remedy?"},
+            "verjaehrung_eingewendet": {"de": "Hat die Gegenseite ausdrücklich die Einrede der Verjährung erhoben?", "en": "Did the opposing party expressly raise the limitation defense?"},
+            "zinsen_begehrt_cents": {"de": "Werden entsprechend Absatz 4 keinerlei Verzugs- oder Erstattungszinsen verlangt?", "en": "Are zero interest charges claimed in accordance with § 8(4)?"}
+          }
+        },
+        {
+          "party_id": "gegenseite",
+          "role_de": "Kostenschuldner / Justizkasse",
+          "role_en": "Cost debtor / Treasury",
+          "questions": {
+            "jahre_seit_jahresende_faelligkeit_zahlung": {"de": "Sind bereits volle vier Kalenderjahre nach Jahresende abgelaufen?", "en": "Have four full calendar years already expired after year-end?"},
+            "kostenbetrag_cents": {"de": "Liegt die Kostenforderung unter der Bagatellgrenze von 25 Euro?", "en": "Is the cost claim below the 25 EUR threshold?"},
+            "neubeginn_oder_hemmung_vorhanden": {"de": "Fehlt bei Kleinbeträgen unter 25 Euro jede Verjährungshemmung?", "en": "Is tolling barred for small amounts below 25 EUR?"},
+            "verjaehrung_eingewendet": {"de": "Wird hiermit ausdrücklich die Einrede der Verjährung geltend gemacht?", "en": "Is the limitation defense hereby expressly invoked?"},
+            "zinsen_begehrt_cents": {"de": "Werden entgegen Absatz 4 unzulässige Zinsen gefordert?", "en": "Is impermissible interest claimed contrary to § 8(4)?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_taetigkeit_nachtzeit_wochenende_feiertag",
+      "citation": "GvKostG § 11",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 24099,
+      "byte_end": 24326,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei auf Verlangen erfolgender Tätigkeit zur Nachtzeit oder an Sonnabenden, Sonn- oder Feiertagen werden die doppelten Gebühren erhoben.",
+        "consequence_en": "When acting on request at nighttime or on Saturdays, Sundays, or public holidays, double fees are charged."
+      },
+      "elements": [
+        {
+          "id": "taetigkeit_auf_verlangen",
+          "kind": "BOOL",
+          "label_de": "Tätigwerden des Gerichtsvollziehers auf ausdrückliches Verlangen des Auftraggebers (§ 11)",
+          "label_en": "Bailiff action upon express request of the client (§ 11)",
+          "xml_anchor": "auf Verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachtzeit_s758a_zpo",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit zur Nachtzeit im Sinne des § 758a Abs. 4 S. 2 ZPO (§ 11)",
+          "label_en": "Activity during nighttime within § 758a(4) s. 2 ZPO (§ 11)",
+          "xml_anchor": "zur Nachtzeit (§ 758a Abs. 4 Satz 2 der Zivilprozessordnung)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonnabend_sonn_feiertag",
+          "kind": "BOOL",
+          "label_de": "Tätigkeit an einem Sonnabend, Sonntag oder gesetzlichen Feiertag (§ 11)",
+          "label_en": "Activity on a Saturday, Sunday, or public holiday (§ 11)",
+          "xml_anchor": "an einem Sonnabend, Sonntag oder Feiertag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grundgebuehr_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Einfache gesetzliche Gebühr nach Kostenverzeichnis in Cent (§ 11)",
+          "label_en": "Single statutory fee under Fee Schedule in cents (§ 11)",
+          "xml_anchor": "so werden die doppelten Gebühren erhoben",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {"var": "taetigkeit_auf_verlangen"},
+          {"any": [{"var": "nachtzeit_s758a_zpo"}, {"var": "sonnabend_sonn_feiertag"}]}
+        ]
+      },
+      "holds": {
+        "all": [
+          {"var": "taetigkeit_auf_verlangen"},
+          {"any": [{"var": "nachtzeit_s758a_zpo"}, {"var": "sonnabend_sonn_feiertag"}]},
+          {"gt": [{"var": "grundgebuehr_cents"}, {"int": 0}]}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "doppelte_gebuehr_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verdoppelte Gerichtsvollziehergebühr nach § 11 GvKostG (Cent)",
+          "label_en": "Doubled bailiff fee under § 11 GvKostG (cents)",
+          "xml_anchor": "werden die doppelten Gebühren erhoben",
+          "when_holds": {
+            "mul": [{"var": "grundgebuehr_cents"}, {"int": 2}]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s758a",
+          "relation": "requires",
+          "xml_anchor": "§ 758a Abs. 4 Satz 2 der Zivilprozessordnung",
+          "note": "Nachtzeitdefinition (21:00–06:00 Uhr) richtet sich nach § 758a Abs. 4 S. 2 ZPO."
+        }
+      ],
+      "non_numeric_reason": "Section citation (§ 758a Abs. 4 Satz 2) and doubling multiplier ('doppelten') are encoded via mul(grundgebuehr_cents, 2) remedy.",
+      "defeater_note": "Requires both client request and nighttime/weekend/holiday execution, computing exact 2x fee remedy.",
+      "seats": [
+        {
+          "party_id": "gerichtsvollzieher",
+          "role_de": "Gerichtsvollzieher",
+          "role_en": "Bailiff",
+          "questions": {
+            "taetigkeit_auf_verlangen": {"de": "Wurde die besondere Ausführungszeit vom Auftraggeber verlangt?", "en": "Was the special execution time requested by the client?"},
+            "nachtzeit_s758a_zpo": {"de": "Erfolgte die Vollstreckung zur Nachtzeit nach § 758a Absatz 4 Satz 2 ZPO?", "en": "Did execution take place at nighttime under § 758a(4) s. 2 ZPO?"},
+            "sonnabend_sonn_feiertag": {"de": "Fiel die Amtshandlung auf einen Sonnabend, Sonntag oder Feiertag?", "en": "Did the official act occur on a Saturday, Sunday, or holiday?"},
+            "grundgebuehr_cents": {"de": "Wie hoch ist die reguläre einfache KV-Gebühr in Cent?", "en": "What is the regular single Fee Schedule fee in cents?"}
+          }
+        },
+        {
+          "party_id": "kostenschuldner",
+          "role_de": "Kostenschuldner / Auftraggeber",
+          "role_en": "Cost debtor / Client",
+          "questions": {
+            "taetigkeit_auf_verlangen": {"de": "Handelte der Gerichtsvollzieher von sich aus ohne mein Verlangen außerhalb der Geschäftszeiten?", "en": "Did the bailiff act on his own initiative outside regular hours without my request?"},
+            "nachtzeit_s758a_zpo": {"de": "Begann die Amtshandlung tatsächlich noch außerhalb der gesetzlichen Nachtzeit?", "en": "Did the official act actually take place outside statutory nighttime?"},
+            "sonnabend_sonn_feiertag": {"de": "Erfolgte die Vollstreckung an einem regulären Werktag (Montag–Freitag)?", "en": "Did enforcement happen on a regular weekday (Monday–Friday)?"},
+            "grundgebuehr_cents": {"de": "Wurde lediglich auf die gesetzlichen Gebühren (nicht Auslagen) verdoppelt?", "en": "Was doubling applied solely to statutory fees (excluding disbursements)?"}
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_kostenverzeichnis_gebuehren_auslagen",
+      "citation": "GvKostG Anlage (zu § 9)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 33895,
+      "byte_end": 83994,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Gebühren- und Auslagensätze nach dem Kostenverzeichnis (Zustellung, Vollstreckung, Zeitzuschlag, Wegegeld, Auslagenpauschale) sind ordnungsgemäß berechnet.",
+        "consequence_en": "The fees and disbursements under the Fee Schedule (service, enforcement, time surcharge, travel fee, flat expense surcharge) are properly calculated."
+      },
+      "elements": [
+        {
+          "id": "grundgebuehr_kv_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Tarifmäßige KV-Grundgebühr in Cent (z.B. 1200 KV 100 / 3120 KV 205 / 1920 KV 207 / 3950 KV 260 / 16350 KV 240)",
+          "label_en": "Scheduled base KV fee in cents (e.g. 1200 KV 100 / 3120 KV 205 / 1920 KV 207 / 3950 KV 260 / 16350 KV 240)",
+          "xml_anchor": "Bewirkung einer Pfändung",
+          "min": 0,
+          "max": 100000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dauer_vor_ort_stunden",
+          "kind": "COUNT",
+          "label_de": "Aufgerundete Dauer der Amtshandlung vor Ort in Stunden (Zeitzuschlag KV 500 24,00 EUR je weitere angefangene Stunde > 3 Stunden)",
+          "label_en": "Rounded on-site duration in hours (time surcharge KV 500 24.00 EUR per additional started hour > 3 hours)",
+          "xml_anchor": "mehr als 3 Stunden in Anspruch nimmt, für jede weitere angefangene Stunde",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entfernung_km",
+          "kind": "COUNT",
+          "label_de": "Luftlinien-Entfernung für Wegegeld KV 711 in Kilometern (Stufen bis 10/20/30/40/>40 km: 325/650/975/1300/1625 Cent)",
+          "label_en": "Straight-line distance for KV 711 travel fee in km (tiers <=10/20/30/40/>40 km: 325/650/975/1300/1625 cents)",
+          "xml_anchor": "Wegegeld je Auftrag für zurückgelegte Wegstrecken",
+          "min": 0,
+          "max": 200,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wegegeld_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Angesetztes Wegegeld nach KV 711-Stufe in Cent (325 / 650 / 975 / 1300 / 1625 Cent)",
+          "label_en": "Assessed KV 711 travel fee by tier in cents (325 / 650 / 975 / 1300 / 1625 cents)",
+          "xml_anchor": "Stufe 1: bis zu 10 Kilometer",
+          "min": 0,
+          "max": 3000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegensauskunft_vorjahre_jahre",
+          "kind": "YEARS",
+          "label_de": "Jahre seit letzter Vermögensauskunft des Schuldners (KV 604 entfällt bei <= 2 Jahre, § 802d Abs. 1 ZPO)",
+          "label_en": "Years since debtor's last asset disclosure (KV 604 waived if <= 2 years, § 802d(1) ZPO)",
+          "xml_anchor": "innerhalb der letzten zwei Jahre bereits abgegeben",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderliche_dokumente_und_pauschale_korrekt",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Mehrfertigungen/Dokumente und geeignete Bildaufzeichnungsmittel (KV 700, 713, 716: 20% mind. 3 EUR max. 10 EUR) ordnungsgemäß angesetzt",
+          "label_en": "Required extra copies/records and suitable imaging equipment (KV 700, 713, 716: 20% min 3 EUR max 10 EUR) properly billed",
+          "xml_anchor": "Pauschale für sonstige bare Auslagen je Auftrag 20% der zu erhebenden Gebühren - mindestens 3,00 €, höchstens 10,00 €",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "gt": [{"var": "grundgebuehr_kv_cents"}, {"int": 0}]
+      },
+      "holds": {
+        "all": [
+          {"gt": [{"var": "grundgebuehr_kv_cents"}, {"int": 0}]},
+          {"ge": [{"var": "dauer_vor_ort_stunden"}, {"int": 1}]},
+          {
+            "any": [
+              {"all": [{"le": [{"var": "entfernung_km"}, {"int": 10}]}, {"eq": [{"var": "wegegeld_cents"}, {"int": 325}]}]},
+              {"all": [{"gt": [{"var": "entfernung_km"}, {"int": 10}]}, {"le": [{"var": "entfernung_km"}, {"int": 20}]}, {"eq": [{"var": "wegegeld_cents"}, {"int": 650}]}]},
+              {"all": [{"gt": [{"var": "entfernung_km"}, {"int": 20}]}, {"le": [{"var": "entfernung_km"}, {"int": 30}]}, {"eq": [{"var": "wegegeld_cents"}, {"int": 975}]}]},
+              {"all": [{"gt": [{"var": "entfernung_km"}, {"int": 30}]}, {"le": [{"var": "entfernung_km"}, {"int": 40}]}, {"eq": [{"var": "wegegeld_cents"}, {"int": 1300}]}]},
+              {"all": [{"gt": [{"var": "entfernung_km"}, {"int": 40}]}, {"eq": [{"var": "wegegeld_cents"}, {"int": 1625}]}]}
+            ]
+          },
+          {"ge": [{"var": "vermoegensauskunft_vorjahre_jahre"}, {"int": 2}]},
+          {"var": "erforderliche_dokumente_und_pauschale_korrekt"}
+        ]
+      },
+      "remedies": [
+        {
+          "id": "gesamt_kosten_kv_inkl_zeitzuschlag_pauschale_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtkosten aus KV-Grundgebühr, Zeitzuschlag KV 500 (24 EUR/h > 3h), Wegegeld KV 711 und Auslagenpauschale KV 716 (20%, 3–10 EUR) in Cent",
+          "label_en": "Total costs combining KV base fee, KV 500 time surcharge (24 EUR/h > 3h), KV 711 travel fee, and KV 716 flat surcharge (20%, 3–10 EUR) in cents",
+          "xml_anchor": "mindestens 3,00 €, höchstens 10,00 €",
+          "when_holds": {
+            "add": [
+              {
+                "add": [
+                  {"var": "grundgebuehr_kv_cents"},
+                  {"mul": [{"max": [{"int": 0}, {"sub": [{"var": "dauer_vor_ort_stunden"}, {"int": 3}]}]}, {"int": 2400}]}
+                ]
+              },
+              {
+                "add": [
+                  {"var": "wegegeld_cents"},
+                  {
+                    "min": [
+                      {"int": 1000},
+                      {
+                        "max": [
+                          {"int": 300},
+                          {
+                            "div_floor": [
+                              {
+                                "mul": [
+                                  {
+                                    "add": [
+                                      {"var": "grundgebuehr_kv_cents"},
+                                      {"mul": [{"max": [{"int": 0}, {"sub": [{"var": "dauer_vor_ort_stunden"}, {"int": 3}]}]}, {"int": 2400}]}
+                                    ]
+                                  },
+                                  {"int": 2000}
+                                ]
+                              },
+                              {"int": 10000}
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gvkostg",
+          "target_norm_id": "s10",
+          "relation": "requires",
+          "xml_anchor": "§ 10 Abs. 2 Satz 1 und 2 GvKostG",
+          "note": "Gesonderte Wegegelderhebung in den Fällen des § 10 Abs. 2 S. 1–2 GvKostG."
+        },
+        {
+          "target_law_slug": "gvkostg",
+          "target_norm_id": "s12a",
+          "relation": "modifies",
+          "xml_anchor": "Rechtsverordnung nach § 12a GvKostG",
+          "note": "Landesrechtliche Wegegeldpauschalen nach § 12a GvKostG gehen KV 711 vor."
+        },
+        {
+          "target_law_slug": "ustg_1980",
+          "target_norm_id": "s19",
+          "relation": "modifies",
+          "xml_anchor": "§ 19 Abs. 1 UStG",
+          "note": "Kleinunternehmerregelung nach § 19 Abs. 1 UStG bei Auslage KV 717."
+        }
+      ],
+      "defeater_note": "Encodes KV 500 hourly surcharge (>3h at 24 EUR/h), all 5 KV 711 distance brackets (3.25..16.25 EUR), 2-year § 802d ZPO fee waiver, and KV 716 20% expense surcharge clamped [3.00, 10.00] EUR.",
+      "seats": [
+        {
+          "party_id": "gerichtsvollzieher",
+          "role_de": "Gerichtsvollzieher",
+          "role_en": "Bailiff",
+          "questions": {
+            "grundgebuehr_kv_cents": {"de": "Welche KV-Grundgebühr in Cent ist für die erledigte Amtshandlung entstanden?", "en": "Which KV base fee in cents arose for the completed official act?"},
+            "dauer_vor_ort_stunden": {"de": "Wie viele Stunden dauerte die Amtshandlung laut Protokoll vor Ort?", "en": "How many hours did the official act last on site per the protocol?"},
+            "entfernung_km": {"de": "Welche Luftlinien-Entfernung in Kilometern gilt für die weiteste Wegstrecke?", "en": "What straight-line distance in kilometers applies to the furthest trip?"},
+            "wegegeld_cents": {"de": "Welcher KV 711-Wegegeldsatz in Cent entspricht der Entfernungsstufe?", "en": "Which KV 711 travel-fee tier in cents matches the distance bracket?"},
+            "vermoegensauskunft_vorjahre_jahre": {"de": "Wie viele Jahre lagen seit einer früheren Vermögensauskunft nach § 802d ZPO?", "en": "How many years elapsed since a prior § 802d ZPO asset disclosure?"},
+            "erforderliche_dokumente_und_pauschale_korrekt": {"de": "Wurden Dokumenten- und Auslagenpauschale (20%, 3–10 EUR) korrekt berechnet?", "en": "Were document and flat-expense surcharges (20%, 3–10 EUR) properly calculated?"}
+          }
+        },
+        {
+          "party_id": "kostenschuldner",
+          "role_de": "Kostenschuldner",
+          "role_en": "Cost debtor",
+          "questions": {
+            "grundgebuehr_kv_cents": {"de": "Wurde eine überhöhte oder nach Vorbemerkung ausgeschlossene KV-Gebühr angesetzt?", "en": "Was an excessive or barred KV fee assessed?"},
+            "dauer_vor_ort_stunden": {"de": "Blieb die protokollarische Dauer vor Ort bei höchstens drei Stunden ohne Zeitzuschlag?", "en": "Did recorded on-site duration remain at most three hours without time surcharge?"},
+            "entfernung_km": {"de": "War die Entfernung ab Geschäftszimmer kürzer als ab Amtsgericht?", "en": "Was distance from the bailiff's office shorter than from the court?"},
+            "wegegeld_cents": {"de": "Entspricht das berechnete Wegegeld nicht der zutreffenden Kilometerstufe?", "en": "Does the billed travel fee fail to match the correct kilometer bracket?"},
+            "vermoegensauskunft_vorjahre_jahre": {"de": "Entfällt die KV 604-Gebühr wegen bereits innerhalb von zwei Jahren abgegebener Auskunft?", "en": "Is KV 604 waived because disclosure occurred within two years?"},
+            "erforderliche_dokumente_und_pauschale_korrekt": {"de": "Übersteigen die Pauschalen die Höchstgrenze von 5 Euro (KV 700) bzw. 10 Euro (KV 716)?", "en": "Do flat charges exceed the 5 EUR (KV 700) or 10 EUR (KV 716) ceiling?"}
+          }
+        }
+      ]
+    }
+  ]
+}
