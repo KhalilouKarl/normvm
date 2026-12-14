@@ -1,0 +1,2365 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "spielv",
+  "jurabk": "SpielV",
+  "batch_id": "spielv_w1",
+  "domain_id": "banking_markets_econ",
+  "wave": 1,
+  "xml_sha256": "6352e838c7915e556fe061699a627ae355e97ce34aa61d120a3edc83abd7793b",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_aufstellung_geld_warenspielgeraete",
+      "citation": "SpielV § 3 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 5448,
+      "byte_end": 7121,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Anzahl und räumliche Aufstellung der Geld- oder Warenspielgeräte in der Gaststätte oder Spielhalle ist zulässig.",
+        "consequence_en": "The number and spatial placement of gaming or prize machines in the restaurant or arcade is permissible."
+      },
+      "elements": [
+        {
+          "id": "spielhalle_unternehmen",
+          "kind": "BOOL",
+          "label_de": "Aufstellort ist eine Spielhalle ohne Alkoholausschank (Abs. 2) statt Schank-/Speisewirtschaft (Abs. 1)",
+          "label_en": "Venue is an amusement arcade without alcohol service (§ 3(2)) rather than tavern/restaurant (§ 3(1))",
+          "xml_anchor": "In Spielhallen oder ähnlichen Unternehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "spielgeraete_anzahl",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der aufgestellten Geld- oder Warenspielgeräte / Spielstellen (§ 3 Abs. 1, 2)",
+          "label_en": "Total number of installed gaming machines or player stations (§ 3(1),(2))",
+          "xml_anchor": "höchstens zwei Geld- oder Warenspielgeräte",
+          "min": 0,
+          "max": 20,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nutzflaeche_qm",
+          "kind": "COUNT",
+          "label_de": "Nutzbare Spielhallen-Grundfläche ohne Nebenräume in Quadratmetern (12 m² je Gerät, § 3 Abs. 2)",
+          "label_en": "Usable arcade floor area excluding ancillary rooms in sqm (12 sqm per machine, § 3(2))",
+          "xml_anchor": "je 12 Quadratmeter Grundfläche höchstens ein Geld- oder Warenspielgerät",
+          "min": 0,
+          "max": 200,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abstand_cm",
+          "kind": "COUNT",
+          "label_de": "Abstand zwischen Gerätegruppen in Zentimetern (mind. 1 Meter = 100 cm, § 3 Abs. 2 S. 3)",
+          "label_en": "Spacing between machine groups in centimeters (min 1 meter = 100 cm, § 3(2) s. 3)",
+          "xml_anchor": "Abstand von mindestens 1 Meter",
+          "min": 0,
+          "max": 200,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sichtblende_tiefe_cm",
+          "kind": "COUNT",
+          "label_de": "Tiefe der Sichtblende in Zentimetern (mind. 0,80 Meter = 80 cm, § 3 Abs. 2 S. 3)",
+          "label_en": "Depth of privacy screen in centimeters (min 0.80 meters = 80 cm, § 3(2) s. 3)",
+          "xml_anchor": "Tiefe von mindestens 0,80 Meter",
+          "min": 0,
+          "max": 150,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jugendschutz_aufsicht",
+          "kind": "BOOL",
+          "label_de": "Ständige Aufsicht und technische Sicherung zur Einhaltung von § 6 Abs. 2 JuSchG (§ 3 Abs. 1 S. 3)",
+          "label_en": "Continuous supervision and technical safeguards ensuring § 6(2) JuSchG compliance (§ 3(1) s. 3)",
+          "xml_anchor": "Einhaltung von § 6 Absatz 2 des Jugendschutzgesetzes",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "spielgeraete_anzahl"
+          },
+          {
+            "int": 0
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "spielgeraete_anzahl"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "jugendschutz_aufsicht"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "spielhalle_unternehmen"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "spielgeraete_anzahl"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "spielhalle_unternehmen"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "spielgeraete_anzahl"
+                      },
+                      {
+                        "int": 12
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "mul": [
+                          {
+                            "var": "spielgeraete_anzahl"
+                          },
+                          {
+                            "int": 12
+                          }
+                        ]
+                      },
+                      {
+                        "var": "nutzflaeche_qm"
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "abstand_cm"
+                      },
+                      {
+                        "int": 100
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "sichtblende_tiefe_cm"
+                      },
+                      {
+                        "int": 80
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_geraete_spielhalle_count",
+          "kind": "COUNT",
+          "label_de": "Maximal zulässige Gerätezahl in Spielhallen (1 je 12 m², höchstens 12 Geräte, § 3 Abs. 2)",
+          "label_en": "Maximum permissible machines in arcades (1 per 12 sqm, max 12 machines, § 3(2))",
+          "xml_anchor": "zwölf Geräte nicht übersteigen",
+          "when_holds": {
+            "min": [
+              {
+                "int": 12
+              },
+              {
+                "div_floor": [
+                  {
+                    "var": "nutzflaeche_qm"
+                  },
+                  {
+                    "int": 12
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "juschg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Absatz 2 des Jugendschutzgesetzes",
+          "note": "Jugendschutzpflichten nach § 6 Abs. 2 JuSchG bei Aufstellung."
+        }
+      ],
+      "defeater_note": "Branches tavern 2-machine limit (Abs. 1) vs. arcade 12-machine / 12-sqm-per-machine / 1m-spacing / 0.80m-divider limits (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "aufsteller",
+          "role_de": "Automatenaufsteller / Betreiber",
+          "role_en": "Operator / Venue owner",
+          "questions": {
+            "spielhalle_unternehmen": {
+              "de": "Handelt es sich bei dem Betrieb um eine Spielhalle (ohne Alkoholausschank)?",
+              "en": "Is the venue an amusement arcade (without alcohol service)?"
+            },
+            "spielgeraete_anzahl": {
+              "de": "Wie viele Geld-/Warenspielgeräte bzw. Spielstellen sind aufgestellt?",
+              "en": "How many gaming machines or player stations are installed?"
+            },
+            "nutzflaeche_qm": {
+              "de": "Wie viele Quadratmeter reine Spielfläche ohne Nebenräume stehen zur Verfügung?",
+              "en": "How many square meters of usable floor area excluding ancillary rooms exist?"
+            },
+            "abstand_cm": {
+              "de": "Beträgt der Gruppenabstand mindestens 100 cm (1 Meter)?",
+              "en": "Is the spacing between machine groups at least 100 cm (1 meter)?"
+            },
+            "sichtblende_tiefe_cm": {
+              "de": "Misst die trennende Sichtblende mindestens 80 cm (0,80 Meter) Tiefe?",
+              "en": "Does the dividing privacy screen measure at least 80 cm (0.80 meters) deep?"
+            },
+            "jugendschutz_aufsicht": {
+              "de": "Sind ständige Aufsicht und technische Jugendschutzsicherungen gewährleistet?",
+              "en": "Are continuous supervision and technical youth-protection locks in place?"
+            }
+          }
+        },
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Gewerbe- / Ordnungsbehörde",
+          "role_en": "Trade / Regulatory authority",
+          "questions": {
+            "spielhalle_unternehmen": {
+              "de": "Unterliegt der Standort den Spielhallenregeln des Abs. 2 oder der Gaststätten-Obergrenze?",
+              "en": "Is the site governed by § 3(2) arcade rules or the § 3(1) tavern cap?"
+            },
+            "spielgeraete_anzahl": {
+              "de": "Überschreitet die Spielstellenzahl zwei Geräte (Gaststätte) bzw. zwölf Geräte (Spielhalle)?",
+              "en": "Does station count exceed 2 (tavern) or 12 (arcade)?"
+            },
+            "nutzflaeche_qm": {
+              "de": "Entfallen auf jedes Gerät mindestens 12 Quadratmeter anrechenbare Fläche?",
+              "en": "Is there at least 12 square meters of countable floor area per machine?"
+            },
+            "abstand_cm": {
+              "de": "Werden die Mindestabstände von 1 Meter zwischen Zweiergruppen eingehalten?",
+              "en": "Are minimum 1-meter gaps between pairs of machines observed?"
+            },
+            "sichtblende_tiefe_cm": {
+              "de": "Erfüllt die Sichtblende die Mindesttiefe von 0,80 m ab Gerätefront?",
+              "en": "Does the screen meet the 0.80 m minimum depth from machine front?"
+            },
+            "jugendschutz_aufsicht": {
+              "de": "Werden Kinder und Jugendliche wirksam vom Spiel ferngehalten?",
+              "en": "Are minors effectively prevented from playing under § 6(2) JuSchG?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_erlaubnis_anderes_spiel_geldgewinn",
+      "citation": "SpielV § 4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 8583,
+      "byte_end": 8995,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Erlaubnis für das andere Spiel mit Geldgewinn darf erteilt und in der Spielhalle veranstaltet werden.",
+        "consequence_en": "A permit for the other cash-prize game may be granted and operated in the amusement arcade."
+      },
+      "elements": [
+        {
+          "id": "anderes_spiel_geldgewinn",
+          "kind": "BOOL",
+          "label_de": "Veranstaltung eines anderen Spieles i.S.d. § 33d Abs. 1 S. 1 GewO mit Gewinn in Geld (§ 4 S. 1)",
+          "label_en": "Operation of another game under § 33d(1) s. 1 GewO with cash prize (§ 4 s. 1)",
+          "xml_anchor": "bei dem der Gewinn in Geld besteht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "in_spielhalle",
+          "kind": "BOOL",
+          "label_de": "Veranstaltung soll in einer Spielhalle oder einem ähnlichen Unternehmen erfolgen (§ 4 S. 1)",
+          "label_en": "Game is to be operated in an amusement arcade or similar enterprise (§ 4 s. 1)",
+          "xml_anchor": "in Spielhallen oder ähnlichen Unternehmen veranstaltet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "andere_spiele_anzahl",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der in der Spielhalle veranstalteten anderen Spiele (höchstens 3, § 4 S. 2)",
+          "label_en": "Total number of other games operated in the arcade (at most 3, § 4 s. 2)",
+          "xml_anchor": "höchstens drei andere Spiele veranstaltet",
+          "min": 0,
+          "max": 8,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anderes_spiel_geldgewinn"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anderes_spiel_geldgewinn"
+          },
+          {
+            "var": "in_spielhalle"
+          },
+          {
+            "ge": [
+              {
+                "var": "andere_spiele_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "andere_spiele_anzahl"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstzahl_andere_spiele",
+          "kind": "COUNT",
+          "label_de": "Höchstzahl anderer Spiele in einer Spielhalle (3 Spiele, § 4 S. 2 SpielV)",
+          "label_en": "Maximum number of other games in one arcade (3 games, § 4 s. 2 SpielV)",
+          "xml_anchor": "höchstens drei",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s33d",
+          "relation": "requires",
+          "xml_anchor": "§ 33d Abs. 1 Satz 1 der Gewerbeordnung",
+          "note": "Beschränkt Erlaubnisvoraussetzungen für andere Spiele nach § 33d Abs. 1 S. 1 GewO."
+        }
+      ],
+      "defeater_note": "Restricts cash-prize other games to arcades and caps their count at 3 per venue.",
+      "seats": [
+        {
+          "party_id": "veranstalter",
+          "role_de": "Antragsteller / Veranstalter",
+          "role_en": "Applicant / Operator",
+          "questions": {
+            "anderes_spiel_geldgewinn": {
+              "de": "Beantrage ich eine Erlaubnis für ein anderes Spiel mit Geldgewinn?",
+              "en": "Am I applying for a permit for another cash-prize game?"
+            },
+            "in_spielhalle": {
+              "de": "Soll das Spiel ausschließlich in einer Spielhalle oder ähnlichem Betrieb stattfinden?",
+              "en": "Will the game take place exclusively in an arcade or similar enterprise?"
+            },
+            "andere_spiele_anzahl": {
+              "de": "Wie viele andere Spiele insgesamt werden in diesem Betrieb veranstaltet?",
+              "en": "How many other games in total are operated in this venue?"
+            }
+          }
+        },
+        {
+          "party_id": "erlaubnisbehoerde",
+          "role_de": "Erlaubnisbehörde",
+          "role_en": "Licensing authority",
+          "questions": {
+            "anderes_spiel_geldgewinn": {
+              "de": "Besteht der ausgelobte Gewinn des Spieles nach § 33d GewO in Geld?",
+              "en": "Does the prize for the § 33d GewO game consist of money?"
+            },
+            "in_spielhalle": {
+              "de": "Ist der geplante Veranstaltungsort eine zulässige Spielhalle?",
+              "en": "Is the planned venue a qualifying amusement arcade?"
+            },
+            "andere_spiele_anzahl": {
+              "de": "Bleibt die Gesamtzahl anderer Spiele auf höchstens drei begrenzt?",
+              "en": "Is the total number of other games capped at no more than three?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_zulassungszeichen_regeln_identifikation",
+      "citation": "SpielV § 6 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 11260,
+      "byte_end": 13268,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Aufsteller, Veranstalter und Hersteller erfüllen sämtliche Kennzeichnungs-, Transparenz-, Warnhinweis- und Identifikationspflichten.",
+        "consequence_en": "Operators, organizers, and manufacturers satisfy all marking, transparency, warning-notice, and identification-token duties."
+      },
+      "elements": [
+        {
+          "id": "zulassungszeichen_und_regeln",
+          "kind": "BOOL",
+          "label_de": "Zulassungszeichen sichtbar angebracht sowie Spielregeln/Gewinnplan zugänglich (§ 6 Abs. 1, 2)",
+          "label_en": "Approval mark visibly affixed and game rules/payout table accessible (§ 6(1),(2))",
+          "xml_anchor": "Zulassungszeichen deutlich sichtbar angebracht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_lebenden_tiere_scheingewinn",
+          "kind": "BOOL",
+          "label_de": "Keine Scheingewinn-Aufstellung und keine lebenden Tiere als Gewinn (§ 6 Abs. 3)",
+          "label_en": "No misleading display of non-prizes and no live animals as prizes (§ 6(3))",
+          "xml_anchor": "Lebende Tiere dürfen nicht als Gewinn ausgesetzt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "warnhinweise_und_info",
+          "kind": "BOOL",
+          "label_de": "Warnhinweise am Einwurf sowie Informationsmaterial zu Suchtrisiken ausliegend (§ 6 Abs. 4)",
+          "label_en": "Warnings near coin slot and addiction-risk leaflets displayed (§ 6(4))",
+          "xml_anchor": "auf Beratungsmöglichkeiten bei pathologischem Spielverhalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "identifikationsmittel_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl je Spieler ausgehändigter Identifikationsmittel nach § 13 Nr. 10 (max. 1, § 6 Abs. 5)",
+          "label_en": "Number of identification tokens issued per player under § 13 no. 10 (max 1, § 6(5))",
+          "xml_anchor": "nicht mehr als ein Identifikationsmittel",
+          "min": 0,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckgabe_unverzueglich",
+          "kind": "BOOL",
+          "label_de": "Spieler gibt wiederverwendbares Identifikationsmittel nach Spielende unverzüglich zurück (§ 6 Abs. 5 S. 3)",
+          "label_en": "Player returns reusable identification token without undue delay after play ends (§ 6(5) s. 3)",
+          "xml_anchor": "nach Beendigung des Spielbetriebs unverzüglich zurückgibt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "zulassungszeichen_und_regeln"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zulassungszeichen_und_regeln"
+          },
+          {
+            "var": "keine_lebenden_tiere_scheingewinn"
+          },
+          {
+            "var": "warnhinweise_und_info"
+          },
+          {
+            "eq": [
+              {
+                "var": "identifikationsmittel_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "rueckgabe_unverzueglich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_identifikationsmittel_je_spieler",
+          "kind": "COUNT",
+          "label_de": "Höchstzahl ausgehändigter Identifikationsmittel pro Spieler (1 Stück, § 6 Abs. 5 S. 2)",
+          "label_en": "Maximum identification tokens issued per player (1 token, § 6(5) s. 2)",
+          "xml_anchor": "nicht mehr als ein Identifikationsmittel",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "Anforderungen des § 13 Nummer 10",
+          "note": "Identifikationsmittel-Pflicht gilt für Geräte nach § 13 Nr. 10 SpielV."
+        }
+      ],
+      "defeater_note": "Captures visible approval marks, rules/payout visibility, live-animal ban, addiction warnings, 1-token-per-player cap, and prompt token return.",
+      "seats": [
+        {
+          "party_id": "aufsteller",
+          "role_de": "Aufsteller / Hersteller",
+          "role_en": "Operator / Manufacturer",
+          "questions": {
+            "zulassungszeichen_und_regeln": {
+              "de": "Sind Zulassungszeichen, Spielregeln und Gewinnplan sichtbar angebracht?",
+              "en": "Are approval marks, rules, and payout table visibly displayed?"
+            },
+            "keine_lebenden_tiere_scheingewinn": {
+              "de": "Wird auf Scheingewinn-Dekoration sowie lebende Tiere verzichtet?",
+              "en": "Are decoy non-prizes and live animals avoided?"
+            },
+            "warnhinweise_und_info": {
+              "de": "Befinden sich Sucht-Warnhinweise am Gerät und Infomaterial in der Halle?",
+              "en": "Are addiction warnings affixed on the machine and leaflets displayed?"
+            },
+            "identifikationsmittel_anzahl": {
+              "de": "Erhält jeder geprüfte Spieler genau ein Identifikationsmittel?",
+              "en": "Does each verified player receive exactly one identification token?"
+            },
+            "rueckgabe_unverzueglich": {
+              "de": "Wird das wiederverwendbare Identifikationsmittel nach Spielende unverzüglich eingezogen?",
+              "en": "Is the reusable token collected without undue delay after play?"
+            }
+          }
+        },
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Ordnungsbehörde",
+          "role_en": "Regulatory authority",
+          "questions": {
+            "zulassungszeichen_und_regeln": {
+              "de": "Konnten bei Kontrolle Zulassungszeichen und Gewinnplan eingesehen werden?",
+              "en": "Were approval mark and payout plan visible during inspection?"
+            },
+            "keine_lebenden_tiere_scheingewinn": {
+              "de": "Wurden unzulässige Ausstellungsgegenstände oder Tiere als Gewinne ausgeschlossen?",
+              "en": "Were misleading items or live animals excluded as prizes?"
+            },
+            "warnhinweise_und_info": {
+              "de": "Fehlten gesetzliche Jugend- und Spielerschutzhinweise am Münzeinwurf?",
+              "en": "Were mandatory youth and player-protection warnings present?"
+            },
+            "identifikationsmittel_anzahl": {
+              "de": "Wurden höchstens ein Identifikationsmittel je Spieler ausgegeben?",
+              "en": "Was at most one identification token issued per player?"
+            },
+            "rueckgabe_unverzueglich": {
+              "de": "Erfolgte die Rückgabe des Identifikationsmittels ohne schuldhaftes Zögern?",
+              "en": "Was the token returned without culpable delay?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6a",
+      "enbez": "§ 6a",
+      "unit_slug": "s6a_verbotene_spielgeraete_freispiele",
+      "citation": "SpielV § 6a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 13471,
+      "byte_end": 14429,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Aufstellung und Betrieb des Spielgeräts sind verboten und die Rückgewähr von Einsätzen oder übermäßige Freispiele sind unzulässig.",
+        "consequence_en": "Installation and operation of the gaming machine are prohibited and stake refunds or excessive free games are inadmissible."
+      },
+      "elements": [
+        {
+          "id": "geraet_ohne_zulassung",
+          "kind": "BOOL",
+          "label_de": "Spielgerät ohne Bauartzulassung oder Erlaubnis nach §§ 4, 5, 13, 14 oder § 5a (§ 6a S. 1)",
+          "label_en": "Gaming device lacking type approval or permit under §§ 4, 5, 13, 14, or § 5a (§ 6a s. 1)",
+          "xml_anchor": "keine Bauartzulassung oder Erlaubnis nach den §§ 4, 5, 13 oder 14",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "weiterspiel_oder_geldauszahlung",
+          "kind": "BOOL",
+          "label_de": "Gerät bietet Weiterspiel-/Gewinnberechtigung, Chancenerhöhung oder Auszahlung/Aufbuchung (§ 6a S. 1 a, b)",
+          "label_en": "Device offers replay/prize rights, odds boost, or cash payout/crediting (§ 6a s. 1 a, b)",
+          "xml_anchor": "Berechtigungen zum Weiterspielen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einsatz_rueckgewaehr",
+          "kind": "BOOL",
+          "label_de": "Unzulässige Rückgewähr getätigter Einsätze (§ 6a S. 2)",
+          "label_en": "Inadmissible refunding of stakes placed (§ 6a s. 2)",
+          "xml_anchor": "Rückgewähr getätigter Einsätze ist unzulässig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freispiele_anzahl",
+          "kind": "COUNT",
+          "label_de": "Höchstzahl gewinnbarer Freispiele je Spielvorgang (über 6 Freispiele verboten, § 6a S. 3)",
+          "label_en": "Maximum winnable free games per play (more than 6 prohibited, § 6a s. 3)",
+          "xml_anchor": "nicht mehr als sechs Freispiele",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freispiele_unmittelbar_angeschlossen",
+          "kind": "BOOL",
+          "label_de": "Freispiele werden ausschließlich im unmittelbaren zeitlichen Anschluss abgespielt (§ 6a S. 3)",
+          "label_en": "Free games played exclusively immediately following the paid game (§ 6a s. 3)",
+          "xml_anchor": "in unmittelbarem zeitlichen Anschluss an das entgeltliche Spiel",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "geraet_ohne_zulassung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geraet_ohne_zulassung"
+          },
+          {
+            "any": [
+              {
+                "var": "weiterspiel_oder_geldauszahlung"
+              },
+              {
+                "var": "einsatz_rueckgewaehr"
+              },
+              {
+                "gt": [
+                  {
+                    "var": "freispiele_anzahl"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "var": "freispiele_unmittelbar_angeschlossen"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "freispiele_hoechstzahl",
+          "kind": "COUNT",
+          "label_de": "Maximal zulässige Zahl gewinnbarer Freispiele (6 Freispiele, § 6a S. 3 SpielV)",
+          "label_en": "Maximum permissible number of winnable free games (6 free games, § 6a s. 3 SpielV)",
+          "xml_anchor": "sechs Freispiele",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "§§ 4, 5, 13 oder 14",
+          "note": "Verbot greift bei Fehlen einer Bauartzulassung nach § 13 SpielV."
+        }
+      ],
+      "defeater_note": "Captures the prohibition on unapproved replay/payout devices, stake-refund ban, and >6 free-games or delayed-free-game bar.",
+      "seats": [
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Ordnungsbehörde",
+          "role_en": "Regulatory authority",
+          "questions": {
+            "geraet_ohne_zulassung": {
+              "de": "Wird das Gerät ohne Bauartzulassung oder Erlaubnis betrieben?",
+              "en": "Is the machine operated without type approval or permit?"
+            },
+            "weiterspiel_oder_geldauszahlung": {
+              "de": "Gewährt es Weiterspielberechtigungen, Chancenerhöhungen oder Geldauszahlungen?",
+              "en": "Does it grant replay rights, odds boosts, or cash payouts?"
+            },
+            "einsatz_rueckgewaehr": {
+              "de": "Werden eingesetzte Beträge an den Spieler zurückerstattet?",
+              "en": "Are placed stakes refunded to the player?"
+            },
+            "freispiele_anzahl": {
+              "de": "Können mehr als sechs Freispiele gewonnen werden?",
+              "en": "Can more than six free games be won?"
+            },
+            "freispiele_unmittelbar_angeschlossen": {
+              "de": "Fehlt der unmittelbare zeitliche Anschluss des Freispiels an das Bezahlspiel?",
+              "en": "Are free games played other than immediately after the paid game?"
+            }
+          }
+        },
+        {
+          "party_id": "aufsteller",
+          "role_de": "Aufsteller",
+          "role_en": "Operator",
+          "questions": {
+            "geraet_ohne_zulassung": {
+              "de": "Besitzt das Gerät tatsächlich keine Zulassung oder Ausnahme nach §§ 4–14?",
+              "en": "Does the machine genuinely lack approval or exemption under §§ 4-14?"
+            },
+            "weiterspiel_oder_geldauszahlung": {
+              "de": "Schließt die Software jegliche Weiterspiel-, Gewinn- oder Auszahlungsfunktion aus?",
+              "en": "Does the software exclude any replay, prize, or payout function?"
+            },
+            "einsatz_rueckgewaehr": {
+              "de": "Unterbleibt jede Rückgewähr geleisteter Einsätze?",
+              "en": "Is any refund of placed stakes omitted?"
+            },
+            "freispiele_anzahl": {
+              "de": "Begrenzt sich der Gewinn auf höchstens sechs Freispiele?",
+              "en": "Are winnings capped at six free games or fewer?"
+            },
+            "freispiele_unmittelbar_angeschlossen": {
+              "de": "Werden Freispiele stets sofort im Anschluss an das entgeltliche Spiel abgespielt?",
+              "en": "Are free games always played immediately following the paid game?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_pruefpflicht_aus_verkehr_ziehen",
+      "citation": "SpielV § 7 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 14631,
+      "byte_end": 16189,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Geldspielgerät ist fristgerecht überprüft, mit gültiger Prüfplakette versehen und darf weiter aufgestellt bleiben.",
+        "consequence_en": "The gaming machine has been timely inspected, carries a valid inspection sticker, and may remain installed."
+      },
+      "elements": [
+        {
+          "id": "geldspielgeraet_aufgestellt",
+          "kind": "BOOL",
+          "label_de": "Geldspielgerät mit Zulassungszeichen wird vom Aufsteller betrieben (§ 7 Abs. 1, 3)",
+          "label_en": "Cash gaming machine with approval mark is operated by installer (§ 7(1),(3))",
+          "xml_anchor": "Der Aufsteller hat ein Geldspielgerät spätestens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_beginn_oder_plakette",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Aufstellungsbeginn bzw. letzter Prüfplakette (max. 24 Monate, § 7 Abs. 1, 3)",
+          "label_en": "Months since start of installation or last inspection sticker (max 24 months, § 7(1),(3))",
+          "xml_anchor": "spätestens 24 Monate nach dem im Zulassungszeichen angegebenen Beginn",
+          "min": 0,
+          "max": 36,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebereinstimmung_bestaetigt",
+          "kind": "BOOL",
+          "label_de": "PTB-Bauartübereinstimmung durch Sachverständigen/Prüfstelle per Plakette & Bescheinigung bestätigt (§ 7 Abs. 1, 2)",
+          "label_en": "PTB type conformity confirmed by expert/body with sticker and certificate (§ 7(1),(2))",
+          "xml_anchor": "Übereinstimmung mit der zugelassenen Bauart",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ordnungsgemaesse_funktion_und_plan",
+          "kind": "BOOL",
+          "label_de": "Gerät funktioniert ordnungsgemäß, Spiel-/Gewinnplan zugänglich, sonst unverzüglich aus dem Verkehr gezogen (§ 7 Abs. 4)",
+          "label_en": "Machine functions properly and game/payout plan accessible, else promptly withdrawn (§ 7(4))",
+          "xml_anchor": "in seiner ordnungsgemäßen Funktion gestört",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "geldspielgeraet_aufgestellt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geldspielgeraet_aufgestellt"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_seit_beginn_oder_plakette"
+              },
+              {
+                "int": 24
+              }
+            ]
+          },
+          {
+            "var": "uebereinstimmung_bestaetigt"
+          },
+          {
+            "var": "ordnungsgemaesse_funktion_und_plan"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "pruefintervall_monate",
+          "kind": "MONTHS",
+          "label_de": "Gesetzliche Überprüfungs- und Aufstellfrist für Geldspielgeräte (24 Monate, § 7 Abs. 1, 3 SpielV)",
+          "label_en": "Statutory inspection and operation cycle for gaming machines (24 months, § 7(1),(3) SpielV)",
+          "xml_anchor": "24 Monate",
+          "when_holds": {
+            "int": 24
+          }
+        }
+      ],
+      "defeater_note": "Encodes the 24-month periodic PTB conformity check, sticker/certificate proof, and proper-functioning requirement.",
+      "seats": [
+        {
+          "party_id": "aufsteller",
+          "role_de": "Aufsteller",
+          "role_en": "Operator",
+          "questions": {
+            "geldspielgeraet_aufgestellt": {
+              "de": "Betreibe ich ein bauartzugelassenes Geldspielgerät am Aufstellort?",
+              "en": "Do I operate a type-approved cash gaming machine on site?"
+            },
+            "monate_seit_beginn_oder_plakette": {
+              "de": "Liegt der Aufstellbeginn bzw. die letzte Prüfplakette höchstens 24 Monate zurück?",
+              "en": "Was installation or last inspection sticker within the past 24 months?"
+            },
+            "uebereinstimmung_bestaetigt": {
+              "de": "Wurde die Bauartübereinstimmung durch Prüfplakette und Bescheinigung bestätigt?",
+              "en": "Was type conformity confirmed by sticker and certificate?"
+            },
+            "ordnungsgemaesse_funktion_und_plan": {
+              "de": "Arbeitet das Gerät störungsfrei bei zugänglichem Spiel- und Gewinnplan?",
+              "en": "Does the machine operate fault-free with accessible rules and payout plan?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefstelle_behoerde",
+          "role_de": "Prüfstelle / Ordnungsbehörde",
+          "role_en": "Inspection body / Regulatory authority",
+          "questions": {
+            "geldspielgeraet_aufgestellt": {
+              "de": "Steht das Geldspielgerät spielbereit in einer Gaststätte oder Spielhalle?",
+              "en": "Is the cash gaming machine ready for play in a venue?"
+            },
+            "monate_seit_beginn_oder_plakette": {
+              "de": "Ist die 24-Monats-Frist gemäß Zulassungszeichen oder Prüfplakette abgelaufen?",
+              "en": "Has the 24-month period on the approval mark or sticker expired?"
+            },
+            "uebereinstimmung_bestaetigt": {
+              "de": "Entspricht das Gerät noch der veröffentlichten PTB-Bauartzulassung?",
+              "en": "Does the device still conform to the published PTB type approval?"
+            },
+            "ordnungsgemaesse_funktion_und_plan": {
+              "de": "Muss das Gerät wegen Störung oder Fristablaufs unverzüglich außer Betrieb genommen werden?",
+              "en": "Must the machine be withdrawn promptly due to malfunction or expiry?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_verbot_verguenstigungen_hoechstgewinn",
+      "citation": "SpielV § 9 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 17398,
+      "byte_end": 18300,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Einsatzgestaltung und Warengewinne wahren das Vergünstigungsverbot, das Rückkaufverbot und die 60-Euro-Obergrenze.",
+        "consequence_en": "Stake terms and merchandise prizes comply with the ban on rebates, buybacks, and the EUR 60 cost ceiling."
+      },
+      "elements": [
+        {
+          "id": "spielangebot_aktiv",
+          "kind": "BOOL",
+          "label_de": "Aufsteller oder Veranstalter bietet Spielgerät oder anderes Spiel an (§ 9 Abs. 1, 2)",
+          "label_en": "Operator or organizer offers gaming machine or other game (§ 9(1),(2))",
+          "xml_anchor": "Aufsteller eines Spielgerätes oder der Veranstalter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_verguenstigungen",
+          "kind": "BOOL",
+          "label_de": "Keine unentgeltlichen Spiele, Einsatznachlässe oder finanzielle Vergünstigungen gewährt (§ 9 Abs. 1 S. 1, Abs. 2)",
+          "label_en": "No free games, stake discounts, or financial perks granted (§ 9(1) s. 1, (2))",
+          "xml_anchor": "keine Vergünstigungen, insbesondere keine unentgeltlichen Spiele",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "warengewinn_gestehungskosten_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gestehungskosten angebotener Warengewinne in Cent (Höchstwert 60 Euro = 6 000 Cent, § 9 Abs. 1 S. 2)",
+          "label_en": "Cost price of offered merchandise prizes in cents (cap EUR 60 = 6,000 cents, § 9(1) s. 2)",
+          "xml_anchor": "Gestehungskosten den Wert von 60 Euro nicht überschreiten",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_rueckkauf_und_keine_zusatzchance",
+          "kind": "BOOL",
+          "label_de": "Kein Rückkauf gewonnener Gegenstände und keine sonstigen Gewinnchancen (§ 9 Abs. 1 S. 2, Abs. 2)",
+          "label_en": "No buyback of won items and no additional winning opportunities promised (§ 9(1) s. 2, (2))",
+          "xml_anchor": "darf gewonnene Gegenstände nicht zurückkaufen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "spielangebot_aktiv"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "spielangebot_aktiv"
+          },
+          {
+            "var": "keine_verguenstigungen"
+          },
+          {
+            "le": [
+              {
+                "var": "warengewinn_gestehungskosten_cents"
+              },
+              {
+                "int": 6000
+              }
+            ]
+          },
+          {
+            "var": "kein_rueckkauf_und_keine_zusatzchance"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "warengewinn_hoechstwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gedeckelte Gestehungskosten eines Warengewinns (höchstens 60 Euro = 6 000 Cent, § 9 Abs. 1 S. 2)",
+          "label_en": "Capped cost price of merchandise prize (max EUR 60 = 6,000 cents, § 9(1) s. 2)",
+          "xml_anchor": "60 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "warengewinn_gestehungskosten_cents"
+              },
+              {
+                "int": 6000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s33c",
+          "relation": "requires",
+          "xml_anchor": "gemäß den §§ 33c und 33d der Gewerbeordnung",
+          "note": "Verbot sonstiger Gewinnchancen neben nach § 33c GewO zugelassenen Geräten."
+        }
+      ],
+      "defeater_note": "Encodes the ban on stake rebates/freebies, 60 EUR cost ceiling on merchandise prizes, and ban on buybacks or side-lotteries.",
+      "seats": [
+        {
+          "party_id": "aufsteller",
+          "role_de": "Aufsteller / Veranstalter",
+          "role_en": "Operator / Organizer",
+          "questions": {
+            "spielangebot_aktiv": {
+              "de": "Biete ich Spielgeräte oder andere Spiele nach §§ 33c, 33d GewO an?",
+              "en": "Do I offer gaming machines or other games under §§ 33c, 33d GewO?"
+            },
+            "keine_verguenstigungen": {
+              "de": "Verzichte ich auf jegliche Freispiele, Rabatte oder Bonuszahlungen?",
+              "en": "Do I refrain from any free plays, discounts, or bonus payouts?"
+            },
+            "warengewinn_gestehungskosten_cents": {
+              "de": "Bleiben die Gestehungskosten jedes Warengewinns bis 60 Euro?",
+              "en": "Does the cost price of every merchandise prize stay within EUR 60?"
+            },
+            "kein_rueckkauf_und_keine_zusatzchance": {
+              "de": "Schließe ich Rückkauf von Warengewinnen und Verlosungen neben dem Spiel aus?",
+              "en": "Do I exclude prize buybacks and side raffles alongside play?"
+            }
+          }
+        },
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Ordnungsbehörde",
+          "role_en": "Regulatory authority",
+          "questions": {
+            "spielangebot_aktiv": {
+              "de": "Betreibt das Unternehmen gewerbliche Spielgeräte oder andere Spiele?",
+              "en": "Does the business operate commercial gaming devices or other games?"
+            },
+            "keine_verguenstigungen": {
+              "de": "Wurden verbotene Einsatznachlässe, Freigetränke oder Geldvorteile gewährt?",
+              "en": "Were prohibited stake discounts, freebies, or cash perks granted?"
+            },
+            "warengewinn_gestehungskosten_cents": {
+              "de": "Überschreitet der Einkaufswert eines Sachpreises 6 000 Cent (60 Euro)?",
+              "en": "Does the cost price of any non-cash prize exceed 6,000 cents (EUR 60)?"
+            },
+            "kein_rueckkauf_und_keine_zusatzchance": {
+              "de": "Wurden Gewinne gegen Geld zurückgekauft oder Zusatzchancen ausgelobt?",
+              "en": "Were won goods bought back for cash or side-odds promised?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10b",
+      "enbez": "§ 10b",
+      "unit_slug": "s10b_ihk_unterrichtung_durchfuehrung",
+      "citation": "SpielV § 10b Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 20268,
+      "byte_end": 20774,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die IHK-Unterrichtung ist ordnungsgemäß durchgeführt und berechtigt zur Ausstellung der Unterrichtungsbescheinigung.",
+        "consequence_en": "The chamber-of-commerce instruction is properly conducted and entitles the participant to an instruction certificate."
+      },
+      "elements": [
+        {
+          "id": "ihk_muendliche_unterrichtung",
+          "kind": "BOOL",
+          "label_de": "Mündliche Unterrichtung durch die Industrie- und Handelskammer durchgeführt (§ 10b Abs. 1, 2)",
+          "label_en": "Oral instruction conducted by Chamber of Industry and Commerce (§ 10b(1),(2))",
+          "xml_anchor": "Unterrichtung erfolgt durch die Industrie- und Handelskammer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unterrichtsstunden_anzahl",
+          "kind": "COUNT",
+          "label_de": "Umfang der Unterrichtung in Unterrichtsstunden zu je 45 Minuten (mind. 6 Stunden, § 10b Abs. 2 S. 2)",
+          "label_en": "Instruction volume in 45-minute teaching units (min 6 units, § 10b(2) s. 2)",
+          "xml_anchor": "mindestens sechs Unterrichtsstunden zu je 45 Minuten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "teilnehmer_gruppe_anzahl",
+          "kind": "COUNT",
+          "label_de": "Teilnehmerzahl bei gemeinsamer Unterrichtung (höchstens 20 Personen, § 10b Abs. 2 S. 3)",
+          "label_en": "Participant count in group instruction (at most 20 persons, § 10b(2) s. 3)",
+          "xml_anchor": "Zahl der Unterrichtsteilnehmer 20 nicht übersteigen",
+          "min": 1,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "teilnahme_ohne_fehlzeiten",
+          "kind": "BOOL",
+          "label_de": "Zu unterrichtende Person hat am Unterricht ohne Fehlzeiten teilgenommen (§ 10b Abs. 3)",
+          "label_en": "Instructed person attended the instruction without absences (§ 10b(3))",
+          "xml_anchor": "am Unterricht ohne Fehlzeiten teilgenommen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ihk_muendliche_unterrichtung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ihk_muendliche_unterrichtung"
+          },
+          {
+            "ge": [
+              {
+                "var": "unterrichtsstunden_anzahl"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "teilnehmer_gruppe_anzahl"
+              },
+              {
+                "int": 20
+              }
+            ]
+          },
+          {
+            "var": "teilnahme_ohne_fehlzeiten"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindest_unterrichtsstunden",
+          "kind": "COUNT",
+          "label_de": "Mindestumfang der IHK-Unterrichtung in 45-Minuten-Stunden (6 Stunden, § 10b Abs. 2 S. 2)",
+          "label_en": "Minimum IHK instruction volume in 45-minute units (6 units, § 10b(2) s. 2)",
+          "xml_anchor": "sechs Unterrichtsstunden",
+          "when_holds": {
+            "int": 6
+          }
+        },
+        {
+          "id": "max_teilnehmer_anzahl",
+          "kind": "COUNT",
+          "label_de": "Soll-Höchstzahl gleichzeitiger Unterrichtsteilnehmer (20 Personen, § 10b Abs. 2 S. 3)",
+          "label_en": "Target maximum simultaneous instruction participants (20 persons, § 10b(2) s. 3)",
+          "xml_anchor": "20 nicht übersteigen",
+          "when_holds": {
+            "int": 20
+          }
+        }
+      ],
+      "defeater_note": "Captures oral IHK format, minimum 6x45-min units, max 20 participants, and zero-absence requirement for certification.",
+      "seats": [
+        {
+          "party_id": "teilnehmer",
+          "role_de": "Unterrichteter Aufsteller",
+          "role_en": "Instructed applicant",
+          "questions": {
+            "ihk_muendliche_unterrichtung": {
+              "de": "Habe ich an einer mündlichen IHK-Unterrichtung teilgenommen?",
+              "en": "Did I attend an oral Chamber of Commerce instruction session?"
+            },
+            "unterrichtsstunden_anzahl": {
+              "de": "Umfasste der Lehrgang mindestens sechs Unterrichtsstunden à 45 Minuten?",
+              "en": "Did the course cover at least six 45-minute teaching units?"
+            },
+            "teilnehmer_gruppe_anzahl": {
+              "de": "Blieb die Gruppengröße auf höchstens 20 Teilnehmende beschränkt?",
+              "en": "Was the group size limited to at most 20 participants?"
+            },
+            "teilnahme_ohne_fehlzeiten": {
+              "de": "War ich durchgehend ohne Fehlzeiten im Unterricht anwesend?",
+              "en": "Was I present continuously without any absences?"
+            }
+          }
+        },
+        {
+          "party_id": "ihk",
+          "role_de": "Industrie- und Handelskammer",
+          "role_en": "Chamber of Industry and Commerce",
+          "questions": {
+            "ihk_muendliche_unterrichtung": {
+              "de": "Wurde die Veranstaltung als Präsenz-Unterrichtung durch die IHK durchgeführt?",
+              "en": "Was the session conducted orally by the IHK?"
+            },
+            "unterrichtsstunden_anzahl": {
+              "de": "Wurde das gesetzliche Stundenpensum von sechs 45-Minuten-Einheiten erreicht?",
+              "en": "Was the statutory volume of six 45-minute units met?"
+            },
+            "teilnehmer_gruppe_anzahl": {
+              "de": "Wurde die Soll-Obergrenze von 20 Teilnehmern eingehalten?",
+              "en": "Was the target ceiling of 20 participants observed?"
+            },
+            "teilnahme_ohne_fehlzeiten": {
+              "de": "Ist die lückenlose Anwesenheit des Teilnehmers protokolliert?",
+              "en": "Is uninterrupted attendance by the participant logged?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "unit_slug": "s12_bauartzulassung_antrag_erklaerung",
+      "citation": "SpielV § 12 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 23408,
+      "byte_end": 26254,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Antrag auf Bauartzulassung bei der Physikalisch-Technischen Bundesanstalt erfüllt die Erklärungs-, Dokumentations- und Gutachtenpflichten.",
+        "consequence_en": "The type-approval application to the PTB fulfills the statutory declaration, documentation, and security-audit duties."
+      },
+      "elements": [
+        {
+          "id": "antrag_mit_unterlagen_muster",
+          "kind": "BOOL",
+          "label_de": "Antrag mit Beschreibung, Bauplan, Bedienungsanweisung und Mustergerät eingereicht (§ 12 Abs. 1)",
+          "label_en": "Application filed with description, blueprint, manual, and sample machine (§ 12(1))",
+          "xml_anchor": "Beschreibung des Spielgerätes, einen Bauplan",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betriebsstunden_count",
+          "kind": "COUNT",
+          "label_de": "Betrachtete Betriebsstunden für Kasseninhalts-Grenze (20 Euro je Stunde, § 12 Abs. 2 Nr. 1)",
+          "label_en": "Considered operating hours for cash-box retention limit (EUR 20 per hour, § 12(2) no. 1)",
+          "xml_anchor": "20 Euro je Stunde als Kasseninhalt",
+          "min": 1,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kasseninhalt_gesamt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Langfristiger Kasseninhalt über die betrachteten Stunden in Cent (max. 2 000 Cent/h, § 12 Abs. 2 Nr. 1)",
+          "label_en": "Long-term cash-box retention over considered hours in cents (max 2,000 cents/h, § 12(2) no. 1)",
+          "xml_anchor": "kein höherer Betrag als 20 Euro je Stunde",
+          "min": 0,
+          "max": 60000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewinnaussicht_gegenwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dargestellte Gewinnaussichten in Cent (Höchstwert 300 Euro = 30 000 Cent, § 12 Abs. 2 Nr. 2)",
+          "label_en": "Displayed winning prospects in cents (cap EUR 300 = 30,000 cents, § 12(2) no. 2)",
+          "xml_anchor": "festen Gegenwert von 300 Euro übersteigen",
+          "min": 0,
+          "max": 50000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bsi_gutachten_und_weitere_vertretbar",
+          "kind": "BOOL",
+          "label_de": "BSI-Sicherheitsgutachten vorgelegt und etwaige Zusatzgutachten erforderlich/wirtschaftlich vertretbar (§ 12 Abs. 3)",
+          "label_en": "BSI security audit submitted and any further audits necessary/economically reasonable (§ 12(3))",
+          "xml_anchor": "erforderlich und wirtschaftlich vertretbar",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_mit_unterlagen_muster"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_mit_unterlagen_muster"
+          },
+          {
+            "le": [
+              {
+                "var": "kasseninhalt_gesamt_cents"
+              },
+              {
+                "mul": [
+                  {
+                    "var": "betriebsstunden_count"
+                  },
+                  {
+                    "int": 2000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "gewinnaussicht_gegenwert_cents"
+              },
+              {
+                "int": 30000
+              }
+            ]
+          },
+          {
+            "var": "bsi_gutachten_und_weitere_vertretbar"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_kasseninhalt_stunden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maximaler langfristiger Kasseninhalt für den betrachteten Stundenzeitraum (20 Euro je Stunde, § 12 Abs. 2 Nr. 1)",
+          "label_en": "Maximum long-term cash-box retention for considered hours (EUR 20 per hour, § 12(2) no. 1)",
+          "xml_anchor": "20 Euro je Stunde",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "betriebsstunden_count"
+              },
+              {
+                "int": 2000
+              }
+            ]
+          }
+        },
+        {
+          "id": "max_gewinnaussicht_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstwert dargestellter Gewinnaussichten am Gerät (300 Euro = 30 000 Cent, § 12 Abs. 2 Nr. 2)",
+          "label_en": "Maximum displayed winning prospect value on machine (EUR 300 = 30,000 cents, § 12(2) no. 2)",
+          "xml_anchor": "300 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "gewinnaussicht_gegenwert_cents"
+              },
+              {
+                "int": 30000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s13",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 13 Nummer 11",
+          "note": "Manipulationssicherheit nach § 13 Nr. 11 und Zwangsauszahlung bei Pause nach § 13 Nr. 6."
+        }
+      ],
+      "defeater_note": "Encodes exact hourly cash-retention multiplier (hours * 2,000 cents), 300 EUR displayed-prospect cap, and BSI security audit.",
+      "seats": [
+        {
+          "party_id": "hersteller_antragsteller",
+          "role_de": "Hersteller / Antragsteller",
+          "role_en": "Manufacturer / Applicant",
+          "questions": {
+            "antrag_mit_unterlagen_muster": {
+              "de": "Habe ich Beschreibung, Bauplan, Anleitung und Mustergerät eingereicht?",
+              "en": "Did I submit the description, blueprint, manual, and sample machine?"
+            },
+            "betriebsstunden_count": {
+              "de": "Wie viele Betriebsstunden liegen der langfristigen Kasseninhalts-Berechnung zugrunde?",
+              "en": "How many operating hours underlie the long-term cash-retention calculation?"
+            },
+            "kasseninhalt_gesamt_cents": {
+              "de": "Bleibt der durchschnittliche Kasseninhalt höchstens bei 20 Euro je Stunde?",
+              "en": "Does average cash-box retention remain at most EUR 20 per hour?"
+            },
+            "gewinnaussicht_gegenwert_cents": {
+              "de": "Übersteigen die am Gerät angezeigten Gewinnaussichten 300 Euro nicht?",
+              "en": "Do displayed prize prospects on the device not exceed EUR 300?"
+            },
+            "bsi_gutachten_und_weitere_vertretbar": {
+              "de": "Liegt ein anerkanntes BSI-Gutachten vor und sind Zusatzgutachten vertretbar?",
+              "en": "Is a recognized BSI audit submitted and are extra audits reasonable?"
+            }
+          }
+        },
+        {
+          "party_id": "ptb",
+          "role_de": "Physikalisch-Technische Bundesanstalt",
+          "role_en": "PTB (Federal Metrology Institute)",
+          "questions": {
+            "antrag_mit_unterlagen_muster": {
+              "de": "Sind alle technischen Unterlagen und das Baumuster vollständig vorgelegt?",
+              "en": "Are all technical documents and the prototype submitted in full?"
+            },
+            "betriebsstunden_count": {
+              "de": "Welcher Stundenzeitraum dient als Bezugsgröße der Kasseninhalts-Erklärung?",
+              "en": "What hour span serves as reference for the cash-retention declaration?"
+            },
+            "kasseninhalt_gesamt_cents": {
+              "de": "Überschreitet der rechnerische Kasseninhalt die 20-Euro-Stundengrenze?",
+              "en": "Does computed cash retention exceed the EUR 20/hour limit?"
+            },
+            "gewinnaussicht_gegenwert_cents": {
+              "de": "Bleibt der Gegenwert aller dargestellten Gewinnchancen <= 300 Euro?",
+              "en": "Does the value of all displayed winning odds remain <= EUR 300?"
+            },
+            "bsi_gutachten_und_weitere_vertretbar": {
+              "de": "Belegt das Prüfgutachten die Manipulationssicherheit nach § 13 Nr. 11?",
+              "en": "Does the audit report prove tamper-resistance under § 13 no. 11?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "unit_slug": "s13_bauartanforderungen_geldspielgeraete",
+      "citation": "SpielV § 13 Nr. 1–12",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 26457,
+      "byte_end": 32333,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Bauart des Geldspielgeräts erfüllt die Einsatz-, Gewinn-, Stundenverlust-, Spielpausen- und Speicherlimits für die PTB-Zulassung.",
+        "consequence_en": "The cash gaming machine's design satisfies stake, prize, hourly loss/gain, break, and memory limits for PTB approval."
+      },
+      "elements": [
+        {
+          "id": "spieldauer_sekunden",
+          "kind": "COUNT",
+          "label_de": "Mindestspieldauer in Sekunden (mindestens 5 Sekunden, § 13 Nr. 2)",
+          "label_en": "Minimum single-game duration in seconds (at least 5 seconds, § 13 no. 2)",
+          "xml_anchor": "Mindestspieldauer beträgt fünf Sekunden",
+          "min": 1,
+          "max": 80,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einsatz_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Spieleinsatz pro 5-Sekunden-Spiel in Cent (max. 0,20 EUR = 20 Cent, § 13 Nr. 2)",
+          "label_en": "Game stake per 5-second game in cents (max EUR 0.20 = 20 cents, § 13 no. 2)",
+          "xml_anchor": "Einsatz 0,20 Euro nicht übersteigen",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewinn_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Einzelgewinn pro 5-Sekunden-Spiel in Cent (max. 2 EUR = 200 Cent, § 13 Nr. 2)",
+          "label_en": "Single prize per 5-second game in cents (max EUR 2 = 200 cents, § 13 no. 2)",
+          "xml_anchor": "Gewinn höchstens 2 Euro betragen",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stundenverlust_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der Verluste je Stunde in Cent (max. 60 EUR = 6 000 Cent, § 13 Nr. 4)",
+          "label_en": "Total losses per hour in cents (max EUR 60 = 6,000 cents, § 13 no. 4)",
+          "xml_anchor": "Verlauf einer Stunde 60 Euro nicht übersteigen",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stundengewinn_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der Gewinne abzüglich Einsätze je Stunde in Cent (max. 400 EUR = 40 000 Cent, § 13 Nr. 5)",
+          "label_en": "Total net winnings per hour in cents (max EUR 400 = 40,000 cents, § 13 no. 5)",
+          "xml_anchor": "Verlauf einer Stunde 400 Euro nicht übersteigen",
+          "min": 0,
+          "max": 60000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "speichersumme_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Begrenzung gespeicherter Geldbeträge bei Geldannahme (max. 10 EUR = 1 000 Cent, § 13 Nr. 7)",
+          "label_en": "Cap on stored balance upon money insertion (max EUR 10 = 1,000 cents, § 13 no. 7)",
+          "xml_anchor": "Summe auf 10 Euro begrenzt",
+          "min": 0,
+          "max": 3000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stand_technik_zuverlaessig",
+          "kind": "BOOL",
+          "label_de": "Gerät und Komponenten nach Stand der Technik zuverlässig und manipulationssicher (§ 13 Nr. 11)",
+          "label_en": "Device and components reliable and tamper-proof per state of the art (§ 13 no. 11)",
+          "xml_anchor": "Standes der Technik zuverlässig und gegen Veränderungen gesichert",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "spieldauer_sekunden"
+          },
+          {
+            "int": 5
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "spieldauer_sekunden"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "einsatz_cents"
+              },
+              {
+                "int": 20
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "gewinn_cents"
+              },
+              {
+                "int": 200
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "stundenverlust_cents"
+              },
+              {
+                "int": 6000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "stundengewinn_cents"
+              },
+              {
+                "int": 40000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "speichersumme_cents"
+              },
+              {
+                "int": 1000
+              }
+            ]
+          },
+          {
+            "var": "stand_technik_zuverlaessig"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "stundenverlust_cap_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maximaler stündlicher Spieler-Verlust (60 Euro = 6 000 Cent, § 13 Nr. 4 SpielV)",
+          "label_en": "Maximum hourly player loss (EUR 60 = 6,000 cents, § 13 no. 4 SpielV)",
+          "xml_anchor": "60 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "stundenverlust_cents"
+              },
+              {
+                "int": 6000
+              }
+            ]
+          }
+        },
+        {
+          "id": "stundengewinn_cap_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maximaler stündlicher Nettogewinn (400 Euro = 40 000 Cent, § 13 Nr. 5 SpielV)",
+          "label_en": "Maximum hourly net prize (EUR 400 = 40,000 cents, § 13 no. 5 SpielV)",
+          "xml_anchor": "400 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "stundengewinn_cents"
+              },
+              {
+                "int": 40000
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Encodes core PTB technical caps: >=5s play time, <=0.20 EUR stake, <=2 EUR win, <=60 EUR/h loss, <=400 EUR/h net win, <=10 EUR buffer, and state-of-the-art reliability.",
+      "seats": [
+        {
+          "party_id": "hersteller",
+          "role_de": "Gerätehersteller",
+          "role_en": "Machine manufacturer",
+          "questions": {
+            "spieldauer_sekunden": {
+              "de": "Beträgt die kürzeste Spieldauer mindestens fünf Sekunden?",
+              "en": "Is the shortest game duration at least five seconds?"
+            },
+            "einsatz_cents": {
+              "de": "Begrenzt die Bauart den Basiseinsatz je Spiel auf höchstens 20 Cent?",
+              "en": "Does the design cap base stake per play at 20 cents?"
+            },
+            "gewinn_cents": {
+              "de": "Übersteigt der Basisgewinn pro 5-Sekunden-Spiel 2 Euro nicht?",
+              "en": "Does base prize per 5-second game not exceed EUR 2?"
+            },
+            "stundenverlust_cents": {
+              "de": "Sperrt die Software Verluste jenseits von 60 Euro je Stunde?",
+              "en": "Does software block losses beyond EUR 60 per hour?"
+            },
+            "stundengewinn_cents": {
+              "de": "Begrenzt das Gerät Nettogewinne auf höchstens 400 Euro je Stunde?",
+              "en": "Does the machine cap net winnings at EUR 400 per hour?"
+            },
+            "speichersumme_cents": {
+              "de": "Zahlt das Gerät Speicherbeträge oberhalb von 10 Euro sofort aus?",
+              "en": "Does the machine immediately pay out stored sums above EUR 10?"
+            },
+            "stand_technik_zuverlaessig": {
+              "de": "Erfüllen Hard- und Software den Stand der Technik zuverlässig?",
+              "en": "Do hardware and software reliably meet the state of the art?"
+            }
+          }
+        },
+        {
+          "party_id": "ptb",
+          "role_de": "Physikalisch-Technische Bundesanstalt",
+          "role_en": "PTB (Federal Metrology Institute)",
+          "questions": {
+            "spieldauer_sekunden": {
+              "de": "Unterschreitet ein Spielzyklus im Baumuster jemals fünf Sekunden?",
+              "en": "Does any play cycle in the prototype ever drop below five seconds?"
+            },
+            "einsatz_cents": {
+              "de": "Bleibt der Einsatz je Grundspiel innerhalb von 0,20 Euro?",
+              "en": "Does stake per base game stay within EUR 0.20?"
+            },
+            "gewinn_cents": {
+              "de": "Wird das Gewinnlimit von 2 Euro im 5-Sekunden-Takt eingehalten?",
+              "en": "Is the EUR 2 prize limit in the 5-second cycle observed?"
+            },
+            "stundenverlust_cents": {
+              "de": "Garantiert die Steuerung ein stündliches Verlustlimit von höchstens 60 Euro?",
+              "en": "Does control logic guarantee an hourly loss ceiling of EUR 60?"
+            },
+            "stundengewinn_cents": {
+              "de": "Sind Jackpots ausgeschlossen und stündliche Nettogewinne auf 400 Euro gedeckelt?",
+              "en": "Are jackpots excluded and hourly net prizes capped at EUR 400?"
+            },
+            "speichersumme_cents": {
+              "de": "Greift bei Geldannahme die 10-Euro-Speicherbegrenzung wirksam?",
+              "en": "Does the EUR 10 memory cap operate effectively on insertion?"
+            },
+            "stand_technik_zuverlaessig": {
+              "de": "Bestätigt die Prüfung eine zuverlässige und veränderungssichere Bauweise?",
+              "en": "Does testing confirm reliable, tamper-proof construction?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_zulassungsschein_beleg_zeichen",
+      "citation": "SpielV § 16 Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 34372,
+      "byte_end": 36156,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zulassungsschein, Zulassungsbeleg und Zulassungszeichen enthalten die Pflichtangaben einschließlich der vierjährigen Aufstelldauer.",
+        "consequence_en": "Approval certificate, copy, and mark contain all mandatory details including the four-year installation period."
+      },
+      "elements": [
+        {
+          "id": "zulassungsschein_angaben",
+          "kind": "BOOL",
+          "label_de": "Zulassungsschein enthält Bezeichnung, Inhaber, Hard-/Softwaremodule und Auflagen (§ 16 Abs. 1)",
+          "label_en": "Approval certificate states device name, holder, hardware/software IDs, and conditions (§ 16(1))",
+          "xml_anchor": "Identifikation der verwendeten Hard- und Softwaremodule",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abbildungen_erforderlich_eingereicht",
+          "kind": "BOOL",
+          "label_de": "Von der PTB für erforderlich gehaltene Übersichtszeichnungen und Abbildungen beigefügt (§ 16 Abs. 1 Nr. 3)",
+          "label_en": "Overview drawings and figures deemed necessary by PTB included (§ 16(1) no. 3)",
+          "xml_anchor": "soweit die Physikalisch-Technische Bundesanstalt dies für erforderlich hält",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufstelldauer_geldspiel_jahre",
+          "kind": "YEARS",
+          "label_de": "Aufstelldauer der Nachbaugeräte bei Geldspielgeräten in Jahren (4 Jahre, § 16 Abs. 1 Nr. 7)",
+          "label_en": "Installation duration of replica cash gaming machines in years (4 years, § 16(1) no. 7)",
+          "xml_anchor": "bei Geldspielgeräten vier Jahre beträgt",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beleg_und_zeichen_nummer_gleich",
+          "kind": "BOOL",
+          "label_de": "Zulassungsbeleg und Zulassungszeichen enthalten Beginn/Ende und dieselbe fortlaufende Nummer (§ 16 Abs. 2, 5, 6)",
+          "label_en": "Approval copy and mark state start/end dates and identical serial number (§ 16(2),(5),(6))",
+          "xml_anchor": "dieselbe fortlaufende Nummer",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zulassungsschein_angaben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zulassungsschein_angaben"
+          },
+          {
+            "var": "abbildungen_erforderlich_eingereicht"
+          },
+          {
+            "le": [
+              {
+                "var": "aufstelldauer_geldspiel_jahre"
+              },
+              {
+                "int": 4
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "aufstelldauer_geldspiel_jahre"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "beleg_und_zeichen_nummer_gleich"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "aufstelldauer_geldspiel_max_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzliche Aufstelldauer der Nachbaugeräte bei Geldspielgeräten (4 Jahre, § 16 Abs. 1 Nr. 7)",
+          "label_en": "Statutory installation period for replica cash gaming machines (4 years, § 16(1) no. 7)",
+          "xml_anchor": "vier Jahre",
+          "when_holds": {
+            "int": 4
+          }
+        }
+      ],
+      "defeater_note": "Captures mandatory certificate metadata, PTB-deemed-necessary drawings (tier2_penumbra), 4-year cash-machine term, and serial-number parity.",
+      "seats": [
+        {
+          "party_id": "zulassungsinhaber",
+          "role_de": "Inhaber der Zulassung",
+          "role_en": "Approval holder",
+          "questions": {
+            "zulassungsschein_angaben": {
+              "de": "Sind alle Pflichtangaben und Softwaremodule im Zulassungsschein vermerkt?",
+              "en": "Are all mandatory details and software IDs noted in the certificate?"
+            },
+            "abbildungen_erforderlich_eingereicht": {
+              "de": "Wurden die von der PTB angeforderten Übersichtszeichnungen beigefügt?",
+              "en": "Were the overview drawings requested by PTB attached?"
+            },
+            "aufstelldauer_geldspiel_jahre": {
+              "de": "Ist die Aufstelldauer des Geldspielgeräts auf vier Jahre befristet?",
+              "en": "Is the cash gaming machine's operating period limited to four years?"
+            },
+            "beleg_und_zeichen_nummer_gleich": {
+              "de": "Tragen Zulassungsbeleg und Zulassungszeichen dieselbe fortlaufende Nummer?",
+              "en": "Do approval copy and mark bear the exact same serial number?"
+            }
+          }
+        },
+        {
+          "party_id": "ptb_pruefer",
+          "role_de": "PTB / Aufsichtsbehörde",
+          "role_en": "PTB / Supervisory authority",
+          "questions": {
+            "zulassungsschein_angaben": {
+              "de": "Enthält die Urkunde alle gesetzlichen Bestandteile nach Abs. 1 Nr. 1–8?",
+              "en": "Does the document contain all statutory elements under § 16(1) nos. 1-8?"
+            },
+            "abbildungen_erforderlich_eingereicht": {
+              "de": "Sind die für die Identifikation erforderlichen Abbildungen vollständig?",
+              "en": "Are the drawings necessary for identification complete?"
+            },
+            "aufstelldauer_geldspiel_jahre": {
+              "de": "Wahrt das eingetragene Ende der Aufstelldauer die Vierjahresfrist?",
+              "en": "Does the recorded end date observe the four-year period?"
+            },
+            "beleg_und_zeichen_nummer_gleich": {
+              "de": "Stimmen fortlaufende Nummer sowie Beginn und Ende auf Beleg und Zeichen überein?",
+              "en": "Do serial number and start/end dates match on copy and mark?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s19",
+      "enbez": "§ 19",
+      "unit_slug": "s19_ordnungswidrigkeiten_spielv",
+      "citation": "SpielV § 19 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 38040,
+      "byte_end": 42418,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Es liegt eine ordnungswidrige Zuwiderhandlung gegen Aufstell-, Spielerschutz- oder Identifikationspflichten nach § 19 SpielV vor.",
+        "consequence_en": "An administrative offense violating machine placement, player protection, or token duties under § 19 SpielV is established."
+      },
+      "elements": [
+        {
+          "id": "gewerbe_ausuebung",
+          "kind": "BOOL",
+          "label_de": "Handlung in Ausübung eines stehenden Gewerbes (Abs. 1) oder Reisegewerbes (Abs. 2)",
+          "label_en": "Act committed in course of standing trade (§ 19(1)) or itinerant trade (§ 19(2))",
+          "xml_anchor": "in Ausübung eines stehenden Gewerbes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsatz_oder_fahrlaessig",
+          "kind": "BOOL",
+          "label_de": "Zuwiderhandlung erfolgte vorsätzlich oder fahrlässig (§ 19 Abs. 1, 2)",
+          "label_en": "Violation committed intentionally or negligently (§ 19(1),(2))",
+          "xml_anchor": "vorsätzlich oder fahrlässig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "identifikationsmittel_je_spieler",
+          "kind": "COUNT",
+          "label_de": "Ausgehändigte Identifikationsmittel je Spieler (> 1 verstößt gegen § 19 Abs. 1 Nr. 5d)",
+          "label_en": "Identification tokens issued per player (> 1 violates § 19(1) no. 5d)",
+          "xml_anchor": "nicht mehr als ein Identifikationsmittel ausgehändigt wird",
+          "min": 0,
+          "max": 4,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonstige_katalogpflicht_verletzt",
+          "kind": "BOOL",
+          "label_de": "Sonstiger Katalogverstoß nach § 19 Abs. 1 (z.B. Überzahl § 3, ohne Zulassungszeichen § 6, § 7, § 9) oder Abs. 2",
+          "label_en": "Other listed breach under § 19(1) (e.g., excess machines § 3, unmarked § 6, § 7, § 9) or § 19(2)",
+          "xml_anchor": "mehr als die dort genannte Zahl von Spielgeräten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gewerbe_ausuebung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gewerbe_ausuebung"
+          },
+          {
+            "var": "vorsatz_oder_fahrlaessig"
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "identifikationsmittel_je_spieler"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "var": "sonstige_katalogpflicht_verletzt"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s144",
+          "relation": "requires",
+          "xml_anchor": "§ 144 Absatz 2 Nummer 1a der Gewerbeordnung",
+          "note": "Bußgeldblankett im stehenden Gewerbe verweist auf § 144 Abs. 2 Nr. 1a GewO."
+        },
+        {
+          "target_law_slug": "gewo",
+          "target_norm_id": "s145",
+          "relation": "requires",
+          "xml_anchor": "§ 145 Abs. 2 Nr. 1 der Gewerbeordnung",
+          "note": "Bußgeldblankett im Reisegewerbe verweist auf § 145 Abs. 2 Nr. 1 GewO."
+        },
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 3 Absatz 1 Satz 1",
+          "note": "Sanktioniert Verstöße gegen Höchstzahlen und Aufstellung nach § 3 SpielV."
+        },
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 6 Abs. 1 Satz 1",
+          "note": "Sanktioniert Verstöße gegen Kennzeichnungs- und Identifikationspflichten nach § 6 SpielV."
+        }
+      ],
+      "defeater_note": "Captures standing vs. itinerant trade scope, fault (intent/negligence), multi-token violation (>1 token), and catalog breaches across §§ 3, 6, 7, 9.",
+      "seats": [
+        {
+          "party_id": "bussgeldbehoerde",
+          "role_de": "Ordnungs- / Bußgeldbehörde",
+          "role_en": "Regulatory / Fining authority",
+          "questions": {
+            "gewerbe_ausuebung": {
+              "de": "Handelte der Betroffene im Rahmen eines stehenden oder Reisegewerbes?",
+              "en": "Did the person act within a standing or itinerant trade?"
+            },
+            "vorsatz_oder_fahrlaessig": {
+              "de": "Liegt mindestens fahrlässiges Pflichtversäumnis vor?",
+              "en": "Is at least negligent breach of duty established?"
+            },
+            "identifikationsmittel_je_spieler": {
+              "de": "Wurden einem Spieler mehr als ein Identifikationsmittel übergeben?",
+              "en": "Was more than one identification token handed to a single player?"
+            },
+            "sonstige_katalogpflicht_verletzt": {
+              "de": "Liegt ein sonstiger Verstoß gegen §§ 3, 6, 6a, 7, 8 oder 9 SpielV vor?",
+              "en": "Did another listed breach under §§ 3, 6, 6a, 7, 8, or 9 SpielV occur?"
+            }
+          }
+        },
+        {
+          "party_id": "gewerbetreibender",
+          "role_de": "Betroffener Gewerbetreibender",
+          "role_en": "Affected business operator",
+          "questions": {
+            "gewerbe_ausuebung": {
+              "de": "Fiel der Vorgang in meine gewerbliche Aufstell- oder Veranstaltungstätigkeit?",
+              "en": "Did the incident occur during my commercial gaming operations?"
+            },
+            "vorsatz_oder_fahrlaessig": {
+              "de": "Fehlte es an jeglichem Vorwurf von Vorsatz oder Fahrlässigkeit?",
+              "en": "Were both intent and negligence absent?"
+            },
+            "identifikationsmittel_je_spieler": {
+              "de": "Erhielt jeder Gast strikt höchstens ein persönliches Identifikationsmittel?",
+              "en": "Did every guest receive strictly at most one identification token?"
+            },
+            "sonstige_katalogpflicht_verletzt": {
+              "de": "Wurden alle übrigen Pflichten aus §§ 3 bis 10 SpielV eingehalten?",
+              "en": "Were all other obligations under §§ 3 to 10 SpielV fulfilled?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl",
+      "enbez": "Anlage",
+      "unit_slug": "anl_vergnugungsspiele_jahrmarkt_s5a",
+      "citation": "SpielV Anlage (zu § 5a)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 44331,
+      "byte_end": 46651,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Preisspiel, Gewinnspiel, die Ausspielung oder das Jahrmarktspielgerät erfüllt die Entgelt-, Gewinnkosten- und Ausschüttungsgrenzen nach § 5a.",
+        "consequence_en": "The prize game, skill game, raffle, or fairground machine satisfies fee, prize-cost, and payout-ratio rules under § 5a."
+      },
+      "elements": [
+        {
+          "id": "spielkategorie_code",
+          "kind": "ENUM",
+          "label_de": "Kategorie (0=keine, 1=Preisspiel, 2=Gewinnspiel, 3=Ausspielung, 4=Jahrmarktspielgerät, Anlage Nr. 1–5)",
+          "label_en": "Category (0=none, 1=prize tournament, 2=skill game, 3=raffle, 4=fairground device, Annex nos. 1-5)",
+          "xml_anchor": "Begünstigt nach § 5a sind",
+          "min": 0,
+          "max": 4,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "teilnahmeentgelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Teilnahmeentgelt bei Preisspielen in Cent (höchstens 15 Euro = 1 500 Cent, Nr. 2)",
+          "label_en": "Participation fee for prize games in cents (max EUR 15 = 1,500 cents, no. 2)",
+          "xml_anchor": "Entgelt für die Teilnahme höchstens 15 Euro",
+          "min": 0,
+          "max": 3000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewinn_gestehungskosten_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gestehungskosten eines Gewinns in Cent (höchstens 60 Euro = 6 000 Cent, Nr. 3–5)",
+          "label_en": "Cost price of a prize in cents (max EUR 60 = 6,000 cents, nos. 3-5)",
+          "xml_anchor": "Gestehungskosten eines Gewinns höchstens 60 Euro",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckfluss_prozent",
+          "kind": "COUNT",
+          "label_de": "Ausschüttungsquote an die Spieler in Prozent (mindestens 50 v.H. bei Nr. 4–5)",
+          "label_en": "Return-to-player payout share in percent (at least 50% under nos. 4-5)",
+          "xml_anchor": "Mindestens 50 vom Hundert",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewinnentscheide_prozent",
+          "kind": "COUNT",
+          "label_de": "Anteil gewinnender Entscheide bei Ausspielungen in Prozent (mindestens 20 v.H., Nr. 4)",
+          "label_en": "Share of winning draws in raffles in percent (at least 20%, no. 4)",
+          "xml_anchor": "mindestens 20 vom Hundert der Gewinnentscheide",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "spielkategorie_code"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "spielkategorie_code"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "teilnahmeentgelt_cents"
+                  },
+                  {
+                    "int": 1500
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "spielkategorie_code"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "gewinn_gestehungskosten_cents"
+                  },
+                  {
+                    "int": 6000
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "spielkategorie_code"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "gewinn_gestehungskosten_cents"
+                  },
+                  {
+                    "int": 6000
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "rueckfluss_prozent"
+                  },
+                  {
+                    "int": 50
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "gewinnentscheide_prozent"
+                  },
+                  {
+                    "int": 20
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "spielkategorie_code"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "gewinn_gestehungskosten_cents"
+                  },
+                  {
+                    "int": 6000
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "rueckfluss_prozent"
+                  },
+                  {
+                    "int": 50
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_teilnahmeentgelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstentgelt für die Teilnahme an begünstigten Preisspielen (15 Euro = 1 500 Cent, Nr. 2)",
+          "label_en": "Maximum participation fee for exempt prize games (EUR 15 = 1,500 cents, no. 2)",
+          "xml_anchor": "15 Euro",
+          "when_holds": {
+            "int": 1500
+          }
+        },
+        {
+          "id": "max_gewinn_gestehungskosten_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchst-Gestehungskosten eines Gewinns bei Gewinnspielen/Ausspielungen (60 Euro = 6 000 Cent, Nr. 3–5)",
+          "label_en": "Maximum prize cost price for skill games/raffles (EUR 60 = 6,000 cents, nos. 3-5)",
+          "xml_anchor": "60 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "gewinn_gestehungskosten_cents"
+              },
+              {
+                "int": 6000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "spielv",
+          "target_norm_id": "s5a",
+          "relation": "quantifies",
+          "xml_anchor": "Begünstigt nach § 5a",
+          "note": "Definiert begünstigte Spiele und Schwellenwerte für die Erlaubnisfreiheit nach § 5a SpielV."
+        }
+      ],
+      "defeater_note": "Branches across all 4 § 5a categories: tournament fee <=15 EUR, skill-game cost <=60 EUR, raffle >=50% return & >=20% win frequency, fairground device <=60 EUR & >=50% return.",
+      "seats": [
+        {
+          "party_id": "veranstalter_schausteller",
+          "role_de": "Schausteller / Veranstalter",
+          "role_en": "Showman / Organizer",
+          "questions": {
+            "spielkategorie_code": {
+              "de": "Welche Spielart nach § 5a (1=Preisspiel, 2=Gewinnspiel, 3=Ausspielung, 4=Jahrmarktgerät) wird betrieben?",
+              "en": "Which § 5a game type (1=prize, 2=skill, 3=raffle, 4=fairground) is operated?"
+            },
+            "teilnahmeentgelt_cents": {
+              "de": "Bleibt das Teilnahmeentgelt beim Preisspiel bis 15 Euro?",
+              "en": "Does the participation fee for the prize game stay within EUR 15?"
+            },
+            "gewinn_gestehungskosten_cents": {
+              "de": "Liegen die Gestehungskosten jedes Sachgewinns höchstens bei 60 Euro?",
+              "en": "Is the cost price of every non-cash prize at most EUR 60?"
+            },
+            "rueckfluss_prozent": {
+              "de": "Fließen mindestens 50 % der Gesamteinsätze als Gewinne zurück?",
+              "en": "Do at least 50% of total stakes flow back as prizes?"
+            },
+            "gewinnentscheide_prozent": {
+              "de": "Führen bei der Ausspielung mindestens 20 % der Lose zu einem Gewinn?",
+              "en": "Do at least 20% of draws in the raffle yield a prize?"
+            }
+          }
+        },
+        {
+          "party_id": "ordnungsbehoerde",
+          "role_de": "Ordnungsbehörde",
+          "role_en": "Regulatory authority",
+          "questions": {
+            "spielkategorie_code": {
+              "de": "Fällt das Spielangebot unter eine der vier privilegierten Kategorien der Anlage?",
+              "en": "Does the game fall into one of the four privileged Annex categories?"
+            },
+            "teilnahmeentgelt_cents": {
+              "de": "Übersteigt das verlangte Entgelt für das Turnierpreisspiel 15 Euro?",
+              "en": "Does the tournament prize-game fee exceed EUR 15?"
+            },
+            "gewinn_gestehungskosten_cents": {
+              "de": "Wird die 60-Euro-Grenze bei den Einkaufspreisen der Gewinne eingehalten?",
+              "en": "Is the EUR 60 limit on prize purchase costs observed?"
+            },
+            "rueckfluss_prozent": {
+              "de": "Erreicht die kalkulatorische Ausschüttung mindestens 50 vom Hundert?",
+              "en": "Does the calculated payout reach at least 50 percent?"
+            },
+            "gewinnentscheide_prozent": {
+              "de": "Entsprechen mindestens 20 vom Hundert der Entscheide einem Gewinn?",
+              "en": "Do at least 20 percent of outcomes result in a prize?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
