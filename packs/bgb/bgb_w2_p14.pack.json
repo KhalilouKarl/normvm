@@ -1,0 +1,3849 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bgb",
+  "jurabk": "BGB",
+  "batch_id": "bgb_w2_p14",
+  "domain_id": "civil_commercial",
+  "wave": 2,
+  "xml_sha256": "a23b44376676f54567a3e219d5c188b3fdcb7b5acc1408a43cdfcff4a7fe503c",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s566b",
+      "enbez": "§ 566b",
+      "unit_slug": "s566b_vorausverfuegung_ueber_miete",
+      "citation": "BGB § 566b Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 829642,
+      "byte_end": 830534,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Vorausverfügung des früheren Vermieters über die Miete ist gegenüber dem Erwerber wirksam.",
+        "consequence_en": "The former landlord's advance disposition of rent is effective against the acquirer."
+      },
+      "elements": [
+        {
+          "id": "verfuegung_vor_eigentumsuebergang",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat vor Übergang des Eigentums über künftige Miete verfügt",
+          "label_en": "Landlord disposed of future rent prior to ownership transfer",
+          "xml_anchor": "vor dem Übergang des Eigentums über die Miete verfügt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentumsuebergang_monatstag",
+          "kind": "DAYS",
+          "label_de": "Kalendertag des Eigentumsübergangs im Monat (1–31)",
+          "label_en": "Calendar day of ownership transfer in month (1–31)",
+          "xml_anchor": "nach dem 15. Tag des Monats",
+          "min": 1,
+          "max": 31,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zielmonat_abstand",
+          "kind": "MONTHS",
+          "label_de": "Monatsabstand der betroffenen Miete zum Monat des Eigentumsübergangs (0=laufend, 1=folgend, >=2=später)",
+          "label_en": "Month offset of affected rent from transfer month (0=current, 1=next, >=2=later)",
+          "xml_anchor": "den zur Zeit des Eigentumsübergangs laufenden Kalendermonat",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erwerber_kenntnis_bei_uebergang",
+          "kind": "BOOL",
+          "label_de": "Erwerber kannte die Verfügung zur Zeit des Eigentumsübergangs (Abs. 2)",
+          "label_en": "Acquirer knew of the disposition at the time of transfer (Abs. 2)",
+          "xml_anchor": "wenn er sie zur Zeit des Übergangs des Eigentums kennt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verfuegung_vor_eigentumsuebergang"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verfuegung_vor_eigentumsuebergang"
+          },
+          {
+            "any": [
+              {
+                "eq": [
+                  {
+                    "var": "zielmonat_abstand"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "zielmonat_abstand"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "eigentumsuebergang_monatstag"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "erwerber_kenntnis_bei_uebergang"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "modifies",
+          "xml_anchor": "Übergang des Eigentums",
+          "note": "Ergänzt den gesetzlichen Vertragsübergang nach § 566 für Vorausverfügungen über die Miete."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter_oder_dritter",
+          "role_de": "Mieter / Verfügungsempfänger",
+          "role_en": "Tenant / Disposition beneficiary",
+          "questions": {
+            "verfuegung_vor_eigentumsuebergang": {
+              "de": "Hat der frühere Vermieter schon vor Eigentumsübergang über die Miete verfügt?",
+              "en": "Did the former landlord dispose of rent before title transfer?"
+            },
+            "eigentumsuebergang_monatstag": {
+              "de": "An welchem Tag des Monats (1–31) ist das Eigentum übergegangen?",
+              "en": "On which day of the month (1–31) did ownership pass?"
+            },
+            "zielmonat_abstand": {
+              "de": "Auf welchen Monat ab Eigentumsübergang entfällt die Miete (0=laufend, 1=Folge, >=2=später)?",
+              "en": "Which month offset from transfer does rent cover?"
+            },
+            "erwerber_kenntnis_bei_uebergang": {
+              "de": "Kannte der Erwerber die Vorausverfügung bereits beim Eigentumsübergang?",
+              "en": "Did the acquirer already know of the disposition at transfer?"
+            }
+          }
+        },
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber",
+          "role_en": "Acquirer",
+          "questions": {
+            "verfuegung_vor_eigentumsuebergang": {
+              "de": "Erfolgte die Mietvorausverfügung vor Eigentumsumschreibung?",
+              "en": "Did the advance rent disposition precede title transfer?"
+            },
+            "eigentumsuebergang_monatstag": {
+              "de": "Welcher Kalendertag war der Tag des Eigentumsübergangs?",
+              "en": "Which calendar day was the date of ownership transfer?"
+            },
+            "zielmonat_abstand": {
+              "de": "Für den wievielten Monat ab Übergang wurde vorausverfügt?",
+              "en": "For which month offset from transfer was rent disposed?"
+            },
+            "erwerber_kenntnis_bei_uebergang": {
+              "de": "War uns die Vorausverfügung beim Eigentumsübergang bekannt?",
+              "en": "Was the disposition known to us at ownership transfer?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s566c",
+      "enbez": "§ 566c",
+      "unit_slug": "s566c_vereinbarung_mieter_vermieter_miete",
+      "citation": "BGB § 566c",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 830535,
+      "byte_end": 831564,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zwischen Mieter und bisherigem Vermieter vorgenommene Mietzahlung oder Mietvereinbarung wirkt gegenüber dem Erwerber.",
+        "consequence_en": "The rent payment or transaction between tenant and former landlord is effective against the acquirer."
+      },
+      "elements": [
+        {
+          "id": "rechtsgeschaeft_ueber_mietforderung",
+          "kind": "BOOL",
+          "label_de": "Zwischen Mieter und Vermieter wurde ein Rechtsgeschäft über die Mietforderung vorgenommen",
+          "label_en": "Transaction on rent claim occurred between tenant and former landlord",
+          "xml_anchor": "Rechtsgeschäft, das zwischen dem Mieter und dem Vermieter über die Mietforderung vorgenommen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_monatstag",
+          "kind": "DAYS",
+          "label_de": "Kalendertag der Kenntniserlangung des Mieters vom Eigentumsübergang (1–31)",
+          "label_en": "Calendar day tenant learned of ownership transfer (1–31)",
+          "xml_anchor": "Kenntnis nach dem 15. Tag des Monats",
+          "min": 1,
+          "max": 31,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betroffener_monat_abstand",
+          "kind": "MONTHS",
+          "label_de": "Monatsabstand der Miete vom Kenntnismonat (0=laufend, 1=folgend, >=2=später)",
+          "label_en": "Month offset of rent from knowledge month (0=current, 1=next, >=2=later)",
+          "xml_anchor": "den folgenden Kalendermonat bezieht",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vornahme_nach_uebergang",
+          "kind": "BOOL",
+          "label_de": "Das Rechtsgeschäft wurde zeitlich nach dem Eigentumsübergang vorgenommen",
+          "label_en": "The transaction occurred after the ownership transfer",
+          "xml_anchor": "nach dem Übergang des Eigentums vorgenommen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kenntnis_bei_vornahme",
+          "kind": "BOOL",
+          "label_de": "Mieter hatte bei Vornahme des Rechtsgeschäfts Kenntnis vom Eigentumsübergang",
+          "label_en": "Tenant knew of ownership transfer when concluding the transaction",
+          "xml_anchor": "bei der Vornahme des Rechtsgeschäfts von dem Übergang des Eigentums Kenntnis hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "rechtsgeschaeft_ueber_mietforderung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsgeschaeft_ueber_mietforderung"
+          },
+          {
+            "any": [
+              {
+                "eq": [
+                  {
+                    "var": "betroffener_monat_abstand"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "betroffener_monat_abstand"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "kenntnis_monatstag"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "vornahme_nach_uebergang"
+                }
+              },
+              {
+                "not": {
+                  "var": "kenntnis_bei_vornahme"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "modifies",
+          "xml_anchor": "Übergang des Eigentums",
+          "note": "Schützt gutgläubige Mietzahlungen und -abreden bei Vermieterwechsel nach § 566."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "rechtsgeschaeft_ueber_mietforderung": {
+              "de": "Habe ich die Miete an den Altvermieter gezahlt oder mit ihm über die Miete verfügt?",
+              "en": "Did I pay rent to or transact with the former landlord?"
+            },
+            "kenntnis_monatstag": {
+              "de": "An welchem Kalendertag (1–31) erhielt ich Kenntnis vom Eigentumsübergang?",
+              "en": "On which day of month (1–31) did I learn of transfer?"
+            },
+            "betroffener_monat_abstand": {
+              "de": "Welchen Monat ab Kenntnismonat betrifft die Zahlung (0=laufend, 1=Folge, >=2=später)?",
+              "en": "Which month offset from knowledge month is covered?"
+            },
+            "vornahme_nach_uebergang": {
+              "de": "Erfolgte die Zahlung oder Vereinbarung erst nach dem Eigentumsübergang?",
+              "en": "Did payment or transaction occur after ownership transfer?"
+            },
+            "kenntnis_bei_vornahme": {
+              "de": "Kannte ich den Eigentumsübergang schon bei Vornahme der Zahlung?",
+              "en": "Did I already know of transfer when making payment?"
+            }
+          }
+        },
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber",
+          "role_en": "Acquirer",
+          "questions": {
+            "rechtsgeschaeft_ueber_mietforderung": {
+              "de": "Fand ein Rechtsgeschäft über die Mietforderung zwischen Mieter und Altvermieter statt?",
+              "en": "Did a rent transaction occur between tenant and seller?"
+            },
+            "kenntnis_monatstag": {
+              "de": "An welchem Monatstag erlangte der Mieter Kenntnis vom Eigentumsübergang?",
+              "en": "On which day of month did the tenant learn of transfer?"
+            },
+            "betroffener_monat_abstand": {
+              "de": "Für welchen Monat nach Kenntnisnahme wurde gezahlt bzw. vereinbart?",
+              "en": "For which month after knowledge was payment or agreement made?"
+            },
+            "vornahme_nach_uebergang": {
+              "de": "Fand das Rechtsgeschäft erst nach Eigentumsumschreibung statt?",
+              "en": "Did the transaction take place after title transfer?"
+            },
+            "kenntnis_bei_vornahme": {
+              "de": "War dem Mieter bei Vornahme der Eigentumswechsel bereits bekannt?",
+              "en": "Did the tenant already know of the transfer when acting?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s566d",
+      "enbez": "§ 566d",
+      "unit_slug": "s566d_aufrechnung_durch_mieter",
+      "citation": "BGB § 566d",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 831565,
+      "byte_end": 832329,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter ist berechtigt, mit seiner gegen den bisherigen Vermieter gerichteten Forderung gegen die Mietforderung des Erwerbers aufzurechnen.",
+        "consequence_en": "The tenant is entitled to set off a claim held against the former landlord against the acquirer's rent claim."
+      },
+      "elements": [
+        {
+          "id": "entrichtung_nach_566c_wirksam",
+          "kind": "BOOL",
+          "label_de": "Mietentrichtung an Altvermieter wäre für diesen Zeitraum nach § 566c dem Erwerber gegenüber wirksam",
+          "label_en": "Rent payment to former landlord would be effective against acquirer under § 566c",
+          "xml_anchor": "nach § 566c dem Erwerber gegenüber wirksam ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erwerb_gegenforderung_nach_kenntnis",
+          "kind": "BOOL",
+          "label_de": "Mieter hat die Gegenforderung erst nach Kenntnis vom Eigentumsübergang erworben",
+          "label_en": "Tenant acquired counter-claim only after learning of ownership transfer",
+          "xml_anchor": "nachdem er von dem Übergang des Eigentums Kenntnis erlangt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "faelligkeit_nach_kenntnis_und_spaeter",
+          "kind": "BOOL",
+          "label_de": "Gegenforderung wurde erst nach Kenntniserlangung und später als die Miete fällig",
+          "label_en": "Counter-claim fell due only after knowledge and later than rent",
+          "xml_anchor": "erst nach der Erlangung der Kenntnis und später als die Miete fällig geworden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenforderung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der zur Aufrechnung gestellten Gegenforderung (Cent)",
+          "label_en": "Amount of counter-claim asserted for set-off (cents)",
+          "xml_anchor": "eine ihm gegen den Vermieter zustehende Forderung aufrechnen",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mietforderung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höhe der Mietforderung des Erwerbers (Cent)",
+          "label_en": "Amount of acquirer's rent claim (cents)",
+          "xml_anchor": "gegen die Mietforderung des Erwerbers",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "entrichtung_nach_566c_wirksam"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "entrichtung_nach_566c_wirksam"
+          },
+          {
+            "not": {
+              "var": "erwerb_gegenforderung_nach_kenntnis"
+            }
+          },
+          {
+            "not": {
+              "var": "faelligkeit_nach_kenntnis_und_spaeter"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "gegenforderung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "mietforderung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "aufrechenbarer_mietbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wirksam gegen die Miete des Erwerbers aufrechenbarer Betrag (§ 566d BGB)",
+          "label_en": "Amount validly set off against acquirer's rent claim (§ 566d BGB)",
+          "xml_anchor": "gegen die Mietforderung des Erwerbers eine ihm gegen den Vermieter zustehende Forderung aufrechnen",
+          "when_holds": {
+            "min": [
+              {
+                "var": "gegenforderung_cents"
+              },
+              {
+                "var": "mietforderung_cents"
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566c",
+          "relation": "requires",
+          "xml_anchor": "nach § 566c dem Erwerber gegenüber wirksam",
+          "note": "Aufrechnungsschutz folgt dem zeitlichen Umfang des § 566c BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "entrichtung_nach_566c_wirksam": {
+              "de": "Fällt die betroffene Miete noch in den Schutzzeitraum des § 566c?",
+              "en": "Does the affected rent still fall within § 566c protection?"
+            },
+            "erwerb_gegenforderung_nach_kenntnis": {
+              "de": "Habe ich die Gegenforderung erst nach Kenntnis vom Eigentumswechsel erworben?",
+              "en": "Did I acquire the counterclaim only after learning of transfer?"
+            },
+            "faelligkeit_nach_kenntnis_und_spaeter": {
+              "de": "Wurde meine Gegenforderung erst nach Kenntnis und nach Miet-Fälligkeit fällig?",
+              "en": "Did my counterclaim mature after knowledge and later than rent?"
+            },
+            "gegenforderung_cents": {
+              "de": "Wie hoch ist meine Gegenforderung gegen den Altvermieter (Cent)?",
+              "en": "What is my counterclaim against the former landlord (cents)?"
+            },
+            "mietforderung_cents": {
+              "de": "Wie hoch ist die offene Mietforderung des Erwerbers (Cent)?",
+              "en": "What is the acquirer's open rent claim (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber",
+          "role_en": "Acquirer",
+          "questions": {
+            "entrichtung_nach_566c_wirksam": {
+              "de": "Wäre eine Zahlung an den Altvermieter nach § 566c wirksam?",
+              "en": "Would payment to the former landlord be valid under § 566c?"
+            },
+            "erwerb_gegenforderung_nach_kenntnis": {
+              "de": "Erwarb der Mieter die Gegenforderung erst nach Eigentumswechselkenntnis?",
+              "en": "Did the tenant acquire the counterclaim after learning of transfer?"
+            },
+            "faelligkeit_nach_kenntnis_und_spaeter": {
+              "de": "Trat die Fälligkeit der Gegenforderung nach Kenntnis und nach der Miete ein?",
+              "en": "Did counterclaim maturity occur after knowledge and after rent due date?"
+            },
+            "gegenforderung_cents": {
+              "de": "Welcher Betrag (Cent) wird zur Aufrechnung gestellt?",
+              "en": "What counterclaim amount (cents) is set off?"
+            },
+            "mietforderung_cents": {
+              "de": "Wie hoch beläuft sich die Miete für den Zeitraum (Cent)?",
+              "en": "What is the rent amount for the period (cents)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s566e",
+      "enbez": "§ 566e",
+      "unit_slug": "s566e_mitteilung_eigentumsuebergang_vermieter",
+      "citation": "BGB § 566e Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 832330,
+      "byte_end": 833071,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vermieter muss die dem Mieter mitgeteilte Eigentumsübertragung hinsichtlich der Mietforderung gegen sich gelten lassen.",
+        "consequence_en": "The landlord must allow the notified transfer of ownership to stand against himself regarding the rent claim."
+      },
+      "elements": [
+        {
+          "id": "vermieter_mitteilung_an_mieter",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat dem Mieter die Eigentumsübertragung an einen Dritten mitgeteilt",
+          "label_en": "Landlord notified tenant of transfer of residential space ownership to a third party",
+          "xml_anchor": "Teilt der Vermieter dem Mieter mit, dass er das Eigentum",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebertragung_tatsaechlich_unwirksam_oder_nicht_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Übertragung ist tatsächlich nicht erfolgt oder rechtlich unwirksam",
+          "label_en": "Transfer did not actually occur or is legally invalid",
+          "xml_anchor": "auch wenn sie nicht erfolgt oder nicht wirksam ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ruecknahme_der_mitteilung_erklaert",
+          "kind": "BOOL",
+          "label_de": "Vermieter erklärt die Rücknahme seiner Mitteilung (Abs. 2)",
+          "label_en": "Landlord declares withdrawal of his notification (Abs. 2)",
+          "xml_anchor": "Die Mitteilung kann nur mit Zustimmung desjenigen zurückgenommen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_bezeichneter_neuer_eigentuemer",
+          "kind": "BOOL",
+          "label_de": "Der als neuer Eigentümer Bezeichnete hat der Rücknahme zugestimmt",
+          "label_en": "Person designated as new owner consented to withdrawal",
+          "xml_anchor": "der als der neue Eigentümer bezeichnet worden ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vermieter_mitteilung_an_mieter"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vermieter_mitteilung_an_mieter"
+          },
+          {
+            "var": "uebertragung_tatsaechlich_unwirksam_oder_nicht_erfolgt"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ruecknahme_der_mitteilung_erklaert"
+                }
+              },
+              {
+                "not": {
+                  "var": "zustimmung_bezeichneter_neuer_eigentuemer"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "vermieter_mitteilung_an_mieter": {
+              "de": "Hat der Vermieter mir den Eigentumsübergang auf einen bestimmten Dritten mitgeteilt?",
+              "en": "Did the landlord notify me of ownership transfer to a named third party?"
+            },
+            "uebertragung_tatsaechlich_unwirksam_oder_nicht_erfolgt": {
+              "de": "Blieb die Eigentumsübertragung tatsächlich aus oder war sie unwirksam?",
+              "en": "Did transfer fail to occur or prove invalid?"
+            },
+            "ruecknahme_der_mitteilung_erklaert": {
+              "de": "Hat der Vermieter die Übertragungsmitteilung später zurückgenommen?",
+              "en": "Did the landlord later withdraw the transfer notice?"
+            },
+            "zustimmung_bezeichneter_neuer_eigentuemer": {
+              "de": "Hat der benannte Erwerber der Rücknahme wirksam zugestimmt?",
+              "en": "Did the named acquirer validly consent to withdrawal?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Bisheriger Vermieter",
+          "role_en": "Former landlord",
+          "questions": {
+            "vermieter_mitteilung_an_mieter": {
+              "de": "Haben wir dem Mieter schriftlich oder mündlich den Eigentumsübergang angezeigt?",
+              "en": "Did we notify the tenant of the ownership transfer?"
+            },
+            "uebertragung_tatsaechlich_unwirksam_oder_nicht_erfolgt": {
+              "de": "Fand der Eigentumswechsel rechtlich tatsächlich nicht statt?",
+              "en": "Did the ownership transfer not legally take place?"
+            },
+            "ruecknahme_der_mitteilung_erklaert": {
+              "de": "Wurde eine Rücknahme der Übertragungsmitteilung erklärt?",
+              "en": "Was withdrawal of the transfer notification declared?"
+            },
+            "zustimmung_bezeichneter_neuer_eigentuemer": {
+              "de": "Lag die Zustimmung des benannten Erwerbers zur Rücknahme vor?",
+              "en": "Did the designated new owner consent to withdrawal?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s567",
+      "enbez": "§ 567",
+      "unit_slug": "s567_belastung_wohnraum_durch_vermieter",
+      "citation": "BGB § 567",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 833072,
+      "byte_end": 833883,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Belastung mit dem Recht eines Dritten nach Überlassung gelten §§ 566 bis 566e entsprechend bzw. der Dritte hat gebrauchsbeeinträchtigende Ausübung zu unterlassen.",
+        "consequence_en": "Upon encumbrance with a third-party right after handover, §§ 566 to 566e apply analogously or the third party must refrain from impairing contractual use."
+      },
+      "elements": [
+        {
+          "id": "wohnraum_nach_ueberlassung_belastet",
+          "kind": "BOOL",
+          "label_de": "Vermieteter Wohnraum wurde nach Überlassung mit dem Recht eines Dritten belastet",
+          "label_en": "Leased residential space was encumbered with a third-party right after handover",
+          "xml_anchor": "nach der Überlassung an den Mieter von dem Vermieter mit dem Recht eines Dritten belastet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragsgemaesser_gebrauch_entzogen",
+          "kind": "BOOL",
+          "label_de": "Durch Ausübung des Drittrechts wird dem Mieter der vertragsgemäße Gebrauch entzogen (S. 1)",
+          "label_en": "Exercising third-party right deprives tenant of contractual use (s. 1)",
+          "xml_anchor": "der vertragsgemäße Gebrauch entzogen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragsgemaesser_gebrauch_beschraenkt",
+          "kind": "BOOL",
+          "label_de": "Mieter wird durch Ausübung des Rechts im vertragsgemäßen Gebrauch beschränkt (S. 2)",
+          "label_en": "Tenant is restricted in contractual use by exercise of right (s. 2)",
+          "xml_anchor": "in dem vertragsgemäßen Gebrauch beschränkt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausuebung_beeintraechtigend",
+          "kind": "BOOL",
+          "label_de": "Konkrete Rechtsausübung durch den Dritten beeinträchtigt den Mietgebrauch",
+          "label_en": "Specific exercise by third party impairs rental use",
+          "xml_anchor": "soweit sie den vertragsgemäßen Gebrauch beeinträchtigen würde",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraum_nach_ueberlassung_belastet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraum_nach_ueberlassung_belastet"
+          },
+          {
+            "any": [
+              {
+                "var": "vertragsgemaesser_gebrauch_entzogen"
+              },
+              {
+                "all": [
+                  {
+                    "var": "vertragsgemaesser_gebrauch_beschraenkt"
+                  },
+                  {
+                    "var": "ausuebung_beeintraechtigend"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "analogous",
+          "xml_anchor": "sind die §§ 566 bis 566e entsprechend anzuwenden",
+          "note": "Erstreckt Mieterschutz bei Veräußerung entsprechend auf dingliche Belastungen (z. B. Nießbrauch)."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wohnraum_nach_ueberlassung_belastet": {
+              "de": "Wurde der Wohnraum nach Überlassung mit einem Drittrecht wie Nießbrauch oder Dienstbarkeit belastet?",
+              "en": "Was the home encumbered with a third-party right after handover?"
+            },
+            "vertragsgemaesser_gebrauch_entzogen": {
+              "de": "Entzieht die Ausübung unseres Rechts dem Mieter den vertragsgemäßen Gebrauch völlig?",
+              "en": "Does exercising the right deprive tenant of contractual use?"
+            },
+            "vertragsgemaesser_gebrauch_beschraenkt": {
+              "de": "Beschränkt die Rechtsausübung den vertragsgemäßen Gebrauch zumindest teilweise?",
+              "en": "Does exercise restrict contractual use at least partially?"
+            },
+            "ausuebung_beeintraechtigend": {
+              "de": "Beeinträchtigt die konkrete Maßnahme den Mietgebrauch des Mieters?",
+              "en": "Does the specific exercise impair the tenant's rental use?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter_rechtsinhaber",
+          "role_de": "Dinglich berechtigter Dritter",
+          "role_en": "Encumbrance holder",
+          "questions": {
+            "wohnraum_nach_ueberlassung_belastet": {
+              "de": "Erfolgte die Bestellung unseres dinglichen Rechts nach Wohnungsüberlassung?",
+              "en": "Was our encumbrance created after handover to the tenant?"
+            },
+            "vertragsgemaesser_gebrauch_entzogen": {
+              "de": "Führt das Drittrecht zum vollständigen Entzug des Mietgebrauchs?",
+              "en": "Does the third-party right deprive the tenant of contractual use?"
+            },
+            "vertragsgemaesser_gebrauch_beschraenkt": {
+              "de": "Schränkt die Belastung das vertragliche Nutzungsrecht ein?",
+              "en": "Does the encumbrance restrict contractual use?"
+            },
+            "ausuebung_beeintraechtigend": {
+              "de": "Greift die Ausübung spürbar in meine Wohnraumnutzung ein?",
+              "en": "Does the exercise noticeably interfere with my residential use?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s567a",
+      "enbez": "§ 567a",
+      "unit_slug": "s567a_veraeusserung_vor_ueberlassung",
+      "citation": "BGB § 567a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 833884,
+      "byte_end": 834653,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Veräußerung oder Belastung vor Überlassung des Wohnraums tritt der Erwerber unter Pflichtübernahme wie bei §§ 566, 567 in das Mietverhältnis ein.",
+        "consequence_en": "Upon transfer or encumbrance before handover, the acquirer enters the lease as under §§ 566, 567 if obligations were assumed."
+      },
+      "elements": [
+        {
+          "id": "veraeusserung_oder_belastung_vor_ueberlassung",
+          "kind": "BOOL",
+          "label_de": "Wohnraum wurde vor Überlassung an den Mieter veräußert oder gebrauchsbeeinträchtigend belastet",
+          "label_en": "Residential space was sold or encumbered prior to handover",
+          "xml_anchor": "vor der Überlassung des vermieteten Wohnraums an den Mieter",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebrauch_durch_recht_entzogen_oder_beschraenkt",
+          "kind": "BOOL",
+          "label_de": "Recht des Dritten entzieht oder beschränkt den vertragsgemäßen Gebrauch",
+          "label_en": "Third party's right deprives or restricts contractual use",
+          "xml_anchor": "der vertragsgemäße Gebrauch dem Mieter entzogen oder beschränkt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erwerber_pflichten_uebernommen",
+          "kind": "BOOL",
+          "label_de": "Erwerber hat gegenüber dem Vermieter die Erfüllung der Mietvertragspflichten übernommen",
+          "label_en": "Acquirer assumed fulfillment of lease duties towards landlord",
+          "xml_anchor": "die Erfüllung der sich aus dem Mietverhältnis ergebenden Pflichten übernommen hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "veraeusserung_oder_belastung_vor_ueberlassung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "veraeusserung_oder_belastung_vor_ueberlassung"
+          },
+          {
+            "var": "gebrauch_durch_recht_entzogen_oder_beschraenkt"
+          },
+          {
+            "var": "erwerber_pflichten_uebernommen"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "analogous",
+          "xml_anchor": "des § 566 Abs. 1",
+          "note": "Verweist auf den Vertragsübergang nach § 566 Abs. 1 BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s567",
+          "relation": "analogous",
+          "xml_anchor": "und des § 567",
+          "note": "Verweist auf die Belastungsfolgen nach § 567 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "veraeusserung_oder_belastung_vor_ueberlassung": {
+              "de": "Wurde der Wohnraum schon vor meinem Einzug veräußert oder belastet?",
+              "en": "Was the residence sold or encumbered before I moved in?"
+            },
+            "gebrauch_durch_recht_entzogen_oder_beschraenkt": {
+              "de": "Berührt die Veräußerung oder Belastung mein Gebrauchsrecht?",
+              "en": "Does the transfer or encumbrance affect my right of use?"
+            },
+            "erwerber_pflichten_uebernommen": {
+              "de": "Hat der Erwerber gegenüber dem Vermieter die Mietvertragspflichten übernommen?",
+              "en": "Did the acquirer assume the lease obligations toward the landlord?"
+            }
+          }
+        },
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber",
+          "role_en": "Acquirer",
+          "questions": {
+            "veraeusserung_oder_belastung_vor_ueberlassung": {
+              "de": "Erfolgte Erwerb oder Belastung noch vor Wohnungsüberlassung?",
+              "en": "Did acquisition or encumbrance precede handover?"
+            },
+            "gebrauch_durch_recht_entzogen_oder_beschraenkt": {
+              "de": "Schließt oder schränkt das Recht die Nutzung durch den Mieter ein?",
+              "en": "Does the right impair or exclude the tenant's use?"
+            },
+            "erwerber_pflichten_uebernommen": {
+              "de": "Haben wir vertraglich die Erfüllung der Vermieterpflichten übernommen?",
+              "en": "Did we contractually assume the landlord obligations?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s567b",
+      "enbez": "§ 567b",
+      "unit_slug": "s567b_weiterveraeusserung_durch_erwerber",
+      "citation": "BGB § 567b",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 834654,
+      "byte_end": 835255,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Weiterveräußerung oder Belastung durch den Erwerber gelten §§ 566 ff. entsprechend, und der Vermieter haftet bei Pflichtverletzung des Neuerwerbers nach § 566 Abs. 2.",
+        "consequence_en": "Upon onward sale or encumbrance by the acquirer, §§ 566 et seq. apply analogously and the landlord remains liable under § 566(2)."
+      },
+      "elements": [
+        {
+          "id": "weiterveraeusserung_oder_belastung_durch_erwerber",
+          "kind": "BOOL",
+          "label_de": "Der bisherige Erwerber veräußert oder belastet den vermieteten Wohnraum weiter",
+          "label_en": "The prior acquirer further alienates or encumbers the leased residential space",
+          "xml_anchor": "von dem Erwerber weiterveräußert oder belastet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neuer_erwerber_pflichtverletzung",
+          "kind": "BOOL",
+          "label_de": "Der neue Erwerber erfüllt die sich aus dem Mietverhältnis ergebenden Pflichten nicht",
+          "label_en": "The new acquirer fails to fulfill the lease duties",
+          "xml_anchor": "Erfüllt der neue Erwerber die sich aus dem Mietverhältnis ergebenden Pflichten nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bisheriger_vermieter_haftbar",
+          "kind": "BOOL",
+          "label_de": "Inanspruchnahme des Vermieters als Bürge nach § 566 Abs. 2 wird geltend gemacht",
+          "label_en": "Liability of landlord as guarantor under § 566(2) is invoked",
+          "xml_anchor": "haftet der Vermieter dem Mieter nach § 566 Abs. 2",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "weiterveraeusserung_oder_belastung_durch_erwerber"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "weiterveraeusserung_oder_belastung_durch_erwerber"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "bisheriger_vermieter_haftbar"
+                }
+              },
+              {
+                "var": "neuer_erwerber_pflichtverletzung"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "analogous",
+          "xml_anchor": "§ 566 Abs. 1",
+          "note": "Erstreckt Kettenveräußerung auf § 566 Abs. 1 und Bürgenhaftung nach Abs. 2."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s567a",
+          "relation": "analogous",
+          "xml_anchor": "§§ 566a bis 567a",
+          "note": "Erstreckt §§ 566a bis 567a entsprechend auf Weiterveräußerungen."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "weiterveraeusserung_oder_belastung_durch_erwerber": {
+              "de": "Wurde die Wohnung vom Erwerber bereits an einen weiteren Dritten weiterveräußert oder belastet?",
+              "en": "Was the apartment resold or encumbered by the acquirer?"
+            },
+            "neuer_erwerber_pflichtverletzung": {
+              "de": "Verletzt der neue Erwerber mietvertragliche Pflichten?",
+              "en": "Is the new acquirer breaching lease obligations?"
+            },
+            "bisheriger_vermieter_haftbar": {
+              "de": "Wird der Vorvermieter bzw. Vorerwerber nach § 566 Abs. 2 in Anspruch genommen?",
+              "en": "Is the prior landlord held liable under § 566(2)?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter_oder_neuerwerber",
+          "role_de": "Bisheriger Vermieter / Neuerwerber",
+          "role_en": "Former landlord / New acquirer",
+          "questions": {
+            "weiterveraeusserung_oder_belastung_durch_erwerber": {
+              "de": "Liegt eine Weiterveräußerung bzw. -belastung durch den ersten Erwerber vor?",
+              "en": "Did a subsequent resale or encumbrance occur?"
+            },
+            "neuer_erwerber_pflichtverletzung": {
+              "de": "Hat der aktuelle Neuerwerber seine Mietvertragspflichten verletzt?",
+              "en": "Did the new acquirer breach lease obligations?"
+            },
+            "bisheriger_vermieter_haftbar": {
+              "de": "Richtet sich der Anspruch auf die Nachhaftung nach § 566 Abs. 2?",
+              "en": "Does the claim target secondary liability under § 566(2)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s571",
+      "enbez": "§ 571",
+      "unit_slug": "s571_weiterer_schadensersatz_verspaetete_rueckgabe",
+      "citation": "BGB § 571 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 840751,
+      "byte_end": 841837,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Vermieter kann wegen verspäteter Rückgabe des Wohnraums weiteren Schadensersatz nach § 546a Abs. 2 verlangen, soweit Billigkeit dies erfordert.",
+        "consequence_en": "The landlord may claim further damages under § 546a(2) for delayed return of residential space insofar as equity requires."
+      },
+      "elements": [
+        {
+          "id": "wohnraum_nicht_zurueckgegeben",
+          "kind": "BOOL",
+          "label_de": "Mieter gibt den gemieteten Wohnraum nach Beendigung des Mietverhältnisses nicht zurück",
+          "label_en": "Tenant does not return leased residential space after lease termination",
+          "xml_anchor": "den gemieteten Wohnraum nach Beendigung des Mietverhältnisses nicht zurück",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mieter_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Rückgabe ist infolge vom Mieter zu vertretender Umstände unterblieben",
+          "label_en": "Non-return resulted from circumstances attributable to tenant",
+          "xml_anchor": "Umständen unterblieben ist, die der Mieter zu vertreten hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mieter_gekundigt",
+          "kind": "BOOL",
+          "label_de": "Das Mietverhältnis wurde durch Kündigung des Mieters beendet (Abs. 1 S. 3)",
+          "label_en": "Lease was terminated by tenant's notice (Abs. 1 s. 3)",
+          "xml_anchor": "wenn der Mieter gekündigt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "billigkeit_erfordert",
+          "kind": "BOOL",
+          "label_de": "Billigkeit erfordert Schadloshaltung des Vermieters (Abs. 1 S. 2)",
+          "label_en": "Equity requires indemnification of landlord (Abs. 1 s. 2)",
+          "xml_anchor": "als die Billigkeit eine Schadloshaltung erfordert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "raeumungsfrist_zpo_721_794a",
+          "kind": "BOOL",
+          "label_de": "Dem Mieter wurde nach §§ 721 oder 794a ZPO eine noch laufende Räumungsfrist gewährt (Abs. 2)",
+          "label_en": "Tenant was granted an active eviction grace period under §§ 721 or 794a ZPO (Abs. 2)",
+          "xml_anchor": "eine Räumungsfrist gewährt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "weiterer_schaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Entstandener weiterer Vorenthaltungsschaden über Nutzungsentschädigung hinaus (Cent)",
+          "label_en": "Additional withholding damage beyond usage compensation (cents)",
+          "xml_anchor": "einen weiteren Schaden im Sinne des § 546a Abs. 2",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraum_nicht_zurueckgegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraum_nicht_zurueckgegeben"
+          },
+          {
+            "var": "mieter_zu_vertreten"
+          },
+          {
+            "any": [
+              {
+                "var": "mieter_gekundigt"
+              },
+              {
+                "var": "billigkeit_erfordert"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "raeumungsfrist_zpo_721_794a"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "weiterer_schaden_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "weiterer_rueckgabeschaden_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Weiterer Schadensersatz wegen verspäteter Wohnraumrückgabe (§ 571 Abs. 1 BGB)",
+          "label_en": "Further damages for delayed return of residential space (§ 571(1) BGB)",
+          "xml_anchor": "einen weiteren Schaden im Sinne des § 546a Abs. 2",
+          "when_holds": {
+            "var": "weiterer_schaden_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s546a",
+          "relation": "modifies",
+          "xml_anchor": "im Sinne des § 546a Abs. 2",
+          "note": "Schränkt den weiteren Schadensersatz aus § 546a Abs. 2 für Wohnraum durch Billigkeits- und Räumungsfristschranken ein."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wohnraum_nicht_zurueckgegeben": {
+              "de": "Wurde der Wohnraum nach Vertragsende nicht fristgerecht geräumt?",
+              "en": "Was the home not vacated on time after lease end?"
+            },
+            "mieter_zu_vertreten": {
+              "de": "Hat der Mieter die verspätete Rückgabe verschuldet?",
+              "en": "Is the tenant at fault for the delayed return?"
+            },
+            "mieter_gekundigt": {
+              "de": "Hatte der Mieter das Mietverhältnis selbst gekündigt?",
+              "en": "Did the tenant terminate the lease himself?"
+            },
+            "billigkeit_erfordert": {
+              "de": "Erfordert die Billigkeit bei Abwägung eine volle Schadloshaltung?",
+              "en": "Does equity require full indemnification on balance?"
+            },
+            "raeumungsfrist_zpo_721_794a": {
+              "de": "Betrifft der Schadenszeitraum eine gerichtlich bewilligte Räumungsfrist nach §§ 721, 794a ZPO?",
+              "en": "Does the damage period fall within a §§ 721, 794a ZPO eviction grace period?"
+            },
+            "weiterer_schaden_cents": {
+              "de": "Welcher weitergehende Schaden über die Nutzungsentschädigung hinaus ist entstanden (Cent)?",
+              "en": "What additional damage beyond usage fee occurred (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wohnraum_nicht_zurueckgegeben": {
+              "de": "Ist die Rückgabe der Wohnung nach Vertragsende unterblieben?",
+              "en": "Did return of the apartment fail to occur after lease end?"
+            },
+            "mieter_zu_vertreten": {
+              "de": "Beruht die verspätete Räumung auf von mir zu vertretenden Gründen?",
+              "en": "Is delayed vacation due to reasons attributable to me?"
+            },
+            "mieter_gekundigt": {
+              "de": "Ging die Kündigung von mir als Mieter aus?",
+              "en": "Did the termination notice originate from me?"
+            },
+            "billigkeit_erfordert": {
+              "de": "Gebietet die Billigkeit ausnahmsweise keinen Schadensersatz?",
+              "en": "Does equity weigh against requiring indemnification?"
+            },
+            "raeumungsfrist_zpo_721_794a": {
+              "de": "Lief in diesem Zeitraum eine gewährte gerichtliche Räumungsfrist?",
+              "en": "Was a court-granted eviction grace period running?"
+            },
+            "weiterer_schaden_cents": {
+              "de": "Welcher bezifferte Vorenthaltungsschaden (Cent) wird gefordert?",
+              "en": "What quantified withholding damage (cents) is claimed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s573",
+      "enbez": "§ 573",
+      "unit_slug": "s573_ordentliche_kuendigung_vermieter",
+      "citation": "BGB § 573 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 842939,
+      "byte_end": 844849,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die ordentliche Kündigung des Wohnraummietverhältnisses durch den Vermieter ist wegen eines im Kündigungsschreiben angegebenen berechtigten Interesses wirksam.",
+        "consequence_en": "The landlord's ordinary termination of the residential lease is effective based on a legitimate interest stated in the termination notice."
+      },
+      "elements": [
+        {
+          "id": "wohnraummietvertrag",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein unbefristetes Wohnraummietverhältnis vor",
+          "label_en": "An indefinite residential lease exists",
+          "xml_anchor": "an der Beendigung des Mietverhältnisses hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_zum_zwecke_mieterhoehung",
+          "kind": "BOOL",
+          "label_de": "Kündigung erfolgt unzulässig zum Zwecke der Mieterhöhung (Abs. 1 S. 2)",
+          "label_en": "Termination is impermissibly for rent increase (Abs. 1 s. 2)",
+          "xml_anchor": "zum Zwecke der Mieterhöhung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pflichtverletzung_nr1",
+          "kind": "BOOL",
+          "label_de": "Mieter hat vertragliche Pflichten schuldhaft nicht unerheblich verletzt (Abs. 2 Nr. 1)",
+          "label_en": "Tenant culpably breached contractual duties not insignificantly (Abs. 2 no. 1)",
+          "xml_anchor": "vertraglichen Pflichten schuldhaft nicht unerheblich verletzt hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eigenbedarf_nr2",
+          "kind": "BOOL",
+          "label_de": "Vermieter benötigt Räume als Wohnung für sich, Familie oder Haushaltsangehörige (Abs. 2 Nr. 2)",
+          "label_en": "Landlord needs premises as home for self, family, or household (Abs. 2 no. 2)",
+          "xml_anchor": "als Wohnung für sich, seine Familienangehörigen oder Angehörige seines Haushalts benötigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verwertungskuendigung_nr3",
+          "kind": "BOOL",
+          "label_de": "Hinderung an angemessener wirtschaftlicher Verwertung unter erheblichen Nachteilen ohne Wohnungsverkaufsumgehung (Abs. 2 Nr. 3)",
+          "label_en": "Prevented from reasonable economic exploitation with considerable loss without condo-sale circumvention (Abs. 2 no. 3)",
+          "xml_anchor": "an einer angemessenen wirtschaftlichen Verwertung des Grundstücks gehindert",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gruende_im_schreiben_angegeben",
+          "kind": "BOOL",
+          "label_de": "Maßgebliche Gründe wurden im Kündigungsschreiben angegeben oder sind erst nachträglich entstanden (Abs. 3)",
+          "label_en": "Relevant grounds were stated in notice or arose subsequently (Abs. 3)",
+          "xml_anchor": "in dem Kündigungsschreiben anzugeben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraummietvertrag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraummietvertrag"
+          },
+          {
+            "not": {
+              "var": "kuendigung_zum_zwecke_mieterhoehung"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "pflichtverletzung_nr1"
+              },
+              {
+                "var": "eigenbedarf_nr2"
+              },
+              {
+                "var": "verwertungskuendigung_nr3"
+              }
+            ]
+          },
+          {
+            "var": "gruende_im_schreiben_angegeben"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Besteht ein ordentlich kündbares Wohnraummietverhältnis?",
+              "en": "Is there a residential lease subject to ordinary notice?"
+            },
+            "kuendigung_zum_zwecke_mieterhoehung": {
+              "de": "Wird gekündigt, um anderweitig oder neu eine höhere Miete zu erzielen?",
+              "en": "Is notice given to achieve a higher rent?"
+            },
+            "pflichtverletzung_nr1": {
+              "de": "Liegt eine schuldhafte, nicht unerhebliche Vertragspflichtverletzung des Mieters vor?",
+              "en": "Is there a culpable non-trivial breach of contract by tenant?"
+            },
+            "eigenbedarf_nr2": {
+              "de": "Besteht konkreter Eigenbedarf für den Vermieter, Familien- oder Haushaltsangehörige?",
+              "en": "Is there concrete personal need for landlord, family, or household?"
+            },
+            "verwertungskuendigung_nr3": {
+              "de": "Entstehen ohne Kündigung erhebliche Nachteile bei angemessener wirtschaftlicher Verwertung (außer Eigentumswohnungsverkauf)?",
+              "en": "Does continuing the lease cause considerable loss preventing economic use?"
+            },
+            "gruende_im_schreiben_angegeben": {
+              "de": "Wurden die Kündigungsgründe bereits im Kündigungsschreiben nachvollziehbar dargelegt?",
+              "en": "Were the termination grounds clearly stated in the notice letter?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "wohnraummietvertrag": {
+              "de": "Geht es um die ordentliche Kündigung meiner Mietwohnung?",
+              "en": "Is ordinary termination of my apartment at issue?"
+            },
+            "kuendigung_zum_zwecke_mieterhoehung": {
+              "de": "Dient die Kündigung tatsächlich einer Mieterhöhung?",
+              "en": "Does the termination effectively aim at a rent increase?"
+            },
+            "pflichtverletzung_nr1": {
+              "de": "Habe ich vertragliche Pflichten schuldhaft erheblich verletzt?",
+              "en": "Did I culpably and materially breach contractual obligations?"
+            },
+            "eigenbedarf_nr2": {
+              "de": "Werden die Räume ernsthaft und nachvollziehbar zum eigenen Wohnen benötigt?",
+              "en": "Are the rooms genuinely needed for own residential use?"
+            },
+            "verwertungskuendigung_nr3": {
+              "de": "Liegen strenge Voraussetzungen einer Verwertungskündigung nach Nr. 3 vor?",
+              "en": "Are the strict economic-exploitation grounds under no. 3 met?"
+            },
+            "gruende_im_schreiben_angegeben": {
+              "de": "Enthält das Kündigungsschreiben ausreichende Begründungsangaben?",
+              "en": "Does the notice letter state sufficient grounds?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s573b",
+      "enbez": "§ 573b",
+      "unit_slug": "s573b_teilkuendigung_des_vermieters",
+      "citation": "BGB § 573b Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 845949,
+      "byte_end": 847343,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Teilkündigung nicht zum Wohnen bestimmter Nebenräume oder Grundstücksteile zur Wohnraumschaffung ist zulässig und begründet Mietminderungs- bzw. Verlängerungsrechte.",
+        "consequence_en": "Partial termination of non-residential ancillary spaces or land parts to create housing is permitted and entitles tenant to rent reduction or extension."
+      },
+      "elements": [
+        {
+          "id": "beschraenkt_auf_nebenraeume_grundstuecksteile",
+          "kind": "BOOL",
+          "label_de": "Kündigung beschränkt sich auf nicht zum Wohnen bestimmte Nebenräume oder Grundstücksteile",
+          "label_en": "Termination is limited to non-residential ancillary rooms or land parts",
+          "xml_anchor": "nicht zum Wohnen bestimmte Nebenräume oder Teile eines Grundstücks",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwendung_zur_wohnraumschaffung",
+          "kind": "BOOL",
+          "label_de": "Verwendung bezweckt Schaffung von Wohnraum zur Vermietung oder Ausstattung mit Nebenräumen (Nr. 1–2)",
+          "label_en": "Use aims to create rental housing or equip housing with ancillary rooms (nos. 1–2)",
+          "xml_anchor": "Wohnraum zum Zwecke der Vermietung zu schaffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "werktag_des_monats",
+          "kind": "DAYS",
+          "label_de": "Werktag des Monats, bis zu dem die Kündigung zugegangen ist (1–27, zulässig <= 3)",
+          "label_en": "Business day of month by which notice arrived (1–27, permitted <= 3)",
+          "xml_anchor": "spätestens am dritten Werktag eines Kalendermonats",
+          "min": 1,
+          "max": 27,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebernaechster_monat_eingehalten",
+          "kind": "MONTHS",
+          "label_de": "Gewährte Kündigungsfrist in Kalendermonaten bis Monatsende (mind. 2 volle Monate nach Zugang)",
+          "label_en": "Granted notice period in months to month-end (at least 2 full months)",
+          "xml_anchor": "zum Ablauf des übernächsten Monats zulässig",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angemessene_mietsenkung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Mieter zustehende angemessene monatliche Mietsenkung (Cent, Abs. 4)",
+          "label_en": "Appropriate monthly rent reduction due to tenant (cents, Abs. 4)",
+          "xml_anchor": "angemessene Senkung der Miete",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "beschraenkt_auf_nebenraeume_grundstuecksteile"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschraenkt_auf_nebenraeume_grundstuecksteile"
+          },
+          {
+            "var": "verwendung_zur_wohnraumschaffung"
+          },
+          {
+            "le": [
+              {
+                "var": "werktag_des_monats"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "uebernaechster_monat_eingehalten"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "angemessene_mietsenkung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "teilkuendigung_mietsenkung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anspruch des Mieters auf angemessene Mietsenkung wegen Teilkündigung (§ 573b Abs. 4)",
+          "label_en": "Tenant's claim for appropriate rent reduction upon partial termination (§ 573b(4))",
+          "xml_anchor": "angemessene Senkung der Miete verlangen",
+          "when_holds": {
+            "var": "angemessene_mietsenkung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s573",
+          "relation": "modifies",
+          "xml_anchor": "ohne ein berechtigtes Interesse im Sinne des § 573",
+          "note": "Entbindet bei priviligierter Wohnraumschaffung vom allgemeinen Kündigungserfordernis des § 573."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "beschraenkt_auf_nebenraeume_grundstuecksteile": {
+              "de": "Betrifft die Teilkündigung nur nicht zum Wohnen bestimmte Nebenräume oder Garten-/Grundstücksflächen?",
+              "en": "Does partial termination cover only non-living ancillary spaces or land?"
+            },
+            "verwendung_zur_wohnraumschaffung": {
+              "de": "Sollen die Flächen für Mietwohnungsbau oder zugehörige Nebenräume verwendet werden?",
+              "en": "Will the areas be used to build rental housing or equip it?"
+            },
+            "werktag_des_monats": {
+              "de": "Am wievielten Werktag des Monats ging die Teilkündigung zu?",
+              "en": "On which business day of the month did notice arrive?"
+            },
+            "uebernaechster_monat_eingehalten": {
+              "de": "Wie viele Monate Frist bis zum Ablauf des übernächsten Monats liegen vor?",
+              "en": "How many months notice to end of month-after-next were given?"
+            },
+            "angemessene_mietsenkung_cents": {
+              "de": "Um welchen Betrag (Cent) sinkt die angemessene Miete monatlich?",
+              "en": "By what amount (cents) is monthly rent appropriately reduced?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "beschraenkt_auf_nebenraeume_grundstuecksteile": {
+              "de": "Richtet sich die Teilkündigung gegen Keller, Speicher, Stellplatz oder Grundstücksteile?",
+              "en": "Does partial notice target cellar, attic, parking, or garden areas?"
+            },
+            "verwendung_zur_wohnraumschaffung": {
+              "de": "Dient die Teilkündigung tatsächlich der Schaffung neuen Mietwohnraums?",
+              "en": "Does partial termination genuinely serve creating new rental housing?"
+            },
+            "werktag_des_monats": {
+              "de": "Wurde die Frist bis zum dritten Werktag des Monats eingehalten?",
+              "en": "Was the third business day deadline observed?"
+            },
+            "uebernaechster_monat_eingehalten": {
+              "de": "Endet die Teilkündigung frühestens mit Ablauf des übernächsten Monats?",
+              "en": "Does partial termination end at the earliest after month-after-next?"
+            },
+            "angemessene_mietsenkung_cents": {
+              "de": "Welche monatliche Mietsenkung (Cent) ist wegen Wegfalls der Nebenräume angemessen?",
+              "en": "What monthly rent reduction (cents) matches loss of the ancillary spaces?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s573d",
+      "enbez": "§ 573d",
+      "unit_slug": "s573d_ausserordentliche_kuendigung_gesetzliche_frist",
+      "citation": "BGB § 573d Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 848375,
+      "byte_end": 849357,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die außerordentliche Kündigung mit gesetzlicher Frist ist unter Beachtung der §§ 573, 573a sowie der jeweils maßgeblichen Kündigungsfrist zulässig.",
+        "consequence_en": "Extraordinary termination with statutory notice period is valid subject to §§ 573, 573a and the applicable statutory deadline."
+      },
+      "elements": [
+        {
+          "id": "ausserordentliche_kuendigung_mit_frist_zulaessig",
+          "kind": "BOOL",
+          "label_de": "Gesetzliches Recht zur außerordentlichen Kündigung mit gesetzlicher Frist besteht",
+          "label_en": "Statutory right to extraordinary termination with statutory notice exists",
+          "xml_anchor": "außerordentlich mit der gesetzlichen Frist gekündigt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_gegenueber_erben_564",
+          "kind": "BOOL",
+          "label_de": "Kündigung richtet sich gegen Erben des Mieters nach § 564",
+          "label_en": "Termination is directed at tenant's heirs under § 564",
+          "xml_anchor": "gegenüber Erben des Mieters nach § 564",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anforderungen_573_573a_erfuellt",
+          "kind": "BOOL",
+          "label_de": "Anforderungen der §§ 573 und 573a (ohne Abs. 1 S. 2) liegen vor",
+          "label_en": "Requirements of §§ 573 and 573a (excl. Abs. 1 s. 2) are satisfied",
+          "xml_anchor": "gelten mit Ausnahme der Kündigung gegenüber Erben des Mieters nach § 564 die §§ 573 und 573a entsprechend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wohnraum_549_abs2_nr2",
+          "kind": "BOOL",
+          "label_de": "Es liegt möblierter Wohnraum in Vermieterwohnung nach § 549 Abs. 2 Nr. 2 vor",
+          "label_en": "Furnished space in landlord's own residence under § 549(2) no. 2 applies",
+          "xml_anchor": "bei Wohnraum nach § 549 Abs. 2 Nr. 2",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zugang_tag_im_monat",
+          "kind": "DAYS",
+          "label_de": "Zugangstag im Monat (Werktag 1–3 für Normalfall; Kalendertag <= 15 für § 549 Abs. 2 Nr. 2)",
+          "label_en": "Day of receipt in month (business day <= 3 standard; calendar day <= 15 for § 549(2) no. 2)",
+          "xml_anchor": "spätestens am 15. eines Monats zum Ablauf dieses Monats",
+          "min": 1,
+          "max": 31,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ausserordentliche_kuendigung_mit_frist_zulaessig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ausserordentliche_kuendigung_mit_frist_zulaessig"
+          },
+          {
+            "any": [
+              {
+                "var": "kuendigung_gegenueber_erben_564"
+              },
+              {
+                "var": "anforderungen_573_573a_erfuellt"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "wohnraum_549_abs2_nr2"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "zugang_tag_im_monat"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "wohnraum_549_abs2_nr2"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "zugang_tag_im_monat"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s564",
+          "relation": "excludes",
+          "xml_anchor": "nach § 564",
+          "note": "Kündigung gegenüber Erben nach § 564 ist von §§ 573, 573a ausgenommen."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s573",
+          "relation": "requires",
+          "xml_anchor": "die §§ 573 und 573a entsprechend",
+          "note": "Überträgt das Erfordernis des berechtigten Interesses nach § 573."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s549",
+          "relation": "modifies",
+          "xml_anchor": "nach § 549 Abs. 2 Nr. 2",
+          "note": "Verkürzte Monatsmitte-Frist bei möbliertem Wohnraum nach § 549 Abs. 2 Nr. 2."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "kuendigender",
+          "role_de": "Kündigender (Vermieter / Partei)",
+          "role_en": "Terminating party (Landlord / Party)",
+          "questions": {
+            "ausserordentliche_kuendigung_mit_frist_zulaessig": {
+              "de": "Greift ein gesetzlicher Tatbestand außerordentlicher Kündigung mit gesetzlicher Frist?",
+              "en": "Does a statutory ground for extraordinary notice with statutory term apply?"
+            },
+            "kuendigung_gegenueber_erben_564": {
+              "de": "Erfolgt die Kündigung gegenüber den Erben des verstorbenen Mieters nach § 564?",
+              "en": "Is notice given to deceased tenant's heirs under § 564?"
+            },
+            "anforderungen_573_573a_erfuellt": {
+              "de": "Liegt im Übrigen ein berechtigtes Interesse bzw. Einliegerwohnung nach §§ 573, 573a vor?",
+              "en": "Is legitimate interest or § 573a status otherwise satisfied?"
+            },
+            "wohnraum_549_abs2_nr2": {
+              "de": "Handelt es sich um ein möbliertes Zimmer in der Vermieterwohnung nach § 549 Abs. 2 Nr. 2?",
+              "en": "Is it a furnished room in landlord's own residence under § 549(2) no. 2?"
+            },
+            "zugang_tag_im_monat": {
+              "de": "An welchem Werk- bzw. Kalendertag des Monats ging das Kündigungsschreiben zu?",
+              "en": "On which business/calendar day of the month did notice arrive?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger",
+          "role_de": "Gekündigter (Mieter / Erbe)",
+          "role_en": "Recipient (Tenant / Heir)",
+          "questions": {
+            "ausserordentliche_kuendigung_mit_frist_zulaessig": {
+              "de": "Besteht ein Sonderkündigungsrecht mit gesetzlicher Frist?",
+              "en": "Does a special termination right with statutory period exist?"
+            },
+            "kuendigung_gegenueber_erben_564": {
+              "de": "Bin ich als Erbe eines verstorbenen Mieters Adressat nach § 564?",
+              "en": "Am I addressed as heir of a deceased tenant under § 564?"
+            },
+            "anforderungen_573_573a_erfuellt": {
+              "de": "Erfüllt die Vermieterkündigung die Vorgaben der §§ 573, 573a?",
+              "en": "Does the landlord's termination meet §§ 573, 573a?"
+            },
+            "wohnraum_549_abs2_nr2": {
+              "de": "Greift die Ausnahme für selbstbewohnte möblierte Zimmer nach § 549 Abs. 2 Nr. 2?",
+              "en": "Does the § 549(2) no. 2 furnished-room exception apply?"
+            },
+            "zugang_tag_im_monat": {
+              "de": "Wurde die Kündigung bis zum 3. Werktag (bzw. 15.) zugestellt?",
+              "en": "Was notice served by the 3rd business day (or 15th)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s574",
+      "enbez": "§ 574",
+      "unit_slug": "s574_widerspruch_des_mieters_sozialklausel",
+      "citation": "BGB § 574 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 849358,
+      "byte_end": 850584,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter kann der Kündigung wegen nicht zu rechtfertigender Härte widersprechen und die Fortsetzung des Mietverhältnisses verlangen.",
+        "consequence_en": "The tenant may object to termination due to unjustifiable hardship and demand continuation of the lease."
+      },
+      "elements": [
+        {
+          "id": "ordentliche_vermieterkuendigung",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat das Wohnraummietverhältnis gekündigt",
+          "label_en": "Landlord gave termination notice on residential lease",
+          "xml_anchor": "der Kündigung des Vermieters widersprechen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beendigung_bedeutet_haerte",
+          "kind": "BOOL",
+          "label_de": "Beendigung bedeutet für Mieter, Familie oder Haushalt eine unzumutbare Härte (Abs. 1)",
+          "label_en": "Termination means hardship for tenant, family, or household (Abs. 1)",
+          "xml_anchor": "eine Härte bedeuten würde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kein_ersatzwohnraum_beschaffbar",
+          "kind": "BOOL",
+          "label_de": "Angemessener Ersatzwohnraum kann zu zumutbaren Bedingungen nicht beschafft werden (Abs. 2)",
+          "label_en": "Appropriate replacement housing cannot be obtained on reasonable terms (Abs. 2)",
+          "xml_anchor": "angemessener Ersatzwohnraum zu zumutbaren Bedingungen nicht beschafft werden kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "haerte_ueberwiegt_vermieterinteressen",
+          "kind": "BOOL",
+          "label_de": "Härte ist auch unter Würdigung der angegebenen Vermieterinteressen nicht zu rechtfertigen",
+          "label_en": "Hardship is not justifiable even weighing stated landlord interests",
+          "xml_anchor": "unter Würdigung der berechtigten Interessen des Vermieters nicht zu rechtfertigen ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "grund_fuer_fristlose_kuendigung",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Grund zur außerordentlichen fristlosen Kündigung des Vermieters vor (Abs. 1 S. 2)",
+          "label_en": "A ground for landlord's extraordinary summary termination exists (Abs. 1 s. 2)",
+          "xml_anchor": "zur außerordentlichen fristlosen Kündigung berechtigt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "ordentliche_vermieterkuendigung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ordentliche_vermieterkuendigung"
+          },
+          {
+            "any": [
+              {
+                "var": "beendigung_bedeutet_haerte"
+              },
+              {
+                "var": "kein_ersatzwohnraum_beschaffbar"
+              }
+            ]
+          },
+          {
+            "var": "haerte_ueberwiegt_vermieterinteressen"
+          },
+          {
+            "not": {
+              "var": "grund_fuer_fristlose_kuendigung"
+            }
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s573",
+          "relation": "modifies",
+          "xml_anchor": "nach § 573 Abs. 3 angegebenen Gründe",
+          "note": "Begrenzt Abwägung auf im Kündigungsschreiben nach § 573 Abs. 3 angegebene Gründe."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "ordentliche_vermieterkuendigung": {
+              "de": "Hat der Vermieter eine ordentliche (oder befristete außerordentliche) Kündigung erklärt?",
+              "en": "Did the landlord declare termination?"
+            },
+            "beendigung_bedeutet_haerte": {
+              "de": "Bedeutet der Auszug wegen Alter, Krankheit, Schwangerschaft o.ä. eine besondere Härte?",
+              "en": "Does moving out cause particular hardship due to age, illness, etc.?"
+            },
+            "kein_ersatzwohnraum_beschaffbar": {
+              "de": "Konnte trotz intensiver Suche kein angemessener Ersatzwohnraum zu zumutbaren Bedingungen gefunden werden?",
+              "en": "Could no suitable replacement housing be found on reasonable terms?"
+            },
+            "haerte_ueberwiegt_vermieterinteressen": {
+              "de": "Überwiegen die Härtegründe bei Abwägung mit den im Schreiben benannten Vermieterinteressen?",
+              "en": "Do hardship grounds outweigh stated landlord interests?"
+            },
+            "grund_fuer_fristlose_kuendigung": {
+              "de": "Besteht zugleich ein Grund zur außerordentlichen fristlosen Kündigung?",
+              "en": "Does a ground for summary termination also exist?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "ordentliche_vermieterkuendigung": {
+              "de": "Wurde das Mietverhältnis von uns ordentlich gekündigt?",
+              "en": "Did we serve ordinary termination notice?"
+            },
+            "beendigung_bedeutet_haerte": {
+              "de": "Liegt auf Mieterseite eine beachtliche soziale oder gesundheitliche Härte vor?",
+              "en": "Is there significant social or health hardship on tenant's side?"
+            },
+            "kein_ersatzwohnraum_beschaffbar": {
+              "de": "Fehlt nachweisbar angemessener Ersatzwohnraum auf dem lokalen Wohnungsmarkt?",
+              "en": "Is appropriate replacement housing demonstrably unavailable?"
+            },
+            "haerte_ueberwiegt_vermieterinteressen": {
+              "de": "Treten unsere Kündigungsinteressen hinter der Mieterhärte zurück?",
+              "en": "Do our termination interests yield to the tenant's hardship?"
+            },
+            "grund_fuer_fristlose_kuendigung": {
+              "de": "Wäre der Vermieter auch zur fristlosen Kündigung berechtigt?",
+              "en": "Would the landlord also be entitled to terminate without notice?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s574c",
+      "enbez": "§ 574c",
+      "unit_slug": "s574c_weitere_fortsetzung_unvorhergesehene_umstaende",
+      "citation": "BGB § 574c Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 852772,
+      "byte_end": 854086,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mieter kann die weitere Fortsetzung des nach §§ 574–574b verlängerten Mietverhältnisses verlangen bzw. einer erneuten Kündigung widersprechen.",
+        "consequence_en": "The tenant may demand further continuation of a lease extended under §§ 574–574b or object to a renewed termination."
+      },
+      "elements": [
+        {
+          "id": "fortsetzung_auf_bestimmte_zeit",
+          "kind": "BOOL",
+          "label_de": "Fortsetzung wurde durch Einigung oder Urteil auf bestimmte Zeit bestimmt (Abs. 1)",
+          "label_en": "Continuation was fixed for a definite period by agreement or judgment (Abs. 1)",
+          "xml_anchor": "auf bestimmte Zeit fortgesetzt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortsetzung_auf_unbestimmte_zeit_urteil",
+          "kind": "BOOL",
+          "label_de": "Fortsetzung wurde durch Urteil auf unbestimmte Zeit bestimmt (Abs. 2)",
+          "label_en": "Continuation was fixed indefinitely by judgment (Abs. 2)",
+          "xml_anchor": "auf unbestimmte Zeit durch Urteil bestimmt worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wesentliche_aenderung_oder_nichteintritt",
+          "kind": "BOOL",
+          "label_de": "Wesentliche Änderung der Umstände oder Nichteintritt bestimmender Umstände rechtfertigt Verlängerung (Abs. 1)",
+          "label_en": "Material change of circumstances or non-occurrence of decisive circumstances justifies extension (Abs. 1)",
+          "xml_anchor": "durch eine wesentliche Änderung der Umstände gerechtfertigt ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erneute_kuendigung_bei_unbestimmter_fortsetzung",
+          "kind": "BOOL",
+          "label_de": "Vermieter kündigt das auf unbestimmte Zeit fortgesetzte Verhältnis erneut (Abs. 2)",
+          "label_en": "Landlord terminates the indefinitely continued lease anew (Abs. 2)",
+          "xml_anchor": "Kündigt der Vermieter ein Mietverhältnis, dessen Fortsetzung auf unbestimmte Zeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestimmende_umstaende_erheblich_veraendert",
+          "kind": "BOOL",
+          "label_de": "Für die unbestimmte Fortsetzung bestimmende Umstände haben sich nicht unerheblich verändert",
+          "label_en": "Circumstances decisive for indefinite continuation changed more than trivially",
+          "xml_anchor": "unerhebliche Veränderungen bleiben außer Betracht",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "fortsetzung_auf_bestimmte_zeit"
+          },
+          {
+            "var": "fortsetzung_auf_unbestimmte_zeit_urteil"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "fortsetzung_auf_bestimmte_zeit"
+              },
+              {
+                "var": "wesentliche_aenderung_oder_nichteintritt"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "fortsetzung_auf_unbestimmte_zeit_urteil"
+              },
+              {
+                "var": "erneute_kuendigung_bei_unbestimmter_fortsetzung"
+              },
+              {
+                "not": {
+                  "var": "bestimmende_umstaende_erheblich_veraendert"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s574",
+          "relation": "requires",
+          "xml_anchor": "auf Grund der §§ 574 bis 574b",
+          "note": "Baut auf einer Erstfortsetzung nach §§ 574 bis 574b auf."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter",
+          "role_en": "Tenant",
+          "questions": {
+            "fortsetzung_auf_bestimmte_zeit": {
+              "de": "Wurde das Mietverhältnis zuvor nach § 574 befristet fortgesetzt?",
+              "en": "Was the lease previously extended for a fixed term under § 574?"
+            },
+            "fortsetzung_auf_unbestimmte_zeit_urteil": {
+              "de": "Wurde die Fortsetzung zuvor durch Urteil auf unbestimmte Zeit angeordnet?",
+              "en": "Was indefinite continuation ordered by a prior judgment?"
+            },
+            "wesentliche_aenderung_oder_nichteintritt": {
+              "de": "Haben sich Umstände wesentlich geändert oder trat eine erwartete Lösung nicht ein?",
+              "en": "Did circumstances change materially or an expected event fail to occur?"
+            },
+            "erneute_kuendigung_bei_unbestimmter_fortsetzung": {
+              "de": "Hat der Vermieter das unbefristet fortgesetzte Mietverhältnis neu gekündigt?",
+              "en": "Did the landlord serve a fresh termination on the indefinite continuation?"
+            },
+            "bestimmende_umstaende_erheblich_veraendert": {
+              "de": "Haben sich die früheren Fortsetzungsgründe inzwischen wesentlich verändert?",
+              "en": "Have the earlier continuation grounds materially changed since?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "fortsetzung_auf_bestimmte_zeit": {
+              "de": "Besteht eine frühere befristete Fortsetzungsvereinbarung oder ein Urteil?",
+              "en": "Is there a prior fixed-term continuation agreement or judgment?"
+            },
+            "fortsetzung_auf_unbestimmte_zeit_urteil": {
+              "de": "Liegt ein Urteil auf unbestimmte Mietfortsetzung vor?",
+              "en": "Is there a judgment ordering indefinite lease continuation?"
+            },
+            "wesentliche_aenderung_oder_nichteintritt": {
+              "de": "Rechtfertigt eine wesentliche Umstandsänderung die weitere Verlängerung?",
+              "en": "Does a material change justify further extension?"
+            },
+            "erneute_kuendigung_bei_unbestimmter_fortsetzung": {
+              "de": "Wurde nach dem Fortsetzungsurteil eine erneute Kündigung ausgesprochen?",
+              "en": "Was a new termination served following the continuation judgment?"
+            },
+            "bestimmende_umstaende_erheblich_veraendert": {
+              "de": "Sind die für das Urteil maßgeblichen Härtegründe entfallen oder wesentlich geändert?",
+              "en": "Have the decisive hardship grounds ceased or materially changed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s575a",
+      "enbez": "§ 575a",
+      "unit_slug": "s575a_ausserordentliche_kuendigung_zeitmietvertrag",
+      "citation": "BGB § 575a Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 856504,
+      "byte_end": 857744,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein auf bestimmte Zeit eingegangenes Wohnraummietverhältnis kann außerordentlich mit gesetzlicher Frist unter Beachtung der §§ 573–574c gekündigt werden.",
+        "consequence_en": "A fixed-term residential lease may be terminated extraordinarily with statutory notice subject to §§ 573–574c."
+      },
+      "elements": [
+        {
+          "id": "zeitmietvertrag_bestehend",
+          "kind": "BOOL",
+          "label_de": "Wohnraummietverhältnis ist auf bestimmte Zeit eingegangen",
+          "label_en": "Residential lease was entered into for a definite period",
+          "xml_anchor": "das auf bestimmte Zeit eingegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonderkuendigungsrecht_gegeben",
+          "kind": "BOOL",
+          "label_de": "Gesetzliches Recht zur außerordentlichen Kündigung mit gesetzlicher Frist liegt vor",
+          "label_en": "Statutory right to extraordinary notice with statutory term exists",
+          "xml_anchor": "außerordentlich mit der gesetzlichen Frist gekündigt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_gegenueber_erben_564",
+          "kind": "BOOL",
+          "label_de": "Kündigung richtet sich gegen Erben des Mieters nach § 564",
+          "label_en": "Notice is directed to tenant's heirs under § 564",
+          "xml_anchor": "gegenüber Erben des Mieters nach § 564",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voraussetzungen_573_573a_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Voraussetzungen der §§ 573, 573a (ohne Abs. 1 S. 2) sind gewahrt",
+          "label_en": "Requirements of §§ 573, 573a (excl. Abs. 1 s. 2) are satisfied",
+          "xml_anchor": "die §§ 573 und 573a entsprechend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monatsfrist_bis_ablauf",
+          "kind": "MONTHS",
+          "label_de": "Restlaufzeit der Kündigung in vollen Monaten (bis Ablauf übernächster Monat >= 2, bei § 549 II 2 >= 0)",
+          "label_en": "Remaining notice duration in full months (>=2 standard; >=0 for § 549(2) no. 2)",
+          "xml_anchor": "zum Ablauf des übernächsten Monats zulässig",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zeitmietvertrag_bestehend"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zeitmietvertrag_bestehend"
+          },
+          {
+            "var": "sonderkuendigungsrecht_gegeben"
+          },
+          {
+            "any": [
+              {
+                "var": "kuendigung_gegenueber_erben_564"
+              },
+              {
+                "var": "voraussetzungen_573_573a_gewahrt"
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "monatsfrist_bis_ablauf"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s573",
+          "relation": "requires",
+          "xml_anchor": "die §§ 573 und 573a entsprechend",
+          "note": "Überträgt Kündigungsschutz nach § 573 auf befristete Mietverhältnisse."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s574",
+          "relation": "modifies",
+          "xml_anchor": "Die §§ 574 bis 574c gelten entsprechend",
+          "note": "Sozialklauselfortsetzung greift höchstens bis zum vertraglichen Endzeitpunkt."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "kuendigender",
+          "role_de": "Kündigender",
+          "role_en": "Terminating party",
+          "questions": {
+            "zeitmietvertrag_bestehend": {
+              "de": "Ist das Wohnraummietverhältnis auf eine bestimmte Zeit befristet?",
+              "en": "Is the residential lease for a definite fixed term?"
+            },
+            "sonderkuendigungsrecht_gegeben": {
+              "de": "Besteht ein gesetzliches Recht zur außerordentlichen Kündigung mit gesetzlicher Frist?",
+              "en": "Is there a statutory right to extraordinary notice with statutory term?"
+            },
+            "kuendigung_gegenueber_erben_564": {
+              "de": "Richtet sich die Kündigung gegen Erben nach § 564?",
+              "en": "Is notice addressed to heirs under § 564?"
+            },
+            "voraussetzungen_573_573a_gewahrt": {
+              "de": "Sind die Schutzanforderungen der §§ 573, 573a gewahrt?",
+              "en": "Are §§ 573, 573a protection rules satisfied?"
+            },
+            "monatsfrist_bis_ablauf": {
+              "de": "Wie viele volle Kalendermonate Frist verbleiben bis zum Beendigungszeitpunkt?",
+              "en": "How many full calendar months notice remain until termination?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter / Erbe",
+          "role_en": "Tenant / Heir",
+          "questions": {
+            "zeitmietvertrag_bestehend": {
+              "de": "Handelt es sich um einen Zeitmietvertrag?",
+              "en": "Is this a fixed-term residential lease?"
+            },
+            "sonderkuendigungsrecht_gegeben": {
+              "de": "Greift ein gesetzlicher Sonderkündigungstatbestand?",
+              "en": "Does a statutory extraordinary-notice ground apply?"
+            },
+            "kuendigung_gegenueber_erben_564": {
+              "de": "Erfolgt die Kündigung gegenüber Erben eines verstorbenen Mieters?",
+              "en": "Is termination addressed to heirs of a deceased tenant?"
+            },
+            "voraussetzungen_573_573a_gewahrt": {
+              "de": "Liegt ein berechtigtes Interesse bzw. § 573a-Tatbestand vor?",
+              "en": "Is legitimate interest or § 573a status met?"
+            },
+            "monatsfrist_bis_ablauf": {
+              "de": "Wird mindestens zum Ablauf des übernächsten Monats gekündigt?",
+              "en": "Does termination take effect at earliest after month-after-next?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s576a",
+      "enbez": "§ 576a",
+      "unit_slug": "s576a_widerspruchsrecht_werkmietwohnung",
+      "citation": "BGB § 576a Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 859499,
+      "byte_end": 860566,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Das Widerspruchsrecht des Mieters gegen die Kündigung einer Werkmietwohnung nach den §§ 574 bis 574c ist ausgeschlossen (Abs. 2).",
+        "consequence_en": "The tenant's right to object to termination of a company-tied rental apartment under §§ 574 to 574c is excluded (Abs. 2)."
+      },
+      "elements": [
+        {
+          "id": "werkmietwohnung",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine im Zusammenhang mit dem Dienstverhältnis überlassene Werkmietwohnung",
+          "label_en": "Apartment is a service-linked rental apartment",
+          "xml_anchor": "auf Werkmietwohnungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kuendigung_nach_576_abs1_nr2",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat nach § 576 Abs. 1 Nr. 2 (Funktionsbindung/Dringlichkeit für Nachfolger) gekündigt",
+          "label_en": "Landlord terminated under § 576(1) no. 2 (operational need for successor)",
+          "xml_anchor": "nach § 576 Abs. 1 Nr. 2 gekündigt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mieter_loeste_dienstverhaeltnis_ohne_anlass",
+          "kind": "BOOL",
+          "label_de": "Mieter hat Dienstverhältnis ohne gesetzlich begründeten Anlass des Dienstberechtigten gelöst",
+          "label_en": "Tenant ended employment without statutorily justified cause given by employer",
+          "xml_anchor": "ohne dass ihm von dem Dienstberechtigten gesetzlich begründeter Anlass dazu gegeben war",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mieter_gab_anlass_zur_aufloesung",
+          "kind": "BOOL",
+          "label_de": "Mieter hat durch sein Verhalten dem Dienstberechtigten gesetzlich begründeten Anlass zur Auflösung gegeben",
+          "label_en": "Tenant gave employer statutorily justified cause for termination through conduct",
+          "xml_anchor": "durch sein Verhalten dem Dienstberechtigten gesetzlich begründeten Anlass zur Auflösung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "werkmietwohnung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "werkmietwohnung"
+          },
+          {
+            "any": [
+              {
+                "var": "kuendigung_nach_576_abs1_nr2"
+              },
+              {
+                "var": "mieter_loeste_dienstverhaeltnis_ohne_anlass"
+              },
+              {
+                "var": "mieter_gab_anlass_zur_aufloesung"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s574",
+          "relation": "excludes",
+          "xml_anchor": "Die §§ 574 bis 574c gelten nicht",
+          "note": "Schließt den Sozialklausel-Widerspruch nach §§ 574 bis 574c bei den Kündigungsgründen des Abs. 2 aus."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s576",
+          "relation": "requires",
+          "xml_anchor": "nach § 576 Abs. 1 Nr. 2",
+          "note": "Verweist auf die Funktionswohnungskündigung nach § 576 Abs. 1 Nr. 2."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "vermieter_oder_dienstberechtigter",
+          "role_de": "Vermieter / Dienstberechtigter",
+          "role_en": "Landlord / Employer",
+          "questions": {
+            "werkmietwohnung": {
+              "de": "Handelt es sich um eine mit Rücksicht auf das Dienstverhältnis vermietete Werkmietwohnung?",
+              "en": "Is this a company rental flat linked to employment?"
+            },
+            "kuendigung_nach_576_abs1_nr2": {
+              "de": "Wurde gemäß § 576 Abs. 1 Nr. 2 wegen dringender betrieblicher Nachbesetzung gekündigt?",
+              "en": "Was notice served under § 576(1) no. 2 for urgent operational succession?"
+            },
+            "mieter_loeste_dienstverhaeltnis_ohne_anlass": {
+              "de": "Kündigte der Mieter das Arbeitsverhältnis ohne einen vom Arbeitgeber gesetzten wichtigen Grund?",
+              "en": "Did tenant quit employment without employer-caused justification?"
+            },
+            "mieter_gab_anlass_zur_aufloesung": {
+              "de": "Verursachte das Verhalten des Mieters eine vom Arbeitgeber begründete Beendigung des Dienstverhältnisses?",
+              "en": "Did tenant's conduct justify employer terminating employment?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter (Werkwohnungsnehmer)",
+          "role_en": "Tenant (Employee)",
+          "questions": {
+            "werkmietwohnung": {
+              "de": "Wurde die Wohnung als Werkmietwohnung überlassen?",
+              "en": "Was the flat let as a service-linked apartment?"
+            },
+            "kuendigung_nach_576_abs1_nr2": {
+              "de": "Stützt sich die Kündigung auf § 576 Abs. 1 Nr. 2 BGB?",
+              "en": "Is termination based on § 576(1) no. 2 BGB?"
+            },
+            "mieter_loeste_dienstverhaeltnis_ohne_anlass": {
+              "de": "Habe ich das Dienstverhältnis freiwillig ohne gesetzlichen Anlass beendet?",
+              "en": "Did I end employment voluntarily without statutory cause?"
+            },
+            "mieter_gab_anlass_zur_aufloesung": {
+              "de": "Gab mein Verhalten dem Dienstberechtigten begründeten Anlass zur Kündigung?",
+              "en": "Did my conduct give the employer justified cause to terminate?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s576b",
+      "enbez": "§ 576b",
+      "unit_slug": "s576b_mietrecht_bei_werkdienstwohnungen",
+      "citation": "BGB § 576b Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 860567,
+      "byte_end": 861412,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf die Beendigung des Rechtsverhältnisses über eine Werkdienstwohnung finden die Vorschriften über Mietverhältnisse entsprechende Anwendung.",
+        "consequence_en": "Upon termination of a service-housing arrangement, residential lease termination rules apply analogously."
+      },
+      "elements": [
+        {
+          "id": "wohnraum_im_dienstverhaeltnis",
+          "kind": "BOOL",
+          "label_de": "Wohnraum wurde im Rahmen eines Dienstverhältnisses überlassen (Werkdienstwohnung)",
+          "label_en": "Residential space was provided within an employment/service relationship",
+          "xml_anchor": "im Rahmen eines Dienstverhältnisses überlassen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberwiegend_selbst_moebliert",
+          "kind": "BOOL",
+          "label_de": "Zur Dienstleistung Verpflichteter hat den Wohnraum überwiegend mit Einrichtungsgegenständen ausgestattet",
+          "label_en": "Employee predominantly furnished the residential space himself",
+          "xml_anchor": "überwiegend mit Einrichtungsgegenständen ausgestattet hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "familie_oder_dauerhaushalt",
+          "kind": "BOOL",
+          "label_de": "Verpflichteter lebt dort mit Familie oder auf Dauer angelegtem gemeinsamen Haushalt",
+          "label_en": "Employee lives there with family or permanent shared household",
+          "xml_anchor": "mit seiner Familie oder Personen lebt, mit denen er einen auf Dauer angelegten gemeinsamen Haushalt führt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "wohnraum_im_dienstverhaeltnis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnraum_im_dienstverhaeltnis"
+          },
+          {
+            "any": [
+              {
+                "var": "ueberwiegend_selbst_moebliert"
+              },
+              {
+                "var": "familie_oder_dauerhaushalt"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "dienstverpflichteter",
+          "role_de": "Dienstverpflichteter (Bewohner)",
+          "role_en": "Employee (Occupant)",
+          "questions": {
+            "wohnraum_im_dienstverhaeltnis": {
+              "de": "Wurde der Wohnraum als Teil eines Dienst- oder Arbeitsvertrags ohne separaten Mietvertrag überlassen?",
+              "en": "Was the home provided as part of a service/employment contract?"
+            },
+            "ueberwiegend_selbst_moebliert": {
+              "de": "Habe ich die Wohnung überwiegend selbst mit eigenen Möbeln ausgestattet?",
+              "en": "Did I predominantly furnish the dwelling myself?"
+            },
+            "familie_oder_dauerhaushalt": {
+              "de": "Lebe ich dort mit Familie oder in einem auf Dauer angelegten gemeinsamen Haushalt?",
+              "en": "Do I live there with family or a permanent shared household?"
+            }
+          }
+        },
+        {
+          "party_id": "dienstberechtigter",
+          "role_de": "Dienstberechtigter (Arbeitgeber)",
+          "role_en": "Employer",
+          "questions": {
+            "wohnraum_im_dienstverhaeltnis": {
+              "de": "Handelt es sich um eine Werkdienstwohnung?",
+              "en": "Is this a service-tied dwelling?"
+            },
+            "ueberwiegend_selbst_moebliert": {
+              "de": "Hat der Dienstverpflichtete die Räume überwiegend selbst möbliert?",
+              "en": "Did the employee predominantly furnish the premises?"
+            },
+            "familie_oder_dauerhaushalt": {
+              "de": "Bewohnt der Arbeitnehmer die Wohnung mit Familie oder Dauerhaushalt?",
+              "en": "Does the employee occupy it with family or a permanent household?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s577",
+      "enbez": "§ 577",
+      "unit_slug": "s577_vorkaufsrecht_des_mieters",
+      "citation": "BGB § 577 Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 861870,
+      "byte_end": 863258,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Mieter (oder nach dessen Tod den Eintrittsberechtigten nach § 563) steht bei Verkauf des umgewandelten Wohnungseigentums an einen Dritten das gesetzliche Vorkaufsrecht zu.",
+        "consequence_en": "Upon sale of converted condominium premises to a third party, the tenant (or § 563 successors) holds a statutory pre-emption right."
+      },
+      "elements": [
+        {
+          "id": "wohnungseigentum_nach_ueberlassung",
+          "kind": "BOOL",
+          "label_de": "An den vermieteten Wohnräumen wurde nach Überlassung Wohnungseigentum begründet oder soll begründet werden",
+          "label_en": "Condominium ownership was or is to be established after handover",
+          "xml_anchor": "nach der Überlassung an den Mieter Wohnungseigentum begründet worden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verkauf_an_dritten",
+          "kind": "BOOL",
+          "label_de": "Die Wohnräume werden an einen Dritten verkauft",
+          "label_en": "The residential premises are sold to a third party",
+          "xml_anchor": "an einen Dritten verkauft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verkauf_an_familie_oder_haushalt",
+          "kind": "BOOL",
+          "label_de": "Verkauf erfolgt an einen Familien- oder Haushaltsangehörigen des Vermieters (Abs. 1 S. 2)",
+          "label_en": "Sale is to a family or household member of landlord (Abs. 1 s. 2)",
+          "xml_anchor": "an einen Familienangehörigen oder an einen Angehörigen seines Haushalts verkauft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftliche_ausuebung_gegenueber_verkaeufer",
+          "kind": "BOOL",
+          "label_de": "Mieter (bzw. Eintretender nach § 563) erklärt die Ausübung schriftlich gegenüber dem Verkäufer (Abs. 3)",
+          "label_en": "Tenant (or § 563 successor) declares exercise in writing to seller (Abs. 3)",
+          "xml_anchor": "durch schriftliche Erklärung des Mieters gegenüber dem Verkäufer",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mitteilung_mit_unterrichtung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Mitteilung über Kaufvertragsinhalt samt Unterrichtung über Vorkaufsrecht ist erfolgt (Abs. 2)",
+          "label_en": "Notice of purchase terms with instruction on pre-emption right occurred (Abs. 2)",
+          "xml_anchor": "mit einer Unterrichtung des Mieters über sein Vorkaufsrecht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "wohnungseigentum_nach_ueberlassung"
+          },
+          {
+            "var": "verkauf_an_dritten"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wohnungseigentum_nach_ueberlassung"
+          },
+          {
+            "var": "verkauf_an_dritten"
+          },
+          {
+            "not": {
+              "var": "verkauf_an_familie_oder_haushalt"
+            }
+          },
+          {
+            "var": "schriftliche_ausuebung_gegenueber_verkaeufer"
+          },
+          {
+            "var": "mitteilung_mit_unterrichtung_erfolgt"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s563",
+          "relation": "modifies",
+          "xml_anchor": "nach § 563 Abs. 1 oder 2 eintreten",
+          "note": "Bei Tod des Mieters geht das Vorkaufsrecht auf Eintrittsberechtigte nach § 563 Abs. 1 oder 2 über."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter / Nachfolger nach § 563",
+          "role_en": "Tenant / § 563 Successor",
+          "questions": {
+            "wohnungseigentum_nach_ueberlassung": {
+              "de": "Wurde erst nach meinem Einzug Wohnungseigentum begründet oder dessen Begründung geplant?",
+              "en": "Was condominium ownership established or planned only after I moved in?"
+            },
+            "verkauf_an_dritten": {
+              "de": "Wird meine gemietete Eigentumswohnung an einen Dritten verkauft?",
+              "en": "Is my rented condominium being sold to a third party?"
+            },
+            "verkauf_an_familie_oder_haushalt": {
+              "de": "Erfolgt der Verkauf an einen Familien- oder Haushaltsangehörigen des Vermieters?",
+              "en": "Is the sale to a family or household member of the landlord?"
+            },
+            "schriftliche_ausuebung_gegenueber_verkaeufer": {
+              "de": "Habe ich die Ausübung des Vorkaufsrechts schriftlich gegenüber dem Verkäufer erklärt?",
+              "en": "Did I declare exercise of pre-emption in writing to the seller?"
+            },
+            "mitteilung_mit_unterrichtung_erfolgt": {
+              "de": "Wurden mir Kaufvertragsinhalt und Hinweis auf das Vorkaufsrecht mitgeteilt?",
+              "en": "Were contract terms and pre-emption notice communicated to me?"
+            }
+          }
+        },
+        {
+          "party_id": "verkaeufer",
+          "role_de": "Verkäufer (Vermieter)",
+          "role_en": "Seller (Landlord)",
+          "questions": {
+            "wohnungseigentum_nach_ueberlassung": {
+              "de": "Erfolgte die Aufteilung in Wohnungseigentum nach Mietüberlassung?",
+              "en": "Did condominium conversion occur after handover?"
+            },
+            "verkauf_an_dritten": {
+              "de": "Liegt ein wirksamer Kaufvertrag mit einem Dritten über die Wohnung vor?",
+              "en": "Is there a valid sale contract with a third party?"
+            },
+            "verkauf_an_familie_oder_haushalt": {
+              "de": "Ist der Käufer ein Familien- oder Haushaltsangehöriger?",
+              "en": "Is the buyer a family or household member?"
+            },
+            "schriftliche_ausuebung_gegenueber_verkaeufer": {
+              "de": "Ging eine schriftliche Ausübungserklärung des Mieters beim Verkäufer ein?",
+              "en": "Did the seller receive a written exercise declaration from tenant?"
+            },
+            "mitteilung_mit_unterrichtung_erfolgt": {
+              "de": "Wurde der Mieter ordnungsgemäß über Vertrag und Vorkaufsrecht unterrichtet?",
+              "en": "Was the tenant properly notified of contract and pre-emption right?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s578",
+      "enbez": "§ 578",
+      "unit_slug": "s578_mietverhaeltnisse_grundstuecke_raeume",
+      "citation": "BGB § 578 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 865977,
+      "byte_end": 868097,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf Mietverhältnisse über Grundstücke, Nichtwohnräume und sozialgebundene Wohnräume finden die jeweils bezeichneten Mietvorschriften entsprechende Anwendung.",
+        "consequence_en": "Designated residential lease provisions apply analogously to leases of land, commercial/non-residential rooms, and public/welfare social housing."
+      },
+      "elements": [
+        {
+          "id": "grundstuecksmietverhaeltnis_abs1",
+          "kind": "BOOL",
+          "label_de": "Mietverhältnis betrifft ein unbebautes Grundstück (Abs. 1)",
+          "label_en": "Lease concerns land (Abs. 1)",
+          "xml_anchor": "Mietverhältnisse über Grundstücke",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nichtwohnraum_abs2",
+          "kind": "BOOL",
+          "label_de": "Mietverhältnis betrifft Räume, die keine Wohnräume sind (z. B. Gewerberäume, Abs. 2)",
+          "label_en": "Lease concerns rooms that are not residential spaces (Abs. 2)",
+          "xml_anchor": "Räume, die keine Wohnräume sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "raeume_zum_aufenthalt_von_menschen",
+          "kind": "BOOL",
+          "label_de": "Die Nichtwohnräume sind zum Aufenthalt von Menschen bestimmt (§ 569 Abs. 1 gilt, Abs. 2 S. 3)",
+          "label_en": "The non-residential rooms are intended for human occupancy (§ 569(1) applies, Abs. 2 s. 3)",
+          "xml_anchor": "zum Aufenthalt von Menschen bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wohlfahrtsanmietung_dringender_bedarf_abs3",
+          "kind": "BOOL",
+          "label_de": "Jur. Person öffentl. Rechts oder anerkannter Wohlfahrtsträger mietet zur Überlassung an Personen mit dringendem Wohnungsbedarf (Abs. 3)",
+          "label_en": "Public body or welfare charity rents to house persons with urgent need (Abs. 3)",
+          "xml_anchor": "Personen mit dringendem Wohnungsbedarf",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "grundstuecksmietverhaeltnis_abs1"
+          },
+          {
+            "var": "nichtwohnraum_abs2"
+          },
+          {
+            "var": "wohlfahrtsanmietung_dringender_bedarf_abs3"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "grundstuecksmietverhaeltnis_abs1"
+          },
+          {
+            "all": [
+              {
+                "var": "nichtwohnraum_abs2"
+              },
+              {
+                "var": "raeume_zum_aufenthalt_von_menschen"
+              }
+            ]
+          },
+          {
+            "var": "wohlfahrtsanmietung_dringender_bedarf_abs3"
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s550",
+          "relation": "modifies",
+          "xml_anchor": "§ 550 ist mit der Maßgabe anzuwenden",
+          "note": "Ab 2025 gilt für Grundstücke/Gewerberäume § 550 mit Textform-Maßgabe (Abs. 1 S. 2)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s569",
+          "relation": "analogous",
+          "xml_anchor": "§ 569 Abs. 1 entsprechend",
+          "note": "Gesundheitsgefährdungs-Kündigung (§ 569 Abs. 1) gilt bei Räumen zum Aufenthalt von Menschen."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Mieter / Pächter / Träger",
+          "role_en": "Tenant / Welfare entity",
+          "questions": {
+            "grundstuecksmietverhaeltnis_abs1": {
+              "de": "Handelt es sich um ein Mietverhältnis über ein Grundstück ohne Gebäude?",
+              "en": "Is this a lease over land?"
+            },
+            "nichtwohnraum_abs2": {
+              "de": "Werden Räume gemietet, die keine Wohnräume sind (z. B. Gewerbe/Lager)?",
+              "en": "Are non-residential rooms such as commercial space leased?"
+            },
+            "raeume_zum_aufenthalt_von_menschen": {
+              "de": "Sind diese Geschäftsräume regelmäßig zum Aufenthalt von Menschen bestimmt?",
+              "en": "Are these rooms intended for human occupancy?"
+            },
+            "wohlfahrtsanmietung_dringender_bedarf_abs3": {
+              "de": "Mietet eine Kommune oder ein Wohlfahrtsträger zur Unterbringung bei dringendem Wohnungsbedarf an?",
+              "en": "Is a municipality or welfare body leasing for urgent housing need?"
+            }
+          }
+        },
+        {
+          "party_id": "vermieter",
+          "role_de": "Vermieter",
+          "role_en": "Landlord",
+          "questions": {
+            "grundstuecksmietverhaeltnis_abs1": {
+              "de": "Betrifft der Mietvertrag ein Grundstück?",
+              "en": "Does the lease concern land?"
+            },
+            "nichtwohnraum_abs2": {
+              "de": "Handelt es sich um gewerbliche oder sonstige Nichtwohnräume?",
+              "en": "Are these commercial or non-residential premises?"
+            },
+            "raeume_zum_aufenthalt_von_menschen": {
+              "de": "Arbeiten oder halten sich Menschen dauerhaft in den Räumen auf?",
+              "en": "Are the rooms intended for people to stay in?"
+            },
+            "wohlfahrtsanmietung_dringender_bedarf_abs3": {
+              "de": "Liegt eine Anmietung nach § 578 Abs. 3 durch öffentliche/Wohlfahrtshand vor?",
+              "en": "Is this a § 578(3) public/welfare housing lease?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s578a",
+      "enbez": "§ 578a",
+      "unit_slug": "s578a_mietverhaeltnisse_eingetragene_schiffe",
+      "citation": "BGB § 578a Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 868098,
+      "byte_end": 869160,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Veräußerung oder Belastung eines im Schiffsregister eingetragenen Schiffs gelten §§ 566 ff. sowie der Schutz für Vorausverfügungen und Aufrechnung entsprechend.",
+        "consequence_en": "Upon transfer or encumbrance of a ship registered in the ship register, §§ 566 et seq. and protections for rent dispositions/set-off apply analogously."
+      },
+      "elements": [
+        {
+          "id": "schiff_im_schiffsregister_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Das vermietete Schiff ist im Schiffsregister eingetragen",
+          "label_en": "The leased ship is entered in the ship register",
+          "xml_anchor": "eines im Schiffsregister eingetragenen Schiffs",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veraeusserung_oder_belastung_schiff",
+          "kind": "BOOL",
+          "label_de": "Das eingetragene Schiff wird veräußert oder belastet (Abs. 1)",
+          "label_en": "The registered ship is alienated or encumbered (Abs. 1)",
+          "xml_anchor": "Veräußerung oder Belastung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorausverfuegung_oder_mietzahlung",
+          "kind": "BOOL",
+          "label_de": "Vermieter hat vor Eigentumsübergang über Miete verfügt oder Rechtsgeschäft mit Mieter vorgenommen (Abs. 2)",
+          "label_en": "Landlord disposed of rent before transfer or transacted with tenant (Abs. 2)",
+          "xml_anchor": "vor dem Übergang des Eigentums über die Miete getroffen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vornahme_nach_uebergang_mit_kenntnis",
+          "kind": "BOOL",
+          "label_de": "Rechtsgeschäft zwischen Mieter und Altvermieter erfolgte nach Übergang in Kenntnis des Übergangs",
+          "label_en": "Transaction after transfer occurred with tenant's knowledge of transfer",
+          "xml_anchor": "wenn der Mieter bei der Vornahme des Rechtsgeschäfts von dem Übergang des Eigentums Kenntnis hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "schiff_im_schiffsregister_eingetragen"
+          },
+          {
+            "var": "veraeusserung_oder_belastung_schiff"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schiff_im_schiffsregister_eingetragen"
+          },
+          {
+            "var": "veraeusserung_oder_belastung_schiff"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "vorausverfuegung_oder_mietzahlung"
+                }
+              },
+              {
+                "not": {
+                  "var": "vornahme_nach_uebergang_mit_kenntnis"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566",
+          "relation": "analogous",
+          "xml_anchor": "Die Vorschriften der §§ 566, 566a, 566e bis 567b",
+          "note": "Erklärt Erwerbereintritt nach § 566 bei eingetragenen Schiffen entsprechend anwendbar."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s566d",
+          "relation": "analogous",
+          "xml_anchor": "§ 566d gilt entsprechend",
+          "note": "Erstreckt Aufrechnungsschutz nach § 566d auf eingetragene Schiffe."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "mieter",
+          "role_de": "Schiffsmieter",
+          "role_en": "Ship lessee",
+          "questions": {
+            "schiff_im_schiffsregister_eingetragen": {
+              "de": "Ist das gemietete Schiff im Schiffsregister eingetragen?",
+              "en": "Is the leased ship registered in the ship register?"
+            },
+            "veraeusserung_oder_belastung_schiff": {
+              "de": "Wurde das Schiff veräußert oder dinglich belastet?",
+              "en": "Was the ship sold or encumbered?"
+            },
+            "vorausverfuegung_oder_mietzahlung": {
+              "de": "Geht es um eine Vorausverfügung oder Mietzahlung an den bisherigen Vermieter?",
+              "en": "Is an advance disposition or rent payment to prior landlord at issue?"
+            },
+            "vornahme_nach_uebergang_mit_kenntnis": {
+              "de": "Handelte der Mieter nach Eigentumsübergang bereits in Kenntnis des Erwerbs?",
+              "en": "Did the tenant act after transfer already knowing of the acquisition?"
+            }
+          }
+        },
+        {
+          "party_id": "erwerber",
+          "role_de": "Erwerber / Berechtigter",
+          "role_en": "Acquirer / Encumbrance holder",
+          "questions": {
+            "schiff_im_schiffsregister_eingetragen": {
+              "de": "Besteht eine Eintragung des Schiffs im Schiffsregister?",
+              "en": "Is the ship entered in the ship register?"
+            },
+            "veraeusserung_oder_belastung_schiff": {
+              "de": "Fand ein Eigentumswechsel oder eine Belastung am Schiff statt?",
+              "en": "Did transfer of title or encumbrance on the ship occur?"
+            },
+            "vorausverfuegung_oder_mietzahlung": {
+              "de": "Beruft sich der Mieter auf eine Mietvorausverfügung oder Zahlung an den Altvermieter?",
+              "en": "Is tenant relying on advance rent disposition or payment to seller?"
+            },
+            "vornahme_nach_uebergang_mit_kenntnis": {
+              "de": "Kannte ich beim Abschluss des Rechtsgeschäfts bereits den Eigentumsübergang?",
+              "en": "Did I already know of the transfer when transacting?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s578b",
+      "enbez": "§ 578b",
+      "unit_slug": "s578b_miete_digitaler_produkte",
+      "citation": "BGB § 578b Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 869161,
+      "byte_end": 871499,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Auf Verbraucherverträge über die Miete digitaler Produkte sind die mietrechtlichen Mängel- und Rückgabevorschriften ausgeschlossen; stattdessen gilt Abschnitt 3 Titel 2a.",
+        "consequence_en": "For consumer contracts renting digital products, general lease defect and return rules are excluded in favor of Title 2a."
+      },
+      "elements": [
+        {
+          "id": "verbrauchervertrag_ueber_miete",
+          "kind": "BOOL",
+          "label_de": "Es liegt ein Verbrauchervertrag über Vermietung eines digitalen Produkts oder einer Sache mit digitalem Produkt vor",
+          "label_en": "Consumer contract rents a digital product or a good with digital elements",
+          "xml_anchor": "Verbrauchervertrag, bei dem der Unternehmer sich verpflichtet, dem Verbraucher digitale Produkte zu vermieten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "koerperlicher_datentraeger_ausschliesslich",
+          "kind": "BOOL",
+          "label_de": "Vertrag betrifft ausschließlich Bereitstellung eines körperlichen Datenträgers für digitale Inhalte (Abs. 1 S. 3)",
+          "label_en": "Contract solely concerns a tangible medium carrying digital content (Abs. 1 s. 3)",
+          "xml_anchor": "eines körperlichen Datenträgers zum Gegenstand hat, der ausschließlich als Träger digitaler Inhalte dient",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "maengel_oder_bereitstellung_betroffen",
+          "kind": "BOOL",
+          "label_de": "Streitpunkt betrifft Mängelrechte (§§ 535 I 2, 536–536d) oder unterbliebene Bereitstellung (§ 543 II 1 Nr. 1, IV)",
+          "label_en": "Issue concerns defect rights or failure to supply",
+          "xml_anchor": "die Rechte bei Mängeln",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragsbeendigung_327c_327m_327r",
+          "kind": "BOOL",
+          "label_de": "Verbraucher beendet Vertrag nach §§ 327c, 327m oder 327r Abs. 3, 4 (§§ 546–548 entfallen, Abs. 2)",
+          "label_en": "Consumer ends contract under §§ 327c, 327m, or 327r(3),(4) (Abs. 2)",
+          "xml_anchor": "wegen unterbliebener Bereitstellung (§ 327c), Mangelhaftigkeit (§ 327m) oder Änderung (§ 327r",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verbrauchervertrag_ueber_miete"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verbrauchervertrag_ueber_miete"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "maengel_oder_bereitstellung_betroffen"
+                  },
+                  {
+                    "not": {
+                      "var": "koerperlicher_datentraeger_ausschliesslich"
+                    }
+                  }
+                ]
+              },
+              {
+                "var": "vertragsbeendigung_327c_327m_327r"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s327c",
+          "relation": "modifies",
+          "xml_anchor": "unterbliebener Bereitstellung (§ 327c)",
+          "note": "Verweist für Mängel-/Bereitstellungsbeendigung auf §§ 327 ff. BGB."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s327m",
+          "relation": "modifies",
+          "xml_anchor": "Mangelhaftigkeit (§ 327m)",
+          "note": "Ersetzt mietrechtliche Mängelrechte durch digitales Gewährleistungsrecht (§§ 327 ff.)."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s536",
+          "relation": "excludes",
+          "xml_anchor": "die §§ 536 bis 536d",
+          "note": "Schließt mietrechtliche Mängelvorschriften der §§ 536–536d aus."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verbraucher",
+          "role_de": "Verbraucher (Mieter)",
+          "role_en": "Consumer (Lessee)",
+          "questions": {
+            "verbrauchervertrag_ueber_miete": {
+              "de": "Vermietet ein Unternehmer an einen Verbraucher ein digitales Produkt oder ein vernetztes Gerät?",
+              "en": "Is a trader renting a digital product or connected good to a consumer?"
+            },
+            "koerperlicher_datentraeger_ausschliesslich": {
+              "de": "Betrifft der Punkt eine unterbliebene Bereitstellung nur eines physischen Datenträgers?",
+              "en": "Does failure to supply concern solely a physical carrier?"
+            },
+            "maengel_oder_bereitstellung_betroffen": {
+              "de": "Geht es um Mängelhaftung (§§ 536 ff.) oder Bereitstellungsverzug (§ 543 Abs. 2 S. 1 Nr. 1)?",
+              "en": "Are defect rights (§§ 536 ff.) or failure to supply at issue?"
+            },
+            "vertragsbeendigung_327c_327m_327r": {
+              "de": "Beendet der Verbraucher den Vertrag wegen Nichtbereitstellung, Mangel oder Änderung nach §§ 327c, 327m, 327r?",
+              "en": "Did consumer end contract under §§ 327c, 327m, or 327r?"
+            }
+          }
+        },
+        {
+          "party_id": "unternehmer",
+          "role_de": "Unternehmer (Vermieter)",
+          "role_en": "Trader (Lessor)",
+          "questions": {
+            "verbrauchervertrag_ueber_miete": {
+              "de": "Handelt es sich um einen Verbraucher-Mietvertrag über digitale Produkte?",
+              "en": "Is this a consumer lease of digital products?"
+            },
+            "koerperlicher_datentraeger_ausschliesslich": {
+              "de": "Geht es um einen reinen Datenträger-Versand nach Abs. 1 S. 3?",
+              "en": "Does this involve solely a physical data carrier under Abs. 1 s. 3?"
+            },
+            "maengel_oder_bereitstellung_betroffen": {
+              "de": "Stehen mietrechtliche Mängel- oder Bereitstellungsansprüche im Raum?",
+              "en": "Are lease defect or supply rules invoked?"
+            },
+            "vertragsbeendigung_327c_327m_327r": {
+              "de": "Liegt eine Beendigung nach digitalem Vertragsrecht vor?",
+              "en": "Is termination based on digital-product contract rules?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s581",
+      "enbez": "§ 581",
+      "unit_slug": "s581_vertragstypische_pflichten_pachtvertrag",
+      "citation": "BGB § 581 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 875609,
+      "byte_end": 876467,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Pachtvertrag verpflichtet den Verpächter zur Gewährung von Gebrauch und ordnungsmäßigem Fruchtgenuss sowie den Pächter zur Pachtzahlung (entsprechend Mietrecht).",
+        "consequence_en": "The usufructuary lease obliges the lessor to grant use and proper fruit enjoyment and the lessee to pay agreed rent."
+      },
+      "elements": [
+        {
+          "id": "pachtvertrag_geschlossen",
+          "kind": "BOOL",
+          "label_de": "Zwischen Verpächter und Pächter besteht ein wirksamer Pachtvertrag",
+          "label_en": "A valid usufructuary lease exists between lessor and lessee",
+          "xml_anchor": "Durch den Pachtvertrag wird der Verpächter verpflichtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebrauch_und_fruchtgenuss_gewaehrt",
+          "kind": "BOOL",
+          "label_de": "Verpächter gewährt Gebrauch und Fruchtgenuss nach den Regeln ordnungsmäßiger Wirtschaft",
+          "label_en": "Lessor grants use and fruit enjoyment under rules of proper management",
+          "xml_anchor": "Regeln einer ordnungsmäßigen Wirtschaft als Ertrag anzusehen sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "landpachtvertrag_ausgenommen",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um einen Landpachtvertrag (Abs. 2 verweist dann nicht pauschal auf Mietrecht)",
+          "label_en": "It is an agricultural lease (Abs. 2 then excludes general lease rules)",
+          "xml_anchor": "mit Ausnahme des Landpachtvertrags",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarte_pacht_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vom Pächter geschuldete vereinbarte Pacht (Cent)",
+          "label_en": "Agreed usufructuary rent owed by lessee (cents)",
+          "xml_anchor": "die vereinbarte Pacht zu entrichten",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "pachtvertrag_geschlossen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "pachtvertrag_geschlossen"
+          },
+          {
+            "var": "gebrauch_und_fruchtgenuss_gewaehrt"
+          },
+          {
+            "not": {
+              "var": "landpachtvertrag_ausgenommen"
+            }
+          },
+          {
+            "gt": [
+              {
+                "var": "vereinbarte_pacht_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "vereinbarte_pacht_zahlungsanspruch_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anspruch des Verpächters auf Entrichtung der vereinbarten Pacht (§ 581 Abs. 1 S. 2)",
+          "label_en": "Lessor's claim for payment of agreed rent (§ 581(1) s. 2)",
+          "xml_anchor": "die vereinbarte Pacht zu entrichten",
+          "when_holds": {
+            "var": "vereinbarte_pacht_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s585",
+          "relation": "modifies",
+          "xml_anchor": "mit Ausnahme des Landpachtvertrags",
+          "note": "Landpachtverträge folgen den Sondervorschriften ab § 585 BGB."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verpaechter",
+          "role_de": "Verpächter",
+          "role_en": "Lessor",
+          "questions": {
+            "pachtvertrag_geschlossen": {
+              "de": "Besteht ein wirksamer Pachtvertrag über den Gegenstand?",
+              "en": "Is there a valid usufructuary lease?"
+            },
+            "gebrauch_und_fruchtgenuss_gewaehrt": {
+              "de": "Werden Gebrauch und Fruchtgenuss ordnungsmäßiger Wirtschaft gewährt?",
+              "en": "Are use and proper fruit enjoyment granted?"
+            },
+            "landpachtvertrag_ausgenommen": {
+              "de": "Handelt es sich um einen landwirtschaftlichen Pachtvertrag nach § 585?",
+              "en": "Is it an agricultural lease under § 585?"
+            },
+            "vereinbarte_pacht_cents": {
+              "de": "Wie hoch ist der vereinbarte Pachtzins (Cent)?",
+              "en": "What is the agreed rent amount (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "paechter",
+          "role_de": "Pächter",
+          "role_en": "Lessee",
+          "questions": {
+            "pachtvertrag_geschlossen": {
+              "de": "Haben wir einen Pachtvertrag geschlossen?",
+              "en": "Did we conclude a usufructuary lease?"
+            },
+            "gebrauch_und_fruchtgenuss_gewaehrt": {
+              "de": "Gewährt der Verpächter ungestörte Nutzung und Fruchtziehung?",
+              "en": "Does the lessor grant undisturbed use and fruit enjoyment?"
+            },
+            "landpachtvertrag_ausgenommen": {
+              "de": "Unterliegt der Vertrag den Landpachtregeln der §§ 585 ff.?",
+              "en": "Is the lease governed by §§ 585 ff. agricultural rules?"
+            },
+            "vereinbarte_pacht_cents": {
+              "de": "Welchen Pachtbetrag (Cent) schuldet der Pächter vertraglich?",
+              "en": "What rent amount (cents) does the lessee owe?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s582",
+      "enbez": "§ 582",
+      "unit_slug": "s582_erhaltung_des_inventars",
+      "citation": "BGB § 582 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 876468,
+      "byte_end": 877181,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Dem Pächter obliegt die laufende Inventarerhaltung, während der Verpächter schuldlose Inventarabgänge (außer gewöhnlichem Tierabgang) zu ersetzen hat.",
+        "consequence_en": "The lessee must maintain individual inventory items, while the lessor must replace non-attributable losses except ordinary livestock attrition."
+      },
+      "elements": [
+        {
+          "id": "grundstueck_mit_inventar_verpachtet",
+          "kind": "BOOL",
+          "label_de": "Ein Grundstück wird zusammen mit Inventar verpachtet (Abs. 1)",
+          "label_en": "Land is leased together with inventory (Abs. 1)",
+          "xml_anchor": "ein Grundstück mit Inventar verpachtet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inventar_abgang_nicht_zu_vertreten",
+          "kind": "BOOL",
+          "label_de": "Inventarstück kommt infolge eines vom Pächter nicht zu vertretenden Umstands in Abgang (Abs. 2 S. 1)",
+          "label_en": "Inventory item is lost due to circumstance not attributable to lessee (Abs. 2 s. 1)",
+          "xml_anchor": "eines vom Pächter nicht zu vertretenden Umstands in Abgang kommen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewoehnlicher_tierabgang_ordnungsgemaess",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um gewöhnlichen Tierabgang im Rahmen ordnungsmäßiger Wirtschaft (Abs. 2 S. 2)",
+          "label_en": "It is ordinary livestock attrition within proper husbandry (Abs. 2 s. 2)",
+          "xml_anchor": "als dies einer ordnungsmäßigen Wirtschaft entspricht",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "grundstueck_mit_inventar_verpachtet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grundstueck_mit_inventar_verpachtet"
+          },
+          {
+            "var": "inventar_abgang_nicht_zu_vertreten"
+          },
+          {
+            "not": {
+              "var": "gewoehnlicher_tierabgang_ordnungsgemaess"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "paechter",
+          "role_de": "Pächter",
+          "role_en": "Lessee",
+          "questions": {
+            "grundstueck_mit_inventar_verpachtet": {
+              "de": "Wurde das Grundstück zusammen mit Betriebsinventar verpachtet?",
+              "en": "Was the land leased together with operating inventory?"
+            },
+            "inventar_abgang_nicht_zu_vertreten": {
+              "de": "Ging das Inventarstück ohne ein vom Pächter zu vertretendes Verhalten verloren?",
+              "en": "Was the inventory item lost without lessee's fault?"
+            },
+            "gewoehnlicher_tierabgang_ordnungsgemaess": {
+              "de": "Betrifft der Verlust nur den gewöhnlichen Tierabgang ordnungsmäßiger Wirtschaft?",
+              "en": "Does the loss solely concern ordinary livestock attrition?"
+            }
+          }
+        },
+        {
+          "party_id": "verpaechter",
+          "role_de": "Verpächter",
+          "role_en": "Lessor",
+          "questions": {
+            "grundstueck_mit_inventar_verpachtet": {
+              "de": "Umfasst der Pachtvertrag ein mitverpachtetes Inventar?",
+              "en": "Does the lease include leased inventory?"
+            },
+            "inventar_abgang_nicht_zu_vertreten": {
+              "de": "Beruht der Abgang des Inventars auf keinem Pächterverschulden?",
+              "en": "Was the inventory loss outside the lessee's responsibility?"
+            },
+            "gewoehnlicher_tierabgang_ordnungsgemaess": {
+              "de": "Handelt es sich um gewöhnlichen Tierabgang nach Satz 2?",
+              "en": "Is it ordinary livestock attrition under sentence 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s583a",
+      "enbez": "§ 583a",
+      "unit_slug": "s583a_verfuegungsbeschraenkungen_inventar",
+      "citation": "BGB § 583a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 879567,
+      "byte_end": 880209,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          0
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die vertragliche Verfügungsbeschränkung oder Veräußerungspflicht des Betriebspächters hinsichtlich des Inventars ist wegen Übernahmepflicht zum Schätzwert wirksam.",
+        "consequence_en": "Contractual disposal restrictions or transfer duties binding the lessee's inventory are valid due to the lessor's duty to acquire at appraised value."
+      },
+      "elements": [
+        {
+          "id": "betriebspacht_mit_verfuegungsbeschraenkung",
+          "kind": "BOOL",
+          "label_de": "Pachtvertrag verpflichtet den Betriebspächter, nicht ohne Einwilligung über Inventar zu verfügen oder es dem Verpächter zu veräußern",
+          "label_en": "Lease obliges business lessee not to dispose of inventory without consent or to sell to lessor",
+          "xml_anchor": "nicht ohne Einwilligung des Verpächters über Inventarstücke zu verfügen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verpaechter_kaufpflicht_schaetzwert",
+          "kind": "BOOL",
+          "label_de": "Verpächter hat sich verpflichtet, das Inventar bei Pachtende zum Schätzwert zu erwerben",
+          "label_en": "Lessor committed to acquire inventory at appraised value upon lease end",
+          "xml_anchor": "bei der Beendigung des Pachtverhältnisses zum Schätzwert zu erwerben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inventar_schaetzwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Vereinbarter bzw. ermittelter Schätzwert des Inventars bei Beendigung (Cent)",
+          "label_en": "Appraised value of inventory upon lease termination (cents)",
+          "xml_anchor": "zum Schätzwert zu erwerben",
+          "min": 0,
+          "max": 100000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "betriebspacht_mit_verfuegungsbeschraenkung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebspacht_mit_verfuegungsbeschraenkung"
+          },
+          {
+            "var": "verpaechter_kaufpflicht_schaetzwert"
+          },
+          {
+            "gt": [
+              {
+                "var": "inventar_schaetzwert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "inventar_uebernahme_schaetzwert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Zahlungsanspruch des Pächters auf den Schätzwert des Inventars (§ 583a BGB)",
+          "label_en": "Lessee's claim for appraised inventory value (§ 583a BGB)",
+          "xml_anchor": "zum Schätzwert zu erwerben",
+          "when_holds": {
+            "var": "inventar_schaetzwert_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verpaechter",
+          "role_de": "Verpächter",
+          "role_en": "Lessor",
+          "questions": {
+            "betriebspacht_mit_verfuegungsbeschraenkung": {
+              "de": "Enthält der Pachtvertrag eine Verfügungsbeschränkung oder Veräußerungspflicht für eigenes Inventar?",
+              "en": "Does the lease restrict disposal or require selling inventory to lessor?"
+            },
+            "verpaechter_kaufpflicht_schaetzwert": {
+              "de": "Verpflichtet sich der Verpächter im Gegenzug zum Erwerb bei Pachtende zum Schätzwert?",
+              "en": "Does the lessor undertake in return to buy it at appraised value at lease end?"
+            },
+            "inventar_schaetzwert_cents": {
+              "de": "Welcher Schätzwert (Cent) wird für die Inventarübernahme angesetzt?",
+              "en": "What appraised value (cents) applies to inventory acquisition?"
+            }
+          }
+        },
+        {
+          "party_id": "paechter",
+          "role_de": "Betriebspächter",
+          "role_en": "Business lessee",
+          "questions": {
+            "betriebspacht_mit_verfuegungsbeschraenkung": {
+              "de": "Bindet eine Vertragsklausel die Verfügung über mein Pachtinventar?",
+              "en": "Does a clause restrict disposal of my operating inventory?"
+            },
+            "verpaechter_kaufpflicht_schaetzwert": {
+              "de": "Ist eine Übernahmepflicht zum Schätzwert bei Beendigung vereinbart?",
+              "en": "Is an obligation to buy at appraised value upon termination agreed?"
+            },
+            "inventar_schaetzwert_cents": {
+              "de": "Wie hoch ist der Schätzwert des Inventars bei Vertragsende (Cent)?",
+              "en": "What is the inventory's appraised value at lease end (cents)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s585",
+      "enbez": "§ 585",
+      "unit_slug": "s585_begriff_des_landpachtvertrags",
+      "citation": "BGB § 585 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 882498,
+      "byte_end": 883557,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf das Pachtverhältnis finden die besonderen Vorschriften über Landpachtverträge nach den §§ 585 ff. BGB Anwendung.",
+        "consequence_en": "The special provisions governing agricultural leases under §§ 585 et seq. BGB apply to the lease."
+      },
+      "elements": [
+        {
+          "id": "verpachtung_grundstueck_oder_betrieb",
+          "kind": "BOOL",
+          "label_de": "Grundstück mit oder ohne Bewirtschaftungsgebäude wird verpachtet (Abs. 1 S. 1)",
+          "label_en": "Land with or without operational buildings is leased (Abs. 1 s. 1)",
+          "xml_anchor": "mit den seiner Bewirtschaftung dienenden Wohn- oder Wirtschaftsgebäuden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberwiegend_landwirtschaft",
+          "kind": "BOOL",
+          "label_de": "Überwiegende Nutzung zu Bodenbewirtschaftung, bodengebundener Tierhaltung oder Gartenbau",
+          "label_en": "Predominant use for soil cultivation, land-bound livestock, or horticulture",
+          "xml_anchor": "überwiegend zur Landwirtschaft verpachtet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "forst_im_landwirtschaftlichen_betrieb",
+          "kind": "BOOL",
+          "label_de": "Forstwirtschaftliches Grundstück zur Nutzung in überwiegend landwirtschaftlichem Betrieb (Abs. 3)",
+          "label_en": "Forestry plot leased for use in a predominantly agricultural enterprise (Abs. 3)",
+          "xml_anchor": "forstwirtschaftliche Grundstücke",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "verpachtung_grundstueck_oder_betrieb"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verpachtung_grundstueck_oder_betrieb"
+          },
+          {
+            "any": [
+              {
+                "var": "ueberwiegend_landwirtschaft"
+              },
+              {
+                "var": "forst_im_landwirtschaftlichen_betrieb"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s581",
+          "relation": "requires",
+          "xml_anchor": "§ 581 Abs. 1",
+          "note": "Erklärt Grundpflichten des § 581 Abs. 1 auf Landpachtverträge anwendbar."
+        },
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s582",
+          "relation": "requires",
+          "xml_anchor": "die §§ 582 bis 583a",
+          "note": "Erklärt Inventarvorschriften der §§ 582 bis 583a anwendbar."
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "paechter",
+          "role_de": "Pächter (Landwirt)",
+          "role_en": "Lessee (Farmer)",
+          "questions": {
+            "verpachtung_grundstueck_oder_betrieb": {
+              "de": "Wird ein Grundstück oder ein landwirtschaftlicher Betrieb mit Gebäuden verpachtet?",
+              "en": "Is land or an agricultural holding with buildings leased?"
+            },
+            "ueberwiegend_landwirtschaft": {
+              "de": "Dient die Pachtsache überwiegend der Bodenbewirtschaftung, Tierhaltung oder dem Gartenbau?",
+              "en": "Does the leased property predominantly serve farming, livestock, or horticulture?"
+            },
+            "forst_im_landwirtschaftlichen_betrieb": {
+              "de": "Wird ein Forstgrundstück zur Nutzung in einem überwiegend landwirtschaftlichen Betrieb verpachtet?",
+              "en": "Is a forestry plot leased for a predominantly agricultural holding?"
+            }
+          }
+        },
+        {
+          "party_id": "verpaechter",
+          "role_de": "Verpächter",
+          "role_en": "Lessor",
+          "questions": {
+            "verpachtung_grundstueck_oder_betrieb": {
+              "de": "Handelt es sich um die Pacht eines Grundstücks oder Betriebs?",
+              "en": "Is this a lease of land or an operating estate?"
+            },
+            "ueberwiegend_landwirtschaft": {
+              "de": "Liegt der Schwerpunkt auf landwirtschaftlicher Erzeugung?",
+              "en": "Is agricultural production the predominant purpose?"
+            },
+            "forst_im_landwirtschaftlichen_betrieb": {
+              "de": "Handelt es sich um Forstflächen innerhalb eines primär landwirtschaftlichen Betriebs?",
+              "en": "Is it forestry land within a predominantly agricultural farm?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s588",
+      "enbez": "§ 588",
+      "unit_slug": "s588_massnahmen_erhaltung_verbesserung_landpacht",
+      "citation": "BGB § 588 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 887592,
+      "byte_end": 889118,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Landpächter hat Erhaltungs- und zumutbare Verbesserungsmaßnahmen zu dulden und kann angemessenen Aufwendungs- und Ertragsausfallsersatz verlangen.",
+        "consequence_en": "The agricultural lessee must tolerate maintenance and justifiable improvements and may claim reasonable expense and lost-yield compensation."
+      },
+      "elements": [
+        {
+          "id": "erhaltung_erforderlich_abs1",
+          "kind": "BOOL",
+          "label_de": "Einwirkung auf die Pachtsache ist zur Erhaltung erforderlich (Abs. 1)",
+          "label_en": "Intervention on leased land is necessary for preservation (Abs. 1)",
+          "xml_anchor": "zu ihrer Erhaltung erforderlich sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verbesserungsmassnahme_abs2",
+          "kind": "BOOL",
+          "label_de": "Verpächter führt eine Maßnahme zur Verbesserung der Pachtsache durch (Abs. 2)",
+          "label_en": "Lessor conducts an improvement measure on leased land (Abs. 2)",
+          "xml_anchor": "Maßnahmen zur Verbesserung der Pachtsache",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unzumutbare_haerte_paechter",
+          "kind": "BOOL",
+          "label_de": "Verbesserungsmaßnahme bedeutet für Pächter eine auch unter Interessenwürdigung nicht zu rechtfertigende Härte",
+          "label_en": "Improvement causes hardship for lessee unjustifiable even weighing lessor's interests",
+          "xml_anchor": "für ihn eine Härte bedeuten würde, die auch unter Würdigung der berechtigten Interessen des Verpächters nicht zu rechtfertigen ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufwendungen_und_ertragsausfall_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Pächter durch Verbesserung entstandene Aufwendungen und entgangene Erträge (Cent)",
+          "label_en": "Lessee's expenses and lost yields caused by improvement (cents)",
+          "xml_anchor": "entstandenen Aufwendungen und entgangenen Erträge",
+          "min": 0,
+          "max": 50000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "erhaltung_erforderlich_abs1"
+          },
+          {
+            "var": "verbesserungsmassnahme_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "var": "erhaltung_erforderlich_abs1"
+          },
+          {
+            "all": [
+              {
+                "var": "verbesserungsmassnahme_abs2"
+              },
+              {
+                "not": {
+                  "var": "unzumutbare_haerte_paechter"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "aufwendungen_und_ertragsausfall_cents"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "verbesserung_aufwand_ertragsausfall_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Angemessener Ersatz von Aufwendungen und entgangenen Erträgen bei Verbesserungsmaßnahmen (§ 588 Abs. 2 S. 2)",
+          "label_en": "Reasonable compensation for expenses and lost yields on improvements (§ 588(2) s. 2)",
+          "xml_anchor": "in einem den Umständen nach angemessenen Umfang zu ersetzen",
+          "when_holds": {
+            "var": "aufwendungen_und_ertragsausfall_cents"
+          }
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "verpaechter",
+          "role_de": "Verpächter",
+          "role_en": "Lessor",
+          "questions": {
+            "erhaltung_erforderlich_abs1": {
+              "de": "Sind die Einwirkungen zur Erhaltung der Pachtsache erforderlich?",
+              "en": "Are the interventions necessary to preserve the leased farm?"
+            },
+            "verbesserungsmassnahme_abs2": {
+              "de": "Führt der Verpächter eine Maßnahme zur Verbesserung der Pachtsache durch?",
+              "en": "Is the lessor carrying out an improvement measure?"
+            },
+            "unzumutbare_haerte_paechter": {
+              "de": "Stellt die Verbesserung auch bei Abwägung der Verpächterinteressen eine unzumutbare Härte dar?",
+              "en": "Does the improvement constitute unjustifiable hardship on balance?"
+            },
+            "aufwendungen_und_ertragsausfall_cents": {
+              "de": "Wie hoch sind die entstandenen Aufwendungen und Ertragseinbußen des Pächters (Cent)?",
+              "en": "What are the lessee's expenses and lost yields (cents)?"
+            }
+          }
+        },
+        {
+          "party_id": "paechter",
+          "role_de": "Landpächter",
+          "role_en": "Agricultural lessee",
+          "questions": {
+            "erhaltung_erforderlich_abs1": {
+              "de": "Dient die geplante Maßnahme zwingend der Substanzerhaltung?",
+              "en": "Is the planned measure necessary for preservation?"
+            },
+            "verbesserungsmassnahme_abs2": {
+              "de": "Handelt es sich um eine Verbesserungsmaßnahme nach Abs. 2?",
+              "en": "Is this an improvement measure under Abs. 2?"
+            },
+            "unzumutbare_haerte_paechter": {
+              "de": "Überwiegt eine unzumutbare betriebliche Härte für mich die Verpächterinteressen?",
+              "en": "Does unreasonable operational hardship outweigh lessor interests?"
+            },
+            "aufwendungen_und_ertragsausfall_cents": {
+              "de": "Welchen Betrag (Cent) an Aufwendungs- und Ertragsausfallsersatz verlange ich?",
+              "en": "What expense and lost-yield compensation (cents) am I claiming?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
