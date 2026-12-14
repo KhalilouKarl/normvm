@@ -17,12 +17,15 @@ Verifies contributor `normvm.pack.v1` packs without paid API keys:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import copy
+import inspect
 import json
 import os
 import pathlib
 import re
 import sys
+import threading
 import urllib.error
 import urllib.request
 from typing import Any
@@ -32,6 +35,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from audit_tatbestand_semantic import _make_self_test_pack, audit_pack_data  # noqa: E402
 from diff_review_pack import _rewrite_var_ids, compare_packs, render_blind_review_prompt  # noqa: E402
+from xml_pins import ensure_xml  # noqa: E402
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -165,6 +169,94 @@ def evaluate_pack_pair(
     }
 
 
+class EndpointCircuitBreaker:
+    """Thread-safe circuit breaker tracking endpoint health across models, chunks, and optional runs."""
+
+    HARD_TRIP_STATUS_CODES = frozenset({401, 403, 429})
+
+    def __init__(
+        self,
+        *,
+        transient_threshold: int = 2,
+        state_file: pathlib.Path | str | None = None,
+    ) -> None:
+        if transient_threshold < 1:
+            raise ValueError("transient_threshold must be >= 1")
+        self._lock = threading.Lock()
+        self._transient_threshold = transient_threshold
+        self._tripped: dict[str, str] = {}
+        self._consecutive_failures: dict[str, int] = {}
+        self._state_file: pathlib.Path | None = pathlib.Path(state_file) if state_file is not None else None
+        if self._state_file is not None:
+            self._load_state_unlocked()
+
+    def _load_state_unlocked(self) -> None:
+        if self._state_file is None or not self._state_file.is_file():
+            return
+        try:
+            data = json.loads(self._state_file.read_text(encoding="utf-8"))
+        except Exception:
+            return
+        tripped = data.get("tripped") if isinstance(data, dict) else None
+        if isinstance(tripped, dict):
+            for url, reason in tripped.items():
+                if isinstance(url, str) and url:
+                    self._tripped[url] = str(reason)
+
+    def _save_state_unlocked(self) -> None:
+        if self._state_file is None:
+            return
+        try:
+            self._state_file.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = self._state_file.parent / f".{self._state_file.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+            payload = json.dumps({"tripped": dict(self._tripped)}, ensure_ascii=False, sort_keys=True)
+            tmp_path.write_text(payload, encoding="utf-8")
+            os.replace(tmp_path, self._state_file)
+        except OSError:
+            pass
+
+    def save(self) -> None:
+        with self._lock:
+            self._save_state_unlocked()
+
+    def is_tripped(self, url: str) -> bool:
+        with self._lock:
+            return url in self._tripped
+
+    def tripped_reason(self, url: str) -> str | None:
+        with self._lock:
+            return self._tripped.get(url)
+
+    def tripped_endpoints(self) -> dict[str, str]:
+        with self._lock:
+            return dict(self._tripped)
+
+    def all_tripped(self, urls: list[str] | tuple[str, ...]) -> bool:
+        if not urls:
+            return True
+        with self._lock:
+            return all(u in self._tripped for u in urls)
+
+    def record_success(self, url: str) -> None:
+        with self._lock:
+            self._consecutive_failures[url] = 0
+
+    def record_hard_failure(self, url: str, reason: str) -> None:
+        with self._lock:
+            self._tripped[url] = reason
+            self._save_state_unlocked()
+
+    def record_transient_failure(self, url: str, reason: str) -> bool:
+        with self._lock:
+            count = self._consecutive_failures.get(url, 0) + 1
+            self._consecutive_failures[url] = count
+            if count >= self._transient_threshold:
+                self._tripped[url] = f"{count} consecutive transient failures ({reason})"
+                self._save_state_unlocked()
+                return True
+            return False
+
+
 def _build_model_request(
     url: str,
     *,
@@ -205,6 +297,8 @@ def _call_github_models(
     model: str,
     token: str,
     timeout: int = 90,
+    circuit_breaker: EndpointCircuitBreaker | None = None,
+    abort_event: threading.Event | None = None,
     compact_ast: bool = False,
 ) -> tuple[dict[str, Any] | None, str]:
     endpoints: list[tuple[str, str, str]] = []
@@ -218,8 +312,13 @@ def _call_github_models(
 
     errs: list[str] = []
     for url, ep_tok, ep_model in endpoints:
-        req = _build_model_request(url, model=ep_model, token=ep_tok, prompt=prompt, compact_ast=compact_ast)
         host = url.split("/")[2]
+        if abort_event is not None and abort_event.is_set():
+            return None, "ABORTED: peer chunk exhausted all endpoints"
+        if circuit_breaker is not None and circuit_breaker.is_tripped(url):
+            errs.append(f"{host} CIRCUIT_OPEN: {circuit_breaker.tripped_reason(url)}")
+            continue
+        req = _build_model_request(url, model=ep_model, token=ep_tok, prompt=prompt, compact_ast=compact_ast)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 resp_status = getattr(resp, "status", "?")
@@ -246,7 +345,10 @@ def _call_github_models(
                 errs.append(f"{host} MODEL_INFRA_ERR: empty content (finish_reason={finish_reason}, refusal={refusal})")
                 continue
             try:
-                return _extract_json_object(content), "ok"
+                parsed = _extract_json_object(content)
+                if circuit_breaker is not None:
+                    circuit_breaker.record_success(url)
+                return parsed, "ok"
             except Exception as exc:
                 errs.append(f"{host} MODEL_INFRA_ERR: invalid/truncated JSON (finish_reason={finish_reason}): {exc}")
                 continue
@@ -256,12 +358,20 @@ def _call_github_models(
                 detail = exc.read().decode("utf-8", errors="replace")[:300]
             except Exception:
                 pass
-            if exc.code in (401, 403, 429, 500, 502, 503, 504):
+            if exc.code in EndpointCircuitBreaker.HARD_TRIP_STATUS_CODES:
                 errs.append(f"{host} HTTP {exc.code}: {detail}")
+                if circuit_breaker is not None:
+                    circuit_breaker.record_hard_failure(url, f"HTTP {exc.code}")
+            elif 500 <= exc.code < 600:
+                errs.append(f"{host} HTTP {exc.code}: {detail}")
+                if circuit_breaker is not None:
+                    circuit_breaker.record_transient_failure(url, f"HTTP {exc.code}")
             else:
                 errs.append(f"{host} HTTP_ERR_{exc.code}: {detail}")
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             errs.append(f"{host} NET_ERR: {exc}")
+            if circuit_breaker is not None:
+                circuit_breaker.record_transient_failure(url, f"NET_ERR: {exc}")
         except Exception as exc:
             errs.append(f"{host} MODEL_INFRA_ERR: {exc}")
     return None, "; ".join(errs) if errs else "MODEL_INFRA_ERR: no endpoint attempted"
@@ -274,9 +384,24 @@ def verify_with_github_models(
     chunk_size: int,
     token: str,
     fallback_models: list[str] | tuple[str, ...] | None = None,
+    max_workers: int = 3,
+    timeout: int = 90,
+    circuit_breaker: EndpointCircuitBreaker | None = None,
+    endpoint_state_file: pathlib.Path | str | None = None,
+    xml_bytes: bytes | None = None,
     compact_ast: bool = False,
 ) -> tuple[int, dict[str, Any]]:
-    audit_a = audit_pack_data(pack_a, strict=True)
+    if max_workers < 1:
+        raise ValueError("max_workers must be >= 1")
+    if timeout <= 0:
+        raise ValueError("timeout must be > 0")
+
+    if xml_bytes is None and pack_a.get("law_slug") and pack_a.get("xml_sha256"):
+        xml_path = ensure_xml(pack_a["law_slug"], pack_a["xml_sha256"], quiet=True)
+        if xml_path is not None:
+            xml_bytes = xml_path.read_bytes()
+
+    audit_a = audit_pack_data(pack_a, strict=True, xml_bytes=xml_bytes)
     if not audit_a["ok"]:
         return 1, {"status": "AUDIT_A_FAIL", "ok": False, "errors": audit_a["errors"]}
 
@@ -303,37 +428,81 @@ def verify_with_github_models(
     if not token.strip() and not or_key:
         return 2, {"status": "RATE_LIMITED_OR_UNAVAILABLE", "ok": False, "reason": "missing GITHUB_TOKEN and OPENROUTER_API_KEY"}
 
+    configured_urls: list[str] = []
+    if token.strip():
+        configured_urls.append(GITHUB_MODELS_URL)
+    if or_key:
+        configured_urls.append(OPENROUTER_MODELS_URL)
+
+    breaker = circuit_breaker if circuit_breaker is not None else EndpointCircuitBreaker(state_file=endpoint_state_file)
+    abort_event = threading.Event()
     model_chain = list(dict.fromkeys([model, *(DEFAULT_FALLBACK_MODELS if fallback_models is None else fallback_models)]))
     used_models: list[str] = []
+    used_models_lock = threading.Lock()
+
+    call_fn = _call_github_models
+    try:
+        call_params = inspect.signature(call_fn).parameters
+        accepts_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in call_params.values())
+        pass_breaker = accepts_varkw or "circuit_breaker" in call_params
+        pass_abort = accepts_varkw or "abort_event" in call_params
+        pass_timeout = accepts_varkw or "timeout" in call_params
+        pass_compact = accepts_varkw or "compact_ast" in call_params
+    except (TypeError, ValueError):
+        pass_breaker = True
+        pass_abort = True
+        pass_timeout = True
+        pass_compact = True
+
+    def _invoke_model(prompt: str, *, cur_model: str) -> tuple[dict[str, Any] | None, str]:
+        kwargs: dict[str, Any] = {"model": cur_model, "token": token}
+        if pass_timeout:
+            kwargs["timeout"] = timeout
+        if pass_breaker:
+            kwargs["circuit_breaker"] = breaker
+        if pass_abort:
+            kwargs["abort_event"] = abort_event
+        if pass_compact:
+            kwargs["compact_ast"] = compact_ast
+        return call_fn(prompt, **kwargs)
 
     def _run_chunk(sub_norms: list[dict[str, Any]], tag: str, m_idx: int) -> tuple[list[dict[str, Any]] | None, int, str]:
+        if abort_event.is_set():
+            return None, m_idx, "ABORTED: peer chunk exhausted all endpoints"
+        if pass_breaker and breaker.all_tripped(configured_urls):
+            return None, m_idx, f"CIRCUIT_OPEN: all endpoints tripped ({breaker.tripped_endpoints()})"
+
+        chunk_pack = {
+            "schema_version": pack_a["schema_version"],
+            "protocol": pack_a["protocol"],
+            "law_slug": pack_a["law_slug"],
+            "jurabk": pack_a["jurabk"],
+            "batch_id": f"{pack_a.get('batch_id', 'batch')}_{tag}",
+            "domain_id": pack_a.get("domain_id", "civil_commercial"),
+            "xml_sha256": pack_a["xml_sha256"],
+            "pinned_commit": pack_a["pinned_commit"],
+            "contributor_handle": "@github-models-blind",
+            "agent_badge": f"GitHub Models ({model_chain[m_idx] if m_idx < len(model_chain) else model})",
+            "norms": sub_norms,
+        }
+        prompt = render_blind_review_prompt(chunk_pack, schema_frozen=compact_ast, xml_bytes=xml_bytes)
+
         last_err = "unknown"
         idx = m_idx
         while idx < len(model_chain):
+            if abort_event.is_set():
+                return None, idx, "ABORTED: peer chunk exhausted all endpoints"
+            if pass_breaker and breaker.all_tripped(configured_urls):
+                last_err = f"CIRCUIT_OPEN: all endpoints tripped ({breaker.tripped_endpoints()})"
+                break
             cur_model = model_chain[idx]
-            chunk_pack = {
-                "schema_version": pack_a["schema_version"],
-                "protocol": pack_a["protocol"],
-                "law_slug": pack_a["law_slug"],
-                "jurabk": pack_a["jurabk"],
-                "batch_id": f"{pack_a.get('batch_id', 'batch')}_{tag}",
-                "domain_id": pack_a.get("domain_id", "civil_commercial"),
-                "xml_sha256": pack_a["xml_sha256"],
-                "pinned_commit": pack_a["pinned_commit"],
-                "contributor_handle": "@github-models-blind",
-                "agent_badge": f"GitHub Models ({cur_model})",
-                "norms": sub_norms,
-            }
-            prompt = render_blind_review_prompt(chunk_pack, schema_frozen=compact_ast)
-            try:
-                raw_obj, st = _call_github_models(prompt, model=cur_model, token=token, compact_ast=compact_ast)
-            except TypeError:
-                raw_obj, st = _call_github_models(prompt, model=cur_model, token=token)
+            raw_obj, st = _invoke_model(prompt, cur_model=cur_model)
             if raw_obj is not None:
                 aligned = _align_blind_chunk_metadata(chunk_pack, raw_obj)
                 if len(aligned) == len(sub_norms):
-                    if cur_model not in used_models:
-                        used_models.append(cur_model)
+                    with used_models_lock:
+                        if cur_model not in used_models:
+                            used_models.append(cur_model)
                     return aligned, idx, "ok"
                 if len(sub_norms) > 1:
                     mid = len(sub_norms) // 2
@@ -361,23 +530,77 @@ def verify_with_github_models(
             idx += 1
         return None, m_idx, last_err
 
-    blind_norms: list[dict[str, Any]] = []
     chunks = chunk_norms(pack_a["norms"], chunk_size)
+    chunk_results: list[list[dict[str, Any]] | None] = [None] * len(chunks)
     active_idx = 0
-    for idx, chunk in enumerate(chunks, 1):
-        got, active_idx, st = _run_chunk(chunk, f"c{idx}", active_idx)
-        if got is None:
+
+    try:
+        # Probe chunk 1 first to warm up the circuit breaker and active model index.
+        got_first, active_idx, st_first = _run_chunk(chunks[0], "c1", active_idx)
+        if got_first is None:
             return 2, {
                 "status": "RATE_LIMITED_OR_UNAVAILABLE",
                 "ok": False,
-                "chunk": idx,
+                "chunk": 1,
                 "chunks": len(chunks),
                 "models_tried": model_chain,
-                "reason": st,
+                "reason": st_first,
             }
-        blind_norms.extend(got)
+        chunk_results[0] = got_first
 
-    model_label = ",".join(used_models) if used_models else model
+        if len(chunks) > 1:
+            if max_workers == 1:
+                for idx, chunk in enumerate(chunks[1:], 2):
+                    got, active_idx, st = _run_chunk(chunk, f"c{idx}", active_idx)
+                    if got is None:
+                        return 2, {
+                            "status": "RATE_LIMITED_OR_UNAVAILABLE",
+                            "ok": False,
+                            "chunk": idx,
+                            "chunks": len(chunks),
+                            "models_tried": model_chain,
+                            "reason": st,
+                        }
+                    chunk_results[idx - 1] = got
+            else:
+                pool_size = min(max_workers, len(chunks) - 1)
+                failed_chunk: tuple[int, str] | None = None
+                with concurrent.futures.ThreadPoolExecutor(max_workers=pool_size) as executor:
+                    future_to_idx = {
+                        executor.submit(_run_chunk, chunk, f"c{idx}", active_idx): idx
+                        for idx, chunk in enumerate(chunks[1:], 2)
+                    }
+                    for fut in concurrent.futures.as_completed(future_to_idx):
+                        idx = future_to_idx[fut]
+                        got, _, st = fut.result()
+                        if got is None:
+                            abort_event.set()
+                            for pending in future_to_idx:
+                                pending.cancel()
+                            if failed_chunk is None:
+                                failed_chunk = (idx, st)
+                            break
+                        chunk_results[idx - 1] = got
+                if failed_chunk is not None:
+                    fail_idx, fail_st = failed_chunk
+                    return 2, {
+                        "status": "RATE_LIMITED_OR_UNAVAILABLE",
+                        "ok": False,
+                        "chunk": fail_idx,
+                        "chunks": len(chunks),
+                        "models_tried": model_chain,
+                        "reason": fail_st,
+                    }
+    finally:
+        breaker.save()
+
+    blind_norms: list[dict[str, Any]] = []
+    for chunk_out in chunk_results:
+        assert chunk_out is not None
+        blind_norms.extend(chunk_out)
+
+    ordered_models = sorted(used_models, key=lambda m: model_chain.index(m) if m in model_chain else len(model_chain))
+    model_label = ",".join(ordered_models) if ordered_models else model
     blind_pack = {
         "schema_version": pack_a["schema_version"],
         "protocol": pack_a["protocol"],
@@ -391,7 +614,7 @@ def verify_with_github_models(
         "agent_badge": f"GitHub Models ({model_label})",
         "norms": blind_norms,
     }
-    res = evaluate_pack_pair(pack_a, blind_pack, compact_ast=compact_ast)
+    res = evaluate_pack_pair(pack_a, blind_pack, xml_bytes=xml_bytes, compact_ast=compact_ast)
     out = {
         "status": "Z3_EQUIVALENCE_PROVED" if res["ok"] else "Z3_DISAGREEMENT",
         "model": model_label,
@@ -569,6 +792,217 @@ def self_test() -> int:
         globals()["_call_github_models"] = orig_call
     assert rc_c == 0 and out_c["ok"] and out_c.get("compact_ast") is True, (rc_c, out_c)
 
+    # 6. EndpointCircuitBreaker unit checks (immediate 401/403/429 trip, 2x transient trip, reset on success, state persistence)
+    import tempfile
+    import time
+
+    test_transient_url = "https://models.example.invalid/chat/completions"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        state_path = pathlib.Path(tmpdir) / "endpoint_state.json"
+        cb = EndpointCircuitBreaker(state_file=state_path)
+        assert not cb.is_tripped(GITHUB_MODELS_URL)
+        cb.record_hard_failure(GITHUB_MODELS_URL, "HTTP 429")
+        assert cb.is_tripped(GITHUB_MODELS_URL)
+        # Transient failures: 1st does not trip, success resets, 2 consecutive trips
+        assert not cb.record_transient_failure(test_transient_url, "HTTP 503")
+        assert not cb.is_tripped(test_transient_url)
+        cb.record_success(test_transient_url)
+        assert not cb.record_transient_failure(test_transient_url, "NET_ERR: timeout")
+        assert not cb.is_tripped(test_transient_url)
+        assert cb.record_transient_failure(test_transient_url, "HTTP 502")
+        assert cb.is_tripped(test_transient_url)
+        # Reload persisted state into a fresh breaker instance
+        cb2 = EndpointCircuitBreaker(state_file=state_path)
+        assert cb2.is_tripped(GITHUB_MODELS_URL) and cb2.is_tripped(test_transient_url)
+        assert not cb2.is_tripped(OPENROUTER_MODELS_URL)
+
+    # 7. Circuit breaker + bounded concurrency + deterministic order + single XML load via mocked urlopen
+    class _FakeResp:
+        def __init__(self, payload: dict[str, Any]) -> None:
+            self.status = 200
+            self.headers = {"Content-Type": "application/json"}
+            self._raw = json.dumps({
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(payload)}}]
+            }).encode("utf-8")
+
+        def read(self) -> bytes:
+            return self._raw
+
+        def __enter__(self) -> _FakeResp:
+            return self
+
+        def __exit__(self, *args: Any) -> bool:
+            return False
+
+    # Build a 6-norm pack (6 chunks with chunk_size=1) from pack_a's two valid norms
+    multi_pack = copy.deepcopy(pack_a)
+    multi_pack["norms"] = []
+    for k in range(6):
+        n_copy = copy.deepcopy(pack_a["norms"][k % 2])
+        n_copy["unit_slug"] = f"{n_copy['unit_slug']}_c{k + 1}"
+        multi_pack["norms"].append(n_copy)
+
+    # 7a. Chunk-1 exhaustion: both endpoints return 429 -> must make only 2 HTTP calls (not 8 across 4 models)
+    orig_urlopen = urllib.request.urlopen
+    saved_or_key = os.environ.get("OPENROUTER_API_KEY")
+    os.environ["OPENROUTER_API_KEY"] = "dummy-or"
+    exhaust_calls: list[str] = []
+
+    def _urlopen_all_429(req: urllib.request.Request, timeout: int = 90) -> Any:
+        exhaust_calls.append(req.full_url)
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
+
+    try:
+        urllib.request.urlopen = _urlopen_all_429  # type: ignore[assignment]
+        rc_exh, out_exh = verify_with_github_models(
+            multi_pack,
+            model="openai/gpt-4o-mini",
+            chunk_size=1,
+            token="dummy-gh",
+            max_workers=3,
+            xml_bytes=xml_bytes,
+        )
+    finally:
+        urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
+    assert rc_exh == 2 and out_exh["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_exh, out_exh)
+    assert len(exhaust_calls) == 2, f"Expected 2 HTTP calls on chunk-1 exhaustion, got {len(exhaust_calls)}: {exhaust_calls}"
+
+    # 7b. 1 dead 429 endpoint + 1 healthy OpenRouter endpoint across 6 chunks:
+    # - Total HTTP calls must be 1 (tripped on chunk 1) + 6 (healthy) = 7 (instead of 12)
+    # - Bounded concurrency with max_workers=3 must achieve in_flight >= 2 and <= 3
+    # - Later chunks finish faster than earlier chunks, yet norm order stays deterministic
+    # - Statute XML is loaded from disk at most once per pack
+    import diff_review_pack as _drp
+
+    orig_ensure_xml_bv = globals()["ensure_xml"]
+    orig_ensure_xml_drp = _drp.ensure_xml
+    xml_ensure_calls = 0
+
+    def _counting_ensure_xml(*args: Any, **kwargs: Any) -> Any:
+        nonlocal xml_ensure_calls
+        xml_ensure_calls += 1
+        return orig_ensure_xml_bv(*args, **kwargs)
+
+    call_lock = threading.Lock()
+    http_calls: list[str] = []
+    in_flight = 0
+    max_in_flight = 0
+    norm_by_slug = {n["unit_slug"]: n for n in multi_pack["norms"]}
+
+    def _urlopen_one_dead(req: urllib.request.Request, timeout: int = 90) -> Any:
+        nonlocal in_flight, max_in_flight
+        url = req.full_url
+        with call_lock:
+            http_calls.append(url)
+        if url == GITHUB_MODELS_URL:
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
+        body = json.loads(req.data.decode("utf-8"))  # type: ignore[union-attr]
+        user_prompt = body["messages"][1]["content"]
+        matched_norm = next(n for slug, n in norm_by_slug.items() if f"/{slug} " in user_prompt)
+        chunk_num = int(matched_norm["unit_slug"].rsplit("_c", 1)[1])
+        with call_lock:
+            in_flight += 1
+            if in_flight > max_in_flight:
+                max_in_flight = in_flight
+        try:
+            # Make later chunks finish faster to test deterministic ordering
+            time.sleep(0.06 if chunk_num <= 2 else 0.02)
+        finally:
+            with call_lock:
+                in_flight -= 1
+        return _FakeResp({"norms": [copy.deepcopy(matched_norm)]})
+
+    try:
+        urllib.request.urlopen = _urlopen_one_dead  # type: ignore[assignment]
+        globals()["ensure_xml"] = _counting_ensure_xml
+        _drp.ensure_xml = _counting_ensure_xml
+        rc_conc, out_conc = verify_with_github_models(
+            multi_pack,
+            model="openai/gpt-4o-mini",
+            chunk_size=1,
+            token="dummy-gh",
+            max_workers=3,
+        )
+    finally:
+        urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
+        globals()["ensure_xml"] = orig_ensure_xml_bv
+        _drp.ensure_xml = orig_ensure_xml_drp
+        if saved_or_key is None:
+            os.environ.pop("OPENROUTER_API_KEY", None)
+        else:
+            os.environ["OPENROUTER_API_KEY"] = saved_or_key
+
+    assert rc_conc == 0 and out_conc["ok"], (rc_conc, out_conc)
+    assert len(http_calls) == 7, f"Expected 7 HTTP calls (1 tripped + 6 healthy), got {len(http_calls)}"
+    assert 2 <= max_in_flight <= 3, f"Expected bounded concurrency in [2, 3], got max_in_flight={max_in_flight}"
+    assert xml_ensure_calls <= 1, f"Expected <=1 ensure_xml call per pack, got {xml_ensure_calls}"
+    got_slugs = [r["unit_slug"] for r in out_conc["comparison"]["results"]]
+    exp_slugs = [n["unit_slug"] for n in multi_pack["norms"]]
+    assert got_slugs == exp_slugs, f"Non-deterministic norm order: {got_slugs} != {exp_slugs}"
+
+    # 7c. max_workers=1 must remain strictly sequential (max_in_flight == 1)
+    os.environ["OPENROUTER_API_KEY"] = "dummy-or"
+    http_calls.clear()
+    in_flight = 0
+    max_in_flight = 0
+    try:
+        urllib.request.urlopen = _urlopen_one_dead  # type: ignore[assignment]
+        rc_seq, out_seq = verify_with_github_models(
+            multi_pack,
+            model="openai/gpt-4o-mini",
+            chunk_size=1,
+            token="dummy-gh",
+            max_workers=1,
+            xml_bytes=xml_bytes,
+        )
+    finally:
+        urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
+        if saved_or_key is None:
+            os.environ.pop("OPENROUTER_API_KEY", None)
+        else:
+            os.environ["OPENROUTER_API_KEY"] = saved_or_key
+    assert rc_seq == 0 and out_seq["ok"] and max_in_flight == 1, (rc_seq, max_in_flight)
+
+    # 7d. Mid-run exhaustion must cancel queued futures and fail closed (exit 2)
+    os.environ["OPENROUTER_API_KEY"] = "dummy-or"
+    mid_calls: list[str] = []
+
+    def _urlopen_mid_exhaust(req: urllib.request.Request, timeout: int = 90) -> Any:
+        url = req.full_url
+        with call_lock:
+            mid_calls.append(url)
+            call_num = len(mid_calls)
+        if url == GITHUB_MODELS_URL:
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
+        # Chunk 1 succeeds on OpenRouter (2nd call); subsequent OpenRouter calls return 429
+        if call_num == 2:
+            body = json.loads(req.data.decode("utf-8"))  # type: ignore[union-attr]
+            user_prompt = body["messages"][1]["content"]
+            matched_norm = next(n for slug, n in norm_by_slug.items() if f"/{slug} " in user_prompt)
+            return _FakeResp({"norms": [copy.deepcopy(matched_norm)]})
+        time.sleep(0.02)
+        raise urllib.error.HTTPError(url, 429, "Too Many Requests", hdrs=None, fp=None)  # type: ignore[arg-type]
+
+    try:
+        urllib.request.urlopen = _urlopen_mid_exhaust  # type: ignore[assignment]
+        rc_mid, out_mid = verify_with_github_models(
+            multi_pack,
+            model="openai/gpt-4o-mini",
+            chunk_size=1,
+            token="dummy-gh",
+            max_workers=2,
+            xml_bytes=xml_bytes,
+        )
+    finally:
+        urllib.request.urlopen = orig_urlopen  # type: ignore[assignment]
+        if saved_or_key is None:
+            os.environ.pop("OPENROUTER_API_KEY", None)
+        else:
+            os.environ["OPENROUTER_API_KEY"] = saved_or_key
+    assert rc_mid == 2 and out_mid["status"] == "RATE_LIMITED_OR_UNAVAILABLE", (rc_mid, out_mid)
+    # 2 calls on chunk 1 + at most 2 concurrent in-flight worker calls on chunk 2/3 before trip & cancel (<< 2 + 5*4)
+    assert len(mid_calls) <= 4, f"Expected fail-fast cancellation <=4 HTTP calls, got {len(mid_calls)}"
+
     print(json.dumps({
         "status": "BLIND_VERIFY_PACK_SELFTEST_PASS",
         "chunks_7_by_3": [len(c) for c in chunks],
@@ -576,6 +1010,8 @@ def self_test() -> int:
         "compact_ast_agreed": cmp_c["comparison"]["agreed"],
         "boundary_counterexample": bnd_res["comparison"]["results"][0]["counterexample"],
         "infra_err_exit_code": rc_trunc,
+        "chunk1_exhaustion_calls": len(exhaust_calls),
+        "concurrent_calls_6chunks_1dead": 7,
     }))
     return 0
 
@@ -589,6 +1025,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--github-models", action="store_true", help="Run blind reviewer via GitHub Models (GITHUB_TOKEN)")
     ap.add_argument("--model", default="openai/gpt-4o-mini")
     ap.add_argument("--chunk-size", type=int, default=1)
+    ap.add_argument("--max-workers", type=int, default=3, help="Max concurrent chunk requests (default: 3, min: 1)")
+    ap.add_argument("--timeout", type=int, default=90, help="HTTP request timeout in seconds (default: 90)")
+    ap.add_argument("--endpoint-state-file", type=pathlib.Path, default=None, help="Optional JSON file to persist tripped endpoints across runs")
     ap.add_argument("--compact-ast", action="store_true", help="Omit seats/labels on blind Pack B (~85% fewer output tokens)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
@@ -596,6 +1035,10 @@ def main(argv: list[str]) -> int:
 
     if args.self_test:
         return self_test()
+    if args.max_workers < 1:
+        ap.error("--max-workers must be >= 1")
+    if args.timeout <= 0:
+        ap.error("--timeout must be > 0")
     if not args.pack:
         ap.error("--pack is required unless --self-test is passed")
     pack_a = json.loads(args.pack.read_text(encoding="utf-8"))
@@ -614,6 +1057,9 @@ def main(argv: list[str]) -> int:
             model=args.model,
             chunk_size=args.chunk_size,
             token=token,
+            max_workers=args.max_workers,
+            timeout=args.timeout,
+            endpoint_state_file=args.endpoint_state_file,
             compact_ast=args.compact_ast,
         )
         print(json.dumps(out, ensure_ascii=False, indent=2) if args.json else json.dumps(out, ensure_ascii=False))

@@ -35,7 +35,7 @@ from audit_tatbestand_semantic import (  # noqa: E402
     eval_spec_python,
     normalize_for_anchor,
 )
-from verify_tatbestand import generate_vectors  # noqa: E402
+from verify_tatbestand import generate_vectors, require_int_bounds  # noqa: E402
 from xml_pins import ensure_xml  # noqa: E402
 
 try:
@@ -201,9 +201,10 @@ def _build_z3_ctx(elements: list[dict[str, Any]]):
         if el["kind"] == "BOOL":
             vars_z3[eid] = z3.Bool(eid)
         else:
+            lo, hi = require_int_bounds(el)
             v = z3.Int(eid)
             vars_z3[eid] = v
-            s.add(v >= int(el["min"]), v <= int(el["max"]))
+            s.add(v >= lo, v <= hi)
 
     div_denoms: list[Any] = []
 
@@ -734,14 +735,19 @@ def _clean_xml_for_prompt(raw_slice: str) -> str:
     return _WS_RX.sub(" ", s).strip()
 
 
-def render_blind_review_prompt(pack: dict[str, Any], schema_frozen: bool = False) -> str:
+def render_blind_review_prompt(
+    pack: dict[str, Any],
+    schema_frozen: bool = False,
+    xml_bytes: bytes | None = None,
+) -> str:
     """Emit ONLY compact verbatim XML slices + norm list (ZERO Pack A logic/verdict) to eliminate confirmation bias."""
     law = pack["law_slug"]
     sha = pack["xml_sha256"]
-    xml_path = ensure_xml(law, sha)
-    if xml_path is None:
-        raise RuntimeError(f"could not fetch pinned XML for {law}")
-    xml_bytes = xml_path.read_bytes()
+    if xml_bytes is None:
+        xml_path = ensure_xml(law, sha)
+        if xml_path is None:
+            raise RuntimeError(f"could not fetch pinned XML for {law}")
+        xml_bytes = xml_path.read_bytes()
 
     proto = pack.get("protocol", "normvm.pack.v1")
     lines = [
@@ -919,6 +925,14 @@ def self_test() -> int:
     v2_pen_b["remedies"][0]["when_negated"] = {"int": 90}
     cmp_pen = compare_norm_specs(v2_pen_a, v2_pen_b)
     assert cmp_pen["status"] == "DISAGREEMENT" and cmp_pen["counterexample"] is not None, cmp_pen
+
+    # Test 10: Missing min/max on non-BOOL element raises ValueError (never KeyError)
+    if z3 is not None:
+        try:
+            _build_z3_ctx([{"id": "missing_bounds", "kind": "EUR_CENTS"}])
+            raise AssertionError("expected ValueError for missing min/max in _build_z3_ctx")
+        except ValueError:
+            pass
 
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",

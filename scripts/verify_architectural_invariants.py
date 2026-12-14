@@ -10,18 +10,41 @@ Checks core repository invariants across NormVM public artifacts:
   6. examples/agg_v2_showcase.pack.json exists and passes verify_pack.py --lite
 
 Usage:
-  python3 scripts/verify_architectural_invariants.py
+  python3 scripts/verify_architectural_invariants.py [--require-full-lean]
 """
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from audit_tatbestand_semantic import SEMANTIC_GATE_COUNT  # noqa: E402
+
+SEMANTIC_GATE_COUNT_FILES = (
+    "AGENTS.md",
+    "scripts/audit_tatbestand_semantic.py",
+    "scripts/verify_pack.py",
+    "normvm",
+    ".github/workflows/ci-judge.yml",
+    ".github/workflows/blind-verify.yml",
+)
+
+SEMANTIC_GATE_COUNT_RX = re.compile(
+    r"\b(?P<c1>\d+)\s*[- ]?(?:gate\s+(?:deterministic\s+)?semantic|gate\s+lite\s+gate|semantic\s+(?:faithfulness\s+)?gates?)\b"
+    r"|\bGates?\s+1[–-](?P<c2>\d+)\b"
+    r"|\ball\s+(?P<c3>\d+)\s+gates?\b",
+    re.I,
+)
 
 FORBIDDEN_LEAN_TOKENS = (
     ("sorry", re.compile(r"\bsorry\b")),
@@ -31,6 +54,24 @@ FORBIDDEN_LEAN_TOKENS = (
     ("axiom", re.compile(r"(?m)^\s*axiom\b")),
     ("unsafe", re.compile(r"\bunsafe\b")),
 )
+
+
+def _find_lake() -> str | None:
+    found = shutil.which("lake")
+    if found:
+        return found
+    elan_lake = pathlib.Path.home() / ".elan" / "bin" / "lake"
+    if elan_lake.is_file():
+        return str(elan_lake)
+    return None
+
+
+def _env_with_elan() -> dict[str, str]:
+    env = dict(os.environ)
+    elan_bin = pathlib.Path.home() / ".elan" / "bin"
+    if elan_bin.is_dir():
+        env["PATH"] = f"{elan_bin}:{env.get('PATH', '')}"
+    return env
 
 
 def _check_queue_parity(rel_dir: str) -> list[str]:
@@ -53,7 +94,33 @@ def _check_queue_parity(rel_dir: str) -> list[str]:
     return errs
 
 
-def run_checks() -> dict[str, Any]:
+def check_semantic_gate_count_drift(root: pathlib.Path = ROOT, expected: int = SEMANTIC_GATE_COUNT) -> list[str]:
+    """Assert all six docs/scripts/workflows report the exact SEMANTIC_GATE_COUNT."""
+    errs: list[str] = []
+    for rel in SEMANTIC_GATE_COUNT_FILES:
+        fpath = root / rel
+        if not fpath.is_file():
+            errs.append(f"gate-count drift check: missing file {rel}")
+            continue
+        lines = fpath.read_text(encoding="utf-8").splitlines()
+        matched = 0
+        for lineno, line in enumerate(lines, 1):
+            for m in SEMANTIC_GATE_COUNT_RX.finditer(line):
+                val_s = m.group("c1") or m.group("c2") or m.group("c3")
+                if val_s is None:
+                    continue
+                matched += 1
+                val = int(val_s)
+                if val != expected:
+                    errs.append(
+                        f"{rel}:{lineno}: stale semantic gate count {val} != SEMANTIC_GATE_COUNT ({expected}) in {m.group(0)!r}"
+                    )
+        if matched == 0:
+            errs.append(f"{rel}: no semantic gate count reference found (expected {expected})")
+    return errs
+
+
+def run_checks(require_full_lean: bool = False) -> dict[str, Any]:
     failures: list[str] = []
 
     # 1. normvm_task.py --self-test
@@ -130,23 +197,41 @@ def run_checks() -> dict[str, Any]:
         if cp.returncode != 0 or "CANARY_BLIND_VERIFIER_Z3_PASS" not in cp.stdout:
             failures.append(f"canary_blind_verifier --offline-z3 failed: {cp.stdout}\n{cp.stderr}")
 
-    # 8. Fast 12-spec v2 differential fuzzer (Rust <-> Python + div0 + K=9 fallback)
+    # 8. 12-spec v2 differential fuzzer (fail-closed on missing normvm-cli; 3-way Lean when --require-full-lean)
     fuzz_p = ROOT / "scripts" / "fuzz_tatbestand_v2.py"
     cli_bin = ROOT / "crates" / "target" / "release" / "normvm-cli"
+    lake_bin = _find_lake()
+    sub_env = _env_with_elan()
     if not fuzz_p.is_file():
         failures.append("missing scripts/fuzz_tatbestand_v2.py")
-    elif cli_bin.is_file():
+    elif not cli_bin.is_file():
+        failures.append(
+            f"missing release binary {cli_bin.relative_to(ROOT)} required for check 8 "
+            "(build with: cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli)"
+        )
+    elif require_full_lean and lake_bin is None:
+        failures.append("missing 'lake' binary required by --require-full-lean for check 8 (3-way Lean differential fuzzer)")
+    else:
+        fuzz_cmd = [sys.executable, str(fuzz_p), "--specs", "12"]
+        if not require_full_lean:
+            fuzz_cmd.append("--fast")
         fp = subprocess.run(
-            [sys.executable, str(fuzz_p), "--specs", "12", "--fast"],
-            cwd=ROOT, text=True, capture_output=True,
+            fuzz_cmd,
+            cwd=ROOT, env=sub_env, text=True, capture_output=True,
         )
         if fp.returncode != 0 or "FUZZ_TATBESTAND_V2_PASS" not in fp.stdout:
-            failures.append(f"fuzz_tatbestand_v2 --fast failed: {fp.stdout}\n{fp.stderr}")
+            mode = "full-lean" if require_full_lean else "--fast"
+            failures.append(f"fuzz_tatbestand_v2 ({mode}) failed: {fp.stdout}\n{fp.stderr}")
+        elif require_full_lean:
+            try:
+                frep = json.loads(fp.stdout.strip().splitlines()[-1])
+                if int(frep.get("lean_rfl_checks", 0)) <= 0:
+                    failures.append(f"fuzz_tatbestand_v2 --require-full-lean reported lean_rfl_checks={frep.get('lean_rfl_checks')}")
+            except (ValueError, IndexError, TypeError) as exc:
+                failures.append(f"fuzz_tatbestand_v2 output could not be parsed for lean_rfl_checks: {exc}")
 
     # 9. Lean NormVM.TatbestandV2 coverage & showcase full Rust+Lean check (RT-03)
     if showcase.is_file():
-        import shutil
-        import tempfile
         with tempfile.NamedTemporaryFile(suffix=".lean", delete=True) as tf:
             ep = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "compile_tatbestand.py"), "--emit-pack-lean", str(showcase), tf.name],
@@ -159,22 +244,47 @@ def run_checks() -> dict[str, Any]:
                 for needle in ("import NormVM.TatbestandV2", "evalVerdictEnvelopeV2", "remedy_", ":= rfl"):
                     if needle not in emitted_lean:
                         failures.append(f"agg_v2_showcase emitted Lean missing '{needle}'")
-        if cli_bin.is_file() and shutil.which("lake") is not None:
+        if require_full_lean and lake_bin is None:
+            failures.append("missing 'lake' binary required by --require-full-lean for check 9 (full verify_pack.py)")
+        elif cli_bin.is_file() and lake_bin is not None:
             vp_full = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "verify_pack.py"), str(showcase)],
-                cwd=ROOT, text=True, capture_output=True,
+                cwd=ROOT, env=sub_env, text=True, capture_output=True,
             )
             if vp_full.returncode != 0 or "PACK_VERIFY_PASS" not in vp_full.stdout:
                 failures.append(f"agg_v2_showcase full verify_pack failed: {vp_full.stdout}\n{vp_full.stderr}")
 
-    return {"ok": len(failures) == 0, "failures": failures}
+    # 10. Semantic gate count drift check across docs, scripts, CLI, and CI workflows
+    failures.extend(check_semantic_gate_count_drift(ROOT, SEMANTIC_GATE_COUNT))
+
+    return {"ok": len(failures) == 0, "require_full_lean": require_full_lean, "failures": failures}
 
 
-def main() -> int:
-    res = run_checks()
+def run_queue_only_checks() -> dict[str, Any]:
+    failures: list[str] = []
+    failures.extend(_check_queue_parity("site/federal"))
+    if (ROOT / "site" / "laender" / "index.json").is_file():
+        failures.extend(_check_queue_parity("site/laender"))
+    return {"ok": len(failures) == 0, "mode": "queue-only", "failures": failures}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(
+        "--queue-only",
+        action="store_true",
+        help="Run only fast queue parity checks for site/federal and site/laender.",
+    )
+    ap.add_argument(
+        "--require-full-lean",
+        action="store_true",
+        help="Require Lean 4 ('lake'), run 3-way fuzz_tatbestand_v2.py without --fast, and require full verify_pack.py in check 9.",
+    )
+    args = ap.parse_args(argv)
+    res = run_queue_only_checks() if args.queue_only else run_checks(require_full_lean=args.require_full_lean)
     print(json.dumps({"status": "ARCHITECTURAL_INVARIANTS_PASS" if res["ok"] else "ARCHITECTURAL_INVARIANTS_FAIL", **res}, indent=2))
     return 0 if res["ok"] else 1
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
