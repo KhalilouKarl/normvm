@@ -1,0 +1,2126 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "zvg",
+  "jurabk": "ZVG",
+  "batch_id": "zvg_w1_p02",
+  "domain_id": "procedure_courts",
+  "wave": 1,
+  "xml_sha256": "110d2037c571f5ce3fe1fde1b1328e3ed4c809d89cb3967b09a18acc0fe2f167",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s118",
+      "enbez": "§ 118",
+      "unit_slug": "s118_uebertragung_forderung_gegen_ersteher",
+      "citation": "ZVG § 118 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 114282,
+      "byte_end": 115259,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gerichtliche Übertragung der Forderung gegen den Ersteher und den Bürgen wirkt nach Ablauf der Dreimonatsfrist wie die Befriedigung aus dem Grundstück.",
+        "consequence_en": "The court-ordered transfer of the claim against the successful bidder and guarantor operates as satisfaction from the property after the three-month period."
+      },
+      "elements": [
+        {
+          "id": "bargebot_nicht_berichtigt_uebertragung",
+          "kind": "BOOL",
+          "label_de": "Bargebot nicht berichtigt und Forderung gegen Ersteher (ggf. Bürgen nach § 69 Abs. 3) gerichtlich übertragen (§ 118 Abs. 1)",
+          "label_en": "Cash bid unpaid and claim against bidder (and § 69(3) guarantor) transferred by court order (§ 118(1))",
+          "xml_anchor": "Soweit das Bargebot nicht berichtigt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_verzicht_vor_fristablauf",
+          "kind": "BOOL",
+          "label_de": "Berechtigter hat vor Ablauf von drei Monaten keinen Verzicht gegenüber dem Gericht erklärt (§ 118 Abs. 2 S. 2)",
+          "label_en": "Beneficiary did not declare waiver to the court within three months (§ 118(2) s. 2)",
+          "xml_anchor": "den Verzicht auf die Rechte aus der Übertragung erklärt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_ohne_wirksamen_antrag",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate ohne aufrechterhaltenen Zwangsversteigerungsantrag (Frist: >= 3 Monate oder Rücknahme/Aufhebung nach § 31 Abs. 2)",
+          "label_en": "Months elapsed without a maintained forced-auction application (threshold: >= 3 months, or withdrawn/lifted)",
+          "xml_anchor": "vor dem Ablauf von drei Monaten der Berechtigte dem Gericht gegenüber",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "antrag_zurueckgenommen_oder_aufgehoben",
+          "kind": "BOOL",
+          "label_de": "Etwaiger Zwangsversteigerungsantrag wurde zurückgenommen oder das Verfahren nach § 31 Abs. 2 aufgehoben (§ 118 Abs. 2 S. 3)",
+          "label_en": "Any forced-auction application was withdrawn or proceedings lifted under § 31(2) (§ 118(2) s. 3)",
+          "xml_anchor": "nach § 31 Abs. 2 aufgehoben, so gilt er als nicht gestellt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "bargebot_nicht_berichtigt_uebertragung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bargebot_nicht_berichtigt_uebertragung"
+          },
+          {
+            "var": "kein_verzicht_vor_fristablauf"
+          },
+          {
+            "any": [
+              {
+                "ge": [
+                  {
+                    "var": "monate_ohne_wirksamen_antrag"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "var": "antrag_zurueckgenommen_oder_aufgehoben"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ersteher",
+          "role_de": "Ersteher / Mithaftender Bürge",
+          "role_en": "Successful Bidder / Co-liable Guarantor",
+          "questions": {
+            "bargebot_nicht_berichtigt_uebertragung": {
+              "de": "Wurde die Forderung mangels Berichtigung des Bargebots nach § 118 Abs. 1 übertragen?",
+              "en": "Was the claim transferred under § 118(1) due to non-payment of the cash bid?"
+            },
+            "kein_verzicht_vor_fristablauf": {
+              "de": "Hat der Berechtigte innerhalb von drei Monaten auf den Verzicht verzichtet bzw. keinen Verzicht erklärt?",
+              "en": "Did the beneficiary refrain from declaring a waiver within three months?"
+            },
+            "monate_ohne_wirksamen_antrag": {
+              "de": "Sind drei Monate ohne wirksamen Zwangsversteigerungsantrag abgelaufen?",
+              "en": "Have three months elapsed without an effective forced-auction application?"
+            },
+            "antrag_zurueckgenommen_oder_aufgehoben": {
+              "de": "Wurde ein etwaiger Antrag zurückgenommen oder nach § 31 Abs. 2 aufgehoben?",
+              "en": "Was any application withdrawn or lifted under § 31(2)?"
+            }
+          }
+        },
+        {
+          "party_id": "berechtigter",
+          "role_de": "Übertragungsberechtigter Gläubiger",
+          "role_en": "Transferee Creditor",
+          "questions": {
+            "bargebot_nicht_berichtigt_uebertragung": {
+              "de": "Wurde das Bargebot bereits vollständig berichtigt oder fehlt eine Übertragungsanordnung?",
+              "en": "Was the cash bid already satisfied or was no transfer order issued?"
+            },
+            "kein_verzicht_vor_fristablauf": {
+              "de": "Hat der Berechtigte fristgerecht innerhalb von drei Monaten gegenüber dem Gericht den Verzicht erklärt?",
+              "en": "Did the beneficiary timely declare a waiver to the court within three months?"
+            },
+            "monate_ohne_wirksamen_antrag": {
+              "de": "Wurde vor Ablauf von drei Monaten die Zwangsversteigerung beantragt?",
+              "en": "Was forced auction applied for before the three-month deadline expired?"
+            },
+            "antrag_zurueckgenommen_oder_aufgehoben": {
+              "de": "Besteht der Zwangsversteigerungsantrag unaufgehoben fort?",
+              "en": "Does the forced-auction application remain pending without withdrawal or lifting?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ausschlussfrist_verzicht_oder_antrag_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist für Verzichtserklärung oder Versteigerungsantrag nach § 118 Abs. 2 (3 Monate)",
+          "label_en": "Deadline for waiver or forced-auction application under § 118(2) (3 months)",
+          "xml_anchor": "vor dem Ablauf von drei Monaten",
+          "when_holds": {
+            "int": 3
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s69",
+          "relation": "requires",
+          "xml_anchor": "im Falle des § 69 Abs. 3 gegen den für mithaftend erklärten Bürgen",
+          "bind_elem_id": "bargebot_nicht_berichtigt_uebertragung",
+          "note": "Mitübertragung gegen den Bürgen nach § 69 Abs. 3 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s31",
+          "relation": "modifies",
+          "xml_anchor": "das Verfahren nach § 31 Abs. 2 aufgehoben",
+          "bind_elem_id": "antrag_zurueckgenommen_oder_aufgehoben",
+          "note": "Wirkung der Aufhebung nach § 31 Abs. 2 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s129",
+      "enbez": "§ 129",
+      "unit_slug": "s129_sicherungshypothek_vorrang_sechsmonatsfrist",
+      "citation": "ZVG § 129",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 123322,
+      "byte_end": 124018,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Sicherungshypothek für Ansprüche nach § 10 ZVG kann auch gegenüber bestehen gebliebenen Rechten und übrigen Sicherungshypotheken geltend gemacht werden, wenn binnen sechs Monaten die Zwangsversteigerung wirksam beantragt wird.",
+        "consequence_en": "The statutory caution mortgage under § 10 ZVG may be enforced even against surviving rights and other caution mortgages if forced auction is validly requested within six months."
+      },
+      "elements": [
+        {
+          "id": "sicherungshypothek_s10_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Sicherungshypothek für Ansprüche nach § 10 Nr. 1–3, Nr. 4 (wiederkehrende Leistungen) oder § 10 Abs. 2 eingetragen (§ 129 S. 1)",
+          "label_en": "Caution mortgage registered for § 10 nos. 1–4 claims or § 10(2) costs (§ 129 s. 1)",
+          "xml_anchor": "Die Sicherungshypothek für die im § 10 Nr. 1 bis 3 bezeichneten Ansprüche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zwangsversteigerung_beantragt",
+          "kind": "BOOL",
+          "label_de": "Hypothekenberechtigter hat Zwangsversteigerung des Grundstücks beantragt (§ 129 S. 1)",
+          "label_en": "Mortgage holder applied for forced auction of the property (§ 129 s. 1)",
+          "xml_anchor": "die Zwangsversteigerung des Grundstücks beantragt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_bis_antragstellung",
+          "kind": "MONTHS",
+          "label_de": "Monate zwischen Eintragung der Sicherungshypothek und Antragstellung (< 6 Monate erforderlich)",
+          "label_en": "Months between registration of caution mortgage and application (< 6 months required)",
+          "xml_anchor": "vor dem Ablauf von sechs Monaten nach der Eintragung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 18
+        },
+        {
+          "id": "antrag_wirksam_aufrechterhalten",
+          "kind": "BOOL",
+          "label_de": "Antrag wurde nicht zurückgenommen und Verfahren nicht nach § 31 Abs. 2 aufgehoben (§ 129 S. 2)",
+          "label_en": "Application was not withdrawn and proceedings were not lifted under § 31(2) (§ 129 s. 2)",
+          "xml_anchor": "gilt er als nicht gestellt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "sicherungshypothek_s10_eingetragen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "sicherungshypothek_s10_eingetragen"
+          },
+          {
+            "var": "zwangsversteigerung_beantragt"
+          },
+          {
+            "lt": [
+              {
+                "var": "monate_bis_antragstellung"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "antrag_wirksam_aufrechterhalten"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "hypothekenglaeubiger",
+          "role_de": "Hypothekenberechtigter Gläubiger",
+          "role_en": "Mortgage Holder",
+          "questions": {
+            "sicherungshypothek_s10_eingetragen": {
+              "de": "Besteht eine Sicherungshypothek für Ansprüche im Sinne des § 10 ZVG?",
+              "en": "Is there a caution mortgage for claims under § 10 ZVG?"
+            },
+            "zwangsversteigerung_beantragt": {
+              "de": "Hat der Berechtigte die Zwangsversteigerung des Grundstücks beantragt?",
+              "en": "Did the holder apply for forced auction of the property?"
+            },
+            "monate_bis_antragstellung": {
+              "de": "Erfolgte der Antrag vor Ablauf von sechs Monaten nach der Eintragung?",
+              "en": "Was the application filed before six months elapsed after registration?"
+            },
+            "antrag_wirksam_aufrechterhalten": {
+              "de": "Blieb der Antrag ohne Rücknahme und ohne Aufhebung nach § 31 Abs. 2 wirksam?",
+              "en": "Did the application remain effective without withdrawal or § 31(2) lifting?"
+            }
+          }
+        },
+        {
+          "party_id": "nachrangiger_oder_gleichrangiger",
+          "role_de": "Inhaber bestehen gebliebener Rechte / anderer Sicherungshypotheken",
+          "role_en": "Holder of Surviving Right / Co-Caution Mortgagee",
+          "questions": {
+            "sicherungshypothek_s10_eingetragen": {
+              "de": "Handelt es sich nicht um eine geschützte Sicherungshypothek nach § 10 i.V.m. § 128?",
+              "en": "Does the mortgage fall outside § 10 and § 128 ZVG?"
+            },
+            "zwangsversteigerung_beantragt": {
+              "de": "Wurde überhaupt kein Antrag auf Zwangsversteigerung gestellt?",
+              "en": "Was no application for forced auction filed?"
+            },
+            "monate_bis_antragstellung": {
+              "de": "Wurde der Antrag erst nach Ablauf der sechsmonatigen Frist gestellt?",
+              "en": "Was the application filed only after the six-month period expired?"
+            },
+            "antrag_wirksam_aufrechterhalten": {
+              "de": "Gilt der Antrag wegen Rücknahme oder Aufhebung nach § 31 Abs. 2 als nicht gestellt?",
+              "en": "Is the application deemed not filed due to withdrawal or § 31(2) lifting?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "frist_zwangsversteigerung_monate",
+          "kind": "MONTHS",
+          "label_de": "Sechsmonatsfrist ab Eintragung der Sicherungshypothek nach § 129 ZVG",
+          "label_en": "Six-month period after caution mortgage registration under § 129 ZVG",
+          "xml_anchor": "vor dem Ablauf von sechs Monaten nach der Eintragung",
+          "when_holds": {
+            "int": 6
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s10",
+          "relation": "requires",
+          "xml_anchor": "für die im § 10 Nr. 1 bis 3 bezeichneten Ansprüche",
+          "bind_elem_id": "sicherungshypothek_s10_eingetragen",
+          "note": "Rangklasse nach § 10 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s128",
+          "relation": "requires",
+          "xml_anchor": "der übrigen nach § 128 Abs. 1, 2 eingetragenen Sicherungshypotheken",
+          "bind_elem_id": "sicherungshypothek_s10_eingetragen",
+          "note": "Sicherungshypotheken nach § 128 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s31",
+          "relation": "modifies",
+          "xml_anchor": "das Verfahren nach § 31 Abs. 2 aufgehoben",
+          "bind_elem_id": "antrag_wirksam_aufrechterhalten",
+          "note": "Fiktion der Nichtantragstellung bei § 31 Abs. 2"
+        }
+      ]
+    },
+    {
+      "norm_id": "s138",
+      "enbez": "§ 138",
+      "unit_slug": "s138_aufgebotsverfahren_unbekannter_berechtigter",
+      "citation": "ZVG § 138 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 131169,
+      "byte_end": 131745,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Vollstreckungsgericht ermächtigt den anderweitig bedachten Beteiligten auf Antrag zur Einleitung des Aufgebotsverfahrens gegen den unbekannten Berechtigten.",
+        "consequence_en": "The execution court authorizes the alternatively designated party upon application to initiate public-notice exclusion proceedings against the unknown beneficiary."
+      },
+      "elements": [
+        {
+          "id": "berechtigter_unbekannt_und_anderweit_zugeteilt",
+          "kind": "BOOL",
+          "label_de": "Berechtigter ist nicht ermittelt und Betrag ist einem anderen Beteiligten anderweitig zugeteilt (§ 138 Abs. 1)",
+          "label_en": "Beneficiary remains unidentified and the amount was alternatively allocated to another party (§ 138(1))",
+          "xml_anchor": "welchem der Betrag anderweit zugeteilt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_verteilungstermin",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate seit dem Verteilungstermin (§ 138 Abs. 1: Ablauf von 3 Monaten erforderlich)",
+          "label_en": "Months elapsed since the distribution hearing (§ 138(1): 3 months must elapse)",
+          "xml_anchor": "nicht vor dem Ablauf von drei Monaten seit dem Verteilungstermin ermittelt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "antrag_auf_ermaechtigung_gestellt",
+          "kind": "BOOL",
+          "label_de": "Antrag des anderweitig bedachten Beteiligten auf gerichtliche Ermächtigung zum Aufgebotsverfahren (§ 138 Abs. 1)",
+          "label_en": "Application by the alternatively allocated party for court authorization (§ 138(1))",
+          "xml_anchor": "so hat auf Antrag das Gericht den Beteiligten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "noch_keine_ermittlungsbenachrichtigung_abs2",
+          "kind": "BOOL",
+          "label_de": "Keine nachträgliche Ermittlung und gerichtliche Benachrichtigung nach § 138 Abs. 2 (welche die Ermächtigung zum Erlöschen bringt)",
+          "label_en": "No subsequent identification and court notice under § 138(2) extinguishing the authorization",
+          "xml_anchor": "Mit der Benachrichtigung erlischt die Ermächtigung.",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "berechtigter_unbekannt_und_anderweit_zugeteilt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "berechtigter_unbekannt_und_anderweit_zugeteilt"
+          },
+          {
+            "ge": [
+              {
+                "var": "monate_seit_verteilungstermin"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "antrag_auf_ermaechtigung_gestellt"
+          },
+          {
+            "var": "noch_keine_ermittlungsbenachrichtigung_abs2"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "anderweit_beteiligter",
+          "role_de": "Anderweitig bedachter Beteiligter",
+          "role_en": "Alternatively Allocated Party",
+          "questions": {
+            "berechtigter_unbekannt_und_anderweit_zugeteilt": {
+              "de": "Wurde der Berechtigte noch nicht ermittelt und der Betrag anderweit zugeteilt?",
+              "en": "Is the beneficiary still unidentified and the sum alternatively allocated?"
+            },
+            "monate_seit_verteilungstermin": {
+              "de": "Sind seit dem Verteilungstermin mindestens drei Monate vergangen?",
+              "en": "Have at least three months elapsed since the distribution hearing?"
+            },
+            "antrag_auf_ermaechtigung_gestellt": {
+              "de": "Hat der Beteiligte die Ermächtigung zum Aufgebotsverfahren beantragt?",
+              "en": "Did the party apply for authorization to initiate public-notice proceedings?"
+            },
+            "noch_keine_ermittlungsbenachrichtigung_abs2": {
+              "de": "Ist weder eine Ermittlung noch eine gerichtliche Benachrichtigung nach Abs. 2 erfolgt?",
+              "en": "Has no subsequent identification and court notice under (2) occurred?"
+            }
+          }
+        },
+        {
+          "party_id": "unbekannter_berechtigter",
+          "role_de": "Ermittelter Berechtigter / Vertreter",
+          "role_en": "Identified Beneficiary / Representative",
+          "questions": {
+            "berechtigter_unbekannt_und_anderweit_zugeteilt": {
+              "de": "Steht der Berechtigte bereits fest oder fehlt eine anderweitige Zuteilung?",
+              "en": "Is the beneficiary already known or is there no alternative allocation?"
+            },
+            "monate_seit_verteilungstermin": {
+              "de": "Sind seit dem Verteilungstermin noch keine drei Monate abgelaufen?",
+              "en": "Have fewer than three months elapsed since the distribution hearing?"
+            },
+            "antrag_auf_ermaechtigung_gestellt": {
+              "de": "Fehlt es an einem wirksamen Antrag des Beteiligten?",
+              "en": "Is a valid application missing?"
+            },
+            "noch_keine_ermittlungsbenachrichtigung_abs2": {
+              "de": "Ist die Ermächtigung infolge gerichtlicher Benachrichtigung über die Ermittlung nach Abs. 2 erloschen?",
+              "en": "Did the authorization expire upon court notice of identification under (2)?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "wartefrist_verteilungstermin_monate",
+          "kind": "MONTHS",
+          "label_de": "Wartefrist seit dem Verteilungstermin nach § 138 Abs. 1 (3 Monate)",
+          "label_en": "Waiting period from distribution hearing under § 138(1) (3 months)",
+          "xml_anchor": "vor dem Ablauf von drei Monaten seit dem Verteilungstermin",
+          "when_holds": {
+            "int": 3
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s142",
+      "enbez": "§ 142",
+      "unit_slug": "s142_erloeschen_hinterlegte_betraege_dreissig_jahre",
+      "citation": "ZVG § 142",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 134467,
+      "byte_end": 134997,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Rechte auf den hinterlegten Betrag erlöschen nach Ablauf von dreißig Jahren und der frühere Eigentümer zur Zeit des Zuschlags wird zur Erhebung berechtigt.",
+        "consequence_en": "Rights to the deposited sum expire after thirty years and the owner at the time of knock-down becomes entitled to collect the amount."
+      },
+      "elements": [
+        {
+          "id": "hinterlegungsfall_s117_bis_126",
+          "kind": "BOOL",
+          "label_de": "Hinterlegung nach § 117 Abs. 2 oder §§ 120, 121, 124, 126 ZVG und kein rechtzeitiger Antrag des Empfangsberechtigten bei der Hinterlegungsstelle (§ 142 S. 1)",
+          "label_en": "Deposit under § 117(2) or §§ 120, 121, 124, 126 ZVG and no timely claim by the beneficiary (§ 142 s. 1)",
+          "xml_anchor": "In den Fällen des § 117 Abs. 2 und der §§ 120, 121, 124, 126",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_meldung_empfangsberechtigter",
+          "kind": "BOOL",
+          "label_de": "Empfangsberechtigter hat sich vor Ablauf der Dreißigjahresfrist nicht bei der Hinterlegungsstelle gemeldet (§ 142 S. 1)",
+          "label_en": "Beneficiary did not report to the deposit office before expiration of the 30-year period (§ 142 s. 1)",
+          "xml_anchor": "wenn nicht der Empfangsberechtigte sich vorher bei der Hinterlegungsstelle meldet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_fristbeginn",
+          "kind": "YEARS",
+          "label_de": "Verstrichene Jahre seit Hinterlegung bzw. Eintritt der Bedingung bei §§ 120, 121 (§ 142 S. 1–2: Ablauf von 30 Jahren)",
+          "label_en": "Years elapsed since deposit or condition occurrence under §§ 120, 121 (§ 142 s. 1–2: 30 years)",
+          "xml_anchor": "mit dem Ablauf von dreißig Jahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 45
+        },
+        {
+          "id": "eigentuemer_bei_zuschlag",
+          "kind": "BOOL",
+          "label_de": "Anspruchsteller war zur Zeit des Zuschlags Eigentümer des Grundstücks (§ 142 S. 1 Halbs. 2)",
+          "label_en": "Claimant was the property owner at the time of knock-down (§ 142 s. 1 clause 2)",
+          "xml_anchor": "welcher zur Zeit des Zuschlags Eigentümer des Grundstücks war",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "hinterlegungsfall_s117_bis_126"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hinterlegungsfall_s117_bis_126"
+          },
+          {
+            "var": "keine_meldung_empfangsberechtigter"
+          },
+          {
+            "ge": [
+              {
+                "var": "jahre_seit_fristbeginn"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "var": "eigentuemer_bei_zuschlag"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "zuschlagseigentuemer",
+          "role_de": "Eigentümer zur Zeit des Zuschlags",
+          "role_en": "Owner at Time of Knock-Down",
+          "questions": {
+            "hinterlegungsfall_s117_bis_126": {
+              "de": "Beruht die Hinterlegung auf § 117 Abs. 2 oder §§ 120, 121, 124, 126 ZVG?",
+              "en": "Is the deposit based on § 117(2) or §§ 120, 121, 124, 126 ZVG?"
+            },
+            "keine_meldung_empfangsberechtigter": {
+              "de": "Blieb eine Meldung des Empfangsberechtigten innerhalb der 30 Jahre aus?",
+              "en": "Did the beneficiary fail to report within 30 years?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Sind seit Hinterlegung bzw. Bedingungseintritt mindestens dreißig Jahre verstrichen?",
+              "en": "Have at least thirty years elapsed since deposit or condition fulfillment?"
+            },
+            "eigentuemer_bei_zuschlag": {
+              "de": "War der Erhebende zur Zeit des Zuschlags Eigentümer des Grundstücks?",
+              "en": "Was the claimant the property owner at the time of knock-down?"
+            }
+          }
+        },
+        {
+          "party_id": "empfangsberechtigter",
+          "role_de": "Ursprünglich Empfangsberechtigter",
+          "role_en": "Original Beneficiary",
+          "questions": {
+            "hinterlegungsfall_s117_bis_126": {
+              "de": "Liegt kein von § 142 erfasster Hinterlegungsgrund vor?",
+              "en": "Does no deposit ground covered by § 142 apply?"
+            },
+            "keine_meldung_empfangsberechtigter": {
+              "de": "Hat sich der Empfangsberechtigte vor Ablauf von dreißig Jahren bei der Hinterlegungsstelle gemeldet?",
+              "en": "Did the beneficiary report to the deposit office before thirty years expired?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Läuft die dreißigjährige Frist (ab Hinterlegung bzw. Bedingungseintritt) noch?",
+              "en": "Is the thirty-year period (from deposit or condition fulfillment) still running?"
+            },
+            "eigentuemer_bei_zuschlag": {
+              "de": "Fehlt es an der Eigentümerstellung zum Zuschlagszeitpunkt?",
+              "en": "Did the claimant lack ownership at the time of knock-down?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ausschlussfrist_hinterlegung_jahre",
+          "kind": "YEARS",
+          "label_de": "Erlöschensfrist für hinterlegte Beträge nach § 142 ZVG (30 Jahre)",
+          "label_en": "Extinction period for deposited sums under § 142 ZVG (30 years)",
+          "xml_anchor": "mit dem Ablauf von dreißig Jahren",
+          "when_holds": {
+            "int": 30
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s117",
+          "relation": "requires",
+          "xml_anchor": "In den Fällen des § 117 Abs. 2",
+          "bind_elem_id": "hinterlegungsfall_s117_bis_126",
+          "note": "Hinterlegung nach § 117 Abs. 2 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s120",
+          "relation": "requires",
+          "xml_anchor": "und der §§ 120, 121, 124, 126",
+          "bind_elem_id": "hinterlegungsfall_s117_bis_126",
+          "note": "Bedingte Hinterlegung nach § 120 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s121",
+          "relation": "requires",
+          "xml_anchor": "und der §§ 120, 121, 124, 126",
+          "bind_elem_id": "hinterlegungsfall_s117_bis_126",
+          "note": "Bedingte Hinterlegung nach § 121 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s124",
+          "relation": "requires",
+          "xml_anchor": "und der §§ 120, 121, 124, 126",
+          "bind_elem_id": "hinterlegungsfall_s117_bis_126",
+          "note": "Hinterlegung nach § 124 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s126",
+          "relation": "requires",
+          "xml_anchor": "und der §§ 120, 121, 124, 126",
+          "bind_elem_id": "hinterlegungsfall_s117_bis_126",
+          "note": "Hinterlegung für unbekannten Berechtigten § 126 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s144",
+      "enbez": "§ 144",
+      "unit_slug": "s144_befriedigungsnachweis_erinnerungsfrist",
+      "citation": "ZVG § 144 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 135649,
+      "byte_end": 136570,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Verteilungsverfahren beschränkt sich auf den Erlös gesondert versteigerter oder verwerteter Gegenstände nach § 65 ZVG.",
+        "consequence_en": "Distribution proceedings are limited to the proceeds of separately auctioned or realized items under § 65 ZVG."
+      },
+      "elements": [
+        {
+          "id": "urkundlicher_befriedigungsnachweis",
+          "kind": "BOOL",
+          "label_de": "Ersteher oder Bürge (§ 69 Abs. 3) weist durch öffentliche oder öffentlich beglaubigte Urkunden Befriedigung oder alleinige Schuldübernahme nach (§ 144 Abs. 1 S. 1)",
+          "label_en": "Bidder or § 69(3) guarantor proves satisfaction or sole debt assumption by public/certified deeds (§ 144(1) s. 1)",
+          "xml_anchor": "durch öffentliche oder öffentlich beglaubigte Urkunden nach",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "niederlegung_und_benachrichtigung",
+          "kind": "BOOL",
+          "label_de": "Gerichtliche Niederlegung der Urkunden und Erklärung zur Einsicht sowie Benachrichtigung der Beteiligten (§ 144 Abs. 1 S. 1–2)",
+          "label_en": "Court deposit of deeds and declaration for inspection and notification of parties (§ 144(1) s. 1–2)",
+          "xml_anchor": "zur Einsicht der Beteiligten auf der Geschäftsstelle niederzulegen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_seit_aufforderung",
+          "kind": "DAYS",
+          "label_de": "Verstrichene Tage seit Benachrichtigung und Aufforderung zu Erinnerungen (§ 144 Abs. 1 S. 2, Abs. 2: zwei Wochen = 14 Tage)",
+          "label_en": "Days elapsed since notice inviting objections (§ 144(1) s. 2, (2): two weeks = 14 days)",
+          "xml_anchor": "Erinnerungen binnen zwei Wochen geltend zu machen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "id": "keine_erinnerung_erhoben",
+          "kind": "BOOL",
+          "label_de": "Keine Erinnerungen innerhalb der zweiwöchigen Frist erhoben (§ 144 Abs. 2)",
+          "label_en": "No objections filed within the two-week period (§ 144(2))",
+          "xml_anchor": "Werden Erinnerungen nicht innerhalb der zweiwöchigen Frist erhoben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "urkundlicher_befriedigungsnachweis"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "urkundlicher_befriedigungsnachweis"
+          },
+          {
+            "var": "niederlegung_und_benachrichtigung"
+          },
+          {
+            "ge": [
+              {
+                "var": "tage_seit_aufforderung"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "var": "keine_erinnerung_erhoben"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ersteher",
+          "role_de": "Ersteher / Mithaftender Bürge",
+          "role_en": "Successful Bidder / Co-liable Guarantor",
+          "questions": {
+            "urkundlicher_befriedigungsnachweis": {
+              "de": "Wurde Befriedigung oder Schuldübernahme durch öffentliche oder beglaubigte Urkunden nachgewiesen?",
+              "en": "Was satisfaction or sole debt assumption proved via public or certified deeds?"
+            },
+            "niederlegung_und_benachrichtigung": {
+              "de": "Wurden die Urkunden auf der Geschäftsstelle niedergelegt und die Beteiligten benachrichtigt?",
+              "en": "Were the deeds deposited with the clerk's office and parties notified?"
+            },
+            "tage_seit_aufforderung": {
+              "de": "Sind seit der Aufforderung mindestens zwei Wochen (14 Tage) vergangen?",
+              "en": "Have at least two weeks (14 days) elapsed since the invitation?"
+            },
+            "keine_erinnerung_erhoben": {
+              "de": "Blieb die zweiwöchige Frist ohne erhobene Erinnerungen?",
+              "en": "Did the two-week period expire without any objections raised?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligter",
+          "role_de": "Widersprechender Beteiligter",
+          "role_en": "Objecting Party",
+          "questions": {
+            "urkundlicher_befriedigungsnachweis": {
+              "de": "Fehlt es an den formgerechten öffentlichen oder beglaubigten Urkunden?",
+              "en": "Do the documents fail the public/certified deed requirement?"
+            },
+            "niederlegung_und_benachrichtigung": {
+              "de": "Unterblieb eine ordnungsgemäße Niederlegung oder Benachrichtigung?",
+              "en": "Were proper deposit or party notification omitted?"
+            },
+            "tage_seit_aufforderung": {
+              "de": "Läuft die zweiwöchige Erinnerungsfrist noch?",
+              "en": "Is the two-week objection period still running?"
+            },
+            "keine_erinnerung_erhoben": {
+              "de": "Wurde rechtzeitig binnen zwei Wochen Erinnerung geltend gemacht?",
+              "en": "Was an objection timely raised within two weeks?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "erinnerungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Erinnerungsfrist nach Niederlegung gemäß § 144 Abs. 1–2 (2 Wochen = 14 Tage)",
+          "label_en": "Objection period after deposit under § 144(1)–(2) (2 weeks = 14 days)",
+          "xml_anchor": "Erinnerungen binnen zwei Wochen geltend zu machen",
+          "when_holds": {
+            "int": 14
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s69",
+          "relation": "requires",
+          "xml_anchor": "im Falle des § 69 Abs. 3 der für mithaftend erklärte Bürge",
+          "bind_elem_id": "urkundlicher_befriedigungsnachweis",
+          "note": "Mithaftender Bürge nach § 69 Abs. 3 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s65",
+          "relation": "modifies",
+          "xml_anchor": "welche im Falle des § 65 besonders versteigert",
+          "bind_elem_id": "keine_erinnerung_erhoben",
+          "note": "Verteilung nur des Erlöses nach § 65 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s168b",
+      "enbez": "§ 168b",
+      "unit_slug": "s168b_schiffsglaeubiger_anmeldung_registergericht",
+      "citation": "ZVG § 168b",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 167333,
+      "byte_end": 167797,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die beim Registergericht angemeldeten Rechte des Schiffsgläubigers gelten als beim Versteigerungsgericht angemeldet und sind weiterzugeben.",
+        "consequence_en": "Maritime lien rights registered with the registry court are deemed filed with the auction court and must be forwarded."
+      },
+      "elements": [
+        {
+          "id": "schiffsglaeubiger_recht_angemeldet",
+          "kind": "BOOL",
+          "label_de": "Schiffsgläubiger hat sein Recht beim zuständigen Registergericht angemeldet (§ 168b S. 1)",
+          "label_en": "Ship creditor registered their right with the registry court (§ 168b s. 1)",
+          "xml_anchor": "Hat ein Schiffsgläubiger sein Recht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_vor_bekanntmachung",
+          "kind": "MONTHS",
+          "label_de": "Zeitraum zwischen Anmeldung beim Registergericht und Bekanntmachung der Terminsbestimmung (<= 6 Monate nach § 168b)",
+          "label_en": "Months between registration at registry court and notice of auction date (<= 6 months under § 168b)",
+          "xml_anchor": "innerhalb der letzten sechs Monate vor der Bekanntmachung der Terminsbestimmung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "weitergabe_urkundensammlung_s19",
+          "kind": "BOOL",
+          "label_de": "Registergericht gibt die innerhalb der letzten sechs Monate eingegangenen Anmeldungen bei Übersendung der § 19 Abs. 2-Urkunden weiter (§ 168b S. 2)",
+          "label_en": "Registry court forwards registrations received within the last 6 months with § 19(2) documents (§ 168b s. 2)",
+          "xml_anchor": "an das Versteigerungsgericht weiterzugeben",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schiffsglaeubiger_recht_angemeldet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schiffsglaeubiger_recht_angemeldet"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_vor_bekanntmachung"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "weitergabe_urkundensammlung_s19"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "schiffsglaeubiger",
+          "role_de": "Schiffsgläubiger",
+          "role_en": "Maritime Creditor",
+          "questions": {
+            "schiffsglaeubiger_recht_angemeldet": {
+              "de": "Hat der Schiffsgläubiger sein Recht beim Registergericht angemeldet?",
+              "en": "Did the maritime creditor register their right with the registry court?"
+            },
+            "monate_vor_bekanntmachung": {
+              "de": "Lag die Anmeldung innerhalb der letzten sechs Monate vor Bekanntmachung der Terminsbestimmung?",
+              "en": "Was registration made within the last six months before notice of the auction date?"
+            },
+            "weitergabe_urkundensammlung_s19": {
+              "de": "Hat das Registergericht die Anmeldung nebst den Unterlagen nach § 19 Abs. 2 weiterzugeben?",
+              "en": "Must the registry court forward the filing together with § 19(2) documents?"
+            }
+          }
+        },
+        {
+          "party_id": "schiffseigner_oder_beteiligter",
+          "role_de": "Schiffseigner / Übriger Beteiligter",
+          "role_en": "Shipowner / Other Interested Party",
+          "questions": {
+            "schiffsglaeubiger_recht_angemeldet": {
+              "de": "Fehlt eine Anmeldung durch einen Schiffsgläubiger beim Registergericht?",
+              "en": "Is there no maritime creditor filing at the registry court?"
+            },
+            "monate_vor_bekanntmachung": {
+              "de": "Erfolgte die Anmeldung mehr als sechs Monate vor Bekanntmachung der Terminsbestimmung?",
+              "en": "Was the filing made more than six months before notice of the auction date?"
+            },
+            "weitergabe_urkundensammlung_s19": {
+              "de": "Fiel die Anmeldung aus dem Weitergabeumfang nach § 19 Abs. 2 heraus?",
+              "en": "Did the filing fall outside the § 19(2) forwarding scope?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "beruecksichtigungszeitraum_monate",
+          "kind": "MONTHS",
+          "label_de": "Maßgeblicher Sechsmonatszeitraum vor Terminsbestimmung nach § 168b ZVG",
+          "label_en": "Relevant six-month lookback before auction-date notice under § 168b ZVG",
+          "xml_anchor": "innerhalb der letzten sechs Monate vor der Bekanntmachung der Terminsbestimmung",
+          "when_holds": {
+            "int": 6
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s19",
+          "relation": "requires",
+          "xml_anchor": "bei der Übersendung der im § 19 Abs. 2 bezeichneten Urkunden",
+          "bind_elem_id": "weitergabe_urkundensammlung_s19",
+          "note": "Urkundenübersendung nach § 19 Abs. 2 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s169a",
+      "enbez": "§ 169a",
+      "unit_slug": "s169a_zwangsversteigerung_seeschiff_zehntel_sicherheit",
+      "citation": "ZVG § 169a Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 171031,
+      "byte_end": 171365,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Auf die Zwangsversteigerung des Seeschiffes finden §§ 74a, 74b, 85a und § 38 S. 1 keine Anwendung und Sicherheit nach § 68 ist in Höhe eines Zehntels des Bargebots ausreichend geleistet.",
+        "consequence_en": "For the forced auction of a sea-going ship, §§ 74a, 74b, 85a, and § 38 s. 1 do not apply and security under § 68 is sufficiently furnished at one-tenth of the cash bid."
+      },
+      "elements": [
+        {
+          "id": "seeschiff_zwangsversteigerung",
+          "kind": "BOOL",
+          "label_de": "Gegenstand des Verfahrens ist die Zwangsversteigerung eines Seeschiffes (§ 169a Abs. 1)",
+          "label_en": "Subject of proceedings is the forced auction of a sea-going vessel (§ 169a(1))",
+          "xml_anchor": "Auf die Zwangsversteigerung eines Seeschiffes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_wertgrenzen_und_verkehrswertangabe",
+          "kind": "BOOL",
+          "label_de": "§§ 74a, 74b, 85a sowie § 38 S. 1 (Verkehrswertangabe) bleiben unangewendet (§ 169a Abs. 1)",
+          "label_en": "§§ 74a, 74b, 85a and § 38 s. 1 (market value notice) are disapplied (§ 169a(1))",
+          "xml_anchor": "§ 38 Satz 1 findet hinsichtlich der Angabe des Verkehrswerts keine Anwendung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bargebot_eur_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Abgegebenes Bargebot in Cent (§ 169a Abs. 2)",
+          "label_en": "Submitted cash bid in cents (§ 169a(2))",
+          "xml_anchor": "für ein Zehntel des Bargebots zu leisten ist",
+          "epistemic": "tier1_fact",
+          "min": 100,
+          "max": 5000000000
+        },
+        {
+          "id": "geleistete_sicherheit_eur_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Geleistete Sicherheit nach § 68 in Cent (mindestens ein Zehntel des Bargebots, § 169a Abs. 2)",
+          "label_en": "Security furnished under § 68 in cents (at least one-tenth of cash bid, § 169a(2))",
+          "xml_anchor": "Sicherheit für ein Zehntel des Bargebots zu leisten ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500000000
+        }
+      ],
+      "trigger": {
+        "var": "seeschiff_zwangsversteigerung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "seeschiff_zwangsversteigerung"
+          },
+          {
+            "var": "keine_wertgrenzen_und_verkehrswertangabe"
+          },
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "geleistete_sicherheit_eur_cent"
+                  },
+                  {
+                    "int": 10
+                  }
+                ]
+              },
+              {
+                "var": "bargebot_eur_cent"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bieter",
+          "role_de": "Bieter im Seeschiffs-Versteigerungstermin",
+          "role_en": "Bidder in Sea-Going Ship Auction",
+          "questions": {
+            "seeschiff_zwangsversteigerung": {
+              "de": "Handelt es sich um die Zwangsversteigerung eines Seeschiffes?",
+              "en": "Is the forced auction for a sea-going vessel?"
+            },
+            "keine_wertgrenzen_und_verkehrswertangabe": {
+              "de": "Entfallen die §§ 74a, 74b, 85a und die Verkehrswertangabe nach § 38 S. 1?",
+              "en": "Are §§ 74a, 74b, 85a and § 38 s. 1 market-value notice disapplied?"
+            },
+            "bargebot_eur_cent": {
+              "de": "Wie hoch ist das abgegebene Bargebot in Cent?",
+              "en": "What is the cash bid in cents?"
+            },
+            "geleistete_sicherheit_eur_cent": {
+              "de": "Beträgt die Sicherheit mindestens ein Zehntel des Bargebots?",
+              "en": "Is the security at least one-tenth of the cash bid?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligter_einwender",
+          "role_de": "Widersprechender Schiffsgläubiger / Eigner",
+          "role_en": "Objecting Maritime Creditor / Owner",
+          "questions": {
+            "seeschiff_zwangsversteigerung": {
+              "de": "Liegt kein Seeschiff im Sinne des § 169a vor (z.B. Binnenschiff)?",
+              "en": "Is the vessel not a sea-going ship under § 169a?"
+            },
+            "keine_wertgrenzen_und_verkehrswertangabe": {
+              "de": "Begehrt der Beteiligte fehlerhaft eine Wertgrenzprüfung nach §§ 74a, 74b, 85a?",
+              "en": "Does the party erroneously invoke §§ 74a, 74b, 85a value limits?"
+            },
+            "bargebot_eur_cent": {
+              "de": "Fällt das maßgebliche Bargebot höher aus?",
+              "en": "Is the relevant cash bid higher?"
+            },
+            "geleistete_sicherheit_eur_cent": {
+              "de": "Bleibt die Sicherheitsleistung hinter einem Zehntel des Bargebots zurück?",
+              "en": "Does the security fall below one-tenth of the cash bid?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "mindestsicherheit_zehntel_eur_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Erforderliche Mindestsicherheit: ein Zehntel des Bargebots (§ 169a Abs. 2)",
+          "label_en": "Required minimum security: one-tenth of cash bid (§ 169a(2))",
+          "xml_anchor": "Sicherheit für ein Zehntel des Bargebots zu leisten ist",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "bargebot_eur_cent"
+              },
+              {
+                "int": 10
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s74a",
+          "relation": "excludes",
+          "xml_anchor": "sind die Vorschriften der §§ 74a, 74b und 85a nicht anzuwenden",
+          "bind_elem_id": "keine_wertgrenzen_und_verkehrswertangabe",
+          "note": "Ausschluss § 74a ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s74b",
+          "relation": "excludes",
+          "xml_anchor": "sind die Vorschriften der §§ 74a, 74b und 85a nicht anzuwenden",
+          "bind_elem_id": "keine_wertgrenzen_und_verkehrswertangabe",
+          "note": "Ausschluss § 74b ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s85a",
+          "relation": "excludes",
+          "xml_anchor": "sind die Vorschriften der §§ 74a, 74b und 85a nicht anzuwenden",
+          "bind_elem_id": "keine_wertgrenzen_und_verkehrswertangabe",
+          "note": "Ausschluss § 85a ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s38",
+          "relation": "excludes",
+          "xml_anchor": "§ 38 Satz 1 findet hinsichtlich der Angabe des Verkehrswerts keine Anwendung",
+          "bind_elem_id": "keine_wertgrenzen_und_verkehrswertangabe",
+          "note": "Ausschluss § 38 S. 1 Verkehrswert"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s68",
+          "relation": "modifies",
+          "xml_anchor": "§ 68 findet mit der Maßgabe Anwendung",
+          "bind_elem_id": "seeschiff_zwangsversteigerung",
+          "note": "Modifikation Sicherheitsleistung § 68 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s170a",
+      "enbez": "§ 170a",
+      "unit_slug": "s170a_zwangsversteigerung_schiffsbauwerk",
+      "citation": "ZVG § 170a Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 172117,
+      "byte_end": 173015,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Zwangsversteigerung des Schiffsbauwerks wird nach Eintragung im Schiffsbauregister mit den verkürzten Fristen von zwei Wochen (§ 43 Abs. 1) und einer Woche (§ 43 Abs. 2) angeordnet und durchgeführt.",
+        "consequence_en": "Forced auction of the ship under construction is ordered and conducted after registration in the ship-building register with shortened two-week (§ 43(1)) and one-week (§ 43(2)) deadlines."
+      },
+      "elements": [
+        {
+          "id": "schiffsbauwerk_eingetragen",
+          "kind": "BOOL",
+          "label_de": "Schiffsbauwerk ist im Schiffsbauregister eingetragen (Anordnung erst nach Eintragung zulässig, Antrag bereits vorher, § 170a Abs. 1)",
+          "label_en": "Ship under construction is entered in the ship-building register (order only after registration, § 170a(1))",
+          "xml_anchor": "nachdem es in das Schiffsbauregister eingetragen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veroeffentlichung_fremdes_register_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Bei abweichendem Registergericht Bekanntmachung auch über dessen Bekanntmachungsblatt/System (§ 170a Abs. 2 S. 3)",
+          "label_en": "If register is at another court, publication also via its designated gazette/system (§ 170a(2) s. 3)",
+          "xml_anchor": "soll die Terminsbestimmung auch durch das für Bekanntmachungen dieses Gerichts bestimmte Blatt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "frist_terminsbestimmung_s43_1_tage",
+          "kind": "DAYS",
+          "label_de": "Frist zwischen Bekanntmachung und Termin (§ 170a Abs. 2 S. 4 i.V.m. § 43 Abs. 1: mindestens 2 Wochen = 14 Tage)",
+          "label_en": "Period between notice and auction date (§ 170a(2) s. 4 with § 43(1): at least 2 weeks = 14 days)",
+          "xml_anchor": "An Stelle der im § 43 Abs. 1 bestimmten Frist tritt eine Frist von zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "id": "frist_zustellung_s43_2_tage",
+          "kind": "DAYS",
+          "label_de": "Frist bei § 43 Abs. 2 (§ 170a Abs. 2 S. 4: mindestens 1 Woche = 7 Tage)",
+          "label_en": "Period under § 43(2) (§ 170a(2) s. 4: at least 1 week = 7 days)",
+          "xml_anchor": "an Stelle der im § 43 Abs. 2 bestimmten Frist eine solche von einer Woche",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 30
+        }
+      ],
+      "trigger": {
+        "var": "schiffsbauwerk_eingetragen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schiffsbauwerk_eingetragen"
+          },
+          {
+            "var": "veroeffentlichung_fremdes_register_gewahrt"
+          },
+          {
+            "ge": [
+              {
+                "var": "frist_terminsbestimmung_s43_1_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "frist_zustellung_s43_2_tage"
+              },
+              {
+                "int": 7
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betreibender_glaeubiger",
+          "role_de": "Betreibender Gläubiger",
+          "role_en": "Enforcing Creditor",
+          "questions": {
+            "schiffsbauwerk_eingetragen": {
+              "de": "Ist das Schiffsbauwerk im Schiffsbauregister eingetragen?",
+              "en": "Is the ship under construction entered in the ship-building register?"
+            },
+            "veroeffentlichung_fremdes_register_gewahrt": {
+              "de": "Wurde bei getrenntem Registergericht ordnungsgemäß zusätzlich bekanntgemacht?",
+              "en": "Was supplementary publication made if the register is kept at a different court?"
+            },
+            "frist_terminsbestimmung_s43_1_tage": {
+              "de": "Wurde die zweiwöchige Frist anstelle des § 43 Abs. 1 eingehalten?",
+              "en": "Was the two-week deadline replacing § 43(1) observed?"
+            },
+            "frist_zustellung_s43_2_tage": {
+              "de": "Wurde die einwöchige Frist anstelle des § 43 Abs. 2 eingehalten?",
+              "en": "Was the one-week deadline replacing § 43(2) observed?"
+            }
+          }
+        },
+        {
+          "party_id": "werft_oder_eigentuemer",
+          "role_de": "Eigentümer des Schiffsbauwerks",
+          "role_en": "Owner of Ship Under Construction",
+          "questions": {
+            "schiffsbauwerk_eingetragen": {
+              "de": "Fehlt es vor der Anordnung an der Eintragung im Schiffsbauregister?",
+              "en": "Is registration in the ship-building register still missing prior to the order?"
+            },
+            "veroeffentlichung_fremdes_register_gewahrt": {
+              "de": "Unterblieb die zusätzliche Bekanntmachung am Ort des Registergerichts?",
+              "en": "Was additional publication at the registry court omitted?"
+            },
+            "frist_terminsbestimmung_s43_1_tage": {
+              "de": "Wurde die Mindestfrist von zwei Wochen (§ 43 Abs. 1) unterschritten?",
+              "en": "Was the minimum two-week period (§ 43(1)) not met?"
+            },
+            "frist_zustellung_s43_2_tage": {
+              "de": "Wurde die Mindestfrist von einer Woche (§ 43 Abs. 2) unterschritten?",
+              "en": "Was the minimum one-week period (§ 43(2)) not met?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "ersatzfrist_s43_abs1_tage",
+          "kind": "DAYS",
+          "label_de": "Ersatzfrist für § 43 Abs. 1 bei Schiffsbauwerken (2 Wochen = 14 Tage)",
+          "label_en": "Replacement period for § 43(1) for ships under construction (2 weeks = 14 days)",
+          "xml_anchor": "tritt eine Frist von zwei Wochen",
+          "when_holds": {
+            "int": 14
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "ersatzfrist_s43_abs2_tage",
+          "kind": "DAYS",
+          "label_de": "Ersatzfrist für § 43 Abs. 2 bei Schiffsbauwerken (1 Woche = 7 Tage)",
+          "label_en": "Replacement period for § 43(2) for ships under construction (1 week = 7 days)",
+          "xml_anchor": "eine solche von einer Woche",
+          "when_holds": {
+            "int": 7
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s43",
+          "relation": "modifies",
+          "xml_anchor": "An Stelle der im § 43 Abs. 1 bestimmten Frist tritt eine Frist von zwei Wochen",
+          "bind_elem_id": "schiffsbauwerk_eingetragen",
+          "note": "Verkürzung der Fristen des § 43 Abs. 1 und 2 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s163",
+          "relation": "analogous",
+          "xml_anchor": "§ 163 Abs. 1, §§ 165, 167 Abs. 1, §§ 168c, 169 Abs. 2, § 170 gelten sinngemäß.",
+          "bind_elem_id": "schiffsbauwerk_eingetragen",
+          "note": "Sinngemäße Anwendung § 163 Abs. 1 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s170",
+          "relation": "analogous",
+          "xml_anchor": "§ 163 Abs. 1, §§ 165, 167 Abs. 1, §§ 168c, 169 Abs. 2, § 170 gelten sinngemäß.",
+          "bind_elem_id": "schiffsbauwerk_eingetragen",
+          "note": "Sinngemäße Anwendung § 170 ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s171l",
+      "enbez": "§ 171l",
+      "unit_slug": "s171l_luftfahrzeug_terminsanberaumung_und_auslandszustellung",
+      "citation": "ZVG § 171l Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 183362,
+      "byte_end": 184167,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Terminsanberaumung, Auslandszustellung und Bekanntmachung der Zwangsversteigerung eines Luftfahrzeugs genügen den gesetzlichen Mindestfristen und Förmlichkeiten des § 171l ZVG.",
+        "consequence_en": "Scheduling, foreign service, and public notice for the forced auction of an aircraft satisfy the minimum deadlines and formalities of § 171l ZVG."
+      },
+      "elements": [
+        {
+          "id": "luftfahrzeug_anordnung_mitteilung_register",
+          "kind": "BOOL",
+          "label_de": "Anordnung der Zwangsversteigerung der Luftfahrzeug-Registerbehörde (tunlichst per Luftpost) mitgeteilt (§ 171l Abs. 1)",
+          "label_en": "Auction order notified to aircraft registry authority (preferably by airmail) (§ 171l(1))",
+          "xml_anchor": "der Behörde mit, die das Register führt, in dem die Rechte an dem Luftfahrzeug eingetragen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "terminszwischenraum_wochen",
+          "kind": "COUNT",
+          "label_de": "Zeitraum zwischen Anberaumung des Termins und Termin in Wochen (§ 171l Abs. 2 S. 1: mindestens 6 Wochen)",
+          "label_en": "Weeks between scheduling and auction date (§ 171l(2) s. 1: at least 6 weeks)",
+          "xml_anchor": "muß mindestens sechs Wochen betragen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 26
+        },
+        {
+          "id": "auslandszustellung_einschreiben",
+          "kind": "BOOL",
+          "label_de": "Zustellung der Terminsbestimmung an ausländische Beteiligte durch Postaufgabe als Einschreiben (§ 171l Abs. 2 S. 2–4)",
+          "label_en": "Service on foreign parties by registered post (§ 171l(2) s. 2–4)",
+          "xml_anchor": "Die Postsendung muß mit der Bezeichnung &quot;Einschreiben&quot; versehen werden.",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "glaeubiger_bekanntmachung_monate",
+          "kind": "MONTHS",
+          "label_de": "Vorlaufzeit der öffentlichen Bekanntmachung durch Gläubiger am Eintragungsort (§ 171l Abs. 2 S. 5: mindestens 1 Monat vor Termin)",
+          "label_en": "Lead time of creditor's public notice at registration place (§ 171l(2) s. 5: at least 1 month before date)",
+          "xml_anchor": "mindestens einen Monat vor dem Termin an dem Ort, an dem das Luftfahrzeug eingetragen ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        }
+      ],
+      "trigger": {
+        "var": "luftfahrzeug_anordnung_mitteilung_register"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "luftfahrzeug_anordnung_mitteilung_register"
+          },
+          {
+            "ge": [
+              {
+                "var": "terminszwischenraum_wochen"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "auslandszustellung_einschreiben"
+          },
+          {
+            "ge": [
+              {
+                "var": "glaeubiger_bekanntmachung_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betreibender_glaeubiger",
+          "role_de": "Betreibender Gläubiger / Vollstreckungsgericht",
+          "role_en": "Enforcing Creditor / Execution Court",
+          "questions": {
+            "luftfahrzeug_anordnung_mitteilung_register": {
+              "de": "Wurde die Versteigerungsanordnung der Luftfahrzeug-Registerbehörde mitgeteilt?",
+              "en": "Was the auction order communicated to the aircraft registry authority?"
+            },
+            "terminszwischenraum_wochen": {
+              "de": "Lagen mindestens sechs Wochen zwischen Terminsanberaumung und Versteigerungstermin?",
+              "en": "Did at least six weeks separate scheduling and the auction date?"
+            },
+            "auslandszustellung_einschreiben": {
+              "de": "Wurde an ausländische Beteiligte per Einschreiben zugestellt?",
+              "en": "Was service on foreign parties effected by registered mail?"
+            },
+            "glaeubiger_bekanntmachung_monate": {
+              "de": "Erfolgte die örtliche Bekanntmachung mindestens einen Monat vor dem Termin?",
+              "en": "Was local public notice made at least one month before the auction date?"
+            }
+          }
+        },
+        {
+          "party_id": "luftfahrzeug_eigentuemer",
+          "role_de": "Luftfahrzeugeigentümer / Ausländischer Beteiligter",
+          "role_en": "Aircraft Owner / Foreign Party",
+          "questions": {
+            "luftfahrzeug_anordnung_mitteilung_register": {
+              "de": "Unterblieb die Mitteilung an die Registerbehörde des Luftfahrzeugs?",
+              "en": "Was notification to the aircraft registry omitted?"
+            },
+            "terminszwischenraum_wochen": {
+              "de": "Betrug der Zwischenraum zwischen Anberaumung und Termin weniger als sechs Wochen?",
+              "en": "Was the interval between scheduling and hearing shorter than six weeks?"
+            },
+            "auslandszustellung_einschreiben": {
+              "de": "Fehlte die Aufgabe als Einschreiben bei Auslandszustellung?",
+              "en": "Was registered-mail dispatch missing for foreign service?"
+            },
+            "glaeubiger_bekanntmachung_monate": {
+              "de": "Unterblieb die Bekanntmachung am Eintragungsort oder unterschritt sie einen Monat?",
+              "en": "Was local notice at the place of registration omitted or under one month?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "mindestzwischenraum_termin_tage",
+          "kind": "DAYS",
+          "label_de": "Mindestabstand zwischen Anberaumung und Versteigerungstermin (6 Wochen = 42 Tage)",
+          "label_en": "Minimum interval between scheduling and auction date (6 weeks = 42 days)",
+          "xml_anchor": "muß mindestens sechs Wochen betragen",
+          "when_holds": {
+            "int": 42
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "mindestvorlauf_ortsbekanntmachung_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestvorlauf für Bekanntmachung am Eintragungsort (1 Monat)",
+          "label_en": "Minimum lead time for notice at place of registration (1 month)",
+          "xml_anchor": "mindestens einen Monat vor dem Termin",
+          "when_holds": {
+            "int": 1
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s171m",
+      "enbez": "§ 171m",
+      "unit_slug": "s171m_luftfahrzeug_zuschlagsbeschwerde",
+      "citation": "ZVG § 171m",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 184370,
+      "byte_end": 184657,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beschwerde gegen die Erteilung des Zuschlags bei einem Luftfahrzeug ist fristgerecht und auf einen zulässigen Beschwerdegrund gestützt erhoben.",
+        "consequence_en": "The appeal against the knock-down of an aircraft is timely filed and supported by a legally permissible ground."
+      },
+      "elements": [
+        {
+          "id": "beschwerde_gegen_zuschlag_luftfahrzeug",
+          "kind": "BOOL",
+          "label_de": "Beschwerde richtet sich gegen die Erteilung des Zuschlags in der Luftfahrzeug-Zwangsversteigerung (§ 171m S. 1)",
+          "label_en": "Appeal challenges the knock-down in an aircraft forced auction (§ 171m s. 1)",
+          "xml_anchor": "Die Beschwerde gegen die Erteilung des Zuschlags",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monate_seit_zuschlag",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Monate bis zur Einlegung der Zuschlagsbeschwerde (§ 171m S. 1: binnen 6 Monaten)",
+          "label_en": "Months elapsed until appeal filing (§ 171m s. 1: within 6 months)",
+          "xml_anchor": "ist binnen sechs Monaten einzulegen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 12
+        },
+        {
+          "id": "tage_seit_notfristbeginn",
+          "kind": "DAYS",
+          "label_de": "Verstrichene Tage seit Notfristbeginn (§ 171m S. 2: 2 Wochen = 14 Tage für Gründe des § 100)",
+          "label_en": "Days elapsed since start of emergency deadline (§ 171m s. 2: 2 weeks = 14 days for § 100 grounds)",
+          "xml_anchor": "nur binnen einer Notfrist von zwei Wochen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 180
+        },
+        {
+          "id": "gestuetzt_auf_s100_grund",
+          "kind": "BOOL",
+          "label_de": "Beschwerde wird auf einen Grund des § 100 ZVG gestützt (§ 171m S. 2)",
+          "label_en": "Appeal relies on a ground under § 100 ZVG (§ 171m s. 2)",
+          "xml_anchor": "Sie kann auf die Gründe des § 100",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gestuetzt_auf_s171l_abs2_verstoss",
+          "kind": "BOOL",
+          "label_de": "Beschwerde wird auf eine Verletzung der Vorschriften des § 171l Abs. 2 ZVG gestützt (§ 171m S. 2)",
+          "label_en": "Appeal relies on a violation of § 171l(2) ZVG (§ 171m s. 2)",
+          "xml_anchor": "daß die Vorschriften des § 171l Abs. 2 verletzt sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beschwerde_gegen_zuschlag_luftfahrzeug"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschwerde_gegen_zuschlag_luftfahrzeug"
+          },
+          {
+            "le": [
+              {
+                "var": "monate_seit_zuschlag"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "gestuetzt_auf_s100_grund"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "tage_seit_notfristbeginn"
+                      },
+                      {
+                        "int": 14
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "gestuetzt_auf_s171l_abs2_verstoss"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beschwerdefuehrer",
+          "role_de": "Beschwerdeführer",
+          "role_en": "Appellant",
+          "questions": {
+            "beschwerde_gegen_zuschlag_luftfahrzeug": {
+              "de": "Wendet sich die Beschwerde gegen den Zuschlag eines Luftfahrzeugs?",
+              "en": "Does the appeal challenge the knock-down of an aircraft?"
+            },
+            "monate_seit_zuschlag": {
+              "de": "Wurde die Beschwerde binnen sechs Monaten eingelegt?",
+              "en": "Was the appeal lodged within six months?"
+            },
+            "tage_seit_notfristbeginn": {
+              "de": "Lag der Beschwerdeeingang bei § 100-Gründen innerhalb der Notfrist von zwei Wochen?",
+              "en": "For § 100 grounds, was the appeal lodged within the two-week emergency deadline?"
+            },
+            "gestuetzt_auf_s100_grund": {
+              "de": "Liegt ein Beschwerdegrund nach § 100 ZVG vor?",
+              "en": "Does a ground under § 100 ZVG apply?"
+            },
+            "gestuetzt_auf_s171l_abs2_verstoss": {
+              "de": "Beruht die Beschwerde auf einer Verletzung des § 171l Abs. 2 ZVG?",
+              "en": "Is the appeal based on a breach of § 171l(2) ZVG?"
+            }
+          }
+        },
+        {
+          "party_id": "ersteher_oder_glaeubiger",
+          "role_de": "Ersteher / Betreibender Gläubiger",
+          "role_en": "Successful Bidder / Enforcing Creditor",
+          "questions": {
+            "beschwerde_gegen_zuschlag_luftfahrzeug": {
+              "de": "Betrifft das Rechtsmittel keinen Luftfahrzeug-Zuschlag?",
+              "en": "Does the remedy not concern an aircraft knock-down?"
+            },
+            "monate_seit_zuschlag": {
+              "de": "Ist die sechsmonatige Höchstfrist des Satzes 1 bereits verstrichen?",
+              "en": "Has the six-month maximum period of sentence 1 already expired?"
+            },
+            "tage_seit_notfristbeginn": {
+              "de": "Sind bei Geltendmachung eines § 100-Grundes mehr als zwei Wochen vergangen?",
+              "en": "Have more than two weeks elapsed while asserting a § 100 ground?"
+            },
+            "gestuetzt_auf_s100_grund": {
+              "de": "Greift ein Grund des § 100 ZVG nicht durch?",
+              "en": "Is no § 100 ZVG ground established?"
+            },
+            "gestuetzt_auf_s171l_abs2_verstoss": {
+              "de": "Sind sämtliche Fristen und Förmlichkeiten des § 171l Abs. 2 ZVG gewahrt?",
+              "en": "Were all deadlines and formalities of § 171l(2) ZVG satisfied?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "hoechstfrist_beschwerde_monate",
+          "kind": "MONTHS",
+          "label_de": "Sechsmonatige Ausschlussfrist für die Zuschlagsbeschwerde (§ 171m S. 1)",
+          "label_en": "Six-month cut-off period for knock-down appeal (§ 171m s. 1)",
+          "xml_anchor": "ist binnen sechs Monaten einzulegen",
+          "when_holds": {
+            "int": 6
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "notfrist_s100_tage",
+          "kind": "DAYS",
+          "label_de": "Notfrist für Beschwerdegründe nach § 100 ZVG (§ 171m S. 2: 2 Wochen = 14 Tage)",
+          "label_en": "Emergency deadline for § 100 grounds (§ 171m s. 2: 2 weeks = 14 days)",
+          "xml_anchor": "nur binnen einer Notfrist von zwei Wochen",
+          "when_holds": {
+            "int": 14
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s100",
+          "relation": "modifies",
+          "xml_anchor": "auf die Gründe des § 100",
+          "bind_elem_id": "gestuetzt_auf_s100_grund",
+          "note": "Beschränkung der Geltendmachung von § 100 ZVG auf Notfrist"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s171l",
+          "relation": "requires",
+          "xml_anchor": "daß die Vorschriften des § 171l Abs. 2 verletzt sind",
+          "bind_elem_id": "gestuetzt_auf_s171l_abs2_verstoss",
+          "note": "Verstoß gegen § 171l Abs. 2 ZVG als Beschwerdegrund"
+        }
+      ]
+    },
+    {
+      "norm_id": "s180",
+      "enbez": "§ 180",
+      "unit_slug": "s180_teilungsversteigerung_einstellung",
+      "citation": "ZVG § 180 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 190607,
+      "byte_end": 192060,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die einstweilige Einstellung des Teilungsversteigerungsverfahrens ist innerhalb der gesetzlichen Höchstdauer von sechs Monaten (einzeln) und fünf Jahren (gesamt) anzuordnen.",
+        "consequence_en": "Provisional stay of the partition auction must be ordered within the statutory limits of six months (per order) and five years (in total)."
+      },
+      "elements": [
+        {
+          "id": "teilungsversteigerung_gemeinschaft",
+          "kind": "BOOL",
+          "label_de": "Zwangsversteigerung zum Zwecke der Aufhebung einer Gemeinschaft (§ 180 Abs. 1)",
+          "label_en": "Forced auction for dissolution of co-ownership (§ 180(1))",
+          "xml_anchor": "zum Zwecke der Aufhebung einer Gemeinschaft erfolgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einstellungsgrund_angemessen_abs2",
+          "kind": "BOOL",
+          "label_de": "Antrag eines Miteigentümers nach Abs. 2 (Einstellung bei Abwägung der widerstreitenden Interessen angemessen; max. 1 Wiederholung)",
+          "label_en": "Co-owner request under (2) (stay appropriate upon weighing conflicting interests; max 1 repeat)",
+          "xml_anchor": "bei Abwägung der widerstreitenden Interessen der mehreren Miteigentümer angemessen erscheint",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einstellungsgrund_kindeswohl_abs3",
+          "kind": "BOOL",
+          "label_de": "Antrag des Ehegatten/Lebenspartners nach Abs. 3 bei Zweipersonen-Gemeinschaft wegen ernsthafter Gefährdung des Kindeswohls",
+          "label_en": "Spouse/partner request under (3) in two-party community to avert serious endangerment of child welfare",
+          "xml_anchor": "zur Abwendung einer ernsthaften Gefährdung des Wohls eines gemeinschaftlichen Kindes erforderlich ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "einzeldauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Beantragte Dauer der einzelnen Einstellung bei Abs. 2 in Monaten (längstens 6 Monate)",
+          "label_en": "Duration of individual stay under (2) in months (max 6 months)",
+          "xml_anchor": "auf die Dauer von längstens sechs Monaten anzuordnen",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 12
+        },
+        {
+          "id": "gesamtdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesamte Einstellungsdauer durch Anordnungen nach Abs. 2, 3 in Jahren (§ 180 Abs. 4: nicht mehr als 5 Jahre)",
+          "label_en": "Cumulative stay duration under (2)–(3) in years (§ 180(4): not more than 5 years)",
+          "xml_anchor": "nicht auf mehr als fünf Jahre insgesamt einstweilen eingestellt werden",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 8
+        }
+      ],
+      "trigger": {
+        "var": "teilungsversteigerung_gemeinschaft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "teilungsversteigerung_gemeinschaft"
+          },
+          {
+            "le": [
+              {
+                "var": "gesamtdauer_jahre"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "einstellungsgrund_angemessen_abs2"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "einzeldauer_monate"
+                      },
+                      {
+                        "int": 6
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "einstellungsgrund_kindeswohl_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller_miteigentuemer",
+          "role_de": "Antragstellender Miteigentümer / Ehegatte",
+          "role_en": "Applicant Co-owner / Spouse",
+          "questions": {
+            "teilungsversteigerung_gemeinschaft": {
+              "de": "Betrifft das Verfahren eine Teilungsversteigerung zur Aufhebung einer Gemeinschaft?",
+              "en": "Does the proceeding concern a partition auction to dissolve co-ownership?"
+            },
+            "einstellungsgrund_angemessen_abs2": {
+              "de": "Erscheint die Einstellung nach Abwägung der Miteigentümerinteressen angemessen?",
+              "en": "Is a stay appropriate upon weighing the co-owners' conflicting interests?"
+            },
+            "einstellungsgrund_kindeswohl_abs3": {
+              "de": "Ist die Einstellung zur Abwendung einer ernsthaften Gefährdung des Kindeswohls erforderlich?",
+              "en": "Is the stay necessary to avert serious endangerment of a common child's welfare?"
+            },
+            "einzeldauer_monate": {
+              "de": "Bleibt die beantragte Einzeleinstellung nach Abs. 2 innerhalb von sechs Monaten?",
+              "en": "Is the requested single stay under (2) within six months?"
+            },
+            "gesamtdauer_jahre": {
+              "de": "Bleibt die Gesamtdauer aller Einstellungen innerhalb der Höchstgrenze von fünf Jahren?",
+              "en": "Does total stay duration remain within the five-year maximum?"
+            }
+          }
+        },
+        {
+          "party_id": "betreibender_miteigentuemer",
+          "role_de": "Betreibender Miteigentümer",
+          "role_en": "Enforcing Co-owner",
+          "questions": {
+            "teilungsversteigerung_gemeinschaft": {
+              "de": "Handelt es sich um eine reguläre Vollstreckungsversteigerung statt einer Teilungsversteigerung?",
+              "en": "Is this a regular enforcement auction rather than a partition auction?"
+            },
+            "einstellungsgrund_angemessen_abs2": {
+              "de": "Überwiegen die Interessen des betreibenden Miteigentümers oder ist eine weitere Wiederholung unzulässig?",
+              "en": "Do the enforcing co-owner's interests prevail or is another repetition impermissible?"
+            },
+            "einstellungsgrund_kindeswohl_abs3": {
+              "de": "Fehlt es an einer Zweipersonen-Ehegatten-Gemeinschaft oder an einer ernsthaften Kindeswohlgefährdung?",
+              "en": "Is there no two-spouse community or no serious endangerment of child welfare?"
+            },
+            "einzeldauer_monate": {
+              "de": "Überschreitet die beantragte Einzeleinstellung sechs Monate?",
+              "en": "Does the requested single stay exceed six months?"
+            },
+            "gesamtdauer_jahre": {
+              "de": "Wurde die fünfjährige Höchstgrenze des Absatzes 4 bereits überschritten?",
+              "en": "Has the five-year maximum limit under subsection (4) already been exceeded?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "max_einzeleinstellung_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstdauer einer einzelnen Einstellung nach § 180 Abs. 2 (6 Monate)",
+          "label_en": "Maximum duration of a single stay under § 180(2) (6 months)",
+          "xml_anchor": "auf die Dauer von längstens sechs Monaten",
+          "when_holds": {
+            "int": 6
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "max_gesamteinstellung_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesamthöchstdauer aller Einstellungen nach § 180 Abs. 4 (5 Jahre)",
+          "label_en": "Maximum cumulative stay duration under § 180(4) (5 years)",
+          "xml_anchor": "nicht auf mehr als fünf Jahre insgesamt",
+          "when_holds": {
+            "int": 5
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s181",
+          "relation": "modifies",
+          "xml_anchor": "soweit sich nicht aus den §§ 181 bis 185 ein anderes ergibt",
+          "bind_elem_id": "teilungsversteigerung_gemeinschaft",
+          "note": "Sonderregeln §§ 181–185 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s30b",
+          "relation": "requires",
+          "xml_anchor": "§ 30b gilt entsprechend.",
+          "bind_elem_id": "einstellungsgrund_angemessen_abs2",
+          "note": "Entsprechende Anwendung § 30b ZVG"
+        }
+      ]
+    },
+    {
+      "norm_id": "s186",
+      "enbez": "§ 186",
+      "unit_slug": "s186_uebergangsvorschrift_gesetz_2006",
+      "citation": "ZVG § 186",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 196099,
+      "byte_end": 196466,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Neufassung der in § 186 ZVG genannten Vorschriften ist auf am 1. Februar 2007 anhängige Verfahren anwendbar, soweit Zahlungen später als zwei Wochen nach diesem Stichtag zu bewirken sind.",
+        "consequence_en": "The amended ZVG provisions listed in § 186 apply to proceedings pending on 1 February 2007 insofar as payments are due more than two weeks after that date."
+      },
+      "elements": [
+        {
+          "id": "verfahren_anhaengig_stichtag",
+          "kind": "BOOL",
+          "label_de": "Verfahren war am Stichtag 1. Februar 2007 anhängig und betrifft §§ 3, 30c, 38, 49, 68–70, 72, 75, 82, 83, 85, 88, 103, 105, 107, 116–118, 128, 132, 144 oder 169 ZVG (§ 186)",
+          "label_en": "Proceeding was pending on 1 Feb 2007 and involves §§ 3–169 ZVG listed in § 186",
+          "xml_anchor": "auf die am 1. Februar 2007 anhängigen Verfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stichtag_jjjjmmtt",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgeblicher gesetzlicher Stichtag im Format YYYYMMDD (§ 186: 20070201)",
+          "label_en": "Statutory reference date in YYYYMMDD format (§ 186: 20070201)",
+          "xml_anchor": "am 1. Februar 2007 anhängigen Verfahren",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "tage_zahlungsziel_nach_stichtag",
+          "kind": "DAYS",
+          "label_de": "Tage nach dem 1. Februar 2007, an denen die Zahlung zu bewirken ist (> 14 Tage = später als zwei Wochen, § 186)",
+          "label_en": "Days after 1 Feb 2007 when payment is to be effected (> 14 days = later than two weeks, § 186)",
+          "xml_anchor": "soweit Zahlungen später als zwei Wochen nach diesem Tag zu bewirken sind",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 60
+        }
+      ],
+      "trigger": {
+        "var": "verfahren_anhaengig_stichtag"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verfahren_anhaengig_stichtag"
+          },
+          {
+            "eq": [
+              {
+                "var": "stichtag_jjjjmmtt"
+              },
+              {
+                "int": 20070201
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "tage_zahlungsziel_nach_stichtag"
+              },
+              {
+                "int": 14
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter_neufassung",
+          "role_de": "Beteiligter (Anwendung Neufassung)",
+          "role_en": "Party Invoking Amended Text",
+          "questions": {
+            "verfahren_anhaengig_stichtag": {
+              "de": "War das Zwangsversteigerungsverfahren am 1. Februar 2007 bereits anhängig?",
+              "en": "Was the forced-auction proceeding already pending on 1 February 2007?"
+            },
+            "stichtag_jjjjmmtt": {
+              "de": "Liegt der gesetzliche Stichtag auf dem 1. Februar 2007 (20070201)?",
+              "en": "Is the statutory reference date 1 February 2007 (20070201)?"
+            },
+            "tage_zahlungsziel_nach_stichtag": {
+              "de": "Waren die betreffenden Zahlungen später als zwei Wochen nach dem 1. Februar 2007 zu bewirken?",
+              "en": "Were the payments due more than two weeks after 1 February 2007?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligter_altfassung",
+          "role_de": "Beteiligter (Fortgeltung Altfassung)",
+          "role_en": "Party Invoking Prior Law",
+          "questions": {
+            "verfahren_anhaengig_stichtag": {
+              "de": "Betrifft der Streit eine nicht in § 186 genannte Norm oder fehlte die Anhängigkeit am 1. Februar 2007?",
+              "en": "Is the provision outside § 186 or was the proceeding not pending on 1 February 2007?"
+            },
+            "stichtag_jjjjmmtt": {
+              "de": "Ist ein abweichender Verfahrensstichtag maßgeblich?",
+              "en": "Does a different procedural reference date apply?"
+            },
+            "tage_zahlungsziel_nach_stichtag": {
+              "de": "Waren die Zahlungen bereits innerhalb von zwei Wochen nach dem 1. Februar 2007 oder früher zu bewirken?",
+              "en": "Were the payments due within two weeks after 1 February 2007 or earlier?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "uebergangsfrist_zwei_wochen_tage",
+          "kind": "DAYS",
+          "label_de": "Übergangsschwelle nach dem 1. Februar 2007 gemäß § 186 ZVG (2 Wochen = 14 Tage)",
+          "label_en": "Transitional threshold after 1 Feb 2007 under § 186 ZVG (2 weeks = 14 days)",
+          "xml_anchor": "später als zwei Wochen nach diesem Tag",
+          "when_holds": {
+            "int": 14
+          },
+          "when_negated": {
+            "int": 0
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s68",
+          "relation": "modifies",
+          "xml_anchor": "68, 69, 70, 72, 75",
+          "bind_elem_id": "verfahren_anhaengig_stichtag",
+          "note": "Übergangsanwendung § 68 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s144",
+          "relation": "modifies",
+          "xml_anchor": "128, 132, 144 und 169",
+          "bind_elem_id": "verfahren_anhaengig_stichtag",
+          "note": "Übergangsanwendung § 144 ZVG"
+        },
+        {
+          "target_law_slug": "zvg",
+          "target_norm_id": "s169",
+          "relation": "modifies",
+          "xml_anchor": "128, 132, 144 und 169",
+          "bind_elem_id": "verfahren_anhaengig_stichtag",
+          "note": "Übergangsanwendung § 169 ZVG"
+        }
+      ]
+    }
+  ]
+}
