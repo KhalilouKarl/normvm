@@ -734,14 +734,19 @@ def _clean_xml_for_prompt(raw_slice: str) -> str:
     return _WS_RX.sub(" ", s).strip()
 
 
-def render_blind_review_prompt(pack: dict[str, Any], schema_frozen: bool = False) -> str:
+def render_blind_review_prompt(
+    pack: dict[str, Any],
+    schema_frozen: bool = False,
+    xml_bytes: bytes | None = None,
+) -> str:
     """Emit ONLY compact verbatim XML slices + norm list (ZERO Pack A logic/verdict) to eliminate confirmation bias."""
     law = pack["law_slug"]
     sha = pack["xml_sha256"]
-    xml_path = ensure_xml(law, sha)
-    if xml_path is None:
-        raise RuntimeError(f"could not fetch pinned XML for {law}")
-    xml_bytes = xml_path.read_bytes()
+    if xml_bytes is None:
+        xml_path = ensure_xml(law, sha)
+        if xml_path is None:
+            raise RuntimeError(f"could not fetch pinned XML for {law}")
+        xml_bytes = xml_path.read_bytes()
 
     proto = pack.get("protocol", "normvm.pack.v1")
     lines = [
