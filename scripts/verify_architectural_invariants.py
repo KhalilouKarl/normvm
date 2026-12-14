@@ -257,7 +257,106 @@ def run_checks(require_full_lean: bool = False) -> dict[str, Any]:
     # 10. Semantic gate count drift check across docs, scripts, CLI, and CI workflows
     failures.extend(check_semantic_gate_count_drift(ROOT, SEMANTIC_GATE_COUNT))
 
+    # 11. CI workflow parity & hardening invariants (.github/workflows/ci.yml & ci-judge.yml)
+    failures.extend(_check_ci_workflow_parity())
+
     return {"ok": len(failures) == 0, "require_full_lean": require_full_lean, "failures": failures}
+
+
+def _check_ci_workflow_parity() -> list[str]:
+    errs: list[str] = []
+
+    required_scripts = (
+        "scripts/verify_rust_wasm.sh",
+        "scripts/audit_html_a11y_csp.py",
+        "scripts/verify_lean_axioms.py",
+        "scripts/audit_actions_sha_pinning.py",
+        "scripts/ci_gate1_guard.py",
+    )
+    for rel in required_scripts:
+        if not (ROOT / rel).is_file():
+            errs.append(f"ci-parity: missing shared verification script {rel}")
+
+    # Check .github/workflows/ci.yml
+    ci_path = ROOT / ".github" / "workflows" / "ci.yml"
+    if not ci_path.is_file():
+        errs.append("ci.yml: file missing")
+    else:
+        ci_txt = ci_path.read_text(encoding="utf-8")
+        ci_required = (
+            ("targets: wasm32-unknown-unknown", "missing wasm32-unknown-unknown target in Rust toolchain setup"),
+            ("scripts/verify_rust_wasm.sh --workspace-tests", "must invoke scripts/verify_rust_wasm.sh --workspace-tests"),
+            ('elif [ "${{ github.event_name }}" = "push" ]; then', "missing push-event prose-accretion branch"),
+            ('scripts/check_prose_accretion.py --base "${{ github.event.before }}" --head "${{ github.sha }}"', "missing push-event check_prose_accretion.py range check"),
+            ("scripts/ci_gate1_guard.py --self-test", "must run scripts/ci_gate1_guard.py --self-test"),
+            ("scripts/sync_bounty_briefs.py --check", "must run scripts/sync_bounty_briefs.py --check"),
+            ("scripts/audit_html_a11y_csp.py", "must invoke scripts/audit_html_a11y_csp.py"),
+            ("scripts/verify_explorer_reflow.py", "must invoke scripts/verify_explorer_reflow.py"),
+            ("scripts/verify_architectural_invariants.py", "must invoke scripts/verify_architectural_invariants.py"),
+            ("scripts/audit_actions_sha_pinning.py", "must invoke scripts/audit_actions_sha_pinning.py"),
+            ("scripts/verify_lean_axioms.py", "must invoke scripts/verify_lean_axioms.py"),
+            ("github.event.pull_request.head.repo.full_name == github.repository", "must preserve same-repository branch routing"),
+        )
+        for needle, reason in ci_required:
+            if needle not in ci_txt:
+                errs.append(f"ci.yml: {reason}")
+        if re.search(r"python3\s+-\s+<<", ci_txt):
+            errs.append("ci.yml: must not contain inline multi-line python3 heredoc audit blocks")
+
+    # Check .github/workflows/ci-judge.yml
+    judge_path = ROOT / ".github" / "workflows" / "ci-judge.yml"
+    if not judge_path.is_file():
+        errs.append("ci-judge.yml: file missing")
+    else:
+        judge_txt = judge_path.read_text(encoding="utf-8")
+        judge_required = (
+            ("(github.event_name == 'push' && github.ref == 'refs/heads/main')", "gate1-path-dco-guard must run on push to refs/heads/main"),
+            ("scripts/ci_gate1_guard.py", "gate1-path-dco-guard must invoke scripts/ci_gate1_guard.py"),
+            ("needs.gate1-path-dco-guard.result == 'success' && ((github.event_name == 'push' && needs.push-scope-guard.outputs.run_heavy == 'true')", "gate2-to-5-deterministic must require gate1-path-dco-guard success and push-scope-guard run_heavy on push events"),
+            ("scripts/audit_lean.py --root clusters --check-witnesses", "Gate 3 must invoke scripts/audit_lean.py --root clusters --check-witnesses"),
+            ("scripts/verify_rust_wasm.sh", "Gate 4 & 5 must invoke scripts/verify_rust_wasm.sh"),
+            ("scripts/verify_architectural_invariants.py", "gate2-to-5-deterministic must invoke scripts/verify_architectural_invariants.py"),
+            ("github.event.pull_request.head.repo.full_name == github.repository", "must preserve same-repository branch routing"),
+            ("TRUSTED_SAME_REPO", "lite-gate must preserve TRUSTED_SAME_REPO handling"),
+        )
+        for needle, reason in judge_required:
+            if needle not in judge_txt:
+                errs.append(f"ci-judge.yml: {reason}")
+        if "always() && (github.event_name == 'push'" in judge_txt or "always() && ((github.event_name == 'push'" in judge_txt:
+            errs.append("ci-judge.yml: gate2-to-5-deterministic must not bypass gate1-path-dco-guard on push via always()")
+        if re.search(r'(?<!")\$CLUSTER_DIRS\b', judge_txt):
+            errs.append("ci-judge.yml: found unquoted $CLUSTER_DIRS; must use set -f + mapfile -t CLUSTER_ARGS + quoted \"${CLUSTER_ARGS[@]}\"")
+        for token, min_count, label in (
+            ("set -f", 2, "set -f in both lite-gate and gate6-blind-oracle"),
+            ("mapfile -t CLUSTER_ARGS", 2, "mapfile -t CLUSTER_ARGS in both lite-gate and gate6-blind-oracle"),
+            ("^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$", 2, "strict cluster dir regex in both lite-gate and gate6-blind-oracle"),
+            ('"${CLUSTER_ARGS[@]}"', 2, 'quoted "${CLUSTER_ARGS[@]}" in both lite-gate and gate6-blind-oracle'),
+        ):
+            if judge_txt.count(token) < min_count:
+                errs.append(f"ci-judge.yml: missing {label}")
+        if re.search(r"python3\s+-\s+<<", judge_txt):
+            errs.append("ci-judge.yml: must not contain inline multi-line python3 heredoc audit blocks")
+
+    # Check scripts/verify_public.sh invokes shared scripts
+    pub_path = ROOT / "scripts" / "verify_public.sh"
+    if not pub_path.is_file():
+        errs.append("verify_public.sh: file missing")
+    else:
+        pub_txt = pub_path.read_text(encoding="utf-8")
+        for needle in (
+            "scripts/verify_rust_wasm.sh",
+            "scripts/verify_lean_axioms.py",
+            "scripts/ci_gate1_guard.py --self-test",
+            "scripts/audit_html_a11y_csp.py",
+            "scripts/audit_actions_sha_pinning.py",
+            "scripts/verify_architectural_invariants.py",
+        ):
+            if needle not in pub_txt:
+                errs.append(f"verify_public.sh: must invoke {needle}")
+        if re.search(r"python3\s+-\s+<<", pub_txt):
+            errs.append("verify_public.sh: must not contain inline multi-line python3 heredoc audit blocks")
+
+    return errs
 
 
 def run_queue_only_checks() -> dict[str, Any]:
