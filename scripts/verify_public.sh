@@ -32,11 +32,13 @@ if ! printf '%s\n' "$PY_TEST_OUT" | grep -Eq 'test result: ok\. [1-9][0-9]* pass
   echo "ERROR: expected non-zero passing unit tests in normvm-py" >&2
   exit 1
 fi
+cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
 
 echo "==> [3/13] Running Rust CLI golden fixtures"
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures fixtures/week_01.json
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c1 fixtures/cluster_1.json
-cargo run --quiet --manifest-path crates/Cargo.toml -p normvm-cli -- --fixtures-c2 fixtures/cluster_2.json
+CLI_BIN="${CARGO_TARGET_DIR:-./crates/target}/release/normvm-cli"
+"$CLI_BIN" --fixtures fixtures/week_01.json
+"$CLI_BIN" --fixtures-c1 fixtures/cluster_1.json
+"$CLI_BIN" --fixtures-c2 fixtures/cluster_2.json
 
 echo "==> [4/13] Auditing Lean 4 kernel sources (soundness & escape-hatch check)"
 python3 scripts/audit_lean.py --self-test
