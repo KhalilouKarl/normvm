@@ -35,7 +35,7 @@ from audit_tatbestand_semantic import (  # noqa: E402
     eval_spec_python,
     normalize_for_anchor,
 )
-from verify_tatbestand import generate_vectors  # noqa: E402
+from verify_tatbestand import generate_vectors, require_int_bounds  # noqa: E402
 from xml_pins import ensure_xml  # noqa: E402
 
 try:
@@ -201,9 +201,10 @@ def _build_z3_ctx(elements: list[dict[str, Any]]):
         if el["kind"] == "BOOL":
             vars_z3[eid] = z3.Bool(eid)
         else:
+            lo, hi = require_int_bounds(el)
             v = z3.Int(eid)
             vars_z3[eid] = v
-            s.add(v >= int(el["min"]), v <= int(el["max"]))
+            s.add(v >= lo, v <= hi)
 
     div_denoms: list[Any] = []
 
@@ -924,6 +925,14 @@ def self_test() -> int:
     v2_pen_b["remedies"][0]["when_negated"] = {"int": 90}
     cmp_pen = compare_norm_specs(v2_pen_a, v2_pen_b)
     assert cmp_pen["status"] == "DISAGREEMENT" and cmp_pen["counterexample"] is not None, cmp_pen
+
+    # Test 10: Missing min/max on non-BOOL element raises ValueError (never KeyError)
+    if z3 is not None:
+        try:
+            _build_z3_ctx([{"id": "missing_bounds", "kind": "EUR_CENTS"}])
+            raise AssertionError("expected ValueError for missing min/max in _build_z3_ctx")
+        except ValueError:
+            pass
 
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",

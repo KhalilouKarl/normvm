@@ -1,6 +1,6 @@
 # NormVM Contributor & Autonomous Agent Contract (`AGENTS.md`)
 
-**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data), machine-checked formalization of German federal law (`Lean 4 + #![no_std] Rust`). **Current Mission Priority #1:** complete the **Federal Law Foundation (~6,500 Bund statutes — Top-200 PageRank statutes first, Waves 1–4)**. **Work in 15–35-norm batches (`packs/<law>/<batch>.pack.json`) — never 1 PR per § and never write your own Lean/cluster generator.**
+**NormVM** is an open-source (**EUPL-1.2** code / **CC-BY-4.0** data), machine-checked formalization of German federal law (`Lean 4 + #![no_std] Rust`). **Current Mission Priority #1:** complete the **Federal Law Foundation (~6,500 Bund statutes — Top-200 PageRank statutes first, Waves 1–4)**. **Target 15–35-norm batches (`packs/<law>/<batch>.pack.json`) for large statutes (smaller queue entries in `site/federal/batches.json`—11,063 of 13,355 batches—are valid when they match their assigned `batch_id`) — never 1 PR per § and never write your own Lean/cluster generator.**
 
 ## 0. TL;DR for agents (100× batch loop)
 ```bash

@@ -2,7 +2,7 @@
 """Batched NormVM Statute Pack Verifier (normvm.pack.v1).
 
 Verifies an entire pack of 15-35+ norms with:
-  --lite : Draft 2020-12 pack.schema.json + pinned XML SHA-256 + 10 semantic gates (0 toolchain needed)
+  --lite : Draft 2020-12 pack.schema.json + pinned XML SHA-256 + 15 semantic gates (0 toolchain needed)
   full   : all of --lite + ONE batched normvm-cli Rust evaluation + ONE batched Lean 4 compilation
            proving universal soundness theorems and Rust<->Lean vector equivalence across every norm.
 
@@ -736,6 +736,82 @@ def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
     v2_lite_res = verify_pack_obj(v2_pack, label="<selftest-v2-lite>", lite=True, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=False, xml_bytes=xml_bytes)
     _test_batch_ndjson_prose_stripping(cli_bin, v2_pack)
 
+    # Negative schema checks: invalid ASTs, missing non-BOOL min/max, float mirror_cases[].input, empty Wave 1/2 packs
+    import copy
+    validator = _get_validator()
+
+    def _assert_schema_rejects(mutated: dict[str, Any], reason: str) -> None:
+        errs = list(validator.iter_errors(mutated))
+        assert errs, f"Expected pack.schema.json to reject {reason}, but it passed"
+
+    # 1. Invalid AST operators in trigger, holds, remedies[].when_holds, remedies[].when_negated
+    bad_trig = copy.deepcopy(v2_pack)
+    bad_trig["norms"][0]["trigger"] = {"bogus_op": [{"var": "atypik_haertefall"}]}
+    _assert_schema_rejects(bad_trig, "invalid trigger AST operator")
+
+    bad_holds = copy.deepcopy(v2_pack)
+    bad_holds["norms"][0]["holds"] = {"unknown_cmp": [{"int": 1}, {"int": 2}]}
+    _assert_schema_rejects(bad_holds, "invalid holds AST operator")
+
+    bad_rem_holds = copy.deepcopy(v2_pack)
+    bad_rem_holds["norms"][0]["remedies"][0]["when_holds"] = {"pow": [{"int": 2}, {"int": 3}]}
+    _assert_schema_rejects(bad_rem_holds, "invalid remedies[].when_holds AST operator")
+
+    bad_rem_neg = copy.deepcopy(v2_pack)
+    bad_rem_neg["norms"][0]["remedies"][0]["when_negated"] = {"mod": [{"int": 5}, {"int": 2}]}
+    _assert_schema_rejects(bad_rem_neg, "invalid remedies[].when_negated AST operator")
+
+    # 2. Missing min/max on non-BOOL element
+    bad_bounds = copy.deepcopy(pack)
+    non_bool_el = next(e for e in bad_bounds["norms"][0]["elements"] if e["kind"] != "BOOL")
+    del non_bool_el["min"]
+    _assert_schema_rejects(bad_bounds, "non-BOOL element missing min")
+
+    bad_bounds_max = copy.deepcopy(pack)
+    non_bool_el_max = next(e for e in bad_bounds_max["norms"][0]["elements"] if e["kind"] != "BOOL")
+    del non_bool_el_max["max"]
+    _assert_schema_rejects(bad_bounds_max, "non-BOOL element missing max")
+
+    # 3. Float or nested object in mirror_cases[].input
+    bad_mc_float = copy.deepcopy(pack)
+    bad_mc_float["norms"][0]["mirror_cases"] = [
+        {"id": "mc_float", "expected_verdict": "Holds", "input": {"mitglieder_gesamt": 12.5}}
+    ]
+    _assert_schema_rejects(bad_mc_float, "float in mirror_cases[].input")
+
+    bad_mc_obj = copy.deepcopy(pack)
+    bad_mc_obj["norms"][0]["mirror_cases"] = [
+        {"id": "mc_obj", "expected_verdict": "Holds", "input": {"mitglieder_gesamt": {"nested": 1}}}
+    ]
+    _assert_schema_rejects(bad_mc_obj, "nested object in mirror_cases[].input")
+
+    # 4. Wave-aware cardinality: empty norms rejected for Wave 1/2 or missing skip_norms, allowed for Wave 3/4 with skip_norms
+    for bad_wave in (1, 2, None):
+        empty_p = copy.deepcopy(pack)
+        empty_p["norms"] = []
+        if bad_wave is not None:
+            empty_p["wave"] = bad_wave
+        else:
+            empty_p.pop("wave", None)
+        empty_p["skip_norms"] = [
+            {"norm_id": "s1", "enbez": "§ 1", "reason": "meta_entry_force", "note": "Inkrafttreten provision with no substantive rule."}
+        ]
+        _assert_schema_rejects(empty_p, f"empty norms with wave={bad_wave}")
+
+    empty_w3_no_skips = copy.deepcopy(pack)
+    empty_w3_no_skips["wave"] = 3
+    empty_w3_no_skips["norms"] = []
+    empty_w3_no_skips.pop("skip_norms", None)
+    _assert_schema_rejects(empty_w3_no_skips, "empty norms in wave 3 without skip_norms")
+
+    valid_w4_skips = copy.deepcopy(pack)
+    valid_w4_skips["wave"] = 4
+    valid_w4_skips["norms"] = []
+    valid_w4_skips["skip_norms"] = [
+        {"norm_id": "s1", "enbez": "§ 1", "reason": "meta_entry_force", "note": "Inkrafttreten provision with no substantive rule."}
+    ]
+    assert list(validator.iter_errors(valid_w4_skips)) == [], "Wave 4 skip-only pack with skip_norms must pass schema"
+
     has_cli = cli_bin.is_file()
     has_lake = shutil.which("lake") is not None
     full_res = None
@@ -773,7 +849,7 @@ def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("packs", nargs="*", type=pathlib.Path)
-    ap.add_argument("--lite", action="store_true", help="Schema + XML pin + 10 semantic gates only (no Rust/Lean)")
+    ap.add_argument("--lite", action="store_true", help="Schema + XML pin + 15 semantic gates only (no Rust/Lean)")
     ap.add_argument("--no-lean", action="store_true")
     ap.add_argument("--cli-bin", type=pathlib.Path, default=ROOT / "crates" / "target" / "release" / "normvm-cli")
     ap.add_argument("--lean-dir", type=pathlib.Path, default=ROOT / "lean")

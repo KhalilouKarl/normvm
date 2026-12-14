@@ -73,7 +73,7 @@ jobs:
           echo "trusted_same_repo=$TRUSTED_SAME_REPO" >> "$GITHUB_OUTPUT"
 
   lite-gate:
-    # Contributor PRs: toolchain-free 12-gate semantic checks only. They merge into
+    # Contributor PRs: toolchain-free 15-gate semantic checks only. They merge into
     # federal-staging; the full Lean + Rust + oracle judge runs once on the batch PR to main.
     if: github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
     needs: [gate1-path-dco-guard]
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Lite gate (schema, verbatim XML, 12 semantic gates, RDG lint)
+      - name: Lite gate (schema, verbatim XML, 15 semantic gates, RDG lint)
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
@@ -178,7 +178,7 @@ jobs:
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
 
   gate6-blind-oracle:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/'))
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))
     needs: [gate1-path-dco-guard, gate2-to-5-deterministic]
     env:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -206,6 +206,7 @@ jobs:
       - name: Run Black-Box XML Oracle Against PR Evaluator
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
+          PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
         run: |
           if [ -f base_repo/scripts/run_blind_oracle.py ]; then
             ORACLE_SCRIPT="base_repo/scripts/run_blind_oracle.py"
@@ -213,18 +214,17 @@ jobs:
             ORACLE_SCRIPT="pr_repo/scripts/run_blind_oracle.py"
           fi
           python3 "$ORACLE_SCRIPT" --self-test
+          ORACLE_ARGS=(
+            --base-dir base_repo
+            --pr-dir pr_repo
+            --cli-bin pr_repo/crates/target/release/normvm-cli
+            --tamper-test
+          )
           if [ -n "${CLUSTER_DIRS// /}" ]; then
-            python3 "$ORACLE_SCRIPT" \
-              --base-dir base_repo \
-              --pr-dir pr_repo \
-              --cli-bin pr_repo/crates/target/release/normvm-cli \
-              --clusters $CLUSTER_DIRS \
-              --tamper-test
-          else
-            python3 "$ORACLE_SCRIPT" \
-              --base-dir base_repo \
-              --pr-dir pr_repo \
-              --cli-bin pr_repo/crates/target/release/normvm-cli \
-              --tamper-test
+            ORACLE_ARGS+=(--clusters $CLUSTER_DIRS)
           fi
+          if [ -n "${PACK_FILES// /}" ]; then
+            ORACLE_ARGS+=(--packs $PACK_FILES)
+          fi
+          python3 "$ORACLE_SCRIPT" "${ORACLE_ARGS[@]}"
 
