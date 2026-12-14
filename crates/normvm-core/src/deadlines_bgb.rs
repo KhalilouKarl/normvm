@@ -85,6 +85,21 @@ pub const fn is_valid_date(d: DateYMD) -> bool {
     d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= days_in_month(d.year, d.month)
 }
 
+#[inline]
+const fn date_to_ymd_i128(d: DateYMD) -> i128 {
+    (d.year as i128) * 10_000 + (d.month as i128) * 100 + (d.day as i128)
+}
+
+#[inline]
+pub const fn checked_date_to_ymd(d: DateYMD) -> Result<i64, DomainError> {
+    checked_i128_to_i64(date_to_ymd_i128(d), "deadlines_bgb.date_to_ymd")
+}
+
+#[inline]
+pub const fn date_to_ymd(d: DateYMD) -> i64 {
+    sat_i128_to_i64(date_to_ymd_i128(d))
+}
+
 /// BGB § 192: Anfang (0 -> 1), Mitte (1 -> 15), Ende (2 -> days_in_month).
 #[inline]
 pub const fn bgb_192_month_marker(year: i64, month: i64, marker: i64) -> Option<DateYMD> {

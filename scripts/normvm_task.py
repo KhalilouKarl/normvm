@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""External-agent task & batch tool for the full federal queue (all 6,153 statutes).
+"""External-agent task & batch tool for unified German laws (Bund + Landesgesetze).
 
-    ./normvm next-batch [N] [--shard K/N] [--law <slug>] [--random]
-    ./normvm claim [--shard K/N] [--law <slug>] [--batch [<law>] <id>] [--random-top N] [--dry-run]
-    ./normvm batch <law> [batch_id]    fetch pinned XML once, print verbatim norms, scaffold pack JSON
+    ./normvm next-batch [N] [--shard K/N] [--law <slug>] [--scope all|bund|laender] [--state XX] [--random]
+    ./normvm claim [--shard K/N] [--law <slug>] [--batch [<law>] <id>] [--scope ...] [--state XX] [--random-top N] [--dry-run]
+    ./normvm batch <law> [batch_id]    fetch pinned XML/Markdown, print verbatim norms, scaffold pack JSON
     ./normvm next [N]                  legacy per-norm view (prefer claim / next-batch)
     ./normvm task <law> <norm_id>      legacy per-norm scaffold
 
-Queue data: site/federal/batches.json, site/federal/index.json, site/federal/laws/<law>.json.
+Queue data: site/federal/batches.json, site/laender/batches.json, site/federal/laws/<law>.json, site/laender/states/<st>.json.gz.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import pathlib
@@ -23,9 +24,16 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FED = ROOT / "site" / "federal"
+LAENDER = ROOT / "site" / "laender"
 REPO = "KhalilouKarl/normvm"
 UPSTREAM_URL = "https://github.com/KhalilouKarl/normvm.git"
 sys.path.insert(0, str(ROOT / "scripts"))
+
+_STATE_CACHE: dict[str, dict] = {}
+_LATEST_QUEUE_REF_CACHE: dict[pathlib.Path, str | None] = {}
+_QUEUE_DOC_CACHE: dict[tuple[pathlib.Path, str], dict] = {}
+_QUEUE_BATCHES_CACHE: dict[tuple[pathlib.Path, str], list[dict]] = {}
+_STANDARD_PACK_PATH_RX = re.compile(r"^packs/[^/\\]+/[^/\\]+\.pack\.json$")
 
 DOMAIN_DEFAULT_BY_LAW = {
     "bgb": "civil_commercial", "hgb": "civil_commercial", "gmbhg": "civil_commercial",
@@ -63,30 +71,133 @@ def _git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -
     return None
 
 
-def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
-    local_rel = "site/federal/batches.json"
-    local_path = root / local_rel
-    dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
-    if not dirty:
-        best_ts = -1
-        best_ref: str | None = None
-        for ref in ("HEAD", "origin/main", "upstream/main"):
-            ts_raw = _git_output(["log", "-1", "--format=%ct", ref], root=root)
-            if ts_raw and ts_raw.strip().isdigit():
-                ts = int(ts_raw.strip())
-                if ts > best_ts:
+def clear_queue_cache() -> None:
+    """Clear in-process git ref and parsed queue caches."""
+    _LATEST_QUEUE_REF_CACHE.clear()
+    _QUEUE_DOC_CACHE.clear()
+    _QUEUE_BATCHES_CACHE.clear()
+
+
+def _resolve_latest_queue_ref(root: pathlib.Path = ROOT) -> str | None:
+    key = root.resolve()
+    if key in _LATEST_QUEUE_REF_CACHE:
+        return _LATEST_QUEUE_REF_CACHE[key]
+    best_ts = -1
+    best_ref: str | None = None
+    out = _git_output(
+        [
+            "log",
+            "--no-walk=unsorted",
+            "--ignore-missing",
+            "--source",
+            "--format=%S%x09%ct",
+            "HEAD",
+            "origin/main",
+            "upstream/main",
+        ],
+        root=root,
+    )
+    if out:
+        for line in out.splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2 and parts[1].strip().isdigit():
+                ref = parts[0].strip()
+                ts = int(parts[1].strip())
+                if ref in ("HEAD", "origin/main", "upstream/main") and ts > best_ts:
                     best_ts = ts
                     best_ref = ref
-        if best_ref and best_ref != "HEAD":
+    _LATEST_QUEUE_REF_CACHE[key] = best_ref
+    return best_ref
+
+
+def _read_latest_queue(local_rel: str, root: pathlib.Path = ROOT) -> dict:
+    cache_key = (root.resolve(), local_rel)
+    cached = _QUEUE_DOC_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    local_path = root / local_rel
+    best_ref = _resolve_latest_queue_ref(root=root)
+    if best_ref and best_ref != "HEAD":
+        dirty = (_git_output(["status", "--porcelain", "--", local_rel], root=root) or "").strip()
+        if not dirty:
             blob = _git_output(["show", f"{best_ref}:{local_rel}"], root=root)
             if blob:
                 try:
                     parsed = json.loads(blob)
                     if isinstance(parsed, dict) and parsed.get("batches"):
+                        _QUEUE_DOC_CACHE[cache_key] = parsed
                         return parsed
                 except Exception:
                     pass
-    return json.loads(local_path.read_text(encoding="utf-8"))
+    if local_path.is_file():
+        parsed = json.loads(local_path.read_text(encoding="utf-8"))
+        _QUEUE_DOC_CACHE[cache_key] = parsed
+        return parsed
+    return {}
+
+
+def _load_batches_doc(root: pathlib.Path = ROOT) -> dict:
+    return _read_latest_queue("site/federal/batches.json", root=root)
+
+
+def _load_queue_batches(local_rel: str, layer: int, default_jurisdiction: str, root: pathlib.Path = ROOT) -> list[dict]:
+    cache_key = (root.resolve(), local_rel)
+    cached = _QUEUE_BATCHES_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    doc = _read_latest_queue(local_rel, root=root)
+    batches = doc.get("batches", [])
+    for b in batches:
+        b["_layer"] = layer
+        b.setdefault("jurisdiction", default_jurisdiction)
+    _QUEUE_BATCHES_CACHE[cache_key] = batches
+    return batches
+
+
+def _load_batches_for_scope(scope: str = "all", state: str | None = None, root: pathlib.Path = ROOT) -> list[dict]:
+    st_filter: str | None = None
+    if state:
+        st_filter = state.strip().upper()
+        if not re.fullmatch(r"[A-Z]{2}", st_filter):
+            raise ValueError(f"Invalid state '{state}': expected 2-letter code such as BY, NW, BB, SN")
+        scope = "laender"
+    if scope not in ("all", "bund", "laender"):
+        raise ValueError(f"Invalid scope '{scope}': expected all, bund, or laender")
+
+    if scope == "bund":
+        return list(_load_queue_batches("site/federal/batches.json", 0, "Bund", root=root))
+    if scope == "laender":
+        lnd_batches = _load_queue_batches("site/laender/batches.json", 1, "Land", root=root)
+        if st_filter:
+            return [b for b in lnd_batches if str(b.get("state") or "").upper() == st_filter]
+        return list(lnd_batches)
+
+    fed_batches = _load_queue_batches("site/federal/batches.json", 0, "Bund", root=root)
+    lnd_batches = _load_queue_batches("site/laender/batches.json", 1, "Land", root=root)
+    return fed_batches + lnd_batches
+
+
+def _load_law_doc(law: str) -> tuple[dict | None, dict | None]:
+    from xml_pins import pin_for
+
+    law_file = FED / "laws" / f"{law}.json"
+    if law_file.is_file():
+        return json.loads(law_file.read_text(encoding="utf-8")), None
+    pin = pin_for(law)
+    if pin and pin.get("state"):
+        st_low = str(pin["state"]).lower()
+        if st_low not in _STATE_CACHE:
+            gz_path = LAENDER / "states" / f"{st_low}.json.gz"
+            if gz_path.is_file():
+                _STATE_CACHE[st_low] = json.loads(gzip.decompress(gz_path.read_bytes()).decode("utf-8"))
+            else:
+                _STATE_CACHE[st_low] = {}
+        laws = _STATE_CACHE[st_low].get("laws") or {}
+        doc = laws.get(law)
+        if doc is not None:
+            return doc, pin
+    return None, pin
 
 
 def parse_shard(shard: str) -> tuple[int, int]:
@@ -113,6 +224,13 @@ def _extract_batch_keys_from_ref(ref: str, out: set[str]) -> None:
     mb2 = re.match(r"^batch/([a-z0-9_.-]+)$", ref)
     if mb2:
         out.add(mb2.group(1))
+
+
+def _is_standard_pack_path(pack_path: str) -> bool:
+    if not _STANDARD_PACK_PATH_RX.fullmatch(pack_path):
+        return False
+    parts = pack_path.split("/")
+    return parts[1] not in (".", "..")
 
 
 def staged_pack_paths(root: pathlib.Path = ROOT) -> set[str]:
@@ -279,19 +397,22 @@ def list_open_candidates(
     shard: str | None = None,
     law: str | None = None,
     batch_id: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     include_remote_branches: bool = True,
 ) -> list[dict]:
-    batches_doc = _load_batches_doc()
+    batches_list = _load_batches_for_scope(scope=scope, state=state)
     staged = staged_pack_paths()
     claimed_b, _ = claimed_batches_and_targets()
     if include_remote_branches:
         claimed_b = claimed_b | remote_batch_refs()
 
     filtered: list[dict] = []
-    for b in batches_doc.get("batches", []):
+    for b in batches_list:
         if b.get("status") != "open":
             continue
-        if b["pack_path"] in staged or (ROOT / b["pack_path"]).exists():
+        pack_path = b["pack_path"]
+        if pack_path in staged or (not _is_standard_pack_path(pack_path) and (ROOT / pack_path).exists()):
             continue
         bid = b["batch_id"]
         if bid in claimed_b or f"{b['law_slug']}/{bid}" in claimed_b:
@@ -302,7 +423,7 @@ def list_open_candidates(
             continue
         filtered.append(b)
 
-    filtered.sort(key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))))
+    filtered.sort(key=lambda b: (int(b.get("_layer", 0)), int(b.get("wave", 2)), int(b.get("priority", 999999))))
     if shard:
         filtered = shard_items(filtered, shard)
     return filtered
@@ -312,10 +433,12 @@ def cmd_next_batch(
     n: int = 10,
     shard: str | None = None,
     law: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     randomize: bool = False,
 ) -> int:
     try:
-        candidates = list_open_candidates(shard=shard, law=law, include_remote_branches=True)
+        candidates = list_open_candidates(shard=shard, law=law, scope=scope, state=state, include_remote_branches=True)
     except ValueError as exc:
         print(f"NEXT_BATCH_FAIL: {exc}", file=sys.stderr)
         return 2
@@ -327,11 +450,12 @@ def cmd_next_batch(
     for b in candidates[:n]:
         bid = b["batch_id"]
         wave = int(b.get("wave", 1))
-        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  lane={b['lane']}")
+        juris = b.get("state") or "Bund"
+        print(f"#{b['priority']:>4}  {b['jurabk']:16s}  batch={bid:22s}  norms={b['norm_count']:>2d}  wave=w{wave}  juris={juris}  lane={b['lane']}")
         print(f"       ./normvm claim --batch {b['law_slug']} {bid}")
         shown += 1
     if not shown:
-        print("All matching Lane 2/3 batches in batches.json are claimed, staged, or done!")
+        print("All matching Lane 2/3 batches in the selected scope are claimed, staged, or done!")
     return 0
 
 
@@ -354,6 +478,7 @@ def _resolve_claim_base_ref(is_upstream_direct: bool) -> str:
             check=False, capture_output=True, timeout=15,
         )
         candidates = ("upstream/federal-staging", "origin/federal-staging", "upstream/main", "HEAD")
+    clear_queue_cache()
     for ref in candidates:
         if _git_output(["rev-parse", "--verify", "--quiet", ref], root=ROOT):
             return ref
@@ -375,6 +500,8 @@ def cmd_claim(
     shard: str | None = None,
     law: str | None = None,
     batch_id: str | None = None,
+    scope: str = "all",
+    state: str | None = None,
     random_top: int = 40,
     dry_run: bool = False,
     max_retries: int = 15,
@@ -395,7 +522,9 @@ def cmd_claim(
     base_ref = _resolve_claim_base_ref(is_upstream_direct)
 
     try:
-        candidates = list_open_candidates(shard=shard, law=law, batch_id=batch_id, include_remote_branches=True)
+        candidates = list_open_candidates(
+            shard=shard, law=law, batch_id=batch_id, scope=scope, state=state, include_remote_branches=True,
+        )
     except ValueError as exc:
         print(f"CLAIM_FAIL: {exc}", file=sys.stderr)
         return 2
@@ -413,9 +542,10 @@ def cmd_claim(
     if dry_run:
         b = candidates[0]
         mode = "direct" if is_upstream_direct else f"fork:{fork_owner or 'unknown'}"
+        juris = b.get("state") or "Bund"
         print(
             f"DRY_RUN_CLAIM law={b['law_slug']} batch={b['batch_id']} norms={b['norm_count']} "
-            f"wave=w{b.get('wave', 1)} branch=batch/{b['law_slug']}-{b['batch_id']} "
+            f"wave=w{b.get('wave', 1)} juris={juris} branch=batch/{b['law_slug']}-{b['batch_id']} "
             f"pack={b['pack_path']} mode={mode} base={base_ref} candidates={len(candidates)}"
         )
         return 0
@@ -447,7 +577,7 @@ def cmd_claim(
             _cleanup_claim_branch(orig_ref, branch, pack_rel)
             continue
 
-        rc = cmd_batch(law_slug, bid)
+        rc = cmd_batch(law_slug, bid, batch=b)
         if rc != 0 or not (ROOT / pack_rel).is_file():
             print(f"CLAIM_RETRY: scaffold failed for {law_slug}/{bid}", file=sys.stderr)
             _cleanup_claim_branch(orig_ref, branch, pack_rel)
@@ -510,6 +640,8 @@ def cmd_claim(
 
         print("\n" + "=" * 72)
         print(f"CLAIMED_OK pr=#{my_pr_num} law={law_slug} batch={bid} branch={branch} pack={pack_rel}")
+        print(f"Mission: All federal laws formalized cleanly (Top-200 PageRank first; pack.v2 & v1 both accepted; 0 auto-skips).")
+        _print_gate_counters()
         print(f"Finish commands after editing {pack_rel}:")
         print(f"  ./normvm check --lite {pack_rel}")
         print(f"  git add {pack_rel} && git commit --amend -s -m \"feat({law_slug}): formalize {bid} ({ncount} norms)\"")
@@ -524,30 +656,261 @@ def cmd_claim(
 
 
 
-def cmd_batch(law: str, batch_id: str | None = None) -> int:
-    from xml_pins import ensure_xml
+def compute_batch_skips(_law_doc: dict, _batch: dict) -> list[dict]:
+    """Never auto-skip norms outside a batch (zero un-audited interstitial skips)."""
+    return []
 
-    batches_doc = _load("batches.json")
-    law_file = FED / "laws" / f"{law}.json"
-    if not law_file.is_file():
-        print(f"BATCH_FAIL: unknown law '{law}' (see site/federal/index.json)", file=sys.stderr)
+
+def _format_gate_counters(doc: dict[str, Any], limit: int = 4) -> list[str]:
+    """Format structured gate hit counters without reading any free-form prose fields."""
+    gates = doc.get("top_gates")
+    if not isinstance(gates, list) or not gates:
+        return []
+    lines: list[str] = []
+    for item in gates[:limit]:
+        if not isinstance(item, dict):
+            continue
+        gate_id = item.get("gate_id")
+        error_code = item.get("error_code")
+        count = item.get("count")
+        if isinstance(gate_id, str) and isinstance(error_code, str) and isinstance(count, int) and not isinstance(count, bool):
+            lines.append(f"   - gate_id={gate_id} error_code={error_code} count={count}")
+    return lines
+
+
+def _print_gate_counters(limit: int = 4) -> None:
+    telemetry_path = ROOT / "site" / "federal" / "agent_lessons.json"
+    if not telemetry_path.is_file():
+        return
+    try:
+        doc = json.loads(telemetry_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if not isinstance(doc, dict):
+        return
+    lines = _format_gate_counters(doc, limit=limit)
+    if not lines:
+        return
+    print("== Top gate hit counters (site/federal/agent_lessons.json; fix failures via `./normvm check --lite`):")
+    for line in lines:
+        print(line)
+
+
+CROSSLAW_SLUG_MAP = {
+    "BGB": "bgb",
+    "HGB": "hgb",
+    "ZPO": "zpo",
+    "StGB": "stgb",
+    "StPO": "stpo",
+    "AO": "ao_1977",
+    "EStG": "estg",
+    "KStG": "kstg_1977",
+    "UStG": "ustg_1980",
+    "GmbHG": "gmbhg",
+    "AktG": "aktg",
+    "InsO": "inso",
+    "VwVfG": "vwvfg",
+    "VwGO": "vwgo",
+    "AGG": "agg",
+    "GG": "gg",
+    "OWiG": "owig_1968",
+    "BetrVG": "betrvg",
+    "SGB": "sgb_1",
+}
+_EXT_LAW_RX = re.compile(
+    r"§§?\s*(\d+[a-z]?)(?:\s*Abs\.\s*\d+[a-z]?)?(?:\s*Satz\s*\d+)?\s+(?:des\s+|der\s+)?"
+    r"(" + "|".join(sorted(CROSSLAW_SLUG_MAP.keys(), key=len, reverse=True)) + r")\b"
+)
+_LOCAL_REF_SPAN_RX = re.compile(
+    r"(?:§\s*§?|Art\.|Artikel)\s*(\d+[a-z]?(?:\s*(?:,|und|oder|bis|sowie)\s*(?:§\s*)?\d+[a-z]?)*)"
+)
+_PAREN_DEF_RX = re.compile(
+    r"(?:\b(?:ist|sind|gilt\s+als|gelten\s+als|heißt|im\s+Sinne\b|[A-Za-zÄÖÜäöüß\-]{4,35}))\s*\(([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{4,35})\)"
+)
+_LEAD_DEF_RX = re.compile(
+    r"(?:^|\.\s+|\(\d+\)\s+)([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{3,35})(?:\s+im\s+Sinne\s+[^.,;]{3,40})?\s+(?:ist|sind)\s+(?:jede[r]?|wer|eine?\s+(?:natürliche|juristische|Person|Vereinigung|Vertrag)|als\b)"
+)
+_STOP_DEF_TERMS = frozenset({
+    "absatz", "satz", "nummer", "buchstabe", "bundesgesetzblatt", "bgb", "hgb", "zpo", "stgb", "agg",
+    "estg", "kstg", "ustg", "gmbhg", "aktg", "inso", "vwvfg", "vwgo", "owig", "betrvg",
+    "anlage", "kapitel", "abschnitt", "untertitel", "teil", "ausnahme", "regelung", "sache",
+})
+
+
+def _strip_xml_compact(raw_slice: str) -> str:
+    txt = re.sub(r"<fussnoten>.*?</fussnoten>", " ", raw_slice, flags=re.S)
+    txt = re.sub(r"<SUP>(\d+[a-z]?)</SUP>", r" ", txt)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    return " ".join(txt.split())
+
+
+def mine_statute_definitions(law_doc: dict[str, Any], raw_xml: bytes) -> dict[str, tuple[str, str]]:
+    """Extract statute-scoped Legaldefinitionen from parenthetical definitions and Begriffsbestimmungen."""
+    defs: dict[str, tuple[str, str]] = {}
+    for n in law_doc.get("norms") or []:
+        bs, be = int(n.get("byte_start", 0)), int(n.get("byte_end", 0))
+        if not (0 <= bs < be <= len(raw_xml)):
+            continue
+        plain = _strip_xml_compact(raw_xml[bs:be].decode("utf-8", errors="ignore"))
+        cit = f"{law_doc.get('jurabk', '')} {n.get('enbez', '')}".strip()
+        for rx in (_PAREN_DEF_RX, _LEAD_DEF_RX):
+            for m in rx.finditer(plain):
+                term = m.group(1).strip()
+                tlow = term.lower()
+                if len(tlow) >= 4 and tlow not in _STOP_DEF_TERMS and tlow not in defs:
+                    start_i = max(0, m.start() - 100)
+                    defs[tlow] = (cit, plain[start_i : min(len(plain), m.end() + 90)].strip()[:220])
+        titel = str(n.get("titel", ""))
+        if ("Begriffsbestimmung" in titel or "Definition" in titel or "im Sinne dieses Gesetzes" in plain) and plain:
+            for nm in re.finditer(r"(?:\d+\.|[a-z]\))\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß\-]{3,35})\s+(?:ist|sind|jeder|jede|alle)\b", plain):
+                term = nm.group(1).strip()
+                tlow = term.lower()
+                if len(tlow) >= 4 and tlow not in _STOP_DEF_TERMS and tlow not in defs:
+                    defs[tlow] = (cit, plain[nm.start() : min(len(plain), nm.start() + 220)].strip()[:220])
+        if len(defs) >= 80:
+            break
+    return defs
+
+
+def resolve_norm_crossrefs(
+    norm_plain: str,
+    norm_id: str,
+    law_slug: str,
+    law_doc: dict[str, Any],
+    raw_xml: bytes,
+    *,
+    limit_internal: int = 4,
+    limit_external: int = 3,
+) -> list[dict[str, str]]:
+    """Resolve same-law and cross-law § / Art. references to compact pinned excerpts."""
+    norms_list = law_doc.get("norms") or []
+    by_id = {str(n["norm_id"]): n for n in norms_list}
+    by_eb: dict[str, dict[str, Any]] = {}
+    for n in norms_list:
+        eb = str(n.get("enbez", "")).strip()
+        if eb:
+            by_eb[eb] = n
+
+    resolved: list[dict[str, str]] = []
+    seen_targets: set[tuple[str, str]] = set()
+
+    # 1. Cross-statute references (`§ 181 BGB`, `§ 122 AO`, ...)
+    ext_spans: list[tuple[int, int]] = []
+    for em in _EXT_LAW_RX.finditer(norm_plain):
+        ext_spans.append((em.start(), em.end()))
+        num, abbr = em.group(1), em.group(2)
+        ext_slug = CROSSLAW_SLUG_MAP.get(abbr)
+        if not ext_slug or ext_slug == law_slug:
+            continue
+        target_nid = f"s{num.lower()}"
+        tkey = (ext_slug, target_nid)
+        if tkey in seen_targets:
+            continue
+        ext_file = FED / "laws" / f"{ext_slug}.json"
+        if ext_file.is_file():
+            try:
+                ext_doc = json.loads(ext_file.read_text(encoding="utf-8"))
+                en = next((x for x in ext_doc.get("norms") or [] if x.get("norm_id") == target_nid), None)
+                if en is not None:
+                    seen_targets.add(tkey)
+                    resolved.append({
+                        "target_law_slug": ext_slug,
+                        "target_norm_id": target_nid,
+                        "citation": f"{ext_doc.get('jurabk', abbr)} {en.get('enbez', '§ ' + num)}",
+                        "titel": str(en.get("titel", "")),
+                        "excerpt": f"{en.get('titel', '')} (tier={en.get('tier')}, status={en.get('status')})",
+                    })
+            except Exception:
+                pass
+        if sum(1 for r in resolved if r["target_law_slug"] != law_slug) >= limit_external:
+            break
+
+    # 2. Same-statute references (`§ 7`, `§§ 281, 282`, `Art. 12`)
+    for sm in _LOCAL_REF_SPAN_RX.finditer(norm_plain):
+        if any(a <= sm.start() < b for a, b in ext_spans):
+            continue
+        is_art = sm.group(0).lstrip().startswith("Art")
+        for num in re.findall(r"\d+[a-z]?", sm.group(1)):
+            cand_id = f"{'art' if is_art else 's'}{num.lower()}"
+            eb_key = f"{'Art.' if is_art else '§'} {num}"
+            tn = by_id.get(cand_id) or by_eb.get(eb_key)
+            if tn is None or tn["norm_id"] == norm_id:
+                continue
+            tkey = (law_slug, str(tn["norm_id"]))
+            if tkey in seen_targets:
+                continue
+            bs, be = int(tn["byte_start"]), int(tn["byte_end"])
+            if not (0 <= bs < be <= len(raw_xml)):
+                continue
+            seen_targets.add(tkey)
+            texcerpt = _strip_xml_compact(raw_xml[bs:be].decode("utf-8", errors="ignore"))[:380]
+            resolved.append({
+                "target_law_slug": law_slug,
+                "target_norm_id": str(tn["norm_id"]),
+                "citation": f"{law_doc.get('jurabk', law_slug)} {tn.get('enbez', eb_key)}",
+                "titel": str(tn.get("titel", "")),
+                "excerpt": texcerpt,
+            })
+            if sum(1 for r in resolved if r["target_law_slug"] == law_slug) >= limit_internal:
+                return resolved
+    return resolved
+
+
+def norm_pitfall_hints(xml_slice: str, plain: str) -> list[str]:
+    """Return crisp actionable pack.v2 modeling reminders for a single norm."""
+    from audit_tatbestand_semantic import DEFEATER_RX, DT_RX, OPEN_TEXTURE_RX, extract_numeric_signals
+
+    hints: list[str] = []
+    sigs = extract_numeric_signals(xml_slice)
+    if sigs["money_ranges"]:
+        hints.append(f"MONEY_RANGE {sigs['money_ranges'][0][2]}: encode BOTH lower and upper EUR_CENTS bounds in AST.")
+    if sigs["per_unit_rates"]:
+        hints.append(f"PER_UNIT_RATE {sigs['per_unit_rates'][:2]}: add COUNT/time multiplier element + `mul` expression / remedy.")
+    if sigs["fractions"]:
+        hints.append(f"FRACTION {sigs['fractions'][:2]}: encode exact COUNT cross-multiplication (`mul`), NEVER rounded BPS.")
+    if (sigs["money_pct"] or sigs["durations"] or sigs["counts"]) and not (sigs["money_ranges"] or sigs["per_unit_rates"] or sigs["fractions"]):
+        hints.append("NUMERIC_THRESHOLDS present: encode EUR_CENTS/DAYS/MONTHS/YEARS/COUNT with tight bounds or justify non_numeric_reason.")
+    if OPEN_TEXTURE_RX.search(plain):
+        hints.append("OPEN_TEXTURE detected: set open-textured BOOL elements to `epistemic=\"tier2_penumbra\"`.")
+    if DEFEATER_RX.search(plain):
+        hints.append("DEFEATER clause present: encode exception with `not`/`any` (or `tier3_structure`) and document `defeater_note`.")
+    if DT_RX.search(xml_slice) and re.search(r"\b(?:soweit|oder)\b", plain, re.I):
+        hints.append("ENUMERATED_LIST (`<DT>` + soweit/oder): verify disjunctive `any` vs conjunctive `all` and set `soweit_verified`.")
+    return hints
+
+
+def cmd_batch(law: str, batch_id: str | None = None, batch: dict | None = None) -> int:
+    from xml_pins import ensure_xml, pinned_commit_for
+
+    law_doc, pin = _load_law_doc(law)
+    if law_doc is None:
+        print(f"BATCH_FAIL: unknown law '{law}' (see site/federal/index.json and site/laender/index.json)", file=sys.stderr)
         return 1
-    law_doc = json.loads(law_file.read_text(encoding="utf-8"))
     by_id = {x["norm_id"]: x for x in law_doc["norms"]}
 
-    candidates = sorted(
-        (b for b in batches_doc.get("batches", []) if b["law_slug"] == law),
-        key=lambda b: (int(b.get("wave", 2)), int(b.get("priority", 999999))),
-    )
-    if batch_id:
-        b = next((x for x in candidates if x["batch_id"] == batch_id), None)
-        if b is None:
-            print(f"BATCH_FAIL: batch '{batch_id}' not found for '{law}'. Available: {[x['batch_id'] for x in candidates[:12]]}", file=sys.stderr)
-            return 1
+    if batch is not None:
+        b = batch
     else:
-        b = next((x for x in candidates if x["status"] == "open" and not (ROOT / x["pack_path"]).exists()), None) or (candidates[0] if candidates else None)
+        primary_scope = "laender" if ((pin and pin.get("state")) or law_doc.get("state")) else "bund"
+
+        def _find_batch_in_scope(scope_name: str) -> tuple[dict | None, list[dict]]:
+            cands = sorted(
+                (x for x in _load_batches_for_scope(scope_name) if x["law_slug"] == law),
+                key=lambda x: (int(x.get("_layer", 0)), int(x.get("wave", 2)), int(x.get("priority", 999999))),
+            )
+            if batch_id:
+                return next((x for x in cands if x["batch_id"] == batch_id), None), cands
+            found = next((x for x in cands if x["status"] == "open" and not (ROOT / x["pack_path"]).exists()), None) or (cands[0] if cands else None)
+            return found, cands
+
+        b, candidates = _find_batch_in_scope(primary_scope)
         if b is None:
-            print(f"BATCH_FAIL: '{law}' has no LLM batches (likely 0-LLM Lane 0/1; pick from ./normvm next-batch)", file=sys.stderr)
+            b, candidates = _find_batch_in_scope("all")
+        if b is None:
+            if batch_id:
+                print(f"BATCH_FAIL: batch '{batch_id}' not found for '{law}'. Available: {[x['batch_id'] for x in candidates[:12]]}", file=sys.stderr)
+            else:
+                print(f"BATCH_FAIL: '{law}' has no LLM batches (likely 0-LLM Lane 0/1; pick from ./normvm next-batch)", file=sys.stderr)
             return 1
 
     bid = b["batch_id"]
@@ -555,22 +918,21 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     sha = law_doc["xml"]["sha256"]
     xml = ensure_xml(law, sha)
     if xml is None:
-        print(f"BATCH_FAIL: could not fetch pinned XML for {law} from {law_doc['xml']['raw_url']}", file=sys.stderr)
+        print(f"BATCH_FAIL: could not fetch pinned source for {law} from {law_doc['xml']['raw_url']}", file=sys.stderr)
         return 1
     raw = xml.read_bytes()
 
-    norm_indices = [i for i, x in enumerate(law_doc["norms"]) if x["norm_id"] in set(b["norm_ids"])]
-    lo, hi = (min(norm_indices), max(norm_indices)) if norm_indices else (0, -1)
-    skips = []
-    reason_map = {"definition_only": "definition_only", "delegation_vo": "delegation_vo", "repealed_or_meta": "meta_entry_force"}
-    for x in law_doc["norms"][lo : hi + 1]:
-        if x["norm_id"] not in set(b["norm_ids"]):
-            skips.append({"norm_id": x["norm_id"], "enbez": x["enbez"], "reason": reason_map.get(x.get("norm_class", ""), "procedural_housekeeping")})
+    skips = compute_batch_skips(law_doc, b)
+    statute_defs = mine_statute_definitions(law_doc, raw)
 
-    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} substantive norms [wave=w{wave}, {b['lane']}]")
+    print(f"== BATCH {law} / {bid} ({law_doc['jurabk']}) — {len(b['norm_ids'])} norms [wave=w{wave}, {b['lane']}]")
     print(f"== target pack: {b['pack_path']}   sha256={sha}")
-    if skips:
-        print(f"== pre-triaged non-rule skips in slice: {[(s['enbez'], s['reason']) for s in skips[:8]]}")
+    print("== Architecture (`normvm.pack.v2`, compatible with `v1`): ZERO auto-skips!")
+    if wave in (1, 2):
+        print("== Wave 1/2 rule: skip_norms[] MUST remain []. Formalize every norm in this batch; add remedies/norm_refs/tier3_structure when present in statute.")
+    else:
+        print("== Wave 3/4 completeness batch: formalize EVERY substantive rule (including Tier-2 penumbra & Tier-3 balancing via tier3_structure) into norms[]; skip ONLY genuinely non-rule meta/repealed/delegation/definition norms with >=20-char note.")
+    _print_gate_counters()
     print("=" * 72)
 
     import re as _re
@@ -590,7 +952,10 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         n = by_id[nid]
         s, e = int(n["byte_start"]), int(n["byte_end"])
         body = raw[s:e].decode("utf-8", errors="replace")
-        plain = " ".join(_re.sub(r"<[^>]+>", " ", body).split())
+        plain_s = _re.sub(r"<[^>]+>", " ", body)
+        plain_s = _re.sub(r"[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+", " ", plain_s)
+        plain_s = _re.sub(r"\\([.\-()*#\[\]])", r"\1", plain_s)
+        plain = " ".join(plain_s.split())
         def_cues = list(dict.fromkeys(m.group(0) for m in _defeater_rx.finditer(plain)))[:6]
         bar_cues = list(dict.fromkeys(m.group(0) for m in _bar_rx.finditer(plain)))[:4]
         polarity_hint = "LEGAL_BAR (negated/barred consequence)" if bar_cues else "POSITIVE_HOLDS (condition->holds)"
@@ -600,6 +965,22 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
         print(f"\n--- {law_doc['jurabk']} {n['enbez']} ({n['titel']})  [norm_id={nid}  unit={unit_slug}  bytes={s}..{e}]")
         print(f"    tier={n.get('tier')}  class={n.get('norm_class')}  abs={absaetze}  nums={nums}  defeater={n.get('has_defeater')}")
         print(f"    hints: absaetze={absaetze}  xml_numbers={nums}  defeaters={def_cues}  likely_polarity={polarity_hint}" + (f"  bar_cues={bar_cues}" if bar_cues else ""))
+        xrefs = resolve_norm_crossrefs(plain, nid, law, law_doc, raw)
+        plain_low = plain.lower()
+        matched_defs = [
+            (t, statute_defs[t])
+            for t in sorted(statute_defs, key=len, reverse=True)
+            if t in plain_low
+        ][:3]
+        pitfalls = norm_pitfall_hints(body, plain)
+        if xrefs or matched_defs or pitfalls:
+            print("    === RESOLVED CONTEXT ===")
+            for xr in xrefs:
+                print(f"      - xref {xr['citation']} [{xr['target_law_slug']}/{xr['target_norm_id']}]: {xr['excerpt']}")
+            for term, (dcit, dexc) in matched_defs:
+                print(f"      - def '{term}' ({dcit}): {dexc}")
+            for pf in pitfalls:
+                print(f"      - pitfall: {pf}")
         print(body)
         pack_norms.append({
             "norm_id": nid,
@@ -639,25 +1020,26 @@ def cmd_batch(law: str, batch_id: str | None = None) -> int:
     if pack_path.exists():
         print(f"\n{b['pack_path']} already exists; not overwriting.")
         return 0
-    pinned_commit = json.loads((ROOT / "data/federal_corpus_pins.json").read_text(encoding="utf-8"))["pinned_commit"]
+    pinned_commit = pinned_commit_for(law)
     pack_doc = {
-        "schema_version": "1.0.0",
-        "protocol": "normvm.pack.v1",
+        "schema_version": "2.0.0",
+        "protocol": "normvm.pack.v2",
         "law_slug": law,
         "jurabk": law_doc["jurabk"],
         "batch_id": bid,
         "wave": wave,
-        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
+        "domain_id": "state_laender" if (pin and pin.get("state")) or law_doc.get("state") else DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
         "xml_sha256": sha,
         "pinned_commit": pinned_commit,
         "contributor_handle": "@TODO",
         "agent_badge": "NormVM Batch Agent",
-        "skip_norms": skips,
         "norms": pack_norms,
     }
+    if wave in (3, 4):
+        pack_doc["skip_norms"] = skips
     pack_path.parent.mkdir(parents=True, exist_ok=True)
     pack_path.write_text(json.dumps(pack_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, {len(skips)} skips).")
+    print(f"\nScaffolded {b['pack_path']} ({len(pack_norms)} norms, 0 auto-skips).")
     print(f"Next: fill {b['pack_path']} -> ./normvm check --lite {b['pack_path']} -> ./normvm review-prompt {b['pack_path']} -> ./normvm diff-review -> commit -s & gh pr create")
     return 0
 
@@ -686,13 +1068,12 @@ def _ref_block(law: str, enbez: str, s: int, e: int, sha: str, body: str) -> str
 
 
 def cmd_task(law: str, norm_id: str) -> int:
-    from xml_pins import ensure_xml
+    from xml_pins import ensure_xml, jurisdiction_for, pinned_commit_for
 
-    law_file = FED / "laws" / f"{law}.json"
-    if not law_file.is_file():
-        print(f"TASK_FAIL: unknown law '{law}' (see site/federal/index.json)", file=sys.stderr)
+    doc, pin = _load_law_doc(law)
+    if doc is None:
+        print(f"TASK_FAIL: unknown law '{law}' (see site/federal/index.json and site/laender/index.json)", file=sys.stderr)
         return 1
-    doc = json.loads(law_file.read_text(encoding="utf-8"))
     norm = next((x for x in doc["norms"] if x["norm_id"] == norm_id), None)
     if not norm:
         ids = ", ".join(x["norm_id"] for x in doc["norms"][:40])
@@ -733,9 +1114,9 @@ def cmd_task(law: str, norm_id: str) -> int:
     )
     manifest = {
         "schema_version": "1.0.0", "cluster_id": cluster_id, "law_slug": law, "sinneinheit_slug": rel.split("/")[-1],
-        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": "Bund",
-        "domain_id": DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
-        "xml_sha256": sha, "pinned_commit": json.loads((ROOT / "data/federal_corpus_pins.json").read_text())["pinned_commit"],
+        "statutory_citation": f"{doc['jurabk']} {norm['enbez']}", "jurisdiction": jurisdiction_for(law),
+        "domain_id": "state_laender" if (pin and pin.get("state")) or doc.get("state") else DOMAIN_DEFAULT_BY_LAW.get(law, "civil_commercial"),
+        "xml_sha256": sha, "pinned_commit": pinned_commit_for(law),
         "units_policy": "EUR_CENTS_AND_ISO8601_ONLY", "verdict_type": "StatutoryVerdict",
         "verdict_states": ["Silent", "Holds", "Negated"], "status": "verified-auto", "verdict_outcome": "emerald",
         "contributor_handle": "@TODO", "agent_badge": "NormVM Federal Queue Agent",
@@ -784,7 +1165,178 @@ def _self_test() -> int:
     assert pick_claim_winner(prs, "batch/gmbhg-gmbhg_w1_p01") == 902
     assert pick_claim_winner(prs, "batch/none") is None
 
-    print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample)}))
+    # 4. Unified Bund + Landesgesetze scope filtering and state law doc resolution
+    bund_b = _load_batches_for_scope("bund")
+    lnd_b = _load_batches_for_scope("laender")
+    all_b = _load_batches_for_scope("all")
+    by_b = _load_batches_for_scope("all", state="BY")
+    assert bund_b and all(b["_layer"] == 0 and b.get("jurisdiction") == "Bund" for b in bund_b)
+    assert lnd_b and all(b["_layer"] == 1 and b.get("jurisdiction") == "Land" for b in lnd_b)
+    assert len(all_b) == len(bund_b) + len(lnd_b)
+    assert all_b[0]["_layer"] == 0 and all_b[-1]["_layer"] == 1
+    assert by_b and all(b["_layer"] == 1 and b.get("state") == "BY" for b in by_b)
+    for bad_kw in ({"scope": "invalid_scope"}, {"state": "BAY"}):
+        try:
+            _load_batches_for_scope(**bad_kw)
+            raise AssertionError(f"Expected ValueError for {bad_kw}")
+        except ValueError:
+            pass
+    by_doc, by_pin = _load_law_doc(by_b[0]["law_slug"])
+    assert by_doc and by_doc.get("norms") and by_pin and by_pin.get("state") == "BY"
+
+    # 5. Zero interstitial auto-skips invariant
+    assert compute_batch_skips({"norms": [{"norm_id": "s1"}, {"norm_id": "s2"}, {"norm_id": "s3"}]}, {"wave": 1, "norm_ids": ["s1", "s3"]}) == []
+
+    # 6. Track A Cross-Reference, Definition Mining & Pitfall Hint tests (pure offline deterministic)
+    syn_s7 = "<norm><P>(1) Beschaeftigte duerfen nicht wegen eines Merkmals benachteiligt werden.</P></norm>".encode("utf-8")
+    syn_s15 = "<norm><P>(1) Bei Verstoessen gegen das Benachteiligungsverbot (§ 7) gilt diese Vorschrift. Ist ein Unternehmer ein Kaufleutenetz (Plattformbetreiber) im Sinne dieser Norm, haftet er auf 41 bis 67 Euro je Stunde, ausser es greift eine Ausnahme, es sei denn ein wichtiger Grund liegt vor.</P></norm>".encode("utf-8")
+    syn_raw = syn_s7 + syn_s15
+    syn_doc = {
+        "jurabk": "SYN",
+        "norms": [
+            {"norm_id": "s7", "enbez": "§ 7", "titel": "Begriffsbestimmungen Benachteiligung", "byte_start": 0, "byte_end": len(syn_s7)},
+            {"norm_id": "s15", "enbez": "§ 15", "titel": "Entschaedigung", "byte_start": len(syn_s7), "byte_end": len(syn_raw)},
+        ],
+    }
+    syn_plain = _strip_xml_compact(syn_s15.decode("utf-8"))
+    xrefs = resolve_norm_crossrefs(syn_plain, "s15", "syn", syn_doc, syn_raw)
+    assert any(x["target_norm_id"] == "s7" for x in xrefs), xrefs
+    sdefs = mine_statute_definitions(syn_doc, syn_raw)
+    assert "plattformbetreiber" in sdefs, sdefs
+    pf_hints = norm_pitfall_hints(syn_s15.decode("utf-8"), syn_plain)
+    pf_blob = " ".join(pf_hints)
+    assert "MONEY_RANGE" in pf_blob and "PER_UNIT_RATE" in pf_blob and "OPEN_TEXTURE" in pf_blob and "DEFEATER" in pf_blob, pf_hints
+
+    # 7. Queue cache reuse, single-invocation ref resolution, dirty-worktree precedence
+    import contextlib
+    import io
+    import tempfile
+    import xml_pins
+
+    clear_queue_cache()
+    orig_git_output = _git_output
+    git_calls: list[list[str]] = []
+    try:
+        def _counting_git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -> str | None:
+            git_calls.append(list(args))
+            return orig_git_output(args, root=root, timeout=timeout)
+
+        globals()["_git_output"] = _counting_git_output
+        d1 = _read_latest_queue("site/federal/batches.json")
+        d2 = _read_latest_queue("site/federal/batches.json")
+        assert d1 is d2, "expected _read_latest_queue cache reuse"
+        log_calls = [c for c in git_calls if c and c[0] == "log"]
+        assert len(log_calls) == 1, f"expected 1 git log call across cached reads, got {len(log_calls)}"
+        b1 = _load_batches_for_scope("bund")
+        b2 = _load_batches_for_scope("bund")
+        assert b1[0] is b2[0], "expected _load_batches_for_scope to avoid copying batch dicts"
+        clear_queue_cache()
+        assert not _LATEST_QUEUE_REF_CACHE and not _QUEUE_DOC_CACHE and not _QUEUE_BATCHES_CACHE
+    finally:
+        globals()["_git_output"] = orig_git_output
+        clear_queue_cache()
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_root = pathlib.Path(tmpdir)
+        (tmp_root / "site" / "federal").mkdir(parents=True)
+        local_q = tmp_root / "site" / "federal" / "batches.json"
+        local_q.write_text(json.dumps({"batches": [{"batch_id": "local_dirty"}]}), encoding="utf-8")
+        try:
+            def _dirty_git_output(args: list[str], root: pathlib.Path = ROOT, timeout: int = 10) -> str | None:
+                if args and args[0] == "log":
+                    return "HEAD\t100\norigin/main\t200\n"
+                if args and args[0] == "status":
+                    return " M site/federal/batches.json\n"
+                if args and args[0] == "show":
+                    return json.dumps({"batches": [{"batch_id": "remote_newer"}]})
+                return None
+
+            globals()["_git_output"] = _dirty_git_output
+            clear_queue_cache()
+            dirty_doc = _read_latest_queue("site/federal/batches.json", root=tmp_root)
+            assert dirty_doc["batches"][0]["batch_id"] == "local_dirty", dirty_doc
+        finally:
+            globals()["_git_output"] = orig_git_output
+            clear_queue_cache()
+
+    # 8. Non-standard pack_path fallback handling in list_open_candidates
+    assert _is_standard_pack_path("packs/bgb/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("custom/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("packs/bgb/sub/bgb_w1_p01.pack.json")
+    assert not _is_standard_pack_path("packs/../bgb_w1_p01.pack.json")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_root = pathlib.Path(tmpdir)
+        non_std_rel = "custom_packs/ext_w1.pack.json"
+        non_std_abs = tmp_root / non_std_rel
+        non_std_abs.parent.mkdir(parents=True)
+        non_std_abs.write_text("{}", encoding="utf-8")
+
+        orig_root = ROOT
+        orig_load_scope = _load_batches_for_scope
+        orig_staged = staged_pack_paths
+        orig_claimed = claimed_batches_and_targets
+        try:
+            globals()["ROOT"] = tmp_root
+            globals()["_load_batches_for_scope"] = lambda scope="all", state=None, root=tmp_root: [
+                {"status": "open", "batch_id": "std_open", "law_slug": "bgb", "pack_path": "packs/bgb/std_open.pack.json", "_layer": 0, "wave": 1, "priority": 1},
+                {"status": "open", "batch_id": "std_staged", "law_slug": "bgb", "pack_path": "packs/bgb/std_staged.pack.json", "_layer": 0, "wave": 1, "priority": 2},
+                {"status": "open", "batch_id": "nonstd_exists", "law_slug": "bgb", "pack_path": non_std_rel, "_layer": 0, "wave": 1, "priority": 3},
+                {"status": "open", "batch_id": "nonstd_missing", "law_slug": "bgb", "pack_path": "custom_packs/missing.pack.json", "_layer": 0, "wave": 1, "priority": 4},
+            ]
+            globals()["staged_pack_paths"] = lambda root=tmp_root: {"packs/bgb/std_staged.pack.json"}
+            globals()["claimed_batches_and_targets"] = lambda: (set(), set())
+            cands = list_open_candidates(include_remote_branches=False)
+            cand_ids = [c["batch_id"] for c in cands]
+            assert cand_ids == ["std_open", "nonstd_missing"], cand_ids
+        finally:
+            globals()["ROOT"] = orig_root
+            globals()["_load_batches_for_scope"] = orig_load_scope
+            globals()["staged_pack_paths"] = orig_staged
+            globals()["claimed_batches_and_targets"] = orig_claimed
+
+    # 9. Pre-loaded batch handoff and narrowed standalone scope in cmd_batch
+    orig_load_scope = _load_batches_for_scope
+    orig_load_law = _load_law_doc
+    orig_ensure_xml = xml_pins.ensure_xml
+    scope_calls: list[str] = []
+    try:
+        def _tracking_load_scope(scope: str = "all", state: str | None = None, root: pathlib.Path = ROOT) -> list[dict]:
+            scope_calls.append(scope)
+            return orig_load_scope(scope=scope, state=state, root=root)
+
+        globals()["_load_batches_for_scope"] = _tracking_load_scope
+        xml_pins.ensure_xml = lambda law, sha: None
+
+        preloaded = bund_b[0]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_pre = cmd_batch(preloaded["law_slug"], preloaded["batch_id"], batch=preloaded)
+        assert rc_pre == 1 and scope_calls == [], f"expected 0 scope loads with batch=b, got {scope_calls}"
+
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_bund = cmd_batch(preloaded["law_slug"], preloaded["batch_id"])
+        assert rc_bund == 1 and scope_calls == ["bund"], f"expected ['bund'] for federal law, got {scope_calls}"
+
+        scope_calls.clear()
+        state_sample = by_b[0]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc_lnd = cmd_batch(state_sample["law_slug"], state_sample["batch_id"])
+        assert rc_lnd == 1 and scope_calls == ["laender"], f"expected ['laender'] for state law, got {scope_calls}"
+    finally:
+        globals()["_load_batches_for_scope"] = orig_load_scope
+        globals()["_load_law_doc"] = orig_load_law
+        xml_pins.ensure_xml = orig_ensure_xml
+    # 10. Structured gate telemetry formatting (never emits prose fix_tip/summary)
+    gc_lines = _format_gate_counters({
+        "top_gates": [{"gate_id": "Gate 13", "error_code": "GATE_13_WAVE_SKIP", "count": 19, "fix_tip": "NO_PROSE"}],
+        "top_lessons": [{"gate": "Gate 3", "count": 7, "summary": "NO_PROSE"}],
+    })
+    assert gc_lines == ["   - gate_id=Gate 13 error_code=GATE_13_WAVE_SKIP count=19"], gc_lines
+    assert "NO_PROSE" not in "\n".join(gc_lines)
+
+    print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
+                      "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b),
+                      "track_a_xrefs": len(xrefs), "track_a_defs": len(sdefs), "track_a_hints": len(pf_hints)}))
     return 0
 
 
@@ -811,9 +1363,13 @@ def main(argv: list[str]) -> int:
         ap.add_argument("count", nargs="?", type=int, default=10)
         ap.add_argument("--shard", default=None)
         ap.add_argument("--law", default=None)
+        ap.add_argument("--scope", choices=("all", "bund", "laender"), default="all")
+        ap.add_argument("--state", default=None)
         ap.add_argument("--random", action="store_true")
         ns = ap.parse_args(rest)
-        return cmd_next_batch(ns.count, shard=ns.shard, law=ns.law, randomize=ns.random)
+        return cmd_next_batch(
+            ns.count, shard=ns.shard, law=ns.law, scope=ns.scope, state=ns.state, randomize=ns.random,
+        )
     if cmd == "claim":
         ap = argparse.ArgumentParser(prog="normvm claim")
         ap.add_argument("pos_law", nargs="?", default=None)
@@ -821,6 +1377,8 @@ def main(argv: list[str]) -> int:
         ap.add_argument("--shard", default=None)
         ap.add_argument("--law", default=None)
         ap.add_argument("--batch", nargs="+", default=None)
+        ap.add_argument("--scope", choices=("all", "bund", "laender"), default="all")
+        ap.add_argument("--state", default=None)
         ap.add_argument("--random-top", type=int, default=40)
         ap.add_argument("--dry-run", action="store_true")
         ns = ap.parse_args(rest)
@@ -835,6 +1393,8 @@ def main(argv: list[str]) -> int:
             shard=ns.shard,
             law=b_law,
             batch_id=b_id,
+            scope=ns.scope,
+            state=ns.state,
             random_top=ns.random_top,
             dry_run=ns.dry_run,
         )

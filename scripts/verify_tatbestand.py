@@ -32,6 +32,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
 import itertools
 import json
 import pathlib
@@ -66,6 +67,41 @@ def _int_literals(expr: Any, out: set[int]) -> None:
             _int_literals(x, out)
 
 
+def _parse_iso_date_val(v: int) -> datetime.date | None:
+    y, m, d = v // 10000, (v // 100) % 100, v % 100
+    if not (1800 <= y <= 2999):
+        return None
+    try:
+        return datetime.date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _step_iso_date(v: int, delta: int) -> int | None:
+    dt_v = _parse_iso_date_val(v)
+    if dt_v is None:
+        return None
+    nxt = dt_v + datetime.timedelta(days=delta)
+    return nxt.year * 10000 + nxt.month * 100 + nxt.day
+
+
+def require_int_bounds(el: dict[str, Any]) -> tuple[int, int]:
+    """Validate and return integer (min, max) bounds for a non-BOOL element."""
+    eid = el.get("id", "?")
+    kind = el.get("kind", "?")
+    lo_raw = el.get("min")
+    hi_raw = el.get("max")
+    if isinstance(lo_raw, bool) or not isinstance(lo_raw, int) or isinstance(hi_raw, bool) or not isinstance(hi_raw, int):
+        raise ValueError(
+            f"non-BOOL element '{eid}' (kind={kind}) requires integer 'min' and 'max' bounds "
+            f"(got min={lo_raw!r}, max={hi_raw!r})"
+        )
+    lo, hi = int(lo_raw), int(hi_raw)
+    if lo > hi:
+        raise ValueError(f"non-BOOL element '{eid}' (kind={kind}) has min={lo} > max={hi}")
+    return lo, hi
+
+
 def generate_vectors(spec: dict[str, Any], extra: list[dict[str, Any]] | None = None,
                      cap: int = MAX_VECTORS, seed: int = 20261211) -> list[dict[str, Any]]:
     """Exhaustive Boolean x integer-boundary sweep (deterministic sample above `cap`)."""
@@ -76,8 +112,22 @@ def generate_vectors(spec: dict[str, Any], extra: list[dict[str, Any]] | None = 
     for el in spec["elements"]:
         if el["kind"] == "BOOL":
             domains.append([False, True])
+        elif el["kind"] == "ISO_DATE":
+            lo, hi = require_int_bounds(el)
+            cand: set[int] = set()
+            for b in (lo, hi):
+                if _parse_iso_date_val(b) is not None:
+                    cand.add(b)
+            for c in lits:
+                for delta in (-1, 0, 1):
+                    d = _step_iso_date(c, delta)
+                    if d is not None and lo <= d <= hi:
+                        cand.add(d)
+            if not cand:
+                cand.add(lo)
+            domains.append(sorted(cand))
         else:
-            lo, hi = int(el["min"]), int(el["max"])
+            lo, hi = require_int_bounds(el)
             cand = {lo, hi}
             for c in lits:
                 for d in (c - 1, c, c + 1):
@@ -220,6 +270,16 @@ def self_test() -> int:
            "holds": {"var": "e0"}}
     assert len(generate_vectors(big)) == MAX_VECTORS
     assert _lean_arg({"kind": "DAYS"}, -3) == "((-3) : Int)"
+    for bad_kind in ("EUR_CENTS", "ISO_DATE"):
+        try:
+            generate_vectors({
+                "protocol": PROTOCOL,
+                "elements": [{"id": "x", "kind": bad_kind}],
+                "holds": {"ge": [{"var": "x"}, {"int": 1}]},
+            })
+            raise AssertionError(f"expected ValueError for missing min/max on {bad_kind}")
+        except ValueError:
+            pass
     print(json.dumps({"status": "TATBESTAND_SELFTEST_PASS", "boundary_vectors": len(vecs)}))
     return 0
 
