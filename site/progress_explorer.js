@@ -804,11 +804,19 @@
     return null;
   }
 
+  function formatZoomText(rawVal) {
+    const z = Number(rawVal) / 100;
+    return `${(Number.isFinite(z) ? z : 1).toFixed(1)}×`;
+  }
+
   function syncZoomControls() {
     const rng = document.getElementById("zoomRangeInput");
     const lbl = document.getElementById("zoomLevelPill");
     const zVal = state.targetCam.zoom;
-    if (rng) rng.value = String(Math.round(zVal * 100));
+    if (rng) {
+      rng.value = String(Math.round(zVal * 100));
+      rng.setAttribute("aria-valuetext", `${zVal.toFixed(1)}×`);
+    }
     if (lbl) lbl.textContent = `${zVal.toFixed(1)}×`;
 
     const leftBtn = document.getElementById("zoomPanLeftBtn");
@@ -1647,7 +1655,9 @@
       setTargetCam({ zoom: 1, panX: 0, panY: 0 }, false);
       announce(isDe() ? "Zoom auf 1,0× zurückgesetzt." : "Zoom reset to 1.0×.", 0);
     });
-    document.getElementById("zoomRangeInput")?.addEventListener("input", (e) => {
+    const zoomRangeEl = document.getElementById("zoomRangeInput");
+    window.NORMVM_A11Y?.syncSliderValueText(zoomRangeEl, formatZoomText);
+    zoomRangeEl?.addEventListener("input", (e) => {
       const z = Number(e.target.value) / 100;
       zoomAroundPoint(z, state.cam.panX + (WORLD_W / state.cam.zoom) * 0.5, state.cam.panY + (WORLD_H / state.cam.zoom) * 0.5, true);
       announce(isDe() ? `Zoom ${state.targetCam.zoom.toFixed(1).replace(".", ",")}×.` : `Zoom ${state.targetCam.zoom.toFixed(1)}×.`, 250);
