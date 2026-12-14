@@ -1,0 +1,2487 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "bbhv",
+  "jurabk": "BBhV",
+  "batch_id": "bbhv_w1_p03",
+  "domain_id": "constitutional_state",
+  "wave": 1,
+  "xml_sha256": "f7c65be2f71763de6c5bcf9c9715abb2f606eade468d40ec1a2f93c5367e62aa",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s48",
+      "enbez": "§ 48",
+      "unit_slug": "s48_begrenzung_der_beihilfe",
+      "citation": "BBhV § 48 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 226319,
+      "byte_end": 227995,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die festzusetzende Beihilfe übersteigt zusammen mit anrechenbaren Versicherungs- und sonstigen Leistungen die dem Grunde nach beihilfefähigen Aufwendungen nicht.",
+        "consequence_en": "The granted aid together with countable insurance and third-party benefits does not exceed the fundamentally eligible expenses."
+      },
+      "elements": [
+        {
+          "id": "aufwendungen_beihilfefaehig_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dem Grunde nach beihilfefähige Aufwendungen in tatsächlicher Höhe in Cent (§ 48 Abs. 1 S. 4)",
+          "label_en": "Fundamentally eligible expenses in actual amount in cents (§ 48(1) s. 4)",
+          "xml_anchor": "dem Grunde nach beihilfefähigen Aufwendungen",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anrechenbare_leistungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aus demselben Anlass gewährte anrechenbare Kranken-/Pflegeversicherungsleistungen in Cent (§ 48 Abs. 1)",
+          "label_en": "Countable health/care insurance benefits granted for same occasion in cents (§ 48(1))",
+          "xml_anchor": "Leistungen, die aus demselben Anlass aus einer Krankenversicherung",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beihilfe_begehrt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Beantragte bzw. festzusetzende Beihilfe in Cent (§ 48 Abs. 1 S. 1)",
+          "label_en": "Claimed or payable civil-service aid in cents (§ 48(1) s. 1)",
+          "xml_anchor": "Die Beihilfe darf zusammen mit den Leistungen",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "versicherungsschutz_nachgewiesen",
+          "kind": "BOOL",
+          "label_de": "Umfang des Kranken-/Pflegeversicherungsschutzes nachgewiesen (§ 48 Abs. 2 Nr. 1)",
+          "label_en": "Scope of health and long-term care insurance coverage proven (§ 48(2) no. 1)",
+          "xml_anchor": "Umfang des bestehenden Kranken- und Pflegeversicherungsschutzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistungen_nachgewiesen_oder_prozent",
+          "kind": "BOOL",
+          "label_de": "Gewährte Leistungen nachgewiesen oder Prozentsatz-Erstattung befreit (§ 48 Abs. 2 S. 2)",
+          "label_en": "Granted benefits proven or exempt due to percentage-rate reimbursement (§ 48(2) s. 2)",
+          "xml_anchor": "gilt nicht für Erstattungen aus einer Kranken- oder Pflegeversicherung nach einem Prozentsatz",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "aufwendungen_beihilfefaehig_cents"
+          },
+          {
+            "int": 0
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "aufwendungen_beihilfefaehig_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "versicherungsschutz_nachgewiesen"
+          },
+          {
+            "var": "leistungen_nachgewiesen_oder_prozent"
+          },
+          {
+            "le": [
+              {
+                "add": [
+                  {
+                    "var": "beihilfe_begehrt_cents"
+                  },
+                  {
+                    "var": "anrechenbare_leistungen_cents"
+                  }
+                ]
+              },
+              {
+                "var": "aufwendungen_beihilfefaehig_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_beihilfe_obergrenze_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maximal zulässige Beihilfe bis zur Deckung der tatsächlichen Aufwendungen (§ 48 Abs. 1 S. 1)",
+          "label_en": "Maximum permissible aid up to full coverage of actual expenses (§ 48(1) s. 1)",
+          "xml_anchor": "in tatsächlicher Höhe",
+          "when_holds": {
+            "max": [
+              {
+                "int": 0
+              },
+              {
+                "sub": [
+                  {
+                    "var": "aufwendungen_beihilfefaehig_cents"
+                  },
+                  {
+                    "var": "anrechenbare_leistungen_cents"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s26",
+          "relation": "modifies",
+          "xml_anchor": "nach den §§ 26 und 35 bis 39b",
+          "note": "Gesonderte Gegenüberstellung von Aufwendungen und Leistungen für § 26 und §§ 35–39b BBhV."
+        },
+        {
+          "target_law_slug": "sgb_11",
+          "target_norm_id": "s22",
+          "relation": "requires",
+          "xml_anchor": "§ 22 des Elften Buches Sozialgesetzbuch",
+          "note": "Berücksichtigung von Pflegezusatzleistungen bei Befreiung nach § 22 SGB XI."
+        }
+      ],
+      "defeater_note": "Encodes 100% reimbursement ceiling (aid + insurance <= eligible expenses) and the § 48(2) s. 2 percentage-tariff proof exemption.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "aufwendungen_beihilfefaehig_cents": {
+              "de": "Wie hoch sind meine dem Grunde nach beihilfefähigen Gesamtaufwendungen in Cent?",
+              "en": "What are my fundamentally eligible total expenses in cents?"
+            },
+            "anrechenbare_leistungen_cents": {
+              "de": "Welche anrechenbaren Erstattungen habe ich von meiner Versicherung erhalten?",
+              "en": "What countable reimbursements did I receive from my insurer?"
+            },
+            "beihilfe_begehrt_cents": {
+              "de": "Welchen Beihilfezahlbetrag beanspruche ich für den Antrag?",
+              "en": "What aid payout amount am I claiming on the application?"
+            },
+            "versicherungsschutz_nachgewiesen": {
+              "de": "Habe ich den Umfang meines Kranken- und Pflegeversicherungsschutzes belegt?",
+              "en": "Did I document the scope of my health and care insurance coverage?"
+            },
+            "leistungen_nachgewiesen_oder_prozent": {
+              "de": "Liegen die Leistungsabrechnungen vor oder erstattet die Kasse prozentual?",
+              "en": "Are benefit statements attached or does the insurer reimburse by fixed percentage?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Beihilfefestsetzungsstelle",
+          "role_en": "Aid assessment office",
+          "questions": {
+            "aufwendungen_beihilfefaehig_cents": {
+              "de": "Welcher tatsächliche Aufwendungsbetrag ist dem Grunde nach anzuerkennen?",
+              "en": "What actual expense amount is fundamentally recognized?"
+            },
+            "anrechenbare_leistungen_cents": {
+              "de": "Welche Versicherungs- oder Drittleistungen sind anzurechnen (ohne Tage-/Sterbegeld)?",
+              "en": "Which insurance or third-party benefits are countable (excluding per-diem/death grants)?"
+            },
+            "beihilfe_begehrt_cents": {
+              "de": "Bleibt Beihilfe plus Versicherungsleistung innerhalb von 100 % der Aufwendungen?",
+              "en": "Does aid plus insurance benefits remain within 100% of expenses?"
+            },
+            "versicherungsschutz_nachgewiesen": {
+              "de": "Ist der Nachweis des Versicherungstarifs vollständig zur Akte gereicht?",
+              "en": "Is proof of insurance tariff coverage completely on file?"
+            },
+            "leistungen_nachgewiesen_oder_prozent": {
+              "de": "Entfällt der Einzelnachweis wegen prozentualer Erstattung nach Abs. 2 S. 2?",
+              "en": "Is itemized proof waived due to percentage reimbursement under § 48(2) s. 2?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s49",
+      "enbez": "§ 49",
+      "unit_slug": "s49_eigenbehalte",
+      "citation": "BBhV § 49 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 228236,
+      "byte_end": 233349,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der gesetzliche Eigenbehalt wird auf die beihilfefähigen Aufwendungen korrekt angewendet oder es greift eine gesetzliche Befreiung vom Abzug ein.",
+        "consequence_en": "The statutory co-payment deduction is properly applied to eligible expenses or waived under an exemption."
+      },
+      "elements": [
+        {
+          "id": "aufwendungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Beihilfefähige Aufwendungen für Arznei-/Hilfsmittel, Fahrten oder Krankenhaus in Cent (§ 49 Abs. 1–3)",
+          "label_en": "Eligible expenses for drugs, aids, transport, or inpatient care in cents (§ 49(1)-(3))",
+          "xml_anchor": "beihilfefähigen Aufwendungen mindern sich",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigenbehalt_abgezogen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abgezogener Eigenbehalt in Cent (10 %, mind. 5 EUR = 500 Cent, höchstens 10 EUR = 1 000 Cent, § 49 Abs. 1)",
+          "label_en": "Deducted co-payment in cents (10%, min EUR 5 = 500 cents, max EUR 10 = 1,000 cents, § 49(1))",
+          "xml_anchor": "um 10 Prozent der Kosten, mindestens um 5 und höchstens um 10 Euro",
+          "min": 0,
+          "max": 35000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stationaere_tage",
+          "kind": "DAYS",
+          "label_de": "Anzahl vollstationärer Krankenhaus-/Reha-Kalendertage (10 EUR/Tag, max. 28 Tage/Jahr, § 49 Abs. 2)",
+          "label_en": "Inpatient hospital/rehab calendar days (EUR 10/day, max 28 days/year, § 49(2))",
+          "xml_anchor": "höchstens für insgesamt 28 Tage",
+          "min": 0,
+          "max": 40,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_abs4",
+          "kind": "BOOL",
+          "label_de": "Befreiungstatbestand nach Abs. 4 (unter 18 Jahre, Schwangerschaft, Vorsorge, 20 % unter Festbetrag, § 49 Abs. 4)",
+          "label_en": "Exemption under § 49(4) (under age 18, pregnancy, preventive care, 20% below reference price)",
+          "xml_anchor": "Eigenbehalte sind nicht abzuziehen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "gt": [
+          {
+            "var": "aufwendungen_cents"
+          },
+          {
+            "int": 0
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "aufwendungen_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "stationaere_tage"
+              },
+              {
+                "int": 28
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "ausnahme_abs4"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "eigenbehalt_abgezogen_cents"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "ausnahme_abs4"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "eigenbehalt_abgezogen_cents"
+                      },
+                      {
+                        "var": "aufwendungen_cents"
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "eigenbehalt_abgezogen_cents"
+                      },
+                      {
+                        "min": [
+                          {
+                            "var": "aufwendungen_cents"
+                          },
+                          {
+                            "int": 500
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "eigenbehalt_abgezogen_cents"
+                      },
+                      {
+                        "max": [
+                          {
+                            "int": 1000
+                          },
+                          {
+                            "mul": [
+                              {
+                                "var": "stationaere_tage"
+                              },
+                              {
+                                "int": 1000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "arznei_eigenbehalt_gedeckelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Eigenbehalt bei Arznei-/Hilfsmitteln (10 % der Kosten, min. 500 Cent, max. 1 000 Cent, höchstens tatsächliche Kosten)",
+          "label_en": "Co-payment for drugs/aids (10% of cost, min 500 cents, max 1,000 cents, capped at actual cost)",
+          "xml_anchor": "höchstens um 10 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "aufwendungen_cents"
+              },
+              {
+                "max": [
+                  {
+                    "int": 500
+                  },
+                  {
+                    "min": [
+                      {
+                        "int": 1000
+                      },
+                      {
+                        "div_floor": [
+                          {
+                            "var": "aufwendungen_cents"
+                          },
+                          {
+                            "int": 10
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "when_negated": {
+            "int": 0
+          }
+        },
+        {
+          "id": "stationaerer_eigenbehalt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Stationärer Eigenbehalt (10 Euro je Tag für höchstens 28 Tage = max. 280 Euro, § 49 Abs. 2)",
+          "label_en": "Inpatient co-payment (EUR 10 per day for at most 28 days = max EUR 280, § 49(2))",
+          "xml_anchor": "10 Euro je Kalendertag",
+          "when_holds": {
+            "mul": [
+              {
+                "min": [
+                  {
+                    "var": "stationaere_tage"
+                  },
+                  {
+                    "int": 28
+                  }
+                ]
+              },
+              {
+                "int": 1000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s22",
+          "relation": "modifies",
+          "xml_anchor": "Arznei- und Verbandmitteln nach § 22 Absatz 1",
+          "note": "Mindert beihilfefähige Arzneimittelaufwendungen nach § 22 BBhV."
+        },
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s25",
+          "relation": "modifies",
+          "xml_anchor": "Hilfsmitteln, Geräten zur Selbstbehandlung und Selbstkontrolle",
+          "note": "Mindert Hilfsmittelaufwendungen nach § 25 BBhV."
+        }
+      ],
+      "defeater_note": "Captures the 10% [5 EUR, 10 EUR] clamped rule capped at actual cost (Abs. 1), 10 EUR/day up to 28 days inpatient cap (Abs. 2), and Abs. 4 exemptions.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "aufwendungen_cents": {
+              "de": "Wie hoch sind meine geltend gemachten Aufwendungen in Cent?",
+              "en": "What are my claimed expenses in cents?"
+            },
+            "eigenbehalt_abgezogen_cents": {
+              "de": "Welcher Eigenbehalt in Cent wurde von meiner Beihilfe abgezogen?",
+              "en": "What co-payment in cents was deducted from my aid?"
+            },
+            "stationaere_tage": {
+              "de": "Wie viele vollstationäre Krankenhaus- oder Reha-Tage fielen im Kalenderjahr an?",
+              "en": "How many inpatient hospital or rehab days occurred in the calendar year?"
+            },
+            "ausnahme_abs4": {
+              "de": "Greift eine Eigenbehaltsbefreiung (z.B. Kind unter 18, Schwangerschaft, Festbetrag -20 %)?",
+              "en": "Does a co-payment exemption apply (e.g., under age 18, pregnancy, 20% below cap)?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "aufwendungen_cents": {
+              "de": "Welcher Betrag je Packung, Hilfsmittel oder Behandlungstag liegt zugrunde?",
+              "en": "What expense amount per package, aid, or inpatient day applies?"
+            },
+            "eigenbehalt_abgezogen_cents": {
+              "de": "Entspricht der Abzug der Spanne von 5 bis 10 Euro bzw. 10 Euro je Tag?",
+              "en": "Does the deduction match the EUR 5–10 range or EUR 10/day rule?"
+            },
+            "stationaere_tage": {
+              "de": "Ist die jährliche Höchstgrenze von 28 stationären Tagen gewahrt?",
+              "en": "Is the annual cap of 28 inpatient days respected?"
+            },
+            "ausnahme_abs4": {
+              "de": "Liegt ein gesetzlicher Ausschluss des Eigenbehaltsabzugs nach Abs. 4 vor?",
+              "en": "Is co-payment deduction excluded by § 49(4)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s50",
+      "enbez": "§ 50",
+      "unit_slug": "s50_belastungsgrenzen",
+      "citation": "BBhV § 50 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 233595,
+      "byte_end": 239119,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nach Überschreiten der Belastungsgrenze entfallen weitere Eigenbehalte im Kalenderjahr und nicht verschreibungspflichtige Arzneimittel über dem Schwellenwert sind beihilfefähig.",
+        "consequence_en": "Once the hardship cap is exceeded, further co-payments are waived for the year and prescribed OTC drugs above the threshold become eligible."
+      },
+      "elements": [
+        {
+          "id": "antrag_fristgerecht",
+          "kind": "BOOL",
+          "label_de": "Antrag spätestens bis Ablauf des Folgejahres gestellt und Einkommen nachgewiesen (§ 50 Abs. 1)",
+          "label_en": "Application filed by end of following year with income proof (§ 50(1))",
+          "xml_anchor": "Ein Antrag muss spätestens bis zum Ablauf des Jahres gestellt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jaehrliche_einnahmen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgebliche jährliche Einnahmen des Vorjahres in Cent (§ 50 Abs. 1 S. 5, Abs. 2)",
+          "label_en": "Relevant prior-year annual income in cents (§ 50(1) s. 5, (2))",
+          "xml_anchor": "jährlichen Einnahmen des vorangegangenen Kalenderjahres",
+          "min": 100000,
+          "max": 20000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "chronisch_krank",
+          "kind": "BOOL",
+          "label_de": "Chronisch krank nach GBA-Richtlinie (1 % statt 2 % Belastungsgrenze, § 50 Abs. 1 S. 5)",
+          "label_en": "Chronically ill under GBA directive (1% instead of 2% hardship cap, § 50(1) s. 5)",
+          "xml_anchor": "für chronisch Kranke nach der Chroniker-Richtlinie",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anrechenbare_belastung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der getragenen Eigenbehalte und qualifizierten Arzneimittelaufwendungen in Cent (§ 50 Abs. 1)",
+          "label_en": "Sum of borne co-payments and qualifying OTC drug expenses in cents (§ 50(1))",
+          "xml_anchor": "Überschreiten der Belastungsgrenze",
+          "min": 0,
+          "max": 500000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besoldungs_schwelle_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Arzneimittelpreis-Schwelle nach Besoldungsgruppe in Cent (800 / 1 200 / 1 600 Cent, § 50 Abs. 1 Nr. 2)",
+          "label_en": "OTC drug threshold by pay grade in cents (800 / 1,200 / 1,600 cents, § 50(1) no. 2)",
+          "xml_anchor": "8 Euro",
+          "min": 0,
+          "max": 5000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_fristgerecht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_fristgerecht"
+          },
+          {
+            "ge": [
+              {
+                "var": "besoldungs_schwelle_cents"
+              },
+              {
+                "int": 800
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "chronisch_krank"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "mul": [
+                          {
+                            "var": "anrechenbare_belastung_cents"
+                          },
+                          {
+                            "int": 100
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "jaehrliche_einnahmen_cents"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "chronisch_krank"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "mul": [
+                          {
+                            "var": "anrechenbare_belastung_cents"
+                          },
+                          {
+                            "int": 100
+                          }
+                        ]
+                      },
+                      {
+                        "var": "jaehrliche_einnahmen_cents"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "belastungsgrenze_standard_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Standard-Belastungsgrenze von 2 Prozent der jährlichen Vorjahreseinnahmen (§ 50 Abs. 1 S. 5)",
+          "label_en": "Standard hardship ceiling of 2 percent of prior-year income (§ 50(1) s. 5)",
+          "xml_anchor": "2 Prozent der jährlichen Einnahmen",
+          "when_holds": {
+            "div_floor": [
+              {
+                "mul": [
+                  {
+                    "var": "jaehrliche_einnahmen_cents"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "int": 100
+              }
+            ]
+          }
+        },
+        {
+          "id": "belastungsgrenze_chroniker_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Ermäßigte Belastungsgrenze von 1 Prozent für chronisch Kranke (§ 50 Abs. 1 S. 5)",
+          "label_en": "Reduced hardship ceiling of 1 percent for chronically ill (§ 50(1) s. 5)",
+          "xml_anchor": "1 Prozent der jährlichen Einnahmen",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "jaehrliche_einnahmen_cents"
+              },
+              {
+                "int": 100
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s49",
+          "relation": "modifies",
+          "xml_anchor": "Eigenbehalte nach § 49",
+          "note": "Setzt Eigenbehaltsabzüge nach § 49 BBhV nach Erreichen der Belastungsgrenze aus."
+        },
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s39",
+          "relation": "requires",
+          "xml_anchor": "Einkommen nach § 39 Absatz 3",
+          "note": "Einkommensermittlung richtet sich nach § 39 Abs. 3 BBhV."
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s32",
+          "relation": "modifies",
+          "xml_anchor": "§ 32 Absatz 6 Satz 1 bis 3 des Einkommensteuergesetzes",
+          "note": "Kinderfreibetrag nach § 32 Abs. 6 EStG mindert die Einnahmen."
+        }
+      ],
+      "defeater_note": "Encodes exact 2% vs 1% chronic-illness income ceiling via integer cross-multiplication, next-year application deadline, and 8/12/16 EUR pay-grade drug thresholds.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "antrag_fristgerecht": {
+              "de": "Habe ich den Antrag bis Ablauf des Folgejahres samt Einkommensnachweis eingereicht?",
+              "en": "Did I file the application by the end of the following year with income proof?"
+            },
+            "jaehrliche_einnahmen_cents": {
+              "de": "Wie hoch waren meine jährlichen Vorjahreseinnahmen nach Abzug der Freibeträge?",
+              "en": "What was my prior-year annual income after statutory allowances?"
+            },
+            "chronisch_krank": {
+              "de": "Bin ich als schwerwiegend chronisch krank anerkannt (1 %-Grenze)?",
+              "en": "Am I certified as severely chronically ill (1% cap)?"
+            },
+            "anrechenbare_belastung_cents": {
+              "de": "Wie hoch ist die Summe meiner abgezogenen Eigenbehalte und qualifizierten Arzneikosten?",
+              "en": "What is the sum of my deducted co-payments and qualifying OTC drug expenses?"
+            },
+            "besoldungs_schwelle_cents": {
+              "de": "Übersteigt ein nicht verschreibungspflichtiges Arzneimittel 8, 12 bzw. 16 Euro?",
+              "en": "Does an OTC drug exceed EUR 8, 12, or 16 depending on pay grade?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "antrag_fristgerecht": {
+              "de": "Liegt ein fristgerechter Befreiungsantrag mit belegten Einnahmen vor?",
+              "en": "Is a timely exemption application with documented income on file?"
+            },
+            "jaehrliche_einnahmen_cents": {
+              "de": "Welches bereinigte Jahreseinkommen nach § 39 Abs. 3 und Abs. 2 gilt als Bemessungsbasis?",
+              "en": "What adjusted annual income under § 39(3) and § 50(2) serves as baseline?"
+            },
+            "chronisch_krank": {
+              "de": "Ist der Chroniker-Status nach GBA-Richtlinie für den 1-%-Satz belegt?",
+              "en": "Is chronic-illness status under the GBA directive proven for the 1% rate?"
+            },
+            "anrechenbare_belastung_cents": {
+              "de": "Überschreiten die anrechenbaren Belastungen 2 % bzw. 1 % der Jahreseinnahmen?",
+              "en": "Do countable burdens exceed 2% or 1% of annual income?"
+            },
+            "besoldungs_schwelle_cents": {
+              "de": "Welcher besoldungsabhängige Arznei-Mindestbetrag (800/1200/1600 Cent) greift ein?",
+              "en": "Which pay-grade OTC threshold (800/1200/1600 cents) applies?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s51",
+      "enbez": "§ 51",
+      "unit_slug": "s51_bewilligungsverfahren",
+      "citation": "BBhV § 51 Abs. 1–9",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 239695,
+      "byte_end": 245258,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beihilfeantrag erfüllt die verfahrensrechtlichen Bewilligungs-, Beleg-, Frist- und Bagatellgrenzenvoraussetzungen.",
+        "consequence_en": "The aid application meets the procedural approval, documentation, retention, and minimum-claim requirements."
+      },
+      "elements": [
+        {
+          "id": "antrag_und_mitwirkung",
+          "kind": "BOOL",
+          "label_de": "Schriftlicher/elektronischer Antrag mit Belegen und Mitwirkung nach SGB I (§ 51 Abs. 1, 3)",
+          "label_en": "Written/electronic application with receipts and SGB I cooperation (§ 51(1),(3))",
+          "xml_anchor": "auf schriftlichen oder elektronischen Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "notwendig_und_angemessen",
+          "kind": "BOOL",
+          "label_de": "Notwendigkeit und wirtschaftliche Angemessenheit der Aufwendungen bejaht (§ 51 Abs. 1, 4)",
+          "label_en": "Medical necessity and economic appropriateness of expenses confirmed (§ 51(1),(4))",
+          "xml_anchor": "Notwendigkeit und die wirtschaftliche Angemessenheit",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "pzn_oder_ausland",
+          "kind": "BOOL",
+          "label_de": "Pharmazentralnummer auf Rezept angegeben oder Auslandskauf (§ 51 Abs. 3 S. 7)",
+          "label_en": "Pharmaceutical central number stated on prescription or foreign purchase (§ 51(3) s. 7)",
+          "xml_anchor": "Pharmazentralnummer des verordneten Arzneimittels",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beleg_loeschfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate bis zur Vernichtung/Löschung einbehaltener Belege nach Unanfechtbarkeit (max. 6 Monate, § 51 Abs. 5)",
+          "label_en": "Months until destruction/deletion of retained receipts post-finality (max 6 months, § 51(5))",
+          "xml_anchor": "Spätestens sechs Monate nach Unanfechtbarkeit",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufwendungen_gesamt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Mit dem Antrag geltend gemachte Gesamtaufwendungen in Cent (> 200 Euro = 20 000 Cent, § 51 Abs. 8)",
+          "label_en": "Total claimed expenses in application in cents (> EUR 200 = 20,000 cents, § 51(8))",
+          "xml_anchor": "mehr als 200 Euro betragen",
+          "min": 0,
+          "max": 100000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bagatellgrenze_verzicht",
+          "kind": "BOOL",
+          "label_de": "Verzicht auf 200-Euro-Mindestbetrag im Einvernehmen mit Fachaufsicht (§ 51 Abs. 8 S. 2)",
+          "label_en": "Waiver of EUR 200 minimum threshold with supervisory consent (§ 51(8) s. 2)",
+          "xml_anchor": "Auf die Mindestbetragsregelung nach Satz 1",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "antrag_und_mitwirkung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_und_mitwirkung"
+          },
+          {
+            "var": "notwendig_und_angemessen"
+          },
+          {
+            "var": "pzn_oder_ausland"
+          },
+          {
+            "le": [
+              {
+                "var": "beleg_loeschfrist_monate"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "aufwendungen_gesamt_cents"
+                  },
+                  {
+                    "int": 20000
+                  }
+                ]
+              },
+              {
+                "var": "bagatellgrenze_verzicht"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestantragsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Regel-Mindestbetrag geltend gemachter Aufwendungen je Beihilfeantrag (200 Euro, § 51 Abs. 8 S. 1)",
+          "label_en": "Standard minimum claimed expense threshold per application (EUR 200, § 51(8) s. 1)",
+          "xml_anchor": "200 Euro",
+          "when_holds": {
+            "int": 20000
+          }
+        },
+        {
+          "id": "beleg_loeschfrist_max_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstfrist für Vernichtung und Löschung einbehaltener Belege (§ 51 Abs. 5 S. 4)",
+          "label_en": "Maximum period for destruction and deletion of retained receipts (§ 51(5) s. 4)",
+          "xml_anchor": "sechs Monate",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "Aufwendungen nach § 6",
+          "note": "Prüft Notwendigkeit und Angemessenheit von Aufwendungen nach § 6 BBhV."
+        },
+        {
+          "target_law_slug": "sgb_1",
+          "target_norm_id": "s60",
+          "relation": "analogous",
+          "xml_anchor": "§ 60 Absatz 1 Satz 1, die §§ 62 und 65 bis 67",
+          "note": "Entsprechende Anwendung der Mitwirkungspflichten nach § 60 SGB I."
+        }
+      ],
+      "defeater_note": "Captures the >200 EUR minimum-claim rule with supervisory waiver (Abs. 8), PZN foreign-purchase exception (Abs. 3 s. 7), and 6-month receipt deletion limit (Abs. 5).",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "antrag_und_mitwirkung": {
+              "de": "Habe ich den Beihilfeantrag mit Belegkopien eingereicht und mitgewirkt?",
+              "en": "Did I submit the aid application with copies of receipts and cooperate?"
+            },
+            "notwendig_und_angemessen": {
+              "de": "Sind die abgerechneten Behandlungen medizinisch notwendig und angemessen?",
+              "en": "Are the billed treatments medically necessary and appropriate?"
+            },
+            "pzn_oder_ausland": {
+              "de": "Tragen meine Rezepte eine PZN oder stammen sie aus dem Ausland?",
+              "en": "Do my prescriptions show a PZN or originate from abroad?"
+            },
+            "beleg_loeschfrist_monate": {
+              "de": "Wurden einbehaltene Belege innerhalb von sechs Monaten nach Unanfechtbarkeit gelöscht?",
+              "en": "Were retained receipts deleted within six months of finality?"
+            },
+            "aufwendungen_gesamt_cents": {
+              "de": "Übersteigen die gesammelten Aufwendungen meines Antrags 200 Euro?",
+              "en": "Do the accumulated expenses in my application exceed EUR 200?"
+            },
+            "bagatellgrenze_verzicht": {
+              "de": "Hat die Stelle ausnahmsweise auf die 200-Euro-Mindestgrenze verzichtet?",
+              "en": "Did the office waive the EUR 200 minimum threshold?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "antrag_und_mitwirkung": {
+              "de": "Liegen formgerechter Antrag, Belege und ggf. Entlassungsanzeige vor?",
+              "en": "Are formal application, receipts, and discharge notice on file?"
+            },
+            "notwendig_und_angemessen": {
+              "de": "Bestätigt die Prüfung (ggf. per Gutachten) Notwendigkeit und Angemessenheit?",
+              "en": "Does review (or expert opinion) confirm necessity and appropriateness?"
+            },
+            "pzn_oder_ausland": {
+              "de": "Ist die Pharmazentralnummer angegeben oder greift die Auslandsausnahme?",
+              "en": "Is the PZN stated or does the foreign-purchase exception apply?"
+            },
+            "beleg_loeschfrist_monate": {
+              "de": "Hält die Behörde die sechsmonatige Vernichtungsfrist nach Abs. 5 ein?",
+              "en": "Does the authority observe the six-month deletion period under § 51(5)?"
+            },
+            "aufwendungen_gesamt_cents": {
+              "de": "Erreicht die Antragssumme mehr als 200 Euro (20 000 Cent)?",
+              "en": "Does the total claimed amount exceed EUR 200 (20,000 cents)?"
+            },
+            "bagatellgrenze_verzicht": {
+              "de": "Liegt ein fachaufsichtlich abgestimmter Verzicht auf den Mindestbetrag vor?",
+              "en": "Is there a supervisory-approved waiver of the minimum threshold?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s54",
+      "enbez": "§ 54",
+      "unit_slug": "s54_antragsfrist",
+      "citation": "BBhV § 54 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 248289,
+      "byte_end": 249291,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Beihilfeantrag ist innerhalb der dreijährigen Ausschlussfrist rechtzeitig gestellt.",
+        "consequence_en": "The aid application is filed in time within the three-year statutory limitation period."
+      },
+      "elements": [
+        {
+          "id": "beihilfe_beantragt",
+          "kind": "BOOL",
+          "label_de": "Beihilfeantrag bei der Festsetzungsstelle oder Auslandsdienststelle eingereicht (§ 54 Abs. 1, 2)",
+          "label_en": "Aid application filed with assessment office or foreign post (§ 54(1),(2))",
+          "xml_anchor": "Beihilfe wird nur gewährt, wenn sie innerhalb von drei Jahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jahre_seit_fristbeginn",
+          "kind": "YEARS",
+          "label_de": "Verstrichene Jahre seit Rechnungsdatum bzw. Sonderfristbeginn (Frist 3 Jahre, § 54 Abs. 1)",
+          "label_en": "Years elapsed since invoice date or special trigger date (3-year limit, § 54(1))",
+          "xml_anchor": "innerhalb von drei Jahren nach Rechnungsdatum",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslandsdienststelle_eingereicht",
+          "kind": "BOOL",
+          "label_de": "Fristwahrung durch Einreichung bei zuständiger Beschäftigungsstelle im Ausland (§ 54 Abs. 2)",
+          "label_en": "Deadline preserved by filing at competent employing post abroad (§ 54(2))",
+          "xml_anchor": "bei der zuständigen Beschäftigungsstelle im Ausland eingereicht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beihilfe_beantragt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beihilfe_beantragt"
+          },
+          {
+            "le": [
+              {
+                "var": "jahre_seit_fristbeginn"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "auslandsdienststelle_eingereicht"
+              },
+              {
+                "lt": [
+                  {
+                    "var": "jahre_seit_fristbeginn"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "antragsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzliche dreijährige Antragsfrist nach § 54 Abs. 1 BBhV",
+          "label_en": "Statutory three-year application deadline under § 54(1) BBhV",
+          "xml_anchor": "drei Jahren",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "beihilfeberechtigten Personen nach § 3",
+          "note": "Sonderzuständigkeit für Auslandsberechtigte nach § 3 BBhV."
+        },
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s38a",
+          "relation": "modifies",
+          "xml_anchor": "Pflegeleistungen nach § 38a Absatz 3",
+          "note": "Fristbeginn bei Pflegeleistungen nach § 38a Abs. 3 am Monatsletzten."
+        }
+      ],
+      "defeater_note": "3-year statutory filing cutoff with foreign-post receipt equivalence (Abs. 2).",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigter",
+          "role_en": "Aid claimant",
+          "questions": {
+            "beihilfe_beantragt": {
+              "de": "Habe ich einen Antrag für die entstandenen Rechnungsaufwendungen gestellt?",
+              "en": "Did I submit an application for the invoiced expenses?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Liegt mein Antrag noch innerhalb von drei Jahren ab Rechnungs- bzw. Pflegedatum?",
+              "en": "Is my filing within three years of the invoice or care date?"
+            },
+            "auslandsdienststelle_eingereicht": {
+              "de": "Habe ich als Auslandsberechtigter rechtzeitig bei meiner Auslandsdienststelle eingereicht?",
+              "en": "As a foreign-post employee, did I file in time at my employing post abroad?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "beihilfe_beantragt": {
+              "de": "Ist der Beihilfeantrag bei einer empfangszuständigen Stelle eingegangen?",
+              "en": "Was the aid application received by a competent receiving office?"
+            },
+            "jahre_seit_fristbeginn": {
+              "de": "Wurde die dreijährige Ausschlussfrist des § 54 Abs. 1 überschritten?",
+              "en": "Was the three-year limitation period under § 54(1) exceeded?"
+            },
+            "auslandsdienststelle_eingereicht": {
+              "de": "Wurde die Frist durch fristgerechten Zugang bei der Auslandsdienststelle gewahrt?",
+              "en": "Was the deadline preserved by timely receipt at the foreign employing post?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl1",
+      "enbez": "Anlage 1",
+      "unit_slug": "anl1_ausgeschlossene_behandlungen",
+      "citation": "BBhV Anlage 1 (zu § 6 Abs. 4 S. 2)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 254932,
+      "byte_end": 269366,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Untersuchung oder Behandlung ist nach Anlage 1 beihilfefähig und wahrt ggf. den Linsen-Höchstbetrag sowie die Vorabzustimmung.",
+        "consequence_en": "The examination or treatment is not excluded under Annex 1 and respects any lens ceiling and prior approval."
+      },
+      "elements": [
+        {
+          "id": "untersuchung_oder_behandlung",
+          "kind": "BOOL",
+          "label_de": "Geprüfte Untersuchung oder Behandlung fällt in den Katalog der Anlage 1 (§ 6 Abs. 4 S. 2)",
+          "label_en": "Examined diagnostic or therapeutic procedure falls under Annex 1 (§ 6(4) s. 2)",
+          "xml_anchor": "Abschnitt 1 Völliger Ausschluss",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "voelliger_ausschluss_abschn1",
+          "kind": "BOOL",
+          "label_de": "Verfahren unterfällt vollständigem Ausschluss nach Abschnitt 1 (z.B. Bioresonanz, Frischzellen)",
+          "label_en": "Procedure is totally excluded under Section 1 (e.g., bioresonance, fresh-cell therapy)",
+          "xml_anchor": "Bioresonatorentests",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "linsen_kosten_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Aufwendungen pro Intraokularlinse in Cent (Höchstbetrag 270 Euro = 27 000 Cent, Anlage 1)",
+          "label_en": "Expenses per intraocular lens in cents (cap EUR 270 = 27,000 cents, Annex 1)",
+          "xml_anchor": "höchstens bis zu 270 Euro pro Linse",
+          "min": 0,
+          "max": 60000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorabzustimmung_visus",
+          "kind": "BOOL",
+          "label_de": "Festsetzungsstelle hat visusverbessernden Maßnahmen vor Behandlungsbeginn zugestimmt",
+          "label_en": "Assessment office approved vision-improving measures before treatment start",
+          "xml_anchor": "den Maßnahmen vor Aufnahme der Behandlung zugestimmt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "untersuchung_oder_behandlung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "untersuchung_oder_behandlung"
+          },
+          {
+            "not": {
+              "var": "voelliger_ausschluss_abschn1"
+            }
+          },
+          {
+            "le": [
+              {
+                "var": "linsen_kosten_cents"
+              },
+              {
+                "int": 27000
+              }
+            ]
+          },
+          {
+            "var": "vorabzustimmung_visus"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "linsen_hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Beihilfefähiger Höchstbetrag je Monofokal-/Intraokularlinse (270 Euro = 27 000 Cent, Anlage 1)",
+          "label_en": "Eligible cap per monofocal/intraocular lens (EUR 270 = 27,000 cents, Annex 1)",
+          "xml_anchor": "270 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "linsen_kosten_cents"
+              },
+              {
+                "int": 27000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s6",
+          "relation": "modifies",
+          "xml_anchor": "BGBl. I 2012, 1944",
+          "note": "Konkretisiert Ausschlüsse und Teilbeschränkungen zu § 6 Abs. 4 S. 2 BBhV."
+        }
+      ],
+      "defeater_note": "Excludes Section 1 prohibited therapies while capping lens expenses at 270 EUR per lens and requiring prior approval for vision procedures.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "untersuchung_oder_behandlung": {
+              "de": "Betrifft die Rechnung ein in Anlage 1 geregeltes Verfahren?",
+              "en": "Does the invoice concern a procedure regulated in Annex 1?"
+            },
+            "voelliger_ausschluss_abschn1": {
+              "de": "Handelt es sich um ein nach Abschnitt 1 komplett ausgeschlossenes Verfahren?",
+              "en": "Is the procedure completely excluded under Section 1?"
+            },
+            "linsen_kosten_cents": {
+              "de": "Bleiben die Kosten pro Linse innerhalb der 270-Euro-Grenze?",
+              "en": "Do costs per lens stay within the EUR 270 limit?"
+            },
+            "vorabzustimmung_visus": {
+              "de": "Habe ich vor Behandlungsbeginn die Zustimmung für die Sehmaßnahme eingeholt?",
+              "en": "Did I obtain prior approval before starting the vision procedure?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "untersuchung_oder_behandlung": {
+              "de": "Fällt die Maßnahme in die Prüfliste der Anlage 1?",
+              "en": "Does the measure fall under the Annex 1 review schedule?"
+            },
+            "voelliger_ausschluss_abschn1": {
+              "de": "Ist die Leistung unter Abschnitt 1 als völlig ausgeschlossen gelistet?",
+              "en": "Is the treatment listed as totally excluded under Section 1?"
+            },
+            "linsen_kosten_cents": {
+              "de": "Werden Linsenkosten auf den Monofokallinsen-Höchstbetrag von 270 Euro begrenzt?",
+              "en": "Are lens expenses capped at the EUR 270 monofocal lens limit?"
+            },
+            "vorabzustimmung_visus": {
+              "de": "Lag eine vorherige schriftliche Anerkennung für die Visuskorrektur vor?",
+              "en": "Was prior written approval granted for the vision correction?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl2",
+      "enbez": "Anlage 2",
+      "unit_slug": "anl2_heilpraktiker_hoechstbetraege",
+      "citation": "BBhV Anlage 2 (zu § 6 Abs. 5 S. 4)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 269713,
+      "byte_end": 306198,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Aufwendungen für Heilpraktikerleistungen sind innerhalb der Leistungsfrequenz- und Höchstbetragsgrenzen der Anlage 2 angemessen und beihilfefähig.",
+        "consequence_en": "Expenses for alternative practitioner services are appropriate and eligible within Annex 2 frequency and fee caps."
+      },
+      "elements": [
+        {
+          "id": "heilpraktikerleistung_erbracht",
+          "kind": "BOOL",
+          "label_de": "Abrechnungsfähige Heilpraktikerleistung nach dem Verzeichnis der Anlage 2 erbracht",
+          "label_en": "Billable alternative practitioner service under Annex 2 schedule rendered",
+          "xml_anchor": "vereinbarter Höchstbetrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beratungsdauer_minuten",
+          "kind": "COUNT",
+          "label_de": "Dauer einer eingehenden Beratung nach Nr. 4 in Minuten (mindestens 15 Minuten)",
+          "label_en": "Duration of in-depth consultation under item 4 in minutes (minimum 15 minutes)",
+          "xml_anchor": "mindestens 15 Minuten Dauer",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "repertorisation_in_6monaten",
+          "kind": "COUNT",
+          "label_de": "Häufigkeit des Krankenexamens nach Nr. 2b innerhalb von sechs Monaten (höchstens 3-mal)",
+          "label_en": "Frequency of full examination under item 2b within six months (at most 3 times)",
+          "xml_anchor": "innerhalb von sechs Monaten höchstens dreimal",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "honorar_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Berechnetes Einzelhonorar in Cent (Spitzenposition Nr. 2a Erstanamnese 80,00 EUR = 8 000 Cent)",
+          "label_en": "Billed service fee in cents (top fee item 2a initial anamnesis EUR 80.00 = 8,000 cents)",
+          "xml_anchor": "80,00 €",
+          "min": 0,
+          "max": 12000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "heilpraktikerleistung_erbracht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "heilpraktikerleistung_erbracht"
+          },
+          {
+            "ge": [
+              {
+                "var": "beratungsdauer_minuten"
+              },
+              {
+                "int": 15
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "repertorisation_in_6monaten"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "honorar_cents"
+              },
+              {
+                "int": 8000
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "erstanamnese_hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gedeckeltes Heilpraktiker-Honorar bis zum Höchstwert der Erstanamnese (80,00 EUR, Anlage 2 Nr. 2a)",
+          "label_en": "Capped practitioner fee up to initial-anamnesis ceiling (EUR 80.00, Annex 2 no. 2a)",
+          "xml_anchor": "80,00 €",
+          "when_holds": {
+            "min": [
+              {
+                "var": "honorar_cents"
+              },
+              {
+                "int": 8000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s6",
+          "relation": "quantifies",
+          "xml_anchor": "BGBl. I 2012, 1947",
+          "note": "Bestimmt Angemessenheitshöchstbeträge für Heilpraktiker nach § 6 Abs. 5 S. 4 BBhV."
+        }
+      ],
+      "defeater_note": "Encodes 15-minute consultation minimum (no. 4), max 3 repertorizations per 6 months (no. 2b), and 80.00 EUR top schedule cap (no. 2a).",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "heilpraktikerleistung_erbracht": {
+              "de": "Wurde eine Leistung gemäß Anlage 2 durch einen Heilpraktiker abgerechnet?",
+              "en": "Was a service listed in Annex 2 billed by an alternative practitioner?"
+            },
+            "beratungsdauer_minuten": {
+              "de": "Dauerte die eingehende Beratung nach Nr. 4 mindestens 15 Minuten?",
+              "en": "Did the in-depth consultation under item 4 last at least 15 minutes?"
+            },
+            "repertorisation_in_6monaten": {
+              "de": "Wie oft wurde das Krankenexamen Nr. 2b in den letzten sechs Monaten berechnet?",
+              "en": "How many times was examination item 2b billed in the past six months?"
+            },
+            "honorar_cents": {
+              "de": "Bleibt das berechnete Honorar innerhalb des jeweiligen Höchstbetrags (max. 80 EUR)?",
+              "en": "Does the billed fee stay within the respective ceiling (max EUR 80)?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "heilpraktikerleistung_erbracht": {
+              "de": "Ist die abgerechnete Ziffer im Gebührenverzeichnis der Anlage 2 enthalten?",
+              "en": "Is the billed item included in the Annex 2 fee schedule?"
+            },
+            "beratungsdauer_minuten": {
+              "de": "Ist die Mindestdauer von 15 Minuten für Nr. 4 nachgewiesen?",
+              "en": "Is the 15-minute minimum duration for item 4 documented?"
+            },
+            "repertorisation_in_6monaten": {
+              "de": "Wird die Höchstfrequenz von dreimal in sechs Monaten eingehalten?",
+              "en": "Is the maximum frequency of three times in six months respected?"
+            },
+            "honorar_cents": {
+              "de": "Unterschreitet oder erreicht der Rechnungsbetrag die tabellarische Obergrenze?",
+              "en": "Does the invoiced amount stay at or below the schedule ceiling?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl3",
+      "enbez": "Anlage 3",
+      "unit_slug": "anl3_psychotherapie_psychosomatik",
+      "citation": "BBhV Anlage 3 (zu den §§ 18 bis 21)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 306568,
+      "byte_end": 325167,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die ambulante psychotherapeutische oder psychosomatische Behandlung erfüllt die fachlichen Zulassungs- und Ausschlussregeln der Anlage 3.",
+        "consequence_en": "The outpatient psychotherapeutic or psychosomatic treatment satisfies the professional qualification and exclusion rules of Annex 3."
+      },
+      "elements": [
+        {
+          "id": "psychotherapie_behandlung",
+          "kind": "BOOL",
+          "label_de": "Ambulante psychotherapeutische Behandlung oder psychosomatische Grundversorgung (§§ 18–21)",
+          "label_en": "Outpatient psychotherapeutic treatment or basic psychosomatic care (§§ 18-21)",
+          "xml_anchor": "Abschnitt 1 Psychotherapeutische Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nicht_ausgeschlossenes_verfahren",
+          "kind": "BOOL",
+          "label_de": "Kein Ausschluss nach Abschnitt 1 Nr. 1–2 (z.B. Familientherapie, Gestalttherapie, Beratung)",
+          "label_en": "Not excluded under Section 1 nos. 1-2 (e.g., family therapy, gestalt therapy, counseling)",
+          "xml_anchor": "Nicht beihilfefähig sind Aufwendungen für",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "facharzt_verbale_intervention",
+          "kind": "BOOL",
+          "label_de": "Verbale Intervention durch zugelassenen Facharzt nach Abschnitt 2 Nr. 1 durchgeführt",
+          "label_en": "Verbal intervention performed by qualified medical specialist under Section 2 no. 1",
+          "xml_anchor": "Aufwendungen für eine verbale Intervention",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "psychotherapeut_qualifiziert",
+          "kind": "BOOL",
+          "label_de": "Behandlung durch approbierten Arzt/Psychologischen Psychotherapeuten mit einschlägiger Ausbildung (Abschnitt 2–5)",
+          "label_en": "Treatment by licensed physician or psychological psychotherapist with qualified training (Sections 2-5)",
+          "xml_anchor": "Psychologischen Psychotherapeutin oder einem Psychologischen Psychotherapeuten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "psychotherapie_behandlung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "psychotherapie_behandlung"
+          },
+          {
+            "var": "nicht_ausgeschlossenes_verfahren"
+          },
+          {
+            "any": [
+              {
+                "var": "facharzt_verbale_intervention"
+              },
+              {
+                "var": "psychotherapeut_qualifiziert"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "im Sinne der §§ 18 bis 21",
+          "note": "Konkretisiert psychotherapeutische Verfahren nach § 18 BBhV."
+        },
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s21",
+          "relation": "requires",
+          "xml_anchor": "§§ 18 bis 21 gehören",
+          "note": "Begrenzt beihilfefähige Psychotherapie-Methoden bis § 21 BBhV."
+        }
+      ],
+      "non_numeric_reason": "Anlage 3 enumerates excluded therapy modalities and qualifying practitioner specialties without quantitative caps.",
+      "defeater_note": "Models the Section 1 closed-method exclusions and alternative practitioner qualification paths (Section 2 no. 1 specialist vs. Sections 2-5 psychotherapist).",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "psychotherapie_behandlung": {
+              "de": "Beantrage ich Beihilfe für eine ambulante Psychotherapie oder psychosomatische Grundversorgung?",
+              "en": "Am I claiming aid for outpatient psychotherapy or psychosomatic care?"
+            },
+            "nicht_ausgeschlossenes_verfahren": {
+              "de": "Handelt es sich um ein anerkanntes Richtlinienverfahren statt Familien-/Musiktherapie?",
+              "en": "Is it an approved guideline therapy rather than family/music therapy?"
+            },
+            "facharzt_verbale_intervention": {
+              "de": "Führte eine im Katalog des Abschnitts 2 genannte Fachärztin die verbale Intervention durch?",
+              "en": "Did a specialist listed in Section 2 perform the verbal intervention?"
+            },
+            "psychotherapeut_qualifiziert": {
+              "de": "Verfügt die behandelnde Person über die erforderliche Psychotherapie-Fachkunde?",
+              "en": "Does the practitioner possess the required psychotherapy qualification?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "psychotherapie_behandlung": {
+              "de": "Fällt die abgerechnete Behandlung in den Anwendungsbereich der Anlage 3?",
+              "en": "Does the billed treatment fall within the scope of Annex 3?"
+            },
+            "nicht_ausgeschlossenes_verfahren": {
+              "de": "Greift kein Ausschlusstatbestand nach Abschnitt 1 Nummer 1 oder 2?",
+              "en": "Is every exclusion under Section 1 no. 1 or 2 inapplicable?"
+            },
+            "facharzt_verbale_intervention": {
+              "de": "Entspricht die Facharztbezeichnung dem abschließenden Katalog des Abschnitts 2 Nr. 1?",
+              "en": "Does the medical specialty match the closed list in Section 2 no. 1?"
+            },
+            "psychotherapeut_qualifiziert": {
+              "de": "Sind Approbation und vertiefte Verfahrensausbildung belegt?",
+              "en": "Are licensure and in-depth procedure training documented?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl8",
+      "enbez": "Anlage 8",
+      "unit_slug": "anl8_beschraenkte_arzneimittel",
+      "citation": "BBhV Anlage 8 (zu § 22 Abs. 4)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 326544,
+      "byte_end": 333517,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der in Anlage 8 genannte Wirkstoff erfüllt die engen Indikations-, Zeitdauer- und Wirtschaftlichkeitsvoraussetzungen für die Beihilfefähigkeit.",
+        "consequence_en": "The active substance listed in Annex 8 satisfies the strict indication, duration, and cost-effectiveness requirements for aid eligibility."
+      },
+      "elements": [
+        {
+          "id": "wirkstoff_anlage8",
+          "kind": "BOOL",
+          "label_de": "Verordneter Wirkstoff fällt unter die beschränkten Arzneimittelgruppen der Anlage 8 (§ 22 Abs. 4)",
+          "label_en": "Prescribed substance falls under Annex 8 restricted drug classes (§ 22(4))",
+          "xml_anchor": "Folgende Wirkstoffe oder Wirkstoffgruppen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alkoholentwoehnung_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer bei Alkoholentwöhnung zur Konsumreduktion in Monaten (max. 3 Monate bzw. 6 in Ausnahmefällen, Nr. 1b)",
+          "label_en": "Duration of alcohol-withdrawal reduction therapy in months (max 3 or 6 months exceptional, no. 1b)",
+          "xml_anchor": "für die Dauer von höchstens drei Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "clopidogrel_monate",
+          "kind": "MONTHS",
+          "label_de": "Behandlungsdauer mit Clopidogrel + ASS bei akutem Koronarsyndrom in Monaten (max. 12 Monate, Nr. 5a)",
+          "label_en": "Treatment duration of clopidogrel + ASA for acute coronary syndrome in months (max 12 months, no. 5a)",
+          "xml_anchor": "während eines Behandlungszeitraums von bis zu zwölf Monaten",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "prostatamittel_wochen",
+          "kind": "COUNT",
+          "label_de": "Therapieversuchsdauer bei Prostatamitteln in Wochen (24 Wochen, Nr. 9a)",
+          "label_en": "Trial therapy duration for prostate agents in weeks (24 weeks, no. 9a)",
+          "xml_anchor": "für eine Dauer von 24 Wochen",
+          "min": 0,
+          "max": 40,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderlichkeit_begruendet",
+          "kind": "BOOL",
+          "label_de": "Medizinische Erforderlichkeit und Notwendigkeit wirtschaftlicher Alternative ärztlich begründet (Anlage 8)",
+          "label_en": "Medical necessity and lack of economical alternative specifically substantiated by physician (Annex 8)",
+          "xml_anchor": "Erforderlichkeit der Alkoholentwöhnungsmittel",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "wirkstoff_anlage8"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wirkstoff_anlage8"
+          },
+          {
+            "var": "erforderlichkeit_begruendet"
+          },
+          {
+            "le": [
+              {
+                "var": "alkoholentwoehnung_monate"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "clopidogrel_monate"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "prostatamittel_wochen"
+              },
+              {
+                "int": 24
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "clopidogrel_max_monate",
+          "kind": "MONTHS",
+          "label_de": "Maximaler Behandlungszeitraum für Clopidogrel + ASS bei akutem Koronarsyndrom (12 Monate, Nr. 5a)",
+          "label_en": "Maximum treatment period for clopidogrel + ASA in acute coronary syndrome (12 months, no. 5a)",
+          "xml_anchor": "bis zu zwölf Monaten",
+          "when_holds": {
+            "int": 12
+          }
+        },
+        {
+          "id": "prostatamittel_versuch_wochen",
+          "kind": "COUNT",
+          "label_de": "Erstmalige Therapieversuchsdauer bei Prostatamitteln in Wochen (24 Wochen, Nr. 9a)",
+          "label_en": "Initial trial therapy duration for prostate agents in weeks (24 weeks, no. 9a)",
+          "xml_anchor": "24 Wochen",
+          "when_holds": {
+            "int": 24
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s22",
+          "relation": "modifies",
+          "xml_anchor": "BGBl. I 2012, 1991",
+          "note": "Beschränkt Beihilfefähigkeit einzelner Arzneimittelgruppen nach § 22 Abs. 4 BBhV."
+        }
+      ],
+      "defeater_note": "Captures duration caps (3 months alcohol withdrawal, 12 months clopidogrel + ASA, 24 weeks prostate trial) and special physician-justification requirement.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "wirkstoff_anlage8": {
+              "de": "Gehört das verordnete Medikament zu den beschränkten Gruppen der Anlage 8?",
+              "en": "Does the prescribed medication belong to the Annex 8 restricted groups?"
+            },
+            "alkoholentwoehnung_monate": {
+              "de": "Begrenzt sich eine etwaige Konsumreduktionstherapie auf höchstens drei Monate?",
+              "en": "Is any consumption-reduction therapy limited to at most three months?"
+            },
+            "clopidogrel_monate": {
+              "de": "Liegt die Clopidogrel-Kombinationstherapie innerhalb von zwölf Monaten?",
+              "en": "Is the clopidogrel combination therapy within twelve months?"
+            },
+            "prostatamittel_wochen": {
+              "de": "Hält ein einmaliger Prostatamittel-Therapieversuch den Rahmen von 24 Wochen ein?",
+              "en": "Does an initial prostate-agent trial stay within 24 weeks?"
+            },
+            "erforderlichkeit_begruendet": {
+              "de": "Hat der Arzt die besondere Erforderlichkeit auf dem Rezept begründet?",
+              "en": "Did the physician specifically justify medical necessity on the prescription?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "wirkstoff_anlage8": {
+              "de": "Unterliegt der Wirkstoff den engen Indikationsgrenzen der Anlage 8?",
+              "en": "Is the active substance governed by Annex 8 indication limits?"
+            },
+            "alkoholentwoehnung_monate": {
+              "de": "Wurde die Drei-Monats-Höchstdauer nach Nummer 1 Buchstabe b eingehalten?",
+              "en": "Was the three-month ceiling under no. 1 item b observed?"
+            },
+            "clopidogrel_monate": {
+              "de": "Überschreitet die Kombinationstherapie nicht die 12-Monats-Grenze?",
+              "en": "Does the combination therapy not exceed the 12-month limit?"
+            },
+            "prostatamittel_wochen": {
+              "de": "Ist für Langzeitgabe nach Nummer 9 ein erfolgreicher 24-Wochen-Versuch dokumentiert?",
+              "en": "Is a successful 24-week trial documented for long-term use under no. 9?"
+            },
+            "erforderlichkeit_begruendet": {
+              "de": "Liegt eine schlüssige ärztliche Begründung zur Notwendigkeit vor?",
+              "en": "Is a coherent medical justification of necessity provided?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl9",
+      "enbez": "Anlage 9",
+      "unit_slug": "anl9_heilmittel_hoechstbetraege",
+      "citation": "BBhV Anlage 9 (zu § 23 Abs. 1)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 333838,
+      "byte_end": 391165,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Heilmittelaufwendungen entsprechen den Richtwerten, Gruppengrößen und beihilfefähigen Höchstbeträgen der Anlage 9.",
+        "consequence_en": "Therapeutic remedy expenses comply with the time benchmarks, group limits, and eligible ceilings of Annex 9."
+      },
+      "elements": [
+        {
+          "id": "heilmittel_verordnet",
+          "kind": "BOOL",
+          "label_de": "Heilmittel nach dem Leistungsverzeichnis der Anlage 9 erbracht (§ 23 Abs. 1)",
+          "label_en": "Therapeutic remedy rendered under the Annex 9 schedule (§ 23(1))",
+          "xml_anchor": "beihilfefähiger Höchstbetrag in Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachruhe_minuten",
+          "kind": "COUNT",
+          "label_de": "Dauer der vorgesehenen Nachruhe in Minuten (Zeitrahmen 20 bis 25 Minuten, Anlage 9 Vorbem.)",
+          "label_en": "Duration of post-treatment rest in minutes (benchmark 20 to 25 minutes, Annex 9 preamble)",
+          "xml_anchor": "Zeitrahmen für die Nachruhe beträgt 20 bis 25 Minuten",
+          "min": 0,
+          "max": 45,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gruppenteilnehmer_anzahl",
+          "kind": "COUNT",
+          "label_de": "Teilnehmerzahl bei Gruppenbehandlung in Personen (max. 5 Personen in Regelleistungen, Anlage 9)",
+          "label_en": "Participant count in group therapy in persons (max 5 persons in standard items, Annex 9)",
+          "xml_anchor": "5 Personen",
+          "min": 1,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erstbefundung_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abrechnungsbetrag in Cent gegenüber Vergleichsrichtsatz (z.B. 29,00 EUR KG / 66,10 EUR Bericht, Anlage 9)",
+          "label_en": "Billed amount in cents relative to schedule ceiling (e.g., EUR 29.00 PT / EUR 66.10 report, Annex 9)",
+          "xml_anchor": "66,10",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "leistung_erforderlich",
+          "kind": "BOOL",
+          "label_de": "Therapiemaßnahme und etwaige Richtwertunterschreitung medizinisch erforderlich (Anlage 9)",
+          "label_en": "Therapy measure and any benchmark reduction medically necessary (Annex 9)",
+          "xml_anchor": "zur Leistungserbringung erforderlichen Massage",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "heilmittel_verordnet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "heilmittel_verordnet"
+          },
+          {
+            "var": "leistung_erforderlich"
+          },
+          {
+            "ge": [
+              {
+                "var": "nachruhe_minuten"
+              },
+              {
+                "int": 20
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "nachruhe_minuten"
+              },
+              {
+                "int": 25
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "gruppenteilnehmer_anzahl"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "erstbefundung_betrag_cents"
+              },
+              {
+                "int": 6610
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "bericht_hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gedeckelter Höchstbetrag am Beispiel des physiotherapeutischen Berichts (66,10 EUR, Anlage 9 Nr. 3b)",
+          "label_en": "Capped ceiling exemplified by physiotherapy report (EUR 66.10, Annex 9 no. 3b)",
+          "xml_anchor": "66,10",
+          "when_holds": {
+            "min": [
+              {
+                "var": "erstbefundung_betrag_cents"
+              },
+              {
+                "int": 6610
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s23",
+          "relation": "quantifies",
+          "xml_anchor": "BGBl. I 2018, 1247",
+          "note": "Legt Höchstbeträge für Heilmittel nach § 23 Abs. 1 BBhV fest."
+        }
+      ],
+      "defeater_note": "Captures 20–25 minute rest window, group-size cap of 5 persons, schedule euro ceiling, and medical necessity check.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "heilmittel_verordnet": {
+              "de": "Wurde eine im Leistungsverzeichnis der Anlage 9 aufgeführte Heilmitteltherapie erbracht?",
+              "en": "Was a therapeutic remedy listed in Annex 9 provided?"
+            },
+            "nachruhe_minuten": {
+              "de": "Wurde der vorgesehene Zeitrahmen der Nachruhe von 20 bis 25 Minuten eingehalten?",
+              "en": "Was the 20 to 25 minute post-treatment rest frame observed?"
+            },
+            "gruppenteilnehmer_anzahl": {
+              "de": "Umfasste eine Gruppenbehandlung höchstens fünf Personen?",
+              "en": "Did a group therapy session comprise at most five persons?"
+            },
+            "erstbefundung_betrag_cents": {
+              "de": "Bleibt der berechnete Satz innerhalb der jeweiligen Höchstgrenze der Anlage 9?",
+              "en": "Does the billed amount stay within the applicable Annex 9 ceiling?"
+            },
+            "leistung_erforderlich": {
+              "de": "War die erbrachte Heilmittelleistung medizinisch erforderlich?",
+              "en": "Was the rendered therapeutic service medically necessary?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "heilmittel_verordnet": {
+              "de": "Entspricht die Rechnungsposition einer Position des Abschnitts 1?",
+              "en": "Does the invoice line match a schedule entry in Section 1?"
+            },
+            "nachruhe_minuten": {
+              "de": "Belegt die Dokumentation den vorgeschriebenen Nachruhe-Richtwert?",
+              "en": "Does documentation confirm the prescribed rest-period benchmark?"
+            },
+            "gruppenteilnehmer_anzahl": {
+              "de": "Wurden Gruppengrößen-Vorgaben der jeweiligen Leistungsziffer beachtet?",
+              "en": "Were group-size limits for the respective service code respected?"
+            },
+            "erstbefundung_betrag_cents": {
+              "de": "Liegt der abgerechnete Betrag auf oder unter dem Höchstbetrag?",
+              "en": "Is the billed amount at or below the statutory ceiling?"
+            },
+            "leistung_erforderlich": {
+              "de": "Sind Therapie und etwaige Richtwertabweichung medizinisch begründet?",
+              "en": "Are therapy and any benchmark deviation medically justified?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl11",
+      "enbez": "Anlage 11",
+      "unit_slug": "anl11_hilfsmittel_koerperersatzstuecke",
+      "citation": "BBhV Anlage 11 (zu § 25 Abs. 1 und 4)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 396007,
+      "byte_end": 445795,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Aufwendungen für das ärztlich verordnete Hilfsmittel oder die Sehhilfe sind innerhalb der Höchstbetrags- und Nutzungsfristvorgaben der Anlage 11 beihilfefähig.",
+        "consequence_en": "Expenses for the physician-prescribed medical aid or visual aid are eligible within Annex 11 ceilings and replacement intervals."
+      },
+      "elements": [
+        {
+          "id": "hilfsmittel_verordnet",
+          "kind": "BOOL",
+          "label_de": "Hilfsmittel, Gerät zur Selbstbehandlung oder Körperersatzstück nach Anlage 11 ärztlich verordnet",
+          "label_en": "Medical aid, self-treatment device, or prosthesis under Annex 11 prescribed by physician",
+          "xml_anchor": "wenn sie ärztlich verordnet werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abgerechnete Anschaffungskosten in Cent (Beispiel-Höchstbetrag 500 Euro = 50 000 Cent, Anlage 11)",
+          "label_en": "Billed acquisition cost in cents (example ceiling EUR 500 = 50,000 cents, Annex 11)",
+          "xml_anchor": "500 Euro",
+          "min": 0,
+          "max": 80000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "lichtschutz_transmission_prozent",
+          "kind": "COUNT",
+          "label_de": "Lichttransmission bei Lichtschutzgläsern in Prozent (bis 75 Prozent, Anlage 11 Abschnitt 4)",
+          "label_en": "Light transmission of protective lenses in percent (up to 75 percent, Annex 11 Section 4)",
+          "xml_anchor": "Transmission bis 75 Prozent",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wiederbeschaffung_jahre",
+          "kind": "YEARS",
+          "label_de": "Verstrichene Jahre seit Erstbeschaffung bis Ersatzbeschaffung (mind. 2 Jahre / 5 Jahre, Anlage 11)",
+          "label_en": "Years elapsed since prior purchase until replacement (min 2 or 5 years, Annex 11)",
+          "xml_anchor": "frühestens nach zwei Jahren",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hilfsmittel_erforderlich_ausreichend",
+          "kind": "BOOL",
+          "label_de": "Hilfsmittel medizinisch erforderlich und nach Art und Umfang ausreichend (§ 25 / Anlage 11)",
+          "label_en": "Medical aid medically necessary and sufficient in kind and scope (§ 25 / Annex 11)",
+          "xml_anchor": "eine ausreichende Versorgung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "hilfsmittel_verordnet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "hilfsmittel_verordnet"
+          },
+          {
+            "var": "hilfsmittel_erforderlich_ausreichend"
+          },
+          {
+            "le": [
+              {
+                "var": "hoechstbetrag_cents"
+              },
+              {
+                "int": 50000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "lichtschutz_transmission_prozent"
+              },
+              {
+                "int": 75
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "wiederbeschaffung_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hilfsmittel_hoechstbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gedeckelter Hilfsmittel-Höchstbetrag (500 Euro = 50 000 Cent, Anlage 11)",
+          "label_en": "Capped medical-aid ceiling (EUR 500 = 50,000 cents, Annex 11)",
+          "xml_anchor": "500 Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "hoechstbetrag_cents"
+              },
+              {
+                "int": 50000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s25",
+          "relation": "quantifies",
+          "xml_anchor": "BGBl. I 2012, 2001",
+          "note": "Konkretisiert Katalog und Höchstbeträge für Hilfsmittel nach § 25 Abs. 1, 4 BBhV."
+        }
+      ],
+      "defeater_note": "Encodes medical prescription prerequisite, 500 EUR ceiling, 75% light-transmission cap, 2-year minimum replacement cycle, and sufficiency/necessity standard.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "hilfsmittel_verordnet": {
+              "de": "Liegt mir eine ärztliche Verordnung für ein in Anlage 11 aufgeführtes Hilfsmittel vor?",
+              "en": "Do I hold a physician prescription for an Annex 11 medical aid?"
+            },
+            "hoechstbetrag_cents": {
+              "de": "Bleiben die Anschaffungskosten innerhalb des geltenden Höchstbetrags (500 Euro)?",
+              "en": "Do acquisition costs stay within the applicable ceiling (EUR 500)?"
+            },
+            "lichtschutz_transmission_prozent": {
+              "de": "Weisen verordnete Lichtschutzgläser höchstens 75 Prozent Transmission auf?",
+              "en": "Do prescribed protective lenses have at most 75 percent transmission?"
+            },
+            "wiederbeschaffung_jahre": {
+              "de": "Sind seit der vorherigen Beschaffung mindestens zwei Jahre vergangen?",
+              "en": "Have at least two years passed since the prior acquisition?"
+            },
+            "hilfsmittel_erforderlich_ausreichend": {
+              "de": "Ist das Hilfsmittel zur Versorgung erforderlich und ausreichend?",
+              "en": "Is the medical aid necessary and sufficient for treatment?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "hilfsmittel_verordnet": {
+              "de": "Gehört das verordnete Produkt zu den Gruppen 1 bis 31 oder Sehhilfen?",
+              "en": "Does the prescribed product fall under groups 1 to 31 or visual aids?"
+            },
+            "hoechstbetrag_cents": {
+              "de": "Übersteigt der Rechnungsbetrag den maßgeblichen Pauschal-/Höchstbetrag?",
+              "en": "Does the invoice amount exceed the applicable flat or maximum cap?"
+            },
+            "lichtschutz_transmission_prozent": {
+              "de": "Sind augenärztliche Indikation und <= 75 %-Transmission nachgewiesen?",
+              "en": "Are ophthalmological indication and <= 75% transmission documented?"
+            },
+            "wiederbeschaffung_jahre": {
+              "de": "Wurde die mindestens zweijährige Wiederbeschaffungsfrist eingehalten?",
+              "en": "Was the minimum two-year replacement interval observed?"
+            },
+            "hilfsmittel_erforderlich_ausreichend": {
+              "de": "Fehlt ein Ausschluss nach Anlage 11 und liegt Wirtschaftlichkeit vor?",
+              "en": "Are Annex 11 exclusions absent and cost-effectiveness satisfied?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl13",
+      "enbez": "Anlage 13",
+      "unit_slug": "anl13_frueherkennung_schutzimpfungen",
+      "citation": "BBhV Anlage 13 (zu § 41 Abs. 1 S. 3)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 456160,
+      "byte_end": 458207,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Früherkennungsuntersuchung, telemedizinische Betreuung oder Schutzimpfung nach Anlage 13 ist beihilfefähig.",
+        "consequence_en": "The screening examination, telemonitoring, or vaccination under Annex 13 is eligible for aid."
+      },
+      "elements": [
+        {
+          "id": "leistungsart_code",
+          "kind": "ENUM",
+          "label_de": "Leistungsart (1=U10 [7–<9 J.], 2=U11 [9–<11 J.], 3=J2 [16–<18 J.], 4=FSME/Grippe-Impfung/Telemonitoring)",
+          "label_en": "Benefit code (1=U10 [7–<9y], 2=U11 [9–<11y], 3=J2 [16–<18y], 4=TBE/Flu vaccination/Telemonitoring)",
+          "xml_anchor": "1.2 Früherkennungsuntersuchungen",
+          "min": 0,
+          "max": 4,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "alter_jahre",
+          "kind": "YEARS",
+          "label_de": "Vollendete Lebensjahre der untersuchten Person für U10, U11 oder J2 (Anlage 13 Nr. 1.2)",
+          "label_en": "Completed years of age of examined person for U10, U11, or J2 (Annex 13 no. 1.2)",
+          "xml_anchor": "das siebte, aber noch nicht das neunte Lebensjahr",
+          "min": 0,
+          "max": 25,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "chronische_herzinsuffizienz_oder_impfung",
+          "kind": "BOOL",
+          "label_de": "Chronische Herzinsuffizienz (Telemonitoring) oder FSME-/Grippeschutzimpfung ohne Einschränkung (Nr. 1.1, 2)",
+          "label_en": "Chronic heart failure (telemonitoring) or unrestricted TBE/flu vaccination (nos. 1.1, 2)",
+          "xml_anchor": "ohne Einschränkungen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "leistungsart_code"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "leistungsart_code"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 7
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "leistungsart_code"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 9
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 11
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "leistungsart_code"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 16
+                  }
+                ]
+              },
+              {
+                "lt": [
+                  {
+                    "var": "alter_jahre"
+                  },
+                  {
+                    "int": 18
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "leistungsart_code"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "var": "chronische_herzinsuffizienz_oder_impfung"
+              }
+            ]
+          }
+        ]
+      },
+      "norm_refs": [
+        {
+          "target_law_slug": "bbhv",
+          "target_norm_id": "s41",
+          "relation": "modifies",
+          "xml_anchor": "BGBl. I 2015, 885",
+          "note": "Erweitert beihilfefähige Früherkennung und Impfungen nach § 41 Abs. 1 S. 3 BBhV."
+        }
+      ],
+      "non_numeric_reason": "Anlage 13 specifies exact age-bracket boundaries for U10 (7–9), U11 (9–11), and J2 (16–18) via YEARS comparisons without monetary caps.",
+      "defeater_note": "Encodes exact half-open age brackets [7,9) for U10, [9,11) for U11, [16,18) for J2, plus unrestricted vaccination and telemonitoring.",
+      "seats": [
+        {
+          "party_id": "beihilfeberechtigter",
+          "role_de": "Beihilfeberechtigte Person",
+          "role_en": "Aid beneficiary",
+          "questions": {
+            "leistungsart_code": {
+              "de": "Welche Vorsorge- oder Impfmaßnahme (1=U10, 2=U11, 3=J2, 4=Impfung/Telemonitoring) wurde erbracht?",
+              "en": "Which preventive or vaccination measure (1=U10, 2=U11, 3=J2, 4=vaccine/telemonitoring) was provided?"
+            },
+            "alter_jahre": {
+              "de": "Wie alt war die untersuchte Person bei der Früherkennungsuntersuchung?",
+              "en": "How old was the examined person at the screening examination?"
+            },
+            "chronische_herzinsuffizienz_oder_impfung": {
+              "de": "Betrifft Code 4 eine FSME-/Grippeschutzimpfung oder Telemonitoring bei Herzinsuffizienz?",
+              "en": "Does code 4 concern TBE/flu vaccination or heart-failure telemonitoring?"
+            }
+          }
+        },
+        {
+          "party_id": "festsetzungsstelle",
+          "role_de": "Festsetzungsstelle",
+          "role_en": "Assessment office",
+          "questions": {
+            "leistungsart_code": {
+              "de": "Welcher Ziffer der Anlage 13 (1.1, 1.2.1–1.2.3, 2.1–2.2) wird die Rechnung zugeordnet?",
+              "en": "To which Annex 13 item (1.1, 1.2.1-1.2.3, 2.1-2.2) is the invoice assigned?"
+            },
+            "alter_jahre": {
+              "de": "Liegt das Alter exakt im gesetzlichen Korridor für U10, U11 oder J2?",
+              "en": "Does the age fall strictly within the statutory corridor for U10, U11, or J2?"
+            },
+            "chronische_herzinsuffizienz_oder_impfung": {
+              "de": "Liegt bei Telemonitoring eine chronische Herzinsuffizienz oder eine gelistete Impfung vor?",
+              "en": "Is chronic heart failure (for telemonitoring) or a listed vaccination present?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
