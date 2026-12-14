@@ -842,6 +842,41 @@
     updateCanvasFallback();
   }
 
+  function explorerUiLabels() {
+    if (isDe()) {
+      return {
+        zoomOutAria: "Verkleinern",
+        zoomRangeAria: "Zoomstufe",
+        zoomInAria: "Vergrößern",
+        zoomFitText: "Einpassen 1×",
+        zoomExpandText: "⤢ Vollbild",
+        zoomCollapseText: "✕ Verkleinern",
+        domainAria: "Rechtsgebiet",
+        sizeAria: "Flächengewichtung",
+        searchPlaceholder: "Gesetz anfliegen (SGB II, BEEG, BGB)…",
+        searchAria: "Gesetz in der Treemap suchen",
+        flyBtnText: "Anfliegen",
+        canvasAria: "Interaktive Treemap aller 6.153 Bundesgesetze mit stufenlosem Zoom (+/- zum Zoomen, Pfeiltasten zur Navigation)",
+        lawToggleText: "Alle 6.153 Gesetze als Tabelle anzeigen",
+      };
+    }
+    return {
+      zoomOutAria: "Zoom out",
+      zoomRangeAria: "Zoom level",
+      zoomInAria: "Zoom in",
+      zoomFitText: "Fit 1×",
+      zoomExpandText: "⤢ Fullscreen",
+      zoomCollapseText: "✕ Exit Fullscreen",
+      domainAria: "Law domain",
+      sizeAria: "Tile size weight",
+      searchPlaceholder: "Fly to statute (SGB II, BEEG, BGB)…",
+      searchAria: "Search statute in treemap",
+      flyBtnText: "Fly to",
+      canvasAria: "6,153 Federal Laws Interactive Smooth-Zoom Treemap (Press +/- to zoom, Arrow keys to browse)",
+      lawToggleText: "Show filtered 6,153-law table",
+    };
+  }
+
   function renderToolbar() {
     const bc = document.getElementById("zoomBreadcrumb");
     const pills = document.getElementById("zoomFilterPills");
@@ -849,7 +884,15 @@
     const domSel = document.getElementById("zoomDomainSelect");
     const searchEl = document.getElementById("zoomTreemapSearch");
     const maxBtn = document.getElementById("zoomExpandBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomRangeInput = document.getElementById("zoomRangeInput");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomFitBtn = document.getElementById("zoomFitBtn");
+    const zoomFlyBtn = document.getElementById("zoomFlyBtn");
+    const zoomCanvas = document.getElementById("zoomTreemapCanvas");
+    const zoomLawToggleBtn = document.getElementById("zoomLawToggleBtn");
     if (!atlasRef) return;
+    const ui = explorerUiLabels();
     const doms = atlasRef.domains || [];
     const bund = atlasRef.pyramid?.level_1_bund || {};
     const layout = computeLayout(atlasRef);
@@ -937,8 +980,16 @@
       inspEl.setAttribute("aria-label", isDe() ? "Details zum ausgewählten Gesetz" : "Selected statute details");
     }
 
+    if (zoomOutBtn) zoomOutBtn.setAttribute("aria-label", ui.zoomOutAria);
+    if (zoomRangeInput) zoomRangeInput.setAttribute("aria-label", ui.zoomRangeAria);
+    if (zoomInBtn) zoomInBtn.setAttribute("aria-label", ui.zoomInAria);
+    if (zoomFitBtn) zoomFitBtn.textContent = ui.zoomFitText;
+    if (zoomFlyBtn) zoomFlyBtn.textContent = ui.flyBtnText;
+    if (zoomCanvas) zoomCanvas.setAttribute("aria-label", ui.canvasAria);
+    if (zoomLawToggleBtn) zoomLawToggleBtn.textContent = ui.lawToggleText;
+
     if (domSel) {
-      domSel.setAttribute("aria-label", isDe() ? "Rechtsgebiet" : "Law domain");
+      domSel.setAttribute("aria-label", ui.domainAria);
       domSel.innerHTML = [
         `<option value="">${isDe() ? "Alle 9 Rechtsgebiete" : "All 9 Law Domains"}</option>`,
         ...doms.map((d, idx) => `<option value="${idx}" ${state.domFilter === idx ? "selected" : ""}>${esc(isDe() ? d.short_de : d.short_en)} (${d.statutes_verified}/${d.statutes_total})</option>`),
@@ -946,7 +997,7 @@
     }
 
     if (sizeSel) {
-      sizeSel.setAttribute("aria-label", isDe() ? "Kachelgröße nach" : "Tile size weight");
+      sizeSel.setAttribute("aria-label", ui.sizeAria);
       const opts = isDe()
         ? [["norms", "Fläche: Aktive Normen"], ["formalizable", "Fläche: Formalisierbar"], ["in_deg", "Fläche: Zitationen"]]
         : [["norms", "Area: Active Norms"], ["formalizable", "Area: Formalizable"], ["in_deg", "Area: Citations"]];
@@ -954,15 +1005,14 @@
     }
 
     if (searchEl) {
-      searchEl.placeholder = isDe() ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…";
+      searchEl.placeholder = ui.searchPlaceholder;
+      searchEl.setAttribute("aria-label", ui.searchAria);
       if (!searchDebounceTimer && searchEl.value !== state.searchQuery) searchEl.value = state.searchQuery;
     }
 
     if (maxBtn) {
       const inLb = Boolean(document.getElementById("chartLightbox")?.contains(maxBtn));
-      maxBtn.textContent = inLb
-        ? (isDe() ? "✕ Verkleinern" : "✕ Exit Fullscreen")
-        : (isDe() ? "⤢ Vollbild" : "⤢ Fullscreen");
+      maxBtn.textContent = inLb ? ui.zoomCollapseText : ui.zoomExpandText;
     }
 
     if (pills) {
@@ -1537,17 +1587,18 @@
   }
 
   function buildMountDom(mountEl) {
+    const ui = explorerUiLabels();
     mountEl.innerHTML = `
       <div class="zoom-explorer-shell">
         <div class="zoom-topbar">
           <div class="zoom-breadcrumb" id="zoomBreadcrumb"></div>
           <div class="zoom-controls-group">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="${isDe() ? "Verkleinern" : "Zoom out"}">−</button>
-            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="${isDe() ? "Zoomstufe" : "Zoom level"}">
-            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="${isDe() ? "Vergrößern" : "Zoom in"}">+</button>
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomOutBtn" aria-label="${esc(ui.zoomOutAria)}">−</button>
+            <input type="range" id="zoomRangeInput" min="100" max="1600" step="25" value="100" aria-label="${esc(ui.zoomRangeAria)}">
+            <button type="button" class="ed-btn zoom-step-btn" id="zoomInBtn" aria-label="${esc(ui.zoomInAria)}">+</button>
             <span class="mono pill-mini" id="zoomLevelPill">1.0×</span>
-            <button type="button" class="ed-btn" id="zoomFitBtn">${isDe() ? "1× einpassen" : "Fit 1×"}</button>
-            <button type="button" class="ed-btn" id="zoomExpandBtn">${isDe() ? "⤢ Vollbild" : "⤢ Fullscreen"}</button>
+            <button type="button" class="ed-btn" id="zoomFitBtn">${esc(ui.zoomFitText)}</button>
+            <button type="button" class="ed-btn" id="zoomExpandBtn">${esc(ui.zoomExpandText)}</button>
             <div class="zoom-pan-group" id="zoomPanGroup" role="group" aria-label="${isDe() ? "Verschiebesteuerung" : "Pan controls"}">
               <button type="button" class="ed-btn zoom-pan-btn" id="zoomPanLeftBtn" aria-label="${isDe() ? "Nach links verschieben" : "Pan left"}" disabled>←</button>
               <button type="button" class="ed-btn zoom-pan-btn" id="zoomPanUpBtn" aria-label="${isDe() ? "Nach oben verschieben" : "Pan up"}" disabled>↑</button>
@@ -1559,20 +1610,20 @@
         <div class="zoom-filter-row">
           <div class="btn-group" id="zoomFilterPills"></div>
           <div class="zoom-search-wrap">
-            <select id="zoomDomainSelect" class="ctrl-select" aria-label="${isDe() ? "Rechtsgebiet" : "Law domain"}"></select>
-            <select id="zoomSizeSelect" class="ctrl-select" aria-label="${isDe() ? "Kachelgröße nach" : "Tile size weight"}"></select>
+            <select id="zoomDomainSelect" class="ctrl-select" aria-label="${esc(ui.domainAria)}"></select>
+            <select id="zoomSizeSelect" class="ctrl-select" aria-label="${esc(ui.sizeAria)}"></select>
             <label for="zoomTreemapSearch" class="search-field-label" id="zoomTreemapSearchLabel">${isDe() ? "Gesetz" : "Statute"}</label>
-            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="${isDe() ? "Gesetz anfliegen (SGB II, BEEG, BGB)…" : "Fly to statute (SGB II, BEEG, BGB)…"}">
-            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${isDe() ? "Anfliegen" : "Fly to"}</button>
+            <input type="search" id="zoomTreemapSearch" class="search-input zoom-search-inp" placeholder="${esc(ui.searchPlaceholder)}" aria-label="${esc(ui.searchAria)}">
+            <button type="button" class="ed-btn primary" id="zoomFlyBtn">${esc(ui.flyBtnText)}</button>
           </div>
         </div>
         <div class="zoom-canvas-wrap">
-          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" role="group" aria-roledescription="${isDe() ? "interaktive Treemap" : "interactive treemap"}" aria-label="${isDe() ? "Interaktive Zoom-Treemap aller 6.153 Bundesgesetze" : "6,153 Federal Laws Interactive Smooth-Zoom Treemap"}" aria-describedby="zoomCanvasHint"></canvas>
+          <canvas id="zoomTreemapCanvas" class="data-canvas zoom-canvas" tabindex="0" role="group" aria-roledescription="${isDe() ? "interaktive Treemap" : "interactive treemap"}" aria-label="${esc(ui.canvasAria)}" aria-describedby="zoomCanvasHint"></canvas>
         </div>
         <p id="zoomCanvasHint" class="zoom-canvas-hint">${isDe() ? "Mit + und - zoomen, Pfeiltasten zum Durchsuchen der Gesetze, Umschalt + Pfeiltasten oder WASD zum Verschieben bei Zoom, 0 zum Zurücksetzen." : "Use + and - to zoom, arrow keys to browse statutes, Shift + arrows or WASD to pan when zoomed, 0 to reset."}</p>
         <div id="zoomInspector" class="inset-note zoom-inspector" role="region" aria-label="${isDe() ? "Details zum ausgewählten Gesetz" : "Selected statute details"}"></div>
         <details class="zoom-law-details" id="zoomLawDetails" style="margin-top:8px">
-          <summary class="ed-btn" id="zoomLawToggleBtn">${isDe() ? "Alle 6.153 Gesetze als Tabelle anzeigen" : "Show filtered 6,153-law table"}</summary>
+          <summary class="ed-btn" id="zoomLawToggleBtn">${esc(ui.lawToggleText)}</summary>
           <div id="zoomLawList" class="zoom-law-list"></div>
         </details>
       </div>`;
