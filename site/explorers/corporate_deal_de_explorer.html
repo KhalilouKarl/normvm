@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-5tSRulK+gmgdNilbnTs1XN5a4uAW9YKlKFQlS2SWnvw=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IXdx55N77FuKHOAap9NwwCXHKeBueU+wxH7k2nKHkz8=' 'sha256-2DPC0iijFwXI8O7HHM6MQNvepRMDxRjS4q/Ksl4KaWw=' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>CorporateDeal-DE v2.0 — NormVM Cluster #2 Air-Gapped WASM Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <script src="../explorer_chrome.js"></script>
   <style>
     :root {
       --bg: #090e1a;
@@ -77,10 +80,10 @@
     .pill.indigo { color: var(--indigo); border-color: rgba(129,140,248,0.4); background: var(--indigo-dim); }
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; margin-bottom: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: border-color .14s, background .14s; }
+    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--control-border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: border-color .14s, background .14s; }
     button:hover, .btn:hover { border-color: var(--cyan); }
     .btn.active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
-    .btn.safe-btn { background: var(--green-dim); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+    .btn.safe-btn { background: var(--green-dim); border-color: var(--green); color: #6ee7b7; }
     .btn.safe-btn:hover { background: rgba(16,185,129,0.24); border-color: var(--green); }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -100,9 +103,11 @@
     .fl { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
     .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; font-size: 0.76rem; font-family: var(--mono); }
+    .date-group { border: 0; margin: 0 0 6px; padding: 0; min-width: 0; }
+    .date-group legend { font-size: 0.72rem; font-weight: 700; color: var(--muted); padding: 0; margin-bottom: 3px; }
+    input[type="number"], input[type="text"], select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--control-border); border-radius: 5px; padding: 5px 7px; font-size: 0.76rem; font-family: var(--mono); }
     input[type="range"] { width: 100%; accent-color: var(--cyan); margin: 2px 0; }
-    .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; cursor: pointer; }
+    .chk-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: 6px; font-size: 0.75rem; margin-bottom: 6px; cursor: pointer; }
     .chk-row input { width: auto; accent-color: var(--cyan); }
     .banner { border-radius: 8px; padding: 9px 12px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; }
     .banner.ok { border-color: rgba(16,185,129,0.45); background: var(--green-dim); }
@@ -140,6 +145,203 @@
     .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     .diff-box { background: #0b1220; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.74rem; }
     /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece5;
+      --surface-3: #e5e0d5;
+      --surface-alt: #f1f5f9;
+      --border: #d4cec2;
+      --text: #181a1f;
+      --muted: #525965;
+      --green: #0b5d56;
+      --green-dim: rgba(11, 93, 86, 0.10);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --amber: #9a4708;
+      --amber-dim: rgba(180, 83, 9, 0.10);
+      --cyan: #0369a1;
+      --cyan-dim: rgba(3, 105, 161, 0.10);
+      --indigo: #4338ca;
+      --indigo-dim: rgba(67, 56, 202, 0.10);
+      --code-bg: #f1ede4;
+      --topbar-bg: #ebe7de;
+      --topbar-border: #d4cec2;
+      --d4: #1e3a5f;
+      --d3: #2c7a7b;
+      --d2: #d97706;
+      --d1: #cbd5e1;
+    }
+    :root[data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #0f1624;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --surface-alt: #162033;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --code-bg: #060a12;
+      --topbar-bg: #070b14;
+      --topbar-border: #1e293b;
+      --d4: #60a5fa;
+      --d3: #2dd4bf;
+      --d2: #fbbf24;
+      --d1: #94a3b8;
+    }
+    [data-theme="light"] .gutachten,
+    [data-theme="light"] .diff-box {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    [data-theme="light"] .json-box {
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    [data-theme="light"] .disclaimer {
+      color: var(--text);
+    }
+    [data-theme="light"] .btn.safe-btn {
+      color: var(--green);
+      border-color: rgba(11, 93, 86, 0.45);
+    }
+    [data-theme="light"] .btn.warn-btn {
+      color: var(--amber);
+      border-color: rgba(154, 71, 8, 0.45);
+    }
+    [data-theme="dark"] #treemap-svg {
+      background: #1e293b;
+    }
+    [data-theme="dark"] .panel th,
+    [data-theme="dark"] .panel td {
+      border-bottom-color: var(--border);
+    }
+    [data-theme="dark"] .b-d1 {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .explorer-topbar {
+      width: 100%;
+      background: var(--topbar-bg, #070b14);
+      border-bottom: 1px solid var(--topbar-border, var(--border));
+    }
+    .explorer-topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 7px 18px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    .explorer-topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .explorer-topbar-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .explorer-back-link,
+    .explorer-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--sans, var(--font-sans, system-ui, sans-serif));
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .explorer-back-link:hover,
+    .explorer-theme-btn:hover {
+      border-color: var(--cyan, #38bdf8);
+      background: var(--surface-2, var(--surface-alt));
+    }
+    .explorer-context-label {
+      font-family: var(--mono, var(--font-mono, monospace));
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .explorer-theme-icon {
+      display: inline-block;
+      vertical-align: -2px;
+      color: var(--amber, #f59e0b);
+      flex-shrink: 0;
+    }
+    [data-theme-icon] {
+      display: inline-flex;
+      width: 14px;
+      height: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pills {
+      min-height: 30px;
+    }
+    #wasm-status {
+      min-width: 188px;
+      justify-content: center;
+    }
+    #wasm-version {
+      min-width: 210px;
+      justify-content: center;
+    }
+    #wasm-ping {
+      min-width: 224px;
+      justify-content: center;
+    }
+    #regime-pill {
+      min-width: 230px;
+      justify-content: center;
+    }
+    .card-hd {
+      min-height: 64px;
+      align-content: flex-start;
+    }
+    #layer-delta-readout {
+      min-height: 44px;
+    }
+    .banner {
+      min-height: 54px;
+      contain: layout style;
+    }
+    .kpi-grid {
+      contain: layout style;
+    }
+    .kpi {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      contain: layout style;
+    }
     .kpi-grid > *,
     .main-grid > *,
     .two-col > *,
@@ -195,15 +397,224 @@
     }
     @media (max-width: 640px) {
       .diff-grid { grid-template-columns: minmax(0, 1fr); }
+      .banner { min-height: 118px; }
+      .pills { min-height: 62px; }
     }
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    .mobile-statute-picker {
+      display: none;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      button,
+      .btn,
+      button.flt,
+      select,
+      input[type="text"],
+      input[type="number"],
+      input[type="range"] {
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      .btn,
+      button.flt {
+        min-width: 44px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chk-row {
+        min-height: 44px;
+        padding: 6px 10px;
+      }
+      .chk-row input[type="checkbox"],
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+      }
+      .chk-row input[type="checkbox"]::before,
+      input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        inset: 13px;
+        border: 1.5px solid var(--border, #94a3b8);
+        border-radius: 3px;
+        background: var(--bg, #090e1a);
+      }
+      .chk-row input[type="checkbox"]:checked::before,
+      input[type="checkbox"]:checked::before {
+        background: var(--cyan, #38bdf8);
+        border-color: var(--cyan, #38bdf8);
+      }
+      .chk-row input[type="checkbox"]:checked::after,
+      input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 19px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+        border: solid var(--bg, #090e1a);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      details summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .mobile-statute-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .mobile-statute-picker label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted, #475569);
+      }
+      .mobile-statute-picker select {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--border, #cbd5e1);
+        border-radius: 6px;
+        background: var(--surface, #ffffff);
+        color: var(--text, #0f172a);
+        font-size: 0.85rem;
+      }
+    }
     /* END CANONICAL EXPLORER REFLOW CSS */
+    /* BEGIN CANONICAL EXPLORER CONTRAST CSS */
+    :root {
+      --pill-ok-fg-light: #0b5d56;
+      --pill-ok-bg-light: #d9ece8;
+      --pill-ok-bd-light: #0f766e;
+      --pill-warn-fg-light: #8a3c05;
+      --pill-warn-bg-light: #f7e6cf;
+      --pill-warn-bd-light: #b45309;
+      --pill-err-fg-light: #991b1b;
+      --pill-err-bg-light: #f9dede;
+      --pill-err-bd-light: #b91c1c;
+      --pill-cyan-fg-light: #075985;
+      --pill-cyan-bg-light: #dcecf7;
+      --pill-cyan-bd-light: #0369a1;
+      --pill-indigo-fg-light: #3730a3;
+      --pill-indigo-bg-light: #e3e5fa;
+      --pill-indigo-bd-light: #4338ca;
+      --control-border-light: #767268;
+      --control-border-treemap: #64748b;
+
+      --pill-ok-fg-dark: #34d399;
+      --pill-ok-bg-dark: #0d2c26;
+      --pill-ok-bd-dark: #10b981;
+      --pill-warn-fg-dark: #fbbf24;
+      --pill-warn-bg-dark: #2f2209;
+      --pill-warn-bd-dark: #f59e0b;
+      --pill-err-fg-dark: #fca5a5;
+      --pill-err-bg-dark: #3b151a;
+      --pill-err-bd-dark: #ef4444;
+      --pill-cyan-fg-dark: #7dd3fc;
+      --pill-cyan-bg-dark: #0d2a3d;
+      --pill-cyan-bd-dark: #38bdf8;
+      --pill-indigo-fg-dark: #c7d2fe;
+      --pill-indigo-bg-dark: #21234d;
+      --pill-indigo-bd-dark: #818cf8;
+      --control-border-dark: #6c7f99;
+
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    [data-theme="light"] {
+      --pill-ok-fg: var(--pill-ok-fg-light);
+      --pill-ok-bg: var(--pill-ok-bg-light);
+      --pill-ok-bd: var(--pill-ok-bd-light);
+      --pill-warn-fg: var(--pill-warn-fg-light);
+      --pill-warn-bg: var(--pill-warn-bg-light);
+      --pill-warn-bd: var(--pill-warn-bd-light);
+      --pill-err-fg: var(--pill-err-fg-light);
+      --pill-err-bg: var(--pill-err-bg-light);
+      --pill-err-bd: var(--pill-err-bd-light);
+      --pill-cyan-fg: var(--pill-cyan-fg-light);
+      --pill-cyan-bg: var(--pill-cyan-bg-light);
+      --pill-cyan-bd: var(--pill-cyan-bd-light);
+      --pill-indigo-fg: var(--pill-indigo-fg-light);
+      --pill-indigo-bg: var(--pill-indigo-bg-light);
+      --pill-indigo-bd: var(--pill-indigo-bd-light);
+      --control-border: var(--control-border-light);
+    }
+    [data-theme="dark"] {
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    .pill.ok { color: var(--pill-ok-fg); background: var(--pill-ok-bg); border-color: var(--pill-ok-bd); }
+    .pill.warn { color: var(--pill-warn-fg); background: var(--pill-warn-bg); border-color: var(--pill-warn-bd); }
+    .pill.err { color: var(--pill-err-fg); background: var(--pill-err-bg); border-color: var(--pill-err-bd); }
+    .pill.cyan { color: var(--pill-cyan-fg); background: var(--pill-cyan-bg); border-color: var(--pill-cyan-bd); }
+    .pill.indigo { color: var(--pill-indigo-fg); background: var(--pill-indigo-bg); border-color: var(--pill-indigo-bd); }
+    button, .btn, input[type="number"], input[type="text"], select, .chk-row { border-color: var(--control-border); }
+    button.flt { border-color: var(--control-border-treemap); }
+    /* END CANONICAL EXPLORER CONTRAST CSS */
   </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Zum Hauptinhalt springen</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="explorer-topbar" data-explorer-topbar aria-label="Explorer navigation">
+  <div class="explorer-topbar-inner">
+    <div class="explorer-topbar-left">
+      <a class="explorer-back-link" href="../index.html#dilemmas">← Back to Overview</a>
+      <span class="explorer-context-label">NormVM Standalone Explorer · Offline Air-Gapped</span>
+    </div>
+    <div class="explorer-topbar-right">
+      <button type="button" class="explorer-theme-btn" data-explorer-theme-toggle aria-pressed="true">
+        <span data-theme-icon aria-hidden="true"></span>
+        <span data-theme-label>Light Mode</span>
+      </button>
+    </div>
+  </div>
+</nav>
 <div class="wrap">
   <header>
     <div>
@@ -211,7 +622,7 @@
         <span>CorporateDeal-DE v2.0</span>
         <span class="pill cyan">Cluster #2 · GmbHG §§ 15, 37, 43, 47(4) · HGB §§ 49, 170 · UmwG §§ 13, 14, 125, 134 · BGB §§ 181, 193, 195, 199, 203</span>
       </h1>
-      <div class="sub">100% Air-Gapped Zero-Float Rust/WASM Formal Engine · 32-Corner Contested-Doctrine Verification · 16 Bundesländer BGB § 193</div>
+      <div class="sub">100% Air-Gapped Zero-Float Rust/WASM Formal Engine · 32-Corner Contested-Doctrine Verification · 16 <span lang="de">Bundesländer</span> BGB § 193</div>
     </div>
     <div class="pills">
       <span id="wasm-status" class="pill warn" role="status" aria-live="polite">WASM: Initializing…</span>
@@ -223,8 +634,8 @@
 
   <main id="main-content" tabindex="-1">
   <div class="toolbar">
-    <div class="btn-row">
-      <span class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
+    <div id="c2-preset-group" class="btn-row" role="group" aria-labelledby="c2-presets-label">
+      <span id="c2-presets-label" class="mono" style="font-size:0.73rem;color:var(--muted);">Presets:</span>
       <button class="btn active" data-c2-preset="C2-01" aria-pressed="true">C2-01 Trap (§ 37)</button>
       <button class="btn" data-c2-preset="C2-23" aria-pressed="false">C2-23 Pre-MoPeG</button>
       <button class="btn" data-c2-preset="C2-09" aria-pressed="false">C2-09 § 15(3) Charter</button>
@@ -264,7 +675,7 @@
       <div id="kpi-umwg-sub" class="kpi-sub">—</div>
     </div>
     <div class="kpi">
-      <div class="kpi-lbl">UmwG § 14 &amp; Verjährung (BGB § 193)</div>
+      <div class="kpi-lbl">UmwG § 14 &amp; <span lang="de">Verjährung</span> (BGB § 193)</div>
       <div id="kpi-deadline-val" class="kpi-val">—</div>
       <div id="kpi-deadline-sub" class="kpi-sub">—</div>
     </div>
@@ -280,7 +691,7 @@
         </div>
 
         <div class="fg">
-          <label class="fl" for="inp-bundesland"><span>Bundesland (16 Feiertagsgesetze → BGB § 193)</span><span id="state-statute-lbl" class="mono text-cyan">FTG BE</span></label>
+          <label class="fl" for="inp-bundesland"><span><span lang="de">Bundesland</span> (16 <span lang="de">Feiertagsgesetze</span> → BGB § 193)</span><span id="state-statute-lbl" class="mono text-cyan">FTG BE</span></label>
           <select id="inp-bundesland">
             <option value="DE-BW">DE-BW · Baden-Württemberg (FeiertG BW)</option>
             <option value="DE-BY">DE-BY · Bayern (FTG BY · Fronleichnam / Mariä Himmelfahrt)</option>
@@ -311,7 +722,7 @@
             </select>
           </div>
           <div class="fg">
-            <label class="fl" for="inp-epistemic-mode"><span>Beweislast / Epistemic</span></label>
+            <label class="fl" for="inp-epistemic-mode"><span><span lang="de">Beweislast</span> / Epistemic</span></label>
             <select id="inp-epistemic-mode">
               <option value="1">NonLiquetZPO (1)</option>
               <option value="0">Advisory (0)</option>
@@ -342,11 +753,11 @@
         </div>
 
         <label class="chk-row" for="toggle-layer-b">
-          <span><strong>Layer B:</strong> BGH Richterrecht (Evidenz / § 139 / § 203)</span>
+          <span><strong>Layer B:</strong> BGH <span lang="de">Richterrecht</span> (<span lang="de">Evidenz</span> / § 139 / § 203)</span>
           <input id="toggle-layer-b" type="checkbox" checked>
         </label>
         <label class="chk-row" for="toggle-layer-c">
-          <span><strong>Layer C:</strong> Satzung / Charter Waiver (R14)</span>
+          <span><strong>Layer C:</strong> <span lang="de">Satzung</span> / Charter Waiver (R14)</span>
           <input id="toggle-layer-c" type="checkbox" checked>
         </label>
         <div id="layer-delta-readout" class="kpi-sub" style="padding:4px 6px;background:var(--surface-2);border-radius:5px;border:1px solid var(--border);margin-bottom:8px;">Layer-B Δ: — · Layer-C Δ: —</div>
@@ -376,13 +787,13 @@
         </div>
 
         <details>
-          <summary>Agency, Einheits-KG, Spaltung &amp; Verjährung Fields</summary>
+          <summary>Agency, <span lang="de">Einheits-KG</span>, <span lang="de">Spaltung</span> &amp; <span lang="de">Verjährung</span> Fields</summary>
           <div class="g2">
             <div class="fg"><label class="fl" for="inp-tx-eur"><span>Tx Value (€)</span></label><input id="inp-tx-eur" type="number" min="0" step="1000" value="500000"></div>
             <div class="fg"><label class="fl" for="inp-thresh-eur"><span>Threshold (€)</span></label><input id="inp-thresh-eur" type="number" min="0" step="1000" value="100000"></div>
             <div class="fg"><label class="fl" for="inp-vote-bps"><span>vote_yes_bps</span></label><input id="inp-vote-bps" type="number" min="0" max="10000" step="50" value="10000"></div>
             <div class="fg"><label class="fl" for="inp-conf-bps"><span>conflicted_bps</span></label><input id="inp-conf-bps" type="number" min="0" max="10000" step="50" value="0"></div>
-            <div class="fg"><label class="fl" for="inp-spalt-eur"><span>Spaltung Unit (€)</span></label><input id="inp-spalt-eur" type="number" min="0" step="1000" value="0"></div>
+            <div class="fg"><label class="fl" for="inp-spalt-eur"><span><span lang="de">Spaltung</span> Unit (€)</span></label><input id="inp-spalt-eur" type="number" min="0" step="1000" value="0"></div>
             <div class="fg"><label class="fl" for="inp-hmask"><span>Holiday Mask</span></label><input id="inp-hmask" type="number" min="0" max="255" value="0"></div>
             <div class="fg"><label class="fl" for="inp-asof"><span>as_of_ymd</span></label><input id="inp-asof" type="number" min="19000101" value="20261209"></div>
             <div class="fg"><label class="fl" for="inp-bad-faith"><span>bad_faith_ep</span></label><select id="inp-bad-faith"><option value="0">0 KnownFalse</option><option value="1">1 MissingFact</option><option value="2">2 Contested</option><option value="3">3 KnownTrue</option></select></div>
@@ -392,31 +803,44 @@
             <label class="chk-row" for="chk-cosigner"><span>Joint Co-Signer</span><input id="chk-cosigner" type="checkbox"></label>
             <label class="chk-row" for="chk-181-pres"><span>§ 181 Self-Dealing</span><input id="chk-181-pres" type="checkbox"></label>
             <label class="chk-row" for="chk-181-ex"><span>§ 181 Exempted</span><input id="chk-181-ex" type="checkbox"></label>
-            <label class="chk-row" for="chk-einheits"><span>Einheits-KG Mode</span><input id="chk-einheits" type="checkbox"></label>
-            <label class="chk-row" for="chk-komm-vote"><span>Kommanditist Voted</span><input id="chk-komm-vote" type="checkbox"></label>
+            <label class="chk-row" for="chk-einheits"><span><span lang="de">Einheits-KG</span> Mode</span><input id="chk-einheits" type="checkbox"></label>
+            <label class="chk-row" for="chk-komm-vote"><span><span lang="de">Kommanditist</span> Voted</span><input id="chk-komm-vote" type="checkbox"></label>
             <label class="chk-row" for="chk-share-deal"><span>Share Transfer (§ 15)</span><input id="chk-share-deal" type="checkbox" checked></label>
-            <label class="chk-row" for="chk-sond-imp"><span>Sonderrechte Impaired</span><input id="chk-sond-imp" type="checkbox"></label>
-            <label class="chk-row" for="chk-sond-cons"><span>Sonderrechte Consented</span><input id="chk-sond-cons" type="checkbox"></label>
-            <label class="chk-row" for="chk-anlage"><span>Anlagegesell. § 134</span><input id="chk-anlage" type="checkbox"></label>
+            <label class="chk-row" for="chk-sond-imp"><span><span lang="de">Sonderrechte</span> Impaired</span><input id="chk-sond-imp" type="checkbox"></label>
+            <label class="chk-row" for="chk-sond-cons"><span><span lang="de">Sonderrechte</span> Consented</span><input id="chk-sond-cons" type="checkbox"></label>
+            <label class="chk-row" for="chk-anlage"><span><span lang="de">Anlagegesell.</span> § 134</span><input id="chk-anlage" type="checkbox"></label>
             <label class="chk-row" for="chk-operates"><span>Operates Only Transf.</span><input id="chk-operates" type="checkbox"></label>
             <label class="chk-row" for="chk-pension"><span>Pension Claim (10y)</span><input id="chk-pension" type="checkbox"></label>
           </div>
-          <div class="g3">
-            <div class="fg"><label class="fl" for="inp-arose-y"><span>Arose Y</span></label><input id="inp-arose-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-arose-m"><span>M</span></label><input id="inp-arose-m" type="number" min="1" max="12" value="5"></div>
-            <div class="fg"><label class="fl" for="inp-arose-d"><span>D</span></label><input id="inp-arose-d" type="number" min="1" max="31" value="15"></div>
-            <div class="fg"><label class="fl" for="inp-know-y"><span>Know Y</span></label><input id="inp-know-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-know-m"><span>M</span></label><input id="inp-know-m" type="number" min="1" max="12" value="5"></div>
-            <div class="fg"><label class="fl" for="inp-know-d"><span>D</span></label><input id="inp-know-d" type="number" min="1" max="31" value="15"></div>
-            <div class="fg"><label class="fl" for="inp-act-y"><span>Action Y</span></label><input id="inp-act-y" type="number" min="1900" max="2400" value="2026"></div>
-            <div class="fg"><label class="fl" for="inp-act-m"><span>M</span></label><input id="inp-act-m" type="number" min="1" max="12" value="6"></div>
-            <div class="fg"><label class="fl" for="inp-act-d"><span>D</span></label><input id="inp-act-d" type="number" min="1" max="31" value="1"></div>
-          </div>
+          <fieldset class="date-group">
+            <legend>Arose</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-arose-y"><span>Year</span></label><input id="inp-arose-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-arose-m"><span>Month</span></label><input id="inp-arose-m" type="number" min="1" max="12" value="5"></div>
+              <div class="fg"><label class="fl" for="inp-arose-d"><span>Day</span></label><input id="inp-arose-d" type="number" min="1" max="31" value="15"></div>
+            </div>
+          </fieldset>
+          <fieldset class="date-group">
+            <legend>Know</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-know-y"><span>Year</span></label><input id="inp-know-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-know-m"><span>Month</span></label><input id="inp-know-m" type="number" min="1" max="12" value="5"></div>
+              <div class="fg"><label class="fl" for="inp-know-d"><span>Day</span></label><input id="inp-know-d" type="number" min="1" max="31" value="15"></div>
+            </div>
+          </fieldset>
+          <fieldset class="date-group">
+            <legend>Action</legend>
+            <div class="g3">
+              <div class="fg"><label class="fl" for="inp-act-y"><span>Year</span></label><input id="inp-act-y" type="number" min="1900" max="2400" value="2026"></div>
+              <div class="fg"><label class="fl" for="inp-act-m"><span>Month</span></label><input id="inp-act-m" type="number" min="1" max="12" value="6"></div>
+              <div class="fg"><label class="fl" for="inp-act-d"><span>Day</span></label><input id="inp-act-d" type="number" min="1" max="31" value="1"></div>
+            </div>
+          </fieldset>
           <div class="g2">
             <div class="fg"><label class="fl" for="inp-tol-start"><span>tolling_start_days</span></label><input id="inp-tol-start" type="number" min="0" value="0"></div>
             <div class="fg"><label class="fl" for="inp-tol-neg"><span>tolling_neg_203 (d)</span></label><input id="inp-tol-neg" type="number" min="0" value="0"></div>
             <div class="fg"><label class="fl" for="inp-tol-lit"><span>tolling_lit_204 (d)</span></label><input id="inp-tol-lit" type="number" min="0" value="0"></div>
-            <label class="chk-row" for="chk-neubeginn" style="margin-top:14px;"><span>§ 212 Neubeginn</span><input id="chk-neubeginn" type="checkbox"></label>
+            <label class="chk-row" for="chk-neubeginn" style="margin-top:14px;"><span>§ 212 <span lang="de">Neubeginn</span></span><input id="chk-neubeginn" type="checkbox"></label>
           </div>
         </details>
       </div>
@@ -480,10 +904,10 @@
       <div class="two-col">
         <div class="card">
           <div class="card-hd">
-            <h2 class="card-title">#72 Plain-German Gutachtenstil (Obersatz → Subsumtion → Ergebnis)</h2>
+            <h2 class="card-title">#72 Plain-German <span lang="de">Gutachtenstil (Obersatz → Subsumtion → Ergebnis)</span></h2>
             <span id="gutachten-badge" class="pill cyan">DE · § 37 / § 15 / UmwG / BGB</span>
           </div>
-          <div id="gutachten-panel" class="gutachten"></div>
+          <div id="gutachten-panel" class="gutachten" lang="de"></div>
         </div>
 
         <div>
@@ -497,7 +921,7 @@
 
           <div class="card">
             <div class="card-hd">
-              <h2 class="card-title">#75 Quantitative Margins &amp; ZPO Beweislast</h2>
+              <h2 class="card-title">#75 Quantitative Margins &amp; ZPO <span lang="de">Beweislast</span></h2>
               <span id="checklist-badge" class="pill ok">0 Missing</span>
             </div>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Quantitative Margins and ZPO Beweislast table">
@@ -519,11 +943,11 @@
         <div class="two-col">
           <div>
             <div class="kpi-sub" style="margin-bottom:4px;">eval_corporate_deal_2026_json</div>
-            <pre id="c2-raw-json" class="json-box" tabindex="0" role="region" aria-label="Rohausgabe eval_corporate_deal_2026_json"></pre>
+            <pre id="c2-raw-json" class="json-box" tabindex="0" role="region" aria-label="Raw output eval_corporate_deal_2026_json"></pre>
           </div>
           <div>
             <div class="kpi-sub" style="margin-bottom:4px;">synthesize_clause_rewrite_c2_json</div>
-            <pre id="c2-synth-json" class="json-box" tabindex="0" role="region" aria-label="Rohausgabe synthesize_clause_rewrite_c2_json"></pre>
+            <pre id="c2-synth-json" class="json-box" tabindex="0" role="region" aria-label="Raw output synthesize_clause_rewrite_c2_json"></pre>
           </div>
         </div>
       </div>
@@ -534,7 +958,7 @@
   <footer id="rdg-disclaimer" class="disclaimer">
     <strong>Mandatory Air-Gapped Non-Advice Banner (§ 2 RDG · §§ 2, 5 StBerG · § 203 StGB):</strong>
     <code>CorporateDeal-DE v2.0</code> (<code>normvm-wasm-cluster2</code>) executes 100% locally in your browser with <code>connect-src 'none'</code>, zero telemetry, and zero external requests over pinned German federal XML statutes (<code>QuantLaw/gesetze-im-internet</code> @ <code>72ad895b</code>: <code>UmwG</code>, <code>GmbHG</code>, <code>AktG</code>, <code>BGB</code>, <code>HGB</code>).
-    It is a formal legal-informatics research artifact and simulation tool: <em>keine Rechts- oder Steuerberatung</em> — it does <strong>NOT</strong> constitute legal advice (<em>Rechtsdienstleistung</em>, <code>§ 2 RDG</code>), tax advice (<code>§§ 2, 5 StBerG</code>), or privileged counsel (<code>§ 203 StGB</code>), and never replaces your Rechtsanwalt, Notar, or Steuerberater.
+    It is a formal legal-informatics research artifact and simulation tool: <em lang="de">keine Rechts- oder Steuerberatung</em> — it does <strong>NOT</strong> constitute legal advice (<em lang="de">Rechtsdienstleistung</em>, <code>§ 2 RDG</code>), tax advice (<code>§§ 2, 5 StBerG</code>), or privileged counsel (<code>§ 203 StGB</code>), and never replaces your <span lang="de">Rechtsanwalt</span>, <span lang="de">Notar</span>, or <span lang="de">Steuerberater</span>.
     <div id="provenance-hashes" class="mono" style="margin-top:5px;font-size:0.7rem;color:var(--muted);"></div>
   </footer>
 </div>
@@ -1108,14 +1532,26 @@ async function __wbg_init_once(module_or_path) {
     document.getElementById("toggle-layer-b").checked = Boolean(state.enable_layer_b);
     document.getElementById("toggle-layer-c").checked = Boolean(state.enable_layer_c);
 
-    document.getElementById("rng-tx-val").value = String(Math.min(200000000, Math.max(0, state.transaction_value_cents)));
-    document.getElementById("lbl-tx-val").textContent = fmtEur(state.transaction_value_cents);
-    document.getElementById("rng-appr-thresh").value = String(Math.min(200000000, Math.max(0, state.approval_threshold_cents)));
-    document.getElementById("lbl-appr-thresh").textContent = fmtEur(state.approval_threshold_cents);
-    document.getElementById("rng-vote-yes").value = String(Math.min(10000, Math.max(0, state.vote_yes_bps)));
-    document.getElementById("lbl-vote-yes").textContent = `${state.vote_yes_bps} bps (${(state.vote_yes_bps / 100).toFixed(2)}%)`;
-    document.getElementById("rng-conf-bps").value = String(Math.min(9500, Math.max(0, state.conflicted_shares_bps)));
-    document.getElementById("lbl-conf-bps").textContent = `${state.conflicted_shares_bps} bps (${(state.conflicted_shares_bps / 100).toFixed(2)}%)`;
+    const rngTx = document.getElementById("rng-tx-val");
+    const txText = fmtEur(state.transaction_value_cents);
+    rngTx.value = String(Math.min(200000000, Math.max(0, state.transaction_value_cents)));
+    document.getElementById("lbl-tx-val").textContent = txText;
+    rngTx.setAttribute("aria-valuetext", txText);
+    const rngThresh = document.getElementById("rng-appr-thresh");
+    const threshText = fmtEur(state.approval_threshold_cents);
+    rngThresh.value = String(Math.min(200000000, Math.max(0, state.approval_threshold_cents)));
+    document.getElementById("lbl-appr-thresh").textContent = threshText;
+    rngThresh.setAttribute("aria-valuetext", threshText);
+    const rngVote = document.getElementById("rng-vote-yes");
+    const voteText = `${state.vote_yes_bps} bps (${(state.vote_yes_bps / 100).toFixed(2)}%)`;
+    rngVote.value = String(Math.min(10000, Math.max(0, state.vote_yes_bps)));
+    document.getElementById("lbl-vote-yes").textContent = voteText;
+    rngVote.setAttribute("aria-valuetext", voteText);
+    const rngConf = document.getElementById("rng-conf-bps");
+    const confText = `${state.conflicted_shares_bps} bps (${(state.conflicted_shares_bps / 100).toFixed(2)}%)`;
+    rngConf.value = String(Math.min(9500, Math.max(0, state.conflicted_shares_bps)));
+    document.getElementById("lbl-conf-bps").textContent = confText;
+    rngConf.setAttribute("aria-valuetext", confText);
 
     document.getElementById("chk-notarial").checked = Boolean(state.notarial_deed_present);
     document.getElementById("chk-sideletter").checked = Boolean(state.informal_earnout_side_letter);
@@ -1342,14 +1778,17 @@ async function __wbg_init_once(module_or_path) {
     const spanB = Math.max(1, maxB - minB);
     const cliffY = padT + (1 - Math.min(1, Math.max(0, (grid.cliff_supermajority_bps - minB) / spanB))) * (H - padT - padB);
     h += `<line x1="${padL}" y1="${cliffY.toFixed(1)}" x2="${W - padR}" y2="${cliffY.toFixed(1)}" stroke="#f8fafc" stroke-width="1.4" stroke-dasharray="4 3" pointer-events="none"/>`;
+    h += `<rect x="${(W - padR - 88).toFixed(1)}" y="${(cliffY - 14).toFixed(1)}" width="86" height="13" rx="3" fill="#090e1a" stroke="#64748b" stroke-width="0.8" pointer-events="none" aria-hidden="true"/>`;
     h += `<text x="${W - padR - 4}" y="${(cliffY - 4).toFixed(1)}" text-anchor="end" fill="#f8fafc" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">75% UmwG Cliff</text>`;
 
     const maxD = Math.max(1, days[cols - 1]);
     const activeMargin = state.umwg_kind > 0 ? grid.cliff_umwg_14_margin_days : grid.cliff_prescription_margin_days;
     if (activeMargin >= 0 && activeMargin <= maxD) {
       const cliffX = padL + (activeMargin / maxD) * (W - padL - padR);
-      h += `<line x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
-      h += `<text x="${Math.min(W - 85, cliffX + 4).toFixed(1)}" y="${padT + 11}" fill="#38bdf8" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">+${activeMargin}d Expiry</text>`;
+      const expiryLblX = Math.min(W - 85, cliffX + 4);
+      h += `<line x1="${cliffX.toFixed(1)}" y1="${padT}" x2="${cliffX.toFixed(1)}" y2="${H - padB}" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
+      h += `<rect x="${(expiryLblX - 3).toFixed(1)}" y="${padT + 1}" width="80" height="13" rx="3" fill="#090e1a" stroke="#7dd3fc" stroke-width="0.8" pointer-events="none" aria-hidden="true"/>`;
+      h += `<text x="${expiryLblX.toFixed(1)}" y="${padT + 11}" fill="#7dd3fc" font-size="9" font-family="monospace" pointer-events="none" aria-hidden="true">+${activeMargin}d Expiry</text>`;
     }
 
     const curX = padL + 0.5 * cellW;
@@ -1450,16 +1889,16 @@ async function __wbg_init_once(module_or_path) {
       const y2 = b.y + nh / 2;
       if (sameCol) {
         const mx = a.x + nw + 14;
-        h += `<path d="M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2},${y2}" fill="none" stroke="${hit ? "#f59e0b" : "#334155"}" stroke-width="${hit ? "1.9" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
+        h += `<path d="M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2},${y2}" fill="none" stroke="${hit ? "#f59e0b" : "#64748b"}" stroke-width="${hit ? "1.9" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
       } else {
-        h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hit ? "#f59e0b" : "#334155"}" stroke-width="${hit ? "1.9" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
+        h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hit ? "#f59e0b" : "#64748b"}" stroke-width="${hit ? "1.9" : "1.1"}" stroke-dasharray="${hit ? "" : "3 3"}" marker-end="url(#${hit ? "arr-hit" : "arr"})"/>`;
       }
     });
     const colors = {
       active: { bg: "#0f2e25", bd: "#10b981", tx: "#6ee7b7" },
       contested: { bg: "#2c210b", bd: "#f59e0b", tx: "#fcd34d" },
       defeated: { bg: "#2e1216", bd: "#ef4444", tx: "#fca5a5" },
-      inactive: { bg: "#111827", bd: "#334155", tx: "#94a3b8" }
+      inactive: { bg: "#111827", bd: "#64748b", tx: "#94a3b8" }
     };
     const lBadge = { A: "#38bdf8", B: "#f59e0b", C: "#818cf8" };
     nodes.forEach((n) => {
@@ -1703,6 +2142,12 @@ async function __wbg_init_once(module_or_path) {
       state.operates_business_only_transferor = false;
     }
     activePreset = "Cured";
+    window.NORMVM_A11Y?.syncPresetGroup(
+      document.getElementById("c2-preset-group"),
+      document.querySelectorAll("[data-c2-preset]"),
+      null,
+      "c2-presets-label"
+    );
     document.getElementById("preset-badge").textContent = `Cured (mask=${m})`;
     renderAll();
   }
@@ -1764,21 +2209,21 @@ async function __wbg_init_once(module_or_path) {
     state = clone(EMBED.presets[pid]);
     activePreset = pid;
     selectedState = EMBED.preset_meta[pid].default_state;
+    const presetGroup = document.getElementById("c2-preset-group");
     const presetBtns = document.querySelectorAll("[data-c2-preset]");
     let activeBtn = null;
     presetBtns.forEach((b) => {
-      const isMatch = b.getAttribute("data-c2-preset") === pid;
-      b.classList.toggle("active", isMatch);
-      if (isMatch) activeBtn = b;
+      if (b.getAttribute("data-c2-preset") === pid) activeBtn = b;
     });
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, activeBtn);
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, activeBtn, "c2-presets-label");
     document.getElementById("preset-badge").textContent = pid;
     renderAll();
   }
 
   function bindEvents() {
+    const presetGroup = document.getElementById("c2-preset-group");
     const presetBtns = document.querySelectorAll("[data-c2-preset]");
-    window.NORMVM_A11Y?.setPressedGroup(presetBtns, document.querySelector("[data-c2-preset].active"));
+    window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, document.querySelector("[data-c2-preset].active"), "c2-presets-label");
     const fxSel = document.getElementById("inp-all-fixtures");
     Object.keys(EMBED.presets).forEach((fid) => {
       const opt = document.createElement("option");
@@ -1846,22 +2291,36 @@ async function __wbg_init_once(module_or_path) {
       renderAll();
     });
 
-    document.getElementById("rng-tx-val").addEventListener("input", (e) => {
+    const rngTxEl = document.getElementById("rng-tx-val");
+    const rngThreshEl = document.getElementById("rng-appr-thresh");
+    const rngVoteEl = document.getElementById("rng-vote-yes");
+    const rngConfEl = document.getElementById("rng-conf-bps");
+    window.NORMVM_A11Y?.syncSliderValueText(rngTxEl, (v) => fmtEur(Math.max(0, Math.trunc(Number(v) || 0))));
+    window.NORMVM_A11Y?.syncSliderValueText(rngThreshEl, (v) => fmtEur(Math.max(0, Math.trunc(Number(v) || 0))));
+    window.NORMVM_A11Y?.syncSliderValueText(rngVoteEl, (v) => {
+      const n = Math.min(10000, Math.max(0, Math.trunc(Number(v) || 0)));
+      return `${n} bps (${(n / 100).toFixed(2)}%)`;
+    });
+    window.NORMVM_A11Y?.syncSliderValueText(rngConfEl, (v) => {
+      const n = Math.min(10000, Math.max(0, Math.trunc(Number(v) || 0)));
+      return `${n} bps (${(n / 100).toFixed(2)}%)`;
+    });
+    rngTxEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.transaction_value_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-appr-thresh").addEventListener("input", (e) => {
+    rngThreshEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.approval_threshold_cents = Math.max(0, Math.trunc(Number(e.target.value) || 0));
       scheduleRender();
     });
-    document.getElementById("rng-vote-yes").addEventListener("input", (e) => {
+    rngVoteEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.vote_yes_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
     });
-    document.getElementById("rng-conf-bps").addEventListener("input", (e) => {
+    rngConfEl.addEventListener("input", (e) => {
       hasUserInteracted = true;
       state.conflicted_shares_bps = Math.min(10000, Math.max(0, Math.trunc(Number(e.target.value) || 0)));
       scheduleRender();
@@ -1876,6 +2335,7 @@ async function __wbg_init_once(module_or_path) {
           phaseGridController.setActiveCoords(row, col, false);
         }
       }
+      window.NORMVM_A11Y?.syncPresetGroup(presetGroup, presetBtns, null, "c2-presets-label");
       activatePhaseCell(r);
     });
     document.getElementById("btn-phase-day-minus").addEventListener("click", () => stepPhaseGrid(0, -1));

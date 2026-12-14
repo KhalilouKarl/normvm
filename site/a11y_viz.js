@@ -16,6 +16,91 @@
     return Math.max(min, Math.min(max, n));
   }
 
+  function normalizeText(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+
+  function isVisibleSvgText(node) {
+    if (!node) return false;
+    if (node.getAttribute("aria-hidden") === "true" || node.hasAttribute("hidden")) {
+      return false;
+    }
+    const dispAttr = (node.getAttribute("display") || "").trim().toLowerCase();
+    const visAttr = (node.getAttribute("visibility") || "").trim().toLowerCase();
+    if (dispAttr === "none" || visAttr === "hidden" || visAttr === "collapse") {
+      return false;
+    }
+    if (node.style) {
+      if (node.style.display === "none" || node.style.visibility === "hidden" || node.style.visibility === "collapse") {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Synchronizes an interactive SVG control's aria-label from its visible child <text>
+   * elements (WCAG 2.2 SC 2.5.3 Label in Name, G208 / G211).
+   * Leaves non-SVG elements and SVG controls without visible child <text> untouched.
+   */
+  function syncSvgControlName(element, options) {
+    if (!element || !isSvgNode(element)) return null;
+    const textNodes = Array.from(element.querySelectorAll("text"));
+    if (!textNodes.length) return null;
+
+    const visibleNodes = [];
+    const parts = [];
+    for (let i = 0; i < textNodes.length; i++) {
+      const node = textNodes[i];
+      if (!isVisibleSvgText(node)) continue;
+      const text = normalizeText(node.textContent);
+      if (!text) continue;
+      visibleNodes.push(node);
+      parts.push(text);
+    }
+    if (!parts.length) return null;
+
+    // Ensure a whitespace text node separates consecutive visible <text> elements
+    // so DOM textContent / assistive technologies do not concatenate adjacent tokens.
+    const doc = element.ownerDocument;
+    if (doc && visibleNodes.length > 1) {
+      for (let i = 1; i < visibleNodes.length; i++) {
+        const node = visibleNodes[i];
+        const prev = node.previousSibling;
+        const hasSpace = prev && prev.nodeType === 3 && /\s/.test(prev.nodeValue || "");
+        if (!hasSpace && node.parentNode) {
+          node.parentNode.insertBefore(doc.createTextNode(" "), node);
+        }
+      }
+    }
+
+    const visibleLabel = parts.join(" ");
+    let rawSuffix = "";
+    let separator = " \u2014 ";
+
+    if (typeof options === "string") {
+      rawSuffix = options;
+    } else if (options && typeof options === "object") {
+      if (typeof options.separator === "string") {
+        separator = options.separator;
+      }
+      if (typeof options.getSuffix === "function") {
+        rawSuffix = options.getSuffix(element, options.index);
+      } else if (options.suffix !== undefined && options.suffix !== null) {
+        rawSuffix = options.suffix;
+      } else {
+        rawSuffix = element.getAttribute("data-a11y-suffix") || "";
+      }
+    } else {
+      rawSuffix = element.getAttribute("data-a11y-suffix") || "";
+    }
+
+    const suffix = normalizeText(rawSuffix);
+    const composed = suffix ? visibleLabel + separator + suffix : visibleLabel;
+    element.setAttribute("aria-label", composed);
+    return composed;
+  }
+
   /**
    * Marks a readout container as a polite live status region (WCAG 4.1.3 / ARIA22).
    */
@@ -42,6 +127,22 @@
     }
     const items = Array.from(container.querySelectorAll(itemSelector));
     if (!items.length) return null;
+
+    if (opts.syncSvgNames !== false) {
+      const suffixFn = typeof opts.getAccessibleSuffix === "function"
+        ? opts.getAccessibleSuffix
+        : (typeof opts.getSuffix === "function" ? opts.getSuffix : null);
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        if (isSvgNode(el)) {
+          syncSvgControlName(el, {
+            suffix: suffixFn ? suffixFn(el, i) : undefined,
+            separator: opts.accessibleNameSeparator,
+            index: i,
+          });
+        }
+      }
+    }
 
     let activeIdx = 0;
     if (typeof opts.isSelected === "function") {
@@ -191,6 +292,14 @@
     };
   }
 
+  function isDeLocale() {
+    return (
+      typeof document !== "undefined" &&
+      Boolean(document.documentElement) &&
+      (document.documentElement.lang || "en").toLowerCase().startsWith("de")
+    );
+  }
+
   /**
    * Adds keyboard cursor stepping, focus highlighting hooks, and dynamic G92 fallback
    * text to an interactive <canvas> element (WCAG SCR31 / G92).
@@ -201,12 +310,26 @@
     const pageStep = Number(opts.pageStep || 10);
     const rowStep = Number(opts.rowStep || 1);
 
+    function resolveRoleDescription() {
+      if (typeof opts.roleDescription === "function") {
+        const val = opts.roleDescription();
+        if (typeof val === "string" && val.trim()) return val;
+      } else if (typeof opts.roleDescription === "string" && opts.roleDescription.trim()) {
+        return opts.roleDescription;
+      }
+      return isDeLocale() ? "interaktive Visualisierung" : "interactive visualization";
+    }
+
+    function updateRoleDescription() {
+      canvas.setAttribute("aria-roledescription", resolveRoleDescription());
+    }
+
     canvas.setAttribute("tabindex", "0");
     if (!canvas.getAttribute("role")) {
       canvas.setAttribute("role", "group");
     }
-    if (!canvas.getAttribute("aria-roledescription")) {
-      canvas.setAttribute("aria-roledescription", opts.roleDescription || "interactive visualization");
+    if (!canvas.getAttribute("aria-roledescription") || typeof opts.roleDescription === "function") {
+      updateRoleDescription();
     }
 
     let index = Number(opts.initialIndex || 0);
@@ -334,6 +457,11 @@
       getIndex: function () { return index; },
       isFocused: function () { return focused; },
       updateFallback: updateFallback,
+      updateRoleDescription: updateRoleDescription,
+      refreshLocale: function () {
+        updateRoleDescription();
+        updateFallback();
+      },
     };
   }
 
@@ -627,6 +755,7 @@
     bindRovingGrid2D: bindRovingGrid2D,
     bindCanvasKeyboardCursor: bindCanvasKeyboardCursor,
     bindLiveReadout: bindLiveReadout,
+    syncSvgControlName: syncSvgControlName,
     PHASE_PATTERNS: PHASE_PATTERNS,
     createPhasePatternDefs: createPhasePatternDefs,
     createPatternSwatchSvg: createPatternSwatchSvg,
@@ -637,6 +766,7 @@
   global.bindRovingGrid2D = bindRovingGrid2D;
   global.bindCanvasKeyboardCursor = bindCanvasKeyboardCursor;
   global.bindLiveReadout = bindLiveReadout;
+  global.syncSvgControlName = syncSvgControlName;
   global.createPhasePatternDefs = createPhasePatternDefs;
   global.createPatternSwatchSvg = createPatternSwatchSvg;
 })(typeof window !== "undefined" ? window : globalThis);

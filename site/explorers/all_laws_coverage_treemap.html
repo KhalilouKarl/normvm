@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zk4Zd+G8/G4wjmA+vxD6SLvnVseLd1ktSP6GaS710+Y=' ; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bKvVYLXnwb2EDYr/h8X2E3yZmBxRecpUdkJ72nqQbvA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>NormVM Core v2.2 — All-Laws Coverage &amp; Verification-Depth Treemap (EU + Bund 6,153 + 16 Länder)</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <script src="../explorer_chrome.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -14,9 +17,10 @@
       --text: #0f172a;
       --muted: #475569;
       --d4: #1e3a5f;
-      --d3: #2c7a7b;
+      --d3: #1f5c5d;
       --d2: #d97706;
       --d1: #cbd5e1;
+      --d1-bar: #5b6b7f;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -208,25 +212,77 @@
     }
     .toolbar {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .toolbar-row {
+      display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
     }
     .btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
+    .statute-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .statute-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 8px 0 10px;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .statute-select-wrap > span {
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    #statute-select {
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 175px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    #statute-select:focus-visible {
+      outline: 2.5px solid #2563eb;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
     button.flt {
       cursor: pointer;
-      border: 1px solid var(--border);
+      border: 1px solid var(--control-border-treemap, #64748b);
       background: var(--surface);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 6px 10px;
+      min-height: 32px;
+      min-width: 24px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
     }
     button.flt.active {
@@ -234,10 +290,84 @@
       color: #ffffff;
       border-color: var(--d4);
     }
-    button.flt:focus-visible {
+    button.flt:focus-visible,
+    button.dir-toggle:focus-visible,
+    button.dir-btn:focus-visible {
       outline: 2.5px solid #2563eb;
       outline-offset: 2px;
       box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #2563eb;
+    }
+    button.dir-toggle {
+      cursor: pointer;
+      border: 1.5px solid var(--d4);
+      background: var(--surface);
+      color: var(--d4);
+      padding: 6px 12px;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    button.dir-toggle:hover {
+      background: var(--surface-alt);
+    }
+    button.dir-toggle.active {
+      background: #e2e8f0;
+      color: var(--d4);
+      border-width: 2px;
+    }
+    .dir-panel {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dir-panel[hidden] {
+      display: none;
+    }
+    .dir-heading {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dir-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 162px;
+      overflow-y: auto;
+      padding: 3px 2px;
+    }
+    button.dir-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      min-width: 24px;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    button.dir-btn:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+    button.dir-btn.active {
+      background: var(--d4);
+      color: #ffffff;
+      border-color: var(--d4);
+      font-weight: 600;
     }
     .legend {
       display: flex;
@@ -287,9 +417,13 @@
       stroke-width: 1.25;
       cursor: pointer;
     }
-    .tile-rect:hover {
+    .tile-rect:hover,
+    .tile-rect.tile-selected {
       stroke: #0f172a;
-      stroke-width: 2;
+      stroke-width: 2.5;
+    }
+    .tile-rect.tile-selected {
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #0f172a);
     }
     .tile-rect:focus-visible {
       stroke: #0f172a;
@@ -368,8 +502,208 @@
     @media (max-width: 720px) {
       .bar-row { grid-template-columns: minmax(0, 1fr); }
       .two-col { grid-template-columns: minmax(0, 1fr); }
+      .statute-controls { width: 100%; }
+      .statute-select-wrap { flex: 1 1 180px; }
+      #statute-select { max-width: 100%; min-width: 0; }
     }
     /* BEGIN CANONICAL EXPLORER REFLOW CSS */
+    :root[data-theme="light"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #efece5;
+      --surface-3: #e5e0d5;
+      --surface-alt: #f1f5f9;
+      --border: #d4cec2;
+      --text: #181a1f;
+      --muted: #525965;
+      --green: #0b5d56;
+      --green-dim: rgba(11, 93, 86, 0.10);
+      --red: #b91c1c;
+      --red-dim: rgba(185, 28, 28, 0.10);
+      --amber: #9a4708;
+      --amber-dim: rgba(180, 83, 9, 0.10);
+      --cyan: #0369a1;
+      --cyan-dim: rgba(3, 105, 161, 0.10);
+      --indigo: #4338ca;
+      --indigo-dim: rgba(67, 56, 202, 0.10);
+      --code-bg: #f1ede4;
+      --topbar-bg: #ebe7de;
+      --topbar-border: #d4cec2;
+      --d4: #1e3a5f;
+      --d3: #2c7a7b;
+      --d2: #d97706;
+      --d1: #cbd5e1;
+    }
+    :root[data-theme="dark"] {
+      --bg: #090e1a;
+      --surface: #0f1624;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --surface-alt: #162033;
+      --border: #263449;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dim: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-dim: rgba(129, 140, 248, 0.14);
+      --code-bg: #060a12;
+      --topbar-bg: #070b14;
+      --topbar-border: #1e293b;
+      --d4: #60a5fa;
+      --d3: #2dd4bf;
+      --d2: #fbbf24;
+      --d1: #94a3b8;
+    }
+    [data-theme="light"] .gutachten,
+    [data-theme="light"] .diff-box {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    [data-theme="light"] .json-box {
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    [data-theme="light"] .disclaimer {
+      color: var(--text);
+    }
+    [data-theme="light"] .btn.safe-btn {
+      color: var(--green);
+      border-color: rgba(11, 93, 86, 0.45);
+    }
+    [data-theme="light"] .btn.warn-btn {
+      color: var(--amber);
+      border-color: rgba(154, 71, 8, 0.45);
+    }
+    [data-theme="dark"] #treemap-svg {
+      background: #1e293b;
+    }
+    [data-theme="dark"] .panel th,
+    [data-theme="dark"] .panel td {
+      border-bottom-color: var(--border);
+    }
+    [data-theme="dark"] .b-d1 {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .explorer-topbar {
+      width: 100%;
+      background: var(--topbar-bg, #070b14);
+      border-bottom: 1px solid var(--topbar-border, var(--border));
+    }
+    .explorer-topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 7px 18px;
+      min-height: 44px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    .explorer-topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .explorer-topbar-right {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .explorer-back-link,
+    .explorer-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--sans, var(--font-sans, system-ui, sans-serif));
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .explorer-back-link:hover,
+    .explorer-theme-btn:hover {
+      border-color: var(--cyan, #38bdf8);
+      background: var(--surface-2, var(--surface-alt));
+    }
+    .explorer-context-label {
+      font-family: var(--mono, var(--font-mono, monospace));
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .explorer-theme-icon {
+      display: inline-block;
+      vertical-align: -2px;
+      color: var(--amber, #f59e0b);
+      flex-shrink: 0;
+    }
+    [data-theme-icon] {
+      display: inline-flex;
+      width: 14px;
+      height: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pills {
+      min-height: 30px;
+    }
+    #wasm-status {
+      min-width: 188px;
+      justify-content: center;
+    }
+    #wasm-version {
+      min-width: 210px;
+      justify-content: center;
+    }
+    #wasm-ping {
+      min-width: 224px;
+      justify-content: center;
+    }
+    #regime-pill {
+      min-width: 230px;
+      justify-content: center;
+    }
+    .card-hd {
+      min-height: 64px;
+      align-content: flex-start;
+    }
+    #layer-delta-readout {
+      min-height: 44px;
+    }
+    .banner {
+      min-height: 54px;
+      contain: layout style;
+    }
+    .kpi-grid {
+      contain: layout style;
+    }
+    .kpi {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      contain: layout style;
+    }
     .kpi-grid > *,
     .main-grid > *,
     .two-col > *,
@@ -425,15 +759,224 @@
     }
     @media (max-width: 640px) {
       .diff-grid { grid-template-columns: minmax(0, 1fr); }
+      .banner { min-height: 118px; }
+      .pills { min-height: 62px; }
     }
     @media (max-width: 600px) {
       .kpi-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    .mobile-statute-picker {
+      display: none;
+    }
+    @media (max-width: 960px), (pointer: coarse) {
+      button,
+      .btn,
+      button.flt,
+      select,
+      input[type="text"],
+      input[type="number"],
+      input[type="range"] {
+        min-height: 44px;
+        max-width: 100%;
+      }
+      button,
+      .btn,
+      button.flt {
+        min-width: 44px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .chk-row {
+        min-height: 44px;
+        padding: 6px 10px;
+      }
+      .chk-row input[type="checkbox"],
+      input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        flex-shrink: 0;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+      }
+      .chk-row input[type="checkbox"]::before,
+      input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        inset: 13px;
+        border: 1.5px solid var(--border, #94a3b8);
+        border-radius: 3px;
+        background: var(--bg, #090e1a);
+      }
+      .chk-row input[type="checkbox"]:checked::before,
+      input[type="checkbox"]:checked::before {
+        background: var(--cyan, #38bdf8);
+        border-color: var(--cyan, #38bdf8);
+      }
+      .chk-row input[type="checkbox"]:checked::after,
+      input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 19px;
+        top: 16px;
+        width: 5px;
+        height: 10px;
+        border: solid var(--bg, #090e1a);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      details summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      .mobile-statute-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 10px;
+      }
+      .mobile-statute-picker label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted, #475569);
+      }
+      .mobile-statute-picker select {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--border, #cbd5e1);
+        border-radius: 6px;
+        background: var(--surface, #ffffff);
+        color: var(--text, #0f172a);
+        font-size: 0.85rem;
+      }
+    }
     /* END CANONICAL EXPLORER REFLOW CSS */
+    /* BEGIN CANONICAL EXPLORER CONTRAST CSS */
+    :root {
+      --pill-ok-fg-light: #0b5d56;
+      --pill-ok-bg-light: #d9ece8;
+      --pill-ok-bd-light: #0f766e;
+      --pill-warn-fg-light: #8a3c05;
+      --pill-warn-bg-light: #f7e6cf;
+      --pill-warn-bd-light: #b45309;
+      --pill-err-fg-light: #991b1b;
+      --pill-err-bg-light: #f9dede;
+      --pill-err-bd-light: #b91c1c;
+      --pill-cyan-fg-light: #075985;
+      --pill-cyan-bg-light: #dcecf7;
+      --pill-cyan-bd-light: #0369a1;
+      --pill-indigo-fg-light: #3730a3;
+      --pill-indigo-bg-light: #e3e5fa;
+      --pill-indigo-bd-light: #4338ca;
+      --control-border-light: #767268;
+      --control-border-treemap: #64748b;
+
+      --pill-ok-fg-dark: #34d399;
+      --pill-ok-bg-dark: #0d2c26;
+      --pill-ok-bd-dark: #10b981;
+      --pill-warn-fg-dark: #fbbf24;
+      --pill-warn-bg-dark: #2f2209;
+      --pill-warn-bd-dark: #f59e0b;
+      --pill-err-fg-dark: #fca5a5;
+      --pill-err-bg-dark: #3b151a;
+      --pill-err-bd-dark: #ef4444;
+      --pill-cyan-fg-dark: #7dd3fc;
+      --pill-cyan-bg-dark: #0d2a3d;
+      --pill-cyan-bd-dark: #38bdf8;
+      --pill-indigo-fg-dark: #c7d2fe;
+      --pill-indigo-bg-dark: #21234d;
+      --pill-indigo-bd-dark: #818cf8;
+      --control-border-dark: #6c7f99;
+
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    [data-theme="light"] {
+      --pill-ok-fg: var(--pill-ok-fg-light);
+      --pill-ok-bg: var(--pill-ok-bg-light);
+      --pill-ok-bd: var(--pill-ok-bd-light);
+      --pill-warn-fg: var(--pill-warn-fg-light);
+      --pill-warn-bg: var(--pill-warn-bg-light);
+      --pill-warn-bd: var(--pill-warn-bd-light);
+      --pill-err-fg: var(--pill-err-fg-light);
+      --pill-err-bg: var(--pill-err-bg-light);
+      --pill-err-bd: var(--pill-err-bd-light);
+      --pill-cyan-fg: var(--pill-cyan-fg-light);
+      --pill-cyan-bg: var(--pill-cyan-bg-light);
+      --pill-cyan-bd: var(--pill-cyan-bd-light);
+      --pill-indigo-fg: var(--pill-indigo-fg-light);
+      --pill-indigo-bg: var(--pill-indigo-bg-light);
+      --pill-indigo-bd: var(--pill-indigo-bd-light);
+      --control-border: var(--control-border-light);
+    }
+    [data-theme="dark"] {
+      --pill-ok-fg: var(--pill-ok-fg-dark);
+      --pill-ok-bg: var(--pill-ok-bg-dark);
+      --pill-ok-bd: var(--pill-ok-bd-dark);
+      --pill-warn-fg: var(--pill-warn-fg-dark);
+      --pill-warn-bg: var(--pill-warn-bg-dark);
+      --pill-warn-bd: var(--pill-warn-bd-dark);
+      --pill-err-fg: var(--pill-err-fg-dark);
+      --pill-err-bg: var(--pill-err-bg-dark);
+      --pill-err-bd: var(--pill-err-bd-dark);
+      --pill-cyan-fg: var(--pill-cyan-fg-dark);
+      --pill-cyan-bg: var(--pill-cyan-bg-dark);
+      --pill-cyan-bd: var(--pill-cyan-bd-dark);
+      --pill-indigo-fg: var(--pill-indigo-fg-dark);
+      --pill-indigo-bg: var(--pill-indigo-bg-dark);
+      --pill-indigo-bd: var(--pill-indigo-bd-dark);
+      --control-border: var(--control-border-dark);
+    }
+    .pill.ok { color: var(--pill-ok-fg); background: var(--pill-ok-bg); border-color: var(--pill-ok-bd); }
+    .pill.warn { color: var(--pill-warn-fg); background: var(--pill-warn-bg); border-color: var(--pill-warn-bd); }
+    .pill.err { color: var(--pill-err-fg); background: var(--pill-err-bg); border-color: var(--pill-err-bd); }
+    .pill.cyan { color: var(--pill-cyan-fg); background: var(--pill-cyan-bg); border-color: var(--pill-cyan-bd); }
+    .pill.indigo { color: var(--pill-indigo-fg); background: var(--pill-indigo-bg); border-color: var(--pill-indigo-bd); }
+    button, .btn, input[type="number"], input[type="text"], select, .chk-row { border-color: var(--control-border); }
+    button.flt { border-color: var(--control-border-treemap); }
+    /* END CANONICAL EXPLORER CONTRAST CSS */
   </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="explorer-topbar" data-explorer-topbar aria-label="Explorer navigation">
+  <div class="explorer-topbar-inner">
+    <div class="explorer-topbar-left">
+      <a class="explorer-back-link" href="../index.html#progress">← Back to Showcase</a>
+      <span class="explorer-context-label">NormVM Standalone Explorer · Offline Air-Gapped</span>
+    </div>
+    <div class="explorer-topbar-right">
+      <button type="button" class="explorer-theme-btn" data-explorer-theme-toggle aria-pressed="false">
+        <span data-theme-icon aria-hidden="true"></span>
+        <span data-theme-label>Dark Mode</span>
+      </button>
+    </div>
+  </div>
+</nav>
 <div class="wrap">
   <header>
     <div>
@@ -497,11 +1040,20 @@
   </section>
 
   <div class="toolbar">
-    <div class="btn-group">
-      <button class="flt active" data-view="ALL" aria-pressed="true">All 3 Levels</button>
-      <button class="flt" data-view="L0" aria-pressed="false">Level 0: EU Supremacy (6)</button>
-      <button class="flt" data-view="L1" aria-pressed="false">Level 1: Bund (6,153)</button>
-      <button class="flt" data-view="L2" aria-pressed="false">Level 2: 16 Bundesländer (64)</button>
+    <div class="toolbar-row">
+      <div class="btn-group" role="group" aria-label="Level filters">
+        <button type="button" class="flt active" data-view="ALL" aria-pressed="true">All 3 Levels</button>
+        <button type="button" class="flt" data-view="L0" aria-pressed="false">Level 0: EU Supremacy (6)</button>
+        <button type="button" class="flt" data-view="L1" aria-pressed="false">Level 1: Bund (6,153)</button>
+        <button type="button" class="flt" data-view="L2" aria-pressed="false">Level 2: 16 Bundesländer (64)</button>
+      </div>
+      <div class="statute-controls">
+        <label class="statute-select-wrap" for="statute-select">
+          <span>Inspect statute:</span>
+          <select id="statute-select" aria-label="Inspect statute"></select>
+        </label>
+        <button type="button" id="statute-dir-toggle" class="dir-toggle" aria-expanded="false" aria-controls="statute-directory">Statute Directory (152)</button>
+      </div>
     </div>
     <div class="legend">
       <span class="leg-item"><span class="sw" style="background:var(--d4)"></span>D4 Closed-Loop Urteil</span>
@@ -513,15 +1065,23 @@
   </div>
 
   <div class="treemap-shell">
+    <section id="statute-directory" class="dir-panel" aria-labelledby="statute-dir-heading" hidden>
+      <h2 id="statute-dir-heading" class="dir-heading">Accessible Statute Directory — All 3 Levels (click any button to inspect)</h2>
+      <div id="statute-dir-list" class="dir-list"></div>
+    </section>
     <svg id="treemap-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 540" role="group" aria-label="All-Laws Coverage Treemap" aria-describedby="treemapKbHint">
       <defs>
         <pattern id="manifestHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
           <rect width="8" height="8" fill="#cbd5e1"/>
-          <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="2.5"/>
         </pattern>
       </defs>
       <g id="treemap-root"></g>
     </svg>
+    <div class="mobile-statute-picker">
+      <label for="treemap-statute-picker">Inspect statute / legal instrument:</label>
+      <select id="treemap-statute-picker" aria-label="Inspect statute or legal instrument"></select>
+    </div>
   </div>
 
   <div class="inspector" id="inspector" role="status" aria-live="polite">
@@ -567,7 +1127,7 @@
   const DATA = {"L0":[{"id":"eu_eugh_precedent","label":"EuGH","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":40,"stat1":"Rank 3900 · CJEU/Union","stat2":"EU Union Law / CJEU","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"CJEU / EuGH Binding Union-Law Precedent"},{"id":"eu_gdpr","label":"GDPR / DSGVO","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":99,"stat1":"Rank 3500 · CELEX:32016R0679","stat2":"99 articles","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"Regulation (EU) 2016/679"},{"id":"eu_ai_act","label":"EU AI Act","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":113,"stat1":"Rank 3500 · CELEX:32024R1689","stat2":"113 articles","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"Regulation (EU) 2024/1689"},{"id":"eu_dora","label":"DORA","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":64,"stat1":"Rank 3500 · CELEX:32022R2554","stat2":"64 articles","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"Regulation (EU) 2022/2554"},{"id":"eu_crr3","label":"CRR III","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":521,"stat1":"Rank 3500 · CELEX:32024R1623","stat2":"521 articles","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"Regulation (EU) 2024/1623 amending Regulation (EU) No 575/2013"},{"id":"eu_directives_transposition_overlay","label":"EU Directives (AMLD6 etc.)","level":"L0","levelLabel":"Level 0: EU Supremacy","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":40,"stat1":"Rank 3200 · CELEX:32024L1640","stat2":"EU Union Law / CJEU","provenance":"MANIFEST_REGISTERED_AWAITING_EURLEX_SYNC (eur-lex.europa.eu Formex/CELLAR)","detail":"Art. 288(3) AEUV Directives & National Transposition Audit Overlay"}],"L1":[{"id":"bgb","label":"BGB","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":2484,"stat1":"Rank #1 · 2484 active norms","stat2":"T1A=144 T1B=1477 T2=84 T3=779","provenance":"PINNED_LOCAL_XML_SHA256 (a23b44376676...)","detail":"BGB §§ 125, 134, 139, 181, 187–193, 195, 199, 203, 204, 212; Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile) + Cluster #2 verified (22 scoped types / 14 bridges / 36 Urteile)"},{"id":"stgb","label":"StGB","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":519,"stat1":"Rank #3 · 519 active norms","stat2":"T1A=8 T1B=442 T2=2 T3=67","provenance":"PINNED_LOCAL_XML_SHA256 (2762d32c5254...)","detail":"StGB § 266a Abs. 1, 2, 3, 6 (1 §); Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile)"},{"id":"ao_1977","label":"AO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":497,"stat1":"Rank #4 · 497 active norms","stat2":"T1A=38 T1B=367 T2=13 T3=79","provenance":"PINNED_LOCAL_XML_SHA256 (01215acde0a4...)","detail":"AO §§ 34, 69 (2 §§); Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile)"},{"id":"estg","label":"EStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":225,"stat1":"Rank #6 · 225 active norms","stat2":"T1A=108 T1B=108 T2=0 T3=9","provenance":"PINNED_LOCAL_XML_SHA256 (4fe840484ba5...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"hgb","label":"HGB","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":663,"stat1":"Rank #7 · 663 active norms","stat2":"T1A=30 T1B=463 T2=13 T3=157","provenance":"PINNED_LOCAL_XML_SHA256 (244e928a8918...)","detail":"HGB §§ 49, 50, 124, 161, 170, 268(3) (6 §§); Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile) + Cluster #2 verified (22 scoped types / 14 bridges / 36 Urteile)"},{"id":"aktg","label":"AktG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":372,"stat1":"Rank #9 · 372 active norms","stat2":"T1A=28 T1B=281 T2=4 T3=59","provenance":"PINNED_LOCAL_XML_SHA256 (e0f7c614e975...)","detail":"AktG §§ 78, 82, 93, 112, 179, 243, 246 (7 §§); Cluster #2 verified (22 scoped types / 14 bridges / 36 Urteile)"},{"id":"inso","label":"InsO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":407,"stat1":"Rank #10 · 407 active norms","stat2":"T1A=10 T1B=296 T2=4 T3=97","provenance":"PINNED_LOCAL_XML_SHA256 (0d9d8900a42f...)","detail":"InsO §§ 15a, 15b, 17, 18, 19 (5 §§); Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile)"},{"id":"sgb_2","label":"SGB_2","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":141,"stat1":"Rank #15 · 141 active norms","stat2":"T1A=24 T1B=100 T2=6 T3=11","provenance":"PINNED_LOCAL_XML_SHA256 (cc8dcb90d60d...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"umwg_1995","label":"UmwG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":368,"stat1":"Rank #26 · 368 active norms","stat2":"T1A=6 T1B=276 T2=23 T3=63","provenance":"PINNED_LOCAL_XML_SHA256 (211ff91490d1...)","detail":"UmwG §§ 13, 14, 19, 20, 29, 50, 125, 133, 134 (9 §§); Cluster #2 verified (22 scoped types / 14 bridges / 36 Urteile)"},{"id":"sgb_12","label":"SGB_12","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":194,"stat1":"Rank #30 · 194 active norms","stat2":"T1A=36 T1B=117 T2=11 T3=30","provenance":"PINNED_LOCAL_XML_SHA256 (cd3c12a22837...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"bkgg_1996","label":"BKGG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":27,"stat1":"Rank #38 · 27 active norms","stat2":"T1A=6 T1B=18 T2=0 T3=3","provenance":"PINNED_LOCAL_XML_SHA256 (5df817235583...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"erbstg_1974","label":"ErbStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":44,"stat1":"Rank #39 · 44 active norms","stat2":"T1A=19 T1B=22 T2=0 T3=3","provenance":"PINNED_LOCAL_XML_SHA256 (0be82e8e1b12...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"wogg","label":"WoGG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":56,"stat1":"Rank #43 · 56 active norms","stat2":"T1A=24 T1B=27 T2=1 T3=4","provenance":"PINNED_LOCAL_XML_SHA256 (3d0a31c4eecf...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"gmbhg","label":"GmbHG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE","manifest":false,"weight":116,"stat1":"Rank #45 · 116 active norms","stat2":"T1A=12 T1B=74 T2=2 T3=28","provenance":"PINNED_LOCAL_XML_SHA256 (506385b8e03e...)","detail":"GmbHG §§ 15, 30, 31, 37, 43, 47, 49(3), 53, 64 [weggefallen] (9 §§); Cluster #1 verified (16 scoped types / 10 bridges / 36 Urteile) + Cluster #2 verified (22 scoped types / 14 bridges / 36 Urteile)"},{"id":"umwstg_2006","label":"UmwStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":24,"stat1":"Rank #1042 · 24 active norms","stat2":"T1A=5 T1B=16 T2=0 T3=3","provenance":"PINNED_LOCAL_XML_SHA256 (2010bf520010...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"solzg_1995","label":"SolzG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":18,"stat1":"Rank #3443 · 6 active norms","stat2":"T1A=1 T1B=4 T2=0 T3=1","provenance":"PINNED_LOCAL_XML_SHA256 (17d836e267af...)","detail":"Shipped Lean 4 (0 sorry/Float) + 10,000-vector Diff-Fuzz module"},{"id":"zpo","label":"ZPO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":1053,"stat1":"Rank #2 · 1053 active norms","stat2":"T1A=35 T1B=715 T2=20 T3=283","provenance":"PINNED_LOCAL_XML_SHA256 (184037a03671...)","detail":"Pre-compiled estimate: 770/1053 norms formalizable (T1A=35, T1B=715, T2=20, T3=283)"},{"id":"gg","label":"GG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":201,"stat1":"Rank #5 · 201 active norms","stat2":"T1A=8 T1B=129 T2=3 T3=61","provenance":"PINNED_LOCAL_XML_SHA256 (68b3a55f7d63...)","detail":"Pre-compiled estimate: 140/201 norms formalizable (T1A=8, T1B=129, T2=3, T3=61)"},{"id":"vwvfg","label":"VwVfG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":127,"stat1":"Rank #8 · 127 active norms","stat2":"T1A=4 T1B=103 T2=2 T3=18","provenance":"PINNED_LOCAL_XML_SHA256 (312cfa3f96f6...)","detail":"Pre-compiled estimate: 109/127 norms formalizable (T1A=4, T1B=103, T2=2, T3=18)"},{"id":"sgb_5","label":"SGB_5","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":656,"stat1":"Rank #11 · 656 active norms","stat2":"T1A=120 T1B=459 T2=14 T3=63","provenance":"PINNED_LOCAL_XML_SHA256 (2da7d2cf13a8...)","detail":"Pre-compiled estimate: 593/656 norms formalizable (T1A=120, T1B=459, T2=14, T3=63)"},{"id":"vwgo","label":"VwGO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":204,"stat1":"Rank #12 · 204 active norms","stat2":"T1A=3 T1B=135 T2=3 T3=63","provenance":"PINNED_LOCAL_XML_SHA256 (e76cbf736a13...)","detail":"Pre-compiled estimate: 141/204 norms formalizable (T1A=3, T1B=135, T2=3, T3=63)"},{"id":"sgb_6","label":"SGB_6","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":463,"stat1":"Rank #13 · 463 active norms","stat2":"T1A=133 T1B=244 T2=6 T3=80","provenance":"PINNED_LOCAL_XML_SHA256 (0f5b4ad78e91...)","detail":"Pre-compiled estimate: 383/463 norms formalizable (T1A=133, T1B=244, T2=6, T3=80)"},{"id":"stpo","label":"StPO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":675,"stat1":"Rank #14 · 675 active norms","stat2":"T1A=21 T1B=486 T2=18 T3=150","provenance":"PINNED_LOCAL_XML_SHA256 (c2ee21be59fb...)","detail":"Pre-compiled estimate: 525/675 norms formalizable (T1A=21, T1B=486, T2=18, T3=150)"},{"id":"ustg_1980","label":"UStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":87,"stat1":"Rank #16 · 87 active norms","stat2":"T1A=23 T1B=57 T2=0 T3=7","provenance":"PINNED_LOCAL_XML_SHA256 (e22524d9026a...)","detail":"Pre-compiled estimate: 80/87 norms formalizable (T1A=23, T1B=57, T2=0, T3=7)"},{"id":"bdsg_2018","label":"BDSG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":86,"stat1":"Rank #17 · 86 active norms","stat2":"T1A=2 T1B=72 T2=3 T3=9","provenance":"PINNED_LOCAL_XML_SHA256 (960781d78dd8...)","detail":"Pre-compiled estimate: 77/86 norms formalizable (T1A=2, T1B=72, T2=3, T3=9)"},{"id":"sgb_4","label":"SGB_4","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":202,"stat1":"Rank #18 · 202 active norms","stat2":"T1A=22 T1B=150 T2=2 T3=28","provenance":"PINNED_LOCAL_XML_SHA256 (ec8703c7a860...)","detail":"Pre-compiled estimate: 174/202 norms formalizable (T1A=22, T1B=150, T2=2, T3=28)"},{"id":"gewo","label":"GewO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":131,"stat1":"Rank #19 · 131 active norms","stat2":"T1A=6 T1B=109 T2=3 T3=13","provenance":"PINNED_LOCAL_XML_SHA256 (7fc53f8e2ded...)","detail":"Pre-compiled estimate: 118/131 norms formalizable (T1A=6, T1B=109, T2=3, T3=13)"},{"id":"sgb_3","label":"SGB_3","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":356,"stat1":"Rank #20 · 356 active norms","stat2":"T1A=67 T1B=207 T2=22 T3=60","provenance":"PINNED_LOCAL_XML_SHA256 (d2b9c815c462...)","detail":"Pre-compiled estimate: 296/356 norms formalizable (T1A=67, T1B=207, T2=22, T3=60)"},{"id":"kstg_1977","label":"KStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":46,"stat1":"Rank #21 · 46 active norms","stat2":"T1A=17 T1B=26 T2=0 T3=3","provenance":"PINNED_LOCAL_XML_SHA256 (26b626af4cdd...)","detail":"Pre-compiled estimate: 43/46 norms formalizable (T1A=17, T1B=26, T2=0, T3=3)"},{"id":"betrvg","label":"BetrVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":145,"stat1":"Rank #22 · 145 active norms","stat2":"T1A=15 T1B=106 T2=6 T3=18","provenance":"PINNED_LOCAL_XML_SHA256 (5fdf7c393c9a...)","detail":"Pre-compiled estimate: 127/145 norms formalizable (T1A=15, T1B=106, T2=6, T3=18)"},{"id":"sgb_7","label":"SGB_7","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":236,"stat1":"Rank #23 · 236 active norms","stat2":"T1A=27 T1B=163 T2=10 T3=36","provenance":"PINNED_LOCAL_XML_SHA256 (0656d61d7919...)","detail":"Pre-compiled estimate: 200/236 norms formalizable (T1A=27, T1B=163, T2=10, T3=36)"},{"id":"sgb_10","label":"SGB_10","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":135,"stat1":"Rank #24 · 135 active norms","stat2":"T1A=5 T1B=118 T2=1 T3=11","provenance":"PINNED_LOCAL_XML_SHA256 (68417be96d86...)","detail":"Pre-compiled estimate: 124/135 norms formalizable (T1A=5, T1B=118, T2=1, T3=11)"},{"id":"bbaug","label":"BauGB","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":291,"stat1":"Rank #25 · 291 active norms","stat2":"T1A=8 T1B=231 T2=8 T3=44","provenance":"PINNED_LOCAL_XML_SHA256 (46605c1a6de6...)","detail":"Pre-compiled estimate: 247/291 norms formalizable (T1A=8, T1B=231, T2=8, T3=44)"},{"id":"sgb_11","label":"SGB_11","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":235,"stat1":"Rank #27 · 235 active norms","stat2":"T1A=54 T1B=156 T2=5 T3=20","provenance":"PINNED_LOCAL_XML_SHA256 (3ea35ac49ff0...)","detail":"Pre-compiled estimate: 215/235 norms formalizable (T1A=54, T1B=156, T2=5, T3=20)"},{"id":"sgb_1","label":"SGB_1","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":80,"stat1":"Rank #28 · 80 active norms","stat2":"T1A=2 T1B=57 T2=4 T3=17","provenance":"PINNED_LOCAL_XML_SHA256 (e06bfe9ffbab...)","detail":"Pre-compiled estimate: 63/80 norms formalizable (T1A=2, T1B=57, T2=4, T3=17)"},{"id":"sgb_9_2018","label":"SGB_9_2018","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":249,"stat1":"Rank #29 · 249 active norms","stat2":"T1A=26 T1B=165 T2=10 T3=48","provenance":"PINNED_LOCAL_XML_SHA256 (b5bf63f00ed8...)","detail":"Pre-compiled estimate: 201/249 norms formalizable (T1A=26, T1B=165, T2=10, T3=48)"},{"id":"kagb","label":"KAGB","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":410,"stat1":"Rank #31 · 410 active norms","stat2":"T1A=63 T1B=281 T2=7 T3=59","provenance":"PINNED_LOCAL_XML_SHA256 (34e8b51e7eb7...)","detail":"Pre-compiled estimate: 351/410 norms formalizable (T1A=63, T1B=281, T2=7, T3=59)"},{"id":"gewstg","label":"GewStG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":34,"stat1":"Rank #32 · 34 active norms","stat2":"T1A=11 T1B=17 T2=1 T3=5","provenance":"PINNED_LOCAL_XML_SHA256 (1f4e7ee6607f...)","detail":"Pre-compiled estimate: 29/34 norms formalizable (T1A=11, T1B=17, T2=1, T3=5)"},{"id":"patg","label":"PatG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":169,"stat1":"Rank #33 · 169 active norms","stat2":"T1A=6 T1B=134 T2=4 T3=25","provenance":"PINNED_LOCAL_XML_SHA256 (c6503f7fea18...)","detail":"Pre-compiled estimate: 144/169 norms formalizable (T1A=6, T1B=134, T2=4, T3=25)"},{"id":"sgg","label":"SGG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":208,"stat1":"Rank #34 · 208 active norms","stat2":"T1A=8 T1B=140 T2=2 T3=58","provenance":"PINNED_LOCAL_XML_SHA256 (f02eacbe11a6...)","detail":"Pre-compiled estimate: 150/208 norms formalizable (T1A=8, T1B=140, T2=2, T3=58)"},{"id":"kschg","label":"KSchG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":28,"stat1":"Rank #35 · 28 active norms","stat2":"T1A=3 T1B=19 T2=0 T3=6","provenance":"PINNED_LOCAL_XML_SHA256 (e4d9da79504b...)","detail":"Pre-compiled estimate: 22/28 norms formalizable (T1A=3, T1B=19, T2=0, T3=6)"},{"id":"sgb_8","label":"SGB_8","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":162,"stat1":"Rank #36 · 162 active norms","stat2":"T1A=13 T1B=107 T2=7 T3=35","provenance":"PINNED_LOCAL_XML_SHA256 (5459f24f5c9a...)","detail":"Pre-compiled estimate: 127/162 norms formalizable (T1A=13, T1B=107, T2=7, T3=35)"},{"id":"fgo","label":"FGO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":159,"stat1":"Rank #37 · 159 active norms","stat2":"T1A=2 T1B=114 T2=3 T3=40","provenance":"PINNED_LOCAL_XML_SHA256 (0ca08cc0abd7...)","detail":"Pre-compiled estimate: 119/159 norms formalizable (T1A=2, T1B=114, T2=3, T3=40)"},{"id":"kredwg","label":"KWG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":232,"stat1":"Rank #40 · 232 active norms","stat2":"T1A=20 T1B=180 T2=5 T3=27","provenance":"PINNED_LOCAL_XML_SHA256 (32a7d9c50c40...)","detail":"Pre-compiled estimate: 205/232 norms formalizable (T1A=20, T1B=180, T2=5, T3=27)"},{"id":"vvg_2008","label":"VVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":224,"stat1":"Rank #41 · 224 active norms","stat2":"T1A=14 T1B=155 T2=7 T3=48","provenance":"PINNED_LOCAL_XML_SHA256 (0ed54e30d706...)","detail":"Pre-compiled estimate: 176/224 norms formalizable (T1A=14, T1B=155, T2=7, T3=48)"},{"id":"vag_2016","label":"VAG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":402,"stat1":"Rank #42 · 402 active norms","stat2":"T1A=38 T1B=287 T2=13 T3=64","provenance":"PINNED_LOCAL_XML_SHA256 (831c8c94fbd4...)","detail":"Pre-compiled estimate: 338/402 norms formalizable (T1A=38, T1B=287, T2=13, T3=64)"},{"id":"wphg","label":"WpHG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":159,"stat1":"Rank #44 · 159 active norms","stat2":"T1A=18 T1B=115 T2=1 T3=25","provenance":"PINNED_LOCAL_XML_SHA256 (cd6410639719...)","detail":"Pre-compiled estimate: 134/159 norms formalizable (T1A=18, T1B=115, T2=1, T3=25)"},{"id":"owig_1968","label":"OWiG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":146,"stat1":"Rank #46 · 146 active norms","stat2":"T1A=3 T1B=126 T2=2 T3=15","provenance":"PINNED_LOCAL_XML_SHA256 (35ff3c067e04...)","detail":"Pre-compiled estimate: 131/146 norms formalizable (T1A=3, T1B=126, T2=2, T3=15)"},{"id":"bbig_2005","label":"BBiG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":121,"stat1":"Rank #47 · 121 active norms","stat2":"T1A=10 T1B=84 T2=4 T3=23","provenance":"PINNED_LOCAL_XML_SHA256 (23ba8e717517...)","detail":"Pre-compiled estimate: 98/121 norms formalizable (T1A=10, T1B=84, T2=4, T3=23)"},{"id":"bbg_2009","label":"BBG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":157,"stat1":"Rank #48 · 157 active norms","stat2":"T1A=13 T1B=113 T2=4 T3=27","provenance":"PINNED_LOCAL_XML_SHA256 (66c31dbe5dae...)","detail":"Pre-compiled estimate: 130/157 norms formalizable (T1A=13, T1B=113, T2=4, T3=27)"},{"id":"bbesg","label":"BBesG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":104,"stat1":"Rank #49 · 104 active norms","stat2":"T1A=40 T1B=46 T2=1 T3=17","provenance":"PINNED_LOCAL_XML_SHA256 (003eb5e7381f...)","detail":"Pre-compiled estimate: 87/104 norms formalizable (T1A=40, T1B=46, T2=1, T3=17)"},{"id":"bho","label":"BHO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":122,"stat1":"Rank #50 · 122 active norms","stat2":"T1A=3 T1B=82 T2=3 T3=34","provenance":"PINNED_LOCAL_XML_SHA256 (ccc59b991216...)","detail":"Pre-compiled estimate: 88/122 norms formalizable (T1A=3, T1B=82, T2=3, T3=34)"},{"id":"gvg","label":"GVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":201,"stat1":"Rank #51 · 201 active norms","stat2":"T1A=9 T1B=120 T2=7 T3=65","provenance":"PINNED_LOCAL_XML_SHA256 (6ed9ac0d8f2a...)","detail":"Pre-compiled estimate: 136/201 norms formalizable (T1A=9, T1B=120, T2=7, T3=65)"},{"id":"luftvg","label":"LuftVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":134,"stat1":"Rank #52 · 134 active norms","stat2":"T1A=10 T1B=113 T2=1 T3=10","provenance":"PINNED_LOCAL_XML_SHA256 (3f2367ca48ec...)","detail":"Pre-compiled estimate: 124/134 norms formalizable (T1A=10, T1B=113, T2=1, T3=10)"},{"id":"tkg_2021","label":"TKG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":232,"stat1":"Rank #53 · 232 active norms","stat2":"T1A=19 T1B=184 T2=5 T3=24","provenance":"PINNED_LOCAL_XML_SHA256 (e21dfcc59496...)","detail":"Pre-compiled estimate: 208/232 norms formalizable (T1A=19, T1B=184, T2=5, T3=24)"},{"id":"gbo","label":"GBO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":158,"stat1":"Rank #54 · 158 active norms","stat2":"T1A=2 T1B=109 T2=7 T3=40","provenance":"PINNED_LOCAL_XML_SHA256 (746ad30ec61a...)","detail":"Pre-compiled estimate: 118/158 norms formalizable (T1A=2, T1B=109, T2=7, T3=40)"},{"id":"stvg","label":"StVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":122,"stat1":"Rank #55 · 122 active norms","stat2":"T1A=5 T1B=107 T2=2 T3=8","provenance":"PINNED_LOCAL_XML_SHA256 (9a48cadb30ae...)","detail":"Pre-compiled estimate: 114/122 norms formalizable (T1A=5, T1B=107, T2=2, T3=8)"},{"id":"stvzo_2012","label":"StVZO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":147,"stat1":"Rank #56 · 147 active norms","stat2":"T1A=25 T1B=88 T2=3 T3=31","provenance":"PINNED_LOCAL_XML_SHA256 (4c6c533cdddc...)","detail":"Pre-compiled estimate: 116/147 norms formalizable (T1A=25, T1B=88, T2=3, T3=31)"},{"id":"pbefg","label":"PBefG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":81,"stat1":"Rank #57 · 81 active norms","stat2":"T1A=5 T1B=66 T2=0 T3=10","provenance":"PINNED_LOCAL_XML_SHA256 (636db1c2f811...)","detail":"Pre-compiled estimate: 71/81 norms formalizable (T1A=5, T1B=66, T2=0, T3=10)"},{"id":"bdg","label":"BDG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":84,"stat1":"Rank #58 · 84 active norms","stat2":"T1A=8 T1B=59 T2=1 T3=16","provenance":"PINNED_LOCAL_XML_SHA256 (0d93a519b6be...)","detail":"Pre-compiled estimate: 68/84 norms formalizable (T1A=8, T1B=59, T2=1, T3=16)"},{"id":"awg_2013","label":"AWG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":40,"stat1":"Rank #59 · 40 active norms","stat2":"T1A=1 T1B=37 T2=0 T3=2","provenance":"PINNED_LOCAL_XML_SHA256 (351949f748ba...)","detail":"Pre-compiled estimate: 38/40 norms formalizable (T1A=1, T1B=37, T2=0, T3=2)"},{"id":"bmg","label":"BMG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":58,"stat1":"Rank #60 · 58 active norms","stat2":"T1A=3 T1B=46 T2=3 T3=6","provenance":"PINNED_LOCAL_XML_SHA256 (75157cce57e8...)","detail":"Pre-compiled estimate: 52/58 norms formalizable (T1A=3, T1B=46, T2=3, T3=6)"},{"id":"bbergg","label":"BBergG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":200,"stat1":"Rank #61 · 200 active norms","stat2":"T1A=10 T1B=165 T2=4 T3=21","provenance":"PINNED_LOCAL_XML_SHA256 (511783689400...)","detail":"Pre-compiled estimate: 179/200 norms formalizable (T1A=10, T1B=165, T2=4, T3=21)"},{"id":"wastrg","label":"WaStrG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":58,"stat1":"Rank #62 · 58 active norms","stat2":"T1A=7 T1B=46 T2=0 T3=5","provenance":"PINNED_LOCAL_XML_SHA256 (726401b9f247...)","detail":"Pre-compiled estimate: 53/58 norms formalizable (T1A=7, T1B=46, T2=0, T3=5)"},{"id":"ddg","label":"DDG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":37,"stat1":"Rank #63 · 37 active norms","stat2":"T1A=2 T1B=32 T2=1 T3=2","provenance":"PINNED_LOCAL_XML_SHA256 (edc1229dd80a...)","detail":"Pre-compiled estimate: 35/37 norms formalizable (T1A=2, T1B=32, T2=1, T3=2)"},{"id":"sgb_14","label":"SGB_14","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":160,"stat1":"Rank #64 · 160 active norms","stat2":"T1A=25 T1B=92 T2=4 T3=39","provenance":"PINNED_LOCAL_XML_SHA256 (6d3bc54e1ecb...)","detail":"Pre-compiled estimate: 121/160 norms formalizable (T1A=25, T1B=92, T2=4, T3=39)"},{"id":"asylblg","label":"AsylbLG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":29,"stat1":"Rank #65 · 29 active norms","stat2":"T1A=6 T1B=21 T2=1 T3=1","provenance":"PINNED_LOCAL_XML_SHA256 (942669b88376...)","detail":"Pre-compiled estimate: 28/29 norms formalizable (T1A=6, T1B=21, T2=1, T3=1)"},{"id":"brao","label":"BRAO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":255,"stat1":"Rank #66 · 255 active norms","stat2":"T1A=13 T1B=165 T2=9 T3=68","provenance":"PINNED_LOCAL_XML_SHA256 (4ca7a0c28059...)","detail":"Pre-compiled estimate: 187/255 norms formalizable (T1A=13, T1B=165, T2=9, T3=68)"},{"id":"brkg_2005","label":"BRKG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":18,"stat1":"Rank #67 · 17 active norms","stat2":"T1A=3 T1B=7 T2=0 T3=7","provenance":"PINNED_LOCAL_XML_SHA256 (e83e434515f2...)","detail":"Pre-compiled estimate: 10/17 norms formalizable (T1A=3, T1B=7, T2=0, T3=7)"},{"id":"bpersvg_2021","label":"BPersVG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":129,"stat1":"Rank #68 · 129 active norms","stat2":"T1A=19 T1B=85 T2=2 T3=23","provenance":"PINNED_LOCAL_XML_SHA256 (67f88a815571...)","detail":"Pre-compiled estimate: 106/129 norms formalizable (T1A=19, T1B=85, T2=2, T3=23)"},{"id":"arbgg","label":"ArbGG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":133,"stat1":"Rank #69 · 133 active norms","stat2":"T1A=7 T1B=99 T2=1 T3=26","provenance":"PINNED_LOCAL_XML_SHA256 (50e6cb2e7489...)","detail":"Pre-compiled estimate: 107/133 norms formalizable (T1A=7, T1B=99, T2=1, T3=26)"},{"id":"gkg_2004","label":"GKG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":85,"stat1":"Rank #70 · 85 active norms","stat2":"T1A=12 T1B=56 T2=1 T3=16","provenance":"PINNED_LOCAL_XML_SHA256 (06c73578bbf3...)","detail":"Pre-compiled estimate: 69/85 norms formalizable (T1A=12, T1B=56, T2=1, T3=16)"},{"id":"fstrg","label":"FStrG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":45,"stat1":"Rank #71 · 45 active norms","stat2":"T1A=6 T1B=34 T2=0 T3=5","provenance":"PINNED_LOCAL_XML_SHA256 (ceee271502d5...)","detail":"Pre-compiled estimate: 40/45 norms formalizable (T1A=6, T1B=34, T2=0, T3=5)"},{"id":"bewg","label":"BewG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":164,"stat1":"Rank #72 · 164 active norms","stat2":"T1A=54 T1B=56 T2=5 T3=49","provenance":"PINNED_LOCAL_XML_SHA256 (928a092a54e3...)","detail":"Pre-compiled estimate: 115/164 norms formalizable (T1A=54, T1B=56, T2=5, T3=49)"},{"id":"wp_g","label":"WpÜG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":73,"stat1":"Rank #73 · 73 active norms","stat2":"T1A=6 T1B=55 T2=2 T3=10","provenance":"PINNED_LOCAL_XML_SHA256 (9598e4682181...)","detail":"Pre-compiled estimate: 63/73 norms formalizable (T1A=6, T1B=55, T2=2, T3=10)"},{"id":"seearbg","label":"SeeArbG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":156,"stat1":"Rank #74 · 156 active norms","stat2":"T1A=10 T1B=123 T2=4 T3=19","provenance":"PINNED_LOCAL_XML_SHA256 (90b295666fe9...)","detail":"Pre-compiled estimate: 137/156 norms formalizable (T1A=10, T1B=123, T2=4, T3=19)"},{"id":"jgg","label":"JGG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":137,"stat1":"Rank #75 · 137 active norms","stat2":"T1A=8 T1B=83 T2=7 T3=39","provenance":"PINNED_LOCAL_XML_SHA256 (5049ffa27656...)","detail":"Pre-compiled estimate: 98/137 norms formalizable (T1A=8, T1B=83, T2=7, T3=39)"},{"id":"waffg_2002","label":"WaffG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":83,"stat1":"Rank #76 · 83 active norms","stat2":"T1A=9 T1B=72 T2=1 T3=1","provenance":"PINNED_LOCAL_XML_SHA256 (cd95b99d28ba...)","detail":"Pre-compiled estimate: 82/83 norms formalizable (T1A=9, T1B=72, T2=1, T3=1)"},{"id":"pfandbg","label":"PfandBG","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":64,"stat1":"Rank #77 · 64 active norms","stat2":"T1A=14 T1B=42 T2=0 T3=8","provenance":"PINNED_LOCAL_XML_SHA256 (0f622b5945a3...)","detail":"Pre-compiled estimate: 56/64 norms formalizable (T1A=14, T1B=42, T2=0, T3=8)"},{"id":"stvo_2013","label":"StVO","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":64,"stat1":"Rank #78 · 64 active norms","stat2":"T1A=8 T1B=47 T2=1 T3=8","provenance":"PINNED_LOCAL_XML_SHA256 (2f2dabb7d345...)","detail":"Pre-compiled estimate: 56/64 norms formalizable (T1A=8, T1B=47, T2=1, T3=8)"},{"id":"bund_long_tail_d2","label":"Long-Tail Formalizable (2958 codes)","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_2_FORMALIZABLE_PRECOMPILED","manifest":false,"weight":6819,"stat1":"2958 statutes · 68,190 active norms","stat2":"Predominantly V2 T1A+T1B+T2 > T3","provenance":"PINNED_LOCAL_XML_SHA256 (pre-compiled)","detail":"Aggregated tile for 2958 long-tail formalizable federal statutes outside Top-80."},{"id":"bund_long_tail_d1","label":"Long-Tail T3-Dominated (3115 codes)","level":"L1","levelLabel":"Level 1: Bund (6,153)","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":false,"weight":1635,"stat1":"3115 statutes · 16,359 active norms","stat2":"Balancing / Structural T3 >= formalizable","provenance":"PINNED_LOCAL_XML_SHA256 (parsed)","detail":"Aggregated tile for 3115 T3-dominated long-tail federal statutes."}],"L2":[{"id":"DE-BW_ftg","label":"DE-BW FeiertG BW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Baden-Württemberg · 12 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonntage und Feiertage (FTG BW)"},{"id":"DE-BW_landesbauordnung","label":"DE-BW LBO BW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Baden-Württemberg · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesbauordnung für Baden-Württemberg"},{"id":"DE-BW_landesdatenschutz","label":"DE-BW LDSG BW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Baden-Württemberg · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesdatenschutzgesetz Baden-Württemberg (eu_gdpr (3500 > 1500))"},{"id":"DE-BW_polizeigesetz","label":"DE-BW PolG BW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Baden-Württemberg · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Polizeigesetz Baden-Württemberg"},{"id":"DE-BY_ftg","label":"DE-BY FTG BY","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Bayern · 13 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über den Schutz der Sonn- und Feiertage (FTG BY)"},{"id":"DE-BY_landesbauordnung","label":"DE-BY BayBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bayern · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bayerische Bauordnung"},{"id":"DE-BY_landesdatenschutz","label":"DE-BY BayDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bayern · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bayerisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-BY_polizeigesetz","label":"DE-BY PAG BY","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bayern · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bayerisches Polizeiaufgabengesetz"},{"id":"DE-BE_ftg","label":"DE-BE FTG BE","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Berlin · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn- und Feiertage Berlin"},{"id":"DE-BE_landesbauordnung","label":"DE-BE BauO Bln","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Berlin · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bauordnung für Berlin"},{"id":"DE-BE_landesdatenschutz","label":"DE-BE BlnDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Berlin · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Berliner Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-BE_polizeigesetz","label":"DE-BE ASOG Bln","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Berlin · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Allgemeines Sicherheits- und Ordnungsgesetz Berlin"},{"id":"DE-BB_ftg","label":"DE-BB FTG BB","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Brandenburg · 12 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn- und Feiertage im Land Brandenburg"},{"id":"DE-BB_landesbauordnung","label":"DE-BB BbgBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Brandenburg · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Brandenburgische Bauordnung"},{"id":"DE-BB_landesdatenschutz","label":"DE-BB BbgDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Brandenburg · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Brandenburgisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-BB_polizeigesetz","label":"DE-BB BbgPolG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Brandenburg · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Brandenburgisches Polizeigesetz"},{"id":"DE-HB_ftg","label":"DE-HB BremFeiertG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Bremen · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn-, Gedenk- und Feiertage Bremen"},{"id":"DE-HB_landesbauordnung","label":"DE-HB BremLBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bremen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bremische Landesbauordnung"},{"id":"DE-HB_landesdatenschutz","label":"DE-HB BremDSGVOAG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bremen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bremisches Ausführungsgesetz zur EU-DSGVO (eu_gdpr (3500 > 1500))"},{"id":"DE-HB_polizeigesetz","label":"DE-HB BremPolG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Bremen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bremisches Polizeigesetz"},{"id":"DE-HH_ftg","label":"DE-HH FeiertG HH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Hamburg · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über Sonntage, Feiertage, Gedenktage und Trauertage Hamburg"},{"id":"DE-HH_landesbauordnung","label":"DE-HH HBauO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hamburg · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Hamburgische Bauordnung"},{"id":"DE-HH_landesdatenschutz","label":"DE-HH HmbDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hamburg · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Hamburgisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-HH_polizeigesetz","label":"DE-HH SOG HH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hamburg · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Gesetz zum Schutz der öffentlichen Sicherheit und Ordnung Hamburg"},{"id":"DE-HE_ftg","label":"DE-HE HFeiertagsG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Hessen · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Hessisches Feiertagsgesetz"},{"id":"DE-HE_landesbauordnung","label":"DE-HE HBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hessen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Hessische Bauordnung"},{"id":"DE-HE_landesdatenschutz","label":"DE-HE HDSIG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hessen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Hessisches Datenschutz- und Informationsfreiheitsgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-HE_polizeigesetz","label":"DE-HE HSOG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Hessen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Hessisches Gesetz über die öffentliche Sicherheit und Ordnung"},{"id":"DE-MV_ftg","label":"DE-MV FTG M-V","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Mecklenburg-Vorpommern · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Feiertagsgesetz Mecklenburg-Vorpommern"},{"id":"DE-MV_landesbauordnung","label":"DE-MV LBauO M-V","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Mecklenburg-Vorpommern · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesbauordnung Mecklenburg-Vorpommern"},{"id":"DE-MV_landesdatenschutz","label":"DE-MV DSG M-V","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Mecklenburg-Vorpommern · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesdatenschutzgesetz Mecklenburg-Vorpommern (eu_gdpr (3500 > 1500))"},{"id":"DE-MV_polizeigesetz","label":"DE-MV SOG M-V","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Mecklenburg-Vorpommern · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Sicherheits- und Ordnungsgesetz Mecklenburg-Vorpommern"},{"id":"DE-NI_ftg","label":"DE-NI NFeiertagsG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Niedersachsen · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Niedersächsisches Gesetz über die Feiertage"},{"id":"DE-NI_landesbauordnung","label":"DE-NI NBauO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Niedersachsen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Niedersächsische Bauordnung"},{"id":"DE-NI_landesdatenschutz","label":"DE-NI NDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Niedersachsen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Niedersächsisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-NI_polizeigesetz","label":"DE-NI NPOG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Niedersachsen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Niedersächsisches Polizei- und Ordnungsbehördengesetz"},{"id":"DE-NW_ftg","label":"DE-NW Feiertagsgesetz NW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Nordrhein-Westfalen · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn- und Feiertage Nordrhein-Westfalen"},{"id":"DE-NW_landesbauordnung","label":"DE-NW BauO NRW 2018","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Nordrhein-Westfalen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bauordnung für das Land Nordrhein-Westfalen"},{"id":"DE-NW_landesdatenschutz","label":"DE-NW DSG NRW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Nordrhein-Westfalen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Datenschutzgesetz Nordrhein-Westfalen (eu_gdpr (3500 > 1500))"},{"id":"DE-NW_polizeigesetz","label":"DE-NW PolG NRW","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Nordrhein-Westfalen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Polizeigesetz des Landes Nordrhein-Westfalen"},{"id":"DE-RP_ftg","label":"DE-RP LFtG RP","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Rheinland-Pfalz · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Landesgesetz über den Schutz der Sonn- und Feiertage Rheinland-Pfalz"},{"id":"DE-RP_landesbauordnung","label":"DE-RP LBauO RP","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Rheinland-Pfalz · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesbauordnung Rheinland-Pfalz"},{"id":"DE-RP_landesdatenschutz","label":"DE-RP LDSG RP","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Rheinland-Pfalz · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesdatenschutzgesetz Rheinland-Pfalz (eu_gdpr (3500 > 1500))"},{"id":"DE-RP_polizeigesetz","label":"DE-RP POG RP","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Rheinland-Pfalz · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Polizei- und Ordnungsbehördengesetz Rheinland-Pfalz"},{"id":"DE-SL_ftg","label":"DE-SL SFG SL","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Saarland · 12 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn- und Feiertage Saarland"},{"id":"DE-SL_landesbauordnung","label":"DE-SL LBO SL","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Saarland · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesbauordnung für das Saarland"},{"id":"DE-SL_landesdatenschutz","label":"DE-SL SDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Saarland · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Saarländisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-SL_polizeigesetz","label":"DE-SL SPolG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Saarland · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Saarländisches Polizeigesetz"},{"id":"DE-SN_ftg","label":"DE-SN SächsSFG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Sachsen · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über Sonn- und Feiertage im Freistaat Sachsen"},{"id":"DE-SN_landesbauordnung","label":"DE-SN SächsBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Sächsische Bauordnung"},{"id":"DE-SN_landesdatenschutz","label":"DE-SN SächsDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Sächsisches Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-SN_polizeigesetz","label":"DE-SN SächsPVDG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Sächsisches Polizeivollzugsdienstgesetz"},{"id":"DE-ST_ftg","label":"DE-ST FeiertG LSA","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Sachsen-Anhalt · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über die Sonn- und Feiertage des Landes Sachsen-Anhalt"},{"id":"DE-ST_landesbauordnung","label":"DE-ST BauO LSA","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen-Anhalt · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Bauordnung des Landes Sachsen-Anhalt"},{"id":"DE-ST_landesdatenschutz","label":"DE-ST DSAG LSA","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen-Anhalt · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Datenschutz-Grundverordnungs-Ausfüllungsgesetz Sachsen-Anhalt (eu_gdpr (3500 > 1500))"},{"id":"DE-ST_polizeigesetz","label":"DE-ST SOG LSA","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Sachsen-Anhalt · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Gesetz über die öffentliche Sicherheit und Ordnung des Landes Sachsen-Anhalt"},{"id":"DE-SH_ftg","label":"DE-SH SFTG SH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Schleswig-Holstein · 10 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Gesetz über Sonn- und Feiertage Schleswig-Holstein"},{"id":"DE-SH_landesbauordnung","label":"DE-SH LBO SH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Schleswig-Holstein · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Landesbauordnung für das Land Schleswig-Holstein"},{"id":"DE-SH_landesdatenschutz","label":"DE-SH LDSG SH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Schleswig-Holstein · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Schleswig-Holsteinisches Gesetz zum Schutz personenbezogener Daten (eu_gdpr (3500 > 1500))"},{"id":"DE-SH_polizeigesetz","label":"DE-SH LVwG SH","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Schleswig-Holstein · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Allgemeines Verwaltungsgesetz für das Land Schleswig-Holstein (Polizei-/Ordnungsrecht)"},{"id":"DE-TH_ftg","label":"DE-TH ThürFGtG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_3_LAYER_A_LEAN_DIFFSAT","manifest":false,"weight":45,"stat1":"Thüringen · 11 holidays (2026)","stat2":"Rank 1500 · BgbDeadlines.holidayMask","provenance":"ENCODED_STATUTORY_CALENDAR_2026_VERIFIED","detail":"Thüringer Feier- und Gedenktagsgesetz"},{"id":"DE-TH_landesbauordnung","label":"DE-TH ThürBO","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Thüringen · landesbauordnung","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Thüringer Bauordnung"},{"id":"DE-TH_landesdatenschutz","label":"DE-TH ThürDSG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Thüringen · landesdatenschutz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Thüringer Datenschutzgesetz (eu_gdpr (3500 > 1500))"},{"id":"DE-TH_polizeigesetz","label":"DE-TH ThürPAG","level":"L2","levelLabel":"Level 2: 16 Bundesländer","depth":"DEPTH_1_PARSED_OR_REGISTERED","manifest":true,"weight":30,"stat1":"Thüringen · polizeigesetz","stat2":"Rank 1500 · Manifest","provenance":"MANIFEST_REGISTERED_AWAITING_PORTAL_SYNC","detail":"Thüringer Polizeiaufgabengesetz"}]};
   const COLORS = {
     DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE: "#1e3a5f",
-    DEPTH_3_LAYER_A_LEAN_DIFFSAT: "#2c7a7b",
+    DEPTH_3_LAYER_A_LEAN_DIFFSAT: "#1f5c5d",
     DEPTH_2_FORMALIZABLE_PRECOMPILED: "#d97706",
     DEPTH_1_PARSED_OR_REGISTERED: "#cbd5e1"
   };
@@ -581,7 +1141,34 @@
   const svg = document.getElementById("treemap-svg");
   const rootG = document.getElementById("treemap-root");
   const insp = document.getElementById("inspector");
+  const statuteSelect = document.getElementById("statute-select");
+  const dirToggle = document.getElementById("statute-dir-toggle");
+  const dirPanel = document.getElementById("statute-directory");
+  const dirHeading = document.getElementById("statute-dir-heading");
+  const dirList = document.getElementById("statute-dir-list");
   const ns = svg.namespaceURI;
+
+  const DEPTH_SHORT = {
+    DEPTH_4_CLOSED_LOOP_URTEIL_ABDUCTIVE: "D4",
+    DEPTH_3_LAYER_A_LEAN_DIFFSAT: "D3",
+    DEPTH_2_FORMALIZABLE_PRECOMPILED: "D2",
+    DEPTH_1_PARSED_OR_REGISTERED: "D1"
+  };
+  const LEVEL_SHORT = { L0: "EU", L1: "Bund", L2: "Länder" };
+  const VIEW_DIR_TITLES = {
+    ALL: "Accessible Statute Directory — Level 1 Small & All Statutes (click any button to inspect)",
+    L0: "Accessible Statute Directory — Level 0: EU Supremacy (click any button to inspect)",
+    L1: "Accessible Statute Directory — Level 1: Bund Statutes (click any button to inspect)",
+    L2: "Accessible Statute Directory — Level 2: 16 Bundesländer (click any button to inspect)"
+  };
+
+  let currentView = "ALL";
+  let dirExpanded = false;
+  let activeTileEl = null;
+  let activeDirBtn = null;
+  let itemById = Object.create(null);
+  let tileById = Object.create(null);
+  let dirBtnById = Object.create(null);
 
   const a11yViz = window.NormVmA11y || {};
   const bindLiveReadout = typeof a11yViz.bindLiveReadout === "function" ? a11yViz.bindLiveReadout : function (el) { return el; };
@@ -688,6 +1275,42 @@
     return out;
   }
 
+  function getItemKey(item) {
+    return item.id || item.label;
+  }
+
+  function clearActiveSelection() {
+    if (activeTileEl) {
+      activeTileEl.classList.remove("tile-selected");
+      activeTileEl = null;
+    }
+    if (activeDirBtn) {
+      activeDirBtn.classList.remove("active");
+      activeDirBtn.setAttribute("aria-pressed", "false");
+      activeDirBtn = null;
+    }
+  }
+
+  function markActiveStatute(item) {
+    clearActiveSelection();
+    if (!item) return;
+    const key = getItemKey(item);
+    const tile = tileById[key];
+    if (tile) {
+      tile.classList.add("tile-selected");
+      activeTileEl = tile;
+    }
+    const dirBtn = dirBtnById[key];
+    if (dirBtn) {
+      dirBtn.classList.add("active");
+      dirBtn.setAttribute("aria-pressed", "true");
+      activeDirBtn = dirBtn;
+    }
+    if (statuteSelect && itemById[key]) {
+      statuteSelect.value = key;
+    }
+  }
+
   function showInspector(item) {
     const badgeColor = COLORS[item.depth] || "#475569";
     insp.style.borderLeftColor = badgeColor;
@@ -703,29 +1326,153 @@
     insp.appendChild(h3);
     insp.appendChild(meta);
     insp.appendChild(det);
+    markActiveStatute(item);
     window.NORMVM_A11Y?.announcePolite(`${item.label} (${item.levelLabel}): ${item.stat1}.`, 250);
   }
 
+  function getDirectoryItems(view) {
+    const sortAsc = function(arr) {
+      return arr.slice().sort(function(a, b) {
+        if (a.weight !== b.weight) return a.weight - b.weight;
+        return a.label.localeCompare(b.label);
+      });
+    };
+    if (view === "ALL") {
+      return sortAsc(DATA.L1).concat(sortAsc(DATA.L0), sortAsc(DATA.L2));
+    }
+    return sortAsc(DATA[view] || []);
+  }
+
+  function syncStatuteControls(view) {
+    const items = getDirectoryItems(view);
+    itemById = Object.create(null);
+    dirBtnById = Object.create(null);
+
+    if (statuteSelect) {
+      statuteSelect.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Select statute (" + items.length + ")…";
+      statuteSelect.appendChild(placeholder);
+
+      const addOption = function(parent, it) {
+        const key = getItemKey(it);
+        itemById[key] = it;
+        const opt = document.createElement("option");
+        opt.value = key;
+        const lvl = LEVEL_SHORT[it.level] || it.level;
+        const dep = DEPTH_SHORT[it.depth] || it.depth;
+        opt.textContent = it.label + " (" + lvl + " · " + dep + ")";
+        parent.appendChild(opt);
+      };
+
+      if (view === "ALL") {
+        const groups = [
+          { key: "L1", label: "Level 1: Bund (" + DATA.L1.length + ")" },
+          { key: "L0", label: "Level 0: EU Supremacy (" + DATA.L0.length + ")" },
+          { key: "L2", label: "Level 2: 16 Bundesländer (" + DATA.L2.length + ")" }
+        ];
+        for (let g = 0; g < groups.length; g++) {
+          const og = document.createElement("optgroup");
+          og.label = groups[g].label;
+          const grpItems = getDirectoryItems(groups[g].key);
+          for (let i = 0; i < grpItems.length; i++) addOption(og, grpItems[i]);
+          statuteSelect.appendChild(og);
+        }
+      } else {
+        for (let i = 0; i < items.length; i++) addOption(statuteSelect, items[i]);
+      }
+      statuteSelect.value = "";
+    }
+
+    if (dirToggle) {
+      dirToggle.textContent = "Statute Directory (" + items.length + ")";
+    }
+    if (dirHeading) {
+      dirHeading.textContent = VIEW_DIR_TITLES[view] || VIEW_DIR_TITLES.ALL;
+    }
+    if (dirList) {
+      dirList.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const key = getItemKey(it);
+        itemById[key] = it;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dir-btn";
+        btn.setAttribute("data-statute-id", key);
+        btn.setAttribute("aria-pressed", "false");
+        const dep = DEPTH_SHORT[it.depth] || it.depth;
+        btn.textContent = it.label + " · " + dep;
+        btn.title = it.label + " (" + it.levelLabel + ") — " + it.stat1;
+        btn.addEventListener("click", function() {
+          showInspector(it);
+        });
+        dirBtnById[key] = btn;
+        frag.appendChild(btn);
+      }
+      dirList.appendChild(frag);
+    }
+  }
+
+  const narrowTouchMql = typeof window.matchMedia === "function"
+    ? window.matchMedia("(max-width: 960px), (pointer: coarse)")
+    : null;
+  const isNarrowTouch = () => Boolean(narrowTouchMql && narrowTouchMql.matches);
+  const pickerEl = document.getElementById("treemap-statute-picker");
+  let pickerItems = [];
+
+  if (pickerEl) {
+    pickerEl.addEventListener("change", function() {
+      const idx = Number(pickerEl.value);
+      if (Number.isInteger(idx) && pickerItems[idx]) {
+        showInspector(pickerItems[idx]);
+      }
+    });
+  }
+
+  function populateStatutePicker(items) {
+    pickerItems = items.slice();
+    if (!pickerEl) return;
+    pickerEl.innerHTML = "";
+    for (let i = 0; i < pickerItems.length; i++) {
+      const it = pickerItems[i];
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = it.label + " — " + it.levelLabel + " (" + it.depth + ")";
+      pickerEl.appendChild(opt);
+    }
+  }
+
   function drawTiles(laidOut, clipPrefix) {
+    const narrow = isNarrowTouch();
+    const svgW = svg.getBoundingClientRect().width || 1180;
+    const scale = svgW / 1180;
     for (let i = 0; i < laidOut.length; i++) {
       const t = laidOut[i];
       const it = t.item;
       if (t.w < 1.5 || t.h < 1.5) continue;
       const g = el("g", {});
       const fill = it.manifest ? "url(#manifestHatch)" : (COLORS[it.depth] || "#cbd5e1");
-      const r = el("rect", {
+      const sub40 = narrow && (t.w * scale < 40 || t.h * scale < 40);
+      const rectAttrs = {
         x: t.x.toFixed(2),
         y: t.y.toFixed(2),
         width: t.w.toFixed(2),
         height: t.h.toFixed(2),
         fill: fill,
         class: "tile-rect",
-        role: "button",
-        focusable: "true",
         "data-tile-id": it.id || it.label,
         "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
-      });
+      };
+      if (!sub40) {
+        rectAttrs.role = "button";
+        rectAttrs.focusable = "true";
+      }
+      const r = el("rect", rectAttrs);
       r._tileItem = it;
+      tileById[getItemKey(it)] = r;
       r.addEventListener("mouseenter", function() { showInspector(it); });
       r.addEventListener("click", function() { showInspector(it); });
       g.appendChild(r);
@@ -751,7 +1498,7 @@
           g.appendChild(el("text", {
             x: (t.x + 5).toFixed(2),
             y: (t.y + 29).toFixed(2),
-            fill: darkText ? "#1e293b" : "#e2e8f0",
+            fill: darkText ? "#1e293b" : "#ffffff",
             "font-size": "9.5",
             "font-family": "ui-monospace, monospace",
             "pointer-events": "none"
@@ -763,26 +1510,43 @@
   }
 
   function renderView(view) {
+    currentView = view;
+    clearActiveSelection();
+    tileById = Object.create(null);
     rootG.innerHTML = "";
+    syncStatuteControls(view);
+    const viewItems = [];
     if (view === "ALL") {
       // Partition 1180x540 into 3 framed Level groups proportionally
       const groups = [
-        { key: "L0", title: "Level 0: EU Supremacy (6 Manifest)", x: 4, y: 4, w: 184, h: 532 },
-        { key: "L1", title: "Level 1: Bund Federal (6,153 XMLs / 102,333 Norms)", x: 194, y: 4, w: 696, h: 532 },
-        { key: "L2", title: "Level 2: 16 Bundesländer (64 Entries)", x: 896, y: 4, w: 280, h: 532 }
+        { key: "L0", title: "L0: EU Supremacy (6)", fullTitle: "Level 0: EU Supremacy (6 Manifest)", x: 4, y: 4, w: 184, h: 532 },
+        { key: "L1", title: "Level 1: Bund Federal (6,153 XMLs / 102,333 Norms)", fullTitle: "Level 1: Bund Federal (6,153 XMLs / 102,333 Norms)", x: 194, y: 4, w: 696, h: 532 },
+        { key: "L2", title: "Level 2: 16 Bundesländer (64 Entries)", fullTitle: "Level 2: 16 Bundesländer (64 Entries)", x: 896, y: 4, w: 280, h: 532 }
       ];
+      const defs = el("defs", {});
+      rootG.appendChild(defs);
       for (let i = 0; i < groups.length; i++) {
         const grp = groups[i];
+        const clipId = "treemap-grp-clip-" + grp.key;
+        const cp = el("clipPath", { id: clipId });
+        cp.appendChild(el("rect", { x: grp.x + 4, y: grp.y + 2, width: grp.w - 8, height: 20 }));
+        defs.appendChild(cp);
         rootG.appendChild(el("rect", {
           x: grp.x, y: grp.y, width: grp.w, height: grp.h,
-          fill: "#f8fafc", stroke: "#94a3b8", "stroke-width": "1.2", rx: "4"
+          fill: "#f8fafc", stroke: "#94a3b8", "stroke-width": "1.2", rx: "4",
+          "data-group-frame": grp.key
         }));
-        rootG.appendChild(el("text", {
+        const hdr = el("text", {
           x: grp.x + 8, y: grp.y + 17, fill: "#0f172a",
-          "font-size": "11.5", "font-weight": "700", "font-family": "system-ui, sans-serif"
-        }, grp.title));
+          "font-size": "11.5", "font-weight": "700", "font-family": "system-ui, sans-serif",
+          "clip-path": "url(#" + clipId + ")",
+          "data-group-title": grp.key
+        }, grp.title);
+        hdr.appendChild(el("title", {}, grp.fullTitle));
+        rootG.appendChild(hdr);
         const laid = squarify(DATA[grp.key], grp.x + 4, grp.y + 24, grp.w - 8, grp.h - 28);
         drawTiles(laid, grp.key);
+        for (let k = 0; k < DATA[grp.key].length; k++) viewItems.push(DATA[grp.key][k]);
       }
     } else {
       const titles = {
@@ -799,8 +1563,10 @@
         "font-size": "12.5", "font-weight": "700", "font-family": "system-ui, sans-serif"
       }, titles[view]));
       drawTiles(squarify(DATA[view], 8, 26, 1164, 506), view);
+      for (let k = 0; k < DATA[view].length; k++) viewItems.push(DATA[view][k]);
     }
-    bindRovingGroup(svg, "rect.tile-rect", {
+    populateStatutePicker(viewItems);
+    bindRovingGroup(svg, "rect.tile-rect[role='button']", {
       activateOnFocus: true,
       pageStep: 10,
       onFocus: function(r) { if (r && r._tileItem) showInspector(r._tileItem); },
@@ -808,6 +1574,54 @@
     });
   }
 
+  function applyDirectoryDisclosure(expanded, announce) {
+    dirExpanded = Boolean(expanded);
+    if (window.NORMVM_A11Y && typeof window.NORMVM_A11Y.setDisclosure === "function") {
+      window.NORMVM_A11Y.setDisclosure(dirToggle, dirPanel, dirExpanded);
+    } else if (dirToggle && dirPanel) {
+      dirToggle.setAttribute("aria-expanded", dirExpanded ? "true" : "false");
+      dirPanel.hidden = !dirExpanded;
+    }
+    if (dirToggle) {
+      dirToggle.classList.toggle("active", dirExpanded);
+    }
+    if (announce) {
+      const count = getDirectoryItems(currentView).length;
+      window.NORMVM_A11Y?.announcePolite(
+        dirExpanded
+          ? `Statute directory expanded: ${count} statutes available.`
+          : "Statute directory collapsed.",
+        150
+      );
+    }
+  }
+
+  if (dirToggle && dirPanel) {
+    applyDirectoryDisclosure(false, false);
+    dirToggle.addEventListener("click", function() {
+      applyDirectoryDisclosure(!dirExpanded, true);
+    });
+  }
+
+  if (statuteSelect) {
+    statuteSelect.addEventListener("change", function() {
+      const selected = itemById[this.value];
+      if (selected) {
+        showInspector(selected);
+      } else {
+        clearActiveSelection();
+      }
+    });
+  }
+
+  if (narrowTouchMql) {
+    const onResizeMode = function() { renderView(currentView); };
+    if (typeof narrowTouchMql.addEventListener === "function") {
+      narrowTouchMql.addEventListener("change", onResizeMode);
+    } else if (typeof narrowTouchMql.addListener === "function") {
+      narrowTouchMql.addListener(onResizeMode);
+    }
+  }
   const btns = document.querySelectorAll("button.flt");
   window.NORMVM_A11Y?.setPressedGroup(btns, document.querySelector("button.flt.active"));
   for (let i = 0; i < btns.length; i++) {

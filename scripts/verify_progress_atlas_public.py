@@ -18,6 +18,8 @@ INDEX_EN = ROOT / "site" / "index.html"
 INDEX_DE = ROOT / "site" / "de" / "index.html"
 ABOUT_EN = ROOT / "site" / "about.html"
 ABOUT_DE = ROOT / "site" / "de" / "about.html"
+PROGRESS_EXPLORER_JS = ROOT / "site" / "progress_explorer.js"
+STYLE_CSS = ROOT / "site" / "style.css"
 BOUNTIES_JSON = ROOT / "bounties" / "BOUNTY_PACKS.json"
 FORKS_JSON = ROOT / "registers" / "forks.json"
 LEAN_THM_RX = re.compile(r"^(?:theorem|lemma)\s+", re.M)
@@ -737,10 +739,13 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
     v_stat = int(bund["statutes_verified"])
     tot_stat = int(bund["statutes_total"])
     o_stat = int(bund["statutes_open"])
+    ir_drafts = int(bund["ir_draft_quarantined_count"])
+    norms_tot = int(bund["norms_total"])
     prov = int(bund["norms_proved"])
     form_open = int(bund["norms_formalizable_open"])
     thms = int(bund["lean_public_theorems"])
-    loc = int(bund["lean_total_loc"])
+    lean_loc = int(bund["lean_total_loc"])
+    loc = lean_loc
     eu_ver = int(eu["verified"])
     eu_tot = int(eu["total"])
     eu_open = int(eu["open"])
@@ -753,6 +758,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_en(o_stat)} statutes</strong> transparently open",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_en(tot_stat)}</span>',
         f"Statutes with Lean 4 proofs ({prov} provisions, {thms} theorems)",
+        f'id="tickerStatusPill">{v_stat} Verified Core · {fmt_en(ir_drafts)} Quarantined Drafts</span>',
         f"<strong>{v_stat} / {fmt_en(tot_stat)} Bund laws</strong> · {prov} provisions",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} states",
         f"({fmt_en(form_open)} open across {fmt_en(o_stat)} laws)",
@@ -761,6 +767,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verified Core ({v_stat} Laws · {prov} Provisions)",
         f"EU Regulations ({eu_ver} Verified · {eu_open} Open)",
         f"Verification Progress ({v_stat} Proved Core)",
+        f"<strong>{fmt_en(lean_loc)} lines of Lean 4</strong> ({thms} public theorems,",
     ):
         assert snippet in en_index, f"site/index.html missing expected synced snippet: {snippet!r}"
 
@@ -770,6 +777,7 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"<strong>{fmt_de(o_stat)} Gesetze</strong> noch offen stehen",
         f'id="heroVerifiedStatutes">{v_stat}<span class="mute" style="font-size:1.05rem;font-weight:400"> / {fmt_de(tot_stat)}</span>',
         f"Gesetze mit Lean-4-Beweisen ({prov} Normen, {thms} Theoreme)",
+        f'id="tickerStatusPill">{v_stat} Verifizierter Kern · {fmt_de(ir_drafts)} Quarantäne-Entwürfe</span>',
         f"<strong>{v_stat} / {fmt_de(tot_stat)} Bundesgesetze</strong> · {prov} Normen",
         f"· {eu_ver}/{eu_tot} EU · {la_ver}/{la_tot} Länder",
         f"({fmt_de(form_open)} noch offen in {fmt_de(o_stat)} Gesetzen)",
@@ -778,8 +786,19 @@ def verify_html_parity(bund: dict, eu: dict, laender: dict) -> None:
         f"Verifizierter Kern ({v_stat} Gesetze · {prov} Normen)",
         f"EU-Verordnungen ({eu_ver} geprüft · {eu_open} offen)",
         f"Beweisstand ({v_stat} Kerngesetze)",
+        '<span class="mute" data-i18n="share_lbl">Grafik exportieren:</span>',
+        'data-i18n="print_brief_btn">Druckbericht</button>',
+        'id="l1LiqVal">90.000,00 €</strong>',
+        'id="l2VoteYesVal">8.500 bps</strong>',
+        'id="l2ConflictedVal">4.000 bps</strong>',
+        f'data-i18n="era_t1" aria-pressed="true">Gesetzesanzahl ({fmt_de(tot_stat)})</button>',
+        f'data-i18n="era_t2" aria-pressed="false">Aktive Normen ({fmt_de(norms_tot)})</button>',
+        f"<strong>{fmt_de(lean_loc)} Zeilen Lean 4</strong> ({thms} Theoreme,",
     ):
         assert snippet in de_index, f"site/de/index.html missing expected synced snippet: {snippet!r}"
+
+    for forbidden in ("Export chart card:", ">Print Brief</button>"):
+        assert forbidden not in de_index, f"site/de/index.html contains untranslated English snippet: {forbidden!r}"
 
     en_about = ABOUT_EN.read_text(encoding="utf-8")
     for snippet in (
@@ -849,6 +868,319 @@ def verify_forensics_parity(atlas: dict, bund: dict, eu: dict) -> None:
     assert crr3 is not None and crr3.get("status") == "verified", "forensics eu_crr3 must be marked verified"
 
 
+def verify_progress_explorer_a11y_static() -> None:
+    """Static verification of Progress Atlas pan controls, labels, live-region routing, focus retention, and CSP."""
+    js = PROGRESS_EXPLORER_JS.read_text(encoding="utf-8")
+    css = STYLE_CSS.read_text(encoding="utf-8")
+
+    required_js_tokens = (
+        "function panByFraction(",
+        "zoomPanGroup",
+        "zoomPanLeftBtn",
+        "zoomPanUpBtn",
+        "zoomPanDownBtn",
+        "zoomPanRightBtn",
+        'role="group"',
+        'for="zoomTreemapSearch"',
+        "zoomCanvasHint",
+        'aria-describedby="zoomCanvasHint"',
+        "aria-roledescription",
+        "updateCanvasFallback",
+        'id="zoomInspector" class="inset-note zoom-inspector" role="region"',
+        "NORMVM_A11Y?.announcePolite",
+        "restoreFocusIn",
+        "ensureSelectedVisible",
+        'data-tl-flt="all" aria-pressed=',
+        'id="zoomPrevPage" aria-label=',
+        'id="zoomNextPage" aria-label=',
+    )
+    for tok in required_js_tokens:
+        assert tok in js, f"site/progress_explorer.js missing expected accessibility token: {tok!r}"
+
+    assert 'id="zoomInspector" class="inset-note zoom-inspector" role="status"' not in js, (
+        "site/progress_explorer.js must not leave #zoomInspector as role='status'"
+    )
+
+    for css_tok in (".zoom-pan-group", ".zoom-pan-btn", ".zoom-canvas-hint"):
+        assert css_tok in css, f"site/style.css missing expected selector: {css_tok!r}"
+
+    # Verify strict CSP (connect-src 'none') on both EN and DE index pages.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_site_csp  # noqa: PLC0415
+
+    for html_path in (INDEX_EN, INDEX_DE):
+        ok, reason = verify_site_csp.check_html_csp(html_path.read_text(encoding="utf-8"))
+        assert ok, f"CSP check failed for {html_path}: {reason}"
+
+
+def verify_progress_explorer_browser() -> dict[str, dict[str, object]]:
+    """Run live Playwright browser checks on /index.html and /de/index.html."""
+    import http.server  # noqa: PLC0415
+    import threading  # noqa: PLC0415
+    from playwright.sync_api import sync_playwright  # noqa: PLC0415
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(ROOT / "site"), **kwargs)
+
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    results: dict[str, dict[str, object]] = {}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            try:
+                for lang_key, route in (("en", "/index.html"), ("de", "/de/index.html")):
+                    page = browser.new_page(viewport={"width": 1360, "height": 900})
+                    page.emulate_media(reduced_motion="reduce")
+                    page.goto(f"http://127.0.0.1:{port}{route}#progress", wait_until="domcontentloaded")
+                    page.wait_for_selector("#zoomTreemapCanvas", timeout=15000)
+                    page.wait_for_selector("#zoomPanLeftBtn", timeout=15000)
+
+                    # 1. Pan buttons disabled at 1.0x zoom
+                    pan_ids = ["#zoomPanLeftBtn", "#zoomPanUpBtn", "#zoomPanDownBtn", "#zoomPanRightBtn"]
+                    for pid in pan_ids:
+                        assert page.locator(pid).is_disabled(), f"{route}: {pid} should be disabled at 1.0x"
+                        aria_lbl = (page.locator(pid).get_attribute("aria-label") or "").strip()
+                        assert aria_lbl, f"{route}: {pid} missing aria-label"
+                    assert page.locator("#zoomPanGroup").get_attribute("role") == "group", (
+                        f"{route}: #zoomPanGroup missing role='group'"
+                    )
+
+                    # 2. Visible search label, localized aria-labels, canvas semantics & fallback
+                    lbl_el = page.locator('label[for="zoomTreemapSearch"].search-field-label')
+                    assert lbl_el.is_visible(), f"{route}: visible label for #zoomTreemapSearch missing"
+                    assert (lbl_el.text_content() or "").strip() == ("Gesetz" if lang_key == "de" else "Statute")
+                    for sel in ("#zoomOutBtn", "#zoomRangeInput", "#zoomInBtn", "#zoomDomainSelect", "#zoomSizeSelect"):
+                        assert (page.locator(sel).get_attribute("aria-label") or "").strip(), (
+                            f"{route}: {sel} missing aria-label"
+                        )
+
+                    canvas = page.locator("#zoomTreemapCanvas")
+                    assert canvas.get_attribute("role") == "group", f"{route}: canvas missing role='group'"
+                    assert (canvas.get_attribute("aria-roledescription") or "").strip(), (
+                        f"{route}: canvas missing aria-roledescription"
+                    )
+                    assert canvas.get_attribute("aria-describedby") == "zoomCanvasHint", (
+                        f"{route}: canvas missing aria-describedby='zoomCanvasHint'"
+                    )
+                    assert page.locator("#zoomCanvasHint").is_visible(), f"{route}: #zoomCanvasHint not visible"
+                    fallback_before = (canvas.text_content() or "").strip()
+                    assert len(fallback_before) > 15, f"{route}: canvas fallback text too short: {fallback_before!r}"
+
+                    # 3. #zoomInspector is region (not status/live) and hover does not flood polite region
+                    insp = page.locator("#zoomInspector")
+                    assert insp.get_attribute("role") == "region", f"{route}: #zoomInspector role must be 'region'"
+                    assert not insp.get_attribute("aria-live"), f"{route}: #zoomInspector must not have aria-live"
+                    assert (insp.get_attribute("aria-label") or "").strip(), (
+                        f"{route}: #zoomInspector missing aria-label"
+                    )
+                    page.evaluate("() => { const el = document.getElementById('normvm-a11y-polite'); if (el) el.textContent = ''; }")
+                    box = canvas.bounding_box()
+                    assert box is not None
+                    page.mouse.move(box["x"] + box["width"] * 0.25, box["y"] + box["height"] * 0.25)
+                    page.mouse.move(box["x"] + box["width"] * 0.65, box["y"] + box["height"] * 0.65)
+                    page.wait_for_timeout(450)
+                    polite_after_hover = (page.locator("#normvm-a11y-polite").text_content() or "").strip()
+                    assert polite_after_hover == "", (
+                        f"{route}: hover flooded #normvm-a11y-polite with {polite_after_hover!r}"
+                    )
+
+                    # 4. Zoom in -> pan buttons enable -> click pan -> polite announcement fires
+                    page.locator("#zoomInBtn").click()
+                    page.locator("#zoomInBtn").click()
+                    page.wait_for_timeout(250)
+                    assert not page.locator("#zoomPanRightBtn").is_disabled(), (
+                        f"{route}: #zoomPanRightBtn should be enabled when zoomed in"
+                    )
+                    page.locator("#zoomPanRightBtn").click()
+                    page.wait_for_timeout(250)
+                    polite_after_pan = (page.locator("#normvm-a11y-polite").text_content() or "").strip()
+                    assert polite_after_pan != "", f"{route}: pan click did not announce via #normvm-a11y-polite"
+
+                    # 5. Keyboard panning (Shift+Arrow and WASD) + Arrow selection
+                    canvas.focus()
+                    page.keyboard.press("Shift+ArrowDown")
+                    page.wait_for_timeout(200)
+                    page.keyboard.press("a")
+                    page.wait_for_timeout(200)
+                    page.keyboard.press("ArrowRight")
+                    page.wait_for_timeout(250)
+                    fallback_after = (canvas.text_content() or "").strip()
+                    assert fallback_after != fallback_before, (
+                        f"{route}: canvas fallback text did not update after zoom/selection"
+                    )
+                    page.keyboard.press("0")
+                    page.wait_for_timeout(150)
+                    assert page.locator("#zoomPanLeftBtn").is_disabled(), (
+                        f"{route}: pan buttons should re-disable after reset to 1.0x"
+                    )
+
+                    # 6. Focus retention across innerHTML updates (filter pills, law pager, timeline)
+                    pill = page.locator('#zoomFilterPills [data-zflt="ver_all"]')
+                    pill.focus()
+                    pill.click()
+                    active_flt = page.evaluate("() => document.activeElement?.getAttribute?.('data-zflt')")
+                    assert active_flt == "ver_all", f"{route}: focus lost on #zoomFilterPills click (got {active_flt!r})"
+
+                    page.locator("#zoomLawToggleBtn").click()
+                    page.wait_for_selector("#zoomNextPage", timeout=5000)
+                    assert (page.locator("#zoomPrevPage").get_attribute("aria-label") or "").strip()
+                    assert (page.locator("#zoomNextPage").get_attribute("aria-label") or "").strip()
+                    # Navigate to page 2, then back to page 1 (where #zoomPrevPage disables -> focus must move to #zoomNextPage)
+                    page.locator("#zoomNextPage").focus()
+                    page.locator("#zoomNextPage").click()
+                    active_after_next = page.evaluate("() => document.activeElement?.id")
+                    assert active_after_next in ("zoomNextPage", "zoomPrevPage"), (
+                        f"{route}: focus lost on #zoomNextPage click (got {active_after_next!r})"
+                    )
+                    page.locator("#zoomPrevPage").focus()
+                    page.locator("#zoomPrevPage").click()
+                    active_after_prev_disable = page.evaluate("() => document.activeElement?.id")
+                    assert active_after_prev_disable == "zoomNextPage", (
+                        f"{route}: expected focus fallback to zoomNextPage when zoomPrevPage disables, got {active_after_prev_disable!r}"
+                    )
+
+                    # Timeline aria-pressed and focus retention
+                    page.locator("#timelineToggleSummary").click()
+                    tl_btn = page.locator('#proofTimelineMount [data-tl-flt="verified_core"]')
+                    assert tl_btn.get_attribute("aria-pressed") == "false"
+                    tl_btn.focus()
+                    tl_btn.click()
+                    assert page.locator('#proofTimelineMount [data-tl-flt="verified_core"]').get_attribute("aria-pressed") == "true"
+                    active_tl = page.evaluate("() => document.activeElement?.getAttribute?.('data-tl-flt')")
+                    assert active_tl == "verified_core", f"{route}: focus lost on timeline filter (got {active_tl!r})"
+
+                    results[lang_key] = {
+                        "route": route,
+                        "pan_verified": True,
+                        "labels_verified": True,
+                        "fallback_updated": True,
+                        "no_hover_flood": True,
+                        "focus_retained": True,
+                    }
+                    page.close()
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    return results
+
+
+def _parse_assign_chunk(path: pathlib.Path, global_name: str) -> dict:
+    txt = path.read_text(encoding="utf-8")
+    prefix = f"window.{global_name}=Object.assign(window.{global_name}||{{}},"
+    assert txt.startswith(prefix), f"{path.name} prefix mismatch"
+    body = txt[len(prefix):].strip()
+    assert body.endswith(");"), f"{path.name} suffix mismatch"
+    return json.loads(body[:-2])
+
+
+def _strip_locale_keys(obj, lang: str):
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        return {
+            k: _strip_locale_keys(v, lang)
+            for k, v in obj.items()
+            if k != drop_exact and not k.endswith(drop_suffix)
+        }
+    if isinstance(obj, list):
+        return [_strip_locale_keys(v, lang) for v in obj]
+    return obj
+
+
+def _assert_no_opposite_locale_keys(obj, lang: str, ctx: str) -> None:
+    drop_suffix = "_de" if lang == "en" else "_en"
+    drop_exact = "de" if lang == "en" else "en"
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            assert k != drop_exact and not k.endswith(drop_suffix), (
+                f"{ctx} contains opposite-locale key {k!r} for lang={lang}"
+            )
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}.{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _assert_no_opposite_locale_keys(v, lang, f"{ctx}[{i}]")
+
+
+def verify_progress_atlas_chunks(atlas: dict) -> None:
+    """Validate all generated progress_atlas_{core,ir,timeline}.{en,de}.js chunks."""
+    fv2 = json.loads(FORENSICS_JSON.read_text(encoding="utf-8"))
+    c6153_by_slug = {r[0]: r for r in fv2["compact_6153"]["rows"]}
+    expected_catalog = []
+    for row in atlas.get("statutes_catalog", []):
+        c_row = c6153_by_slug.get(row[0])
+        expected_catalog.append([
+            row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], row[8],
+            c_row[3] if c_row else "D0",
+            c_row[8] if c_row else 0,
+            c_row[10] if c_row else 0,
+        ])
+
+    expected_core_base = {
+        "schema_version": atlas.get("schema_version"),
+        "generated_utc": atlas.get("generated_utc"),
+        "corpus_pin": atlas.get("corpus_pin"),
+        "pyramid": atlas.get("pyramid"),
+        "domains": atlas.get("domains"),
+        "seeded_clusters": atlas.get("seeded_clusters"),
+        "bounties": atlas.get("bounties"),
+        "statutes_catalog": expected_catalog,
+        "verification_feed_count": len(atlas.get("verification_feed", [])),
+    }
+    expected_ir_base = {
+        "ir_draft_statutes": [
+            {k: v for k, v in entry.items() if k != "fuzz_summary"}
+            for entry in atlas.get("ir_draft_statutes", [])
+        ],
+    }
+    expected_timeline_base = {
+        "verification_feed": atlas.get("verification_feed", []),
+        "timeline_series": atlas.get("timeline_series", []),
+    }
+
+    data_dir = ATLAS_JSON.parent
+    for lang in ("en", "de"):
+        core_path = data_dir / f"progress_atlas_core.{lang}.js"
+        ir_path = data_dir / f"progress_atlas_ir.{lang}.js"
+        tl_path = data_dir / f"progress_atlas_timeline.{lang}.js"
+        for p in (core_path, ir_path, tl_path):
+            assert p.is_file(), f"Missing generated atlas chunk: {p}"
+
+        core_obj = _parse_assign_chunk(core_path, "NORMVM_PROGRESS_ATLAS")
+        assert core_obj == _strip_locale_keys(expected_core_base, lang), (
+            f"{core_path.name} is out of sync with progress_atlas.json / forensics_v2.json"
+        )
+        assert "waves" not in core_obj, f"{core_path.name} must strip dead field 'waves'"
+        assert "ir_draft_statutes" not in core_obj, f"{core_path.name} must not bundle ir_draft_statutes"
+        assert "verification_feed" not in core_obj, f"{core_path.name} must not bundle verification_feed"
+        assert "timeline_series" not in core_obj, f"{core_path.name} must not bundle timeline_series"
+        _assert_no_opposite_locale_keys(core_obj, lang, core_path.name)
+
+        ir_obj = _parse_assign_chunk(ir_path, "NORMVM_PROGRESS_ATLAS")
+        assert ir_obj == _strip_locale_keys(expected_ir_base, lang), (
+            f"{ir_path.name} is out of sync with progress_atlas.json"
+        )
+        for entry in ir_obj.get("ir_draft_statutes", []):
+            assert "fuzz_summary" not in entry, f"{ir_path.name} must strip fuzz_summary"
+        _assert_no_opposite_locale_keys(ir_obj, lang, ir_path.name)
+
+        tl_obj = _parse_assign_chunk(tl_path, "NORMVM_PROGRESS_ATLAS")
+        assert tl_obj == _strip_locale_keys(expected_timeline_base, lang), (
+            f"{tl_path.name} is out of sync with progress_atlas.json"
+        )
+        _assert_no_opposite_locale_keys(tl_obj, lang, tl_path.name)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Verify public progress_atlas artifacts, Markdown metrics, and local repo paths."
@@ -863,20 +1195,33 @@ def main() -> int:
         action="store_true",
         help="Permit positive clusters/ deltas when lean/NormVM/ counts match the atlas exactly",
     )
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Run live Playwright accessibility and pan-control verification on /index.html and /de/index.html",
+    )
     args = parser.parse_args()
 
     if args.self_test:
         return run_self_test()
 
+    if args.browser:
+        verify_progress_explorer_a11y_static()
+        browser_res = verify_progress_explorer_browser()
+        print(json.dumps({"status": "PUBLIC_PROGRESS_ATLAS_BROWSER_PASS", "results": browser_res}))
+        return 0
+
     atlas = json.loads(ATLAS_JSON.read_text(encoding="utf-8"))
-    atlas_js = ATLAS_JS.read_text(encoding="utf-8")
-    prefix = "window.NORMVM_PROGRESS_ATLAS = "
-    assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
-    atlas_js_payload = atlas_js[len(prefix):].strip()
-    if atlas_js_payload.endswith(";"):
-        atlas_js_payload = atlas_js_payload[:-1].strip()
-    atlas_from_js = json.loads(atlas_js_payload)
-    assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    if ATLAS_JS.is_file():
+        atlas_js = ATLAS_JS.read_text(encoding="utf-8")
+        prefix = "window.NORMVM_PROGRESS_ATLAS = "
+        assert atlas_js.startswith(prefix), "progress_atlas.js prefix mismatch"
+        atlas_js_payload = atlas_js[len(prefix):].strip()
+        if atlas_js_payload.endswith(";"):
+            atlas_js_payload = atlas_js_payload[:-1].strip()
+        atlas_from_js = json.loads(atlas_js_payload)
+        assert atlas_from_js == atlas, "progress_atlas.js is out of sync with progress_atlas.json"
+    verify_progress_atlas_chunks(atlas)
 
     bounties = json.loads(BOUNTIES_JSON.read_text(encoding="utf-8"))
     forks_data = json.loads(FORKS_JSON.read_text(encoding="utf-8"))
@@ -956,6 +1301,7 @@ def main() -> int:
 
     verify_forensics_parity(atlas, bund, eu)
     verify_html_parity(bund, eu, laender)
+    verify_progress_explorer_a11y_static()
 
     expected_metrics = {
         "statutes_verified": int(bund["statutes_verified"]),

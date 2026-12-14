@@ -12,7 +12,9 @@
   let politeTimer = null;
   let politeRaf = null;
   let alertRaf = null;
+  let autoIdSeq = 0;
   const tablistRegistry = new WeakMap();
+  const sliderRegistry = new WeakMap();
 
   function ensureSrOnlyStyle() {
     if (document.getElementById(SR_STYLE_ID)) return;
@@ -112,11 +114,66 @@
     button.setAttribute("aria-pressed", isPressed ? "true" : "false");
   }
 
+  function ensureElementId(el, prefix) {
+    if (!el) return "";
+    if (el.id) return el.id;
+    autoIdSeq += 1;
+    el.id = (prefix || "normvm-a11y") + "-" + autoIdSeq;
+    return el.id;
+  }
+
   function setPressedGroup(buttons, activeButton) {
     const arr = toArray(buttons);
     for (let i = 0; i < arr.length; i++) {
-      setPressed(arr[i], arr[i] === activeButton);
+      setPressed(arr[i], Boolean(activeButton && arr[i] === activeButton));
     }
+  }
+
+  function syncPresetGroup(groupEl, buttons, activeButton, labelId) {
+    if (groupEl && typeof groupEl.setAttribute === "function") {
+      groupEl.setAttribute("role", "group");
+      if (labelId) {
+        groupEl.setAttribute("aria-labelledby", String(labelId));
+      }
+    }
+    const arr = toArray(buttons);
+    for (let i = 0; i < arr.length; i++) {
+      const btn = arr[i];
+      const isAct = Boolean(activeButton && btn === activeButton);
+      setPressed(btn, isAct);
+      if (btn.classList) {
+        btn.classList.toggle("active", isAct);
+      }
+    }
+  }
+
+  function syncSliderValueText(slider, formatter) {
+    if (!slider || typeof slider.setAttribute !== "function") {
+      return function () {};
+    }
+    const fmt = typeof formatter === "function"
+      ? formatter
+      : function (v) { return String(v); };
+
+    const update = function () {
+      const entry = sliderRegistry.get(slider);
+      const fn = entry ? entry.formatter : fmt;
+      const text = String(fn(slider.value, slider) || "").replace(/\s+/g, " ").trim();
+      if (text) {
+        slider.setAttribute("aria-valuetext", text);
+      }
+    };
+
+    const existing = sliderRegistry.get(slider);
+    if (existing) {
+      existing.formatter = fmt;
+    } else {
+      sliderRegistry.set(slider, { formatter: fmt, update: update });
+      slider.addEventListener("input", update);
+      slider.addEventListener("change", update);
+    }
+    update();
+    return update;
   }
 
   function setDisclosure(button, panel, isExpanded) {
@@ -132,6 +189,12 @@
     }
   }
 
+  function resolvePanel(panelOrId) {
+    if (!panelOrId) return null;
+    if (typeof panelOrId === "string") return document.getElementById(panelOrId);
+    return panelOrId;
+  }
+
   function setTabSelected(tabButtons, activeButton) {
     const arr = toArray(tabButtons);
     for (let i = 0; i < arr.length; i++) {
@@ -140,6 +203,19 @@
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", isSelected ? "true" : "false");
       btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+    }
+    if (activeButton && typeof activeButton.getAttribute === "function") {
+      const panelId = activeButton.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) {
+        if (!panel.getAttribute("role")) {
+          panel.setAttribute("role", "tabpanel");
+        }
+        const tabId = ensureElementId(activeButton, "normvm-tab");
+        if (tabId) {
+          panel.setAttribute("aria-labelledby", tabId);
+        }
+      }
     }
   }
 
@@ -200,6 +276,47 @@
     };
   }
 
+  function bindTablist(container, tabButtons, options) {
+    const arr = toArray(tabButtons);
+    if (!arr.length) return null;
+    const opts = typeof options === "function" ? { onSelect: options } : (options || {});
+
+    if (container && typeof container.setAttribute === "function") {
+      container.setAttribute("role", "tablist");
+      if (opts.labelledBy) {
+        container.setAttribute("aria-labelledby", String(opts.labelledBy));
+      } else if (opts.label) {
+        container.setAttribute("aria-label", String(opts.label));
+      } else if (!container.getAttribute("aria-label") && !container.getAttribute("aria-labelledby")) {
+        container.setAttribute("aria-label", "Tabs");
+      }
+    }
+
+    const sharedPanel = resolvePanel(opts.panel || opts.panelId);
+    for (let i = 0; i < arr.length; i++) {
+      const btn = arr[i];
+      const tabId = ensureElementId(btn, "normvm-tab");
+      let panel = null;
+      if (typeof opts.getPanel === "function") {
+        panel = resolvePanel(opts.getPanel(btn, i));
+      } else if (sharedPanel) {
+        panel = sharedPanel;
+      } else if (btn.getAttribute("aria-controls")) {
+        panel = document.getElementById(btn.getAttribute("aria-controls"));
+      }
+      if (panel) {
+        const pid = ensureElementId(panel, "normvm-tabpanel");
+        btn.setAttribute("aria-controls", pid);
+        panel.setAttribute("role", "tabpanel");
+        if (!sharedPanel && tabId) {
+          panel.setAttribute("aria-labelledby", tabId);
+        }
+      }
+    }
+
+    return initTablist(container, arr, opts.onSelect);
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ensureLiveRegions, { once: true });
   } else {
@@ -211,9 +328,12 @@
     announceAlert: announceAlert,
     setPressed: setPressed,
     setPressedGroup: setPressedGroup,
+    syncPresetGroup: syncPresetGroup,
+    syncSliderValueText: syncSliderValueText,
     setDisclosure: setDisclosure,
     setTabSelected: setTabSelected,
     initTablist: initTablist,
+    bindTablist: bindTablist,
     ensureLiveRegions: ensureLiveRegions,
   };
 })();

@@ -183,7 +183,10 @@ jobs:
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean/lean-toolchain)"
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
           "$HOME/.elan/bin/lake" -d lean build
+      - name: Install Python verification dependencies (jsonschema + z3-solver)
+        run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
       - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
         run: python3 scripts/srcrefs.py
       - name: Install Python verification dependencies (jsonschema + z3-solver)
