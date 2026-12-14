@@ -1,0 +1,2170 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "milog",
+  "jurabk": "MiLoG",
+  "batch_id": "milog_w1",
+  "domain_id": "social_labor",
+  "wave": 1,
+  "xml_sha256": "f9133387b010444d85b54e6473e3f5d57aab3553cc2125422aa2da49cbde51f3",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_anspruch_auf_mindestlohn",
+      "citation": "MiLoG § 1 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 7660,
+      "byte_end": 8438,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Arbeitnehmerin oder der Arbeitnehmer hat Anspruch auf Zahlung mindestens des gesetzlichen Mindestlohns von brutto 12 Euro je Zeitstunde.",
+        "consequence_en": "The employee is entitled to payment of at least the statutory minimum wage of EUR 12.00 gross per clock hour."
+      },
+      "elements": [
+        {
+          "id": "arbeitnehmer_anspruch",
+          "kind": "BOOL",
+          "label_de": "Arbeitnehmerin oder Arbeitnehmer mit Arbeitsleistung für einen Arbeitgeber (§ 1 Abs. 1)",
+          "label_en": "Employee performing work for an employer (§ 1(1))",
+          "xml_anchor": "Anspruch auf Zahlung eines Arbeitsentgelts mindestens in Höhe des Mindestlohns",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stichtag_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Maßgebliches Arbeitsdatum (12-Euro-Satz ab 1. Oktober 2022, § 1 Abs. 2 S. 1)",
+          "label_en": "Relevant work date (EUR 12.00 rate effective 1 October 2022, § 1(2) s. 1)",
+          "xml_anchor": "ab dem 1. Oktober 2022 brutto 12 Euro je Zeitstunde",
+          "min": 20200101,
+          "max": 20301231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeitstunden_count",
+          "kind": "COUNT",
+          "label_de": "Geleistete vergütungspflichtige Zeitstunden (§ 1 Abs. 2)",
+          "label_en": "Worked compensable clock hours (§ 1(2))",
+          "xml_anchor": "je Zeitstunde",
+          "min": 0,
+          "max": 200,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gezahlter_stundenlohn_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gezahlter Brutto-Stundenlohn bzw. Branchenmindestlohn in Cent (mind. 1 200 Cent, § 1 Abs. 2, 3)",
+          "label_en": "Paid gross hourly wage or sectoral minimum wage in cents (min 1,200 cents, § 1(2),(3))",
+          "xml_anchor": "brutto 12 Euro je Zeitstunde",
+          "min": 500,
+          "max": 3000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "arbeitnehmer_anspruch"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "arbeitnehmer_anspruch"
+          },
+          {
+            "ge": [
+              {
+                "var": "stichtag_datum"
+              },
+              {
+                "int": 20221001
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "zeitstunden_count"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "gezahlter_stundenlohn_cents"
+              },
+              {
+                "int": 1200
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestlohn_gesamt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesetzlicher Brutto-Mindestlohnanspruch für die geleisteten Zeitstunden (12 Euro je Zeitstunde, § 1 Abs. 2)",
+          "label_en": "Statutory gross minimum wage entitlement for worked hours (EUR 12 per hour, § 1(2))",
+          "xml_anchor": "12 Euro je Zeitstunde",
+          "when_holds": {
+            "mul": [
+              {
+                "var": "zeitstunden_count"
+              },
+              {
+                "int": 1200
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "aentg_2009",
+          "target_norm_id": "s1",
+          "relation": "modifies",
+          "xml_anchor": "Regelungen des Arbeitnehmer-Entsendegesetzes",
+          "note": "Branchenmindestlöhne nach AEntG gehen vor, soweit sie den gesetzlichen Mindestlohn nicht unterschreiten."
+        }
+      ],
+      "defeater_note": "Encodes the 2022-10-01 effective date, 12.00 EUR/hour gross floor, and hourly wage computation across clock hours.",
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmerin / Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "arbeitnehmer_anspruch": {
+              "de": "Habe ich als Arbeitnehmerin oder Arbeitnehmer Arbeitsleistungen erbracht?",
+              "en": "Did I perform work as an employee?"
+            },
+            "stichtag_datum": {
+              "de": "Fiel die Arbeitszeit in den Zeitraum ab dem 1. Oktober 2022?",
+              "en": "Did the work occur on or after 1 October 2022?"
+            },
+            "zeitstunden_count": {
+              "de": "Wie viele Zeitstunden habe ich im Abrechnungszeitraum gearbeitet?",
+              "en": "How many clock hours did I work in the billing period?"
+            },
+            "gezahlter_stundenlohn_cents": {
+              "de": "Erreicht mein durchschnittlicher Bruttolohn je Stunde mindestens 12 Euro?",
+              "en": "Does my gross hourly pay reach at least EUR 12.00?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "arbeitnehmer_anspruch": {
+              "de": "Besteht ein mindestlohnpflichtiges Arbeitsverhältnis?",
+              "en": "Does an employment relationship subject to minimum wage exist?"
+            },
+            "stichtag_datum": {
+              "de": "Gilt für den Einsatzmonat bereits der gesetzliche Satz ab 1.10.2022?",
+              "en": "Does the statutory rate effective 1 Oct 2022 apply to the month?"
+            },
+            "zeitstunden_count": {
+              "de": "Wie viele vergütungspflichtige Stunden weist die Zeiterfassung aus?",
+              "en": "How many compensable hours does time tracking show?"
+            },
+            "gezahlter_stundenlohn_cents": {
+              "de": "Unterschreitet ein vereinbarter Branchen- oder Vertragslohn 1 200 Cent?",
+              "en": "Does an agreed sectoral or contract wage fall below 1,200 cents?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_faelligkeit_mindestlohn_arbeitszeitkonto",
+      "citation": "MiLoG § 2 Abs. 1–3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 8895,
+      "byte_end": 10646,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Fälligkeit des Mindestlohns oder Einstellung und Ausgleich von Überstunden über ein Arbeitszeitkonto erfolgen frist- und prozentgrenzengerecht.",
+        "consequence_en": "Minimum-wage due date or overtime crediting and settlement via a working-time account comply with deadlines and percentage caps."
+      },
+      "elements": [
+        {
+          "id": "mindestlohn_faelligkeit_geprueft",
+          "kind": "BOOL",
+          "label_de": "Vergütungsanspruch nach § 1 Abs. 1 unterliegt Fälligkeits- oder Arbeitszeitkontoregelung (§ 2 Abs. 1, 2)",
+          "label_en": "Minimum-wage claim under § 1(1) subject to due-date or time-account rules (§ 2(1),(2))",
+          "xml_anchor": "spätestens am letzten Bankarbeitstag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wertguthaben_ausnahme_abs3",
+          "kind": "BOOL",
+          "label_de": "Wertguthabenvereinbarung nach SGB IV oder vergleichbare ausländische Regelung (§ 2 Abs. 3)",
+          "label_en": "Value-credit agreement under SGB IV or comparable foreign rule (§ 2(3))",
+          "xml_anchor": "gelten nicht für Wertguthabenvereinbarungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertragliche_arbeitszeit_stunden",
+          "kind": "COUNT",
+          "label_de": "Vertraglich vereinbarte monatliche Arbeitszeit in Stunden (§ 2 Abs. 2 S. 3)",
+          "label_en": "Contractually agreed monthly working hours (§ 2(2) s. 3)",
+          "xml_anchor": "vertraglich vereinbarten Arbeitszeit",
+          "min": 10,
+          "max": 200,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arbeitszeitkonto_stunden",
+          "kind": "COUNT",
+          "label_de": "Monatlich auf Arbeitszeitkonto eingestellte Überstunden (max. 50 % der Vertragszeit, § 2 Abs. 2 S. 3)",
+          "label_en": "Monthly overtime hours credited to working-time account (max 50% of contract hours, § 2(2) s. 3)",
+          "xml_anchor": "50 Prozent der vertraglich vereinbarten Arbeitszeit nicht übersteigen",
+          "min": 0,
+          "max": 120,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgleich_kalendermonate",
+          "kind": "MONTHS",
+          "label_de": "Kalendermonate bis zum Ausgleich der Kontostunden durch Freizeit oder Geld (max. 12 Monate, § 2 Abs. 2 S. 1)",
+          "label_en": "Calendar months until settlement of account hours by time off or pay (max 12 months, § 2(2) s. 1)",
+          "xml_anchor": "innerhalb von zwölf Kalendermonaten",
+          "min": 0,
+          "max": 18,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mindestlohn_faelligkeit_geprueft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mindestlohn_faelligkeit_geprueft"
+          },
+          {
+            "any": [
+              {
+                "var": "wertguthaben_ausnahme_abs3"
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "mul": [
+                          {
+                            "var": "arbeitszeitkonto_stunden"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      },
+                      {
+                        "var": "vertragliche_arbeitszeit_stunden"
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "ausgleich_kalendermonate"
+                      },
+                      {
+                        "int": 12
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "max_arbeitszeitkonto_stunden",
+          "kind": "COUNT",
+          "label_de": "Monatlich höchstens einstellbare Arbeitszeitkonto-Stunden (50 % der Vertragsarbeitszeit, § 2 Abs. 2 S. 3)",
+          "label_en": "Maximum monthly hours creditable to working-time account (50% of contract hours, § 2(2) s. 3)",
+          "xml_anchor": "50 Prozent",
+          "when_holds": {
+            "div_floor": [
+              {
+                "var": "vertragliche_arbeitszeit_stunden"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "ausgleichsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstfrist zum Ausgleich von Arbeitszeitkontostunden (12 Kalendermonate, § 2 Abs. 2 S. 1)",
+          "label_en": "Maximum period for settling working-time account hours (12 calendar months, § 2(2) s. 1)",
+          "xml_anchor": "zwölf Kalendermonaten",
+          "when_holds": {
+            "int": 12
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s614",
+          "relation": "modifies",
+          "xml_anchor": "§ 614 des Bürgerlichen Gesetzbuchs",
+          "note": "§ 614 BGB bleibt bei fehlender Fälligkeitsabrede unberührt."
+        },
+        {
+          "target_law_slug": "milog",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "nach § 1 Absatz 1",
+          "note": "Bezieht sich auf die Erfüllung des Mindestlohnanspruchs aus § 1 Abs. 1 MiLoG."
+        }
+      ],
+      "defeater_note": "Captures the Abs. 3 SGB IV value-credit exemption ('gelten nicht'), exact 50% monthly working-time account cap (hours*2 <= contract_hours), and 12-month settlement deadline.",
+      "seats": [
+        {
+          "party_id": "arbeitnehmer",
+          "role_de": "Arbeitnehmerin / Arbeitnehmer",
+          "role_en": "Employee",
+          "questions": {
+            "mindestlohn_faelligkeit_geprueft": {
+              "de": "Wird die Rechtzeitigkeit der Mindestlohnzahlung oder meines Zeitkontos geprüft?",
+              "en": "Is timeliness of minimum-wage pay or my working-time account under review?"
+            },
+            "wertguthaben_ausnahme_abs3": {
+              "de": "Besteht für mich eine Wertguthabenvereinbarung nach SGB IV?",
+              "en": "Does an SGB IV value-credit agreement apply to me?"
+            },
+            "vertragliche_arbeitszeit_stunden": {
+              "de": "Wie viele monatliche Arbeitsstunden sind in meinem Vertrag vereinbart?",
+              "en": "How many monthly working hours are agreed in my contract?"
+            },
+            "arbeitszeitkonto_stunden": {
+              "de": "Wie viele Überstunden wurden monatlich auf mein Arbeitszeitkonto gebucht?",
+              "en": "How many overtime hours per month were credited to my account?"
+            },
+            "ausgleich_kalendermonate": {
+              "de": "Wurden eingestellte Stunden binnen zwölf Kalendermonaten ausgeglichen?",
+              "en": "Were credited hours settled within twelve calendar months?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "mindestlohn_faelligkeit_geprueft": {
+              "de": "Gilt für die Abrechnung die Monatsultimo-Fälligkeit oder ein schriftliches Arbeitszeitkonto?",
+              "en": "Does month-end banking-day maturity or a written time account govern?"
+            },
+            "wertguthaben_ausnahme_abs3": {
+              "de": "Greift der gesetzliche Ausschluss für Wertguthaben nach Absatz 3 ein?",
+              "en": "Does the statutory § 2(3) value-credit carve-out apply?"
+            },
+            "vertragliche_arbeitszeit_stunden": {
+              "de": "Welche regelmäßige Monatsstundenzahl bildet die 50-%-Bemessungsbasis?",
+              "en": "What regular monthly hours form the 50% baseline?"
+            },
+            "arbeitszeitkonto_stunden": {
+              "de": "Bleiben monatliche Zeitgutschriften <= 50 % der Vertragsarbeitszeit?",
+              "en": "Do monthly credits remain <= 50% of contractual working time?"
+            },
+            "ausgleich_kalendermonate": {
+              "de": "Erfolgt der Ausgleich durch Freizeit oder Zahlung spätestens nach zwölf Monaten?",
+              "en": "Is settlement by leave or payout effected within twelve months?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_mindestlohnkommission_zusammensetzung",
+      "citation": "MiLoG § 4 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 11877,
+      "byte_end": 12299,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die ständige Mindestlohnkommission ist vorschriftsmäßig alle fünf Jahre in der gesetzlichen Mitgliederstärke berufen.",
+        "consequence_en": "The standing Minimum Wage Commission is duly appointed every five years in the statutory composition."
+      },
+      "elements": [
+        {
+          "id": "kommission_errichtet",
+          "kind": "BOOL",
+          "label_de": "Ständige Mindestlohnkommission zur Anpassung der Mindestlohnhöhe durch Bundesregierung errichtet (§ 4 Abs. 1)",
+          "label_en": "Standing Minimum Wage Commission established by Federal Government (§ 4(1))",
+          "xml_anchor": "ständige Mindestlohnkommission",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "berufungsperiode_jahre",
+          "kind": "YEARS",
+          "label_de": "Turnus der Neuberufung der Mindestlohnkommission in Jahren (alle 5 Jahre, § 4 Abs. 2 S. 1)",
+          "label_en": "Reappointment cycle of the Minimum Wage Commission in years (every 5 years, § 4(2) s. 1)",
+          "xml_anchor": "alle fünf Jahre neu berufen",
+          "min": 1,
+          "max": 8,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stimmberechtigte_weitere_count",
+          "kind": "COUNT",
+          "label_de": "Anzahl der weiteren stimmberechtigten ständigen Mitglieder neben dem Vorsitz (6 Mitglieder, § 4 Abs. 2 S. 2)",
+          "label_en": "Number of additional permanent voting members besides chair (6 members, § 4(2) s. 2)",
+          "xml_anchor": "sechs weiteren stimmberechtigten ständigen Mitgliedern",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beratende_wissenschaft_count",
+          "kind": "COUNT",
+          "label_de": "Anzahl der beratenden Mitglieder aus Kreisen der Wissenschaft ohne Stimmrecht (2 Mitglieder, § 4 Abs. 2 S. 2)",
+          "label_en": "Number of non-voting advisory academic members (2 members, § 4(2) s. 2)",
+          "xml_anchor": "zwei Mitgliedern aus Kreisen der Wissenschaft ohne Stimmrecht",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kommission_errichtet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kommission_errichtet"
+          },
+          {
+            "le": [
+              {
+                "var": "berufungsperiode_jahre"
+              },
+              {
+                "int": 5
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "var": "stimmberechtigte_weitere_count"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "eq": [
+              {
+                "var": "beratende_wissenschaft_count"
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "amtszeit_kommission_jahre",
+          "kind": "YEARS",
+          "label_de": "Regel-Berufungsperiode der Mindestlohnkommission (5 Jahre, § 4 Abs. 2 S. 1 MiLoG)",
+          "label_en": "Statutory reappointment term of the Minimum Wage Commission (5 years, § 4(2) s. 1 MiLoG)",
+          "xml_anchor": "fünf Jahre",
+          "when_holds": {
+            "int": 5
+          }
+        }
+      ],
+      "defeater_note": "Encodes the 5-year appointment cycle, 6 additional permanent voting members (+1 chair), and 2 non-voting academic advisors.",
+      "seats": [
+        {
+          "party_id": "bundesregierung",
+          "role_de": "Bundesregierung",
+          "role_en": "Federal Government",
+          "questions": {
+            "kommission_errichtet": {
+              "de": "Besteht die ständige Mindestlohnkommission im Sinne des § 4 Abs. 1?",
+              "en": "Does the standing Minimum Wage Commission exist under § 4(1)?"
+            },
+            "berufungsperiode_jahre": {
+              "de": "Erfolgt die Neuberufung rechtzeitig im Fünfjahresturnus?",
+              "en": "Does reappointment take place within the five-year cycle?"
+            },
+            "stimmberechtigte_weitere_count": {
+              "de": "Sind neben dem Vorsitz sechs weitere stimmberechtigte Mitglieder berufen?",
+              "en": "Are six further voting members appointed alongside the chair?"
+            },
+            "beratende_wissenschaft_count": {
+              "de": "Gehören der Kommission zwei beratende Wissenschaftsmitglieder ohne Stimmrecht an?",
+              "en": "Are two non-voting academic advisory members appointed?"
+            }
+          }
+        },
+        {
+          "party_id": "sozialpartner",
+          "role_de": "Tarifpartner / Beteiligte",
+          "role_en": "Social partners / Stakeholders",
+          "questions": {
+            "kommission_errichtet": {
+              "de": "Ist die Kommission ordnungsgemäß zur Mindestlohnanpassung eingesetzt?",
+              "en": "Is the commission duly constituted for minimum-wage adjustments?"
+            },
+            "berufungsperiode_jahre": {
+              "de": "Ist die fünfjährige Berufungsperiode noch nicht abgelaufen?",
+              "en": "Has the five-year appointment term not yet expired?"
+            },
+            "stimmberechtigte_weitere_count": {
+              "de": "Entspricht die Zahl der stimmberechtigten ständigen Mitglieder exakt sechs?",
+              "en": "Is the count of permanent additional voting members exactly six?"
+            },
+            "beratende_wissenschaft_count": {
+              "de": "Sind genau zwei wissenschaftliche Sachverständige ohne Stimmrecht beteiligt?",
+              "en": "Are exactly two non-voting academic experts participating?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_stimmberechtigte_mitglieder_berufung",
+      "citation": "MiLoG § 5 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 12543,
+      "byte_end": 13562,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Berufung der je drei stimmberechtigten Arbeitgeber- und Arbeitnehmermitglieder wahrt Vorschlagsrecht, Geschlechterquoten-Soll und Proporz.",
+        "consequence_en": "Appointment of three voting employer and three voting employee members respects nomination rights, gender parity target, and proportionality."
+      },
+      "elements": [
+        {
+          "id": "vorschlaege_arbeitgeber_count",
+          "kind": "COUNT",
+          "label_de": "Anzahl der von Arbeitgeber-Spitzenorganisationen vorgeschlagenen Personen (Regelzahl 3, § 5 Abs. 1)",
+          "label_en": "Persons nominated by peak employer organizations (standard 3, § 5(1))",
+          "xml_anchor": "je drei stimmberechtigte Mitglieder",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorschlaege_arbeitnehmer_count",
+          "kind": "COUNT",
+          "label_de": "Anzahl der von Arbeitnehmer-Spitzenorganisationen vorgeschlagenen Personen (Regelzahl 3, § 5 Abs. 1)",
+          "label_en": "Persons nominated by peak employee organizations (standard 3, § 5(1))",
+          "xml_anchor": "mehr als drei Personen vorgeschlagen",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschlechter_mindestvorschlag",
+          "kind": "BOOL",
+          "label_de": "Jede Seite schlägt mindestens eine Frau und einen Mann vor (§ 5 Abs. 1 S. 2)",
+          "label_en": "Each side nominates at least one woman and one man (§ 5(1) s. 2)",
+          "xml_anchor": "mindestens eine Frau und einen Mann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "proporz_oder_ersatzberufung",
+          "kind": "BOOL",
+          "label_de": "Bei >3 Vorschlägen Auswahl nach Bedeutung oder bei Nichtausübung Ersatzberufung (§ 5 Abs. 1 S. 3, 4)",
+          "label_en": "If >3 nominees, proportional selection by significance, or direct appointment if omitted (§ 5(1) s. 3, 4)",
+          "xml_anchor": "im Verhältnis zur Bedeutung der jeweiligen Spitzenorganisationen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "ge": [
+              {
+                "var": "vorschlaege_arbeitgeber_count"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "vorschlaege_arbeitnehmer_count"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "vorschlaege_arbeitgeber_count"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "vorschlaege_arbeitnehmer_count"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "geschlechter_mindestvorschlag"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "vorschlaege_arbeitgeber_count"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "vorschlaege_arbeitnehmer_count"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "proporz_oder_ersatzberufung"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "sitze_je_tarifseite",
+          "kind": "COUNT",
+          "label_de": "Anzahl der stimmberechtigten Mitglieder je Tarifseite (3 Mitglieder, § 5 Abs. 1 S. 1 MiLoG)",
+          "label_en": "Number of voting members per social-partner side (3 members, § 5(1) s. 1 MiLoG)",
+          "xml_anchor": "je drei stimmberechtigte Mitglieder",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "defeater_note": "Encodes 3 members per side, gender-balance nomination target (at least 1 woman and 1 man), and proportional selection when >3 candidates are proposed.",
+      "seats": [
+        {
+          "party_id": "spitzenorganisationen",
+          "role_de": "Spitzenorganisationen der Sozialpartner",
+          "role_en": "Peak employer and union federations",
+          "questions": {
+            "vorschlaege_arbeitgeber_count": {
+              "de": "Wie viele Personen haben die Arbeitgeber-Spitzenorganisationen vorgeschlagen?",
+              "en": "How many candidates did peak employer federations nominate?"
+            },
+            "vorschlaege_arbeitnehmer_count": {
+              "de": "Wie viele Personen haben die Gewerkschafts-Spitzenorganisationen vorgeschlagen?",
+              "en": "How many candidates did peak union federations nominate?"
+            },
+            "geschlechter_mindestvorschlag": {
+              "de": "Umfasst der Vorschlag jeder Seite mindestens eine Frau und einen Mann?",
+              "en": "Does each side's slate include at least one woman and one man?"
+            },
+            "proporz_oder_ersatzberufung": {
+              "de": "Wurde bei mehr als drei Vorschlägen die Gewichtung nach Bedeutung berücksichtigt?",
+              "en": "Where >3 nominees were submitted, was proportional significance observed?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesregierung",
+          "role_de": "Bundesregierung (Berufungsorgan)",
+          "role_en": "Federal Government (Appointing body)",
+          "questions": {
+            "vorschlaege_arbeitgeber_count": {
+              "de": "Liegen von Arbeitgeberseite mindestens drei Berufungsvorschläge vor?",
+              "en": "Are at least three nominations received from the employer side?"
+            },
+            "vorschlaege_arbeitnehmer_count": {
+              "de": "Liegen von Arbeitnehmerseite mindestens drei Berufungsvorschläge vor?",
+              "en": "Are at least three nominations received from the employee side?"
+            },
+            "geschlechter_mindestvorschlag": {
+              "de": "Ist die paritätische Mindestberücksichtigung beider Geschlechter erfüllt?",
+              "en": "Is minimum representation of both genders satisfied?"
+            },
+            "proporz_oder_ersatzberufung": {
+              "de": "Erfolgt Auswahl oder Ersatzberufung aus Arbeitgeber- bzw. Gewerkschaftskreisen?",
+              "en": "Is selection or fallback appointment drawn from employer/union circles?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_beschluss_mindestlohnkommission",
+      "citation": "MiLoG § 9 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 17099,
+      "byte_end": 18296,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Anpassungsbeschluss der Mindestlohnkommission ist fristgerecht gefasst, materiell abgewogen, schriftlich begründet und evaluiert.",
+        "consequence_en": "The Minimum Wage Commission's adjustment resolution is timely adopted, balanced, written-reasoned, and evaluated."
+      },
+      "elements": [
+        {
+          "id": "anpassungsbeschluss_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Beschluss der Mindestlohnkommission über Anpassung des Mindestlohns mit schriftlicher Begründung (§ 9 Abs. 1, 3)",
+          "label_en": "Minimum Wage Commission adjustment resolution with written reasoning (§ 9(1),(3))",
+          "xml_anchor": "Beschluss schriftlich zu begründen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "turnus_jahre",
+          "kind": "YEARS",
+          "label_de": "Turnus zwischen Anpassungsbeschlüssen und Evaluationsbericht in Jahren (alle 2 Jahre, § 9 Abs. 1, 4)",
+          "label_en": "Interval between adjustment resolutions and evaluation reports in years (every 2 years, § 9(1),(4))",
+          "xml_anchor": "alle zwei Jahre über Anpassungen",
+          "min": 1,
+          "max": 4,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesamtabwaegung_geeignet_angemessen",
+          "kind": "BOOL",
+          "label_de": "Höhe in Gesamtabwägung geeignet für angemessenen Mindestschutz, fairen Wettbewerb und Beschäftigung (§ 9 Abs. 2)",
+          "label_en": "Level in overall balancing suitable for appropriate minimum protection, fair competition, and employment (§ 9(2))",
+          "xml_anchor": "angemessenen Mindestschutz der Arbeitnehmerinnen und Arbeitnehmer",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "tarifentwicklung_nachlaufend",
+          "kind": "BOOL",
+          "label_de": "Orientierung nachlaufend an der Tarifentwicklung und Evaluation vorgelegt (§ 9 Abs. 2 S. 2, Abs. 4)",
+          "label_en": "Retrospective orientation toward collective-bargaining trends and evaluation submitted (§ 9(2) s. 2, (4))",
+          "xml_anchor": "nachlaufend an der Tarifentwicklung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "anpassungsbeschluss_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anpassungsbeschluss_vorhanden"
+          },
+          {
+            "le": [
+              {
+                "var": "turnus_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "gesamtabwaegung_geeignet_angemessen"
+          },
+          {
+            "var": "tarifentwicklung_nachlaufend"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "anpassungsturnus_jahre",
+          "kind": "YEARS",
+          "label_de": "Zweijähriger Turnus für Anpassungsbeschluss und Evaluationsbericht (§ 9 Abs. 1, 4 MiLoG)",
+          "label_en": "Biennial cycle for adjustment resolution and evaluation report (§ 9(1),(4) MiLoG)",
+          "xml_anchor": "alle zwei Jahre",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "defeater_note": "Encodes the 2-year adjustment/evaluation cycle, suitability/appropriateness overall balancing (tier2_penumbra), collective-agreement orientation, and written reasons.",
+      "seats": [
+        {
+          "party_id": "mindestlohnkommission",
+          "role_de": "Mindestlohnkommission",
+          "role_en": "Minimum Wage Commission",
+          "questions": {
+            "anpassungsbeschluss_vorhanden": {
+              "de": "Liegt ein schriftlich begründeter Anpassungsbeschluss vor?",
+              "en": "Is there a written-reasoned adjustment resolution?"
+            },
+            "turnus_jahre": {
+              "de": "Wird der gesetzliche Zweijahresturnus für Beschluss und Bericht eingehalten?",
+              "en": "Is the statutory two-year cycle for resolution and report met?"
+            },
+            "gesamtabwaegung_geeignet_angemessen": {
+              "de": "Wahrt die gewählte Höhe Mindestschutz, fairen Wettbewerb und Beschäftigung?",
+              "en": "Does the chosen level balance worker protection, fair competition, and jobs?"
+            },
+            "tarifentwicklung_nachlaufend": {
+              "de": "Wurde die bisherige Tarifentwicklung nachlaufend zugrunde gelegt?",
+              "en": "Was past collective-bargaining development taken as baseline?"
+            }
+          }
+        },
+        {
+          "party_id": "bundesregierung_tarifparteien",
+          "role_de": "Bundesregierung / Tarifparteien",
+          "role_en": "Federal Government / Bargaining parties",
+          "questions": {
+            "anpassungsbeschluss_vorhanden": {
+              "de": "Enthält der Beschluss der Kommission eine nachvollziehbare schriftliche Begründung?",
+              "en": "Does the commission resolution contain traceable written reasoning?"
+            },
+            "turnus_jahre": {
+              "de": "Erfolgte die Beschlussfassung spätestens alle zwei Jahre nebst Evaluationsbericht?",
+              "en": "Was the resolution adopted at least every two years with evaluation report?"
+            },
+            "gesamtabwaegung_geeignet_angemessen": {
+              "de": "Fehlte es bei der Gesamtabwägung an der Eignung für angemessenen Mindestschutz?",
+              "en": "Did overall balancing fail suitability for appropriate protection?"
+            },
+            "tarifentwicklung_nachlaufend": {
+              "de": "Liegen die Erkenntnisse zur Produktivität und Branchenwirkung als Bericht vor?",
+              "en": "Are productivity and sector-impact findings submitted in the report?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_verfahren_mindestlohnkommission",
+      "citation": "MiLoG § 10 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 18561,
+      "byte_end": 20360,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Mindestlohnkommission ist beschlussfähig und fasst ihren Beschluss verfahrensfehlerfrei.",
+        "consequence_en": "The Minimum Wage Commission has a quorum and adopts its resolution without procedural defect."
+      },
+      "elements": [
+        {
+          "id": "gesamt_stimmberechtigte",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der stimmberechtigten Kommissionsmitglieder (Regelzahl 7, § 10 Abs. 1, § 4 Abs. 2)",
+          "label_en": "Total voting commission members (standard 7, § 10(1), § 4(2))",
+          "xml_anchor": "Hälfte ihrer stimmberechtigten Mitglieder",
+          "min": 1,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anwesende_stimmberechtigte",
+          "kind": "COUNT",
+          "label_de": "Anzahl der bei Beschlussfassung anwesenden stimmberechtigten Mitglieder (mind. Hälfte, § 10 Abs. 1)",
+          "label_en": "Voting members present at vote (at least half, § 10(1))",
+          "xml_anchor": "mindestens die Hälfte ihrer stimmberechtigten Mitglieder anwesend",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrheit_oder_stimmrecht_vorsitz",
+          "kind": "BOOL",
+          "label_de": "Einfache Mehrheit erzielt bzw. Stimmrechtsausübung des Vorsitzenden nach Vermittlungsvorschlag (§ 10 Abs. 2)",
+          "label_en": "Simple majority achieved or chair exercised tie-breaking vote after mediation proposal (§ 10(2))",
+          "xml_anchor": "einfacher Mehrheit der Stimmen der anwesenden Mitglieder",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vertraulich_kein_unverzueglicher_widerspruch",
+          "kind": "BOOL",
+          "label_de": "Vertraulichkeit gewahrt und bei Videokonferenz kein unverzüglicher Widerspruch eines Mitglieds (§ 10 Abs. 4)",
+          "label_en": "Confidentiality preserved and no member promptly objected to videoconference (§ 10(4))",
+          "xml_anchor": "kein Mitglied diesem Verfahren unverzüglich widerspricht",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "anwesende_stimmberechtigte"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "mul": [
+                  {
+                    "var": "anwesende_stimmberechtigte"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "gesamt_stimmberechtigte"
+              }
+            ]
+          },
+          {
+            "var": "mehrheit_oder_stimmrecht_vorsitz"
+          },
+          {
+            "var": "vertraulich_kein_unverzueglicher_widerspruch"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "quorum_stimmberechtigte_min",
+          "kind": "COUNT",
+          "label_de": "Mindestzahl anwesender stimmberechtigter Mitglieder für Beschlussfähigkeit (Hälfte aufgerundet, § 10 Abs. 1)",
+          "label_en": "Minimum present voting members required for quorum (half rounded up, § 10(1))",
+          "xml_anchor": "mindestens die Hälfte",
+          "when_holds": {
+            "div_floor": [
+              {
+                "add": [
+                  {
+                    "var": "gesamt_stimmberechtigte"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "int": 2
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Encodes exact half-quorum via integer cross-multiplication (present*2 >= total), two-stage chair mediation/tie-break rule (Abs. 2), and prompt-objection guard for video sessions (Abs. 4).",
+      "seats": [
+        {
+          "party_id": "vorsitzender",
+          "role_de": "Vorsitzende / Vorsitzender",
+          "role_en": "Chair",
+          "questions": {
+            "gesamt_stimmberechtigte": {
+              "de": "Wie viele stimmberechtigte Mitglieder gehören der Kommission insgesamt an?",
+              "en": "How many total voting members belong to the commission?"
+            },
+            "anwesende_stimmberechtigte": {
+              "de": "Wie viele stimmberechtigte Mitglieder nehmen an der Sitzung teil?",
+              "en": "How many voting members are attending the meeting?"
+            },
+            "mehrheit_oder_stimmrecht_vorsitz": {
+              "de": "Kam eine einfache Mehrheit zustande oder habe ich nach Vermittlung abgestimmt?",
+              "en": "Was a simple majority reached or did I vote after mediation?"
+            },
+            "vertraulich_kein_unverzueglicher_widerspruch": {
+              "de": "Ist Vertraulichkeit gesichert und blieb die Videokonferenz ohne unverzüglichen Widerspruch?",
+              "en": "Is confidentiality ensured and was videoconferencing unopposed without undue delay?"
+            }
+          }
+        },
+        {
+          "party_id": "kommissionsmitglied",
+          "role_de": "Stimmberechtigtes Mitglied",
+          "role_en": "Voting member",
+          "questions": {
+            "gesamt_stimmberechtigte": {
+              "de": "Wie groß ist das stimmberechtigte Gesamtgremium der Kommission?",
+              "en": "What is the total voting body size of the commission?"
+            },
+            "anwesende_stimmberechtigte": {
+              "de": "Erreicht die Anwesenheitszahl mindestens die Hälfte der Stimmberechtigten?",
+              "en": "Does attendance reach at least half of all voting members?"
+            },
+            "mehrheit_oder_stimmrecht_vorsitz": {
+              "de": "Enthielt sich der Vorsitzende zunächst vor Abgabe eines Vermittlungsvorschlags?",
+              "en": "Did the chair abstain initially before making a mediation proposal?"
+            },
+            "vertraulich_kein_unverzueglicher_widerspruch": {
+              "de": "Hat ein Mitglied einer Ausnahmesitzung per Video unverzüglich widersprochen?",
+              "en": "Did any member promptly object to an exceptional video session?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s11",
+      "enbez": "§ 11",
+      "unit_slug": "s11_rechtsverordnung_mindestlohnanpassung",
+      "citation": "MiLoG § 11 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 20606,
+      "byte_end": 21572,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Rechtsverordnung zur verbindlichen Anpassung des Mindestlohns ist nach dreiwöchiger Anhörungsfrist ordnungsgemäß erlassen.",
+        "consequence_en": "The statutory ordinance making the minimum-wage adjustment binding is validly enacted after a three-week consultation period."
+      },
+      "elements": [
+        {
+          "id": "kommissionsvorschlag_liegt_vor",
+          "kind": "BOOL",
+          "label_de": "Vorschlag der Mindestlohnkommission zur Anpassung liegt vor (§ 11 Abs. 1 S. 1)",
+          "label_en": "Adjustment proposal from Minimum Wage Commission exists (§ 11(1) s. 1)",
+          "xml_anchor": "von der Mindestlohnkommission vorgeschlagene Anpassung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stellungnahmefrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gewährte schriftliche Stellungnahmefrist ab Bekanntmachung des Entwurfs in Tagen (3 Wochen = 21 Tage, § 11 Abs. 2)",
+          "label_en": "Granted written consultation period from draft notice in days (3 weeks = 21 days, § 11(2))",
+          "xml_anchor": "Frist zur Stellungnahme beträgt drei Wochen",
+          "min": 0,
+          "max": 42,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fruehestens_tag_nach_verkuendung",
+          "kind": "BOOL",
+          "label_de": "Inkrafttreten am bezeichneten Tag, frühestens aber am Tag nach Verkündung (§ 11 Abs. 1 S. 2)",
+          "label_en": "Entry into force on designated date, no earlier than day after promulgation (§ 11(1) s. 2)",
+          "xml_anchor": "frühestens aber am Tag nach Verkündung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "kommissionsvorschlag_liegt_vor"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "kommissionsvorschlag_liegt_vor"
+          },
+          {
+            "ge": [
+              {
+                "var": "stellungnahmefrist_tage"
+              },
+              {
+                "int": 21
+              }
+            ]
+          },
+          {
+            "var": "fruehestens_tag_nach_verkuendung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "anhoerungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzliche Stellungnahmefrist zum Verordnungsentwurf in Tagen (3 Wochen = 21 Tage, § 11 Abs. 2)",
+          "label_en": "Statutory consultation deadline on draft ordinance in days (3 weeks = 21 days, § 11(2))",
+          "xml_anchor": "drei Wochen",
+          "when_holds": {
+            "int": 21
+          }
+        }
+      ],
+      "defeater_note": "Captures commission proposal prerequisite, 3-week (21-day) stakeholder consultation window, and non-retroactive promulgation effective date.",
+      "seats": [
+        {
+          "party_id": "bundesregierung",
+          "role_de": "Bundesregierung (Verordnungsgeber)",
+          "role_en": "Federal Government (Rulemaker)",
+          "questions": {
+            "kommissionsvorschlag_liegt_vor": {
+              "de": "Stützt sich die Rechtsverordnung auf einen Anpassungsbeschluss der Kommission?",
+              "en": "Is the ordinance based on an adjustment proposal from the commission?"
+            },
+            "stellungnahmefrist_tage": {
+              "de": "Wurde den Spitzenorganisationen und Verbänden eine Frist von drei Wochen (21 Tage) eingeräumt?",
+              "en": "Were peak federations and associations given a three-week (21-day) deadline?"
+            },
+            "fruehestens_tag_nach_verkuendung": {
+              "de": "Tritt die Verordnung frühestens am Tag nach ihrer Verkündung in Kraft?",
+              "en": "Does the ordinance take effect no earlier than the day after promulgation?"
+            }
+          }
+        },
+        {
+          "party_id": "verbaende",
+          "role_de": "Spitzenorganisationen / Verbände",
+          "role_en": "Peak federations / Associations",
+          "questions": {
+            "kommissionsvorschlag_liegt_vor": {
+              "de": "Übernimmt die Verordnung inhaltlich den Vorschlag der Mindestlohnkommission?",
+              "en": "Does the ordinance adopt the Minimum Wage Commission's proposal?"
+            },
+            "stellungnahmefrist_tage": {
+              "de": "Stand ab Bekanntmachung des Entwurfs die volle Dreiwochenfrist zur Verfügung?",
+              "en": "Was the full three-week window available from publication of the draft?"
+            },
+            "fruehestens_tag_nach_verkuendung": {
+              "de": "Liegt der im Verordnungs text genannte Geltungstag nicht vor dem Folgetag der Verkündung?",
+              "en": "Is the stated effective date not earlier than the day after promulgation?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_arbeitszeitaufzeichnung_dokumentation",
+      "citation": "MiLoG § 17 Abs. 1–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 33287,
+      "byte_end": 40907,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die gesetzlichen Arbeitszeitaufzeichnungs-, Aufbewahrungs-, Bereithaltungs- und Übermittlungspflichten gegenüber der Zollverwaltung sind erfüllt.",
+        "consequence_en": "The statutory time-recording, retention, availability, and customs-submission obligations are fulfilled."
+      },
+      "elements": [
+        {
+          "id": "minijob_oder_schwarzarbg_branche",
+          "kind": "BOOL",
+          "label_de": "Beschäftigung nach § 8 Abs. 1 SGB IV oder in § 2a SchwarzArbG-Wirtschaftszweig (§ 17 Abs. 1)",
+          "label_en": "Employment under § 8(1) SGB IV or in § 2a SchwarzArbG sector (§ 17(1))",
+          "xml_anchor": "§ 8 Absatz 1 des Vierten Buches Sozialgesetzbuch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "privathaushalt_ausnahme_s8a",
+          "kind": "BOOL",
+          "label_de": "Ausnahme für Minijob im Privathaushalt nach § 8a SGB IV (§ 17 Abs. 1 S. 3)",
+          "label_en": "Exemption for domestic household mini-job under § 8a SGB IV (§ 17(1) s. 3)",
+          "xml_anchor": "gilt nicht für Beschäftigungsverhältnisse nach § 8a des Vierten Buches Sozialgesetzbuch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufzeichnung_kalendertage",
+          "kind": "DAYS",
+          "label_de": "Kalendertage nach Arbeitsleistung bis zur Aufzeichnung von Beginn, Ende und Dauer (max. 7 Tage, § 17 Abs. 1)",
+          "label_en": "Calendar days after work until recording start, end, and duration (max 7 days, § 17(1))",
+          "xml_anchor": "siebten auf den Tag der Arbeitsleistung folgenden Kalendertages",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Aufbewahrungs- und Bereithaltungsdauer der Aufzeichnungen in Jahren (mind. 2 Jahre, § 17 Abs. 1, 2)",
+          "label_en": "Retention and availability period for records in years (min 2 years, § 17(1),(2))",
+          "xml_anchor": "mindestens zwei Jahre",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eu_uebermittlung_wochen",
+          "kind": "DAYS",
+          "label_de": "Tage ab Zollverlangen bis zur IMI-Übermittlung bei EU-Kraftfahrern (max. 8 Wochen = 56 Tage, § 17 Abs. 2b)",
+          "label_en": "Days from customs request until IMI transmission for EU drivers (max 8 weeks = 56 days, § 17(2b))",
+          "xml_anchor": "innerhalb von acht Wochen",
+          "min": 0,
+          "max": 70,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderliche_unterlagen_deutsch",
+          "kind": "BOOL",
+          "label_de": "Für Kontrolle nach §§ 2, 20 erforderliche Unterlagen im Inland auf Deutsch bereitgehalten (§ 17 Abs. 2)",
+          "label_en": "Documents necessary for §§ 2, 20 inspection kept ready in Germany in German (§ 17(2))",
+          "xml_anchor": "erforderlichen Unterlagen im Inland in deutscher Sprache",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "minijob_oder_schwarzarbg_branche"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "minijob_oder_schwarzarbg_branche"
+          },
+          {
+            "any": [
+              {
+                "var": "privathaushalt_ausnahme_s8a"
+              },
+              {
+                "all": [
+                  {
+                    "le": [
+                      {
+                        "var": "aufzeichnung_kalendertage"
+                      },
+                      {
+                        "int": 7
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "aufbewahrung_jahre"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "eu_uebermittlung_wochen"
+                      },
+                      {
+                        "int": 56
+                      }
+                    ]
+                  },
+                  {
+                    "var": "erforderliche_unterlagen_deutsch"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "aufzeichnungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Späteste Aufzeichnungsfrist nach Arbeitsleistung (7 Kalendertage, § 17 Abs. 1 S. 1)",
+          "label_en": "Latest recording deadline after work day (7 calendar days, § 17(1) s. 1)",
+          "xml_anchor": "siebten",
+          "when_holds": {
+            "int": 7
+          }
+        },
+        {
+          "id": "aufbewahrungsdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Mindestaufbewahrungsdauer der Arbeitszeitnachweise (2 Jahre, § 17 Abs. 1 S. 1)",
+          "label_en": "Minimum retention period for working-time records (2 years, § 17(1) s. 1)",
+          "xml_anchor": "zwei Jahre",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "sgb_4",
+          "target_norm_id": "s8",
+          "relation": "requires",
+          "xml_anchor": "§ 8 Absatz 1 des Vierten Buches Sozialgesetzbuch",
+          "note": "Gilt für geringfügig Beschäftigte nach § 8 Abs. 1 SGB IV (außer § 8a SGB IV)."
+        },
+        {
+          "target_law_slug": "schwarzarbg_2004",
+          "target_norm_id": "s2a",
+          "relation": "requires",
+          "xml_anchor": "§ 2a des Schwarzarbeitsbekämpfungsgesetzes",
+          "note": "Erfasst Branchen mit Sofortmeldepflicht nach § 2a SchwarzArbG."
+        },
+        {
+          "target_law_slug": "aentg_2009",
+          "target_norm_id": "s36",
+          "relation": "requires",
+          "xml_anchor": "§ 36 Absatz 1 des Arbeitnehmer-Entsendegesetzes",
+          "note": "Sonderregelung für grenzüberschreitende Kraftfahrer nach § 36 Abs. 1 AEntG."
+        }
+      ],
+      "defeater_note": "Captures the § 8a SGB IV private-household exemption ('gilt nicht'), 7-day recording deadline, 2-year retention floor, and 8-week (56-day) IMI transmission window.",
+      "seats": [
+        {
+          "party_id": "arbeitgeber_entleiher",
+          "role_de": "Arbeitgeber / Entleiher",
+          "role_en": "Employer / Hirer",
+          "questions": {
+            "minijob_oder_schwarzarbg_branche": {
+              "de": "Beschäftige ich Minijobber (§ 8 SGB IV) oder Personal in einer § 2a-SchwarzArbG-Branche?",
+              "en": "Do I employ mini-jobbers (§ 8 SGB IV) or staff in a § 2a SchwarzArbG sector?"
+            },
+            "privathaushalt_ausnahme_s8a": {
+              "de": "Handelt es sich um ein befreites Beschäftigungsverhältnis im Privathaushalt (§ 8a SGB IV)?",
+              "en": "Is it an exempt private-household employment under § 8a SGB IV?"
+            },
+            "aufzeichnung_kalendertage": {
+              "de": "Werden Beginn, Ende und Dauer binnen sieben Kalendertagen erfasst?",
+              "en": "Are start, end, and duration recorded within seven calendar days?"
+            },
+            "aufbewahrung_jahre": {
+              "de": "Werden die Nachweise mindestens zwei Jahre lang aufbewahrt?",
+              "en": "Are the records retained for at least two years?"
+            },
+            "eu_uebermittlung_wochen": {
+              "de": "Werden im EU-Verkehr angeforderte IMI-Belege binnen acht Wochen übermittelt?",
+              "en": "Are requested IMI records in EU transport sent within eight weeks?"
+            },
+            "erforderliche_unterlagen_deutsch": {
+              "de": "Liegen alle zur Mindestlohnkontrolle erforderlichen Unterlagen im Inland auf Deutsch vor?",
+              "en": "Are all inspection documents kept in Germany in German?"
+            }
+          }
+        },
+        {
+          "party_id": "zollverwaltung",
+          "role_de": "Behörden der Zollverwaltung",
+          "role_en": "Customs inspection authority",
+          "questions": {
+            "minijob_oder_schwarzarbg_branche": {
+              "de": "Unterfällt der geprüfte Betrieb der Dokumentationspflicht nach § 17 Abs. 1?",
+              "en": "Is the inspected business subject to § 17(1) documentation duties?"
+            },
+            "privathaushalt_ausnahme_s8a": {
+              "de": "Greift die Ausnahmebestimmung des § 8a SGB IV für Privathaushalte?",
+              "en": "Does the § 8a SGB IV private-household exemption apply?"
+            },
+            "aufzeichnung_kalendertage": {
+              "de": "Wurde die siebentägige Aufzeichnungsfrist bei der Prüfung als eingehalten befunden?",
+              "en": "Was the seven-day recording deadline met during inspection?"
+            },
+            "aufbewahrung_jahre": {
+              "de": "Stehen vollständige Arbeitszeitaufzeichnungen für mindestens zwei Jahre bereit?",
+              "en": "Are complete time records available for at least two years?"
+            },
+            "eu_uebermittlung_wochen": {
+              "de": "Erfolgte die elektronische Übermittlung nach Abs. 2b innerhalb von 56 Tagen?",
+              "en": "Did electronic transmission under § 17(2b) occur within 56 days?"
+            },
+            "erforderliche_unterlagen_deutsch": {
+              "de": "Waren alle erforderlichen Prüfungsunterlagen am Beschäftigungsort in deutscher Sprache verfügbar?",
+              "en": "Were all required inspection records available on site in German?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s19",
+      "enbez": "§ 19",
+      "unit_slug": "s19_ausschluss_vergabe_oeffentlicher_auftraege",
+      "citation": "MiLoG § 19 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 42716,
+      "byte_end": 44685,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Bewerberin oder der Bewerber wird für eine angemessene Zeit von der Teilnahme am Vergabewettbewerb ausgeschlossen.",
+        "consequence_en": "The bidder is excluded from participating in public-procurement competition for an appropriate period."
+      },
+      "elements": [
+        {
+          "id": "vergabewettbewerb_gwb",
+          "kind": "BOOL",
+          "label_de": "Wettbewerb um öffentlichen Liefer-, Bau- oder Dienstleistungsauftrag nach §§ 99, 100 GWB (§ 19 Abs. 1)",
+          "label_en": "Competition for public supply, works, or service contract under §§ 99, 100 GWB (§ 19(1))",
+          "xml_anchor": "Liefer-, Bau- oder Dienstleistungsauftrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_s21_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Rechtskräftig verhängte Geldbuße wegen § 21-Verstoß in Cent (Schwelle >= 2 500 Euro = 250 000 Cent, § 19 Abs. 1)",
+          "label_en": "Imposed fine for § 21 violation in cents (threshold >= EUR 2,500 = 250,000 cents, § 19(1))",
+          "xml_anchor": "zweitausendfünfhundert Euro",
+          "min": 0,
+          "max": 1000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auftragswert_ohne_ust_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Geschätzter Auftragswert ohne Umsatzsteuer in Cent (Wettbewerbsregisterabfrage ab 50 000 Euro, § 19 Abs. 4)",
+          "label_en": "Estimated contract value net of VAT in cents (competition register query from EUR 50,000, § 19(4))",
+          "xml_anchor": "Auftragswert ab 50 000 Euro ohne Umsatzsteuer",
+          "min": 0,
+          "max": 10000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zuverlaessigkeit_nicht_wiederhergestellt",
+          "kind": "BOOL",
+          "label_de": "Zuverlässigkeit noch nicht wiederhergestellt und angemessene Ausschlusszeit läuft (§ 19 Abs. 1)",
+          "label_en": "Reliability not yet restored and appropriate exclusion period ongoing (§ 19(1))",
+          "xml_anchor": "Wiederherstellung ihrer Zuverlässigkeit ausgeschlossen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bewerber_angehoert",
+          "kind": "BOOL",
+          "label_de": "Bewerberin oder Bewerber wurde vor der Ausschlussentscheidung angehört (§ 19 Abs. 5)",
+          "label_en": "Bidder was heard prior to the exclusion decision (§ 19(5))",
+          "xml_anchor": "Vor der Entscheidung über den Ausschluss ist die Bewerberin oder der Bewerber zu hören",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vergabewettbewerb_gwb"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vergabewettbewerb_gwb"
+          },
+          {
+            "ge": [
+              {
+                "var": "geldbusse_s21_cents"
+              },
+              {
+                "int": 250000
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "auftragswert_ohne_ust_cents"
+              },
+              {
+                "int": 5000000
+              }
+            ]
+          },
+          {
+            "var": "zuverlaessigkeit_nicht_wiederhergestellt"
+          },
+          {
+            "var": "bewerber_angehoert"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "ausschluss_bussgeldschwelle_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Mindest-Geldbuße für vergaberechtlichen Ausschluss (2 500 Euro = 250 000 Cent, § 19 Abs. 1 MiLoG)",
+          "label_en": "Minimum administrative fine triggering procurement exclusion (EUR 2,500 = 250,000 cents, § 19(1) MiLoG)",
+          "xml_anchor": "zweitausendfünfhundert Euro",
+          "when_holds": {
+            "int": 250000
+          }
+        },
+        {
+          "id": "wettbewerbsregister_schwelle_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Auftragswert-Schwelle für zwingende Wettbewerbsregisterabfrage (50 000 Euro, § 19 Abs. 4 MiLoG)",
+          "label_en": "Contract value threshold for mandatory competition-register check (EUR 50,000, § 19(4) MiLoG)",
+          "xml_anchor": "50 000 Euro",
+          "when_holds": {
+            "int": 5000000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "milog",
+          "target_norm_id": "s21",
+          "relation": "requires",
+          "xml_anchor": "Verstoßes nach § 21 Absatz 1 Nummer 1 bis 10",
+          "note": "Ausschluss setzt Bußgeldtatbestand nach § 21 Abs. 1 Nr. 1–10, 12, 13 oder Abs. 2 MiLoG voraus."
+        },
+        {
+          "target_law_slug": "gwb",
+          "target_norm_id": "s99",
+          "relation": "requires",
+          "xml_anchor": "§§ 99 und 100 des Gesetzes gegen Wettbewerbsbeschränkungen",
+          "note": "Gilt für öffentliche Auftraggeber i.S.d. §§ 99, 100 GWB."
+        }
+      ],
+      "defeater_note": "Encodes the 2,500 EUR fine threshold, 50,000 EUR mandatory register-query threshold, self-cleaning reliability check, and prior hearing duty (Abs. 5).",
+      "seats": [
+        {
+          "party_id": "auftraggeber",
+          "role_de": "Öffentlicher Auftraggeber",
+          "role_en": "Contracting authority",
+          "questions": {
+            "vergabewettbewerb_gwb": {
+              "de": "Handelt es sich um ein Vergabeverfahren nach §§ 99, 100 GWB?",
+              "en": "Is this a public procurement procedure under §§ 99, 100 GWB?"
+            },
+            "geldbusse_s21_cents": {
+              "de": "Wurde der Bieter nach § 21 mit mindestens 2 500 Euro Geldbuße belegt?",
+              "en": "Was the bidder fined at least EUR 2,500 under § 21?"
+            },
+            "auftragswert_ohne_ust_cents": {
+              "de": "Erreicht der geschätzte Netto-Auftragswert ab 50 000 Euro (Abfragepflicht)?",
+              "en": "Does the estimated net contract value reach EUR 50,000 (mandatory query)?"
+            },
+            "zuverlaessigkeit_nicht_wiederhergestellt": {
+              "de": "Fehlt bislang ein Nachweis der wiederhergestellten Zuverlässigkeit?",
+              "en": "Is proof of restored reliability currently lacking?"
+            },
+            "bewerber_angehoert": {
+              "de": "Wurde dem Bewerber vor der Ausschlussentscheidung rechtliches Gehör gewährt?",
+              "en": "Was the bidder granted a hearing before the exclusion decision?"
+            }
+          }
+        },
+        {
+          "party_id": "bewerber",
+          "role_de": "Bewerber / Bieter",
+          "role_en": "Bidder / Candidate",
+          "questions": {
+            "vergabewettbewerb_gwb": {
+              "de": "Bewerbe ich mich um einen dem GWB unterfallenden öffentlichen Auftrag?",
+              "en": "Am I bidding for a public contract subject to GWB?"
+            },
+            "geldbusse_s21_cents": {
+              "de": "Liegt tatsächlich eine Geldbuße ab 2 500 Euro wegen § 21 MiLoG vor?",
+              "en": "Does a fine of EUR 2,500+ under § 21 MiLoG actually exist?"
+            },
+            "auftragswert_ohne_ust_cents": {
+              "de": "Überschreitet das Auftragsvolumen 50 000 Euro ohne Umsatzsteuer?",
+              "en": "Does the contract value exceed EUR 50,000 net of VAT?"
+            },
+            "zuverlaessigkeit_nicht_wiederhergestellt": {
+              "de": "Habe ich meine Zuverlässigkeit durch Selbstreinigung bereits wiederhergestellt?",
+              "en": "Have I already restored reliability through self-cleaning?"
+            },
+            "bewerber_angehoert": {
+              "de": "Wurde ich vor Ausspruch des Ausschlusses ordnungsgemäß angehört?",
+              "en": "Was I properly heard prior to the exclusion order?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_bussgeldvorschriften_milog",
+      "citation": "MiLoG § 21 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 45518,
+      "byte_end": 50443,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die bußgeldbewehrte Ordnungswidrigkeit gegen Pflichten des MiLoG liegt vor und ist innerhalb des dreistufigen Bußgeldrahmens ahndbar.",
+        "consequence_en": "An administrative offense violating MiLoG duties is established and punishable within the three-tier fine ceiling."
+      },
+      "elements": [
+        {
+          "id": "verstoss_kategorie_code",
+          "kind": "ENUM",
+          "label_de": "Tatbestandsstufe (0=kein Verstoß, 1=Entgeltverstoß § 20 / Nachunternehmer Abs. 2 [500k EUR], 2=Aufzeichnung Nr. 8 [50k EUR], 3=sonstige Nr. 1–12 [30k EUR])",
+          "label_en": "Offense tier (0=none, 1=wage breach § 20/subcontractor § 21(2) [500k EUR], 2=records no. 8 [50k EUR], 3=other nos. 1-12 [30k EUR])",
+          "xml_anchor": "Geldbuße bis zu fünfhunderttausend Euro",
+          "min": 0,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsatz_oder_fahrlaessig",
+          "kind": "BOOL",
+          "label_de": "Handeln erfolgte vorsätzlich oder fahrlässig bzw. bei Nachunternehmerbeauftragung in erheblichem Umfang (§ 21 Abs. 1, 2)",
+          "label_en": "Act committed intentionally/negligently or substantial-scope subcontracting with negligence (§ 21(1),(2))",
+          "xml_anchor": "Werk- oder Dienstleistungen in erheblichem Umfang",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aufbewahrung_unter_2jahre",
+          "kind": "YEARS",
+          "label_de": "Aufbewahrungsdauer bei Aufzeichnungsprüfung nach Abs. 1 Nr. 8 in Jahren (Verstoß bei < 2 Jahre)",
+          "label_en": "Retention duration in years checked under § 21(1) no. 8 (violation if < 2 years)",
+          "xml_anchor": "mindestens zwei Jahre aufbewahrt",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldbusse_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzte Geldbuße in Cent (max. 500 000 / 50 000 / 30 000 Euro, § 21 Abs. 3)",
+          "label_en": "Imposed fine in cents (max EUR 500,000 / 50,000 / 30,000, § 21(3))",
+          "xml_anchor": "Geldbuße bis zu dreißigtausend Euro",
+          "min": 0,
+          "max": 60000000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "verstoss_kategorie_code"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorsatz_oder_fahrlaessig"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "verstoss_kategorie_code"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 50000000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "verstoss_kategorie_code"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "var": "aufbewahrung_unter_2jahre"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 5000000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "verstoss_kategorie_code"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "geldbusse_cents"
+                      },
+                      {
+                        "int": 3000000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstbussgeld_entgelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstgeldbuße bei Mindestlohnunterschreitung oder Nachunternehmerhaftung (500 000 Euro, § 21 Abs. 3)",
+          "label_en": "Maximum fine for wage underpayment or subcontractor liability (EUR 500,000, § 21(3))",
+          "xml_anchor": "fünfhunderttausend Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "geldbusse_cents"
+              },
+              {
+                "int": 50000000
+              }
+            ]
+          }
+        },
+        {
+          "id": "hoechstbussgeld_aufzeichnung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Höchstgeldbuße bei Dokumentations-/Aufbewahrungsverstoß nach Abs. 1 Nr. 8 (50 000 Euro, § 21 Abs. 3)",
+          "label_en": "Maximum fine for time-record breach under § 21(1) no. 8 (EUR 50,000, § 21(3))",
+          "xml_anchor": "fünfzigtausend Euro",
+          "when_holds": {
+            "min": [
+              {
+                "var": "geldbusse_cents"
+              },
+              {
+                "int": 5000000
+              }
+            ]
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "milog",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 17 Absatz 1 Satz 1",
+          "note": "Bußgeldtatbestand Nr. 8–12 verweist auf Dokumentationspflichten des § 17 MiLoG."
+        },
+        {
+          "target_law_slug": "milog",
+          "target_norm_id": "s20",
+          "relation": "requires",
+          "xml_anchor": "entgegen § 20 das dort genannte Arbeitsentgelt",
+          "note": "Sanktioniert unterlassene oder verspätete Mindestlohnzahlung nach § 20 MiLoG."
+        },
+        {
+          "target_law_slug": "owig_1968",
+          "target_norm_id": "s36",
+          "relation": "requires",
+          "xml_anchor": "§ 36 Absatz 1 Nummer 1 des Gesetzes über Ordnungswidrigkeiten",
+          "note": "Verwaltungsbehörden i.S.d. § 36 Abs. 1 Nr. 1 OWiG sind die Zollbehörden nach § 14."
+        }
+      ],
+      "defeater_note": "Encodes the 3 fine tiers (500k EUR wage/subcontractor, 50k EUR records/<2y retention, 30k EUR other procedural) and substantial-scope subcontractor negligence.",
+      "seats": [
+        {
+          "party_id": "zollbehoerde",
+          "role_de": "Zollverwaltung / Bußgeldbehörde",
+          "role_en": "Customs / Fining authority",
+          "questions": {
+            "verstoss_kategorie_code": {
+              "de": "Welcher Bußgeldstufe (1=Entgelt/Nachunternehmer, 2=Aufzeichnung, 3=Sonstiges) unterfällt die Tat?",
+              "en": "Which fine tier (1=wage/subcontractor, 2=records, 3=other) applies?"
+            },
+            "vorsatz_oder_fahrlaessig": {
+              "de": "Handelte der Unternehmer vorsätzlich, fahrlässig oder bei erheblichem Auftragsvolumen?",
+              "en": "Did the employer act intentionally, negligently, or in substantial subcontracting?"
+            },
+            "aufbewahrung_unter_2jahre": {
+              "de": "Wurden Arbeitszeitaufzeichnungen kürzer als zwei Jahre aufbewahrt (Nr. 8)?",
+              "en": "Were time records kept for fewer than two years (no. 8)?"
+            },
+            "geldbusse_cents": {
+              "de": "Hält die festgesetzte Geldbuße die jeweilige Obergrenze (500k / 50k / 30k EUR) ein?",
+              "en": "Does the imposed fine respect the respective ceiling (500k / 50k / 30k EUR)?"
+            }
+          }
+        },
+        {
+          "party_id": "betroffener",
+          "role_de": "Betroffenes Unternehmen",
+          "role_en": "Affected enterprise",
+          "questions": {
+            "verstoss_kategorie_code": {
+              "de": "Welcher Tatbestand des § 21 Abs. 1 oder 2 wird im Bußgeldbescheid vorgeworfen?",
+              "en": "Which offense under § 21(1) or (2) is alleged in the fine notice?"
+            },
+            "vorsatz_oder_fahrlaessig": {
+              "de": "Fehlt es am Nachweis von Vorsatz, Fahrlässigkeit oder erheblichem Umfang?",
+              "en": "Is proof of intent, negligence, or substantial scope lacking?"
+            },
+            "aufbewahrung_unter_2jahre": {
+              "de": "Lagen vollständige Aufzeichnungen über volle zwei Jahre hinweg vor?",
+              "en": "Were complete records retained for a full two years?"
+            },
+            "geldbusse_cents": {
+              "de": "Überschreitet die verhängte Geldbuße den gesetzlichen Höchstbetrag dieser Stufe?",
+              "en": "Does the imposed fine exceed the statutory ceiling for this tier?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s22",
+      "enbez": "§ 22",
+      "unit_slug": "s22_persoenlicher_anwendungsbereich",
+      "citation": "MiLoG § 22 Abs. 1–4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 51024,
+      "byte_end": 53645,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Person fällt in den persönlichen Anwendungsbereich des MiLoG und ist ohne Praktikums-, Jugend- oder Langzeitarbeitslosenausnahme mindestlohnberechtigt.",
+        "consequence_en": "The person falls within the personal scope of MiLoG and is eligible for minimum wage without intern, youth, or long-term-unemployed exemptions."
+      },
+      "elements": [
+        {
+          "id": "arbeitnehmer_oder_praktikant",
+          "kind": "BOOL",
+          "label_de": "Beschäftigte Person ist Arbeitnehmer oder Praktikant i.S.d. § 26 BBiG (§ 22 Abs. 1)",
+          "label_en": "Employed person is an employee or intern under § 26 BBiG (§ 22(1))",
+          "xml_anchor": "Praktikantinnen und Praktikanten im Sinne des § 26 des Berufsbildungsgesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "praktikum_befreit_nr1_4",
+          "kind": "BOOL",
+          "label_de": "Befreites Pflicht-, Orientierungs- (<=3 Mon.), Ausbildungsbegleit- (<=3 Mon.) oder Einstiegspraktikum (§ 22 Abs. 1 Nr. 1–4)",
+          "label_en": "Exempt mandatory, orientation (<=3 mo), study-accompanying (<=3 mo), or entry internship (§ 22(1) nos. 1-4)",
+          "xml_anchor": "es sei denn, dass sie 1. ein Praktikum verpflichtend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "praktikum_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer eines Orientierungs- oder begleitenden Praktikums in Monaten (Ausnahme bis 3 Monate, § 22 Abs. 1 Nr. 2, 3)",
+          "label_en": "Duration of orientation or accompanying internship in months (exempt up to 3 months, § 22(1) nos. 2, 3)",
+          "xml_anchor": "Praktikum von bis zu drei Monaten",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "jugendlicher_oder_azubi_ehrenamt",
+          "kind": "BOOL",
+          "label_de": "Jugendlicher ohne Berufsausbildung (§ 2 JArbSchG), Auszubildender oder ehrenamtlich Tätiger (§ 22 Abs. 2, 3)",
+          "label_en": "Minor without vocational training (§ 2 JArbSchG), apprentice, or volunteer (§ 22(2),(3))",
+          "xml_anchor": "ohne abgeschlossene Berufsausbildung gelten nicht als Arbeitnehmerinnen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorher_langzeitarbeitslos",
+          "kind": "BOOL",
+          "label_de": "Unmittelbar vor Beschäftigungsbeginn langzeitarbeitslos i.S.d. § 18 Abs. 1 SGB III (§ 22 Abs. 4)",
+          "label_en": "Long-term unemployed under § 18(1) SGB III immediately before employment start (§ 22(4))",
+          "xml_anchor": "langzeitarbeitslos im Sinne des § 18 Absatz 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beschaeftigungsmonate",
+          "kind": "MONTHS",
+          "label_de": "Laufender Beschäftigungsmonat bei vormals Langzeitarbeitslosen (Ausnahme erste 6 Monate, § 22 Abs. 4)",
+          "label_en": "Current month of employment for formerly long-term unemployed (exempt first 6 months, § 22(4))",
+          "xml_anchor": "in den ersten sechs Monaten der Beschäftigung nicht",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "arbeitnehmer_oder_praktikant"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "arbeitnehmer_oder_praktikant"
+          },
+          {
+            "not": {
+              "var": "jugendlicher_oder_azubi_ehrenamt"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "praktikum_befreit_nr1_4"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "praktikum_monate"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "vorher_langzeitarbeitslos"
+                }
+              },
+              {
+                "gt": [
+                  {
+                    "var": "beschaeftigungsmonate"
+                  },
+                  {
+                    "int": 6
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "orientierungspraktikum_max_monate",
+          "kind": "MONTHS",
+          "label_de": "Höchstdauer mindestlohnfreier Orientierungs- oder ausbildungsbegleitender Praktika (3 Monate, § 22 Abs. 1 Nr. 2, 3)",
+          "label_en": "Maximum duration of exempt orientation/study-accompanying internships (3 months, § 22(1) nos. 2, 3)",
+          "xml_anchor": "drei Monaten",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "langzeitarbeitslose_karenz_monate",
+          "kind": "MONTHS",
+          "label_de": "Ausnahmezeitraum für zuvor Langzeitarbeitslose (6 Monate, § 22 Abs. 4 S. 1)",
+          "label_en": "Exemption period for previously long-term unemployed (6 months, § 22(4) s. 1)",
+          "xml_anchor": "sechs Monaten",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bbig_2005",
+          "target_norm_id": "s26",
+          "relation": "requires",
+          "xml_anchor": "§ 26 des Berufsbildungsgesetzes",
+          "note": "Praktikantenbegriff und andere Vertragsverhältnisse nach § 26 BBiG."
+        },
+        {
+          "target_law_slug": "jarbschg",
+          "target_norm_id": "s2",
+          "relation": "excludes",
+          "xml_anchor": "§ 2 Absatz 1 und 2 des Jugendarbeitsschutzgesetzes",
+          "note": "Jugendliche ohne Berufsausbildung nach § 2 Abs. 1, 2 JArbSchG sind ausgenommen."
+        },
+        {
+          "target_law_slug": "sgb_3",
+          "target_norm_id": "s18",
+          "relation": "modifies",
+          "xml_anchor": "§ 18 Absatz 1 des Dritten Buches Sozialgesetzbuch",
+          "note": "6-Monats-Ausnahme für Langzeitarbeitslose nach § 18 Abs. 1 SGB III."
+        }
+      ],
+      "defeater_note": "Encodes 'es sei denn' internship exceptions (<=3 months orientation/accompanying, mandatory, entry qualification), minor/apprentice/volunteer exclusion, and 6-month long-term-unemployed carve-out.",
+      "seats": [
+        {
+          "party_id": "beschaeftigter",
+          "role_de": "Arbeitnehmer / Praktikant",
+          "role_en": "Employee / Intern",
+          "questions": {
+            "arbeitnehmer_oder_praktikant": {
+              "de": "Stehe ich als Arbeitnehmer oder Praktikant nach § 26 BBiG im Betrieb?",
+              "en": "Am I employed as an employee or intern under § 26 BBiG?"
+            },
+            "praktikum_befreit_nr1_4": {
+              "de": "Handelt es sich um ein Pflicht-, Orientierungs- oder ausbildungsbegleitendes Praktikum?",
+              "en": "Is it a mandatory, orientation, or study-accompanying internship?"
+            },
+            "praktikum_monate": {
+              "de": "Dauert ein Orientierungs- oder begleitendes Praktikum länger als drei Monate?",
+              "en": "Does an orientation or accompanying internship exceed three months?"
+            },
+            "jugendlicher_oder_azubi_ehrenamt": {
+              "de": "Bin ich minderjährig ohne Abschluss, Azubi oder ehrenamtlich tätig?",
+              "en": "Am I a minor without training, an apprentice, or a volunteer?"
+            },
+            "vorher_langzeitarbeitslos": {
+              "de": "War ich unmittelbar vor Beginn langzeitarbeitslos nach § 18 Abs. 1 SGB III?",
+              "en": "Was I long-term unemployed under § 18(1) SGB III right before starting?"
+            },
+            "beschaeftigungsmonate": {
+              "de": "Befinde ich mich bereits jenseits der ersten sechs Beschäftigungsmonate?",
+              "en": "Am I already past the first six months of employment?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "arbeitnehmer_oder_praktikant": {
+              "de": "Liegt ein Arbeitsverhältnis oder ein unter § 26 BBiG fallendes Praktikum vor?",
+              "en": "Is there an employment contract or an internship under § 26 BBiG?"
+            },
+            "praktikum_befreit_nr1_4": {
+              "de": "Greift eine der vier Befreiungsnummern des § 22 Abs. 1 Satz 2 ein?",
+              "en": "Does one of the four § 22(1) s. 2 internship exemptions apply?"
+            },
+            "praktikum_monate": {
+              "de": "Überschreitet die vereinbarte Praktikumsdauer die Dreimonatsgrenze?",
+              "en": "Does the agreed internship duration exceed the three-month limit?"
+            },
+            "jugendlicher_oder_azubi_ehrenamt": {
+              "de": "Fällt die Person unter Abs. 2 oder Abs. 3 (Jugendliche/Azubis/Ehrenamt)?",
+              "en": "Does the person fall under § 22(2) or (3) (minors/apprentices/volunteers)?"
+            },
+            "vorher_langzeitarbeitslos": {
+              "de": "Liegt ein Nachweis über vorangegangene Langzeitarbeitslosigkeit vor?",
+              "en": "Is there proof of prior long-term unemployment?"
+            },
+            "beschaeftigungsmonate": {
+              "de": "Sind seit Beschäftigungsbeginn mehr als sechs Monate vergangen?",
+              "en": "Have more than six months elapsed since employment started?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
