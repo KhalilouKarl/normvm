@@ -10,6 +10,10 @@
 
   const labelEl = toggleBtn.querySelector(".nav-menu-label");
   const mobileMQ = window.matchMedia ? window.matchMedia("(max-width: 960px)") : null;
+  const scrim = document.createElement("div");
+  scrim.className = "nav-scrim";
+  scrim.setAttribute("aria-hidden", "true");
+  nav.insertAdjacentElement("afterend", scrim);
 
   function isDe() {
     return (document.documentElement.lang || "en").toLowerCase().startsWith("de");
@@ -31,12 +35,17 @@
 
   function setOpen(open, returnFocus) {
     nav.classList.toggle("drawer-open", open);
+    scrim.classList.toggle("is-open", open);
     toggleBtn.setAttribute("aria-expanded", String(open));
     updateLabels();
     if (!open && returnFocus) {
       toggleBtn.focus();
     }
   }
+
+  scrim.addEventListener("click", function () {
+    setOpen(false, false);
+  });
 
   toggleBtn.addEventListener("click", function () {
     const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
