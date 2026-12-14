@@ -1,0 +1,3787 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "zpo",
+  "jurabk": "ZPO",
+  "batch_id": "zpo_w2_p01",
+  "wave": 2,
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_wertberechnung_nebenforderungen",
+      "citation": "ZPO § 4",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 134230,
+      "byte_end": 134822,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Streitwert bestimmt sich nach dem maßgeblichen Stichtag (Klageeinreichung, Rechtsmitteleinlegung oder Schluss der mündlichen Verhandlung bei Verurteilung), wobei Früchte, Nutzungen, Zinsen und Kosten (einschl. Wechselnebenforderungen nach Abs. 2) als Nebenforderungen unberücksichtigt bleiben (§ 4 ZPO).",
+        "consequence_en": "Value in dispute is determined as of the governing reference date (filing of action, lodging of appeal, or close of oral hearing for condemnation), excluding fruits, emoluments, interest, and costs (including bill-of-exchange ancillaries under (2)) claimed as ancillary claims (§ 4 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "wertberechnung_stichtag_klage_rechtsmittel_urteil_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Hs. 1: Maßgeblicher Wertstichtag ist Einreichung der Klage, Einlegung des Rechtsmittels bzw. bei Verurteilung Schluss der mündlichen Verhandlung (§ 4 Abs. 1)",
+          "label_en": "(1) cl. 1: valuation reference date is filing of claim, lodging of appeal, or close of oral hearing upon condemnation (§ 4(1))",
+          "xml_anchor": "Für die Wertberechnung ist der Zeitpunkt der Einreichung der Klage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptforderung_streitwert_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert der geltend gemachten Hauptforderung in Cent am maßgeblichen Stichtag (§ 4 Abs. 1)",
+          "label_en": "Value of the asserted principal claim in cents on the reference date (§ 4(1))",
+          "xml_anchor": "Für die Wertberechnung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "fruechte_nutzungen_zinsen_kosten_nebenforderung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Hs. 2: Früchte, Nutzungen, Zinsen oder Kosten werden lediglich als Nebenforderungen geltend gemacht und bleiben außer Ansatz (§ 4 Abs. 1)",
+          "label_en": "(1) cl. 2: fruits, emoluments, interest, or costs are claimed solely as ancillary claims and remain disregarded (§ 4(1))",
+          "xml_anchor": "Früchte, Nutzungen, Zinsen und Kosten bleiben unberücksichtigt, wenn sie als Nebenforderungen geltend gemacht werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wechselanspruch_zinsen_kosten_provision_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Bei Ansprüchen aus Wechseln i.S.d. Wechselgesetzes gelten Zinsen, Kosten und Provision außer der Wechselsumme stets als Nebenforderungen (§ 4 Abs. 2)",
+          "label_en": "(2): for bill-of-exchange claims under the Wechselgesetz, interest, costs, and commission beyond the bill sum count as ancillary claims (§ 4(2))",
+          "xml_anchor": "Bei Ansprüchen aus Wechseln im Sinne des Wechselgesetzes sind Zinsen, Kosten und Provision, die außer der Wechselsumme gefordert werden, als Nebenforderungen anzusehen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "wertberechnung_stichtag_klage_rechtsmittel_urteil_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "wertberechnung_stichtag_klage_rechtsmittel_urteil_abs1"
+          },
+          {
+            "gt": [
+              {
+                "var": "hauptforderung_streitwert_cents_abs1"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "fruechte_nutzungen_zinsen_kosten_nebenforderung_abs1"
+              },
+              {
+                "var": "wechselanspruch_zinsen_kosten_provision_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger_oder_rechtsmittelfuehrer",
+          "role_de": "Kläger / Rechtsmittelführer",
+          "role_en": "Claimant / Appellant",
+          "questions": {
+            "wertberechnung_stichtag_klage_rechtsmittel_urteil_abs1": {
+              "de": "Bestimmt sich der Wert nach Einreichung der Klage, Rechtsmitteleinlegung oder Verhandlungsschluss?",
+              "en": "Is valuation governed by filing date, appeal date, or close of hearing?"
+            },
+            "hauptforderung_streitwert_cents_abs1": {
+              "de": "Wie hoch ist der Wert der Hauptforderung in Cent am Stichtag?",
+              "en": "What is the principal claim value in cents on that date?"
+            },
+            "fruechte_nutzungen_zinsen_kosten_nebenforderung_abs1": {
+              "de": "Sind Früchte, Nutzungen, Zinsen und Kosten als bloße Nebenforderungen ausgeklammert?",
+              "en": "Are fruits, emoluments, interest, and costs excluded as ancillary?"
+            },
+            "wechselanspruch_zinsen_kosten_provision_abs2": {
+              "de": "Gelten bei einem Wechselanspruch auch Provisionen außer der Wechselsumme als Nebenforderung?",
+              "en": "In a bill-of-exchange claim, are interest, costs, and commission ancillary?"
+            }
+          }
+        },
+        {
+          "party_id": "gericht_oder_gegner",
+          "role_de": "Gericht / Beklagter",
+          "role_en": "Court / Defendant",
+          "questions": {
+            "wertberechnung_stichtag_klage_rechtsmittel_urteil_abs1": {
+              "de": "Welcher gesetzliche Stichtag des Abs. 1 ist einschlägig?",
+              "en": "Which statutory reference date under (1) applies?"
+            },
+            "hauptforderung_streitwert_cents_abs1": {
+              "de": "Welcher Hauptforderungswert ergibt sich für Zuständigkeit und Beschwer?",
+              "en": "What principal value governs jurisdiction and appealability?"
+            },
+            "fruechte_nutzungen_zinsen_kosten_nebenforderung_abs1": {
+              "de": "Wurden Zinsen/Kosten tatsächlich nur abhängig als Nebenforderung eingeklagt?",
+              "en": "Were interest/costs genuinely pleaded as ancillary?"
+            },
+            "wechselanspruch_zinsen_kosten_provision_abs2": {
+              "de": "Greift die Sonderregel des Abs. 2 für Wechselansprüche?",
+              "en": "Does the (2) bill-of-exchange rule apply?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "streitwert_ohne_nebenforderungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Streitwert der Hauptforderung ohne Nebenforderungen in Cent (§ 4 ZPO)",
+          "label_en": "Governing value in dispute of principal claim excluding ancillary items in cents (§ 4 ZPO)",
+          "xml_anchor": "Für die Wertberechnung",
+          "when_holds": {
+            "var": "hauptforderung_streitwert_cents_abs1"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_mehrere_ansprueche",
+      "citation": "ZPO § 5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 135070,
+      "byte_end": 135238,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mehrere in derselben Klage geltend gemachte Ansprüche werden für die Wertberechnung zusammengerechnet, mit Ausnahme von Klage und Widerklage (§ 5 ZPO).",
+        "consequence_en": "Multiple claims asserted in the same action are aggregated for valuation purposes, except that main claim and counterclaim are not added together (§ 5 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "mehrere_ansprueche_in_einer_klage",
+          "kind": "BOOL",
+          "label_de": "Es werden mehrere selbständige Ansprüche gemeinsam in einer Klage geltend gemacht (§ 5 Hs. 1)",
+          "label_en": "Multiple distinct claims are asserted together in one action (§ 5 clause 1)",
+          "xml_anchor": "Mehrere in einer Klage geltend gemachte Ansprüche",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruch_eins_wert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Streitwert des ersten geltend gemachten Anspruchs in Cent (§ 5 Hs. 1)",
+          "label_en": "Value in dispute of the first asserted claim in cents (§ 5 clause 1)",
+          "xml_anchor": "werden zusammengerechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "anspruch_zwei_wert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Streitwert des weiteren geltend gemachten Anspruchs in Cent (§ 5 Hs. 1)",
+          "label_en": "Value in dispute of the additional asserted claim in cents (§ 5 clause 1)",
+          "xml_anchor": "werden zusammengerechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "verhaeltnis_klage_und_widerklage",
+          "kind": "BOOL",
+          "label_de": "Ausnahme Hs. 2: Das Verhältnis betrifft den Gegenstand von Klage und Widerklage (keine Zusammenrechnung) (§ 5 Hs. 2)",
+          "label_en": "Exception clause 2: relationship is between main claim and counterclaim (no aggregation) (§ 5 clause 2)",
+          "xml_anchor": "dies gilt nicht für den Gegenstand der Klage und der Widerklage",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "mehrere_ansprueche_in_einer_klage"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mehrere_ansprueche_in_einer_klage"
+          },
+          {
+            "gt": [
+              {
+                "var": "anspruch_eins_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "anspruch_zwei_wert_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "verhaeltnis_klage_und_widerklage"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "mehrere_ansprueche_in_einer_klage": {
+              "de": "Mache ich mehrere Ansprüche kumulativ in einer Klage geltend?",
+              "en": "Am I asserting multiple claims cumulatively in one suit?"
+            },
+            "anspruch_eins_wert_cents": {
+              "de": "Welchen Wert hat der erste Anspruch in Cent?",
+              "en": "What is the value of the first claim in cents?"
+            },
+            "anspruch_zwei_wert_cents": {
+              "de": "Welchen Wert hat der weitere Anspruch in Cent?",
+              "en": "What is the value of the additional claim in cents?"
+            },
+            "verhaeltnis_klage_und_widerklage": {
+              "de": "Handelt es sich bei einem Teil nur um eine Widerklage des Gegners?",
+              "en": "Does one part represent an opponent's counterclaim (not added)?"
+            }
+          }
+        },
+        {
+          "party_id": "gericht_beklagter",
+          "role_de": "Gericht / Beklagter",
+          "role_en": "Court / Defendant",
+          "questions": {
+            "mehrere_ansprueche_in_einer_klage": {
+              "de": "Liegen mehrere selbständige Streitgegenstände (nicht wirtschaftliche Identität) vor?",
+              "en": "Are distinct claims without economic identity present?"
+            },
+            "anspruch_eins_wert_cents": {
+              "de": "Ist der Wert des ersten Anspruchs zutreffend beziffert?",
+              "en": "Is the first claim's value properly quantified?"
+            },
+            "anspruch_zwei_wert_cents": {
+              "de": "Ist der Wert des weiteren Anspruchs zutreffend beziffert?",
+              "en": "Is the additional claim's value properly quantified?"
+            },
+            "verhaeltnis_klage_und_widerklage": {
+              "de": "Greift das Zusammenrechnungsverbot für Klage und Widerklage (Hs. 2)?",
+              "en": "Does the claim-counterclaim exclusion (clause 2) bar aggregation?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "zusammengerechneter_wert_teil_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wertbeitrag des ersten Anspruchs bei der Wertaddition nach § 5 ZPO in Cent",
+          "label_en": "First claim contribution in § 5 ZPO value aggregation in cents",
+          "xml_anchor": "werden zusammengerechnet",
+          "when_holds": {
+            "var": "anspruch_eins_wert_cents"
+          }
+        }
+      ],
+      "defeater_note": "Clause 2 ('dies gilt nicht') excludes aggregation between the subject matter of the main action and a counterclaim (whereas §§ 45 GKG / § 5 ZPO keep them separate for court-competence valuation)."
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_besitz_sicherstellung_pfandrecht",
+      "citation": "ZPO § 6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 135501,
+      "byte_end": 135788,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Streitwert bestimmt sich bei Besitzstreit nach dem Sachwert und bei Sicherstellung oder Pfandrecht nach dem Forderungsbetrag bzw. dem geringeren Wert des Pfandgegenstands (§ 6 ZPO).",
+        "consequence_en": "Value in dispute equals the value of the thing when possession is at issue, or the claim amount (capped at the lesser value of the pledged item) when security or a pledge is at issue (§ 6 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "streit_ueber_besitz_sache_s1_alt1",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Der Rechtsstreit betrifft den Besitz einer Sache (§ 6 S. 1 Alt. 1)",
+          "label_en": "Alt. 1: the dispute concerns possession of a thing (§ 6 s. 1 alt. 1)",
+          "xml_anchor": "durch den Wert einer Sache, wenn es auf deren Besitz",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streit_ueber_sicherstellung_oder_pfandrecht_s1_alt2",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Es kommt auf die Sicherstellung einer Forderung oder ein Pfandrecht an (§ 6 S. 1 Alt. 2)",
+          "label_en": "Alt. 2: the dispute turns on securing a claim or a pledge/security interest (§ 6 s. 1 alt. 2)",
+          "xml_anchor": "und durch den Betrag einer Forderung, wenn es auf deren Sicherstellung oder ein Pfandrecht ankommt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sachenwert_oder_pfandgegenstandswert_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Verkehrswert der Sache bzw. des Gegenstands des Pfandrechts in Cent (§ 6 S. 1, 2)",
+          "label_en": "Value of the thing or of the pledged asset in cents (§ 6 ss. 1–2)",
+          "xml_anchor": "Hat der Gegenstand des Pfandrechts einen geringeren Wert, so ist dieser maßgebend",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "forderungsbetrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der gesicherten oder zu sichernden Forderung in Cent (§ 6 S. 1)",
+          "label_en": "Amount of the secured or to-be-secured claim in cents (§ 6 s. 1)",
+          "xml_anchor": "durch den Betrag einer Forderung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "massgeblicher_streitwert_s6_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Streitwert in Cent (bei Besitz Sachwert; bei Sicherstellung/Pfandrecht mindestens gedeckelt durch den geringeren Pfandgegenstandswert) (§ 6)",
+          "label_en": "Governing value in dispute in cents (thing value for possession; for pledge, capped by the lesser pledged-asset value) (§ 6)",
+          "xml_anchor": "Der Wert wird bestimmt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "streit_ueber_besitz_sache_s1_alt1"
+          },
+          {
+            "var": "streit_ueber_sicherstellung_oder_pfandrecht_s1_alt2"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "gt": [
+              {
+                "var": "massgeblicher_streitwert_s6_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "streit_ueber_besitz_sache_s1_alt1"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "massgeblicher_streitwert_s6_cents"
+                      },
+                      {
+                        "var": "sachenwert_oder_pfandgegenstandswert_cents"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "streit_ueber_sicherstellung_oder_pfandrecht_s1_alt2"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "massgeblicher_streitwert_s6_cents"
+                      },
+                      {
+                        "var": "forderungsbetrag_cents"
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "massgeblicher_streitwert_s6_cents"
+                      },
+                      {
+                        "var": "sachenwert_oder_pfandgegenstandswert_cents"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "streit_ueber_besitz_sache_s1_alt1": {
+              "de": "Betrifft die Klage den Besitz an einer Sache?",
+              "en": "Does the action concern possession of a thing?"
+            },
+            "streit_ueber_sicherstellung_oder_pfandrecht_s1_alt2": {
+              "de": "Betrifft die Klage Sicherstellung einer Forderung oder ein Pfandrecht?",
+              "en": "Does the action concern securing a claim or a pledge?"
+            },
+            "sachenwert_oder_pfandgegenstandswert_cents": {
+              "de": "Welchen Wert hat die Sache bzw. der Pfandgegenstand in Cent?",
+              "en": "What is the value of the thing or pledged asset in cents?"
+            },
+            "forderungsbetrag_cents": {
+              "de": "Wie hoch ist der Nennbetrag der Forderung in Cent?",
+              "en": "What is the nominal amount of the claim in cents?"
+            },
+            "massgeblicher_streitwert_s6_cents": {
+              "de": "Welcher gedeckelte Streitwert ergibt sich nach § 6 ZPO in Cent?",
+              "en": "What capped value in dispute results under § 6 ZPO?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Gericht",
+          "role_en": "Defendant / Court",
+          "questions": {
+            "streit_ueber_besitz_sache_s1_alt1": {
+              "de": "Geht es um Besitz (inkl. Herausgabe aus Besitzrecht)?",
+              "en": "Is possession at issue?"
+            },
+            "streit_ueber_sicherstellung_oder_pfandrecht_s1_alt2": {
+              "de": "Geht es um ein Pfand- oder Sicherungsrecht (analog Grundschuld/Hypothek)?",
+              "en": "Is a pledge or security right at issue?"
+            },
+            "sachenwert_oder_pfandgegenstandswert_cents": {
+              "de": "Liegt der Wert des Pfandgegenstands unter dem Forderungsbetrag (S. 2)?",
+              "en": "Is the pledged asset worth less than the claim (s. 2)?"
+            },
+            "forderungsbetrag_cents": {
+              "de": "Begrenzt der Forderungsbetrag den Wert nach oben?",
+              "en": "Does the claim amount cap the valuation?"
+            },
+            "massgeblicher_streitwert_s6_cents": {
+              "de": "Entspricht der angesetzte Streitwert Satz 1 und Satz 2?",
+              "en": "Does the assessed value comply with ss. 1–2?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "streitwert_besitz_pfandrecht_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bestimmter Streitwert bei Besitz, Sicherstellung oder Pfandrecht in Cent (§ 6 ZPO)",
+          "label_en": "Determined value in dispute for possession, security, or pledge in cents (§ 6 ZPO)",
+          "xml_anchor": "Der Wert wird bestimmt",
+          "when_holds": {
+            "var": "massgeblicher_streitwert_s6_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_grunddienstbarkeit",
+      "citation": "ZPO § 7",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 136035,
+      "byte_end": 136307,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Wert einer Grunddienstbarkeit bestimmt sich nach dem höheren Betrag aus dem Wert für das herrschende Grundstück oder der Wertminderung des dienenden Grundstücks (§ 7 ZPO).",
+        "consequence_en": "The value of a predial servitude (easement) equals the greater of its value to the dominant parcel or the diminution in value of the servient parcel (§ 7 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "grunddienstbarkeit_gegenstand_rechtsstreit",
+          "kind": "BOOL",
+          "label_de": "Streitgegenstand ist Bestehen, Umfang oder Freiheit von einer Grunddienstbarkeit (§ 7)",
+          "label_en": "Dispute concerns existence, scope, or freedom from a predial easement (§ 7)",
+          "xml_anchor": "Der Wert einer Grunddienstbarkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wert_fuer_herrschendes_grundstueck_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Wert, den die Grunddienstbarkeit für das herrschende Grundstück hat, in Cent (§ 7 Alt. 1)",
+          "label_en": "Value that the easement holds for the dominant parcel in cents (§ 7 alt. 1)",
+          "xml_anchor": "durch den Wert, den sie für das herrschende Grundstück hat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "wertminderung_dienendes_grundstueck_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag, um den sich der Wert des dienenden Grundstücks durch die Dienstbarkeit mindert, in Cent (§ 7 Alt. 2)",
+          "label_en": "Amount by which the value of the servient parcel decreases due to the easement in cents (§ 7 alt. 2)",
+          "xml_anchor": "um den sich der Wert des dienenden Grundstücks durch die Dienstbarkeit mindert",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "massgeblicher_hoeherer_wert_s7_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Streitwert in Cent (erreicht mindestens den größeren der beiden Werte) (§ 7)",
+          "label_en": "Governing value in dispute in cents (at least the greater of the two values) (§ 7)",
+          "xml_anchor": "durch diesen Betrag bestimmt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "grunddienstbarkeit_gegenstand_rechtsstreit"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "grunddienstbarkeit_gegenstand_rechtsstreit"
+          },
+          {
+            "gt": [
+              {
+                "var": "wert_fuer_herrschendes_grundstueck_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "wertminderung_dienendes_grundstueck_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "massgeblicher_hoeherer_wert_s7_cents"
+              },
+              {
+                "var": "wert_fuer_herrschendes_grundstueck_cents"
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "massgeblicher_hoeherer_wert_s7_cents"
+              },
+              {
+                "var": "wertminderung_dienendes_grundstueck_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eigentuemer_herrschend",
+          "role_de": "Eigentümer herrschendes Grundstück / Kläger",
+          "role_en": "Dominant owner / Claimant",
+          "questions": {
+            "grunddienstbarkeit_gegenstand_rechtsstreit": {
+              "de": "Geht es im Prozess um eine Grunddienstbarkeit (§§ 1018 ff. BGB)?",
+              "en": "Does the suit concern a predial easement?"
+            },
+            "wert_fuer_herrschendes_grundstueck_cents": {
+              "de": "Welchen wirtschaftlichen Vorteil hat die Dienstbarkeit für das herrschende Grundstück?",
+              "en": "What is the value of the easement for the dominant parcel?"
+            },
+            "wertminderung_dienendes_grundstueck_cents": {
+              "de": "Welche Wertminderung erleidet das dienende Grundstück durch die Belastung?",
+              "en": "What value diminution does the servient parcel suffer?"
+            },
+            "massgeblicher_hoeherer_wert_s7_cents": {
+              "de": "Ist der größere der beiden Beträge als Streitwert zugrunde gelegt?",
+              "en": "Is the higher of the two amounts used?"
+            }
+          }
+        },
+        {
+          "party_id": "eigentuemer_dienend_gericht",
+          "role_de": "Eigentümer dienendes Grundstück / Gericht",
+          "role_en": "Servient owner / Court",
+          "questions": {
+            "grunddienstbarkeit_gegenstand_rechtsstreit": {
+              "de": "Ist die Bewertung einer Grunddienstbarkeit vorzunehmen?",
+              "en": "Must a predial easement be valued?"
+            },
+            "wert_fuer_herrschendes_grundstueck_cents": {
+              "de": "Wie hoch ist der Nutzungswert für das herrschende Grundstück?",
+              "en": "What is the dominant parcel's benefit value?"
+            },
+            "wertminderung_dienendes_grundstueck_cents": {
+              "de": "Übersteigt der Wertverlust des dienenden Grundstücks den Nutzen des herrschenden?",
+              "en": "Does the servient diminution exceed the dominant benefit?"
+            },
+            "massgeblicher_hoeherer_wert_s7_cents": {
+              "de": "Entspricht der festgesetzte Wert mindestens dem Maximum beider Beträge?",
+              "en": "Does the assessed value meet or exceed both values?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "streitwert_grunddienstbarkeit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bestimmter Streitwert einer Grunddienstbarkeit nach dem Maximalwertprinzip in Cent (§ 7 ZPO)",
+          "label_en": "Determined easement value in dispute under max-value rule in cents (§ 7 ZPO)",
+          "xml_anchor": "Der Wert einer Grunddienstbarkeit",
+          "when_holds": {
+            "var": "massgeblicher_hoeherer_wert_s7_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_pacht_oder_mietverhaeltnis",
+      "citation": "ZPO § 8",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 136563,
+      "byte_end": 136871,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei streitigem Bestehen oder streitiger Dauer eines Pacht- oder Mietverhältnisses bestimmt sich der Streitwert nach dem Entgelt für die gesamte streitige Zeit, höchstens jedoch nach dem 25fachen Betrag des einjährigen Entgelts (§ 8 ZPO).",
+        "consequence_en": "Where the existence or duration of a lease or tenancy is in dispute, value in dispute equals the rent/lease fee for the entire disputed period, capped at 25 times the one-year rent/lease fee (§ 8 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "bestehen_oder_dauer_pacht_miete_streitig",
+          "kind": "BOOL",
+          "label_de": "Das Bestehen oder die Dauer eines Pacht- oder Mietverhältnisses ist zwischen den Parteien streitig (§ 8)",
+          "label_en": "Existence or duration of a lease or tenancy relationship is in dispute (§ 8)",
+          "xml_anchor": "Ist das Bestehen oder die Dauer eines Pacht- oder Mietverhältnisses streitig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streitige_vertragsdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Länge der streitigen Pacht- oder Mietzeit in Jahren (§ 8)",
+          "label_en": "Length of the disputed lease or tenancy period in years (§ 8)",
+          "xml_anchor": "der auf die gesamte streitige Zeit entfallenden Pacht oder Miete",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "entgelt_gesamte_streitige_zeit_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Betrag der auf die gesamte streitige Zeit entfallenden Pacht oder Miete in Cent (§ 8)",
+          "label_en": "Total rent or lease fee attributable to the entire disputed period in cents (§ 8)",
+          "xml_anchor": "der Betrag der auf die gesamte streitige Zeit entfallenden Pacht oder Miete",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "fuenfundzwanzigfach_jahresentgelt_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "25facher Betrag des einjährigen Pacht- oder Mietentgelts in Cent als gesetzliche Höchstgrenze (§ 8)",
+          "label_en": "25 times the annual rent or lease fee in cents as statutory ceiling (§ 8)",
+          "xml_anchor": "wenn der 25fache Betrag des einjährigen Entgelts geringer ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "massgeblicher_streitwert_s8_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Streitwert in Cent (kleinerer Betrag aus Gesamtentgelt streitiger Zeit und 25fachem Jahresentgelt) (§ 8)",
+          "label_en": "Governing value in dispute in cents (lesser of total disputed-period rent and 25x annual rent) (§ 8)",
+          "xml_anchor": "dieser Betrag für die Wertberechnung entscheidend",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "bestehen_oder_dauer_pacht_miete_streitig"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "bestehen_oder_dauer_pacht_miete_streitig"
+          },
+          {
+            "gt": [
+              {
+                "var": "streitige_vertragsdauer_jahre"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "entgelt_gesamte_streitige_zeit_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "fuenfundzwanzigfach_jahresentgelt_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "massgeblicher_streitwert_s8_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "massgeblicher_streitwert_s8_cents"
+              },
+              {
+                "var": "entgelt_gesamte_streitige_zeit_cents"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "massgeblicher_streitwert_s8_cents"
+              },
+              {
+                "var": "fuenfundzwanzigfach_jahresentgelt_cents"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vermieter_verpaechter",
+          "role_de": "Vermieter / Verpächter",
+          "role_en": "Landlord / Lessor",
+          "questions": {
+            "bestehen_oder_dauer_pacht_miete_streitig": {
+              "de": "Ist Bestand oder Laufzeit des Miet-/Pachtvertrags streitig?",
+              "en": "Is the existence or duration of the lease/tenancy disputed?"
+            },
+            "streitige_vertragsdauer_jahre": {
+              "de": "Wie viele Jahre umfasst die streitige Vertragsdauer?",
+              "en": "How many years does the disputed period cover?"
+            },
+            "entgelt_gesamte_streitige_zeit_cents": {
+              "de": "Wie hoch ist die Summe der Miete/Pacht für die gesamte streitige Zeit in Cent?",
+              "en": "What is total rent/lease fee for the entire disputed time in cents?"
+            },
+            "fuenfundzwanzigfach_jahresentgelt_cents": {
+              "de": "Wie hoch ist das 25fache der Jahresmiete/-pacht in Cent?",
+              "en": "What is 25 times the annual rent/lease fee in cents?"
+            },
+            "massgeblicher_streitwert_s8_cents": {
+              "de": "Welcher niedrigere Wert der beiden Beträge bildet den Streitwert in Cent?",
+              "en": "Which lesser amount forms the value in dispute in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "mieter_paechter_gericht",
+          "role_de": "Mieter / Pächter / Gericht",
+          "role_en": "Tenant / Lessee / Court",
+          "questions": {
+            "bestehen_oder_dauer_pacht_miete_streitig": {
+              "de": "Fällt der Rechtsstreit unter § 8 ZPO (vs. § 41 GKG für Gebühren)?",
+              "en": "Does the dispute fall under § 8 ZPO?"
+            },
+            "streitige_vertragsdauer_jahre": {
+              "de": "Über welchen Zeitraum erstreckt sich die streitige Dauer?",
+              "en": "Over what duration is the tenancy disputed?"
+            },
+            "entgelt_gesamte_streitige_zeit_cents": {
+              "de": "Ist das Entgelt der gesamten streitigen Zeit geringer als der 25fache Jahresbetrag?",
+              "en": "Is total disputed-period rent less than 25x annual rent?"
+            },
+            "fuenfundzwanzigfach_jahresentgelt_cents": {
+              "de": "Greift bei über 25jähriger/unbestimmter Dauer die 25-Jahres-Deckelung?",
+              "en": "Does the 25-year ceiling cap the value?"
+            },
+            "massgeblicher_streitwert_s8_cents": {
+              "de": "Hält der angesetzte Streitwert beide Obergrenzen ein?",
+              "en": "Does the assessed value respect both ceilings?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "streitwert_pacht_miete_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bestimmter Streitwert bei streitigem Pacht-/Mietverhältnis nach § 8 ZPO in Cent",
+          "label_en": "Determined value in dispute for disputed lease/tenancy under § 8 ZPO in cents",
+          "xml_anchor": "für die Wertberechnung entscheidend",
+          "when_holds": {
+            "var": "massgeblicher_streitwert_s8_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_wiederkehrende_nutzungen_oder_leistungen",
+      "citation": "ZPO § 9",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 137140,
+      "byte_end": 137424,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Wert des Rechts auf wiederkehrende Nutzungen oder Leistungen wird nach dem dreieinhalbfachen Wert des einjährigen Bezuges berechnet, höchstens jedoch nach dem Gesamtbetrag der künftigen Bezüge bei bestimmter Dauer (§ 9 ZPO).",
+        "consequence_en": "The value of a right to recurring emoluments or performances is calculated at 3.5 times the one-year receipt, capped by the lower total of future receipts where duration is fixed (§ 9 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "recht_auf_wiederkehrende_nutzungen_leistungen",
+          "kind": "BOOL",
+          "label_de": "Streitgegenstand ist das Stammrecht auf wiederkehrende Nutzungen oder Leistungen (§ 9 S. 1)",
+          "label_en": "Dispute concerns the underlying right to recurring emoluments or performances (§ 9 s. 1)",
+          "xml_anchor": "Der Wert des Rechts auf wiederkehrende Nutzungen oder Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dreieinhalbfacher_jahresbezug_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Dreieinhalbfacher Wert des einjährigen Bezuges (42 Monate) in Cent (§ 9 S. 1)",
+          "label_en": "Three-and-a-half times the value of the one-year receipt (42 months) in cents (§ 9 s. 1)",
+          "xml_anchor": "nach dem dreieinhalbfachen Wert des einjährigen Bezuges berechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "bestimmte_bezugsdauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Bestimmte Dauer des Bezugsrechts in Monaten (0 bei unbestimmter Dauer; relevant für Begrenzung unter 42 Monaten) (§ 9 S. 2)",
+          "label_en": "Fixed duration of the benefit right in months (0 if indefinite; relevant where total future receipts are lower) (§ 9 s. 2)",
+          "xml_anchor": "Bei bestimmter Dauer des Bezugsrechts",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 600
+        },
+        {
+          "id": "gesamtbetrag_kuenftige_bezuege_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtbetrag der künftigen Bezüge bei bestimmter Dauer in Cent (§ 9 S. 2)",
+          "label_en": "Aggregate amount of future receipts for a fixed duration in cents (§ 9 s. 2)",
+          "xml_anchor": "ist der Gesamtbetrag der künftigen Bezüge maßgebend, wenn er der geringere ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        },
+        {
+          "id": "massgeblicher_streitwert_s9_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Maßgeblicher Streitwert in Cent (3,5-facher Jahresbezug bzw. geringerer Gesamtbetrag bei bestimmter Dauer) (§ 9)",
+          "label_en": "Governing value in dispute in cents (3.5x annual receipt, or lesser total for fixed duration) (§ 9)",
+          "xml_anchor": "berechnet",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000000
+        }
+      ],
+      "trigger": {
+        "var": "recht_auf_wiederkehrende_nutzungen_leistungen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "recht_auf_wiederkehrende_nutzungen_leistungen"
+          },
+          {
+            "gt": [
+              {
+                "var": "dreieinhalbfacher_jahresbezug_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "massgeblicher_streitwert_s9_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "massgeblicher_streitwert_s9_cents"
+              },
+              {
+                "var": "dreieinhalbfacher_jahresbezug_cents"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "bestimmte_bezugsdauer_monate"
+                  },
+                  {
+                    "int": 0
+                  }
+                ]
+              },
+              {
+                "le": [
+                  {
+                    "var": "massgeblicher_streitwert_s9_cents"
+                  },
+                  {
+                    "var": "gesamtbetrag_kuenftige_bezuege_cents"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "berechtigter_klaeger",
+          "role_de": "Bezugsberechtigter / Kläger",
+          "role_en": "Beneficiary / Claimant",
+          "questions": {
+            "recht_auf_wiederkehrende_nutzungen_leistungen": {
+              "de": "Betrifft die Klage das Recht auf wiederkehrende Nutzungen oder Leistungen (z. B. Rente, Unterhalt, Nießbrauch)?",
+              "en": "Does the claim concern a right to recurring emoluments or performances?"
+            },
+            "dreieinhalbfacher_jahresbezug_cents": {
+              "de": "Wie hoch ist der 3,5-fache Jahreswert des Bezuges in Cent?",
+              "en": "What is 3.5x the annual receipt in cents?"
+            },
+            "bestimmte_bezugsdauer_monate": {
+              "de": "Ist eine feste Dauer in Monaten bestimmt (sonst 0)?",
+              "en": "Is a fixed duration specified in months (0 if indefinite)?"
+            },
+            "gesamtbetrag_kuenftige_bezuege_cents": {
+              "de": "Wie hoch ist bei bestimmter Dauer der Gesamtbetrag aller künftigen Bezüge in Cent?",
+              "en": "For a fixed duration, what is the total of future receipts in cents?"
+            },
+            "massgeblicher_streitwert_s9_cents": {
+              "de": "Welcher Streitwert ergibt sich nach § 9 S. 1–2 in Cent?",
+              "en": "What governing value results under § 9 ss. 1–2 in cents?"
+            }
+          }
+        },
+        {
+          "party_id": "verpflichteter_gericht",
+          "role_de": "Verpflichteter / Gericht",
+          "role_en": "Obligor / Court",
+          "questions": {
+            "recht_auf_wiederkehrende_nutzungen_leistungen": {
+              "de": "Geht es um das Stammrecht oder nur einzelne rückständige Raten?",
+              "en": "Is the recurring right itself in dispute?"
+            },
+            "dreieinhalbfacher_jahresbezug_cents": {
+              "de": "Trägt der 42-Monats-Betrag die Zuständigkeitsgrenze?",
+              "en": "Does the 42-month cap govern valuation?"
+            },
+            "bestimmte_bezugsdauer_monate": {
+              "de": "Liegt eine begrenzte Bezugsdauer von unter 42 Monaten vor?",
+              "en": "Is the fixed duration shorter than 42 months?"
+            },
+            "gesamtbetrag_kuenftige_bezuege_cents": {
+              "de": "Unterschreitet der Gesamtbetrag bei bestimmter Dauer den 3,5-fachen Jahreswert (S. 2)?",
+              "en": "Is total fixed-term receipt lower than 3.5x annual receipt (s. 2)?"
+            },
+            "massgeblicher_streitwert_s9_cents": {
+              "de": "Hält der angesetzte Streitwert die Deckelung ein?",
+              "en": "Does the valuation comply with the § 9 caps?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "streitwert_wiederkehrende_leistungen_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Bestimmter Streitwert wiederkehrender Nutzungen oder Leistungen in Cent (§ 9 ZPO)",
+          "label_en": "Determined value in dispute of recurring emoluments or performances in cents (§ 9 ZPO)",
+          "xml_anchor": "nach dem dreieinhalbfachen Wert des einjährigen Bezuges berechnet",
+          "when_holds": {
+            "var": "massgeblicher_streitwert_s9_cents"
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s12",
+      "enbez": "§ 12",
+      "unit_slug": "s12_allgemeiner_gerichtsstand_begriff",
+      "citation": "ZPO § 12",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 138851,
+      "byte_end": 139084,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht des allgemeinen Gerichtsstands der beklagten Person ist für alle gegen sie zu erhebenden Klagen örtlich zuständig, sofern kein ausschließlicher Gerichtsstand begründet ist (§ 12 ZPO).",
+        "consequence_en": "The court of a person's general venue (allgemeiner Gerichtsstand) has territorial jurisdiction over all actions brought against that person unless an exclusive venue is established (§ 12 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "klage_gegen_person_erhoben",
+          "kind": "BOOL",
+          "label_de": "Es soll eine Zivilklage gegen eine natürliche oder juristische Person erhoben werden (§ 12)",
+          "label_en": "A civil action is to be brought against a natural or legal person (§ 12)",
+          "xml_anchor": "für alle gegen sie zu erhebenden Klagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "allgemeiner_gerichtsstand_bei_gericht",
+          "kind": "BOOL",
+          "label_de": "Der Beklagte hat bei dem angerufenen Gericht seinen allgemeinen Gerichtsstand (nach §§ 13–18 ZPO) (§ 12)",
+          "label_en": "The defendant has their general venue at the seised court (under §§ 13–18 ZPO) (§ 12)",
+          "xml_anchor": "Das Gericht, bei dem eine Person ihren allgemeinen Gerichtsstand hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslicher_gerichtsstand_begruendet",
+          "kind": "BOOL",
+          "label_de": "Sperre: Für die erhobene Klage ist gesetzlich ein ausschließlicher Gerichtsstand bei einem anderen Gericht begründet (§ 12 Hs. 2)",
+          "label_en": "Defeater: an exclusive statutory venue at another court is established for the action (§ 12 clause 2)",
+          "xml_anchor": "sofern nicht für eine Klage ein ausschließlicher Gerichtsstand begründet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oertliche_zustaendigkeit_zivilgericht_eroeffnet",
+          "kind": "BOOL",
+          "label_de": "Eine anderweitige vorrangige Verweisung oder Zuständigkeitsübertragung liegt nicht vor (§ 12)",
+          "label_en": "No overriding statutory venue bar applies (§ 12)",
+          "xml_anchor": "ist für alle gegen sie zu erhebenden Klagen zuständig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "klage_gegen_person_erhoben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "klage_gegen_person_erhoben"
+          },
+          {
+            "var": "allgemeiner_gerichtsstand_bei_gericht"
+          },
+          {
+            "not": {
+              "var": "ausschliesslicher_gerichtsstand_begruendet"
+            }
+          },
+          {
+            "var": "oertliche_zustaendigkeit_zivilgericht_eroeffnet"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "klage_gegen_person_erhoben": {
+              "de": "Erhebe ich eine Klage gegen den Beklagten?",
+              "en": "Am I bringing an action against the defendant?"
+            },
+            "allgemeiner_gerichtsstand_bei_gericht": {
+              "de": "Hat der Beklagte im Bezirk des angerufenen Gerichts seinen allgemeinen Gerichtsstand (Wohnsitz/Sitz)?",
+              "en": "Does the defendant have their general venue (domicile/seat) in the court's district?"
+            },
+            "oertliche_zustaendigkeit_zivilgericht_eroeffnet": {
+              "de": "Ist die allgemeine örtliche Zuständigkeit damit eröffnet?",
+              "en": "Is general territorial jurisdiction thereby established?"
+            },
+            "ausschliesslicher_gerichtsstand_begruendet": {
+              "de": "Besteht für die Klage ein abweichender ausschließlicher Gerichtsstand?",
+              "en": "Is a different exclusive venue established for the action?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "klage_gegen_person_erhoben": {
+              "de": "Wurde gegen mich Klage erhoben?",
+              "en": "Has an action been brought against me?"
+            },
+            "allgemeiner_gerichtsstand_bei_gericht": {
+              "de": "Liegt mein Wohnsitz bzw. Sitz tatsächlich im Gerichtsbezirk?",
+              "en": "Is my domicile or seat actually in the court's district?"
+            },
+            "ausschliesslicher_gerichtsstand_begruendet": {
+              "de": "Schließt ein ausschließlicher Gerichtsstand den allgemeinen Gerichtsstand aus?",
+              "en": "Does an exclusive venue override the general venue?"
+            },
+            "oertliche_zustaendigkeit_zivilgericht_eroeffnet": {
+              "de": "Muss ich mich am allgemeinen Gerichtsstand einlassen?",
+              "en": "Must I defend at the general venue?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Clause 2 ('sofern nicht') subordinates the general venue whenever a statutory exclusive venue (ausschließlicher Gerichtsstand, e.g., §§ 24, 29a, 32a ZPO) applies."
+    },
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "unit_slug": "s15_allgemeiner_gerichtsstand_exterritoriale_deutsche",
+      "citation": "ZPO § 15",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 139978,
+      "byte_end": 140414,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Exterritoriale Deutsche und im Ausland beschäftigte deutsche Angehörige des öffentlichen Dienstes (nicht Honorarkonsuln) behalten ihren letzten inländischen Wohnsitz als allgemeinen Gerichtsstand bzw. haben ihn mangels dessen beim Amtsgericht Schöneberg in Berlin (§ 15 ZPO).",
+        "consequence_en": "Germans enjoying extraterritoriality and German public-service employees working abroad (excluding honorary consuls) retain their last domestic domicile as general venue, or else have their general venue at Amtsgericht Schöneberg in Berlin (§ 15 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "exterritorialer_deutscher_oder_auslands_oed_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Die beklagte Person ist ein Deutscher mit Exterritorialitätsrecht oder ein im Ausland beschäftigter deutscher Angehöriger des öffentlichen Dienstes (§ 15 Abs. 1 S. 1)",
+          "label_en": "(1) s. 1: person is a German enjoying extraterritoriality or a German public-service member employed abroad (§ 15(1) s. 1)",
+          "xml_anchor": "Deutsche, die das Recht der Exterritorialität genießen, sowie die im Ausland beschäftigten deutschen Angehörigen des öffentlichen Dienstes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "honorarkonsul_ausnahme_abs2",
+          "kind": "BOOL",
+          "label_de": "Ausschluss Abs. 2: Die betroffene Person ist lediglich Honorarkonsul (dann unanwendbar) (§ 15 Abs. 2)",
+          "label_en": "Exclusion (2): the person is merely an honorary consul (provision inapplicable) (§ 15(2))",
+          "xml_anchor": "Auf Honorarkonsuln ist diese Vorschrift nicht anzuwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "letzter_inlaendischer_wohnsitz_vorhanden_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Die Person hatte früher einen inländischen Wohnsitz (dessen Gerichtsstand bleibt erhalten) (§ 15 Abs. 1 S. 1)",
+          "label_en": "(1) s. 1: person previously had a domestic domicile (that venue is retained) (§ 15(1) s. 1)",
+          "xml_anchor": "behalten den Gerichtsstand ihres letzten inländischen Wohnsitzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_inlaendischer_wohnsitz_ag_schoeneberg_berlin_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Mangels früheren inländischen Wohnsitzes ist der allgemeine Gerichtsstand beim Amtsgericht Schöneberg in Berlin begründet (§ 15 Abs. 1 S. 2)",
+          "label_en": "(1) s. 2: absent any prior domestic domicile, general venue lies at Amtsgericht Schöneberg in Berlin (§ 15(1) s. 2)",
+          "xml_anchor": "haben sie ihren allgemeinen Gerichtsstand beim Amtsgericht Schöneberg in Berlin",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "exterritorialer_deutscher_oder_auslands_oed_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "exterritorialer_deutscher_oder_auslands_oed_abs1"
+          },
+          {
+            "not": {
+              "var": "honorarkonsul_ausnahme_abs2"
+            }
+          },
+          {
+            "any": [
+              {
+                "var": "letzter_inlaendischer_wohnsitz_vorhanden_abs1_s1"
+              },
+              {
+                "var": "kein_inlaendischer_wohnsitz_ag_schoeneberg_berlin_abs1_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "exterritorialer_deutscher_oder_auslands_oed_abs1": {
+              "de": "Ist der Beklagte exterritorialer Deutscher oder im Ausland beschäftigter deutscher Staatsbediensteter?",
+              "en": "Is the defendant an extraterritorial German or German public-service employee abroad?"
+            },
+            "honorarkonsul_ausnahme_abs2": {
+              "de": "Ist die Person bloßer Honorarkonsul (Ausschluss nach Abs. 2)?",
+              "en": "Is the person merely an honorary consul (barred under (2))?"
+            },
+            "letzter_inlaendischer_wohnsitz_vorhanden_abs1_s1": {
+              "de": "Bestand früher ein inländischer Wohnsitz?",
+              "en": "Did the person previously have a domestic domicile?"
+            },
+            "kein_inlaendischer_wohnsitz_ag_schoeneberg_berlin_abs1_s2": {
+              "de": "Klage ich mangels früheren Inlandswohnsitzes beim AG Schöneberg (bzw. LG Berlin)?",
+              "en": "Absent prior domestic domicile, is venue at AG Schöneberg in Berlin?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_exterritorial",
+          "role_de": "Exterritorialer / Auslandsbediensteter",
+          "role_en": "Extraterritorial / Foreign-post official",
+          "questions": {
+            "exterritorialer_deutscher_oder_auslands_oed_abs1": {
+              "de": "Unterfalle ich der deutschen Staatsangehörigkeit und dem geschützten Personenkreis?",
+              "en": "Do I belong to the covered class of German citizens?"
+            },
+            "honorarkonsul_ausnahme_abs2": {
+              "de": "Bin ich nur als Honorarkonsul tätig?",
+              "en": "Am I solely serving as an honorary consul?"
+            },
+            "letzter_inlaendischer_wohnsitz_vorhanden_abs1_s1": {
+              "de": "Welcher Ort war mein letzter inländischer Wohnsitz?",
+              "en": "What was my last domestic domicile?"
+            },
+            "kein_inlaendischer_wohnsitz_ag_schoeneberg_berlin_abs1_s2": {
+              "de": "Greift ersatzweise der Gerichtsstand beim AG Schöneberg?",
+              "en": "Does the fallback venue at AG Schöneberg apply?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 excludes honorary consuls ('nicht anzuwenden') from the extraterritoriality and foreign public-service venue rule."
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_allgemeiner_gerichtsstand_wohnsitzloser_personen",
+      "citation": "ZPO § 16",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 140693,
+      "byte_end": 140904,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der allgemeine Gerichtsstand einer wohnsitzlosen Person bestimmt sich nach ihrem Aufenthaltsort im Inland oder (falls nicht bekannt) nach ihrem letzten Wohnsitz (§ 16 ZPO).",
+        "consequence_en": "General venue of a person without a domicile is determined by their domestic place of stay, or if unknown, by their last domicile (§ 16 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "person_ohne_wohnsitz",
+          "kind": "BOOL",
+          "label_de": "Die beklagte natürliche Person hat derzeit weder im Inland noch im Ausland einen Wohnsitz (§ 16)",
+          "label_en": "The defendant natural person currently has no domicile anywhere (§ 16)",
+          "xml_anchor": "einer Person, die keinen Wohnsitz hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufenthaltsort_im_inland_bekannt_alt1",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Die Person hat einen bekannten gegenwärtigen Aufenthaltsort im Inland (§ 16 Alt. 1)",
+          "label_en": "Alt. 1: the person has a known current place of stay in Germany (§ 16 alt. 1)",
+          "xml_anchor": "wird durch den Aufenthaltsort im Inland",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inlandsaufenthalt_unbekannt_kein_inlandsaufenthalt",
+          "kind": "BOOL",
+          "label_de": "Ein gegenwärtiger Aufenthaltsort im Inland ist nicht bekannt (§ 16 Alt. 2)",
+          "label_en": "A current domestic place of stay is unknown (§ 16 alt. 2)",
+          "xml_anchor": "und, wenn ein solcher nicht bekannt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "letzter_bekannter_wohnsitz_alt2",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Das angerufene Gericht ist das Gericht des letzten bekannten Wohnsitzes der Person (§ 16 Alt. 2)",
+          "label_en": "Alt. 2: the seised court covers the person's last known domicile (§ 16 alt. 2)",
+          "xml_anchor": "durch den letzten Wohnsitz bestimmt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "person_ohne_wohnsitz"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "person_ohne_wohnsitz"
+          },
+          {
+            "any": [
+              {
+                "var": "aufenthaltsort_im_inland_bekannt_alt1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "inlandsaufenthalt_unbekannt_kein_inlandsaufenthalt"
+                  },
+                  {
+                    "var": "letzter_bekannter_wohnsitz_alt2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "person_ohne_wohnsitz": {
+              "de": "Hat der Beklagte keinen bekannten gegenwärtigen Wohnsitz?",
+              "en": "Does the defendant lack any current domicile?"
+            },
+            "aufenthaltsort_im_inland_bekannt_alt1": {
+              "de": "Hält sich der Beklagte bekanntlich an einem Ort im Inland auf?",
+              "en": "Does the defendant currently stay at a known domestic location?"
+            },
+            "inlandsaufenthalt_unbekannt_kein_inlandsaufenthalt": {
+              "de": "Ist kein gegenwärtiger Inlandsaufenthaltsort bekannt?",
+              "en": "Is no current domestic place of stay known?"
+            },
+            "letzter_bekannter_wohnsitz_alt2": {
+              "de": "Klage ich am Gericht seines letzten bekannten Wohnsitzes?",
+              "en": "Am I suing at the court of the defendant's last domicile?"
+            }
+          }
+        },
+        {
+          "party_id": "wohnsitzloser_beklagter",
+          "role_de": "Wohnsitzloser Beklagter",
+          "role_en": "Domicile-less defendant",
+          "questions": {
+            "person_ohne_wohnsitz": {
+              "de": "Fehlt es mir an einem Wohnsitz i.S.d. § 7 BGB?",
+              "en": "Do I lack a domicile under § 7 BGB?"
+            },
+            "aufenthaltsort_im_inland_bekannt_alt1": {
+              "de": "Besteht ein tatsächlicher Aufenthaltsort im Inland?",
+              "en": "Do I have an actual stay location in Germany?"
+            },
+            "inlandsaufenthalt_unbekannt_kein_inlandsaufenthalt": {
+              "de": "Ist mein Inlandsaufenthalt unbekannt?",
+              "en": "Is my domestic stay unknown?"
+            },
+            "letzter_bekannter_wohnsitz_alt2": {
+              "de": "Begründet mein letzter Wohnsitz hilfsweise den allgemeinen Gerichtsstand?",
+              "en": "Does my last domicile establish fallback general venue?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_allgemeiner_gerichtsstand_juristischer_personen",
+      "citation": "ZPO § 17",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 141181,
+      "byte_end": 141945,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der allgemeine Gerichtsstand juristischer Personen, parteifähiger Gesellschaften/Vereine/Vermögensmassen, Gewerkschaften und Behörden bestimmt sich nach ihrem Sitz bzw. Verwaltungsort, Bergwerkslageort oder Amtssitz (neben einem statutarischen Gerichtsstand nach Abs. 3) (§ 17 ZPO).",
+        "consequence_en": "General venue of municipalities, corporations, associations, foundations, partnerships, mining unions, and suable public authorities is determined by their seat (place of administration if unspecified), mine location, or official seat (alongside any statutory/charter venue under (3)) (§ 17 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Beklagter ist Gemeinde, Korporation, Gesellschaft, Genossenschaft, Verein, Stiftung, Anstalt oder als solche verklagbare Vermögensmasse (§ 17 Abs. 1 S. 1)",
+          "label_en": "(1) s. 1: defendant is a municipality, corporation, company, cooperative, association, foundation, institution, or suable asset pool (§ 17(1) s. 1)",
+          "xml_anchor": "der Gemeinden, der Korporationen sowie derjenigen Gesellschaften, Genossenschaften oder anderen Vereine und derjenigen Stiftungen, Anstalten und Vermögensmassen, die als solche verklagt werden können",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sitz_oder_verwaltungsort_massgeblich_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Klage am Sitz (bzw. mangels abweichender Bestimmung am Ort, an dem die Verwaltung geführt wird) (§ 17 Abs. 1)",
+          "label_en": "(1): action at the seat (or, unless otherwise determined, the place where administration is conducted) (§ 17(1))",
+          "xml_anchor": "wird durch ihren Sitz bestimmt. Als Sitz gilt, wenn sich nichts anderes ergibt, der Ort, wo die Verwaltung geführt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gewerkschaft_bergwerkslage_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 1: Bei einer (bergrechtlichen) Gewerkschaft ist das Gericht zuständig, in dessen Bezirk das Bergwerk liegt (§ 17 Abs. 2 Alt. 1)",
+          "label_en": "(2) alt. 1: for a mining Gewerkschaft, venue lies at the court in whose district the mine is located (§ 17(2) alt. 1)",
+          "xml_anchor": "Gewerkschaften haben den allgemeinen Gerichtsstand bei dem Gericht, in dessen Bezirk das Bergwerk liegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "behoerde_amtssitz_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 2: Bei einer Behörde, die als solche verklagt werden kann, ist das Gericht ihres Amtssitzes zuständig (§ 17 Abs. 2 Alt. 2)",
+          "label_en": "(2) alt. 2: for a public authority suable as such, venue lies at the court of its official seat (§ 17(2) alt. 2)",
+          "xml_anchor": "Behörden, wenn sie als solche verklagt werden können, bei dem Gericht ihres Amtssitzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "statut_besonderer_gerichtsstand_zusaetzlich_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Neben dem Gerichtsstand nach Abs. 1/2 wird ein durch Statut oder anderweitig besonders geregelter Gerichtsstand gewählt (§ 17 Abs. 3)",
+          "label_en": "(3): alongside the venue under (1)–(2), a venue specially regulated by charter/bylaws or otherwise is elected (§ 17(3))",
+          "xml_anchor": "ist ein durch Statut oder in anderer Weise besonders geregelter Gerichtsstand zulässig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1"
+          },
+          {
+            "var": "gewerkschaft_bergwerkslage_abs2"
+          },
+          {
+            "var": "behoerde_amtssitz_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1"
+              },
+              {
+                "var": "sitz_oder_verwaltungsort_massgeblich_abs1_s2"
+              }
+            ]
+          },
+          {
+            "var": "gewerkschaft_bergwerkslage_abs2"
+          },
+          {
+            "var": "behoerde_amtssitz_abs2"
+          },
+          {
+            "all": [
+              {
+                "var": "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1"
+              },
+              {
+                "var": "statut_besonderer_gerichtsstand_zusaetzlich_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1": {
+              "de": "Verklage ich eine juristische Person, Gesellschaft, Stiftung oder parteifähige Vereinigung/Masse?",
+              "en": "Am I suing a legal entity, partnership, foundation, or suable pool?"
+            },
+            "sitz_oder_verwaltungsort_massgeblich_abs1_s2": {
+              "de": "Liegt ihr satzungsmäßiger Sitz oder tatsächlicher Verwaltungsort im Gerichtsbezirk?",
+              "en": "Is its statutory seat or place of administration in the court's district?"
+            },
+            "gewerkschaft_bergwerkslage_abs2": {
+              "de": "Klage ich gegen eine bergrechtliche Gewerkschaft am Bergwerksort?",
+              "en": "Am I suing a mining company at the mine location?"
+            },
+            "behoerde_amtssitz_abs2": {
+              "de": "Klage ich gegen eine parteifähige Behörde an ihrem Amtssitz?",
+              "en": "Am I suing a suable authority at its official seat?"
+            },
+            "statut_besonderer_gerichtsstand_zusaetzlich_abs3": {
+              "de": "Berufe ich mich auf einen daneben zulässigen Statut-Gerichtsstand nach Abs. 3?",
+              "en": "Am I invoking an additional charter-based venue under (3)?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagte_organisation",
+          "role_de": "Beklagte Organisation / Behörde",
+          "role_en": "Defendant entity / Authority",
+          "questions": {
+            "beklagte_koerperschaft_gesellschaft_verein_stiftung_abs1": {
+              "de": "Ist die Beklagte als solche nach § 50 ZPO parteifähig?",
+              "en": "Does the defendant have party capacity?"
+            },
+            "sitz_oder_verwaltungsort_massgeblich_abs1_s2": {
+              "de": "Wo befinden sich Satzungssitz und tatsächlicher Verwaltungssitz?",
+              "en": "Where are registered seat and place of central administration?"
+            },
+            "gewerkschaft_bergwerkslage_abs2": {
+              "de": "Befindet sich das Bergwerk im Gerichtsbezirk?",
+              "en": "Is the mine located in the court's district?"
+            },
+            "behoerde_amtssitz_abs2": {
+              "de": "Ist die Behörde selbst verklagbar und hat hier ihren Amtssitz?",
+              "en": "Is the authority suable and seated here?"
+            },
+            "statut_besonderer_gerichtsstand_zusaetzlich_abs3": {
+              "de": "Sieht die Satzung/Statut wirksam einen weiteren Gerichtsstand vor?",
+              "en": "Does the charter validly specify a supplemental venue?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_besonderer_gerichtsstand_aufenthaltsorts",
+      "citation": "ZPO § 20",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 144777,
+      "byte_end": 145184,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht des Aufenthaltsortes ist als besonderer Gerichtsstand für alle Klagen wegen vermögensrechtlicher Ansprüche gegen Personen im längerfristigen Aufenthalt zuständig (§ 20 ZPO).",
+        "consequence_en": "The court of the place of stay has special venue over all actions asserting pecuniary claims against persons residing there under circumstances indicating longer-term stay (§ 20 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "aufenthalt_an_einem_ort_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Die beklagte Person hält sich tatsächlich an dem betreffenden Ort im Gerichtsbezirk auf (§ 20)",
+          "label_en": "The defendant actually stays at the relevant place within the court's district (§ 20)",
+          "xml_anchor": "Wenn Personen an einem Ort",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verhaeltnisse_hinweis_auf_laengere_dauer",
+          "kind": "BOOL",
+          "label_de": "Der Aufenthalt erfolgt unter Verhältnissen, die ihrer Natur nach auf einen Aufenthalt von längerer Dauer hinweisen (z. B. Hausgehilfen, Arbeiter, Gewerbegehilfen, Studierende, Schüler, Lehrlinge) (§ 20)",
+          "label_en": "Circumstances inherently indicate a stay of extended duration (e.g., domestic staff, workers, trade assistants, university/school students, apprentices) (§ 20)",
+          "xml_anchor": "unter Verhältnissen, die ihrer Natur nach auf einen Aufenthalt von längerer Dauer hinweisen, insbesondere als Hausgehilfen, Arbeiter, Gewerbegehilfen, Studierende, Schüler oder Lehrlinge sich aufhalten",
+          "epistemic": "tier2_penumbra",
+          "fallgruppe_hint": "Unbestimmter Rechtsbegriff der auf längere Dauer hinweisenden Aufenthaltsverhältnisse (typische Regelbeispiele)."
+        },
+        {
+          "id": "klage_wegen_vermoegensrechtlicher_ansprueche",
+          "kind": "BOOL",
+          "label_de": "Die erhobene Klage betrifft vermögensrechtliche Ansprüche gegen die sich dort aufhaltende Person (§ 20)",
+          "label_en": "The action asserts pecuniary claims against the staying person (§ 20)",
+          "xml_anchor": "die gegen diese Personen wegen vermögensrechtlicher Ansprüche erhoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "angerufenes_gericht_am_aufenthaltsort",
+          "kind": "BOOL",
+          "label_de": "Die Klage ist bei dem Gericht dieses Aufenthaltsortes erhoben (§ 20)",
+          "label_en": "The action is brought before the court of that place of stay (§ 20)",
+          "xml_anchor": "so ist das Gericht des Aufenthaltsortes für alle Klagen zuständig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "aufenthalt_an_einem_ort_vorliegend"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aufenthalt_an_einem_ort_vorliegend"
+          },
+          {
+            "var": "verhaeltnisse_hinweis_auf_laengere_dauer"
+          },
+          {
+            "var": "klage_wegen_vermoegensrechtlicher_ansprueche"
+          },
+          {
+            "var": "angerufenes_gericht_am_aufenthaltsort"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "aufenthalt_an_einem_ort_vorliegend": {
+              "de": "Hält sich der Beklagte aktuell an diesem Ort auf?",
+              "en": "Is the defendant currently staying at this location?"
+            },
+            "verhaeltnisse_hinweis_auf_laengere_dauer": {
+              "de": "Deutet sein Status (Studium, Ausbildung, Arbeitsstelle usw.) auf längere Aufenthaltsdauer hin?",
+              "en": "Do circumstances (study, apprenticeship, work) indicate extended stay?"
+            },
+            "klage_wegen_vermoegensrechtlicher_ansprueche": {
+              "de": "Mache ich einen vermögensrechtlichen Anspruch geltend?",
+              "en": "Am I asserting a pecuniary claim?"
+            },
+            "angerufenes_gericht_am_aufenthaltsort": {
+              "de": "Ist das angerufene Gericht für den Aufenthaltsort zuständig?",
+              "en": "Is the seised court the court of that stay location?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_aufenthaltsort",
+          "role_de": "Aufenthaltsbeklagter",
+          "role_en": "Staying defendant",
+          "questions": {
+            "aufenthalt_an_einem_ort_vorliegend": {
+              "de": "Befinde ich mich im Zeitpunkt der Klageerhebung dort im Bezirk?",
+              "en": "Am I staying in the district when suit is filed?"
+            },
+            "verhaeltnisse_hinweis_auf_laengere_dauer": {
+              "de": "Handelt es sich nicht nur um einen ganz vorübergehenden Besuch/Urlaub?",
+              "en": "Is the stay more than merely fleeting/tourist?"
+            },
+            "klage_wegen_vermoegensrechtlicher_ansprueche": {
+              "de": "Geht es um einen vermögensrechtlichen Anspruch (keine Status-/Familiensache)?",
+              "en": "Is it a pecuniary claim rather than status litigation?"
+            },
+            "angerufenes_gericht_am_aufenthaltsort": {
+              "de": "Greift der besondere Aufenthaltsgerichtsstand neben meinem Wohnsitz?",
+              "en": "Does special stay venue apply alongside domicile?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_besonderer_gerichtsstand_niederlassung",
+      "citation": "ZPO § 21",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 145456,
+      "byte_end": 146130,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Klagen mit Bezug zum Geschäftsbetrieb der Niederlassung (Abs. 1) bzw. zur Bewirtschaftung eines Gutes mit Wohn- und Wirtschaftsgebäuden (Abs. 2) können im besonderen Gerichtsstand der Niederlassung erhoben werden (§ 21 ZPO).",
+        "consequence_en": "Actions relating to the business operations of a commercial branch/establishment ((1)) or to the management of an agricultural estate with residential and farm buildings ((2)) may be brought at the special venue of the establishment (§ 21 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "gewerbliche_niederlassung_mit_direktgeschaeften_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der Beklagte unterhält zum Betrieb einer Fabrik, Handlung oder anderen Gewerbes eine Niederlassung, von der aus unmittelbar Geschäfte geschlossen werden (§ 21 Abs. 1)",
+          "label_en": "(1): defendant maintains an establishment for a factory, trade, or other business from which transactions are directly concluded (§ 21(1))",
+          "xml_anchor": "eine Niederlassung, von der aus unmittelbar Geschäfte geschlossen werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klage_bezug_auf_geschaeftsbetrieb_niederlassung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Klage hat rechtlichen Bezug auf den Geschäftsbetrieb dieser Niederlassung (§ 21 Abs. 1)",
+          "label_en": "(1): the action relates to the business operations of that establishment (§ 21(1))",
+          "xml_anchor": "die auf den Geschäftsbetrieb der Niederlassung Bezug haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bewirtschaftung_gut_wohn_wirtschaftsgebaeude_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Der Beklagte bewirtschaftet ein mit Wohn- und Wirtschaftsgebäuden versehenes Gut als Eigentümer, Nutznießer oder Pächter (§ 21 Abs. 2)",
+          "label_en": "(2): defendant farms/manages an estate with residential and farm buildings as owner, usufructuary, or lessee (§ 21(2))",
+          "xml_anchor": "die ein mit Wohn- und Wirtschaftsgebäuden versehenes Gut als Eigentümer, Nutznießer oder Pächter bewirtschaften",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klage_bezug_auf_bewirtschaftung_gut_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die Klage betrifft Rechtsverhältnisse, die sich auf die Bewirtschaftung des Gutes beziehen (§ 21 Abs. 2)",
+          "label_en": "(2): the action concerns legal relationships relating to management of that estate (§ 21(2))",
+          "xml_anchor": "soweit diese Klagen die auf die Bewirtschaftung des Gutes sich beziehenden Rechtsverhältnisse betreffen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "gewerbliche_niederlassung_mit_direktgeschaeften_abs1"
+          },
+          {
+            "var": "bewirtschaftung_gut_wohn_wirtschaftsgebaeude_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "gewerbliche_niederlassung_mit_direktgeschaeften_abs1"
+              },
+              {
+                "var": "klage_bezug_auf_geschaeftsbetrieb_niederlassung_abs1"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "bewirtschaftung_gut_wohn_wirtschaftsgebaeude_abs2"
+              },
+              {
+                "var": "klage_bezug_auf_bewirtschaftung_gut_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "gewerbliche_niederlassung_mit_direktgeschaeften_abs1": {
+              "de": "Unterhält der Beklagte im Gerichtsbezirk eine Niederlassung mit eigenständigem Geschäftsabschluss?",
+              "en": "Does the defendant run a branch in the district concluding transactions directly?"
+            },
+            "klage_bezug_auf_geschaeftsbetrieb_niederlassung_abs1": {
+              "de": "Steht der Streitgegenstand in Bezug zum Geschäftsbetrieb dieser Niederlassung?",
+              "en": "Does the dispute relate to that branch's business?"
+            },
+            "bewirtschaftung_gut_wohn_wirtschaftsgebaeude_abs2": {
+              "de": "Bewirtschaftet der Beklagte ein Gut mit Wohn- und Wirtschaftsgebäuden im Bezirk?",
+              "en": "Does the defendant manage an estate with residential/farm buildings in the district?"
+            },
+            "klage_bezug_auf_bewirtschaftung_gut_abs2": {
+              "de": "Betrifft die Klage Rechtsverhältnisse aus der Bewirtschaftung dieses Gutes?",
+              "en": "Does the claim arise from managing that estate?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_inhaber",
+          "role_de": "Beklagter Unternehmer / Gutsinhaber",
+          "role_en": "Defendant business / Estate operator",
+          "questions": {
+            "gewerbliche_niederlassung_mit_direktgeschaeften_abs1": {
+              "de": "Besteht dort eine gewerbliche Niederlassung statt bloßer unselbständiger Hilfsstelle?",
+              "en": "Is it an autonomous branch rather than a mere warehouse?"
+            },
+            "klage_bezug_auf_geschaeftsbetrieb_niederlassung_abs1": {
+              "de": "Betrifft das Geschäft diese Niederlassung statt nur die Hauptzentrale?",
+              "en": "Did the transaction relate to that branch rather than HQ?"
+            },
+            "bewirtschaftung_gut_wohn_wirtschaftsgebaeude_abs2": {
+              "de": "Bewirtschafte ich das Gut als Eigentümer, Nutznießer oder Pächter?",
+              "en": "Do I manage the estate as owner, usufructuary, or lessee?"
+            },
+            "klage_bezug_auf_bewirtschaftung_gut_abs2": {
+              "de": "Liegt Bewirtschaftungsbezug nach Abs. 2 vor?",
+              "en": "Is estate management involved under (2)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s23",
+      "enbez": "§ 23",
+      "unit_slug": "s23_besonderer_gerichtsstand_vermoegens_gegenstands",
+      "citation": "ZPO § 23",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 147040,
+      "byte_end": 147507,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für vermögensrechtliche Klagen gegen eine im Inland wohnsitzlose Person ist das Gericht örtlich zuständig, in dessen Bezirk sich Vermögen des Beklagten oder der mit der Klage beanspruchte Gegenstand befindet (§ 23 ZPO).",
+        "consequence_en": "For pecuniary claims against a person lacking a domestic domicile, the court in whose district assets of the defendant or the claimed item are located has territorial jurisdiction (§ 23 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "vermoegensrechtliche_klage_gegen_wohnsitzlosen_inland",
+          "kind": "BOOL",
+          "label_de": "Es wird Klage wegen vermögensrechtlicher Ansprüche gegen eine Person erhoben, die im Inland keinen Wohnsitz hat (§ 23 S. 1)",
+          "label_en": "A pecuniary action is brought against a person who has no domicile in Germany (§ 23 s. 1)",
+          "xml_anchor": "Für Klagen wegen vermögensrechtlicher Ansprüche gegen eine Person, die im Inland keinen Wohnsitz hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vermoegen_beklagter_im_gerichtsbezirk_s1_alt1",
+          "kind": "BOOL",
+          "label_de": "Satz 1 Alt. 1: Im Bezirk des angerufenen Gerichts befindet sich Vermögen des Beklagten (§ 23 S. 1 Alt. 1)",
+          "label_en": "Sentence 1 alt. 1: assets of the defendant are situated in the seised court's district (§ 23 s. 1 alt. 1)",
+          "xml_anchor": "in dessen Bezirk sich Vermögen derselben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beanspruchter_gegenstand_im_gerichtsbezirk_s1_alt2",
+          "kind": "BOOL",
+          "label_de": "Satz 1 Alt. 2: Der mit der Klage in Anspruch genommene Gegenstand befindet sich im Bezirk des angerufenen Gerichts (§ 23 S. 1 Alt. 2)",
+          "label_en": "Sentence 1 alt. 2: the specific object claimed in the action is located in the court's district (§ 23 s. 1 alt. 2)",
+          "xml_anchor": "oder der mit der Klage in Anspruch genommene Gegenstand befindet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "forderung_drittschuldner_wohnsitz_oder_sicherungsgegenstand_s2",
+          "kind": "BOOL",
+          "label_de": "Satz 2: Besteht das Vermögen in einer Forderung, befindet sich im Bezirk der Wohnsitz des Schuldners oder der Ort der zur Sicherheit haftenden Sache (§ 23 S. 2)",
+          "label_en": "Sentence 2: where the asset is a claim, the debtor's domicile or the location of a securing asset lies in the district (§ 23 s. 2)",
+          "xml_anchor": "Bei Forderungen gilt als der Ort, wo das Vermögen sich befindet, der Wohnsitz des Schuldners und, wenn für die Forderungen eine Sache zur Sicherheit haftet, auch der Ort, wo die Sache sich befindet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vermoegensrechtliche_klage_gegen_wohnsitzlosen_inland"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vermoegensrechtliche_klage_gegen_wohnsitzlosen_inland"
+          },
+          {
+            "any": [
+              {
+                "var": "vermoegen_beklagter_im_gerichtsbezirk_s1_alt1"
+              },
+              {
+                "var": "beanspruchter_gegenstand_im_gerichtsbezirk_s1_alt2"
+              },
+              {
+                "var": "forderung_drittschuldner_wohnsitz_oder_sicherungsgegenstand_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "vermoegensrechtliche_klage_gegen_wohnsitzlosen_inland": {
+              "de": "Erhebe ich eine vermögensrechtliche Klage gegen einen Beklagten ohne deutschen Wohnsitz?",
+              "en": "Am I suing on a pecuniary claim against a defendant without a German domicile?"
+            },
+            "vermoegen_beklagter_im_gerichtsbezirk_s1_alt1": {
+              "de": "Befindet sich Vermögen des Beklagten im Bezirk des angerufenen Gerichts?",
+              "en": "Are assets of the defendant located in the court's district?"
+            },
+            "beanspruchter_gegenstand_im_gerichtsbezirk_s1_alt2": {
+              "de": "Liegt der eingeklagte Streitgegenstand im Gerichtsbezirk?",
+              "en": "Is the claimed item located in the court's district?"
+            },
+            "forderung_drittschuldner_wohnsitz_oder_sicherungsgegenstand_s2": {
+              "de": "Sitzt bei einer Forderung der Drittschuldner oder die Sicherungssache im Bezirk (S. 2)?",
+              "en": "For a claim asset, is the third-party debtor or collateral in the district (s. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_ausland",
+          "role_de": "Beklagter ohne Inlandswohnsitz",
+          "role_en": "Defendant without domestic domicile",
+          "questions": {
+            "vermoegensrechtliche_klage_gegen_wohnsitzlosen_inland": {
+              "de": "Habe ich tatsächlich keinen inländischen Wohnsitz (auch keinen Sitz nach § 17)?",
+              "en": "Do I genuinely lack a domestic domicile or seat?"
+            },
+            "vermoegen_beklagter_im_gerichtsbezirk_s1_alt1": {
+              "de": "Besteht im Bezirk vollstreckungsfähiges Vermögen mit Inlandsbezug?",
+              "en": "Are attachable assets present in the district?"
+            },
+            "beanspruchter_gegenstand_im_gerichtsbezirk_s1_alt2": {
+              "de": "Ist die in Anspruch genommene Sache dort belegen?",
+              "en": "Is the claimed object located there?"
+            },
+            "forderung_drittschuldner_wohnsitz_oder_sicherungsgegenstand_s2": {
+              "de": "Greift die gesetzliche Belegenheitsfiktion des S. 2 ein?",
+              "en": "Does the s. 2 situs rule apply?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_ausschliesslicher_dinglicher_gerichtsstand",
+      "citation": "ZPO § 24",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 147779,
+      "byte_end": 148280,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht, in dessen Bezirk die unbewegliche Sache (bzw. bei Grunddienstbarkeit, Reallast oder Vorkaufsrecht das dienende oder belastete Grundstück nach Abs. 2) belegen ist, ist ausschließlich zuständig (§ 24 ZPO).",
+        "consequence_en": "The court in whose district the immovable property (or, for predial servitudes, land charges, or preemption rights under (2), the servient/encumbered parcel) is situated has exclusive jurisdiction (§ 24 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "unbewegliche_sache_streitgegenstand_abs1",
+          "kind": "BOOL",
+          "label_de": "Die Klage betrifft eine unbewegliche Sache (Grundstück, Erbbaurecht, Wohnungseigentum) (§ 24 Abs. 1)",
+          "label_en": "The action concerns immovable property (land, heritable building right, condominium) (§ 24(1))",
+          "xml_anchor": "sofern es sich um unbewegliche Sachen handelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eigentum_dingliche_belastung_oder_freiheit_abs1_alt1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 1: Geltendmachung des Eigentums, einer dinglichen Belastung oder der Freiheit von einer solchen (§ 24 Abs. 1)",
+          "label_en": "(1) alt. 1: assertion of ownership, a real encumbrance, or freedom from such encumbrance (§ 24(1))",
+          "xml_anchor": "durch die das Eigentum, eine dingliche Belastung oder die Freiheit von einer solchen geltend gemacht wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grenzscheidung_teilung_oder_besitzklage_abs1_alt2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 2: Grenzscheidungs-, Teilungs- oder Besitzklage (§ 24 Abs. 1)",
+          "label_en": "(1) alt. 2: boundary demarcation, partition, or possessory action (§ 24(1))",
+          "xml_anchor": "für Grenzscheidungs-, Teilungs- und Besitzklagen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "belegenheit_unbewegliche_sache_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die streitgegenständliche unbewegliche Sache ist im Gerichtsbezirk belegen (§ 24 Abs. 1)",
+          "label_en": "(1): the immovable property in dispute is situated in the court's district (§ 24(1))",
+          "xml_anchor": "in dessen Bezirk die Sache belegen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grunddienstbarkeit_reallast_vorkauf_dienendes_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Bei Grunddienstbarkeit, Reallast oder dinglichem Vorkaufsrecht ist das dienende bzw. belastete Grundstück im Bezirk belegen (§ 24 Abs. 2)",
+          "label_en": "(2): for predial easement, real land charge, or statutory preemption right, the servient or encumbered parcel lies in the district (§ 24(2))",
+          "xml_anchor": "ist die Lage des dienenden oder belasteten Grundstücks entscheidend",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unbewegliche_sache_streitgegenstand_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unbewegliche_sache_streitgegenstand_abs1"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "eigentum_dingliche_belastung_oder_freiheit_abs1_alt1"
+                      },
+                      {
+                        "var": "grenzscheidung_teilung_oder_besitzklage_abs1_alt2"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "belegenheit_unbewegliche_sache_abs1"
+                  }
+                ]
+              },
+              {
+                "var": "grunddienstbarkeit_reallast_vorkauf_dienendes_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "unbewegliche_sache_streitgegenstand_abs1": {
+              "de": "Betrifft der Streit eine unbewegliche Sache?",
+              "en": "Does the dispute concern immovable property?"
+            },
+            "eigentum_dingliche_belastung_oder_freiheit_abs1_alt1": {
+              "de": "Mache ich Eigentum, ein dingliches Recht oder Freiheit von einer Belastung geltend?",
+              "en": "Do I assert ownership, a real right, or freedom from encumbrance?"
+            },
+            "grenzscheidung_teilung_oder_besitzklage_abs1_alt2": {
+              "de": "Handelt es sich um eine Grenzscheidungs-, Teilungs- oder Besitzklage?",
+              "en": "Is it a boundary, partition, or possessory action?"
+            },
+            "belegenheit_unbewegliche_sache_abs1": {
+              "de": "Liegt die unbewegliche Sache im Bezirk des angerufenen Gerichts?",
+              "en": "Is the immovable property located in the court's district?"
+            },
+            "grunddienstbarkeit_reallast_vorkauf_dienendes_abs2": {
+              "de": "Liegt bei Grunddienstbarkeit, Reallast oder Vorkaufsrecht das dienende/belastete Grundstück im Bezirk (Abs. 2)?",
+              "en": "Is the servient/encumbered parcel in the district for easement/Reallast/preemption ((2))?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "unbewegliche_sache_streitgegenstand_abs1": {
+              "de": "Bezieht sich der Anspruch dinglich auf ein Grundstück statt bloß schuldrechtlich?",
+              "en": "Is the claim in rem on land rather than purely contractual?"
+            },
+            "eigentum_dingliche_belastung_oder_freiheit_abs1_alt1": {
+              "de": "Ist dingliche Rechtszuständigkeit Streitgegenstand?",
+              "en": "Is real property right/encumbrance in issue?"
+            },
+            "grenzscheidung_teilung_oder_besitzklage_abs1_alt2": {
+              "de": "Liegt eine Klageart des Abs. 1 vor?",
+              "en": "Does it fall under the actions listed in (1)?"
+            },
+            "belegenheit_unbewegliche_sache_abs1": {
+              "de": "Stimmt die Belegenheit mit dem Gerichtsbezirk überein?",
+              "en": "Does situs match the court district?"
+            },
+            "grunddienstbarkeit_reallast_vorkauf_dienendes_abs2": {
+              "de": "Gilt bei Dienstbarkeit/Reallast/Vorkaufsrecht die Lage des dienenden Grundstücks?",
+              "en": "Does the servient parcel's location govern under (2)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s25",
+      "enbez": "§ 25",
+      "unit_slug": "s25_dinglicher_gerichtsstand_sachzusammenhanges",
+      "citation": "ZPO § 25",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 148558,
+      "byte_end": 149027,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Im ausschließlichen dinglichen Gerichtsstand (§ 24 ZPO) kann zugleich die konnexe persönliche Schuld-, Befreiungs- oder Rückstandsklage gegen denselben Beklagten mit erhoben werden (§ 25 ZPO).",
+        "consequence_en": "At the exclusive real-property venue (§ 24 ZPO), the connected personal debt, release-from-liability, or arrears claim against the same defendant may be joined (§ 25 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "dinglicher_gerichtsstand_24_eroeffnet",
+          "kind": "BOOL",
+          "label_de": "Es ist bereits eine dingliche Klage im Gerichtsstand des § 24 anhängig bzw. statthaft (§ 25)",
+          "label_en": "A real-property action in the § 24 situs venue is pending or brought (§ 25)",
+          "xml_anchor": "In dem dinglichen Gerichtsstand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hypothek_grundschuld_rentenschuld_mit_schuldklage",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Mit der Klage aus einer Hypothek, Grundschuld oder Rentenschuld wird die persönliche Schuldklage verbunden (§ 25 Alt. 1)",
+          "label_en": "Alt. 1: personal debt action joined with mortgage, land-charge, or annuity-charge action (§ 25 alt. 1)",
+          "xml_anchor": "mit der Klage aus einer Hypothek, Grundschuld oder Rentenschuld die Schuldklage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umschreibung_loeschung_mit_befreiungsklage",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Mit der Klage auf Umschreibung oder Löschung einer Hypothek, Grundschuld oder Rentenschuld wird die Klage auf Befreiung von der persönlichen Verbindlichkeit verbunden (§ 25 Alt. 2)",
+          "label_en": "Alt. 2: action for release from personal obligation joined with transfer or cancellation action for a mortgage/land charge (§ 25 alt. 2)",
+          "xml_anchor": "mit der Klage auf Umschreibung oder Löschung einer Hypothek, Grundschuld oder Rentenschuld die Klage auf Befreiung von der persönlichen Verbindlichkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reallast_anerkennung_mit_rueckstaendigen_leistungen",
+          "kind": "BOOL",
+          "label_de": "Alt. 3: Mit Klage auf Anerkennung einer Reallast wird die Klage auf rückständige Leistungen verbunden (§ 25 Alt. 3)",
+          "label_en": "Alt. 3: claim for arrears joined with action for recognition of a real land charge (Reallast) (§ 25 alt. 3)",
+          "xml_anchor": "mit der Klage auf Anerkennung einer Reallast die Klage auf rückständige Leistungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbundene_klagen_gegen_denselben_beklagten",
+          "kind": "BOOL",
+          "label_de": "Die dingliche und die verbundene persönliche Klage richten sich gegen denselben Beklagten (§ 25 Hs. 2)",
+          "label_en": "Both the real-property action and the joined personal action are directed against the same defendant (§ 25 clause 2)",
+          "xml_anchor": "wenn die verbundenen Klagen gegen denselben Beklagten gerichtet sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "dinglicher_gerichtsstand_24_eroeffnet"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "dinglicher_gerichtsstand_24_eroeffnet"
+          },
+          {
+            "any": [
+              {
+                "var": "hypothek_grundschuld_rentenschuld_mit_schuldklage"
+              },
+              {
+                "var": "umschreibung_loeschung_mit_befreiungsklage"
+              },
+              {
+                "var": "reallast_anerkennung_mit_rueckstaendigen_leistungen"
+              }
+            ]
+          },
+          {
+            "var": "verbundene_klagen_gegen_denselben_beklagten"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "dinglicher_gerichtsstand_24_eroeffnet": {
+              "de": "Erhebe ich eine dingliche Grundpfandrechts- oder Reallastklage am Belegenheitsgericht?",
+              "en": "Am I filing a real-property security or land-charge suit at the situs court?"
+            },
+            "hypothek_grundschuld_rentenschuld_mit_schuldklage": {
+              "de": "Verbinde ich die persönliche Schuldklage mit der Klage aus Hypothek, Grundschuld oder Rentenschuld?",
+              "en": "Am I joining the personal debt claim with a mortgage/land-charge action?"
+            },
+            "umschreibung_loeschung_mit_befreiungsklage": {
+              "de": "Verbinde ich mit Umschreibung oder Löschung die Befreiungsklage?",
+              "en": "Am I joining personal release with transfer/cancellation?"
+            },
+            "reallast_anerkennung_mit_rueckstaendigen_leistungen": {
+              "de": "Verbinde ich mit der Reallast-Anerkennungsklage rückständige Leistungen?",
+              "en": "Am I joining arrears with a Reallast recognition suit?"
+            },
+            "verbundene_klagen_gegen_denselben_beklagten": {
+              "de": "Richten sich beide Ansprüche gegen denselben Beklagten?",
+              "en": "Are both claims directed against the same defendant?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "dinglicher_gerichtsstand_24_eroeffnet": {
+              "de": "Ist die Hauptklage im dinglichen Gerichtsstand des § 24 zulässig?",
+              "en": "Is the real-property action properly at the § 24 situs venue?"
+            },
+            "hypothek_grundschuld_rentenschuld_mit_schuldklage": {
+              "de": "Liegt die Kombination Grundpfandrecht + Schuldklage vor?",
+              "en": "Is the mortgage + debt pairing present?"
+            },
+            "umschreibung_loeschung_mit_befreiungsklage": {
+              "de": "Liegt Umschreibung/Löschung + Befreiungsklage vor?",
+              "en": "Is transfer/cancellation + release present?"
+            },
+            "reallast_anerkennung_mit_rueckstaendigen_leistungen": {
+              "de": "Betrifft die Verbindung Reallast und rückständige Einzelleistungen?",
+              "en": "Does it join Reallast recognition and arrears?"
+            },
+            "verbundene_klagen_gegen_denselben_beklagten": {
+              "de": "Bin ich identischer Schuldner beider Ansprüche (keine bloße Drittschuldnerklage)?",
+              "en": "Am I the identical defendant for both claims?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s24",
+          "relation": "requires",
+          "xml_anchor": "In dem dinglichen Gerichtsstand",
+          "note": "Knüpft an den ausschließlichen dinglichen Gerichtsstand des § 24 ZPO an."
+        }
+      ]
+    },
+    {
+      "norm_id": "s27",
+      "enbez": "§ 27",
+      "unit_slug": "s27_besonderer_gerichtsstand_erbschaft",
+      "citation": "ZPO § 27",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 149896,
+      "byte_end": 150684,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Erbrechtliche Klagen (Erbrechtsfeststellung, Erbschaftsbesitz, Vermächtnis/Verfügung von Todes wegen, Pflichtteil, Erbteilung) können beim Gericht des allgemeinen Gerichtsstands des Erblassers zur Todeszeit (bzw. bei deutschem Erblasser ohne Inlandsgerichtsstand am letzten Inlandswohnsitz oder AG Schöneberg nach § 15 Abs. 1 S. 2) erhoben werden (§ 27 ZPO).",
+        "consequence_en": "Succession actions (heirship declaration, claims against estate possessor, legacies/testamentary dispositions, compulsory portion, estate partition) may be brought at the testator's general venue at death (or for a German testator lacking domestic venue, last domestic domicile or AG Schöneberg under § 15(1) s. 2) (§ 27 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "erbrechtliche_klage_nach_abs1",
+          "kind": "BOOL",
+          "label_de": "Klage betrifft Erbrechtsfeststellung, Erbenansprüche gegen Erbschaftsbesitzer, Vermächtnis/Verfügung v.T.w., Pflichtteilsanspruch oder Erbschaftsteilung (§ 27 Abs. 1)",
+          "label_en": "Action concerns heirship declaration, heir claim vs estate possessor, legacy/disposition mortis causa, compulsory portion, or partition (§ 27(1))",
+          "xml_anchor": "welche die Feststellung des Erbrechts, Ansprüche des Erben gegen einen Erbschaftsbesitzer, Ansprüche aus Vermächtnissen oder sonstigen Verfügungen von Todes wegen, Pflichtteilsansprüche oder die Teilung der Erbschaft zum Gegenstand haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "allgemeiner_gerichtsstand_erblasser_bei_tod_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der Erblasser hatte zur Zeit seines Todes bei dem angerufenen Gericht seinen allgemeinen Gerichtsstand (§ 27 Abs. 1)",
+          "label_en": "(1): the testator had their general venue at the seised court at the time of death (§ 27(1))",
+          "xml_anchor": "vor dem Gericht erhoben werden, bei dem der Erblasser zur Zeit seines Todes den allgemeinen Gerichtsstand gehabt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deutscher_erblasser_ohne_inlandsgerichtsstand_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Der Erblasser war Deutscher und hatte zur Todeszeit keinen allgemeinen Gerichtsstand im Inland (§ 27 Abs. 2)",
+          "label_en": "(2): the testator was German and had no general venue in Germany at the time of death (§ 27(2))",
+          "xml_anchor": "Ist der Erblasser ein Deutscher und hatte er zur Zeit seines Todes im Inland keinen allgemeinen Gerichtsstand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "letzter_inlandswohnsitz_erblasser_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 1: Das Gericht liegt im Bezirk des letzten inländischen Wohnsitzes des Erblassers (§ 27 Abs. 2 Hs. 1)",
+          "label_en": "(2) alt. 1: the court is in the district of the testator's last domestic domicile (§ 27(2) clause 1)",
+          "xml_anchor": "in dessen Bezirk der Erblasser seinen letzten inländischen Wohnsitz hatte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_inlandswohnsitz_ag_schoeneberg_15_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 2: Mangels früheren Inlandswohnsitzes ist AG Schöneberg in Berlin nach § 15 Abs. 1 S. 2 zuständig (§ 27 Abs. 2 Hs. 2)",
+          "label_en": "(2) alt. 2: absent any prior domestic domicile, AG Schöneberg in Berlin has venue under § 15(1) s. 2 (§ 27(2) clause 2)",
+          "xml_anchor": "so gilt die Vorschrift des § 15 Abs. 1 Satz 2 entsprechend",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erbrechtliche_klage_nach_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erbrechtliche_klage_nach_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "allgemeiner_gerichtsstand_erblasser_bei_tod_abs1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "deutscher_erblasser_ohne_inlandsgerichtsstand_abs2"
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "letzter_inlandswohnsitz_erblasser_abs2"
+                      },
+                      {
+                        "var": "kein_inlandswohnsitz_ag_schoeneberg_15_abs2"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Erbe / Pflichtteils- oder Vermächtnisberechtigter",
+          "role_en": "Claimant (Heir / Beneficiary)",
+          "questions": {
+            "erbrechtliche_klage_nach_abs1": {
+              "de": "Mache ich einen der in Abs. 1 genannten erbrechtlichen Ansprüche geltend?",
+              "en": "Am I asserting one of the succession claims listed in (1)?"
+            },
+            "allgemeiner_gerichtsstand_erblasser_bei_tod_abs1": {
+              "de": "Hatte der Erblasser beim Tod seinen allgemeinen Gerichtsstand im Gerichtsbezirk?",
+              "en": "Did the testator have their general venue in the district at death?"
+            },
+            "deutscher_erblasser_ohne_inlandsgerichtsstand_abs2": {
+              "de": "War der Erblasser Deutscher ohne allgemeinen Gerichtsstand im Inland bei Tod?",
+              "en": "Was the testator German without domestic general venue at death?"
+            },
+            "letzter_inlandswohnsitz_erblasser_abs2": {
+              "de": "Klage ich am letzten inländischen Wohnsitz des Erblassers?",
+              "en": "Am I suing at the testator's last domestic domicile?"
+            },
+            "kein_inlandswohnsitz_ag_schoeneberg_15_abs2": {
+              "de": "Klage ich mangels Inlandswohnsitz beim AG Schöneberg in Berlin nach § 15 Abs. 1 S. 2?",
+              "en": "Absent domestic domicile, am I suing at AG Schöneberg in Berlin?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_erbe",
+          "role_de": "Beklagter (Erbe / Erbschaftsbesitzer)",
+          "role_en": "Defendant (Heir / Estate possessor)",
+          "questions": {
+            "erbrechtliche_klage_nach_abs1": {
+              "de": "Fällt der Anspruch unter den abschließenden Katalog des § 27 Abs. 1?",
+              "en": "Does the claim fall within § 27(1)?"
+            },
+            "allgemeiner_gerichtsstand_erblasser_bei_tod_abs1": {
+              "de": "Wo lag der Wohnsitz des Erblassers zum Todeszeitpunkt?",
+              "en": "Where was the testator's domicile at death?"
+            },
+            "deutscher_erblasser_ohne_inlandsgerichtsstand_abs2": {
+              "de": "Besitzt der Nachlassfall über die deutsche Staatsangehörigkeit Anknüpfung nach Abs. 2?",
+              "en": "Does German nationality trigger (2)?"
+            },
+            "letzter_inlandswohnsitz_erblasser_abs2": {
+              "de": "Hatte der Erblasser früher einen inländischen Wohnsitz?",
+              "en": "Did the testator previously hold a domestic domicile?"
+            },
+            "kein_inlandswohnsitz_ag_schoeneberg_15_abs2": {
+              "de": "Greift § 15 Abs. 1 S. 2 ersatzweise ein?",
+              "en": "Does § 15(1) s. 2 fallback apply?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s15",
+          "relation": "requires",
+          "xml_anchor": "des § 15 Abs. 1 Satz 2 entsprechend",
+          "note": "Verweist in Abs. 2 auf AG Schöneberg in Berlin (§ 15 Abs. 1 S. 2 ZPO), falls der deutsche Erblasser nie einen Inlandswohnsitz hatte."
+        }
+      ]
+    },
+    {
+      "norm_id": "s29",
+      "enbez": "§ 29",
+      "unit_slug": "s29_besonderer_gerichtsstand_erfuellungsorts",
+      "citation": "ZPO § 29",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 151516,
+      "byte_end": 151933,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für Streitigkeiten aus einem Vertragsverhältnis und über dessen Bestehen ist das Gericht des Erfüllungsorts der streitigen Verpflichtung zuständig (eine Erfüllungsortvereinbarung gilt nur zwischen Kaufleuten, juristischen Personen des öffentlichen Rechts oder öffentlich-rechtlichen Sondervermögen) (§ 29 ZPO).",
+        "consequence_en": "For disputes arising from a contractual relationship or its existence, the court of the place of performance of the obligation at issue has jurisdiction (an agreement on place of performance confers venue only among merchants, public-law legal entities, or public-law special funds) (§ 29 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "streitigkeit_aus_oder_ueber_vertragsverhaeltnis_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Klage betrifft eine Streitigkeit aus einem Vertragsverhältnis oder über dessen Bestehen (§ 29 Abs. 1)",
+          "label_en": "(1): the action concerns a dispute arising out of a contractual relationship or its existence (§ 29(1))",
+          "xml_anchor": "Für Streitigkeiten aus einem Vertragsverhältnis und über dessen Bestehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gesetzlicher_erfuellungsort_streitige_verpflichtung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der gesetzliche Erfüllungsort gerade der konkret streitigen vertraglichen Verpflichtung liegt im Gerichtsbezirk (§ 29 Abs. 1)",
+          "label_en": "(1): the statutory place of performance of the specific disputed contractual obligation lies in the court's district (§ 29(1))",
+          "xml_anchor": "an dem die streitige Verpflichtung zu erfüllen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vereinbarung_ueber_erfuellungsort_vorliegend_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Die Zuständigkeit soll auf eine rechtsgeschäftliche Vereinbarung über den Erfüllungsort gestützt werden (§ 29 Abs. 2)",
+          "label_en": "(2): jurisdiction is sought to be based on a contractual agreement designating the place of performance (§ 29(2))",
+          "xml_anchor": "Eine Vereinbarung über den Erfüllungsort",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "parteien_kaufleute_jpoer_oder_sondervermoegen_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Alle Vertragsparteien sind Kaufleute, juristische Personen des öffentlichen Rechts oder öffentlich-rechtliche Sondervermögen (§ 29 Abs. 2)",
+          "label_en": "(2): all contracting parties are merchants, public-law legal entities, or public-law special funds (§ 29(2))",
+          "xml_anchor": "wenn die Vertragsparteien Kaufleute, juristische Personen des öffentlichen Rechts oder öffentlich-rechtliche Sondervermögen sind",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "streitigkeit_aus_oder_ueber_vertragsverhaeltnis_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "streitigkeit_aus_oder_ueber_vertragsverhaeltnis_abs1"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "var": "gesetzlicher_erfuellungsort_streitige_verpflichtung_abs1"
+                  },
+                  {
+                    "not": {
+                      "var": "vereinbarung_ueber_erfuellungsort_vorliegend_abs2"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "vereinbarung_ueber_erfuellungsort_vorliegend_abs2"
+                  },
+                  {
+                    "var": "parteien_kaufleute_jpoer_oder_sondervermoegen_abs2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "streitigkeit_aus_oder_ueber_vertragsverhaeltnis_abs1": {
+              "de": "Handelt es sich um eine Streitigkeit aus einem Vertrag oder über dessen Bestand?",
+              "en": "Does the dispute arise from a contract or its existence?"
+            },
+            "gesetzlicher_erfuellungsort_streitige_verpflichtung_abs1": {
+              "de": "Liegt der Erfüllungsort der streitigen Primär- oder Sekundärpflicht im Gerichtsbezirk?",
+              "en": "Is the statutory place of performance of the disputed obligation in the district?"
+            },
+            "vereinbarung_ueber_erfuellungsort_vorliegend_abs2": {
+              "de": "Stütze ich die Zuständigkeit auf eine vereinbarte Erfüllungsortklausel?",
+              "en": "Do I rely on a contractual place-of-performance clause?"
+            },
+            "parteien_kaufleute_jpoer_oder_sondervermoegen_abs2": {
+              "de": "Sind alle Vertragspartner Kaufleute, jPöR oder öffentlich-rechtliche Sondervermögen?",
+              "en": "Are all parties merchants, public-law entities, or special funds?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "streitigkeit_aus_oder_ueber_vertragsverhaeltnis_abs1": {
+              "de": "Besteht ein vertraglicher Streitgegenstand (statt rein gesetzlicher Ansprüche)?",
+              "en": "Is the claim contractual rather than purely statutory?"
+            },
+            "gesetzlicher_erfuellungsort_streitige_verpflichtung_abs1": {
+              "de": "Wo ist die streitige Pflicht nach § 269 BGB zu erfüllen?",
+              "en": "Where must the disputed obligation be performed under § 269 BGB?"
+            },
+            "vereinbarung_ueber_erfuellungsort_vorliegend_abs2": {
+              "de": "Wurde der Erfüllungsort abweichend vom Gesetz vereinbart?",
+              "en": "Was performance place contractually modified?"
+            },
+            "parteien_kaufleute_jpoer_oder_sondervermoegen_abs2": {
+              "de": "Schützt mich meine Nichtkaufmanns-/Verbrauchereigenschaft vor der Erfüllungsortklausel (Abs. 2)?",
+              "en": "Does my non-merchant status defeat the clause under (2)?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 bars contractual agreements on place of performance from creating venue unless all parties are merchants, public-law entities, or public-law special funds."
+    },
+    {
+      "norm_id": "s29a",
+      "enbez": "§ 29a",
+      "unit_slug": "s29a_ausschliesslicher_gerichtsstand_miet_oder",
+      "citation": "ZPO § 29a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 152224,
+      "byte_end": 152623,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für Streitigkeiten über Ansprüche aus Miet- oder Pachtverhältnissen über Räume oder deren Bestehen ist das Belegenheitsgericht der Räume ausschließlich zuständig (ausgenommen § 549 Abs. 2 Nr. 1–3 BGB-Wohnraum nach Abs. 2) (§ 29a ZPO).",
+        "consequence_en": "For disputes concerning claims under or the existence of leases/tenancies of premises, the court where the premises are located has exclusive jurisdiction (excluding § 549(2) nos. 1–3 BGB residential tenancies under (2)) (§ 29a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "miet_oder_pachtverhaeltnis_ueber_raeume_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Klage betrifft Ansprüche aus einem Miet- oder Pachtverhältnis über Räume oder das Bestehen eines solchen Verhältnisses (§ 29a Abs. 1)",
+          "label_en": "(1): the dispute concerns claims from or the existence of a lease or tenancy over premises (§ 29a(1))",
+          "xml_anchor": "über Ansprüche aus Miet- oder Pachtverhältnissen über Räume oder über das Bestehen solcher Verhältnisse",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "raeume_im_gerichtsbezirk_belegen_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die betroffenen Miet- oder Pachträume befinden sich im Bezirk des angerufenen Gerichts (§ 29a Abs. 1)",
+          "label_en": "(1): the leased or tenanted premises are situated within the district of the seised court (§ 29a(1))",
+          "xml_anchor": "in dessen Bezirk sich die Räume befinden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_wohnraum_549_abs2_nr1_3_bgb_abs2",
+          "kind": "BOOL",
+          "label_de": "Ausnahme Abs. 2: Es handelt sich um Wohnraum im Sinne des § 549 Abs. 2 Nr. 1 bis 3 BGB (z. B. vorübergehender Gebrauch, möblierter Wohnraum in Vermieterwohnung, soziale Einrichtung) (§ 29a Abs. 2)",
+          "label_en": "Exception (2): residential premises fall under § 549(2) nos. 1–3 BGB (temporary use, furnished room in landlord's home, welfare housing) (§ 29a(2))",
+          "xml_anchor": "wenn es sich um Wohnraum der in § 549 Abs. 2 Nr. 1 bis 3 des Bürgerlichen Gesetzbuchs genannten Art handelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliessliche_zustaendigkeit_raeume_begruendet",
+          "kind": "BOOL",
+          "label_de": "Es greift keine gesetzliche Abbedingung durch den Ausnahmekatalog ein (§ 29a Abs. 1, 2)",
+          "label_en": "Exclusive territorial venue of the premises applies without statutory derogation (§ 29a(1)–(2))",
+          "xml_anchor": "ist das Gericht ausschließlich zuständig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "miet_oder_pachtverhaeltnis_ueber_raeume_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "miet_oder_pachtverhaeltnis_ueber_raeume_abs1"
+          },
+          {
+            "var": "raeume_im_gerichtsbezirk_belegen_abs1"
+          },
+          {
+            "not": {
+              "var": "ausnahme_wohnraum_549_abs2_nr1_3_bgb_abs2"
+            }
+          },
+          {
+            "var": "ausschliessliche_zustaendigkeit_raeume_begruendet"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Vermieter / Mieter (Kläger)",
+          "role_en": "Landlord / Tenant (Claimant)",
+          "questions": {
+            "miet_oder_pachtverhaeltnis_ueber_raeume_abs1": {
+              "de": "Betrifft der Rechtsstreit ein Miet- oder Pachtverhältnis über Wohn- oder Geschäftsräume?",
+              "en": "Does the dispute concern a residential or commercial premises lease?"
+            },
+            "raeume_im_gerichtsbezirk_belegen_abs1": {
+              "de": "Befinden sich die gemieteten/gepachteten Räume im Gerichtsbezirk?",
+              "en": "Are the leased premises situated in the court's district?"
+            },
+            "ausnahme_wohnraum_549_abs2_nr1_3_bgb_abs2": {
+              "de": "Fällt der Wohnraum unter die Ausnahmen des § 549 Abs. 2 Nr. 1–3 BGB?",
+              "en": "Do the premises fall under the § 549(2) nos. 1–3 BGB exceptions?"
+            },
+            "ausschliessliche_zustaendigkeit_raeume_begruendet": {
+              "de": "Greift damit der ausschließliche Gerichtsstand am Lageort?",
+              "en": "Does exclusive situs jurisdiction therefore apply?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "miet_oder_pachtverhaeltnis_ueber_raeume_abs1": {
+              "de": "Handelt es sich um Raumraummiete/-pacht (nicht bloß unbebaute Grundstücke)?",
+              "en": "Does it concern premises rather than unbuilt land?"
+            },
+            "raeume_im_gerichtsbezirk_belegen_abs1": {
+              "de": "Liegen die Räume tatsächlich im Bezirk dieses Gerichts?",
+              "en": "Are the premises actually located in this court's district?"
+            },
+            "ausnahme_wohnraum_549_abs2_nr1_3_bgb_abs2": {
+              "de": "Entfällt § 29a Abs. 1 wegen § 549 Abs. 2 Nr. 1–3 BGB (Abs. 2)?",
+              "en": "Does (2) disapply exclusive jurisdiction for § 549(2) nos. 1–3 BGB housing?"
+            },
+            "ausschliessliche_zustaendigkeit_raeume_begruendet": {
+              "de": "Sperrt § 29a andere Gerichtsstände (und jede Gerichtsstandsvereinbarung nach § 40 Abs. 2)?",
+              "en": "Does § 29a bar other venues and prorogation?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 ('ist nicht anzuwenden') carves out residential space described in § 549(2) nos. 1–3 BGB (short-term, furnished in-home, or social-purpose housing)."
+    },
+    {
+      "norm_id": "s30",
+      "enbez": "§ 30",
+      "unit_slug": "s30_gerichtsstand_befoerderungen",
+      "citation": "ZPO § 30",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 154464,
+      "byte_end": 155525,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für Rechtsstreitigkeiten aus einer Güterbeförderung (Abs. 1) oder aus der Beförderung von Fahrgästen und Gepäck auf Schiffen (Abs. 2) ist auch der Übernahme-, Ablieferungs-, Abgangs- oder Bestimmungsort bzw. der Gerichtsstand des (ausführenden) Frachtführers/Verfrachters zuständig (§ 30 ZPO).",
+        "consequence_en": "For disputes arising from carriage of goods ((1)) or carriage of passengers and luggage by ship ((2)), jurisdiction also lies at the place of taking over, delivery, departure, or destination, or at the venue of the (performing) carrier (§ 30 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "gueterbefoerderung_uebernahme_ablieferung_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Güterbeförderungsstreit beim Gericht des Übernahme- oder vorgesehenen Ablieferungsorts (§ 30 Abs. 1 S. 1)",
+          "label_en": "(1) s. 1: carriage-of-goods dispute at place of taking over or designated delivery (§ 30(1) s. 1)",
+          "xml_anchor": "in dessen Bezirk der Ort der Übernahme des Gutes oder der für die Ablieferung des Gutes vorgesehene Ort liegt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gueterbefoerderung_frachtfuehrer_ausfuehrender_abs1_s2_3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2–3: Klage gegen ausführenden Frachtführer/Verfrachter im Gerichtsstand des Hauptfrachtführers oder umgekehrt (§ 30 Abs. 1 S. 2–3)",
+          "label_en": "(1) ss. 2–3: claim against performing carrier at contractual carrier's venue or vice versa (§ 30(1) ss. 2–3)",
+          "xml_anchor": "Eine Klage gegen den ausführenden Frachtführer oder ausführenden Verfrachter kann auch in dem Gerichtsstand des Frachtführers oder Verfrachters erhoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schiffsfahrgast_abgangs_oder_bestimmungsort_abs2_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 1: Schiffsbeförderung von Fahrgästen/Gepäck beim Gericht des vertraglichen Abgangs- oder Bestimmungsorts (§ 30 Abs. 2 S. 1)",
+          "label_en": "(2) s. 1: carriage of passengers/luggage by ship at the contractual port of departure or destination (§ 30(2) s. 1)",
+          "xml_anchor": "wegen einer Beförderung von Fahrgästen und ihrem Gepäck auf Schiffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abweichende_vereinbarung_vor_schadensereignis_abs2_s2",
+          "kind": "BOOL",
+          "label_de": "Schranke Abs. 2 S. 2: Eine von Abs. 2 S. 1 abweichende Gerichtsstandsvereinbarung vor Eintritt des Todes-, Körperverletzungs- oder Gepäckereignisses liegt nicht wirksam vor (§ 30 Abs. 2 S. 2)",
+          "label_en": "Guard (2) s. 2: no valid deviating venue agreement predating the passenger death/injury or luggage-loss event exists (§ 30(2) s. 2)",
+          "xml_anchor": "Eine von Satz 1 abweichende Vereinbarung ist unwirksam, wenn sie vor Eintritt des Ereignisses getroffen wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klage_aufgrund_befoerderungsvertrag_erhoben_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um eine aus dem Beförderungsverhältnis herrührende Rechtsstreitigkeit (§ 30 Abs. 1, 2)",
+          "label_en": "The dispute arises out of a carriage-of-goods or ship-passenger contract (§ 30(1)–(2))",
+          "xml_anchor": "ist auch das Gericht zuständig",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "klage_aufgrund_befoerderungsvertrag_erhoben_abs1_2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "klage_aufgrund_befoerderungsvertrag_erhoben_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "var": "gueterbefoerderung_uebernahme_ablieferung_abs1_s1"
+              },
+              {
+                "var": "gueterbefoerderung_frachtfuehrer_ausfuehrender_abs1_s2_3"
+              },
+              {
+                "all": [
+                  {
+                    "var": "schiffsfahrgast_abgangs_oder_bestimmungsort_abs2_s1"
+                  },
+                  {
+                    "var": "abweichende_vereinbarung_vor_schadensereignis_abs2_s2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger_reisender_absender",
+          "role_de": "Kläger (Absender / Empfänger / Fahrgast)",
+          "role_en": "Claimant (Shipper / Passenger)",
+          "questions": {
+            "klage_aufgrund_befoerderungsvertrag_erhoben_abs1_2": {
+              "de": "Betrifft meine Klage einen Güter- oder Schiffspassagierbeförderungsstreit?",
+              "en": "Does my claim arise from carriage of goods or ship-passenger transport?"
+            },
+            "gueterbefoerderung_uebernahme_ablieferung_abs1_s1": {
+              "de": "Klage ich bei Güterbeförderung am Übernahme- oder Ablieferungsort?",
+              "en": "In goods transport, am I suing at the take-over or delivery place?"
+            },
+            "gueterbefoerderung_frachtfuehrer_ausfuehrender_abs1_s2_3": {
+              "de": "Klage ich am wechselseitigen Gerichtsstand von Frachtführer und ausführendem Frachtführer?",
+              "en": "Am I suing at the cross-linked carrier / performing-carrier venue?"
+            },
+            "schiffsfahrgast_abgangs_oder_bestimmungsort_abs2_s1": {
+              "de": "Klage ich bei Schiffsbeförderung am vertraglichen Abgangs- oder Bestimmungsort?",
+              "en": "In ship transport, am I suing at the contractual departure or destination port?"
+            },
+            "abweichende_vereinbarung_vor_schadensereignis_abs2_s2": {
+              "de": "Greift keine erst nach dem Schadensereignis getroffene abweichende Gerichtsstandsvereinbarung durch?",
+              "en": "Is any pre-event forum derogation absent/ineffective under (2) s. 2?"
+            }
+          }
+        },
+        {
+          "party_id": "frachtfuehrer_befoerderer",
+          "role_de": "Frachtführer / Verfrachter / Beförderer",
+          "role_en": "Carrier / Shipowner",
+          "questions": {
+            "klage_aufgrund_befoerderungsvertrag_erhoben_abs1_2": {
+              "de": "Beruht die Klage auf einem Beförderungsvertrag i.S.d. § 30?",
+              "en": "Does the claim arise from a § 30 transport contract?"
+            },
+            "gueterbefoerderung_uebernahme_ablieferung_abs1_s1": {
+              "de": "Liegen Übernahme- oder Ablieferungsort im Bezirk?",
+              "en": "Is the take-over or delivery place in the district?"
+            },
+            "gueterbefoerderung_frachtfuehrer_ausfuehrender_abs1_s2_3": {
+              "de": "Greift der Gerichtsstandsverbund zwischen Haupt- und Unterfrachtführer?",
+              "en": "Does the main/performing carrier venue link apply?"
+            },
+            "schiffsfahrgast_abgangs_oder_bestimmungsort_abs2_s1": {
+              "de": "Handelt es sich um Personen-/Gepäckbeförderung auf Schiffen?",
+              "en": "Is it ship passenger/luggage transport?"
+            },
+            "abweichende_vereinbarung_vor_schadensereignis_abs2_s2": {
+              "de": "Wurde eine abweichende Vereinbarung erst nach dem Schadensereignis geschlossen?",
+              "en": "Was any deviating venue clause agreed only after the event?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 2 S. 2 invalidates any forum-selection clause derogating from the ship-passenger departure/destination venue if concluded before the death, personal-injury, or luggage loss/damage/delay event occurred."
+    },
+    {
+      "norm_id": "s32a",
+      "enbez": "§ 32a",
+      "unit_slug": "s32a_ausschliesslicher_gerichtsstand_umwelteinwirkung",
+      "citation": "ZPO § 32a",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 157313,
+      "byte_end": 157701,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für Schadensersatzklagen wegen Umwelteinwirkungen gegen den Inhaber einer im Anhang 1 des Umwelthaftungsgesetzes genannten inländischen Anlage ist das Gericht ausschließlich zuständig, in dessen Bezirk die Umwelteinwirkung von der Anlage ausging (§ 32a ZPO).",
+        "consequence_en": "For damages actions arising from environmental impacts against the operator of a domestic installation listed in Annex 1 of the Environmental Liability Act, the court in whose district the environmental impact originated from the installation has exclusive jurisdiction (§ 32a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "inhaber_anlage_anhang1_umwelthaftungsgesetz",
+          "kind": "BOOL",
+          "label_de": "Beklagter ist Inhaber einer in Anhang 1 des Umwelthaftungsgesetzes genannten Anlage (§ 32a S. 1)",
+          "label_en": "Defendant operates an installation listed in Annex 1 of the Environmental Liability Act (§ 32a s. 1)",
+          "xml_anchor": "gegen den Inhaber einer im Anhang 1 des Umwelthaftungsgesetzes genannten Anlage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatz_schaden_durch_umwelteinwirkung",
+          "kind": "BOOL",
+          "label_de": "Mit der Klage wird Ersatz eines durch eine Umwelteinwirkung dieser Anlage verursachten Schadens geltend gemacht (§ 32a S. 1)",
+          "label_en": "Claim seeks compensation for damage caused by an environmental impact from that installation (§ 32a s. 1)",
+          "xml_anchor": "der Ersatz eines durch eine Umwelteinwirkung verursachten Schadens geltend gemacht wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausgangspunkt_umwelteinwirkung_im_gerichtsbezirk",
+          "kind": "BOOL",
+          "label_de": "Die Umwelteinwirkung ist von der Anlage im Bezirk des angerufenen Gerichts ausgegangen (§ 32a S. 1)",
+          "label_en": "The environmental impact emanated from the installation within the seised court's district (§ 32a s. 1)",
+          "xml_anchor": "in dessen Bezirk die Umwelteinwirkung von der Anlage ausgegangen ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anlage_im_ausland_belegen_s2",
+          "kind": "BOOL",
+          "label_de": "Ausschluss S. 2: Die emittierende Anlage ist im Ausland belegen (dann gilt die ausschließliche Zuständigkeit nicht) (§ 32a S. 2)",
+          "label_en": "Defeater s. 2: the emitting installation is located abroad (disapplying exclusive venue) (§ 32a s. 2)",
+          "xml_anchor": "Dies gilt nicht, wenn die Anlage im Ausland belegen ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "inhaber_anlage_anhang1_umwelthaftungsgesetz"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "inhaber_anlage_anhang1_umwelthaftungsgesetz"
+          },
+          {
+            "var": "ersatz_schaden_durch_umwelteinwirkung"
+          },
+          {
+            "var": "ausgangspunkt_umwelteinwirkung_im_gerichtsbezirk"
+          },
+          {
+            "not": {
+              "var": "anlage_im_ausland_belegen_s2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "geschaedigter_klaeger",
+          "role_de": "Geschädigter Kläger",
+          "role_en": "Injured claimant",
+          "questions": {
+            "inhaber_anlage_anhang1_umwelthaftungsgesetz": {
+              "de": "Ist der Beklagte Inhaber einer Anlage nach Anhang 1 UmweltHG?",
+              "en": "Does the defendant operate an Annex 1 UmweltHG installation?"
+            },
+            "ersatz_schaden_durch_umwelteinwirkung": {
+              "de": "Verlange ich Schadensersatz wegen einer Umwelteinwirkung?",
+              "en": "Am I claiming damages caused by an environmental impact?"
+            },
+            "ausgangspunkt_umwelteinwirkung_im_gerichtsbezirk": {
+              "de": "Ging die Emission von der Anlage im Bezirk des angerufenen Gerichts aus?",
+              "en": "Did the environmental impact originate in the court's district?"
+            },
+            "anlage_im_ausland_belegen_s2": {
+              "de": "Liegt die Anlage etwa im Ausland (S. 2)?",
+              "en": "Is the installation located abroad (s. 2)?"
+            }
+          }
+        },
+        {
+          "party_id": "anlageninhaber",
+          "role_de": "Beklagter Anlageninhaber",
+          "role_en": "Defendant installation operator",
+          "questions": {
+            "inhaber_anlage_anhang1_umwelthaftungsgesetz": {
+              "de": "Fällt meine Anlage unter Anhang 1 UmweltHG?",
+              "en": "Does my installation fall under Annex 1 UmweltHG?"
+            },
+            "ersatz_schaden_durch_umwelteinwirkung": {
+              "de": "Beruht der geltend gemachte Schaden auf einer Umwelteinwirkung?",
+              "en": "Is the claimed damage due to an environmental impact?"
+            },
+            "ausgangspunkt_umwelteinwirkung_im_gerichtsbezirk": {
+              "de": "Befindet sich der Emissionsort (nicht bloß Schadensort) im Bezirk?",
+              "en": "Is the origin site (not merely impact site) in the district?"
+            },
+            "anlage_im_ausland_belegen_s2": {
+              "de": "Entfällt § 32a wegen Belegenheit im Ausland?",
+              "en": "Does foreign location bar § 32a under s. 2?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Sentence 2 ('Dies gilt nicht') excludes exclusive § 32a venue where the installation is located abroad."
+    },
+    {
+      "norm_id": "s33",
+      "enbez": "§ 33",
+      "unit_slug": "s33_besonderer_gerichtsstand_widerklage",
+      "citation": "ZPO § 33",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 159596,
+      "byte_end": 159997,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei dem Gericht der Hauptklage wird durch den konnexen Gegenanspruch der besondere Gerichtsstand der Widerklage begründet (§ 33 ZPO).",
+        "consequence_en": "A special counterclaim venue is established before the court of the main action for a connected counterclaim (§ 33 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "widerklage_bei_gericht_der_klage_abs1",
+          "kind": "BOOL",
+          "label_de": "Der Beklagte erhebt eine Widerklage bei dem Gericht, bei dem die Hauptklage anhängig ist (§ 33 Abs. 1)",
+          "label_en": "The defendant files a counterclaim before the court where the main action is pending (§ 33(1))",
+          "xml_anchor": "Bei dem Gericht der Klage kann eine Widerklage erhoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zusammenhang_mit_klageanspruch_abs1_alt1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 1: Der Gegenanspruch steht mit dem in der Klage geltend gemachten Anspruch im rechtlichen Zusammenhang (§ 33 Abs. 1)",
+          "label_en": "(1) Alt. 1: the counterclaim is connected with the claim asserted in the main action (§ 33(1))",
+          "xml_anchor": "wenn der Gegenanspruch mit dem in der Klage geltend gemachten Anspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zusammenhang_mit_verteidigungsmitteln_abs1_alt2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Alt. 2: Der Gegenanspruch steht mit den gegen die Klage vorgebrachten Verteidigungsmitteln im rechtlichen Zusammenhang (§ 33 Abs. 1)",
+          "label_en": "(1) Alt. 2: the counterclaim is connected with the defenses raised against the main claim (§ 33(1))",
+          "xml_anchor": "oder mit den gegen ihn vorgebrachten Verteidigungsmitteln in Zusammenhang steht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "prorogation_fuer_gegenanspruch_nach_40_abs2_sperre_abs2",
+          "kind": "BOOL",
+          "label_de": "Ausschluss Abs. 2: Für eine selbständige Klage wegen des Gegenanspruchs wäre die Vereinbarung der Gerichtszuständigkeit nach § 40 Abs. 2 unzulässig (§ 33 Abs. 2)",
+          "label_en": "Bar (2): prorogation of the court for an action on the counterclaim would be inadmissible under § 40(2) (§ 33(2))",
+          "xml_anchor": "wenn für eine Klage wegen des Gegenanspruchs die Vereinbarung der Zuständigkeit des Gerichts nach § 40 Abs. 2 unzulässig ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptklage_rechtshaengig_und_parteiidentitaet",
+          "kind": "BOOL",
+          "label_de": "Die Hauptklage ist bei diesem Gericht noch anhängig (§ 33 Abs. 1)",
+          "label_en": "The main action remains pending before that court (§ 33(1))",
+          "xml_anchor": "Bei dem Gericht der Klage",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "widerklage_bei_gericht_der_klage_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "widerklage_bei_gericht_der_klage_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "zusammenhang_mit_klageanspruch_abs1_alt1"
+              },
+              {
+                "var": "zusammenhang_mit_verteidigungsmitteln_abs1_alt2"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "prorogation_fuer_gegenanspruch_nach_40_abs2_sperre_abs2"
+            }
+          },
+          {
+            "var": "hauptklage_rechtshaengig_und_parteiidentitaet"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "widerklaeger",
+          "role_de": "Beklagter / Widerkläger",
+          "role_en": "Defendant / Counterclaimant",
+          "questions": {
+            "widerklage_bei_gericht_der_klage_abs1": {
+              "de": "Erhebe ich eine Widerklage beim Prozessgericht der Hauptklage?",
+              "en": "Am I filing a counterclaim before the court of the main action?"
+            },
+            "zusammenhang_mit_klageanspruch_abs1_alt1": {
+              "de": "Hängt der Gegenanspruch unmittelbar mit dem Hauptklageanspruch zusammen?",
+              "en": "Is the counterclaim connected directly with the main claim?"
+            },
+            "zusammenhang_mit_verteidigungsmitteln_abs1_alt2": {
+              "de": "Hängt der Gegenanspruch mit meinen Verteidigungsmitteln gegen die Klage zusammen?",
+              "en": "Is the counterclaim connected with my defenses against the action?"
+            },
+            "prorogation_fuer_gegenanspruch_nach_40_abs2_sperre_abs2": {
+              "de": "Greift für den Gegenanspruch eine Prorogationssperre nach § 40 Abs. 2?",
+              "en": "Does § 40(2) bar prorogation for the counterclaim?"
+            },
+            "hauptklage_rechtshaengig_und_parteiidentitaet": {
+              "de": "Ist die Hauptklage noch rechtshängig?",
+              "en": "Is the main action still pending?"
+            }
+          }
+        },
+        {
+          "party_id": "widerbeklagter",
+          "role_de": "Kläger / Widerbeklagter",
+          "role_en": "Claimant / Counter-defendant",
+          "questions": {
+            "widerklage_bei_gericht_der_klage_abs1": {
+              "de": "Wurde Widerklage bei demselben Gericht erhoben?",
+              "en": "Was the counterclaim filed in the same court?"
+            },
+            "zusammenhang_mit_klageanspruch_abs1_alt1": {
+              "de": "Fehlt es an einem Zusammenhang mit dem Klageanspruch?",
+              "en": "Is connection with the main claim missing?"
+            },
+            "zusammenhang_mit_verteidigungsmitteln_abs1_alt2": {
+              "de": "Fehlt es auch an einem Zusammenhang mit Verteidigungsmitteln?",
+              "en": "Is connection with defenses also missing?"
+            },
+            "prorogation_fuer_gegenanspruch_nach_40_abs2_sperre_abs2": {
+              "de": "Schließt § 40 Abs. 2 (ausschließlicher Gerichtsstand/nichtvermögensrechtlich AG) die Widerklage aus?",
+              "en": "Does § 40(2) bar the counterclaim?"
+            },
+            "hauptklage_rechtshaengig_und_parteiidentitaet": {
+              "de": "Besteht noch Rechtshängigkeit der Vorklage?",
+              "en": "Is the main claim still pending?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s40",
+          "relation": "excludes",
+          "xml_anchor": "nach § 40 Abs. 2 unzulässig ist",
+          "note": "Sperrt in Abs. 2 den Gerichtsstand der Widerklage, soweit § 40 Abs. 2 ZPO eine Gerichtsstandsvereinbarung verbietet."
+        }
+      ],
+      "defeater_note": "Abs. 2 ('Dies gilt nicht') bars counterclaim jurisdiction whenever prorogation over the counterclaim would be barred under § 40(2) (non-pecuniary AG-exclusive claims or exclusive statutory venues)."
+    },
+    {
+      "norm_id": "s36",
+      "enbez": "§ 36",
+      "unit_slug": "s36_gerichtliche_bestimmung_zustaendigkeit",
+      "citation": "ZPO § 36",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 161117,
+      "byte_end": 163087,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das zunächst höhere Gericht (bzw. das OLG anstelle des BGH nach Abs. 2, oder bei Divergenzvorlage der BGH nach Abs. 3) bestimmt das örtlich oder sachlich zuständige Gericht (§ 36 ZPO).",
+        "consequence_en": "The next higher court (or the OLG instead of the BGH under (2), or the BGH upon divergence referral under (3)) designates the competent court (§ 36 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "richterliche_verhinderung_abs1_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 1: Das an sich zuständige Gericht ist im einzelnen Fall an der Ausübung des Richteramtes rechtlich oder tatsächlich verhindert (§ 36 Abs. 1 Nr. 1)",
+          "label_en": "(1) no. 1: the normally competent court is legally or factually prevented from exercising judicial office in the case (§ 36(1) no. 1)",
+          "xml_anchor": "wenn das an sich zuständige Gericht in einem einzelnen Fall an der Ausübung des Richteramtes rechtlich oder tatsächlich verhindert ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "grenzungewissheit_abs1_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 2: Es ist mit Rücksicht auf die Grenzen verschiedener Gerichtsbezirke ungewiss, welches Gericht für den Rechtsstreit zuständig ist (§ 36 Abs. 1 Nr. 2)",
+          "label_en": "(1) no. 2: it is uncertain with regard to district boundaries which court has jurisdiction (§ 36(1) no. 2)",
+          "xml_anchor": "wenn es mit Rücksicht auf die Grenzen verschiedener Gerichtsbezirke ungewiss ist, welches Gericht für den Rechtsstreit zuständig sei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streitgenossen_allgemein_oder_dinglich_mehrere_bezirke_abs1_nr3_4",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 3–4: Mehrere Streitgenossen mit verschiedenen allgemeinen Gerichtsständen ohne gemeinsamen besonderen Gerichtsstand oder Belegenheit der Sache in mehreren Gerichtsbezirken (§ 36 Abs. 1 Nr. 3, 4)",
+          "label_en": "(1) nos. 3–4: co-defendants with different general venues and no shared special venue, or real property spanning multiple court districts (§ 36(1) nos. 3–4)",
+          "xml_anchor": "wenn mehrere Personen, die bei verschiedenen Gerichten ihren allgemeinen Gerichtsstand haben, als Streitgenossen im allgemeinen Gerichtsstand verklagt werden sollen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "positiver_kompetenzkonflikt_abs1_nr5",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 5: Verschiedene Gerichte haben sich in einem Rechtsstreit rechtskräftig für zuständig erklärt (§ 36 Abs. 1 Nr. 5)",
+          "label_en": "(1) no. 5: multiple courts entered final decisions declaring themselves competent in the dispute (§ 36(1) no. 5)",
+          "xml_anchor": "wenn in einem Rechtsstreit verschiedene Gerichte sich rechtskräftig für zuständig erklärt haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "negativer_kompetenzkonflikt_abs1_nr6",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 6: Verschiedene Gerichte, von denen eines zuständig ist, haben sich rechtskräftig für unzuständig erklärt (§ 36 Abs. 1 Nr. 6)",
+          "label_en": "(1) no. 6: multiple courts, one of which is competent, entered final decisions declaring themselves incompetent (§ 36(1) no. 6)",
+          "xml_anchor": "wenn verschiedene Gerichte, von denen eines für den Rechtsstreit zuständig ist, sich rechtskräftig für unzuständig erklärt haben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustaendiges_bestimmungsgericht_hoeheres_olg_oder_bgh_vorlage_abs2_3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1–3: Zuständigkeitsbestimmung erfolgt durch das zunächst höhere Gericht, durch das OLG anstelle des BGH (Abs. 2) bzw. bei Divergenzvorlage durch den BGH (Abs. 3) (§ 36 Abs. 1–3)",
+          "label_en": "(1)–(3): designation is made by the next higher court, by the OLG in place of the BGH ((2)), or by the BGH upon divergence referral ((3)) (§ 36(1)–(3))",
+          "xml_anchor": "so wird das zuständige Gericht durch das Oberlandesgericht bestimmt, zu dessen Bezirk das zuerst mit der Sache befasste Gericht gehört",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "richterliche_verhinderung_abs1_nr1"
+          },
+          {
+            "var": "grenzungewissheit_abs1_nr2"
+          },
+          {
+            "var": "streitgenossen_allgemein_oder_dinglich_mehrere_bezirke_abs1_nr3_4"
+          },
+          {
+            "var": "positiver_kompetenzkonflikt_abs1_nr5"
+          },
+          {
+            "var": "negativer_kompetenzkonflikt_abs1_nr6"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "richterliche_verhinderung_abs1_nr1"
+              },
+              {
+                "var": "grenzungewissheit_abs1_nr2"
+              },
+              {
+                "var": "streitgenossen_allgemein_oder_dinglich_mehrere_bezirke_abs1_nr3_4"
+              },
+              {
+                "var": "positiver_kompetenzkonflikt_abs1_nr5"
+              },
+              {
+                "var": "negativer_kompetenzkonflikt_abs1_nr6"
+              }
+            ]
+          },
+          {
+            "var": "zustaendiges_bestimmungsgericht_hoeheres_olg_oder_bgh_vorlage_abs2_3"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller_beteiligter",
+          "role_de": "Antragsteller / Vorlegendes Gericht",
+          "role_en": "Petitioner / Referring court",
+          "questions": {
+            "richterliche_verhinderung_abs1_nr1": {
+              "de": "Ist das eigentlich zuständige Gericht rechtlich oder tatsächlich verhindert (Nr. 1)?",
+              "en": "Is the competent court legally or factually prevented (no. 1)?"
+            },
+            "grenzungewissheit_abs1_nr2": {
+              "de": "Ist die Zuständigkeit wegen der Bezirksgrenzen ungewiss (Nr. 2)?",
+              "en": "Is venue uncertain due to district boundaries (no. 2)?"
+            },
+            "streitgenossen_allgemein_oder_dinglich_mehrere_bezirke_abs1_nr3_4": {
+              "de": "Sollen Streitgenossen verschiedener allgemeiner Gerichtsstände verklagt werden (Nr. 3) oder liegt ein Grundstück über Bezirksgrenzen (Nr. 4)?",
+              "en": "Are co-defendants sued across venues (no. 3) or does property span districts (no. 4)?"
+            },
+            "positiver_kompetenzkonflikt_abs1_nr5": {
+              "de": "Haben sich mehrere Gerichte rechtskräftig für zuständig erklärt (Nr. 5)?",
+              "en": "Have multiple courts finally declared themselves competent (no. 5)?"
+            },
+            "negativer_kompetenzkonflikt_abs1_nr6": {
+              "de": "Haben sich mehrere Gerichte rechtskräftig für unzuständig erklärt (Nr. 6)?",
+              "en": "Have multiple courts finally declared themselves incompetent (no. 6)?"
+            },
+            "zustaendiges_bestimmungsgericht_hoeheres_olg_oder_bgh_vorlage_abs2_3": {
+              "de": "Entscheidet das nächsthöhere Gericht, das OLG nach Abs. 2 oder bei Divergenz der BGH nach Abs. 3?",
+              "en": "Is the next higher court, OLG under (2), or BGH on referral under (3) deciding?"
+            }
+          }
+        },
+        {
+          "party_id": "bestimmungsgericht",
+          "role_de": "Bestimmungsgericht (LG / OLG / BGH)",
+          "role_en": "Designating court (LG / OLG / BGH)",
+          "questions": {
+            "richterliche_verhinderung_abs1_nr1": {
+              "de": "Liegt rechtliche oder tatsächliche Verhinderung nach Nr. 1 vor?",
+              "en": "Is prevention under no. 1 established?"
+            },
+            "grenzungewissheit_abs1_nr2": {
+              "de": "Besteht echte Ungewissheit über Bezirksgrenzen nach Nr. 2?",
+              "en": "Is boundary uncertainty under no. 2 established?"
+            },
+            "streitgenossen_allgemein_oder_dinglich_mehrere_bezirke_abs1_nr3_4": {
+              "de": "Fehlt bei Nr. 3 tatsächlich ein gemeinschaftlicher besonderer Gerichtsstand?",
+              "en": "Is a shared special venue lacking in no. 3?"
+            },
+            "positiver_kompetenzkonflikt_abs1_nr5": {
+              "de": "Liegen mindestens zwei rechtskräftige Bejahungen der Zuständigkeit nach Nr. 5 vor?",
+              "en": "Are two final affirmative jurisdiction rulings present under no. 5?"
+            },
+            "negativer_kompetenzkonflikt_abs1_nr6": {
+              "de": "Liegen mindestens zwei rechtskräftige Verneinungen nach Nr. 6 vor, obwohl eines zuständig ist?",
+              "en": "Are two final denials present under no. 6 although one is competent?"
+            },
+            "zustaendiges_bestimmungsgericht_hoeheres_olg_oder_bgh_vorlage_abs2_3": {
+              "de": "Muss das OLG wegen beabsichtigter Abweichung von OLG/BGH nach Abs. 3 dem BGH vorlegen?",
+              "en": "Must the OLG refer to the BGH under (3) due to precedent divergence?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s38",
+      "enbez": "§ 38",
+      "unit_slug": "s38_zugelassene_gerichtsstandsvereinbarung",
+      "citation": "ZPO § 38",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 164260,
+      "byte_end": 165713,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein an sich unzuständiges Gericht des ersten Rechtszuges wird durch wirksame Gerichtsstandsvereinbarung der Parteien nach § 38 Abs. 1, 2 oder 3 ZPO zuständig (§ 38 ZPO).",
+        "consequence_en": "An otherwise incompetent court of first instance acquires jurisdiction through a valid party prorogation agreement satisfying § 38(1), (2), or (3) ZPO (§ 38 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "vereinbarung_erstinstanzliches_gericht",
+          "kind": "BOOL",
+          "label_de": "Die Parteien vereinbaren die Zuständigkeit eines an sich unzuständigen Gerichts des ersten Rechtszuges (§ 38 Abs. 1–3)",
+          "label_en": "The parties agree on jurisdiction of an otherwise incompetent court of first instance (§ 38(1)–(3))",
+          "xml_anchor": "Ein an sich unzuständiges Gericht des ersten Rechtszuges wird durch ausdrückliche oder stillschweigende Vereinbarung der Parteien zuständig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kaufleute_jpoer_sondervermoegen_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Vertragsparteien sind Kaufleute, juristische Personen des öffentlichen Rechts oder öffentlich-rechtliche Sondervermögen (ausdrücklich oder stillschweigend) (§ 38 Abs. 1)",
+          "label_en": "(1): contracting parties are merchants, public-law legal entities, or public-law special funds (expressly or tacitly) (§ 38(1))",
+          "xml_anchor": "wenn die Vertragsparteien Kaufleute, juristische Personen des öffentlichen Rechts oder öffentlich-rechtliche Sondervermögen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mindestens_eine_partei_kein_inlandsgerichtsstand_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 (Eingang): Mindestens eine der Vertragsparteien hat keinen allgemeinen Gerichtsstand im Inland (§ 38 Abs. 2 S. 1)",
+          "label_en": "(2) (threshold): at least one contracting party has no general venue in Germany (§ 38(2) sent. 1)",
+          "xml_anchor": "wenn mindestens eine der Vertragsparteien keinen allgemeinen Gerichtsstand im Inland hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abs2_schriftform_und_inlandsgerichtsstand_schranke",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 2–3: Vereinbarung schriftlich geschlossen oder schriftlich bestätigt, und falls eine Partei einen inländischen allgemeinen Gerichtsstand hat, wird für das Inland nur deren allgemeiner oder ein besonderer Gerichtsstand gewählt (§ 38 Abs. 2 S. 2–3)",
+          "label_en": "(2) sents. 2–3: agreement concluded or confirmed in writing, and if one party has a domestic general venue, only its general or a special venue is chosen in Germany (§ 38(2) sents. 2–3)",
+          "xml_anchor": "Die Vereinbarung muss schriftlich abgeschlossen oder, falls sie mündlich getroffen wird, schriftlich bestätigt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nach_streitigkeit_schriftlich_abs3_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 Nr. 1: Ausdrückliche und schriftliche Vereinbarung nach dem Entstehen der Streitigkeit (§ 38 Abs. 3 Nr. 1)",
+          "label_en": "(3) no. 1: express written agreement concluded after the dispute arose (§ 38(3) no. 1)",
+          "xml_anchor": "nach dem Entstehen der Streitigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslandsverzug_oder_unbekannter_aufenthalt_schriftlich_abs3_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 Nr. 2: Ausdrückliche und schriftliche Vereinbarung für den Fall, dass der Beklagte nach Vertragsschluss Wohnsitz/Aufenthalt ins Ausland verlegt oder dieser bei Klage unbekannt ist (§ 38 Abs. 3 Nr. 2)",
+          "label_en": "(3) no. 2: express written agreement for the event the defendant relocates domicile/residence abroad post-contract or it is unknown at suit (§ 38(3) no. 2)",
+          "xml_anchor": "nach Vertragsschluss ihren Wohnsitz oder gewöhnlichen Aufenthaltsort aus dem Geltungsbereich dieses Gesetzes verlegt oder ihr Wohnsitz oder gewöhnlicher Aufenthalt im Zeitpunkt der Klageerhebung nicht bekannt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vereinbarung_erstinstanzliches_gericht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vereinbarung_erstinstanzliches_gericht"
+          },
+          {
+            "any": [
+              {
+                "var": "kaufleute_jpoer_sondervermoegen_abs1"
+              },
+              {
+                "all": [
+                  {
+                    "var": "mindestens_eine_partei_kein_inlandsgerichtsstand_abs2"
+                  },
+                  {
+                    "var": "abs2_schriftform_und_inlandsgerichtsstand_schranke"
+                  }
+                ]
+              },
+              {
+                "var": "nach_streitigkeit_schriftlich_abs3_nr1"
+              },
+              {
+                "var": "auslandsverzug_oder_unbekannter_aufenthalt_schriftlich_abs3_nr2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger_vereinbarender",
+          "role_de": "Kläger / Prorogierender",
+          "role_en": "Claimant / Party invoking clause",
+          "questions": {
+            "vereinbarung_erstinstanzliches_gericht": {
+              "de": "Wurde die Zuständigkeit eines Gerichts erster Instanz vereinbart?",
+              "en": "Was jurisdiction of a first-instance court agreed?"
+            },
+            "kaufleute_jpoer_sondervermoegen_abs1": {
+              "de": "Sind alle Vertragsparteien Kaufleute, jPöR oder öffentlich-rechtliche Sondervermögen?",
+              "en": "Are all parties merchants, public-law entities, or special funds?"
+            },
+            "mindestens_eine_partei_kein_inlandsgerichtsstand_abs2": {
+              "de": "Hat mindestens eine Partei keinen allgemeinen Gerichtsstand im Inland?",
+              "en": "Does at least one party lack a domestic general venue?"
+            },
+            "abs2_schriftform_und_inlandsgerichtsstand_schranke": {
+              "de": "Ist die Vereinbarung nach Abs. 2 schriftlich/bestätigt und wahrt die inländische Gerichtsstandsbeschränkung?",
+              "en": "Is the clause written/confirmed under (2) and compliant with the domestic-venue limit?"
+            },
+            "nach_streitigkeit_schriftlich_abs3_nr1": {
+              "de": "Wurde die Prorogation ausdrücklich und schriftlich nach Entstehen des Streits geschlossen?",
+              "en": "Was it concluded expressly in writing after the dispute arose?"
+            },
+            "auslandsverzug_oder_unbekannter_aufenthalt_schriftlich_abs3_nr2": {
+              "de": "Betrifft die schriftliche Klausel den nachträglichen Auslandsverzug oder unbekannten Aufenthalt?",
+              "en": "Does the written clause cover post-contract relocation abroad or unknown address?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Gericht",
+          "role_en": "Defendant / Court",
+          "questions": {
+            "vereinbarung_erstinstanzliches_gericht": {
+              "de": "Betrifft die Abrede ein Gericht erster Instanz (nicht Rechtsmittelinstanz)?",
+              "en": "Does the clause designate a first-instance court?"
+            },
+            "kaufleute_jpoer_sondervermoegen_abs1": {
+              "de": "Sind alle Parteien voll prorogationsbefugt nach Abs. 1?",
+              "en": "Do all parties hold full capacity under (1)?"
+            },
+            "mindestens_eine_partei_kein_inlandsgerichtsstand_abs2": {
+              "de": "Fehlt tatsächlich einer Partei der inländische allgemeine Gerichtsstand?",
+              "en": "Does one party actually lack domestic general venue?"
+            },
+            "abs2_schriftform_und_inlandsgerichtsstand_schranke": {
+              "de": "Sind Schriftform/Bestätigung und die Ortsbeschränkung des Abs. 2 S. 3 eingehalten?",
+              "en": "Are writing/confirmation and the venue limit of (2) sent. 3 met?"
+            },
+            "nach_streitigkeit_schriftlich_abs3_nr1": {
+              "de": "Entstand die Streitigkeit zeitlich vor Abschluss der schriftlichen Gerichtsstandsvereinbarung?",
+              "en": "Did the dispute already exist before the written agreement?"
+            },
+            "auslandsverzug_oder_unbekannter_aufenthalt_schriftlich_abs3_nr2": {
+              "de": "Ist die im Voraus schriftlich geregelte Auslands-/Unbekanntheitsbedingung eingehalten?",
+              "en": "Has the relocation-abroad or unknown-residence trigger occurred?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s39",
+      "enbez": "§ 39",
+      "unit_slug": "s39_zustaendigkeit_infolge_ruegeloser_verhandlung",
+      "citation": "ZPO § 39",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 165990,
+      "byte_end": 166271,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die örtliche oder sachliche Zuständigkeit des Gerichts des ersten Rechtszuges wird durch rügeloses mündliches Verhandeln des Beklagten zur Hauptsache begründet (außer bei unterbliebener Belehrung nach § 504 ZPO vor dem Amtsgericht) (§ 39 ZPO).",
+        "consequence_en": "Jurisdiction of a court of first instance is established when the defendant orally argues on the merits without objecting to lack of jurisdiction (unless mandatory instruction under § 504 ZPO at the Local Court was omitted) (§ 39 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "unzustaendiges_gericht_erster_rechtszug_s1",
+          "kind": "BOOL",
+          "label_de": "Ein Gericht des ersten Rechtszuges ist an sich sachlich oder örtlich unzuständig (und nicht nach § 40 Abs. 2 ausgeschlossen) (§ 39 S. 1)",
+          "label_en": "A court of first instance initially lacks subject-matter or territorial jurisdiction (and is not barred under § 40(2)) (§ 39 s. 1)",
+          "xml_anchor": "Die Zuständigkeit eines Gerichts des ersten Rechtszuges",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beklagter_verhandelt_muendlich_zur_hauptsache_s1",
+          "kind": "BOOL",
+          "label_de": "Der Beklagte verhandelt vor diesem Gericht mündlich zur Hauptsache (§ 39 S. 1)",
+          "label_en": "The defendant argues orally on the substantive merits before that court (§ 39 s. 1)",
+          "xml_anchor": "zur Hauptsache mündlich verhandelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_unzustaendigkeitsruege_erhoben_s1",
+          "kind": "BOOL",
+          "label_de": "Der Beklagte macht die Unzuständigkeit des Gerichts dabei nicht vorab geltend (§ 39 S. 1)",
+          "label_en": "The defendant does so without raising an objection to lack of jurisdiction (§ 39 s. 1)",
+          "xml_anchor": "ohne die Unzuständigkeit geltend zu machen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "belehrung_nach_504_unterblieben_s2",
+          "kind": "BOOL",
+          "label_de": "Ausschluss S. 2: Im Amtsgerichtsverfahren ist der vorgeschriebene richterliche Hinweis nach § 504 ZPO auf die Unzuständigkeit und Einlassungsfolge unterblieben (§ 39 S. 2)",
+          "label_en": "Defeater s. 2: at the Local Court (Amtsgericht), the mandatory judicial warning under § 504 ZPO on lack of jurisdiction and effect of pleading was omitted (§ 39 s. 2)",
+          "xml_anchor": "wenn die Belehrung nach § 504 unterblieben ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "unzustaendiges_gericht_erster_rechtszug_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unzustaendiges_gericht_erster_rechtszug_s1"
+          },
+          {
+            "var": "beklagter_verhandelt_muendlich_zur_hauptsache_s1"
+          },
+          {
+            "var": "keine_unzustaendigkeitsruege_erhoben_s1"
+          },
+          {
+            "not": {
+              "var": "belehrung_nach_504_unterblieben_s2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "beklagter_verhandelt_muendlich_zur_hauptsache_s1": {
+              "de": "Hat der Beklagte in der mündlichen Verhandlung Anträge zur Hauptsache gestellt?",
+              "en": "Did the defendant argue the merits in the oral hearing?"
+            },
+            "belehrung_nach_504_unterblieben_s2": {
+              "de": "Unterblieb am Amtsgericht der notwendige Hinweis nach § 504 ZPO?",
+              "en": "Was mandatory § 504 ZPO instruction omitted at the Local Court?"
+            },
+            "unzustaendiges_gericht_erster_rechtszug_s1": {
+              "de": "Ist das angerufene Gericht erster Instanz an sich unzuständig (ohne § 40(2)-Sperre)?",
+              "en": "Does the seised first-instance court initially lack jurisdiction?"
+            },
+            "keine_unzustaendigkeitsruege_erhoben_s1": {
+              "de": "Unterließ der Beklagte dabei die Zuständigkeitsrüge?",
+              "en": "Did the defendant fail to object to jurisdiction?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Gericht",
+          "role_en": "Defendant / Court",
+          "questions": {
+            "beklagter_verhandelt_muendlich_zur_hauptsache_s1": {
+              "de": "Fand eine echte mündliche Verhandlung zur Hauptsache statt?",
+              "en": "Did oral argument on the merits occur?"
+            },
+            "belehrung_nach_504_unterblieben_s2": {
+              "de": "Schützt mich vor dem Amtsgericht das Fehlen der § 504-Belehrung?",
+              "en": "Does omission of § 504 instruction protect me at the Local Court?"
+            },
+            "unzustaendiges_gericht_erster_rechtszug_s1": {
+              "de": "Steht eine heilbare Unzuständigkeit erster Instanz in Frage?",
+              "en": "Is a curable first-instance lack of jurisdiction at issue?"
+            },
+            "keine_unzustaendigkeitsruege_erhoben_s1": {
+              "de": "Habe ich die Zuständigkeit rechtzeitig vor Einlassung gerügt (§ 282 Abs. 3 ZPO)?",
+              "en": "Did I object timely before pleading?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s504",
+          "relation": "requires",
+          "xml_anchor": "nach § 504 unterblieben ist",
+          "note": "Macht den Zuständigkeitserwerb durch rügelose Einlassung am Amtsgericht von vorheriger Belehrung nach § 504 ZPO abhängig."
+        }
+      ],
+      "defeater_note": "Sentence 2 ('Dies gilt nicht') bars jurisdiction by unobjected pleading on the merits whenever mandatory Local Court instruction under § 504 ZPO was omitted."
+    },
+    {
+      "norm_id": "s40",
+      "enbez": "§ 40",
+      "unit_slug": "s40_unwirksame_unzulaessige_gerichtsstandsvereinbarung",
+      "citation": "ZPO § 40",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 166555,
+      "byte_end": 167298,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "bar_or_exclusion",
+        "consequence_de": "Die Gerichtsstandsvereinbarung hat keine rechtliche Wirkung bzw. ist unzulässig, und die Zuständigkeit wird auch nicht durch rügeloses Verhandeln zur Hauptsache begründet (§ 40 ZPO).",
+        "consequence_en": "The forum-selection agreement has no legal effect or is inadmissible, and jurisdiction cannot be conferred even by unobjected oral argument on the merits (§ 40 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "gerichtsstandsvereinbarung_oder_ruegelose_einlassung_geprueft",
+          "kind": "BOOL",
+          "label_de": "Es ist die rechtliche Wirksamkeit und Zulässigkeit einer Gerichtsstandsvereinbarung (oder rügeloser Einlassung) zu prüfen (§ 40 Abs. 1, 2)",
+          "label_en": "Legal effectiveness and admissibility of a forum agreement (or unobjected pleading) is examined (§ 40(1)–(2))",
+          "xml_anchor": "Die Vereinbarung hat keine rechtliche Wirkung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_bezug_auf_bestimmtes_rechtsverhaeltnis_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Vereinbarung bezieht sich nicht auf ein bestimmtes Rechtsverhältnis und die aus ihm entspringenden Rechtsstreitigkeiten (§ 40 Abs. 1)",
+          "label_en": "(1): the agreement does not relate to a defined legal relationship and disputes arising therefrom (§ 40(1))",
+          "xml_anchor": "wenn sie nicht auf ein bestimmtes Rechtsverhältnis und die aus ihm entspringenden Rechtsstreitigkeiten sich bezieht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nichtvermoegensrechtlich_amtsgericht_ausschliesslich_abs2_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 1: Der Rechtsstreit betrifft nichtvermögensrechtliche Ansprüche, die den Amtsgerichten ohne Rücksicht auf den Streitwert zugewiesen sind (§ 40 Abs. 2 Nr. 1)",
+          "label_en": "(2) no. 1: dispute involves non-pecuniary claims assigned to Local Courts regardless of value (§ 40(2) no. 1)",
+          "xml_anchor": "der Rechtsstreit nichtvermögensrechtliche Ansprüche betrifft, die den Amtsgerichten ohne Rücksicht auf den Wert des Streitgegenstandes zugewiesen sind",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliesslicher_gerichtsstand_begruendet_abs2_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 2: Für die Klage ist gesetzlich ein ausschließlicher Gerichtsstand begründet (§ 40 Abs. 2 Nr. 2)",
+          "label_en": "(2) no. 2: an exclusive venue is established by statute for the action (§ 40(2) no. 2)",
+          "xml_anchor": "für die Klage ein ausschließlicher Gerichtsstand begründet ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auch_ruegelose_einlassung_unwirksam_abs2_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 2: In den Fällen des Abs. 2 Nr. 1–2 wird die Zuständigkeit auch nicht durch rügeloses Verhandeln zur Hauptsache begründet (§ 40 Abs. 2 S. 2)",
+          "label_en": "(2) s. 2: in cases under (2) nos. 1–2, jurisdiction is also not established by unobjected oral argument on the merits (§ 40(2) s. 2)",
+          "xml_anchor": "In diesen Fällen wird die Zuständigkeit eines Gerichts auch nicht durch rügeloses Verhandeln zur Hauptsache begründet",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "gerichtsstandsvereinbarung_oder_ruegelose_einlassung_geprueft"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "gerichtsstandsvereinbarung_oder_ruegelose_einlassung_geprueft"
+          },
+          {
+            "any": [
+              {
+                "var": "kein_bezug_auf_bestimmtes_rechtsverhaeltnis_abs1"
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "nichtvermoegensrechtlich_amtsgericht_ausschliesslich_abs2_nr1"
+                      },
+                      {
+                        "var": "ausschliesslicher_gerichtsstand_begruendet_abs2_nr2"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "auch_ruegelose_einlassung_unwirksam_abs2_s2"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beklagter_oder_gericht",
+          "role_de": "Gericht / Rügeführende Partei",
+          "role_en": "Court / Objecting party",
+          "questions": {
+            "gerichtsstandsvereinbarung_oder_ruegelose_einlassung_geprueft": {
+              "de": "Wird eine Zuständigkeit auf Gerichtsstandsvereinbarung oder rügelose Einlassung gestützt?",
+              "en": "Is jurisdiction claimed via prorogation or unobjected pleading?"
+            },
+            "kein_bezug_auf_bestimmtes_rechtsverhaeltnis_abs1": {
+              "de": "Fehlt der Vereinbarung die Bestimmtheit eines konkreten Rechtsverhältnisses (Abs. 1)?",
+              "en": "Does the clause lack reference to a specific legal relationship ((1))?"
+            },
+            "nichtvermoegensrechtlich_amtsgericht_ausschliesslich_abs2_nr1": {
+              "de": "Betrifft der Streit nichtvermögensrechtliche, dem AG stets zugewiesene Ansprüche (Abs. 2 Nr. 1)?",
+              "en": "Is it a non-pecuniary claim unconditionally assigned to Local Courts ((2) no. 1)?"
+            },
+            "ausschliesslicher_gerichtsstand_begruendet_abs2_nr2": {
+              "de": "Besteht ein gesetzlicher ausschließlicher Gerichtsstand (Abs. 2 Nr. 2)?",
+              "en": "Is an exclusive statutory venue established ((2) no. 2)?"
+            },
+            "auch_ruegelose_einlassung_unwirksam_abs2_s2": {
+              "de": "Greift die Unheilbarkeit auch gegenüber § 39 (rügelose Einlassung) ein?",
+              "en": "Does non-curability under (2) s. 2 also block § 39?"
+            }
+          }
+        },
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "gerichtsstandsvereinbarung_oder_ruegelose_einlassung_geprueft": {
+              "de": "Liegt eine Abbedingung der gesetzlichen Zuständigkeit vor?",
+              "en": "Is statutory venue sought to be overridden?"
+            },
+            "kein_bezug_auf_bestimmtes_rechtsverhaeltnis_abs1": {
+              "de": "Erfasst die Klausel etwa global alle künftigen Streitigkeiten ohne Vertragsbezug?",
+              "en": "Is the clause an invalid blanket clause without a specific relationship?"
+            },
+            "nichtvermoegensrechtlich_amtsgericht_ausschliesslich_abs2_nr1": {
+              "de": "Entzieht Nr. 1 den Streit der Parteidisposition?",
+              "en": "Does no. 1 remove party autonomy?"
+            },
+            "ausschliesslicher_gerichtsstand_begruendet_abs2_nr2": {
+              "de": "Liegt ein ausschließlicher Gerichtsstand nach Nr. 2 vor?",
+              "en": "Is an exclusive venue under no. 2 present?"
+            },
+            "auch_ruegelose_einlassung_unwirksam_abs2_s2": {
+              "de": "Scheitert auch § 39 ZPO an Abs. 2 S. 2?",
+              "en": "Does (2) s. 2 also block § 39 cure?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    }
+  ]
+}
