@@ -15,6 +15,7 @@ compliance notices from instructional line counts.
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import json
 import pathlib
@@ -188,9 +189,99 @@ def validate_passing_ablation_record(raw_json: str) -> bool:
     return True
 
 
-def is_regression_test_path(rel_path: str) -> bool:
+def is_python_test_path(rel_path: str) -> bool:
     p = rel_path.replace("\\", "/")
-    return p.startswith("tests/") or "/tests/" in p
+    pure = pathlib.PurePosixPath(p)
+    parts = pure.parts
+    if len(parts) < 2 or parts[0] != "tests":
+        return False
+    return fnmatch.fnmatch(pure.name, "test_*.py")
+
+
+def is_rust_test_path(rel_path: str) -> bool:
+    p = rel_path.replace("\\", "/")
+    pure = pathlib.PurePosixPath(p)
+    parts = pure.parts
+    if len(parts) < 4 or parts[0] != "crates":
+        return False
+    return "tests" in parts[2:-1] and pure.name.endswith(".rs") and pure.name != ".rs"
+
+
+def is_regression_test_path(rel_path: str) -> bool:
+    return is_python_test_path(rel_path) or is_rust_test_path(rel_path)
+
+
+def read_candidate_file(repo_dir: pathlib.Path, head_ref: str | None, rel_path: str) -> str:
+    if head_ref:
+        return read_file_at_ref(repo_dir, head_ref, rel_path)
+    fp = repo_dir / rel_path
+    if not fp.is_file() or fp.is_symlink():
+        return ""
+    try:
+        return fp.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _is_unittest_testcase_base(
+    base: ast.expr,
+    unittest_aliases: set[str],
+    testcase_aliases: set[str],
+) -> bool:
+    if isinstance(base, ast.Name):
+        return base.id in testcase_aliases
+    if isinstance(base, ast.Attribute) and base.attr in {"TestCase", "IsolatedAsyncioTestCase"}:
+        if isinstance(base.value, ast.Name) and base.value.id in unittest_aliases:
+            return True
+        if (
+            isinstance(base.value, ast.Attribute)
+            and base.value.attr == "case"
+            and isinstance(base.value.value, ast.Name)
+            and base.value.value.id in unittest_aliases
+        ):
+            return True
+    return False
+
+
+def validate_python_test_source(source: str) -> bool:
+    """Statically validate that Python test source parses and defines at least one test."""
+    if not source or not source.strip():
+        return False
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return False
+
+    unittest_aliases: set[str] = set()
+    testcase_aliases: set[str] = set()
+
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "unittest":
+                    unittest_aliases.add(alias.asname or "unittest")
+                elif alias.name == "unittest.case":
+                    # `import unittest.case` binds `unittest` unless aliased
+                    if alias.asname is None:
+                        unittest_aliases.add("unittest")
+        elif isinstance(node, ast.ImportFrom):
+            if node.module in {"unittest", "unittest.case"}:
+                for alias in node.names:
+                    if alias.name in {"TestCase", "IsolatedAsyncioTestCase"}:
+                        testcase_aliases.add(alias.asname or alias.name)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name.startswith("test_"):
+                return True
+        elif isinstance(node, ast.ClassDef):
+            if any(
+                _is_unittest_testcase_base(base, unittest_aliases, testcase_aliases)
+                for base in node.bases
+            ):
+                testcase_aliases.add(node.name)
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test_"):
+                        return True
+    return False
 
 
 def is_linter_or_check_path(rel_path: str) -> bool:
@@ -321,14 +412,21 @@ def evaluate_prose_accretion(
     positive_delta_total = sum(d["delta"] for d in increased_files)
     changed_files = get_changed_files(repo_dir, resolved_base, head_ref)
 
-    backing_tests = [p for p in changed_files if is_regression_test_path(p)]
+    backing_tests: list[str] = []
+    for p in changed_files:
+        if not is_regression_test_path(p):
+            continue
+        if is_python_test_path(p):
+            raw = read_candidate_file(repo_dir, head_ref, p)
+            if validate_python_test_source(raw):
+                backing_tests.append(p)
+        else:
+            backing_tests.append(p)
     backing_linters = [p for p in changed_files if is_linter_or_check_path(p)]
     backing_ablations: list[str] = []
     for p in changed_files:
         if is_ablation_record_path(p):
-            raw = read_file_at_ref(repo_dir, head_ref, p) if head_ref else (
-                (repo_dir / p).read_text(encoding="utf-8") if (repo_dir / p).is_file() else ""
-            )
+            raw = read_candidate_file(repo_dir, head_ref, p)
             if validate_passing_ablation_record(raw):
                 backing_ablations.append(p)
 
@@ -393,7 +491,13 @@ def run_self_test() -> int:
 
         # Case 2: Same prose addition + companion test -> MUST PASS
         (repo / "tests").mkdir()
-        (repo / "tests" / "test_rule.py").write_text("assert True\n", encoding="utf-8")
+        (repo / "tests" / "test_rule.py").write_text(
+            "import unittest\n\n\n"
+            "class TestRule(unittest.TestCase):\n"
+            "    def test_rule_holds(self) -> None:\n"
+            "        self.assertTrue(True)\n",
+            encoding="utf-8",
+        )
         res2 = evaluate_prose_accretion(repo, base_sha)
         assert res2["status"] == "PASS" and res2["backing"]["tests"], f"Case 2 failed: {res2}"
         (repo / "tests" / "test_rule.py").unlink()
@@ -492,11 +596,41 @@ def run_self_test() -> int:
             f"Case 9 (zero-SHA fallback) failed: {res9_zero}"
         )
 
+        # Reset to base_sha for negative test-backing cases 10-12
+        git_run(repo, ["reset", "--hard", "-q", base_sha])
+        (repo / "AGENTS.md").write_text("# AGENTS\n- Rule 1.\n- Unbacked new prose rule.\n", encoding="utf-8")
+
+        # Case 10: Non-Python file tests/empty.txt does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "empty.txt").write_text("", encoding="utf-8")
+        res10 = evaluate_prose_accretion(repo, base_sha)
+        assert res10["status"] == "FAIL" and not res10["backing"]["tests"], f"Case 10 failed: {res10}"
+        (repo / "tests" / "empty.txt").unlink()
+
+        # Case 11: Non-test module tests/helper.py does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "helper.py").write_text(
+            "def test_not_discovered() -> None:\n    assert True\n",
+            encoding="utf-8",
+        )
+        res11 = evaluate_prose_accretion(repo, base_sha)
+        assert res11["status"] == "FAIL" and not res11["backing"]["tests"], f"Case 11 failed: {res11}"
+        (repo / "tests" / "helper.py").unlink()
+
+        # Case 12: Syntax-broken or test-less tests/test_*.py does NOT grant prose backing -> MUST FAIL
+        (repo / "tests" / "test_broken.py").write_text("def test_broken(:\n    pass\n", encoding="utf-8")
+        res12a = evaluate_prose_accretion(repo, base_sha)
+        assert res12a["status"] == "FAIL" and not res12a["backing"]["tests"], f"Case 12a failed: {res12a}"
+        (repo / "tests" / "test_broken.py").unlink()
+
+        (repo / "tests" / "test_no_defs.py").write_text("assert True\n", encoding="utf-8")
+        res12b = evaluate_prose_accretion(repo, base_sha)
+        assert res12b["status"] == "FAIL" and not res12b["backing"]["tests"], f"Case 12b failed: {res12b}"
+        (repo / "tests" / "test_no_defs.py").unlink()
+
     print(
         json.dumps(
             {
                 "status": "PROSE_ACCRETION_GUARD_SELFTEST_PASS",
-                "cases_verified": 9,
+                "cases_verified": 12,
                 "unbacked_prose_blocked": True,
                 "companion_test_allowed": True,
                 "passing_ablation_allowed": True,
@@ -505,6 +639,7 @@ def run_self_test() -> int:
                 "cross_file_offset_blocked": True,
                 "unrelated_script_and_fixture_rejected": True,
                 "direct_push_range_enforced": True,
+                "invalid_test_files_rejected": True,
             }
         )
     )
