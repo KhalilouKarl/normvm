@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://normvm.org/schemas/normcore/repair_queue.schema.json",
+  "title": "NormVM Surgical PR Repair Queue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_utc",
+    "total_open_repair_prs",
+    "top200_open_repair_prs",
+    "already_staged_duplicate_prs",
+    "by_bucket",
+    "repairs"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "generated_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "total_open_repair_prs": { "type": "integer", "minimum": 0 },
+    "top200_open_repair_prs": { "type": "integer", "minimum": 0 },
+    "already_staged_duplicate_prs": { "type": "integer", "minimum": 0 },
+    "by_bucket": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "repairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pr_number",
+          "head_ref",
+          "base_ref",
+          "law_slug",
+          "batch_id",
+          "wave",
+          "top200",
+          "pack_path",
+          "bucket",
+          "already_staged",
+          "issue_count",
+          "codex_findings",
+          "gate_errors",
+          "updated_at"
+        ],
+        "properties": {
+          "pr_number": { "type": "integer", "minimum": 1 },
+          "head_ref": { "type": "string" },
+          "base_ref": { "type": "string" },
+          "law_slug": { "type": "string" },
+          "batch_id": { "type": "string" },
+          "wave": { "type": ["integer", "null"], "minimum": 1, "maximum": 4 },
+          "top200": { "type": "boolean" },
+          "pack_path": { "type": "string" },
+          "bucket": { "type": "string", "minLength": 1 },
+          "already_staged": { "type": "boolean" },
+          "issue_count": { "type": "integer", "minimum": 0 },
+          "codex_findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "line", "excerpt"],
+              "properties": {
+                "path": { "type": "string" },
+                "line": { "type": ["integer", "null"] },
+                "excerpt": { "type": "string" }
+              }
+            }
+          },
+          "gate_errors": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "updated_at": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

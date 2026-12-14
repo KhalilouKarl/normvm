@@ -285,6 +285,32 @@ def evalVerdictEnvelopeV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
   let r2 := if n then StatutoryVerdict.negated :: r3 else r3
   if h then StatutoryVerdict.holds :: r2 else r2
 
+def listLookupKleene : List KleeneVal → Nat → KleeneVal
+  | [], _ => .coreFalse
+  | k :: _, 0 => k
+  | _ :: ks, n + 1 => listLookupKleene ks n
+
+def evalTatbestandV2 (trig? : Option BoolExprV2) (holds : BoolExprV2)
+    (atypIdx? : Option Nat) (boolVals : List KleeneVal) (fInt : Nat → Int) : List StatutoryVerdict :=
+  match atypIdx? with
+  | some idx =>
+      match listLookupKleene boolVals idx with
+      | .coreFalse => evalVerdictEnvelopeV2 trig? holds boolVals fInt
+      | _ => [StatutoryVerdict.silent]
+  | none => evalVerdictEnvelopeV2 trig? holds boolVals fInt
+
+theorem evalTatbestandV2_atypik_silent (trig? : Option BoolExprV2) (holds : BoolExprV2)
+    (idx : Nat) (boolVals : List KleeneVal) (fInt : Nat → Int)
+    (hAtyp : listLookupKleene boolVals idx ≠ .coreFalse) :
+    evalTatbestandV2 trig? holds (some idx) boolVals fInt = [StatutoryVerdict.silent] := by
+  unfold evalTatbestandV2
+  cases h : listLookupKleene boolVals idx <;> simp_all
+
+def evalRosenbergV2 (c p r : KleeneVal) : StatutoryVerdict :=
+  if r == .coreTrue then .negated
+  else if p == .coreTrue || c == .coreTrue then .holds
+  else .negated
+
 def verdictEnvelopeToKleene (vs : List StatutoryVerdict) (childAtypik : Bool) (isExcludes : Bool) : KleeneVal :=
   if childAtypik then
     .penumbra

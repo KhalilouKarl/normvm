@@ -241,9 +241,11 @@ def run_checks(require_full_lean: bool = False) -> dict[str, Any]:
                 failures.append(f"compile_tatbestand --emit-pack-lean failed: {ep.stdout}\n{ep.stderr}")
             else:
                 emitted_lean = pathlib.Path(tf.name).read_text(encoding="utf-8")
-                for needle in ("import NormVM.TatbestandV2", "evalVerdictEnvelopeV2", "remedy_", ":= rfl"):
+                for needle in ("import NormVM.TatbestandV2", "remedy_", ":= rfl"):
                     if needle not in emitted_lean:
                         failures.append(f"agg_v2_showcase emitted Lean missing '{needle}'")
+                if "evalTatbestandV2" not in emitted_lean and "evalVerdictEnvelopeV2" not in emitted_lean:
+                    failures.append("agg_v2_showcase emitted Lean missing 'evalTatbestandV2' / 'evalVerdictEnvelopeV2'")
         if require_full_lean and lake_bin is None:
             failures.append("missing 'lake' binary required by --require-full-lean for check 9 (full verify_pack.py)")
         elif cli_bin.is_file() and lake_bin is not None:

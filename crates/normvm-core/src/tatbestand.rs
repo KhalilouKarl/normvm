@@ -892,6 +892,119 @@ mod tests {
     }
 
     #[test]
+    fn test_v2_holds_guarded_divisor_narrows_range_and_missing() {
+        let spec = TatbestandSpecV2 {
+            element_is_bool: vec![true, false, false],
+            trigger: Some(BoolExprV2::Var(0)),
+            holds: BoolExprV2::All(vec![
+                BoolExprV2::Var(0),
+                BoolExprV2::Cmp(CmpOp::Gt, IntExprV2::Var(2), IntExprV2::Const(0)),
+            ]),
+            remedies: vec![RemedySpecV2 {
+                when_holds: IntExprV2::DivFloor(
+                    Box::new(IntExprV2::Var(1)),
+                    Box::new(IntExprV2::Var(2)),
+                ),
+                when_negated: None,
+            }],
+            tier3_hook: None,
+        };
+        let out_range = eval_tatbestand_v2(
+            &spec,
+            &[
+                FactValueV2::Bool(KleeneBool::Penumbra),
+                FactValueV2::Int(100),
+                FactValueV2::IntRange(IntInterval { lo: 0, hi: 10 }),
+            ],
+        )
+        .expect("gt(d, 0) guard must narrow [0, 10] to [1, 10] without div-by-zero");
+        assert_eq!(out_range.remedy_envelopes, vec![(0, 100)]);
+
+        let out_crisp_trig = eval_tatbestand_v2(
+            &spec,
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Int(100),
+                FactValueV2::IntRange(IntInterval { lo: 0, hi: 10 }),
+            ],
+        )
+        .expect("gt(d, 0) guard with CoreTrue trigger must yield [(0, 100)] including Negated at d=0");
+        assert_eq!(out_crisp_trig.remedy_envelopes, vec![(0, 100)]);
+
+        let out_pos_only = eval_tatbestand_v2(
+            &spec,
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Int(100),
+                FactValueV2::IntRange(IntInterval { lo: 1, hi: 10 }),
+            ],
+        )
+        .expect("d in [1, 10] excludes Negated and yields [(10, 100)]");
+        assert_eq!(out_pos_only.remedy_envelopes, vec![(10, 100)]);
+
+        let out_missing = eval_tatbestand_v2(
+            &spec,
+            &[
+                FactValueV2::Bool(KleeneBool::CoreTrue),
+                FactValueV2::Int(100),
+                FactValueV2::IntRange(IntInterval { lo: 0, hi: 100_000 }),
+            ],
+        )
+        .expect("gt(d, 0) guard must narrow Missing integer domain >= 1 without div-by-zero");
+        assert_eq!(out_missing.remedy_envelopes, vec![(0, 100)]);
+    }
+
+    #[test]
+    fn test_v2_child_atypik_propagates_silent_and_preserves_quantifies_fact() {
+        let child = TatbestandSpecV2 {
+            element_is_bool: vec![true, true],
+            trigger: None,
+            holds: BoolExprV2::Var(1),
+            remedies: vec![RemedySpecV2 {
+                when_holds: IntExprV2::Const(5000),
+                when_negated: Some(IntExprV2::Const(100)),
+            }],
+            tier3_hook: Some(Tier3HookV2 {
+                atypik_ventil_idx: Some(0),
+                rosenberg: None,
+                horty: None,
+                farkas_cone: None,
+            }),
+        };
+        let parent = TatbestandSpecV2 {
+            element_is_bool: vec![true, false],
+            trigger: Some(BoolExprV2::Var(0)),
+            holds: BoolExprV2::Cmp(CmpOp::Eq, IntExprV2::Var(1), IntExprV2::Const(0)),
+            remedies: vec![RemedySpecV2 {
+                when_holds: IntExprV2::Const(777),
+                when_negated: None,
+            }],
+            tier3_hook: None,
+        };
+        let res = eval_norm_graph_v2(
+            &parent,
+            &[NormRefBindingV2 {
+                bind_elem_idx: 1,
+                relation: NormRefRelation::Quantifies,
+                target_spec: child,
+                target_facts: vec![
+                    FactValueV2::Bool(KleeneBool::CoreTrue),
+                    FactValueV2::Bool(KleeneBool::CoreTrue),
+                ],
+                nested_refs: Vec::new(),
+            }],
+            &[FactValueV2::Bool(KleeneBool::CoreTrue), FactValueV2::Int(5000)],
+        )
+        .expect("child atypik Quantifies propagation should succeed cleanly");
+        assert!(res.root.atypik_routed_to_human);
+        assert_eq!(res.root.exact_verdict_mask, VERDICT_BIT_SILENT);
+        assert_eq!(res.root.kleene_verdict_mask, VERDICT_BIT_SILENT);
+        assert!(res.root.causally_irrelevant);
+        assert!(res.root.minimal_holds_implicants.is_empty());
+        assert_eq!(res.root.remedy_envelopes, vec![(0, 0)]);
+    }
+
+    #[test]
     fn qm_prime_implicants_exhaustive_k0_to_k8() {
         // k = 0 edge cases
         assert_eq!(qm_prime_implicants(&[], &[]), Vec::<(u64, u64)>::new());
@@ -1427,6 +1540,208 @@ fn chk_bool_idx(idx: usize, spec_bool: &[bool]) -> Result<(), TatbestandError> {
     }
 }
 
+fn eval_bool_under_facts_ivs(
+    e: &BoolExprV2,
+    facts: &[FactValueV2],
+    ivs: &[Option<IntInterval>],
+) -> KleeneBool {
+    match e {
+        BoolExprV2::Var(i) => match facts.get(*i) {
+            Some(FactValueV2::Bool(k)) => *k,
+            _ => KleeneBool::Penumbra,
+        },
+        BoolExprV2::Const(true) => KleeneBool::CoreTrue,
+        BoolExprV2::Const(false) => KleeneBool::CoreFalse,
+        BoolExprV2::Not(x) => eval_bool_under_facts_ivs(x, facts, ivs).not(),
+        BoolExprV2::All(xs) => xs
+            .iter()
+            .fold(KleeneBool::CoreTrue, |acc, x| acc.and(eval_bool_under_facts_ivs(x, facts, ivs))),
+        BoolExprV2::Any(xs) => xs
+            .iter()
+            .fold(KleeneBool::CoreFalse, |acc, x| acc.or(eval_bool_under_facts_ivs(x, facts, ivs))),
+        BoolExprV2::Cmp(op, a, b) => {
+            if let (Ok(ai), Ok(bi)) = (eval_int_v2_iv(a, ivs), eval_int_v2_iv(b, ivs)) {
+                IntInterval::cmp(*op, ai, bi)
+            } else {
+                KleeneBool::Penumbra
+            }
+        }
+    }
+}
+
+fn flip_cmp_op(op: CmpOp) -> CmpOp {
+    match op {
+        CmpOp::Lt => CmpOp::Gt,
+        CmpOp::Le => CmpOp::Ge,
+        CmpOp::Gt => CmpOp::Lt,
+        CmpOp::Ge => CmpOp::Le,
+        CmpOp::Eq => CmpOp::Eq,
+        CmpOp::Ne => CmpOp::Ne,
+    }
+}
+
+fn negate_cmp_op(op: CmpOp) -> CmpOp {
+    match op {
+        CmpOp::Lt => CmpOp::Ge,
+        CmpOp::Le => CmpOp::Gt,
+        CmpOp::Gt => CmpOp::Le,
+        CmpOp::Ge => CmpOp::Lt,
+        CmpOp::Eq => CmpOp::Ne,
+        CmpOp::Ne => CmpOp::Eq,
+    }
+}
+
+fn unwrap_var_shift(e: &IntExprV2) -> Option<(usize, i128)> {
+    match e {
+        IntExprV2::Var(i) => Some((*i, 0)),
+        IntExprV2::Add(a, b) => match (a.as_ref(), b.as_ref()) {
+            (IntExprV2::Var(i), IntExprV2::Const(k)) | (IntExprV2::Const(k), IntExprV2::Var(i)) => Some((*i, *k)),
+            _ => None,
+        },
+        IntExprV2::Sub(a, b) => match (a.as_ref(), b.as_ref()) {
+            (IntExprV2::Var(i), IntExprV2::Const(k)) => k.checked_neg().map(|nk| (*i, nk)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn apply_cmp_tighten(op: CmpOp, lhs: &IntExprV2, rhs: &IntExprV2, ivs: &mut [Option<IntInterval>]) {
+    if let (Some((idx, shift)), Ok(riv_raw)) = (unwrap_var_shift(lhs), eval_int_v2_iv(rhs, ivs)) {
+        let Some(Some(cur)) = ivs.get_mut(idx) else {
+            return;
+        };
+        let lo_bound = riv_raw.lo.saturating_sub(shift);
+        let hi_bound = riv_raw.hi.saturating_sub(shift);
+        match op {
+            CmpOp::Gt => {
+                let nlo = cur.lo.max(lo_bound.saturating_add(1));
+                if nlo <= cur.hi {
+                    cur.lo = nlo;
+                }
+            }
+            CmpOp::Ge => {
+                let nlo = cur.lo.max(lo_bound);
+                if nlo <= cur.hi {
+                    cur.lo = nlo;
+                }
+            }
+            CmpOp::Lt => {
+                let nhi = cur.hi.min(hi_bound.saturating_sub(1));
+                if cur.lo <= nhi {
+                    cur.hi = nhi;
+                }
+            }
+            CmpOp::Le => {
+                let nhi = cur.hi.min(hi_bound);
+                if cur.lo <= nhi {
+                    cur.hi = nhi;
+                }
+            }
+            CmpOp::Eq => {
+                let nlo = cur.lo.max(lo_bound);
+                let nhi = cur.hi.min(hi_bound);
+                if nlo <= nhi {
+                    cur.lo = nlo;
+                    cur.hi = nhi;
+                }
+            }
+            CmpOp::Ne => {
+                if lo_bound == hi_bound {
+                    if cur.lo == lo_bound && lo_bound < cur.hi {
+                        cur.lo = lo_bound.saturating_add(1);
+                    } else if cur.hi == hi_bound && cur.lo < hi_bound {
+                        cur.hi = hi_bound.saturating_sub(1);
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn narrow_expr_ivs(
+    e: &BoolExprV2,
+    target_true: bool,
+    facts: &[FactValueV2],
+    ivs: &mut [Option<IntInterval>],
+) {
+    match (e, target_true) {
+        (BoolExprV2::Not(inner), _) => narrow_expr_ivs(inner, !target_true, facts, ivs),
+        (BoolExprV2::All(xs), true) | (BoolExprV2::Any(xs), false) => {
+            for x in xs {
+                narrow_expr_ivs(x, target_true, facts, ivs);
+            }
+        }
+        (BoolExprV2::Any(xs), true) | (BoolExprV2::All(xs), false) => {
+            let mut branches: Vec<Vec<Option<IntInterval>>> = Vec::new();
+            for x in xs {
+                let kv = eval_bool_under_facts_ivs(x, facts, ivs);
+                let feasible = if target_true {
+                    kv != KleeneBool::CoreFalse
+                } else {
+                    kv != KleeneBool::CoreTrue
+                };
+                if feasible {
+                    let mut sub = ivs.to_vec();
+                    narrow_expr_ivs(x, target_true, facts, &mut sub);
+                    branches.push(sub);
+                }
+            }
+            if branches.len() == 1 {
+                ivs.copy_from_slice(&branches[0]);
+            } else if branches.len() > 1 {
+                for (idx, iv_opt) in ivs.iter_mut().enumerate() {
+                    if let Some(iv) = iv_opt {
+                        let mut lo: Option<i128> = None;
+                        let mut hi: Option<i128> = None;
+                        for b in &branches {
+                            if let Some(biv) = b[idx] {
+                                lo = Some(lo.map_or(biv.lo, |m| m.min(biv.lo)));
+                                hi = Some(hi.map_or(biv.hi, |m| m.max(biv.hi)));
+                            }
+                        }
+                        if let (Some(bl), Some(bh)) = (lo, hi) {
+                            iv.lo = bl.max(iv.lo);
+                            iv.hi = bh.min(iv.hi);
+                        }
+                    }
+                }
+            }
+        }
+        (BoolExprV2::Cmp(op, a, b), true) => {
+            apply_cmp_tighten(*op, a, b, ivs);
+            apply_cmp_tighten(flip_cmp_op(*op), b, a, ivs);
+        }
+        (BoolExprV2::Cmp(op, a, b), false) => {
+            let nop = negate_cmp_op(*op);
+            apply_cmp_tighten(nop, a, b, ivs);
+            apply_cmp_tighten(flip_cmp_op(nop), b, a, ivs);
+        }
+        _ => {}
+    }
+}
+
+fn narrow_ivs_for_verdict(
+    trigger: Option<&BoolExprV2>,
+    holds: &BoolExprV2,
+    want_holds: bool,
+    facts: &[FactValueV2],
+    base_ivs: &[Option<IntInterval>],
+) -> Vec<Option<IntInterval>> {
+    let mut out = base_ivs.to_vec();
+    for _ in 0..3 {
+        let prev = out.clone();
+        if let Some(t) = trigger {
+            narrow_expr_ivs(t, true, facts, &mut out);
+        }
+        narrow_expr_ivs(holds, want_holds, facts, &mut out);
+        if out == prev {
+            break;
+        }
+    }
+    out
+}
+
 pub fn validate_spec_v2(spec: &TatbestandSpecV2) -> Result<(), TatbestandError> {
     if spec.element_is_bool.is_empty() || spec.element_is_bool.len() > MAX_ELEMENTS {
         return Err(TatbestandError::TooManyElements);
@@ -1886,6 +2201,30 @@ pub fn eval_tatbestand_v2(
     };
 
     // Step 4: Lazy remedy exposure envelopes across reachable verdicts (RT-03)
+    let holds_ivs = if !spec.remedies.is_empty() && (out_exact_mask & VERDICT_BIT_HOLDS) != 0 {
+        Some(narrow_ivs_for_verdict(
+            spec.trigger.as_ref(),
+            &spec.holds,
+            true,
+            facts,
+            &ivs,
+        ))
+    } else {
+        None
+    };
+    let neg_ivs = if spec.remedies.iter().any(|r| r.when_negated.is_some())
+        && (out_exact_mask & VERDICT_BIT_NEGATED) != 0
+    {
+        Some(narrow_ivs_for_verdict(
+            spec.trigger.as_ref(),
+            &spec.holds,
+            false,
+            facts,
+            &ivs,
+        ))
+    } else {
+        None
+    };
     let mut remedy_envelopes: Vec<(i128, i128)> = Vec::with_capacity(spec.remedies.len());
     for r in &spec.remedies {
         let mut lo_opt: Option<i128> = None;
@@ -1895,12 +2234,12 @@ pub fn eval_tatbestand_v2(
             hi_opt = Some(hi_opt.map_or(iv.hi, |m| m.max(iv.hi)));
         };
         if (out_exact_mask & VERDICT_BIT_HOLDS) != 0 {
-            let hiv = eval_int_v2_iv(&r.when_holds, &ivs)?;
+            let hiv = eval_int_v2_iv(&r.when_holds, holds_ivs.as_deref().unwrap_or(&ivs))?;
             push_iv(hiv);
         }
         if (out_exact_mask & VERDICT_BIT_NEGATED) != 0 {
             let niv = match &r.when_negated {
-                Some(expr) => eval_int_v2_iv(expr, &ivs)?,
+                Some(expr) => eval_int_v2_iv(expr, neg_ivs.as_deref().unwrap_or(&ivs))?,
                 None => IntInterval::point(0),
             };
             push_iv(niv);
@@ -1994,6 +2333,7 @@ fn eval_norm_graph_v2_inner(
     let mut resolved_ref_remedy_bounds = Vec::with_capacity(bindings.len());
     let mut seen_idxs: Vec<usize> = Vec::with_capacity(bindings.len());
     let mut any_child_atypik = false;
+    let mut any_int_ref_atypik = false;
 
     for b in bindings {
         if seen_idxs.contains(&b.bind_elem_idx) {
@@ -2021,20 +2361,53 @@ fn eval_norm_graph_v2_inner(
         } else if matches!(b.relation, NormRefRelation::Quantifies | NormRefRelation::Modifies)
             && !child_out.root.remedy_envelopes.is_empty()
         {
-            let (lo, hi) = child_out.root.remedy_envelopes[0];
-            patched_facts[b.bind_elem_idx] = if lo == hi && !child_out.root.atypik_routed_to_human {
-                FactValueV2::Int(lo)
+            if child_out.root.atypik_routed_to_human {
+                any_int_ref_atypik = true;
+                resolved_ref_remedy_bounds.push((b.bind_elem_idx, None));
             } else {
-                FactValueV2::IntRange(IntInterval { lo, hi })
-            };
-            resolved_ref_remedy_bounds.push((b.bind_elem_idx, Some((lo, hi))));
+                let (lo, hi) = child_out.root.remedy_envelopes[0];
+                patched_facts[b.bind_elem_idx] = if lo == hi {
+                    FactValueV2::Int(lo)
+                } else {
+                    FactValueV2::IntRange(IntInterval { lo, hi })
+                };
+                resolved_ref_remedy_bounds.push((b.bind_elem_idx, Some((lo, hi))));
+            }
         } else {
             return Err(TatbestandError::TypeMismatch(b.bind_elem_idx));
         }
         resolved_ref_envelopes.push((b.bind_elem_idx, mask, kb));
     }
 
-    let mut root_out = eval_tatbestand_v2(root, &patched_facts)?;
+    let mut root_out = if any_int_ref_atypik {
+        match eval_tatbestand_v2(root, &patched_facts) {
+            Ok(out) => out,
+            Err(TatbestandError::DivisionByZero) => TatbestandV2Outcome {
+                kleene_verdict_mask: VERDICT_BIT_SILENT,
+                exact_verdict_mask: VERDICT_BIT_SILENT,
+                exact_supervaluation: true,
+                causally_irrelevant: true,
+                decisive_penumbra_mask: 0,
+                irrelevant_penumbra_mask: 0,
+                minimal_holds_implicants: Vec::new(),
+                remedy_envelopes: alloc::vec![(0, 0); root.remedies.len()],
+                atypik_routed_to_human: true,
+                tier3_result: None,
+            },
+            Err(e) => return Err(e),
+        }
+    } else {
+        eval_tatbestand_v2(root, &patched_facts)?
+    };
+    if any_int_ref_atypik {
+        root_out.kleene_verdict_mask = VERDICT_BIT_SILENT;
+        root_out.exact_verdict_mask = VERDICT_BIT_SILENT;
+        root_out.exact_supervaluation = true;
+        root_out.causally_irrelevant = true;
+        root_out.decisive_penumbra_mask = 0;
+        root_out.minimal_holds_implicants.clear();
+        root_out.remedy_envelopes.iter_mut().for_each(|e| *e = (0, 0));
+    }
     if any_child_atypik {
         root_out.atypik_routed_to_human = true;
         if let Some(ref mut t3) = root_out.tier3_result {

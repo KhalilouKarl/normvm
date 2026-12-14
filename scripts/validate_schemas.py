@@ -29,6 +29,7 @@ LAENDER_BATCHES_SCHEMA_PATH = ROOT / "NormCore" / "laender_batches.schema.json"
 FEDERAL_INDEX_SCHEMA_PATH = ROOT / "NormCore" / "federal_index.schema.json"
 FEDERAL_BATCHES_SCHEMA_PATH = ROOT / "NormCore" / "federal_batches.schema.json"
 FEDERAL_THROUGHPUT_SCHEMA_PATH = ROOT / "NormCore" / "federal_throughput.schema.json"
+REPAIR_QUEUE_SCHEMA_PATH = ROOT / "NormCore" / "repair_queue.schema.json"
 SITE_QUEUE_SCHEMA_PATH = ROOT / "NormCore" / "site_queue.schema.json"
 
 
@@ -138,6 +139,11 @@ def main() -> int:
         "site/federal/throughput.json",
         "federal throughput",
     )
+    repair_queue_count = validate_glob(
+        REPAIR_QUEUE_SCHEMA_PATH,
+        "site/federal/repair_queue.json",
+        "federal repair queue",
+    )
     site_queue_count = validate_glob(
         SITE_QUEUE_SCHEMA_PATH,
         "site/queue.json",
@@ -155,6 +161,7 @@ def main() -> int:
         f"federal_index={federal_index_count} "
         f"federal_batches={federal_batches_count} "
         f"federal_throughput={federal_throughput_count} "
+        f"repair_queue={repair_queue_count} "
         f"site_queue={site_queue_count}"
     )
     return 0

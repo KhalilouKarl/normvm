@@ -1134,6 +1134,70 @@ def cmd_task(law: str, norm_id: str) -> int:
     return 0
 
 
+def _load_repair_doc(root: pathlib.Path = ROOT) -> dict:
+    rel = "site/federal/repair_queue.json"
+    local_path = root / rel
+    best_ref = _resolve_latest_queue_ref(root=root)
+    if best_ref and best_ref != "HEAD":
+        dirty = (_git_output(["status", "--porcelain", "--", rel], root=root) or "").strip()
+        if not dirty:
+            blob = _git_output(["show", f"{best_ref}:{rel}"], root=root)
+            if blob:
+                try:
+                    parsed = json.loads(blob)
+                    if isinstance(parsed, dict) and "repairs" in parsed:
+                        return parsed
+                except Exception:
+                    pass
+    if local_path.is_file():
+        return json.loads(local_path.read_text(encoding="utf-8"))
+    return {}
+
+
+def cmd_repair(
+    count: int = 10,
+    *,
+    pr_number: int | None = None,
+    top200_only: bool = False,
+    law: str | None = None,
+    root: pathlib.Path = ROOT,
+) -> int:
+    doc = _load_repair_doc(root=root)
+    items = list(doc.get("repairs") or [])
+    if not items:
+        print("REPAIR_QUEUE_EMPTY: no open batch PRs currently queued in site/federal/repair_queue.json")
+        return 0
+    if pr_number is not None:
+        hit = next((x for x in items if int(x.get("pr_number", -1)) == int(pr_number)), None)
+        if hit is None:
+            print(f"REPAIR_FAIL: PR #{pr_number} not found in repair_queue.json", file=sys.stderr)
+            return 1
+        shown = [hit]
+    else:
+        filt = items
+        if top200_only:
+            filt = [x for x in filt if x.get("top200")]
+        if law:
+            filt = [x for x in filt if x.get("law_slug") == law]
+        shown = filt[: max(1, count)]
+    print(f"== NORMVM SURGICAL REPAIR QUEUE ({len(shown)} shown / {len(items)} queued) ==")
+    for r in shown:
+        t200 = "TOP-200" if r.get("top200") else "tail"
+        print(
+            f"\nPR #{r['pr_number']} [{r.get('bucket')}] {r.get('law_slug')}/{r.get('batch_id')} "
+            f"({t200}, wave={r.get('wave')}, issues={r.get('issue_count')})"
+        )
+        print(f"  branch={r.get('head_ref')} -> base={r.get('base_ref')}  pack={r.get('pack_path')}")
+        for cf in (r.get("codex_findings") or [])[:5]:
+            loc = f"{cf.get('path')}:{cf.get('line')}" if cf.get("line") else str(cf.get("path") or "")
+            print(f"  codex [{loc}]: {cf.get('excerpt')}")
+        for ge in (r.get("gate_errors") or [])[:5]:
+            print(f"  gate: {ge}")
+        if r.get("pack_path"):
+            print(f"  fix: gh pr checkout {r['pr_number']} && ./normvm check {r['pack_path']}")
+    return 0
+
+
 def _self_test() -> int:
     # 1. Shard parsing and disjoint 4-way partition coverage
     assert parse_shard("2/8") == (2, 8)
@@ -1334,6 +1398,28 @@ def _self_test() -> int:
     assert gc_lines == ["   - gate_id=Gate 13 error_code=GATE_13_WAVE_SKIP count=19"], gc_lines
     assert "NO_PROSE" not in "\n".join(gc_lines)
 
+    # 11. Surgical PR repair command (cmd_repair)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_r = pathlib.Path(tmpdir)
+        (tmp_r / "site" / "federal").mkdir(parents=True)
+        rq_p = tmp_r / "site" / "federal" / "repair_queue.json"
+        rq_p.write_text(json.dumps({
+            "schema_version": "1.0.0",
+            "repairs": [
+                {"pr_number": 501, "law_slug": "bgb", "batch_id": "bgb_w1_p01", "wave": 1, "top200": True, "bucket": "BLOCKED_CODEX_P1", "issue_count": 1, "head_ref": "batch/bgb-bgb_w1_p01", "base_ref": "federal-staging", "pack_path": "packs/bgb/bgb_w1_p01.pack.json", "codex_findings": [{"path": "packs/bgb/bgb_w1_p01.pack.json", "line": 42, "excerpt": "missing exception"}], "gate_errors": []},
+                {"pr_number": 502, "law_slug": "btmg", "batch_id": "btmg_w2_p01", "wave": 2, "top200": False, "bucket": "BLOCKED_GATE_FAIL", "issue_count": 2, "head_ref": "batch/btmg-btmg_w2_p01", "base_ref": "main", "pack_path": "packs/btmg/btmg_w2_p01.pack.json", "codex_findings": [], "gate_errors": ["Gate 8"]},
+            ],
+        }), encoding="utf-8")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            assert cmd_repair(top200_only=True, root=tmp_r) == 0
+        txt_r = buf.getvalue()
+        assert "PR #501" in txt_r and "PR #502" not in txt_r, txt_r
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert cmd_repair(pr_number=502, root=tmp_r) == 0
+        with contextlib.redirect_stderr(io.StringIO()):
+            assert cmd_repair(pr_number=999999, root=tmp_r) == 1
+
     print(json.dumps({"status": "NORMVM_TASK_SELFTEST_PASS", "shards_checked": 4, "sample_items": len(sample),
                       "bund_batches": len(bund_b), "laender_batches": len(lnd_b), "by_batches": len(by_b),
                       "track_a_xrefs": len(xrefs), "track_a_defs": len(sdefs), "track_a_hints": len(pf_hints)}))
@@ -1400,6 +1486,14 @@ def main(argv: list[str]) -> int:
         )
     if cmd == "batch" and len(rest) in (1, 2):
         return cmd_batch(rest[0], rest[1] if len(rest) == 2 else None)
+    if cmd == "repair":
+        ap = argparse.ArgumentParser(prog="normvm repair")
+        ap.add_argument("count", nargs="?", type=int, default=10)
+        ap.add_argument("--pr", type=int, default=None)
+        ap.add_argument("--top200-only", action="store_true")
+        ap.add_argument("--law", default=None)
+        ns = ap.parse_args(rest)
+        return cmd_repair(ns.count, pr_number=ns.pr, top200_only=ns.top200_only, law=ns.law)
     if cmd == "next":
         return cmd_next(int(rest[0]) if rest else 10)
     if cmd == "task" and len(rest) == 2:

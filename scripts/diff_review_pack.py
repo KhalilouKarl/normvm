@@ -192,6 +192,56 @@ def align_elements(elems_a: list[dict[str, Any]], elems_b: list[dict[str, Any]])
     return {elems_b[ib]["id"]: elems_a[ia]["id"] for ib, ia in b_to_a.items()}, "ok"
 
 
+def align_remedies(
+    rems_a: list[dict[str, Any]],
+    rems_b: list[dict[str, Any]],
+) -> tuple[dict[str, str] | None, str]:
+    """Align B remedy ids -> A remedy ids by kind, anchor/label similarity, and bipartite matching."""
+    if len(rems_a) != len(rems_b):
+        return None, f"remedies count differs: A={len(rems_a)} vs B={len(rems_b)}"
+    n = len(rems_b)
+    if n == 0:
+        return {}, "ok"
+    if sorted(str(r.get("id", "")) for r in rems_a) == sorted(str(r.get("id", "")) for r in rems_b):
+        return {str(r["id"]): str(r["id"]) for r in rems_b}, "ok"
+    weights: list[list[float]] = [[-1e9] * n for _ in range(n)]
+    tok_a_anc = [_tok(str(ra.get("xml_anchor", ""))) for ra in rems_a]
+    tok_a_lbl = [_tok(str(ra.get("label_de", ""))) | _tok(str(ra.get("label_en", ""))) for ra in rems_a]
+    gram_a = [_grams3(str(ra.get("xml_anchor", ""))) for ra in rems_a]
+    norm_a = [normalize_for_anchor(str(ra.get("xml_anchor", ""))) for ra in rems_a]
+    for ib, rb in enumerate(rems_b):
+        anc_b_raw = str(rb.get("xml_anchor", ""))
+        anc_b = normalize_for_anchor(anc_b_raw)
+        tb_anc = _tok(anc_b_raw)
+        tb_lbl = _tok(str(rb.get("label_de", ""))) | _tok(str(rb.get("label_en", "")))
+        gb = _grams3(anc_b_raw)
+        neg_b = rb.get("when_negated") is not None
+        for ia, ra in enumerate(rems_a):
+            if ra.get("kind") != rb.get("kind"):
+                continue
+            neg_a = ra.get("when_negated") is not None
+            anc_sim = _jaccard(tok_a_anc[ia], tb_anc)
+            gram_sim = _jaccard(gram_a[ia], gb)
+            lbl_sim = _jaccard(tok_a_lbl[ia], tb_lbl)
+            anc_a = norm_a[ia]
+            prefix_bonus = 0.0
+            if anc_a and anc_b:
+                if anc_a == anc_b:
+                    prefix_bonus = 1.0
+                elif anc_a.startswith(anc_b) or anc_b.startswith(anc_a):
+                    prefix_bonus = 0.75
+                elif anc_b in anc_a or anc_a in anc_b:
+                    prefix_bonus = 0.45
+            neg_bonus = 0.8 if neg_a == neg_b else 0.0
+            id_bonus = 0.5 if ra.get("id") == rb.get("id") else 0.0
+            expr_bonus = 0.5 if _canon_int(ra["when_holds"]) == _canon_int(rb["when_holds"]) else 0.0
+            weights[ib][ia] = 1.0 + anc_sim * 0.45 + gram_sim * 0.35 + lbl_sim * 0.25 + prefix_bonus + neg_bonus + id_bonus + expr_bonus
+    b_to_a = _max_weight_bipartite(weights)
+    if b_to_a is None or len(b_to_a) != n:
+        return None, f"remedies id mismatch: A={[r.get('id') for r in rems_a]} vs B={[r.get('id') for r in rems_b]}"
+    return {str(rems_b[ib]["id"]): str(rems_a[ia]["id"]) for ib, ia in b_to_a.items()}, "ok"
+
+
 def _build_z3_ctx(elements: list[dict[str, Any]]):
     vars_z3: dict[str, Any] = {}
     s = z3.Solver()
@@ -365,11 +415,16 @@ def _canon_tier3_structure(t3: dict[str, Any] | None, id_map: dict[str, str] | N
     return (mode, pros, cons, atyp, rb_t)
 
 
-def _canon_norm_refs(refs: list[dict[str, Any]] | None) -> tuple | None:
+def _canon_norm_refs(refs: list[dict[str, Any]] | None, id_map: dict[str, str] | None = None) -> tuple | None:
     if not refs:
         return None
     return tuple(sorted(
-        (str(r.get("target_law_slug", "")), str(r.get("target_norm_id", "")), str(r.get("relation", "")))
+        (
+            str(r.get("target_law_slug", "")),
+            str(r.get("target_norm_id", "")),
+            str(r.get("relation", "")),
+            str((id_map.get(r.get("bind_elem_id"), r.get("bind_elem_id")) if id_map else r.get("bind_elem_id")) or ""),
+        )
         for r in refs
     ))
 
@@ -479,7 +534,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
     if canon_t3_a != canon_t3_b:
         reasons.append(f"tier3_structure mismatch: A={canon_t3_a} vs B={canon_t3_b}")
     canon_refs_a = _canon_norm_refs(norm_a.get("norm_refs"))
-    canon_refs_b = _canon_norm_refs(norm_b.get("norm_refs"))
+    canon_refs_b = _canon_norm_refs(norm_b.get("norm_refs"), id_map)
     if canon_refs_a != canon_refs_b:
         reasons.append(f"norm_refs mismatch: A={canon_refs_a} vs B={canon_refs_b}")
 
@@ -490,7 +545,7 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         "holds": _rewrite_var_ids(norm_b["holds"], id_map),
     }
     rems_a = norm_a.get("remedies") or []
-    rems_b = [
+    rems_b_raw = [
         {
             **rb,
             "when_holds": _rewrite_var_ids(rb["when_holds"], id_map),
@@ -498,12 +553,18 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
         }
         for rb in (norm_b.get("remedies") or [])
     ]
+    rem_map, rem_align_err = align_remedies(rems_a, rems_b_raw)
+    rems_b = [
+        {**rb, "id": rem_map[str(rb["id"])]} if (rem_map is not None and str(rb.get("id")) in rem_map) else rb
+        for rb in rems_b_raw
+    ]
 
     # Sound canonical AST equivalence fast-path
     trig_a, trig_b = spec_a.get("trigger"), spec_b_aligned.get("trigger")
     if (
         not reasons
         and bounds_match
+        and rem_map is not None
         and ((trig_a is None) == (trig_b is None))
         and (trig_a is None or _canon_bool(trig_a) == _canon_bool(trig_b))
         and _canon_bool(spec_a["holds"]) == _canon_bool(spec_b_aligned["holds"])
@@ -559,11 +620,11 @@ def compare_norm_specs(norm_a: dict[str, Any], norm_b: dict[str, Any]) -> dict[s
 
     # Check remedy expression equivalence when verdicts are otherwise aligned
     if ce is None and (rems_a or rems_b):
-        map_a = {r["id"]: r for r in rems_a}
-        map_b = {r["id"]: r for r in rems_b}
-        if set(map_a) != set(map_b):
-            reasons.append(f"remedies id mismatch: A={sorted(map_a)} vs B={sorted(map_b)}")
+        if rem_map is None:
+            reasons.append(rem_align_err or f"remedies id mismatch: A={[r.get('id') for r in rems_a]} vs B={[r.get('id') for r in rems_b]}")
         else:
+            map_a = {r["id"]: r for r in rems_a}
+            map_b = {r["id"]: r for r in rems_b}
             for rid in sorted(map_a):
                 ra, rb = map_a[rid], map_b[rid]
                 if ra["kind"] != rb["kind"]:
@@ -917,6 +978,13 @@ def self_test() -> int:
     cmp_refs = compare_norm_specs(v2_t3_a, v2_t3_b)
     assert cmp_refs["status"] == "DISAGREEMENT" and any("norm_refs" in r for r in cmp_refs["reasons"]), cmp_refs
 
+    v2_bind_a = copy.deepcopy(v2_t3_a)
+    v2_bind_a["norm_refs"][0]["bind_elem_id"] = v2_bind_a["elements"][0]["id"]
+    v2_bind_b = copy.deepcopy(v2_bind_a)
+    v2_bind_b["norm_refs"][0]["bind_elem_id"] = "betrag"
+    cmp_bind = compare_norm_specs(v2_bind_a, v2_bind_b)
+    assert cmp_bind["status"] == "DISAGREEMENT" and any("norm_refs" in r for r in cmp_bind["reasons"]), cmp_bind
+
     # Test 9: Penumbra remedy_envelopes parity across when_negated
     v2_pen_a = copy.deepcopy(v2_a)
     v2_pen_a["elements"][1]["epistemic"] = "tier2_penumbra"
@@ -933,6 +1001,17 @@ def self_test() -> int:
             raise AssertionError("expected ValueError for missing min/max in _build_z3_ctx")
         except ValueError:
             pass
+
+    # Test 11: Arbitrary renamed remedy IDs align cleanly; value drift on renamed remedy fails
+    v2_ren_ok = copy.deepcopy(v2_a)
+    v2_ren_ok["remedies"][0]["id"] = "fee_amt"
+    cmp_ren_ok = compare_norm_specs(v2_a, v2_ren_ok)
+    assert cmp_ren_ok["status"] == "AUTO_APPROVED", f"Renamed identical remedy should AUTO_APPROVE: {cmp_ren_ok}"
+
+    v2_ren_bad = copy.deepcopy(v2_ren_ok)
+    v2_ren_bad["remedies"][0]["when_holds"] = {"min": [{"int": 150}, {"var": "betrag"}]}
+    cmp_ren_bad = compare_norm_specs(v2_a, v2_ren_bad)
+    assert cmp_ren_bad["status"] == "DISAGREEMENT" and cmp_ren_bad["reasons"], cmp_ren_bad
 
     print(json.dumps({
         "status": "DIFF_REVIEW_PACK_SELFTEST_PASS",

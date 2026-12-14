@@ -1196,7 +1196,10 @@ def _check_remedy_div_zero_z3(spec: dict[str, Any], expr: Any, require_holds: bo
     return None
 
 
-def _find_iso_date_literal_errors(spec: dict[str, Any]) -> list[str]:
+def _find_iso_date_literal_errors(
+    spec: dict[str, Any],
+    remedies: list[dict[str, Any]] | None = None,
+) -> list[str]:
     errs: list[str] = []
     iso_ids: set[str] = set()
     for el in spec.get("elements") or []:
@@ -1238,6 +1241,12 @@ def _find_iso_date_literal_errors(spec: dict[str, Any]) -> list[str]:
 
     _walk_cmp(spec.get("trigger"))
     _walk_cmp(spec.get("holds"))
+    rem_list = remedies if remedies is not None else spec.get("remedies")
+    if isinstance(rem_list, list):
+        for rem in rem_list:
+            if isinstance(rem, dict):
+                _walk_cmp(rem.get("when_holds"))
+                _walk_cmp(rem.get("when_negated"))
     return errs
 
 
@@ -1607,6 +1616,14 @@ def audit_single_spec(
                 na = normalize_for_anchor(anc)
                 if na not in full_norm and na not in full_norm_tight:
                     errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] xml_anchor not found verbatim in slice: {anc!r}")
+            if "bind_elem_id" in nref and nref.get("bind_elem_id") is not None:
+                beid = nref.get("bind_elem_id")
+                if not isinstance(beid, str) or not beid.strip() or beid not in elem_by_id:
+                    errors.append(f"{label} Gate 14: norm_refs[{idx_ref}] unknown bind_elem_id '{beid}'")
+                elif str(nref.get("relation", "")) in ("requires", "excludes", "analogous") and elem_by_id[beid]["kind"] != "BOOL":
+                    errors.append(
+                        f"{label} Gate 14: norm_refs[{idx_ref}] relation '{nref.get('relation')}' requires BOOL bind_elem_id '{beid}'"
+                    )
 
     if fork_ids:
         known_forks = _load_fork_ids()
@@ -1621,7 +1638,10 @@ def audit_single_spec(
     if tier3_structure is not None:
         mode = tier3_structure.get("mode")
         for fgroup in ("pro_factors", "con_factors"):
-            for fid in tier3_structure.get(fgroup) or []:
+            flist = tier3_structure.get(fgroup) or []
+            if len(flist) >= 30:
+                errors.append(f"{label} Gate 14: tier3_structure.{fgroup} has {len(flist)} factors >= 30 limit")
+            for fid in flist:
                 if fid not in elem_by_id:
                     errors.append(f"{label} Gate 14: tier3_structure.{fgroup} references unknown element '{fid}'")
         if mode == "alexy_balancing":
@@ -1703,7 +1723,7 @@ def audit_single_spec(
                 if dz_n:
                     errors.append(f"{label} Gate 15: remedy '{rid}' when_negated {dz_n}")
 
-    for iso_err in _find_iso_date_literal_errors(spec):
+    for iso_err in _find_iso_date_literal_errors(spec, remedies):
         errors.append(f"{label} {iso_err}")
 
     if spec.get("trigger") is not None:
@@ -1849,7 +1869,7 @@ def audit_pack_data(
                         sk_xml = xml_bytes[bs:be].decode("utf-8", errors="replace")
                 elif xml_text_cache and enbez:
                     m_blk = re.search(
-                        rf"<norm\b[^>]*>.*?<enbez>\s*{re.escape(enbez)}\s*</enbez>.*?</norm>",
+                        rf"<norm\b[^>]*>(?:(?!<norm\b).)*?<enbez>\s*{re.escape(enbez)}\s*</enbez>.*?</norm>",
                         xml_text_cache,
                         re.S,
                     )
@@ -1868,6 +1888,9 @@ def audit_pack_data(
                         or sk_ext["money_pct"]
                         or sk_ext["money_ranges"]
                         or sk_ext["per_unit_rates"]
+                        or sk_ext["durations"]
+                        or sk_ext["counts"]
+                        or sk_ext["fractions"]
                     )
                     reason_ok = False
                     if reason == "meta_entry_force":
@@ -1878,7 +1901,7 @@ def audit_pack_data(
                                 sk_all,
                                 re.I,
                             )
-                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain) and len(sk_plain) <= 600 and not DT_RX.search(sk_xml)
                     elif reason == "repealed":
                         reason_ok = bool(
                             re.search(
@@ -1886,10 +1909,13 @@ def audit_pack_data(
                                 sk_all,
                                 re.I,
                             )
-                        ) and not has_concrete
+                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain) and len(sk_plain) <= 600 and not DT_RX.search(sk_xml)
                     elif reason == "delegation_vo":
-                        reason_ok = bool(DELEGATION_ABS_RX.search(sk_all)) and not (
-                            sk_ext["money_pct"] or sk_ext["money_ranges"] or sk_ext["per_unit_rates"]
+                        reason_ok = (
+                            bool(DELEGATION_ABS_RX.search(sk_all))
+                            and not has_concrete
+                            and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                            and not DT_RX.search(sk_xml)
                         )
                     elif reason == "definition_only":
                         reason_ok = bool(
@@ -1907,7 +1933,7 @@ def audit_pack_data(
                                 sk_all,
                                 re.I,
                             )
-                        ) and not has_concrete
+                        ) and not has_concrete and not BAR_CONSEQUENCE_RX.search(sk_plain) and not DT_RX.search(sk_xml)
                     elif reason == "tier3_pure_balancing":
                         reason_ok = bool(
                             OPEN_TEXTURE_RX.search(sk_all)
@@ -1916,7 +1942,7 @@ def audit_pack_data(
                                 sk_all,
                                 re.I,
                             )
-                        ) and not has_concrete and not sk_ext["durations"] and not sk_ext["counts"] and not BAR_CONSEQUENCE_RX.search(sk_plain)
+                        ) and not has_concrete and not sk_ext["durations"] and not sk_ext["counts"] and not sk_ext["fractions"] and not BAR_CONSEQUENCE_RX.search(sk_plain)
                     if not reason_ok:
                         errors.append(
                             f"{law} Gate 13: skip_norms[{s_idx}] '{nid}' claim reason='{reason}' contradicted by XML slice (title={sk_title!r}, concrete={has_concrete})"
@@ -3213,6 +3239,138 @@ def self_test() -> int:
     assert any(d["error_code"] == "GATE_3_NUMERIC_UNIT" and d["field_path"].startswith("$.norms[0].elements") for d in r_bps.get("diagnostics") or []), r_bps
     assert any(d["error_code"] == "GATE_8_REACHABILITY" and d["field_path"].startswith("$.norms[") for d in r_dead.get("diagnostics") or []), r_dead
     assert any(d["error_code"] == "GATE_13_WAVE_SKIP" and d["field_path"].startswith("$.skip_norms") for d in r_mw2.get("diagnostics") or []), r_mw2
+
+    # Seeded failure 27a: RT-01 Gate 13 skips (cross-<norm> XML anchor, fraction, >600 chars / DT_RX)
+    rt_pack, _rt_real_xml = _make_self_test_pack()
+    rt_pack["wave"] = 4
+    rt_pack["norms"] = []
+    rt_pack["skip_norms"] = [
+        {
+            "norm_id": "rt_s2",
+            "enbez": "§ 2",
+            "reason": "tier3_pure_balancing",
+            "note": "Test seeded skip rejection for statutory fraction and cross-norm leakage.",
+        }
+    ]
+    rt_cross_xml = (
+        b"<dokumente><norm><metadaten><enbez>\xc2\xa7 1</enbez></metadaten><textdaten><text><Content>"
+        b"<P>nach billigem Ermessen abzuw\xc3\xa4gen.</P></Content></text></textdaten></norm>"
+        b"<norm><metadaten><enbez>\xc2\xa7 2</enbez></metadaten><textdaten><text><Content>"
+        b"<P>Die Verg\xc3\xbctung betr\xc3\xa4gt die H\xc3\xa4lfte des Betrags (mindestens 500 Euro).</P>"
+        b"</Content></text></textdaten></norm></dokumente>"
+    )
+    rt_pack_long = copy.deepcopy(rt_pack)
+    rt_pack_long["skip_norms"] = [{
+        "norm_id": "anh_ev",
+        "enbez": "Anhang EV",
+        "reason": "meta_entry_force",
+        "note": "Test rejection of >600 char substantive norm masquerading as meta_entry_force.",
+    }]
+    rt_long_xml = (
+        "<dokumente><norm><metadaten><enbez>Anhang EV</enbez></metadaten><textdaten><text><Content>"
+        "<P>Dieses Gesetz tritt mit folgenden Maßgaben in Kraft: "
+        + ("Substantielle Übergangsregelung ohne Befreiung. " * 20)
+        + "</P></Content></text></textdaten></norm></dokumente>"
+    ).encode("utf-8")
+    rt_pack_bar = copy.deepcopy(rt_pack)
+    rt_pack_bar["skip_norms"] = [{
+        "norm_id": "s3",
+        "enbez": "§ 3",
+        "reason": "repealed",
+        "note": "Test rejection of operative bar with entfaellt substring.",
+    }]
+    rt_bar_xml = (
+        "<dokumente><norm><metadaten><enbez>§ 3</enbez></metadaten><textdaten><text><Content>"
+        "<P>Der Anspruch entfällt und weitere Ersatzansprüche sind ausgeschlossen.</P>"
+        "</Content></text></textdaten></norm></dokumente>"
+    ).encode("utf-8")
+
+    rt_pack_dt = copy.deepcopy(rt_pack)
+    rt_pack_dt["skip_norms"] = [{
+        "norm_id": "s9",
+        "enbez": "§ 9",
+        "reason": "meta_entry_force",
+        "note": "Test rejection of <=600 char <DT> numbered list disguised as meta_entry_force.",
+    }]
+    rt_dt_xml = (
+        "<dokumente><norm><metadaten><enbez>§ 9</enbez></metadaten><textdaten><text><Content>"
+        "<P>Tritt in Kraft:<DL><DT>1.</DT><DD><LA>Antrag zulässig;</LA></DD>"
+        "<DT>2.</DT><DD><LA>Pflicht gilt fort.</LA></DD></DL></P>"
+        "</Content></text></textdaten></norm></dokumente>"
+    ).encode("utf-8")
+    rt_pack_del = copy.deepcopy(rt_pack)
+    rt_pack_del["skip_norms"] = [{
+        "norm_id": "s10",
+        "enbez": "§ 10",
+        "reason": "delegation_vo",
+        "note": "Test rejection of operative norm with duration and bar masked as delegation_vo.",
+    }]
+    rt_del_xml = (
+        "<dokumente><norm><metadaten><enbez>§ 10</enbez></metadaten><textdaten><text><Content>"
+        "<P>Das Ministerium regelt durch Rechtsverordnung; der Antrag ist binnen 14 Tagen zu stellen und im Übrigen ausgeschlossen.</P>"
+        "</Content></text></textdaten></norm></dokumente>"
+    ).encode("utf-8")
+
+    orig_pin_for = globals()["pin_for"]
+    orig_norm_ids = globals()["_load_law_norm_ids"]
+    orig_norm_meta = globals()["_load_law_norm_meta"]
+    try:
+        globals()["_load_law_norm_ids"] = lambda _law: set()
+        globals()["_load_law_norm_meta"] = lambda _law: {}
+        for p_case, x_case, desc_c in (
+            (rt_pack, rt_cross_xml, "27a cross-norm/fraction"),
+            (rt_pack_long, rt_long_xml, "27a >600-char meta_entry_force"),
+            (rt_pack_bar, rt_bar_xml, "27a repealed bar"),
+            (rt_pack_dt, rt_dt_xml, "27a <DT> numbered list meta_entry_force"),
+            (rt_pack_del, rt_del_xml, "27a operative delegation_vo"),
+        ):
+            sha_c = hashlib.sha256(x_case).hexdigest()
+            p_case["xml_sha256"] = sha_c
+            globals()["pin_for"] = lambda _law, _s=sha_c: {"sha256": _s}
+            res_c = audit_pack_data(p_case, strict=True, xml_bytes=x_case)
+            assert any("Gate 13" in e for e in res_c["errors"]), f"Expected Gate 13 failure ({desc_c}), got {res_c}"
+    finally:
+        globals()["pin_for"] = orig_pin_for
+        globals()["_load_law_norm_ids"] = orig_norm_ids
+        globals()["_load_law_norm_meta"] = orig_norm_meta
+
+    # Seeded failure 27b: RT-04 invalid Gregorian ISO_DATE in remedy + RT-02 unknown bind_elem_id
+    rt_pack_b, rt_xml_b = _make_self_test_pack()
+    rt_pack_b["norms"][0]["elements"].append({
+        "id": "stichtag",
+        "kind": "ISO_DATE",
+        "min": 20200101,
+        "max": 20301231,
+        "label_de": "Stichtag",
+        "label_en": "Cutoff date",
+        "xml_anchor": rt_pack_b["norms"][0]["elements"][0]["xml_anchor"],
+        "epistemic": "tier1_fact",
+    })
+    rt_pack_b["norms"][0]["remedies"] = [{
+        "id": "bad_rem_iso",
+        "kind": "COUNT",
+        "label_de": "Test",
+        "label_en": "Test",
+        "xml_anchor": rt_pack_b["norms"][0]["elements"][0]["xml_anchor"],
+        "when_holds": {"int": 1},
+    }]
+    rt_pack_b["norms"][0]["remedies"][0]["when_holds"] = {"min": [{"int": 1}, {"int": 20260230}]}
+    rt_pack_b["norms"][0]["norm_refs"] = [{
+        "target_law_slug": "bgb",
+        "target_norm_id": "s32",
+        "relation": "requires",
+        "xml_anchor": rt_pack_b["norms"][0]["elements"][0]["xml_anchor"],
+        "bind_elem_id": "nonexistent_elem",
+    }]
+    rt_res_27b = audit_pack_data(rt_pack_b, strict=True, xml_bytes=rt_xml_b)
+    assert any("unknown bind_elem_id" in e for e in rt_res_27b["errors"]), f"Expected bind_elem_id failure, got {rt_res_27b}"
+
+    # Verify Gate 3 ISO_DATE comparison inside remedy when_holds catches 20260230
+    rt_iso_cmp_errs = _find_iso_date_literal_errors(
+        rt_pack_b["norms"][0],
+        remedies=[{"id": "r_iso", "when_holds": {"add": [{"int": 1}, {"lt": [{"var": "stichtag"}, {"int": 20260230}]}]}}],
+    )
+    assert any("20260230" in e for e in rt_iso_cmp_errs), f"Expected 20260230 in remedy ISO errs, got {rt_iso_cmp_errs}"
 
     print(json.dumps({"status": "AUDIT_TATBESTAND_SEMANTIC_SELFTEST_PASS", "mutants_caught": 26, "markdown_selftest": True, "wave4_skip_selftest": True, "pack_v2_selftest": True, "structured_diagnostics": True}))
     return 0

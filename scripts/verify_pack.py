@@ -71,10 +71,17 @@ def _tier3_structure_to_hook(
         return {"rosenberg": t3["rosenberg"]}
     if mode in ("horty_precedent", "alexy_balancing"):
         if isinstance(t3.get("horty"), dict):
-            return {"horty": t3["horty"]}
+            hk = t3["horty"]
+            for f in list(hk.get("pro_factors") or []) + list(hk.get("con_factors") or []):
+                bit = int(f.get("bit", -1))
+                if bit < 0 or bit >= 30:
+                    raise ValueError(f"Horty factor bit {bit} outside valid 0..29 range")
+            return {"horty": hk}
         bool_ids = {e["id"] for e in (elements or []) if e.get("kind") == "BOOL"}
         pro_ids = [str(eid) for eid in (t3.get("pro_factors") or []) if not elements or eid in bool_ids]
         con_ids = [str(eid) for eid in (t3.get("con_factors") or []) if not elements or eid in bool_ids]
+        if len(pro_ids) >= 30 or len(con_ids) >= 30:
+            raise ValueError(f"Horty factors exceed 30-bit cap: pro={len(pro_ids)}, con={len(con_ids)}")
         cases: list[dict[str, Any]] = []
         if pro_ids:
             cases.append({"case_id": 1, "pro_mask": (1 << len(pro_ids)) - 1, "con_mask": 0, "verdict": 0})
@@ -89,6 +96,179 @@ def _tier3_structure_to_hook(
                 }
             }
     return None
+
+
+def _eval_rosenberg_python(rb_hook: dict[str, Any], vec: dict[str, Any]) -> str:
+    if vec.get(rb_hook["rebuttal"]) is True:
+        return "Negated"
+    if vec.get(rb_hook["presumption"]) is True or vec.get(rb_hook["claim"]) is True:
+        return "Holds"
+    return "Negated"
+
+
+def _eval_horty_python(hk: dict[str, Any], vec: dict[str, Any]) -> tuple[int, int, int, int, int]:
+    pro_mask = 0
+    for pf in hk.get("pro_factors") or []:
+        bit = int(pf["bit"])
+        if bit < 0 or bit >= 30:
+            raise ValueError(f"Horty pro bit {bit} outside 0..29")
+        if vec.get(pf["element_id"]) is True:
+            pro_mask |= (1 << bit)
+    con_mask = 0
+    for cf in hk.get("con_factors") or []:
+        bit = int(cf["bit"])
+        if bit < 0 or bit >= 30:
+            raise ValueError(f"Horty con bit {bit} outside 0..29")
+        if vec.get(cf["element_id"]) is True:
+            con_mask |= (1 << bit)
+    safe_cnt = 0
+    liable_cnt = 0
+    for c in hk.get("cases") or []:
+        c_pro = int(c["pro_mask"])
+        c_con = int(c["con_mask"])
+        verdict = int(c["verdict"])
+        if verdict == 0:
+            if (c_pro & pro_mask) == c_pro and (con_mask & c_con) == con_mask:
+                safe_cnt += 1
+        elif verdict == 1:
+            if (pro_mask & c_pro) == pro_mask and (c_con & con_mask) == c_con:
+                liable_cnt += 1
+    if safe_cnt > 0 and liable_cnt == 0:
+        cls = 0
+    elif safe_cnt == 0 and liable_cnt > 0:
+        cls = 1
+    elif safe_cnt > 0 and liable_cnt > 0:
+        cls = 2
+    else:
+        cls = 3
+    return pro_mask, con_mask, cls, safe_cnt, liable_cnt
+
+
+def _div_half_up_scalar(a: int, b: int) -> int:
+    da, na = abs(b), abs(a)
+    q0, r = divmod(na, da)
+    half_up = (r >= da // 2) if (da % 2 == 0) else (r > da // 2)
+    mag = q0 + 1 if half_up else q0
+    return -mag if ((a < 0) != (b < 0)) else mag
+
+
+def _eval_int_iv_python(expr: dict[str, Any], ivs: dict[str, tuple[int, int]]) -> tuple[int, int]:
+    if "var" in expr:
+        return ivs[expr["var"]]
+    if "int" in expr:
+        v = int(expr["int"])
+        return (v, v)
+    k, a = next(iter(expr.items()))
+    x0, x1 = _eval_int_iv_python(a[0], ivs)
+    y0, y1 = _eval_int_iv_python(a[1], ivs)
+    if k == "add":
+        return (x0 + y0, x1 + y1)
+    if k == "sub":
+        return (x0 - y1, x1 - y0)
+    if k == "mul":
+        ps = (x0 * y0, x0 * y1, x1 * y0, x1 * y1)
+        return (min(ps), max(ps))
+    if k == "min":
+        return (min(x0, y0), min(x1, y1))
+    if k == "max":
+        return (max(x0, y0), max(x1, y1))
+    if k in ("div_floor", "div_half_up"):
+        if y0 <= 0 <= y1:
+            raise ZeroDivisionError(f"interval divisor overlaps 0: [{y0}, {y1}]")
+        fn = (lambda p, q: p // q) if k == "div_floor" else _div_half_up_scalar
+        ys = [y0, y1]
+        if y0 <= -1 <= y1:
+            ys.append(-1)
+        if y0 <= 1 <= y1:
+            ys.append(1)
+        qs = [fn(px, py) for px in (x0, x1) for py in ys]
+        return (min(qs), max(qs))
+    raise ValueError(f"unsupported int expr {expr}")
+
+
+def _eval_kleene_verdict_python(spec_v2: dict[str, Any], sv_in: dict[str, Any]) -> set[str]:
+    kbools: dict[str, str] = {}
+    ivs: dict[str, tuple[int, int]] = {}
+    for el in spec_v2["elements"]:
+        eid = el["id"]
+        v = sv_in.get(eid)
+        if el["kind"] == "BOOL":
+            if v is True:
+                kbools[eid] = "CoreTrue"
+            elif v is False:
+                kbools[eid] = "CoreFalse"
+            else:
+                kbools[eid] = "Penumbra"
+        else:
+            if v in (None, "missing"):
+                ivs[eid] = (int(el["min"]), int(el["max"]))
+            elif isinstance(v, dict):
+                ivs[eid] = (int(v["lo"]), int(v["hi"]))
+            else:
+                iv = int(v)
+                ivs[eid] = (iv, iv)
+
+    def _knot(kv: str) -> str:
+        return "CoreFalse" if kv == "CoreTrue" else ("CoreTrue" if kv == "CoreFalse" else "Penumbra")
+
+    def _kand(k1: str, k2: str) -> str:
+        if k1 == "CoreFalse" or k2 == "CoreFalse":
+            return "CoreFalse"
+        if k1 == "CoreTrue" and k2 == "CoreTrue":
+            return "CoreTrue"
+        return "Penumbra"
+
+    def _kor(k1: str, k2: str) -> str:
+        if k1 == "CoreTrue" or k2 == "CoreTrue":
+            return "CoreTrue"
+        if k1 == "CoreFalse" and k2 == "CoreFalse":
+            return "CoreFalse"
+        return "Penumbra"
+
+    def _kcmp(op: str, a: tuple[int, int], b: tuple[int, int]) -> str:
+        a0, a1 = a
+        b0, b1 = b
+        if op == "lt":
+            return "CoreTrue" if a1 < b0 else ("CoreFalse" if a0 >= b1 else "Penumbra")
+        if op == "le":
+            return "CoreTrue" if a1 <= b0 else ("CoreFalse" if a0 > b1 else "Penumbra")
+        if op == "gt":
+            return "CoreTrue" if a0 > b1 else ("CoreFalse" if a1 <= b0 else "Penumbra")
+        if op == "ge":
+            return "CoreTrue" if a0 >= b1 else ("CoreFalse" if a1 < b0 else "Penumbra")
+        if op == "eq":
+            return "CoreTrue" if (a0 == a1 == b0 == b1) else ("CoreFalse" if (a1 < b0 or b1 < a0) else "Penumbra")
+        if op == "ne":
+            return _knot(_kcmp("eq", a, b))
+        raise ValueError(op)
+
+    def _eb(ex: dict[str, Any]) -> str:
+        if "var" in ex:
+            return kbools[ex["var"]]
+        if "bool" in ex:
+            return "CoreTrue" if ex["bool"] else "CoreFalse"
+        k, a = next(iter(ex.items()))
+        if k == "not":
+            return _knot(_eb(a))
+        if k == "all":
+            acc = "CoreTrue"
+            for x in a:
+                acc = _kand(acc, _eb(x))
+            return acc
+        if k == "any":
+            acc = "CoreFalse"
+            for x in a:
+                acc = _kor(acc, _eb(x))
+            return acc
+        return _kcmp(k, _eval_int_iv_python(a[0], ivs), _eval_int_iv_python(a[1], ivs))
+
+    trig = spec_v2.get("trigger")
+    k_eng = "CoreTrue" if trig is None else _eb(trig)
+    k_hld = _eb(spec_v2["holds"])
+    if k_eng == "CoreFalse":
+        return {"Silent"}
+    base = {"Holds"} if k_hld == "CoreTrue" else ({"Negated"} if k_hld == "CoreFalse" else {"Holds", "Negated"})
+    return base if k_eng == "CoreTrue" else (base | {"Silent"})
 
 
 def _strip_elements(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -148,6 +328,7 @@ def _batch_eval_packs(
     sv_batches: list[
         tuple[int, str, dict[str, Any], list[tuple[dict[str, Any], list[str], str | None]]]
     ] = []
+    graph_batches: list[tuple[str, int]] = []
 
     for p_idx, (pack, vecs_by_uid) in enumerate(packs_and_vecs):
         for item in pack["norms"]:
@@ -221,12 +402,70 @@ def _batch_eval_packs(
                     )
                 )
 
+    # Append same-pack norm_refs bind_elem_id graph verification requests
+    for _p_idx, (pack, vecs_by_uid) in enumerate(packs_and_vecs):
+        norm_by_id = {n["norm_id"]: n for n in pack["norms"]}
+        for item in pack["norms"]:
+            uid = item["unit_slug"]
+            refs = item.get("norm_refs") or []
+            if not refs:
+                continue
+            r_vecs = vecs_by_uid.get(uid) or []
+            if not r_vecs:
+                continue
+            bindings: list[dict[str, Any]] = []
+            seen_binds: set[str] = set()
+            for r in refs:
+                beid = r.get("bind_elem_id")
+                if (
+                    not isinstance(beid, str)
+                    or not beid
+                    or beid in seen_binds
+                    or r.get("target_law_slug") != pack.get("law_slug")
+                    or r.get("target_norm_id") not in norm_by_id
+                ):
+                    continue
+                tnorm = norm_by_id[r["target_norm_id"]]
+                if tnorm["norm_id"] == item["norm_id"]:
+                    continue
+                tvecs = vecs_by_uid.get(tnorm["unit_slug"]) or []
+                if not tvecs:
+                    continue
+                if r.get("relation") in ("quantifies", "modifies") and not tnorm.get("remedies"):
+                    el_target = next((e for e in item["elements"] if e["id"] == beid), None)
+                    if el_target and el_target.get("kind") != "BOOL":
+                        continue
+                seen_binds.add(beid)
+                t_hook = _tier3_structure_to_hook(tnorm.get("tier3_structure"), tnorm["elements"])
+                bindings.append({
+                    "bind_elem_id": beid,
+                    "relation": r["relation"],
+                    "target_spec": _build_cli_spec(tnorm, use_v2=True, t3_hook=t_hook),
+                    "target_input": tvecs[0],
+                })
+            if bindings:
+                r_hook = _tier3_structure_to_hook(item.get("tier3_structure"), item["elements"])
+                graph_batches.append((uid, len(bindings)))
+                req_lines.append(
+                    json.dumps(
+                        {
+                            "tool": "eval_norm_graph_v2",
+                            "arguments": {
+                                "spec": _build_cli_spec(item, use_v2=True, t3_hook=r_hook),
+                                "input": r_vecs[0],
+                                "bindings": bindings,
+                            },
+                        },
+                        separators=(",", ":"),
+                    )
+                )
+
     if not req_lines:
         return [{} for _ in packs_and_vecs]
     payload = "\n".join(req_lines) + "\n"
     proc = subprocess.run([str(cli_bin), "--json"], input=payload, text=True, capture_output=True, check=True)
     lines = [ln for ln in proc.stdout.splitlines() if ln.strip()]
-    expected_lines = len(offsets) + len(sv_batches)
+    expected_lines = len(offsets) + len(sv_batches) + len(graph_batches)
     if len(lines) != expected_lines:
         raise RuntimeError(f"Rust kernel returned {len(lines)} lines for {expected_lines} batched requests")
 
@@ -245,6 +484,10 @@ def _batch_eval_packs(
         vecs = packs_and_vecs[p_idx][1][uid]
         rems = item.get("remedies") or []
         rem_checks: dict[str, list[tuple[str, dict[str, Any], int]]] = {r["id"]: [] for r in rems}
+        ros_checks: list[tuple[bool, bool, bool, str]] = []
+        seen_ros: set[tuple[bool, bool, bool]] = set()
+        horty_checks: list[tuple[int, int, int]] = []
+        seen_horty: set[tuple[int, int]] = set()
         t3_hook_item = _tier3_structure_to_hook(item.get("tier3_structure"), item["elements"])
         for vec, res in zip(vecs, results):
             if use_v2:
@@ -254,10 +497,31 @@ def _batch_eval_packs(
                 vd = env_list[0]
                 if t3_hook_item is not None:
                     t3_res = res.get("tier3_result") or {}
-                    if "rosenberg" in t3_hook_item and t3_res.get("rosenberg_verdict") not in VERDICT_LEAN:
-                        raise RuntimeError(f"{uid}: missing/invalid rosenberg_verdict in tier3_result: {t3_res}")
-                    if "horty" in t3_hook_item and not isinstance(t3_res.get("horty_classification"), int):
-                        raise RuntimeError(f"{uid}: missing/invalid horty_classification in tier3_result: {t3_res}")
+                    if "rosenberg" in t3_hook_item:
+                        rb_h = t3_hook_item["rosenberg"]
+                        exp_ros = _eval_rosenberg_python(rb_h, vec)
+                        if t3_res.get("rosenberg_verdict") != exp_ros:
+                            raise RuntimeError(
+                                f"{uid}: rosenberg_verdict Rust={t3_res.get('rosenberg_verdict')} != Python={exp_ros} at {vec}"
+                            )
+                        rkey = (bool(vec.get(rb_h["claim"])), bool(vec.get(rb_h["presumption"])), bool(vec.get(rb_h["rebuttal"])))
+                        if rkey not in seen_ros and len(ros_checks) < 4:
+                            seen_ros.add(rkey)
+                            ros_checks.append((*rkey, exp_ros))
+                    if "horty" in t3_hook_item:
+                        pm, cm, exp_cls, exp_safe, exp_liab = _eval_horty_python(t3_hook_item["horty"], vec)
+                        got_h = (
+                            t3_res.get("horty_classification"),
+                            t3_res.get("horty_supporting_safe"),
+                            t3_res.get("horty_supporting_liable"),
+                        )
+                        if got_h != (exp_cls, exp_safe, exp_liab):
+                            raise RuntimeError(
+                                f"{uid}: horty tier3_result Rust={got_h} != Python={(exp_cls, exp_safe, exp_liab)} at {vec}"
+                            )
+                        if (pm, cm) not in seen_horty and len(horty_checks) < 4:
+                            seen_horty.add((pm, cm))
+                            horty_checks.append((pm, cm, exp_cls))
                 if rems:
                     renvs = res.get("remedy_envelopes") or []
                     if len(renvs) != len(rems):
@@ -280,9 +544,16 @@ def _batch_eval_packs(
             else:
                 verds.append(res["statutory_verdict"])
         outs[p_idx][uid] = verds
-        v2_map[p_idx][uid] = {"remedy_checks": rem_checks, "penumbra_checks": [], "penumbra_remedy_checks": []}
+        v2_map[p_idx][uid] = {
+            "remedy_checks": rem_checks,
+            "penumbra_checks": [],
+            "penumbra_remedy_checks": [],
+            "rosenberg_checks": ros_checks,
+            "horty_checks": horty_checks,
+        }
 
-    for (p_idx, uid, item, norm_sv_meta), raw in zip(sv_batches, lines[len(offsets) :]):
+    sv_end = len(offsets) + len(sv_batches)
+    for (p_idx, uid, item, norm_sv_meta), raw in zip(sv_batches, lines[len(offsets) : sv_end]):
         parsed = json.loads(raw)
         if not parsed.get("ok"):
             raise RuntimeError(f"{uid}: Rust supervaluation batch rejected: {parsed.get('error', parsed)}")
@@ -292,7 +563,10 @@ def _batch_eval_packs(
                 f"{uid}: Rust supervaluation returned {len(results)} results for {len(norm_sv_meta)} probes"
             )
         spec_v2 = {"elements": item["elements"], "trigger": item.get("trigger"), "holds": item["holds"]}
-        entry = v2_map[p_idx].setdefault(uid, {"remedy_checks": {}, "penumbra_checks": [], "penumbra_remedy_checks": []})
+        entry = v2_map[p_idx].setdefault(
+            uid,
+            {"remedy_checks": {}, "penumbra_checks": [], "penumbra_remedy_checks": [], "rosenberg_checks": [], "horty_checks": []},
+        )
         for (sv_in, pen_ids, atyp_id), res in zip(norm_sv_meta, results):
             if atyp_id and sv_in.get(atyp_id) is not False:
                 if res["verdict_envelope"] != ["Silent"] or not res.get("atypik_routed_to_human"):
@@ -337,8 +611,32 @@ def _batch_eval_packs(
                 entry["penumbra_checks"].append((sv_in, rust_env))
             elif not res.get("exact_supervaluation"):
                 c_env = res.get("verdict_envelope") or []
-                if not isinstance(c_env, list) or not c_env or not (set(c_env) <= set(VERDICT_LEAN)):
-                    raise RuntimeError(f"{uid}: invalid K>8 conservative Kleene envelope {res}")
+                exp_k_set = _eval_kleene_verdict_python(spec_v2, sv_in)
+                if not isinstance(c_env, list) or not c_env or set(c_env) != exp_k_set:
+                    raise RuntimeError(
+                        f"{uid}: K>8 conservative Kleene envelope Rust={c_env} != Python={sorted(exp_k_set)} at {sv_in}"
+                    )
+                rems = item.get("remedies") or []
+                if rems:
+                    rust_renvs = res.get("remedy_envelopes") or []
+                    if len(rust_renvs) != len(rems):
+                        raise RuntimeError(f"{uid}: K>8 remedy_envelopes count mismatch")
+                    for rv in rust_renvs:
+                        lo_r, hi_r = int(rv["lo"]), int(rv["hi"])
+                        if lo_r > hi_r or (exp_k_set == {"Silent"} and (lo_r != 0 or hi_r != 0)):
+                            raise RuntimeError(f"{uid}: K>8 invalid remedy_envelope {rv} for {exp_k_set}")
+
+    for (uid, n_bindings), raw in zip(graph_batches, lines[sv_end:]):
+        parsed = json.loads(raw)
+        if not parsed.get("ok"):
+            raise RuntimeError(f"{uid}: Rust eval_norm_graph_v2 rejected bind_elem_id graph: {parsed.get('error', parsed)}")
+        result_g = parsed.get("result") or {}
+        root_res = result_g.get("root") or {}
+        r_env = root_res.get("verdict_envelope") or []
+        if not r_env or not (set(r_env) <= set(VERDICT_LEAN)):
+            raise RuntimeError(f"{uid}: invalid eval_norm_graph_v2 verdict_envelope {r_env}")
+        if len(result_g.get("resolved_ref_envelopes") or []) != n_bindings:
+            raise RuntimeError(f"{uid}: resolved_ref_envelopes count mismatch in eval_norm_graph_v2")
 
     if v2_checks_out is not None:
         v2_checks_out.clear()
@@ -812,6 +1110,17 @@ def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
     ]
     assert list(validator.iter_errors(valid_w4_skips)) == [], "Wave 4 skip-only pack with skip_norms must pass schema"
 
+    # RT-03 guard: >= 30 Horty factors must raise ValueError
+    try:
+        _tier3_structure_to_hook({
+            "mode": "alexy_balancing",
+            "pro_factors": [f"p{i}" for i in range(30)],
+            "con_factors": ["c0"],
+        })
+        raise AssertionError("expected ValueError for >= 30 Horty factors")
+    except ValueError:
+        pass
+
     has_cli = cli_bin.is_file()
     has_lake = shutil.which("lake") is not None
     full_res = None
@@ -835,6 +1144,104 @@ def self_test(cli_bin: pathlib.Path, lean_dir: pathlib.Path) -> int:
                 use_lean=True,
                 xml_bytes=None,
             )
+
+        # RT-03a: Rosenberg burden exact Rust parity + Lean v2_rosenberg_equiv proof
+        anc0 = pack["norms"][0]["elements"][0]["xml_anchor"]
+        rb_pack = copy.deepcopy(pack)
+        rb_pack["protocol"] = "normvm.pack.v2"
+        rb_pack["norms"] = [copy.deepcopy(pack["norms"][0])]
+        rb_n = rb_pack["norms"][0]
+        rb_n["norm_tier"] = "tier3_balancing"
+        rb_n["non_numeric_reason"] = "Self-test synthetic fixture isolating Rosenberg burden and K>8 Kleene evaluation."
+        rb_n["elements"] = [
+            {"id": eid, "kind": "BOOL", "label_de": f"Merkmal {eid}", "label_en": f"Flag {eid}", "xml_anchor": anc0, "epistemic": "tier1_fact"}
+            for eid in ("rb_trig", "rb_claim", "rb_presump", "rb_rebut")
+        ]
+        rb_n["trigger"] = {"var": "rb_trig"}
+        rb_n["holds"] = {"all": [{"var": "rb_trig"}, {"any": [{"var": "rb_claim"}, {"var": "rb_presump"}]}, {"not": {"var": "rb_rebut"}}]}
+        rb_n["tier3_structure"] = {
+            "mode": "rosenberg_burden",
+            "rosenberg": {"claim": "rb_claim", "presumption": "rb_presump", "rebuttal": "rb_rebut"},
+        }
+        rb_n["seats"] = [
+            {"party_id": "klaeger", "role_de": "Kläger", "role_en": "Claimant", "questions": {eid: {"de": f"Anspruchsvoraussetzung {eid} erfüllt?", "en": f"Is {eid} satisfied?"} for eid in ("rb_trig", "rb_claim", "rb_presump", "rb_rebut")}},
+            {"party_id": "beklagte", "role_de": "Beklagter", "role_en": "Respondent", "questions": {eid: {"de": f"Gegenvorbringen zu {eid} erheblich?", "en": f"Defense against {eid} raised?"} for eid in ("rb_trig", "rb_claim", "rb_presump", "rb_rebut")}},
+        ]
+        rb_n["mirror_cases"] = [
+            {"id": "RB-H", "expected_verdict": "Holds", "input": {"rb_trig": True, "rb_claim": True, "rb_presump": False, "rb_rebut": False}},
+            {"id": "RB-N", "expected_verdict": "Negated", "input": {"rb_trig": True, "rb_claim": True, "rb_presump": False, "rb_rebut": True}},
+            {"id": "RB-S", "expected_verdict": "Silent", "input": {"rb_trig": False, "rb_claim": True, "rb_presump": False, "rb_rebut": False}},
+        ]
+        verify_pack_obj(rb_pack, label="<selftest-rosenberg>", lite=False, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=has_lake, xml_bytes=xml_bytes)
+
+        # RT-03b: K=9 conservative Kleene parity + remedy bounds (exact_supervaluation=False)
+        k9_ids = [f"k9_e{i}" for i in range(9)]
+        k9_pack = copy.deepcopy(rb_pack)
+        k9_n = k9_pack["norms"][0]
+        k9_n["norm_tier"] = "tier2_penumbra"
+        k9_n.pop("tier3_structure", None)
+        k9_n["elements"] = [
+            {"id": eid, "kind": "BOOL", "label_de": f"Wertung {eid}", "label_en": f"Factor {eid}", "xml_anchor": anc0, "epistemic": "tier2_penumbra"}
+            for eid in k9_ids
+        ]
+        k9_n["trigger"] = {"var": "k9_e0"}
+        k9_n["holds"] = {"all": [{"var": eid} for eid in k9_ids]}
+        k9_n["remedies"] = [{
+            "id": "k9_rem",
+            "kind": "COUNT",
+            "label_de": "Einheiten",
+            "label_en": "Units",
+            "xml_anchor": anc0,
+            "when_holds": {"int": 7},
+        }]
+        k9_n["seats"] = [
+            {"party_id": "klaeger", "role_de": "Kläger", "role_en": "Claimant", "questions": {eid: {"de": f"Klägerangabe {eid}?", "en": f"Claimant {eid}?"} for eid in k9_ids}},
+            {"party_id": "beklagte", "role_de": "Beklagter", "role_en": "Respondent", "questions": {eid: {"de": f"Beklagteneinwand {eid}?", "en": f"Defense {eid}?"} for eid in k9_ids}},
+        ]
+        k9_n["mirror_cases"] = [
+            {"id": "K9-H", "expected_verdict": "Holds", "input": {eid: True for eid in k9_ids}},
+            {"id": "K9-N", "expected_verdict": "Negated", "input": {**{eid: True for eid in k9_ids}, "k9_e1": False}},
+            {"id": "K9-S", "expected_verdict": "Silent", "input": {**{eid: True for eid in k9_ids}, "k9_e0": False}},
+        ]
+        verify_pack_obj(k9_pack, label="<selftest-k9>", lite=False, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=has_lake, xml_bytes=xml_bytes)
+
+        # RT-02a: Same-pack bind_elem_id eval_norm_graph_v2 execution
+        if len(pack["norms"]) >= 2:
+            g_pack = copy.deepcopy(pack)
+            g_pack["protocol"] = "normvm.pack.v2"
+            g_n1 = g_pack["norms"][1]
+            g_n1["norm_refs"] = [{
+                "target_law_slug": g_pack["law_slug"],
+                "target_norm_id": g_pack["norms"][0]["norm_id"],
+                "relation": "requires",
+                "xml_anchor": g_n1["elements"][0]["xml_anchor"],
+                "bind_elem_id": g_n1["elements"][0]["id"],
+            }]
+            verify_pack_obj(g_pack, label="<selftest-norm-graph>", lite=False, cli_bin=cli_bin, lean_dir=lean_dir, use_lean=False, xml_bytes=xml_bytes)
+
+        # RT-02b: Guarded divisor with JSON "missing" via normvm-cli
+        div_req = {
+            "tool": "eval_tatbestand_v2",
+            "arguments": {
+                "spec": {
+                    "protocol": "normvm.tatbestand.v2",
+                    "elements": [{"id": "t", "kind": "BOOL"}, {"id": "d", "kind": "COUNT", "min": 0, "max": 100}],
+                    "trigger": {"var": "t"},
+                    "holds": {"all": [{"var": "t"}, {"gt": [{"var": "d"}, {"int": 0}]}]},
+                    "remedies": [{"when_holds": {"div_floor": [{"int": 100}, {"var": "d"}]}}],
+                },
+                "inputs": [{"t": True, "d": "missing"}],
+            },
+        }
+        div_proc = subprocess.run([str(cli_bin), "--json"], input=json.dumps(div_req) + "\n", text=True, capture_output=True, check=True)
+        div_resp = json.loads(div_proc.stdout.strip())
+        assert div_resp.get("ok") is True and div_resp["result"]["results"][0]["remedy_envelopes"] == [{"lo": 0, "hi": 100}], div_resp
+        div_req_pos = copy.deepcopy(div_req)
+        div_req_pos["arguments"]["spec"]["elements"][1]["min"] = 1
+        div_proc_pos = subprocess.run([str(cli_bin), "--json"], input=json.dumps(div_req_pos) + "\n", text=True, capture_output=True, check=True)
+        div_resp_pos = json.loads(div_proc_pos.stdout.strip())
+        assert div_resp_pos.get("ok") is True and div_resp_pos["result"]["results"][0]["remedy_envelopes"] == [{"lo": 1, "hi": 100}], div_resp_pos
+
     print(json.dumps({
         "status": "VERIFY_PACK_SELFTEST_PASS",
         "lite": lite_res,

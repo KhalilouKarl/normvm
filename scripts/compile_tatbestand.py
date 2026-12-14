@@ -81,9 +81,11 @@ def sanitize_single_line_comment(text: str, *, field_name: str = "header_comment
 
 PACK_LEAN_HELPERS = """import NormVM.DeonticCore
 import NormVM.TatbestandV2
+import NormVM.HortyPrecedent
 set_option linter.unusedVariables false
 open NormVM.DeonticCore
 open NormVM.TatbestandV2
+open NormVM.HortyPrecedent
 
 private def iEq (x y : Int) : Bool := match x, y with
   | .ofNat a, .ofNat b => Nat.beq a b
@@ -771,14 +773,10 @@ def render_norm_lean_block(
             b_idx_v2 = {el["id"]: bi for bi, el in enumerate(bool_els_v2)}
             i_idx_v2 = {el["id"]: ii for ii, el in enumerate(int_els_v2)}
             if trig_expr is None:
-                v2_trig_str = f"some (BoolExprV2.not (BoolExprV2.var (nat_lit {b_idx_v2[atyp_id]})))" if atyp_id else "none"
+                v2_trig_str = "none"
             else:
-                core_tr = _bool_expr_to_v2_lean(trig_expr, b_idx_v2, i_idx_v2)
-                v2_trig_str = (
-                    f"some (BoolExprV2.all [BoolExprV2.not (BoolExprV2.var (nat_lit {b_idx_v2[atyp_id]})), {core_tr}])"
-                    if atyp_id
-                    else f"some {core_tr}"
-                )
+                v2_trig_str = f"some {_bool_expr_to_v2_lean(trig_expr, b_idx_v2, i_idx_v2)}"
+            atyp_opt_str = f"(some (nat_lit {b_idx_v2[atyp_id]}))" if atyp_id else "none"
             v2_holds_str = _bool_expr_to_v2_lean(spec["holds"], b_idx_v2, i_idx_v2)
             lines.append(f"def v2Trig? : Option BoolExprV2 := {v2_trig_str}")
             lines.append(f"def v2Holds : BoolExprV2 := {v2_holds_str}")
@@ -812,7 +810,7 @@ def render_norm_lean_block(
                     bvals_str, fint_str = _v2_env_args(sv_in)
                     exp_list_str = "[" + ", ".join(f"StatutoryVerdict.{VERDICT_LEAN[vd]}" for vd in exp_env) + "]"
                     lines.append(
-                        f"theorem v2_penumbra_envelope_{pi} : evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str} = {exp_list_str} := rfl"
+                        f"theorem v2_penumbra_envelope_{pi} : evalTatbestandV2 v2Trig? v2Holds {atyp_opt_str} [{bvals_str}] {fint_str} = {exp_list_str} := rfl"
                     )
 
                 if rems:
@@ -855,7 +853,7 @@ def render_norm_lean_block(
                             wn_arm = "(0 : Int)"
                         lines.append(
                             f"theorem v2_penumbra_remedy_{r_ident}_{pi} : "
-                            f"(let env := evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_str}] {fint_str}; "
+                            f"(let env := evalTatbestandV2 v2Trig? v2Holds {atyp_opt_str} [{bvals_str}] {fint_str}; "
                             f"let vals := env.map (fun v => match v with | StatutoryVerdict.holds => evalIntV2 {fint_str} {wh_v2} | StatutoryVerdict.negated => {wn_arm} | StatutoryVerdict.silent => (0 : Int)); "
                             f"match vals with | [] => ((0 : Int), (0 : Int)) | x :: xs => (xs.foldl min x, xs.foldl max x)) = "
                             f"(({lean_int_lit_fast(int(exp_lo))} : Int), ({lean_int_lit_fast(int(exp_hi))} : Int)) := rfl"
@@ -868,13 +866,92 @@ def render_norm_lean_block(
                 }
                 base_true = dict(base_atyp)
                 base_true[atyp_id] = True
+                base_pen = dict(base_atyp)
+                base_pen[atyp_id] = "penumbra"
                 bvals_true, fint_base = _v2_env_args(base_true)
+                bvals_pen, _ = _v2_env_args(base_pen)
                 bvals_false, _ = _v2_env_args(base_atyp)
                 lines.append(
                     f"theorem v2_atypik_ventil_check : "
-                    f"evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_true}] {fint_base} = [StatutoryVerdict.silent] ∧ "
-                    f"(evalVerdictEnvelopeV2 v2Trig? v2Holds [{bvals_false}] {fint_base}).map (atypikVentil KleeneVal.penumbra) = [StatutoryVerdict.silent] := ⟨rfl, rfl⟩"
+                    f"evalTatbestandV2 v2Trig? v2Holds {atyp_opt_str} [{bvals_true}] {fint_base} = [StatutoryVerdict.silent] ∧ "
+                    f"evalTatbestandV2 v2Trig? v2Holds {atyp_opt_str} [{bvals_pen}] {fint_base} = [StatutoryVerdict.silent] ∧ "
+                    f"evalTatbestandV2 v2Trig? v2Holds {atyp_opt_str} [{bvals_false}] {fint_base} = [StatutoryVerdict.holds] := ⟨rfl, rfl, rfl⟩"
                 )
+
+        # RT-03: Lean rfl equivalence checks for rosenberg_burden & horty_precedent/alexy_balancing
+        if isinstance(t3_struct, dict) and t3_struct.get("mode") == "rosenberg_burden" and isinstance(t3_struct.get("rosenberg"), dict):
+            rb = t3_struct["rosenberg"]
+            c_id, p_id, r_id = str(rb["claim"]), str(rb["presumption"]), str(rb["rebuttal"])
+            ros_rows = (v2_checks or {}).get("rosenberg_checks")
+            if not ros_rows:
+                ros_rows = []
+                for vec in (w["holds"], w["negated"]):
+                    vc, vp, vr = bool(vec.get(c_id)), bool(vec.get(p_id)), bool(vec.get(r_id))
+                    exp_r = "Negated" if vr else ("Holds" if (vp or vc) else "Negated")
+                    ros_rows.append((vc, vp, vr, exp_r))
+            ros_terms = []
+            for vc, vp, vr, exp_r in ros_rows[:4]:
+                kc = "KleeneVal.coreTrue" if vc else "KleeneVal.coreFalse"
+                kp = "KleeneVal.coreTrue" if vp else "KleeneVal.coreFalse"
+                kr = "KleeneVal.coreTrue" if vr else "KleeneVal.coreFalse"
+                ros_terms.append(f"(evalRosenbergV2 {kc} {kp} {kr} == StatutoryVerdict.{VERDICT_LEAN[exp_r]})")
+            if ros_terms:
+                lines.append(f"theorem v2_rosenberg_equiv : ({' && '.join(ros_terms)}) = true := rfl")
+
+        if isinstance(t3_struct, dict) and t3_struct.get("mode") in ("horty_precedent", "alexy_balancing"):
+            if isinstance(t3_struct.get("horty"), dict):
+                hk = t3_struct["horty"]
+                h_cases = list(hk.get("cases") or [])
+                h_pros = [(str(x["element_id"]), int(x["bit"])) for x in (hk.get("pro_factors") or [])]
+                h_cons = [(str(x["element_id"]), int(x["bit"])) for x in (hk.get("con_factors") or [])]
+            else:
+                bool_ids = {e["id"] for e in elems if e.get("kind") == "BOOL"}
+                pro_ids = [str(eid) for eid in (t3_struct.get("pro_factors") or []) if eid in bool_ids]
+                con_ids = [str(eid) for eid in (t3_struct.get("con_factors") or []) if eid in bool_ids]
+                h_cases = []
+                if pro_ids and len(pro_ids) < 30:
+                    h_cases.append({"case_id": 1, "pro_mask": (1 << len(pro_ids)) - 1, "con_mask": 0, "verdict": 0})
+                if con_ids and len(con_ids) < 30:
+                    h_cases.append({"case_id": 2, "pro_mask": 0, "con_mask": (1 << len(con_ids)) - 1, "verdict": 1})
+                h_pros = [(eid, i) for i, eid in enumerate(pro_ids)]
+                h_cons = [(eid, i) for i, eid in enumerate(con_ids)]
+            if h_cases and all(0 <= bit < 30 for _, bit in h_pros + h_cons):
+                horty_rows = (v2_checks or {}).get("horty_checks")
+                if not horty_rows:
+                    horty_rows = []
+                    for vec in (w["holds"], w["negated"]):
+                        pm = 0
+                        cm = 0
+                        for eid, bit in h_pros:
+                            if vec.get(eid) is True:
+                                pm |= (1 << bit)
+                        for eid, bit in h_cons:
+                            if vec.get(eid) is True:
+                                cm |= (1 << bit)
+                        sc = sum(
+                            1 for c in h_cases
+                            if int(c["verdict"]) == 0
+                            and (int(c["pro_mask"]) & pm) == int(c["pro_mask"])
+                            and (cm & int(c["con_mask"])) == cm
+                        )
+                        lc = sum(
+                            1 for c in h_cases
+                            if int(c["verdict"]) == 1
+                            and (pm & int(c["pro_mask"])) == pm
+                            and (int(c["con_mask"]) & cm) == int(c["con_mask"])
+                        )
+                        cls_h = 0 if (sc > 0 and lc == 0) else (1 if (sc == 0 and lc > 0) else (2 if (sc > 0 and lc > 0) else 3))
+                        horty_rows.append((pm, cm, cls_h))
+                cases_lean = "[ " + ", ".join(
+                    f"{{ caseId := {int(c['case_id'])}, proMask := {int(c['pro_mask'])}, conMask := {int(c['con_mask'])}, verdict := PrecedentVerdict.{'safe' if int(c['verdict']) == 0 else 'liable'} }}"
+                    for c in h_cases
+                ) + " ]"
+                horty_terms = [
+                    f"((evalHortyQuery {cases_lean} (nat_lit {int(pm)}) (nat_lit {int(cm)})).classification.toInt == ({int(exp_cls)} : Int))"
+                    for pm, cm, exp_cls in horty_rows[:4]
+                ]
+                if horty_terms:
+                    lines.append(f"theorem v2_horty_equiv : ({' && '.join(horty_terms)}) = true := rfl")
 
         lines.append(f"end {namespace}")
         out = "\n".join(lines) + "\n"
