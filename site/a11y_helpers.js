@@ -109,9 +109,56 @@
     return Array.isArray(list) ? list.filter(Boolean) : Array.prototype.slice.call(list).filter(Boolean);
   }
 
+  const THEME_TOGGLE_LABELS = {
+    de: {
+      light: {
+        desktop: "Anthrazit",
+        mobile: "Dunkel",
+        ariaLabel: "Zu Anthrazit Dunkel wechseln",
+      },
+      dark: {
+        desktop: "Warmes Papier",
+        mobile: "Papier",
+        ariaLabel: "Zu Warmes Papier wechseln",
+      },
+    },
+    en: {
+      light: {
+        desktop: "Charcoal Dark",
+        mobile: "Dark",
+        ariaLabel: "Switch to Charcoal Dark theme",
+      },
+      dark: {
+        desktop: "Warm Paper",
+        mobile: "Paper",
+        ariaLabel: "Switch to Warm Paper theme",
+      },
+    },
+  };
+
   function setPressed(button, isPressed) {
     if (!button || typeof button.setAttribute !== "function") return;
     button.setAttribute("aria-pressed", isPressed ? "true" : "false");
+  }
+
+  function syncThemeToggle(button, isDark, isDe) {
+    if (!button || typeof button.setAttribute !== "function") return;
+    const dark = Boolean(isDark);
+    const labels = THEME_TOGGLE_LABELS[isDe ? "de" : "en"][dark ? "dark" : "light"];
+    const dEl = typeof button.querySelector === "function"
+      ? button.querySelector(".theme-label-desktop")
+      : null;
+    const mEl = typeof button.querySelector === "function"
+      ? button.querySelector(".theme-label-mobile")
+      : null;
+    if (dEl && mEl) {
+      dEl.textContent = labels.desktop;
+      mEl.textContent = labels.mobile;
+    } else {
+      button.textContent = labels.desktop;
+    }
+    button.setAttribute("aria-label", labels.ariaLabel);
+    setPressed(button, dark);
   }
 
   function ensureElementId(el, prefix) {
@@ -327,6 +374,7 @@
     announcePolite: announcePolite,
     announceAlert: announceAlert,
     setPressed: setPressed,
+    syncThemeToggle: syncThemeToggle,
     setPressedGroup: setPressedGroup,
     syncPresetGroup: syncPresetGroup,
     syncSliderValueText: syncSliderValueText,
