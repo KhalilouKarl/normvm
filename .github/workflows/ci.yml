@@ -37,14 +37,10 @@ jobs:
         with:
           toolchain: stable
           components: clippy
+          targets: wasm32-unknown-unknown
 
-      - name: Enforce zero-float Clippy lints on normvm-core
-        run: cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
-
-      - name: Run Rust workspace tests
-        env:
-          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: '1'
-        run: cargo test --release --workspace --manifest-path crates/Cargo.toml
+      - name: Run zero-float workspace Clippy, wasm32 checks, workspace tests, and normvm-py tests
+        run: bash scripts/verify_rust_wasm.sh --workspace-tests
 
       - name: Verify Rust CLI golden fixtures
         env:
@@ -59,14 +55,20 @@ jobs:
           python3 scripts/lint_rdg_stberg.py --self-test
           python3 scripts/lint_rdg_stberg.py --discover
 
-      - name: Run prose-accretion guard, ablation harness, and blind oracle checks
+      - name: Run prose-accretion guard, Gate 1 self-test, ablation harness, and blind oracle checks
         run: |
           python3 scripts/check_prose_accretion.py --self-test
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             python3 scripts/check_prose_accretion.py --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            python3 scripts/check_prose_accretion.py --base "${{ github.event.before }}" --head "${{ github.sha }}"
           fi
+          python3 scripts/ci_gate1_guard.py --self-test
           python3 evals/ablation_harness.py --self-test
           python3 scripts/run_blind_oracle.py --self-test
+
+      - name: Check bounty briefs, join instructions, and XML references
+        run: python3 scripts/sync_bounty_briefs.py --check
 
       - name: Verify public progress atlas, doc metrics, and repo paths
         run: python3 scripts/verify_progress_atlas_public.py --self-test && python3 scripts/verify_progress_atlas_public.py
@@ -76,29 +78,27 @@ jobs:
           python3 scripts/verify_site_csp.py --self-test
           python3 scripts/verify_site_csp.py site
 
+      - name: Audit HTML semantic landmarks, skip links, focusable scroll regions & air-gapped CSP
+        run: |
+          python3 scripts/audit_html_a11y_csp.py --self-test
+          python3 scripts/audit_html_a11y_csp.py
+
+      - name: Verify explorer canonical reflow CSS parity and 320px reflow
+        run: python3 scripts/verify_explorer_reflow.py
+
       - name: Audit Lean 4 sources for soundness escapes
         run: python3 scripts/audit_lean.py --self-test && python3 scripts/audit_lean.py
 
-      - name: Validate cluster manifests and bounty packs against Draft 2020-12 JSON Schemas
+      - name: Validate cluster manifests, bounty packs, and architectural invariants
         run: |
           python3 -m pip install --disable-pip-version-check jsonschema==4.23.0
           python3 scripts/validate_schemas.py
+          python3 scripts/verify_architectural_invariants.py
 
       - name: Audit GitHub Actions SHA pinning
         run: |
-          python3 - <<'PY'
-          import pathlib, re
-          sha_re = re.compile(r"@[0-9a-f]{40}(\s|$|#)")
-          uses_re = re.compile(r"^\s*-?\s*uses:\s*(\S+)")
-          unpinned = [
-              f"{p.name}:{i}: {m.group(1)}"
-              for p in sorted(pathlib.Path(".github/workflows").glob("*.yml"))
-              for i, l in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-              if (m := uses_re.match(l)) and not sha_re.search(m.group(1))
-          ]
-          assert not unpinned, f"Unpinned actions: {unpinned}"
-          print("ACTIONS_SHA_PIN_AUDIT_PASS")
-          PY
+          python3 scripts/audit_actions_sha_pinning.py --self-test
+          python3 scripts/audit_actions_sha_pinning.py
 
   lean-kernel:
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/')))
@@ -124,79 +124,5 @@ jobs:
 
       - name: Verify Lean 4 kernel axioms
         run: |
-          python3 - <<'PY'
-          import re, subprocess, sys
-
-          ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-          THEOREMS = [
-              "NormVM.DeonticCore.strict_defeat_blocks_undefeated",
-              "NormVM.DeonticCore.kleeneAnd_negated_absorbs",
-              "NormVM.HortyPrecedent.evalHortyQuery_classification",
-              "NormVM.entkopplungsklausel_survives_resignation",
-              "NormVM.CoreV2Witnesses.cv2_01",
-              "NormVM.Cluster1Witnesses.verifyCluster1Witnesses_valid",
-              "NormVM.Cluster2Witnesses.verifyCluster2Witnesses_valid",
-              "NormVM.Cluster3Witnesses.verifyCluster3Witnesses_valid",
-              "NormVM.Cluster4Witnesses.verifyCluster4Witnesses_eq_true",
-              "NormVM.Cluster5ProcWitnesses.verifyCluster5ProcWitnesses_eq_true",
-              "NormVM.InsolvencyDoctrine2026.verifyV21Sprint2All_valid",
-              "NormVM.Statutes.Ustg1980.ustg19_prior_limit_one_cent_cliff",
-              "NormVM.Sgb2Reform2026.sgb2_10_under_14m_always_unzumutbar",
-              "NormVM.Sgb2Reform2026.sgb2_10_x_beeg_15_collision_zone_14_to_36m",
-              "NormVM.Sgb2Reform2026.patched_sgb2_eliminates_elternzeit_collision",
-              "NormVM.Sgb2Reform2026.patched_sgb2_missing_part_time_forces_silent",
-              "NormVM.Sgb2Reform2026.vwvfg_24_missing_childcare_forces_silent_and_blocks_35a",
-              "NormVM.Sgb2Reform2026.sgb2_31a4_kdu_never_reduced",
-              "NormVM.Sgb2Reform2026.sgb2_31a7_total_sanction_preserves_one_euro_bridge",
-              "NormVM.Sgb2Reform2026.sgb2_31a_non_vacuous",
-              "NormVM.Sgb2Reform2026.verifySgb2ReformWitnesses_eq_true",
-          ]
-
-          lean_src = "import NormVM\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
-          proc = subprocess.run(
-              ["lake", "env", "lean", "--stdin"],
-              cwd="lean",
-              input=lean_src,
-              text=True,
-              capture_output=True,
-          )
-          if proc.returncode != 0:
-              print("ERROR: lake env lean axiom check failed:", file=sys.stderr)
-              print(proc.stdout, file=sys.stderr)
-              print(proc.stderr, file=sys.stderr)
-              sys.exit(1)
-
-          no_ax_re = re.compile(r"^'([^']+)' does not depend on any axioms$")
-          dep_ax_re = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$")
-          seen = {}
-          for raw_line in proc.stdout.splitlines():
-              line = raw_line.strip()
-              if not line:
-                  continue
-              m_no = no_ax_re.match(line)
-              if m_no:
-                  seen[m_no.group(1)] = set()
-                  continue
-              m_dep = dep_ax_re.match(line)
-              if m_dep:
-                  axs = {a.strip() for a in m_dep.group(2).split(",") if a.strip()}
-                  seen[m_dep.group(1)] = axs
-                  continue
-              print(f"ERROR: unexpected #print axioms output: {line}", file=sys.stderr)
-              sys.exit(1)
-
-          errors = []
-          for thm in THEOREMS:
-              if thm not in seen:
-                  errors.append(f"missing #print axioms output for {thm}")
-                  continue
-              disallowed = sorted(seen[thm] - ALLOWED_AXIOMS)
-              if disallowed:
-                  errors.append(f"{thm}: disallowed axioms {disallowed}")
-
-          if errors:
-              print("ERROR: Lean kernel axiom audit failed:\n  " + "\n  ".join(errors), file=sys.stderr)
-              sys.exit(1)
-
-          print(f"LEAN_KERNEL_AXIOMS_PASS theorems={len(THEOREMS)} allowed={sorted(ALLOWED_AXIOMS)}")
-          PY
+          python3 scripts/verify_lean_axioms.py --self-test
+          python3 scripts/verify_lean_axioms.py
