@@ -1,0 +1,4157 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "zpo",
+  "jurabk": "ZPO",
+  "batch_id": "zpo_w2_p06",
+  "wave": 2,
+  "domain_id": "procedure_courts",
+  "xml_sha256": "184037a036715ca1c3c6640e82852f5fb81b69ff7bc92813ad0eeb57de8c435d",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "NormVM Batch Agent",
+  "norms": [
+    {
+      "norm_id": "s240",
+      "enbez": "§ 240",
+      "unit_slug": "s240_unterbrechung_durch_insolvenzverfahren",
+      "citation": "ZPO § 240",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 375405,
+      "byte_end": 375858,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das gerichtliche Verfahren wird unterbrochen, bis es nach den für das Insolvenzverfahren geltenden Vorschriften aufgenommen oder das Insolvenzverfahren beendet wird (§ 240 ZPO).",
+        "consequence_en": "The judicial proceeding is interrupted until resumed under insolvency-law rules or until the insolvency proceeding ends (§ 240 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "verfahren_anhaengig",
+          "kind": "BOOL",
+          "label_de": "Es ist ein gerichtlicher Rechtsstreit einer Partei anhängig (§ 240 S. 1)",
+          "label_en": "A civil judicial proceeding involving a party is pending (§ 240 s. 1)",
+          "xml_anchor": "wird das Verfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "insolvenzverfahren_eroeffnet",
+          "kind": "BOOL",
+          "label_de": "S. 1: Über das Vermögen einer Partei wird das Insolvenzverfahren eröffnet (§ 240 S. 1)",
+          "label_en": "S. 1: insolvency proceedings are opened over a party's assets (§ 240 s. 1)",
+          "xml_anchor": "Eröffnung des Insolvenzverfahrens über das Vermögen einer Partei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlaeufiger_verwalter_verfuegungsbefugt",
+          "kind": "BOOL",
+          "label_de": "S. 2: Verwaltungs- und Verfügungsbefugnis geht auf einen vorläufigen Insolvenzverwalter über (§ 240 S. 2)",
+          "label_en": "S. 2: administrative and dispositive authority passes to a provisional insolvency administrator (§ 240 s. 2)",
+          "xml_anchor": "Verwaltungs- und Verfügungsbefugnis über das Vermögen des Schuldners auf einen vorläufigen Insolvenzverwalter übergeht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betrifft_insolvenzmasse",
+          "kind": "BOOL",
+          "label_de": "Das Verfahren betrifft die Insolvenzmasse (§ 240 S. 1)",
+          "label_en": "The proceeding concerns the insolvency estate (§ 240 s. 1)",
+          "xml_anchor": "wenn es die Insolvenzmasse betrifft",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bereits_aufgenommen_oder_beendet",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Das Verfahren wurde bereits nach Insolvenzvorschriften aufgenommen oder das Insolvenzverfahren ist beendet (§ 240 S. 1)",
+          "label_en": "Exception: the proceeding has already been resumed under insolvency rules or the insolvency proceeding has ended (§ 240 s. 1)",
+          "xml_anchor": "aufgenommen oder das Insolvenzverfahren beendet wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "verfahren_anhaengig"
+          },
+          {
+            "any": [
+              {
+                "var": "insolvenzverfahren_eroeffnet"
+              },
+              {
+                "var": "vorlaeufiger_verwalter_verfuegungsbefugt"
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verfahren_anhaengig"
+          },
+          {
+            "any": [
+              {
+                "var": "insolvenzverfahren_eroeffnet"
+              },
+              {
+                "var": "vorlaeufiger_verwalter_verfuegungsbefugt"
+              }
+            ]
+          },
+          {
+            "var": "betrifft_insolvenzmasse"
+          },
+          {
+            "not": {
+              "var": "bereits_aufgenommen_oder_beendet"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "insolvente_partei_verwalter",
+          "role_de": "Insolvenzverwalter / Schuldnerpartei",
+          "role_en": "Insolvency administrator / Debtor party",
+          "questions": {
+            "verfahren_anhaengig": {
+              "de": "Ist mein Rechtsstreit bei Gericht bereits anhängig?",
+              "en": "Is my litigation already pending before the court?"
+            },
+            "insolvenzverfahren_eroeffnet": {
+              "de": "Wurde das Insolvenzverfahren über mein Vermögen eröffnet?",
+              "en": "Were insolvency proceedings opened over my estate?"
+            },
+            "vorlaeufiger_verwalter_verfuegungsbefugt": {
+              "de": "Ging die Verfügungsbefugnis auf einen vorläufigen Insolvenzverwalter über?",
+              "en": "Did dispositive power pass to a provisional insolvency administrator?"
+            },
+            "betrifft_insolvenzmasse": {
+              "de": "Berührt der Streitgegenstand die Insolvenzmasse?",
+              "en": "Does the subject matter affect the insolvency estate?"
+            },
+            "bereits_aufgenommen_oder_beendet": {
+              "de": "Habe ich den Prozess aufgenommen oder ist die Insolvenz beendet?",
+              "en": "Have I resumed the suit or has the insolvency ended?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgegner_gericht",
+          "role_de": "Prozessgegner / Prozessgericht",
+          "role_en": "Opposing party / Trial court",
+          "questions": {
+            "verfahren_anhaengig": {
+              "de": "Liegt ein rechtshängiges Erkenntnis- oder Rechtsmittelverfahren vor?",
+              "en": "Is a pending trial or appellate proceeding before the court?"
+            },
+            "insolvenzverfahren_eroeffnet": {
+              "de": "Liegt ein gerichtlicher Insolvenzeröffnungsbeschluss gegen die Partei vor?",
+              "en": "Has a formal insolvency opening order been issued against the party?"
+            },
+            "vorlaeufiger_verwalter_verfuegungsbefugt": {
+              "de": "Wurde ein starker vorläufiger Verwalter mit Verfügungsübergang bestellt?",
+              "en": "Was a strong provisional administrator with asset control appointed?"
+            },
+            "betrifft_insolvenzmasse": {
+              "de": "Wirkt sich der Ausgang des Prozesses aktiv oder passiv auf die Masse aus?",
+              "en": "Does the litigation outcome affect the insolvency estate assets or liabilities?"
+            },
+            "bereits_aufgenommen_oder_beendet": {
+              "de": "Wurde die Unterbrechung bereits durch Aufnahme oder Insolvenzende aufgehoben?",
+              "en": "Has the interruption already ended via resumption or termination of insolvency?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Die Unterbrechung entfällt bzw. endet, sobald der Rechtsstreit nach den Vorschriften der InsO aufgenommen oder das Insolvenzverfahren beendet wird (§ 240 S. 1 ZPO)."
+    },
+    {
+      "norm_id": "s241",
+      "enbez": "§ 241",
+      "unit_slug": "s241_unterbrechung_durch_prozessunfaehigkeit",
+      "citation": "ZPO § 241",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 376128,
+      "byte_end": 376893,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Verfahren wird unterbrochen, bis der gesetzliche Vertreter oder neue Vertreter seine Bestellung anzeigt oder der Gegner die Fortsetzungsabsicht anzeigt und diese Anzeige von Amts wegen zugestellt wird (§ 241 ZPO).",
+        "consequence_en": "The proceeding is interrupted until the statutory representative notifies appointment or the opponent notifies intent to continue and the court serves that notice ex officio (§ 241 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "verlust_prozessfaehigkeit_oder_vertreterwegfall_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Partei verliert Prozessfähigkeit, gesetzlicher Vertreter stirbt oder Vertretungsbefugnis endet ohne eigene Prozessfähigkeit der Partei (§ 241 Abs. 1)",
+          "label_en": "Para. 1: party loses litigation capacity, statutory representative dies, or authority ceases without the party gaining capacity (§ 241(1))",
+          "xml_anchor": "Verliert eine Partei die Prozessfähigkeit oder stirbt der gesetzliche Vertreter einer Partei oder hört seine Vertretungsbefugnis auf, ohne dass die Partei prozessfähig geworden ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlassverwaltung_angeordnet_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Über einen Nachlass wird eine Nachlassverwaltung angeordnet (§ 241 Abs. 3)",
+          "label_en": "Para. 3: estate administration is ordered (§ 241(3))",
+          "xml_anchor": "wenn eine Nachlassverwaltung angeordnet wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bestellungsanzeige_vertreter_an_gericht_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Gesetzlicher Vertreter oder neuer Vertreter zeigt Bestellung dem Gericht an (§ 241 Abs. 1)",
+          "label_en": "Para. 1: statutory representative notifies the court of appointment (§ 241(1))",
+          "xml_anchor": "von seiner Bestellung dem Gericht Anzeige macht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fortsetzungsanzeige_gegner_an_gericht_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Gegner zeigt dem Gericht seine Absicht an, das Verfahren fortzusetzen (§ 241 Abs. 1)",
+          "label_en": "Para. 1: opponent notifies the court of intent to continue the proceeding (§ 241(1))",
+          "xml_anchor": "seine Absicht, das Verfahren fortzusetzen, dem Gericht angezeigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_von_amts_wegen_zugestellt_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1–2: Das Gericht hat die jeweilige Anzeige von Amts wegen an den Gegner bzw. Vertreter zugestellt (§ 241 Abs. 1–2)",
+          "label_en": "Para. 1–2: the court served the respective notice ex officio on the opponent or representative (§ 241(1)–(2))",
+          "xml_anchor": "das Gericht diese Anzeige von Amts wegen zugestellt hat",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "verlust_prozessfaehigkeit_oder_vertreterwegfall_abs1"
+          },
+          {
+            "var": "nachlassverwaltung_angeordnet_abs3"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "verlust_prozessfaehigkeit_oder_vertreterwegfall_abs1"
+              },
+              {
+                "var": "nachlassverwaltung_angeordnet_abs3"
+              }
+            ]
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "any": [
+                    {
+                      "var": "bestellungsanzeige_vertreter_an_gericht_abs1"
+                    },
+                    {
+                      "var": "fortsetzungsanzeige_gegner_an_gericht_abs1"
+                    }
+                  ]
+                },
+                {
+                  "var": "anzeige_von_amts_wegen_zugestellt_abs1_2"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vertreter_betroffene_partei",
+          "role_de": "Gesetzlicher Vertreter / Betroffene Partei",
+          "role_en": "Statutory representative / Affected party",
+          "questions": {
+            "verlust_prozessfaehigkeit_oder_vertreterwegfall_abs1": {
+              "de": "Bin ich prozessunfähig geworden oder ist mein gesetzlicher Vertreter weggefallen?",
+              "en": "Have I lost capacity to litigate or lost my statutory representative?"
+            },
+            "nachlassverwaltung_angeordnet_abs3": {
+              "de": "Wurde Nachlassverwaltung über den betroffenen Nachlass angeordnet?",
+              "en": "Was estate administration ordered for the estate?"
+            },
+            "bestellungsanzeige_vertreter_an_gericht_abs1": {
+              "de": "Habe ich meine Bestellung als neuer Vertreter dem Gericht angezeigt?",
+              "en": "Have I notified the court of my appointment as representative?"
+            },
+            "fortsetzungsanzeige_gegner_an_gericht_abs1": {
+              "de": "Hat der Gegner dem Gericht seine Fortsetzungsabsicht angezeigt?",
+              "en": "Has the opponent notified the court of intent to continue?"
+            },
+            "anzeige_von_amts_wegen_zugestellt_abs1_2": {
+              "de": "Wurde mir bzw. dem Gegner die Anzeige amtlich zugestellt?",
+              "en": "Was the notice served ex officio upon me or the opponent?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgegner_gericht",
+          "role_de": "Prozessgegner / Gericht",
+          "role_en": "Opposing party / Court",
+          "questions": {
+            "verlust_prozessfaehigkeit_oder_vertreterwegfall_abs1": {
+              "de": "Ist bei der Gegenseite Prozessunfähigkeit oder Vertreterwegfall eingetreten?",
+              "en": "Has the opposing party lost litigation capacity or its statutory representative?"
+            },
+            "nachlassverwaltung_angeordnet_abs3": {
+              "de": "Greift die entsprechende Unterbrechung nach Abs. 3 wegen Nachlassverwaltung?",
+              "en": "Does the analogous interruption under (3) apply due to estate administration?"
+            },
+            "bestellungsanzeige_vertreter_an_gericht_abs1": {
+              "de": "Liegt dem Gericht eine Bestellungsanzeige des neuen Vertreters vor?",
+              "en": "Has the new representative filed an appointment notice with the court?"
+            },
+            "fortsetzungsanzeige_gegner_an_gericht_abs1": {
+              "de": "Habe ich meine Absicht zur Verfahrensfortsetzung bei Gericht angezeigt?",
+              "en": "Have I notified the court of my intent to resume the proceeding?"
+            },
+            "anzeige_von_amts_wegen_zugestellt_abs1_2": {
+              "de": "Ist die nach Abs. 2 gebotene Amtszustellung an den richtigen Empfänger bewirkt?",
+              "en": "Has ex officio service under (2) been completed to the proper recipient?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Die Unterbrechung endet nach Abs. 1–2, sobald entweder der Vertreter seine Bestellung oder der Gegner die Fortsetzungsabsicht anzeigt und das Gericht diese Anzeige von Amts wegen zugestellt hat."
+    },
+    {
+      "norm_id": "s242",
+      "enbez": "§ 242",
+      "unit_slug": "s242_unterbrechung_durch_nacherbfolge",
+      "citation": "ZPO § 242",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 377158,
+      "byte_end": 377556,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Eintritt des Nacherbfalls während des Rechtsstreits eines verfügungsbefugten Vorerben gelten hinsichtlich Unterbrechung und Aufnahme die Vorschriften des § 239 entsprechend (§ 242 ZPO).",
+        "consequence_en": "Upon succession by a subsequent heir during litigation by a provisional heir authorized to dispose, § 239 applies mutatis mutandis to interruption and resumption (§ 242 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "rechtsstreit_vorerbe_und_dritter",
+          "kind": "BOOL",
+          "label_de": "Rechtsstreit schwebt zwischen einem Vorerben und einem Dritten (§ 242)",
+          "label_en": "Litigation is pending between a provisional heir (Vorerbe) and a third party (§ 242)",
+          "xml_anchor": "während des Rechtsstreits zwischen einem Vorerben und einem Dritten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_unterliegt_nacherbfolge",
+          "kind": "BOOL",
+          "label_de": "Streitgegenstand unterliegt der Nacherbfolge (§ 242)",
+          "label_en": "Subject matter is subject to subsequent succession (§ 242)",
+          "xml_anchor": "einen der Nacherbfolge unterliegenden Gegenstand",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fall_der_nacherbfolge_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Der Fall der Nacherbfolge tritt während des Rechtsstreits ein (§ 242)",
+          "label_en": "Subsequent succession occurs during the pending litigation (§ 242)",
+          "xml_anchor": "der Fall der Nacherbfolge ein",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorerbe_verfuegungsbefugt_ohne_zustimmung",
+          "kind": "BOOL",
+          "label_de": "Vorerbe war befugt, ohne Zustimmung des Nacherben über den Gegenstand zu verfügen (§ 242)",
+          "label_en": "Provisional heir was authorized to dispose of the asset without the subsequent heir's consent (§ 242)",
+          "xml_anchor": "sofern der Vorerbe befugt war, ohne Zustimmung des Nacherben über den Gegenstand zu verfügen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "noch_keine_aufnahme_nach_239",
+          "kind": "BOOL",
+          "label_de": "Das Verfahren wurde noch nicht durch den Nacherben nach § 239 aufgenommen (§ 242)",
+          "label_en": "The proceeding has not yet been resumed by the subsequent heir under § 239 (§ 242)",
+          "xml_anchor": "hinsichtlich der Unterbrechung und der Aufnahme des Verfahrens die Vorschriften des § 239 entsprechend",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "rechtsstreit_vorerbe_und_dritter"
+          },
+          {
+            "var": "gegenstand_unterliegt_nacherbfolge"
+          },
+          {
+            "var": "fall_der_nacherbfolge_eingetreten"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsstreit_vorerbe_und_dritter"
+          },
+          {
+            "var": "gegenstand_unterliegt_nacherbfolge"
+          },
+          {
+            "var": "fall_der_nacherbfolge_eingetreten"
+          },
+          {
+            "var": "vorerbe_verfuegungsbefugt_ohne_zustimmung"
+          },
+          {
+            "var": "noch_keine_aufnahme_nach_239"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nacherbe_vorerbe",
+          "role_de": "Nacherbe / Vorerbenseite",
+          "role_en": "Subsequent heir / Provisional heir side",
+          "questions": {
+            "rechtsstreit_vorerbe_und_dritter": {
+              "de": "Führe ich als Vorerbe oder Nacherbe den Prozess gegen einen Dritten?",
+              "en": "Am I litigating as provisional or subsequent heir against a third party?"
+            },
+            "gegenstand_unterliegt_nacherbfolge": {
+              "de": "Gehört das Streitobjekt zur gebundenen Vorerbschaft?",
+              "en": "Does the disputed asset belong to the provisional estate?"
+            },
+            "fall_der_nacherbfolge_eingetreten": {
+              "de": "Ist der Nacherbfall während des Prozesses eingetreten?",
+              "en": "Did the subsequent succession occur during the lawsuit?"
+            },
+            "vorerbe_verfuegungsbefugt_ohne_zustimmung": {
+              "de": "Durfte der Vorerbe ohne meine Zustimmung über den Gegenstand verfügen?",
+              "en": "Could the provisional heir dispose without my consent?"
+            },
+            "noch_keine_aufnahme_nach_239": {
+              "de": "Habe ich die Aufnahme des unterbrochenen Rechtsstreits noch nicht erklärt?",
+              "en": "Have I not yet declared resumption of the interrupted suit?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter_prozessgegner",
+          "role_de": "Dritter Prozessgegner",
+          "role_en": "Third-party opponent",
+          "questions": {
+            "rechtsstreit_vorerbe_und_dritter": {
+              "de": "Steht mir im Prozess ein Vorerbe als Gegner gegenüber?",
+              "en": "Is my litigation opponent a provisional heir?"
+            },
+            "gegenstand_unterliegt_nacherbfolge": {
+              "de": "Bezieht sich meine Klage auf einen der Nacherbfolge unterliegenden Gegenstand?",
+              "en": "Does my claim concern an asset subject to subsequent succession?"
+            },
+            "fall_der_nacherbfolge_eingetreten": {
+              "de": "Hat sich der Rechtsübergang auf den Nacherben im laufenden Verfahren vollzogen?",
+              "en": "Did succession pass to the subsequent heir while the suit was pending?"
+            },
+            "vorerbe_verfuegungsbefugt_ohne_zustimmung": {
+              "de": "War der Vorerbe (z. B. als befreiter Vorerbe) allein verfügungsbefugt?",
+              "en": "Did the provisional heir hold sole dispositive authority?"
+            },
+            "noch_keine_aufnahme_nach_239": {
+              "de": "Fehlt bislang eine Aufnahmeerklärung oder ein Ladungsantrag nach § 239?",
+              "en": "Is a resumption notice or summons motion under § 239 still lacking?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s239",
+          "relation": "analogous",
+          "xml_anchor": "die Vorschriften des § 239 entsprechend",
+          "note": "Verweist für Unterbrechungswirkung und Aufnahmeverfahren bei Nacherbfolge entsprechend auf § 239 ZPO."
+        }
+      ],
+      "defeater_note": "Ohne alleinige Verfügungsbefugnis des Vorerben oder nach erfolgter Aufnahme gemäß § 239 tritt keine fortdauernde Unterbrechung nach § 242 ZPO ein."
+    },
+    {
+      "norm_id": "s243",
+      "enbez": "§ 243",
+      "unit_slug": "s243_aufnahme_nachlasspflegschaft_testamentsvollstreckung",
+      "citation": "ZPO § 243",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 377847,
+      "byte_end": 378242,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Unterbrechung durch Tod einer Partei gelten bei Nachlasspflegschaft oder berechtigtem Testamentsvollstrecker für die Aufnahme § 241 und bei Nachlassinsolvenzverfahren § 240 ZPO (§ 243 ZPO).",
+        "consequence_en": "Upon interruption by party death, § 241 governs resumption when an estate curator or authorized executor exists, and § 240 governs if estate insolvency is opened (§ 243 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "unterbrechung_durch_tod_partei",
+          "kind": "BOOL",
+          "label_de": "Verfahren wurde durch den Tod einer Partei unterbrochen (§ 243)",
+          "label_en": "Proceeding was interrupted by the death of a party (§ 243)",
+          "xml_anchor": "im Falle der Unterbrechung des Verfahrens durch den Tod einer Partei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlasspfleger_bestellt",
+          "kind": "BOOL",
+          "label_de": "Es ist ein Nachlasspfleger bestellt (§ 243)",
+          "label_en": "An estate curator has been appointed (§ 243)",
+          "xml_anchor": "ein Nachlasspfleger bestellt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "testamentsvollstrecker_berechtigt",
+          "kind": "BOOL",
+          "label_de": "Ein zur Führung des Rechtsstreits berechtigter Testamentsvollstrecker ist vorhanden (§ 243)",
+          "label_en": "An executor authorized to conduct the litigation exists (§ 243)",
+          "xml_anchor": "ein zur Führung des Rechtsstreits berechtigter Testamentsvollstrecker vorhanden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nachlass_insolvenzverfahren_eroeffnet",
+          "kind": "BOOL",
+          "label_de": "Über den Nachlass wird das Insolvenzverfahren eröffnet (§ 243)",
+          "label_en": "Insolvency proceedings are opened over the estate (§ 243)",
+          "xml_anchor": "wenn über den Nachlass das Insolvenzverfahren eröffnet wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzeige_und_zustellung_nach_241_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Aufnahmevoraussetzungen des § 241 (Anzeige und Amtszustellung) sind erfüllt (§ 243)",
+          "label_en": "Resumption requirements under § 241 (notice and ex officio service) are met (§ 243)",
+          "xml_anchor": "die Vorschriften des § 241",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufnahme_nach_240_insolvenzrecht_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Aufnahmevoraussetzungen nach § 240 (Insolvenzregeln) sind erfüllt (§ 243)",
+          "label_en": "Resumption requirements under § 240 (insolvency rules) are met (§ 243)",
+          "xml_anchor": "die Vorschriften des § 240",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "unterbrechung_durch_tod_partei"
+          },
+          {
+            "any": [
+              {
+                "var": "nachlasspfleger_bestellt"
+              },
+              {
+                "var": "testamentsvollstrecker_berechtigt"
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unterbrechung_durch_tod_partei"
+          },
+          {
+            "any": [
+              {
+                "var": "nachlasspfleger_bestellt"
+              },
+              {
+                "var": "testamentsvollstrecker_berechtigt"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "nachlass_insolvenzverfahren_eroeffnet"
+                    }
+                  },
+                  {
+                    "var": "anzeige_und_zustellung_nach_241_erfolgt"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "nachlass_insolvenzverfahren_eroeffnet"
+                  },
+                  {
+                    "var": "aufnahme_nach_240_insolvenzrecht_erfolgt"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "nachlassvertreter",
+          "role_de": "Nachlasspfleger / Testamentsvollstrecker",
+          "role_en": "Estate curator / Executor",
+          "questions": {
+            "unterbrechung_durch_tod_partei": {
+              "de": "Ist der Prozess durch den Tod des Erblassers unterbrochen worden?",
+              "en": "Was the lawsuit interrupted by the decedent's death?"
+            },
+            "nachlasspfleger_bestellt": {
+              "de": "Bin ich vom Nachlassgericht als Nachlasspfleger bestellt worden?",
+              "en": "Was I appointed as estate curator by the probate court?"
+            },
+            "testamentsvollstrecker_berechtigt": {
+              "de": "Steht mir als Testamentsvollstrecker die Prozessführungsbefugnis zu?",
+              "en": "Am I an executor authorized to conduct this lawsuit?"
+            },
+            "nachlass_insolvenzverfahren_eroeffnet": {
+              "de": "Wurde über den Nachlass ein Insolvenzverfahren eröffnet?",
+              "en": "Were insolvency proceedings opened over the estate?"
+            },
+            "anzeige_und_zustellung_nach_241_erfolgt": {
+              "de": "Habe ich bzw. der Gegner nach § 241 angezeigt und zustellen lassen?",
+              "en": "Did I or the opponent file and serve notice under § 241?"
+            },
+            "aufnahme_nach_240_insolvenzrecht_erfolgt": {
+              "de": "Ist eine insolvenzrechtliche Aufnahme gemäß § 240 bewirkt worden?",
+              "en": "Has insolvency-law resumption under § 240 occurred?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgegner_insolvenz",
+          "role_de": "Prozessgegner / Nachlassinsolvenzverwalter",
+          "role_en": "Opposing party / Estate insolvency administrator",
+          "questions": {
+            "unterbrechung_durch_tod_partei": {
+              "de": "Trat wegen Versterbens der gegnerischen Partei eine Verfahrensunterbrechung ein?",
+              "en": "Did an interruption occur because the opposing party died?"
+            },
+            "nachlasspfleger_bestellt": {
+              "de": "Existiert auf Nachlassseite ein bestellter Nachlasspfleger?",
+              "en": "Has an estate curator been appointed for the decedent's estate?"
+            },
+            "testamentsvollstrecker_berechtigt": {
+              "de": "Ist ein prozessführungsbefugter Testamentsvollstrecker im Amt?",
+              "en": "Is an executor with litigation authority in office?"
+            },
+            "nachlass_insolvenzverfahren_eroeffnet": {
+              "de": "Greift wegen Nachlassinsolvenz vorrangig das Regime des § 240?",
+              "en": "Does § 240 take precedence because of estate insolvency?"
+            },
+            "anzeige_und_zustellung_nach_241_erfolgt": {
+              "de": "Sind Bestellungs-/Fortsetzungsanzeige und Amtszustellung nach § 241 erfolgt?",
+              "en": "Have notice and ex officio service under § 241 been completed?"
+            },
+            "aufnahme_nach_240_insolvenzrecht_erfolgt": {
+              "de": "Liegt eine wirksame Aufnahme durch den Nachlassinsolvenzverwalter vor?",
+              "en": "Has valid resumption by the estate insolvency administrator occurred?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s241",
+          "relation": "requires",
+          "xml_anchor": "die Vorschriften des § 241",
+          "note": "Ordnet für die Aufnahme bei Nachlasspflegschaft oder Testamentsvollstreckung das Anzeigeverfahren nach § 241 ZPO an."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s240",
+          "relation": "requires",
+          "xml_anchor": "die Vorschriften des § 240",
+          "note": "Ordnet bei Eröffnung des Nachlassinsolvenzverfahrens die Anwendung des § 240 ZPO an."
+        }
+      ]
+    },
+    {
+      "norm_id": "s251",
+      "enbez": "§ 251",
+      "unit_slug": "s251_ruhen_verfahrens",
+      "citation": "ZPO § 251",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 383562,
+      "byte_end": 383900,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht hat das Ruhen des Verfahrens anzuordnen (ohne Einfluss auf die in § 233 bezeichneten Fristen) (§ 251 ZPO).",
+        "consequence_en": "The court must order a stay of proceedings by agreement (without affecting the statutory deadlines listed in § 233) (§ 251 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "antrag_klaeger_auf_ruhen",
+          "kind": "BOOL",
+          "label_de": "S. 1: Der Kläger beantragt das Ruhen des Verfahrens (§ 251 S. 1)",
+          "label_en": "S. 1: the claimant requests a stay of proceedings (§ 251 s. 1)",
+          "xml_anchor": "beide Parteien dies beantragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_beklagter_auf_ruhen",
+          "kind": "BOOL",
+          "label_de": "S. 1: Der Beklagte beantragt ebenfalls das Ruhen des Verfahrens (§ 251 S. 1)",
+          "label_en": "S. 1: the defendant also requests a stay of proceedings (§ 251 s. 1)",
+          "xml_anchor": "wenn beide Parteien dies beantragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schwebende_vergleichsverhandlungen",
+          "kind": "BOOL",
+          "label_de": "S. 1 Alt. 1: Vergleichsverhandlungen schweben (§ 251 S. 1)",
+          "label_en": "S. 1 alt. 1: settlement negotiations are pending (§ 251 s. 1)",
+          "xml_anchor": "wegen Schwebens von Vergleichsverhandlungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sonstiger_wichtiger_grund",
+          "kind": "BOOL",
+          "label_de": "S. 1 Alt. 2: Es liegt ein sonstiger wichtiger Grund vor (§ 251 S. 1)",
+          "label_en": "S. 1 alt. 2: another compelling reason exists (§ 251 s. 1)",
+          "xml_anchor": "aus sonstigen wichtigen Gründen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anordnung_zweckmaessig",
+          "kind": "BOOL",
+          "label_de": "S. 1: Es ist anzunehmen, dass die Ruhensanordnung zweckmäßig ist (§ 251 S. 1)",
+          "label_en": "S. 1: ordering the stay appears expedient (§ 251 s. 1)",
+          "xml_anchor": "diese Anordnung zweckmäßig ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "antrag_klaeger_auf_ruhen"
+          },
+          {
+            "var": "antrag_beklagter_auf_ruhen"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_klaeger_auf_ruhen"
+          },
+          {
+            "var": "antrag_beklagter_auf_ruhen"
+          },
+          {
+            "any": [
+              {
+                "var": "schwebende_vergleichsverhandlungen"
+              },
+              {
+                "var": "sonstiger_wichtiger_grund"
+              }
+            ]
+          },
+          {
+            "var": "anordnung_zweckmaessig"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "parteien_einvernehmlich",
+          "role_de": "Antragstellende Parteien",
+          "role_en": "Requesting parties",
+          "questions": {
+            "antrag_klaeger_auf_ruhen": {
+              "de": "Stelle ich als Kläger den Antrag auf Ruhen des Verfahrens?",
+              "en": "Am I as claimant requesting a stay of proceedings?"
+            },
+            "antrag_beklagter_auf_ruhen": {
+              "de": "Stimmt der Beklagte mit eigenem Antrag auf Ruhen zu?",
+              "en": "Does the defendant join with a matching stay request?"
+            },
+            "schwebende_vergleichsverhandlungen": {
+              "de": "Führen wir aktuell ernsthafte Vergleichsverhandlungen?",
+              "en": "Are we currently conducting active settlement talks?"
+            },
+            "sonstiger_wichtiger_grund": {
+              "de": "Besteht ein sonstiger wichtiger Grund für eine Verfahrenspause?",
+              "en": "Is there another compelling reason to pause the suit?"
+            },
+            "anordnung_zweckmaessig": {
+              "de": "Fördert das Ruhen eine sachgerechte Erledigung unseres Streits?",
+              "en": "Does a stay promote proper resolution of our dispute?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "antrag_klaeger_auf_ruhen": {
+              "de": "Liegt ein ausdrücklicher Ruhensantrag der Klagepartei vor?",
+              "en": "Has the claimant expressly requested a stay?"
+            },
+            "antrag_beklagter_auf_ruhen": {
+              "de": "Liegt ein übereinstimmender Ruhensantrag des Beklagten vor?",
+              "en": "Has the defendant filed a matching request for a stay?"
+            },
+            "schwebende_vergleichsverhandlungen": {
+              "de": "Belegen die Parteien laufende Vergleichsverhandlungen?",
+              "en": "Are pending settlement negotiations substantiated by the parties?"
+            },
+            "sonstiger_wichtiger_grund": {
+              "de": "Greift mangels Vergleichsverhandlung ein anderer gewichtiger Ruhensgrund?",
+              "en": "Does another compelling ground justify the stay absent settlement talks?"
+            },
+            "anordnung_zweckmaessig": {
+              "de": "Erscheint die Ruhensanordnung nach richterlicher Prognose zweckmäßig?",
+              "en": "Does ordering the stay appear expedient upon judicial assessment?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s233",
+          "relation": "excludes",
+          "xml_anchor": "im § 233 bezeichneten Fristen",
+          "note": "Stellt in S. 2 klar, dass die Ruhensanordnung den Lauf von Notfristen und Begründungsfristen nach § 233 ZPO unberührt lässt."
+        }
+      ]
+    },
+    {
+      "norm_id": "s253",
+      "enbez": "§ 253",
+      "unit_slug": "s253_klageschrift",
+      "citation": "ZPO § 253",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 386978,
+      "byte_end": 388846,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Klage wird wirksam mittels formgerechter Klageschrift erhoben; Abs. 3 benennt ergänzende Soll-Angaben (§ 253 ZPO).",
+        "consequence_en": "The action is validly brought by a compliant statement of claim; para. 3 sets forth supplementary directory contents (§ 253 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "zustellung_schriftsatz_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Klage wird durch Zustellung eines Schriftsatzes (Klageschrift) erhoben (§ 253 Abs. 1)",
+          "label_en": "Para. 1: the action is brought by serving a written pleading (statement of claim) (§ 253(1))",
+          "xml_anchor": "durch Zustellung eines Schriftsatzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bezeichnung_parteien_gericht_abs2_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 1: Klageschrift bezeichnet die Parteien und das Gericht (§ 253 Abs. 2 Nr. 1)",
+          "label_en": "Para. 2 no. 1: statement of claim identifies the parties and the court (§ 253(2) no. 1)",
+          "xml_anchor": "die Bezeichnung der Parteien und des Gerichts",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gegenstand_grund_bestimmter_antrag_abs2_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 2: Bestimmte Angabe von Gegenstand und Grund des Anspruchs sowie bestimmter Antrag (§ 253 Abs. 2 Nr. 2)",
+          "label_en": "Para. 2 no. 2: definite statement of subject matter, cause of action, and definite prayer for relief (§ 253(2) no. 2)",
+          "xml_anchor": "die bestimmte Angabe des Gegenstandes und des Grundes des erhobenen Anspruchs, sowie einen bestimmten Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "allgemeine_schriftsatzregeln_erfuellt_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4: Allgemeine Vorschriften über vorbereitende Schriftsätze sind beachtet (§ 253 Abs. 4)",
+          "label_en": "Para. 4: general rules governing preparatory pleadings are satisfied (§ 253(4))",
+          "xml_anchor": "die allgemeinen Vorschriften über die vorbereitenden Schriftsätze",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftlich_bei_gericht_eingereicht_abs5_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 S. 1: Klageschrift wird schriftlich bei Gericht eingereicht (§ 253 Abs. 5 S. 1)",
+          "label_en": "Para. 5 s. 1: statement of claim is filed in writing with the court (§ 253(5) s. 1)",
+          "xml_anchor": "bei dem Gericht schriftlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderliche_abschriften_beigefuegt_abs5_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 S. 1: Die für Zustellung oder Mitteilung erforderliche Zahl von Abschriften ist beigefügt (§ 253 Abs. 5 S. 1)",
+          "label_en": "Para. 5 s. 1: the required number of copies for service or notice is enclosed (§ 253(5) s. 1)",
+          "xml_anchor": "der für ihre Zustellung oder Mitteilung erforderlichen Zahl von Abschriften",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "elektronisch_eingereicht_abs5_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 S. 2: Klageschrift wird elektronisch eingereicht (Abschriften entbehrlich) (§ 253 Abs. 5 S. 2)",
+          "label_en": "Para. 5 s. 2: statement of claim is filed electronically (copies unnecessary) (§ 253(5) s. 2)",
+          "xml_anchor": "soweit die Klageschrift elektronisch eingereicht wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zustellung_schriftsatz_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zustellung_schriftsatz_abs1"
+          },
+          {
+            "var": "bezeichnung_parteien_gericht_abs2_nr1"
+          },
+          {
+            "var": "gegenstand_grund_bestimmter_antrag_abs2_nr2"
+          },
+          {
+            "var": "allgemeine_schriftsatzregeln_erfuellt_abs4"
+          },
+          {
+            "any": [
+              {
+                "var": "elektronisch_eingereicht_abs5_s2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "schriftlich_bei_gericht_eingereicht_abs5_s1"
+                  },
+                  {
+                    "var": "erforderliche_abschriften_beigefuegt_abs5_s1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "zustellung_schriftsatz_abs1": {
+              "de": "Habe ich einen Klageschriftsatz zur Zustellung eingereicht?",
+              "en": "Have I filed a statement of claim for service?"
+            },
+            "bezeichnung_parteien_gericht_abs2_nr1": {
+              "de": "Sind alle Parteien und das zuständige Gericht klar bezeichnet?",
+              "en": "Are all parties and the court clearly identified?"
+            },
+            "gegenstand_grund_bestimmter_antrag_abs2_nr2": {
+              "de": "Habe ich Streitgegenstand, Lebenssachverhalt und Antrag bestimmt formuliert?",
+              "en": "Have I specified the claim, factual basis, and definite prayer?"
+            },
+            "allgemeine_schriftsatzregeln_erfuellt_abs4": {
+              "de": "Beachtet die Klageschrift die Vorgaben der §§ 129 ff.?",
+              "en": "Does the claim comply with the general pleading rules?"
+            },
+            "schriftlich_bei_gericht_eingereicht_abs5_s1": {
+              "de": "Reiche ich die Klageschrift in Papierform bei Gericht ein?",
+              "en": "Am I filing the statement of claim on paper with the court?"
+            },
+            "erforderliche_abschriften_beigefuegt_abs5_s1": {
+              "de": "Liegen genügend Abschriften für alle Zustellungsempfänger bei?",
+              "en": "Are enough copies enclosed for all recipients to be served?"
+            },
+            "elektronisch_eingereicht_abs5_s2": {
+              "de": "Übermittle ich die Klage als elektronisches Dokument (z. B. beA)?",
+              "en": "Am I submitting the claim electronically?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Prozessgericht",
+          "role_en": "Defendant / Trial court",
+          "questions": {
+            "zustellung_schriftsatz_abs1": {
+              "de": "Wurde dem Beklagten eine Klageschrift förmlich zugestellt?",
+              "en": "Has a statement of claim been formally served on the defendant?"
+            },
+            "bezeichnung_parteien_gericht_abs2_nr1": {
+              "de": "Lässt die Klageschrift zweifelsfrei erkennen, wer wen vor welchem Gericht verklagt?",
+              "en": "Does the pleading unambiguously identify the parties and court?"
+            },
+            "gegenstand_grund_bestimmter_antrag_abs2_nr2": {
+              "de": "Ist der Streitgegenstand nach § 253 Abs. 2 Nr. 2 hinreichend individualisiert?",
+              "en": "Is the cause of action and relief sufficiently individualized under § 253(2) no. 2?"
+            },
+            "allgemeine_schriftsatzregeln_erfuellt_abs4": {
+              "de": "Erfüllt das Dokument die allgemeinen Form- und Inhaltsregeln für Schriftsätze?",
+              "en": "Does the filing satisfy general preparatory-pleading formalities?"
+            },
+            "schriftlich_bei_gericht_eingereicht_abs5_s1": {
+              "de": "Wurde der Schriftsatz im nicht-elektronischen Verfahren schriftlich eingereicht?",
+              "en": "Was the pleading submitted in paper form?"
+            },
+            "erforderliche_abschriften_beigefuegt_abs5_s1": {
+              "de": "Reicht die Zahl der beigefügten Abschriften für eine vollständige Zustellung aus?",
+              "en": "Is the number of enclosed copies sufficient for complete service?"
+            },
+            "elektronisch_eingereicht_abs5_s2": {
+              "de": "Befreit die elektronische Einreichung nach Abs. 5 S. 2 von der Beifügung von Abschriften?",
+              "en": "Does electronic filing under (5) s. 2 dispense with paper copies?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s128a",
+          "relation": "modifies",
+          "xml_anchor": "Videoverhandlung (§ 128a)",
+          "note": "Verweist in Abs. 3 Nr. 4 auf eine Soll-Äußerung zur Durchführung einer Videoverhandlung nach § 128a ZPO."
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s255",
+      "enbez": "§ 255",
+      "unit_slug": "s255_fristbestimmung_urteil",
+      "citation": "ZPO § 255",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 389841,
+      "byte_end": 390537,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Kläger kann verlangen, dass die Erfüllungs-, Sicherheitsleistungs- oder Auflagenvollziehungsfrist im Urteil bestimmt wird (§ 255 ZPO).",
+        "consequence_en": "The claimant may demand that the court fix the compliance, security, or testamentary condition deadline directly in the judgment (§ 255 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "verlangen_fristbestimmung_im_urteil_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der Kläger verlangt, dass die Frist im Urteil bestimmt wird (§ 255 Abs. 1)",
+          "label_en": "Para. 1: the claimant demands that the deadline be fixed in the judgment (§ 255(1))",
+          "xml_anchor": "verlangen, dass die Frist im Urteil bestimmt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hauptanspruch_besteht_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Der erhobene Anspruch bzw. das zugrunde liegende Leistungs-, Sicherheits- oder Vollziehungsrecht besteht (§ 255 Abs. 1–2)",
+          "label_en": "Para. 1: the underlying claim or right to security/enforcement exists (§ 255(1)–(2))",
+          "xml_anchor": "den erhobenen Anspruch",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schadensersatz_oder_aufhebung_bei_nichtbefriedigung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Recht auf Schadensersatz wegen Nichterfüllung oder Vertragsaufhebung bei Nichtbefriedigung vor Fristablauf (§ 255 Abs. 1)",
+          "label_en": "Para. 1: right to damages for non-performance or rescission if the claim is not satisfied before expiry (§ 255(1))",
+          "xml_anchor": "Schadensersatz wegen Nichterfüllung zu fordern oder die Aufhebung eines Vertrages herbeizuführen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwaltung_bei_nichtleistung_sicherheit_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 1: Recht auf Anordnung einer Verwaltung bei Ausbleiben beanspruchter Sicherheit vor Fristablauf (§ 255 Abs. 2)",
+          "label_en": "Para. 2 alt. 1: right to seek administration if demanded security is not furnished before expiry (§ 255(2))",
+          "xml_anchor": "die Anordnung einer Verwaltung zu verlangen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auflagenvollziehung_2193_bgb_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Alt. 2: Fall des § 2193 Abs. 2 BGB zur Bestimmung einer Frist für Auflagenvollziehung (§ 255 Abs. 2)",
+          "label_en": "Para. 2 alt. 2: case under § 2193(2) BGB to fix a deadline for performing a testamentary condition (§ 255(2))",
+          "xml_anchor": "im Falle des § 2193 Abs. 2 des Bürgerlichen Gesetzbuchs",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "verlangen_fristbestimmung_im_urteil_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "verlangen_fristbestimmung_im_urteil_abs1"
+          },
+          {
+            "var": "hauptanspruch_besteht_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "schadensersatz_oder_aufhebung_bei_nichtbefriedigung_abs1"
+              },
+              {
+                "var": "verwaltung_bei_nichtleistung_sicherheit_abs2"
+              },
+              {
+                "var": "auflagenvollziehung_2193_bgb_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "verlangen_fristbestimmung_im_urteil_abs1": {
+              "de": "Beantrage ich die gleichzeitige Fristbestimmung schon im Leistungsurteil?",
+              "en": "Am I requesting that the deadline be fixed directly in the judgment?"
+            },
+            "hauptanspruch_besteht_abs1": {
+              "de": "Steht mir der durch Fristsetzung bewehrte Hauptanspruch zu?",
+              "en": "Am I entitled to the underlying claim backed by the deadline?"
+            },
+            "schadensersatz_oder_aufhebung_bei_nichtbefriedigung_abs1": {
+              "de": "Kann ich bei Fristablauf Schadensersatz wegen Nichterfüllung oder Aufhebung verlangen?",
+              "en": "Can I claim damages for non-performance or rescission upon expiry?"
+            },
+            "verwaltung_bei_nichtleistung_sicherheit_abs2": {
+              "de": "Darf ich bei ausbleibender Sicherheit die Anordnung einer Verwaltung fordern?",
+              "en": "May I demand administration if security is not furnished?"
+            },
+            "auflagenvollziehung_2193_bgb_abs2": {
+              "de": "Geht es um eine Vollziehungsfrist für eine erbrechtliche Auflage nach § 2193 Abs. 2 BGB?",
+              "en": "Does this concern a deadline for a testamentary condition under § 2193(2) BGB?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Gericht",
+          "role_en": "Defendant / Court",
+          "questions": {
+            "verlangen_fristbestimmung_im_urteil_abs1": {
+              "de": "Hat der Kläger ausdrücklich beantragt, die Frist im Urteil aufzunehmen?",
+              "en": "Has the claimant expressly requested inclusion of the deadline in the judgment?"
+            },
+            "hauptanspruch_besteht_abs1": {
+              "de": "Ist der materielle Anspruch auf Leistung, Sicherheit oder Auflage begründet?",
+              "en": "Is the substantive claim for performance, security, or condition well-founded?"
+            },
+            "schadensersatz_oder_aufhebung_bei_nichtbefriedigung_abs1": {
+              "de": "Besteht für den Fall fruchtlosen Fristablaufs ein gesetzliches/vertragliches Übergangsrecht?",
+              "en": "Does a statutory or contractual transition right to damages or rescission arise upon expiry?"
+            },
+            "verwaltung_bei_nichtleistung_sicherheit_abs2": {
+              "de": "Greift ein Fall gerichtlich anzuordnender Verwaltung wegen Nichtleistung von Sicherheit?",
+              "en": "Does a case for court-ordered administration upon failure to post security apply?"
+            },
+            "auflagenvollziehung_2193_bgb_abs2": {
+              "de": "Liegt eine erbrechtliche Auflagenklage im Anwendungsbereich des § 2193 Abs. 2 BGB vor?",
+              "en": "Is this an action concerning a testamentary condition within § 2193(2) BGB?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "bgb",
+          "target_norm_id": "s2193",
+          "relation": "requires",
+          "xml_anchor": "§ 2193 Abs. 2 des Bürgerlichen Gesetzbuchs",
+          "note": "Erweitert die Urteilsfristbestimmung auf die Vollziehungsfrist bei einer erbrechtlichen Auflage nach § 2193 Abs. 2 BGB."
+        }
+      ]
+    },
+    {
+      "norm_id": "s256",
+      "enbez": "§ 256",
+      "unit_slug": "s256_feststellungsklage",
+      "citation": "ZPO § 256",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 390787,
+      "byte_end": 391603,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Feststellungsklage (Abs. 1) bzw. die Zwischenfeststellungsklage/-widerklage (Abs. 2) ist statthaft und zulässig (§ 256 ZPO).",
+        "consequence_en": "An action for declaratory judgment (para. 1) or an incidental declaratory motion/counterclaim (para. 2) is admissible (§ 256 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "feststellungsklage_rechtsverhaeltnis_oder_urkunde_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Klage auf Feststellung des Bestehens/Nichtbestehens eines Rechtsverhältnisses oder Echtheit/Unechtheit einer Urkunde erhoben (§ 256 Abs. 1)",
+          "label_en": "Para. 1: action filed to declare existence/non-existence of a legal relationship or authenticity/forgery of a document (§ 256(1))",
+          "xml_anchor": "Auf Feststellung des Bestehens oder Nichtbestehens eines Rechtsverhältnisses, auf Anerkennung einer Urkunde oder auf Feststellung ihrer Unechtheit kann Klage erhoben werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtliches_interesse_alsbaldige_feststellung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Kläger hat ein rechtliches Interesse an alsbaldiger richterlicher Feststellung (§ 256 Abs. 1)",
+          "label_en": "Para. 1: claimant has a legal interest in prompt judicial determination (§ 256(1))",
+          "xml_anchor": "ein rechtliches Interesse daran hat, dass das Rechtsverhältnis oder die Echtheit oder Unechtheit der Urkunde durch richterliche Entscheidung alsbald festgestellt werde",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zwischenfeststellung_vor_schluss_verhandlung_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Kläger oder Beklagter stellt bis zum Schluss der letzten mündlichen Verhandlung Antrag auf Zwischenfeststellung (§ 256 Abs. 2)",
+          "label_en": "Para. 2: claimant or defendant moves for incidental declaratory relief before close of final oral hearing (§ 256(2))",
+          "xml_anchor": "Bis zum Schluss derjenigen mündlichen Verhandlung, auf die das Urteil ergeht, kann der Kläger durch Erweiterung des Klageantrags, der Beklagte durch Erhebung einer Widerklage beantragen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsverhaeltnis_im_prozess_streitig_geworden_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Das Rechtsverhältnis ist im Laufe des Prozesses streitig geworden (§ 256 Abs. 2)",
+          "label_en": "Para. 2: the legal relationship became disputed during the proceeding (§ 256(2))",
+          "xml_anchor": "ein im Laufe des Prozesses streitig gewordenes Rechtsverhältnis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entscheidung_haengt_ganz_oder_teilweise_ab_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Entscheidung des Rechtsstreits hängt ganz oder zum Teil vom Bestehen/Nichtbestehen ab (§ 256 Abs. 2)",
+          "label_en": "Para. 2: decision of the dispute depends wholly or partially on its existence/non-existence (§ 256(2))",
+          "xml_anchor": "von dessen Bestehen oder Nichtbestehen die Entscheidung des Rechtsstreits ganz oder zum Teil abhängt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "feststellungsklage_rechtsverhaeltnis_oder_urkunde_abs1"
+          },
+          {
+            "var": "zwischenfeststellung_vor_schluss_verhandlung_abs2"
+          }
+        ]
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "var": "feststellungsklage_rechtsverhaeltnis_oder_urkunde_abs1"
+              },
+              {
+                "var": "rechtliches_interesse_alsbaldige_feststellung_abs1"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "zwischenfeststellung_vor_schluss_verhandlung_abs2"
+              },
+              {
+                "var": "rechtsverhaeltnis_im_prozess_streitig_geworden_abs2"
+              },
+              {
+                "var": "entscheidung_haengt_ganz_oder_teilweise_ab_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "feststellungsklaeger",
+          "role_de": "Feststellungskläger / Widerkläger",
+          "role_en": "Declaratory claimant / Counterclaimant",
+          "questions": {
+            "feststellungsklage_rechtsverhaeltnis_oder_urkunde_abs1": {
+              "de": "Erhebe ich isoliert Klage auf Feststellung eines Rechtsverhältnisses oder der Urkundenechtheit?",
+              "en": "Am I filing a standalone action to declare a legal relationship or document authenticity?"
+            },
+            "rechtliches_interesse_alsbaldige_feststellung_abs1": {
+              "de": "Besteht für mich eine gegenwärtige Unsicherheit, die alsbald geklärt werden muss?",
+              "en": "Do I face present legal uncertainty requiring prompt judicial clarification?"
+            },
+            "zwischenfeststellung_vor_schluss_verhandlung_abs2": {
+              "de": "Stelle ich den Zwischenfeststellungsantrag noch vor Schluss der mündlichen Verhandlung?",
+              "en": "Am I filing the incidental declaratory motion before the close of oral argument?"
+            },
+            "rechtsverhaeltnis_im_prozess_streitig_geworden_abs2": {
+              "de": "Ist das vorgreifliche Rechtsverhältnis erst im Prozess streitig geworden?",
+              "en": "Did the underlying legal relationship become disputed during trial?"
+            },
+            "entscheidung_haengt_ganz_oder_teilweise_ab_abs2": {
+              "de": "Hängt der Hauptrechtsstreit vom Bestand dieses Rechtsverhältnisses ab?",
+              "en": "Does the main action depend on this legal relationship?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgegner",
+          "role_de": "Feststellungsgegner / Gericht",
+          "role_en": "Declaratory opponent / Court",
+          "questions": {
+            "feststellungsklage_rechtsverhaeltnis_oder_urkunde_abs1": {
+              "de": "Betrifft das Klagebegehren ein feststellungsfähiges Rechtsverhältnis bzw. eine Urkunde?",
+              "en": "Does the claim concern a declarable legal relationship or document?"
+            },
+            "rechtliches_interesse_alsbaldige_feststellung_abs1": {
+              "de": "Liegt das besondere Feststellungsinteresse trotz etwaigen Vorrangs einer Leistungsklage vor?",
+              "en": "Does a concrete legal interest exist despite any priority of a performance action?"
+            },
+            "zwischenfeststellung_vor_schluss_verhandlung_abs2": {
+              "de": "Wurde die Erweiterung bzw. Widerklage rechtzeitig bis Verhandlungsschluss erhoben?",
+              "en": "Was the expansion or counterclaim filed timely before close of the hearing?"
+            },
+            "rechtsverhaeltnis_im_prozess_streitig_geworden_abs2": {
+              "de": "Besteht tatsächlich Streit über das vorgreifliche Rechtsverhältnis zwischen den Parteien?",
+              "en": "Is the preliminary legal relationship genuinely contested between the parties?"
+            },
+            "entscheidung_haengt_ganz_oder_teilweise_ab_abs2": {
+              "de": "Bildet das Rechtsverhältnis eine Vorgreiflichkeitsfrage für das Urteil in der Hauptsache?",
+              "en": "Is the legal relationship a preliminary issue governing the judgment on the merits?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s259",
+      "enbez": "§ 259",
+      "unit_slug": "s259_klage_wegen_besorgnis_nicht",
+      "citation": "ZPO § 259",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 392952,
+      "byte_end": 393191,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Klage auf künftige Leistung kann wegen Besorgnis nicht rechtzeitiger Leistung erhoben werden (§ 259 ZPO).",
+        "consequence_en": "An action for future performance may be brought due to justified apprehension of non-timely performance (§ 259 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "klage_auf_kuenftige_leistung",
+          "kind": "BOOL",
+          "label_de": "Es wird Klage auf künftige Leistung erhoben (§ 259)",
+          "label_en": "An action for future performance is brought (§ 259)",
+          "xml_anchor": "Klage auf künftige Leistung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_fall_der_257_258",
+          "kind": "BOOL",
+          "label_de": "Es liegt kein Fall der §§ 257, 258 ZPO vor (§ 259)",
+          "label_en": "The case falls outside §§ 257, 258 ZPO (§ 259)",
+          "xml_anchor": "außer den Fällen der §§ 257, 258",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "konkrete_umstaende_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Es liegen den Umständen nach objektive Tatsachen zum Schuldnerverhalten vor (§ 259)",
+          "label_en": "Objective facts regarding the debtor's conduct exist under the circumstances (§ 259)",
+          "xml_anchor": "den Umständen nach",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besorgnis_entziehung_rechtzeitiger_leistung",
+          "kind": "BOOL",
+          "label_de": "Die Besorgnis ist gerechtfertigt, dass der Schuldner sich der rechtzeitigen Leistung entziehen werde (§ 259)",
+          "label_en": "Apprehension is justified that the debtor will evade timely performance (§ 259)",
+          "xml_anchor": "die Besorgnis gerechtfertigt ist, dass der Schuldner sich der rechtzeitigen Leistung entziehen werde",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "klage_auf_kuenftige_leistung"
+          },
+          {
+            "var": "kein_fall_der_257_258"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "klage_auf_kuenftige_leistung"
+          },
+          {
+            "var": "kein_fall_der_257_258"
+          },
+          {
+            "var": "konkrete_umstaende_vorhanden"
+          },
+          {
+            "var": "besorgnis_entziehung_rechtzeitiger_leistung"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "glaeubiger_klaeger",
+          "role_de": "Gläubiger / Kläger",
+          "role_en": "Creditor / Claimant",
+          "questions": {
+            "klage_auf_kuenftige_leistung": {
+              "de": "Klage ich auf eine erst künftig fällig werdende Leistung?",
+              "en": "Am I suing for performance not yet due?"
+            },
+            "kein_fall_der_257_258": {
+              "de": "Greifen weder § 257 noch § 258 ein?",
+              "en": "Do neither § 257 nor § 258 apply?"
+            },
+            "konkrete_umstaende_vorhanden": {
+              "de": "Kann ich objektive Anhaltspunkte für drohende Leistungsverweigerung darlegen?",
+              "en": "Can I show objective facts indicating imminent non-performance?"
+            },
+            "besorgnis_entziehung_rechtzeitiger_leistung": {
+              "de": "Rechtfertigen diese Umstände die Besorgnis, dass der Schuldner sich der Leistung entzieht?",
+              "en": "Do those circumstances justify apprehension that the debtor will evade performance?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_beklagter",
+          "role_de": "Schuldner / Beklagter",
+          "role_en": "Debtor / Defendant",
+          "questions": {
+            "klage_auf_kuenftige_leistung": {
+              "de": "Begehrt der Kläger bereits jetzt Verurteilung zu einer noch nicht fälligen Leistung?",
+              "en": "Does the claimant seek judgment for performance not yet due?"
+            },
+            "kein_fall_der_257_258": {
+              "de": "Handelt es sich um einen Anspruch außerhalb von Kalendertags- oder Rentenfällen?",
+              "en": "Is this a claim outside fixed-date or recurring-payment cases?"
+            },
+            "konkrete_umstaende_vorhanden": {
+              "de": "Liegen tatsächliche Umstände außerhalb bloßer Vermutungen vor?",
+              "en": "Are there concrete factual circumstances beyond mere speculation?"
+            },
+            "besorgnis_entziehung_rechtzeitiger_leistung": {
+              "de": "Begründet mein Verhalten objektiv die Besorgnis künftiger Leistungsverweigerung?",
+              "en": "Does my conduct objectively justify fear of future evasion of performance?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s257",
+          "relation": "modifies",
+          "xml_anchor": "§§ 257, 258",
+          "note": "Grenzt § 259 als Auffangtatbestand von der Klage auf künftige Zahlung/Räumung nach Kalendertag (§ 257 ZPO) ab."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s258",
+          "relation": "modifies",
+          "xml_anchor": "§§ 257, 258",
+          "note": "Grenzt § 259 von der Klage auf künftige wiederkehrende Leistungen (§ 258 ZPO) ab."
+        }
+      ]
+    },
+    {
+      "norm_id": "s260",
+      "enbez": "§ 260",
+      "unit_slug": "s260_anspruchshaeufung",
+      "citation": "ZPO § 260",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 393439,
+      "byte_end": 393715,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Mehrere Ansprüche des Klägers gegen denselben Beklagten können in einer Klage verbunden werden (objektive Klagehäufung) (§ 260 ZPO).",
+        "consequence_en": "Multiple claims by the claimant against the same defendant may be joined in a single action (objective joinder of claims) (§ 260 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "mehrere_ansprueche_selber_klaeger_beklagter",
+          "kind": "BOOL",
+          "label_de": "Es liegen mehrere Ansprüche desselben Klägers gegen denselben Beklagten vor (§ 260)",
+          "label_en": "Multiple claims of the same claimant against the same defendant exist (§ 260)",
+          "xml_anchor": "Mehrere Ansprüche des Klägers gegen denselben Beklagten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verbindung_in_einer_klage_beantragt",
+          "kind": "BOOL",
+          "label_de": "Die Ansprüche sollen (auch aus verschiedenen Gründen) in einer Klage verbunden werden (§ 260)",
+          "label_en": "The claims are sought to be joined in one action even on different grounds (§ 260)",
+          "xml_anchor": "auch wenn sie auf verschiedenen Gründen beruhen, in einer Klage verbunden werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "prozessgericht_fuer_saemtliche_zustaendig",
+          "kind": "BOOL",
+          "label_de": "Das Prozessgericht ist für sämtliche Ansprüche zuständig (§ 260)",
+          "label_en": "The trial court has jurisdiction over all joined claims (§ 260)",
+          "xml_anchor": "für sämtliche Ansprüche das Prozessgericht zuständig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "dieselbe_prozessart_zulaessig",
+          "kind": "BOOL",
+          "label_de": "Für sämtliche Ansprüche ist dieselbe Prozessart zulässig (§ 260)",
+          "label_en": "The same type of proceeding is admissible for all claims (§ 260)",
+          "xml_anchor": "dieselbe Prozessart zulässig ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "mehrere_ansprueche_selber_klaeger_beklagter"
+          },
+          {
+            "var": "verbindung_in_einer_klage_beantragt"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "mehrere_ansprueche_selber_klaeger_beklagter"
+          },
+          {
+            "var": "verbindung_in_einer_klage_beantragt"
+          },
+          {
+            "var": "prozessgericht_fuer_saemtliche_zustaendig"
+          },
+          {
+            "var": "dieselbe_prozessart_zulaessig"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "mehrere_ansprueche_selber_klaeger_beklagter": {
+              "de": "Mache ich mehrere Streitgegenstände gegen denselben Beklagten geltend?",
+              "en": "Am I asserting multiple claims against the same defendant?"
+            },
+            "verbindung_in_einer_klage_beantragt": {
+              "de": "Fasse ich diese Ansprüche in einer einzigen Klageschrift zusammen?",
+              "en": "Am I combining these claims in a single complaint?"
+            },
+            "prozessgericht_fuer_saemtliche_zustaendig": {
+              "de": "Ist das angerufene Gericht sachlich und örtlich für jeden Anspruch zuständig?",
+              "en": "Does the seised court have subject-matter and territorial jurisdiction for every claim?"
+            },
+            "dieselbe_prozessart_zulaessig": {
+              "de": "Gilt für alle Ansprüche dieselbe Verfahrensart (z. B. ordentlicher Zivilprozess)?",
+              "en": "Does the same type of proceeding apply to all claims?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Prozessgericht",
+          "role_en": "Defendant / Trial court",
+          "questions": {
+            "mehrere_ansprueche_selber_klaeger_beklagter": {
+              "de": "Stehen mehrere Ansprüche zwischen identischen Parteirollen im Raum?",
+              "en": "Are multiple claims raised between the exact same claimant and defendant?"
+            },
+            "verbindung_in_einer_klage_beantragt": {
+              "de": "Werden die verschiedenen Ansprüche kumulativ oder hilfsweise in einer Klage verbunden?",
+              "en": "Are the different claims joined cumulatively or subsidiarily in one suit?"
+            },
+            "prozessgericht_fuer_saemtliche_zustaendig": {
+              "de": "Besteht für jeden einzelnen geltend gemachten Anspruch die Zuständigkeit des Prozessgerichts?",
+              "en": "Does the trial court hold jurisdiction over each individual claim?"
+            },
+            "dieselbe_prozessart_zulaessig": {
+              "de": "Scheitert die Verbindung an unterschiedlichen Prozessarten wie Urkundenprozess oder FamFG?",
+              "en": "Is joinder barred by incompatible procedural tracks?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s263",
+      "enbez": "§ 263",
+      "unit_slug": "s263_klageaenderung",
+      "citation": "ZPO § 263",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 395751,
+      "byte_end": 395934,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nach Eintritt der Rechtshängigkeit ist die Änderung der Klage zulässig (§ 263 ZPO).",
+        "consequence_en": "After pendency (Rechtshängigkeit) attaches, the amendment of the action is admissible (§ 263 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "rechtshaengigkeit_eingetreten",
+          "kind": "BOOL",
+          "label_de": "Die Rechtshängigkeit der Klage ist bereits eingetreten (§ 263)",
+          "label_en": "Pendency of the action has already attached (§ 263)",
+          "xml_anchor": "Nach dem Eintritt der Rechtshängigkeit",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aenderung_der_klage_vorliegend",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine Änderung der Klage vor (§ 263)",
+          "label_en": "An amendment of the action is present (§ 263)",
+          "xml_anchor": "eine Änderung der Klage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beklagter_willigt_ein",
+          "kind": "BOOL",
+          "label_de": "Alt. 1: Der Beklagte willigt in die Klageänderung ein (§ 263)",
+          "label_en": "Alt. 1: the defendant consents to the amendment (§ 263)",
+          "xml_anchor": "wenn der Beklagte einwilligt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gericht_erachtet_sachdienlich",
+          "kind": "BOOL",
+          "label_de": "Alt. 2: Das Gericht erachtet die Klageänderung für sachdienlich (§ 263)",
+          "label_en": "Alt. 2: the court considers the amendment expedient (§ 263)",
+          "xml_anchor": "das Gericht sie für sachdienlich erachtet",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "rechtshaengigkeit_eingetreten"
+          },
+          {
+            "var": "aenderung_der_klage_vorliegend"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtshaengigkeit_eingetreten"
+          },
+          {
+            "var": "aenderung_der_klage_vorliegend"
+          },
+          {
+            "any": [
+              {
+                "var": "beklagter_willigt_ein"
+              },
+              {
+                "var": "gericht_erachtet_sachdienlich"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "rechtshaengigkeit_eingetreten": {
+              "de": "Wurde die ursprüngliche Klage bereits zugestellt?",
+              "en": "Has the initial statement of claim already been served?"
+            },
+            "aenderung_der_klage_vorliegend": {
+              "de": "Ändere ich Streitgegenstand oder Klagegrund außerhalb von § 264?",
+              "en": "Am I altering the claim or cause of action outside § 264?"
+            },
+            "beklagter_willigt_ein": {
+              "de": "Stimmt der Beklagte meiner Klageänderung zu?",
+              "en": "Does the defendant consent to my amendment?"
+            },
+            "gericht_erachtet_sachdienlich": {
+              "de": "Hilft die Zulassung der Änderung, einen zweiten Prozess zu vermeiden?",
+              "en": "Does allowing the amendment help avoid a second lawsuit?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Gericht",
+          "role_en": "Defendant / Court",
+          "questions": {
+            "rechtshaengigkeit_eingetreten": {
+              "de": "Ist der Rechtsstreit vor der Änderung bereits rechtshängig geworden?",
+              "en": "Did pendency attach prior to the attempted amendment?"
+            },
+            "aenderung_der_klage_vorliegend": {
+              "de": "Wechselt der Kläger Antrag oder Lebenssachverhalt i. S. d. § 263?",
+              "en": "Is the claimant altering the relief sought or factual basis under § 263?"
+            },
+            "beklagter_willigt_ein": {
+              "de": "Erkläre ich als Beklagter die Einwilligung (ausdrücklich oder nach § 267)?",
+              "en": "Am I consenting to the amendment (expressly or via § 267)?"
+            },
+            "gericht_erachtet_sachdienlich": {
+              "de": "Erachtet das Gericht die geänderte Klage unter Verwertung des bisherigen Streitstoffs als sachdienlich?",
+              "en": "Does the court deem the amendment expedient using the existing record?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s264",
+      "enbez": "§ 264",
+      "unit_slug": "s264_keine_klageaenderung",
+      "citation": "ZPO § 264",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 396185,
+      "byte_end": 396847,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Modifikation ist kraft Gesetzes nicht als Klageänderung einzuordnen und bedarf weder Einwilligung noch Sachdienlichkeit (§ 264 ZPO).",
+        "consequence_en": "The modification does not legally constitute an amendment of the action and requires neither consent nor expediency approval (§ 264 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "ohne_aenderung_des_klagegrundes",
+          "kind": "BOOL",
+          "label_de": "Der Klagegrund (Lebenssachverhalt) bleibt unverändert (§ 264)",
+          "label_en": "The factual basis (cause of action) remains unchanged (§ 264)",
+          "xml_anchor": "ohne Änderung des Klagegrundes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anfuehrungen_ergaenzt_oder_berichtigt_nr1",
+          "kind": "BOOL",
+          "label_de": "Nr. 1: Tatsächliche oder rechtliche Anführungen werden ergänzt oder berichtigt (§ 264 Nr. 1)",
+          "label_en": "No. 1: factual or legal allegations are supplemented or corrected (§ 264 no. 1)",
+          "xml_anchor": "die tatsächlichen oder rechtlichen Anführungen ergänzt oder berichtigt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_erweitert_oder_beschraenkt_nr2",
+          "kind": "BOOL",
+          "label_de": "Nr. 2: Klageantrag in Hauptsache oder Nebenforderungen wird erweitert oder beschränkt (§ 264 Nr. 2)",
+          "label_en": "No. 2: prayer for relief on principal or ancillary claims is expanded or restricted (§ 264 no. 2)",
+          "xml_anchor": "der Klageantrag in der Hauptsache oder in Bezug auf Nebenforderungen erweitert oder beschränkt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatzgegenstand_oder_interesse_wegen_veraenderung_nr3",
+          "kind": "BOOL",
+          "label_de": "Nr. 3: Statt ursprünglichen Gegenstandes wird wegen späterer Veränderung anderer Gegenstand oder Interesse gefordert (§ 264 Nr. 3)",
+          "label_en": "No. 3: due to subsequent change, a different object or compensation is sought instead of the original object (§ 264 no. 3)",
+          "xml_anchor": "statt des ursprünglich geforderten Gegenstandes wegen einer später eingetretenen Veränderung ein anderer Gegenstand oder das Interesse gefordert wird",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "anfuehrungen_ergaenzt_oder_berichtigt_nr1"
+          },
+          {
+            "var": "antrag_erweitert_oder_beschraenkt_nr2"
+          },
+          {
+            "var": "ersatzgegenstand_oder_interesse_wegen_veraenderung_nr3"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "ohne_aenderung_des_klagegrundes"
+          },
+          {
+            "any": [
+              {
+                "var": "anfuehrungen_ergaenzt_oder_berichtigt_nr1"
+              },
+              {
+                "var": "antrag_erweitert_oder_beschraenkt_nr2"
+              },
+              {
+                "var": "ersatzgegenstand_oder_interesse_wegen_veraenderung_nr3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "ohne_aenderung_des_klagegrundes": {
+              "de": "Bleibt mein zugrunde liegender Lebenssachverhalt unverändert?",
+              "en": "Does my underlying factual basis remain unaltered?"
+            },
+            "anfuehrungen_ergaenzt_oder_berichtigt_nr1": {
+              "de": "Ergänze oder berichtige ich nur Tatsachen oder Rechtsansichten?",
+              "en": "Am I merely supplementing or correcting facts or legal points?"
+            },
+            "antrag_erweitert_oder_beschraenkt_nr2": {
+              "de": "Passe ich lediglich den Betrag bzw. Umfang in Hauptsache oder Zinsen an?",
+              "en": "Am I only adjusting the principal or ancillary claim amount?"
+            },
+            "ersatzgegenstand_oder_interesse_wegen_veraenderung_nr3": {
+              "de": "Fordere ich wegen zwischenzeitlicher Veränderung Ersatz oder Schadensersatz?",
+              "en": "Am I claiming a substitute object or interest due to a subsequent event?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "ohne_aenderung_des_klagegrundes": {
+              "de": "Tauscht der Kläger mit seinem neuen Vortrag den historischen Klagegrund aus?",
+              "en": "Is the claimant substituting a different historical cause of action?"
+            },
+            "anfuehrungen_ergaenzt_oder_berichtigt_nr1": {
+              "de": "Geht der neue Vortrag über bloße Ergänzungen/Berichtigungen nach Nr. 1 hinaus?",
+              "en": "Does the new submission go beyond mere factual or legal supplementation under no. 1?"
+            },
+            "antrag_erweitert_oder_beschraenkt_nr2": {
+              "de": "Erhöht oder ermäßigt der Kläger nur qualitativ/quantitativ denselben Antrag?",
+              "en": "Is the claimant merely expanding or narrowing the same prayer for relief?"
+            },
+            "ersatzgegenstand_oder_interesse_wegen_veraenderung_nr3": {
+              "de": "Beruht der Übergang zum Interesse auf einer erst nach Klageerhebung eingetretenen Veränderung?",
+              "en": "Does the switch to damages stem from a post-filing change in circumstances?"
+            }
+          }
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s265",
+      "enbez": "§ 265",
+      "unit_slug": "s265_veraeusserung_oder_abtretung_streitsache",
+      "citation": "ZPO § 265",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 397122,
+      "byte_end": 397934,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Veräußerung der Streitsache oder Abtretung des Anspruchs nach Rechtshängigkeit lässt die Prozessführungsbefugnis der bisherigen Partei unberührt (gesetzliche Prozessstandschaft), sofern weder Zustimmung zum Parteiwechsel noch der Einwand fehlender Rechtskrafterstreckung nach Abs. 3 durchgreift (§ 265 ZPO).",
+        "consequence_en": "Alienation of the disputed asset or assignment of the claim after pendency leaves the transferor's standing unaffected (statutory litigation trust), unless the opponent consents to party substitution or the § 325 lack-of-effect defense under para. 3 applies (§ 265 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "veraeusserung_oder_abtretung_nach_rechtshaengigkeit_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Partei veräußert die in Streit befangene Sache oder tritt den geltend gemachten Anspruch nach Rechtshängigkeit ab (§ 265 Abs. 1)",
+          "label_en": "Para. 1: party alienates the disputed asset or assigns the asserted claim after pendency attaches (§ 265(1))",
+          "xml_anchor": "die in Streit befangene Sache zu veräußern oder den geltend gemachten Anspruch abzutreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustimmung_gegner_zu_parteiwechsel_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 2: Gegner stimmt Übernahme des Prozesses durch Rechtsnachfolger als Hauptpartei zu (§ 265 Abs. 2 S. 2)",
+          "label_en": "Para. 2 s. 2: opponent consents to the successor taking over as main party (§ 265(2) s. 2)",
+          "xml_anchor": "ohne Zustimmung des Gegners den Prozess als Hauptpartei an Stelle des Rechtsvorgängers zu übernehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klaeger_hat_veraeussert_oder_abgetreten_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Veräußerung oder Abtretung erfolgte durch den Kläger (§ 265 Abs. 3)",
+          "label_en": "Para. 3: alienation or assignment was made by the claimant (§ 265(3))",
+          "xml_anchor": "Hat der Kläger veräußert oder abgetreten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "urteil_nach_325_gegen_nachfolger_wirksam_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Das Urteil wäre nach § 325 gegen den Rechtsnachfolger wirksam (§ 265 Abs. 3)",
+          "label_en": "Para. 3: the judgment would be binding on the successor under § 325 (§ 265(3))",
+          "xml_anchor": "sofern das Urteil nach § 325 gegen den Rechtsnachfolger nicht wirksam sein würde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einwand_mangelnder_befugnis_erhoben_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Gegner setzt dem Kläger den Einwand fehlender Geltendmachungsbefugnis entgegen (§ 265 Abs. 3)",
+          "label_en": "Para. 3: defendant raises the defense that claimant lacks standing to assert the claim (§ 265(3))",
+          "xml_anchor": "der Einwand entgegengesetzt werden, dass er zur Geltendmachung des Anspruchs nicht mehr befugt sei",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "veraeusserung_oder_abtretung_nach_rechtshaengigkeit_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "veraeusserung_oder_abtretung_nach_rechtshaengigkeit_abs1"
+          },
+          {
+            "not": {
+              "var": "zustimmung_gegner_zu_parteiwechsel_abs2"
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "var": "klaeger_hat_veraeussert_oder_abgetreten_abs3"
+                },
+                {
+                  "not": {
+                    "var": "urteil_nach_325_gegen_nachfolger_wirksam_abs3"
+                  }
+                },
+                {
+                  "var": "einwand_mangelnder_befugnis_erhoben_abs3"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "veraeusserer_nachfolger",
+          "role_de": "Veräußernde Partei / Rechtsnachfolger",
+          "role_en": "Transferor party / Successor",
+          "questions": {
+            "veraeusserung_oder_abtretung_nach_rechtshaengigkeit_abs1": {
+              "de": "Wurde Sache oder Forderung erst nach Rechtshängigkeit veräußert bzw. abgetreten?",
+              "en": "Was the asset or claim transferred only after pendency attached?"
+            },
+            "zustimmung_gegner_zu_parteiwechsel_abs2": {
+              "de": "Stimmt der Gegner der Übernahme durch den Rechtsnachfolger als Hauptpartei zu?",
+              "en": "Does the opponent consent to the successor taking over as main party?"
+            },
+            "klaeger_hat_veraeussert_oder_abgetreten_abs3": {
+              "de": "Hat gerade die Klagepartei veräußert oder abgetreten?",
+              "en": "Was it the claimant who transferred or assigned?"
+            },
+            "urteil_nach_325_gegen_nachfolger_wirksam_abs3": {
+              "de": "Wirkt das Urteil nach § 325 (insbes. ohne gutgläubigen Erwerb) gegen den Erwerber?",
+              "en": "Is the judgment effective against the acquirer under § 325?"
+            },
+            "einwand_mangelnder_befugnis_erhoben_abs3": {
+              "de": "Erhebt der Beklagte den Einwand fehlender Aktivlegitimation gegen den Kläger?",
+              "en": "Does the defendant object that the claimant lacks standing?"
+            }
+          }
+        },
+        {
+          "party_id": "prozessgegner",
+          "role_de": "Prozessgegner",
+          "role_en": "Opposing party",
+          "questions": {
+            "veraeusserung_oder_abtretung_nach_rechtshaengigkeit_abs1": {
+              "de": "Hat die Gegenseite den Streitgegenstand während des laufenden Prozesses übertragen?",
+              "en": "Did the opponent transfer the disputed asset or claim while suit was pending?"
+            },
+            "zustimmung_gegner_zu_parteiwechsel_abs2": {
+              "de": "Erteile ich als Gegner die Zustimmung zum gewillkürten Parteiwechsel?",
+              "en": "Am I as opponent consenting to party substitution by the successor?"
+            },
+            "klaeger_hat_veraeussert_oder_abgetreten_abs3": {
+              "de": "Liegt eine Rechtsnachfolge auf Kläger- statt auf Beklagtenseite vor?",
+              "en": "Did succession occur on the claimant's rather than the defendant's side?"
+            },
+            "urteil_nach_325_gegen_nachfolger_wirksam_abs3": {
+              "de": "Greift zugunsten des Erwerbers gutgläubiger Erwerb, sodass § 325 Abs. 2 die Rechtskraft hemmt?",
+              "en": "Does bona fide acquisition block res judicata against the acquirer under § 325(2)?"
+            },
+            "einwand_mangelnder_befugnis_erhoben_abs3": {
+              "de": "Mache ich die fehlende Geltendmachungsbefugnis des Klägers nach Abs. 3 geltend?",
+              "en": "Am I asserting the claimant's lack of authority to sue under para. 3?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s69",
+          "relation": "excludes",
+          "xml_anchor": "ist § 69 nicht anzuwenden",
+          "note": "Schließt in Abs. 2 S. 3 bei Nebenintervention des Rechtsnachfolgers die Anwendung des § 69 ZPO aus."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s325",
+          "relation": "requires",
+          "xml_anchor": "nach § 325 gegen den Rechtsnachfolger",
+          "note": "Knüpft den Einwand in Abs. 3 an fehlende Rechtskrafterstreckung gegenüber dem Rechtsnachfolger nach § 325 ZPO."
+        }
+      ],
+      "defeater_note": "Die fortbestehende Prozessführungsbefugnis endet bei Zustimmung des Gegners zur Übernahme durch den Rechtsnachfolger (Abs. 2 S. 2) oder bei wirksamem Einwand fehlender § 325-Rechtskrafterstreckung gegen den Kläger (Abs. 3).",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s266",
+      "enbez": "§ 266",
+      "unit_slug": "s266_veraeusserung_eines_grundstuecks",
+      "citation": "ZPO § 266",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 398199,
+      "byte_end": 399137,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Rechtsnachfolger ist bei Veräußerung des Grundstücks (oder eingetragenen Schiffs/Schiffsbauwerks) berechtigt und auf Antrag des Gegners verpflichtet, den Rechtsstreit als Hauptpartei zu übernehmen (§ 266 ZPO).",
+        "consequence_en": "Upon alienation of real property (or a registered ship/vessel under construction), the successor is entitled and, on the opponent's motion, obligated to take over the action as main party (§ 266 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "zwischen_besitzer_und_drittem_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Rechtsstreit ist zwischen dem Besitzer und einem Dritten anhängig (§ 266 Abs. 1)",
+          "label_en": "Para. 1: litigation is pending between the possessor and a third party (§ 266(1))",
+          "xml_anchor": "zwischen dem Besitzer und einem Dritten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rechtsstreit_grundstuecks_oder_schiffspflicht_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Streit betrifft Bestehen/Nichtbestehen eines Grundstücksrechts, einer Grundstückslast oder eingetragenen Schiffspflicht (§ 266 Abs. 1)",
+          "label_en": "Para. 1: dispute concerns existence/non-existence of a real-property right/obligation or registered ship obligation (§ 266(1))",
+          "xml_anchor": "über das Bestehen oder Nichtbestehen eines Rechts, das für ein Grundstück in Anspruch genommen wird, oder einer Verpflichtung, die auf einem Grundstück ruhen soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "veraeusserung_waehrend_rechtsstreit_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Grundstück bzw. Schiff wird während des anhängigen Rechtsstreits veräußert (§ 266 Abs. 1)",
+          "label_en": "Para. 1: the real property or ship is alienated during pending litigation (§ 266(1))",
+          "xml_anchor": "im Falle der Veräußerung des Grundstücks",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebernahmeerklaerung_oder_gegnerantrag_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Rechtsnachfolger erklärt Übernahme oder Gegner beantragt Verpflichtung zur Übernahme als Hauptpartei (§ 266 Abs. 1)",
+          "label_en": "Para. 1: successor seeks takeover or opponent moves to compel takeover as main party (§ 266(1))",
+          "xml_anchor": "der Rechtsnachfolger berechtigt und auf Antrag des Gegners verpflichtet, den Rechtsstreit in der Lage, in der er sich befindet, als Hauptpartei zu übernehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gutglaubensvorschriften_entgegenstehend_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Vorschriften des bürgerlichen Rechts zugunsten des Erwerbs vom Nichtberechtigten stehen entgegen (§ 266 Abs. 2)",
+          "label_en": "Para. 2: civil-law rules protecting bona fide acquisition from a non-entitled person bar takeover (§ 266(2))",
+          "xml_anchor": "Vorschriften des bürgerlichen Rechts zugunsten derjenigen, die Rechte von einem Nichtberechtigten herleiten, entgegenstehen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "zwischen_besitzer_und_drittem_abs1"
+          },
+          {
+            "var": "rechtsstreit_grundstuecks_oder_schiffspflicht_abs1"
+          },
+          {
+            "var": "veraeusserung_waehrend_rechtsstreit_abs1"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zwischen_besitzer_und_drittem_abs1"
+          },
+          {
+            "var": "rechtsstreit_grundstuecks_oder_schiffspflicht_abs1"
+          },
+          {
+            "var": "veraeusserung_waehrend_rechtsstreit_abs1"
+          },
+          {
+            "var": "uebernahmeerklaerung_oder_gegnerantrag_abs1"
+          },
+          {
+            "not": {
+              "var": "gutglaubensvorschriften_entgegenstehend_abs2"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "erwerber_nachfolger",
+          "role_de": "Grundstückserwerber / Rechtsnachfolger",
+          "role_en": "Property acquirer / Successor",
+          "questions": {
+            "zwischen_besitzer_und_drittem_abs1": {
+              "de": "Wird der Prozess zwischen dem Eigenbesitzer und einem Dritten geführt?",
+              "en": "Is the suit conducted between the possessor and a third party?"
+            },
+            "rechtsstreit_grundstuecks_oder_schiffspflicht_abs1": {
+              "de": "Betrifft der Streit ein Grundstücksrecht/-verpflichtung oder Schiffspflicht?",
+              "en": "Does the suit concern a property right/obligation or registered ship duty?"
+            },
+            "veraeusserung_waehrend_rechtsstreit_abs1": {
+              "de": "Habe ich das Grundstück oder eingetragene Schiff nach Rechtshängigkeit erworben?",
+              "en": "Did I acquire the real property or registered ship after pendency attached?"
+            },
+            "uebernahmeerklaerung_oder_gegnerantrag_abs1": {
+              "de": "Will ich übernehmen oder hat der Gegner die Übernahme beantragt?",
+              "en": "Do I seek to take over or has the opponent moved to compel takeover?"
+            },
+            "gutglaubensvorschriften_entgegenstehend_abs2": {
+              "de": "Schützt mich ein gutgläubiger Erwerb (z. B. § 892 BGB) vor der Übernahme?",
+              "en": "Does bona fide acquisition (e.g., § 892 BGB) shield me from takeover?"
+            }
+          }
+        },
+        {
+          "party_id": "dritter_gegner",
+          "role_de": "Dritter Prozessgegner",
+          "role_en": "Third-party opponent",
+          "questions": {
+            "zwischen_besitzer_und_drittem_abs1": {
+              "de": "Stehe ich als Dritter dem bisherigen Grundstücksbesitzer im Prozess gegenüber?",
+              "en": "Am I as third party litigating against the property possessor?"
+            },
+            "rechtsstreit_grundstuecks_oder_schiffspflicht_abs1": {
+              "de": "Handelt es sich um eine subjektiv- oder objektiv-dingliche Grundstücks- bzw. Schiffslast?",
+              "en": "Does the claim involve a real-property right/charge or registered ship encumbrance?"
+            },
+            "veraeusserung_waehrend_rechtsstreit_abs1": {
+              "de": "Wurde das Grundstück während des anhängigen Rechtsstreits veräußert?",
+              "en": "Was the real property alienated during the pending action?"
+            },
+            "uebernahmeerklaerung_oder_gegnerantrag_abs1": {
+              "de": "Beantrage ich die Übernahme des Prozesses durch den neuen Eigentümer?",
+              "en": "Am I moving to compel the new owner to take over the lawsuit?"
+            },
+            "gutglaubensvorschriften_entgegenstehend_abs2": {
+              "de": "Steht ein gutgläubig lastenfreier Erwerb vom Nichtberechtigten der Übernahme entgegen?",
+              "en": "Does bona fide acquisition from a non-entitled person bar mandatory takeover?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s265",
+          "relation": "modifies",
+          "xml_anchor": "Vorschrift des § 265 Abs. 3",
+          "note": "Verweist in Abs. 2 S. 2 bei gutgläubigem Erwerb und Klägerveräußerung auf § 265 Abs. 3 ZPO."
+        }
+      ],
+      "defeater_note": "Abs. 2 schließt die Übernahmepflicht und -berechtigung aus, soweit Vorschriften zugunsten des Erwerbs vom Nichtberechtigten entgegenstehen."
+    },
+    {
+      "norm_id": "s267",
+      "enbez": "§ 267",
+      "unit_slug": "s267_vermutete_einwilligung_klageaenderung",
+      "citation": "ZPO § 267",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 399413,
+      "byte_end": 399640,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einwilligung des Beklagten in die Änderung der Klage ist als erteilt anzunehmen (§ 267 ZPO).",
+        "consequence_en": "The defendant's consent to the amendment of the action is deemed given (§ 267 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "aenderung_der_klage_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Es liegt eine Änderung der Klage durch den Kläger vor (§ 267)",
+          "label_en": "An amendment of the action by the claimant has occurred (§ 267)",
+          "xml_anchor": "in die Änderung der Klage",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "muendliche_verhandlung_stattgefunden",
+          "kind": "BOOL",
+          "label_de": "Es hat eine mündliche Verhandlung stattgefunden (§ 267)",
+          "label_en": "An oral hearing took place (§ 267)",
+          "xml_anchor": "in einer mündlichen Verhandlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beklagter_auf_abgeaenderte_klage_eingelassen",
+          "kind": "BOOL",
+          "label_de": "Der Beklagte hat sich in dieser mündlichen Verhandlung auf die abgeänderte Klage eingelassen (§ 267)",
+          "label_en": "The defendant entered a defense on the merits to the amended action in that oral hearing (§ 267)",
+          "xml_anchor": "sich in einer mündlichen Verhandlung auf die abgeänderte Klage eingelassen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beklagter_widerspricht_aenderung",
+          "kind": "BOOL",
+          "label_de": "Ausnahme: Der Beklagte hat der Änderung widersprochen (§ 267)",
+          "label_en": "Exception: the defendant objected to the amendment (§ 267)",
+          "xml_anchor": "ohne der Änderung zu widersprechen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "aenderung_der_klage_erfolgt"
+          },
+          {
+            "var": "muendliche_verhandlung_stattgefunden"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "aenderung_der_klage_erfolgt"
+          },
+          {
+            "var": "muendliche_verhandlung_stattgefunden"
+          },
+          {
+            "var": "beklagter_auf_abgeaenderte_klage_eingelassen"
+          },
+          {
+            "not": {
+              "var": "beklagter_widerspricht_aenderung"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "aenderung_der_klage_erfolgt": {
+              "de": "Habe ich die Klage nach Rechtshängigkeit geändert?",
+              "en": "Have I amended the action after pendency?"
+            },
+            "muendliche_verhandlung_stattgefunden": {
+              "de": "Fand über den geänderten Antrag bereits eine mündliche Verhandlung statt?",
+              "en": "Did an oral hearing on the amended claim already take place?"
+            },
+            "beklagter_auf_abgeaenderte_klage_eingelassen": {
+              "de": "Hat der Beklagte zur Sache auf die neue Klage verhandelt?",
+              "en": "Did the defendant plead on the merits to the amended claim?"
+            },
+            "beklagter_widerspricht_aenderung": {
+              "de": "Hat der Beklagte der Klageänderung rechtzeitig widersprochen?",
+              "en": "Did the defendant object to the amendment in time?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "aenderung_der_klage_erfolgt": {
+              "de": "Liegt eine zulassungsbedürftige Klageänderung durch die Gegenseite vor?",
+              "en": "Has the claimant made an amendment requiring consent or expediency?"
+            },
+            "muendliche_verhandlung_stattgefunden": {
+              "de": "Wurde über die geänderte Klage bereits streitig mündlich verhandelt?",
+              "en": "Was the amended action already heard in oral argument?"
+            },
+            "beklagter_auf_abgeaenderte_klage_eingelassen": {
+              "de": "Habe ich mich rügelos sachlich gegen das geänderte Begehren verteidigt?",
+              "en": "Did I argue the merits against the amended claim without reserving objection?"
+            },
+            "beklagter_widerspricht_aenderung": {
+              "de": "Habe ich vor oder bei meiner Einlassung der Änderung widersprochen?",
+              "en": "Did I object to the amendment before or while pleading to it?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Ein rechtzeitiger Widerspruch des Beklagten vor oder bei der Einlassung verhindert die gesetzliche Einwilligungsfiktion (§ 267 ZPO)."
+    },
+    {
+      "norm_id": "s270",
+      "enbez": "§ 270",
+      "unit_slug": "s270_zustellung_formlose_mitteilung",
+      "citation": "ZPO § 270",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 402824,
+      "byte_end": 403308,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schriftsatz oder die Erklärung ist formlos mitzuteilen und gilt bei Postübersendung am vierten Tag nach Aufgabe zur Post als bewirkt (§ 270 ZPO).",
+        "consequence_en": "The pleading or statement is communicated informally and, when sent by post, is deemed effected on the fourth day after posting (§ 270 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "schriftsatz_oder_erklaerung_mitzuteilen",
+          "kind": "BOOL",
+          "label_de": "S. 1: Ein Schriftsatz oder eine sonstige Erklärung einer Partei ist mitzuteilen (§ 270 S. 1)",
+          "label_en": "S. 1: a party's pleading or other statement is to be communicated (§ 270 s. 1)",
+          "xml_anchor": "sind Schriftsätze und sonstige Erklärungen der Parteien",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausnahme_klageschrift_oder_sachantrag",
+          "kind": "BOOL",
+          "label_de": "S. 1 Ausnahme: Es handelt sich um die Klageschrift oder einen Schriftsatz mit Sachanträgen (§ 270 S. 1)",
+          "label_en": "S. 1 exception: it is the statement of claim or a pleading containing substantive motions (§ 270 s. 1)",
+          "xml_anchor": "Mit Ausnahme der Klageschrift und solcher Schriftsätze, die Sachanträge enthalten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gericht_ordnet_zustellung_an",
+          "kind": "BOOL",
+          "label_de": "S. 1 Ausnahme: Das Gericht ordnet gleichwohl die förmliche Zustellung an (§ 270 S. 1)",
+          "label_en": "S. 1 exception: the court orders formal service notwithstanding (§ 270 s. 1)",
+          "xml_anchor": "sofern nicht das Gericht die Zustellung anordnet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "uebersendung_durch_die_post",
+          "kind": "BOOL",
+          "label_de": "S. 2: Die Mitteilung erfolgt durch Übersendung durch die Post (§ 270 S. 2)",
+          "label_en": "S. 2: communication is made by postal dispatch (§ 270 s. 2)",
+          "xml_anchor": "Bei Übersendung durch die Post",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tage_nach_aufgabe_zur_post",
+          "kind": "DAYS",
+          "label_de": "S. 2: Verstrichene Tage seit der Aufgabe zur Post (Zugangsfiktion am vierten Tag) (§ 270 S. 2)",
+          "label_en": "S. 2: days elapsed since postal dispatch (deemed effected on day 4) (§ 270 s. 2)",
+          "xml_anchor": "am vierten Tag nach der Aufgabe zur Post",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 14
+        },
+        {
+          "id": "glaubhaftmachung_nicht_oder_spaeter_zugegangen",
+          "kind": "BOOL",
+          "label_de": "S. 2 Ausnahme: Empfängerpartei macht glaubhaft, dass Mitteilung nicht oder erst später zugegangen ist (§ 270 S. 2)",
+          "label_en": "S. 2 exception: recipient party shows prima facie that the communication arrived later or not at all (§ 270 s. 2)",
+          "xml_anchor": "sofern nicht die Partei glaubhaft macht, dass ihr die Mitteilung nicht oder erst in einem späteren Zeitpunkt zugegangen ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "schriftsatz_oder_erklaerung_mitzuteilen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schriftsatz_oder_erklaerung_mitzuteilen"
+          },
+          {
+            "not": {
+              "var": "ausnahme_klageschrift_oder_sachantrag"
+            }
+          },
+          {
+            "not": {
+              "var": "gericht_ordnet_zustellung_an"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "uebersendung_durch_die_post"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "uebersendung_durch_die_post"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "tage_nach_aufgabe_zur_post"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "var": "glaubhaftmachung_nicht_oder_spaeter_zugegangen"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "mitteilender_gericht",
+          "role_de": "Gericht / Absendende Partei",
+          "role_en": "Court / Dispatching party",
+          "questions": {
+            "schriftsatz_oder_erklaerung_mitzuteilen": {
+              "de": "Soll ein Parteischriftsatz oder eine Erklärung weitergeleitet werden?",
+              "en": "Is a party pleading or statement to be transmitted?"
+            },
+            "ausnahme_klageschrift_oder_sachantrag": {
+              "de": "Enthält der Schriftsatz weder eine Klage noch Sachanträge?",
+              "en": "Is the pleading neither a complaint nor a substantive motion?"
+            },
+            "gericht_ordnet_zustellung_an": {
+              "de": "Hat das Gericht ausnahmsweise förmliche Zustellung angeordnet?",
+              "en": "Has the court exceptionally ordered formal service?"
+            },
+            "uebersendung_durch_die_post": {
+              "de": "Wurde die formlose Mitteilung per Post versandt?",
+              "en": "Was the informal communication dispatched by post?"
+            },
+            "tage_nach_aufgabe_zur_post": {
+              "de": "Wie viele Tage sind seit der Postaufgabe vergangen?",
+              "en": "How many days have elapsed since postal dispatch?"
+            },
+            "glaubhaftmachung_nicht_oder_spaeter_zugegangen": {
+              "de": "Hat der Empfänger einen Nicht- oder Späterzugang glaubhaft gemacht?",
+              "en": "Has the recipient made a prima facie showing of non-receipt or late receipt?"
+            }
+          }
+        },
+        {
+          "party_id": "empfaenger_partei",
+          "role_de": "Empfängerpartei",
+          "role_en": "Recipient party",
+          "questions": {
+            "schriftsatz_oder_erklaerung_mitzuteilen": {
+              "de": "Betrifft die Übermittlung einen im Verfahren mitzuteilenden Schriftsatz?",
+              "en": "Does the transmission concern a pleading or statement to be notified?"
+            },
+            "ausnahme_klageschrift_oder_sachantrag": {
+              "de": "Enthält das Schriftstück eine Klageschrift oder einen Sachantrag, der förmlich zuzustellen ist?",
+              "en": "Does the document contain a statement of claim or substantive motion requiring formal service?"
+            },
+            "gericht_ordnet_zustellung_an": {
+              "de": "Wurde für diesen Schriftsatz richterlich die förmliche Zustellung angeordnet?",
+              "en": "Did the court order formal service for this document?"
+            },
+            "uebersendung_durch_die_post": {
+              "de": "Beruft sich das Gericht auf die postalische Zugangsvermutung?",
+              "en": "Is the court relying on the postal receipt presumption?"
+            },
+            "tage_nach_aufgabe_zur_post": {
+              "de": "Sind seit dem Postaufgabevermerk bereits mindestens vier Tage verstrichen?",
+              "en": "Have at least four days passed since the postal dispatch date?"
+            },
+            "glaubhaftmachung_nicht_oder_spaeter_zugegangen": {
+              "de": "Kann ich substantiiert glaubhaft machen, das Schreiben gar nicht oder später erhalten zu haben?",
+              "en": "Can I show prima facie that I received the letter late or not at all?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "S. 1 nimmt Klageschriften, Sachanträge und gerichtlich angeordnete Zustellungen von der formlosen Mitteilung aus; S. 2 ermöglicht die Widerlegung der 4-Tage-Postfiktion durch Glaubhaftmachung des Nicht- oder Späterzugangs."
+    },
+    {
+      "norm_id": "s271",
+      "enbez": "§ 271",
+      "unit_slug": "s271_zustellung_klageschrift",
+      "citation": "ZPO § 271",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 403566,
+      "byte_end": 403792,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Klageschrift ist unverzüglich zuzustellen, verbunden mit der Aufforderung zur Bestellung eines Rechtsanwalts bei Verteidigungsabsicht (§ 271 ZPO).",
+        "consequence_en": "The statement of claim must be served without undue delay, together with a notice to appoint counsel if defense is intended (§ 271 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "klageschrift_vorliegend_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Eine Klageschrift liegt dem Gericht zur Veranlassung der Zustellung vor (§ 271 Abs. 1)",
+          "label_en": "Para. 1: a statement of claim is before the court for service (§ 271(1))",
+          "xml_anchor": "Die Klageschrift",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzugliche_zustellung_geboten_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die Zustellung erfolgt unverzüglich ohne schuldhaftes Zögern (§ 271 Abs. 1)",
+          "label_en": "Para. 1: service is effected without undue delay (§ 271(1))",
+          "xml_anchor": "ist unverzüglich zuzustellen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verteidigung_gegen_klage_beabsichtigt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Der Beklagte beabsichtigt eine Verteidigung gegen die Klage (§ 271 Abs. 2)",
+          "label_en": "Para. 2: the defendant intends to defend against the claim (§ 271(2))",
+          "xml_anchor": "wenn er eine Verteidigung gegen die Klage beabsichtigt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufforderung_rechtsanwalt_bestellung_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Mit der Zustellung wird der Beklagte zur Bestellung eines Rechtsanwalts aufgefordert (§ 271 Abs. 2)",
+          "label_en": "Para. 2: upon service, the defendant is instructed to appoint an attorney (§ 271(2))",
+          "xml_anchor": "Mit der Zustellung ist der Beklagte aufzufordern, einen Rechtsanwalt zu bestellen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "klageschrift_vorliegend_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "klageschrift_vorliegend_abs1"
+          },
+          {
+            "var": "unverzugliche_zustellung_geboten_abs1"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verteidigung_gegen_klage_beabsichtigt_abs2"
+                }
+              },
+              {
+                "var": "aufforderung_rechtsanwalt_bestellung_abs2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger_gericht",
+          "role_de": "Kläger / Prozessgericht",
+          "role_en": "Claimant / Trial court",
+          "questions": {
+            "klageschrift_vorliegend_abs1": {
+              "de": "Liegt eine formgerechte Klageschrift für die Zustellung vor?",
+              "en": "Is a valid statement of claim ready for service?"
+            },
+            "unverzugliche_zustellung_geboten_abs1": {
+              "de": "Betreibt das Gericht die Zustellung ohne schuldhaftes Zögern?",
+              "en": "Is the court effecting service without culpable delay?"
+            },
+            "verteidigung_gegen_klage_beabsichtigt_abs2": {
+              "de": "Rechnet das Verfahren im Anwaltsprozess mit Verteidigungsanzeige des Beklagten?",
+              "en": "Does the proceeding require counsel if the defendant intends to defend?"
+            },
+            "aufforderung_rechtsanwalt_bestellung_abs2": {
+              "de": "Wurde der Beklagte bei Zustellung ordnungsgemäß zur Anwaltsbestellung aufgefordert?",
+              "en": "Was the defendant duly instructed upon service to appoint counsel?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter",
+          "role_de": "Beklagter",
+          "role_en": "Defendant",
+          "questions": {
+            "klageschrift_vorliegend_abs1": {
+              "de": "Wurde gegen mich eine Klageschrift bei Gericht eingereicht?",
+              "en": "Has a statement of claim been filed against me with the court?"
+            },
+            "unverzugliche_zustellung_geboten_abs1": {
+              "de": "Erfolgte die Zustellung der Klageschrift noch unverzüglich i. S. d. Abs. 1?",
+              "en": "Was service of the statement of claim effected without undue delay under (1)?"
+            },
+            "verteidigung_gegen_klage_beabsichtigt_abs2": {
+              "de": "Beabsichtige ich, mich gegen die Klage vor dem Landgericht zu verteidigen?",
+              "en": "Do I intend to defend against the claim?"
+            },
+            "aufforderung_rechtsanwalt_bestellung_abs2": {
+              "de": "Enthielt das Zustellungsschreiben die gerichtliche Aufforderung zur Anwaltsbestellung?",
+              "en": "Did the service packet include the court's notice to appoint an attorney?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s273",
+      "enbez": "§ 273",
+      "unit_slug": "s273_vorbereitung_termins",
+      "citation": "ZPO § 273",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 404810,
+      "byte_end": 406367,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht bzw. der Vorsitzende veranlasst die erforderlichen vorbereitenden Maßnahmen (Nr. 1–5) unter Beachtung der Widerspruchs-, Vorschuss- und Benachrichtigungspflichten (§ 273 ZPO).",
+        "consequence_en": "The court or presiding judge orders necessary preparatory measures (nos. 1–5) subject to prior-denial, advance-payment, and party-notification requirements (§ 273 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "erforderliche_vorbereitungsmassnahme_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Die vorbereitende Maßnahme ist für die rechtzeitige Terminsvorbereitung erforderlich (§ 273 Abs. 1)",
+          "label_en": "Para. 1: the preparatory measure is necessary for timely hearing preparation (§ 273(1))",
+          "xml_anchor": "erforderliche vorbereitende Maßnahmen rechtzeitig zu veranlassen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "massnahme_nr1_bis_3_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 1–3: Schriftsatzergänzung/-frist, Behördenersuchen oder Anordnung persönlichen Erscheinens (§ 273 Abs. 2 Nr. 1–3)",
+          "label_en": "Para. 2 nos. 1–3: pleading supplementation/deadline, authority inquiry, or order for personal appearance (§ 273(2) nos. 1–3)",
+          "xml_anchor": "zur Vorbereitung jedes Termins",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "massnahme_zeugen_sachverstaendige_nr4_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 4: Ladung von Zeugen/Sachverständigen oder Anordnung nach § 378 (§ 273 Abs. 2 Nr. 4)",
+          "label_en": "Para. 2 no. 4: summoning witnesses/experts or issuing an order under § 378 (§ 273(2) no. 4)",
+          "xml_anchor": "Zeugen, auf die sich eine Partei bezogen hat, und Sachverständige zur mündlichen Verhandlung laden sowie eine Anordnung nach § 378 treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "massnahme_vorlage_dritte_nr5_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Nr. 5: Anordnung nach §§ 142, 144 gegenüber einem Dritten (nicht gegenüber einer Partei) (§ 273 Abs. 2 Nr. 5, Abs. 3)",
+          "label_en": "Para. 2 no. 5: order under §§ 142, 144 directed at a third party (not a litigant) (§ 273(2) no. 5, (3))",
+          "xml_anchor": "Anordnungen nach den §§ 142, 144 treffen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beklagter_widersprochen_abs3_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 1: Der Beklagte hat dem Klageanspruch bereits widersprochen (§ 273 Abs. 3 S. 1)",
+          "label_en": "Para. 3 s. 1: the defendant has already contested the claim (§ 273(3) s. 1)",
+          "xml_anchor": "wenn der Beklagte dem Klageanspruch bereits widersprochen hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslagenvorschuss_379_erfuellt_abs3_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 2: Auslagenvorschuss nach § 379 ZPO für Zeugen-/Sachverständigenladung ist gezahlt (§ 273 Abs. 3 S. 2)",
+          "label_en": "Para. 3 s. 2: expense advance under § 379 ZPO for witness/expert summons has been paid (§ 273(3) s. 2)",
+          "xml_anchor": "Für die Anordnungen nach Absatz 2 Nr. 4 gilt § 379 entsprechend",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "parteien_benachrichtigt_abs4_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 1: Alle Parteien werden von jeder getroffenen Anordnung benachrichtigt (§ 273 Abs. 4 S. 1)",
+          "label_en": "Para. 4 s. 1: all parties are notified of every preparatory order (§ 273(4) s. 1)",
+          "xml_anchor": "Die Parteien sind von jeder Anordnung zu benachrichtigen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "erforderliche_vorbereitungsmassnahme_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "erforderliche_vorbereitungsmassnahme_abs1"
+          },
+          {
+            "var": "parteien_benachrichtigt_abs4_s1"
+          },
+          {
+            "any": [
+              {
+                "var": "massnahme_nr1_bis_3_abs2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "massnahme_zeugen_sachverstaendige_nr4_abs2"
+                  },
+                  {
+                    "var": "beklagter_widersprochen_abs3_s1"
+                  },
+                  {
+                    "var": "auslagenvorschuss_379_erfuellt_abs3_s2"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "massnahme_vorlage_dritte_nr5_abs2"
+                  },
+                  {
+                    "var": "beklagter_widersprochen_abs3_s1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Vorsitzender / Prozessgericht",
+          "role_en": "Presiding judge / Trial court",
+          "questions": {
+            "erforderliche_vorbereitungsmassnahme_abs1": {
+              "de": "Ist die vorbereitende Anordnung zur Konzentrationsmaxime erforderlich?",
+              "en": "Is the preparatory order necessary for single-hearing efficiency?"
+            },
+            "massnahme_nr1_bis_3_abs2": {
+              "de": "Ordne ich Schriftsatzergänzung, Behördenauskunft oder persönliches Erscheinen an?",
+              "en": "Am I ordering pleading supplementation, authority inquiry, or personal appearance?"
+            },
+            "massnahme_zeugen_sachverstaendige_nr4_abs2": {
+              "de": "Lade ich Zeugen/Sachverständige oder erlasse ich eine § 378-Anordnung?",
+              "en": "Am I summoning witnesses/experts or issuing a § 378 order?"
+            },
+            "massnahme_vorlage_dritte_nr5_abs2": {
+              "de": "Verpflichte ich einen Dritten nach §§ 142, 144 zur Vorlage oder Duldung?",
+              "en": "Am I ordering a third party to produce or tolerate inspection under §§ 142, 144?"
+            },
+            "beklagter_widersprochen_abs3_s1": {
+              "de": "Hat der Beklagte der Klage bereits substantiell widersprochen?",
+              "en": "Has the defendant already contested the claim?"
+            },
+            "auslagenvorschuss_379_erfuellt_abs3_s2": {
+              "de": "Hat der Beweisführer den angeforderten Zeugen-/Auslagenvorschuss nach § 379 geleistet?",
+              "en": "Has the proponent paid the § 379 witness expense advance?"
+            },
+            "parteien_benachrichtigt_abs4_s1": {
+              "de": "Sind beide Parteien über die ergangene Anordnung benachrichtigt worden?",
+              "en": "Have both parties been notified of the issued order?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_dritte",
+          "role_de": "Parteien / Betroffener Dritter",
+          "role_en": "Parties / Affected third party",
+          "questions": {
+            "erforderliche_vorbereitungsmassnahme_abs1": {
+              "de": "Geht die gerichtliche Verfügung über das zur Terminsvorbereitung Erforderliche hinaus?",
+              "en": "Does the court order exceed what is necessary to prepare the hearing?"
+            },
+            "massnahme_nr1_bis_3_abs2": {
+              "de": "Handelt es sich um eine Maßnahme nach Abs. 2 Nr. 1–3 (inkl. § 141)?",
+              "en": "Is this a measure under (2) nos. 1–3 (including § 141)?"
+            },
+            "massnahme_zeugen_sachverstaendige_nr4_abs2": {
+              "de": "Betrifft die Maßnahme eine vorweggenommene Beweisvorbereitung nach Nr. 4?",
+              "en": "Does the measure concern anticipatory witness/expert preparation under no. 4?"
+            },
+            "massnahme_vorlage_dritte_nr5_abs2": {
+              "de": "Richtet sich die Vorlage- bzw. Begutachtungsanordnung gegen einen außenstehenden Dritten?",
+              "en": "Is the production or inspection order directed against a non-party third person?"
+            },
+            "beklagter_widersprochen_abs3_s1": {
+              "de": "Habe ich als Beklagter dem Klageanspruch bereits widersprochen?",
+              "en": "Have I as defendant already contested the claim?"
+            },
+            "auslagenvorschuss_379_erfuellt_abs3_s2": {
+              "de": "Wurde der für meine beantragte Zeugenladung geforderte Vorschuss fristgerecht eingezahlt?",
+              "en": "Has the requested advance for my witness summons been timely paid?"
+            },
+            "parteien_benachrichtigt_abs4_s1": {
+              "de": "Wurde mir die gerichtliche Vorbereitungsverfügung mitgeteilt?",
+              "en": "Was I notified of the court's preparatory order?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s378",
+          "relation": "requires",
+          "xml_anchor": "Anordnung nach § 378",
+          "note": "Ermächtigt in Abs. 2 Nr. 4 zur Anordnung nach § 378 ZPO gegenüber Zeugen."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s142",
+          "relation": "requires",
+          "xml_anchor": "§§ 142, 144",
+          "note": "Ermächtigt in Abs. 2 Nr. 5 zur vorbereitenden Urkundenvorlageanordnung nach § 142 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s144",
+          "relation": "requires",
+          "xml_anchor": "§§ 142, 144",
+          "note": "Ermächtigt in Abs. 2 Nr. 5 zu Augenscheins- und Sachverständigenanordnungen nach § 144 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s379",
+          "relation": "analogous",
+          "xml_anchor": "gilt § 379 entsprechend",
+          "note": "Erklärt in Abs. 3 S. 2 die Auslagenvorschusspflicht des § 379 ZPO für Nr. 4 für entsprechend anwendbar."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s141",
+          "relation": "requires",
+          "xml_anchor": "§ 141 Abs. 2, 3",
+          "note": "Verweist in Abs. 4 S. 2 bei Anordnung persönlichen Erscheinens auf § 141 Abs. 2, 3 ZPO."
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s273a",
+      "enbez": "§ 273a",
+      "unit_slug": "s273a_geheimhaltung",
+      "citation": "ZPO § 273a",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 406612,
+      "byte_end": 406994,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Gericht kann die streitgegenständlichen Informationen ganz oder teilweise als geheimhaltungsbedürftig einstufen; §§ 16 bis 20 GeschGehG gelten entsprechend (§ 273a ZPO).",
+        "consequence_en": "The court may classify information at issue in whole or in part as confidential; §§ 16 to 20 GeschGehG apply mutatis mutandis (§ 273a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "antrag_einer_partei",
+          "kind": "BOOL",
+          "label_de": "Eine Partei stellt Antrag auf Geheimhaltungseinstufung (§ 273a)",
+          "label_en": "A party moves for confidentiality classification (§ 273a)",
+          "xml_anchor": "auf Antrag einer Partei",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streitgegenstaendliche_informationen",
+          "kind": "BOOL",
+          "label_de": "Es handelt sich um streitgegenständliche Informationen (§ 273a)",
+          "label_en": "The information is at issue in the dispute (§ 273a)",
+          "xml_anchor": "streitgegenständliche Informationen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kann_geschaeftsgeheimnis_sein",
+          "kind": "BOOL",
+          "label_de": "Die Informationen können ein Geschäftsgeheimnis nach § 2 Nr. 1 GeschGehG sein (§ 273a)",
+          "label_en": "The information may constitute a trade secret under § 2 no. 1 GeschGehG (§ 273a)",
+          "xml_anchor": "ein Geschäftsgeheimnis nach § 2 Nummer 1 des Gesetzes zum Schutz von Geschäftsgeheimnissen sein können",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schutzmassnahmen_geschgehg_voraussetzungen",
+          "kind": "BOOL",
+          "label_de": "Die Voraussetzungen der entsprechend anwendbaren §§ 16 bis 20 GeschGehG liegen vor (§ 273a)",
+          "label_en": "The requirements of §§ 16 to 20 GeschGehG applicable mutatis mutandis are met (§ 273a)",
+          "xml_anchor": "die §§ 16 bis 20 des Gesetzes zum Schutz von Geschäftsgeheimnissen sind entsprechend anzuwenden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "antrag_einer_partei"
+          },
+          {
+            "var": "streitgegenstaendliche_informationen"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "antrag_einer_partei"
+          },
+          {
+            "var": "streitgegenstaendliche_informationen"
+          },
+          {
+            "var": "kann_geschaeftsgeheimnis_sein"
+          },
+          {
+            "var": "schutzmassnahmen_geschgehg_voraussetzungen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragstellende_partei",
+          "role_de": "Geheimnissuchende Partei",
+          "role_en": "Party seeking confidentiality",
+          "questions": {
+            "antrag_einer_partei": {
+              "de": "Habe ich den Geheimhaltungsantrag nach § 273a gestellt?",
+              "en": "Have I moved for confidentiality protection under § 273a?"
+            },
+            "streitgegenstaendliche_informationen": {
+              "de": "Werden diese geheimen Informationen in den Prozess eingebracht?",
+              "en": "Are these confidential facts introduced into the dispute?"
+            },
+            "kann_geschaeftsgeheimnis_sein": {
+              "de": "Erfüllen die Informationen schlüssig die Merkmale eines Geschäftsgeheimnisses?",
+              "en": "Does the information plausibly meet the trade-secret criteria?"
+            },
+            "schutzmassnahmen_geschgehg_voraussetzungen": {
+              "de": "Greifen die Schutz- und Zugangsbeschränkungen der §§ 16–20 GeschGehG?",
+              "en": "Do the protective and access-restriction rules of §§ 16–20 GeschGehG apply?"
+            }
+          }
+        },
+        {
+          "party_id": "gegner_gericht",
+          "role_de": "Prozessgegner / Prozessgericht",
+          "role_en": "Opposing party / Trial court",
+          "questions": {
+            "antrag_einer_partei": {
+              "de": "Liegt ein hinreichend bestimmter Parteiantrag auf Geheimhaltung vor?",
+              "en": "Has a sufficiently specific party motion for confidentiality been filed?"
+            },
+            "streitgegenstaendliche_informationen": {
+              "de": "Gehören die bezeichneten Unterlagen oder Angaben zum Streitgegenstand?",
+              "en": "Do the designated items belong to the subject matter of the action?"
+            },
+            "kann_geschaeftsgeheimnis_sein": {
+              "de": "Ist nach § 2 Nr. 1 GeschGehG glaubhaft, dass ein wirtschaftliches Geheimnis vorliegt?",
+              "en": "Is it plausible under § 2 no. 1 GeschGehG that a trade secret is involved?"
+            },
+            "schutzmassnahmen_geschgehg_voraussetzungen": {
+              "de": "Sind Vertraulichkeitsverpflichtung und Zugangsbeschränkung nach §§ 16–20 GeschGehG verhältnismäßig?",
+              "en": "Are confidentiality and access limits under §§ 16–20 GeschGehG proportionate?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "geschgehg",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "§ 2 Nummer 1 des Gesetzes zum Schutz von Geschäftsgeheimnissen",
+          "note": "Bezieht die gesetzliche Geschäftsgeheimnisdefinition des § 2 Nr. 1 GeschGehG als Schutzmaßstab ein."
+        },
+        {
+          "target_law_slug": "geschgehg",
+          "target_norm_id": "s16",
+          "relation": "analogous",
+          "xml_anchor": "§§ 16 bis 20 des Gesetzes zum Schutz von Geschäftsgeheimnissen sind entsprechend anzuwenden",
+          "note": "Erklärt die Geheimhaltungseinstufung nach § 16 GeschGehG für entsprechend anwendbar."
+        },
+        {
+          "target_law_slug": "geschgehg",
+          "target_norm_id": "s19",
+          "relation": "analogous",
+          "xml_anchor": "§§ 16 bis 20 des Gesetzes zum Schutz von Geschäftsgeheimnissen",
+          "note": "Erklärt Zugangsbeschränkungen und weitere gerichtliche Geheimhaltungsanordnungen (§ 19 GeschGehG) für anwendbar."
+        },
+        {
+          "target_law_slug": "geschgehg",
+          "target_norm_id": "s20",
+          "relation": "analogous",
+          "xml_anchor": "§§ 16 bis 20 des Gesetzes zum Schutz von Geschäftsgeheimnissen",
+          "note": "Erklärt das Verfahren nach § 20 GeschGehG (sofortige Beschwerde / Ordnungsmittel) für anwendbar."
+        }
+      ]
+    },
+    {
+      "norm_id": "s275",
+      "enbez": "§ 275",
+      "unit_slug": "s275_frueher_erster_termin",
+      "citation": "ZPO § 275",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 408126,
+      "byte_end": 409273,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zur Vorbereitung und Durchführung des frühen ersten Termins ergehen Fristsetzungen zur Klageerwiderung/Stellungnahme oder erforderliche Vorbereitungsanordnungen für den Haupttermin (§ 275 ZPO).",
+        "consequence_en": "To prepare and conduct the early first hearing, the court sets deadlines for statement of defense/reply or orders measures needed to prepare the main hearing (§ 275 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "frueher_erster_termin_bestimmt_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Es ist ein früher erster Termin zur mündlichen Verhandlung bestimmt (§ 275 Abs. 1)",
+          "label_en": "Para. 1: an early first oral hearing has been scheduled (§ 275(1))",
+          "xml_anchor": "Zur Vorbereitung des frühen ersten Termins zur mündlichen Verhandlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klageerwiderungsfrist_gesetzt_abs1_3",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1 / Abs. 3: Gericht setzt dem Beklagten eine Frist zur schriftlichen Klageerwiderung (§ 275 Abs. 1 S. 1, Abs. 3)",
+          "label_en": "Para. 1 s. 1 / para. 3: court sets the defendant a deadline for a written statement of defense (§ 275(1) s. 1, (3))",
+          "xml_anchor": "eine Frist zur schriftlichen Klageerwiderung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufforderung_unverzuglich_verteidigungsmittel_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Ohne Fristsetzung wird Beklagter aufgefordert, Verteidigungsmittel unverzüglich durch Rechtsanwalt mitzuteilen (§ 275 Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: absent a fixed deadline, defendant is instructed to notify defenses without undue delay through counsel (§ 275(1) s. 2)",
+          "xml_anchor": "etwa vorzubringende Verteidigungsmittel unverzüglich durch den zu bestellenden Rechtsanwalt in einem Schriftsatz dem Gericht mitzuteilen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verfahren_nicht_abgeschlossen_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Das Verfahren wird im frühen ersten Termin nicht abgeschlossen (§ 275 Abs. 2)",
+          "label_en": "Para. 2: the proceeding is not concluded at the early first hearing (§ 275(2))",
+          "xml_anchor": "Wird das Verfahren in dem frühen ersten Termin zur mündlichen Verhandlung nicht abgeschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "haupttermin_anordnungen_erforderlich_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Gericht trifft alle zur Vorbereitung des Haupttermins noch erforderlichen Anordnungen (§ 275 Abs. 2)",
+          "label_en": "Para. 2: court issues all orders still necessary to prepare the main hearing (§ 275(2))",
+          "xml_anchor": "die zur Vorbereitung des Haupttermins noch erforderlich sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "beklagter_nicht_ausreichend_erwidert_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Beklagter hat noch nicht oder nicht ausreichend erwidert, sodass Nachfristsetzung im Termin greift (§ 275 Abs. 3)",
+          "label_en": "Para. 3: defendant has not yet replied or replied insufficiently, triggering a deadline at the hearing (§ 275(3))",
+          "xml_anchor": "wenn der Beklagte noch nicht oder nicht ausreichend auf die Klage erwidert hat",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "frueher_erster_termin_bestimmt_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "frueher_erster_termin_bestimmt_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "klageerwiderungsfrist_gesetzt_abs1_3"
+              },
+              {
+                "var": "aufforderung_unverzuglich_verteidigungsmittel_abs1_s2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "verfahren_nicht_abgeschlossen_abs2"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "haupttermin_anordnungen_erforderlich_abs2"
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "var": "beklagter_nicht_ausreichend_erwidert_abs3"
+                        }
+                      },
+                      {
+                        "var": "klageerwiderungsfrist_gesetzt_abs1_3"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Vorsitzender / Prozessgericht",
+          "role_en": "Presiding judge / Trial court",
+          "questions": {
+            "frueher_erster_termin_bestimmt_abs1": {
+              "de": "Wähle ich als Verfahrensweg den frühen ersten Termin nach § 272 Abs. 2?",
+              "en": "Am I choosing the early first hearing track under § 272(2)?"
+            },
+            "klageerwiderungsfrist_gesetzt_abs1_3": {
+              "de": "Setze ich dem Beklagten eine bestimmte Ausschlussfrist zur Klageerwiderung?",
+              "en": "Am I setting a fixed deadline for the statement of defense?"
+            },
+            "aufforderung_unverzuglich_verteidigungsmittel_abs1_s2": {
+              "de": "Fordere ich andernfalls zur unverzüglichen Anwaltsmitteilung auf?",
+              "en": "Otherwise am I instructing prompt disclosure via counsel?"
+            },
+            "verfahren_nicht_abgeschlossen_abs2": {
+              "de": "Bleibt der Rechtsstreit nach dem frühen ersten Termin noch anhängig?",
+              "en": "Does the dispute remain unresolved after the early first hearing?"
+            },
+            "haupttermin_anordnungen_erforderlich_abs2": {
+              "de": "Sind weitere Maßnahmen zur umfassenden Vorbereitung des Haupttermins geboten?",
+              "en": "Are further orders needed to fully prepare the main hearing?"
+            },
+            "beklagter_nicht_ausreichend_erwidert_abs3": {
+              "de": "Fehlt im Termin noch eine ausreichende Klageerwiderung ohne vorherige Frist?",
+              "en": "Is an adequate defense still lacking at the hearing without a prior deadline?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_klaeger",
+          "role_de": "Beklagter / Kläger",
+          "role_en": "Defendant / Claimant",
+          "questions": {
+            "frueher_erster_termin_bestimmt_abs1": {
+              "de": "Hat das Gericht einen frühen ersten Termin zur mündlichen Verhandlung anberaumt?",
+              "en": "Has the court scheduled an early first oral hearing?"
+            },
+            "klageerwiderungsfrist_gesetzt_abs1_3": {
+              "de": "Wurde mir eine bezifferte Frist zur schriftlichen Klageerwiderung gesetzt?",
+              "en": "Was I given a fixed deadline to file a written statement of defense?"
+            },
+            "aufforderung_unverzuglich_verteidigungsmittel_abs1_s2": {
+              "de": "Besteht ohne Fristsetzung die Obliegenheit unverzüglicher anwaltlicher Mitteilung?",
+              "en": "Does the duty of prompt disclosure via counsel apply absent a fixed deadline?"
+            },
+            "verfahren_nicht_abgeschlossen_abs2": {
+              "de": "Endet der Rechtsstreit nicht bereits im frühen ersten Termin durch Urteil oder Vergleich?",
+              "en": "Did the case continue beyond the early first hearing without judgment or settlement?"
+            },
+            "haupttermin_anordnungen_erforderlich_abs2": {
+              "de": "Bedarf es ergänzender prozessleitender Anordnungen (inkl. Replikfrist nach Abs. 4)?",
+              "en": "Are additional preparatory orders (including reply deadlines under (4)) required?"
+            },
+            "beklagter_nicht_ausreichend_erwidert_abs3": {
+              "de": "Muss mir im Termin noch eine Erwiderungsfrist nach Abs. 3 gesetzt werden?",
+              "en": "Must a defense deadline still be set for me at the hearing under (3)?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s277",
+          "relation": "analogous",
+          "xml_anchor": "§ 277 Abs. 1 Satz 2 gilt entsprechend",
+          "note": "Verweist in Abs. 1 S. 2 auf die in § 277 Abs. 1 S. 2 ZPO geregelten Soll-Äußerungen zu Einzelrichter und Videoverhandlung."
+        }
+      ]
+    },
+    {
+      "norm_id": "s278",
+      "enbez": "§ 278",
+      "unit_slug": "s278_guetliche_streitbeilegung_gueteverhandlung_vergleich",
+      "citation": "ZPO § 278",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 412319,
+      "byte_end": 414188,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der mündlichen Verhandlung geht eine Güteverhandlung (ggf. vor dem Güterichter) voraus oder es wird ein gerichtlicher Vergleich durch Beschluss festgestellt (§ 278 ZPO).",
+        "consequence_en": "A conciliation hearing (possibly before a conciliation judge) precedes the oral hearing, or a court-recorded settlement is confirmed by order (§ 278 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "muendliche_verhandlung_anstehend_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Eine streitige mündliche Verhandlung steht bevor (§ 278 Abs. 2)",
+          "label_en": "Para. 2: a contested oral hearing is scheduled (§ 278(2))",
+          "xml_anchor": "Der mündlichen Verhandlung geht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aussergerichtlicher_einigungsversuch_stattgefunden_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Ausnahme 1: Ein Einigungsversuch vor einer außergerichtlichen Gütestelle hat bereits stattgefunden (§ 278 Abs. 2)",
+          "label_en": "Para. 2 exception 1: a settlement attempt before an out-of-court conciliation body already took place (§ 278(2))",
+          "xml_anchor": "bereits ein Einigungsversuch vor einer außergerichtlichen Gütestelle stattgefunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gueteverhandlung_erkennbar_aussichtslos_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 Ausnahme 2: Die Güteverhandlung erscheint erkennbar aussichtslos (§ 278 Abs. 2)",
+          "label_en": "Para. 2 exception 2: the conciliation hearing appears manifestly futile (§ 278(2))",
+          "xml_anchor": "die Güteverhandlung erscheint erkennbar aussichtslos",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "beide_parteien_nicht_erschienen_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4: Beide Parteien erscheinen in der Güteverhandlung nicht (Anordnung des Ruhens) (§ 278 Abs. 4)",
+          "label_en": "Para. 4: neither party appears at the conciliation hearing (stay ordered) (§ 278(4))",
+          "xml_anchor": "Erscheinen beide Parteien in der Güteverhandlung nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verweisung_an_gueterichter_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5: Gericht verweist Parteien für Güteverhandlung/Güteversuche an einen Güterichter (§ 278 Abs. 5)",
+          "label_en": "Para. 5: court refers the parties to a conciliation judge (Güterichter) (§ 278(5))",
+          "xml_anchor": "vor einen hierfür bestimmten und nicht entscheidungsbefugten Richter (Güterichter) verweisen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "schriftlicher_vergleich_beschluss_abs6",
+          "kind": "BOOL",
+          "label_de": "Abs. 6: Schriftlicher Vergleichsvorschlag wird angenommen und sein Zustandekommen durch Beschluss festgestellt (§ 278 Abs. 6)",
+          "label_en": "Para. 6: written settlement proposal is accepted and confirmed by court order (§ 278(6))",
+          "xml_anchor": "stellt das Zustandekommen und den Inhalt eines nach Satz 1 geschlossenen Vergleichs durch Beschluss fest",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "muendliche_verhandlung_anstehend_abs2"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "muendliche_verhandlung_anstehend_abs2"
+          },
+          {
+            "not": {
+              "var": "beide_parteien_nicht_erschienen_abs4"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "aussergerichtlicher_einigungsversuch_stattgefunden_abs2"
+                    }
+                  },
+                  {
+                    "not": {
+                      "var": "gueteverhandlung_erkennbar_aussichtslos_abs2"
+                    }
+                  }
+                ]
+              },
+              {
+                "var": "verweisung_an_gueterichter_abs5"
+              },
+              {
+                "var": "schriftlicher_vergleich_beschluss_abs6"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht / Güterichter",
+          "role_en": "Trial court / Conciliation judge",
+          "questions": {
+            "muendliche_verhandlung_anstehend_abs2": {
+              "de": "Steht im Zivilprozess eine mündliche Verhandlung an?",
+              "en": "Is an oral hearing scheduled in the civil proceeding?"
+            },
+            "aussergerichtlicher_einigungsversuch_stattgefunden_abs2": {
+              "de": "Belegen die Parteien einen bereits durchgeführten außergerichtlichen Güteversuch?",
+              "en": "Do the parties document a prior out-of-court conciliation attempt?"
+            },
+            "gueteverhandlung_erkennbar_aussichtslos_abs2": {
+              "de": "Erscheint eine Güteverhandlung nach den Akten erkennbar aussichtslos?",
+              "en": "Does conciliation appear manifestly futile on the record?"
+            },
+            "beide_parteien_nicht_erschienen_abs4": {
+              "de": "Sind beide Parteien im Gütetermin säumig, sodass das Ruhen anzuordnen ist?",
+              "en": "Are both parties absent at conciliation, triggering a stay?"
+            },
+            "verweisung_an_gueterichter_abs5": {
+              "de": "Verweise ich die Parteien an einen nicht entscheidungsbefugten Güterichter?",
+              "en": "Am I referring the parties to a non-deciding conciliation judge?"
+            },
+            "schriftlicher_vergleich_beschluss_abs6": {
+              "de": "Liegt ein beiderseits angenommener Vergleichsvorschlag für einen § 278 Abs. 6-Beschluss vor?",
+              "en": "Is there a mutually accepted settlement proposal for a § 278(6) order?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien",
+          "role_de": "Prozessparteien",
+          "role_en": "Litigating parties",
+          "questions": {
+            "muendliche_verhandlung_anstehend_abs2": {
+              "de": "Wurde ich zu einer Güte- und mündlichen Verhandlung geladen?",
+              "en": "Have I been summoned to a conciliation and oral hearing?"
+            },
+            "aussergerichtlicher_einigungsversuch_stattgefunden_abs2": {
+              "de": "Haben wir den Streit bereits erfolglos vor einer Gütestelle verhandelt?",
+              "en": "Did we already attempt settlement before an out-of-court conciliation office?"
+            },
+            "gueteverhandlung_erkennbar_aussichtslos_abs2": {
+              "de": "Lehne ich bzw. die Gegenseite jede Vergleichsbereitschaft von vornherein ab?",
+              "en": "Do I or the opponent categorically reject any settlement from the outset?"
+            },
+            "beide_parteien_nicht_erschienen_abs4": {
+              "de": "Sind wir beide zum anberaumten Güteverhandlungstermin nicht erschienen?",
+              "en": "Did both of us fail to appear at the scheduled conciliation hearing?"
+            },
+            "verweisung_an_gueterichter_abs5": {
+              "de": "Findet die gütliche Einigung bzw. Mediation vor einem Güterichter statt?",
+              "en": "Is settlement or mediation proceeding before a conciliation judge?"
+            },
+            "schriftlicher_vergleich_beschluss_abs6": {
+              "de": "Haben wir einen schriftlichen Vergleichsvorschlag angenommen, der festzustellen ist?",
+              "en": "Have we accepted a written settlement proposal to be confirmed by court order?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s128a",
+          "relation": "analogous",
+          "xml_anchor": "§ 128a gilt entsprechend",
+          "note": "Ermöglicht in Abs. 2 S. 4 die Durchführung der Güteverhandlung als Videoverhandlung nach § 128a ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s141",
+          "relation": "analogous",
+          "xml_anchor": "§ 141 Absatz 1 Satz 2 und 3 sowie Absatz 2 und 3 gilt entsprechend",
+          "note": "Regelt in Abs. 3 S. 2 Sanktionen und Befreiung beim persönlichen Erscheinen in der Güteverhandlung nach § 141 ZPO."
+        },
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s164",
+          "relation": "analogous",
+          "xml_anchor": "§ 164 gilt entsprechend",
+          "note": "Verweist in Abs. 6 S. 3 für die Berichtigung des Vergleichsbeschlusses entsprechend auf § 164 ZPO."
+        }
+      ],
+      "defeater_note": "Abs. 2 S. 1 sieht von der Güteverhandlung ab ('es sei denn'), wenn ein außergerichtlicher Einigungsversuch stattfand oder die Güteverhandlung erkennbar aussichtslos ist; bei Nichterscheinen beider Parteien (Abs. 4) ruht das Verfahren."
+    },
+    {
+      "norm_id": "s279",
+      "enbez": "§ 279",
+      "unit_slug": "s279_muendliche_verhandlung",
+      "citation": "ZPO § 279",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 415069,
+      "byte_end": 415657,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die streitige mündliche Verhandlung schließt sich der erfolglosen Güteverhandlung unmittelbar an (oder wird unverzüglich terminiert), gefolgt von Beweisaufnahme und abschließender Erörterung (§ 279 ZPO).",
+        "consequence_en": "The contested oral hearing immediately follows an unsuccessful conciliation hearing (or is scheduled without undue delay), followed by taking of evidence and final discussion (§ 279 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "partei_saeumig_oder_guete_erfolglos_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Eine Partei erscheint in der Güteverhandlung nicht oder die Güteverhandlung ist erfolglos (§ 279 Abs. 1 S. 1)",
+          "label_en": "Para. 1 s. 1: a party fails to appear at the conciliation hearing or conciliation is unsuccessful (§ 279(1) s. 1)",
+          "xml_anchor": "Erscheint eine Partei in der Güteverhandlung nicht oder ist die Güteverhandlung erfolglos",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unmittelbarer_anschluss_verhandlung_abs1_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Mündliche Verhandlung (früher erster Termin oder Haupttermin) schließt sich unmittelbar an (§ 279 Abs. 1 S. 1)",
+          "label_en": "Para. 1 s. 1: oral hearing (early first hearing or main hearing) follows immediately (§ 279(1) s. 1)",
+          "xml_anchor": "soll sich die mündliche Verhandlung (früher erster Termin oder Haupttermin) unmittelbar anschließen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unverzugliche_terminsbestimmung_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Andernfalls wird unverzüglich Termin zur mündlichen Verhandlung bestimmt (§ 279 Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: otherwise a date for the oral hearing is scheduled without undue delay (§ 279(1) s. 2)",
+          "xml_anchor": "Andernfalls ist unverzüglich Termin zur mündlichen Verhandlung zu bestimmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "beweisaufnahme_im_haupttermin_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Im Haupttermin soll der streitigen Verhandlung die Beweisaufnahme unmittelbar folgen (§ 279 Abs. 2)",
+          "label_en": "Para. 2: in the main hearing, taking of evidence is to immediately follow contested argument (§ 279(2))",
+          "xml_anchor": "Im Haupttermin soll der streitigen Verhandlung die Beweisaufnahme unmittelbar folgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "eroerterung_nach_beweisaufnahme_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Im Anschluss an die Beweisaufnahme erörtert das Gericht erneut Sach-/Streitstand und Beweisergebnis (§ 279 Abs. 3)",
+          "label_en": "Para. 3: following taking of evidence, the court again discusses the facts, issues, and evidentiary outcome with the parties (§ 279(3))",
+          "xml_anchor": "Im Anschluss an die Beweisaufnahme hat das Gericht erneut den Sach- und Streitstand",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "partei_saeumig_oder_guete_erfolglos_abs1_s1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "partei_saeumig_oder_guete_erfolglos_abs1_s1"
+          },
+          {
+            "any": [
+              {
+                "var": "unmittelbarer_anschluss_verhandlung_abs1_s1"
+              },
+              {
+                "var": "unverzugliche_terminsbestimmung_abs1_s2"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "beweisaufnahme_im_haupttermin_abs2"
+                }
+              },
+              {
+                "var": "eroerterung_nach_beweisaufnahme_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "partei_saeumig_oder_guete_erfolglos_abs1_s1": {
+              "de": "Ist der Güteversuch gescheitert oder eine Partei im Gütetermin ausgeblieben?",
+              "en": "Did conciliation fail or did one party fail to appear?"
+            },
+            "unmittelbarer_anschluss_verhandlung_abs1_s1": {
+              "de": "Kann ich direkt in die streitige mündliche Verhandlung übergehen?",
+              "en": "Can I proceed directly into the contested oral hearing?"
+            },
+            "unverzugliche_terminsbestimmung_abs1_s2": {
+              "de": "Beraume ich andernfalls unverzüglich einen neuen Verhandlungstermin an?",
+              "en": "Otherwise am I scheduling a new hearing without undue delay?"
+            },
+            "beweisaufnahme_im_haupttermin_abs2": {
+              "de": "Führe ich im Haupttermin die vorbereitete Beweisaufnahme unmittelbar durch?",
+              "en": "Am I conducting prepared evidence-taking immediately in the main hearing?"
+            },
+            "eroerterung_nach_beweisaufnahme_abs3": {
+              "de": "Gewähre ich nach Beweisaufnahme die gesetzlich gebotene Erörterung?",
+              "en": "Do I conduct the mandatory post-evidence discussion?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien",
+          "role_de": "Parteien",
+          "role_en": "Parties",
+          "questions": {
+            "partei_saeumig_oder_guete_erfolglos_abs1_s1": {
+              "de": "Blieb die Güteverhandlung erfolglos oder ist eine Seite nicht erschienen?",
+              "en": "Was conciliation unsuccessful or was one side absent?"
+            },
+            "unmittelbarer_anschluss_verhandlung_abs1_s1": {
+              "de": "Schließt sich der frühe erste Termin bzw. Haupttermin nahtlos an?",
+              "en": "Does the early first hearing or main hearing follow seamlessly?"
+            },
+            "unverzugliche_terminsbestimmung_abs1_s2": {
+              "de": "Wird bei Ausbleiben sofortigen Anschlusses ein zeitnaher Verhandlungstermin bestimmt?",
+              "en": "Is a prompt hearing date fixed if immediate continuation does not occur?"
+            },
+            "beweisaufnahme_im_haupttermin_abs2": {
+              "de": "Findet die Beweisaufnahme direkt im Anschluss an die streitigen Anträge statt?",
+              "en": "Does evidence-taking follow immediately after contested motions?"
+            },
+            "eroerterung_nach_beweisaufnahme_abs3": {
+              "de": "Hat das Gericht das Beweisergebnis mit uns erörtert, soweit bereits möglich?",
+              "en": "Did the court discuss the evidentiary result with us insofar as possible?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s281",
+      "enbez": "§ 281",
+      "unit_slug": "s281_verweisung_unzustaendigkeit",
+      "citation": "ZPO § 281",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 416515,
+      "byte_end": 417596,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das angegangene Gericht erklärt sich für unzuständig und verweist den Rechtsstreit durch unanfechtbaren, bindenden Beschluss an das zuständige bzw. vom Kläger gewählte Gericht (§ 281 ZPO).",
+        "consequence_en": "The seised court declares itself without jurisdiction and transfers the action by non-appealable, binding order to the competent court or the court elected by the claimant (§ 281 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "oertliche_oder_sachliche_unzustaendigkeit_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Es ist die örtliche oder sachliche Unzuständigkeit des angegangenen Gerichts auszusprechen (§ 281 Abs. 1)",
+          "label_en": "Para. 1: lack of territorial or subject-matter jurisdiction of the seised court must be pronounced (§ 281(1))",
+          "xml_anchor": "auf Grund der Vorschriften über die örtliche oder sachliche Zuständigkeit der Gerichte die Unzuständigkeit des Gerichts auszusprechen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zustaendiges_gericht_bestimmbar_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Das zuständige Gericht kann bestimmt werden (§ 281 Abs. 1)",
+          "label_en": "Para. 1: the competent court can be determined (§ 281(1))",
+          "xml_anchor": "sofern das zuständige Gericht bestimmt werden kann",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verweisungsantrag_klaeger_abs1_2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1–2: Der Kläger stellt Verweisungsantrag (ggf. zu Protokoll der Geschäftsstelle) (§ 281 Abs. 1–2)",
+          "label_en": "Para. 1–2: the claimant moves for transfer (or records it with the court clerk) (§ 281(1)–(2))",
+          "xml_anchor": "auf Antrag des Klägers durch Beschluss sich für unzuständig zu erklären und den Rechtsstreit an das zuständige Gericht zu verweisen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "mehrere_zustaendige_gerichte_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Mehrere Gerichte sind zuständig (§ 281 Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: multiple courts have jurisdiction (§ 281(1) s. 2)",
+          "xml_anchor": "Sind mehrere Gerichte zuständig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wahlrecht_klaeger_ausgeuebt_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Der Kläger hat eines der mehreren zuständigen Gerichte gewählt (§ 281 Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: the claimant has elected one of the competent courts (§ 281(1) s. 2)",
+          "xml_anchor": "so erfolgt die Verweisung an das vom Kläger gewählte Gericht",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "oertliche_oder_sachliche_unzustaendigkeit_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "oertliche_oder_sachliche_unzustaendigkeit_abs1"
+          },
+          {
+            "var": "zustaendiges_gericht_bestimmbar_abs1"
+          },
+          {
+            "var": "verweisungsantrag_klaeger_abs1_2"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "mehrere_zustaendige_gerichte_abs1_s2"
+                }
+              },
+              {
+                "var": "wahlrecht_klaeger_ausgeuebt_abs1_s2"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger",
+          "role_de": "Kläger",
+          "role_en": "Claimant",
+          "questions": {
+            "oertliche_oder_sachliche_unzustaendigkeit_abs1": {
+              "de": "Erweist sich das angerufene Gericht örtlich oder sachlich als unzuständig?",
+              "en": "Is the seised court lacking territorial or subject-matter jurisdiction?"
+            },
+            "zustaendiges_gericht_bestimmbar_abs1": {
+              "de": "Lässt sich ein zuständiges Gericht im ordentlichen Rechtsweg feststellen?",
+              "en": "Can a competent ordinary civil court be identified?"
+            },
+            "verweisungsantrag_klaeger_abs1_2": {
+              "de": "Beantrage ich die Verweisung (hilfsweise oder unbedingt) statt Klageabweisung?",
+              "en": "Am I moving for transfer instead of dismissal as inadmissible?"
+            },
+            "mehrere_zustaendige_gerichte_abs1_s2": {
+              "de": "Kommen mehrere Gerichtsstände nebeneinander in Betracht?",
+              "en": "Are multiple courts concurrently competent?"
+            },
+            "wahlrecht_klaeger_ausgeuebt_abs1_s2": {
+              "de": "Habe ich mein Wahlrecht zugunsten eines bestimmten Gerichts ausgeübt?",
+              "en": "Have I exercised my election in favor of a specific court?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_gericht",
+          "role_de": "Beklagter / Angegangenes Gericht",
+          "role_en": "Defendant / Seised court",
+          "questions": {
+            "oertliche_oder_sachliche_unzustaendigkeit_abs1": {
+              "de": "Fehlt diesem Gericht die örtliche oder sachliche Zuständigkeit statt der Rechtswegzuständigkeit?",
+              "en": "Does this court lack territorial or subject-matter jurisdiction rather than branch jurisdiction?"
+            },
+            "zustaendiges_gericht_bestimmbar_abs1": {
+              "de": "Ist das aufnehmende zuständige Gericht anhand der Zuständigkeitsnormen bestimmbar?",
+              "en": "Is the receiving competent court determinable under statutory jurisdiction rules?"
+            },
+            "verweisungsantrag_klaeger_abs1_2": {
+              "de": "Liegt ein Verweisungsantrag des Klägers (ggf. vor dem Urkundsbeamten) vor?",
+              "en": "Has the claimant moved for transfer (including before the clerk)?"
+            },
+            "mehrere_zustaendige_gerichte_abs1_s2": {
+              "de": "Bestehen konkurrierende Gerichtsstände, zwischen denen gewählt werden kann?",
+              "en": "Are there concurrent competent venues from which to elect?"
+            },
+            "wahlrecht_klaeger_ausgeuebt_abs1_s2": {
+              "de": "Hat der Kläger das Zielgericht unter den zuständigen Gerichten benannt?",
+              "en": "Has the claimant designated the target court among the competent courts?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s283a",
+      "enbez": "§ 283a",
+      "unit_slug": "s283a_sicherungsanordnung",
+      "citation": "ZPO § 283a",
+      "norm_tier": "tier3_balancing",
+      "byte_start": 419910,
+      "byte_end": 421473,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Prozessgericht ordnet auf Antrag an, dass der Beklagte binnen gerichtlicher Frist Sicherheit wegen der nach Rechtshängigkeit fälligen Geldforderungen leistet (ohne streitige Erhöhungsbeträge) (§ 283a ZPO).",
+        "consequence_en": "On claimant's motion, the trial court orders the defendant to post security within a court-fixed deadline for monetary claims falling due after pendency (excluding disputed increase amounts) (§ 283a ZPO)."
+      },
+      "elements": [
+        {
+          "id": "raeumungsklage_mit_zahlungsklage_verbunden_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Eine Räumungsklage ist mit einer Zahlungsklage aus demselben Rechtsverhältnis verbunden (§ 283a Abs. 1)",
+          "label_en": "Para. 1: an eviction action is joined with a payment action arising from the same legal relationship (§ 283a(1))",
+          "xml_anchor": "eine Räumungsklage mit einer Zahlungsklage aus demselben Rechtsverhältnis verbunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "antrag_klaeger_sicherungsanordnung_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Kläger beantragt Sicherungsanordnung wegen nach Rechtshängigkeit fällig gewordener Geldforderungen (§ 283a Abs. 1)",
+          "label_en": "Para. 1: claimant moves for a security order covering monetary claims falling due after pendency (§ 283a(1))",
+          "xml_anchor": "auf Antrag des Klägers an, dass der Beklagte wegen der Geldforderungen, die nach Rechtshängigkeit der Klage fällig geworden sind, Sicherheit zu leisten hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "faellige_forderung_ohne_streitige_erhoehung_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Abs. 1: Höhe der nach Rechtshängigkeit fälligen Geldforderung in Cent (ohne streitigen Erhöhungsbetrag) (§ 283a Abs. 1)",
+          "label_en": "Para. 1: amount of post-pendency monetary claims due in cents (excluding disputed increase) (§ 283a(1))",
+          "xml_anchor": "Geldforderungen, die nach Rechtshängigkeit der Klage fällig geworden sind",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 500000
+        },
+        {
+          "id": "hohe_erfolgsaussicht_abs1_nr1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 1: Die Klage auf diese Forderungen hat hohe Aussicht auf Erfolg (§ 283a Abs. 1 Nr. 1)",
+          "label_en": "Para. 1 no. 1: the action on these monetary claims has high prospects of success (§ 283a(1) no. 1)",
+          "xml_anchor": "die Klage auf diese Forderungen hohe Aussicht auf Erfolg hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abwendung_besonderer_nachteile_klaeger_abs1_nr2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 Nr. 2: Anordnung ist nach Abwägung beiderseitiger Interessen zur Abwendung besonderer Nachteile für Kläger gerechtfertigt (Glaubhaftmachung) (§ 283a Abs. 1 Nr. 2)",
+          "label_en": "Para. 1 no. 2: order is justified upon balancing mutual interests to avert special disadvantages to claimant (§ 283a(1) no. 2)",
+          "xml_anchor": "die Anordnung nach Abwägung der beiderseitigen Interessen zur Abwendung besonderer Nachteile für den Kläger gerechtfertigt ist",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erhoehungsbetrag_begehrt_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Sicherungsanordnung wird speziell auch für einen Erhöhungsbetrag begehrt (§ 283a Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: security order is also sought specifically for an increase amount (§ 283a(1) s. 2)",
+          "xml_anchor": "erfasst die Sicherungsanordnung den Erhöhungsbetrag nicht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "streit_ueber_erhoehungsrecht_abs1_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Parteien streiten um das Recht des Klägers, die Geldforderung zu erhöhen (§ 283a Abs. 1 S. 2)",
+          "label_en": "Para. 1 s. 2: parties dispute the claimant's right to increase the monetary claim (§ 283a(1) s. 2)",
+          "xml_anchor": "Streiten die Parteien um das Recht des Klägers, die Geldforderung zu erhöhen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "raeumungsklage_mit_zahlungsklage_verbunden_abs1"
+          },
+          {
+            "var": "antrag_klaeger_sicherungsanordnung_abs1"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "raeumungsklage_mit_zahlungsklage_verbunden_abs1"
+          },
+          {
+            "var": "antrag_klaeger_sicherungsanordnung_abs1"
+          },
+          {
+            "gt": [
+              {
+                "var": "faellige_forderung_ohne_streitige_erhoehung_cents"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "var": "hohe_erfolgsaussicht_abs1_nr1"
+          },
+          {
+            "var": "abwendung_besonderer_nachteile_klaeger_abs1_nr2"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "erhoehungsbetrag_begehrt_abs1_s2"
+                }
+              },
+              {
+                "not": {
+                  "var": "streit_ueber_erhoehungsrecht_abs1_s2"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "klaeger_vermieter",
+          "role_de": "Kläger (z. B. Vermieter)",
+          "role_en": "Claimant (e.g., landlord)",
+          "questions": {
+            "raeumungsklage_mit_zahlungsklage_verbunden_abs1": {
+              "de": "Habe ich eine Räumungsklage mit einer Zahlungsklage aus demselben Vertrag verbunden?",
+              "en": "Have I joined an eviction claim with a payment claim from the same contract?"
+            },
+            "antrag_klaeger_sicherungsanordnung_abs1": {
+              "de": "Beantrage ich die Sicherungsanordnung für laufend fällig werdende Beträge?",
+              "en": "Am I moving for a security order covering ongoing post-pendency sums?"
+            },
+            "faellige_forderung_ohne_streitige_erhoehung_cents": {
+              "de": "Wie hoch sind die seit Rechtshängigkeit aufgelaufenen unstreitigen Basisbeträge (in Cent)?",
+              "en": "What is the amount of accrued post-pendency base claims (in cents)?"
+            },
+            "hohe_erfolgsaussicht_abs1_nr1": {
+              "de": "Besteht für meine Zahlungsklage eine hohe Erfolgsaussicht?",
+              "en": "Does my payment claim have high prospects of success?"
+            },
+            "abwendung_besonderer_nachteile_klaeger_abs1_nr2": {
+              "de": "Drohen mir ohne Sicherheitsleistung erhebliche wirtschaftliche Nachteile?",
+              "en": "Do I face substantial financial disadvantages without security?"
+            },
+            "erhoehungsbetrag_begehrt_abs1_s2": {
+              "de": "Erstreckt sich mein Antrag auch auf eine Miet- oder Entgelterhöhung?",
+              "en": "Does my motion extend to a rent or fee increase?"
+            },
+            "streit_ueber_erhoehungsrecht_abs1_s2": {
+              "de": "Ist das Erhöhungsrecht zwischen uns überhaupt streitig?",
+              "en": "Is the right to increase disputed between us?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_mieter",
+          "role_de": "Beklagter (z. B. Mieter)",
+          "role_en": "Defendant (e.g., tenant)",
+          "questions": {
+            "raeumungsklage_mit_zahlungsklage_verbunden_abs1": {
+              "de": "Stehen im selben Verfahren Räumungs- und Zahlungsansprüche aus demselben Miet-/Rechtsverhältnis?",
+              "en": "Are eviction and payment claims from the same lease/relationship joined in one action?"
+            },
+            "antrag_klaeger_sicherungsanordnung_abs1": {
+              "de": "Liegt ein Antrag des Klägers auf Sicherheitsleistung nach Abs. 1 vor?",
+              "en": "Has the claimant moved for a security order under para. 1?"
+            },
+            "faellige_forderung_ohne_streitige_erhoehung_cents": {
+              "de": "Welcher Betrag in Cent ist nach Klageerhebung tatsächlich fällig geworden?",
+              "en": "What amount in cents has actually fallen due after filing?"
+            },
+            "hohe_erfolgsaussicht_abs1_nr1": {
+              "de": "Sind meine Einwendungen gegen die laufende Zahlungspflicht ohne durchgreifende Aussicht?",
+              "en": "Do my defenses against the ongoing payment obligation lack substantial prospects?"
+            },
+            "abwendung_besonderer_nachteile_klaeger_abs1_nr2": {
+              "de": "Überwiegen bei Abwägung unsere Schutzinteressen oder die besonderen Nachteile des Klägers?",
+              "en": "In balancing interests, do my protection needs or the claimant's special disadvantages prevail?"
+            },
+            "erhoehungsbetrag_begehrt_abs1_s2": {
+              "de": "Fordert der Kläger Sicherheit auch für einen geltend gemachten Erhöhungsbetrag?",
+              "en": "Is the claimant seeking security for an asserted increase amount as well?"
+            },
+            "streit_ueber_erhoehungsrecht_abs1_s2": {
+              "de": "Streite ich als Beklagter wirksam über die Berechtigung der Erhöhung (Ausschluss nach S. 2)?",
+              "en": "Am I contesting the claimant's right to increase (exclusion under s. 2)?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "sicherungsanordnung_betrag_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Anzuordnender Sicherheitsbetrag für nach Rechtshängigkeit fällige Forderungen (ohne streitige Erhöhung) in Cent (§ 283a Abs. 1 ZPO)",
+          "label_en": "Security amount to be ordered for post-pendency claims due (excluding disputed increase) in cents (§ 283a(1) ZPO)",
+          "xml_anchor": "Sicherheit zu leisten hat",
+          "when_holds": {
+            "var": "faellige_forderung_ohne_streitige_erhoehung_cents"
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s717",
+          "relation": "analogous",
+          "xml_anchor": "§ 717 Absatz 2 Satz 2 gilt entsprechend",
+          "note": "Verweist in Abs. 4 S. 2 für den Schadensersatzanspruch des Beklagten bei nachträglichem Wegfall auf § 717 Abs. 2 S. 2 ZPO."
+        }
+      ],
+      "defeater_note": "S. 2 schließt streitige Erhöhungsbeträge von der Sicherungsanordnung aus; bei Obsiegen greift Befriedigung aus der Sicherheit (Abs. 3), bei Nichtbestehen Schadensersatz entsprechend § 717 Abs. 2 S. 2 (Abs. 4).",
+      "tier3_structure": {
+        "mode": "alexy_balancing",
+        "pro_factors": [
+          "hohe_erfolgsaussicht_abs1_nr1",
+          "abwendung_besonderer_nachteile_klaeger_abs1_nr2"
+        ],
+        "con_factors": [
+          "streit_ueber_erhoehungsrecht_abs1_s2"
+        ],
+        "balancing_rule_de": "Die Sicherungsanordnung erfordert neben den prozessualen Voraussetzungen eine Abwägung der beiderseitigen Interessen zugunsten des Klägers (hohe Erfolgsaussicht und Abwendung besonderer Nachteile bei Glaubhaftmachung), wobei streitige Erhöhungsbeträge ausgenommen bleiben (§ 283a Abs. 1 ZPO).",
+        "balancing_rule_en": "A security order requires balancing both parties' interests in favor of the claimant (high likelihood of success and prevention of special disadvantages on prima facie showing), while disputed increase amounts are excluded (§ 283a(1) ZPO)."
+      }
+    },
+    {
+      "norm_id": "s284",
+      "enbez": "§ 284",
+      "unit_slug": "s284_beweisaufnahme",
+      "citation": "ZPO § 284",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 421716,
+      "byte_end": 422929,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Beweisaufnahme erfolgt nach den gesetzlichen Regeln des 5. bis 11. Titels (oder bei Einverständnis formfrei) sowie ggf. per Bild- und Tonübertragung außerhalb des Urkundenbeweises (§ 284 ZPO).",
+        "consequence_en": "Evidence is taken under Titles 5 to 11 (or informally by party consent), and optionally by audio-visual transmission outside documentary evidence (§ 284 ZPO)."
+      },
+      "elements": [
+        {
+          "id": "beweisaufnahme_angeordnet_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1: Eine Beweisaufnahme (oder ein besonderes Beweisaufnahmeverfahren durch Beweisbeschluss) findet statt (§ 284 Abs. 1)",
+          "label_en": "Para. 1: taking of evidence (or a special evidentiary procedure by evidence order) takes place (§ 284(1))",
+          "xml_anchor": "Die Beweisaufnahme",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regulaeres_beweisverfahren_tit5_11_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Beweisaufnahme richtet sich nach den Vorschriften des fünften bis elften Titels (§ 284 Abs. 1 S. 1)",
+          "label_en": "Para. 1 s. 1: evidence is taken under the provisions of Titles 5 through 11 (§ 284(1) s. 1)",
+          "xml_anchor": "durch die Vorschriften des fünften bis elften Titels bestimmt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "formfreie_beweisaufnahme_einverstaendnis_abs1_s2_4",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2–4: Parteien sind mit geeignet erscheinender Beweisart einverstanden (ohne wirksamen Widerruf bei wesentlicher Lageänderung) (§ 284 Abs. 1 S. 2–4)",
+          "label_en": "Para. 1 s. 2–4: parties consent to an informal mode deemed suitable (absent valid revocation upon material change) (§ 284(1) s. 2–4)",
+          "xml_anchor": "Mit Einverständnis der Parteien kann das Gericht die Beweise in der ihm geeignet erscheinenden Art aufnehmen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "videobeweisaufnahme_angeordnet_abs2_s1",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 1: Beweisaufnahme per Bild- und Tonübertragung wird auf Antrag oder von Amts wegen gestattet/angeordnet (§ 284 Abs. 2 S. 1)",
+          "label_en": "Para. 2 s. 1: audio-visual taking of evidence is permitted or ordered on motion or ex officio (§ 284(2) s. 1)",
+          "xml_anchor": "auf Antrag oder von Amts wegen die Beweisaufnahme per Bild- und Tonübertragung gestatten oder anordnen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beweis_durch_urkunden_abs2_s5",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 5 Ausnahme: Es handelt sich um den Beweis durch Urkunden (Videobeweisaufnahme nach S. 1 gilt nicht) (§ 284 Abs. 2 S. 5)",
+          "label_en": "Para. 2 s. 5 exception: evidence is by documents (audio-visual transmission under s. 1 does not apply) (§ 284(2) s. 5)",
+          "xml_anchor": "Satz 1 gilt nicht für den Beweis durch Urkunden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufenthalt_an_gerichtsstelle_angeordnet_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Bei Videobeweisaufnahme wird Aufenthalt der zu vernehmenden Person an näher bestimmter Gerichtsstelle angeordnet (§ 284 Abs. 3)",
+          "label_en": "Para. 3: in audio-visual taking of evidence, the examinee is ordered to appear at a specified court location (§ 284(3))",
+          "xml_anchor": "während der Vernehmung an einer vom Gericht näher zu bestimmenden Gerichtsstelle aufhalten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "beweisaufnahme_angeordnet_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beweisaufnahme_angeordnet_abs1"
+          },
+          {
+            "any": [
+              {
+                "var": "regulaeres_beweisverfahren_tit5_11_abs1"
+              },
+              {
+                "var": "formfreie_beweisaufnahme_einverstaendnis_abs1_s2_4"
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "videobeweisaufnahme_angeordnet_abs2_s1"
+                }
+              },
+              {
+                "not": {
+                  "var": "beweis_durch_urkunden_abs2_s5"
+                }
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "aufenthalt_an_gerichtsstelle_angeordnet_abs3"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "videobeweisaufnahme_angeordnet_abs2_s1"
+                  },
+                  {
+                    "not": {
+                      "var": "beweis_durch_urkunden_abs2_s5"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "prozessgericht",
+          "role_de": "Prozessgericht",
+          "role_en": "Trial court",
+          "questions": {
+            "beweisaufnahme_angeordnet_abs1": {
+              "de": "Erhebt das Gericht Beweis über streitige Tatsachen?",
+              "en": "Is the court taking evidence on disputed facts?"
+            },
+            "regulaeres_beweisverfahren_tit5_11_abs1": {
+              "de": "Erfolgt die Beweiserhebung nach den strengen Regeln der §§ 355 ff. ZPO?",
+              "en": "Is evidence taken under the strict statutory rules of Titles 5–11?"
+            },
+            "formfreie_beweisaufnahme_einverstaendnis_abs1_s2_4": {
+              "de": "Haben beide Parteien unwiderrufen einer freien Beweisart zugestimmt?",
+              "en": "Have both parties unrevokedly consented to an informal mode?"
+            },
+            "videobeweisaufnahme_angeordnet_abs2_s1": {
+              "de": "Wird die Beweisaufnahme per Bild- und Tonübertragung durchgeführt?",
+              "en": "Is evidence-taking conducted via audio-visual transmission?"
+            },
+            "beweis_durch_urkunden_abs2_s5": {
+              "de": "Geht es um einen Urkundenbeweis, für den Videobeweis nach S. 5 ausgeschlossen ist?",
+              "en": "Is this documentary evidence excluded from video under s. 5?"
+            },
+            "aufenthalt_an_gerichtsstelle_angeordnet_abs3": {
+              "de": "Wird im Videofall der Aufenthalt des Vernommenen an einer Gerichtsstelle angeordnet?",
+              "en": "Is attendance at a court location ordered during video examination?"
+            }
+          }
+        },
+        {
+          "party_id": "parteien_auskunftsperson",
+          "role_de": "Parteien / Zeuge / Sachverständiger",
+          "role_en": "Parties / Witness / Expert",
+          "questions": {
+            "beweisaufnahme_angeordnet_abs1": {
+              "de": "Bin ich von einer gerichtlichen Beweisaufnahme oder Beweisanordnung betroffen?",
+              "en": "Am I subject to a court taking of evidence or evidentiary order?"
+            },
+            "regulaeres_beweisverfahren_tit5_11_abs1": {
+              "de": "Werden die förmlichen Strengbeweisvorschriften der ZPO eingehalten?",
+              "en": "Are the formal strict-evidence rules of the ZPO observed?"
+            },
+            "formfreie_beweisaufnahme_einverstaendnis_abs1_s2_4": {
+              "de": "Habe ich der vereinfachten Beweisaufnahme zugestimmt (und liegt keine wesentliche Änderung vor)?",
+              "en": "Did I consent to informal evidence-taking (absent material change for revocation)?"
+            },
+            "videobeweisaufnahme_angeordnet_abs2_s1": {
+              "de": "Habe ich als Beteiligter/Zeuge eine Videovernehmung beantragt oder wurde sie angeordnet?",
+              "en": "Did I request video examination or was it ordered ex officio?"
+            },
+            "beweis_durch_urkunden_abs2_s5": {
+              "de": "Betrifft das Beweisthema einen reinen Urkundenbeweis (Ausschluss der Videovernehmung)?",
+              "en": "Does the evidentiary issue concern documentary proof excluded from video under s. 5?"
+            },
+            "aufenthalt_an_gerichtsstelle_angeordnet_abs3": {
+              "de": "Muss ich mich während der Videovernehmung an einem bestimmten Gerichtsstandort aufhalten?",
+              "en": "Must I remain at a designated court facility during the video examination?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "zpo",
+          "target_norm_id": "s128a",
+          "relation": "analogous",
+          "xml_anchor": "§ 128a Absatz 1, 2, 4 Satz 1 und 2 sowie Absatz 5 bis 7 gilt entsprechend",
+          "note": "Verweist in Abs. 2 S. 3–4 für Videobeweisaufnahme und Einspruchsrecht entsprechend auf § 128a ZPO."
+        }
+      ],
+      "defeater_note": "Abs. 2 S. 5 nimmt den Urkundenbeweis von der Videobeweisaufnahme nach Abs. 2 S. 1 aus; Abs. 1 S. 4 begrenzt den Widerruf des Einverständnisses auf wesentliche Änderungen der Prozesslage.",
+      "soweit_verified": true
+    }
+  ]
+}
