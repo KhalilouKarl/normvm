@@ -3009,6 +3009,21 @@
       ? window.matchMedia("(max-width: 960px), (pointer: coarse)")
       : null;
     const isNarrowTouch = () => Boolean(narrowTouchMql && narrowTouchMql.matches);
+    const svgInteractiveAttrs = (opts) => (
+      window.NormVmA11y && typeof window.NormVmA11y.svgInteractiveAttrs === "function"
+        ? window.NormVmA11y.svgInteractiveAttrs(opts)
+        : ""
+    );
+    const setSvgInteractiveSemantics = (el, interactive, opts) => (
+      window.NormVmA11y && typeof window.NormVmA11y.setSvgInteractiveSemantics === "function"
+        ? window.NormVmA11y.setSvgInteractiveSemantics(el, interactive, opts)
+        : el
+    );
+    const setSvgInteractivePressed = (el, pressed) => (
+      window.NormVmA11y && typeof window.NormVmA11y.setSvgInteractivePressed === "function"
+        ? window.NormVmA11y.setSvgInteractivePressed(el, pressed)
+        : false
+    );
 
     function ensureMobileChartPicker(svgEl, pickerId, labelText, options, selectedValue, onSelect) {
       const anchor = svgEl?.closest(".svg-frame") || svgEl;
@@ -3067,7 +3082,6 @@
       const plotW = W - padL - padR;
       const maxC = 550;
       const compactSvg = isNarrowTouch();
-      const roleAttrs = compactSvg ? "" : ' role="button" focusable="true"';
       let svg = "";
       items.forEach((it, idx) => {
         const y = topY + idx * rowH;
@@ -3076,7 +3090,11 @@
         const ariaLbl = isDe()
           ? `${lbl}: ${fmtInt(it.cnt)} Einträge. Enter öffnet das Register.`
           : `${lbl}: ${fmtInt(it.cnt)} findings. Press Enter to open ledger.`;
-        svg += `<g class="def-sum-row" data-jump-def="${it.key}"${roleAttrs} aria-label="${esc(ariaLbl)}" style="cursor:pointer">`;
+        const defInteractiveAttrs = svgInteractiveAttrs({
+          interactive: !compactSvg,
+          label: ariaLbl,
+        });
+        svg += `<g class="def-sum-row" data-jump-def="${it.key}"${defInteractiveAttrs} style="cursor:pointer">`;
         svg += `<rect x="0" y="${y - 5}" width="${W}" height="44" fill="transparent" />`;
         if (narrow) {
           svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="var(--ink-2)" font-size="11" font-family="var(--sans)">${esc(lbl)}</text>`;
@@ -4290,7 +4308,6 @@
       const narrow = isNarrowChart(l1ForkSvg);
       const hadForkFocus = l1ForkSvg.contains(document.activeElement);
       const compactFork = isNarrowTouch();
-      const forkRoleAttrs = compactFork ? "" : ' role="button" focusable="true"';
       let out = "";
 
       if (narrow) {
@@ -4315,7 +4332,12 @@
           const tickY = curY + 22;
           lastTickY = tickY;
 
-          cardsMarkup += `<g class="fork-branch" data-fork-choice="${br.id}"${forkRoleAttrs} aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          const forkInteractiveAttrs = svgInteractiveAttrs({
+            interactive: !compactFork,
+            label: `${br.title}. ${br.sub}`,
+            pressed: br.isActive,
+          });
+          cardsMarkup += `<g class="fork-branch" data-fork-choice="${br.id}"${forkInteractiveAttrs} style="cursor:pointer">`;
           cardsMarkup += `<line x1="${railX}" y1="${tickY}" x2="${cardX}" y2="${tickY}" stroke="${br.isActive ? br.stroke : "var(--rule-strong)"}" stroke-width="${br.isActive ? 1.8 : 1.1}" />`;
           cardsMarkup += `<rect x="${cardX}" y="${curY}" width="${cardW}" height="${cardH}" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 1.4 : 1.0}" opacity="${br.isActive ? 1.0 : 0.85}" />`;
           if (br.isActive) {
@@ -4352,7 +4374,12 @@
 
         branches.forEach((br) => {
           const dPath = `M208,102 C300,102 312,${br.y} 392,${br.y}`;
-          out += `<g class="fork-branch" data-fork-choice="${br.id}"${forkRoleAttrs} aria-pressed="${br.isActive ? "true" : "false"}" aria-label="${esc(br.title)}. ${esc(br.sub)}" style="cursor:pointer">`;
+          const forkInteractiveAttrs = svgInteractiveAttrs({
+            interactive: !compactFork,
+            label: `${br.title}. ${br.sub}`,
+            pressed: br.isActive,
+          });
+          out += `<g class="fork-branch" data-fork-choice="${br.id}"${forkInteractiveAttrs} style="cursor:pointer">`;
           out += `<rect x="388" y="${br.by - 2}" width="544" height="52" fill="transparent" />`;
           out += `<path d="${dPath}" fill="none" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.6 : 1.5}" opacity="${br.isActive ? 0.95 : 0.42}" class="${br.isActive ? "fork-flow" : ""}" />`;
           out += `<rect x="392" y="${br.by}" width="536" height="48" rx="4" fill="var(--bg-elev)" stroke="${br.stroke}" stroke-width="${br.isActive ? 2.0 : 1.0}" opacity="${br.isActive ? 1.0 : 0.72}" />`;
@@ -4667,7 +4694,6 @@
       const plotW = W - padL - padR;
       const eraLabel = (r) => (isDe() && r.id === "pre_1949") ? "Vor 1949 (Kaiserreich & Weimar)" : r.label;
       const compactEra = isNarrowTouch();
-      const eraRoleAttrs = compactEra ? "" : ' role="button" focusable="true"';
       let svg = narrow
         ? `<text x="${padL}" y="16" text-anchor="start" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "VO-Anteil: 21,2\u00A0% (Vor 49) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-49) → 59.7% (Merkel)"}</text>`
         : `<text x="${W - 16}" y="15" text-anchor="end" fill="var(--caution)" font-size="11" font-weight="600" font-family="var(--mono)">${isDe() ? "Verordnungsanteil: 21,2\u00A0% (Vor 1949) → 59,7\u00A0% (Merkel)" : "Decree share: 21.2% (Pre-1949) → 59.7% (Merkel)"}</text>`;
@@ -4683,7 +4709,12 @@
           : fmtInt(r[key]);
         const rLabel = eraLabel(r);
         const eraAria = `${rLabel}: ${lblVal}, ${fmtPct(r.verordnung_pct, 1)} ${isDe() ? "Verordnungen" : "executive decrees"}`;
-        svg += `<g class="era-row" data-era-id="${esc(r.id)}"${eraRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(eraAria)}" style="cursor:pointer">`;
+        const eraInteractiveAttrs = svgInteractiveAttrs({
+          interactive: !compactEra,
+          label: eraAria,
+          pressed: isSel,
+        });
+        svg += `<g class="era-row" data-era-id="${esc(r.id)}"${eraInteractiveAttrs} style="cursor:pointer">`;
         svg += `<rect x="0" y="${y - 6}" width="${W}" height="44" fill="transparent" />`;
         if (narrow) {
           svg += `<text x="${padL}" y="${y + 13}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--mute)"}" font-weight="${isSel ? "700" : "500"}" font-size="11.5" font-family="var(--sans)">${esc(rLabel)}</text>`;
@@ -4831,7 +4862,6 @@
       const meta = [];
 
       const compactGgInit = isNarrowTouch();
-      const ggRoleAttrs = compactGgInit ? "" : ' role="button" focusable="true"';
       arts.forEach((a, i) => {
         ggArticleByCode.set(a.code, a);
         const ang = -Math.PI / 2 + (i / N) * 2 * Math.PI;
@@ -4843,7 +4873,12 @@
         const x2Rep = (cx + cosA * lenRep).toFixed(1), y2Rep = (cy + sinA * lenRep).toFixed(1);
         spokes += `<line data-gg-spoke="${i}" x1="${x1}" y1="${y1}" x2="${x2Def}" y2="${y2Def}" stroke="var(--abstain)" stroke-width="1.35" opacity="0.82" />`;
         const hx2 = (cx + cosA * (rOutMax + 6)).toFixed(1), hy2 = (cy + sinA * (rOutMax + 6)).toFixed(1);
-        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}"${ggRoleAttrs} aria-pressed="${a.code === ggSel ? "true" : "false"}" aria-label="${esc(a.art + " GG")}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
+        const ggInteractiveAttrs = svgInteractiveAttrs({
+          interactive: !compactGgInit,
+          label: `${a.art} GG`,
+          pressed: a.code === ggSel,
+        });
+        hits += `<g class="gg-spoke-hit" data-gg="${esc(a.code)}"${ggInteractiveAttrs} style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${hx2}" y2="${hy2}" stroke="transparent" stroke-width="6" /></g>`;
 
         if (a.code === "1" || a.code === "20" || a.code === "79" || a.code === "146") {
           let lx = cx + cosA * (rArc + 18);
@@ -4934,16 +4969,15 @@
       if (compact === ggRingDom.lastCompact) return;
       ggRingDom.lastCompact = compact;
       for (let i = 0; i < ggRingDom.spokes.length; i++) {
-        const hitEl = ggRingDom.spokes[i].hitEl;
+        const s = ggRingDom.spokes[i];
+        const hitEl = s.hitEl;
         if (!hitEl) continue;
-        if (compact) {
-          hitEl.removeAttribute("role");
-          hitEl.removeAttribute("focusable");
-          hitEl.removeAttribute("tabindex");
-        } else {
-          hitEl.setAttribute("role", "button");
-          hitEl.setAttribute("focusable", "true");
-        }
+        const isSel = s.a.code === ggSel;
+        setSvgInteractiveSemantics(hitEl, !compact, {
+          label: `${s.a.art} GG`,
+          pressed: isSel,
+        });
+        s.lastPressed = isSel;
       }
       if (window.NormVmA11y && !compact) {
         window.NormVmA11y.bindRovingGroup(ggSvg, "[data-gg]", {
@@ -5010,7 +5044,7 @@
         }
         const isSel = a.code === ggSel;
         if (isSel !== s.lastPressed) {
-          if (s.hitEl) s.hitEl.setAttribute("aria-pressed", isSel ? "true" : "false");
+          if (s.hitEl) setSvgInteractivePressed(s.hitEl, isSel);
           s.lastPressed = isSel;
         }
       }
@@ -6412,7 +6446,6 @@
       svg += `<text x="${mx}" y="${narrow ? 14 : 12}" text-anchor="middle" fill="var(--caution)" font-size="10.5" font-weight="600" font-family="var(--mono)">${isDe() ? "Korpus-Median (11,4)" : "Corpus Median (11.4)"}</text>`;
 
       const compactLol = isNarrowTouch();
-      const lolRoleAttrs = compactLol ? "" : ' role="button" focusable="true"';
       items.forEach((it, idx) => {
         const yRow = topY + idx * rowH;
         const y = narrow ? (yRow + 26) : (yRow + 10);
@@ -6421,7 +6454,12 @@
         const isSel = it.slug === selReadSlug;
         const readSuffix = isDe() ? `WSTF-Index ${it.wstf}` : `WSTF grade ${it.wstf}`;
         const readAria = `${it.jurabk} (${it.year}): WSTF ${it.wstf}, ${fmtInt(it.norm_count)} ${isDe() ? "Normen" : "norms"}`;
-        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}"${lolRoleAttrs} aria-pressed="${isSel ? "true" : "false"}" aria-label="${esc(readAria)}" data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
+        const lolInteractiveAttrs = svgInteractiveAttrs({
+          interactive: !compactLol,
+          label: readAria,
+          pressed: isSel,
+        });
+        svg += `<g class="lol-row" data-lol-slug="${esc(it.slug)}"${lolInteractiveAttrs} data-a11y-suffix="${esc(readSuffix)}" style="cursor:pointer">`;
         if (narrow) {
           svg += `<rect x="0" y="${yRow}" width="${W}" height="44" fill="transparent" />`;
           svg += `<text x="${padL}" y="${yRow + 12}" text-anchor="start" fill="${isSel ? "var(--ink)" : "var(--ink-2)"}" font-size="11.5" font-weight="${isSel ? "700" : "600"}" font-family="var(--sans)">${esc(it.jurabk)} (${it.year})</text>`;

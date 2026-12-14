@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bKvVYLXnwb2EDYr/h8X2E3yZmBxRecpUdkJ72nqQbvA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BXkjciC9W1VUMpRBM3SWyMp25K3XojVVd1XgfFPpIFU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
   <title>NormVM Core v2.2 — All-Laws Coverage &amp; Verification-Depth Treemap (EU + Bund 6,153 + 16 Länder)</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="icon" href="../favicon.ico" sizes="any">
@@ -1173,6 +1173,9 @@
   const a11yViz = window.NormVmA11y || {};
   const bindLiveReadout = typeof a11yViz.bindLiveReadout === "function" ? a11yViz.bindLiveReadout : function (el) { return el; };
   const bindRovingGroup = typeof a11yViz.bindRovingGroup === "function" ? a11yViz.bindRovingGroup : function () { return null; };
+  const setSvgInteractiveSemantics = typeof a11yViz.setSvgInteractiveSemantics === "function"
+    ? a11yViz.setSvgInteractiveSemantics
+    : function (node) { return node; };
 
   bindLiveReadout(insp);
   const barReadout = document.getElementById("coverage-bar-readout");
@@ -1456,6 +1459,7 @@
       const g = el("g", {});
       const fill = it.manifest ? "url(#manifestHatch)" : (COLORS[it.depth] || "#cbd5e1");
       const sub40 = narrow && (t.w * scale < 40 || t.h * scale < 40);
+      const tileLabel = it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth;
       const rectAttrs = {
         x: t.x.toFixed(2),
         y: t.y.toFixed(2),
@@ -1463,14 +1467,10 @@
         height: t.h.toFixed(2),
         fill: fill,
         class: "tile-rect",
-        "data-tile-id": it.id || it.label,
-        "aria-label": it.label + " (" + it.levelLabel + "), " + it.stat1 + ", " + it.depth
+        "data-tile-id": it.id || it.label
       };
-      if (!sub40) {
-        rectAttrs.role = "button";
-        rectAttrs.focusable = "true";
-      }
       const r = el("rect", rectAttrs);
+      setSvgInteractiveSemantics(r, !sub40, { label: tileLabel });
       r._tileItem = it;
       tileById[getItemKey(it)] = r;
       r.addEventListener("mouseenter", function() { showInspector(it); });
