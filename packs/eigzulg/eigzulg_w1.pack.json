@@ -1,0 +1,1355 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "eigzulg",
+  "jurabk": "EigZulG",
+  "batch_id": "eigzulg_w1",
+  "domain_id": "tax_fiscal",
+  "wave": 1,
+  "xml_sha256": "e070d5cc6622ad1d698af956f622e97be8b638003163c1da27f4f56b19b66f7b",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_einkunftsgrenze_70000_140000_kinderzuschlag_eigzulg",
+      "citation": "EigZulG § 5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 3855,
+      "byte_end": 4877,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eigenheimzulage kann ab dem Erstjahr beansprucht werden, in dem die zweijährige Summe der positiven Einkünfte nach § 2 Abs. 2 EStG 70.000 EUR (bei Ehegatten nach § 26 Abs. 1 EStG 140.000 EUR) zuzüglich 30.000 EUR bzw. 15.000 EUR je begünstigtem Kind nicht übersteigt (§ 5 EigZulG).",
+        "consequence_en": "Homeownership allowance is claimable from the first year in which two-year positive income (§ 2(2) EStG) does not exceed 70,000 EUR (140,000 EUR for spouses under § 26(1) EStG) plus 30,000 EUR (or 15,000 EUR) per qualifying child (§ 5 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "erstjahr_und_vorjahr_einkuenfte_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Summe der positiven Einkünfte nach § 2 Abs. 2 EStG des Erstjahrs zuzüglich des Vorjahrs in Cent (70.000 EUR bzw. 140.000 EUR Basisgrenze, § 5 S. 1–2)",
+          "label_en": "Sum of positive income (§ 2(2) EStG) for first year plus prior year in EUR cents (70,000 EUR or 140,000 EUR base ceiling, § 5 s. 1–2)",
+          "xml_anchor": "Summe der positiven Einkünfte nach § 2 Abs. 2 des Einkommensteuergesetzes des Erstjahrs zuzüglich der Summe der positiven Einkünfte des vorangegangenen Jahrs",
+          "min": 0,
+          "max": 30000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ehegatten_estg26_abs1",
+          "kind": "BOOL",
+          "label_de": "Ehegatten erfüllen im Erstjahr die Voraussetzungen des § 26 Abs. 1 EStG (140.000-EUR-Grundgrenze, § 5 S. 2)",
+          "label_en": "Spouses meet § 26(1) EStG joint-assessment conditions in first year (140,000 EUR base limit, § 5 s. 2)",
+          "xml_anchor": "Ehegatten, die im Erstjahr die Voraussetzungen des § 26 Abs. 1 des Einkommensteuergesetzes erfüllen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kindererhoehung_zutreffend",
+          "kind": "BOOL",
+          "label_de": "Erhöhung um 30.000 EUR (§ 9 Abs. 5 S. 1–2) bzw. 15.000 EUR (§ 9 Abs. 5 S. 3) je berücksichtigtem Kind deckt etwaige Überschreitung der Basisgrenze ab (§ 5 S. 3)",
+          "label_en": "Per-child limit increase of 30,000 EUR (§ 9(5) s. 1–2) or 15,000 EUR (§ 9(5) s. 3) covers any excess over base ceiling (§ 5 s. 3)",
+          "xml_anchor": "erhöhen sich die Beträge nach den Sätzen 1 und 2 um 30.000 Euro, in den Fällen des § 9 Abs. 5 Satz 3 um 15.000 Euro",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anspruchsberechtigung_erstjahr_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Anspruchsberechtigung im Erstjahr und zutreffende Zuordnung der Einkünfte nach § 2 Abs. 2 EStG (§ 5 S. 1)",
+          "label_en": "Eligibility in first year and proper income attribution under § 2(2) EStG (§ 5 s. 1)",
+          "xml_anchor": "Der Anspruchsberechtigte kann die Eigenheimzulage ab dem Jahr in Anspruch nehmen (Erstjahr)",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "anspruchsberechtigung_erstjahr_vorhanden"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anspruchsberechtigung_erstjahr_vorhanden"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "ehegatten_estg26_abs1"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "erstjahr_und_vorjahr_einkuenfte_cent"
+                      },
+                      {
+                        "int": 7000000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "ehegatten_estg26_abs1"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "erstjahr_und_vorjahr_einkuenfte_cent"
+                      },
+                      {
+                        "int": 14000000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "kindererhoehung_zutreffend"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "einkunftsgrenze_einzelperson_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Grund-Einkunftsgrenze für Einzelpersonen über zwei Jahre in Cent (70.000 EUR, § 5 S. 1)",
+          "label_en": "Two-year base income ceiling for single claimants in EUR cents (70,000 EUR, § 5 s. 1)",
+          "xml_anchor": "70.000 Euro",
+          "when_holds": {
+            "int": 7000000
+          }
+        },
+        {
+          "id": "einkunftsgrenze_ehegatten_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Grund-Einkunftsgrenze für Ehegatten über zwei Jahre in Cent (140.000 EUR, § 5 S. 2)",
+          "label_en": "Two-year base income ceiling for spouses in EUR cents (140,000 EUR, § 5 s. 2)",
+          "xml_anchor": "140.000 Euro",
+          "when_holds": {
+            "int": 14000000
+          }
+        },
+        {
+          "id": "kindererhoehung_voll_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Einkunftsgrenzen-Erhöhung je vollberechtigtem Kind in Cent (30.000 EUR, § 5 S. 3)",
+          "label_en": "Income-limit supplement per full-allowance child in EUR cents (30,000 EUR, § 5 s. 3)",
+          "xml_anchor": "30.000 Euro",
+          "when_holds": {
+            "int": 3000000
+          }
+        },
+        {
+          "id": "kindererhoehung_halb_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Einkunftsgrenzen-Erhöhung je Kind bei Halbteilung nach § 9 Abs. 5 S. 3 in Cent (15.000 EUR, § 5 S. 3)",
+          "label_en": "Income-limit supplement per child under § 9(5) s. 3 split in EUR cents (15,000 EUR, § 5 s. 3)",
+          "xml_anchor": "15.000 Euro",
+          "when_holds": {
+            "int": 1500000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s2",
+          "relation": "requires",
+          "xml_anchor": "Summe der positiven Einkünfte nach § 2 Abs. 2 des Einkommensteuergesetzes"
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s26",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen des § 26 Abs. 1 des Einkommensteuergesetzes"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen für die Inanspruchnahme der Kinderzulage nach § 9 Abs. 5"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anspruchsberechtigter_s5",
+          "role_de": "Antragsteller (Anspruchsberechtigter)",
+          "role_en": "Applicant (Claimant)",
+          "questions": {
+            "erstjahr_und_vorjahr_einkuenfte_cent": {
+              "de": "Liegt die Summe der positiven Einkünfte von Erstjahr und Vorjahr innerhalb der Grenze?",
+              "en": "Does total positive income of first and prior year stay within the limit?"
+            },
+            "ehegatten_estg26_abs1": {
+              "de": "Liegen im Erstjahr die Voraussetzungen der Ehegattenveranlagung nach § 26 Abs. 1 EStG vor?",
+              "en": "Do § 26(1) EStG spousal conditions apply in the first year?"
+            },
+            "kindererhoehung_zutreffend": {
+              "de": "Erhöhen berücksichtigungsfähige Kinder nach § 9 Abs. 5 die maßgebliche Einkunftsgrenze?",
+              "en": "Do qualifying children under § 9(5) raise the applicable income limit?"
+            },
+            "anspruchsberechtigung_erstjahr_vorhanden": {
+              "de": "Wurde das Erstjahr zutreffend nach dem maßgeblichen Einkünftezeitraum bestimmt?",
+              "en": "Was the first grant year properly determined from the relevant income period?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s5",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "erstjahr_und_vorjahr_einkuenfte_cent": {
+              "de": "Wurden nur positive Einkünfte ohne Verlustausgleich über andere Einkunftsarten addiert?",
+              "en": "Were positive income sums aggregated per § 2(2) EStG without cross-offsetting?"
+            },
+            "ehegatten_estg26_abs1": {
+              "de": "Wurde die 140.000-EUR-Grenze zu Unrecht bei fehlender Ehegatten-Voraussetzung beansprucht?",
+              "en": "Was the 140,000 EUR threshold claimed despite missing § 26(1) EStG status?"
+            },
+            "kindererhoehung_zutreffend": {
+              "de": "Ist bei Miteigentümern nur der halbe Erhöhungsbetrag von 15.000 EUR anzusetzen?",
+              "en": "Must co-owners receive only the half supplement of 15,000 EUR per claimant?"
+            },
+            "anspruchsberechtigung_erstjahr_vorhanden": {
+              "de": "Lässt sich das Erstjahr wegen Überschreitens der Einkunftsgrenze erst später ansetzen?",
+              "en": "Must grant commencement defer to a later year due to income excess?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_objektbeschraenkung_ehegatten_erbfall_altfoerderung_eigzulg",
+      "citation": "EigZulG § 6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 5129,
+      "byte_end": 7269,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eigenheimzulage wird je Anspruchsberechtigtem auf ein Objekt beschränkt (bei Ehegatten nach § 26 Abs. 1 EStG auf zwei nicht gleichzeitig in räumlichem Zusammenhang belegene Objekte), wobei Miteigentumsanteile als Objekt zählen und Altbegünstigungen (§ 7b/§ 10e EStG, BerlinFG, ausländische Wohneigentumsförderung) angerechnet werden, außer bei Ehegatten-Erbfall oder Anteilserwerb nach Wegfall des § 26 Abs. 1 EStG (§ 6 EigZulG).",
+        "consequence_en": "Homeownership allowance is capped at one object per claimant (two for § 26(1) EStG spouses if not simultaneously in spatial proximity), counting co-ownership shares and prior § 7b/§ 10e EStG, BerlinFG, or foreign benefits, subject to the spousal inheritance/separation exception (§ 6 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "objektzahl_beantragt",
+          "kind": "COUNT",
+          "label_de": "Gesamtzahl der beanspruchten Objekte inkl. Miteigentumsanteile und gleichstehender Vorförderungen (§ 6 Abs. 1–3)",
+          "label_en": "Total number of claimed objects including co-ownership shares and prior equivalent tax benefits (§ 6(1)–(3))",
+          "xml_anchor": "nur für eine Wohnung oder einen Ausbau oder eine Erweiterung (Objekt) in Anspruch nehmen",
+          "min": 0,
+          "max": 5,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ehegatten_estg26_objekt",
+          "kind": "BOOL",
+          "label_de": "Ehegatten mit § 26 Abs. 1 EStG (zwei Objekte zulässig, bzw. Fortführung hinzuerworbener Ehegattenanteile bei Erbfall oder Wegfall § 26 Abs. 1 EStG, § 6 Abs. 1 S. 2, Abs. 2 S. 2–5)",
+          "label_en": "Spouses meeting § 26(1) EStG (two objects permitted, or continuation of inherited/acquired spousal co-ownership share under (2) s. 2–5)",
+          "xml_anchor": "können die Eigenheimzulage für insgesamt zwei Objekte beanspruchen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kein_gleichzeitiger_raeumlicher_zusammenhang",
+          "kind": "BOOL",
+          "label_de": "Bei zwei Ehegatten-Objekten: keine gleichzeitige Belegenheit in räumlichem Zusammenhang im Fertigstellungs-/Anschaffungszeitpunkt (§ 6 Abs. 1 S. 2)",
+          "label_en": "For two spousal objects: not simultaneously situated in spatial proximity at completion/acquisition (§ 6(1) s. 2)",
+          "xml_anchor": "jedoch nicht gleichzeitig für zwei in räumlichem Zusammenhang belegene Objekte",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "keine_verbrauchende_vorfoerderung_abs3",
+          "kind": "BOOL",
+          "label_de": "Kein Objektverbrauch durch frühere Begünstigung (§ 7b/§ 10e EStG, §§ 15/15b BerlinFG oder ausländische Wohneigentumsbegünstigung) bzw. Erbfall-/Scheidungsausnahme nach Abs. 2 S. 3–5",
+          "label_en": "No prior object consumption via § 7b/§ 10e EStG, BerlinFG, or foreign residential tax preference, or (2) s. 3–5 spousal continuation exception applies (§ 6(2), (3))",
+          "xml_anchor": "sowie eine steuerliche Begünstigung von Aufwendungen für dasselbe selbstgenutzte Wohneigentum in einem anderen Staat gleich",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "objektzahl_beantragt"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "objektzahl_beantragt"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "keine_verbrauchende_vorfoerderung_abs3"
+          },
+          {
+            "any": [
+              {
+                "le": [
+                  {
+                    "var": "objektzahl_beantragt"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "ehegatten_estg26_objekt"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "objektzahl_beantragt"
+                      },
+                      {
+                        "int": 2
+                      }
+                    ]
+                  },
+                  {
+                    "var": "kein_gleichzeitiger_raeumlicher_zusammenhang"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "objektgrenze_einzelperson_anzahl",
+          "kind": "COUNT",
+          "label_de": "Maximale Anzahl förderfähiger Objekte für Einzelpersonen (1 Objekt, § 6 Abs. 1 S. 1)",
+          "label_en": "Maximum eligible objects for single claimant (1 object, § 6(1) s. 1)",
+          "xml_anchor": "für eine Wohnung",
+          "when_holds": {
+            "int": 1
+          }
+        },
+        {
+          "id": "objektgrenze_ehegatten_anzahl",
+          "kind": "COUNT",
+          "label_de": "Maximale Anzahl förderfähiger Objekte für Ehegatten nach § 26 Abs. 1 EStG (2 Objekte, § 6 Abs. 1 S. 2)",
+          "label_en": "Maximum eligible objects for § 26(1) EStG spouses (2 objects, § 6(1) s. 2)",
+          "xml_anchor": "zwei Objekte",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s26",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen des § 26 Abs. 1 des Einkommensteuergesetzes vorliegen"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "Fördergrundbetrag nach § 9 Abs. 2 bis 4"
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s7b",
+          "relation": "excludes",
+          "xml_anchor": "erhöhten Absetzungen nach § 7b des Einkommensteuergesetzes"
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s10e",
+          "relation": "excludes",
+          "xml_anchor": "Abzugsbeträge nach § 10e des Einkommensteuergesetzes"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anspruchsberechtigter_s6",
+          "role_de": "Antragsteller (Eigentümer / Ehegatte)",
+          "role_en": "Applicant (Owner / Spouse)",
+          "questions": {
+            "objektzahl_beantragt": {
+              "de": "Liegt nur ein beanspruchtes Objekt bzw. bei Ehegatten höchstens zwei Objekte vor?",
+              "en": "Is only one object claimed (or at most two for spouses)?"
+            },
+            "ehegatten_estg26_objekt": {
+              "de": "Wird ein Ehegatten-Miteigentumsanteil nach Erbfall oder Trennung nach Abs. 2 S. 3–5 fortgeführt?",
+              "en": "Is a spousal co-ownership share continued after inheritance or separation under (2) s. 3–5?"
+            },
+            "kein_gleichzeitiger_raeumlicher_zusammenhang": {
+              "de": "Befinden sich zwei Ehegatten-Objekte räumlich getrennt?",
+              "en": "Are two spousal objects not simultaneously in spatial proximity?"
+            },
+            "keine_verbrauchende_vorfoerderung_abs3": {
+              "de": "Wurden bisher keine § 7b/§ 10e EStG-Abzüge oder Auslandsbegünstigungen verbraucht?",
+              "en": "Were no prior § 7b/§ 10e EStG or foreign residential benefits consumed?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s6",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "objektzahl_beantragt": {
+              "de": "Verbrauchte ein früherer Miteigentumsanteil bereits das Objektkontingent nach Abs. 2 S. 1?",
+              "en": "Did an earlier co-ownership share exhaust the object quota under (2) s. 1?"
+            },
+            "ehegatten_estg26_objekt": {
+              "de": "Bestanden im Anschaffungs-/Fertigstellungszeitpunkt die Voraussetzungen des § 26 Abs. 1 EStG?",
+              "en": "Were § 26(1) EStG conditions met at acquisition or completion?"
+            },
+            "kein_gleichzeitiger_raeumlicher_zusammenhang": {
+              "de": "Stehen zwei gleichzeitig begünstigte Ehegattenwohnungen in unzulässigem räumlichem Zusammenhang?",
+              "en": "Are two concurrent spousal units in prohibited spatial proximity?"
+            },
+            "keine_verbrauchende_vorfoerderung_abs3": {
+              "de": "Greift der Verbrauch durch eine gleichstehende Vorförderung nach Abs. 3?",
+              "en": "Does object exhaustion by equivalent prior benefits under (3) bar the claim?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s8",
+      "enbez": "§ 8",
+      "unit_slug": "s8_bemessungsgrundlage_anschaffung_modernisierung_2jahre_eigzulg",
+      "citation": "EigZulG § 8",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 8861,
+      "byte_end": 9505,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bemessungsgrundlage für den Fördergrundbetrag nach § 9 Abs. 2 sind die Herstellungs- oder Anschaffungskosten der Wohnung samt Grund und Boden sowie Instandsetzungs-/Modernisierungsmaßnahmen innerhalb von zwei Jahren nach Anschaffung (ohne jährlich übliche Erhaltungsarbeiten), gekürzt um den nicht eigenwohnlich genutzten Teil (§ 8 EigZulG).",
+        "consequence_en": "The § 9(2) grant assessment base comprises dwelling production/acquisition costs plus land and repair/modernization costs within two years after acquisition (excluding usual annual maintenance), reduced proportionally for non-owner-occupied portions (§ 8 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "herstellungs_oder_anschaffungskosten_gegeben",
+          "kind": "BOOL",
+          "label_de": "Herstellungs- oder Anschaffungskosten der Wohnung zuzüglich dazugehörigen Grund und Bodens (§ 8 S. 1)",
+          "label_en": "Production or acquisition costs of dwelling plus appurtenant land (§ 8 s. 1)",
+          "xml_anchor": "Herstellungskosten oder Anschaffungskosten der Wohnung zuzüglich der Anschaffungskosten für den dazugehörigen Grund und Boden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "instandsetzung_nach_anschaffung_jahre",
+          "kind": "YEARS",
+          "label_de": "Zeitraum zwischen Anschaffung und Durchführung einbezogener Instandsetzungs- und Modernisierungsmaßnahmen in Jahren (<= 2 Jahre, § 8 S. 1)",
+          "label_en": "Years after acquisition within which included repair and modernization works occurred (<= 2 years, § 8 s. 1)",
+          "xml_anchor": "die innerhalb von zwei Jahren nach der Anschaffung an der Wohnung durchgeführt werden",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_jaehrliche_erhaltungsarbeit",
+          "kind": "BOOL",
+          "label_de": "Ausschluss von Aufwendungen für Erhaltungsarbeiten, die jährlich üblicherweise anfallen (§ 8 S. 2)",
+          "label_en": "Exclusion of maintenance expenses that customarily recur annually (§ 8 s. 2)",
+          "xml_anchor": "nicht die Aufwendungen für Erhaltungsarbeiten, die jährlich üblicherweise anfallen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fremdnutzungskuerzung_beruecksichtigt",
+          "kind": "BOOL",
+          "label_de": "Kürzung der Bemessungsgrundlage um den Anteil nicht zu eigenen Wohnzwecken genutzter Wohnungsteile (§ 8 S. 3)",
+          "label_en": "Proportional reduction of assessment base for dwelling parts not used for own residential purposes (§ 8 s. 3)",
+          "xml_anchor": "ist die Bemessungsgrundlage um den hierauf entfallenden Teil zu kürzen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "herstellungs_oder_anschaffungskosten_gegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "herstellungs_oder_anschaffungskosten_gegeben"
+          },
+          {
+            "le": [
+              {
+                "var": "instandsetzung_nach_anschaffung_jahre"
+              },
+              {
+                "int": 2
+              }
+            ]
+          },
+          {
+            "var": "keine_jaehrliche_erhaltungsarbeit"
+          },
+          {
+            "var": "fremdnutzungskuerzung_beruecksichtigt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "modernisierungsfrist_nach_anschaffung_jahre",
+          "kind": "YEARS",
+          "label_de": "Zeitliche Grenze für einbeziehbare Modernisierungsmaßnahmen nach Anschaffung in Jahren (2 Jahre, § 8 S. 1)",
+          "label_en": "Post-acquisition window for eligible modernization/repair expenses in years (2 years, § 8 s. 1)",
+          "xml_anchor": "innerhalb von zwei Jahren",
+          "when_holds": {
+            "int": 2
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s9",
+          "relation": "quantifies",
+          "xml_anchor": "Bemessungsgrundlage für den Fördergrundbetrag nach § 9 Abs. 2"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anspruchsberechtigter_s8",
+          "role_de": "Antragsteller (Eigentümer)",
+          "role_en": "Applicant (Owner)",
+          "questions": {
+            "herstellungs_oder_anschaffungskosten_gegeben": {
+              "de": "Sind die gesamten Anschaffungs-/Herstellungskosten inkl. Grund und Boden nachgewiesen?",
+              "en": "Are production/acquisition costs including appurtenant land substantiated?"
+            },
+            "instandsetzung_nach_anschaffung_jahre": {
+              "de": "Wurden die Instandsetzungsmaßnahmen binnen zwei Jahren nach Anschaffung durchgeführt?",
+              "en": "Were repair and modernization works carried out within two years after acquisition?"
+            },
+            "keine_jaehrliche_erhaltungsarbeit": {
+              "de": "Sind die einbezogenen Renovierungen von jährlich üblichen Erhaltungsarbeiten abgegrenzt?",
+              "en": "Are claimed renovations separated from customary annual maintenance expenses?"
+            },
+            "fremdnutzungskuerzung_beruecksichtigt": {
+              "de": "Wurde ein etwaiger beruflich oder vermietet genutzter Raumanteil anteilig abgezogen?",
+              "en": "Was any business or rented room fraction deducted proportionally?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s8",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "herstellungs_oder_anschaffungskosten_gegeben": {
+              "de": "Gehört der angesetzte Grundstücksteil noch zum dazugehörigen Grund und Boden?",
+              "en": "Does all claimed land belong to the dwelling's appurtenant plot?"
+            },
+            "instandsetzung_nach_anschaffung_jahre": {
+              "de": "Wurden einzelne Modernisierungsarbeiten erst nach Ablauf der Zweijahresfrist abgeschlossen?",
+              "en": "Were any modernization works performed after the two-year window expired?"
+            },
+            "keine_jaehrliche_erhaltungsarbeit": {
+              "de": "Handelt es sich bei einzelnen Posten um nicht einbeziehbare laufende Erhaltungsarbeiten?",
+              "en": "Are any items non-qualifying annual routine maintenance?"
+            },
+            "fremdnutzungskuerzung_beruecksichtigt": {
+              "de": "Spiegelt die Kürzung exakt die nicht eigenwohnlich genutzten Flächen wider?",
+              "en": "Does the reduction accurately reflect non-owner-occupied floor area?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_hoehe_grundbetrag_oeko_niedrigenergie_kinderzulage_eigzulg",
+      "citation": "EigZulG § 9",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 9763,
+      "byte_end": 14342,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eigenheimzulage umfasst jährlich 1% der Bemessungsgrundlage bis 1.250 EUR (ggf. gemindert um § 17-Beträge), zzgl. bis 256 EUR (2%) Öko-Zulage und 205 EUR Niedrigenergiehaus-Zulage (vor 01.01.2003, außer Ausbau/Erweiterung) sowie 800 EUR Kinderzulage je Haushaltskind (halb bei Miteigentümern), insgesamt begrenzt auf die Bemessungsgrundlage (§ 9 EigZulG).",
+        "consequence_en": "Annual homeownership allowance comprises 1% of assessment base up to 1,250 EUR (less § 17 amounts), plus up to 256 EUR (2%) ecological supplement and 205 EUR low-energy supplement (pre-2003, excl. § 2(2)), plus 800 EUR per household child (halved for co-owners), capped in aggregate at the § 8 assessment base (§ 9 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "grundbetrag_jaehrlich_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Fördergrundbetrag (1% der Bemessungsgrundlage bzw. Miteigentumsanteil, höchstens 125000 Cent = 1.250 EUR, abzüglich § 17-Beträge, § 9 Abs. 2)",
+          "label_en": "Annual base grant (1% of assessment base or co-ownership share, <= 125000 cents = 1,250 EUR, less § 17 amounts, § 9(2))",
+          "xml_anchor": "jährlich 1 vom Hundert der Bemessungsgrundlage, höchstens 1.250 Euro",
+          "min": 0,
+          "max": 300000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oeko_und_niedrigenergie_voraussetzungen",
+          "kind": "BOOL",
+          "label_de": "Bei Inanspruchnahme der Öko- oder Niedrigenergiehaus-Zulage (nicht bei Ausbau/Erweiterung § 2 Abs. 2): technische Grenzwerte (Leistungszahl >= 1,3/4,0/3,8; >= 25% unter WSchV 1994 laut § 12-Ausweis) vor dem 01.01.2003 erfüllt (§ 9 Abs. 3, 4)",
+          "label_en": "If claiming ecological (+2% <= 256 EUR) or low-energy (+205 EUR) supplement (excl. § 2(2)): technical thresholds (COP >= 1.3/4.0/3.8; >= 25% below WSchV 1994 via § 12 certificate) met before 2003-01-01 (§ 9(3), (4))",
+          "xml_anchor": "um mindestens 25 vom Hundert unterschreitet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kinderzulage_haushaltszugehoerigkeit",
+          "kind": "BOOL",
+          "label_de": "Haushaltszugehörigkeit des Kindes im Inland sowie Kindergeld-/Kinderfreibetragsanspruch (§ 32 Abs. 6 EStG; gleichstehend § 34f EStG) für höchstens eine Wohnung (§ 9 Abs. 5)",
+          "label_en": "Child belongs to claimant's domestic household with § 32(6) EStG allowance/Kindergeld (equiv. § 34f EStG) for at most one dwelling (§ 9(5))",
+          "xml_anchor": "daß das Kind im Förderzeitraum zum inländischen Haushalt des Anspruchsberechtigten gehört oder gehört hat",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "kinderzulage_anzahl_bps_anteil",
+          "kind": "COUNT",
+          "label_de": "Anteilige Kinderzulage in Prozent-Basis (50 = hälftig bei Miteigentümern, 100 = voll, § 9 Abs. 5 S. 1, 3)",
+          "label_en": "Child allowance share per claimant (50 = half for co-owners, 100 = full, § 9(5) s. 1, 3)",
+          "xml_anchor": "ist bei jedem die Kinderzulage zur Hälfte anzusetzen",
+          "min": 0,
+          "max": 100,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "summe_unter_bemessungsgrundlage_abs6",
+          "kind": "BOOL",
+          "label_de": "Gesamtsumme der Fördergrundbeträge und Kinderzulagen überschreitet nicht die (anteilige) Bemessungsgrundlage nach § 8 (§ 9 Abs. 6)",
+          "label_en": "Total sum of base grants and child allowances does not exceed (co-owner's share of) § 8 assessment base (§ 9(6))",
+          "xml_anchor": "darf die Bemessungsgrundlage nach § 8 nicht überschreiten",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "grundbetrag_jaehrlich_cent"
+          },
+          {
+            "int": 1
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "grundbetrag_jaehrlich_cent"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "grundbetrag_jaehrlich_cent"
+              },
+              {
+                "int": 125000
+              }
+            ]
+          },
+          {
+            "var": "oeko_und_niedrigenergie_voraussetzungen"
+          },
+          {
+            "var": "kinderzulage_haushaltszugehoerigkeit"
+          },
+          {
+            "ge": [
+              {
+                "var": "kinderzulage_anzahl_bps_anteil"
+              },
+              {
+                "int": 50
+              }
+            ]
+          },
+          {
+            "var": "summe_unter_bemessungsgrundlage_abs6"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "foerdergrundbetrag_satz_bps",
+          "kind": "BPS",
+          "label_de": "Jährlicher Fördersatz des Grundbetrags in Basispunkten (1%, § 9 Abs. 2 S. 1)",
+          "label_en": "Annual base grant rate in basis points (1%, § 9(2) s. 1)",
+          "xml_anchor": "1 vom Hundert",
+          "when_holds": {
+            "int": 100
+          }
+        },
+        {
+          "id": "foerdergrundbetrag_max_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Höchstbetrag des Fördergrundbetrags in Cent (1.250 EUR, § 9 Abs. 2 S. 1)",
+          "label_en": "Annual base grant maximum in EUR cents (1,250 EUR, § 9(2) s. 1)",
+          "xml_anchor": "höchstens 1.250 Euro",
+          "when_holds": {
+            "int": 125000
+          }
+        },
+        {
+          "id": "oeko_erhoehung_satz_bps",
+          "kind": "BPS",
+          "label_de": "Jährlicher Fördersatz der Öko-Zulage in Basispunkten (2%, § 9 Abs. 3 S. 1)",
+          "label_en": "Annual ecological supplement rate in basis points (2%, § 9(3) s. 1)",
+          "xml_anchor": "2 vom Hundert",
+          "when_holds": {
+            "int": 200
+          }
+        },
+        {
+          "id": "oeko_erhoehung_max_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Höchstbetrag der Öko-Zulage in Cent (256 EUR, § 9 Abs. 3 S. 1)",
+          "label_en": "Annual ecological supplement maximum in EUR cents (256 EUR, § 9(3) s. 1)",
+          "xml_anchor": "höchstens um 256 Euro",
+          "when_holds": {
+            "int": 25600
+          }
+        },
+        {
+          "id": "niedrigenergiehaus_zuschlag_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Niedrigenergiehaus-Zuschlag in Cent (205 EUR, § 9 Abs. 4 S. 1)",
+          "label_en": "Annual low-energy building supplement in EUR cents (205 EUR, § 9(4) s. 1)",
+          "xml_anchor": "205 Euro",
+          "when_holds": {
+            "int": 20500
+          }
+        },
+        {
+          "id": "kinderzulage_pro_kind_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Kinderzulage je berücksichtigtem Kind in Cent (800 EUR, § 9 Abs. 5 S. 1)",
+          "label_en": "Annual child allowance per qualifying child in EUR cents (800 EUR, § 9(5) s. 1)",
+          "xml_anchor": "800 Euro",
+          "when_holds": {
+            "int": 80000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s17",
+          "relation": "modifies",
+          "xml_anchor": "für die Anschaffung von Genossenschaftsanteilen nach § 17 in Anspruch genommen hat"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s2",
+          "relation": "excludes",
+          "xml_anchor": "Dies gilt nicht bei Ausbauten und Erweiterungen nach § 2 Abs. 2"
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s32",
+          "relation": "requires",
+          "xml_anchor": "Freibetrag für Kinder nach § 32 Abs. 6 des Einkommensteuergesetzes"
+        },
+        {
+          "target_law_slug": "estg",
+          "target_norm_id": "s34f",
+          "relation": "requires",
+          "xml_anchor": "Steuerermäßigung nach § 34f des Einkommensteuergesetzes"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s8",
+          "relation": "quantifies",
+          "xml_anchor": "darf die Bemessungsgrundlage nach § 8 nicht überschreiten"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anspruchsberechtigter_s9",
+          "role_de": "Antragsteller (Eigentümer / Elternteil)",
+          "role_en": "Applicant (Owner / Parent)",
+          "questions": {
+            "grundbetrag_jaehrlich_cent": {
+              "de": "Wurde der Fördergrundbetrag (1%, max. 1.250 EUR) nach dem Miteigentumsanteil berechnet?",
+              "en": "Was base grant (1%, max 1,250 EUR) computed per co-ownership share?"
+            },
+            "oeko_und_niedrigenergie_voraussetzungen": {
+              "de": "Liegt für die Niedrigenergiehaus-Zulage ein Wärmebedarfsausweis nach § 12 WSchV vor?",
+              "en": "Is a § 12 WSchV heat-demand certificate submitted for the low-energy bonus?"
+            },
+            "kinderzulage_haushaltszugehoerigkeit": {
+              "de": "Gehörte das Kind im jeweiligen Förderjahr zum inländischen Haushalt des Anspruchsberechtigten?",
+              "en": "Did the child belong to the claimant's domestic household in the grant year?"
+            },
+            "kinderzulage_anzahl_bps_anteil": {
+              "de": "Wird die Kinderzulage (800 EUR) bei Miteigentümern je zur Hälfte (400 EUR) angesetzt?",
+              "en": "Is child allowance split 50/50 among co-owning parents?"
+            },
+            "summe_unter_bemessungsgrundlage_abs6": {
+              "de": "Unterschreitet die Summe aus Grundbeträgen und Kinderzulagen die anteilige Bemessungsgrundlage?",
+              "en": "Does cumulative grant total stay within the pro-rata assessment base?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s9",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "grundbetrag_jaehrlich_cent": {
+              "de": "Ist der Grundbetrag um im selben Jahr beanspruchte § 17-Genossenschaftsbeträge zu mindern?",
+              "en": "Must base grant be reduced by concurrent § 17 cooperative-share grants?"
+            },
+            "oeko_und_niedrigenergie_voraussetzungen": {
+              "de": "Wurden die Öko-/Niedrigenergie-Maßnahmen rechtzeitig vor dem 1. Januar 2003 abgeschlossen?",
+              "en": "Were ecological/low-energy measures completed before 1 January 2003?"
+            },
+            "kinderzulage_haushaltszugehoerigkeit": {
+              "de": "Wurde die Kinderzulage unzulässig für mehr als eine Wohnung im Kalenderjahr beantragt?",
+              "en": "Was child allowance improperly claimed for more than one dwelling per year?"
+            },
+            "kinderzulage_anzahl_bps_anteil": {
+              "de": "Ist auch ein § 17-Anspruch auf die anteilige Kinderzulage anzurechnen?",
+              "en": "Must § 17 cooperative child allowance offset under (5) s. 6?"
+            },
+            "summe_unter_bemessungsgrundlage_abs6": {
+              "de": "Begrenzt Abs. 6 die Gesamtförderung im letzten Förderjahr auf die verbleibende Bemessungsgrundlage?",
+              "en": "Does (6) cap total grants in final year at remaining assessment base?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "unit_slug": "s13_auszahlung_1monat_15maerz_ehegattenwirkung_eigzulg",
+      "citation": "EigZulG § 13",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 19516,
+      "byte_end": 20334,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Eigenheimzulage ist für das Bekanntgabejahr, Vorjahre und Erhöhungs-Unterschiedsbeträge binnen eines Monats nach Bekanntgabe des Bescheids, für weitere Förderjahre am 15. März aus den Einnahmen an Einkommensteuer auszuzahlen, bei Zusammenfestsetzung nach § 11 Abs. 6 S. 3 mit Wirkung für und gegen den anderen Ehegatten (§ 13 EigZulG).",
+        "consequence_en": "Homeownership allowance is paid out of income tax revenues within one month after notice notification for notice year, prior years, and upward reassessment differences, and on 15 March for subsequent years, with joint-notice spouse-binding effect under § 11(6) s. 3–4 (§ 13 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "festsetzungsbescheid_bekanntgegeben",
+          "kind": "BOOL",
+          "label_de": "Festsetzungs- oder Neufestsetzungsbescheid über die Eigenheimzulage wirksam bekanntgegeben (§ 13 Abs. 1)",
+          "label_en": "Assessment or upward-reassessment notice for homeownership allowance duly notified (§ 13(1))",
+          "xml_anchor": "Für das Jahr der Bekanntgabe des Bescheids und die vorangegangenen Jahre",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auszahlung_binnen_monate",
+          "kind": "MONTHS",
+          "label_de": "Auszahlungsfrist nach Bekanntgabe des Bescheids für Erst-/Vorjahre und Erhöhungsbeträge in Monaten (<= 1 Monat, § 13 Abs. 1 S. 1–2)",
+          "label_en": "Disbursement deadline after notice notification for initial/prior years and upward differences in months (<= 1 month, § 13(1) s. 1–2)",
+          "xml_anchor": "innerhalb eines Monats nach Bekanntgabe des Bescheids",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "folgejahr_15_maerz_und_ehegattenwirkung",
+          "kind": "BOOL",
+          "label_de": "Folgejahres-Auszahlung am 15. März, ggf. ehegattenübergreifende Zahlungswirkung nach § 11 Abs. 6 S. 3–4 und Finanzierung aus Einkommensteuer-Einnahmen (§ 13 Abs. 1 S. 1, 3, Abs. 2)",
+          "label_en": "Subsequent years disbursed on 15 March, spousal binding payment effect under § 11(6) s. 3–4, funded from income tax receipts (§ 13(1) s. 1, 3, (2))",
+          "xml_anchor": "für jedes weitere Jahr des Förderzeitraums am 15. März auszuzahlen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "festsetzungsbescheid_bekanntgegeben"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "festsetzungsbescheid_bekanntgegeben"
+          },
+          {
+            "le": [
+              {
+                "var": "auszahlung_binnen_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "folgejahr_15_maerz_und_ehegattenwirkung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "auszahlungsfrist_nach_bescheid_monate",
+          "kind": "MONTHS",
+          "label_de": "Auszahlungsfrist ab Bescheidbekanntgabe für Erst-/Vorjahre und Erhöhungsunterschiedsbeträge in Monaten (1 Monat, § 13 Abs. 1 S. 1–2)",
+          "label_en": "Disbursement deadline after notice notification in months (1 month, § 13(1) s. 1–2)",
+          "xml_anchor": "innerhalb eines Monats nach Bekanntgabe des Bescheids",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s11",
+          "relation": "requires",
+          "xml_anchor": "nach § 11 Abs. 6 Satz 3 für beide Ehegatten zusammen festgesetzt"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anspruchsberechtigter_s13",
+          "role_de": "Zahlungsempfänger (Anspruchsberechtigter)",
+          "role_en": "Payee (Claimant)",
+          "questions": {
+            "festsetzungsbescheid_bekanntgegeben": {
+              "de": "Wurde ein Festsetzungs- oder Erhöhungsbescheid bekanntgegeben?",
+              "en": "Was an assessment or upward-reassessment notice notified?"
+            },
+            "auszahlung_binnen_monate": {
+              "de": "Erfolgte die Auszahlung für Erst-/Vorjahre bzw. Nachzahlung binnen eines Monats?",
+              "en": "Was disbursement for initial/prior years or difference paid within one month?"
+            },
+            "folgejahr_15_maerz_und_ehegattenwirkung": {
+              "de": "Wurden die weiteren Jahresbeträge pünktlich am 15. März ausgezahlt?",
+              "en": "Were subsequent annual installments paid on 15 March?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzkasse_s13",
+          "role_de": "Finanzkasse / Finanzamt",
+          "role_en": "Tax Treasury / Tax Office",
+          "questions": {
+            "festsetzungsbescheid_bekanntgegeben": {
+              "de": "Wurde die Auszahlung nach § 11 Abs. 6 S. 3 für beide Ehegatten gemeinsam festgesetzt?",
+              "en": "Was allowance jointly assessed for both spouses under § 11(6) s. 3?"
+            },
+            "auszahlung_binnen_monate": {
+              "de": "Wann lief die einmonatige Auszahlungsfrist ab Bescheidbekanntgabe ab?",
+              "en": "When did the one-month disbursement window from notification expire?"
+            },
+            "folgejahr_15_maerz_und_ehegattenwirkung": {
+              "de": "Wirkt die Auszahlung an einen Ehegatten auch nach einer Neufestsetzung nach § 11 Abs. 6 S. 4 fort?",
+              "en": "Does payment to one spouse bind the other even upon § 11(6) s. 4 reassessment?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "unit_slug": "s14_rueckzahlung_ueberzahlter_betraege_1monat_eigzulg",
+      "citation": "EigZulG § 14",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 20571,
+      "byte_end": 20807,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ergibt sich auf Grund einer Neufestsetzung eine Minderung der Eigenheimzulage oder wird die Festsetzung aufgehoben, sind überzahlte Beträge innerhalb eines Monats nach Bekanntgabe des Bescheids zurückzuzahlen (§ 14 EigZulG).",
+        "consequence_en": "Where a reassessment reduces the homeownership allowance or an assessment is revoked, overpaid amounts must be repaid within one month after notification of the notice (§ 14 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "minderung_oder_aufhebung_festsetzung",
+          "kind": "BOOL",
+          "label_de": "Minderung der Eigenheimzulage durch Neufestsetzung oder Aufhebung der Festsetzung (§ 14)",
+          "label_en": "Reduction of homeownership allowance via reassessment or revocation of assessment (§ 14)",
+          "xml_anchor": "auf Grund der Neufestsetzung eine Minderung der Eigenheimzulage oder wird die Festsetzung aufgehoben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ueberzahlter_betrag_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Bereits ausgezahlte Beträge übersteigen die geminderte oder aufgehobene Festsetzung (§ 14)",
+          "label_en": "Previously disbursed amounts exceed the reduced or revoked assessment (§ 14)",
+          "xml_anchor": "sind überzahlte Beträge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "rueckzahlungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Verstrichene Frist seit Bekanntgabe des Änderungs- oder Aufhebungsbescheids bis zur Rückzahlung in Monaten (<= 1 Monat, § 14)",
+          "label_en": "Months elapsed after notification of reduction/revocation notice until repayment (<= 1 month, § 14)",
+          "xml_anchor": "innerhalb eines Monats nach Bekanntgabe des Bescheids zurückzuzahlen",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "minderung_oder_aufhebung_festsetzung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "minderung_oder_aufhebung_festsetzung"
+          },
+          {
+            "var": "ueberzahlter_betrag_vorhanden"
+          },
+          {
+            "le": [
+              {
+                "var": "rueckzahlungsfrist_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "rueckzahlungsfrist_nach_bescheid_monate",
+          "kind": "MONTHS",
+          "label_de": "Rückzahlungsfrist für überzahlte Eigenheimzulage nach Bescheidbekanntgabe in Monaten (1 Monat, § 14)",
+          "label_en": "Repayment deadline for overpaid allowance after notice notification in months (1 month, § 14)",
+          "xml_anchor": "innerhalb eines Monats",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "rueckzahlungspflichtiger_s14",
+          "role_de": "Rückzahlungsverpflichteter (Empfänger)",
+          "role_en": "Repayment Debtor (Recipient)",
+          "questions": {
+            "minderung_oder_aufhebung_festsetzung": {
+              "de": "Wurde die ursprüngliche Festsetzung gemindert oder aufgehoben?",
+              "en": "Was the original assessment reduced or revoked?"
+            },
+            "ueberzahlter_betrag_vorhanden": {
+              "de": "Wie hoch ist der nach Anrechnung verbleibende Überzahlungsbetrag?",
+              "en": "What net overpaid balance remains subject to repayment?"
+            },
+            "rueckzahlungsfrist_monate": {
+              "de": "Wurde der Rückzahlungsbetrag innerhalb eines Monats nach Bekanntgabe geleistet?",
+              "en": "Was repayment tendered within one month after notice notification?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s14",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "minderung_oder_aufhebung_festsetzung": {
+              "de": "Wann wurde der Neufestsetzungs- oder Aufhebungsbescheid wirksam bekanntgegeben?",
+              "en": "When was the reassessment or revocation notice duly notified?"
+            },
+            "ueberzahlter_betrag_vorhanden": {
+              "de": "Lagen bereits Auszahlungen für den geänderten Förderzeitraum vor?",
+              "en": "Had disbursements already occurred for the modified grant period?"
+            },
+            "rueckzahlungsfrist_monate": {
+              "de": "Tritt nach Ablauf eines Monats ab Bekanntgabe Zahlungsverzug ein?",
+              "en": "Does default arise once one month from notification expires?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_genossenschaftsanteile_5000_3prozent_1200_kinder250_eigzulg",
+      "citation": "EigZulG § 17",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 22443,
+      "byte_end": 24081,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für die einmalige Anschaffung von Geschäftsanteilen >= 5.000 EUR an einer nach dem 01.01.1995 eingetragenen Genossenschaft mit unwiderruflicher vererblicher Eigentumserwerbsoption (bei Mehrheitsbeschluss der Hausbewohner) und spätestem Eigennutzungsbeginn im letzten Förderjahr beträgt die Eigenheimzulage jährlich 3% der geleisteten Einlage (max. 1.200 EUR) zzgl. 250 EUR Kinderzulage (halb bei beiden Elternteilen), insgesamt begrenzt auf die Einlage (§ 17 EigZulG).",
+        "consequence_en": "For a one-time acquisition of >= 5,000 EUR cooperative shares in a cooperative registered after 1995-01-01 granting an irrevocable inheritable dwelling-purchase option (upon majority written consent) with own residential use beginning at latest in the last grant year, annual allowance equals 3% of contribution (max 1,200 EUR) plus 250 EUR per child (halved for two parents), capped at the paid-in contribution (§ 17 EigZulG)."
+      },
+      "elements": [
+        {
+          "id": "einlage_genossenschaft_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Geleistete Einlage für einmalig angeschaffte Geschäftsanteile an einer Genossenschaft in Cent (>= 500000 = 5 000 EUR, § 17 S. 1, 3)",
+          "label_en": "Paid-in contribution for one-time acquisition of cooperative shares in EUR cents (>= 500000 = 5,000 EUR, § 17 s. 1, 3)",
+          "xml_anchor": "Anschaffung von Geschäftsanteilen in Höhe von mindestens 5 000 Euro",
+          "min": 0,
+          "max": 5000000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "genossenschaft_eintragung_iso",
+          "kind": "ISO_DATE",
+          "label_de": "Datum der Eintragung der Genossenschaft in das Genossenschaftsregister (> 19950101 = nach 1. Januar 1995, § 17 S. 1)",
+          "label_en": "Cooperative register entry date (> 19950101 = after 1 January 1995, § 17 s. 1)",
+          "xml_anchor": "nach dem 1. Januar 1995 in das Genossenschaftsregister eingetragenen Genossenschaft",
+          "min": 19500101,
+          "max": 20301231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "satzung_eigentumserwerbsrecht_und_nutzung",
+          "kind": "BOOL",
+          "label_de": "Satzung räumt unwiderrufliches vererbliches Eigentumserwerbsrecht (bei schriftlicher Mehrheitszustimmung der Objektmitglieder) ein und Nutzung einer Genossenschaftswohnung zu eigenen Wohnzwecken beginnt spätestens im letzten Förderjahr (§ 17 S. 1–2)",
+          "label_en": "Bylaws grant irrevocable inheritable dwelling-ownership acquisition right (on majority written member consent) and own residential use starts at latest in final grant year (§ 17 s. 1–2)",
+          "xml_anchor": "unwiderruflich den Genossenschaftsmitgliedern, die Förderung erhalten, das vererbliche Recht auf Erwerb des Eigentums",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "foerdergrundbetrag_genossenschaft_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Fördergrundbetrag (3% der geleisteten Einlage, höchstens 120000 Cent = 1.200 EUR je Inhaberschaftsjahr; Summe mit Kinderzulage <= Einlage, § 17 S. 4–6)",
+          "label_en": "Annual cooperative grant (3% of contribution, <= 120000 cents = 1,200 EUR per holding year; aggregate incl. child allowances <= contribution, § 17 s. 4–6)",
+          "xml_anchor": "jährlich 3 vom Hundert der Bemessungsgrundlage, höchstens 1.200 Euro",
+          "min": 0,
+          "max": 300000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "einlage_genossenschaft_cent"
+          },
+          {
+            "int": 500000
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "einlage_genossenschaft_cent"
+              },
+              {
+                "int": 500000
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "genossenschaft_eintragung_iso"
+              },
+              {
+                "int": 19950101
+              }
+            ]
+          },
+          {
+            "var": "satzung_eigentumserwerbsrecht_und_nutzung"
+          },
+          {
+            "ge": [
+              {
+                "var": "foerdergrundbetrag_genossenschaft_cent"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "foerdergrundbetrag_genossenschaft_cent"
+              },
+              {
+                "int": 120000
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindesteinlage_genossenschaft_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Erforderliche Mindesteinlage für Genossenschaftsanteile in Cent (5 000 EUR, § 17 S. 1)",
+          "label_en": "Minimum paid-in cooperative share investment in EUR cents (5,000 EUR, § 17 s. 1)",
+          "xml_anchor": "5 000 Euro",
+          "when_holds": {
+            "int": 500000
+          }
+        },
+        {
+          "id": "genossenschaft_foerdersatz_bps",
+          "kind": "BPS",
+          "label_de": "Jährlicher Fördersatz auf die Genossenschaftseinlage in Basispunkten (3%, § 17 S. 4)",
+          "label_en": "Annual cooperative grant rate in basis points (3%, § 17 s. 4)",
+          "xml_anchor": "3 vom Hundert",
+          "when_holds": {
+            "int": 300
+          }
+        },
+        {
+          "id": "genossenschaft_hoechstbetrag_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährlicher Höchstbetrag des Genossenschafts-Fördergrundbetrags in Cent (1.200 EUR, § 17 S. 4)",
+          "label_en": "Annual maximum cooperative base grant in EUR cents (1,200 EUR, § 17 s. 4)",
+          "xml_anchor": "1.200 Euro",
+          "when_holds": {
+            "int": 120000
+          }
+        },
+        {
+          "id": "genossenschaft_kinderzulage_cent",
+          "kind": "EUR_CENTS",
+          "label_de": "Jährliche Genossenschafts-Kinderzulage je Kind in Cent (250 EUR, § 17 S. 5)",
+          "label_en": "Annual cooperative child allowance per child in EUR cents (250 EUR, § 17 s. 5)",
+          "xml_anchor": "250 Euro",
+          "when_holds": {
+            "int": 25000
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "Voraussetzungen des § 9 Abs. 5 Satz 1 und 2 vorliegen"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "§§ 1, 3, 5, 7 und 10 bis 16 entsprechend anzuwenden"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "§§ 1, 3, 5, 7"
+        },
+        {
+          "target_law_slug": "eigzulg",
+          "target_norm_id": "s10",
+          "relation": "requires",
+          "xml_anchor": "10 bis 16 entsprechend anzuwenden"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "genossenschaftsmitglied_s17",
+          "role_de": "Anspruchsberechtigtes Genossenschaftsmitglied",
+          "role_en": "Eligible Cooperative Member",
+          "questions": {
+            "einlage_genossenschaft_cent": {
+              "de": "Wurden Geschäftsanteile von mindestens 5 000 EUR erstmalig und einmalig erworben?",
+              "en": "Were cooperative shares of at least 5,000 EUR acquired once?"
+            },
+            "genossenschaft_eintragung_iso": {
+              "de": "Erfolgte die Eintragung der Genossenschaft nach dem 1. Januar 1995?",
+              "en": "Was the cooperative registered after 1 January 1995?"
+            },
+            "satzung_eigentumserwerbsrecht_und_nutzung": {
+              "de": "Enthält die Satzung das unwiderrufliche vererbliche Wohnungserwerbsrecht?",
+              "en": "Do the bylaws guarantee the irrevocable inheritable dwelling-purchase right?"
+            },
+            "foerdergrundbetrag_genossenschaft_cent": {
+              "de": "Wurden 3% der geleisteten Einlage (max. 1.200 EUR/Jahr) berechnet?",
+              "en": "Was 3% of paid-in contribution (max 1,200 EUR/yr) computed?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt_s17",
+          "role_de": "Zuständiges Finanzamt",
+          "role_en": "Competent Tax Office",
+          "questions": {
+            "einlage_genossenschaft_cent": {
+              "de": "Wurde die Einlage vollständig in der beanspruchten Bemessungshöhe geleistet?",
+              "en": "Was the claimed share contribution actually paid in?"
+            },
+            "genossenschaft_eintragung_iso": {
+              "de": "Bestand die Genossenschaft bereits vor dem 2. Januar 1995 im Register?",
+              "en": "Was the cooperative already registered on or before 1 January 1995?"
+            },
+            "satzung_eigentumserwerbsrecht_und_nutzung": {
+              "de": "Begann die Selbstnutzung einer Genossenschaftswohnung noch im letzten Förderjahr?",
+              "en": "Did self-occupation of a cooperative dwelling start by the final grant year?"
+            },
+            "foerdergrundbetrag_genossenschaft_cent": {
+              "de": "Übersteigt die Summe von Grundbeträgen und Kinderzulagen die geleistete Einlage?",
+              "en": "Does total allowance sum exceed the paid-in cooperative contribution?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
