@@ -4,11 +4,17 @@
 use alloc::vec;
 
 use crate::deadlines_bgb::{
-    add_days, bgb_193_shift, days_from_civil, eval_bgb_deadline, BgbInput, DateYMD,
+    add_days, bgb_193_shift, checked_add_days, checked_add_months_clamped, checked_bgb_193_shift,
+    checked_date_to_ymd, checked_days_from_civil, date_to_ymd as bgb_date_to_ymd, days_from_civil,
+    eval_bgb_deadline, BgbInput, DateYMD,
 };
 use crate::deontic::{
     eval_deontic_query, BurdenBearer, DeonticQueryInput, EpistemicMode, EpistemicVal, Modality,
     NormRule, RuleLayer,
+};
+use crate::domain::{
+    check_range, DomainError, MAX_DATE_DAY, MAX_DATE_MONTH, MAX_DATE_YEAR, MAX_DAY_DELTA,
+    MAX_HOLIDAY_MASK, MIN_DATE_DAY, MIN_DATE_MONTH, MIN_DATE_YEAR, MIN_DAY_DELTA,
 };
 use crate::horty::{eval_horty_query, HortyQueryInput, PrecedentCase};
 
@@ -81,7 +87,7 @@ pub const fn abs_diff_i64(a: i64, b: i64) -> i64 {
 
 #[inline]
 pub const fn date_to_ymd(d: DateYMD) -> i64 {
-    d.year * 10_000 + d.month * 100 + d.day
+    bgb_date_to_ymd(d)
 }
 
 // =========================================================================
@@ -531,6 +537,99 @@ pub struct VagOutput {
     pub immediate_notify_breach: bool,
 }
 
+#[inline]
+pub const fn validate_vag_input(input: &VagInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range("detect_year", input.detect_year, MIN_DATE_YEAR, MAX_DATE_YEAR) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "detect_month",
+        input.detect_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("detect_day", input.detect_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("holiday_mask", input.holiday_mask, 0, MAX_HOLIDAY_MASK) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+pub fn try_eval_vag_2026(inp: VagInput) -> Result<VagOutput, DomainError> {
+    validate_vag_input(&inp)?;
+    let bof = clamp_nonneg(inp.basic_own_funds_cents) as i128;
+    let aof = clamp_nonneg(inp.ancillary_own_funds_approved_cents) as i128;
+    let total_of = bof + aof;
+    let scr = clamp_nonneg(inp.scr_cents) as i128;
+    let mcr = clamp_nonneg(inp.mcr_cents) as i128;
+    let scr_cov = total_of >= scr;
+    let mcr_cov = bof >= mcr;
+    let scr_ratio = if scr == 0 {
+        100_000
+    } else {
+        nonneg_div_i128(total_of * 10_000, scr)
+    };
+    let mcr_ratio = if mcr == 0 {
+        100_000
+    } else {
+        nonneg_div_i128(bof * 10_000, mcr)
+    };
+    let level = if !mcr_cov {
+        3
+    } else if !scr_cov {
+        2
+    } else if inp.threatened_breach_3m {
+        1
+    } else {
+        0
+    };
+    let plan_months = if level == 3 {
+        1
+    } else if level == 2 {
+        2
+    } else {
+        0
+    };
+    let restore_months = if level == 3 {
+        3
+    } else if level == 2 {
+        if inp.eiopa_adverse_situation_134_4 {
+            84
+        } else {
+            6
+        }
+    } else {
+        0
+    };
+    let plan_base = checked_add_months_clamped(
+        DateYMD {
+            year: inp.detect_year,
+            month: inp.detect_month,
+            day: inp.detect_day,
+        },
+        plan_months,
+    )?;
+    let plan_due = checked_bgb_193_shift(plan_base, 0, inp.holiday_mask)?;
+    let notify_breach = level >= 1 && !inp.bafin_notified_immediately;
+
+    Ok(VagOutput {
+        total_own_funds_cents: total_of as i64,
+        scr_ratio_bps: scr_ratio,
+        mcr_ratio_bps: mcr_ratio,
+        scr_covered: scr_cov,
+        mcr_covered: mcr_cov,
+        intervention_level: level,
+        plan_submission_months: plan_months,
+        restore_deadline_months: restore_months,
+        plan_due_ymd: checked_date_to_ymd(plan_due)?,
+        immediate_notify_breach: notify_breach,
+    })
+}
+
 pub fn eval_vag_2026(inp: VagInput) -> VagOutput {
     let bof = clamp_nonneg(inp.basic_own_funds_cents) as i128;
     let aof = clamp_nonneg(inp.ancillary_own_funds_approved_cents) as i128;
@@ -662,6 +761,190 @@ pub struct VvgOutput {
     pub total_reduction_bps: i64,
     pub payout_cents: i64,
     pub horty_classification_code: i64,
+}
+
+#[inline]
+pub const fn validate_vvg_input(input: &VvgInput) -> Result<(), DomainError> {
+    if let Err(e) = check_range(
+        "dunning_year",
+        input.dunning_year,
+        MIN_DATE_YEAR,
+        MAX_DATE_YEAR,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "dunning_month",
+        input.dunning_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("dunning_day", input.dunning_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("claim_year", input.claim_year, MIN_DATE_YEAR, MAX_DATE_YEAR) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "claim_month",
+        input.claim_month,
+        MIN_DATE_MONTH,
+        MAX_DATE_MONTH,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range("claim_day", input.claim_day, MIN_DATE_DAY, MAX_DATE_DAY) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "subseq_grace_days_specified",
+        input.subseq_grace_days_specified,
+        MIN_DAY_DELTA,
+        MAX_DAY_DELTA,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "holiday_mask_grace",
+        input.holiday_mask_grace,
+        0,
+        MAX_HOLIDAY_MASK,
+    ) {
+        return Err(e);
+    }
+    if let Err(e) = check_range(
+        "holiday_mask_cure",
+        input.holiday_mask_cure,
+        0,
+        MAX_HOLIDAY_MASK,
+    ) {
+        return Err(e);
+    }
+    Ok(())
+}
+
+pub fn try_eval_vvg_2026(inp: VvgInput) -> Result<VvgOutput, DomainError> {
+    validate_vvg_input(&inp)?;
+    let exp_years = if inp.disclosure_fault_tier >= 3 { 10 } else { 5 };
+    let expired_21 = inp.years_since_contract_21_3 >= exp_years;
+    let disc_active = inp.disclosure_breach_19
+        && inp.textform_warning_19_5
+        && !inp.insurer_knew_fact_19_5
+        && !expired_21;
+    let remedy_19 = if !disc_active {
+        0
+    } else if inp.disclosure_fault_tier >= 3 {
+        3
+    } else if inp.disclosure_fault_tier == 2 && !inp.would_contract_other_terms_19_4 {
+        3
+    } else if inp.would_contract_other_terms_19_4 {
+        2
+    } else {
+        1
+    };
+    let disc_bars =
+        remedy_19 == 3 && (inp.disclosure_breach_causal_21_2 || inp.disclosure_fault_tier >= 4);
+    let first_prem_bars =
+        inp.first_premium_unpaid_37 && inp.first_premium_fault_37 && inp.first_premium_warning_37_2;
+    let dunning_eff = inp.subseq_dunning_valid_38_1 && inp.subseq_grace_days_specified >= 14;
+    let grace_days = if inp.subseq_grace_days_specified > 14 {
+        inp.subseq_grace_days_specified
+    } else {
+        14
+    };
+    let grace_raw = checked_add_days(
+        DateYMD {
+            year: inp.dunning_year,
+            month: inp.dunning_month,
+            day: inp.dunning_day,
+        },
+        grace_days,
+    )?;
+    let grace_dt = checked_bgb_193_shift(grace_raw, 0, inp.holiday_mask_grace)?;
+    let cure_base = checked_add_months_clamped(grace_dt, 1)?;
+    let cure_dt = checked_bgb_193_shift(cure_base, 0, inp.holiday_mask_cure)?;
+    let claim_days = checked_days_from_civil(inp.claim_year, inp.claim_month, inp.claim_day)?;
+    let grace_dt_days = checked_days_from_civil(grace_dt.year, grace_dt.month, grace_dt.day)?;
+    let claim_after_grace = claim_days > grace_dt_days;
+    let subseq_bars = dunning_eff && inp.subseq_unpaid_at_claim && claim_after_grace;
+
+    let cut_bps = clamp_bps(inp.gross_negligence_cut_bps);
+    let cut_28 = if !inp.obligation_breach_28 || !inp.post_claim_info_warning_28_4 {
+        0
+    } else if !inp.obligation_causal_28_3 && inp.obligation_fault_tier < 4 {
+        0
+    } else if inp.obligation_fault_tier >= 3 {
+        10_000
+    } else if inp.obligation_fault_tier == 2 {
+        cut_bps
+    } else {
+        0
+    };
+    let cut_81 = if inp.insured_event_fault_tier_81 >= 3 {
+        10_000
+    } else if inp.insured_event_fault_tier_81 == 2 {
+        cut_bps
+    } else {
+        0
+    };
+    let total_red = if disc_bars || first_prem_bars || subseq_bars {
+        10_000
+    } else if cut_28 >= cut_81 {
+        cut_28
+    } else {
+        cut_81
+    };
+    let payout = nonneg_div_i128(
+        (clamp_nonneg(inp.claim_cents) as i128) * ((10_000 - total_red) as i128),
+        10_000,
+    );
+    let h_out = eval_horty_query(&HortyQueryInput {
+        cases: vec![
+            PrecedentCase {
+                case_id: 401,
+                pro_mask: 3,
+                con_mask: 1,
+                verdict: 0,
+            },
+            PrecedentCase {
+                case_id: 402,
+                pro_mask: 5,
+                con_mask: 2,
+                verdict: 0,
+            },
+            PrecedentCase {
+                case_id: 403,
+                pro_mask: 1,
+                con_mask: 6,
+                verdict: 1,
+            },
+            PrecedentCase {
+                case_id: 404,
+                pro_mask: 0,
+                con_mask: 8,
+                verdict: 1,
+            },
+        ],
+        query_pro_mask: inp.horty_pro_mask,
+        query_con_mask: inp.horty_con_mask,
+    });
+
+    Ok(VvgOutput {
+        remedy_19_code: remedy_19,
+        expiry_years_21_3: exp_years,
+        disclosure_bars_payout: disc_bars,
+        first_premium_bars_payout: first_prem_bars,
+        subseq_premium_bars_payout: subseq_bars,
+        grace_due_ymd: checked_date_to_ymd(grace_dt)?,
+        cancel_cure_due_ymd: checked_date_to_ymd(cure_dt)?,
+        cut_28_bps: cut_28,
+        cut_81_bps: cut_81,
+        total_reduction_bps: total_red,
+        payout_cents: payout,
+        horty_classification_code: h_out.classification,
+    })
 }
 
 pub fn eval_vvg_2026(inp: VvgInput) -> VvgOutput {
@@ -1054,5 +1337,99 @@ mod tests {
         assert_eq!(bavaria.grace_due_ymd, 20260605);
         assert!(!bavaria.subseq_premium_bars_payout);
         assert_eq!(bavaria.payout_cents, 6_000_000); // 40% gross negligence reduction under § 81(2) VVG
+    }
+
+    #[test]
+    fn test_cluster4_extreme_dates_and_offsets_do_not_panic_and_reject() {
+        let vag_base = VagInput {
+            basic_own_funds_cents: 1_000_000,
+            ancillary_own_funds_approved_cents: 0,
+            scr_cents: 1_000_000,
+            mcr_cents: 500_000,
+            threatened_breach_3m: false,
+            eiopa_adverse_situation_134_4: false,
+            detect_year: 2026,
+            detect_month: 5,
+            detect_day: 4,
+            holiday_mask: 0,
+            bafin_notified_immediately: true,
+        };
+        assert_eq!(try_eval_vag_2026(vag_base), Ok(eval_vag_2026(vag_base)));
+        for extreme_year in [1_000_000_000_000_000_i64, i64::MIN, i64::MAX] {
+            let bad = VagInput {
+                detect_year: extreme_year,
+                ..vag_base
+            };
+            assert!(matches!(
+                try_eval_vag_2026(bad),
+                Err(DomainError::OutOfRange {
+                    field: "detect_year",
+                    ..
+                })
+            ));
+            let _ = eval_vag_2026(bad);
+        }
+
+        let vvg_base = VvgInput {
+            claim_cents: 10_000_000,
+            disclosure_breach_19: false,
+            disclosure_fault_tier: 0,
+            textform_warning_19_5: true,
+            insurer_knew_fact_19_5: false,
+            would_contract_other_terms_19_4: false,
+            disclosure_breach_causal_21_2: false,
+            years_since_contract_21_3: 1,
+            obligation_breach_28: false,
+            obligation_fault_tier: 0,
+            obligation_causal_28_3: false,
+            post_claim_info_warning_28_4: true,
+            insured_event_fault_tier_81: 0,
+            gross_negligence_cut_bps: 0,
+            first_premium_unpaid_37: false,
+            first_premium_fault_37: false,
+            first_premium_warning_37_2: false,
+            subseq_dunning_valid_38_1: true,
+            subseq_grace_days_specified: 14,
+            dunning_year: 2026,
+            dunning_month: 5,
+            dunning_day: 21,
+            claim_year: 2026,
+            claim_month: 6,
+            claim_day: 5,
+            subseq_unpaid_at_claim: true,
+            holiday_mask_grace: 0,
+            holiday_mask_cure: 0,
+            horty_pro_mask: 7,
+            horty_con_mask: 1,
+        };
+        assert_eq!(try_eval_vvg_2026(vvg_base), Ok(eval_vvg_2026(vvg_base)));
+        for extreme_year in [1_000_000_000_000_000_i64, i64::MIN, i64::MAX] {
+            let bad = VvgInput {
+                dunning_year: extreme_year,
+                ..vvg_base
+            };
+            assert!(matches!(
+                try_eval_vvg_2026(bad),
+                Err(DomainError::OutOfRange {
+                    field: "dunning_year",
+                    ..
+                })
+            ));
+            let _ = eval_vvg_2026(bad);
+        }
+        for extreme_delta in [i64::MAX, i64::MIN] {
+            let bad = VvgInput {
+                subseq_grace_days_specified: extreme_delta,
+                ..vvg_base
+            };
+            assert!(matches!(
+                try_eval_vvg_2026(bad),
+                Err(DomainError::OutOfRange {
+                    field: "subseq_grace_days_specified",
+                    ..
+                })
+            ));
+            let _ = eval_vvg_2026(bad);
+        }
     }
 }
