@@ -1,0 +1,2014 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "schvg",
+  "jurabk": "SchVG",
+  "batch_id": "schvg_w1",
+  "domain_id": "banking_markets_econ",
+  "wave": 1,
+  "xml_sha256": "1e66e0c3d1b13b1731ffa4ae0058f4c2d34cb851a65e4fb4c6433d16ef575a71",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s5",
+      "enbez": "§ 5",
+      "unit_slug": "s5_mehrheitsbeschluesse_glaeubiger_mehrheit_schvg",
+      "citation": "SchVG § 5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 10382,
+      "byte_end": 14023,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Mehrheitsbeschluss der Anleihegläubiger zur Änderung der Anleihebedingungen oder zur Bestellung eines gemeinsamen Vertreters ist unter Wahrung des Gleichbehandlungsgebots und der einfachen bzw. 75-%-qualifizierten Mehrheit für alle Gläubiger derselben Anleihe verbindlich nach § 5 SchVG.",
+        "consequence_en": "The bondholders' majority resolution amending bond terms or appointing a common representative is binding on all holders of the same bond under § 5 SchVG upon meeting equal-treatment and simple or 75% qualified majority thresholds."
+      },
+      "elements": [
+        {
+          "id": "anleihebedingungen_und_gleichbehandlung_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Ermächtigung in den Anleihebedingungen (ohne verbotene Abweichung von §§ 5–21) und gleiche Bedingungen für alle Gläubiger (§ 5 Abs. 1–2)",
+          "label_en": "Authorization in bond terms (without barred deviation from §§ 5–21) and equal terms for all holders (§ 5(1)–(2))",
+          "xml_anchor": "für alle Gläubiger derselben Anleihe gleichermaßen verbindlich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wesentliche_aenderung_nr_1_bis_9",
+          "kind": "BOOL",
+          "label_de": "Änderung des wesentlichen Inhalts der Anleihebedingungen (insbesondere Katalog § 5 Abs. 3 Nr. 1–9, erfordert 75 % Mehrheit, § 5 Abs. 4)",
+          "label_en": "Amendment of essential content of bond terms (especially § 5(3) nr. 1–9, requiring 75% qualified majority, § 5(4))",
+          "xml_anchor": "wesentliche Inhalt der Anleihebedingungen geändert wird",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zustimmende_stimmrechte_bps",
+          "kind": "BPS",
+          "label_de": "Anteil der zustimmenden Stimmrechte an den teilnehmenden Stimmrechten in Basispunkten (> 50 % einfach; >= 75 % qualifiziert, § 5 Abs. 4)",
+          "label_en": "Share of approving votes among participating voting rights in basis points (> 50% simple; >= 75% qualified, § 5(4))",
+          "xml_anchor": "Mehrheit von mindestens 75 Prozent der teilnehmenden Stimmrechte",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anzahl_abstimmender_glaeubiger",
+          "kind": "COUNT",
+          "label_de": "Anzahl der zustimmenden/teilnehmenden Anleihegläubiger (>= 1; bei Kündigungsaufhebung nach Abs. 5 mehr zustimmende als kündigende Gläubiger)",
+          "label_en": "Count of participating/approving bondholders (>= 1; exceeding terminating holders under (5) rescission)",
+          "xml_anchor": "mehr Gläubiger zustimmen als gekündigt haben",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "keine_leistungsverpflichtung_und_25pct_schranke",
+          "kind": "BOOL",
+          "label_de": "Keine Begründung einer Leistungspflicht für Gläubiger, Einhaltung der 25-%-Kündigungsgrenze sowie Versammlungs-/Abstimmungsform (§ 5 Abs. 1, 5–6)",
+          "label_en": "No payment obligation imposed on holders, <= 25% collective termination cap, and valid meeting/non-meeting format (§ 5(1), (5)–(6))",
+          "xml_anchor": "Verpflichtung zur Leistung kann für die Gläubiger durch Mehrheitsbeschluss nicht begründet werden",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "anleihebedingungen_und_gleichbehandlung_gewahrt"
+          },
+          {
+            "gt": [
+              {
+                "var": "zustimmende_stimmrechte_bps"
+              },
+              {
+                "int": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "anleihebedingungen_und_gleichbehandlung_gewahrt"
+          },
+          {
+            "ge": [
+              {
+                "var": "anzahl_abstimmender_glaeubiger"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "keine_leistungsverpflichtung_und_25pct_schranke"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "wesentliche_aenderung_nr_1_bis_9"
+                    }
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "zustimmende_stimmrechte_bps"
+                      },
+                      {
+                        "int": 5000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "wesentliche_aenderung_nr_1_bis_9"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "zustimmende_stimmrechte_bps"
+                      },
+                      {
+                        "int": 7500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "qualifizierte_mehrheit_bps",
+          "kind": "BPS",
+          "label_de": "Qualifizierte Mehrheit für wesentliche Änderungen der Anleihebedingungen in Basispunkten (75 %, § 5 Abs. 4 S. 2)",
+          "label_en": "Qualified majority for essential bond-term amendments in basis points (75%, § 5(4) s. 2)",
+          "xml_anchor": "mindestens 75 Prozent der teilnehmenden Stimmrechte",
+          "when_holds": {
+            "int": 7500
+          }
+        },
+        {
+          "id": "max_kuendigungsquorum_bps",
+          "kind": "BPS",
+          "label_de": "Höchstzulässiger Mindestanteil für einheitliche Kündigung durch mehrere Gläubiger in Basispunkten (25 %, § 5 Abs. 5 S. 1)",
+          "label_en": "Maximum permitted threshold for collective bondholder termination in basis points (25%, § 5(5) s. 1)",
+          "xml_anchor": "nicht mehr als 25 Prozent betragen",
+          "when_holds": {
+            "int": 2500
+          }
+        },
+        {
+          "id": "kuendigungs_aufhebungsfrist_monate",
+          "kind": "MONTHS",
+          "label_de": "Frist für einen Gläubigerbeschluss zur Unwirksamkeit der Sammel-Kündigung in Monaten (3 Monate, § 5 Abs. 5 S. 2)",
+          "label_en": "Period for majority resolution rescinding collective termination in months (3 months, § 5(5) s. 2)",
+          "xml_anchor": "binnen drei Monaten mit Mehrheit beschließen",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s21",
+          "relation": "requires",
+          "xml_anchor": "von den §§ 5 bis 21 zu Lasten der Gläubiger"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anleiheglaeubiger_mehrheit_s5",
+          "role_de": "Beschließende Gläubigermehrheit",
+          "role_en": "Resolving Bondholder Majority",
+          "questions": {
+            "anleihebedingungen_und_gleichbehandlung_gewahrt": {
+              "de": "Sehen die Anleihebedingungen Mehrheitsbeschlüsse bei gleichen Bedingungen vor?",
+              "en": "Do the bond terms authorize majority resolutions on equal terms?"
+            },
+            "wesentliche_aenderung_nr_1_bis_9": {
+              "de": "Betrifft die Maßnahme einen wesentlichen Änderungstatbestand nach Abs. 3 Nr. 1–9?",
+              "en": "Does the measure concern an essential amendment under (3) nr. 1–9?"
+            },
+            "zustimmende_stimmrechte_bps": {
+              "de": "Wurde die einfache (> 50 %) bzw. qualifizierte (>= 75 %) Mehrheit erreicht?",
+              "en": "Was a simple (> 50%) or qualified (>= 75%) majority achieved?"
+            },
+            "anzahl_abstimmender_glaeubiger": {
+              "de": "Haben bei Kündigungsaufhebung mehr Gläubiger zugestimmt als gekündigt?",
+              "en": "Did more holders approve than terminated if rescinding termination?"
+            },
+            "keine_leistungsverpflichtung_und_25pct_schranke": {
+              "de": "Bleibt eine Leistungsverpflichtung der Gläubiger ausgeschlossen?",
+              "en": "Is any new payment obligation for holders excluded?"
+            }
+          }
+        },
+        {
+          "party_id": "widersprechender_glaeubiger_schuldner_s5",
+          "role_de": "Minderheitsgläubiger / Emittent",
+          "role_en": "Dissenting Bondholder / Issuer",
+          "questions": {
+            "anleihebedingungen_und_gleichbehandlung_gewahrt": {
+              "de": "Fehlt ausdrückliche Zustimmung benachteiligter Gläubiger bei Ungleichbehandlung?",
+              "en": "Is express consent of disadvantaged holders lacking for unequal terms?"
+            },
+            "wesentliche_aenderung_nr_1_bis_9": {
+              "de": "Erfordert die wesentliche Vertragsänderung mindestens 75 % der Stimmen?",
+              "en": "Does the essential amendment require at least 75% voting rights?"
+            },
+            "zustimmende_stimmrechte_bps": {
+              "de": "Verfehlte die Abstimmung das gesetzliche bzw. erhöhte Mehrheitsquorum?",
+              "en": "Did the vote fall short of the statutory or higher terms threshold?"
+            },
+            "anzahl_abstimmender_glaeubiger": {
+              "de": "Stimmten bei § 5 Abs. 5 weniger Gläubiger zu als gekündigt hatten?",
+              "en": "Did fewer holders approve than terminated under § 5(5)?"
+            },
+            "keine_leistungsverpflichtung_und_25pct_schranke": {
+              "de": "Begründet der Beschluss unzulässig neue Leistungspflichten oder verletzt Abs. 5–6?",
+              "en": "Does the resolution impose payment obligations or violate (5)–(6)?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_gemeinsamer_vertreter_offenlegung_haftung_kosten_schvg",
+      "citation": "SchVG § 7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 15742,
+      "byte_end": 18621,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der bestellte gemeinsame Vertreter nimmt weisungsgebunden und mit der Sorgfalt eines ordentlichen Geschäftsleiters die Gläubigerrechte wahr, erhält vom Schuldner erforderliche Auskünfte sowie Kostenersatz und unterliegt den Offenlegungspflichten bei >= 20 %-Verflechtung nach § 7 SchVG.",
+        "consequence_en": "The appointed common representative exercises bondholder rights under instruction and business-leader diligence, obtains necessary information and reasonable remuneration/costs from the debtor, and obeys >= 20% conflict disclosures under § 7 SchVG."
+      },
+      "elements": [
+        {
+          "id": "geschaeftsfaehig_oder_sachkundige_jur_person",
+          "kind": "BOOL",
+          "label_de": "Bestellung einer geschäftsfähigen natürlichen oder sachkundigen juristischen Person mit Weisungsbindung und Abberufbarkeit (§ 7 Abs. 1–2, 4)",
+          "label_en": "Appointment of legally competent natural or expert legal person subject to instructions and revocation (§ 7(1)–(2), (4))",
+          "xml_anchor": "jede geschäftsfähige Person oder eine sachkundige juristische Person",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verflechtungsquote_schuldner_oder_anleihe_bps",
+          "kind": "BPS",
+          "label_de": "Kapital- bzw. Anleihebeteiligung am Schuldner oder Finanzgläubiger in Basispunkten (ab 20 % = 2000 BPS greift Offenlegungspflicht, § 7 Abs. 1 Nr. 2–3)",
+          "label_en": "Equity or bondholder stake in debtor or financial creditor in basis points (>= 20% = 2000 BPS triggers disclosure, § 7(1) nr. 2–3)",
+          "xml_anchor": "mit mindestens 20 Prozent beteiligt ist",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "offenlegung_vor_oder_nach_bestellung",
+          "kind": "BOOL",
+          "label_de": "Ordnungsgemäße vorherige bzw. unverzügliche Offenlegung maßgeblicher Umstände nach § 7 Abs. 1 Nr. 1–4 (§ 7 Abs. 1 S. 2–3)",
+          "label_en": "Proper prior or prompt disclosure of conflict circumstances under § 7(1) nr. 1–4 (§ 7(1) s. 2–3)",
+          "xml_anchor": "unverzüglich in geeigneter Form darüber zu unterrichten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vertretene_schuldverschreibungen_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der durch den gemeinsamen Vertreter repräsentierten Schuldverschreibungen (>= 1, § 7 Abs. 2)",
+          "label_en": "Count of debt securities represented by common representative (>= 1, § 7(2))",
+          "xml_anchor": "Aufgaben und Befugnisse, welche ihm durch Gesetz oder von den Gläubigern",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sorgfalt_auskunft_und_angemessene_verguetung",
+          "kind": "BOOL",
+          "label_de": "Sorgfalt eines ordentlichen Geschäftsleiters, Auskunftsanspruch gegen Schuldner sowie Kostentragung inkl. angemessener Vergütung (§ 7 Abs. 3, 5–6)",
+          "label_en": "Diligent manager care, debtor disclosure duty, and debtor coverage of expenses plus reasonable remuneration (§ 7(3), (5)–(6))",
+          "xml_anchor": "Sorgfalt eines ordentlichen und gewissenhaften Geschäftsleiters",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "geschaeftsfaehig_oder_sachkundige_jur_person"
+          },
+          {
+            "ge": [
+              {
+                "var": "verflechtungsquote_schuldner_oder_anleihe_bps"
+              },
+              {
+                "int": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geschaeftsfaehig_oder_sachkundige_jur_person"
+          },
+          {
+            "ge": [
+              {
+                "var": "vertretene_schuldverschreibungen_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "sorgfalt_auskunft_und_angemessene_verguetung"
+          },
+          {
+            "any": [
+              {
+                "lt": [
+                  {
+                    "var": "verflechtungsquote_schuldner_oder_anleihe_bps"
+                  },
+                  {
+                    "int": 2000
+                  }
+                ]
+              },
+              {
+                "var": "offenlegung_vor_oder_nach_bestellung"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "offenlegung_kapitalbeteiligung_bps",
+          "kind": "BPS",
+          "label_de": "Beteiligungsschwelle am Stamm-/Grundkapital des Schuldners für Offenlegungspflicht in Basispunkten (20 %, § 7 Abs. 1 Nr. 2)",
+          "label_en": "Equity stake threshold in debtor triggering conflict disclosure in basis points (20%, § 7(1) nr. 2)",
+          "xml_anchor": "mindestens 20 Prozent beteiligt",
+          "when_holds": {
+            "int": 2000
+          }
+        },
+        {
+          "id": "offenlegung_anleiheforderung_bps",
+          "kind": "BPS",
+          "label_de": "Forderungsschwelle eines Finanzgläubigers an der ausstehenden Anleihe in Basispunkten (20 %, § 7 Abs. 1 Nr. 3)",
+          "label_en": "Bond claim threshold of financial creditor triggering disclosure in basis points (20%, § 7(1) nr. 3)",
+          "xml_anchor": "mindestens 20 Prozent der ausstehenden Anleihe",
+          "when_holds": {
+            "int": 2000
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "gemeinsamer_vertreter_glaeubiger_s7",
+          "role_de": "Gemeinsamer Vertreter / Gläubiger",
+          "role_en": "Common Representative / Bondholders",
+          "questions": {
+            "geschaeftsfaehig_oder_sachkundige_jur_person": {
+              "de": "Liegt die Sachkunde bzw. Geschäftsfähigkeit des gemeinsamen Vertreters vor?",
+              "en": "Does the common representative possess legal capacity or corporate expertise?"
+            },
+            "verflechtungsquote_schuldner_oder_anleihe_bps": {
+              "de": "Erreicht eine Beteiligung am Schuldner oder der Anleihe 20 %?",
+              "en": "Does any equity or bond stake reach 20%?"
+            },
+            "offenlegung_vor_oder_nach_bestellung": {
+              "de": "Wurden bestehende oder nachträgliche Verflechtungen unverzüglich offengelegt?",
+              "en": "Were existing or subsequent conflicts promptly disclosed?"
+            },
+            "vertretene_schuldverschreibungen_anzahl": {
+              "de": "Steht dem Vertreter die ausschließliche Geltendmachung ohne Einzelklagebefugnis zu?",
+              "en": "Is the representative empowered to assert claims to the exclusion of individual holders?"
+            },
+            "sorgfalt_auskunft_und_angemessene_verguetung": {
+              "de": "Erteilt der Schuldner alle erforderlichen Auskünfte und trägt die angemessene Vergütung?",
+              "en": "Does the debtor furnish required information and bear reasonable remuneration?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_emittent_s7",
+          "role_de": "Schuldner / Anfechtender Gläubiger",
+          "role_en": "Debtor / Challenging Bondholder",
+          "questions": {
+            "geschaeftsfaehig_oder_sachkundige_jur_person": {
+              "de": "Wurde der Vertreter abberufen oder fehlt es an der Sachkunde?",
+              "en": "Was the representative removed or lacking requisite expertise?"
+            },
+            "verflechtungsquote_schuldner_oder_anleihe_bps": {
+              "de": "Besteht eine >= 20-%-Verflechtung oder ein besonderes Abhängigkeitsverhältnis?",
+              "en": "Does a >= 20% stake or controlling personal relationship exist?"
+            },
+            "offenlegung_vor_oder_nach_bestellung": {
+              "de": "Blieben Interessenkonflikte nach Nr. 1–4 vor der Wahl verschwiegen?",
+              "en": "Were § 7(1) nr. 1–4 conflicts concealed prior to appointment?"
+            },
+            "vertretene_schuldverschreibungen_anzahl": {
+              "de": "Überschreitet der Vertreter den durch Gesetz oder Beschluss gezogenen Aufgabenrahmen?",
+              "en": "Is the representative exceeding statutory or resolution authority?"
+            },
+            "sorgfalt_auskunft_und_angemessene_verguetung": {
+              "de": "Verstößt die Vergütungsforderung gegen Angemessenheit oder haftet der Vertreter wegen Sorgfaltspflichtverletzung?",
+              "en": "Is demanded remuneration unreasonable or did the representative breach diligence?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s9",
+      "enbez": "§ 9",
+      "unit_slug": "s9_einberufung_glaeubigerversammlung_quorum_gericht_schvg",
+      "citation": "SchVG § 9",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 20749,
+      "byte_end": 22146,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Gläubigerversammlung ist auf berechtigtes Textformverlangen von Gläubigern mit mindestens 5 % der ausstehenden Schuldverschreibungen einzuberufen (bzw. durch das zuständige Gericht auf Kosten des Schuldners zu ermächtigen) nach § 9 SchVG.",
+        "consequence_en": "The bondholders' meeting must be convened upon justified textform demand of holders reaching 5% of outstanding bonds (or authorized by the competent court at the debtor's cost) under § 9 SchVG."
+      },
+      "elements": [
+        {
+          "id": "einberufender_oder_ermaechtigtes_gericht",
+          "kind": "BOOL",
+          "label_de": "Einberufung durch Schuldner, gemeinsamen Vertreter oder gerichtliche Ermächtigung (Sitz-Gericht bzw. AG Frankfurt am Main) (§ 9 Abs. 1–3)",
+          "label_en": "Convening by debtor, common representative, or court authorization (seat court or AG Frankfurt am Main) (§ 9(1)–(3))",
+          "xml_anchor": "bei Gericht beantragen, sie zu ermächtigen, die Gläubigerversammlung einzuberufen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "minderheitenquorum_bps",
+          "kind": "BPS",
+          "label_de": "Anteil der verlangenden Gläubiger an den ausstehenden Schuldverschreibungen in Basispunkten (mindestens 5 % = 500 BPS, § 9 Abs. 1 S. 2)",
+          "label_en": "Share of demanding bondholders in outstanding bonds in basis points (at least 5% = 500 BPS, § 9(1) s. 2)",
+          "xml_anchor": "5 Prozent der ausstehenden Schuldverschreibungen erreichen",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verlangende_glaeubiger_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der einberufungsverlangenden Gläubiger (>= 1, § 9 Abs. 1 S. 2)",
+          "label_en": "Count of bondholders demanding convocation (>= 1, § 9(1) s. 2)",
+          "xml_anchor": "Gläubiger, deren Schuldverschreibungen zusammen",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "textform_begruendung_besonderes_interesse",
+          "kind": "BOOL",
+          "label_de": "Textformverlangen mit gesetzlicher Begründung (Vertreterwahl, § 5 Abs. 5 S. 2 oder sonstiges besonderes Interesse) (§ 9 Abs. 1 S. 2–3)",
+          "label_en": "Textform demand stating statutory ground (representative appointment/removal, § 5(5) s. 2, or special interest) (§ 9(1) s. 2–3)",
+          "xml_anchor": "sonstiges besonderes Interesse an der Einberufung",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "ge": [
+              {
+                "var": "minderheitenquorum_bps"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "var": "einberufender_oder_ermaechtigtes_gericht"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einberufender_oder_ermaechtigtes_gericht"
+          },
+          {
+            "ge": [
+              {
+                "var": "minderheitenquorum_bps"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "verlangende_glaeubiger_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "textform_begruendung_besonderes_interesse"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "einberufungsquorum_bps",
+          "kind": "BPS",
+          "label_de": "Minderheitenquorum für erzwingbare Einberufung der Gläubigerversammlung in Basispunkten (5 %, § 9 Abs. 1 S. 2)",
+          "label_en": "Minority quorum for mandatory bondholders' meeting convocation in basis points (5%, § 9(1) s. 2)",
+          "xml_anchor": "5 Prozent der ausstehenden Schuldverschreibungen",
+          "when_holds": {
+            "int": 500
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s5",
+          "relation": "requires",
+          "xml_anchor": "nach § 5 Absatz 5 Satz 2"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "einberufungsverlangende_glaeubiger_s9",
+          "role_de": "Einberufungsverlangende Gläubiger",
+          "role_en": "Requisitioning Bondholders",
+          "questions": {
+            "einberufender_oder_ermaechtigtes_gericht": {
+              "de": "Wird die Versammlung einberufen oder gerichtliche Ermächtigung beantragt?",
+              "en": "Is the meeting convened or court authorization sought?"
+            },
+            "minderheitenquorum_bps": {
+              "de": "Erreichen die Schuldverschreibungen der Antragsteller mindestens 5 %?",
+              "en": "Do the requesting holders hold at least 5% of outstanding bonds?"
+            },
+            "verlangende_glaeubiger_anzahl": {
+              "de": "Wie viele Gläubiger tragen das Verlangen gemeinsam?",
+              "en": "How many bondholders jointly submit the requisition?"
+            },
+            "textform_begruendung_besonderes_interesse": {
+              "de": "Liegt ein Textformverlangen mit besonderem Interesse oder Vertreter-/Kündigungsgrund vor?",
+              "en": "Is there a textform demand citing special interest or representative/termination grounds?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_emittent_s9",
+          "role_de": "Schuldner / Emittent",
+          "role_en": "Debtor / Issuer",
+          "questions": {
+            "einberufender_oder_ermaechtigtes_gericht": {
+              "de": "Ist das angerufene Gericht (Sitz-AG oder AG Frankfurt) örtlich zuständig?",
+              "en": "Does the seized court (seat court or AG Frankfurt) have territorial jurisdiction?"
+            },
+            "minderheitenquorum_bps": {
+              "de": "Bleibt der gehaltene Anleiheanteil unter 5 % (abzüglich ruhender Stimmrechte)?",
+              "en": "Does the held bond share fall below 5% (net of suspended bonds)?"
+            },
+            "verlangende_glaeubiger_anzahl": {
+              "de": "Sind die Nachweise der Inhaberschaft der Antragsteller lückenhaft?",
+              "en": "Are ownership proofs of the requisitioning holders incomplete?"
+            },
+            "textform_begruendung_besonderes_interesse": {
+              "de": "Fehlt es an Textform oder einem berechtigten besonderen Interesse?",
+              "en": "Is textform or a legitimate special interest lacking?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s10",
+      "enbez": "§ 10",
+      "unit_slug": "s10_einberufungsfrist_anmeldung_teilnahmenachweis_schvg",
+      "citation": "SchVG § 10",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 22402,
+      "byte_end": 23558,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Einberufungsfrist (mindestens 14 Tage), Anmeldefrist (spätestens am dritten Tag vor der Versammlung) und Teilnahmenachweis (insbesondere Textform-Nachweis des depotführenden Instituts) sind ordnungsgemäß gewahrt nach § 10 SchVG.",
+        "consequence_en": "Notice period (at least 14 days), registration cutoff (no later than the third day before the meeting), and proof of entitlement (including custodian bank textform certificate) are properly satisfied under § 10 SchVG."
+      },
+      "elements": [
+        {
+          "id": "einberufung_vorlauf_tage",
+          "kind": "DAYS",
+          "label_de": "Vorlauf der Einberufung vor Versammlungs- bzw. Anmeldeschlusstag in Tagen (mindestens 14 Tage, § 10 Abs. 1–2)",
+          "label_en": "Notice lead time before meeting day or registration cutoff in days (at least 14 days, § 10(1)–(2))",
+          "xml_anchor": "mindestens 14 Tage vor dem Tag der Versammlung einzuberufen",
+          "min": 0,
+          "max": 90,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anmeldung_tage_vor_versammlung",
+          "kind": "DAYS",
+          "label_de": "Abstand des Anmeldezugangs vor der Gläubigerversammlung in Tagen (spätestens am 3. Tag davor, § 10 Abs. 2 S. 2)",
+          "label_en": "Days before meeting by which registration arrives at noticed address (at latest 3rd day prior, § 10(2) s. 2)",
+          "xml_anchor": "spätestens am dritten Tag vor der Gläubigerversammlung zugehen",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besonderer_nachweis_depotbank_textform",
+          "kind": "BOOL",
+          "label_de": "Ausreichender Nachweis der Teilnahmeberechtigung (bei Sammelurkunde oder § 8 Abs. 1 eWpG-Sammeleintragung besonderer Textform-Nachweis des depotführenden Instituts, § 10 Abs. 3)",
+          "label_en": "Sufficient proof of eligibility (for global certificate or § 8(1) eWpG collective entry, special textform custodian certificate, § 10(3))",
+          "xml_anchor": "besonderer Nachweis des depotführenden Instituts aus",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "ge": [
+              {
+                "var": "einberufung_vorlauf_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "var": "besonderer_nachweis_depotbank_textform"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "einberufung_vorlauf_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "anmeldung_tage_vor_versammlung"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "besonderer_nachweis_depotbank_textform"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindest_einberufungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzliche Mindestfrist zur Einberufung der Gläubigerversammlung in Tagen (14 Tage, § 10 Abs. 1)",
+          "label_en": "Statutory minimum notice period for bondholders' meeting in days (14 days, § 10(1))",
+          "xml_anchor": "mindestens 14 Tage",
+          "when_holds": {
+            "int": 14
+          }
+        },
+        {
+          "id": "anmelde_schlusstag_vorlauf_tage",
+          "kind": "DAYS",
+          "label_de": "Spätester Zugang der Voranmeldung vor der Versammlung in Tagen (3 Tage davor, § 10 Abs. 2 S. 2)",
+          "label_en": "Latest receipt of prior registration before meeting in days (3 days prior, § 10(2) s. 2)",
+          "xml_anchor": "dritten Tag vor der Gläubigerversammlung",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "ewpg",
+          "target_norm_id": "s8",
+          "relation": "requires",
+          "xml_anchor": "gemäß § 8 Absatz 1 des Gesetzes über elektronische Wertpapiere"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "teilnehmender_glaeubiger_s10",
+          "role_de": "Teilnehmender Anleihegläubiger",
+          "role_en": "Participating Bondholder",
+          "questions": {
+            "einberufung_vorlauf_tage": {
+              "de": "Blieb für die Einberufung eine Frist von mindestens 14 Tagen vor Anmeldeschluss bzw. Versammlung?",
+              "en": "Did notice leave at least 14 days before registration cutoff or meeting?"
+            },
+            "anmeldung_tage_vor_versammlung": {
+              "de": "Ging die Anmeldung spätestens drei Tage vor der Versammlung zu?",
+              "en": "Did registration arrive at least three days before the meeting?"
+            },
+            "besonderer_nachweis_depotbank_textform": {
+              "de": "Genügt der in Textform erstellte besondere Nachweis des depotführenden Instituts?",
+              "en": "Does the custodian bank's special textform certificate suffice?"
+            }
+          }
+        },
+        {
+          "party_id": "versammlungsleiter_schuldner_s10",
+          "role_de": "Einberufender Schuldner / Versammlungsleiter",
+          "role_en": "Convening Debtor / Meeting Chair",
+          "questions": {
+            "einberufung_vorlauf_tage": {
+              "de": "Wurde die 14-Tage-Frist bei Anrechnung des Anmeldetags unterschritten?",
+              "en": "Did notice fall below 14 days when anchored to the registration day?"
+            },
+            "anmeldung_tage_vor_versammlung": {
+              "de": "Ging die Anmeldung verspätet innerhalb der letzten zwei Tage vor der Versammlung ein?",
+              "en": "Did registration arrive late within two days of the meeting?"
+            },
+            "besonderer_nachweis_depotbank_textform": {
+              "de": "Fehlen nach den Anleihebedingungen geforderte zusätzliche Berechtigungsnachweise?",
+              "en": "Are extra eligibility proofs required by bond terms missing?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "unit_slug": "s13_tagesordnung_bekanntmachung_ergaenzung_gegenantraege_schvg",
+      "citation": "SchVG § 13",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 25831,
+      "byte_end": 26988,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Tagesordnung samt Beschlussvorschlägen, etwaigem 5-%-Ergänzungsverlangen (spätestens am dritten Tag vor der Versammlung bekannt gemacht) und unverzüglicher Internet-Zugänglichmachung von Gegenanträgen ist wirksam durchgeführt nach § 13 SchVG.",
+        "consequence_en": "The agenda with resolution proposals, any 5% minority supplementation demand (published by the third day before the meeting), and prompt online publication of countermotions are validly executed under § 13 SchVG."
+      },
+      "elements": [
+        {
+          "id": "beschlussvorschlag_und_bekanntmachung_korrekt",
+          "kind": "BOOL",
+          "label_de": "Beschlussvorschlag zu jedem Tagesordnungspunkt, ordnungsgemäße Bekanntmachung (§ 12 Abs. 2–3) und unverzügliche Internetveröffentlichung von Gegenanträgen (§ 13 Abs. 1–2, 4)",
+          "label_en": "Resolution proposal per agenda item, proper publication (§ 12(2)–(3)), and prompt online posting of countermotions (§ 13(1)–(2), (4))",
+          "xml_anchor": "in der vorgeschriebenen Weise bekannt gemacht sind",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ergaenzungsquorum_bps",
+          "kind": "BPS",
+          "label_de": "Anteil der ein Ergänzungsverlangen stellenden Gläubiger an den ausstehenden Schuldverschreibungen in Basispunkten (5 % = 500 BPS, § 13 Abs. 3)",
+          "label_en": "Share of bondholders requesting additional agenda items in basis points (5% = 500 BPS, § 13(3))",
+          "xml_anchor": "5 Prozent der ausstehenden Schuldverschreibungen erreichen",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ergaenzende_glaeubiger_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der ein Ergänzungsverlangen unterstützenden Gläubiger (>= 1, § 13 Abs. 3)",
+          "label_en": "Count of bondholders supporting agenda supplementation (>= 1, § 13(3))",
+          "xml_anchor": "neue Gegenstände zur Beschlussfassung bekannt gemacht werden",
+          "min": 0,
+          "max": 500,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ergaenzung_bekanntmachung_tage_vorher",
+          "kind": "DAYS",
+          "label_de": "Tage vor der Gläubigerversammlung, bis zu denen neue Gegenstände bekannt gemacht sein müssen (mindestens 3 Tage vorher, § 13 Abs. 3 S. 2)",
+          "label_en": "Days before meeting by which supplemental agenda items must be published (at least 3 days prior, § 13(3) s. 2)",
+          "xml_anchor": "spätestens am dritten Tag vor der Gläubigerversammlung bekannt gemacht sein",
+          "min": 0,
+          "max": 30,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "beschlussvorschlag_und_bekanntmachung_korrekt"
+          },
+          {
+            "ge": [
+              {
+                "var": "ergaenzungsquorum_bps"
+              },
+              {
+                "int": 500
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beschlussvorschlag_und_bekanntmachung_korrekt"
+          },
+          {
+            "ge": [
+              {
+                "var": "ergaenzungsquorum_bps"
+              },
+              {
+                "int": 500
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "ergaenzende_glaeubiger_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "ergaenzung_bekanntmachung_tage_vorher"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "tagesordnung_ergaenzung_quorum_bps",
+          "kind": "BPS",
+          "label_de": "Minderheitenquorum für Verlangen neuer Tagesordnungspunkte in Basispunkten (5 %, § 13 Abs. 3 S. 1)",
+          "label_en": "Minority quorum for demanding additional agenda items in basis points (5%, § 13(3) s. 1)",
+          "xml_anchor": "5 Prozent der ausstehenden Schuldverschreibungen",
+          "when_holds": {
+            "int": 500
+          }
+        },
+        {
+          "id": "ergaenzung_vorlauf_tage",
+          "kind": "DAYS",
+          "label_de": "Spätester Bekanntmachungszeitpunkt neuer Tagesordnungspunkte vor der Versammlung in Tagen (3 Tage davor, § 13 Abs. 3 S. 2)",
+          "label_en": "Latest publication deadline for supplemental agenda items in days before meeting (3 days prior, § 13(3) s. 2)",
+          "xml_anchor": "dritten Tag vor der Gläubigerversammlung",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s12",
+          "relation": "requires",
+          "xml_anchor": "§ 12 Absatz 2 und 3 gilt entsprechend"
+        },
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "§ 9 Absatz 2 bis 4 gilt entsprechend"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "antragstellender_glaeubiger_s13",
+          "role_de": "Antragstellender Gläubiger",
+          "role_en": "Requisitioning Bondholder",
+          "questions": {
+            "beschlussvorschlag_und_bekanntmachung_korrekt": {
+              "de": "Wurden alle Beschlussvorschläge und angekündigten Gegenanträge zugänglich gemacht?",
+              "en": "Were all resolution proposals and announced countermotions posted online?"
+            },
+            "ergaenzungsquorum_bps": {
+              "de": "Erreicht die Gläubigergruppe mindestens 5 % der ausstehenden Schuldverschreibungen?",
+              "en": "Does the group hold at least 5% of outstanding bonds?"
+            },
+            "ergaenzende_glaeubiger_anzahl": {
+              "de": "Wieviele Gläubiger verlangen die Tagesordnungsergänzung?",
+              "en": "How many bondholders demand agenda supplementation?"
+            },
+            "ergaenzung_bekanntmachung_tage_vorher": {
+              "de": "Wurden neue Gegenstände spätestens am dritten Tag vor der Versammlung bekannt gemacht?",
+              "en": "Were new items published at least three days before the meeting?"
+            }
+          }
+        },
+        {
+          "party_id": "einberufender_schuldner_s13",
+          "role_de": "Einberufender Schuldner",
+          "role_en": "Convening Debtor",
+          "questions": {
+            "beschlussvorschlag_und_bekanntmachung_korrekt": {
+              "de": "Fehlte es an der vorgeschriebenen Bekanntmachung für den Beschlussgegenstand?",
+              "en": "Was proper publication lacking for the resolution item?"
+            },
+            "ergaenzungsquorum_bps": {
+              "de": "Blieb das Ergänzungsverlangen unterhalb von 5 %?",
+              "en": "Did the supplementation request fall below 5%?"
+            },
+            "ergaenzende_glaeubiger_anzahl": {
+              "de": "Fehlt der Inhaberschaftsnachweis einzelner antragstellender Gläubiger?",
+              "en": "Is ownership proof missing for any requesting holder?"
+            },
+            "ergaenzung_bekanntmachung_tage_vorher": {
+              "de": "Blieben weniger als drei Tage bis zur Versammlung für die Bekanntmachung?",
+              "en": "Were fewer than three days left before the meeting for publication?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "unit_slug": "s14_vertretung_vollmacht_textform_stimmrechtsvertreter_schvg",
+      "citation": "SchVG § 14",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 27216,
+      "byte_end": 27805,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Bevollmächtigung und Weisungserteilung zur Vertretung in der Gläubigerversammlung ist nach entsprechendem Einberufungshinweis in Textform (und bei Schuldner-Stimmrechtsvertreter unter dreijähriger Aufbewahrung) wirksam nach § 14 SchVG.",
+        "consequence_en": "Proxy authorization and voting instructions for bondholders' meeting representation are valid in textform following proper meeting-notice disclosures (and with 3-year auditable retention for debtor-designated proxies) under § 14 SchVG."
+      },
+      "elements": [
+        {
+          "id": "einberufungshinweis_und_voraussetzungen",
+          "kind": "BOOL",
+          "label_de": "Hinweis in der Einberufung auf das Vertretungsrecht und die Voraussetzungen einer wirksamen Vertretung (§ 14 Abs. 1)",
+          "label_en": "Meeting-notice disclosure of proxy right and requirements ensuring valid representation (§ 14(1))",
+          "xml_anchor": "um eine wirksame Vertretung zu gewährleisten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vollmacht_und_weisungen_textform",
+          "kind": "BOOL",
+          "label_de": "Erteilung von Vollmacht und Weisungen des Vollmachtgebers an den Vertreter in Textform (§ 14 Abs. 2 S. 1)",
+          "label_en": "Grant of proxy power and instructions in textform (§ 14(2) s. 1)",
+          "xml_anchor": "Vollmacht und Weisungen des Vollmachtgebers an den Vertreter bedürfen der Textform",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "aufbewahrung_stimmrechtsvertreter_jahre",
+          "kind": "YEARS",
+          "label_de": "Dauer der nachprüfbaren Aufbewahrung einer Vollmachtserklärung für einen schuldnerbenannten Stimmrechtsvertreter in Jahren (>= 3 Jahre, § 14 Abs. 2 S. 2)",
+          "label_en": "Auditable retention duration for proxy declarations to debtor-designated voting proxy in years (>= 3 years, § 14(2) s. 2)",
+          "xml_anchor": "drei Jahre nachprüfbar festzuhalten",
+          "min": 0,
+          "max": 10,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "einberufungshinweis_und_voraussetzungen"
+          },
+          {
+            "var": "vollmacht_und_weisungen_textform"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "einberufungshinweis_und_voraussetzungen"
+          },
+          {
+            "var": "vollmacht_und_weisungen_textform"
+          },
+          {
+            "ge": [
+              {
+                "var": "aufbewahrung_stimmrechtsvertreter_jahre"
+              },
+              {
+                "int": 3
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "aufbewahrungsdauer_vollmacht_jahre",
+          "kind": "YEARS",
+          "label_de": "Nachprüfbare Aufbewahrungsdauer für Vollmachten an schuldnerbenannte Stimmrechtsvertreter in Jahren (3 Jahre, § 14 Abs. 2 S. 2)",
+          "label_en": "Auditable retention period for proxies to debtor-named voting representatives in years (3 years, § 14(2) s. 2)",
+          "xml_anchor": "drei Jahre nachprüfbar festzuhalten",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "bevollmaechtigender_glaeubiger_s14",
+          "role_de": "Vollmachtgeber / Bevollmächtigter",
+          "role_en": "Principal Bondholder / Proxy",
+          "questions": {
+            "einberufungshinweis_und_voraussetzungen": {
+              "de": "Wies die Einberufung klar auf das Vertretungsrecht und die Formvoraussetzungen hin?",
+              "en": "Did the notice clearly state proxy rights and validity prerequisites?"
+            },
+            "vollmacht_und_weisungen_textform": {
+              "de": "Wurden Vollmacht und etwaige Einzelweisungen in Textform übermittelt?",
+              "en": "Were proxy and instructions transmitted in textform?"
+            },
+            "aufbewahrung_stimmrechtsvertreter_jahre": {
+              "de": "Hält der Schuldner die Stimmrechtsvertreter-Vollmacht mindestens drei Jahre nachprüfbar fest?",
+              "en": "Does the debtor keep the proxy record auditable for at least three years?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_versammlungsleiter_s14",
+          "role_de": "Schuldner / Versammlungsleiter",
+          "role_en": "Debtor / Meeting Chair",
+          "questions": {
+            "einberufungshinweis_und_voraussetzungen": {
+              "de": "Blieben Nachweis- oder Zugangsvoraussetzungen laut Einberufung unerfüllt?",
+              "en": "Were proxy validity prerequisites stated in the notice unfulfilled?"
+            },
+            "vollmacht_und_weisungen_textform": {
+              "de": "Fehlt es für Vollmacht oder Weisung an der gesetzlichen Textform?",
+              "en": "Do the proxy or instructions lack statutory textform?"
+            },
+            "aufbewahrung_stimmrechtsvertreter_jahre": {
+              "de": "Wurde die Dokumentation vor Ablauf von drei Jahren vernichtet oder nicht gesichert?",
+              "en": "Was proxy documentation lost or discarded before three years elapsed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s15",
+      "enbez": "§ 15",
+      "unit_slug": "s15_vorsitz_teilnehmerverzeichnis_beschlussfaehigkeit_quorum_schvg",
+      "citation": "SchVG § 15",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 28051,
+      "byte_end": 29380,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Gläubigerversammlung ist unter ordnungsgemäßem Vorsitz und unverzüglich zugänglichem Textform-Teilnehmerverzeichnis bei Vertretung von mindestens der Hälfte (bzw. 25 % bei qualifizierter Mehrheit in der zweiten Versammlung) beschlussfähig nach § 15 SchVG.",
+        "consequence_en": "The bondholders' meeting is quorate with proper chairmanship, a promptly accessible textform attendance register, and representation of at least half (or 25% for qualified-majority items at a second meeting) under § 15 SchVG."
+      },
+      "elements": [
+        {
+          "id": "vorsitz_und_verzeichnis_unverzueglich",
+          "kind": "BOOL",
+          "label_de": "Ordnungsgemäßer Vorsitz und Textform-Teilnehmerverzeichnis (Name, Sitz/Wohnort, Stimmrechte) mit unverzüglicher Zugänglichmachung (§ 15 Abs. 1–2)",
+          "label_en": "Proper chairmanship and textform attendance register (name, seat/domicile, voting rights) made promptly accessible (§ 15(1)–(2))",
+          "xml_anchor": "Das Verzeichnis ist allen Gläubigern unverzüglich zugänglich zu machen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "zweite_versammlung_nach_beschlussunfaehigkeit",
+          "kind": "BOOL",
+          "label_de": "Zweite Versammlung nach festgestellter Beschlussunfähigkeit (senkt Quorum für qualifizierte Mehrheit von 50 % auf 25 %, § 15 Abs. 3 S. 2–3)",
+          "label_en": "Second meeting convened after lack of quorum (lowers qualified-majority quorum from 50% to 25%, § 15(3) s. 2–3)",
+          "xml_anchor": "eine zweite Versammlung zum Zweck der erneuten Beschlussfassung einberufen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anwesende_schuldverschreibungen_bps",
+          "kind": "BPS",
+          "label_de": "Wertmäßiger Anteil der Anwesenden an den ausstehenden Schuldverschreibungen ohne ruhende Stimmrechte in Basispunkten (50 % erste / 25 % zweite Versammlung, § 15 Abs. 3)",
+          "label_en": "Value share of outstanding bonds (excluding suspended voting rights) present in basis points (50% first / 25% second meeting, § 15(3))",
+          "xml_anchor": "wertmäßig mindestens die Hälfte der ausstehenden Schuldverschreibungen vertreten",
+          "min": 0,
+          "max": 10000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anwesende_glaeubiger_anzahl",
+          "kind": "COUNT",
+          "label_de": "Anzahl der erschienenen oder vertretenen stimmberechtigten Gläubiger (>= 1, § 15 Abs. 2)",
+          "label_en": "Count of present or proxy-represented voting bondholders (>= 1, § 15(2))",
+          "xml_anchor": "Verzeichnis der erschienenen oder durch Bevollmächtigte vertretenen Gläubiger",
+          "min": 0,
+          "max": 1000,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "vorsitz_und_verzeichnis_unverzueglich"
+          },
+          {
+            "ge": [
+              {
+                "var": "anwesende_schuldverschreibungen_bps"
+              },
+              {
+                "int": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorsitz_und_verzeichnis_unverzueglich"
+          },
+          {
+            "ge": [
+              {
+                "var": "anwesende_glaeubiger_anzahl"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "zweite_versammlung_nach_beschlussunfaehigkeit"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "anwesende_schuldverschreibungen_bps"
+                      },
+                      {
+                        "int": 5000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "zweite_versammlung_nach_beschlussunfaehigkeit"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "anwesende_schuldverschreibungen_bps"
+                      },
+                      {
+                        "int": 2500
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "quorum_erste_versammlung_bps",
+          "kind": "BPS",
+          "label_de": "Beschlussfähigkeitsquorum der ersten Gläubigerversammlung in Basispunkten (50 %, § 15 Abs. 3 S. 1)",
+          "label_en": "Quorum threshold of first bondholders' meeting in basis points (50%, § 15(3) s. 1)",
+          "xml_anchor": "mindestens die Hälfte der ausstehenden Schuldverschreibungen",
+          "when_holds": {
+            "int": 5000
+          }
+        },
+        {
+          "id": "quorum_zweite_versammlung_qualifiziert_bps",
+          "kind": "BPS",
+          "label_de": "Quorum der zweiten Versammlung für Beschlüsse mit qualifizierter Mehrheit in Basispunkten (25 %, § 15 Abs. 3 S. 3)",
+          "label_en": "Second-meeting quorum for qualified-majority resolutions in basis points (25%, § 15(3) s. 3)",
+          "xml_anchor": "mindestens 25 Prozent der ausstehenden Schuldverschreibungen vertreten",
+          "when_holds": {
+            "int": 2500
+          }
+        }
+      ],
+      "norm_refs": [],
+      "seats": [
+        {
+          "party_id": "versammlungsleiter_mehrheit_s15",
+          "role_de": "Versammlungsleiter / Beschlussmehrheit",
+          "role_en": "Meeting Chair / Approving Majority",
+          "questions": {
+            "vorsitz_und_verzeichnis_unverzueglich": {
+              "de": "Wurde das Textform-Verzeichnis vollständig erstellt und allen Gläubigern unverzüglich zugänglich gemacht?",
+              "en": "Was the textform register duly compiled and made promptly accessible?"
+            },
+            "zweite_versammlung_nach_beschlussunfaehigkeit": {
+              "de": "Handelt es sich um eine zweite Versammlung nach festgestellter Beschlussunfähigkeit?",
+              "en": "Is this a second meeting following a recorded lack of quorum?"
+            },
+            "anwesende_schuldverschreibungen_bps": {
+              "de": "Sind mindestens 50 % (erste) bzw. 25 % (zweite Versammlung) vertreten?",
+              "en": "Are at least 50% (first) or 25% (second meeting) of bonds represented?"
+            },
+            "anwesende_glaeubiger_anzahl": {
+              "de": "Wurden ruhende Stimmrechte korrekt aus der Bezugsgröße herausgerechnet?",
+              "en": "Were suspended voting rights properly excluded from the denominator?"
+            }
+          }
+        },
+        {
+          "party_id": "opponierender_glaeubiger_s15",
+          "role_de": "Opponierender Gläubiger",
+          "role_en": "Objecting Bondholder",
+          "questions": {
+            "vorsitz_und_verzeichnis_unverzueglich": {
+              "de": "Blieben Teilnehmerangaben unvollständig oder nicht unverzüglich zugänglich?",
+              "en": "Were register details incomplete or not promptly made accessible?"
+            },
+            "zweite_versammlung_nach_beschlussunfaehigkeit": {
+              "de": "Fehlte der ersten Versammlung eine formelle Feststellung der Beschlussunfähigkeit?",
+              "en": "Did the first meeting lack a formal finding of no quorum?"
+            },
+            "anwesende_schuldverschreibungen_bps": {
+              "de": "Unterschreitet die Präsenz das 50-%- bzw. 25-%-Quorum oder ein höheres Vertragsquorum?",
+              "en": "Does attendance fall below 50%, 25%, or a higher contract quorum?"
+            },
+            "anwesende_glaeubiger_anzahl": {
+              "de": "Wurden Stimmrechte von Schuldverschreibungen mitgezählt, deren Stimmrecht ruht?",
+              "en": "Were bonds with suspended voting rights improperly counted?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s16",
+      "enbez": "§ 16",
+      "unit_slug": "s16_auskunftspflicht_abstimmung_niederschrift_aktg130_schvg",
+      "citation": "SchVG § 16",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 29653,
+      "byte_end": 30878,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schuldner erteilt sachdienliche Auskünfte, die Abstimmung erfolgt nach AktG-Grundsätzen, der Beschluss wird notariell (bzw. im Ausland gleichwertig) gemäß § 130 AktG beurkundet, und Teilnehmer erhalten binnen Jahresfrist eine Niederschriftsabschrift nach § 16 SchVG.",
+        "consequence_en": "The debtor provides necessary agenda information, voting follows AktG shareholder-meeting rules, resolutions are notarized (or equivalently recorded abroad) under § 130 AktG, and participants may demand copies within one year under § 16 SchVG."
+      },
+      "elements": [
+        {
+          "id": "auskunft_zur_sachgemaessen_beurteilung",
+          "kind": "BOOL",
+          "label_de": "Erteilung der zur sachgemäßen Beurteilung eines Tagesordnungspunkts/Vorschlags erforderlichen Auskünfte durch den Schuldner (§ 16 Abs. 1)",
+          "label_en": "Debtor disclosure of information required for proper assessment of an agenda item or proposal (§ 16(1))",
+          "xml_anchor": "zur sachgemäßen Beurteilung eines Gegenstands der Tagesordnung oder eines Vorschlags zur Beschlussfassung erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "notarielle_niederschrift_und_aktg_abstimmung",
+          "kind": "BOOL",
+          "label_de": "Abstimmung entsprechend AktG (vorbehaltlich Anleihebedingungen) sowie Beurkundung durch Notar (Inland) oder gleichwertige Niederschrift (Ausland) nach § 130 Abs. 2–4 AktG (§ 16 Abs. 2–3)",
+          "label_en": "AktG-analogous voting and notarized minutes (domestic) or equivalent record (abroad) under § 130(2)–(4) AktG (§ 16(2)–(3))",
+          "xml_anchor": "durch einen Notar aufzunehmen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abschriftsverlangen_monate_ab_versammlung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Versammlungstag bis zum Verlangen einer Abschrift von Niederschrift und Anlagen (höchstens 1 Jahr = 12 Monate, § 16 Abs. 3 S. 4)",
+          "label_en": "Months from meeting day to participant's request for copy of minutes and exhibits (at most 1 year = 12 months, § 16(3) s. 4)",
+          "xml_anchor": "binnen eines Jahres nach dem Tag der Versammlung",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "auskunft_zur_sachgemaessen_beurteilung"
+          },
+          {
+            "var": "notarielle_niederschrift_und_aktg_abstimmung"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auskunft_zur_sachgemaessen_beurteilung"
+          },
+          {
+            "var": "notarielle_niederschrift_und_aktg_abstimmung"
+          },
+          {
+            "le": [
+              {
+                "var": "abschriftsverlangen_monate_ab_versammlung"
+              },
+              {
+                "int": 12
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "abschrift_anspruchsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Frist ab Versammlungstag für Verlangen einer Niederschriftsabschrift in Jahren (1 Jahr, § 16 Abs. 3 S. 4)",
+          "label_en": "Deadline from meeting day to demand copy of minutes in years (1 year, § 16(3) s. 4)",
+          "xml_anchor": "binnen eines Jahres",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s130",
+          "relation": "requires",
+          "xml_anchor": "§ 130 Absatz 2 bis 4 des Aktiengesetzes gilt entsprechend"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "erschienener_glaeubiger_s16",
+          "role_de": "Erschienener / vertretener Gläubiger",
+          "role_en": "Attending / Represented Bondholder",
+          "questions": {
+            "auskunft_zur_sachgemaessen_beurteilung": {
+              "de": "Wurden alle für die Beurteilung der Beschlussvorlagen erforderlichen Auskünfte erteilt?",
+              "en": "Was all information needed to assess resolution proposals provided?"
+            },
+            "notarielle_niederschrift_und_aktg_abstimmung": {
+              "de": "Wurde jeder Beschluss notariell (bzw. gleichwertig nach § 130 AktG) protokolliert?",
+              "en": "Was every resolution notarized or equivalently recorded under § 130 AktG?"
+            },
+            "abschriftsverlangen_monate_ab_versammlung": {
+              "de": "Wurde die Abschrift binnen eines Jahres nach dem Versammlungstag verlangt?",
+              "en": "Was the copy requested within one year of the meeting day?"
+            }
+          }
+        },
+        {
+          "party_id": "schuldner_emittent_s16",
+          "role_de": "Schuldner / Emittent",
+          "role_en": "Debtor / Issuer",
+          "questions": {
+            "auskunft_zur_sachgemaessen_beurteilung": {
+              "de": "War die begehrte Auskunft für den Tagesordnungspunkt gar nicht erforderlich?",
+              "en": "Was the requested disclosure unnecessary to evaluate the agenda item?"
+            },
+            "notarielle_niederschrift_und_aktg_abstimmung": {
+              "de": "Entspricht eine ausländische Beurkundung der deutschen notariellen Niederschrift?",
+              "en": "Is a foreign record equivalent to German notarization?"
+            },
+            "abschriftsverlangen_monate_ab_versammlung": {
+              "de": "Ist seit der Versammlung bereits über ein Jahr verstrichen?",
+              "en": "Has more than one year elapsed since the meeting?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_bekanntmachung_beschluesse_bundesanzeiger_internet_schvg",
+      "citation": "SchVG § 17",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 31127,
+      "byte_end": 32052,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Schuldner macht Gläubigerbeschlüsse auf eigene Kosten unverzüglich öffentlich (im Bundesanzeiger bzw. nach § 50 Abs. 1 WpHG) bekannt und stellt Beschlüsse nebst ursprünglichen Anleihebedingungen mindestens einen Monat im Internet bereit nach § 17 SchVG.",
+        "consequence_en": "The debtor promptly publishes bondholder resolutions at its expense (in the Bundesanzeiger or under § 50(1) WpHG) and makes resolutions plus original bond terms accessible online for at least one month under § 17 SchVG."
+      },
+      "elements": [
+        {
+          "id": "oeffentliche_bekanntmachung_geeignet",
+          "kind": "BOOL",
+          "label_de": "Unverzügliche öffentliche Bekanntmachung auf Kosten des Schuldners in geeigneter Form (Inland: Bundesanzeiger oder § 50 Abs. 1 WpHG, § 17 Abs. 1)",
+          "label_en": "Prompt public notice at debtor cost in suitable form (domestic: Bundesanzeiger or § 50(1) WpHG, § 17(1))",
+          "xml_anchor": "in geeigneter Form öffentlich bekannt zu machen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "urspruengliche_anleihebedingungen_bereitgestellt",
+          "kind": "BOOL",
+          "label_de": "Veröffentlichung der Beschlüsse sowie bei Änderung des Wortlauts der ursprünglichen Anleihebedingungen ab Tag nach der Versammlung (§ 17 Abs. 2)",
+          "label_en": "Publication of resolutions and, where terms are amended, full text of original bond terms from the day after the meeting (§ 17(2))",
+          "xml_anchor": "Wortlaut der ursprünglichen Anleihebedingungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "internet_zugaenglichkeit_monate",
+          "kind": "MONTHS",
+          "label_de": "Dauer der öffentlichen Internet-Zugänglichmachung ab Tag nach der Gläubigerversammlung in Monaten (mindestens 1 Monat, § 17 Abs. 2)",
+          "label_en": "Duration of public online accessibility from day after meeting in months (at least 1 month, § 17(2))",
+          "xml_anchor": "für die Dauer von mindestens einem Monat im Internet",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "oeffentliche_bekanntmachung_geeignet"
+          },
+          {
+            "ge": [
+              {
+                "var": "internet_zugaenglichkeit_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "oeffentliche_bekanntmachung_geeignet"
+          },
+          {
+            "var": "urspruengliche_anleihebedingungen_bereitgestellt"
+          },
+          {
+            "ge": [
+              {
+                "var": "internet_zugaenglichkeit_monate"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "internet_veroeffentlichung_mindestdauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Mindestdauer der Internet-Bereitstellung von Beschluss und Anleihebedingungen in Monaten (1 Monat, § 17 Abs. 2)",
+          "label_en": "Minimum online availability period for resolution and original terms in months (1 month, § 17(2))",
+          "xml_anchor": "mindestens einem Monat im Internet",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "wphg",
+          "target_norm_id": "s50",
+          "relation": "analogous",
+          "xml_anchor": "nach § 50 Absatz 1 des Wertpapierhandelsgesetzes vorgeschriebene Veröffentlichung"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "schuldner_emittent_s17",
+          "role_de": "Bekanntmachungspflichtiger Schuldner",
+          "role_en": "Publishing Debtor",
+          "questions": {
+            "oeffentliche_bekanntmachung_geeignet": {
+              "de": "Wurden die Beschlüsse unverzüglich im Bundesanzeiger (oder nach § 50 WpHG) publiziert?",
+              "en": "Were resolutions promptly published in Bundesanzeiger or per § 50 WpHG?"
+            },
+            "urspruengliche_anleihebedingungen_bereitgestellt": {
+              "de": "Wurde bei Änderung auch der ursprüngliche Wortlaut der Anleihebedingungen eingestellt?",
+              "en": "Was the original text of the bond terms also uploaded when amended?"
+            },
+            "internet_zugaenglichkeit_monate": {
+              "de": "Blieben die Dokumente mindestens einen Monat ab dem Folgetag online abrufbar?",
+              "en": "Did the documents remain online for at least one month from the next day?"
+            }
+          }
+        },
+        {
+          "party_id": "anleiheglaeubiger_s17",
+          "role_de": "Anleihegläubiger / Öffentlichkeit",
+          "role_en": "Bondholder / Public",
+          "questions": {
+            "oeffentliche_bekanntmachung_geeignet": {
+              "de": "Unterblieb eine unverzügliche oder nach den Anleihebedingungen zusätzliche Publikation?",
+              "en": "Was prompt publication or contractually required extra notice omitted?"
+            },
+            "urspruengliche_anleihebedingungen_bereitgestellt": {
+              "de": "Fehlte im Internet der vollständige Wortlaut der ursprünglichen Anleihebedingungen?",
+              "en": "Was the full text of the original bond terms missing online?"
+            },
+            "internet_zugaenglichkeit_monate": {
+              "de": "Wurden die Unterlagen vor Ablauf eines Monats wieder entfernt?",
+              "en": "Were the documents removed from the website before one month elapsed?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s18",
+      "enbez": "§ 18",
+      "unit_slug": "s18_abstimmung_ohne_versammlung_72h_widerspruch_schvg",
+      "citation": "SchVG § 18",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 32309,
+      "byte_end": 34729,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Abstimmung ohne Versammlung wird unter einem qualifizierten Abstimmungsleiter über mindestens 72 Stunden in Textform ordnungsgemäß durchgeführt, notariell beurkundet und gewährt binnen zwei Wochen schriftlichen Widerspruch sowie binnen Jahresfrist Abschrift auf Schuldnerkosten nach § 18 SchVG.",
+        "consequence_en": "A bondholder vote without meeting is validly run by a qualified voting chair over at least 72 hours in textform, notarized, and affords two weeks for written objection plus one year for copy requests at debtor cost under § 18 SchVG."
+      },
+      "elements": [
+        {
+          "id": "abstimmungsleiter_und_stimmen_feststellung",
+          "kind": "BOOL",
+          "label_de": "Leitung durch Notar, gemeinsamen Vertreter oder gerichtlich bestellten Abstimmungsleiter, Berechtigungsprüfung, Niederschrift und Kostentragung (§ 18 Abs. 1–2, 4, 6)",
+          "label_en": "Direction by notary, common representative, or court-appointed chair, eligibility verification, notarized record, and debtor cost liability (§ 18(1)–(2), (4), (6))",
+          "xml_anchor": "stellt die Berechtigung zur Stimmabgabe anhand der eingereichten Nachweise fest",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "abstimmungszeitraum_stunden",
+          "kind": "COUNT",
+          "label_de": "Dauer des in der Aufforderung angegebenen Abstimmungszeitraums in Stunden (mindestens 72 Stunden, § 18 Abs. 3 S. 2)",
+          "label_en": "Length of voting window specified in solicitation in hours (at least 72 hours, § 18(3) s. 2)",
+          "xml_anchor": "Er beträgt mindestens 72 Stunden",
+          "min": 0,
+          "max": 720,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "widerspruch_frist_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Bekanntmachung der Beschlüsse bis zum schriftlichen Widerspruch gegen das Ergebnis (binnen 2 Wochen = 14 Tage, § 18 Abs. 5)",
+          "label_en": "Days from resolution publication to written objection against outcome (within 2 weeks = 14 days, § 18(5))",
+          "xml_anchor": "schriftlich Widerspruch erheben binnen zwei Wochen nach Bekanntmachung",
+          "min": 0,
+          "max": 60,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "abschrift_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Monate ab Ablauf des Abstimmungszeitraums für Abschriftsverlangen (binnen 1 Jahr = 12 Monate, § 18 Abs. 4 S. 4)",
+          "label_en": "Months from end of voting period to request copy of minutes (within 1 year = 12 months, § 18(4) s. 4)",
+          "xml_anchor": "binnen eines Jahres nach Ablauf des Abstimmungszeitraums",
+          "min": 0,
+          "max": 24,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "abstimmungsleiter_und_stimmen_feststellung"
+          },
+          {
+            "ge": [
+              {
+                "var": "abstimmungszeitraum_stunden"
+              },
+              {
+                "int": 72
+              }
+            ]
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "abstimmungsleiter_und_stimmen_feststellung"
+          },
+          {
+            "ge": [
+              {
+                "var": "abstimmungszeitraum_stunden"
+              },
+              {
+                "int": 72
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "widerspruch_frist_tage"
+              },
+              {
+                "int": 14
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "abschrift_frist_monate"
+              },
+              {
+                "int": 12
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindest_abstimmungszeitraum_stunden",
+          "kind": "COUNT",
+          "label_de": "Mindestdauer des Abstimmungszeitraums ohne Versammlung in Stunden (72 Stunden, § 18 Abs. 3 S. 2)",
+          "label_en": "Minimum voting window without meeting in hours (72 hours, § 18(3) s. 2)",
+          "xml_anchor": "mindestens 72 Stunden",
+          "when_holds": {
+            "int": 72
+          }
+        },
+        {
+          "id": "widerspruchsfrist_ergebnis_tage",
+          "kind": "DAYS",
+          "label_de": "Frist für schriftlichen Widerspruch eines teilnehmenden Gläubigers gegen das Ergebnis in Tagen (2 Wochen = 14 Tage, § 18 Abs. 5 S. 1)",
+          "label_en": "Period for participating creditor's written objection to outcome in days (2 weeks = 14 days, § 18(5) s. 1)",
+          "xml_anchor": "binnen zwei Wochen nach Bekanntmachung",
+          "when_holds": {
+            "int": 14
+          }
+        },
+        {
+          "id": "abschrift_anspruchsfrist_jahre",
+          "kind": "YEARS",
+          "label_de": "Frist ab Ablauf des Abstimmungszeitraums für Niederschriftsabschrift in Jahren (1 Jahr, § 18 Abs. 4 S. 4)",
+          "label_en": "Deadline from voting end to demand copy of minutes in years (1 year, § 18(4) s. 4)",
+          "xml_anchor": "binnen eines Jahres",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s9",
+          "relation": "requires",
+          "xml_anchor": "§ 9 Absatz 2 Satz 2 ist entsprechend anwendbar"
+        },
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s15",
+          "relation": "requires",
+          "xml_anchor": "im Sinne des § 15 Absatz 3 Satz 3"
+        },
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s16",
+          "relation": "requires",
+          "xml_anchor": "§ 16 Absatz 3 Satz 2 und 3 gilt entsprechend"
+        },
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "§ 17 gilt entsprechend"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "abstimmungsleiter_schuldner_s18",
+          "role_de": "Abstimmungsleiter / Schuldner",
+          "role_en": "Voting Chair / Debtor",
+          "questions": {
+            "abstimmungsleiter_und_stimmen_feststellung": {
+              "de": "Wurden Stimmrechtsverzeichnis, Berechtigungsprüfung und Beurkundung ordnungsgemäß durchgeführt?",
+              "en": "Were register, eligibility check, and notarization properly completed?"
+            },
+            "abstimmungszeitraum_stunden": {
+              "de": "Betrug der Abstimmungszeitraum mindestens 72 Stunden bei detaillierter Zählvoraussetzung?",
+              "en": "Did the voting window span at least 72 hours with clear counting rules?"
+            },
+            "widerspruch_frist_tage": {
+              "de": "Wurde ein schriftlicher Widerspruch rechtzeitig binnen zwei Wochen beschieden?",
+              "en": "Was a written objection decided promptly within the two-week window?"
+            },
+            "abschrift_frist_monate": {
+              "de": "Wurde die Niederschriftsabschrift binnen eines Jahres angefordert?",
+              "en": "Was the minutes copy requested within one year?"
+            }
+          }
+        },
+        {
+          "party_id": "teilnehmender_glaeubiger_s18",
+          "role_de": "Abstimmungsteilnehmender Gläubiger",
+          "role_en": "Participating Bondholder",
+          "questions": {
+            "abstimmungsleiter_und_stimmen_feststellung": {
+              "de": "Wurden Stimmen zu Unrecht verworfen oder unterblieb die Einberufung einer zweiten Versammlung?",
+              "en": "Were valid votes rejected or a second meeting omitted on non-quorum?"
+            },
+            "abstimmungszeitraum_stunden": {
+              "de": "Unterschritt das angegebene Abstimmungsfenster 72 Stunden?",
+              "en": "Did the specified voting window fall below 72 hours?"
+            },
+            "widerspruch_frist_tage": {
+              "de": "Blieb der Abstimmungsleiter die unverzügliche Mitteilung bzw. Bekanntmachung schuldig?",
+              "en": "Did the voting chair fail to promptly notify or publish the objection outcome?"
+            },
+            "abschrift_frist_monate": {
+              "de": "Ist die Ein-Jahres-Frist für das Abschriftsverlangen abgelaufen?",
+              "en": "Has the one-year window to demand a minutes copy expired?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20",
+      "enbez": "§ 20",
+      "unit_slug": "s20_anfechtung_glaeubigerbeschluss_monatsfrist_aktg246a_schvg",
+      "citation": "SchVG § 20",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 36722,
+      "byte_end": 39176,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Anfechtungsklage gegen den Gläubigerbeschluss ist unter Nachweis der Rechts- oder wesentlichen Informationsverletzung sowie der Anfechtungsbefugnis fristgerecht binnen eines Monats beim ausschließlichen Landgericht unter Vollzugssperre (vorbehaltlich OLG-Freigabe nach § 246a AktG) erhoben nach § 20 SchVG.",
+        "consequence_en": "The action to challenge the bondholders' resolution for violation of law, bond terms, or material disclosure is timely brought within one month by an entitled holder at the exclusive Regional Court with stay of implementation (subject to § 246a AktG OLG release) under § 20 SchVG."
+      },
+      "elements": [
+        {
+          "id": "rechtsverletzung_oder_wesentliche_info_ohne_technikstoerung",
+          "kind": "BOOL",
+          "label_de": "Verletzung von Gesetz/Anleihebedingungen (bzw. objektiv wesentliche Informationsverletzung) ohne bloße nicht grob fahrlässige/vorsätzliche § 18-Technikstörung (§ 20 Abs. 1)",
+          "label_en": "Violation of statute/terms (or objectively essential information defect) not caused solely by non-grossly-negligent § 18 technical outage (§ 20(1))",
+          "xml_anchor": "ein objektiv urteilender Gläubiger die Erteilung der Information als wesentliche Voraussetzung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "anfechtungsbefugnis_widerspruch_oder_ausschluss",
+          "kind": "BOOL",
+          "label_de": "Anfechtungsbefugnis: Teilnehmer mit Vorerwerb und fristgerechtem Widerspruch ODER Nichtteilnehmer wegen unrechtmäßiger Nichtzulassung/Einberufungs-/Bekanntmachungsmangel (§ 20 Abs. 2 Nr. 1–2)",
+          "label_en": "Standing: pre-notice holder who voted and timely objected OR excluded/improperly noticed non-participant (§ 20(2) nr. 1–2)",
+          "xml_anchor": "gegen den Beschluss fristgerecht Widerspruch erklärt hat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "klagefrist_monate_ab_bekanntmachung",
+          "kind": "MONTHS",
+          "label_de": "Monate seit Bekanntmachung des Beschlusses bis zur Erhebung der Anfechtungsklage gegen den Schuldner (binnen 1 Monat, § 20 Abs. 3 S. 1)",
+          "label_en": "Months from resolution publication to filing challenge action against debtor (within 1 month, § 20(3) s. 1)",
+          "xml_anchor": "Die Klage ist binnen eines Monats nach der Bekanntmachung des Beschlusses zu erheben",
+          "min": 0,
+          "max": 12,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausschliessliches_lg_und_vollzugssperre_246a",
+          "kind": "BOOL",
+          "label_de": "Klage gegen Schuldner beim ausschließlichen Sitz-Landgericht (bzw. LG Frankfurt am Main) mit Vollzugssperre bis Rechtskraft oder OLG-Freigabe nach § 246a AktG (§ 20 Abs. 3 S. 2–4)",
+          "label_en": "Suit against debtor at exclusive seat Landgericht (or LG Frankfurt am Main) with implementation stay absent final judgment or § 246a AktG release (§ 20(3) s. 2–4)",
+          "xml_anchor": "darf der angefochtene Beschluss nicht vollzogen werden",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "rechtsverletzung_oder_wesentliche_info_ohne_technikstoerung"
+          },
+          {
+            "var": "anfechtungsbefugnis_widerspruch_oder_ausschluss"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "rechtsverletzung_oder_wesentliche_info_ohne_technikstoerung"
+          },
+          {
+            "var": "anfechtungsbefugnis_widerspruch_oder_ausschluss"
+          },
+          {
+            "le": [
+              {
+                "var": "klagefrist_monate_ab_bekanntmachung"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "var": "ausschliessliches_lg_und_vollzugssperre_246a"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "anfechtungsklage_frist_monate",
+          "kind": "MONTHS",
+          "label_de": "Gesetzliche Anfechtungsfrist ab Bekanntmachung des Beschlusses in Monaten (1 Monat, § 20 Abs. 3 S. 1)",
+          "label_en": "Statutory deadline to challenge bondholder resolution from publication in months (1 month, § 20(3) s. 1)",
+          "xml_anchor": "binnen eines Monats nach der Bekanntmachung",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "schvg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "die nach § 18 auf elektronischem Wege wahrgenommen worden sind"
+        },
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s246",
+          "relation": "requires",
+          "xml_anchor": "§ 246 Absatz 3 Satz 2 bis 6 des Aktiengesetzes gilt entsprechend"
+        },
+        {
+          "target_law_slug": "aktg",
+          "target_norm_id": "s246a",
+          "relation": "requires",
+          "xml_anchor": "nach Maßgabe des § 246a des Aktiengesetzes"
+        }
+      ],
+      "seats": [
+        {
+          "party_id": "anfechtungsklaeger_s20",
+          "role_de": "Anfechtungskläger (Gläubiger)",
+          "role_en": "Challenging Bondholder",
+          "questions": {
+            "rechtsverletzung_oder_wesentliche_info_ohne_technikstoerung": {
+              "de": "Liegt eine Gesetzes-/Vertragsverletzung oder objektiv wesentliche Informationsverweigerung vor?",
+              "en": "Is there a statutory/contractual breach or objectively material disclosure failure?"
+            },
+            "anfechtungsbefugnis_widerspruch_oder_ausschluss": {
+              "de": "Besteht Anfechtungsbefugnis durch Vorerwerb + Widerspruch oder Nichtzulassung?",
+              "en": "Does standing hold via pre-notice purchase + objection or wrongful exclusion?"
+            },
+            "klagefrist_monate_ab_bekanntmachung": {
+              "de": "Wurde die Anfechtungsklage binnen eines Monats nach Bekanntmachung erhoben?",
+              "en": "Was the challenge suit filed within one month of publication?"
+            },
+            "ausschliessliches_lg_und_vollzugssperre_246a": {
+              "de": "Greift die Vollzugssperre vor rechtskräftiger Entscheidung mangels OLG-Freigabe?",
+              "en": "Does the implementation freeze apply absent § 246a AktG OLG release?"
+            }
+          }
+        },
+        {
+          "party_id": "beklagter_schuldner_s20",
+          "role_de": "Beklagter Schuldner",
+          "role_en": "Defendant Debtor",
+          "questions": {
+            "rechtsverletzung_oder_wesentliche_info_ohne_technikstoerung": {
+              "de": "Beruhte ein elektronischer Fehler nur auf leichter Fahrlässigkeit bei einer technischen Störung?",
+              "en": "Did an electronic voting error stem solely from a non-grossly-negligent technical outage?"
+            },
+            "anfechtungsbefugnis_widerspruch_oder_ausschluss": {
+              "de": "Erwarb der Kläger die Anleihe erst nach der Einberufungsbekanntmachung?",
+              "en": "Did the plaintiff acquire the bond only after convocation notice?"
+            },
+            "klagefrist_monate_ab_bekanntmachung": {
+              "de": "Ist die einmonatige Anfechtungsfrist bereits verstrichen?",
+              "en": "Has the one-month challenge deadline already expired?"
+            },
+            "ausschliessliches_lg_und_vollzugssperre_246a": {
+              "de": "Liegen die Voraussetzungen für ein OLG-Freigabeverfahren nach § 246a AktG vor?",
+              "en": "Are grounds met for an OLG release order under § 246a AktG?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
