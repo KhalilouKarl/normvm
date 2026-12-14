@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Lite gate (schema, verbatim XML, 15 semantic gates, RDG lint)
+      - name: Lite gate (schema, verbatim XML, 15 semantic gates, RDG lint, site CSP)
         env:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
@@ -107,6 +107,7 @@ jobs:
             fi
           fi
           python3 scripts/lint_rdg_stberg.py --discover
+          python3 scripts/verify_site_csp.py site
 
   push-scope-guard:
     if: github.event_name == 'push'
@@ -186,11 +187,12 @@ jobs:
             curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat lean/lean-toolchain)"
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" default "$(cat lean/lean-toolchain)"
           "$HOME/.elan/bin/lake" -d lean build
-      - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
-        run: python3 scripts/srcrefs.py
       - name: Install Python verification dependencies (jsonschema + z3-solver)
         run: python3 -m pip install --disable-pip-version-check jsonschema==4.23.0 z3-solver==4.13.4.0
+      - name: Gate 2 — Verbatim XML Source-Slice Check (srcrefs.py)
+        run: python3 scripts/srcrefs.py
       - name: Gate 2a — Python Regression Tests (tests/)
         run: |
           set +e
