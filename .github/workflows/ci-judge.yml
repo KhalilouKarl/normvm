@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   gate1-path-dco-guard:
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    if: (github.event_name == 'pull_request' && github.event.pull_request.draft == false) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     outputs:
       cluster_dirs: ${{ steps.guard.outputs.cluster_dirs }}
@@ -27,47 +27,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       - id: guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_FULL: ${{ github.ref }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          GITHUB_REPOSITORY_NAME: ${{ github.repository }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
         run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-          CHANGED=$(git diff --name-only "$BASE_SHA"..."$HEAD_SHA")
-          echo "$CHANGED"
-          PR_USER="${{ github.event.pull_request.user.login }}"
-          HEAD_REPO="${{ github.event.pull_request.head.repo.full_name }}"
-          TRUSTED_SAME_REPO=0
-          if [ "$HEAD_REPO" = "${{ github.repository }}" ] && { [ "$PR_USER" = "KhalilouKarl" ] || [ "$PR_USER" = "google-labs-stitch[bot]" ] || [ "$PR_USER" = "dependabot[bot]" ]; }; then
-            TRUSTED_SAME_REPO=1
+          python3 scripts/ci_gate1_guard.py --self-test
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            python3 scripts/ci_gate1_guard.py \
+              --event-name pull_request \
+              --base-sha "$PR_BASE_SHA" \
+              --head-sha "$PR_HEAD_SHA" \
+              --pr-user "$PR_USER" \
+              --head-repo "$PR_HEAD_REPO" \
+              --repository "$GITHUB_REPOSITORY_NAME"
+          elif [ "$EVENT_NAME" = "push" ]; then
+            python3 scripts/ci_gate1_guard.py \
+              --event-name push \
+              --ref "$GITHUB_REF_FULL" \
+              --before-sha "$PUSH_BEFORE_SHA" \
+              --head-sha "$PUSH_HEAD_SHA"
           else
-            BAD=$(echo "$CHANGED" | grep -Ev '^(clusters/[^/]+/[^/]+/|packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$|registers/forks\.json$)' || true)
-            if [ -n "$BAD" ]; then
-              echo "Path guard violation: external PRs may only modify packs/<law>/<batch>.pack.json or clusters/<law>/<unit>/:" >&2
-              echo "$BAD" >&2
-              exit 1
-            fi
-          fi
-          COMMITS=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
-          if [ -z "$COMMITS" ]; then
-            echo "No non-merge commits found in range $BASE_SHA..$HEAD_SHA" >&2
+            echo "Unsupported event: $EVENT_NAME" >&2
             exit 1
           fi
-          MISSING_DCO=0
-          for sha in $COMMITS; do
-            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
-              echo "Missing DCO Signed-off-by trailer in commit $sha" >&2
-              MISSING_DCO=1
-            fi
-          done
-          if [ "$MISSING_DCO" -ne 0 ]; then
-            exit 1
-          fi
-          python3 scripts/check_prose_accretion.py --self-test
-          python3 scripts/check_prose_accretion.py --base "$BASE_SHA" --head "$HEAD_SHA"
-          DIRS=$(echo "$CHANGED" | grep -E '^clusters/[^/]+/[^/]+/' | awk -F/ '{print $1"/"$2"/"$3}' | sort -u | tr '\n' ' ')
-          PACKS=$(echo "$CHANGED" | grep -E '^packs/[a-z0-9_.-]+/[a-z0-9_.-]+\.pack\.json$' | sort -u | tr '\n' ' ')
-          echo "cluster_dirs=$DIRS" >> "$GITHUB_OUTPUT"
-          echo "pack_files=$PACKS" >> "$GITHUB_OUTPUT"
-          echo "trusted_same_repo=$TRUSTED_SAME_REPO" >> "$GITHUB_OUTPUT"
 
   lite-gate:
     # Contributor PRs: toolchain-free 15-gate semantic checks only. They merge into
@@ -86,7 +79,12 @@ jobs:
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
           TRUSTED_SAME_REPO: ${{ needs.gate1-path-dco-guard.outputs.trusted_same_repo }}
         run: |
-          if [ -z "${CLUSTER_DIRS// /}" ] && [ -z "${PACK_FILES// /}" ]; then
+          set -f
+          CLUSTER_ARGS=()
+          if [ -n "${CLUSTER_DIRS:-}" ]; then
+            mapfile -t CLUSTER_ARGS < <(printf '%s\n' "$CLUSTER_DIRS" | sed '/^[[:space:]]*$/d')
+          fi
+          if [ "${#CLUSTER_ARGS[@]}" -eq 0 ] && [ -z "${PACK_FILES// /}" ]; then
             if [ "$TRUSTED_SAME_REPO" != "1" ]; then
               echo "no pack file or cluster dir changed" >&2
               exit 1
@@ -97,8 +95,14 @@ jobs:
             if [ -n "${PACK_FILES// /}" ]; then
               python3 scripts/verify_pack.py --lite $PACK_FILES
             fi
-            if [ -n "${CLUSTER_DIRS// /}" ]; then
-              for d in $CLUSTER_DIRS; do python3 scripts/check_lite.py --strict-semantic "$d"; done
+            if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
+              for d in "${CLUSTER_ARGS[@]}"; do
+                if [[ ! "$d" =~ ^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]]; then
+                  echo "Invalid cluster directory in CLUSTER_DIRS: $d" >&2
+                  exit 1
+                fi
+                python3 scripts/check_lite.py --strict-semantic "$d"
+              done
               python3 scripts/srcrefs.py
             fi
           fi
@@ -140,7 +144,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [gate1-path-dco-guard, push-scope-guard]
     # Full Lean/Rust gates run on non-queue main pushes, trusted same-repo infra branches, and the final federal batch PR.
-    if: always() && ((github.event_name == 'push' && needs.push-scope-guard.outputs.run_heavy == 'true') || (needs.gate1-path-dco-guard.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
+    if: always() && needs.gate1-path-dco-guard.result == 'success' && ((github.event_name == 'push' && needs.push-scope-guard.outputs.run_heavy == 'true') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'federal-staging' || startsWith(github.head_ref, 'maint/') || startsWith(github.head_ref, 'stitch/'))))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -207,21 +211,16 @@ jobs:
         run: python3 scripts/sync_bounty_briefs.py --check
       - name: Gate 3 — Lean 4 Soundness & Non-Emptiness Witnesses
         run: |
-          python3 - <<'PY'
-          import pathlib, re, subprocess
-          for core in sorted(pathlib.Path("clusters").rglob("core.lean")):
-              txt = core.read_text(encoding="utf-8")
-              assert not re.search(r"\b(sorry|Float|axiom|admit|native_decide)\b", txt), f"Forbidden token in {core}"
-              assert "holds" in txt.lower() and "negated" in txt.lower() and "boundary" in txt.lower(), f"Missing witnesses in {core}"
-              rel_core = "../" + core.as_posix()
-              rel_exp = "../" + (core.parent / "export.lean").as_posix()
-              subprocess.run(["lake", "env", "lean", rel_core], cwd="lean", check=True)
-              subprocess.run(["lake", "env", "lean", rel_exp], cwd="lean", check=True)
-          print("GATE_3_LEAN_CLUSTER_PASS")
-          PY
+          python3 scripts/audit_lean.py --self-test
+          python3 scripts/audit_lean.py --root clusters --check-witnesses
+          while IFS= read -r core; do
+            exp="${core%core.lean}export.lean"
+            (cd lean && lake env lean "../$core" && lake env lean "../$exp")
+          done < <(find clusters -name core.lean | sort)
+          echo "GATE_3_LEAN_CLUSTER_PASS"
       - name: Gate 4 & 5 — Rust Differential / Mirror Tests, Schema & SSH HG1 Check
         run: |
-          cargo clippy --manifest-path crates/Cargo.toml -p normvm-core --all-targets -- -D clippy::float_arithmetic -D clippy::float_cmp
+          bash scripts/verify_rust_wasm.sh
           python3 scripts/validate_schemas.py
           cargo build --release --manifest-path crates/Cargo.toml -p normvm-cli
           cargo test --release --manifest-path crates/Cargo.toml -p normvm-core --test mirror_tests
@@ -292,6 +291,17 @@ jobs:
           CLUSTER_DIRS: ${{ needs.gate1-path-dco-guard.outputs.cluster_dirs }}
           PACK_FILES: ${{ needs.gate1-path-dco-guard.outputs.pack_files }}
         run: |
+          set -f
+          CLUSTER_ARGS=()
+          if [ -n "${CLUSTER_DIRS:-}" ]; then
+            mapfile -t CLUSTER_ARGS < <(printf '%s\n' "$CLUSTER_DIRS" | sed '/^[[:space:]]*$/d')
+          fi
+          for d in "${CLUSTER_ARGS[@]}"; do
+            if [[ ! "$d" =~ ^clusters/[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]]; then
+              echo "Invalid cluster directory in CLUSTER_DIRS: $d" >&2
+              exit 1
+            fi
+          done
           if [ -f base_repo/scripts/run_blind_oracle.py ]; then
             ORACLE_SCRIPT="base_repo/scripts/run_blind_oracle.py"
           else
@@ -304,11 +314,12 @@ jobs:
             --cli-bin pr_repo/crates/target/release/normvm-cli
             --tamper-test
           )
-          if [ -n "${CLUSTER_DIRS// /}" ]; then
-            ORACLE_ARGS+=(--clusters $CLUSTER_DIRS)
+          if [ "${#CLUSTER_ARGS[@]}" -gt 0 ]; then
+            ORACLE_ARGS+=(--clusters "${CLUSTER_ARGS[@]}")
           fi
           if [ -n "${PACK_FILES// /}" ]; then
-            ORACLE_ARGS+=(--packs $PACK_FILES)
+            read -r -a PACK_ARGS <<< "$PACK_FILES"
+            ORACLE_ARGS+=(--packs "${PACK_ARGS[@]}")
           fi
           python3 "$ORACLE_SCRIPT" "${ORACLE_ARGS[@]}"
 
