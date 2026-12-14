@@ -1,0 +1,1782 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "uvpg",
+  "jurabk": "UVPG",
+  "batch_id": "uvpg_w1",
+  "domain_id": "admin_data_env",
+  "wave": 1,
+  "xml_sha256": "6a9d1347817553b2b4a6c208cc1449b9923d3d295348b49e826e0e7ebc8cdbce",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s7",
+      "enbez": "§ 7",
+      "unit_slug": "s7_vorpruefung_neuvorhaben",
+      "citation": "UVPG § 7 Abs. 1–7",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 34402,
+      "byte_end": 37937,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für das Neuvorhaben besteht aufgrund der allgemeinen oder standortbezogenen Vorprüfung bzw. auf Antrag eine UVP-Pflicht.",
+        "consequence_en": "An environmental impact assessment is required for the new project based on general/site-specific screening or applicant request."
+      },
+      "elements": [
+        {
+          "id": "neuvorhaben_spalte2_a",
+          "kind": "BOOL",
+          "label_de": "Neuvorhaben ist in Anlage 1 Spalte 2 mit 'A' gekennzeichnet (allgemeine Vorprüfung, § 7 Abs. 1)",
+          "label_en": "New project marked 'A' in Annex 1 column 2 (general screening, § 7(1))",
+          "xml_anchor": "in Anlage 1 Spalte 2 mit dem Buchstaben „A“ gekennzeichnet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "neuvorhaben_spalte2_s",
+          "kind": "BOOL",
+          "label_de": "Neuvorhaben ist in Anlage 1 Spalte 2 mit 'S' gekennzeichnet (standortbezogene Vorprüfung, § 7 Abs. 2)",
+          "label_en": "New project marked 'S' in Annex 1 column 2 (site-specific screening, § 7(2))",
+          "xml_anchor": "in Anlage 1 Spalte 2 mit dem Buchstaben „S“ gekennzeichnet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besondere_oertliche_gegebenheiten_s",
+          "kind": "BOOL",
+          "label_de": "Bei S-Vorhaben liegen besondere örtliche Gegebenheiten nach Anlage 3 Nr. 2.3 vor (§ 7 Abs. 2 S. 3–5)",
+          "label_en": "For S-projects, special local conditions under Annex 3 no. 2.3 exist (§ 7(2) s. 3–5)",
+          "xml_anchor": "besondere örtliche Gegebenheiten gemäß den in Anlage 3 Nummer 2.3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erhebliche_nachteilige_umweltauswirkungen",
+          "kind": "BOOL",
+          "label_de": "Vorhaben kann nach Einschätzung der Behörde erhebliche nachteilige Umweltauswirkungen haben und nicht offensichtlich ausgeschlossen (§ 7 Abs. 1, 2, 5)",
+          "label_en": "Project may have significant adverse environmental effects and not manifestly excluded (§ 7(1), (2), (5))",
+          "xml_anchor": "erhebliche nachteilige Umweltauswirkungen haben kann",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "uvp_beantragt_zweckmaessig_abs3",
+          "kind": "BOOL",
+          "label_de": "Vorhabenträger beantragt UVP und Behörde hält Entfallen der Vorprüfung für zweckmäßig (§ 7 Abs. 3)",
+          "label_en": "Developer applies for EIA and authority deems skipping screening expedient (§ 7(3))",
+          "xml_anchor": "Entfallen der Vorprüfung als zweckmäßig erachtet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "vorpruefung_frist_wochen",
+          "kind": "COUNT",
+          "label_de": "Dauer der Vorprüfung bis Feststellung in Wochen (6 Wochen, Ausnahmefall +3/+6 Wochen = max. 12, § 7 Abs. 6)",
+          "label_en": "Screening duration until determination in weeks (6 weeks, exceptional +3/+6 weeks = max 12, § 7(6))",
+          "xml_anchor": "spätestens sechs Wochen nach Erhalt der nach Absatz 4 erforderlichen Angaben",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 16
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "neuvorhaben_spalte2_a"
+          },
+          {
+            "var": "neuvorhaben_spalte2_s"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "vorpruefung_frist_wochen"
+              },
+              {
+                "int": 12
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "uvp_beantragt_zweckmaessig_abs3"
+              },
+              {
+                "all": [
+                  {
+                    "var": "neuvorhaben_spalte2_a"
+                  },
+                  {
+                    "var": "erhebliche_nachteilige_umweltauswirkungen"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "neuvorhaben_spalte2_s"
+                  },
+                  {
+                    "var": "besondere_oertliche_gegebenheiten_s"
+                  },
+                  {
+                    "var": "erhebliche_nachteilige_umweltauswirkungen"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Zuständige Zulassungsbehörde",
+          "role_en": "Competent licensing authority",
+          "questions": {
+            "neuvorhaben_spalte2_a": {
+              "de": "Ist das Neuvorhaben in Anlage 1 Spalte 2 mit 'A' eingestuft?",
+              "en": "Is the new project classified as 'A' in Annex 1 column 2?"
+            },
+            "neuvorhaben_spalte2_s": {
+              "de": "Ist das Neuvorhaben in Anlage 1 Spalte 2 mit 'S' eingestuft?",
+              "en": "Is the new project classified as 'S' in Annex 1 column 2?"
+            },
+            "besondere_oertliche_gegebenheiten_s": {
+              "de": "Liegen am Standort Schutzkriterien nach Anlage 3 Nr. 2.3 vor?",
+              "en": "Are protected site criteria under Annex 3 no. 2.3 present?"
+            },
+            "erhebliche_nachteilige_umweltauswirkungen": {
+              "de": "Sind nach überschlägiger Prüfung erhebliche nachteilige Umweltauswirkungen zu besorgen?",
+              "en": "Are significant adverse environmental impacts possible upon preliminary assessment?"
+            },
+            "uvp_beantragt_zweckmaessig_abs3": {
+              "de": "Hat der Träger die UVP beantragt und erscheint dies zweckmäßig?",
+              "en": "Did the developer request an EIA and is skipping screening expedient?"
+            },
+            "vorpruefung_frist_wochen": {
+              "de": "Wurde die Feststellung fristgerecht innerhalb von 6 bzw. höchstens 12 Wochen getroffen?",
+              "en": "Was the screening determination reached within 6 or at most 12 weeks?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Vorhabenträger",
+          "role_en": "Project developer",
+          "questions": {
+            "neuvorhaben_spalte2_a": {
+              "de": "Fällt das Projekt nicht unter Spalte 2 Buchstabe 'A'?",
+              "en": "Does the project fall outside column 2 letter 'A'?"
+            },
+            "neuvorhaben_spalte2_s": {
+              "de": "Fällt das Projekt nicht unter Spalte 2 Buchstabe 'S'?",
+              "en": "Does the project fall outside column 2 letter 'S'?"
+            },
+            "besondere_oertliche_gegebenheiten_s": {
+              "de": "Fehlen im Einwirkungsbereich besondere örtliche Gegebenheiten nach Anlage 3 Nr. 2.3?",
+              "en": "Are special local conditions under Annex 3 no. 2.3 absent?"
+            },
+            "erhebliche_nachteilige_umweltauswirkungen": {
+              "de": "Sind erhebliche nachteilige Umweltauswirkungen durch Vorkehrungen offensichtlich ausgeschlossen?",
+              "en": "Are significant adverse effects manifestly excluded by project precautions?"
+            },
+            "uvp_beantragt_zweckmaessig_abs3": {
+              "de": "Wurde kein Antrag auf freiwillige UVP nach Absatz 3 gestellt?",
+              "en": "Was no request for voluntary EIA under subsection 3 filed?"
+            },
+            "vorpruefung_frist_wochen": {
+              "de": "Überschritt die Behörde die sechswöchige bzw. zwölfwöchige Höchstfrist?",
+              "en": "Did the authority exceed the six-week or twelve-week maximum deadline?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl1",
+          "relation": "requires",
+          "xml_anchor": "in Anlage 1 Spalte 2",
+          "note": "Einordnung als A- oder S-Vorhaben folgt aus Anlage 1 Spalte 2."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl3",
+          "relation": "requires",
+          "xml_anchor": "in Anlage 3 aufgeführten Kriterien",
+          "note": "Vorprüfungskriterien sind in Anlage 3 geregelt."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl2",
+          "relation": "requires",
+          "xml_anchor": "Angaben nach Anlage 2",
+          "note": "Vorhabenträger übermittelt Angaben gemäß Anlage 2."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s25",
+          "relation": "requires",
+          "xml_anchor": "§ 25 Absatz 2",
+          "note": "Entscheidungserheblichkeit richtet sich nach § 25 Abs. 2 UVPG."
+        }
+      ],
+      "defeater_note": "Two-stage site screening (Abs. 2), applicant opt-in (Abs. 3), and 6+6 week screening timeline (Abs. 6) modeled."
+    },
+    {
+      "norm_id": "s14",
+      "enbez": "§ 14",
+      "unit_slug": "s14_entwicklungs_erprobungsvorhaben",
+      "citation": "UVPG § 14 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 54200,
+      "byte_end": 54869,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für das befristete Entwicklungs- und Erprobungsvorhaben besteht abweichend von § 6 eine UVP-Pflicht nur bei positiver allgemeiner Vorprüfung nach § 7.",
+        "consequence_en": "For the temporary R&D/testing project, EIA is required notwithstanding § 6 only if confirmed by general screening under § 7."
+      },
+      "elements": [
+        {
+          "id": "spalte1_x_vorhaben",
+          "kind": "BOOL",
+          "label_de": "Vorhaben ist in Anlage 1 Spalte 1 mit 'X' gekennzeichnet (§ 14 Abs. 1)",
+          "label_en": "Project is marked 'X' in Annex 1 column 1 (§ 14(1))",
+          "xml_anchor": "in Anlage 1 Spalte 1 mit einem „X“ gekennzeichnetes Vorhaben",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entwicklung_erprobung_ueberwiegend",
+          "kind": "BOOL",
+          "label_de": "Vorhaben dient ausschließlich oder überwiegend der Entwicklung und Erprobung neuer Verfahren oder Erzeugnisse (§ 14 Abs. 2)",
+          "label_en": "Project serves exclusively or predominantly R&D and testing of new processes or products (§ 14(2))",
+          "xml_anchor": "ausschließlich oder überwiegend der Entwicklung und Erprobung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "durchfuehrungsdauer_jahre",
+          "kind": "YEARS",
+          "label_de": "Durchführungsdauer des Vorhabens in Jahren (§ 14 Abs. 1: <= 2 Jahre)",
+          "label_en": "Implementation duration of the project in years (§ 14(1): <= 2 years)",
+          "xml_anchor": "nicht länger als zwei Jahre durchgeführt wird",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "vorpruefung_erhebliche_auswirkungen",
+          "kind": "BOOL",
+          "label_de": "Allgemeine Vorprüfung nach § 7 Abs. 1, 3–7 stellt UVP-Pflicht fest (§ 14 Abs. 1 S. 1–3)",
+          "label_en": "General screening under § 7(1), (3)–(7) finds EIA requirement (§ 14(1) s. 1–3)",
+          "xml_anchor": "durch die allgemeine Vorprüfung festgestellt wird",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "spalte1_x_vorhaben"
+          },
+          {
+            "var": "entwicklung_erprobung_ueberwiegend"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "spalte1_x_vorhaben"
+          },
+          {
+            "var": "entwicklung_erprobung_ueberwiegend"
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "durchfuehrungsdauer_jahre"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "var": "vorpruefung_erhebliche_auswirkungen"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "spalte1_x_vorhaben": {
+              "de": "Fällt das Vorhaben in Anlage 1 Spalte 1 unter die Kennzeichnung 'X'?",
+              "en": "Is the project marked 'X' in Annex 1 column 1?"
+            },
+            "entwicklung_erprobung_ueberwiegend": {
+              "de": "Dient das Vorhaben überwiegend der Entwicklung oder Erprobung neuer Verfahren/Erzeugnisse?",
+              "en": "Does the project predominantly serve R&D or testing of new methods/products?"
+            },
+            "durchfuehrungsdauer_jahre": {
+              "de": "Überschreitet die Durchführungsdauer zwei Jahre (direkte § 6-Pflicht) oder bleibt sie darunter?",
+              "en": "Does duration exceed two years (direct § 6 duty) or stay within it?"
+            },
+            "vorpruefung_erhebliche_auswirkungen": {
+              "de": "Ergab die allgemeine Vorprüfung nach § 7 trotz kurzer Dauer eine UVP-Pflicht?",
+              "en": "Did general screening under § 7 confirm EIA duty despite short duration?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Vorhabenträger",
+          "role_en": "Project developer",
+          "questions": {
+            "spalte1_x_vorhaben": {
+              "de": "Ist das Vorhaben überhaupt nicht mit 'X' in Anlage 1 Spalte 1 aufgeführt?",
+              "en": "Is the project not listed with 'X' in Annex 1 column 1?"
+            },
+            "entwicklung_erprobung_ueberwiegend": {
+              "de": "Handelt es sich um ein reines Serien-/Regelvorhaben ohne Erprobungszweck?",
+              "en": "Is this a standard commercial project without R&D/testing purpose?"
+            },
+            "durchfuehrungsdauer_jahre": {
+              "de": "Ist das Erprobungsvorhaben strikt auf höchstens zwei Jahre befristet?",
+              "en": "Is the testing project strictly limited to at most two years?"
+            },
+            "vorpruefung_erhebliche_auswirkungen": {
+              "de": "Führt die allgemeine Vorprüfung wegen der kurzen Dauer zur Entbehrlichkeit der UVP?",
+              "en": "Does general screening find no EIA required due to the short duration?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s6",
+          "relation": "modifies",
+          "xml_anchor": "abweichend von § 6",
+          "note": "Modifiziert die unbedingte UVP-Pflicht des § 6 UVPG für <= 2-jährige Erprobungsvorhaben."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 und 3 bis 7",
+          "note": "Allgemeine Vorprüfung richtet sich nach § 7 Abs. 1, 3–7 UVPG."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl1",
+          "relation": "requires",
+          "xml_anchor": "Anlage 1 Spalte 1",
+          "note": "Betrifft X-Vorhaben der Anlage 1 Spalte 1."
+        }
+      ]
+    },
+    {
+      "norm_id": "s14a",
+      "enbez": "§ 14a",
+      "unit_slug": "s14a_modernisierung_digitalisierung_schienenwege",
+      "citation": "UVPG § 14a Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 55177,
+      "byte_end": 58876,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Für die Schienenweg-Änderung ist nach Absatz 2 eine standortbezogene Vorprüfung durchzuführen bzw. greift bei geringer Länge/Fläche die Prüfungsfreiheit nach Absatz 1.",
+        "consequence_en": "For the rail infrastructure modification, site-specific screening is required under subsection 2, whereas subsection 1 exempts smaller projects."
+      },
+      "elements": [
+        {
+          "id": "schienenweg_vorhaben_anl1",
+          "kind": "BOOL",
+          "label_de": "Änderung eines Schienenweg-/Terminalvorhabens nach Nr. 14.7, 14.8, 14.11 oder 19.13 Anlage 1 (§ 14a Abs. 1)",
+          "label_en": "Modification of rail/terminal project under nos. 14.7, 14.8, 14.11, or 19.13 Annex 1 (§ 14a(1))",
+          "xml_anchor": "Nummern 14.7, 14.8, 14.11 oder 19.13 der Anlage 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "naturkatastrophe_wiederaufbau",
+          "kind": "BOOL",
+          "label_de": "Oberleitung/Stromschiene im Zuge des Wiederaufbaus nach Naturkatastrophe/Havarie/Extremwetter (§ 14a Abs. 1 Nr. 1)",
+          "label_en": "Overhead catenary/conductor rail during reconstruction after natural disaster/accident/extreme weather (§ 14a(1) no. 1)",
+          "xml_anchor": "Wiederaufbaus nach einer Naturkatastrophe, Havarie oder einem Extremwetterereignis",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "oberleitung_laenge_km",
+          "kind": "COUNT",
+          "label_de": "Ausstattungslänge mit Oberleitung/Stromschiene in km (<= 180 km prüffrei; > 180 km S-Vorprüfung, § 14a Abs. 1 Nr. 2, Abs. 2 Nr. 1)",
+          "label_en": "Length equipped with overhead catenary/conductor rail in km (<= 180 km exempt; > 180 km S-screening, § 14a(1) no. 2, (2) no. 1)",
+          "xml_anchor": "Länge von mehr als 180 Kilometern",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "id": "terminal_zusatzflaeche_qm",
+          "kind": "COUNT",
+          "label_de": "Zusätzliche Flächeninanspruchnahme einer Umschlaganlage/Terminal in qm (< 5.000 qm prüffrei; >= 5.000 qm S-Vorprüfung, § 14a Abs. 1 Nr. 11, Abs. 2 Nr. 2)",
+          "label_en": "Additional land take of intermodal terminal in sq m (< 5,000 sq m exempt; >= 5,000 sq m S-screening, § 14a(1) no. 11, (2) no. 2)",
+          "xml_anchor": "Flächeninanspruchnahme für die Anlage ab 5 000 Quadratmeter",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "bahnstromfernleitung_aenderung",
+          "kind": "BOOL",
+          "label_de": "Änderung oder Erweiterung einer Bahnstromfernleitung (§ 14a Abs. 2 Nr. 3)",
+          "label_en": "Modification or extension of railway traction power line (§ 14a(2) no. 3)",
+          "xml_anchor": "Änderung und Erweiterung einer Bahnstromfernleitung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "schienenweg_vorhaben_anl1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "schienenweg_vorhaben_anl1"
+          },
+          {
+            "not": {
+              "var": "naturkatastrophe_wiederaufbau"
+            }
+          },
+          {
+            "any": [
+              {
+                "gt": [
+                  {
+                    "var": "oberleitung_laenge_km"
+                  },
+                  {
+                    "int": 180
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "terminal_zusatzflaeche_qm"
+                  },
+                  {
+                    "int": 5000
+                  }
+                ]
+              },
+              {
+                "var": "bahnstromfernleitung_aenderung"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "eisenbahn_bundesamt",
+          "role_de": "Genehmigungs- / Umweltbehörde",
+          "role_en": "Licensing / Environmental authority",
+          "questions": {
+            "schienenweg_vorhaben_anl1": {
+              "de": "Betrifft die Änderung ein Vorhaben nach Nr. 14.7, 14.8, 14.11 oder 19.13 der Anlage 1?",
+              "en": "Does the modification concern a project under nos. 14.7, 14.8, 14.11, or 19.13 Annex 1?"
+            },
+            "naturkatastrophe_wiederaufbau": {
+              "de": "Erfolgt die Elektrifizierung außerhalb eines Wiederaufbaus nach Naturkatastrophe/Havarie?",
+              "en": "Does electrification take place outside post-disaster reconstruction?"
+            },
+            "oberleitung_laenge_km": {
+              "de": "Überschreitet die Elektrifizierungslänge 180 Kilometer (Vorprüfungspflicht nach Abs. 2 Nr. 1)?",
+              "en": "Does electrification length exceed 180 kilometers (screening under subsec. 2 no. 1)?"
+            },
+            "terminal_zusatzflaeche_qm": {
+              "de": "Beträgt die zusätzliche Terminal-Flächeninanspruchnahme mindestens 5.000 Quadratmeter?",
+              "en": "Does additional terminal land take reach at least 5,000 square meters?"
+            },
+            "bahnstromfernleitung_aenderung": {
+              "de": "Betrifft die Maßnahme eine Bahnstromfernleitung nach Absatz 2 Nummer 3?",
+              "en": "Does the measure involve a railway traction power line under subsec. 2 no. 3?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Eisenbahninfrastrukturunternehmen",
+          "role_en": "Rail infrastructure operator",
+          "questions": {
+            "schienenweg_vorhaben_anl1": {
+              "de": "Handelt es sich nicht um eine der in § 14a genannten Schienenweganlagen?",
+              "en": "Is this not one of the rail project types listed in § 14a?"
+            },
+            "naturkatastrophe_wiederaufbau": {
+              "de": "Dient die Maßnahme dem Wiederaufbau nach Naturkatastrophe, Havarie oder Extremwetter?",
+              "en": "Does the project serve reconstruction after a natural disaster, accident, or extreme weather?"
+            },
+            "oberleitung_laenge_km": {
+              "de": "Bleibt die Elektrifizierung auf einer bestehenden Strecke bei höchstens 180 km?",
+              "en": "Does electrification on an existing line stay at 180 km or less?"
+            },
+            "terminal_zusatzflaeche_qm": {
+              "de": "Bleibt der zusätzliche Flächenbedarf der Umschlaganlage unter 5.000 Quadratmetern?",
+              "en": "Does additional land take for the intermodal terminal remain under 5,000 sq m?"
+            },
+            "bahnstromfernleitung_aenderung": {
+              "de": "Bleiben Bahnstromfernleitungen von der Baumaßnahme vollständig ausgenommen?",
+              "en": "Are railway traction power lines completely excluded from the project?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl1",
+          "relation": "modifies",
+          "xml_anchor": "Nummern 14.7, 14.8, 14.11 oder 19.13 der Anlage 1",
+          "note": "Privilegiert Modernisierungs-/Digitalisierungsänderungen von Bahnvorhaben der Anlage 1."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "entsprechend § 7 Absatz 2",
+          "note": "Verweist bei Überschreitung der 180 km / 5.000 qm-Schwellen auf § 7 Abs. 2 UVPG."
+        }
+      ],
+      "defeater_note": "Disaster-reconstruction exemption (Abs. 1 no. 1) and 180 km / 5,000 sq m screening thresholds (Abs. 2) modeled."
+    },
+    {
+      "norm_id": "s24",
+      "enbez": "§ 24",
+      "unit_slug": "s24_zusammenfassende_darstellung",
+      "citation": "UVPG § 24 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 84842,
+      "byte_end": 86039,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zuständige Behörde erarbeitet die zusammenfassende Darstellung der Umweltauswirkungen möglichst innerhalb eines Monats nach Abschluss der Erörterung.",
+        "consequence_en": "The competent authority prepares the summary assessment of environmental impacts preferably within one month after concluding the hearing."
+      },
+      "elements": [
+        {
+          "id": "beteiligungsverfahren_eroerterung_abgeschlossen",
+          "kind": "BOOL",
+          "label_de": "Erörterung im Beteiligungsverfahren abgeschlossen und UVP-Bericht, behördliche Stellungnahmen sowie Öffentlichkeitsäußerungen liegen vor (§ 24 Abs. 1, 2)",
+          "label_en": "Hearing in public-participation stage concluded with EIA report, agency opinions, and public submissions available (§ 24(1), (2))",
+          "xml_anchor": "nach dem Abschluss der Erörterung im Beteiligungsverfahren",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "umweltauswirkungen_merkmale_erfasst",
+          "kind": "BOOL",
+          "label_de": "Zusammenfassung erfasst Umweltauswirkungen, Merkmale/Maßnahmen gegen erhebliche nachteilige Auswirkungen und Ersatzmaßnahmen (§ 24 Abs. 1 Nr. 1–4)",
+          "label_en": "Summary covers environmental impacts, features/measures against significant adverse effects, and compensatory measures (§ 24(1) nos. 1–4)",
+          "xml_anchor": "erhebliche nachteilige Umweltauswirkungen ausgeschlossen, vermindert oder ausgeglichen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "eigene_ermittlungen_einbezogen",
+          "kind": "BOOL",
+          "label_de": "Ergebnisse eigener Ermittlungen der Behörde sind einbezogen (§ 24 Abs. 1 S. 3)",
+          "label_en": "Results of the authority's own inquiries are incorporated (§ 24(1) s. 3)",
+          "xml_anchor": "Ergebnisse eigener Ermittlungen sind einzubeziehen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erarbeitungsdauer_tage",
+          "kind": "DAYS",
+          "label_de": "Tage ab Abschluss der Erörterung bis Fertigstellung der zusammenfassenden Darstellung (§ 24 Abs. 2: möglichst <= 30 Tage)",
+          "label_en": "Days from hearing conclusion until completion of summary assessment (§ 24(2): preferably <= 30 days)",
+          "xml_anchor": "möglichst innerhalb eines Monats",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90
+        }
+      ],
+      "trigger": {
+        "var": "beteiligungsverfahren_eroerterung_abgeschlossen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "beteiligungsverfahren_eroerterung_abgeschlossen"
+          },
+          {
+            "var": "umweltauswirkungen_merkmale_erfasst"
+          },
+          {
+            "var": "eigene_ermittlungen_einbezogen"
+          },
+          {
+            "le": [
+              {
+                "var": "erarbeitungsdauer_tage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "beteiligungsverfahren_eroerterung_abgeschlossen": {
+              "de": "Ist die Erörterung auf Basis von UVP-Bericht, Behörden- und Öffentlichkeitsbeteiligung beendet?",
+              "en": "Has the hearing based on EIA report, agency opinions, and public input concluded?"
+            },
+            "umweltauswirkungen_merkmale_erfasst": {
+              "de": "Deckt die Darstellung alle vier Punkte des Absatzes 1 (Auswirkungen, Vermeidung, Ausgleich, Ersatz) ab?",
+              "en": "Does the summary cover all four points of subsec. 1 (impacts, mitigation, compensation, replacement)?"
+            },
+            "eigene_ermittlungen_einbezogen": {
+              "de": "Wurden die Ergebnisse eigener behördlicher Ermittlungen einbezogen?",
+              "en": "Were the results of the authority's own investigations incorporated?"
+            },
+            "erarbeitungsdauer_tage": {
+              "de": "Erfolgte die Erarbeitung möglichst innerhalb eines Monats nach Erörterungsende?",
+              "en": "Was preparation completed preferably within one month after the hearing?"
+            }
+          }
+        },
+        {
+          "party_id": "umweltverband_oder_betroffener",
+          "role_de": "Betroffene Öffentlichkeit / Vorhabenträger",
+          "role_en": "Affected public / Developer",
+          "questions": {
+            "beteiligungsverfahren_eroerterung_abgeschlossen": {
+              "de": "Steht der Abschluss des Erörterungs- und Beteiligungsverfahrens noch aus?",
+              "en": "Is conclusion of the hearing and consultation procedure still pending?"
+            },
+            "umweltauswirkungen_merkmale_erfasst": {
+              "de": "Blieben wesentliche Einwendungen gegen erhebliche Umweltauswirkungen unberücksichtigt?",
+              "en": "Were material objections regarding significant environmental effects omitted?"
+            },
+            "eigene_ermittlungen_einbezogen": {
+              "de": "Wurden notwendige eigene Ermittlungsergebnisse übergangen?",
+              "en": "Were necessary own-investigation results disregarded?"
+            },
+            "erarbeitungsdauer_tage": {
+              "de": "Wurde die einmonatige Soll-Frist des Absatzes 2 erheblich überschritten?",
+              "en": "Was the one-month target period under subsection 2 substantially exceeded?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "§ 17 Absatz 2",
+          "note": "Bezieht behördliche Stellungnahmen nach § 17 Abs. 2 ein."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "§ 18 Absatz 1 Satz 4",
+          "note": "Bezieht Äußerungen der betroffenen Öffentlichkeit nach § 18 Abs. 1 S. 4 ein."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s55",
+          "relation": "requires",
+          "xml_anchor": "§ 55 Absatz 4",
+          "note": "Bezieht grenzüberschreitende behördliche Stellungnahmen nach § 55 Abs. 4 ein."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s56",
+          "relation": "requires",
+          "xml_anchor": "§ 56",
+          "note": "Bezieht grenzüberschreitende Öffentlichkeitsäußerungen nach § 56 ein."
+        }
+      ]
+    },
+    {
+      "norm_id": "s41",
+      "enbez": "§ 41",
+      "unit_slug": "s41_behoerdenbeteiligung_sup",
+      "citation": "UVPG § 41",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 112325,
+      "byte_end": 112734,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die beteiligten Umwelt- und Gesundheitsbehörden erhalten Planentwurf und Umweltbericht mit einer angemessenen Stellungnahmefrist von mindestens einem Monat.",
+        "consequence_en": "Consulted environmental and health authorities receive the draft plan and environmental report with an appropriate comment period of at least one month."
+      },
+      "elements": [
+        {
+          "id": "umwelt_gesundheitsaufgabenbereich_beruehrt",
+          "kind": "BOOL",
+          "label_de": "Umwelt- und gesundheitsbezogener Aufgabenbereich der Behörde durch Plan oder Programm berührt (§ 41 S. 1)",
+          "label_en": "Authority's environmental and health remit is affected by the plan or program (§ 41 s. 1)",
+          "xml_anchor": "deren umwelt- und gesundheitsbezogener Aufgabenbereich durch den Plan oder das Programm berührt wird",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entwurf_und_umweltbericht_uebermittelt",
+          "kind": "BOOL",
+          "label_de": "Plan-/Programmentwurf sowie Umweltbericht übermittelt und Stellungnahmen eingeholt (§ 41 S. 1)",
+          "label_en": "Draft plan/program and environmental report transmitted and opinions solicited (§ 41 s. 1)",
+          "xml_anchor": "den Entwurf des Plans oder Programms sowie den Umweltbericht",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stellungnahmefrist_tage",
+          "kind": "DAYS",
+          "label_de": "Gesetzte Frist für behördliche Stellungnahmen in Tagen (§ 41 S. 2: angemessen und mindestens 1 Monat >= 30 Tage)",
+          "label_en": "Set deadline for authority comments in days (§ 41 s. 2: appropriate and at least 1 month >= 30 days)",
+          "xml_anchor": "angemessene Frist von mindestens einem Monat",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "frist_im_einzelfall_angemessen",
+          "kind": "BOOL",
+          "label_de": "Gesetzte Frist ist nach Art und Umfang des Plans angemessen (§ 41 S. 2)",
+          "label_en": "Set deadline is appropriate given nature and scope of the plan (§ 41 s. 2)",
+          "xml_anchor": "eine angemessene Frist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "umwelt_gesundheitsaufgabenbereich_beruehrt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "umwelt_gesundheitsaufgabenbereich_beruehrt"
+          },
+          {
+            "var": "entwurf_und_umweltbericht_uebermittelt"
+          },
+          {
+            "ge": [
+              {
+                "var": "stellungnahmefrist_tage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "var": "frist_im_einzelfall_angemessen"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "planende_behoerde",
+          "role_de": "Federführende Behörde",
+          "role_en": "Lead planning authority",
+          "questions": {
+            "umwelt_gesundheitsaufgabenbereich_beruehrt": {
+              "de": "Ist der umwelt- und gesundheitsbezogene Aufgabenbereich der Fachbehörde berührt?",
+              "en": "Is the specialist agency's environmental and health remit affected?"
+            },
+            "entwurf_und_umweltbericht_uebermittelt": {
+              "de": "Wurden Planentwurf und Umweltbericht vollständig an die Behörde übersandt?",
+              "en": "Were the draft plan and environmental report fully transmitted to the agency?"
+            },
+            "stellungnahmefrist_tage": {
+              "de": "Betrug die gesetzte Äußerungsfrist mindestens einen Monat (30 Tage)?",
+              "en": "Was the comment deadline at least one month (30 days)?"
+            },
+            "frist_im_einzelfall_angemessen": {
+              "de": "War die Frist angesichts des Planumfangs insgesamt angemessen?",
+              "en": "Was the deadline overall appropriate given the plan's scope?"
+            }
+          }
+        },
+        {
+          "party_id": "beteiligte_fachbehoerde",
+          "role_de": "Beteiligte Fachbehörde",
+          "role_en": "Consulted specialist authority",
+          "questions": {
+            "umwelt_gesundheitsaufgabenbereich_beruehrt": {
+              "de": "Fehlt eine Berührung unseres umwelt- oder gesundheitsbezogenen Aufgabenbereichs?",
+              "en": "Is any impact on our environmental or health remit absent?"
+            },
+            "entwurf_und_umweltbericht_uebermittelt": {
+              "de": "Blieben Planentwurf oder Umweltbericht bei der Übersendung unvollständig?",
+              "en": "Were the draft plan or environmental report incomplete when transmitted?"
+            },
+            "stellungnahmefrist_tage": {
+              "de": "Unterschritt die gesetzte Stellungnahmefrist das gesetzliche Mindestmaß von einem Monat?",
+              "en": "Did the comment deadline fall below the one-month statutory minimum?"
+            },
+            "frist_im_einzelfall_angemessen": {
+              "de": "War die Monatsfrist wegen außergewöhnlicher Komplexität zu kurz und unangemessen?",
+              "en": "Was a mere one-month period too short and inappropriate given complexity?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s42",
+      "enbez": "§ 42",
+      "unit_slug": "s42_oeffentlichkeitsbeteiligung_sup",
+      "citation": "UVPG § 42 Abs. 1–3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 112994,
+      "byte_end": 114271,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die öffentliche Auslegung und Äußerungsfrist sind ordnungsgemäß erfolgt, und eine eingereichte Äußerung wird im Verfahren berücksichtigt.",
+        "consequence_en": "Public display and comment period were properly conducted, and a submitted comment is admissible in the procedure."
+      },
+      "elements": [
+        {
+          "id": "auslegungsdauer_tage",
+          "kind": "DAYS",
+          "label_de": "Dauer der frühzeitigen öffentlichen Auslegung von Entwurf und Umweltbericht in Tagen (§ 42 Abs. 2: angemessen und >= 1 Monat = 30 Tage)",
+          "label_en": "Duration of early public display of draft and environmental report in days (§ 42(2): appropriate and >= 1 month = 30 days)",
+          "xml_anchor": "angemessene Dauer von mindestens einem Monat öffentlich ausgelegt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "aeusserungsfrist_tage",
+          "kind": "DAYS",
+          "label_de": "Äußerungsfrist nach Ende der Auslegungsfrist in Tagen (§ 42 Abs. 3 S. 2: angemessen und >= 1 Monat = 30 Tage)",
+          "label_en": "Comment period after end of display period in days (§ 42(3) s. 2: appropriate and >= 1 month = 30 days)",
+          "xml_anchor": "Frist von mindestens einem Monat nach Ende der Auslegungsfrist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "id": "auslegung_angemessen_wirksam",
+          "kind": "BOOL",
+          "label_de": "Auslegungsorte und Fristen gewährleisten wirksame Beteiligung und sind angemessen (§ 42 Abs. 2, 3)",
+          "label_en": "Display locations and deadlines ensure effective participation and are appropriate (§ 42(2), (3))",
+          "xml_anchor": "wirksame Beteiligung der betroffenen Öffentlichkeit gewährleistet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "aeusserung_fristgerecht",
+          "kind": "BOOL",
+          "label_de": "Äußerung der betroffenen Öffentlichkeit ging vor Ablauf der Äußerungsfrist ein (§ 42 Abs. 3 S. 3)",
+          "label_en": "Submission by affected public arrived before expiry of comment period (§ 42(3) s. 3)",
+          "xml_anchor": "Mit Ablauf der Äußerungsfrist sind alle Äußerungen ausgeschlossen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besonderer_privatrechtlicher_titel",
+          "kind": "BOOL",
+          "label_de": "Äußerung beruht auf besonderem privatrechtlichem Titel (keine Präklusion, § 42 Abs. 3 S. 3)",
+          "label_en": "Submission rests on a special private-law title (exempt from preclusion, § 42(3) s. 3)",
+          "xml_anchor": "die nicht auf besonderen privatrechtlichen Titeln beruhen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "auslegung_angemessen_wirksam"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "auslegung_angemessen_wirksam"
+          },
+          {
+            "ge": [
+              {
+                "var": "auslegungsdauer_tage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "aeusserungsfrist_tage"
+              },
+              {
+                "int": 30
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "var": "aeusserung_fristgerecht"
+              },
+              {
+                "var": "besonderer_privatrechtlicher_titel"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "betroffene_oeffentlichkeit",
+          "role_de": "Betroffene Öffentlichkeit / Einwender",
+          "role_en": "Affected public / Objector",
+          "questions": {
+            "auslegungsdauer_tage": {
+              "de": "Wurden Planentwurf und Umweltbericht mindestens einen Monat lang ausgelegt?",
+              "en": "Were the draft plan and environmental report displayed for at least one month?"
+            },
+            "aeusserungsfrist_tage": {
+              "de": "Stand nach Auslegungsende mindestens ein weiterer Monat zur Äußerung offen?",
+              "en": "Was at least one further month open for comments after display ended?"
+            },
+            "auslegung_angemessen_wirksam": {
+              "de": "Ermöglichten Auslegungsorte und Fristlänge eine wirksame Öffentlichkeitsbeteiligung?",
+              "en": "Did display locations and deadline lengths enable effective public participation?"
+            },
+            "aeusserung_fristgerecht": {
+              "de": "Habe ich meine Einwendung rechtzeitig vor Fristablauf eingereicht?",
+              "en": "Did I submit my comment timely before the comment period expired?"
+            },
+            "besonderer_privatrechtlicher_titel": {
+              "de": "Beruht mein Einwand auf einem besonderen privatrechtlichen Titel (z. B. Vertrag/Dienstbarkeit)?",
+              "en": "Does my objection rest on a special private-law title (e.g., contract/easement)?"
+            }
+          }
+        },
+        {
+          "party_id": "planende_behoerde",
+          "role_de": "Zuständige Behörde",
+          "role_en": "Competent authority",
+          "questions": {
+            "auslegungsdauer_tage": {
+              "de": "Blieb die Auslegungsdauer unter der Mindestdauer von einem Monat?",
+              "en": "Did the display period fall below the one-month minimum?"
+            },
+            "aeusserungsfrist_tage": {
+              "de": "Unterschritt die Äußerungsfrist nach Auslegungsende einen Monat?",
+              "en": "Did the post-display comment period fall below one month?"
+            },
+            "auslegung_angemessen_wirksam": {
+              "de": "Waren Auslegungsorte oder Zeitrahmen ungeeignet bzw. unangemessen?",
+              "en": "Were display locations or timeframes unsuitable or inappropriate?"
+            },
+            "aeusserung_fristgerecht": {
+              "de": "Ging die Äußerung erst nach Ablauf der bekanntgemachten Präklusionsfrist ein?",
+              "en": "Did the submission arrive only after the notified preclusion deadline expired?"
+            },
+            "besonderer_privatrechtlicher_titel": {
+              "de": "Fehlt der verspäteten Äußerung ein besonderer privatrechtlicher Titel?",
+              "en": "Does the late submission lack a special private-law title?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s18",
+          "relation": "requires",
+          "xml_anchor": "§ 18 Absatz 1",
+          "note": "Öffentlichkeitsbeteiligung verweist auf § 18 Abs. 1 UVPG."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s19",
+          "relation": "requires",
+          "xml_anchor": "§§ 19, 22",
+          "note": "Auslegungsvorschriften des § 19 UVPG gelten entsprechend."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s22",
+          "relation": "requires",
+          "xml_anchor": "§§ 19, 22",
+          "note": "Aktive Informationspflichten nach § 22 UVPG gelten entsprechend."
+        }
+      ],
+      "defeater_note": "1-month display + 1-month comment periods and private-law title exception against preclusion (Abs. 3 s. 3) modeled."
+    },
+    {
+      "norm_id": "s73",
+      "enbez": "§ 73",
+      "unit_slug": "s73_berichterstattung_eu_kommission",
+      "citation": "UVPG § 73 Abs. 1–2",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 168706,
+      "byte_end": 170301,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die zuständigen Behörden übermitteln dem Bundesumweltministerium alle sechs Jahre die UVP- und Vorprüfungsstatistiken zur EU-Berichterstattung.",
+        "consequence_en": "Competent federal and state authorities report EIA and screening statistics to the Federal Environment Ministry every six years for EU reporting."
+      },
+      "elements": [
+        {
+          "id": "stichtag_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Mitteilungsdatum (erstmals 31.03.2023, sodann alle sechs Jahre, JJJJMMTT, § 73 Abs. 1)",
+          "label_en": "Reporting date (first on Mar 31, 2023, then every six years, YYYYMMDD, § 73(1))",
+          "xml_anchor": "erstmals am 31. März 2023",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        },
+        {
+          "id": "intervall_jahre",
+          "kind": "YEARS",
+          "label_de": "Abstand zur vorherigen Berichtsmeldung in Jahren (§ 73 Abs. 1: <= 6 Jahre)",
+          "label_en": "Interval since previous report in years (§ 73(1): <= 6 years)",
+          "xml_anchor": "sodann alle sechs Jahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "id": "anzahl_uvp_und_vorpruefungen_erfasst",
+          "kind": "BOOL",
+          "label_de": "Pflichtangaben zu Anzahl durchgeführter UVPs nach Anlage 1 und Vorprüfungen nach § 7 übermittelt (§ 73 Abs. 1 Nr. 1, 2)",
+          "label_en": "Mandatory counts of completed EIAs by Annex 1 type and § 7 screenings reported (§ 73(1) nos. 1, 2)",
+          "xml_anchor": "Anzahl der Vorhaben, für die im Betrachtungszeitraum eine Umweltverträglichkeitsprüfung",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "ge": [
+          {
+            "var": "stichtag_datum"
+          },
+          {
+            "int": 20230331
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "stichtag_datum"
+              },
+              {
+                "int": 20230331
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "intervall_jahre"
+              },
+              {
+                "int": 6
+              }
+            ]
+          },
+          {
+            "var": "anzahl_uvp_und_vorpruefungen_erfasst"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "bundesumweltministerium",
+          "role_de": "Bundesumweltministerium",
+          "role_en": "Federal Environment Ministry",
+          "questions": {
+            "stichtag_datum": {
+              "de": "Liegt der Berichtszeitpunkt ab dem erstmaligen Stichtag 31. März 2023?",
+              "en": "Is the reporting date on or after the initial cutoff March 31, 2023?"
+            },
+            "intervall_jahre": {
+              "de": "Erfolgte die Mitteilung innerhalb des sechsjährigen Berichtszyklus?",
+              "en": "Was the report transmitted within the six-year reporting cycle?"
+            },
+            "anzahl_uvp_und_vorpruefungen_erfasst": {
+              "de": "Enthält die Meldung alle UVP- und Vorprüfungszahlen getrennt nach Anlage 1?",
+              "en": "Does the report include all EIA and screening counts broken down by Annex 1?"
+            }
+          }
+        },
+        {
+          "party_id": "landesbehoerde",
+          "role_de": "Zuständige Bundes-/Landesbehörde",
+          "role_en": "Competent federal/state authority",
+          "questions": {
+            "stichtag_datum": {
+              "de": "Fiel der Betrachtungszeitpunkt bereits vor den ersten Stichtag am 31.03.2023?",
+              "en": "Did the reporting date precede the initial March 31, 2023 cutoff?"
+            },
+            "intervall_jahre": {
+              "de": "Wurde der sechsjährige Meldeabstand überschritten?",
+              "en": "Was the six-year reporting interval exceeded?"
+            },
+            "anzahl_uvp_und_vorpruefungen_erfasst": {
+              "de": "Fehlen statistische Angaben nach § 73 Abs. 1 Nr. 1 oder Nr. 2?",
+              "en": "Are statistical figures under § 73(1) no. 1 or no. 2 missing?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl1",
+          "relation": "requires",
+          "xml_anchor": "in Anlage 1 genannten Vorhabenarten",
+          "note": "Statistik gliedert Vorhaben nach Anlage 1 UVPG."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 oder 2",
+          "note": "Erfasst Vorprüfungen nach § 7 Abs. 1 und 2 UVPG."
+        }
+      ],
+      "remedies": [
+        {
+          "id": "berichtsturnus_jahre_s73",
+          "kind": "YEARS",
+          "label_de": "Sechsjähriger Berichtsturnus ab 31.03.2023",
+          "label_en": "Six-year reporting cycle starting March 31, 2023",
+          "xml_anchor": "sodann alle sechs Jahre",
+          "when_holds": {
+            "int": 6
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl1",
+      "enbez": "Anlage 1",
+      "unit_slug": "anl1_liste_uvp_pflichtiger_vorhaben",
+      "citation": "UVPG Anlage 1 (zu § 1 Abs. 1 Nr. 1)",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 176422,
+      "byte_end": 305474,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Das Vorhaben fällt in Anlage 1 UVPG und löst je nach Größen-/Leistungsschwellenwert eine zwingende UVP-Pflicht (X) oder eine Vorprüfung (A/S) aus.",
+        "consequence_en": "The project falls within Annex 1 UVPG and triggers mandatory EIA (X) or screening (A/S) depending on size/capacity thresholds."
+      },
+      "elements": [
+        {
+          "id": "vorhaben_katalog_nr",
+          "kind": "BOOL",
+          "label_de": "Vorhaben entspricht einer Vorhabenart der Anlage 1 (z. B. Verbrennungsanlage Nr. 1.1–1.2, Tierhaltung, Infrastruktur) (§ 1 Abs. 1 Nr. 1)",
+          "label_en": "Project matches an Annex 1 category (e.g., combustion plant nos. 1.1–1.2, livestock, infrastructure) (§ 1(1) no. 1)",
+          "xml_anchor": "Nachstehende Vorhaben fallen nach § 1 Absatz 1 Nummer 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "feuerungsleistung_mw",
+          "kind": "COUNT",
+          "label_de": "Feuerungswärmeleistung in MW (Nr. 1.1.1: > 300 MW = X; Nr. 1.1.2: 50..300 MW = A; Nr. 1.2: 1..<50 MW = S)",
+          "label_en": "Thermal input capacity in MW (no. 1.1.1: > 300 MW = X; no. 1.1.2: 50..300 MW = A; no. 1.2: 1..<50 MW = S)",
+          "xml_anchor": "Feuerungswärmeleistung von 1.1.1 mehr als 300 MW",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 2000
+        },
+        {
+          "id": "tagesleistung_einheiten",
+          "kind": "COUNT",
+          "label_de": "Produktions-/Schlacht-/Durchsatzleistung je Tag (für je-Tag-Schwellenwerte der Anlage 1)",
+          "label_en": "Daily production/slaughter/throughput rate (for per-day Annex 1 thresholds)",
+          "xml_anchor": "je Tag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "betriebstage",
+          "kind": "DAYS",
+          "label_de": "Betriebstage des Vorhabens im Bezugszeitraum (Einheitsmultiplikator für Tagesleistung)",
+          "label_en": "Operating days of the project in reference period (unit multiplier for daily rate)",
+          "xml_anchor": "fünf Tagen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 365
+        },
+        {
+          "id": "durchfuehrung_jahre",
+          "kind": "YEARS",
+          "label_de": "Geplante Durchführungsdauer in Jahren (z. B. Erprobungs-/Betriebsdauer)",
+          "label_en": "Planned duration in years (e.g., testing/operation period)",
+          "xml_anchor": "zehn Jahre",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 50
+        }
+      ],
+      "trigger": {
+        "var": "vorhaben_katalog_nr"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorhaben_katalog_nr"
+          },
+          {
+            "ge": [
+              {
+                "var": "feuerungsleistung_mw"
+              },
+              {
+                "int": 1
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "mul": [
+                  {
+                    "var": "tagesleistung_einheiten"
+                  },
+                  {
+                    "var": "betriebstage"
+                  }
+                ]
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "ge": [
+              {
+                "var": "durchfuehrung_jahre"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Zulassungsbehörde",
+          "role_en": "Licensing authority",
+          "questions": {
+            "vorhaben_katalog_nr": {
+              "de": "Ist die geplante Anlage einer Vorhabennummer der Anlage 1 zuzuordnen?",
+              "en": "Does the planned installation match a project number in Annex 1?"
+            },
+            "feuerungsleistung_mw": {
+              "de": "Erreicht die Feuerungswärmeleistung mindestens 1 MW (S), 50 MW (A) bzw. > 300 MW (X)?",
+              "en": "Does thermal input reach at least 1 MW (S), 50 MW (A), or > 300 MW (X)?"
+            },
+            "tagesleistung_einheiten": {
+              "de": "Welche maßgebliche Tagesleistung je Tag fällt bei dem Vorhaben an?",
+              "en": "What relevant daily output/throughput per day applies to the project?"
+            },
+            "betriebstage": {
+              "de": "An wie vielen Betriebstagen findet die Anlage statt?",
+              "en": "For how many operating days is the facility active?"
+            },
+            "durchfuehrung_jahre": {
+              "de": "Wie viele Jahre dauert die geplante Durchführung bzw. der Betrieb?",
+              "en": "How many years is the planned operation or project duration?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Vorhabenträger",
+          "role_en": "Project developer",
+          "questions": {
+            "vorhaben_katalog_nr": {
+              "de": "Fällt das Projekt mangels passender Nummer aus dem Katalog der Anlage 1?",
+              "en": "Does the project fall outside Annex 1 for lack of a matching catalog item?"
+            },
+            "feuerungsleistung_mw": {
+              "de": "Bleibt die Feuerungswärmeleistung unterhalb des niedrigsten Prüfwerts von 1 MW?",
+              "en": "Does thermal input remain below the lowest 1 MW screening threshold?"
+            },
+            "tagesleistung_einheiten": {
+              "de": "Liegt überhaupt keine kapazitätsrelevante Tagesleistung vor?",
+              "en": "Is any capacity-relevant daily output absent?"
+            },
+            "betriebstage": {
+              "de": "Bleibt die Anlage zeitlich unterhalb des Schwellenbezugs?",
+              "en": "Does operation stay below the day-based duration threshold?"
+            },
+            "durchfuehrung_jahre": {
+              "de": "Endet das Vorhaben bereits vor Ablauf eines Jahres?",
+              "en": "Does the project conclude within less than one year?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s1",
+          "relation": "requires",
+          "xml_anchor": "§ 1 Absatz 1 Nummer 1",
+          "note": "Anwendungsbereich des Gesetzes nach § 1 Abs. 1 Nr. 1."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s6",
+          "relation": "requires",
+          "xml_anchor": "§ 6 Satz 2",
+          "note": "X-Kennzeichnung begründet unbedingte UVP-Pflicht nach § 6 UVPG."
+        },
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 und 2",
+          "note": "A- und S-Kennzeichnungen verweisen auf § 7 Abs. 1 und 2 UVPG."
+        }
+      ]
+    },
+    {
+      "norm_id": "anl3",
+      "enbez": "Anlage 3",
+      "unit_slug": "anl3_vorpruefungskriterien",
+      "citation": "UVPG Anlage 3 (zu § 7 Abs. 1 und 2)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 311484,
+      "byte_end": 320875,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Vorprüfungskriterien der Anlage 3 (Vorhabenmerkmale, Standortempfindlichkeit, Schutzgebiete und Art der Auswirkungen) sind einschlägig zu prüfen.",
+        "consequence_en": "The screening criteria of Annex 3 (project features, site sensitivity, protected areas, and impact characteristics) apply to the assessment."
+      },
+      "elements": [
+        {
+          "id": "vorhaben_merkmale_erfasst",
+          "kind": "BOOL",
+          "label_de": "Nr. 1: Größe, Zusammenwirken, Ressourcen, Abfall, Emissionen und Störfallrisiko im angemessenen Sicherheitsabstand geprüft (Anl. 3 Nr. 1)",
+          "label_en": "No. 1: Size, cumulation, resources, waste, pollution, and accident risk within appropriate safety distance checked (Annex 3 no. 1)",
+          "xml_anchor": "innerhalb des angemessenen Sicherheitsabstandes",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "standort_empfindlichkeit_geprueft",
+          "kind": "BOOL",
+          "label_de": "Nr. 2: Ökologische Empfindlichkeit nach Nutzungs-, Qualitäts- und Schutzkriterien (z. B. Natura 2000) beurteilt (Anl. 3 Nr. 2)",
+          "label_en": "No. 2: Ecological sensitivity assessed under use, quality, and protection criteria (e.g., Natura 2000) (Annex 3 no. 2)",
+          "xml_anchor": "ökologische Empfindlichkeit eines Gebiets, das durch ein Vorhaben möglicherweise beeinträchtigt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "schutzkriterien_nr2_3_vorhanden",
+          "kind": "BOOL",
+          "label_de": "Besondere örtliche Schutzkriterien nach Nr. 2.3.1–2.3.11 im Einwirkungsbereich (z. B. Natura 2000, NSG, Nationalpark) (Anl. 3 Nr. 2.3)",
+          "label_en": "Special local protection criteria under nos. 2.3.1–2.3.11 in impact zone (e.g., Natura 2000, nature reserve) (Annex 3 no. 2.3)",
+          "xml_anchor": "Belastbarkeit der Schutzgüter unter besonderer Berücksichtigung folgender Gebiete",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "vorhaben_merkmale_erfasst"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorhaben_merkmale_erfasst"
+          },
+          {
+            "any": [
+              {
+                "var": "standort_empfindlichkeit_geprueft"
+              },
+              {
+                "var": "schutzkriterien_nr2_3_vorhanden"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "vorpruefungsbehoerde",
+          "role_de": "Prüfende Zulassungsbehörde",
+          "role_en": "Screening authority",
+          "questions": {
+            "vorhaben_merkmale_erfasst": {
+              "de": "Wurden Größe, Kumulation, Abfälle und Störfall-Sicherheitsabstand nach Nr. 1 beurteilt?",
+              "en": "Were size, cumulation, waste, and accident safety distance under no. 1 assessed?"
+            },
+            "standort_empfindlichkeit_geprueft": {
+              "de": "Wurde die ökologische Empfindlichkeit des Einwirkungsbereichs nach Nr. 2 geprüft?",
+              "en": "Was ecological sensitivity of the impact zone under no. 2 assessed?"
+            },
+            "schutzkriterien_nr2_3_vorhanden": {
+              "de": "Liegen geschützte Gebiete nach Nr. 2.3 (z. B. Natura 2000, Naturschutzgebiet) vor?",
+              "en": "Are protected areas under no. 2.3 (e.g., Natura 2000, nature reserve) present?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Vorhabenträger",
+          "role_en": "Project developer",
+          "questions": {
+            "vorhaben_merkmale_erfasst": {
+              "de": "Liegen alle Vorhabenmerkmale nach Nummer 1 vollständig und unbedenklich vor?",
+              "en": "Are all project characteristics under no. 1 completely documented and benign?"
+            },
+            "standort_empfindlichkeit_geprueft": {
+              "de": "Ist eine Beeinträchtigung ökologisch empfindlicher Gebiete nach Nummer 2 ausgeschlossen?",
+              "en": "Is impairment of ecologically sensitive areas under no. 2 excluded?"
+            },
+            "schutzkriterien_nr2_3_vorhanden": {
+              "de": "Befindet sich das Vorhaben außerhalb aller Schutzgebietskategorien der Nr. 2.3?",
+              "en": "Is the project located outside all protected-area categories of no. 2.3?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 und 2",
+          "note": "Dient als Prüfmaßstab der Vorprüfung nach § 7 Abs. 1, 2 UVPG."
+        },
+        {
+          "target_law_slug": "krwg",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "§ 3 Absatz 1 und 8 des Kreislaufwirtschaftsgesetzes",
+          "note": "Abfallbegriff verweist auf § 3 Abs. 1, 8 KrWG."
+        },
+        {
+          "target_law_slug": "bimschg",
+          "target_norm_id": "s3",
+          "relation": "requires",
+          "xml_anchor": "§ 3 Absatz 5a des Bundes-Immissionsschutzgesetzes",
+          "note": "Betriebsbereichsbegriff verweist auf § 3 Abs. 5a BImSchG."
+        },
+        {
+          "target_law_slug": "bnatschg_2009",
+          "target_norm_id": "s7",
+          "relation": "requires",
+          "xml_anchor": "§ 7 Absatz 1 Nummer 8 des Bundesnaturschutzgesetzes",
+          "note": "Natura 2000-Begriff verweist auf § 7 Abs. 1 Nr. 8 BNatSchG."
+        }
+      ]
+    },
+    {
+      "norm_id": "anl4",
+      "enbez": "Anlage 4",
+      "unit_slug": "anl4_angaben_uvp_bericht",
+      "citation": "UVPG Anlage 4 (zu § 16 Abs. 3)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 321172,
+      "byte_end": 331420,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der UVP-Bericht enthält die über § 16 Abs. 1 hinaus erforderlichen Angaben zu Vorhaben, Alternativen, Umweltzustand und erheblichen Auswirkungen.",
+        "consequence_en": "The EIA report includes the required disclosures beyond § 16(1) on project features, alternatives, baseline environment, and significant impacts."
+      },
+      "elements": [
+        {
+          "id": "vorhabenbeschreibung_und_emissionen",
+          "kind": "BOOL",
+          "label_de": "Nr. 1: Beschreibung von Standort, Bau-/Betriebsphase, Ressourcenbedarf und erwarteten Rückständen/Emissionen (Anl. 4 Nr. 1)",
+          "label_en": "No. 1: Description of site, construction/operation phases, resource demand, and expected residues/emissions (Annex 4 no. 1)",
+          "xml_anchor": "Beschreibung der physischen Merkmale des gesamten Vorhabens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vernuenftige_alternativen_geprueft",
+          "kind": "BOOL",
+          "label_de": "Nr. 2: Beschreibung der vom Vorhabenträger geprüften vernünftigen Alternativen samt Auswahlgründen (Anl. 4 Nr. 2)",
+          "label_en": "No. 2: Description of reasonable alternatives examined by developer with selection reasons (Annex 4 no. 2)",
+          "xml_anchor": "geprüften vernünftigen Alternativen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "umweltzustand_mit_zumutbarem_aufwand",
+          "kind": "BOOL",
+          "label_de": "Nr. 3: Beschreibung des aktuellen Umweltzustands und voraussichtlicher Null-Entwicklung bei zumutbarem Aufwand (Anl. 4 Nr. 3)",
+          "label_en": "No. 3: Description of baseline environment and likely zero-option evolution with reasonable effort (Annex 4 no. 3)",
+          "xml_anchor": "mit zumutbarem Aufwand auf der Grundlage",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "erhebliche_auswirkungen_dargestellt",
+          "kind": "BOOL",
+          "label_de": "Nr. 4–9: Darstellung möglicher erheblicher Umweltauswirkungen, Vermeidungs-/Ausgleichsmaßnahmen und Methoden (Anl. 4 Nr. 4–9)",
+          "label_en": "Nos. 4–9: Presentation of possible significant environmental impacts, mitigation/compensation, and methods (Annex 4 nos. 4–9)",
+          "xml_anchor": "möglichen erheblichen Umweltauswirkungen des Vorhabens",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "vorhabenbeschreibung_und_emissionen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "vorhabenbeschreibung_und_emissionen"
+          },
+          {
+            "var": "vernuenftige_alternativen_geprueft"
+          },
+          {
+            "var": "umweltzustand_mit_zumutbarem_aufwand"
+          },
+          {
+            "var": "erhebliche_auswirkungen_dargestellt"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "genehmigungsbehoerde",
+          "role_de": "Prüfende Behörde",
+          "role_en": "Reviewing authority",
+          "questions": {
+            "vorhabenbeschreibung_und_emissionen": {
+              "de": "Enthält der UVP-Bericht vollständige Angaben zu Bau, Betrieb, Ressourcen und Emissionen nach Nr. 1?",
+              "en": "Does the EIA report contain full disclosures on construction, operation, resources, and emissions under no. 1?"
+            },
+            "vernuenftige_alternativen_geprueft": {
+              "de": "Wurden vernünftige Standort- und Technologiealternativen nach Nr. 2 nachvollziehbar begründet?",
+              "en": "Were reasonable site and technology alternatives under no. 2 coherently justified?"
+            },
+            "umweltzustand_mit_zumutbarem_aufwand": {
+              "de": "Ist die Basisszenario-Prognose mit zumutbarem Aufwand wissenschaftlich fundiert?",
+              "en": "Is the zero-option baseline forecast scientifically grounded with reasonable effort?"
+            },
+            "erhebliche_auswirkungen_dargestellt": {
+              "de": "Sind alle möglichen erheblichen Umweltauswirkungen und Schutzgüter vollständig dargestellt?",
+              "en": "Are all possible significant environmental impacts and protected assets fully presented?"
+            }
+          }
+        },
+        {
+          "party_id": "vorhabentraeger",
+          "role_de": "Vorhabenträger",
+          "role_en": "Project developer",
+          "questions": {
+            "vorhabenbeschreibung_und_emissionen": {
+              "de": "Gehen die geforderten Detailangaben über Bedeutung und § 16 Abs. 1 hinaus?",
+              "en": "Do requested details exceed project relevance and § 16(1) minimums?"
+            },
+            "vernuenftige_alternativen_geprueft": {
+              "de": "Beschränkt sich die Alternativenprüfung auf für das Vorhaben vernünftige Varianten?",
+              "en": "Is alternatives assessment properly limited to variants reasonable for the project?"
+            },
+            "umweltzustand_mit_zumutbarem_aufwand": {
+              "de": "Übersteigen weitergehende Basiserhebungen den zumutbaren Aufwand?",
+              "en": "Would further baseline surveys exceed reasonable effort?"
+            },
+            "erhebliche_auswirkungen_dargestellt": {
+              "de": "Wurden alle für das Vorhaben bedeutsamen Umweltauswirkungen ausreichend dokumentiert?",
+              "en": "Were all environmental impacts relevant to the project adequately documented?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "s16",
+          "relation": "requires",
+          "xml_anchor": "§ 16 Absatz 3",
+          "note": "Konkretisiert die erweiterten Berichtspflichten nach § 16 Abs. 3 UVPG."
+        }
+      ],
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "anl6",
+      "enbez": "Anlage 6",
+      "unit_slug": "anl6_sup_vorpruefungskriterien",
+      "citation": "UVPG Anlage 6 (zu § 35 Abs. 4)",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 341494,
+      "byte_end": 344941,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Kriterien der Anlage 6 (Rahmensetzung, Planbeeinflussung, Umweltauswirkungen und Gebietssensibilität) sind bei der SUP-Einzelfallvorprüfung anzuwenden.",
+        "consequence_en": "The criteria of Annex 6 (framework-setting, plan interaction, environmental impacts, and area sensitivity) apply to SEA case-by-case screening."
+      },
+      "elements": [
+        {
+          "id": "plan_rahmensetzung_oder_beeinflussung",
+          "kind": "BOOL",
+          "label_de": "Nr. 1: Ausmaß der Rahmensetzung für Projekte und Beeinflussung anderer Pläne/Programme (Anl. 6 Nr. 1.1–1.5)",
+          "label_en": "No. 1: Degree to which plan/program sets a framework or influences other plans/programs (Annex 6 nos. 1.1–1.5)",
+          "xml_anchor": "Ausmaß, in dem der Plan oder das Programm einen Rahmen setzen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "wahrscheinlichkeit_kumulative_risiken",
+          "kind": "BOOL",
+          "label_de": "Nr. 2.1–2.4: Wahrscheinlichkeit, Dauer, Häufigkeit, Umkehrbarkeit, Kumulation und Risiken der Auswirkungen (Anl. 6 Nr. 2.1–2.4)",
+          "label_en": "Nos. 2.1–2.4: Probability, duration, frequency, reversibility, cumulation, and risks of impacts (Annex 6 nos. 2.1–2.4)",
+          "xml_anchor": "Wahrscheinlichkeit, Dauer, Häufigkeit und Umkehrbarkeit der Auswirkungen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gebietssensibilitaet_anl3_nr2_3",
+          "kind": "BOOL",
+          "label_de": "Nr. 2.5–2.6: Sensibilität des Gebiets unter Grenzwertüberschreitung und Gebiete nach Anlage 3 Nr. 2.3 (Anl. 6 Nr. 2.5–2.6)",
+          "label_en": "Nos. 2.5–2.6: Area sensitivity considering limit-value exceedances and Annex 3 no. 2.3 areas (Annex 6 nos. 2.5–2.6)",
+          "xml_anchor": "Sensibilität des voraussichtlich betroffenen Gebiets",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "plan_rahmensetzung_oder_beeinflussung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "plan_rahmensetzung_oder_beeinflussung"
+          },
+          {
+            "any": [
+              {
+                "var": "wahrscheinlichkeit_kumulative_risiken"
+              },
+              {
+                "var": "gebietssensibilitaet_anl3_nr2_3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "sup_behoerde",
+          "role_de": "Planaufstellende Behörde",
+          "role_en": "Planning authority",
+          "questions": {
+            "plan_rahmensetzung_oder_beeinflussung": {
+              "de": "Setzt der Plan einen Rahmen für Vorhaben oder beeinflusst er Umweltvorschriften nach Nr. 1?",
+              "en": "Does the plan set a framework for projects or affect environmental rules under no. 1?"
+            },
+            "wahrscheinlichkeit_kumulative_risiken": {
+              "de": "Weisen die möglichen Auswirkungen nach Wahrscheinlichkeit, Kumulation oder Risiko Erheblichkeit auf?",
+              "en": "Do potential impacts show significance in probability, cumulation, or risk?"
+            },
+            "gebietssensibilitaet_anl3_nr2_3": {
+              "de": "Sind empfindliche Gebiete nach Nr. 2.5 oder Anlage 3 Nr. 2.3 bei Grenzwertüberschreitung betroffen?",
+              "en": "Are sensitive areas under no. 2.5 or Annex 3 no. 2.3 affected alongside limit exceedances?"
+            }
+          }
+        },
+        {
+          "party_id": "umweltverband",
+          "role_de": "Beteiligte Umweltbehörde / Öffentlichkeit",
+          "role_en": "Consulted environmental agency / Public",
+          "questions": {
+            "plan_rahmensetzung_oder_beeinflussung": {
+              "de": "Fehlt es dem Plan an einer projektbezogenen Rahmensetzung oder Umweltrelevanz?",
+              "en": "Does the plan lack project framework-setting or environmental relevance?"
+            },
+            "wahrscheinlichkeit_kumulative_risiken": {
+              "de": "Bleiben kumulative, grenzüberschreitende und gesundheitliche Risiken unbedenklich gering?",
+              "en": "Do cumulative, transboundary, and health risks remain negligibly low?"
+            },
+            "gebietssensibilitaet_anl3_nr2_3": {
+              "de": "Werden weder Schutzgebiete der Anlage 3 Nr. 2.3 noch Umweltqualitätsnormen berührt?",
+              "en": "Are neither Annex 3 no. 2.3 protected areas nor environmental quality standards affected?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "uvpg",
+          "target_norm_id": "anl3",
+          "relation": "requires",
+          "xml_anchor": "Nummer 2.3 der Anlage 3",
+          "bind_elem_id": "gebietssensibilitaet_anl3_nr2_3",
+          "note": "Verweist für Schutzgebiete auf Anlage 3 Nr. 2.3 UVPG."
+        }
+      ]
+    }
+  ]
+}
