@@ -1,0 +1,523 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "gesamtbeitrv_1998",
+  "jurabk": "GesamtBeitrV 1998",
+  "batch_id": "gesamtbeitrv_1998_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "5c44fe3f873282c991ecb2419f87edd71906124751b1003439434fd0fad53b58",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_berechnungsgrundlage",
+      "citation": "GesamtBeitrV 1998 § 2",
+      "byte_start": 2488,
+      "byte_end": 3574,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Gesamtbeitrag entspricht der gesetzlichen Berechnung vor Rundung",
+        "consequence_en": "Total contribution equals the statutory amount before rounding"
+      },
+      "elements": [
+        {
+          "id": "excluded",
+          "kind": "BOOL",
+          "label_de": "Berechnung außerhalb des Kreises versicherungspflichtiger Wehr- und Zivildienstleistender",
+          "label_en": "Calculation outside the scope of insured military and civilian service",
+          "xml_anchor": "versicherungspflichtigen Wehrdienstleistenden und Zivildienstleistenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reference",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatliche Bezugsgröße der Sozialversicherung in Cent, davon 40 Prozent als BE",
+          "label_en": "Monthly social security reference figure in cents, 40 percent used as BE",
+          "xml_anchor": "monatlichen Bezugsgröße",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "id": "rate",
+          "kind": "BPS",
+          "label_de": "Jahresdurchschnittssatz vor Halbierung in Basispunkten",
+          "label_en": "Average annual rate in basis points before halving",
+          "xml_anchor": "Hälfte des Beitragssatzes",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "days",
+          "kind": "COUNT",
+          "label_de": "Summe aller Diensttage versicherungspflichtiger Wehr- und Zivildienstleistender im Beitragsjahr",
+          "label_en": "Total insured military and civilian service days for contribution year",
+          "xml_anchor": "Summe der Diensttage",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 800000000
+        },
+        {
+          "id": "amount",
+          "kind": "EUR_CENTS",
+          "label_de": "Volle Cent des Gesamtbeitrags vor Rundung",
+          "label_en": "Whole cents of exact total before rounding",
+          "xml_anchor": "Gesamtbeitrag",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 6000000000000
+        },
+        {
+          "id": "remainder",
+          "kind": "COUNT",
+          "label_de": "Rest in 1/1500000 Cent (40 Prozent mal ein Halb = 1/5, geteilt durch 30 und 10000)",
+          "label_en": "Residual in units of 1/1500000 cent (40 percent times one half equals 1/5, divided by 30 and 10000)",
+          "xml_anchor": "DT = Euro",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 1499999
+        }
+      ],
+      "trigger": {
+        "not": {
+          "var": "excluded"
+        }
+      },
+      "holds": {
+        "eq": [
+          {
+            "add": [
+              {
+                "mul": [
+                  {
+                    "mul": [
+                      {
+                        "mul": [
+                          {
+                            "var": "amount"
+                          },
+                          {
+                            "int": 30
+                          }
+                        ]
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "int": 10000
+                  }
+                ]
+              },
+              {
+                "var": "remainder"
+              }
+            ]
+          },
+          {
+            "mul": [
+              {
+                "mul": [
+                  {
+                    "var": "reference"
+                  },
+                  {
+                    "var": "rate"
+                  }
+                ]
+              },
+              {
+                "var": "days"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "versicherte",
+          "role_de": "Leistungsberechtigte Person",
+          "role_en": "Beneficiary",
+          "questions": {
+            "excluded": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Berechnung außerhalb des Kreises versicherungspflichtiger Wehr- und Zivildienstleistender)?",
+              "en": "Which entries in the award notice support this finding (Calculation outside the scope of insured military and civilian service)?"
+            },
+            "reference": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Monatliche Bezugsgröße der Sozialversicherung in Cent, davon 40 Prozent als BE)?",
+              "en": "Which entries in the award notice support this finding (Monthly social security reference figure in cents, 40 percent used as BE)?"
+            },
+            "rate": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Jahresdurchschnittssatz vor Halbierung in Basispunkten)?",
+              "en": "Which entries in the award notice support this finding (Average annual rate in basis points before halving)?"
+            },
+            "days": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Summe aller Diensttage versicherungspflichtiger Wehr- und Zivildienstleistender im Beitragsjahr)?",
+              "en": "Which entries in the award notice support this finding (Total insured military and civilian service days for contribution year)?"
+            },
+            "amount": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Volle Cent des Gesamtbeitrags vor Rundung)?",
+              "en": "Which entries in the award notice support this finding (Whole cents of exact total before rounding)?"
+            },
+            "remainder": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Rest in 1/1500000 Cent (40 Prozent mal ein Halb = 1/5, geteilt durch 30 und 10000))?",
+              "en": "Which entries in the award notice support this finding (Residual in units of 1/1500000 cent (40 percent times one half equals 1/5, divided by 30 and 10000))?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Versicherungsträger",
+          "role_en": "Insurance provider",
+          "questions": {
+            "excluded": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Berechnung außerhalb des Kreises versicherungspflichtiger Wehr- und Zivildienstleistender)?",
+              "en": "Which conflicting findings appear in the insurance records (Calculation outside the scope of insured military and civilian service)?"
+            },
+            "reference": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Monatliche Bezugsgröße der Sozialversicherung in Cent, davon 40 Prozent als BE)?",
+              "en": "Which conflicting findings appear in the insurance records (Monthly social security reference figure in cents, 40 percent used as BE)?"
+            },
+            "rate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Jahresdurchschnittssatz vor Halbierung in Basispunkten)?",
+              "en": "Which conflicting findings appear in the insurance records (Average annual rate in basis points before halving)?"
+            },
+            "days": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Summe aller Diensttage versicherungspflichtiger Wehr- und Zivildienstleistender im Beitragsjahr)?",
+              "en": "Which conflicting findings appear in the insurance records (Total insured military and civilian service days for contribution year)?"
+            },
+            "amount": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Volle Cent des Gesamtbeitrags vor Rundung)?",
+              "en": "Which conflicting findings appear in the insurance records (Whole cents of exact total before rounding)?"
+            },
+            "remainder": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Rest in 1/1500000 Cent (40 Prozent mal ein Halb = 1/5, geteilt durch 30 und 10000))?",
+              "en": "Which conflicting findings appear in the insurance records (Residual in units of 1/1500000 cent (40 percent times one half equals 1/5, divided by 30 and 10000))?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_zahlung_faelligkeit",
+      "citation": "GesamtBeitrV 1998 § 4",
+      "byte_start": 4092,
+      "byte_end": 4555,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Zahlung des Gesamtbeitrags oder des jeweiligen Abschlags fristgerecht und ordnungsgemäß",
+        "consequence_en": "Annual contribution or applicable advance paid correctly and on time"
+      },
+      "elements": [
+        {
+          "id": "due",
+          "kind": "BOOL",
+          "label_de": "Zahlungspflicht für das Beitragsjahr",
+          "label_en": "Payment due for contribution year",
+          "xml_anchor": "Gesamtbeitrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "advance",
+          "kind": "BOOL",
+          "label_de": "Abschlagszahlung statt Gesamtzahlung",
+          "label_en": "Quarterly advance instead of annual balance",
+          "xml_anchor": "Abschläge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "calendar",
+          "kind": "COUNT",
+          "label_de": "Beitragsjahr",
+          "label_en": "Contribution year",
+          "xml_anchor": "Beitragsjahr",
+          "epistemic": "tier1_fact",
+          "min": 1900,
+          "max": 2299
+        },
+        {
+          "id": "office",
+          "kind": "BOOL",
+          "label_de": "Gesamtbeitrag an die von der Bundesagentur bestimmte Dienststelle gezahlt",
+          "label_en": "Full contribution paid to the office designated by the Federal Employment Agency",
+          "xml_anchor": "Bundesagentur für Arbeit bestimmte Dienststelle",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "paid",
+          "kind": "ISO_DATE",
+          "label_de": "Zahlungsdatum",
+          "label_en": "Payment date",
+          "xml_anchor": "zu zahlen",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 23001231
+        },
+        {
+          "id": "quarter",
+          "kind": "ENUM",
+          "label_de": "Zu prüfendes Beitragsquartal (1–4)",
+          "label_en": "Contribution quarter under review (1–4)",
+          "xml_anchor": "Beitragsvierteljahres",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 4
+        },
+        {
+          "id": "adequate",
+          "kind": "BOOL",
+          "label_de": "Angemessener Abschlag auf den Gesamtbeitrag",
+          "label_en": "Reasonable advance towards total contribution",
+          "xml_anchor": "angemessene Abschläge",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "due"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "not": {
+                  "var": "advance"
+                }
+              },
+              {
+                "var": "office"
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          {
+                            "var": "calendar"
+                          },
+                          {
+                            "int": 2002
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "paid"
+                          },
+                          {
+                            "int": 20040331
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "ne": [
+                          {
+                            "var": "calendar"
+                          },
+                          {
+                            "int": 2002
+                          }
+                        ]
+                      },
+                      {
+                        "le": [
+                          {
+                            "var": "paid"
+                          },
+                          {
+                            "add": [
+                              {
+                                "mul": [
+                                  {
+                                    "add": [
+                                      {
+                                        "var": "calendar"
+                                      },
+                                      {
+                                        "int": 1
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "int": 10000
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 331
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "var": "advance"
+              },
+              {
+                "var": "adequate"
+              },
+              {
+                "le": [
+                  {
+                    "var": "paid"
+                  },
+                  {
+                    "add": [
+                      {
+                        "add": [
+                          {
+                            "mul": [
+                              {
+                                "var": "calendar"
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          },
+                          {
+                            "mul": [
+                              {
+                                "sub": [
+                                  {
+                                    "mul": [
+                                      {
+                                        "var": "quarter"
+                                      },
+                                      {
+                                        "int": 3
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "int": 100
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "versicherte",
+          "role_de": "Leistungsberechtigte Person",
+          "role_en": "Beneficiary",
+          "questions": {
+            "due": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Zahlungspflicht für das Beitragsjahr)?",
+              "en": "Which entries in the award notice support this finding (Payment due for contribution year)?"
+            },
+            "advance": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Abschlagszahlung statt Gesamtzahlung)?",
+              "en": "Which entries in the award notice support this finding (Quarterly advance instead of annual balance)?"
+            },
+            "calendar": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Beitragsjahr)?",
+              "en": "Which entries in the award notice support this finding (Contribution year)?"
+            },
+            "office": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Gesamtbeitrag an die von der Bundesagentur bestimmte Dienststelle gezahlt)?",
+              "en": "Which entries in the award notice support this finding (Full contribution paid to the office designated by the Federal Employment Agency)?"
+            },
+            "paid": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Zahlungsdatum)?",
+              "en": "Which entries in the award notice support this finding (Payment date)?"
+            },
+            "quarter": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Zu prüfendes Beitragsquartal (1–4))?",
+              "en": "Which entries in the award notice support this finding (Contribution quarter under review (1–4))?"
+            },
+            "adequate": {
+              "de": "Welche Angaben im Bescheid belegen diesen Punkt (Angemessener Abschlag auf den Gesamtbeitrag)?",
+              "en": "Which entries in the award notice support this finding (Reasonable advance towards total contribution)?"
+            }
+          }
+        },
+        {
+          "party_id": "traeger",
+          "role_de": "Versicherungsträger",
+          "role_en": "Insurance provider",
+          "questions": {
+            "due": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Zahlungspflicht für das Beitragsjahr)?",
+              "en": "Which conflicting findings appear in the insurance records (Payment due for contribution year)?"
+            },
+            "advance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Abschlagszahlung statt Gesamtzahlung)?",
+              "en": "Which conflicting findings appear in the insurance records (Quarterly advance instead of annual balance)?"
+            },
+            "calendar": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Beitragsjahr)?",
+              "en": "Which conflicting findings appear in the insurance records (Contribution year)?"
+            },
+            "office": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Gesamtbeitrag an die von der Bundesagentur bestimmte Dienststelle gezahlt)?",
+              "en": "Which conflicting findings appear in the insurance records (Full contribution paid to the office designated by the Federal Employment Agency)?"
+            },
+            "paid": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Zahlungsdatum)?",
+              "en": "Which conflicting findings appear in the insurance records (Payment date)?"
+            },
+            "quarter": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Zu prüfendes Beitragsquartal (1–4))?",
+              "en": "Which conflicting findings appear in the insurance records (Contribution quarter under review (1–4))?"
+            },
+            "adequate": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus den Versicherungsunterlagen (Angemessener Abschlag auf den Gesamtbeitrag)?",
+              "en": "Which conflicting findings appear in the insurance records (Reasonable advance towards total contribution)?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
