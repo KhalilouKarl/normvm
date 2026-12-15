@@ -32,6 +32,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime
 import itertools
 import json
 import pathlib
@@ -66,6 +67,24 @@ def _int_literals(expr: Any, out: set[int]) -> None:
             _int_literals(x, out)
 
 
+def _parse_iso_date_val(v: int) -> datetime.date | None:
+    y, m, d = v // 10000, (v // 100) % 100, v % 100
+    if not (1800 <= y <= 2999):
+        return None
+    try:
+        return datetime.date(y, m, d)
+    except ValueError:
+        return None
+
+
+def _step_iso_date(v: int, delta: int) -> int | None:
+    dt_v = _parse_iso_date_val(v)
+    if dt_v is None:
+        return None
+    nxt = dt_v + datetime.timedelta(days=delta)
+    return nxt.year * 10000 + nxt.month * 100 + nxt.day
+
+
 def generate_vectors(spec: dict[str, Any], extra: list[dict[str, Any]] | None = None,
                      cap: int = MAX_VECTORS, seed: int = 20261211) -> list[dict[str, Any]]:
     """Exhaustive Boolean x integer-boundary sweep (deterministic sample above `cap`)."""
@@ -76,6 +95,20 @@ def generate_vectors(spec: dict[str, Any], extra: list[dict[str, Any]] | None = 
     for el in spec["elements"]:
         if el["kind"] == "BOOL":
             domains.append([False, True])
+        elif el["kind"] == "ISO_DATE":
+            lo, hi = int(el["min"]), int(el["max"])
+            cand: set[int] = set()
+            for b in (lo, hi):
+                if _parse_iso_date_val(b) is not None:
+                    cand.add(b)
+            for c in lits:
+                for delta in (-1, 0, 1):
+                    d = _step_iso_date(c, delta)
+                    if d is not None and lo <= d <= hi:
+                        cand.add(d)
+            if not cand:
+                cand.add(lo)
+            domains.append(sorted(cand))
         else:
             lo, hi = int(el["min"]), int(el["max"])
             cand = {lo, hi}
