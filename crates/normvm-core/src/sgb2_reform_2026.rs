@@ -174,7 +174,7 @@ pub fn eval_sgb2_reform_2026(inp: Sgb2ElternzeitInput) -> Sgb2ReformOutput {
     let cut: i64 = if inp.duty_breach_type == 2 {
         reg
     } else {
-        (reg * 30) / 100
+        ((i128::from(reg) * 30) / 100) as i64
     };
     let pay_reg = reg - cut;
     let direct_landlord = inp.duty_breach_type == 2 && kdu > 0;
@@ -286,5 +286,80 @@ mod tests {
         assert!(!out.vwvfg_35a_automation_allowed);
         assert!(out.vwvfg_24_fact_elicitation_required);
         assert_eq!(out.sanction_cents, 0);
+    }
+
+    #[test]
+    fn test_large_regelsatz_no_overflow() {
+        let cases: [(i64, i64, i64); 3] = [
+            (
+                500_000_000_000_000_000,
+                150_000_000_000_000_000,
+                350_000_000_000_000_000,
+            ),
+            (
+                i64::MAX / 30 + 1,
+                92_233_720_368_547_758,
+                215_212_014_193_278_103,
+            ),
+            (
+                i64::MAX,
+                2_767_011_611_056_432_742,
+                6_456_360_425_798_343_065,
+            ),
+        ];
+
+        for (reg, expected_cut, expected_payable) in cases {
+            let mut inp = base_inp();
+            inp.duty_breach_type = 1;
+            inp.regelsatz_cents = reg;
+
+            let out = eval_sgb2_reform_2026(inp);
+            assert_eq!(out.sanction_pct, 30);
+            assert_eq!(out.sanction_cents, expected_cut);
+            assert_eq!(out.payable_regelsatz_cents, expected_payable);
+
+            // Patched with active Elternzeit + unavailable part-time negates sanction.
+            let patched_negated = eval_sgb2_reform_2026_patched(inp);
+            assert_eq!(
+                patched_negated.zumutbarkeit_verdict,
+                StatutoryVerdict::Negated
+            );
+            assert_eq!(patched_negated.sanction_cents, 0);
+            assert_eq!(patched_negated.payable_regelsatz_cents, reg);
+
+            // Patched without Elternzeit executes the 30% sanction branch.
+            let mut inp_no_elternzeit = inp;
+            inp_no_elternzeit.beeg_15_elternzeit_active = false;
+            let patched_cut = eval_sgb2_reform_2026_patched(inp_no_elternzeit);
+            assert_eq!(patched_cut.sanction_pct, 30);
+            assert_eq!(patched_cut.sanction_cents, expected_cut);
+            assert_eq!(patched_cut.payable_regelsatz_cents, expected_payable);
+        }
+    }
+
+    #[test]
+    fn test_sanction_edge_cases_zero_negative_and_total_cut() {
+        for reg in [0_i64, -10_000, i64::MIN] {
+            for breach_type in [1_u8, 2] {
+                let mut inp = base_inp();
+                inp.beeg_15_elternzeit_active = false;
+                inp.duty_breach_type = breach_type;
+                inp.regelsatz_cents = reg;
+                let out = eval_sgb2_reform_2026(inp);
+                assert_eq!(out.sanction_cents, 0);
+                assert_eq!(out.payable_regelsatz_cents, 0);
+            }
+        }
+
+        for reg in [i64::MAX / 30 + 1, i64::MAX] {
+            let mut inp = base_inp();
+            inp.beeg_15_elternzeit_active = false;
+            inp.duty_breach_type = 2;
+            inp.regelsatz_cents = reg;
+            let out = eval_sgb2_reform_2026(inp);
+            assert_eq!(out.sanction_pct, 100);
+            assert_eq!(out.sanction_cents, reg);
+            assert_eq!(out.payable_regelsatz_cents, 0);
+        }
     }
 }
