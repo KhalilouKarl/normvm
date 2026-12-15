@@ -56,8 +56,8 @@
         {
           "id": "tatbegehung_datum_yyyymmdd",
           "kind": "ISO_DATE",
-          "label_de": "Datum der Begehung der Tat (YYYYMMDD; Gesetz muss vor Tatbegehung in Kraft gewesen sein) (§ 1 StGB)",
-          "label_en": "Date of commission of the act (YYYYMMDD; statute must precede the act) (§ 1 StGB)",
+          "label_de": "Datum der Begehung der Tat (YYYYMMDD) (§ 1 StGB)",
+          "label_en": "Date of commission of the act (YYYYMMDD) (§ 1 StGB)",
           "xml_anchor": "bevor die Tat begangen wurde",
           "epistemic": "tier1_fact",
           "min": 19490101,
@@ -68,6 +68,14 @@
           "kind": "BOOL",
           "label_de": "Die Bestrafung stützt sich auf rückwirkende Begründung oder Analogie zulasten des Täters (§ 1 StGB)",
           "label_en": "Punishment relies on retroactive criminalization or analogy to the detriment of the accused (§ 1 StGB)",
+          "xml_anchor": "bevor die Tat begangen wurde",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "inkrafttreten_vor_tatzeitpunkt_am_selben_tag",
+          "kind": "BOOL",
+          "label_de": "Bei Datumsidentität (Inkrafttreten und Tat am selben Tag) trat das Gesetz uhrzeitlich bereits vor der Tatbegehung (z.B. um 00:00 Uhr) in Kraft (§ 1 StGB)",
+          "label_en": "If effective date and act date coincide, the statute was already in force by time of day (e.g. 00:00 midnight) before commission (§ 1 StGB)",
           "xml_anchor": "bevor die Tat begangen wurde",
           "epistemic": "tier1_fact"
         }
@@ -84,12 +92,33 @@
             "var": "strafbarkeit_gesetzlich_bestimmt"
           },
           {
-            "lt": [
+            "any": [
               {
-                "var": "gesetz_inkrafttreten_datum_yyyymmdd"
+                "lt": [
+                  {
+                    "var": "gesetz_inkrafttreten_datum_yyyymmdd"
+                  },
+                  {
+                    "var": "tatbegehung_datum_yyyymmdd"
+                  }
+                ]
               },
               {
-                "var": "tatbegehung_datum_yyyymmdd"
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "gesetz_inkrafttreten_datum_yyyymmdd"
+                      },
+                      {
+                        "var": "tatbegehung_datum_yyyymmdd"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "inkrafttreten_vor_tatzeitpunkt_am_selben_tag"
+                  }
+                ]
               }
             ]
           },
@@ -125,6 +154,10 @@
             "rueckwirkende_strafbegruendung_defeater": {
               "de": "Erfolgt die Verfolgung ohne unzulässige Rückwirkung oder Analogie?",
               "en": "Does prosecution proceed without impermissible retroactivity or analogy?"
+            },
+            "inkrafttreten_vor_tatzeitpunkt_am_selben_tag": {
+              "de": "War das am Tattag in Kraft getretene Gesetz (z.B. ab 0:00 Uhr) zum genauen Tatzeitpunkt bereits wirksam?",
+              "en": "Was the statute taking effect on the offense date (e.g. at midnight) already in force at the exact time of the act?"
             }
           }
         },
@@ -152,6 +185,10 @@
             "rueckwirkende_strafbegruendung_defeater": {
               "de": "Wird ein Gesetz rückwirkend oder im Wege strafbegründender Analogie angewendet?",
               "en": "Is a statute applied retroactively or by punishable analogy?"
+            },
+            "inkrafttreten_vor_tatzeitpunkt_am_selben_tag": {
+              "de": "Erfolgte die Tat am Tag des Inkrafttretens noch vor dem tatsächlichen Geltungsbeginn des Gesetzes?",
+              "en": "Did the act occur on the effective date prior to the statute's actual commencement time?"
             }
           }
         }
@@ -161,38 +198,48 @@
     {
       "norm_id": "s2",
       "enbez": "§ 2",
-      "unit_slug": "s2_zeitliche_geltung",
-      "citation": "StGB § 2",
+      "unit_slug": "s2_strafen_mildestes_gesetz_abs1_3_5",
+      "citation": "StGB § 2 Abs. 1–3, 5",
       "norm_tier": "tier1_deterministic",
       "byte_start": 88390,
       "byte_end": 89283,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
           3,
-          4,
-          5,
-          6
+          5
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Befristete Zeitgesetze nach Abs. 4 sind in der Geschwistereinheit s2_zeitgesetz_fortgeltung_abs4_5 modelliert."
+          },
+          {
+            "abs": 6,
+            "reason": "separate_unit_in_pack",
+            "note": "Maßregeln der Besserung und Sicherung nach Abs. 6 sind in der Geschwistereinheit s2_massregeln_entscheidungszeitpunkt_abs6 modelliert."
+          }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Die zeitliche Anwendbarkeit des Strafgesetzes richtet sich nach dem Tatzeit- bzw. Beendigungsgesetz, vorbehaltlich des mildesten Gesetzes (Abs. 3), Zeitgesetzfortgeltung (Abs. 4) und Entscheidungszeitpunkt bei Maßregeln (Abs. 6) (§ 2 StGB).",
-        "consequence_en": "Temporal applicability follows the law at the time of commission/completion, subject to the mildest-law rule (para. 3), temporary-statute survival (para. 4), and decision-time law for measures (para. 6) (§ 2 StGB)."
+        "consequence_de": "Strafe, Nebenfolgen sowie Einziehung und Unbrauchbarmachung (Abs. 5) richten sich nach dem Gesetz bei Tatbeendigung (Abs. 1–2) bzw. bei vor der Entscheidung geändertem Gesetz nach dem mildesten Gesetz (Abs. 3) (§ 2 Abs. 1–3, 5 StGB).",
+        "consequence_en": "Penalty, ancillary consequences, and confiscation/rendering unusable (para. 5) follow the law at completion (paras. 1–2) or, if amended before decision, the mildest law (para. 3) (§ 2(1)–(3), (5) StGB)."
       },
       "elements": [
         {
-          "id": "strafrechtsfolge_zeitliche_geltung_geprueft",
+          "id": "strafe_nebenfolge_einziehung_geprueft_abs1_5",
           "kind": "BOOL",
-          "label_de": "Abs. 1–6: Zeitliche Geltung des Strafgesetzes für Strafe, Nebenfolgen, Einziehung/Unbrauchbarmachung (Abs. 5) oder Maßregeln (Abs. 6) (§ 2 Abs. 1–6 StGB)",
-          "label_en": "Paras. 1–6: temporal applicability for penalty, ancillary consequences, confiscation/rendering unusable (para. 5), or measures (para. 6) (§ 2(1)–(6) StGB)",
+          "label_de": "Abs. 1–3, 5: Es wird die zeitliche Geltung für Strafe, Nebenfolgen oder Einziehung/Unbrauchbarmachung geprüft (§ 2 Abs. 1–3, 5 StGB)",
+          "label_en": "Paras. 1–3, 5: temporal applicability is examined for penalty, ancillary consequences, or confiscation/rendering unusable (§ 2(1)–(3), (5) StGB)",
           "xml_anchor": "nach dem Gesetz, das zur Zeit der Tat gilt",
           "epistemic": "tier1_fact"
         },
         {
           "id": "tatbeendigung_strafdrohung_monate_abs1_2",
           "kind": "MONTHS",
-          "label_de": "Abs. 1–2: Höchststrafdrohung (Monate) nach dem Gesetz, das zur Zeit der Tat bzw. bei Beendigung der Tat gilt (§ 2 Abs. 1–2 StGB)",
+          "label_de": "Abs. 1–2: Höchststrafdrohung (Monate) nach dem Gesetz bei Tatbegehung bzw. Tatbeendigung (§ 2 Abs. 1–2 StGB)",
           "label_en": "Paras. 1–2: maximum statutory penalty (months) under the law in force at commission or completion (§ 2(1)–(2) StGB)",
           "xml_anchor": "das bei Beendigung der Tat gilt",
           "epistemic": "tier1_fact",
@@ -200,47 +247,44 @@
           "max": 360
         },
         {
+          "id": "gesetz_vor_entscheidung_geaendert_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Das bei Beendigung der Tat geltende Gesetz wurde vor der Entscheidung geändert (§ 2 Abs. 3 StGB)",
+          "label_en": "Para. 3: the law in force at completion was amended prior to decision (§ 2(3) StGB)",
+          "xml_anchor": "vor der Entscheidung geändert",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "zwischenzeit_oder_entscheidung_strafdrohung_monate_abs3",
           "kind": "MONTHS",
-          "label_de": "Abs. 3: Höchststrafdrohung (Monate) nach vor der Entscheidung geändertem Gesetz zur Anwendung des mildesten Gesetzes (§ 2 Abs. 3 StGB)",
-          "label_en": "Para. 3: maximum statutory penalty (months) under law amended prior to decision for applying the mildest law (§ 2(3) StGB)",
+          "label_de": "Abs. 3: Niedrigste Höchststrafdrohung (Monate) nach geänderten Zwischen- oder Entscheidungsgesetzen (bei fehlender Änderung gleich Tatbeendigungsstrafe) (§ 2 Abs. 3 StGB)",
+          "label_en": "Para. 3: lowest maximum penalty (months) under amended intervening or decision law (equals completion penalty if unamended) (§ 2(3) StGB)",
           "xml_anchor": "so ist das mildeste Gesetz anzuwenden",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 360
         },
         {
-          "id": "zeitgesetz_in_kraft_gewesen_abs4",
+          "id": "zeitgesetz_ausnahme_abs4_defeater",
           "kind": "BOOL",
-          "label_de": "Abs. 4 S. 1: Bei befristetem Zeitgesetz war das Gesetz während der Tatbegehung in Kraft (Fortgeltung trotz Außerkrafttretens) (§ 2 Abs. 4 S. 1 StGB)",
-          "label_en": "Para. 4 s. 1: for a temporary statute, it was in force during commission (survives expiry) (§ 2(4) s. 1 StGB)",
-          "xml_anchor": "Ein Gesetz, das nur für eine bestimmte Zeit gelten soll, ist auf Taten, die während seiner Geltung begangen sind, auch dann anzuwenden",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "zeitgesetz_anderes_bestimmt_abs4_s2_defeater",
-          "kind": "BOOL",
-          "label_de": "Abs. 4 S. 2: Ein Gesetz bestimmt für das Zeitgesetz ausdrücklich etwas anderes (§ 2 Abs. 4 S. 2 StGB)",
-          "label_en": "Para. 4 s. 2: a statute expressly provides otherwise regarding the temporary law (§ 2(4) s. 2 StGB)",
-          "xml_anchor": "Dies gilt nicht, soweit ein Gesetz etwas anderes bestimmt",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "massregel_entscheidungszeitpunkt_ohne_sondernorm_abs6",
-          "kind": "BOOL",
-          "label_de": "Abs. 6: Alternativ wird über Maßregeln der Besserung und Sicherung nach dem zur Zeit der Entscheidung geltenden Gesetz (mangels gesetzlicher Sonderregelung) entschieden (§ 2 Abs. 6 StGB)",
-          "label_en": "Para. 6: alternatively rehabilitation/security measures follow the law in force at decision time unless provided otherwise (§ 2(6) StGB)",
-          "xml_anchor": "Über Maßregeln der Besserung und Sicherung ist, wenn gesetzlich nichts anderes bestimmt ist, nach dem Gesetz zu entscheiden, das zur Zeit der Entscheidung gilt",
+          "label_de": "Abs. 4: Ein befristetes Zeitgesetz begründet nach Abs. 4 S. 1 Vorrang vor der Meistbegünstigung des Abs. 3 (§ 2 Abs. 4 StGB)",
+          "label_en": "Para. 4: a temporary statute under para. 4 s. 1 overrides para. 3 lex mitior (§ 2(4) StGB)",
+          "xml_anchor": "Ein Gesetz, das nur für eine bestimmte Zeit gelten soll",
           "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "strafrechtsfolge_zeitliche_geltung_geprueft"
+        "var": "strafe_nebenfolge_einziehung_geprueft_abs1_5"
       },
       "holds": {
         "all": [
           {
-            "var": "strafrechtsfolge_zeitliche_geltung_geprueft"
+            "var": "strafe_nebenfolge_einziehung_geprueft_abs1_5"
+          },
+          {
+            "not": {
+              "var": "zeitgesetz_ausnahme_abs4_defeater"
+            }
           },
           {
             "gt": [
@@ -265,22 +309,10 @@
           {
             "any": [
               {
-                "var": "massregel_entscheidungszeitpunkt_ohne_sondernorm_abs6"
+                "var": "gesetz_vor_entscheidung_geaendert_abs3"
               },
               {
-                "all": [
-                  {
-                    "var": "zeitgesetz_in_kraft_gewesen_abs4"
-                  },
-                  {
-                    "not": {
-                      "var": "zeitgesetz_anderes_bestimmt_abs4_s2_defeater"
-                    }
-                  }
-                ]
-              },
-              {
-                "le": [
+                "eq": [
                   {
                     "var": "zwischenzeit_oder_entscheidung_strafdrohung_monate_abs3"
                   },
@@ -299,29 +331,25 @@
           "role_de": "Angeklagter / Verteidigung (Meistbegünstigung)",
           "role_en": "Defendant / Defense (Lex Mitior)",
           "questions": {
-            "strafrechtsfolge_zeitliche_geltung_geprueft": {
-              "de": "Wird die zeitliche Anwendbarkeit für Strafe, Nebenfolge, Einziehung oder Maßregel geprüft?",
-              "en": "Is temporal law applicability examined for penalty, confiscation, or measure?"
+            "strafe_nebenfolge_einziehung_geprueft_abs1_5": {
+              "de": "Geht es um Strafe, Nebenfolgen oder Einziehung/Unbrauchbarmachung (Abs. 1–3, 5)?",
+              "en": "Are penalty, ancillary consequences, or confiscation (paras. 1–3, 5) at issue?"
             },
             "tatbeendigung_strafdrohung_monate_abs1_2": {
               "de": "Wie hoch war die Strafdrohung (Monate) bei Begehung bzw. Beendigung der Tat?",
               "en": "What was the penalty ceiling (months) at commission or completion?"
             },
+            "gesetz_vor_entscheidung_geaendert_abs3": {
+              "de": "Wurde das bei Tatbeendigung geltende Gesetz vor der Entscheidung geändert?",
+              "en": "Was the completion-time statute amended before the decision?"
+            },
             "zwischenzeit_oder_entscheidung_strafdrohung_monate_abs3": {
-              "de": "Wie hoch ist die Strafdrohung (Monate) nach geändertem Zwischen- oder Entscheidungsgesetz?",
-              "en": "What is the penalty ceiling (months) under amended intervening/decision law?"
+              "de": "Wie hoch ist die mildeste Strafdrohung (Monate) unter den geänderten Gesetzen bis zur Entscheidung?",
+              "en": "What is the mildest penalty ceiling (months) among amended laws prior to decision?"
             },
-            "zeitgesetz_in_kraft_gewesen_abs4": {
-              "de": "Handelt es sich um ein während der Tat geltendes befristetes Zeitgesetz?",
-              "en": "Was a temporary statute in force during commission?"
-            },
-            "zeitgesetz_anderes_bestimmt_abs4_s2_defeater": {
-              "de": "Fehlt eine gesetzliche Bestimmung gegen die Fortgeltung des Zeitgesetzes?",
-              "en": "Is a statutory bar against survival of the temporary statute absent?"
-            },
-            "massregel_entscheidungszeitpunkt_ohne_sondernorm_abs6": {
-              "de": "Geht es um eine Maßregel der Besserung und Sicherung nach Entscheidungszeitrecht (Abs. 6)?",
-              "en": "Is a rehabilitation/security measure governed by decision-time law (para. 6)?"
+            "zeitgesetz_ausnahme_abs4_defeater": {
+              "de": "Fehlt ein fortgeltendes Zeitgesetz (Abs. 4), sodass Abs. 1–3 greifen?",
+              "en": "Is a surviving temporary statute (para. 4) absent so paras. 1–3 govern?"
             }
           }
         },
@@ -330,29 +358,25 @@
           "role_de": "Staatsanwaltschaft / Gericht",
           "role_en": "Public Prosecutor / Court",
           "questions": {
-            "strafrechtsfolge_zeitliche_geltung_geprueft": {
-              "de": "Fehlt ein zeitlicher Gesetzeswechsel zwischen Tat und Entscheidung?",
-              "en": "Was there no statutory change between act and decision?"
+            "strafe_nebenfolge_einziehung_geprueft_abs1_5": {
+              "de": "Greift statt Abs. 1–3, 5 eine Maßregel nach Abs. 6?",
+              "en": "Does a measure under para. 6 apply instead of paras. 1–3, 5?"
             },
             "tatbeendigung_strafdrohung_monate_abs1_2": {
               "de": "Bestand bei Tatbeendigung überhaupt eine Strafdrohung (> 0 Monate)?",
-              "en": "Was any penalty (> 0 months) in force at completion?"
+              "en": "Did any penalty (> 0 months) exist at completion?"
+            },
+            "gesetz_vor_entscheidung_geaendert_abs3": {
+              "de": "Blieb das Tatzeitgesetz bis zur Entscheidung unverändert?",
+              "en": "Did the statute remain unamended until decision?"
             },
             "zwischenzeit_oder_entscheidung_strafdrohung_monate_abs3": {
-              "de": "Liegt die geänderte Strafdrohung nicht niedriger als das Tatzeitgesetz?",
-              "en": "Is the amended penalty ceiling not lower than at commission?"
+              "de": "Entspricht bei unverändertem Gesetz die Vergleichsstrafdrohung dem Tatbeendigungsgesetz?",
+              "en": "Where unamended, does the comparison ceiling match the completion-time law?"
             },
-            "zeitgesetz_in_kraft_gewesen_abs4": {
-              "de": "Galt das Zeitgesetz zur Tatzeit noch nicht oder nicht mehr?",
-              "en": "Was the temporary statute not in force during commission?"
-            },
-            "zeitgesetz_anderes_bestimmt_abs4_s2_defeater": {
-              "de": "Bestimmt ein Gesetz ausdrücklich die Nichtanwendung des außer Kraft getretenen Zeitgesetzes?",
-              "en": "Does a statute expressly bar applying the expired temporary law?"
-            },
-            "massregel_entscheidungszeitpunkt_ohne_sondernorm_abs6": {
-              "de": "Greift statt Abs. 6 die Strafen- oder Einziehungsregelung der Abs. 1–5?",
-              "en": "Do penalty/confiscation rules of paras. 1–5 govern instead of para. 6?"
+            "zeitgesetz_ausnahme_abs4_defeater": {
+              "de": "Verdrängt ein befristetes Zeitgesetz nach Abs. 4 die Meistbegünstigung des Abs. 3?",
+              "en": "Does a temporary statute under para. 4 displace para. 3 lex mitior?"
             }
           }
         }
@@ -361,8 +385,8 @@
         {
           "id": "mildeste_hoechststrafe_monate",
           "kind": "MONTHS",
-          "label_de": "Nach Meistbegünstigung (§ 2 Abs. 3 StGB) maßgebliche niedrigste Höchststrafdrohung in Monaten",
-          "label_en": "Lowest maximum statutory penalty in months under lex mitior (§ 2(3) StGB)",
+          "label_de": "Nach Abs. 1–3 maßgebliche mildeste Höchststrafdrohung in Monaten (§ 2 Abs. 1–3 StGB)",
+          "label_en": "Applicable mildest maximum statutory penalty in months under paras. 1–3 (§ 2(1)–(3) StGB)",
           "xml_anchor": "so ist das mildeste Gesetz anzuwenden",
           "when_holds": {
             "min": [
@@ -376,7 +400,343 @@
           }
         }
       ],
-      "defeater_note": "Abs. 3 overrides the time-of-act rule with the mildest intervening/decision law; Abs. 4 s. 2 yields temporary-statute survival if a statute provides otherwise; Abs. 6 defaults measures to decision-time law."
+      "defeater_note": "Abs. 3 applies the mildest law when amended before decision; temporary statutes under Abs. 4 override Abs. 3 lex mitior unless a statute provides otherwise."
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_zeitgesetz_fortgeltung_abs4_5",
+      "citation": "StGB § 2 Abs. 4, 5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 88390,
+      "byte_end": 89283,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          4,
+          5
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Allgemeine Tatzeitregel (Abs. 1) ist in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Beendigungszeitpunkt (Abs. 2) ist in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Meistbegünstigung (Abs. 3) ist in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 6,
+            "reason": "separate_unit_in_pack",
+            "note": "Maßregeln (Abs. 6) sind in s2_massregeln_entscheidungszeitpunkt_abs6 modelliert."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Ein nur für eine bestimmte Zeit geltendes Gesetz (Zeitgesetz) bleibt auf während seiner Geltung begangene Taten (inkl. Einziehung/Unbrauchbarmachung nach Abs. 5) auch nach Außerkrafttreten anwendbar, soweit nichts anderes bestimmt ist (§ 2 Abs. 4, 5 StGB).",
+        "consequence_en": "A temporary statute remains applicable to offenses committed while it was in force (incl. confiscation under para. 5) even after its expiry, unless a statute provides otherwise (§ 2(4), (5) StGB)."
+      },
+      "elements": [
+        {
+          "id": "zeitgesetz_befristete_geltung_geprueft_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 1: Es geht um ein Gesetz, das nur für eine bestimmte Zeit gelten soll (Zeitgesetz) (§ 2 Abs. 4 S. 1 StGB)",
+          "label_en": "Para. 4 s. 1: a statute intended to apply only for a certain time (temporary statute) is at issue (§ 2(4) s. 1 StGB)",
+          "xml_anchor": "Ein Gesetz, das nur für eine bestimmte Zeit gelten soll",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "tat_waehrend_zeitgesetz_geltung_begangen_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 1: Die Tat wurde während der Geltung des Zeitgesetzes begangen (§ 2 Abs. 4 S. 1 StGB)",
+          "label_en": "Para. 4 s. 1: the offense was committed while the temporary statute was in force (§ 2(4) s. 1 StGB)",
+          "xml_anchor": "auf Taten, die während seiner Geltung begangen sind, auch dann anzuwenden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeitgesetz_ausser_kraft_getreten_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 1: Das Zeitgesetz ist zwischenzeitlich außer Kraft getreten (§ 2 Abs. 4 S. 1 StGB)",
+          "label_en": "Para. 4 s. 1: the temporary statute has subsequently expired (§ 2(4) s. 1 StGB)",
+          "xml_anchor": "wenn es außer Kraft getreten ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "zeitgesetz_hoechststrafe_monate_abs4",
+          "kind": "MONTHS",
+          "label_de": "Abs. 4 S. 1: Höchststrafdrohung (Monate) des während der Tat geltenden Zeitgesetzes (§ 2 Abs. 4 S. 1 StGB)",
+          "label_en": "Para. 4 s. 1: maximum penalty (months) under the temporary statute in force during commission (§ 2(4) s. 1 StGB)",
+          "xml_anchor": "auch dann anzuwenden, wenn es außer Kraft getreten ist",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 360
+        },
+        {
+          "id": "zeitgesetz_anderes_bestimmt_abs4_s2_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 2: Ein Gesetz bestimmt ausdrücklich etwas anderes gegen die Fortgeltung des Zeitgesetzes (§ 2 Abs. 4 S. 2 StGB)",
+          "label_en": "Para. 4 s. 2: a statute expressly provides otherwise barring survival of the temporary statute (§ 2(4) s. 2 StGB)",
+          "xml_anchor": "Dies gilt nicht, soweit ein Gesetz etwas anderes bestimmt",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zeitgesetz_befristete_geltung_geprueft_abs4"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zeitgesetz_befristete_geltung_geprueft_abs4"
+          },
+          {
+            "var": "tat_waehrend_zeitgesetz_geltung_begangen_abs4"
+          },
+          {
+            "var": "zeitgesetz_ausser_kraft_getreten_abs4"
+          },
+          {
+            "gt": [
+              {
+                "var": "zeitgesetz_hoechststrafe_monate_abs4"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "zeitgesetz_anderes_bestimmt_abs4_s2_defeater"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft (Zeitgesetz-Fortgeltung)",
+          "role_en": "Public Prosecutor (Temporary Statute Survival)",
+          "questions": {
+            "zeitgesetz_befristete_geltung_geprueft_abs4": {
+              "de": "Handelt es sich um ein Gesetz, das nur für eine bestimmte Zeit gelten sollte?",
+              "en": "Is a statute intended to apply only for a definite period at issue?"
+            },
+            "tat_waehrend_zeitgesetz_geltung_begangen_abs4": {
+              "de": "Wurde die Tat noch während der Geltungsdauer des Zeitgesetzes begangen?",
+              "en": "Was the act committed while the temporary statute was in force?"
+            },
+            "zeitgesetz_ausser_kraft_getreten_abs4": {
+              "de": "Ist das Zeitgesetz vor der Entscheidung außer Kraft getreten?",
+              "en": "Did the temporary statute expire prior to decision?"
+            },
+            "zeitgesetz_hoechststrafe_monate_abs4": {
+              "de": "Wie hoch war die Höchststrafdrohung (Monate) des Zeitgesetzes?",
+              "en": "What was the maximum penalty (months) under the temporary statute?"
+            },
+            "zeitgesetz_anderes_bestimmt_abs4_s2_defeater": {
+              "de": "Fehlt eine gesetzliche Bestimmung gegen die Fortgeltung des Zeitgesetzes?",
+              "en": "Is a statutory bar against survival of the temporary statute absent?"
+            }
+          }
+        },
+        {
+          "party_id": "angeklagter_verteidigung",
+          "role_de": "Angeklagter / Verteidigung",
+          "role_en": "Defendant / Defense",
+          "questions": {
+            "zeitgesetz_befristete_geltung_geprueft_abs4": {
+              "de": "Handelt es sich um ein Dauer- statt eines echten Zeitgesetzes?",
+              "en": "Was the law a permanent rather than a temporary statute?"
+            },
+            "tat_waehrend_zeitgesetz_geltung_begangen_abs4": {
+              "de": "Wurde die Tat erst nach Ablauf der Geltungsdauer begangen?",
+              "en": "Was the act committed after the temporary statute's term ended?"
+            },
+            "zeitgesetz_ausser_kraft_getreten_abs4": {
+              "de": "Gilt das Zeitgesetz bei der Entscheidung noch unverändert fort?",
+              "en": "Is the temporary statute still in force at decision?"
+            },
+            "zeitgesetz_hoechststrafe_monate_abs4": {
+              "de": "Drohte das Zeitgesetz überhaupt eine Freiheitsstrafe (> 0 Monate) an?",
+              "en": "Did the temporary statute prescribe any imprisonment (> 0 months)?"
+            },
+            "zeitgesetz_anderes_bestimmt_abs4_s2_defeater": {
+              "de": "Bestimmt das Ablösegesetz ausdrücklich den Ausschluss der Fortgeltung?",
+              "en": "Does a statute expressly provide against continued application?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "zeitgesetz_anzuwendende_hoechststrafe_monate",
+          "kind": "MONTHS",
+          "label_de": "Nach Abs. 4 fortgeltende Höchststrafdrohung des Zeitgesetzes in Monaten (§ 2 Abs. 4 StGB)",
+          "label_en": "Surviving maximum penalty of the temporary statute in months under para. 4 (§ 2(4) StGB)",
+          "xml_anchor": "auch dann anzuwenden, wenn es außer Kraft getreten ist",
+          "when_holds": {
+            "var": "zeitgesetz_hoechststrafe_monate_abs4"
+          }
+        }
+      ],
+      "defeater_note": "Abs. 4 s. 2 yields temporary-statute survival if a statute provides otherwise."
+    },
+    {
+      "norm_id": "s2",
+      "enbez": "§ 2",
+      "unit_slug": "s2_massregeln_entscheidungszeitpunkt_abs6",
+      "citation": "StGB § 2 Abs. 6",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 88390,
+      "byte_end": 89283,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          6
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Strafen/Nebenfolgen (Abs. 1) sind in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Beendigungsgesetz (Abs. 2) ist in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Meistbegünstigung (Abs. 3) ist in s2_strafen_mildestes_gesetz_abs1_3_5 modelliert."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Zeitgesetze (Abs. 4) sind in s2_zeitgesetz_fortgeltung_abs4_5 modelliert."
+          },
+          {
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Einziehung/Unbrauchbarmachung (Abs. 5) ist in s2_strafen_mildestes_gesetz_abs1_3_5 und s2_zeitgesetz_fortgeltung_abs4_5 modelliert."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Über Maßregeln der Besserung und Sicherung ist nach dem Gesetz zu entscheiden, das zur Zeit der Entscheidung gilt, wenn gesetzlich nichts anderes bestimmt ist (§ 2 Abs. 6 StGB).",
+        "consequence_en": "Rehabilitation and security measures are governed by the law in force at the time of decision unless otherwise provided by statute (§ 2(6) StGB)."
+      },
+      "elements": [
+        {
+          "id": "massregel_besserung_sicherung_geprueft_abs6",
+          "kind": "BOOL",
+          "label_de": "Abs. 6: Es ist über eine Maßregel der Besserung und Sicherung zu entscheiden (§ 2 Abs. 6 StGB)",
+          "label_en": "Para. 6: a measure of rehabilitation and security is to be decided (§ 2(6) StGB)",
+          "xml_anchor": "Über Maßregeln der Besserung und Sicherung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "entscheidungszeitpunkt_massregel_dauer_monate_abs6",
+          "kind": "MONTHS",
+          "label_de": "Abs. 6: Gesetzliche Maßregeldauer bzw. -höchstdauer (Monate) nach dem zur Zeit der Entscheidung geltenden Gesetz (§ 2 Abs. 6 StGB)",
+          "label_en": "Para. 6: statutory measure duration or ceiling (months) under the law in force at decision time (§ 2(6) StGB)",
+          "xml_anchor": "nach dem Gesetz zu entscheiden, das zur Zeit der Entscheidung gilt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 360
+        },
+        {
+          "id": "sondergesetz_bestimmt_anderes_abs6_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 6: Eine gesetzliche Sondervorschrift bestimmt für diese Maßregel ausdrücklich etwas anderes als das Entscheidungszeitrecht (§ 2 Abs. 6 StGB)",
+          "label_en": "Para. 6: a special statutory provision expressly provides otherwise than decision-time law (§ 2(6) StGB)",
+          "xml_anchor": "wenn gesetzlich nichts anderes bestimmt ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "massregel_besserung_sicherung_geprueft_abs6"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "massregel_besserung_sicherung_geprueft_abs6"
+          },
+          {
+            "gt": [
+              {
+                "var": "entscheidungszeitpunkt_massregel_dauer_monate_abs6"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "sondergesetz_bestimmt_anderes_abs6_defeater"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft (Entscheidungszeitrecht)",
+          "role_en": "Public Prosecutor (Decision-Time Law)",
+          "questions": {
+            "massregel_besserung_sicherung_geprueft_abs6": {
+              "de": "Steht eine Maßregel der Besserung und Sicherung zur Entscheidung?",
+              "en": "Is a measure of rehabilitation and security at issue?"
+            },
+            "entscheidungszeitpunkt_massregel_dauer_monate_abs6": {
+              "de": "Welche Maßregeldauer bzw. -höchstdauer (Monate) gilt nach dem Recht im Entscheidungszeitpunkt?",
+              "en": "What measure duration or ceiling (months) applies under decision-time law?"
+            },
+            "sondergesetz_bestimmt_anderes_abs6_defeater": {
+              "de": "Fehlt eine abweichende Übergangs- oder Sondernorm gegen das Entscheidungszeitrecht?",
+              "en": "Is a special statutory exception to decision-time law absent?"
+            }
+          }
+        },
+        {
+          "party_id": "angeklagter_verteidigung",
+          "role_de": "Angeklagter / Verteidigung",
+          "role_en": "Defendant / Defense",
+          "questions": {
+            "massregel_besserung_sicherung_geprueft_abs6": {
+              "de": "Handelt es sich um eine Strafe statt einer Maßregel der Besserung und Sicherung?",
+              "en": "Is a penalty rather than a rehabilitation/security measure at issue?"
+            },
+            "entscheidungszeitpunkt_massregel_dauer_monate_abs6": {
+              "de": "Fehlt im Entscheidungszeitpunkt eine befristete Maßregelgrundlage (> 0 Monate)?",
+              "en": "Is a fixed-term measure duration (> 0 months) absent at decision time?"
+            },
+            "sondergesetz_bestimmt_anderes_abs6_defeater": {
+              "de": "Ordnet eine gesetzliche Übergangsvorschrift die Fortgeltung des alten Maßregelrechts an?",
+              "en": "Does a statutory provision mandate applying prior law instead?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "entscheidungszeit_massregel_dauer_monate",
+          "kind": "MONTHS",
+          "label_de": "Nach dem zur Zeit der Entscheidung geltenden Gesetz maßgebliche Maßregeldauer in Monaten (§ 2 Abs. 6 StGB)",
+          "label_en": "Applicable measure duration in months under the law in force at decision time (§ 2(6) StGB)",
+          "xml_anchor": "nach dem Gesetz zu entscheiden, das zur Zeit der Entscheidung gilt",
+          "when_holds": {
+            "var": "entscheidungszeitpunkt_massregel_dauer_monate_abs6"
+          }
+        }
+      ],
+      "defeater_note": "Abs. 6 applies decision-time law for measures unless a statute expressly provides otherwise."
     },
     {
       "norm_id": "s5",
@@ -403,11 +763,27 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "staatsschutz_landesverteidigung_nr2_5a",
+          "id": "staatsschutz_landesverteidigung_nr2_5a_ohne_130",
           "kind": "BOOL",
-          "label_de": "Nr. 2–5a: Katalogtat gegen den Staat/Verfassung/Landesverteidigung/öffentliche Ordnung (Hochverrat §§ 81–83, §§ 86/86a/89/89a/90–90b mit Inlandsbezug und angemessener Auslieferungsfrist, Landesverrat §§ 94–100a, §§ 109–109h, §§ 111/127/130 mit Eignung zur Friedensstörung) (§ 5 Nr. 2–5a StGB)",
-          "label_en": "Nos. 2–5a: catalog offense against state/constitution/defense/public order (incl. § 89a reasonable extradition-request period and § 130 suited to disturb public peace) (§ 5 nos. 2–5a StGB)",
+          "label_de": "Nr. 2–5a(b): Katalogtat gegen Staat/Verfassung/Landesverteidigung/öffentliche Ordnung mit jeweils gesetzlichem Inlands-, EU- oder Auslieferungsbezug (inkl. Nr. 3d angemessene Frist), außer Nr. 5a Buchst. c (§ 5 Nr. 2–5a StGB)",
+          "label_en": "Nos. 2–5a(b): catalog offense against state/constitution/defense/public order with its statutory domestic/EU/extradition nexus (incl. no. 3d reasonable period), excluding no. 5a(c) (§ 5 nos. 2–5a StGB)",
           "xml_anchor": "innerhalb angemessener Frist nicht gestellt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "volksverhetzung_ausland_nr5a_c",
+          "kind": "BOOL",
+          "label_de": "Nr. 5a Buchst. c: Tat nach § 130 Abs. 2 Nr. 1 (ggf. iVm Abs. 6) durch im Inland wahrnehmbares Verbreiten/Zugänglichmachen und Täter Deutscher oder mit inländischer Lebensgrundlage (§ 5 Nr. 5a c StGB)",
+          "label_en": "No. 5a(c): offense under § 130(2) no. 1 (or with (6)) via content perceptible domestically by a German or person with domestic livelihood (§ 5 no. 5a(c) StGB)",
+          "xml_anchor": "in den Fällen des § 130 Absatz 2 Nummer 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geeignetheit_friedensstoerung_130_falls_nr5a_c",
+          "kind": "BOOL",
+          "label_de": "Nr. 5a Buchst. c: Sofern Nr. 5a Buchst. c (§ 130) geprüft wird, erfolgt die Verbreitung in einer Weise, die geeignet ist, den öffentlichen Frieden zu stören (§ 5 Nr. 5a c StGB)",
+          "label_en": "No. 5a(c): where § 130 is invoked, dissemination occurs in a manner suited to disturb the public peace (§ 5 no. 5a(c) StGB)",
+          "xml_anchor": "in einer Weise, die geeignet ist, den öffentlichen Frieden zu stören",
           "epistemic": "tier2_penumbra"
         },
         {
@@ -425,22 +801,6 @@
           "label_en": "Nos. 10–17: perjury in German proceedings, sports-betting fraud, EEZ/nuclear environmental offenses, public-official/Bundeswehr/mandate-holder bribery (§§ 331–337, 108e–f), or organ trafficking (§ 18 TPG) (§ 5 nos. 10–17 StGB)",
           "xml_anchor": "während eines dienstlichen Aufenthalts oder in Beziehung auf den Dienst",
           "epistemic": "tier1_fact"
-        },
-        {
-          "id": "spezial_inlandsbezug_nr1_17_erfuellt",
-          "kind": "BOOL",
-          "label_de": "Nr. 2–17: Der jeweils in der einschlägigen Nummer verlangte spezifische Inlands-, Staatsangehörigkeits-, Lebensgrundlagen- oder Wohnsitzbezug ist im Tatzeitpunkt erfüllt (§ 5 Nr. 2–17 StGB)",
-          "label_en": "Nos. 2–17: the specific domestic, nationality, livelihood, or domicile nexus required by the relevant item is satisfied at commission (§ 5 nos. 2–17 StGB)",
-          "xml_anchor": "Wohnsitz oder gewöhnlichen Aufenthalt im Inland hat",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "geeignetheit_friedensstoerung_130_falls_nr5a_c",
-          "kind": "BOOL",
-          "label_de": "Nr. 5a Buchst. c: Sofern Nr. 5a Buchst. c (§ 130) geprüft wird, erfolgt die Verbreitung in einer Weise, die geeignet ist, den öffentlichen Frieden zu stören (§ 5 Nr. 5a c StGB)",
-          "label_en": "No. 5a(c): where § 130 is invoked, dissemination occurs in a manner suited to disturb the public peace (§ 5 no. 5a(c) StGB)",
-          "xml_anchor": "in einer Weise, die geeignet ist, den öffentlichen Frieden zu stören",
-          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
@@ -454,9 +814,12 @@
           {
             "any": [
               {
+                "var": "staatsschutz_landesverteidigung_nr2_5a_ohne_130"
+              },
+              {
                 "all": [
                   {
-                    "var": "staatsschutz_landesverteidigung_nr2_5a"
+                    "var": "volksverhetzung_ausland_nr5a_c"
                   },
                   {
                     "var": "geeignetheit_friedensstoerung_130_falls_nr5a_c"
@@ -470,9 +833,6 @@
                 "var": "aussage_sport_umwelt_amtstraeger_organhandel_nr10_17"
               }
             ]
-          },
-          {
-            "var": "spezial_inlandsbezug_nr1_17_erfuellt"
           }
         ]
       },
@@ -486,9 +846,17 @@
               "de": "Wurde die Tat außerhalb Deutschlands im Ausland begangen?",
               "en": "Was the offense committed abroad outside Germany?"
             },
-            "staatsschutz_landesverteidigung_nr2_5a": {
-              "de": "Fällt die Tat unter Staatsschutz, Landesverteidigung oder öffentliche Ordnung nach Nr. 2–5a?",
-              "en": "Does the act fall under state/defense/public-order offenses in nos. 2–5a?"
+            "staatsschutz_landesverteidigung_nr2_5a_ohne_130": {
+              "de": "Fällt die Tat unter Hochverrat, Landesverrat, Landesverteidigung oder Staatsschutz der Nr. 2–5a(b) nebst jeweiligem Inlandsbezug?",
+              "en": "Does the act fall under nos. 2–5a(b) with its respective statutory domestic/extradition nexus?"
+            },
+            "volksverhetzung_ausland_nr5a_c": {
+              "de": "Liegt ein Fall der Nr. 5a Buchst. c (§ 130 Abs. 2 Nr. 1) durch Deutschen oder Person mit Lebensgrundlage im Inland vor?",
+              "en": "Does no. 5a(c) (§ 130(2) no. 1) apply with German nationality or domestic livelihood?"
+            },
+            "geeignetheit_friedensstoerung_130_falls_nr5a_c": {
+              "de": "Ist bei Nr. 5a Buchst. c die Verbreitung geeignet, den öffentlichen Frieden im Inland zu stören?",
+              "en": "Under no. 5a(c), is dissemination suited to disturb domestic public peace?"
             },
             "persoenliche_freiheit_sexuelle_leben_koerper_nr6_9a": {
               "de": "Betrifft die Tat persönliche Freiheit, Geheimnisschutz, sexuelle Selbstbestimmung, Leben oder Körper nach Nr. 6–9a?",
@@ -497,14 +865,6 @@
             "aussage_sport_umwelt_amtstraeger_organhandel_nr10_17": {
               "de": "Fällt die Tat unter Aussage-, Sport-, Umwelt-, Amts-, Mandatsträgerdelikte oder § 18 TPG nach Nr. 10–17?",
               "en": "Does the act fall under perjury, sports, environment, official/mandate bribery, or § 18 TPG under nos. 10–17?"
-            },
-            "spezial_inlandsbezug_nr1_17_erfuellt": {
-              "de": "Sind die jeweiligen Täter-/Opfer-/Wohnsitz- oder Staatsangehörigkeitsmerkmale erfüllt?",
-              "en": "Are the required perpetrator, victim, domicile, or nationality links met?"
-            },
-            "geeignetheit_friedensstoerung_130_falls_nr5a_c": {
-              "de": "Ist bei Nr. 5a Buchst. c die Verbreitung geeignet, den öffentlichen Frieden im Inland zu stören?",
-              "en": "Under no. 5a(c), is dissemination suited to disturb domestic public peace?"
             }
           }
         },
@@ -517,9 +877,17 @@
               "de": "Fand ein tatbestandsmäßiges Handeln oder ein Erfolg im Inland (§ 9 StGB) statt?",
               "en": "Did conduct or result occur domestically (§ 9 StGB)?"
             },
-            "staatsschutz_landesverteidigung_nr2_5a": {
-              "de": "Handelt es sich um kein Staatsschutz- oder Verteidigungsdelikt nach Nr. 2–5a?",
-              "en": "Is no offense under nos. 2–5a involved?"
+            "staatsschutz_landesverteidigung_nr2_5a_ohne_130": {
+              "de": "Fällt die Tat nicht unter Nr. 2–5a(b) oder fehlt der jeweilige Inlandsbezug?",
+              "en": "Does the act fall outside nos. 2–5a(b) or lack its required domestic nexus?"
+            },
+            "volksverhetzung_ausland_nr5a_c": {
+              "de": "Fehlen bei § 130 Abs. 2 Nr. 1 Inlandswahrnehmbarkeit oder Täterbezug?",
+              "en": "Are domestic perceptibility or perpetrator nexus absent for § 130(2) no. 1?"
+            },
+            "geeignetheit_friedensstoerung_130_falls_nr5a_c": {
+              "de": "Fehlt es bei einer Äußerungstat an der Eignung zur Störung des öffentlichen Friedens?",
+              "en": "Does an expression offense lack suitability to disturb public peace?"
             },
             "persoenliche_freiheit_sexuelle_leben_koerper_nr6_9a": {
               "de": "Liegt kein Katalogdelikt der Nr. 6–9a vor?",
@@ -528,14 +896,6 @@
             "aussage_sport_umwelt_amtstraeger_organhandel_nr10_17": {
               "de": "Greift keine der Katalognummern 10 bis 17?",
               "en": "Does none of items 10 to 17 apply?"
-            },
-            "spezial_inlandsbezug_nr1_17_erfuellt": {
-              "de": "Fehlt es etwa an deutscher Staatsangehörigkeit, Lebensgrundlage oder Wohnsitz im Inland?",
-              "en": "Are German nationality, domestic livelihood, or domestic domicile lacking?"
-            },
-            "geeignetheit_friedensstoerung_130_falls_nr5a_c": {
-              "de": "Fehlt es bei einer Äußerungstat an der Eignung zur Störung des öffentlichen Friedens?",
-              "en": "Does an expression offense lack suitability to disturb public peace?"
             }
           }
         }
@@ -1199,20 +1559,26 @@
     {
       "norm_id": "s13",
       "enbez": "§ 13",
-      "unit_slug": "s13_begehen_durch_unterlassen",
-      "citation": "StGB § 13",
+      "unit_slug": "s13_begehen_durch_unterlassen_abs1",
+      "citation": "StGB § 13 Abs. 1",
       "norm_tier": "tier2_penumbra",
       "byte_start": 112142,
       "byte_end": 112542,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2
+          1
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Fakultative Strafmilderung nach § 13 Abs. 2 ist in s13_fakultative_strafmilderung_abs2 modelliert."
+          }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Das Unterlassen der Erfolgsabwendung begründet bei Garantenstellung und Entsprechensklausel die Strafbarkeit nach dem Begehungstatbestand, wobei die Strafe nach § 49 Abs. 1 gemildert werden kann (§ 13 StGB).",
-        "consequence_en": "Omission to avert a statutory result incurs criminal liability under the offense given a legal duty to act (Garantenstellung) and equivalence clause, with optional mitigation under § 49(1) (§ 13 StGB)."
+        "consequence_de": "Das Unterlassen der Erfolgsabwendung begründet bei Garantenstellung und Entsprechensklausel die Strafbarkeit nach dem Begehungstatbestand (§ 13 Abs. 1 StGB).",
+        "consequence_en": "Omission to avert a statutory result incurs criminal liability under the offense given a guarantor duty and equivalence clause (§ 13(1) StGB)."
       },
       "elements": [
         {
@@ -1246,14 +1612,6 @@
           "label_en": "Para. 1: had the required action been taken, the result would have been averted with near certainty (§ 13(1) StGB)",
           "xml_anchor": "Erfolg nicht eintritt",
           "epistemic": "tier1_fact"
-        },
-        {
-          "id": "strafmilderung_49_abs1_pruefung_abs2",
-          "kind": "BOOL",
-          "label_de": "Abs. 2: Gericht prüft bei der Strafzumessung die fakultative Milderungsmöglichkeit nach § 49 Abs. 1 StGB (§ 13 Abs. 2 StGB)",
-          "label_en": "Para. 2: court considers discretionary sentence mitigation under § 49(1) StGB (§ 13(2) StGB)",
-          "xml_anchor": "Die Strafe kann nach § 49 Abs. 1 gemildert werden",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -1272,9 +1630,6 @@
           },
           {
             "var": "quasikausalitaet_erfolg_abwendbar"
-          },
-          {
-            "var": "strafmilderung_49_abs1_pruefung_abs2"
           }
         ]
       },
@@ -1299,10 +1654,6 @@
             "quasikausalitaet_erfolg_abwendbar": {
               "de": "Wäre der tatbestandliche Erfolg bei pflichtgemäßem Handeln sicher verhindert worden?",
               "en": "Would the statutory result have been prevented with near certainty by acting?"
-            },
-            "strafmilderung_49_abs1_pruefung_abs2": {
-              "de": "Wurde bei der Rechtsfolge über die fakultative Strafmilderung nach § 49 Abs. 1 entschieden?",
-              "en": "Was discretionary mitigation under § 49(1) evaluated in sentencing?"
             }
           }
         },
@@ -1326,10 +1677,115 @@
             "quasikausalitaet_erfolg_abwendbar": {
               "de": "Wäre der Erfolg auch bei Vornahme der gebotenen Handlung dennoch eingetreten?",
               "en": "Would the result have occurred even if the required action had been taken?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s13",
+      "enbez": "§ 13",
+      "unit_slug": "s13_fakultative_strafmilderung_abs2",
+      "citation": "StGB § 13 Abs. 2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 112142,
+      "byte_end": 112542,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Strafbarkeit des Unterlassens nach Abs. 1 ist in s13_begehen_durch_unterlassen_abs1 modelliert."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Strafe wegen Begehens durch Unterlassen kann nach § 49 Abs. 1 StGB gemildert werden (§ 13 Abs. 2 StGB).",
+        "consequence_en": "The sentence for commission by omission may be mitigated under § 49(1) StGB (§ 13(2) StGB)."
+      },
+      "elements": [
+        {
+          "id": "unterlassungsstrafbarkeit_abs1_bejaht",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Strafbarkeit wegen Begehens durch Unterlassen nach Abs. 1 liegt vor (§ 13 Abs. 2 StGB)",
+          "label_en": "Para. 2: omission liability under para. 1 is established (§ 13(2) StGB)",
+          "xml_anchor": "ist nach diesem Gesetz nur dann strafbar",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "strafmilderung_49_abs1_angezeigt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Eine Strafmilderung nach § 49 Abs. 1 StGB ist im richterlichen Ermessen angemessen (§ 13 Abs. 2 StGB)",
+          "label_en": "Para. 2: sentence mitigation under § 49(1) StGB is appropriate in judicial discretion (§ 13(2) StGB)",
+          "xml_anchor": "Die Strafe kann nach § 49 Abs. 1 gemildert werden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "versagung_milderung_wegen_tatunrecht_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Das Gericht versagt die fakultative Milderung, weil das Unterlassen im konkreten Fall einem aktiven Tun voll im Gewicht entspricht (§ 13 Abs. 2 StGB)",
+          "label_en": "Para. 2: court declines discretionary mitigation because the omission fully equals active commission in gravity (§ 13(2) StGB)",
+          "xml_anchor": "Die Strafe kann nach § 49 Abs. 1 gemildert werden",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "unterlassungsstrafbarkeit_abs1_bejaht"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "unterlassungsstrafbarkeit_abs1_bejaht"
+          },
+          {
+            "var": "strafmilderung_49_abs1_angezeigt_abs2"
+          },
+          {
+            "not": {
+              "var": "versagung_milderung_wegen_tatunrecht_defeater"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verteidigung",
+          "role_de": "Angeklagter / Verteidigung (Fakultative Milderung)",
+          "role_en": "Defendant / Defense (Optional Mitigation)",
+          "questions": {
+            "unterlassungsstrafbarkeit_abs1_bejaht": {
+              "de": "Liegt eine Unterlassungstat nach § 13 Abs. 1 StGB vor?",
+              "en": "Is an omission offense under § 13(1) StGB present?"
             },
-            "strafmilderung_49_abs1_pruefung_abs2": {
-              "de": "Blieb das gesetzliche Milderungsermessen des Abs. 2 ungeprüft?",
-              "en": "Was discretionary mitigation under para. 2 left unexamined?"
+            "strafmilderung_49_abs1_angezeigt_abs2": {
+              "de": "Gebietet das geringere Handlungsunrecht des Unterlassens eine Milderung nach § 49 Abs. 1?",
+              "en": "Does reduced wrongfulness of the omission warrant mitigation under § 49(1)?"
+            },
+            "versagung_milderung_wegen_tatunrecht_defeater": {
+              "de": "Fehlen Umstände, die das Unterlassen genauso schwer wiegen lassen wie aktives Tun?",
+              "en": "Are factors equating the omission's gravity to active commission absent?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft / Gericht",
+          "role_en": "Public Prosecutor / Court",
+          "questions": {
+            "unterlassungsstrafbarkeit_abs1_bejaht": {
+              "de": "Fehlt bereits eine Strafbarkeit nach Abs. 1?",
+              "en": "Is liability under para. 1 absent?"
+            },
+            "strafmilderung_49_abs1_angezeigt_abs2": {
+              "de": "Ist der Strafrahmen ohne Milderung bereits schuldangemessen?",
+              "en": "Is the unmitigated sentencing range already commensurate with guilt?"
+            },
+            "versagung_milderung_wegen_tatunrecht_defeater": {
+              "de": "Wiegt die Verletzung der Garantenpflicht ebenso schwer wie eine aktive Tatbegehung?",
+              "en": "Does breach of guarantor duty carry equal gravity to active commission?"
             }
           }
         }
@@ -1397,10 +1853,18 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "unwirksamer_bestellungsakt_unbeachtlich_abs3",
+          "id": "bestellungsakt_wirksam_abs1_2",
           "kind": "BOOL",
-          "label_de": "Abs. 3: Etwaige Unwirksamkeit der die Vertretungsbefugnis oder das Auftragsverhältnis begründenden Rechtshandlung steht der Zurechnung nicht entgegen (§ 14 Abs. 3 StGB)",
-          "label_en": "Para. 3: invalidity of the legal act intended to establish representation or mandate does not preclude attribution (§ 14(3) StGB)",
+          "label_de": "Abs. 1–2: Die Vertretungsbefugnis oder das Auftragsverhältnis beruht auf einer wirksamen Rechtshandlung (§ 14 Abs. 1–2 StGB)",
+          "label_en": "Paras. 1–2: the representative authority or mandate rests on a valid legal act (§ 14(1)–(2) StGB)",
+          "xml_anchor": "welche die Vertretungsbefugnis oder das Auftragsverhältnis begründen sollte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unwirksamer_bestellungsakt_tatsaechliche_wahrnehmung_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Alternativ war die Rechtshandlung, welche Vertretungsbefugnis oder Auftragsverhältnis begründen sollte, zwar unwirksam, die Stellung wurde aber tatsächlich ausgeübt (§ 14 Abs. 3 StGB)",
+          "label_en": "Para. 3: alternatively the legal act intended to establish representation or mandate was invalid, yet the role was exercised in fact (§ 14(3) StGB)",
           "xml_anchor": "Die Absätze 1 und 2 sind auch dann anzuwenden, wenn die Rechtshandlung, welche die Vertretungsbefugnis oder das Auftragsverhältnis begründen sollte, unwirksam ist",
           "epistemic": "tier1_fact"
         }
@@ -1427,7 +1891,14 @@
             "var": "handeln_im_zusammenhang_mit_vertretung_oder_auftrag"
           },
           {
-            "var": "unwirksamer_bestellungsakt_unbeachtlich_abs3"
+            "any": [
+              {
+                "var": "bestellungsakt_wirksam_abs1_2"
+              },
+              {
+                "var": "unwirksamer_bestellungsakt_tatsaechliche_wahrnehmung_abs3"
+              }
+            ]
           }
         ]
       },
@@ -1453,9 +1924,13 @@
               "de": "Handelte der Täter in dieser Funktion bzw. auf Grund des Auftrags?",
               "en": "Did the actor act in that capacity or pursuant to the mandate?"
             },
-            "unwirksamer_bestellungsakt_unbeachtlich_abs3": {
-              "de": "Greift bei faktischer Wahrnehmung Abs. 3 auch trotz eventueller zivilrechtlicher Unwirksamkeit der Bestellung?",
-              "en": "Does para. 3 apply even if the appointment act was legally invalid?"
+            "bestellungsakt_wirksam_abs1_2": {
+              "de": "Beruhte die Organ- oder Beauftragtenstellung auf einem wirksamen Bestellungs- oder Auftragsakt?",
+              "en": "Did the organ or agent status rest on a valid appointment or mandate act?"
+            },
+            "unwirksamer_bestellungsakt_tatsaechliche_wahrnehmung_abs3": {
+              "de": "Wurde die Funktion bei unwirksamem Bestellungsakt nach Abs. 3 gleichwohl tatsächlich wahrgenommen?",
+              "en": "Despite an invalid appointment act under para. 3, was the role performed in fact?"
             }
           }
         },
@@ -1480,9 +1955,13 @@
               "de": "Handelte er rein privat außerhalb seines Vertretungs- oder Aufgabenkreises?",
               "en": "Did he act purely privately outside his mandate?"
             },
-            "unwirksamer_bestellungsakt_unbeachtlich_abs3": {
-              "de": "Fehlte bereits jede tatsächliche Funktionsübernahme als Organ oder Beauftragter?",
-              "en": "Was even de facto assumption of the organ or agent role absent?"
+            "bestellungsakt_wirksam_abs1_2": {
+              "de": "War der Bestellungs- oder Auftragsakt rechtlich unwirksam?",
+              "en": "Was the appointment or mandate act legally invalid?"
+            },
+            "unwirksamer_bestellungsakt_tatsaechliche_wahrnehmung_abs3": {
+              "de": "Fehlte neben der Unwirksamkeit auch jeder auf Begründung gerichtete Akt oder die tatsächliche Wahrnehmung?",
+              "en": "Beyond invalidity, was any intended appointment act or de facto assumption lacking?"
             }
           }
         }
@@ -1618,8 +2097,8 @@
     {
       "norm_id": "s17",
       "enbez": "§ 17",
-      "unit_slug": "s17_verbotsirrtum",
-      "citation": "StGB § 17",
+      "unit_slug": "s17_verbotsirrtum_schuldausschluss_s1",
+      "citation": "StGB § 17 S. 1",
       "norm_tier": "tier2_penumbra",
       "byte_start": 115925,
       "byte_end": 116186,
@@ -1627,8 +2106,8 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "bar_or_exclusion",
-        "consequence_de": "Fehlt dem Täter bei Tatbegehung die Unrechtseinsicht, so handelt er bei Unvermeidbarkeit des Verbotsirrtums ohne Schuld (Straflosigkeit ausgeschlossen); bei Vermeidbarkeit bleibt Strafbarkeit mit Milderungsmöglichkeit nach § 49 Abs. 1 (§ 17 StGB).",
-        "consequence_en": "If the perpetrator lacked awareness of unlawfulness at commission and this mistake of law was unavoidable, he acts without guilt (punishment barred); if avoidable, sentence may be mitigated under § 49(1) (§ 17 StGB)."
+        "consequence_de": "Fehlt dem Täter bei Begehung der Tat die Einsicht, Unrecht zu tun, und konnte er diesen Irrtum nicht vermeiden, so handelt er ohne Schuld (Bestrafung ausgeschlossen) (§ 17 S. 1 StGB).",
+        "consequence_en": "If the perpetrator lacked awareness of unlawfulness at commission and could not avoid this mistake, he acts without guilt (punishment barred) (§ 17 s. 1 StGB)."
       },
       "elements": [
         {
@@ -1648,20 +2127,12 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "irrtum_unvermeidbar",
+          "id": "irrtum_vermeidbar_defeater",
           "kind": "BOOL",
-          "label_de": "S. 1: Der Täter konnte diesen Verbotsirrtum auch bei gebotener Gewissensanspannung und Erkundigung nicht vermeiden (§ 17 S. 1 StGB)",
-          "label_en": "S. 1: perpetrator could not avoid this mistake of law despite due inquiry and reflection (§ 17 s. 1 StGB)",
+          "label_de": "S. 1: Der Täter konnte den Verbotsirrtum bei gebotener Gewissensanspannung und Erkundigung vermeiden (§ 17 S. 1 StGB)",
+          "label_en": "S. 1: perpetrator could have avoided the mistake of law upon due reflection and inquiry (§ 17 s. 1 StGB)",
           "xml_anchor": "wenn er diesen Irrtum nicht vermeiden konnte",
           "epistemic": "tier2_penumbra"
-        },
-        {
-          "id": "milderung_49_abs1_bei_vermeidbarkeit_s2",
-          "kind": "BOOL",
-          "label_de": "S. 2: Bei Vermeidbarkeit des Verbotsirrtums greift statt Schuldausschluss lediglich die fakultative Strafmilderung nach § 49 Abs. 1 StGB (§ 17 S. 2 StGB)",
-          "label_en": "S. 2: where mistake of law was avoidable, guilt remains and only discretionary § 49(1) mitigation applies (§ 17 s. 2 StGB)",
-          "xml_anchor": "Konnte der Täter den Irrtum vermeiden, so kann die Strafe nach § 49 Abs. 1 gemildert werden",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -1676,11 +2147,8 @@
             "var": "fehlende_unrechtseinsicht_tatzeit"
           },
           {
-            "var": "irrtum_unvermeidbar"
-          },
-          {
             "not": {
-              "var": "milderung_49_abs1_bei_vermeidbarkeit_s2"
+              "var": "irrtum_vermeidbar_defeater"
             }
           }
         ]
@@ -1699,13 +2167,9 @@
               "de": "Glaubte der Täter bei der Tat ernsthaft, rechtlich erlaubt zu handeln (keine Unrechtseinsicht)?",
               "en": "Did the accused seriously lack awareness of unlawfulness at commission?"
             },
-            "irrtum_unvermeidbar": {
+            "irrtum_vermeidbar_defeater": {
               "de": "War der Irrtum auch bei zumutbarer Erkundigung und Gewissensanspannung unvermeidbar?",
               "en": "Was the mistake unavoidable even upon reasonable legal inquiry?"
-            },
-            "milderung_49_abs1_bei_vermeidbarkeit_s2": {
-              "de": "Fehlt die Vermeidbarkeit, sodass kein bloßer § 49 Abs. 1-Fall vorliegt?",
-              "en": "Was avoidability absent so that § 49(1) mitigation is not the fallback?"
             }
           }
         },
@@ -1722,13 +2186,127 @@
               "de": "Kannte der Täter das Verbot oder zweifelte zumindest an der Rechtmäßigkeit?",
               "en": "Did the accused know or at least doubt unlawfulness?"
             },
-            "irrtum_unvermeidbar": {
-              "de": "Hätte sich der Täter durch fachkundige Nachfrage über die Rechtslage informieren können?",
-              "en": "Could the accused have ascertained the law through proper inquiry?"
+            "irrtum_vermeidbar_defeater": {
+              "de": "Konnte der Täter den Verbotsirrtum durch Erkundigung oder Gewissensanspannung vermeiden?",
+              "en": "Could the accused have avoided the mistake through inquiry or reflection?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "S. 1 bars guilt only if the mistake of law was unavoidable; avoidable mistakes fall under s. 2."
+    },
+    {
+      "norm_id": "s17",
+      "enbez": "§ 17",
+      "unit_slug": "s17_vermeidbarer_verbotsirrtum_milderung_s2",
+      "citation": "StGB § 17 S. 2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 115925,
+      "byte_end": 116186,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Konnte der Täter den Verbotsirrtum vermeiden, bleibt er schuldhaft, jedoch kann die Strafe nach § 49 Abs. 1 StGB gemildert werden (§ 17 S. 2 StGB).",
+        "consequence_en": "If the perpetrator could avoid the mistake of law, guilt remains, but the sentence may be mitigated under § 49(1) StGB (§ 17 s. 2 StGB)."
+      },
+      "elements": [
+        {
+          "id": "tat_mit_vorsatz_und_rechtswidrig_begangen",
+          "kind": "BOOL",
+          "label_de": "S. 1: Der Täter begeht eine vorsätzliche und rechtswidrige Tat (§ 17 S. 1 StGB)",
+          "label_en": "S. 1: perpetrator commits an intentional and unlawful act (§ 17 s. 1 StGB)",
+          "xml_anchor": "bei Begehung der Tat",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "fehlende_unrechtseinsicht_tatzeit",
+          "kind": "BOOL",
+          "label_de": "S. 1: Dem Täter fehlt bei Begehung der Tat die Einsicht, Unrecht zu tun (Verbotsirrtum) (§ 17 S. 1 StGB)",
+          "label_en": "S. 1: perpetrator lacks insight into doing wrong at commission (mistake of law) (§ 17 s. 1 StGB)",
+          "xml_anchor": "die Einsicht, Unrecht zu tun",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "irrtum_vermeidbar_s2",
+          "kind": "BOOL",
+          "label_de": "S. 2: Der Täter konnte den Verbotsirrtum vermeiden (§ 17 S. 2 StGB)",
+          "label_en": "S. 2: perpetrator could have avoided the mistake of law (§ 17 s. 2 StGB)",
+          "xml_anchor": "Konnte der Täter den Irrtum vermeiden",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "milderung_49_abs1_ermessen_angezeigt_s2",
+          "kind": "BOOL",
+          "label_de": "S. 2: Eine Strafmilderung nach § 49 Abs. 1 StGB ist im richterlichen Ermessen angezeigt (§ 17 S. 2 StGB)",
+          "label_en": "S. 2: sentence mitigation under § 49(1) StGB is warranted in judicial discretion (§ 17 s. 2 StGB)",
+          "xml_anchor": "so kann die Strafe nach § 49 Abs. 1 gemildert werden",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "tat_mit_vorsatz_und_rechtswidrig_begangen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tat_mit_vorsatz_und_rechtswidrig_begangen"
+          },
+          {
+            "var": "fehlende_unrechtseinsicht_tatzeit"
+          },
+          {
+            "var": "irrtum_vermeidbar_s2"
+          },
+          {
+            "var": "milderung_49_abs1_ermessen_angezeigt_s2"
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verteidigung",
+          "role_de": "Angeklagter / Verteidigung (Milderung)",
+          "role_en": "Defendant / Defense (Mitigation)",
+          "questions": {
+            "tat_mit_vorsatz_und_rechtswidrig_begangen": {
+              "de": "Liegt eine vorsätzliche und rechtswidrige Tatbegehung vor?",
+              "en": "Was an intentional and unlawful act committed?"
             },
-            "milderung_49_abs1_bei_vermeidbarkeit_s2": {
-              "de": "War der Verbotsirrtum vermeidbar, sodass Schuld besteht und nur § 49 Abs. 1 in Betracht kommt?",
-              "en": "Was the mistake avoidable so guilt stands with only § 49(1) mitigation?"
+            "fehlende_unrechtseinsicht_tatzeit": {
+              "de": "Glaubte der Täter bei der Tat ernsthaft, rechtlich erlaubt zu handeln (keine Unrechtseinsicht)?",
+              "en": "Did the accused seriously lack awareness of unlawfulness at commission?"
+            },
+            "irrtum_vermeidbar_s2": {
+              "de": "Unterlag der Täter bei Tatbegehung zumindest einem vermeidbaren Verbotsirrtum?",
+              "en": "Was the accused at least under an avoidable mistake of law at commission?"
+            },
+            "milderung_49_abs1_ermessen_angezeigt_s2": {
+              "de": "Gebietet die verminderte Schuld wegen Irrtums eine Strafmilderung nach § 49 Abs. 1?",
+              "en": "Does reduced culpability due to mistake warrant mitigation under § 49(1)?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Public Prosecutor",
+          "questions": {
+            "tat_mit_vorsatz_und_rechtswidrig_begangen": {
+              "de": "Fehlt es bereits an einer rechtswidrigen Vortat?",
+              "en": "Was there no unlawful act?"
+            },
+            "fehlende_unrechtseinsicht_tatzeit": {
+              "de": "Kannte der Täter das Verbot oder zweifelte zumindest an der Rechtmäßigkeit?",
+              "en": "Did the accused know or at least doubt unlawfulness?"
+            },
+            "irrtum_vermeidbar_s2": {
+              "de": "Handelte der Täter bereits mit voller Unrechtseinsicht oder war der Irrtum unvermeidbar?",
+              "en": "Did the accused act with awareness of unlawfulness or was the mistake unavoidable?"
+            },
+            "milderung_49_abs1_ermessen_angezeigt_s2": {
+              "de": "Spricht die leichte Vermeidbarkeit gegen eine Ausübung des Milderungsermessens?",
+              "en": "Does easy avoidability weigh against exercising mitigation discretion?"
             }
           }
         }
@@ -1741,8 +2319,7 @@
           "xml_anchor": "so kann die Strafe nach § 49 Abs. 1 gemildert werden",
           "note": "Fakultative Strafmilderung nach § 49 Abs. 1 StGB bei vermeidbarem Verbotsirrtum (S. 2)."
         }
-      ],
-      "defeater_note": "S. 2 distinguishes unavoidable mistake of law (excluding guilt) from avoidable mistake of law (retaining guilt with discretionary § 49(1) mitigation)."
+      ]
     },
     {
       "norm_id": "s18",
@@ -1864,21 +2441,27 @@
     {
       "norm_id": "s23",
       "enbez": "§ 23",
-      "unit_slug": "s23_strafbarkeit_versuchs",
-      "citation": "StGB § 23",
+      "unit_slug": "s23_strafbarkeit_versuchs_abs1_2",
+      "citation": "StGB § 23 Abs. 1–2",
       "norm_tier": "tier1_deterministic",
       "byte_start": 119316,
       "byte_end": 119884,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          3
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Absehen von Strafe oder Ermessensmilderung nach § 49 Abs. 2 bei grobem Unverstand (Abs. 3) ist in s23_grober_unverstand_strafabsehen_oder_milderung_abs3 modelliert."
+          }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Der Versuch ist strafbar (fakultative Milderung nach § 49 Abs. 1; Absehen von Strafe oder § 49 Abs. 2-Milderung bei untauglichem Versuch aus grobem Unverstand) (§ 23 StGB).",
-        "consequence_en": "The attempt is punishable (with discretionary mitigation under § 49(1); remission or § 49(2) mitigation for grossly foolish impossible attempt) (§ 23 StGB)."
+        "consequence_de": "Der Versuch ist strafbar (bei Verbrechen stets, bei Vergehen bei ausdrücklicher gesetzlicher Anordnung; fakultative Milderung nach § 49 Abs. 1) (§ 23 Abs. 1–2 StGB).",
+        "consequence_en": "The attempt is punishable (always for felonies, where expressly provided for misdemeanors; discretionary mitigation under § 49(1)) (§ 23(1)–(2) StGB)."
       },
       "elements": [
         {
@@ -1912,14 +2495,6 @@
           "label_en": "Paras. 1–2: intent and direct step toward commission without withdrawal; sentence may be mitigated under § 49(1) (§ 23(1)–(2) StGB)",
           "xml_anchor": "Der Versuch kann milder bestraft werden als die vollendete Tat (§ 49 Abs. 1)",
           "epistemic": "tier1_fact"
-        },
-        {
-          "id": "grober_unverstand_untauglicher_versuch_abs3",
-          "kind": "BOOL",
-          "label_de": "Abs. 3: Täter verkennt aus grobem Unverstand die völlige Untauglichkeit von Tatobjekt oder Tatmittel (Absehen von Strafe oder § 49 Abs. 2-Milderung) (§ 23 Abs. 3 StGB)",
-          "label_en": "Para. 3: perpetrator out of gross folly misjudges complete unsuitability of object or means (remission or § 49(2) mitigation) (§ 23(3) StGB)",
-          "xml_anchor": "aus grobem Unverstand verkannt",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -1942,11 +2517,6 @@
           },
           {
             "var": "tatentschluss_und_unmittelbares_ansetzen"
-          },
-          {
-            "not": {
-              "var": "grober_unverstand_untauglicher_versuch_abs3"
-            }
           }
         ]
       },
@@ -1971,10 +2541,6 @@
             "tatentschluss_und_unmittelbares_ansetzen": {
               "de": "Hatte der Täter Tatentschluss und setzte unmittelbar zur Verwirklichung an?",
               "en": "Did the actor form full intent and take a direct step toward execution?"
-            },
-            "grober_unverstand_untauglicher_versuch_abs3": {
-              "de": "Erfolgte der Versuch außerhalb eines völlig abwegigen groben Unverstands?",
-              "en": "Did the attempt occur without completely absurd gross folly?"
             }
           }
         },
@@ -1998,10 +2564,6 @@
             "tatentschluss_und_unmittelbares_ansetzen": {
               "de": "Blieb das Verhalten im straflosen Vorbereitungsstadium?",
               "en": "Did conduct remain at the non-punishable preparation stage?"
-            },
-            "grober_unverstand_untauglicher_versuch_abs3": {
-              "de": "Verkannte der Täter aus grobem Unverstand die völlige Untauglichkeit von Gegenstand oder Mittel?",
-              "en": "Did the actor out of gross folly fail to see total unsuitability of object or means?"
             }
           }
         }
@@ -2014,15 +2576,158 @@
           "xml_anchor": "(§ 49 Abs. 1)",
           "note": "Fakultative Versuchsmilderung (§ 49 I) und Sondermilderung bei grobem Unverstand (§ 49 II)."
         }
+      ]
+    },
+    {
+      "norm_id": "s23",
+      "enbez": "§ 23",
+      "unit_slug": "s23_grober_unverstand_strafabsehen_oder_milderung_abs3",
+      "citation": "StGB § 23 Abs. 3",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 119316,
+      "byte_end": 119884,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          3
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Versuchsstrafbarkeit (Abs. 1) ist in s23_strafbarkeit_versuchs_abs1_2 modelliert."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Allgemeine Versuchsmilderung (Abs. 2) ist in s23_strafbarkeit_versuchs_abs1_2 modelliert."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Verkennen völliger Untauglichkeit aus grobem Unverstand kann das Gericht von Strafe absehen oder die Strafe nach seinem Ermessen nach § 49 Abs. 2 mildern (§ 23 Abs. 3 StGB).",
+        "consequence_en": "Where complete unsuitability is misjudged out of gross folly, the court may dispense with punishment or mitigate the sentence in its discretion under § 49(2) (§ 23(3) StGB)."
+      },
+      "elements": [
+        {
+          "id": "untauglicher_strafbarer_versuch_vorliegend_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Es liegt ein nach Abs. 1 strafbarer Versuch vor, der nach Art des Gegenstandes oder Mittels überhaupt nicht zur Vollendung führen konnte (§ 23 Abs. 3 StGB)",
+          "label_en": "Para. 3: a punishable attempt under para. 1 could not possibly reach completion due to the nature of object or means (§ 23(3) StGB)",
+          "xml_anchor": "nach der Art des Gegenstandes, an dem, oder des Mittels, mit dem die Tat begangen werden sollte, überhaupt nicht zur Vollendung führen konnte",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verkennen_aus_grobem_unverstand_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Der Täter hat diese völlige Untauglichkeit aus grobem Unverstand verkannt (§ 23 Abs. 3 StGB)",
+          "label_en": "Para. 3: perpetrator misjudged this complete unsuitability out of gross folly (grober Unverstand) (§ 23(3) StGB)",
+          "xml_anchor": "aus grobem Unverstand verkannt",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gericht_sieht_von_strafe_ab_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 Alt. 1: Das Gericht übt sein Ermessen dahingehend aus, von Strafe abzusehen (§ 23 Abs. 3 StGB)",
+          "label_en": "Para. 3 alt. 1: court exercises discretion to dispense with punishment (§ 23(3) StGB)",
+          "xml_anchor": "so kann das Gericht von Strafe absehen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "gericht_mildert_strafe_49_abs2_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 Alt. 2: Alternativ mildert das Gericht die Strafe nach seinem Ermessen gemäß § 49 Abs. 2 StGB (§ 23 Abs. 3 StGB)",
+          "label_en": "Para. 3 alt. 2: alternatively court mitigates the sentence in its discretion under § 49(2) StGB (§ 23(3) StGB)",
+          "xml_anchor": "oder die Strafe nach seinem Ermessen mildern (§ 49 Abs. 2)",
+          "epistemic": "tier2_penumbra"
+        }
       ],
-      "defeater_note": "Abs. 3 allows waiving punishment entirely or mitigating under § 49(2) when impossibility was misjudged out of gross folly."
+      "trigger": {
+        "var": "untauglicher_strafbarer_versuch_vorliegend_abs3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "untauglicher_strafbarer_versuch_vorliegend_abs3"
+          },
+          {
+            "var": "verkennen_aus_grobem_unverstand_abs3"
+          },
+          {
+            "any": [
+              {
+                "var": "gericht_sieht_von_strafe_ab_abs3"
+              },
+              {
+                "var": "gericht_mildert_strafe_49_abs2_abs3"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verteidigung",
+          "role_de": "Angeklagter / Verteidigung (Grober Unverstand)",
+          "role_en": "Defendant / Defense (Gross Folly)",
+          "questions": {
+            "untauglicher_strafbarer_versuch_vorliegend_abs3": {
+              "de": "Konnte der Versuch nach Art des Gegenstands oder Mittels überhaupt nicht zur Vollendung führen?",
+              "en": "Could the attempt not possibly succeed due to nature of object or means?"
+            },
+            "verkennen_aus_grobem_unverstand_abs3": {
+              "de": "Verkannte der Täter diese völlige Untauglichkeit aus grobem Unverstand?",
+              "en": "Did the actor misjudge complete unsuitability out of gross folly?"
+            },
+            "gericht_sieht_von_strafe_ab_abs3": {
+              "de": "Sieht das Gericht wegen abwegiger Untauglichkeit von Strafe ab?",
+              "en": "Does the court dispense with punishment due to absurd unsuitability?"
+            },
+            "gericht_mildert_strafe_49_abs2_abs3": {
+              "de": "Mildert das Gericht zumindest die Strafe nach § 49 Abs. 2 StGB?",
+              "en": "Does the court at least mitigate the sentence under § 49(2) StGB?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Public Prosecutor",
+          "questions": {
+            "untauglicher_strafbarer_versuch_vorliegend_abs3": {
+              "de": "War der Versuch konkret tauglich oder ein normaler Irrtum über Tatumstände?",
+              "en": "Was the attempt capable of completion or an ordinary factual mistake?"
+            },
+            "verkennen_aus_grobem_unverstand_abs3": {
+              "de": "Lag statt groben Unverstands nur eine alltägliche Fehlvorstellung über Kausalgesetze vor?",
+              "en": "Was there merely a commonplace misjudgment rather than gross folly?"
+            },
+            "gericht_sieht_von_strafe_ab_abs3": {
+              "de": "Steht spezial- oder generalpräventiv ein Absehen von Strafe außer Betracht?",
+              "en": "Is dispensing with punishment unwarranted on deterrence grounds?"
+            },
+            "gericht_mildert_strafe_49_abs2_abs3": {
+              "de": "Lehnt das Gericht auch eine Ermessensmilderung nach § 49 Abs. 2 ab?",
+              "en": "Does the court also decline discretionary mitigation under § 49(2)?"
+            }
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "stgb",
+          "target_norm_id": "s49",
+          "relation": "modifies",
+          "xml_anchor": "mildern (§ 49 Abs. 2)",
+          "note": "Ermessensmilderung nach § 49 Abs. 2 StGB bei grobem Unverstand (Abs. 3)."
+        }
+      ]
     },
     {
       "norm_id": "s24",
       "enbez": "§ 24",
       "unit_slug": "s24_ruecktritt",
       "citation": "StGB § 24",
-      "norm_tier": "tier1_deterministic",
+      "norm_tier": "tier2_penumbra",
       "byte_start": 120115,
       "byte_end": 120782,
       "scope": {
@@ -2058,7 +2763,7 @@
           "label_de": "Abs. 1 S. 2: Alternativ wird die Tat ohne Zutun des Zurücktretenden nicht vollendet und dieser bemüht sich ernsthaft, die Vollendung zu verhindern (§ 24 Abs. 1 S. 2 StGB)",
           "label_en": "Para. 1 s. 2: alternatively the offense is not completed independently of the withdrawing party, who makes serious efforts to prevent completion (§ 24(1) s. 2 StGB)",
           "xml_anchor": "ernsthaft bemüht, die Vollendung zu verhindern",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "beteiligter_verhinderung_oder_bemuehen_abs2",
@@ -2074,6 +2779,14 @@
           "label_de": "Abs. 1–2: Das Aufgeben, Verhindern oder ernsthafte Bemühen erfolgt freiwillig (autonome Umkehr, nicht fehlgeschlagen) (§ 24 Abs. 1–2 StGB)",
           "label_en": "Paras. 1–2: abandonment, prevention, or serious effort is voluntary (autonomous reversal, not failed attempt) (§ 24(1)–(2) StGB)",
           "xml_anchor": "wer freiwillig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mehrere_an_tat_beteiligt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: An der Tat sind mehrere Beteiligte (Mittäter, Anstifter oder Gehilfen) beteiligt (§ 24 Abs. 2 StGB)",
+          "label_en": "Para. 2: multiple participants are involved in the offense (§ 24(2) StGB)",
+          "xml_anchor": "Sind an der Tat mehrere beteiligt",
           "epistemic": "tier1_fact"
         }
       ],
@@ -2088,13 +2801,33 @@
           {
             "any": [
               {
-                "var": "aufgabe_oder_vollendungsverhinderung_alleintater_abs1_s1"
+                "all": [
+                  {
+                    "not": {
+                      "var": "mehrere_an_tat_beteiligt_abs2"
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "aufgabe_oder_vollendungsverhinderung_alleintater_abs1_s1"
+                      },
+                      {
+                        "var": "ernsthaftes_bemuehen_ohne_zutun_abs1_s2"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "var": "ernsthaftes_bemuehen_ohne_zutun_abs1_s2"
-              },
-              {
-                "var": "beteiligter_verhinderung_oder_bemuehen_abs2"
+                "all": [
+                  {
+                    "var": "mehrere_an_tat_beteiligt_abs2"
+                  },
+                  {
+                    "var": "beteiligter_verhinderung_oder_bemuehen_abs2"
+                  }
+                ]
               }
             ]
           },
@@ -2128,6 +2861,10 @@
             "freiwilligkeit_ruecktritt_abs1_2": {
               "de": "Erfolgte der Rücktritt freiwillig aus selbstbestimmten Motiven (kein fehlgeschlagener Versuch)?",
               "en": "Was withdrawal voluntary from autonomous motives (not a failed attempt)?"
+            },
+            "mehrere_an_tat_beteiligt_abs2": {
+              "de": "Handelte es sich um mehrere Tatbeteiligte im Sinne des Abs. 2?",
+              "en": "Were multiple participants involved under para. 2?"
             }
           }
         },
@@ -2155,6 +2892,10 @@
             "freiwilligkeit_ruecktritt_abs1_2": {
               "de": "Gab der Täter nur auf, weil die Tat fehlgeschlagen oder Entdeckung unmittelbar erzwungen war?",
               "en": "Did the actor desist solely because the attempt failed or discovery forced abandonment?"
+            },
+            "mehrere_an_tat_beteiligt_abs2": {
+              "de": "Waren mehrere Personen beteiligt, sodass bloßes Aufgeben nach Abs. 1 S. 1 nicht genügt?",
+              "en": "Were multiple persons involved so mere abandonment under para. 1 s. 1 does not suffice?"
             }
           }
         }
@@ -2329,18 +3070,10 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "strafrahmen_taeter_nach_49_abs1_gemildert_abs2",
-          "kind": "BOOL",
-          "label_de": "Abs. 2: Strafrahmen des Haupttäters ist für den Gehilfen zwingend nach § 49 Abs. 1 StGB zu mildern (§ 27 Abs. 2 StGB)",
-          "label_en": "Para. 2: principal's penalty range must mandatorily be mitigated for the aider under § 49(1) StGB (§ 27(2) StGB)",
-          "xml_anchor": "Sie ist nach § 49 Abs. 1 zu mildern",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "hoechststrafe_haupttat_monate_abs2",
           "kind": "MONTHS",
-          "label_de": "Abs. 2: Gesetzliche Höchststrafe des Haupttäter-Tatbestands in Monaten als Ausgangspunkt für die § 49 Abs. 1-Milderung (3/4 Obergrenze nach § 49 Abs. 1 Nr. 2) (§ 27 Abs. 2 StGB)",
-          "label_en": "Para. 2: statutory maximum penalty of principal offense in months as baseline for § 49(1) mitigation (3/4 ceiling under § 49(1) no. 2) (§ 27(2) StGB)",
+          "label_de": "Abs. 2: Gesetzliche Höchststrafe des Haupttäter-Tatbestands in Monaten als Ausgangspunkt für die 3/4-Milderung nach § 49 Abs. 1 Nr. 2 (unter 1 Jahr Bemessung nach vollen Wochen und Monaten gemäß § 39 StGB) (§ 27 Abs. 2 StGB)",
+          "label_en": "Para. 2: statutory maximum penalty of principal offense in months as baseline for 3/4 mitigation under § 49(1) no. 2 (below 1 year measured in full weeks and months per § 39 StGB) (§ 27(2) StGB)",
           "xml_anchor": "Die Strafe für den Gehilfen richtet sich nach der Strafdrohung für den Täter",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -2360,9 +3093,6 @@
           },
           {
             "var": "doppelter_gehilfenvorsatz_abs1"
-          },
-          {
-            "var": "strafrahmen_taeter_nach_49_abs1_gemildert_abs2"
           },
           {
             "gt": [
@@ -2394,10 +3124,6 @@
               "de": "Umfasste der Vorsatz sowohl den eigenen Förderbeitrag als auch die Haupttat?",
               "en": "Did intent cover both the aid rendered and the principal offense?"
             },
-            "strafrahmen_taeter_nach_49_abs1_gemildert_abs2": {
-              "de": "Wird der Strafrahmen zwingend nach § 49 Abs. 1 StGB gemildert?",
-              "en": "Is the penalty range mandatorily mitigated under § 49(1) StGB?"
-            },
             "hoechststrafe_haupttat_monate_abs2": {
               "de": "Wie hoch ist das gesetzliche Höchstmaß des Haupttätertatbestands in Monaten?",
               "en": "What is the statutory maximum penalty of the principal offense in months?"
@@ -2421,10 +3147,6 @@
               "de": "Fehlte es am Vorsatz bezüglich der Haupttat oder der Hilfeleistung?",
               "en": "Was intent lacking as to either the aid or the principal offense?"
             },
-            "strafrahmen_taeter_nach_49_abs1_gemildert_abs2": {
-              "de": "Wurde die zwingende Strafrahmenmilderung nach Abs. 2 S. 2 übersehen?",
-              "en": "Was mandatory mitigation under para. 2 s. 2 omitted?"
-            },
             "hoechststrafe_haupttat_monate_abs2": {
               "de": "Welcher Ausgangs-Strafrahmen in Monaten liegt der 3/4-Milderung zugrunde?",
               "en": "What baseline statutory maximum in months underlies the 3/4 mitigation?"
@@ -2436,23 +3158,103 @@
         {
           "id": "gemilderte_gehilfen_hoechststrafe_monate",
           "kind": "MONTHS",
-          "label_de": "Nach § 27 Abs. 2 iVm § 49 Abs. 1 Nr. 2 StGB auf drei Viertel gemilderte Höchststrafe (Monate)",
-          "label_en": "Maximum sentence mitigated to three-quarters under § 27(2) read with § 49(1) no. 2 StGB (months)",
+          "label_de": "Nach § 27 Abs. 2 iVm § 49 Abs. 1 Nr. 2 StGB gemilderte Höchststrafe — volle Monate (§ 27 Abs. 2 StGB)",
+          "label_en": "Maximum sentence mitigated under § 27(2) read with § 49(1) no. 2 StGB — whole months (§ 27(2) StGB)",
           "xml_anchor": "Sie ist nach § 49 Abs. 1 zu mildern",
           "when_holds": {
             "div_floor": [
               {
                 "mul": [
                   {
-                    "var": "hoechststrafe_haupttat_monate_abs2"
+                    "int": 3
                   },
                   {
-                    "int": 3
+                    "var": "hoechststrafe_haupttat_monate_abs2"
                   }
                 ]
               },
               {
                 "int": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "gemilderte_gehilfen_hoechststrafe_restwochen",
+          "kind": "COUNT",
+          "label_de": "Nach § 27 Abs. 2 iVm §§ 49 Abs. 1 Nr. 2, 39 StGB verbleibende volle Wochen bei gemilderter Höchststrafe unter einem Jahr (0 Wochen ab 12 Monaten) (§ 27 Abs. 2 StGB)",
+          "label_en": "Remaining full weeks under § 27(2) read with §§ 49(1) no. 2, 39 StGB where mitigated maximum is below one year (0 weeks at >= 12 months) (§ 27(2) StGB)",
+          "xml_anchor": "Sie ist nach § 49 Abs. 1 zu mildern",
+          "when_holds": {
+            "mul": [
+              {
+                "min": [
+                  {
+                    "int": 1
+                  },
+                  {
+                    "max": [
+                      {
+                        "int": 0
+                      },
+                      {
+                        "sub": [
+                          {
+                            "int": 48
+                          },
+                          {
+                            "mul": [
+                              {
+                                "int": 3
+                              },
+                              {
+                                "var": "hoechststrafe_haupttat_monate_abs2"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "sub": [
+                  {
+                    "mul": [
+                      {
+                        "int": 3
+                      },
+                      {
+                        "var": "hoechststrafe_haupttat_monate_abs2"
+                      }
+                    ]
+                  },
+                  {
+                    "mul": [
+                      {
+                        "int": 4
+                      },
+                      {
+                        "div_floor": [
+                          {
+                            "mul": [
+                              {
+                                "int": 3
+                              },
+                              {
+                                "var": "hoechststrafe_haupttat_monate_abs2"
+                              }
+                            ]
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -2518,14 +3320,6 @@
           "label_en": "Paras. 1–2: full intent toward a definitely concrete felony without withdrawal under § 31 StGB (§ 30(1)–(2) StGB)",
           "xml_anchor": "nach den Vorschriften über den Versuch des Verbrechens bestraft",
           "epistemic": "tier1_fact"
-        },
-        {
-          "id": "zwingende_milderung_49_abs1_und_23_abs3_abs1",
-          "kind": "BOOL",
-          "label_de": "Abs. 1 S. 2–3: Strafe ist zwingend nach § 49 Abs. 1 StGB zu mildern; § 23 Abs. 3 (grober Unverstand) gilt entsprechend (§ 30 Abs. 1 S. 2–3 StGB)",
-          "label_en": "Para. 1 s. 2–3: sentence is mandatorily mitigated under § 49(1) StGB; § 23(3) (gross folly) applies mutatis mutandis (§ 30(1) s. 2–3 StGB)",
-          "xml_anchor": "Jedoch ist die Strafe nach § 49 Abs. 1 zu mildern",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -2548,9 +3342,6 @@
           },
           {
             "var": "vorsatz_konkretisiertes_verbrechen_ohne_31_ruecktritt"
-          },
-          {
-            "var": "zwingende_milderung_49_abs1_und_23_abs3_abs1"
           }
         ]
       },
@@ -2575,10 +3366,6 @@
             "vorsatz_konkretisiertes_verbrechen_ohne_31_ruecktritt": {
               "de": "Richtete sich der Vorsatz auf ein konkretisiertes Verbrechen ohne Rücktritt nach § 31 StGB?",
               "en": "Was intent directed at a concrete felony without § 31 withdrawal?"
-            },
-            "zwingende_milderung_49_abs1_und_23_abs3_abs1": {
-              "de": "Wird die zwingende Strafmilderung nach § 49 Abs. 1 (nebst § 23 Abs. 3-Prüfung) beachtet?",
-              "en": "Is mandatory mitigation under § 49(1) (and § 23(3) review) applied?"
             }
           }
         },
@@ -2602,10 +3389,6 @@
             "vorsatz_konkretisiertes_verbrechen_ohne_31_ruecktritt": {
               "de": "Fehlte es an der Tatkonkretisierung oder erfolgte ein wirksamer Rücktritt nach § 31 StGB?",
               "en": "Was offense concreteness lacking or did § 31 withdrawal occur?"
-            },
-            "zwingende_milderung_49_abs1_und_23_abs3_abs1": {
-              "de": "Wurde die nach Abs. 1 S. 2 zwingende Milderung außer Acht gelassen?",
-              "en": "Was mandatory mitigation under para. 1 s. 2 omitted?"
             }
           }
         }
@@ -2784,7 +3567,7 @@
       "enbez": "§ 35",
       "unit_slug": "s35_entschuldigender_notstand",
       "citation": "StGB § 35",
-      "norm_tier": "tier1_deterministic",
+      "norm_tier": "tier2_penumbra",
       "byte_start": 127742,
       "byte_end": 128620,
       "scope": {
@@ -2820,7 +3603,7 @@
           "label_de": "Abs. 1 S. 2: Dem Täter konnte nach den Umständen (insbesondere Gefahrverursachung oder besonderes Rechtsverhältnis) zugemutet werden, die Gefahr hinzunehmen (§ 35 Abs. 1 S. 2 StGB)",
           "label_en": "Para. 1 s. 2: enduring the danger could reasonably be expected given circumstances (notably self-causation or special legal status) (§ 35(1) s. 2 StGB)",
           "xml_anchor": "zugemutet werden konnte, die Gefahr hinzunehmen",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "putativnotstand_irrig_angenommen_abs2",
@@ -2836,7 +3619,7 @@
           "label_de": "Abs. 2 S. 1–2: Der Irrtum über die entschuldigenden Umstände war für den Täter vermeidbar (Bestrafung mit zwingender Milderung nach § 49 Abs. 1) (§ 35 Abs. 2 S. 1–2 StGB)",
           "label_en": "Para. 2 s. 1–2: mistake regarding excusing circumstances was avoidable (punishable with mandatory § 49(1) mitigation) (§ 35(2) s. 1–2 StGB)",
           "xml_anchor": "wenn er den Irrtum vermeiden konnte",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         }
       ],
       "trigger": {
@@ -3398,10 +4181,18 @@
           "epistemic": "tier1_fact"
         },
         {
+          "id": "massregel_neben_strafe_angeordnet_abs2_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2 S. 2: Neben der Freiheitsstrafe wurde eine freiheitsentziehende Maßregel der Besserung und Sicherung angeordnet (§ 45a Abs. 2 S. 2 StGB)",
+          "label_en": "Para. 2 s. 2: a custodial measure of rehabilitation and security was ordered alongside imprisonment (§ 45a(2) s. 2 StGB)",
+          "xml_anchor": "Ist neben der Freiheitsstrafe eine freiheitsentziehende Maßregel der Besserung und Sicherung angeordnet worden",
+          "epistemic": "tier1_fact"
+        },
+        {
           "id": "massregel_neben_strafe_erledigt_abs2_s2",
           "kind": "BOOL",
-          "label_de": "Abs. 2 S. 2: Sofern neben der Freiheitsstrafe eine freiheitsentziehende Maßregel angeordnet war, ist auch die Maßregel erledigt (§ 45a Abs. 2 S. 2 StGB)",
-          "label_en": "Para. 2 s. 2: if a custodial measure was ordered alongside imprisonment, the measure is also completed/terminated (§ 45a(2) s. 2 StGB)",
+          "label_de": "Abs. 2 S. 2: Eine neben der Freiheitsstrafe angeordnete freiheitsentziehende Maßregel ist erledigt (§ 45a Abs. 2 S. 2 StGB)",
+          "label_en": "Para. 2 s. 2: an accompanying custodial measure is completed/terminated (§ 45a(2) s. 2 StGB)",
           "xml_anchor": "an dem auch die Maßregel erledigt ist",
           "epistemic": "tier1_fact"
         },
@@ -3412,8 +4203,16 @@
           "label_en": "Para. 2: ordered total duration of loss of capacity or right in days (§ 45a(2) StGB)",
           "xml_anchor": "Die Dauer des Verlustes einer Fähigkeit oder eines Rechts",
           "epistemic": "tier1_fact",
-          "min": 1,
+          "min": 0,
           "max": 3650
+        },
+        {
+          "id": "bewaehrungszeit_erlass_vorliegend_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Vollstreckung war zur Bewährung/im Gnadenweg ausgesetzt und Strafe/Strafrest erlassen bzw. Maßregel nach Ablauf erledigt (§ 45a Abs. 3 StGB)",
+          "label_en": "Para. 3: execution was suspended on probation/clemency with remission or measure termination after expiry (§ 45a(3) StGB)",
+          "xml_anchor": "wenn nach deren Ablauf die Strafe oder der Strafrest erlassen wird oder die Maßregel erledigt ist",
+          "epistemic": "tier1_fact"
         },
         {
           "id": "anrechenbare_bewaehrungszeit_erlass_tage_abs3",
@@ -3438,7 +4237,16 @@
             "var": "freiheitsstrafe_verbuesst_verjaehrt_erlassen_abs2"
           },
           {
-            "var": "massregel_neben_strafe_erledigt_abs2_s2"
+            "any": [
+              {
+                "not": {
+                  "var": "massregel_neben_strafe_angeordnet_abs2_s2"
+                }
+              },
+              {
+                "var": "massregel_neben_strafe_erledigt_abs2_s2"
+              }
+            ]
           },
           {
             "gt": [
@@ -3451,12 +4259,42 @@
             ]
           },
           {
-            "ge": [
+            "any": [
               {
-                "var": "verlustdauer_tage_abs2"
+                "all": [
+                  {
+                    "not": {
+                      "var": "bewaehrungszeit_erlass_vorliegend_abs3"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "anrechenbare_bewaehrungszeit_erlass_tage_abs3"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "var": "anrechenbare_bewaehrungszeit_erlass_tage_abs3"
+                "all": [
+                  {
+                    "var": "bewaehrungszeit_erlass_vorliegend_abs3"
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "anrechenbare_bewaehrungszeit_erlass_tage_abs3"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3487,6 +4325,14 @@
             "anrechenbare_bewaehrungszeit_erlass_tage_abs3": {
               "de": "Wie viele Tage Bewährungszeit sind nach Erlass oder Maßregelerledigung nach Abs. 3 anzurechnen?",
               "en": "How many days of probation are creditable upon remission or measure termination under para. 3?"
+            },
+            "massregel_neben_strafe_angeordnet_abs2_s2": {
+              "de": "Wurde neben der Freiheitsstrafe zusätzlich eine freiheitsentziehende Maßregel angeordnet?",
+              "en": "Was an accompanying custodial measure ordered alongside imprisonment?"
+            },
+            "bewaehrungszeit_erlass_vorliegend_abs3": {
+              "de": "Erfolgte nach Bewährungs- oder Gnadenaussetzung ein Straferlass bzw. eine Maßregelerledigung?",
+              "en": "Did sentence remission or measure termination follow probation or clemency suspension?"
             }
           }
         },
@@ -3508,12 +4354,20 @@
               "en": "Is an accompanying custodial measure still ongoing?"
             },
             "verlustdauer_tage_abs2": {
-              "de": "Unterschreitet die Gesamtdauer die bereits anzurechnende Bewährungszeit?",
-              "en": "Is the total duration less than the creditable probation time?"
+              "de": "Fehlt es an einer positiven angeordneten Verlustdauer (> 0 Tage)?",
+              "en": "Is a positive ordered disqualification duration (> 0 days) absent?"
             },
             "anrechenbare_bewaehrungszeit_erlass_tage_abs3": {
               "de": "Wurde die Bewährung widerrufen, sodass keine Bewährungszeit eingerechnet wird?",
               "en": "Was probation revoked so no probation period is credited?"
+            },
+            "massregel_neben_strafe_angeordnet_abs2_s2": {
+              "de": "Wurde neben der Freiheitsstrafe eine freiheitsentziehende Maßregel angeordnet, die noch fortdauert?",
+              "en": "Was an accompanying custodial measure ordered that remains ongoing?"
+            },
+            "bewaehrungszeit_erlass_vorliegend_abs3": {
+              "de": "Fehlt es an einem Erlass oder einer Erledigung nach Ablauf der Bewährungszeit?",
+              "en": "Is remission or termination after probation expiry lacking?"
             }
           }
         }
@@ -3548,38 +4402,205 @@
     {
       "norm_id": "s51",
       "enbez": "§ 51",
-      "unit_slug": "s51_anrechnung",
-      "citation": "StGB § 51",
+      "unit_slug": "s51_anrechnung_auf_freiheitsstrafe_abs1",
+      "citation": "StGB § 51 Abs. 1",
       "norm_tier": "tier2_penumbra",
       "byte_start": 151960,
       "byte_end": 153483,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
-          1,
-          2,
-          3,
-          4,
-          5
+          1
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Ersatzstrafe (Abs. 2) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Auslandsstrafe/-haft (Abs. 3) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Tagessatz-Umrechnung (Abs. 4) in s51_anrechnung_auf_geldstrafe_abs1_4 und s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Fahrerlaubnis/Fahrverbot (Abs. 5) in s51_anrechnung_fahrerlaubnis_fahrverbot_abs5."
+          }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Erlittene Untersuchungshaft, sonstige Freiheitsentziehung, Vorstrafen oder vorläufige Fahrerlaubnisentziehung werden auf Strafe, Geldstrafe (1 Tag = 1 Tagessatz) bzw. Fahrverbot angerechnet (§ 51 StGB).",
-        "consequence_en": "Pre-trial detention, other deprivation of liberty, prior penalties, or provisional license revocation are credited toward imprisonment, fines (1 day = 1 day-fine unit), or driving bans (§ 51 StGB)."
+        "consequence_de": "Erlittene Untersuchungshaft oder sonstige Freiheitsentziehung wird auf zeitige Freiheitsstrafe angerechnet, vorbehaltlich gerichtlichen Ausschlusses wegen Nachtatverhaltens (§ 51 Abs. 1 StGB).",
+        "consequence_en": "Pre-trial detention or other deprivation of liberty is credited toward fixed-term imprisonment unless excluded due to post-offense conduct (§ 51(1) StGB)."
       },
       "elements": [
         {
-          "id": "anrechnung_freiheitsentziehung_anlass_tat_abs1",
+          "id": "untersuchungshaft_freiheitsentziehung_anlass_tat_abs1",
           "kind": "BOOL",
-          "label_de": "Abs. 1–3, 5: Der Verurteilte hat aus Anlass der Tat Untersuchungshaft, sonstige/ausländische Freiheitsentziehung, Vorstrafe oder vorläufige Fahrerlaubnisentziehung/-beschlagnahme (§§ 111a, 94 StPO) erlitten (§ 51 Abs. 1–3, 5 StGB)",
-          "label_en": "Paras. 1–3, 5: convicted person suffered pre-trial detention, other/foreign liberty deprivation, prior penalty, or provisional license revocation/seizure (§§ 111a, 94 StPO) (§ 51(1)–(3), (5) StGB)",
+          "label_de": "Abs. 1 S. 1: Verurteilter hat aus Anlass einer Tat, die Gegenstand des Verfahrens ist oder gewesen ist, Untersuchungshaft oder andere Freiheitsentziehung erlitten (§ 51 Abs. 1 S. 1 StGB)",
+          "label_en": "Para. 1 s. 1: convicted person suffered pre-trial detention or other liberty deprivation for an offense subject to the proceedings (§ 51(1) s. 1 StGB)",
           "xml_anchor": "Untersuchungshaft oder eine andere Freiheitsentziehung erlitten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anrechnung_auf_zeitige_freiheitsstrafe_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 1: Es ist auf eine zeitige Freiheitsstrafe anzurechnen (§ 51 Abs. 1 S. 1 StGB)",
+          "label_en": "Para. 1 s. 1: credit is applied toward fixed-term imprisonment (§ 51(1) s. 1 StGB)",
+          "xml_anchor": "auf zeitige Freiheitsstrafe",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "freiheitsentziehung_tage_abs1",
+          "kind": "DAYS",
+          "label_de": "Abs. 1 S. 1: Dauer der erlittenen Freiheitsentziehung in Tagen (> 0) (§ 51 Abs. 1 S. 1 StGB)",
+          "label_en": "Para. 1 s. 1: duration of liberty deprivation in days (> 0) (§ 51(1) s. 1 StGB)",
+          "xml_anchor": "Untersuchungshaft oder eine andere Freiheitsentziehung erlitten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 3650
+        },
+        {
+          "id": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 1 S. 2: Das Gericht ordnet das Unterbleiben der Anrechnung an, weil sie im Hinblick auf das Verhalten des Verurteilten nach der Tat nicht gerechtfertigt ist (§ 51 Abs. 1 S. 2 StGB)",
+          "label_en": "Para. 1 s. 2: court excludes credit as unjustified in view of post-offense conduct (§ 51(1) s. 2 StGB)",
+          "xml_anchor": "im Hinblick auf das Verhalten des Verurteilten nach der Tat nicht gerechtfertigt ist",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "untersuchungshaft_freiheitsentziehung_anlass_tat_abs1"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "untersuchungshaft_freiheitsentziehung_anlass_tat_abs1"
+          },
+          {
+            "var": "anrechnung_auf_zeitige_freiheitsstrafe_abs1"
+          },
+          {
+            "gt": [
+              {
+                "var": "freiheitsentziehung_tage_abs1"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verurteilter_verteidigung",
+          "role_de": "Verurteilter / Verteidigung (Anrechnung auf Freiheitsstrafe)",
+          "role_en": "Convicted Person / Defense (Prison Credit)",
+          "questions": {
+            "untersuchungshaft_freiheitsentziehung_anlass_tat_abs1": {
+              "de": "Wurde aus Anlass der verfahrensgegenständlichen Tat Untersuchungshaft oder Freiheitsentziehung erlitten?",
+              "en": "Was pre-trial detention or liberty deprivation suffered for the offense at issue?"
+            },
+            "anrechnung_auf_zeitige_freiheitsstrafe_abs1": {
+              "de": "Wird die Freiheitsentziehung auf eine zeitige Freiheitsstrafe angerechnet?",
+              "en": "Is the detention credited toward fixed-term imprisonment?"
+            },
+            "freiheitsentziehung_tage_abs1": {
+              "de": "Wie viele Tage Freiheitsentziehung sind anzurechnen?",
+              "en": "How many days of detention are to be credited?"
+            },
+            "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater": {
+              "de": "Fehlt ein Anrechnungsausschluss wegen Verhaltens nach der Tat?",
+              "en": "Is exclusion of credit due to post-offense conduct absent?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft_gericht",
+          "role_de": "Staatsanwaltschaft / Gericht",
+          "role_en": "Public Prosecutor / Court",
+          "questions": {
+            "untersuchungshaft_freiheitsentziehung_anlass_tat_abs1": {
+              "de": "Betraf die Freiheitsentziehung eine verfahrensfremde Tat?",
+              "en": "Did the detention concern an unrelated offense?"
+            },
+            "anrechnung_auf_zeitige_freiheitsstrafe_abs1": {
+              "de": "Liegt gar keine zeitige Freiheitsstrafe als Anrechnungsziel vor?",
+              "en": "Is fixed-term imprisonment absent as credit target?"
+            },
+            "freiheitsentziehung_tage_abs1": {
+              "de": "Betrug die erlittene Freiheitsentziehung null Tage?",
+              "en": "Were detention days zero?"
+            },
+            "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater": {
+              "de": "Ordnet das Gericht den Ausschluss wegen ungerechtfertigten Nachtatverhaltens an?",
+              "en": "Does the court exclude credit due to post-offense conduct?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 1 s. 2 allows partial/complete exclusion of credit if unjustified by post-offense conduct."
+    },
+    {
+      "norm_id": "s51",
+      "enbez": "§ 51",
+      "unit_slug": "s51_anrechnung_auf_geldstrafe_abs1_4",
+      "citation": "StGB § 51 Abs. 1, 4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 151960,
+      "byte_end": 153483,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Ersatzstrafe (Abs. 2) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Auslandsstrafe/-haft (Abs. 3) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Fahrerlaubnis/Fahrverbot (Abs. 5) in s51_anrechnung_fahrerlaubnis_fahrverbot_abs5."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Erlittene Untersuchungshaft oder sonstige Freiheitsentziehung wird im Verhältnis 1 Tag = 1 Tagessatz auf Geldstrafe angerechnet (§ 51 Abs. 1, Abs. 4 S. 1 StGB).",
+        "consequence_en": "Pre-trial detention or other deprivation of liberty is credited toward a monetary fine at 1 day = 1 day-fine unit (§ 51(1), (4) s. 1 StGB)."
+      },
+      "elements": [
+        {
+          "id": "freiheitsentziehung_anlass_tat_geldstrafe_abs1",
+          "kind": "BOOL",
+          "label_de": "Abs. 1, 4 S. 1: Aus Anlass der Tat erlittene Untersuchungshaft/Freiheitsentziehung ist auf eine Geldstrafe anzurechnen (§ 51 Abs. 1, 4 S. 1 StGB)",
+          "label_en": "Paras. 1, 4 s. 1: pre-trial detention/liberty deprivation suffered for the offense is credited toward a monetary fine (§ 51(1), (4) s. 1 StGB)",
+          "xml_anchor": "auf zeitige Freiheitsstrafe und auf Geldstrafe angerechnet",
           "epistemic": "tier1_fact"
         },
         {
           "id": "freiheitsentziehung_tage_abs1_4",
           "kind": "DAYS",
-          "label_de": "Abs. 1, 4: Dauer der erlittenen Freiheitsentziehung in Tagen (1 Tag Freiheitsentziehung = 1 Tagessatz Geldstrafe) (§ 51 Abs. 1, 4 S. 1 StGB)",
-          "label_en": "Paras. 1, 4: duration of liberty deprivation in days (1 day deprivation = 1 day-fine unit) (§ 51(1), (4) s. 1 StGB)",
+          "label_de": "Abs. 1, 4 S. 1: Dauer der erlittenen Freiheitsentziehung in Tagen (1 Tag = 1 Tagessatz) (§ 51 Abs. 1, 4 S. 1 StGB)",
+          "label_en": "Paras. 1, 4 s. 1: duration of liberty deprivation in days (1 day = 1 day-fine unit) (§ 51(1), (4) s. 1 StGB)",
           "xml_anchor": "entspricht ein Tag Freiheitsentziehung einem Tagessatz",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -3588,8 +4609,8 @@
         {
           "id": "geldstrafe_tagessaetze_count_abs4",
           "kind": "COUNT",
-          "label_de": "Abs. 4 S. 1: Verhängte Geldstrafe in Anzahl Tagessätzen (Anrechnung 1 Tag = 1 Tagessatz) (§ 51 Abs. 4 S. 1 StGB)",
-          "label_en": "Para. 4 s. 1: imposed fine in count of day-fine units (1 day = 1 day-fine unit credit) (§ 51(4) s. 1 StGB)",
+          "label_de": "Abs. 4 S. 1: Verhängte Geldstrafe in Anzahl Tagessätzen (§ 51 Abs. 4 S. 1 StGB)",
+          "label_en": "Para. 4 s. 1: imposed fine in count of day-fine units (§ 51(4) s. 1 StGB)",
           "xml_anchor": "Bei der Anrechnung von Geldstrafe oder auf Geldstrafe",
           "epistemic": "tier1_fact",
           "min": 0,
@@ -3598,35 +4619,19 @@
         {
           "id": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater",
           "kind": "BOOL",
-          "label_de": "Abs. 1 S. 2: Das Gericht ordnet den ganz/teilweisen Ausschluss der Anrechnung an, weil sie im Hinblick auf das Verhalten des Verurteilten nach der Tat nicht gerechtfertigt ist (§ 51 Abs. 1 S. 2 StGB)",
-          "label_en": "Para. 1 s. 2: court orders total/partial exclusion of credit because it is unjustified given post-offense conduct (§ 51(1) s. 2 StGB)",
+          "label_de": "Abs. 1 S. 2: Das Gericht ordnet das Unterbleiben der Anrechnung wegen des Verhaltens nach der Tat an (§ 51 Abs. 1 S. 2 StGB)",
+          "label_en": "Para. 1 s. 2: court excludes credit as unjustified given post-offense conduct (§ 51(1) s. 2 StGB)",
           "xml_anchor": "im Hinblick auf das Verhalten des Verurteilten nach der Tat nicht gerechtfertigt ist",
           "epistemic": "tier2_penumbra"
-        },
-        {
-          "id": "ausland_ermessensmassstab_falls_ausland_abs3_4",
-          "kind": "BOOL",
-          "label_de": "Abs. 3–4 S. 2: Soweit ausländische Strafe/Freiheitsentziehung angerechnet wird, richtet sich dies nach dem vom Gericht nach Ermessen bestimmten Maßstab bzw. Vollstreckungsumfang (§ 51 Abs. 3, 4 S. 2 StGB)",
-          "label_en": "Paras. 3–4 s. 2: where foreign penalty/detention is credited, extent follows executed portion and court-determined discretionary conversion ratio (§ 51(3), (4) s. 2 StGB)",
-          "xml_anchor": "bestimmt das Gericht den Maßstab nach seinem Ermessen",
-          "epistemic": "tier2_penumbra"
-        },
-        {
-          "id": "vorlaeufige_fahrerlaubnis_111a_94_stpo_auf_fahrverbot_abs5",
-          "kind": "BOOL",
-          "label_de": "Abs. 5: Bei Anrechnung auf Fahrverbot (§ 44) steht Verwahrung/Sicherstellung/Beschlagnahme (§ 94 StPO) der vorläufigen Entziehung (§ 111a StPO) gleich (§ 51 Abs. 5 StGB)",
-          "label_en": "Para. 5: for credit toward driving ban (§ 44), custody/seizure of license (§ 94 StPO) equals provisional revocation (§ 111a StPO) (§ 51(5) StGB)",
-          "xml_anchor": "Verwahrung, Sicherstellung oder Beschlagnahme des Führerscheins (§ 94 der Strafprozeßordnung) gleich",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
-        "var": "anrechnung_freiheitsentziehung_anlass_tat_abs1"
+        "var": "freiheitsentziehung_anlass_tat_geldstrafe_abs1"
       },
       "holds": {
         "all": [
           {
-            "var": "anrechnung_freiheitsentziehung_anlass_tat_abs1"
+            "var": "freiheitsentziehung_anlass_tat_geldstrafe_abs1"
           },
           {
             "gt": [
@@ -3652,48 +4657,30 @@
             "not": {
               "var": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater"
             }
-          },
-          {
-            "any": [
-              {
-                "var": "ausland_ermessensmassstab_falls_ausland_abs3_4"
-              },
-              {
-                "var": "vorlaeufige_fahrerlaubnis_111a_94_stpo_auf_fahrverbot_abs5"
-              }
-            ]
           }
         ]
       },
       "seats": [
         {
           "party_id": "verurteilter_verteidigung",
-          "role_de": "Verurteilter / Verteidigung (Anrechnung)",
-          "role_en": "Convicted Person / Defense (Credit)",
+          "role_de": "Verurteilter / Verteidigung (Geldstrafenanrechnung)",
+          "role_en": "Convicted Person / Defense (Fine Credit)",
           "questions": {
-            "anrechnung_freiheitsentziehung_anlass_tat_abs1": {
-              "de": "Wurde aus Anlass der Tat U-Haft, Auslandsstrafe oder Führerscheinverwahrung erlitten?",
-              "en": "Was pre-trial detention, foreign sentence, or license seizure suffered for the offense?"
+            "freiheitsentziehung_anlass_tat_geldstrafe_abs1": {
+              "de": "Soll aus Anlass der Tat erlittene Freiheitsentziehung auf eine Geldstrafe angerechnet werden?",
+              "en": "Is detention suffered for the offense to be credited toward a fine?"
             },
             "freiheitsentziehung_tage_abs1_4": {
-              "de": "Wie viele Tage Freiheitsentziehung wurden aus Anlass der Tat erlitten?",
-              "en": "How many days of deprivation of liberty were suffered?"
+              "de": "Wie viele Tage Freiheitsentziehung (1 Tag = 1 Tagessatz) wurden erlitten?",
+              "en": "How many days of detention (1 day = 1 day-fine unit) were suffered?"
             },
             "geldstrafe_tagessaetze_count_abs4": {
-              "de": "Wie viele Tagessätze Geldstrafe (1 Tag = 1 Tagessatz) wurden verhängt?",
-              "en": "How many day-fine units (1 day = 1 unit) were imposed?"
+              "de": "Wie viele Tagessätze Geldstrafe wurden verhängt?",
+              "en": "How many day-fine units were imposed?"
             },
             "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater": {
-              "de": "Steht kein nachweislich unbilliges Nachtatverhalten (z.B. Flucht/Vereitelung) der Anrechnung entgegen?",
-              "en": "Does no obstructive post-offense conduct bar credit?"
-            },
-            "ausland_ermessensmassstab_falls_ausland_abs3_4": {
-              "de": "Wurde ein sachgerechter Anrechnungsmaßstab (bzw. Inlandsmaßstab) zugrunde gelegt?",
-              "en": "Was an appropriate credit ratio (domestic or discretionary foreign ratio) applied?"
-            },
-            "vorlaeufige_fahrerlaubnis_111a_94_stpo_auf_fahrverbot_abs5": {
-              "de": "Soll eine § 111a-Entziehung oder § 94-StPO-Führerscheinsicherstellung auf das § 44-Fahrverbot angerechnet werden?",
-              "en": "Is a § 111a revocation or § 94 StPO seizure credited onto a § 44 driving ban?"
+              "de": "Fehlt ein gerichtlicher Ausschluss wegen Nachtatverhaltens?",
+              "en": "Is exclusion due to post-offense conduct absent?"
             }
           }
         },
@@ -3702,29 +4689,21 @@
           "role_de": "Staatsanwaltschaft / Gericht",
           "role_en": "Public Prosecutor / Court",
           "questions": {
-            "anrechnung_freiheitsentziehung_anlass_tat_abs1": {
-              "de": "Betraf die Freiheitsentziehung eine völlig andere, verfahrensfremde Tat?",
-              "en": "Did the detention relate to an entirely unrelated offense?"
+            "freiheitsentziehung_anlass_tat_geldstrafe_abs1": {
+              "de": "Betraf die Haft eine verfahrensfremde Tat?",
+              "en": "Did detention relate to an unrelated offense?"
             },
             "freiheitsentziehung_tage_abs1_4": {
-              "de": "Betrug die anrechenbare Freiheitsentziehung null Tage?",
+              "de": "Betrugen die anrechenbaren Hafttage null?",
               "en": "Were creditable detention days zero?"
             },
             "geldstrafe_tagessaetze_count_abs4": {
-              "de": "Wurde keine Geldstrafe mit Tagessätzen festgesetzt?",
+              "de": "Wurde gar keine Geldstrafe nach Tagessätzen verhängt?",
               "en": "Were zero day-fine units imposed?"
             },
             "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs1_s2_defeater": {
-              "de": "Schließt das Verhalten nach der Tat (z.B. bewusste Verschleppung) die Anrechnung aus?",
-              "en": "Does post-offense conduct render credit unjustified?"
-            },
-            "ausland_ermessensmassstab_falls_ausland_abs3_4": {
-              "de": "Fehlt es an einem Vollstreckungsnachweis oder Ermessensmaßstab für die Auslandsstrafe?",
-              "en": "Is proof of foreign execution or conversion ratio missing?"
-            },
-            "vorlaeufige_fahrerlaubnis_111a_94_stpo_auf_fahrverbot_abs5": {
-              "de": "Fehlt eine vorläufige Fahrerlaubnismaßnahme oder ein § 44-Fahrverbot?",
-              "en": "Is a provisional license measure or § 44 driving ban absent?"
+              "de": "Schließt das Nachtatverhalten des Verurteilten die Anrechnung aus?",
+              "en": "Does post-offense conduct exclude credit?"
             }
           }
         }
@@ -3755,6 +4734,317 @@
           }
         }
       ],
+      "defeater_note": "Abs. 1 s. 2 allows excluding credit if unjustified by post-offense conduct; Abs. 4 s. 1 sets 1 day = 1 day-fine unit."
+    },
+    {
+      "norm_id": "s51",
+      "enbez": "§ 51",
+      "unit_slug": "s51_anrechnung_ersatzstrafe_ausland_abs2_3_4",
+      "citation": "StGB § 51 Abs. 2–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 151960,
+      "byte_end": 153483,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          2,
+          3,
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Inländische Untersuchungshaft (Abs. 1) in s51_anrechnung_auf_freiheitsstrafe_abs1 und s51_anrechnung_auf_geldstrafe_abs1_4."
+          },
+          {
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Fahrerlaubnis/Fahrverbot (Abs. 5) in s51_anrechnung_fahrerlaubnis_fahrverbot_abs5."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Eine ersetzte frühere Strafe wird angerechnet, soweit vollstreckt/erledigt (Abs. 2); ausländische Strafe/Freiheitsentziehung wegen derselben Tat wird nach gerichtlichem Ermessensmaßstab angerechnet (Abs. 3, 4 S. 2) (§ 51 Abs. 2–4 StGB).",
+        "consequence_en": "A replaced prior penalty is credited insofar as executed/settled (para. 2); foreign punishment/detention for the same act is credited under a court-determined discretionary ratio (paras. 3, 4 s. 2) (§ 51(2)–(4) StGB)."
+      },
+      "elements": [
+        {
+          "id": "fruehere_oder_auslandsstrafe_ersatz_geprueft_abs2_3",
+          "kind": "BOOL",
+          "label_de": "Abs. 2–3: Anrechnung einer ersetzten früheren Strafe oder einer ausländischen Strafe/Freiheitsentziehung wegen derselben Tat wird geprüft (§ 51 Abs. 2–3 StGB)",
+          "label_en": "Paras. 2–3: credit for a replaced prior sentence or foreign sentence/detention for the same act is examined (§ 51(2)–(3) StGB)",
+          "xml_anchor": "Wird eine rechtskräftig verhängte Strafe in einem späteren Verfahren durch eine andere Strafe ersetzt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ersatz_fruehere_strafe_vollstreckt_abs2",
+          "kind": "BOOL",
+          "label_de": "Abs. 2: Frühere rechtskräftig verhängte Strafe wird durch neue Strafe ersetzt und ist ganz/teilweise vollstreckt oder durch Anrechnung erledigt (§ 51 Abs. 2 StGB)",
+          "label_en": "Para. 2: prior final penalty is replaced by a new penalty and was executed or settled by credit (§ 51(2) StGB)",
+          "xml_anchor": "soweit sie vollstreckt oder durch Anrechnung erledigt ist",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "auslandsstrafe_oder_auslandshaft_vollstreckt_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Verurteilter wurde wegen derselben Tat im Ausland bestraft (soweit vollstreckt) oder erlitt dort sonstige Freiheitsentziehung (§ 51 Abs. 3 StGB)",
+          "label_en": "Para. 3: convicted person was punished abroad for the same act (insofar as executed) or suffered foreign detention (§ 51(3) StGB)",
+          "xml_anchor": "Ist der Verurteilte wegen derselben Tat im Ausland bestraft worden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ausland_ermessensmassstab_bestimmt_abs4_s2",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 S. 2: Das Gericht bestimmt den Anrechnungsmaßstab für die ausländische Strafe oder Freiheitsentziehung nach seinem Ermessen (§ 51 Abs. 4 S. 2 StGB)",
+          "label_en": "Para. 4 s. 2: court determines the conversion ratio for foreign penalty or detention at its discretion (§ 51(4) s. 2 StGB)",
+          "xml_anchor": "bestimmt das Gericht den Maßstab nach seinem Ermessen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "auslandshaft_nicht_gerechtfertigt_abs3_s2_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 2 iVm Abs. 1 S. 2: Anrechnung sonstiger ausländischer Freiheitsentziehung ist wegen Nachtatverhaltens ausgeschlossen (§ 51 Abs. 3 S. 2 StGB)",
+          "label_en": "Para. 3 s. 2 with para. 1 s. 2: credit for foreign detention is excluded due to post-offense conduct (§ 51(3) s. 2 StGB)",
+          "xml_anchor": "Für eine andere im Ausland erlittene Freiheitsentziehung gilt Absatz 1 entsprechend",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "fruehere_oder_auslandsstrafe_ersatz_geprueft_abs2_3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fruehere_oder_auslandsstrafe_ersatz_geprueft_abs2_3"
+          },
+          {
+            "any": [
+              {
+                "var": "ersatz_fruehere_strafe_vollstreckt_abs2"
+              },
+              {
+                "all": [
+                  {
+                    "var": "auslandsstrafe_oder_auslandshaft_vollstreckt_abs3"
+                  },
+                  {
+                    "var": "ausland_ermessensmassstab_bestimmt_abs4_s2"
+                  },
+                  {
+                    "not": {
+                      "var": "auslandshaft_nicht_gerechtfertigt_abs3_s2_defeater"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verurteilter_verteidigung",
+          "role_de": "Verurteilter / Verteidigung (Ersatz-/Auslandsstrafe)",
+          "role_en": "Convicted Person / Defense (Replaced/Foreign Penalty)",
+          "questions": {
+            "fruehere_oder_auslandsstrafe_ersatz_geprueft_abs2_3": {
+              "de": "Steht die Anrechnung einer ersetzten Vorstrafe oder einer Auslandsstrafe/-haft in Rede?",
+              "en": "Is credit for a replaced sentence or foreign sentence/detention at issue?"
+            },
+            "ersatz_fruehere_strafe_vollstreckt_abs2": {
+              "de": "Wurde die frühere ersetzte Strafe bereits vollstreckt oder durch Anrechnung erledigt?",
+              "en": "Was the prior replaced sentence already executed or settled by credit?"
+            },
+            "auslandsstrafe_oder_auslandshaft_vollstreckt_abs3": {
+              "de": "Wurde wegen derselben Tat im Ausland eine Strafe vollstreckt oder Freiheitsentziehung erlitten?",
+              "en": "Was a foreign sentence executed or foreign detention suffered for the same act?"
+            },
+            "ausland_ermessensmassstab_bestimmt_abs4_s2": {
+              "de": "Hat das Gericht den Anrechnungsmaßstab nach pflichtgemäßem Ermessen bestimmt?",
+              "en": "Did the court set the conversion ratio in sound discretion?"
+            },
+            "auslandshaft_nicht_gerechtfertigt_abs3_s2_defeater": {
+              "de": "Fehlt ein Ausschluss der Auslandshaftanrechnung wegen Nachtatverhaltens?",
+              "en": "Is exclusion of foreign-detention credit due to post-offense conduct absent?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft_gericht",
+          "role_de": "Staatsanwaltschaft / Gericht",
+          "role_en": "Public Prosecutor / Court",
+          "questions": {
+            "fruehere_oder_auslandsstrafe_ersatz_geprueft_abs2_3": {
+              "de": "Liegt weder eine ersetzte Vorstrafe noch eine Auslandsahndung vor?",
+              "en": "Is neither a replaced sentence nor foreign sanction present?"
+            },
+            "ersatz_fruehere_strafe_vollstreckt_abs2": {
+              "de": "Blieb die frühere Strafe unvollstreckt und nicht durch Anrechnung erledigt?",
+              "en": "Was the prior sentence unexecuted and unsettled by credit?"
+            },
+            "auslandsstrafe_oder_auslandshaft_vollstreckt_abs3": {
+              "de": "Betraf das Auslandsverfahren eine andere Tat oder blieb unvollstreckt?",
+              "en": "Did the foreign case concern another offense or remain unexecuted?"
+            },
+            "ausland_ermessensmassstab_bestimmt_abs4_s2": {
+              "de": "Fehlt eine gerichtliche Ermessensentscheidung zum Umrechnungsmaßstab?",
+              "en": "Is a judicial discretionary conversion ratio missing?"
+            },
+            "auslandshaft_nicht_gerechtfertigt_abs3_s2_defeater": {
+              "de": "Ist die Anrechnung der Auslandshaft nach Abs. 3 S. 2 iVm Abs. 1 S. 2 ausgeschlossen?",
+              "en": "Is foreign-detention credit excluded under para. 3 s. 2 with para. 1 s. 2?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Abs. 4 s. 2 assigns foreign conversion ratio to judicial discretion; Abs. 3 s. 2 incorporates Abs. 1 s. 2 exclusion for foreign detention."
+    },
+    {
+      "norm_id": "s51",
+      "enbez": "§ 51",
+      "unit_slug": "s51_anrechnung_fahrerlaubnis_fahrverbot_abs5",
+      "citation": "StGB § 51 Abs. 5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 151960,
+      "byte_end": 153483,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          5
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Untersuchungshaft auf Freiheitsstrafe/Geldstrafe (Abs. 1) in Geschwistereinheiten."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Ersatzstrafe (Abs. 2) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Auslandsstrafe/-haft (Abs. 3) in s51_anrechnung_ersatzstrafe_ausland_abs2_3_4."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Geldstrafen-/Auslandsmaßstab (Abs. 4) in Geschwistereinheiten."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Dauer einer vorläufigen Entziehung der Fahrerlaubnis (§ 111a StPO) sowie Verwahrung, Sicherstellung oder Beschlagnahme des Führerscheins (§ 94 StPO) wird auf das Fahrverbot nach § 44 StGB entsprechend Absatz 1 angerechnet (§ 51 Abs. 5 StGB).",
+        "consequence_en": "Duration of provisional revocation of a driver's license (§ 111a StPO) or custody/seizure/confiscation of the license (§ 94 StPO) is credited toward a driving ban under § 44 StGB mutatis mutandis to para. 1 (§ 51(5) StGB)."
+      },
+      "elements": [
+        {
+          "id": "fahrverbot_44_verhaengt_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5: Es wird ein Fahrverbot nach § 44 StGB verhängt (§ 51 Abs. 5 StGB)",
+          "label_en": "Para. 5: a driving ban under § 44 StGB is imposed (§ 51(5) StGB)",
+          "xml_anchor": "auf das Fahrverbot nach § 44",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorlaeufige_entziehung_111a_stpo_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 S. 1: Der Verurteilte unterlag einer vorläufigen Entziehung der Fahrerlaubnis nach § 111a StPO (§ 51 Abs. 5 S. 1 StGB)",
+          "label_en": "Para. 5 s. 1: convicted person was subject to provisional driver's license revocation under § 111a StPO (§ 51(5) s. 1 StGB)",
+          "xml_anchor": "vorläufigen Entziehung der Fahrerlaubnis (§ 111a der Strafprozeßordnung)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "verwahrung_sicherstellung_beschlagnahme_94_stpo_abs5",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 S. 2: Alternativ erfolgte eine Verwahrung, Sicherstellung oder Beschlagnahme des Führerscheins nach § 94 StPO (§ 51 Abs. 5 S. 2 StGB)",
+          "label_en": "Para. 5 s. 2: alternatively the driver's license was taken into custody, secured, or seized under § 94 StPO (§ 51(5) s. 2 StGB)",
+          "xml_anchor": "Verwahrung, Sicherstellung oder Beschlagnahme des Führerscheins (§ 94 der Strafprozeßordnung) gleich",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs5_defeater",
+          "kind": "BOOL",
+          "label_de": "Abs. 5 iVm Abs. 1 S. 2: Anrechnung wird ausgeschlossen, weil sie im Hinblick auf das Nachtatverhalten nicht gerechtfertigt ist (§ 51 Abs. 5, 1 S. 2 StGB)",
+          "label_en": "Para. 5 with para. 1 s. 2: credit is excluded as unjustified given post-offense conduct (§ 51(5), (1) s. 2 StGB)",
+          "xml_anchor": "gilt Absatz 1 entsprechend",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "fahrverbot_44_verhaengt_abs5"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "fahrverbot_44_verhaengt_abs5"
+          },
+          {
+            "any": [
+              {
+                "var": "vorlaeufige_entziehung_111a_stpo_abs5"
+              },
+              {
+                "var": "verwahrung_sicherstellung_beschlagnahme_94_stpo_abs5"
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs5_defeater"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "verurteilter_verteidigung",
+          "role_de": "Verurteilter / Verteidigung (Fahrverbotsanrechnung)",
+          "role_en": "Convicted Person / Defense (Driving-Ban Credit)",
+          "questions": {
+            "fahrverbot_44_verhaengt_abs5": {
+              "de": "Wurde gegen den Verurteilten ein Fahrverbot nach § 44 StGB angeordnet?",
+              "en": "Was a § 44 StGB driving ban imposed on the convicted person?"
+            },
+            "vorlaeufige_entziehung_111a_stpo_abs5": {
+              "de": "War die Fahrerlaubnis vorläufig nach § 111a StPO entzogen?",
+              "en": "Was the license provisionally revoked under § 111a StPO?"
+            },
+            "verwahrung_sicherstellung_beschlagnahme_94_stpo_abs5": {
+              "de": "Befand sich der Führerschein in Verwahrung, Sicherstellung oder Beschlagnahme nach § 94 StPO?",
+              "en": "Was the license held in custody, secured, or seized under § 94 StPO?"
+            },
+            "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs5_defeater": {
+              "de": "Fehlt ein Ausschluss der Anrechnung wegen Nachtatverhaltens?",
+              "en": "Is exclusion of credit due to post-offense conduct absent?"
+            }
+          }
+        },
+        {
+          "party_id": "staatsanwaltschaft_gericht",
+          "role_de": "Staatsanwaltschaft / Gericht",
+          "role_en": "Public Prosecutor / Court",
+          "questions": {
+            "fahrverbot_44_verhaengt_abs5": {
+              "de": "Fehlt es an einem verhängten Fahrverbot nach § 44 StGB?",
+              "en": "Is a § 44 StGB driving ban absent?"
+            },
+            "vorlaeufige_entziehung_111a_stpo_abs5": {
+              "de": "Gab es keine vorläufige Entziehung nach § 111a StPO?",
+              "en": "Was there no provisional revocation under § 111a StPO?"
+            },
+            "verwahrung_sicherstellung_beschlagnahme_94_stpo_abs5": {
+              "de": "Wurde der Führerschein auch nicht nach § 94 StPO sichergestellt oder beschlagnahmt?",
+              "en": "Was the license neither secured nor seized under § 94 StPO?"
+            },
+            "anrechnung_nicht_gerechtfertigt_nachtatverhalten_abs5_defeater": {
+              "de": "Ist die Anrechnung wegen des Verhaltens nach der Tat nicht gerechtfertigt?",
+              "en": "Is credit unjustified given post-offense conduct?"
+            }
+          }
+        }
+      ],
       "norm_refs": [
         {
           "target_law_slug": "stpo",
@@ -3778,27 +5068,37 @@
           "note": "Anrechnung auf die Nebenstrafe des Fahrverbots (§ 44 StGB)."
         }
       ],
-      "defeater_note": "Abs. 1 s. 2 allows partial/complete denial of detention credit if unjustified by post-offense conduct; Abs. 4 s. 2 assigns foreign-penalty conversion ratio to judicial discretion."
+      "defeater_note": "Abs. 5 incorporates Abs. 1 mutatis mutandis, including Abs. 1 s. 2 denial if unjustified by post-offense conduct."
     },
     {
       "norm_id": "s52",
       "enbez": "§ 52",
-      "unit_slug": "s52_tateinheit",
-      "citation": "StGB § 52",
+      "unit_slug": "s52_tateinheit_einheitsstrafe_abs1_2",
+      "citation": "StGB § 52 Abs. 1–2",
       "norm_tier": "tier1_deterministic",
       "byte_start": 154130,
       "byte_end": 154779,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
-          2,
-          3,
-          4
+          2
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 3,
+            "reason": "separate_unit_in_pack",
+            "note": "Gesonderte Geldstrafe nach § 41 (Abs. 3) ist in s52_geldstrafe_nebenfolgen_abs3_4 modelliert."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Nebenstrafen, Nebenfolgen und Maßnahmen (Abs. 4) sind in s52_geldstrafe_nebenfolgen_abs3_4 modelliert."
+          }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Bei Tateinheit wird nur auf eine Strafe nach dem Gesetz mit der schwersten Strafdrohung erkannt, nicht milder als die übrigen verletzten Gesetze es zulassen (Sperrwirkung), nebst § 41-Geldstrafe und Nebenfolgen (§ 52 StGB).",
-        "consequence_en": "Under ideal concurrence (Tateinheit), a single sentence is imposed under the statute carrying the harshest maximum, no milder than the highest minimum among all violated statutes (Sperrwirkung), plus § 41 fine and ancillary measures (§ 52 StGB)."
+        "consequence_de": "Bei Tateinheit wird nur auf eine Strafe nach dem Gesetz mit der schwersten Strafdrohung erkannt, die nicht milder sein darf als die anderen anwendbaren Gesetze es zulassen (Sperrwirkung) (§ 52 Abs. 1–2 StGB).",
+        "consequence_en": "Under ideal concurrence (Tateinheit), a single sentence is imposed under the statute threatening the harshest penalty, no milder than allowed by the other applicable statutes (Sperrwirkung) (§ 52(1)–(2) StGB)."
       },
       "elements": [
         {
@@ -3838,14 +5138,6 @@
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 180
-        },
-        {
-          "id": "kumulative_41_geldstrafe_oder_nebenfolgen_abs3_4",
-          "kind": "BOOL",
-          "label_de": "Abs. 3–4: Etwaige kumulative Geldstrafe (§ 41) und Nebenstrafen/Nebenfolgen/Maßnahmen (§ 11 Abs. 1 Nr. 8) aus einem der anwendbaren Gesetze werden beachtet (§ 52 Abs. 3–4 StGB)",
-          "label_en": "Paras. 3–4: any cumulative § 41 fine and ancillary penalties/consequences/measures (§ 11(1) no. 8) prescribed or permitted by any violated statute are observed (§ 52(3)–(4) StGB)",
-          "xml_anchor": "Auf Nebenstrafen, Nebenfolgen und Maßnahmen (§ 11 Absatz 1 Nummer 8) muss oder kann erkannt werden",
-          "epistemic": "tier1_fact"
         }
       ],
       "trigger": {
@@ -3875,9 +5167,6 @@
                 "var": "mindeststrafe_anderes_gesetz_monate_abs2_s2"
               }
             ]
-          },
-          {
-            "var": "kumulative_41_geldstrafe_oder_nebenfolgen_abs3_4"
           }
         ]
       },
@@ -3902,10 +5191,6 @@
             "mindeststrafe_anderes_gesetz_monate_abs2_s2": {
               "de": "Wie hoch ist das höchste Mindestmaß (Monate) der übrigen verletzten Gesetze (Sperrwirkung)?",
               "en": "What is the highest minimum (months) among the other violated statutes (Sperrwirkung)?"
-            },
-            "kumulative_41_geldstrafe_oder_nebenfolgen_abs3_4": {
-              "de": "Werden § 41-Geldstrafe sowie zwingende/zulässige Nebenfolgen und Maßnahmen (§ 11 I Nr. 8) einbezogen?",
-              "en": "Are § 41 fine and mandatory/permitted ancillary measures (§ 11(1) no. 8) included?"
             }
           }
         },
@@ -3929,10 +5214,6 @@
             "mindeststrafe_anderes_gesetz_monate_abs2_s2": {
               "de": "Wird die Sperrwirkung eines höheren Mindestmaßes aus einem milderen Gesetz verletzt?",
               "en": "Is the higher minimum floor of an otherwise milder statute ignored?"
-            },
-            "kumulative_41_geldstrafe_oder_nebenfolgen_abs3_4": {
-              "de": "Werden gesetzlich zwingende Nebenfolgen oder Maßnahmen eines tateinheitlich verletzten Gesetzes übergangen?",
-              "en": "Are mandatory ancillary measures of a concurrently violated statute omitted?"
             }
           }
         }
@@ -3953,6 +5234,142 @@
                 "var": "mindeststrafe_anderes_gesetz_monate_abs2_s2"
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s52",
+      "enbez": "§ 52",
+      "unit_slug": "s52_geldstrafe_nebenfolgen_abs3_4",
+      "citation": "StGB § 52 Abs. 3–4",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 154130,
+      "byte_end": 154779,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          3,
+          4
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Einheitsstrafprinzip (Abs. 1) ist in s52_tateinheit_einheitsstrafe_abs1_2 modelliert."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Kombinationsstrafrahmen (Abs. 2) ist in s52_tateinheit_einheitsstrafe_abs1_2 modelliert."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bei Tateinheit kann Geldstrafe unter den Voraussetzungen des § 41 gesondert neben Freiheitsstrafe verhängt werden (Abs. 3); auf Nebenstrafen, Nebenfolgen und Maßnahmen (§ 11 Abs. 1 Nr. 8) muss oder kann erkannt werden, wenn eines der anwendbaren Gesetze dies vorschreibt oder zulässt (Abs. 4) (§ 52 Abs. 3–4 StGB).",
+        "consequence_en": "In ideal concurrence, a fine may be imposed separately alongside imprisonment under § 41 (para. 3), and ancillary penalties, consequences, and measures (§ 11(1) no. 8) must or may be ordered if prescribed or permitted by any violated statute (para. 4) (§ 52(3)–(4) StGB)."
+      },
+      "elements": [
+        {
+          "id": "tateinheit_mehrere_gesetze_abs3_4",
+          "kind": "BOOL",
+          "label_de": "Abs. 3–4: Dieselbe Handlung verletzt mehrere Strafgesetze in Tateinheit (§ 52 Abs. 1, 3–4 StGB)",
+          "label_en": "Paras. 3–4: the same act violates multiple criminal statutes in ideal concurrence (§ 52(1), (3)–(4) StGB)",
+          "xml_anchor": "Verletzt dieselbe Handlung mehrere Strafgesetze",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geldstrafe_neben_freiheitsstrafe_41_abs3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3: Geldstrafe neben Freiheitsstrafe wird unter den Voraussetzungen des § 41 StGB gesondert verhängt (§ 52 Abs. 3 StGB)",
+          "label_en": "Para. 3: fine alongside imprisonment is separately imposed under § 41 StGB conditions (§ 52(3) StGB)",
+          "xml_anchor": "Geldstrafe kann das Gericht unter den Voraussetzungen des § 41 neben Freiheitsstrafe gesondert verhängen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "nebenfolge_massnahme_zwingend_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 Alt. 1: Eines der anwendbaren Gesetze schreibt eine Nebenstrafe, Nebenfolge oder Maßnahme (§ 11 Abs. 1 Nr. 8) zwingend vor (§ 52 Abs. 4 StGB)",
+          "label_en": "Para. 4 alt. 1: one of the applicable statutes mandatorily prescribes an ancillary penalty, consequence, or measure (§ 11(1) no. 8) (§ 52(4) StGB)",
+          "xml_anchor": "Auf Nebenstrafen, Nebenfolgen und Maßnahmen (§ 11 Absatz 1 Nummer 8) muss oder kann erkannt werden",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "nebenfolge_massnahme_fakultativ_angezeigt_abs4",
+          "kind": "BOOL",
+          "label_de": "Abs. 4 Alt. 2: Eines der anwendbaren Gesetze lässt eine Nebenstrafe, Nebenfolge oder Maßnahme zu und sie ist im Ermessen angezeigt (§ 52 Abs. 4 StGB)",
+          "label_en": "Para. 4 alt. 2: one of the applicable statutes permits an ancillary penalty, consequence, or measure and it is warranted in judicial discretion (§ 52(4) StGB)",
+          "xml_anchor": "wenn eines der anwendbaren Gesetze dies vorschreibt oder zulässt",
+          "epistemic": "tier2_penumbra"
+        }
+      ],
+      "trigger": {
+        "var": "tateinheit_mehrere_gesetze_abs3_4"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "tateinheit_mehrere_gesetze_abs3_4"
+          },
+          {
+            "any": [
+              {
+                "var": "geldstrafe_neben_freiheitsstrafe_41_abs3"
+              },
+              {
+                "var": "nebenfolge_massnahme_zwingend_abs4"
+              },
+              {
+                "var": "nebenfolge_massnahme_fakultativ_angezeigt_abs4"
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft",
+          "role_de": "Staatsanwaltschaft (Nebenfolgen bei Tateinheit)",
+          "role_en": "Public Prosecutor (Ancillary Measures in Concurrence)",
+          "questions": {
+            "tateinheit_mehrere_gesetze_abs3_4": {
+              "de": "Liegt Tateinheit zwischen mehreren verletzten Strafgesetzen vor?",
+              "en": "Is there ideal concurrence among multiple violated statutes?"
+            },
+            "geldstrafe_neben_freiheitsstrafe_41_abs3": {
+              "de": "Liegen die Voraussetzungen des § 41 StGB für eine zusätzliche Geldstrafe neben Freiheitsstrafe vor?",
+              "en": "Are § 41 StGB conditions met for an additional fine alongside imprisonment?"
+            },
+            "nebenfolge_massnahme_zwingend_abs4": {
+              "de": "Schreibt eines der verletzten Gesetze eine Nebenstrafe, Nebenfolge oder Maßnahme zwingend vor?",
+              "en": "Does one of the violated statutes mandatorily require an ancillary measure?"
+            },
+            "nebenfolge_massnahme_fakultativ_angezeigt_abs4": {
+              "de": "Lässt eines der Gesetze eine Nebenfolge oder Maßnahme zu und ist deren Anordnung angezeigt?",
+              "en": "Does one statute permit an ancillary measure and is ordering it warranted?"
+            }
+          }
+        },
+        {
+          "party_id": "verteidigung",
+          "role_de": "Angeklagter / Verteidigung",
+          "role_en": "Defendant / Defense",
+          "questions": {
+            "tateinheit_mehrere_gesetze_abs3_4": {
+              "de": "Fehlt bereits eine tateinheitliche Verletzung mehrerer Gesetze?",
+              "en": "Is ideal concurrence of multiple statutes absent?"
+            },
+            "geldstrafe_neben_freiheitsstrafe_41_abs3": {
+              "de": "Fehlen die Voraussetzungen des § 41 StGB oder ist sie nach persönlichen Verhältnissen unangebracht?",
+              "en": "Are § 41 conditions lacking or is a fine inappropriate given personal circumstances?"
+            },
+            "nebenfolge_massnahme_zwingend_abs4": {
+              "de": "Ordnet keines der anwendbaren Gesetze eine zwingende Nebenfolge oder Maßnahme an?",
+              "en": "Does none of the applicable statutes mandate an ancillary measure?"
+            },
+            "nebenfolge_massnahme_fakultativ_angezeigt_abs4": {
+              "de": "Ist auch eine fakultative Nebenfolge weder zugelassen noch verhältnismäßig?",
+              "en": "Is an optional ancillary measure neither permitted nor warranted?"
+            }
           }
         }
       ],
