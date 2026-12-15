@@ -10,47 +10,25 @@
   "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
   "contributor_handle": "@KhalilouKarl",
   "agent_badge": "OpenAI Codex",
-  "skip_norms": [
-    {
-      "norm_id": "s5",
-      "enbez": "§ 5",
-      "reason": "procedural_housekeeping"
-    },
-    {
-      "norm_id": "s6",
-      "enbez": "§ 6",
-      "reason": "procedural_housekeeping"
-    },
-    {
-      "norm_id": "s7a",
-      "enbez": "§ 7a",
-      "reason": "procedural_housekeeping"
-    },
-    {
-      "norm_id": "s9",
-      "enbez": "§ 9",
-      "reason": "procedural_housekeeping"
-    }
-  ],
+  "skip_norms": [],
   "norms": [
     {
       "norm_id": "s3",
       "enbez": "§ 3",
-      "unit_slug": "s3_finanzielle_hilfe",
+      "unit_slug": "s3_finanzielle_hilfe_monatliche_rente",
       "citation": "AntiDHG § 3",
       "byte_start": 3458,
       "byte_end": 4946,
       "scope": {
-        "mode": "full_norm",
+        "mode": "subsections",
         "covered_absaetze": [
           1,
           2,
-          3,
           4
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Der geprüfte Grundbetrag der finanziellen Hilfe steht zu.",
-        "consequence_en": "The assessed statutory base amount is payable."
+        "consequence_de": "Die monatliche Rente in der geprüften Höhe steht zu.",
+        "consequence_en": "The monthly pension in the assessed amount is payable."
       },
       "elements": [
         {
@@ -78,17 +56,9 @@
           "epistemic": "tier1_fact"
         },
         {
-          "id": "single",
-          "kind": "BOOL",
-          "label_de": "Einmalzahlung statt Monatsrente",
-          "label_en": "Single",
-          "xml_anchor": "Einmalzahlung",
-          "epistemic": "tier1_fact"
-        },
-        {
           "id": "grade",
           "kind": "COUNT",
-          "label_de": "Maßgeblicher GdS für Rente",
+          "label_de": "Grad der Schädigungsfolgen (monatliche Rente)",
           "label_en": "Grade",
           "xml_anchor": "Grad der Schädigungsfolgen",
           "epistemic": "tier1_fact",
@@ -96,54 +66,25 @@
           "max": 100
         },
         {
-          "id": "initial",
-          "kind": "COUNT",
-          "label_de": "GdS bei Erstbewilligung",
-          "label_en": "Initial",
-          "xml_anchor": "erstmaligen Bewilligung",
-          "epistemic": "tier1_fact",
-          "min": 0,
-          "max": 100
-        },
-        {
           "id": "euros",
           "kind": "COUNT",
-          "label_de": "Grundbetrag in Euro",
+          "label_de": "Geprüfter Euro-Betrag",
           "label_en": "Euros",
           "xml_anchor": "Euro",
           "epistemic": "tier1_fact",
-          "min": 0,
-          "max": 100000
-        },
-        {
-          "id": "required",
-          "kind": "BOOL",
-          "label_de": "Antrag nach § 7 nötig",
-          "label_en": "Required",
-          "xml_anchor": "Antrag",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "applied",
-          "kind": "BOOL",
-          "label_de": "Einmalzahlung beantragt",
-          "label_en": "Applied",
-          "xml_anchor": "beantragt",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "day",
-          "kind": "ISO_DATE",
-          "label_de": "Antragsdatum",
-          "label_en": "Day",
-          "xml_anchor": "31. Dezember 2000",
-          "epistemic": "tier1_fact",
-          "min": 0,
-          "max": 21001231
+          "min": 272,
+          "max": 1088
         }
       ],
       "trigger": {
-        "var": "covered"
+        "all": [
+          {
+            "var": "covered"
+          },
+          {
+            "var": "assessed"
+          }
+        ]
       },
       "holds": {
         "all": [
@@ -151,138 +92,26 @@
             "var": "independent"
           },
           {
-            "var": "assessed"
-          },
-          {
             "any": [
               {
                 "all": [
                   {
-                    "not": {
-                      "var": "single"
-                    }
+                    "eq": [
+                      {
+                        "var": "grade"
+                      },
+                      {
+                        "int": 30
+                      }
+                    ]
                   },
                   {
-                    "any": [
+                    "eq": [
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "grade"
-                              },
-                              {
-                                "int": 30
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 272
-                              }
-                            ]
-                          }
-                        ]
+                        "var": "euros"
                       },
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "grade"
-                              },
-                              {
-                                "int": 40
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 434
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "grade"
-                              },
-                              {
-                                "int": 50
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 598
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "grade"
-                              },
-                              {
-                                "int": 60
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 815
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "all": [
-                          {
-                            "ge": [
-                              {
-                                "var": "grade"
-                              },
-                              {
-                                "int": 70
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 1088
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 272
                       }
                     ]
                   }
@@ -291,179 +120,94 @@
               {
                 "all": [
                   {
-                    "var": "single"
-                  },
-                  {
-                    "any": [
+                    "eq": [
                       {
-                        "not": {
-                          "var": "required"
-                        }
+                        "var": "grade"
                       },
                       {
-                        "all": [
-                          {
-                            "var": "applied"
-                          },
-                          {
-                            "le": [
-                              {
-                                "var": "day"
-                              },
-                              {
-                                "int": 20001231
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 40
                       }
                     ]
                   },
                   {
-                    "any": [
+                    "eq": [
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 10
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 3579
-                              }
-                            ]
-                          }
-                        ]
+                        "var": "euros"
                       },
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 20
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 3579
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 434
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "grade"
                       },
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 30
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 6136
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 50
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
                       },
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 40
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 7669
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 598
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "grade"
                       },
                       {
-                        "all": [
-                          {
-                            "eq": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 50
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 10226
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
                       },
                       {
-                        "all": [
-                          {
-                            "ge": [
-                              {
-                                "var": "initial"
-                              },
-                              {
-                                "int": 60
-                              }
-                            ]
-                          },
-                          {
-                            "eq": [
-                              {
-                                "var": "euros"
-                              },
-                              {
-                                "int": 15339
-                              }
-                            ]
-                          }
-                        ]
+                        "int": 815
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "grade"
+                      },
+                      {
+                        "int": 70
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 1088
                       }
                     ]
                   }
@@ -491,13 +235,329 @@
               "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Infektionsbedingter GdS nach § 5 I SGB XIV)?",
               "en": "Which documents substantiate this part of your submission (Assessed)?"
             },
-            "single": {
-              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Einmalzahlung statt Monatsrente)?",
-              "en": "Which documents substantiate this part of your submission (Single)?"
-            },
             "grade": {
               "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Maßgeblicher GdS für Rente)?",
               "en": "Which documents substantiate this part of your submission (Grade)?"
+            },
+            "euros": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Grundbetrag in Euro)?",
+              "en": "Which documents substantiate this part of your submission (Euros)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "covered": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Berechtigte Person)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Covered?"
+            },
+            "independent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Unabhängig von sonstigen Anerkennungen festgestellt)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Independent?"
+            },
+            "assessed": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Infektionsbedingter GdS nach § 5 I SGB XIV)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Assessed?"
+            },
+            "grade": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Maßgeblicher GdS für Rente)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Grade?"
+            },
+            "euros": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Grundbetrag in Euro)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Euros?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s3",
+      "enbez": "§ 3",
+      "unit_slug": "s3_finanzielle_hilfe_einmalzahlung",
+      "citation": "AntiDHG § 3",
+      "byte_start": 3458,
+      "byte_end": 4946,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          1,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Einmalzahlung in der geprüften Höhe steht zu.",
+        "consequence_en": "The one-off payment in the assessed amount is payable."
+      },
+      "elements": [
+        {
+          "id": "covered",
+          "kind": "BOOL",
+          "label_de": "Berechtigte Person",
+          "label_en": "Covered",
+          "xml_anchor": "§ 1 Abs. 1 Satz 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "independent",
+          "kind": "BOOL",
+          "label_de": "Unabhängig von sonstigen Anerkennungen festgestellt",
+          "label_en": "Independent",
+          "xml_anchor": "unabhängig",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "assessed",
+          "kind": "BOOL",
+          "label_de": "Infektionsbedingter GdS nach § 5 I SGB XIV",
+          "label_en": "Assessed",
+          "xml_anchor": "§ 5 Absatz 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "initial",
+          "kind": "COUNT",
+          "label_de": "GdS bei Erstbewilligung",
+          "label_en": "Initial",
+          "xml_anchor": "erstmaligen Bewilligung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "euros",
+          "kind": "COUNT",
+          "label_de": "Geprüfter Euro-Betrag",
+          "label_en": "Euros",
+          "xml_anchor": "Euro",
+          "epistemic": "tier1_fact",
+          "min": 3579,
+          "max": 15339
+        },
+        {
+          "id": "required",
+          "kind": "BOOL",
+          "label_de": "Antrag nach § 7 nötig",
+          "label_en": "Required",
+          "xml_anchor": "Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "applied",
+          "kind": "BOOL",
+          "label_de": "Einmalzahlung beantragt",
+          "label_en": "Applied",
+          "xml_anchor": "beantragt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "day",
+          "kind": "ISO_DATE",
+          "label_de": "Antragsdatum",
+          "label_en": "Day",
+          "xml_anchor": "31. Dezember 2000",
+          "epistemic": "tier1_fact",
+          "min": 19000101,
+          "max": 21001231
+        }
+      ],
+      "trigger": {
+        "all": [
+          {
+            "var": "covered"
+          },
+          {
+            "var": "assessed"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "independent"
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "required"
+                }
+              },
+              {
+                "all": [
+                  {
+                    "var": "applied"
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "day"
+                      },
+                      {
+                        "int": 20001231
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 3579
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 30
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 6136
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 40
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 7669
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 50
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 10226
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "ge": [
+                      {
+                        "var": "initial"
+                      },
+                      {
+                        "int": 60
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "euros"
+                      },
+                      {
+                        "int": 15339
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "covered": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Berechtigte Person)?",
+              "en": "Which documents substantiate this part of your submission (Covered)?"
+            },
+            "independent": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Unabhängig von sonstigen Anerkennungen festgestellt)?",
+              "en": "Which documents substantiate this part of your submission (Independent)?"
+            },
+            "assessed": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Infektionsbedingter GdS nach § 5 I SGB XIV)?",
+              "en": "Which documents substantiate this part of your submission (Assessed)?"
             },
             "initial": {
               "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (GdS bei Erstbewilligung)?",
@@ -537,14 +597,6 @@
             "assessed": {
               "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Infektionsbedingter GdS nach § 5 I SGB XIV)?",
               "en": "What contrary evidence did your review of the case file establish regarding Assessed?"
-            },
-            "single": {
-              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Einmalzahlung statt Monatsrente)?",
-              "en": "What contrary evidence did your review of the case file establish regarding Single?"
-            },
-            "grade": {
-              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Maßgeblicher GdS für Rente)?",
-              "en": "What contrary evidence did your review of the case file establish regarding Grade?"
             },
             "initial": {
               "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (GdS bei Erstbewilligung)?",
@@ -1869,7 +1921,7 @@
           "label_en": "Day",
           "xml_anchor": "1. Juli 2000",
           "epistemic": "tier1_fact",
-          "min": 0,
+          "min": 19000101,
           "max": 21001231
         },
         {
