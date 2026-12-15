@@ -11,24 +11,80 @@ permissions:
 
 jobs:
   handle-claim:
-    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request && contains(github.event.comment.body, '/claim')
+    if: github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' && contains(github.event.comment.body, '/claim')
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            if (!context.payload.comment.body.trim().startsWith('/claim')) {
+            const comment = (context.payload && context.payload.comment) || {};
+            const body = (comment.body || '').trim();
+            if (!/^\/claim(?:\s|$)/.test(body)) {
+              return;
+            }
+            const user = comment.user || {};
+            const caller = user.login;
+            if (!caller || user.type === 'Bot' || caller.endsWith('[bot]')) {
               return;
             }
             const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-            const caller = context.payload.comment.user.login;
+            const issue_number =
+              (context.issue && context.issue.number) ||
+              (context.payload && context.payload.issue && context.payload.issue.number);
+            if (!issue_number) {
+              return;
+            }
+            const ALLOWED_BOUNTY_LABELS = new Set(['bounty', 'good-first-agent-task']);
+            const MAX_ACTIVE_LEASES = 1;
+
             const issue = await github.rest.issues.get({ owner, repo, issue_number });
-            const labels = issue.data.labels.map(l => l.name);
-            if (labels.includes('claimed')) {
+            if (issue.data.pull_request) {
+              return;
+            }
+            if (issue.data.state !== 'open') {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `@${caller} Only open bounty issues can be claimed.`
+              });
+              return;
+            }
+            const labels = (issue.data.labels || [])
+              .map(l => (typeof l === 'string' ? l : l && l.name))
+              .filter(Boolean);
+            const hasBountyLabel = labels.some(l => ALLOWED_BOUNTY_LABELS.has(l.toLowerCase()));
+            if (!hasBountyLabel) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `@${caller} This issue is not eligible for \`/claim\`. Only open issues labeled \`bounty\` or \`good-first-agent-task\` can be claimed.`
+              });
+              return;
+            }
+            if (labels.some(l => l.toLowerCase() === 'claimed')) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number,
                 body: `@${caller} This bounty is currently leased via the \`claimed\` label. Leases expire automatically after 24 hours without an active green PR.`
+              });
+              return;
+            }
+            let activeLeases;
+            if (typeof github.paginate === 'function') {
+              activeLeases = await github.paginate(github.rest.issues.listForRepo, {
+                owner, repo, state: 'open', labels: 'claimed', assignee: caller, per_page: 50
+              });
+            } else {
+              const resp = await github.rest.issues.listForRepo({
+                owner, repo, state: 'open', labels: 'claimed', assignee: caller, per_page: 50
+              });
+              activeLeases = Array.isArray(resp) ? resp : (resp && resp.data ? resp.data : []);
+            }
+            const activeIssueLeases = activeLeases.filter(i => i && !i.pull_request);
+            if (activeIssueLeases.length >= MAX_ACTIVE_LEASES) {
+              const activeList = activeIssueLeases.map(i => `#${i.number}`).join(', ');
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `@${caller} You already hold the maximum of ${MAX_ACTIVE_LEASES} active claim lease (${activeList}). Complete or release your current lease before claiming another bounty.`
               });
               return;
             }
@@ -43,28 +99,129 @@ jobs:
   expire-stale-leases:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: read
     steps:
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const { owner, repo } = context.repo;
-            const cutoff = Date.now() - 24 * 3600 * 1000;
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
+            const LEASE_MS = 24 * 3600 * 1000;
+            const cutoff = Date.now() - LEASE_MS;
+            const paginate = async (fn, params) => {
+              if (typeof github.paginate === 'function') {
+                return await github.paginate(fn, params);
+              }
+              const resp = await fn(params);
+              return Array.isArray(resp) ? resp : (resp && resp.data ? resp.data : []);
+            };
+
+            const rawIssues = await paginate(github.rest.issues.listForRepo, {
               owner, repo, state: 'open', labels: 'claimed', per_page: 50
             });
+            const issues = rawIssues.filter(i => i && !i.pull_request);
+
+            let openPulls = [];
+            try {
+              if (github.rest.pulls && typeof github.rest.pulls.list === 'function') {
+                openPulls = await paginate(github.rest.pulls.list, {
+                  owner, repo, state: 'open', per_page: 100
+                });
+              }
+            } catch (err) {
+              console.warn(`Failed to list open pull requests: ${err && err.message ? err.message : err}`);
+            }
+
+            const hasActiveAssigneePr = (issue, assigneeLogins) => {
+              if (assigneeLogins.size === 0 || openPulls.length === 0) {
+                return false;
+              }
+              const hashRef = new RegExp(`(?:^|[^\\w#])#${issue.number}(?!\\d)`);
+              const urlRef = new RegExp(`/issues/${issue.number}(?!\\d)`);
+              return openPulls.some(pr => {
+                if (!pr || !pr.user || !pr.user.login) {
+                  return false;
+                }
+                if (!assigneeLogins.has(pr.user.login.toLowerCase())) {
+                  return false;
+                }
+                const text = `${pr.title || ''}\n${pr.body || ''}`;
+                return hashRef.test(text) || urlRef.test(text);
+              });
+            };
+
             for (const issue of issues) {
-              const updatedMs = new Date(issue.updated_at).getTime();
-              if (updatedMs < cutoff) {
-                await github.rest.issues.removeLabel({ owner, repo, issue_number: issue.number, name: 'claimed' }).catch(() => {});
-                if (issue.assignees && issue.assignees.length > 0) {
-                  await github.rest.issues.removeAssignees({
-                    owner, repo, issue_number: issue.number,
-                    assignees: issue.assignees.map(a => a.login)
-                  }).catch(() => {});
+              const assignees = (issue.assignees && issue.assignees.length > 0)
+                ? issue.assignees
+                : (issue.assignee ? [issue.assignee] : []);
+              const assigneeLogins = new Set(
+                assignees.map(a => a && a.login && a.login.toLowerCase()).filter(Boolean)
+              );
+
+              if (hasActiveAssigneePr(issue, assigneeLogins)) {
+                continue;
+              }
+
+              let claimedAtMs = null;
+              try {
+                const events = await paginate(github.rest.issues.listEvents, {
+                  owner, repo, issue_number: issue.number, per_page: 100
+                });
+                for (const ev of events) {
+                  if (
+                    ev &&
+                    ev.event === 'labeled' &&
+                    ev.label &&
+                    typeof ev.label.name === 'string' &&
+                    ev.label.name.toLowerCase() === 'claimed' &&
+                    ev.created_at
+                  ) {
+                    const ts = new Date(ev.created_at).getTime();
+                    if (!Number.isNaN(ts) && (claimedAtMs === null || ts > claimedAtMs)) {
+                      claimedAtMs = ts;
+                    }
+                  }
+                }
+              } catch (err) {
+                console.warn(`Failed to list events for issue #${issue.number}: ${err && err.message ? err.message : err}`);
+                continue;
+              }
+
+              if (claimedAtMs === null) {
+                const fallbackTs = new Date(issue.updated_at || issue.created_at).getTime();
+                if (Number.isNaN(fallbackTs)) {
+                  continue;
+                }
+                claimedAtMs = fallbackTs;
+              }
+
+              if (claimedAtMs < cutoff) {
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner, repo, issue_number: issue.number, name: 'claimed'
+                  });
+                } catch (err) {
+                  if (!err || err.status !== 404) {
+                    console.warn(`Failed to remove 'claimed' label on #${issue.number}: ${err && err.message ? err.message : err}`);
+                  }
+                }
+                const loginsToRemove = assignees.map(a => a && a.login).filter(Boolean);
+                if (loginsToRemove.length > 0) {
+                  try {
+                    await github.rest.issues.removeAssignees({
+                      owner, repo, issue_number: issue.number,
+                      assignees: loginsToRemove
+                    });
+                  } catch (err) {
+                    if (!err || err.status !== 404) {
+                      console.warn(`Failed to remove assignees on #${issue.number}: ${err && err.message ? err.message : err}`);
+                    }
+                  }
                 }
                 await github.rest.issues.createComment({
                   owner, repo, issue_number: issue.number,
-                  body: '24-hour lease expired without a merged green PR. The `claimed` lock has been released and this bounty is back in the queue.'
+                  body: '24-hour lease expired without an active pull request. The `claimed` lock has been released and this bounty is back in the queue.'
                 });
               }
             }
