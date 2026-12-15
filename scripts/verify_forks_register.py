@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -12,6 +13,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORKS_PATH = ROOT / "registers" / "forks.json"
 XML_ROOT = ROOT / "data" / "statutes_full" / "items"
 CLI_BIN = ROOT / "crates" / "target" / "release" / "normvm-cli"
+LAW_SLUG_RE = re.compile(r"^[a-z0-9_]+$")
+
+
+def resolve_confined_xml_dir(items_root: pathlib.Path, slug: str) -> tuple[pathlib.Path, pathlib.Path]:
+    """Validate law_slug allowlist and confine XML directory strictly inside items_root."""
+    if not isinstance(slug, str) or not LAW_SLUG_RE.fullmatch(slug):
+        raise ValueError(f"Invalid law_slug {slug!r}: must match ^[a-z0-9_]+$")
+    resolved_root = items_root.resolve()
+    xml_dir = (resolved_root / slug).resolve()
+    if not xml_dir.is_relative_to(resolved_root) or xml_dir == resolved_root:
+        raise ValueError(f"XML directory escapes official items root for law_slug {slug!r}: {xml_dir}")
+    return resolved_root, xml_dir
 
 
 def main() -> int:
@@ -42,11 +55,14 @@ def main() -> int:
                 assert rd.get(sub), f"{fid}.{reading_key}: missing {sub}"
 
         for slug, exp_sha in fk.get("xml_sha256", {}).items():
-            xml_dir = XML_ROOT / slug
+            resolved_root, xml_dir = resolve_confined_xml_dir(XML_ROOT, slug)
             if xml_dir.is_dir():
                 xmls = sorted(xml_dir.glob("*.xml"))
+                for xml_file in xmls:
+                    if not xml_file.resolve().is_relative_to(resolved_root):
+                        raise ValueError(f"{fid}: XML file escapes official items root for {slug!r}: {xml_file}")
                 assert len(xmls) == 1, f"{fid}: expected 1 XML for {slug}, found {len(xmls)}"
-                got_sha = hashlib.sha256(xmls[0].read_bytes()).hexdigest()
+                got_sha = hashlib.sha256(xmls[0].resolve().read_bytes()).hexdigest()
                 assert got_sha == exp_sha, f"{fid}: {slug} sha mismatch {got_sha} != {exp_sha}"
 
     for cref, cfg in clusters.items():
