@@ -7,6 +7,7 @@ RX = re.compile(
     r"\s*\n```(?:xml-slice|quote)\n(.*?)\n```",
     re.DOTALL,
 )
+LAW_SLUG_RX = re.compile(r"\A[A-Za-z0-9_-]+\Z")
 ROOT = pathlib.Path(os.environ.get("NORMVM_XML_ROOT", "data/statutes_full/items"))
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 _BOUNTY_PACKS_CACHE: list[dict] | None = None
@@ -79,14 +80,27 @@ def _check_bounty_pack_fallback(
     )
 
 
+def _resolve_confined_law_dir(
+    md_path: pathlib.Path, law: str, root_resolved: pathlib.Path
+) -> pathlib.Path:
+    if not LAW_SLUG_RX.fullmatch(law):
+        raise ValueError(f"{md_path}: invalid law slug {law!r}")
+    law_dir = (ROOT / law).resolve()
+    if not law_dir.is_relative_to(root_resolved) or law_dir == root_resolved:
+        raise ValueError(f"{md_path} ({law}): law directory escapes XML root")
+    return law_dir
+
+
 def check_file(md_path: pathlib.Path) -> int:
     text = md_path.read_text(encoding="utf-8")
     matches = list(RX.finditer(text))
     if not matches:
         raise ValueError(f"{md_path}: zero @ref blocks found")
+    root_resolved = ROOT.resolve()
     for m in matches:
         law, norm, s, e, sha, body = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5), m.group(6)
-        xmls = sorted((ROOT / law).glob("*.xml"))
+        law_dir = _resolve_confined_law_dir(md_path, law, root_resolved)
+        xmls = sorted(law_dir.glob("*.xml"))
         if not xmls:
             # Fetch the byte-exact official XML from the pinned public mirror (data/federal_corpus_pins.json).
             try:
@@ -99,7 +113,10 @@ def check_file(md_path: pathlib.Path) -> int:
             except Exception as exc:  # fall through to BOUNTY_PACKS.json evidence
                 print(f"SRCREFS_WARN: pinned XML fetch unavailable for {law}: {exc}", file=sys.stderr)
         if len(xmls) == 1:
-            raw = xmls[0].read_bytes()
+            xml_path = xmls[0].resolve()
+            if not xml_path.is_relative_to(root_resolved) or xml_path == root_resolved:
+                raise ValueError(f"{md_path} ({law} {norm}): XML path escapes XML root")
+            raw = xml_path.read_bytes()
             actual_sha = hashlib.sha256(raw).hexdigest()
             if actual_sha != sha:
                 raise ValueError(f"{md_path} ({law} {norm}): sha256 mismatch {actual_sha} != {sha}")

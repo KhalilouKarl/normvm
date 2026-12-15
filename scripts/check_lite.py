@@ -7,10 +7,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+from audit_lean import audit_directory  # noqa: E402
 from verify_mirror_seats import load_manifest_validator, validate_manifest  # noqa: E402
 
 
-FORBIDDEN_LEAN = re.compile(r"\b(sorry|Float|axiom|admit|native_decide)\b")
 CMP = {"lt": lambda a, b: a < b, "le": lambda a, b: a <= b, "eq": lambda a, b: a == b,
        "ne": lambda a, b: a != b, "ge": lambda a, b: a >= b, "gt": lambda a, b: a > b}
 I64 = (-(2**63), 2**63 - 1)
@@ -92,9 +92,12 @@ def main(cdir: pathlib.Path, strict_semantic: bool = False) -> int:
         assert exp.is_file(), f"missing {exp.name}"
         assert tb["lean_verdict_fn"].rsplit(".", 1)[-1] in exp.read_text(encoding="utf-8"), \
             f"{exp.name} does not define {tb['lean_verdict_fn']}"
-    for lf in sorted(cdir.rglob("*.lean")):
-        hit = FORBIDDEN_LEAN.search(lf.read_text(encoding="utf-8"))
-        assert not hit, f"forbidden token '{hit.group(1)}' in {lf.name}"
+    _, _, lean_violations = audit_directory(cdir)
+    if lean_violations:
+        first = lean_violations[0]
+        raise AssertionError(
+            f"forbidden token '{first['token']}' in {first['file']}:{first['line']}:{first['column']}"
+        )
     if strict_semantic and tb:
         from audit_tatbestand_semantic import audit_cluster_dir
 
