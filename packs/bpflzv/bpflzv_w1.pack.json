@@ -1,0 +1,1409 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "bpflzv",
+  "jurabk": "BPflZV",
+  "batch_id": "bpflzv_w1",
+  "wave": 1,
+  "domain_id": "social_labor",
+  "xml_sha256": "fd887d23a4846ff4fdf8e379c42c7cafa11c078462a0fe299cd1f9828efeb1e6",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "norms": [
+    {
+      "norm_id": "s1",
+      "enbez": "§ 1",
+      "unit_slug": "s1_vorschuss",
+      "citation": "BPflZV § 1",
+      "byte_start": 1662,
+      "byte_end": 3016,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Monatsvorschuss entspricht der Hälfte der maßgeblichen Differenz.",
+        "consequence_en": "The monthly advance equals half the applicable pay difference."
+      },
+      "elements": [
+        {
+          "id": "advance",
+          "kind": "BOOL",
+          "label_de": "Vorschuss nach BBesG",
+          "label_en": "Advance",
+          "xml_anchor": "Vorschuss nach § 7 Absatz 1 Satz 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "monthly",
+          "kind": "BOOL",
+          "label_de": "monatlich gewährt",
+          "label_en": "Monthly",
+          "xml_anchor": "monatlich gewährt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pro_rata",
+          "kind": "BOOL",
+          "label_de": "Nur anteilig kürzbare Bezüge § 6 I BBesG berücksichtigt",
+          "label_en": "Pro rata",
+          "xml_anchor": "anteiligen Kürzung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "taxable",
+          "kind": "BOOL",
+          "label_de": "Steuerfreie Bezüge ausgenommen",
+          "label_en": "Taxable",
+          "xml_anchor": "steuerfreie Bezüge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "regular",
+          "kind": "BOOL",
+          "label_de": "Nur regelmäßige Zuschläge, Zulagen, Vergütungen, Zuschüsse und sonstige Bezüge",
+          "label_en": "Regular",
+          "xml_anchor": "regelmäßig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "fixed",
+          "kind": "BOOL",
+          "label_de": "Nur feste Monatsbeträge berücksichtigt",
+          "label_en": "Fixed",
+          "xml_anchor": "festen Monatsbeträgen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unpaid",
+          "kind": "BOOL",
+          "label_de": "Pflegezeit als unbezahlter Urlaub",
+          "label_en": "Unpaid",
+          "xml_anchor": "Urlaub ohne Anspruch auf Besoldung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "before",
+          "kind": "EUR_CENTS",
+          "label_de": "Berücksichtigungsfähige Bezüge vor Familienpflegezeit oder Pflegezeit Cent",
+          "label_en": "Before",
+          "xml_anchor": "vor Beginn",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "during",
+          "kind": "EUR_CENTS",
+          "label_de": "Berücksichtigungsfähige laufende Bezüge in Cent",
+          "label_en": "During",
+          "xml_anchor": "während der Familienpflegezeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "weekly",
+          "kind": "COUNT",
+          "label_de": "Angesetzte hypothetische Wochenstunden",
+          "label_en": "Weekly",
+          "xml_anchor": "15 Wochenstunden",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "hypothetical",
+          "kind": "EUR_CENTS",
+          "label_de": "Berücksichtigungsfähige hypothetische Teilzeitbezüge Cent",
+          "label_en": "Hypothetical",
+          "xml_anchor": "Teilzeitbeschäftigung",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "amount",
+          "kind": "COUNT",
+          "label_de": "Monatsvorschuss in halben Cent, ohne Rundung",
+          "label_en": "Amount",
+          "xml_anchor": "50 Prozent",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        }
+      ],
+      "trigger": {
+        "var": "advance"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "monthly"
+          },
+          {
+            "var": "pro_rata"
+          },
+          {
+            "var": "taxable"
+          },
+          {
+            "var": "regular"
+          },
+          {
+            "var": "fixed"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "unpaid"
+                    }
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "before"
+                      },
+                      {
+                        "var": "during"
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "sub": [
+                          {
+                            "var": "before"
+                          },
+                          {
+                            "var": "during"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "unpaid"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "weekly"
+                      },
+                      {
+                        "int": 15
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "before"
+                      },
+                      {
+                        "var": "hypothetical"
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "amount"
+                      },
+                      {
+                        "sub": [
+                          {
+                            "var": "before"
+                          },
+                          {
+                            "var": "hypothetical"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Beamter oder Beamtin",
+          "role_en": "Civil servant",
+          "questions": {
+            "advance": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Vorschuss nach BBesG“?",
+              "en": "What do your records show concerning Advance?"
+            },
+            "monthly": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „monatlich gewährt“?",
+              "en": "What do your records show concerning Monthly?"
+            },
+            "pro_rata": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Nur anteilig kürzbare Bezüge § 6 I BBesG berücksichtigt“?",
+              "en": "What do your records show concerning Pro rata?"
+            },
+            "taxable": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Steuerfreie Bezüge ausgenommen“?",
+              "en": "What do your records show concerning Taxable?"
+            },
+            "regular": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Nur regelmäßige Zuschläge, Zulagen, Vergütungen, Zuschüsse und sonstige Bezüge“?",
+              "en": "What do your records show concerning Regular?"
+            },
+            "fixed": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Nur feste Monatsbeträge berücksichtigt“?",
+              "en": "What do your records show concerning Fixed?"
+            },
+            "unpaid": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Pflegezeit als unbezahlter Urlaub“?",
+              "en": "What do your records show concerning Unpaid?"
+            },
+            "before": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Berücksichtigungsfähige Bezüge vor Familienpflegezeit oder Pflegezeit Cent“?",
+              "en": "What do your records show concerning Before?"
+            },
+            "during": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Berücksichtigungsfähige laufende Bezüge in Cent“?",
+              "en": "What do your records show concerning During?"
+            },
+            "weekly": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Angesetzte hypothetische Wochenstunden“?",
+              "en": "What do your records show concerning Weekly?"
+            },
+            "hypothetical": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Berücksichtigungsfähige hypothetische Teilzeitbezüge Cent“?",
+              "en": "What do your records show concerning Hypothetical?"
+            },
+            "amount": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Monatsvorschuss in halben Cent, ohne Rundung“?",
+              "en": "What do your records show concerning Amount?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Dienststelle",
+          "role_en": "Employing office",
+          "questions": {
+            "advance": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Vorschuss nach BBesG“?",
+              "en": "What findings does the review file contain regarding Advance?"
+            },
+            "monthly": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „monatlich gewährt“?",
+              "en": "What findings does the review file contain regarding Monthly?"
+            },
+            "pro_rata": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Nur anteilig kürzbare Bezüge § 6 I BBesG berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Pro rata?"
+            },
+            "taxable": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Steuerfreie Bezüge ausgenommen“?",
+              "en": "What findings does the review file contain regarding Taxable?"
+            },
+            "regular": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Nur regelmäßige Zuschläge, Zulagen, Vergütungen, Zuschüsse und sonstige Bezüge“?",
+              "en": "What findings does the review file contain regarding Regular?"
+            },
+            "fixed": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Nur feste Monatsbeträge berücksichtigt“?",
+              "en": "What findings does the review file contain regarding Fixed?"
+            },
+            "unpaid": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Pflegezeit als unbezahlter Urlaub“?",
+              "en": "What findings does the review file contain regarding Unpaid?"
+            },
+            "before": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Berücksichtigungsfähige Bezüge vor Familienpflegezeit oder Pflegezeit Cent“?",
+              "en": "What findings does the review file contain regarding Before?"
+            },
+            "during": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Berücksichtigungsfähige laufende Bezüge in Cent“?",
+              "en": "What findings does the review file contain regarding During?"
+            },
+            "weekly": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Angesetzte hypothetische Wochenstunden“?",
+              "en": "What findings does the review file contain regarding Weekly?"
+            },
+            "hypothetical": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Berücksichtigungsfähige hypothetische Teilzeitbezüge Cent“?",
+              "en": "What findings does the review file contain regarding Hypothetical?"
+            },
+            "amount": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Monatsvorschuss in halben Cent, ohne Rundung“?",
+              "en": "What findings does the review file contain regarding Amount?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s4",
+      "enbez": "§ 4",
+      "unit_slug": "s4_haertefallregelung",
+      "citation": "BPflZV § 4",
+      "byte_start": 5295,
+      "byte_end": 8006,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die geprüfte Regel für Härtefall, Festsetzung, Vollausgleich oder Mindesteinbehalt gilt.",
+        "consequence_en": "Selected hardship, assessment, settlement or minimum deduction rule applies."
+      },
+      "elements": [
+        {
+          "id": "test",
+          "kind": "ENUM",
+          "label_de": "1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze",
+          "label_en": "Selected statutory test (German): 1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze",
+          "xml_anchor": "Vorschuss",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 5
+        },
+        {
+          "id": "advance",
+          "kind": "BOOL",
+          "label_de": "Ausgleich des Vorschusses",
+          "label_en": "Advance",
+          "xml_anchor": "Vorschuss",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "request",
+          "kind": "BOOL",
+          "label_de": "Antrag der Beamtin oder des Beamten",
+          "label_en": "Request",
+          "xml_anchor": "Auf Antrag",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "necessary",
+          "kind": "BOOL",
+          "label_de": "Zur Vermeidung der besonderen Härte erforderlich",
+          "label_en": "Necessary",
+          "xml_anchor": "erforderlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "care",
+          "kind": "BOOL",
+          "label_de": "Pflegebedarf besteht über Familienpflegezeit oder Pflegezeit hinaus",
+          "label_en": "Care",
+          "xml_anchor": "Pflegebedarf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "unreasonable",
+          "kind": "BOOL",
+          "label_de": "Daher bisheriger Umfang nach Ablauf unzumutbar",
+          "label_en": "Unreasonable",
+          "xml_anchor": "nicht zuzumuten",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "blameless",
+          "kind": "BOOL",
+          "label_de": "Finanzielle Belastungen unverschuldet",
+          "label_en": "Blameless",
+          "xml_anchor": "unverschuldeter finanzieller Belastungen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "temporary",
+          "kind": "BOOL",
+          "label_de": "Dadurch vorübergehend ernsthafte Zahlungsschwierigkeiten",
+          "label_en": "Temporary",
+          "xml_anchor": "vorübergehend",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "probable",
+          "kind": "BOOL",
+          "label_de": "Vorgesehene Verrechnung oder Rückzahlung nach Pflegezeit führt wahrscheinlich zu ernsthaften Zahlungsschwierigkeiten",
+          "label_en": "Probable",
+          "xml_anchor": "wahrscheinlich",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Andere besondere Härte",
+          "label_en": "Other",
+          "xml_anchor": "besondere Härte",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "revoked",
+          "kind": "BOOL",
+          "label_de": "Beschäftigung nach Widerruf der Pflege- oder Familienpflegezeit",
+          "label_en": "Revoked",
+          "xml_anchor": "Widerruf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "elapsed",
+          "kind": "BOOL",
+          "label_de": "Beschäftigung nach deren Ablauf",
+          "label_en": "Elapsed",
+          "xml_anchor": "Ablauf",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "baseline",
+          "kind": "COUNT",
+          "label_de": "Wochenminuten nach § 1 II Nr. 1",
+          "label_en": "Baseline",
+          "xml_anchor": "regelmäßigen wöchentlichen Arbeitszeit",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "current",
+          "kind": "COUNT",
+          "label_de": "Wochenminuten danach",
+          "label_en": "Current",
+          "xml_anchor": "drei Vierteln",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "limited",
+          "kind": "BOOL",
+          "label_de": "Begrenzt dienstfähig nach § 45 BBG",
+          "label_en": "Limited",
+          "xml_anchor": "begrenzt dienstfähig",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "leave",
+          "kind": "BOOL",
+          "label_de": "Urlaub ohne Bezüge",
+          "label_en": "Leave",
+          "xml_anchor": "Wegfall der Dienstbezüge",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "ended",
+          "kind": "BOOL",
+          "label_de": "Beamtenverhältnis nach § 30 BBG endet",
+          "label_en": "Ended",
+          "xml_anchor": "§ 30 des Bundesbeamtengesetzes",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "agreement",
+          "kind": "BOOL",
+          "label_de": "Einvernehmen oberster Dienstbehörde",
+          "label_en": "Agreement",
+          "xml_anchor": "Einvernehmens",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "offset",
+          "kind": "BOOL",
+          "label_de": "Verrechnungsfall",
+          "label_en": "Offset",
+          "xml_anchor": "Verrechnung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "deviation",
+          "kind": "BOOL",
+          "label_de": "Gleichzeitige Abweichung von § 2 I Satz 3",
+          "label_en": "Deviation",
+          "xml_anchor": "Abweichung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "reduced",
+          "kind": "EUR_CENTS",
+          "label_de": "Festgesetzter Monatsbetrag Cent",
+          "label_en": "Reduced",
+          "xml_anchor": "niedrigere",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "normal",
+          "kind": "EUR_CENTS",
+          "label_de": "Regelbetrag § 2 I Satz 1 und 2 Cent",
+          "label_en": "Normal",
+          "xml_anchor": "Monatsbeträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "repayment",
+          "kind": "BOOL",
+          "label_de": "Rückzahlungsfall",
+          "label_en": "Repayment",
+          "xml_anchor": "Rückzahlung",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "installments",
+          "kind": "BOOL",
+          "label_de": "Monatsraten bewilligt",
+          "label_en": "Installments",
+          "xml_anchor": "Monatsraten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "case",
+          "kind": "BOOL",
+          "label_de": "Fall des Absatzes 1 festgestellt",
+          "label_en": "Case",
+          "xml_anchor": "Fällen des Absatzes 1",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "paid",
+          "kind": "EUR_CENTS",
+          "label_de": "Verrechnet oder zurückgezahlt in Cent",
+          "label_en": "Paid",
+          "xml_anchor": "vollständig",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "total",
+          "kind": "EUR_CENTS",
+          "label_de": "Gesamtvorschuss in Cent",
+          "label_en": "Total",
+          "xml_anchor": "Vorschuss",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "income",
+          "kind": "EUR_CENTS",
+          "label_de": "Monatliche Bezüge Cent",
+          "label_en": "Income",
+          "xml_anchor": "monatlichen Dienst- oder Versorgungsbezüge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        },
+        {
+          "id": "withheld",
+          "kind": "EUR_CENTS",
+          "label_de": "Einbehalt Cent",
+          "label_en": "Withheld",
+          "xml_anchor": "einzubehalten",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 90000000000000000
+        }
+      ],
+      "trigger": {
+        "var": "advance"
+      },
+      "holds": {
+        "any": [
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "test"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "request"
+                  },
+                  {
+                    "var": "necessary"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "care"
+                          },
+                          {
+                            "var": "unreasonable"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "blameless"
+                          },
+                          {
+                            "var": "temporary"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "probable"
+                      },
+                      {
+                        "var": "other"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "var": "revoked"
+                              },
+                              {
+                                "var": "elapsed"
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "baseline"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "current"
+                              },
+                              {
+                                "var": "baseline"
+                              }
+                            ]
+                          },
+                          {
+                            "lt": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "current"
+                                  },
+                                  {
+                                    "int": 4
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "baseline"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "var": "limited"
+                      },
+                      {
+                        "var": "leave"
+                      },
+                      {
+                        "var": "ended"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "var": "offset"
+                      },
+                      {
+                        "var": "repayment"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "test"
+                  },
+                  {
+                    "int": 2
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "request"
+                  },
+                  {
+                    "var": "necessary"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "care"
+                          },
+                          {
+                            "var": "unreasonable"
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "blameless"
+                          },
+                          {
+                            "var": "temporary"
+                          }
+                        ]
+                      },
+                      {
+                        "var": "probable"
+                      },
+                      {
+                        "var": "other"
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "var": "revoked"
+                              },
+                              {
+                                "var": "elapsed"
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "baseline"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "current"
+                              },
+                              {
+                                "var": "baseline"
+                              }
+                            ]
+                          },
+                          {
+                            "lt": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "current"
+                                  },
+                                  {
+                                    "int": 4
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "baseline"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "var": "limited"
+                      },
+                      {
+                        "var": "leave"
+                      },
+                      {
+                        "var": "ended"
+                      }
+                    ]
+                  },
+                  {
+                    "var": "agreement"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "var": "offset"
+                          },
+                          {
+                            "var": "deviation"
+                          },
+                          {
+                            "lt": [
+                              {
+                                "var": "reduced"
+                              },
+                              {
+                                "var": "normal"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "var": "repayment"
+                          },
+                          {
+                            "var": "installments"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "test"
+                  },
+                  {
+                    "int": 3
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "case"
+                  },
+                  {
+                    "eq": [
+                      {
+                        "var": "paid"
+                      },
+                      {
+                        "var": "total"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "test"
+                  },
+                  {
+                    "int": 4
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "case"
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "var": "revoked"
+                              },
+                              {
+                                "var": "elapsed"
+                              }
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "var": "baseline"
+                              },
+                              {
+                                "int": 0
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "current"
+                              },
+                              {
+                                "var": "baseline"
+                              }
+                            ]
+                          },
+                          {
+                            "lt": [
+                              {
+                                "mul": [
+                                  {
+                                    "var": "current"
+                                  },
+                                  {
+                                    "int": 4
+                                  }
+                                ]
+                              },
+                              {
+                                "mul": [
+                                  {
+                                    "var": "baseline"
+                                  },
+                                  {
+                                    "int": 3
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "var": "limited"
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "income"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "withheld"
+                      },
+                      {
+                        "var": "income"
+                      }
+                    ]
+                  },
+                  {
+                    "ge": [
+                      {
+                        "mul": [
+                          {
+                            "var": "withheld"
+                          },
+                          {
+                            "int": 20
+                          }
+                        ]
+                      },
+                      {
+                        "var": "income"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "eq": [
+                  {
+                    "var": "test"
+                  },
+                  {
+                    "int": 5
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "var": "revoked"
+                      },
+                      {
+                        "var": "elapsed"
+                      }
+                    ]
+                  },
+                  {
+                    "gt": [
+                      {
+                        "var": "baseline"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "current"
+                      },
+                      {
+                        "var": "baseline"
+                      }
+                    ]
+                  },
+                  {
+                    "lt": [
+                      {
+                        "mul": [
+                          {
+                            "var": "current"
+                          },
+                          {
+                            "int": 4
+                          }
+                        ]
+                      },
+                      {
+                        "mul": [
+                          {
+                            "var": "baseline"
+                          },
+                          {
+                            "int": 3
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "beteiligter",
+          "role_de": "Beamter oder Beamtin",
+          "role_en": "Civil servant",
+          "questions": {
+            "test": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze“?",
+              "en": "What do your records show concerning Selected statutory test (German): 1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze?"
+            },
+            "advance": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Ausgleich des Vorschusses“?",
+              "en": "What do your records show concerning Advance?"
+            },
+            "request": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Antrag der Beamtin oder des Beamten“?",
+              "en": "What do your records show concerning Request?"
+            },
+            "necessary": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Zur Vermeidung der besonderen Härte erforderlich“?",
+              "en": "What do your records show concerning Necessary?"
+            },
+            "care": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Pflegebedarf besteht über Familienpflegezeit oder Pflegezeit hinaus“?",
+              "en": "What do your records show concerning Care?"
+            },
+            "unreasonable": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Daher bisheriger Umfang nach Ablauf unzumutbar“?",
+              "en": "What do your records show concerning Unreasonable?"
+            },
+            "blameless": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Finanzielle Belastungen unverschuldet“?",
+              "en": "What do your records show concerning Blameless?"
+            },
+            "temporary": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Dadurch vorübergehend ernsthafte Zahlungsschwierigkeiten“?",
+              "en": "What do your records show concerning Temporary?"
+            },
+            "probable": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Vorgesehene Verrechnung oder Rückzahlung nach Pflegezeit führt wahrscheinlich zu ernsthaften Zahlungsschwierigkeiten“?",
+              "en": "What do your records show concerning Probable?"
+            },
+            "other": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Andere besondere Härte“?",
+              "en": "What do your records show concerning Other?"
+            },
+            "revoked": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Beschäftigung nach Widerruf der Pflege- oder Familienpflegezeit“?",
+              "en": "What do your records show concerning Revoked?"
+            },
+            "elapsed": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Beschäftigung nach deren Ablauf“?",
+              "en": "What do your records show concerning Elapsed?"
+            },
+            "baseline": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Wochenminuten nach § 1 II Nr. 1“?",
+              "en": "What do your records show concerning Baseline?"
+            },
+            "current": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Wochenminuten danach“?",
+              "en": "What do your records show concerning Current?"
+            },
+            "limited": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Begrenzt dienstfähig nach § 45 BBG“?",
+              "en": "What do your records show concerning Limited?"
+            },
+            "leave": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Urlaub ohne Bezüge“?",
+              "en": "What do your records show concerning Leave?"
+            },
+            "ended": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Beamtenverhältnis nach § 30 BBG endet“?",
+              "en": "What do your records show concerning Ended?"
+            },
+            "agreement": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Einvernehmen oberster Dienstbehörde“?",
+              "en": "What do your records show concerning Agreement?"
+            },
+            "offset": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Verrechnungsfall“?",
+              "en": "What do your records show concerning Offset?"
+            },
+            "deviation": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Gleichzeitige Abweichung von § 2 I Satz 3“?",
+              "en": "What do your records show concerning Deviation?"
+            },
+            "reduced": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Festgesetzter Monatsbetrag Cent“?",
+              "en": "What do your records show concerning Reduced?"
+            },
+            "normal": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Regelbetrag § 2 I Satz 1 und 2 Cent“?",
+              "en": "What do your records show concerning Normal?"
+            },
+            "repayment": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Rückzahlungsfall“?",
+              "en": "What do your records show concerning Repayment?"
+            },
+            "installments": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Monatsraten bewilligt“?",
+              "en": "What do your records show concerning Installments?"
+            },
+            "case": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Fall des Absatzes 1 festgestellt“?",
+              "en": "What do your records show concerning Case?"
+            },
+            "paid": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Verrechnet oder zurückgezahlt in Cent“?",
+              "en": "What do your records show concerning Paid?"
+            },
+            "total": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Gesamtvorschuss in Cent“?",
+              "en": "What do your records show concerning Total?"
+            },
+            "income": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Monatliche Bezüge Cent“?",
+              "en": "What do your records show concerning Income?"
+            },
+            "withheld": {
+              "de": "Was ergibt sich aus Ihren Unterlagen für „Einbehalt Cent“?",
+              "en": "What do your records show concerning Withheld?"
+            }
+          }
+        },
+        {
+          "party_id": "pruefung",
+          "role_de": "Dienststelle",
+          "role_en": "Employing office",
+          "questions": {
+            "test": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze“?",
+              "en": "What findings does the review file contain regarding Selected statutory test (German): 1 Sollentscheidung, 2 Festsetzung, 3 Vollständiger Ausgleich, 4 Mindesteinbehalt, 5 Arbeitszeitgrenze?"
+            },
+            "advance": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Ausgleich des Vorschusses“?",
+              "en": "What findings does the review file contain regarding Advance?"
+            },
+            "request": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Antrag der Beamtin oder des Beamten“?",
+              "en": "What findings does the review file contain regarding Request?"
+            },
+            "necessary": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Zur Vermeidung der besonderen Härte erforderlich“?",
+              "en": "What findings does the review file contain regarding Necessary?"
+            },
+            "care": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Pflegebedarf besteht über Familienpflegezeit oder Pflegezeit hinaus“?",
+              "en": "What findings does the review file contain regarding Care?"
+            },
+            "unreasonable": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Daher bisheriger Umfang nach Ablauf unzumutbar“?",
+              "en": "What findings does the review file contain regarding Unreasonable?"
+            },
+            "blameless": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Finanzielle Belastungen unverschuldet“?",
+              "en": "What findings does the review file contain regarding Blameless?"
+            },
+            "temporary": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Dadurch vorübergehend ernsthafte Zahlungsschwierigkeiten“?",
+              "en": "What findings does the review file contain regarding Temporary?"
+            },
+            "probable": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Vorgesehene Verrechnung oder Rückzahlung nach Pflegezeit führt wahrscheinlich zu ernsthaften Zahlungsschwierigkeiten“?",
+              "en": "What findings does the review file contain regarding Probable?"
+            },
+            "other": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Andere besondere Härte“?",
+              "en": "What findings does the review file contain regarding Other?"
+            },
+            "revoked": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Beschäftigung nach Widerruf der Pflege- oder Familienpflegezeit“?",
+              "en": "What findings does the review file contain regarding Revoked?"
+            },
+            "elapsed": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Beschäftigung nach deren Ablauf“?",
+              "en": "What findings does the review file contain regarding Elapsed?"
+            },
+            "baseline": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Wochenminuten nach § 1 II Nr. 1“?",
+              "en": "What findings does the review file contain regarding Baseline?"
+            },
+            "current": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Wochenminuten danach“?",
+              "en": "What findings does the review file contain regarding Current?"
+            },
+            "limited": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Begrenzt dienstfähig nach § 45 BBG“?",
+              "en": "What findings does the review file contain regarding Limited?"
+            },
+            "leave": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Urlaub ohne Bezüge“?",
+              "en": "What findings does the review file contain regarding Leave?"
+            },
+            "ended": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Beamtenverhältnis nach § 30 BBG endet“?",
+              "en": "What findings does the review file contain regarding Ended?"
+            },
+            "agreement": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Einvernehmen oberster Dienstbehörde“?",
+              "en": "What findings does the review file contain regarding Agreement?"
+            },
+            "offset": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Verrechnungsfall“?",
+              "en": "What findings does the review file contain regarding Offset?"
+            },
+            "deviation": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Gleichzeitige Abweichung von § 2 I Satz 3“?",
+              "en": "What findings does the review file contain regarding Deviation?"
+            },
+            "reduced": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Festgesetzter Monatsbetrag Cent“?",
+              "en": "What findings does the review file contain regarding Reduced?"
+            },
+            "normal": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Regelbetrag § 2 I Satz 1 und 2 Cent“?",
+              "en": "What findings does the review file contain regarding Normal?"
+            },
+            "repayment": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Rückzahlungsfall“?",
+              "en": "What findings does the review file contain regarding Repayment?"
+            },
+            "installments": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Monatsraten bewilligt“?",
+              "en": "What findings does the review file contain regarding Installments?"
+            },
+            "case": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Fall des Absatzes 1 festgestellt“?",
+              "en": "What findings does the review file contain regarding Case?"
+            },
+            "paid": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Verrechnet oder zurückgezahlt in Cent“?",
+              "en": "What findings does the review file contain regarding Paid?"
+            },
+            "total": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Gesamtvorschuss in Cent“?",
+              "en": "What findings does the review file contain regarding Total?"
+            },
+            "income": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Monatliche Bezüge Cent“?",
+              "en": "What findings does the review file contain regarding Income?"
+            },
+            "withheld": {
+              "de": "Welche Feststellungen enthält die Prüfakte zu „Einbehalt Cent“?",
+              "en": "What findings does the review file contain regarding Withheld?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
