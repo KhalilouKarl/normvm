@@ -2698,7 +2698,7 @@
           {
             "abs": 3,
             "reason": "separate_unit_in_pack",
-            "note": "Gewinnzurechnung bei Einlage- und Haftungsminderung nach Abs. 3 in s15a_abs3_einlage_haftungsminderung."
+            "note": "Gewinnzurechnung bei Einlage- und Haftungsminderung nach Abs. 3 in s15a_abs3_s1_2_einlageminderung und s15a_abs3_s3_haftungsminderung."
           }
         ],
         "verdict_polarity": "bar_or_exclusion",
@@ -2943,7 +2943,7 @@
           {
             "abs": 3,
             "reason": "separate_unit_in_pack",
-            "note": "Einlage-/Haftungsminderung Abs. 3 in s15a_abs3_einlage_haftungsminderung."
+            "note": "Einlage-/Haftungsminderung Abs. 3 in s15a_abs3_s1_2_einlageminderung und s15a_abs3_s3_haftungsminderung."
           },
           {
             "abs": 4,
@@ -2957,8 +2957,8 @@
           }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Abweichend von Abs. 1 S. 1 dürfen Verluste des Kommanditisten bis zur Höhe der überschießenden, nachgewiesenen Außenhaftung nach § 171 Abs. 1 HGB ausgeglichen oder abgezogen werden (§ 15a Abs. 1 S. 2–3 EStG).",
-        "consequence_en": "By exception to para. 1 s. 1, the limited partner's losses may be offset or deducted up to the excess proven § 171(1) HGB external liability (§ 15a(1) s. 2–3 EStG)."
+        "consequence_de": "Abweichend von Abs. 1 S. 1 dürfen durch das positive Kapitalkonto nicht gedeckte Verluste des Kommanditisten bis zur Höhe der überschießenden, nachgewiesenen Außenhaftung nach § 171 Abs. 1 HGB ausgeglichen oder abgezogen werden (§ 15a Abs. 1 S. 2–3 EStG).",
+        "consequence_en": "By exception to para. 1 s. 1, the limited partner's uncovered losses exceeding positive capital may be offset or deducted up to the excess proven § 171(1) HGB external liability (§ 15a(1) s. 2–3 EStG)."
       },
       "elements": [
         {
@@ -2975,6 +2975,16 @@
           "label_de": "Abs. 1: Dem Kommanditisten zuzurechnender Verlustanteil in Cent (§ 15a Abs. 1 EStG)",
           "label_en": "Para. 1: loss share attributable to the limited partner in cents (§ 15a(1) EStG)",
           "xml_anchor": "Anteil am Verlust der Kommanditgesellschaft",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "positives_kapitalkonto_vor_verlust_cents_abs1",
+          "kind": "EUR_CENTS",
+          "label_de": "Abs. 1 S. 1–2: Positives Kapitalkonto des Kommanditisten vor Verlustzurechnung (0 bei bereits negativem Konto) in Cent (§ 15a Abs. 1 S. 1–2 EStG)",
+          "label_en": "Para. 1 s. 1–2: positive capital account of the limited partner before loss allocation (0 if already negative) in cents (§ 15a(1) s. 1–2 EStG)",
+          "xml_anchor": "soweit durch den Verlust ein negatives Kapitalkonto entsteht oder sich erhöht",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 100000000
@@ -3027,7 +3037,14 @@
           {
             "gt": [
               {
-                "var": "verlustanteil_cents_abs1"
+                "sub": [
+                  {
+                    "var": "verlustanteil_cents_abs1"
+                  },
+                  {
+                    "var": "positives_kapitalkonto_vor_verlust_cents_abs1"
+                  }
+                ]
               },
               {
                 "int": 0
@@ -3073,6 +3090,10 @@
               "de": "Wie hoch ist der zugerechnete Verlustanteil des Wirtschaftsjahres in Cent?",
               "en": "What is the allocated loss share for the fiscal year in cents?"
             },
+            "positives_kapitalkonto_vor_verlust_cents_abs1": {
+              "de": "Wie hoch ist das positive Kapitalkonto des Kommanditisten vor Verlustzurechnung in Cent (0, falls bereits negativ)?",
+              "en": "What is the limited partner's positive capital account before loss allocation in cents (0 if already negative)?"
+            },
             "negatives_kapitalkonto_entsteht_oder_erhoeht_abs1_s1": {
               "de": "Entsteht durch den Verlust ein negatives Kapitalkonto oder vertieft sich ein solches?",
               "en": "Does the loss create or deepen a negative capital account?"
@@ -3104,6 +3125,10 @@
               "de": "Wie hoch ist der zugerechnete Verlustanteil des Kommanditisten in Cent?",
               "en": "What is the limited partner's allocated loss share in cents?"
             },
+            "positives_kapitalkonto_vor_verlust_cents_abs1": {
+              "de": "Welcher positive Kapitalkontobetrag in Cent steht vor Verlustzurechnung zur Verlustdeckung zur Verfügung (0, falls negativ)?",
+              "en": "What positive capital account balance in cents is available before loss allocation (0 if negative)?"
+            },
             "negatives_kapitalkonto_entsteht_oder_erhoeht_abs1_s1": {
               "de": "Entsteht durch den Verlustanteil ein negatives Kapitalkonto oder erhöht es sich?",
               "en": "Does the loss share create or increase a negative capital account?"
@@ -3127,13 +3152,27 @@
         {
           "id": "ausgleichsfaehiger_verlust_hafteinlage_cents",
           "kind": "EUR_CENTS",
-          "label_de": "Auf Grund nachgewiesener § 171 Abs. 1 HGB-Außenhaftung ausgleichs- oder abzugsfähiger Verlust (§ 15a Abs. 1 S. 2–3 EStG)",
-          "label_en": "Loss offsettable or deductible due to proven § 171(1) HGB external liability (§ 15a(1) s. 2–3 EStG)",
+          "label_de": "Auf Grund nachgewiesener § 171 Abs. 1 HGB-Außenhaftung ausgleichs- oder abzugsfähiger Verlust bis zum durch das positive Kapitalkonto nicht gedeckten Teil (§ 15a Abs. 1 S. 2–3 EStG)",
+          "label_en": "Loss offsettable or deductible due to proven § 171(1) HGB external liability, capped at the loss portion not covered by positive capital (§ 15a(1) s. 2–3 EStG)",
           "xml_anchor": "bis zur Höhe des Betrags, um den die im Handelsregister eingetragene Einlage des Kommanditisten seine geleistete Einlage übersteigt",
           "when_holds": {
             "min": [
               {
-                "var": "verlustanteil_cents_abs1"
+                "max": [
+                  {
+                    "int": 0
+                  },
+                  {
+                    "sub": [
+                      {
+                        "var": "verlustanteil_cents_abs1"
+                      },
+                      {
+                        "var": "positives_kapitalkonto_vor_verlust_cents_abs1"
+                      }
+                    ]
+                  }
+                ]
               },
               {
                 "max": [
@@ -3171,8 +3210,8 @@
     {
       "norm_id": "s15a",
       "enbez": "§ 15a",
-      "unit_slug": "s15a_abs3_einlage_haftungsminderung",
-      "citation": "EStG § 15a",
+      "unit_slug": "s15a_abs3_s1_2_einlageminderung",
+      "citation": "EStG § 15a Abs. 3 S. 1–2",
       "norm_tier": "tier1_deterministic",
       "byte_start": 503838,
       "byte_end": 510929,
@@ -3204,24 +3243,24 @@
           }
         ],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Bei Einlage- oder Haftungsminderung wird dem Kommanditisten der Minderungsbetrag bis zur Höhe der im Minderungsjahr und den zehn vorangegangenen Wirtschaftsjahren ausgleichs-/abzugsfähigen Verluste als Gewinn zugerechnet (§ 15a Abs. 3 EStG).",
-        "consequence_en": "Upon capital or liability reduction, the reduction amount is added to the limited partner's profit up to losses offsettable/deductible in the reduction year and the ten prior fiscal years (§ 15a(3) EStG)."
+        "consequence_de": "Bei Einlageminderung durch Entnahmen ohne § 15a Abs. 1 S. 2-Haftung wird dem Kommanditisten der Minderungsbetrag bis zur Höhe der im Minderungsjahr und den zehn vorangegangenen Wirtschaftsjahren ausgleichs-/abzugsfähigen Verluste als Gewinn zugerechnet (§ 15a Abs. 3 S. 1–2, 4 EStG).",
+        "consequence_en": "Upon capital reduction via withdrawals without § 15a(1) s. 2 liability, the reduction amount is added to the limited partner's profit up to losses offsettable/deductible in the reduction year and ten prior fiscal years (§ 15a(3) s. 1–2, (4) EStG)."
       },
       "elements": [
         {
-          "id": "einlage_oder_haftungsminderung_eingetreten_abs3",
+          "id": "einlageminderung_ohne_haftung_eingetreten_abs3_s1",
           "kind": "BOOL",
-          "label_de": "Abs. 3 S. 1, 3: Durch Entnahmen entsteht/erhöht sich ein negatives Kapitalkonto (Einlageminderung) ohne Haftung nach Abs. 1 S. 2, oder der Haftungsbetrag nach Abs. 1 S. 2 wird gemindert (Haftungsminderung) (§ 15a Abs. 3 S. 1, 3 EStG)",
-          "label_en": "Para. 3 s. 1, 3: withdrawals create/increase a negative capital account without para. 1 s. 2 liability (capital reduction), or para. 1 s. 2 liability is reduced (liability reduction) (§ 15a(3) s. 1, 3 EStG)",
+          "label_de": "Abs. 3 S. 1: Durch Entnahmen entsteht/erhöht sich ein negatives Kapitalkonto (Einlageminderung), ohne dass auf Grund der Entnahmen eine nach Abs. 1 S. 2 zu berücksichtigende Haftung besteht oder entsteht (§ 15a Abs. 3 S. 1 EStG)",
+          "label_en": "Para. 3 s. 1: withdrawals create/increase a negative capital account (capital reduction) without para. 1 s. 2 liability existing or arising from the withdrawals (§ 15a(3) s. 1 EStG)",
           "xml_anchor": "ein negatives Kapitalkonto des Kommanditisten durch Entnahmen entsteht oder sich erhöht (Einlageminderung)",
           "epistemic": "tier1_fact"
         },
         {
-          "id": "minderungsbetrag_netto_cents_abs3",
+          "id": "einlageminderung_betrag_cents_abs3_s1",
           "kind": "EUR_CENTS",
-          "label_de": "Abs. 3 S. 1, 3: Betrag der Einlage- oder Haftungsminderung (vermindert um auf Grund der Haftung tatsächlich geleistete Beträge) in Cent (§ 15a Abs. 3 S. 1, 3 EStG)",
-          "label_en": "Para. 3 s. 1, 3: capital or liability reduction amount (net of amounts actually paid on liability) in cents (§ 15a(3) s. 1, 3 EStG)",
-          "xml_anchor": "vermindert um auf Grund der Haftung tatsächlich geleistete Beträge",
+          "label_de": "Abs. 3 S. 1: Betrag der Einlageminderung (soweit keine Abs. 1 S. 2-Haftung entsteht/besteht) in Cent (§ 15a Abs. 3 S. 1 EStG)",
+          "label_en": "Para. 3 s. 1: capital reduction amount (insofar as no para. 1 s. 2 liability exists/arises) in cents (§ 15a(3) s. 1 EStG)",
+          "xml_anchor": "ist dem Kommanditisten der Betrag der Einlageminderung als Gewinn zuzurechnen",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 100000000
@@ -3229,9 +3268,9 @@
         {
           "id": "vorverluste_ausgleichsfaehig_10_jahre_cents_abs3_s2",
           "kind": "EUR_CENTS",
-          "label_de": "Abs. 3 S. 2–3: Im Wirtschaftsjahr der Minderung und den zehn vorangegangenen Wirtschaftsjahren ausgleichs- oder abzugsfähige Verlustanteile in Cent (§ 15a Abs. 3 S. 2–3 EStG)",
-          "label_en": "Para. 3 s. 2–3: loss shares offsettable or deductible in the reduction year and the ten prior fiscal years in cents (§ 15a(3) s. 2–3 EStG)",
-          "xml_anchor": "in den zehn vorangegangenen Wirtschaftsjahren",
+          "label_de": "Abs. 3 S. 2: Im Wirtschaftsjahr der Einlageminderung und den zehn vorangegangenen Wirtschaftsjahren insgesamt ausgleichs- oder abzugsfähige Verlustanteile in Cent (§ 15a Abs. 3 S. 2 EStG)",
+          "label_en": "Para. 3 s. 2: total loss shares offsettable or deductible in the capital-reduction year and the ten prior fiscal years in cents (§ 15a(3) s. 2 EStG)",
+          "xml_anchor": "im Wirtschaftsjahr der Einlageminderung und in den zehn vorangegangenen Wirtschaftsjahren",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 100000000
@@ -3239,26 +3278,26 @@
         {
           "id": "alter_vorverlust_jahre_abs3_s2",
           "kind": "YEARS",
-          "label_de": "Abs. 3 S. 2–3: Abstand der berücksichtigten Vorverluste zum Minderungsjahr in Wirtschaftsjahren (Berücksichtigungsfenster <= 10 vorangegangene Jahre) (§ 15a Abs. 3 S. 2–3 EStG)",
-          "label_en": "Para. 3 s. 2–3: age of prior losses relative to reduction year in fiscal years (lookback window <= 10 prior years) (§ 15a(3) s. 2–3 EStG)",
-          "xml_anchor": "im Wirtschaftsjahr der Einlageminderung und in den zehn vorangegangenen Wirtschaftsjahren",
+          "label_de": "Abs. 3 S. 2: Abstand der berücksichtigten Vorverluste zum Minderungsjahr in Wirtschaftsjahren (Berücksichtigungsfenster <= 10 vorangegangene Jahre) (§ 15a Abs. 3 S. 2 EStG)",
+          "label_en": "Para. 3 s. 2: age of prior losses relative to reduction year in fiscal years (lookback window <= 10 prior years) (§ 15a(3) s. 2 EStG)",
+          "xml_anchor": "in den zehn vorangegangenen Wirtschaftsjahren",
           "epistemic": "tier1_fact",
           "min": 0,
           "max": 15
         }
       ],
       "trigger": {
-        "var": "einlage_oder_haftungsminderung_eingetreten_abs3"
+        "var": "einlageminderung_ohne_haftung_eingetreten_abs3_s1"
       },
       "holds": {
         "all": [
           {
-            "var": "einlage_oder_haftungsminderung_eingetreten_abs3"
+            "var": "einlageminderung_ohne_haftung_eingetreten_abs3_s1"
           },
           {
             "gt": [
               {
-                "var": "minderungsbetrag_netto_cents_abs3"
+                "var": "einlageminderung_betrag_cents_abs3_s1"
               },
               {
                 "int": 0
@@ -3290,20 +3329,20 @@
       "seats": [
         {
           "party_id": "finanzamt",
-          "role_de": "Finanzamt (Nachversteuerung § 15a Abs. 3)",
-          "role_en": "Tax Office (§ 15a(3) Clawback)",
+          "role_de": "Finanzamt (Nachversteuerung § 15a Abs. 3 S. 1–2)",
+          "role_en": "Tax Office (§ 15a(3) s. 1–2 Capital-Reduction Clawback)",
           "questions": {
-            "einlage_oder_haftungsminderung_eingetreten_abs3": {
-              "de": "Liegt eine Einlageminderung durch Entnahmen ohne § 171 HGB-Haftung oder eine Haftungsminderung vor?",
-              "en": "Did a capital reduction via withdrawals without § 171 HGB liability or a liability reduction occur?"
+            "einlageminderung_ohne_haftung_eingetreten_abs3_s1": {
+              "de": "Liegt eine Einlageminderung durch Entnahmen ohne § 171 HGB-Haftung nach Abs. 1 S. 2 vor?",
+              "en": "Did a capital reduction via withdrawals without § 171 HGB liability under para. 1 s. 2 occur?"
             },
-            "minderungsbetrag_netto_cents_abs3": {
-              "de": "Wie hoch ist der Netto-Minderungsbetrag in Cent?",
-              "en": "What is the net reduction amount in cents?"
+            "einlageminderung_betrag_cents_abs3_s1": {
+              "de": "Wie hoch ist der zuzurechnende Einlageminderungsbetrag in Cent?",
+              "en": "What is the capital reduction amount in cents?"
             },
             "vorverluste_ausgleichsfaehig_10_jahre_cents_abs3_s2": {
-              "de": "Wie hoch sind die im Prüfzeitraum ausgleichs-/abzugsfähig gewesenen Verlustanteile in Cent?",
-              "en": "What loss shares were offsettable/deductible during the lookback window in cents?"
+              "de": "Wie hoch sind die im Minderungsjahr und den 10 Vorjahren ausgleichs-/abzugsfähig gewesenen Verlustanteile in Cent?",
+              "en": "What loss shares were offsettable/deductible during the reduction year and 10 prior years in cents?"
             },
             "alter_vorverlust_jahre_abs3_s2": {
               "de": "Wie viele Wirtschaftsjahre liegen zwischen dem Verlustjahr und dem Minderungsjahr (max. 10)?",
@@ -3316,13 +3355,13 @@
           "role_de": "Kommanditist",
           "role_en": "Limited Partner",
           "questions": {
-            "einlage_oder_haftungsminderung_eingetreten_abs3": {
-              "de": "Ist beim Kommanditisten eine Einlageminderung oder Haftungsminderung im Sinne von Abs. 3 eingetreten?",
-              "en": "Did a capital reduction or liability reduction under para. 3 occur for the limited partner?"
+            "einlageminderung_ohne_haftung_eingetreten_abs3_s1": {
+              "de": "Ist durch Entnahmen ohne § 15a Abs. 1 S. 2-Haftung eine Einlageminderung eingetreten?",
+              "en": "Did a capital reduction without § 15a(1) s. 2 liability occur through withdrawals?"
             },
-            "minderungsbetrag_netto_cents_abs3": {
-              "de": "Welcher Betrag (Cent) verbleibt nach Abzug tatsächlich geleisteter Haftungszahlungen als Minderung?",
-              "en": "What reduction amount (cents) remains after deducting payments actually made on liability?"
+            "einlageminderung_betrag_cents_abs3_s1": {
+              "de": "Welcher Einlageminderungsbetrag (Cent) verbleibt ohne Haftung nach Abs. 1 S. 2?",
+              "en": "What capital reduction amount (cents) remains without para. 1 s. 2 liability?"
             },
             "vorverluste_ausgleichsfaehig_10_jahre_cents_abs3_s2": {
               "de": "Welche Summe (Cent) ausgleichs-/abzugsfähiger Verluste bestand im Zehnjahreszeitraum?",
@@ -3337,15 +3376,15 @@
       ],
       "remedies": [
         {
-          "id": "zuzurechnender_gewinn_abs3_cents",
+          "id": "zuzurechnender_gewinn_einlageminderung_abs3_s1_cents",
           "kind": "EUR_CENTS",
-          "label_de": "Als Gewinn zuzurechnender Betrag wegen Einlage-/Haftungsminderung (§ 15a Abs. 3 S. 1–3 EStG)",
-          "label_en": "Profit add-back amount due to capital/liability reduction (§ 15a(3) s. 1–3 EStG)",
+          "label_de": "Als Gewinn zuzurechnender Betrag wegen Einlageminderung (§ 15a Abs. 3 S. 1–2 EStG)",
+          "label_en": "Profit add-back amount due to capital reduction (§ 15a(3) s. 1–2 EStG)",
           "xml_anchor": "ist dem Kommanditisten der Betrag der Einlageminderung als Gewinn zuzurechnen",
           "when_holds": {
             "min": [
               {
-                "var": "minderungsbetrag_netto_cents_abs3"
+                "var": "einlageminderung_betrag_cents_abs3_s1"
               },
               {
                 "var": "vorverluste_ausgleichsfaehig_10_jahre_cents_abs3_s2"
@@ -3354,14 +3393,204 @@
           }
         }
       ],
-      "defeater_note": "Abs. 3 s. 1 exempts withdrawals insofar as they trigger § 171(1) HGB liability under para. 1 s. 2; s. 2 caps clawback at losses offsettable in the current and 10 prior fiscal years."
+      "defeater_note": "Abs. 3 s. 1 exempts withdrawals insofar as they trigger § 171(1) HGB liability under para. 1 s. 2; s. 2 caps clawback at losses offsettable in the current and 10 prior fiscal years.",
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s15a",
+      "enbez": "§ 15a",
+      "unit_slug": "s15a_abs3_s3_haftungsminderung",
+      "citation": "EStG § 15a Abs. 3 S. 3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 503838,
+      "byte_end": 510929,
+      "scope": {
+        "mode": "subsections",
+        "covered_absaetze": [
+          3
+        ],
+        "omitted_absaetze": [
+          {
+            "abs": 1,
+            "reason": "separate_unit_in_pack",
+            "note": "Verlustausgleichsverbot und Haftungserweiterung Abs. 1 in s15a_abs1_s1_verlustausgleichsverbot und s15a_abs1_s2_erweiterter_verlustausgleich."
+          },
+          {
+            "abs": 2,
+            "reason": "separate_unit_in_pack",
+            "note": "Verrechenbarer Verlust Abs. 2 in s15a_abs1_s1_verlustausgleichsverbot."
+          },
+          {
+            "abs": 4,
+            "reason": "separate_unit_in_pack",
+            "note": "Gesonderte Feststellung Abs. 4 in s15a_abs1_s1_verlustausgleichsverbot."
+          },
+          {
+            "abs": 5,
+            "reason": "separate_unit_in_pack",
+            "note": "Andere Unternehmer Abs. 5 in s15a_abs1_s1_verlustausgleichsverbot."
+          }
+        ],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Wird der Haftungsbetrag i.S.d. § 15a Abs. 1 S. 2 EStG gemindert (Haftungsminderung) und waren im Minderungsjahr und den zehn vorangegangenen Wirtschaftsjahren Verluste gerade nach Abs. 1 S. 2 ausgleichs-/abzugsfähig, wird der um tatsächliche Haftungszahlungen verminderte Minderungsbetrag bis zur Höhe dieser nach Abs. 1 S. 2 berücksichtigten Verluste als Gewinn zugerechnet (§ 15a Abs. 3 S. 3, 2, 4 EStG).",
+        "consequence_en": "If § 15a(1) s. 2 liability is reduced and losses were offsettable/deductible specifically under para. 1 s. 2 in the reduction year and ten prior fiscal years, the reduction minus actual liability payments is added to profit up to those para. 1 s. 2 losses (§ 15a(3) s. 3, (2), (4) EStG)."
+      },
+      "elements": [
+        {
+          "id": "haftungsminderung_eingetreten_abs3_s3",
+          "kind": "BOOL",
+          "label_de": "Abs. 3 S. 3: Der nach Abs. 1 S. 2 zu berücksichtigende Haftungsbetrag (§ 171 Abs. 1 HGB) wird gemindert (Haftungsminderung) (§ 15a Abs. 3 S. 3 EStG)",
+          "label_en": "Para. 3 s. 3: the external liability amount under para. 1 s. 2 (§ 171(1) HGB) is reduced (liability reduction) (§ 15a(3) s. 3 EStG)",
+          "xml_anchor": "Wird der Haftungsbetrag im Sinne des Absatzes 1 Satz 2 gemindert (Haftungsminderung)",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "haftungsminderung_netto_cents_abs3_s3",
+          "kind": "EUR_CENTS",
+          "label_de": "Abs. 3 S. 3: Betrag der Haftungsminderung, vermindert um auf Grund der Haftung tatsächlich geleistete Beträge, in Cent (§ 15a Abs. 3 S. 3 EStG)",
+          "label_en": "Para. 3 s. 3: liability reduction amount minus amounts actually paid on account of liability in cents (§ 15a(3) s. 3 EStG)",
+          "xml_anchor": "vermindert um auf Grund der Haftung tatsächlich geleistete Beträge",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "vorverluste_nach_abs1_s2_10_jahre_cents_abs3_s3",
+          "kind": "EUR_CENTS",
+          "label_de": "Abs. 3 S. 3: Im Wirtschaftsjahr der Haftungsminderung und den zehn vorangegangenen Wirtschaftsjahren ausschließlich nach Abs. 1 S. 2 (nicht bereits durch positives Kapitalkonto gedeckte) ausgleichs-/abzugsfähig gewesene Verluste in Cent (§ 15a Abs. 3 S. 3 EStG)",
+          "label_en": "Para. 3 s. 3: losses offsettable or deductible specifically under para. 1 s. 2 (excluding losses covered by positive capital) in the liability-reduction year and ten prior fiscal years in cents (§ 15a(3) s. 3 EStG)",
+          "xml_anchor": "Verluste nach Absatz 1 Satz 2 ausgleichs- oder abzugsfähig gewesen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "alter_vorverlust_jahre_abs3_s3",
+          "kind": "YEARS",
+          "label_de": "Abs. 3 S. 3 i.V.m. S. 2: Abstand der nach Abs. 1 S. 2 ausgleichsfähigen Vorverluste zum Haftungsminderungsjahr in Wirtschaftsjahren (<= 10 vorangegangene Jahre) (§ 15a Abs. 3 S. 2–3 EStG)",
+          "label_en": "Para. 3 s. 3 read with s. 2: age of prior para. 1 s. 2 losses relative to liability-reduction year in fiscal years (<= 10 prior years) (§ 15a(3) s. 2–3 EStG)",
+          "xml_anchor": "im Wirtschaftsjahr der Haftungsminderung und den zehn vorangegangenen Wirtschaftsjahren",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 15
+        }
+      ],
+      "trigger": {
+        "var": "haftungsminderung_eingetreten_abs3_s3"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "haftungsminderung_eingetreten_abs3_s3"
+          },
+          {
+            "gt": [
+              {
+                "var": "haftungsminderung_netto_cents_abs3_s3"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "gt": [
+              {
+                "var": "vorverluste_nach_abs1_s2_10_jahre_cents_abs3_s3"
+              },
+              {
+                "int": 0
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "alter_vorverlust_jahre_abs3_s3"
+              },
+              {
+                "int": 10
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "finanzamt",
+          "role_de": "Finanzamt (Haftungsminderung § 15a Abs. 3 S. 3)",
+          "role_en": "Tax Office (§ 15a(3) s. 3 Liability-Reduction Clawback)",
+          "questions": {
+            "haftungsminderung_eingetreten_abs3_s3": {
+              "de": "Wurde der nach § 15a Abs. 1 S. 2 EStG zu berücksichtigende Haftungsbetrag gemindert?",
+              "en": "Was the external liability amount under § 15a(1) s. 2 EStG reduced?"
+            },
+            "haftungsminderung_netto_cents_abs3_s3": {
+              "de": "Wie hoch ist die Haftungsminderung abzüglich tatsächlich auf die Haftung geleisteter Beträge in Cent?",
+              "en": "What is the liability reduction net of amounts actually paid on liability in cents?"
+            },
+            "vorverluste_nach_abs1_s2_10_jahre_cents_abs3_s3": {
+              "de": "Wie hoch sind die im Prüfzeitraum ausschließlich auf Grund § 15a Abs. 1 S. 2 (nicht durch positives Kapitalkonto gedeckt) ausgleichs-/abzugsfähigen Verluste in Cent?",
+              "en": "What losses were offsettable/deductible specifically under § 15a(1) s. 2 (excluding losses covered by positive capital) during the lookback window in cents?"
+            },
+            "alter_vorverlust_jahre_abs3_s3": {
+              "de": "Wie viele Wirtschaftsjahre liegen zwischen jenem Verlustjahr nach Abs. 1 S. 2 und dem Haftungsminderungsjahr (max. 10)?",
+              "en": "How many fiscal years lie between that para. 1 s. 2 loss year and the liability-reduction year (max 10)?"
+            }
+          }
+        },
+        {
+          "party_id": "kommanditist",
+          "role_de": "Kommanditist",
+          "role_en": "Limited Partner",
+          "questions": {
+            "haftungsminderung_eingetreten_abs3_s3": {
+              "de": "Ist der Haftungsbetrag i.S.d. § 15a Abs. 1 S. 2 EStG herabgesetzt worden?",
+              "en": "Was the liability amount under § 15a(1) s. 2 EStG reduced?"
+            },
+            "haftungsminderung_netto_cents_abs3_s3": {
+              "de": "Welcher Haftungsminderungsbetrag (Cent) verbleibt nach Abzug tatsächlich geleisteter Haftungszahlungen?",
+              "en": "What liability reduction amount (cents) remains after deducting payments actually made on liability?"
+            },
+            "vorverluste_nach_abs1_s2_10_jahre_cents_abs3_s3": {
+              "de": "Welche Verluste (Cent) wurden in den 10 Vorjahren bzw. im Minderungsjahr gerade nach Abs. 1 S. 2 (Haftungserweiterung, nicht aus positivem Kapital) abgezogen?",
+              "en": "What losses (cents) were deducted specifically under para. 1 s. 2 (external liability extension, not covered by positive capital) in the lookback period?"
+            },
+            "alter_vorverlust_jahre_abs3_s3": {
+              "de": "Vor wie vielen Wirtschaftsjahren (<= 10) waren jene Haftungsverluste nach Abs. 1 S. 2 ausgleichsfähig?",
+              "en": "How many fiscal years ago (<= 10) were those para. 1 s. 2 losses offsettable?"
+            }
+          }
+        }
+      ],
+      "remedies": [
+        {
+          "id": "zuzurechnender_gewinn_haftungsminderung_abs3_s3_cents",
+          "kind": "EUR_CENTS",
+          "label_de": "Als Gewinn zuzurechnender Betrag wegen Haftungsminderung (§ 15a Abs. 3 S. 3 EStG)",
+          "label_en": "Profit add-back amount due to liability reduction (§ 15a(3) s. 3 EStG)",
+          "xml_anchor": "als Gewinn zuzurechnen; Satz 2 gilt sinngemäß",
+          "when_holds": {
+            "min": [
+              {
+                "var": "haftungsminderung_netto_cents_abs3_s3"
+              },
+              {
+                "var": "vorverluste_nach_abs1_s2_10_jahre_cents_abs3_s3"
+              }
+            ]
+          }
+        }
+      ],
+      "defeater_note": "Abs. 3 s. 3 applies only where prior losses were offsettable/deductible specifically under para. 1 s. 2 (not losses already covered by positive capital), and deducts payments actually made on account of liability.",
+      "soweit_verified": true
     },
     {
       "norm_id": "s18",
       "enbez": "§ 18",
       "unit_slug": "s18",
       "citation": "EStG § 18",
-      "norm_tier": "tier1_deterministic",
+      "norm_tier": "tier2_penumbra",
       "byte_start": 531836,
       "byte_end": 534911,
       "scope": {
@@ -3391,7 +3620,7 @@
           "label_de": "Abs. 1 Nr. 1 S. 1–2: Wissenschaftliche, künstlerische, schriftstellerische, unterrichtende, erzieherische oder Katalogberufs-/ähnliche Berufstätigkeit (§ 18 Abs. 1 Nr. 1 S. 1–2 EStG)",
           "label_en": "Para. 1 no. 1 s. 1–2: scientific, artistic, literary, teaching, educational, or listed/similar liberal profession (§ 18(1) no. 1 s. 1–2 EStG)",
           "xml_anchor": "Einkünfte aus freiberuflicher Tätigkeit",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "leitend_und_eigenverantwortlich_mit_fachkenntnis_nr1_s3_4",
@@ -3399,7 +3628,7 @@
           "label_de": "Abs. 1 Nr. 1 S. 3–4: Angehöriger eines freien Berufs wird (auch bei Mithilfe fachlich vorgebildeter Arbeitskräfte und vorübergehender Vertretung) auf Grund eigener Fachkenntnisse leitend und eigenverantwortlich tätig (§ 18 Abs. 1 Nr. 1 S. 3–4 EStG)",
           "label_en": "Para. 1 no. 1 s. 3–4: professional acts in a leading and self-responsible manner based on own expertise even with qualified staff or temporary substitute (§ 18(1) no. 1 s. 3–4 EStG)",
           "xml_anchor": "auf Grund eigener Fachkenntnisse leitend und eigenverantwortlich tätig wird",
-          "epistemic": "tier1_fact"
+          "epistemic": "tier2_penumbra"
         },
         {
           "id": "sonstige_selbstaendige_oder_lotterie_oder_carry_nr2_4",
@@ -4156,8 +4385,8 @@
     {
       "norm_id": "s26b",
       "enbez": "§ 26b",
-      "unit_slug": "s26b_zusammenveranlagung_ehegatten",
-      "citation": "EStG § 26b",
+      "unit_slug": "s26b_zusammenrechnung_und_zurechnung",
+      "citation": "EStG § 26b Halbsatz 1–2",
       "norm_tier": "tier1_deterministic",
       "byte_start": 656501,
       "byte_end": 656790,
@@ -4165,8 +4394,8 @@
         "mode": "full_norm",
         "covered_absaetze": [],
         "verdict_polarity": "positive_consequence",
-        "consequence_de": "Die Einkünfte der Ehegatten werden zusammengerechnet, ihnen gemeinsam zugerechnet und die Ehegatten gemeinsam als ein Steuerpflichtiger behandelt (§ 26b EStG).",
-        "consequence_en": "The spouses' incomes are aggregated, attributed jointly, and the spouses are treated together as a single taxpayer (§ 26b EStG)."
+        "consequence_de": "Bei der Zusammenveranlagung von Ehegatten werden die von ihnen erzielten Einkünfte zusammengerechnet und den Ehegatten gemeinsam zugerechnet; einzelne ehegattenbezogene Sonderberechnungen wie § 24a S. 4 EStG lassen Zusammenrechnung und gemeinsame Zurechnung unberührt (§ 26b Halbsatz 1–2 EStG).",
+        "consequence_en": "Under joint assessment, the spouses' incomes are aggregated and jointly attributed to the spouses; spouse-specific calculation rules such as § 24a s. 4 EStG do not negate income aggregation or joint attribution (§ 26b clauses 1–2 EStG)."
       },
       "elements": [
         {
@@ -4180,25 +4409,17 @@
         {
           "id": "einkuenfte_zusammengerechnet",
           "kind": "BOOL",
-          "label_de": "Die von den einzelnen Ehegatten jeweils ermittelten Einkünfte werden zusammengerechnet (§ 26b EStG)",
-          "label_en": "Incomes separately determined for each spouse are aggregated (§ 26b EStG)",
+          "label_de": "Die von jedem Ehegatten jeweils ermittelten Einkünfte (einschließlich einzeln berechneter Entlastungen wie § 24a S. 4 EStG) werden zusammengerechnet (§ 26b EStG)",
+          "label_en": "Incomes separately determined for each spouse (including individually calculated reliefs such as § 24a s. 4 EStG) are aggregated (§ 26b EStG)",
           "xml_anchor": "die Einkünfte, die die Ehegatten erzielt haben, zusammengerechnet",
           "epistemic": "tier1_fact"
         },
         {
-          "id": "gemeinsame_zurechnung_und_behandlung_als_ein_stpfl",
+          "id": "gemeinsame_zurechnung_an_ehegatten",
           "kind": "BOOL",
-          "label_de": "Die zusammengerechneten Einkünfte werden den Ehegatten gemeinsam zugerechnet und sie werden gemeinsam als Steuerpflichtiger behandelt (§ 26b EStG)",
-          "label_en": "Aggregated incomes are jointly attributed to the spouses and they are treated jointly as one taxpayer (§ 26b EStG)",
-          "xml_anchor": "den Ehegatten gemeinsam zugerechnet und, soweit nichts anderes vorgeschrieben ist, die Ehegatten sodann gemeinsam als Steuerpflichtiger behandelt",
-          "epistemic": "tier1_fact"
-        },
-        {
-          "id": "gesetzliche_sondervorschrift_einzelbehandlung_defeater",
-          "kind": "BOOL",
-          "label_de": "Eine gesetzliche Sondervorschrift (z.B. getrennte Einkünfteermittlung oder gesonderte Höchstbeträge) schreibt ausdrücklich etwas anderes vor (§ 26b EStG)",
-          "label_en": "An express statutory provision prescribes separate treatment rather than joint treatment (§ 26b EStG)",
-          "xml_anchor": "soweit nichts anderes vorgeschrieben ist",
+          "label_de": "Die zusammengerechneten Einkünfte werden den Ehegatten gemeinsam zugerechnet (§ 26b EStG)",
+          "label_en": "The aggregated incomes are jointly attributed to the spouses (§ 26b EStG)",
+          "xml_anchor": "den Ehegatten gemeinsam zugerechnet",
           "epistemic": "tier1_fact"
         }
       ],
@@ -4214,12 +4435,7 @@
             "var": "einkuenfte_zusammengerechnet"
           },
           {
-            "var": "gemeinsame_zurechnung_und_behandlung_als_ein_stpfl"
-          },
-          {
-            "not": {
-              "var": "gesetzliche_sondervorschrift_einzelbehandlung_defeater"
-            }
+            "var": "gemeinsame_zurechnung_an_ehegatten"
           }
         ]
       },
@@ -4234,16 +4450,12 @@
               "en": "Does joint assessment under § 26 EStG apply for the tax year?"
             },
             "einkuenfte_zusammengerechnet": {
-              "de": "Werden die zuvor getrennt ermittelten Einkünfte beider Ehegatten zusammengerechnet?",
-              "en": "Are the separately determined incomes of both spouses aggregated?"
+              "de": "Werden die zuvor für jeden Ehegatten ermittelten Einkünfte zusammengerechnet?",
+              "en": "Are the incomes determined for each spouse aggregated?"
             },
-            "gemeinsame_zurechnung_und_behandlung_als_ein_stpfl": {
-              "de": "Werden die Ehegatten bei Abzügen und Tarif als ein gemeinsamer Steuerpflichtiger behandelt?",
-              "en": "Are the spouses treated as one joint taxpayer for deductions and tariff?"
-            },
-            "gesetzliche_sondervorschrift_einzelbehandlung_defeater": {
-              "de": "Schreibt eine gesetzliche Sondervorschrift ausdrücklich eine getrennte Behandlung statt Zusammenveranlagung vor?",
-              "en": "Does an express statutory rule require separate treatment instead of joint assessment?"
+            "gemeinsame_zurechnung_an_ehegatten": {
+              "de": "Werden die zusammengerechneten Einkünfte den Ehegatten gemeinsam zugerechnet?",
+              "en": "Are the aggregated incomes jointly attributed to the spouses?"
             }
           }
         },
@@ -4260,18 +4472,116 @@
               "de": "Werden die getrennt ermittelten Einkünfte beider Ehegatten zusammengerechnet?",
               "en": "Are the separately determined incomes of both spouses aggregated?"
             },
-            "gemeinsame_zurechnung_und_behandlung_als_ein_stpfl": {
-              "de": "Werden die Ehegatten nach Zusammenrechnung gemeinsam als Steuerpflichtiger behandelt?",
-              "en": "Are the spouses treated together as one taxpayer after income aggregation?"
-            },
-            "gesetzliche_sondervorschrift_einzelbehandlung_defeater": {
-              "de": "Schreibt eine Spezialnorm ausdrücklich eine ehegattenbezogene Sonderbehandlung vor?",
-              "en": "Does a special rule expressly prescribe spouse-specific treatment?"
+            "gemeinsame_zurechnung_an_ehegatten": {
+              "de": "Werden die zusammengerechneten Einkünfte den Ehegatten gemeinsam zugerechnet?",
+              "en": "Are the aggregated incomes jointly attributed to the spouses?"
             }
           }
         }
       ],
-      "defeater_note": "Proviso 'soweit nichts anderes vorgeschrieben ist' preserves individual-level determination of each spouse's income prior to aggregation and special statutory rules."
+      "soweit_verified": true
+    },
+    {
+      "norm_id": "s26b",
+      "enbez": "§ 26b",
+      "unit_slug": "s26b_behandlung_als_ein_steuerpflichtiger",
+      "citation": "EStG § 26b Halbsatz 3",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 656501,
+      "byte_end": 656790,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Nach Zusammenrechnung und gemeinsamer Zurechnung werden die Ehegatten bei der konkreten Rechtsfolge gemeinsam als ein Steuerpflichtiger behandelt, soweit für diese konkrete Vorschrift oder Einzelberechnung (wie z.B. § 24a S. 4 EStG beim Altersentlastungsbetrag) nichts anderes vorgeschrieben ist (§ 26b Halbsatz 3 EStG).",
+        "consequence_en": "Following aggregation and joint attribution, the spouses are treated together as a single taxpayer for the specific provision or calculation under review, unless a statutory exception (such as § 24a s. 4 EStG for age relief) specifically prescribes separate spouse-by-spouse calculation (§ 26b clause 3 EStG)."
+      },
+      "elements": [
+        {
+          "id": "zusammenveranlagung_und_zurechnung_erfolgt",
+          "kind": "BOOL",
+          "label_de": "Die Ehegatten werden nach § 26 EStG zusammenveranlagt und ihre Einkünfte sind zusammengerechnet und gemeinsam zugerechnet (§ 26b EStG)",
+          "label_en": "Spouses are jointly assessed under § 26 EStG and their incomes are aggregated and jointly attributed (§ 26b EStG)",
+          "xml_anchor": "Bei der Zusammenveranlagung von Ehegatten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "einheitliche_behandlung_als_stpfl_fuer_pruefvorschrift",
+          "kind": "BOOL",
+          "label_de": "Für die konkret zu prüfende Vorschrift oder Abzugs-/Tariffolge sollen die Ehegatten gemeinsam als ein Steuerpflichtiger behandelt werden (§ 26b EStG)",
+          "label_en": "For the specific provision, deduction, or tariff rule under review, the spouses are to be treated jointly as a single taxpayer (§ 26b EStG)",
+          "xml_anchor": "die Ehegatten sodann gemeinsam als Steuerpflichtiger behandelt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "sondervorschrift_fuer_konkrete_einzelberechnung_vorgeschrieben",
+          "kind": "BOOL",
+          "label_de": "Für gerade diese konkret geprüfte Einzelberechnung (z.B. gesonderte Ermittlung des Altersentlastungsbetrags je Ehegatte nach § 24a S. 4 EStG) schreibt das Gesetz ausdrücklich eine getrennte Berechnung vor (§ 26b EStG)",
+          "label_en": "For this specific individual calculation under review (e.g. separate calculation of age relief per spouse under § 24a s. 4 EStG), a statutory provision expressly prescribes separate treatment (§ 26b EStG)",
+          "xml_anchor": "soweit nichts anderes vorgeschrieben ist",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "zusammenveranlagung_und_zurechnung_erfolgt"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "zusammenveranlagung_und_zurechnung_erfolgt"
+          },
+          {
+            "var": "einheitliche_behandlung_als_stpfl_fuer_pruefvorschrift"
+          },
+          {
+            "not": {
+              "var": "sondervorschrift_fuer_konkrete_einzelberechnung_vorgeschrieben"
+            }
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "ehegatten",
+          "role_de": "Zusammenveranlagte Ehegatten",
+          "role_en": "Jointly Assessed Spouses",
+          "questions": {
+            "zusammenveranlagung_und_zurechnung_erfolgt": {
+              "de": "Erfolgen Zusammenveranlagung sowie Zusammenrechnung und gemeinsame Zurechnung der Einkünfte nach § 26b EStG?",
+              "en": "Do joint assessment and income aggregation/joint attribution under § 26b EStG apply?"
+            },
+            "einheitliche_behandlung_als_stpfl_fuer_pruefvorschrift": {
+              "de": "Geht es bei der konkret geprüften Vorschrift um die gemeinsame Behandlung als ein Steuerpflichtiger?",
+              "en": "Does the specific provision under review concern joint treatment as a single taxpayer?"
+            },
+            "sondervorschrift_fuer_konkrete_einzelberechnung_vorgeschrieben": {
+              "de": "Schreibt eine gesetzliche Sondervorschrift ausdrücklich für gerade diese konkrete Einzelberechnung (z.B. § 24a S. 4 EStG) eine getrennte Berechnung je Ehegatte vor?",
+              "en": "Does an express statutory provision prescribe separate per-spouse calculation specifically for this individual calculation (e.g. § 24a s. 4 EStG)?"
+            }
+          }
+        },
+        {
+          "party_id": "finanzamt",
+          "role_de": "Finanzamt",
+          "role_en": "Tax Office",
+          "questions": {
+            "zusammenveranlagung_und_zurechnung_erfolgt": {
+              "de": "Liegen Zusammenveranlagung sowie gemeinsame Zurechnung der zusammengerechneten Einkünfte vor?",
+              "en": "Are joint assessment and joint attribution of aggregated incomes present?"
+            },
+            "einheitliche_behandlung_als_stpfl_fuer_pruefvorschrift": {
+              "de": "Steht die gemeinsame Behandlung als ein Steuerpflichtiger für die konkret geprüfte Rechtsfolge in Rede?",
+              "en": "Is joint treatment as one taxpayer at issue for the specific legal rule under review?"
+            },
+            "sondervorschrift_fuer_konkrete_einzelberechnung_vorgeschrieben": {
+              "de": "Ordnet eine Spezialnorm gerade für die konkret geprüfte Einzelberechnung (z.B. Altersentlastungsbetrag nach § 24a S. 4 EStG) eine gesonderte Ermittlung je Ehegatte an?",
+              "en": "Does a special provision mandate separate calculation per spouse specifically for the individual calculation under review (e.g. age relief under § 24a s. 4 EStG)?"
+            }
+          }
+        }
+      ],
+      "defeater_note": "Proviso 'soweit nichts anderes vorgeschrieben ist' scopes separate spouse-by-spouse calculation strictly to the specific affected rule (such as § 24a s. 4 EStG) without defeating overall income aggregation and joint attribution in s26b_zusammenrechnung_und_zurechnung.",
+      "soweit_verified": true
     },
     {
       "norm_id": "s28",
