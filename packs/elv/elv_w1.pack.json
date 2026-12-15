@@ -1,0 +1,1388 @@
+{
+  "schema_version": "1.0.0",
+  "protocol": "normvm.pack.v1",
+  "law_slug": "elv",
+  "jurabk": "ELV",
+  "batch_id": "elv_w1",
+  "wave": 1,
+  "domain_id": "transport_health_misc",
+  "xml_sha256": "f89b5bfabcd76f484e8d21901029ed3fd211a7c31049d7f0c381494895ab3757",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@KhalilouKarl",
+  "agent_badge": "OpenAI Codex",
+  "skip_norms": [],
+  "norms": [
+    {
+      "norm_id": "anl2",
+      "enbez": "Anlage 2",
+      "unit_slug": "anl2_zu_2_absatz_2",
+      "citation": "ELV Anlage 2",
+      "byte_start": 8954,
+      "byte_end": 14325,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Verwendungsbereich und Restgehalt entsprechen Anlage 2.",
+        "consequence_en": "The category and residue comply with Annex 2."
+      },
+      "elements": [
+        {
+          "id": "review",
+          "kind": "BOOL",
+          "label_de": "Prüfung eines Lebensmittels gemäß Anlage 2",
+          "label_en": "Review",
+          "xml_anchor": "Stoff",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "substance",
+          "kind": "ENUM",
+          "label_de": "1 Hexan, 2 2-Methyloxolan, 3 Methylacetat, 4 Ethylmethylketon, 5 Dichlormethan, 6 Methanol, 7 Propan-2-ol, 8 Dimethylether",
+          "label_en": "Substance",
+          "xml_anchor": "Stoff",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 8
+        },
+        {
+          "id": "combination",
+          "kind": "BOOL",
+          "label_de": "Hexan und Ethylmethylketon gleichzeitig",
+          "label_en": "Combination",
+          "xml_anchor": "Hexan",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "identity",
+          "kind": "BOOL",
+          "label_de": "Vorwiegend aliphatische gesättigte C6-Kohlenwasserstoffe",
+          "label_en": "Identity",
+          "xml_anchor": "Hexan",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "low",
+          "kind": "COUNT",
+          "label_de": "Untergrenze Destillationsbereich in Hundertstel °C",
+          "label_en": "Low",
+          "xml_anchor": "Hexan",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "high",
+          "kind": "COUNT",
+          "label_de": "Obergrenze Destillationsbereich in Hundertstel °C",
+          "label_en": "High",
+          "xml_anchor": "Hexan",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "id": "product",
+          "kind": "ENUM",
+          "label_de": "1 Herstellung Fett, Öl oder Kakaobutter, 2 Lebensmittel mit entfetteten Proteinerzeugnissen und entfettetem Mehl, 3 entfettetes Soja an Endverbraucher, 4 entfettete Getreidekeime, 5–7 Koffein-, Reiz- oder Bitterstoffextraktion aus 5 ungeröstetem Kaffee, 6 geröstetem Kaffee, 7 Tee, 8 Zucker aus Melasse, 9 Fett- oder Ölfraktionierung, 10 entfettete tierische Proteinerzeugnisse inkl. Gelatine, 11 Kollagen nach VO 853/2004 und Derivate außer Gelatine, 12 sonstige",
+          "label_en": "Product",
+          "xml_anchor": "verwendbar für",
+          "epistemic": "tier1_fact",
+          "min": 1,
+          "max": 12
+        },
+        {
+          "id": "residue",
+          "kind": "COUNT",
+          "label_de": "Rückstand in µg/kg im jeweiligen Lebensmittel",
+          "label_en": "Residue",
+          "xml_anchor": "Restgehalt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        }
+      ],
+      "trigger": {
+        "var": "review"
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "combination"
+            }
+          },
+          {
+            "any": [
+              {
+                "ne": [
+                  {
+                    "var": "substance"
+                  },
+                  {
+                    "int": 1
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "var": "identity"
+                  },
+                  {
+                    "ge": [
+                      {
+                        "var": "low"
+                      },
+                      {
+                        "int": 6400
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "high"
+                      },
+                      {
+                        "int": 7000
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "low"
+                      },
+                      {
+                        "var": "high"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 1
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 2
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 9
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 1000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 10000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 3
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 30000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 4
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 5000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 5
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 6
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 7
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 20000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 8
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 1000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 4
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 9
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 5000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "any": [
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 5
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 6
+                                  }
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  {
+                                    "var": "product"
+                                  },
+                                  {
+                                    "int": 7
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 20000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 5
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 6
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 2000
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 7
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 5000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 6
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 7
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "residue"
+                      },
+                      {
+                        "int": 10000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 8
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 10
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 9
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              {
+                                "var": "product"
+                              },
+                              {
+                                "int": 11
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "residue"
+                              },
+                              {
+                                "int": 3000
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "review": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Prüfung eines Lebensmittels gemäß Anlage 2)?",
+              "en": "Which documents substantiate this part of your submission (Review)?"
+            },
+            "substance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Hexan, 2 2-Methyloxolan, 3 Methylacetat, 4 Ethylmethylketon, 5 Dichlormethan, 6 Methanol, 7 Propan-2-ol, 8 Dimethylether)?",
+              "en": "Which documents substantiate this part of your submission (Substance)?"
+            },
+            "combination": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Hexan und Ethylmethylketon gleichzeitig)?",
+              "en": "Which documents substantiate this part of your submission (Combination)?"
+            },
+            "identity": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Vorwiegend aliphatische gesättigte C6-Kohlenwasserstoffe)?",
+              "en": "Which documents substantiate this part of your submission (Identity)?"
+            },
+            "low": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Untergrenze Destillationsbereich in Hundertstel °C)?",
+              "en": "Which documents substantiate this part of your submission (Low)?"
+            },
+            "high": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Obergrenze Destillationsbereich in Hundertstel °C)?",
+              "en": "Which documents substantiate this part of your submission (High)?"
+            },
+            "product": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (1 Herstellung Fett, Öl oder Kakaobutter, 2 Lebensmittel mit entfetteten Proteinerzeugnissen und entfettetem Mehl, 3 entfettetes Soja an Endverbraucher, 4 entfettete Getreidekeime, 5–7 Koffein-, Reiz- oder Bitterstoffextraktion aus 5 ungeröstetem Kaffee, 6 geröstetem Kaffee, 7 Tee, 8 Zucker aus Melasse, 9 Fett- oder Ölfraktionierung, 10 entfettete tierische Proteinerzeugnisse inkl. Gelatine, 11 Kollagen nach VO 853/2004 und Derivate außer Gelatine, 12 sonstige)?",
+              "en": "Which documents substantiate this part of your submission (Product)?"
+            },
+            "residue": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Rückstand in µg/kg im jeweiligen Lebensmittel)?",
+              "en": "Which documents substantiate this part of your submission (Residue)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "review": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Prüfung eines Lebensmittels gemäß Anlage 2)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Review?"
+            },
+            "substance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Hexan, 2 2-Methyloxolan, 3 Methylacetat, 4 Ethylmethylketon, 5 Dichlormethan, 6 Methanol, 7 Propan-2-ol, 8 Dimethylether)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Substance?"
+            },
+            "combination": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Hexan und Ethylmethylketon gleichzeitig)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Combination?"
+            },
+            "identity": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Vorwiegend aliphatische gesättigte C6-Kohlenwasserstoffe)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Identity?"
+            },
+            "low": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Untergrenze Destillationsbereich in Hundertstel °C)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Low?"
+            },
+            "high": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Obergrenze Destillationsbereich in Hundertstel °C)?",
+              "en": "What contrary evidence did your review of the case file establish regarding High?"
+            },
+            "product": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (1 Herstellung Fett, Öl oder Kakaobutter, 2 Lebensmittel mit entfetteten Proteinerzeugnissen und entfettetem Mehl, 3 entfettetes Soja an Endverbraucher, 4 entfettete Getreidekeime, 5–7 Koffein-, Reiz- oder Bitterstoffextraktion aus 5 ungeröstetem Kaffee, 6 geröstetem Kaffee, 7 Tee, 8 Zucker aus Melasse, 9 Fett- oder Ölfraktionierung, 10 entfettete tierische Proteinerzeugnisse inkl. Gelatine, 11 Kollagen nach VO 853/2004 und Derivate außer Gelatine, 12 sonstige)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Product?"
+            },
+            "residue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Rückstand in µg/kg im jeweiligen Lebensmittel)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Residue?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl3",
+      "enbez": "Anlage 3",
+      "unit_slug": "anl3_zu_2_absatz_2",
+      "citation": "ELV Anlage 3",
+      "byte_start": 15813,
+      "byte_end": 18547,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die stoffbezogene Zulässigkeit nach Anlage 3 liegt vor.",
+        "consequence_en": "The Annex 3 substance requirement is met."
+      },
+      "elements": [
+        {
+          "id": "natural",
+          "kind": "BOOL",
+          "label_de": "Aromen aus natürlichen Aromaträgern",
+          "label_en": "Natural",
+          "xml_anchor": "vorgenannten Zweck",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "combination",
+          "kind": "BOOL",
+          "label_de": "Gleichzeitige Verwendung Hexan und Ethylmethylketon",
+          "label_en": "Combination",
+          "xml_anchor": "Hexan",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "other",
+          "kind": "BOOL",
+          "label_de": "Unabhängig zugelassener anderer Stoff nach § 2 Abs. 2 Nr. 1 oder Abs. 3",
+          "label_en": "Other",
+          "xml_anchor": "§ 2 Absatz 2 Nummer 1 und Absatz 3",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "substance",
+          "kind": "ENUM",
+          "label_de": "0 anderer, 1 Diethylether, 2 Hexan, 3 2-Methyloxolan, 4 Methylacetat, 5 Butan-1-ol, 6 Butan-2-ol, 7 Ethylmethylketon, 8 Dichlormethan, 9 1,1,1,2-Tetrafluorethan, 10 Methanol, 11 n-Propanol, 12 Propan-2-ol, 13 Cyclohexan",
+          "label_en": "Substance",
+          "xml_anchor": "Stoff",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 13
+        },
+        {
+          "id": "residue",
+          "kind": "COUNT",
+          "label_de": "Rückstand in µg/kg im verzehrfertigen aromatisierten Lebensmittel",
+          "label_en": "Residue",
+          "xml_anchor": "Restgehalt",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000
+        }
+      ],
+      "trigger": {
+        "var": "natural"
+      },
+      "holds": {
+        "all": [
+          {
+            "not": {
+              "var": "combination"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 0
+                      }
+                    ]
+                  },
+                  {
+                    "var": "other"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 1
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "residue"
+                      },
+                      {
+                        "int": 2000
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 8
+                          }
+                        ]
+                      },
+                      {
+                        "eq": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 9
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "residue"
+                      },
+                      {
+                        "int": 20
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      {
+                        "var": "substance"
+                      },
+                      {
+                        "int": 10
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "residue"
+                      },
+                      {
+                        "int": 1500
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "ge": [
+                              {
+                                "var": "substance"
+                              },
+                              {
+                                "int": 2
+                              }
+                            ]
+                          },
+                          {
+                            "le": [
+                              {
+                                "var": "substance"
+                              },
+                              {
+                                "int": 7
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "ge": [
+                          {
+                            "var": "substance"
+                          },
+                          {
+                            "int": 11
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "residue"
+                      },
+                      {
+                        "int": 1000
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "natural": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Aromen aus natürlichen Aromaträgern)?",
+              "en": "Which documents substantiate this part of your submission (Natural)?"
+            },
+            "combination": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gleichzeitige Verwendung Hexan und Ethylmethylketon)?",
+              "en": "Which documents substantiate this part of your submission (Combination)?"
+            },
+            "other": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Unabhängig zugelassener anderer Stoff nach § 2 Abs. 2 Nr. 1 oder Abs. 3)?",
+              "en": "Which documents substantiate this part of your submission (Other)?"
+            },
+            "substance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (0 anderer, 1 Diethylether, 2 Hexan, 3 2-Methyloxolan, 4 Methylacetat, 5 Butan-1-ol, 6 Butan-2-ol, 7 Ethylmethylketon, 8 Dichlormethan, 9 1,1,1,2-Tetrafluorethan, 10 Methanol, 11 n-Propanol, 12 Propan-2-ol, 13 Cyclohexan)?",
+              "en": "Which documents substantiate this part of your submission (Substance)?"
+            },
+            "residue": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Rückstand in µg/kg im verzehrfertigen aromatisierten Lebensmittel)?",
+              "en": "Which documents substantiate this part of your submission (Residue)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "natural": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Aromen aus natürlichen Aromaträgern)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Natural?"
+            },
+            "combination": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gleichzeitige Verwendung Hexan und Ethylmethylketon)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Combination?"
+            },
+            "other": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Unabhängig zugelassener anderer Stoff nach § 2 Abs. 2 Nr. 1 oder Abs. 3)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Other?"
+            },
+            "substance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (0 anderer, 1 Diethylether, 2 Hexan, 3 2-Methyloxolan, 4 Methylacetat, 5 Butan-1-ol, 6 Butan-2-ol, 7 Ethylmethylketon, 8 Dichlormethan, 9 1,1,1,2-Tetrafluorethan, 10 Methanol, 11 n-Propanol, 12 Propan-2-ol, 13 Cyclohexan)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Substance?"
+            },
+            "residue": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Rückstand in µg/kg im verzehrfertigen aromatisierten Lebensmittel)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Residue?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl4",
+      "enbez": "Anlage 4",
+      "unit_slug": "anl4_zu_4_absatz_1",
+      "citation": "ELV Anlage 4",
+      "byte_start": 19072,
+      "byte_end": 20030,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die allgemeinen Reinheitskriterien sind erfüllt.",
+        "consequence_en": "General purity requirements are met."
+      },
+      "elements": [
+        {
+          "id": "solvent",
+          "kind": "BOOL",
+          "label_de": "Extraktionslösungsmittel",
+          "label_en": "Solvent",
+          "xml_anchor": "Extraktionslösungsmittel",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arsenic",
+          "kind": "COUNT",
+          "label_de": "Arsen in µg/kg",
+          "label_en": "Arsenic",
+          "xml_anchor": "Arsen",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "lead",
+          "kind": "COUNT",
+          "label_de": "Blei in µg/kg",
+          "label_en": "Lead",
+          "xml_anchor": "Blei",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "toxic",
+          "kind": "BOOL",
+          "label_de": "Andere Stoffe in toxikologisch bedenklicher Menge",
+          "label_en": "Toxic",
+          "xml_anchor": "toxikologisch bedenklichen Mengen",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "ketone",
+          "kind": "BOOL",
+          "label_de": "Ethylmethylketon",
+          "label_en": "Ketone",
+          "xml_anchor": "Ethylmethylketon",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "hexane",
+          "kind": "COUNT",
+          "label_de": "n-Hexan in µg/kg",
+          "label_en": "Hexane",
+          "xml_anchor": "n-Hexan",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "solvent"
+      },
+      "holds": {
+        "all": [
+          {
+            "le": [
+              {
+                "var": "arsenic"
+              },
+              {
+                "int": 1000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "lead"
+              },
+              {
+                "int": 1000
+              }
+            ]
+          },
+          {
+            "not": {
+              "var": "toxic"
+            }
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "var": "ketone"
+                }
+              },
+              {
+                "le": [
+                  {
+                    "var": "hexane"
+                  },
+                  {
+                    "int": 50000
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "solvent": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Extraktionslösungsmittel)?",
+              "en": "Which documents substantiate this part of your submission (Solvent)?"
+            },
+            "arsenic": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Arsen in µg/kg)?",
+              "en": "Which documents substantiate this part of your submission (Arsenic)?"
+            },
+            "lead": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Blei in µg/kg)?",
+              "en": "Which documents substantiate this part of your submission (Lead)?"
+            },
+            "toxic": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Andere Stoffe in toxikologisch bedenklicher Menge)?",
+              "en": "Which documents substantiate this part of your submission (Toxic)?"
+            },
+            "ketone": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Ethylmethylketon)?",
+              "en": "Which documents substantiate this part of your submission (Ketone)?"
+            },
+            "hexane": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (n-Hexan in µg/kg)?",
+              "en": "Which documents substantiate this part of your submission (Hexane)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "solvent": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Extraktionslösungsmittel)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Solvent?"
+            },
+            "arsenic": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Arsen in µg/kg)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Arsenic?"
+            },
+            "lead": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Blei in µg/kg)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Lead?"
+            },
+            "toxic": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Andere Stoffe in toxikologisch bedenklicher Menge)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Toxic?"
+            },
+            "ketone": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Ethylmethylketon)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Ketone?"
+            },
+            "hexane": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (n-Hexan in µg/kg)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Hexane?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "anl5",
+      "enbez": "Anlage 5",
+      "unit_slug": "anl5_zu_4_absatz_2",
+      "citation": "ELV Anlage 5",
+      "byte_start": 20402,
+      "byte_end": 21560,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die besonderen Reinheitskriterien sind erfüllt.",
+        "consequence_en": "Specific purity requirements are met."
+      },
+      "elements": [
+        {
+          "id": "substance",
+          "kind": "BOOL",
+          "label_de": "2-Methyloxolan CAS 96-47-9",
+          "label_en": "Substance",
+          "xml_anchor": "2-Methyloxolan",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "purity",
+          "kind": "BPS",
+          "label_de": "Gehalt in Basispunkten der Trockenmasse",
+          "label_en": "Purity",
+          "xml_anchor": "Trockenmasse",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "id": "furan",
+          "kind": "COUNT",
+          "label_de": "Furan in µg/kg Trockenmasse",
+          "label_en": "Furan",
+          "xml_anchor": "Furan",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "methyl",
+          "kind": "COUNT",
+          "label_de": "2-Methylfuran in µg/kg Trockenmasse",
+          "label_en": "Methyl",
+          "xml_anchor": "2-Methylfuran",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        },
+        {
+          "id": "ethanol",
+          "kind": "COUNT",
+          "label_de": "Ethanol in µg/kg Trockenmasse",
+          "label_en": "Ethanol",
+          "xml_anchor": "Ethanol",
+          "epistemic": "tier1_fact",
+          "min": 0,
+          "max": 100000000
+        }
+      ],
+      "trigger": {
+        "var": "substance"
+      },
+      "holds": {
+        "all": [
+          {
+            "ge": [
+              {
+                "var": "purity"
+              },
+              {
+                "int": 9990
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "furan"
+              },
+              {
+                "int": 50000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "methyl"
+              },
+              {
+                "int": 500000
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "ethanol"
+              },
+              {
+                "int": 450000
+              }
+            ]
+          }
+        ]
+      },
+      "seats": [
+        {
+          "party_id": "antragsteller",
+          "role_de": "Antragstellende Partei",
+          "role_en": "Applicant",
+          "questions": {
+            "substance": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (2-Methyloxolan CAS 96-47-9)?",
+              "en": "Which documents substantiate this part of your submission (Substance)?"
+            },
+            "purity": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Gehalt in Basispunkten der Trockenmasse)?",
+              "en": "Which documents substantiate this part of your submission (Purity)?"
+            },
+            "furan": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Furan in µg/kg Trockenmasse)?",
+              "en": "Which documents substantiate this part of your submission (Furan)?"
+            },
+            "methyl": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (2-Methylfuran in µg/kg Trockenmasse)?",
+              "en": "Which documents substantiate this part of your submission (Methyl)?"
+            },
+            "ethanol": {
+              "de": "Welche Unterlagen belegen den Ansatz in Ihrem Vortrag für diesen Punkt (Ethanol in µg/kg Trockenmasse)?",
+              "en": "Which documents substantiate this part of your submission (Ethanol)?"
+            }
+          }
+        },
+        {
+          "party_id": "gegenpartei",
+          "role_de": "Gegenpartei",
+          "role_en": "Respondent",
+          "questions": {
+            "substance": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (2-Methyloxolan CAS 96-47-9)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Substance?"
+            },
+            "purity": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Gehalt in Basispunkten der Trockenmasse)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Purity?"
+            },
+            "furan": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Furan in µg/kg Trockenmasse)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Furan?"
+            },
+            "methyl": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (2-Methylfuran in µg/kg Trockenmasse)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Methyl?"
+            },
+            "ethanol": {
+              "de": "Welche abweichenden Feststellungen ergeben sich aus der Prüfung der Fallakten (Ethanol in µg/kg Trockenmasse)?",
+              "en": "What contrary evidence did your review of the case file establish regarding Ethanol?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
