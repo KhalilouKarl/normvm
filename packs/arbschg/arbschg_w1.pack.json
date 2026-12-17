@@ -1,0 +1,854 @@
+{
+  "schema_version": "2.0.0",
+  "protocol": "normvm.pack.v2",
+  "law_slug": "arbschg",
+  "jurabk": "ArbSchG",
+  "batch_id": "arbschg_w1",
+  "domain_id": "social_labor",
+  "wave": 1,
+  "xml_sha256": "bf261fccdb25642cac19eaa9640b6aff2c3da2bc4756e2ec0c230684867c28c7",
+  "pinned_commit": "72ad895b8df33128a010d7944a254a636f4a2320",
+  "contributor_handle": "@NormVM-Worker",
+  "agent_badge": "NormVM Law-to-Lean Worker",
+  "norms": [
+    {
+      "norm_id": "s6",
+      "enbez": "§ 6",
+      "unit_slug": "s6_dokumentation_arbeitsschutz_unfaelle",
+      "citation": "ArbSchG § 6 Abs. 1–2",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 11975,
+      "byte_end": 12646,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Der Arbeitgeber erfüllt die arbeitsschutzrechtlichen Dokumentations- und Unfallerfassungspflichten nach § 6 ArbSchG.",
+        "consequence_en": "The employer complies with the occupational safety documentation and accident-recording duties under § 6 ArbSchG."
+      },
+      "elements": [
+        {
+          "id": "betriebliche_taetigkeit_arbeitsschutz",
+          "kind": "BOOL",
+          "label_de": "Betrieb mit Beschäftigten im Anwendungsbereich des Arbeitsschutzgesetzes (§ 6 Abs. 1)",
+          "label_en": "Workplace with employees subject to ArbSchG documentation (§ 6(1))",
+          "xml_anchor": "je nach Art der Tätigkeiten und der Zahl der Beschäftigten",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "erforderliche_unterlagen_vollstaendig",
+          "kind": "BOOL",
+          "label_de": "Erforderliche Unterlagen über Gefährdungsbeurteilung, Maßnahmen und Überprüfung (ggf. zusammengefaßt bei Gleichartigkeit) liegen vor (§ 6 Abs. 1)",
+          "label_en": "Required documents showing risk assessment, safety measures, and review results (or consolidated if uniform) exist (§ 6(1))",
+          "xml_anchor": "erforderlichen Unterlagen verfügen, aus denen das Ergebnis der Gefährdungsbeurteilung",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "unfall_toedlich",
+          "kind": "BOOL",
+          "label_de": "Arbeitsunfall im Betrieb führt zum Tod eines Beschäftigten (§ 6 Abs. 2)",
+          "label_en": "Workplace accident results in an employee's death (§ 6(2))",
+          "xml_anchor": "bei denen ein Beschäftigter getötet",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "arbeitsunfaehigkeit_tage",
+          "kind": "DAYS",
+          "label_de": "Dauer der völligen oder teilweisen Arbeits-/Dienstunfähigkeit infolge Betriebsunfalls in Tagen (> 3 Tage erfassungspflichtig, § 6 Abs. 2)",
+          "label_en": "Duration of full or partial incapacity from workplace accident in days (> 3 days requires recording, § 6(2))",
+          "xml_anchor": "für mehr als drei Tage völlig oder teilweise arbeits- oder dienstunfähig wird",
+          "min": 0,
+          "max": 14,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "betriebsunfall_erfasst",
+          "kind": "BOOL",
+          "label_de": "Erfassungspflichtiger Betriebsunfall wurde vom Arbeitgeber erfasst (§ 6 Abs. 2)",
+          "label_en": "Recordable workplace accident was properly logged by the employer (§ 6(2))",
+          "xml_anchor": "hat der Arbeitgeber zu erfassen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "betriebliche_taetigkeit_arbeitsschutz"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "betriebliche_taetigkeit_arbeitsschutz"
+          },
+          {
+            "var": "erforderliche_unterlagen_vollstaendig"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "not": {
+                      "var": "unfall_toedlich"
+                    }
+                  },
+                  {
+                    "le": [
+                      {
+                        "var": "arbeitsunfaehigkeit_tage"
+                      },
+                      {
+                        "int": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "var": "betriebsunfall_erfasst"
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "unfallerfassung_schwelle_tage",
+          "kind": "DAYS",
+          "label_de": "Tagesgrenze der Arbeitsunfähigkeit für die Unfallerfassungspflicht (> 3 Tage, § 6 Abs. 2)",
+          "label_en": "Incapacity threshold in days triggering mandatory accident logging (> 3 days, § 6(2))",
+          "xml_anchor": "mehr als drei Tage",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [],
+      "defeater_note": "Requires risk-assessment, measure, and review documentation tailored to operations (§ 6(1)) plus mandatory accident logging for fatalities or >3 days incapacity (§ 6(2)).",
+      "seats": [
+        {
+          "party_id": "arbeitgeber_dokumentation",
+          "role_de": "Arbeitgeber",
+          "role_en": "Employer",
+          "questions": {
+            "betriebliche_taetigkeit_arbeitsschutz": {
+              "de": "Unterliegt der Betrieb mit seinen Beschäftigten den Pflichten des § 6?",
+              "en": "Is the establishment with its staff subject to § 6 duties?"
+            },
+            "erforderliche_unterlagen_vollstaendig": {
+              "de": "Liegen vollständige (ggf. zusammengefaßte) Unterlagen zu Gefährdung und Prüfung vor?",
+              "en": "Are complete (or consolidated) risk-assessment and review records kept?"
+            },
+            "unfall_toedlich": {
+              "de": "Ereignete sich ein tödlicher Arbeitsunfall im Betrieb?",
+              "en": "Did a fatal workplace accident occur at the establishment?"
+            },
+            "arbeitsunfaehigkeit_tage": {
+              "de": "Führte ein Betriebsunfall zu mehr als drei Tagen Arbeitsunfähigkeit?",
+              "en": "Did a workplace accident cause more than three days of incapacity?"
+            },
+            "betriebsunfall_erfasst": {
+              "de": "Wurde jeder erfassungspflichtige Unfall ordnungsgemäß dokumentiert?",
+              "en": "Was every recordable workplace accident properly logged?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitsschutzbehoerde_s6",
+          "role_de": "Arbeitsschutzbehörde / Betriebsrat",
+          "role_en": "Labor Inspectorate / Works Council",
+          "questions": {
+            "betriebliche_taetigkeit_arbeitsschutz": {
+              "de": "Fehlt jegliche Arbeitnehmertätigkeit im Anwendungsbereich?",
+              "en": "Are covered employment activities absent?"
+            },
+            "erforderliche_unterlagen_vollstaendig": {
+              "de": "Fehlen erforderliche Gefährdungsbeurteilungs- oder Kontrollunterlagen?",
+              "en": "Are required risk-assessment or inspection-result records missing?"
+            },
+            "unfall_toedlich": {
+              "de": "Blieb ein tödlicher Unfall trotz Abs. 2 undokumentiert?",
+              "en": "Was a fatal accident left unrecorded despite § 6(2)?"
+            },
+            "arbeitsunfaehigkeit_tage": {
+              "de": "Überschritt die unfallbedingte Arbeitsunfähigkeit drei Tage ohne Erfassung?",
+              "en": "Did accident incapacity exceed three days without logging?"
+            },
+            "betriebsunfall_erfasst": {
+              "de": "Unterließ der Arbeitgeber die zwingende Erfassung eines >3-Tage-Unfalls?",
+              "en": "Did the employer omit mandatory logging of a >3-day accident?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s20b",
+      "enbez": "§ 20b",
+      "unit_slug": "s20b_nationale_arbeitsschutzkonferenz",
+      "citation": "ArbSchG § 20b Abs. 1–5",
+      "norm_tier": "tier1_deterministic",
+      "byte_start": 35318,
+      "byte_end": 37753,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Besetzung, Geschäftsordnung und Arbeitsschutzforum der Nationalen Arbeitsschutzkonferenz entsprechen den Vorgaben des § 20b ArbSchG.",
+        "consequence_en": "Composition, rules of procedure, and safety forum of the National Occupational Safety Conference comply with § 20b ArbSchG."
+      },
+      "elements": [
+        {
+          "id": "nak_gda_aufgabenwahrnehmung",
+          "kind": "BOOL",
+          "label_de": "Nationale Arbeitsschutzkonferenz steuert und schreibt gemeinsame deutsche Arbeitsschutzstrategie nach § 20a fort (§ 20b Abs. 1, 5)",
+          "label_en": "National Occupational Safety Conference steers and updates Joint German OSH Strategy under § 20a (§ 20b(1), (5))",
+          "xml_anchor": "Entwicklung, Steuerung und Fortschreibung der gemeinsamen deutschen Arbeitsschutzstrategie",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "stimmberechtigte_je_bank",
+          "kind": "COUNT",
+          "label_de": "Zahl der stimmberechtigten Vertreter je Bank (Bund, Länder, Unfallversicherungsträger: je 3 + je 3 Stellvertreter, § 20b Abs. 1 S. 2)",
+          "label_en": "Voting members per bench (Federation, Länder, accident insurers: 3 each + 3 deputies each, § 20b(1) s. 2)",
+          "xml_anchor": "aus jeweils drei stimmberechtigten Vertretern von Bund, Ländern und den Unfallversicherungsträgern",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "beratende_sozialpartner_je_seite",
+          "kind": "COUNT",
+          "label_de": "Zahl der beratenden Vertreter je Sozialpartner-Spitzenorganisation (bis zu 3 je Seite, § 20b Abs. 1 S. 3)",
+          "label_en": "Advisory representatives per employer/union apex body (up to 3 per side, § 20b(1) s. 3)",
+          "xml_anchor": "jeweils bis zu drei Vertreter in die Nationale Arbeitsschutzkonferenz",
+          "min": 0,
+          "max": 6,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "geschaeftsordnung_einstimmig_und_forum",
+          "kind": "BOOL",
+          "label_de": "Geschäftsordnung einstimmig angenommen, jährliches Arbeitsschutzforum beteiligt und BAuA-Geschäftsführung aktiv (§ 20b Abs. 1–5)",
+          "label_en": "Rules of procedure adopted unanimously, annual OSH forum active, and BAuA secretariat operational (§ 20b(1)–(5))",
+          "xml_anchor": "Die Geschäftsordnung muss einstimmig angenommen werden",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "nak_gda_aufgabenwahrnehmung"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "nak_gda_aufgabenwahrnehmung"
+          },
+          {
+            "eq": [
+              {
+                "var": "stimmberechtigte_je_bank"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "beratende_sozialpartner_je_seite"
+              },
+              {
+                "int": 3
+              }
+            ]
+          },
+          {
+            "var": "geschaeftsordnung_einstimmig_und_forum"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "stimmberechtigte_vertreter_je_bank",
+          "kind": "COUNT",
+          "label_de": "Gesetzliche Mitgliederzahl je stimmberechtigter Bank (Bund, Länder, UV-Träger, § 20b Abs. 1 S. 2)",
+          "label_en": "Statutory voting seats per bench (Federation, Länder, accident insurers, § 20b(1) s. 2)",
+          "xml_anchor": "jeweils drei stimmberechtigten Vertretern",
+          "when_holds": {
+            "int": 3
+          }
+        },
+        {
+          "id": "max_beratende_vertreter_sozialpartner",
+          "kind": "COUNT",
+          "label_de": "Höchstzahl beratender Vertreter je Sozialpartnerseite (§ 20b Abs. 1 S. 3)",
+          "label_en": "Maximum advisory representatives per social-partner apex group (§ 20b(1) s. 3)",
+          "xml_anchor": "bis zu drei Vertreter",
+          "when_holds": {
+            "int": 3
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "arbschg",
+          "target_norm_id": "s20a",
+          "relation": "requires",
+          "xml_anchor": "nach § 20a Abs. 1 Satz 1"
+        }
+      ],
+      "defeater_note": "Enforces tripartite 3-member voting benches (Bund, Länder, UV-Träger), <=3 advisory seats per social partner, unanimous rules of procedure, annual OSH forum, and BAuA secretariat.",
+      "seats": [
+        {
+          "party_id": "nak_traeger_bund_laender_uv",
+          "role_de": "Nationale Arbeitsschutzkonferenz (Bund / Länder / UV)",
+          "role_en": "National OSH Conference (Federation / Länder / Accident Insurers)",
+          "questions": {
+            "nak_gda_aufgabenwahrnehmung": {
+              "de": "Handelt die NAK im Rahmen ihrer § 20a-Steuerungsaufgabe?",
+              "en": "Is the Conference acting within its § 20a GDA mandate?"
+            },
+            "stimmberechtigte_je_bank": {
+              "de": "Sind Bund, Länder und UV-Träger mit jeweils drei Stimmberechtigten vertreten?",
+              "en": "Are Federation, Länder, and insurers each represented by three voting members?"
+            },
+            "beratende_sozialpartner_je_seite": {
+              "de": "Bewegt sich die Entsendung der Sozialpartner innerhalb von bis zu drei Vertretern je Seite?",
+              "en": "Do social-partner advisory delegations stay within three per side?"
+            },
+            "geschaeftsordnung_einstimmig_und_forum": {
+              "de": "Wurde die Geschäftsordnung einstimmig beschlossen und das Forum beteiligt?",
+              "en": "Were procedural rules adopted unanimously and the annual forum involved?"
+            }
+          }
+        },
+        {
+          "party_id": "sozialpartner_fachoeffentlichkeit",
+          "role_de": "Sozialpartner / Fachöffentlichkeit",
+          "role_en": "Social Partners / Expert Public",
+          "questions": {
+            "nak_gda_aufgabenwahrnehmung": {
+              "de": "Wurden Vorschläge aus dem Kreis der Arbeitsschutzeinrichtungen nach Abs. 2 berücksichtigt?",
+              "en": "Were proposals submitted under § 20b(2) by OSH institutions considered?"
+            },
+            "stimmberechtigte_je_bank": {
+              "de": "Weicht die Besetzung der stimmberechtigten Bänke von jeweils drei Mitgliedern ab?",
+              "en": "Does voting-bench composition depart from three members per bench?"
+            },
+            "beratende_sozialpartner_je_seite": {
+              "de": "Wird die Obergrenze von drei beratenden Vertretern je Seite überschritten?",
+              "en": "Is the limit of three advisory delegates per side exceeded?"
+            },
+            "geschaeftsordnung_einstimmig_und_forum": {
+              "de": "Fehlte Einstimmigkeit bei der Geschäftsordnung oder das jährliche Arbeitsschutzforum?",
+              "en": "Was unanimity on rules of procedure or the annual forum omitted?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s21",
+      "enbez": "§ 21",
+      "unit_slug": "s21_ueberwachung_mindestbesichtigungsquote_uv",
+      "citation": "ArbSchG § 21 Abs. 1–5",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 38476,
+      "byte_end": 46374,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die staatliche Arbeitsschutzüberwachung, die Mindestbesichtigungsquote von 5 Prozent ab 2026 und das Zusammenwirken mit den Unfallversicherungsträgern entsprechen § 21 ArbSchG.",
+        "consequence_en": "State labor-safety supervision, the 5% minimum annual inspection quota from 2026, and cooperation with statutory accident insurers comply with § 21 ArbSchG."
+      },
+      "elements": [
+        {
+          "id": "staatliche_ueberwachung_gefaehrdungspotenzial",
+          "kind": "BOOL",
+          "label_de": "Zuständige Landesbehörde überwacht und berät Betriebe unter Berücksichtigung des betrieblichen Gefährdungspotenzials (§ 21 Abs. 1)",
+          "label_en": "Competent state authority supervises and advises establishments considering workplace hazard potential (§ 21(1))",
+          "xml_anchor": "Art und Umfang des betrieblichen Gefährdungspotenzials zu berücksichtigen",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "pruefjahr_datum",
+          "kind": "ISO_DATE",
+          "label_de": "Stichtag des Prüfjahres (5 %-Mindestbesichtigungsquote ab Kalenderjahr 2026 = 20260101; Datenübermittlung ab 20230101, § 21 Abs. 1a, 3a)",
+          "label_en": "Inspection-year reference date (5% minimum quota starting 2026 = 20260101; electronic reporting from 20230101, § 21(1a), (3a))",
+          "xml_anchor": "Beginnend mit dem Kalenderjahr 2026 sind im Laufe eines Kalenderjahres mindestens 5 Prozent",
+          "min": 20200101,
+          "max": 20351231,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "besichtigungsquote_bps",
+          "kind": "BPS",
+          "label_de": "Jährlich besichtigter Anteil der im Land vorhandenen Betriebe nach BA-Statistik in Basispunkten (mind. 5 % = 500 bps ab 2026, § 21 Abs. 1a)",
+          "label_en": "Annual share of establishments inspected per BA statistics in basis points (min 5% = 500 bps from 2026, § 21(1a))",
+          "xml_anchor": "mindestens 5 Prozent der im Land vorhandenen Betriebe zu besichtigen",
+          "min": 0,
+          "max": 2000,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "kooperation_notwendige_massnahmen_wesentlich",
+          "kind": "BOOL",
+          "label_de": "Zusammenwirken und elektronische Übermittlung wesentlicher Besichtigungsergebnisse sowie notwendiger Maßnahmen mit UV-Trägern nach § 20 SGB VII (§ 21 Abs. 3, 3a)",
+          "label_en": "Cooperation, electronic reporting of essential inspection results, and necessary measures agreed with accident insurers under § 20 SGB VII (§ 21(3), (3a))",
+          "xml_anchor": "insbesondere über Betriebsbesichtigungen und deren wesentliche Ergebnisse",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "bundeszustaendigkeit_abs5_gewahrt",
+          "kind": "BOOL",
+          "label_de": "Bei Bundesbetrieben/-verwaltungen ist die Sonderzuständigkeit (BMI-Zentralstelle / UVB / BMVg / AA / BG Verkehr) gewahrt (§ 21 Abs. 5)",
+          "label_en": "For federal agencies/enterprises, special competence (BMI/UVB/BMVg/AA/BG Verkehr) is respected (§ 21(5))",
+          "xml_anchor": "Zentralstelle für Arbeitsschutz beim Bundesministerium des Innern",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "staatliche_ueberwachung_gefaehrdungspotenzial"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "staatliche_ueberwachung_gefaehrdungspotenzial"
+          },
+          {
+            "any": [
+              {
+                "lt": [
+                  {
+                    "var": "pruefjahr_datum"
+                  },
+                  {
+                    "int": 20260101
+                  }
+                ]
+              },
+              {
+                "ge": [
+                  {
+                    "var": "besichtigungsquote_bps"
+                  },
+                  {
+                    "int": 500
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "var": "kooperation_notwendige_massnahmen_wesentlich"
+          },
+          {
+            "var": "bundeszustaendigkeit_abs5_gewahrt"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "mindestbesichtigungsquote_bps",
+          "kind": "BPS",
+          "label_de": "Gesetzliche Mindestbesichtigungsquote pro Kalenderjahr ab 2026 (5 % der Betriebe, § 21 Abs. 1a S. 2)",
+          "label_en": "Statutory minimum annual establishment inspection quota from 2026 (5%, § 21(1a) s. 2)",
+          "xml_anchor": "mindestens 5 Prozent der im Land vorhandenen Betriebe",
+          "when_holds": {
+            "int": 500
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "arbschg",
+          "target_norm_id": "s20a",
+          "relation": "requires",
+          "xml_anchor": "nach § 20a Abs. 2 Nr. 4"
+        },
+        {
+          "target_law_slug": "sgb_7",
+          "target_norm_id": "s17",
+          "relation": "requires",
+          "xml_anchor": "§ 17 Absatz 1 des Siebten Buches Sozialgesetzbuch"
+        },
+        {
+          "target_law_slug": "sgb_7",
+          "target_norm_id": "s20",
+          "relation": "requires",
+          "xml_anchor": "§ 20 Abs. 2 Satz 3 des Siebten Buches Sozialgesetzbuch"
+        }
+      ],
+      "defeater_note": "Enforces the non-derogable 5% annual inspection quota starting 2026 (§ 21(1a)), mandatory post-2023 electronic reporting of 12 inspection fields to accident insurers (§ 21(3a)), and federal agency jurisdiction (§ 21(5)).",
+      "seats": [
+        {
+          "party_id": "landes_arbeitsschutzbehoerde",
+          "role_de": "Landesarbeitsschutzbehörde / Zentralstelle Bund",
+          "role_en": "State Labor Inspectorate / Federal Authority",
+          "questions": {
+            "staatliche_ueberwachung_gefaehrdungspotenzial": {
+              "de": "Erfolgt die Betriebsauswahl nach Gefährdungspotenzial mit Beratung und Überwachung?",
+              "en": "Is inspection targeting based on hazard potential alongside consultation?"
+            },
+            "pruefjahr_datum": {
+              "de": "Gilt für das betreffende Kalenderjahr ab 2026 die 5 %-Mindestbesichtigungsquote?",
+              "en": "Does the 5% minimum inspection quota apply for the 2026+ calendar year?"
+            },
+            "besichtigungsquote_bps": {
+              "de": "Wurden mindestens 5 Prozent (500 bps) der Betriebe laut BA-Vorjahresstatistik besichtigt?",
+              "en": "Were at least 5 percent (500 bps) of establishments inspected per BA stats?"
+            },
+            "kooperation_notwendige_massnahmen_wesentlich": {
+              "de": "Erfolgt der elektronische Datenaustausch zu den zwölf Merkmalen mit dem UV-Träger?",
+              "en": "Are electronic inspection reports across the 12 items transmitted to the insurer?"
+            },
+            "bundeszustaendigkeit_abs5_gewahrt": {
+              "de": "Handelt bei Bundesverwaltungen die nach Abs. 5 zuständige Bundesstelle?",
+              "en": "Is federal-agency oversight handled by the competent § 21(5) body?"
+            }
+          }
+        },
+        {
+          "party_id": "uv_traeger_und_betriebe",
+          "role_de": "Unfallversicherungsträger / Überwachter Betrieb",
+          "role_en": "Accident Insurer / Supervised Establishment",
+          "questions": {
+            "staatliche_ueberwachung_gefaehrdungspotenzial": {
+              "de": "Wurde das betriebliche Gefährdungspotenzial außer Acht gelassen?",
+              "en": "Was workplace hazard potential disregarded in inspection selection?"
+            },
+            "pruefjahr_datum": {
+              "de": "Betrifft die Prüfung den Zeitraum ab Einführung der verbindlichen Quote 2026?",
+              "en": "Does the review cover 2026 or later when the quota is binding?"
+            },
+            "besichtigungsquote_bps": {
+              "de": "Bleibt das Land unterhalb der unabdingbaren Fünf-Prozent-Mindestquote?",
+              "en": "Did the Land fall below the mandatory five-percent inspection floor?"
+            },
+            "kooperation_notwendige_massnahmen_wesentlich": {
+              "de": "Fehlen notwendige Maßnahmenvereinbarungen oder wurden Daten zweckwidrig genutzt?",
+              "en": "Are measure agreements missing or were data used beyond § 17 SGB VII?"
+            },
+            "bundeszustaendigkeit_abs5_gewahrt": {
+              "de": "Fehlt die Zuständigkeit wegen Eingreifens einer Sonderbehörde des Bundes nach Abs. 5?",
+              "en": "Is competence lacking due to exclusive § 21(5) federal jurisdiction?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s24a",
+      "enbez": "§ 24a",
+      "unit_slug": "s24a_ausschuss_sicherheit_gesundheit",
+      "citation": "ArbSchG § 24a Abs. 1–6",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 59771,
+      "byte_end": 63353,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Bildung, Besetzung (höchstens 15 Mitglieder), Regelermittlung und Vermutungswirkung beim Ausschuss für Sicherheit und Gesundheit bei der Arbeit entsprechen § 24a ArbSchG.",
+        "consequence_en": "Constitution, membership (max 15 members), rule-making, and statutory presumption of conformity of the Committee for Safety and Health at Work comply with § 24a ArbSchG."
+      },
+      "elements": [
+        {
+          "id": "geeignete_interessenvertreter_berufen",
+          "kind": "BOOL",
+          "label_de": "Geeignete Personen (Arbeitgeber, Gewerkschaften, Länder, UV, Wissenschaft) vom BMAS ehrenamtlich nebst Stellvertretern berufen (§ 24a Abs. 1–2)",
+          "label_en": "Suitable members (employers, unions, Länder, insurers, science) appointed honorarily by BMAS with deputies (§ 24a(1)–(2))",
+          "xml_anchor": "in dem geeignete Personen vonseiten der öffentlichen und privaten Arbeitgeber",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "mitgliederzahl_count",
+          "kind": "COUNT",
+          "label_de": "Zahl der ordentlichen Mitglieder des Ausschusses (Sollgrenze höchstens 15 Mitglieder, § 24a Abs. 1 S. 2)",
+          "label_en": "Number of regular committee members (maximum 15 members, § 24a(1) s. 2)",
+          "xml_anchor": "Dem Ausschuss sollen nicht mehr als 15 Mitglieder angehören",
+          "min": 1,
+          "max": 25,
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "bmas_zustimmung_und_abstimmung",
+          "kind": "BOOL",
+          "label_de": "Zustimmung des BMAS zu Geschäftsordnung und Vorsitzwahl sowie Abstimmung des Arbeitsprogramms (§ 24a Abs. 2–3)",
+          "label_en": "BMAS consent to procedural rules and chair election plus coordinated work program (§ 24a(2)–(3))",
+          "xml_anchor": "bedürfen der Zustimmung des Bundesministeriums für Arbeit und Soziales",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "gmbl_regeln_und_vermutungswirkung",
+          "kind": "BOOL",
+          "label_de": "Vom BMAS im GMBl bekannt gegebene Regeln werden vom Arbeitgeber berücksichtigt (Vermutungswirkung, § 24a Abs. 4)",
+          "label_en": "Rules published by BMAS in GMBl are observed by employer (triggering presumption of compliance, § 24a(4))",
+          "xml_anchor": "Bei Einhaltung dieser Regeln und bei Beachtung dieser Erkenntnisse ist davon auszugehen",
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "var": "geeignete_interessenvertreter_berufen"
+      },
+      "holds": {
+        "all": [
+          {
+            "var": "geeignete_interessenvertreter_berufen"
+          },
+          {
+            "le": [
+              {
+                "var": "mitgliederzahl_count"
+              },
+              {
+                "int": 15
+              }
+            ]
+          },
+          {
+            "var": "bmas_zustimmung_und_abstimmung"
+          },
+          {
+            "var": "gmbl_regeln_und_vermutungswirkung"
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstzahl_mitglieder_ausschuss",
+          "kind": "COUNT",
+          "label_de": "Höchstzahl ordentlicher Mitglieder des Ausschusses für Sicherheit und Gesundheit bei der Arbeit (§ 24a Abs. 1 S. 2)",
+          "label_en": "Maximum regular membership of the Committee for Safety and Health at Work (§ 24a(1) s. 2)",
+          "xml_anchor": "nicht mehr als 15 Mitglieder",
+          "when_holds": {
+            "int": 15
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "arbschg",
+          "target_norm_id": "s18",
+          "relation": "modifies",
+          "xml_anchor": "Anforderungen aus Rechtsverordnungen nach § 18"
+        }
+      ],
+      "defeater_note": "Caps ASGA committee size at 15 honorary members + deputies, requires BMAS approval of rules/chair, and establishes presumption of ArbSchG compliance when GMBl-published rules are followed (§ 24a(4)).",
+      "seats": [
+        {
+          "party_id": "bmas_und_ausschuss",
+          "role_de": "BMAS / Ausschuss für Sicherheit und Gesundheit",
+          "role_en": "BMAS / Safety and Health Committee",
+          "questions": {
+            "geeignete_interessenvertreter_berufen": {
+              "de": "Sind geeignete Vertreter aller genannten Gruppen samt Stellvertretern und Gast berufen?",
+              "en": "Are suitable representatives of all listed groups plus deputies and guest appointed?"
+            },
+            "mitgliederzahl_count": {
+              "de": "Liegt die Mitgliederzahl innerhalb der Obergrenze von 15 Mitgliedern?",
+              "en": "Does regular membership stay within the 15-member cap?"
+            },
+            "bmas_zustimmung_und_abstimmung": {
+              "de": "Hat das BMAS Geschäftsordnung, Vorsitz und Arbeitsprogramm gebilligt?",
+              "en": "Did BMAS approve the procedural rules, chair, and work program?"
+            },
+            "gmbl_regeln_und_vermutungswirkung": {
+              "de": "Wurden die ermittelten Regeln im GMBl bekannt gegeben und angewandt?",
+              "en": "Were the technical rules published in GMBl and observed?"
+            }
+          }
+        },
+        {
+          "party_id": "arbeitgeber_und_laender_s24a",
+          "role_de": "Arbeitgeber / Oberste Landesbehörden",
+          "role_en": "Employer / Supreme State Authorities",
+          "questions": {
+            "geeignete_interessenvertreter_berufen": {
+              "de": "Fehlt eine sachgerechte Beteiligung der zuständigen Akteure oder der Länderrederecht?",
+              "en": "Is proper stakeholder participation or Länder speaking right lacking?"
+            },
+            "mitgliederzahl_count": {
+              "de": "Überschreitet die Besetzung die gesetzliche Sollgrenze von 15 Personen?",
+              "en": "Does membership exceed the 15-member ceiling?"
+            },
+            "bmas_zustimmung_und_abstimmung": {
+              "de": "Greift der Ausschuss in die Spezialzuständigkeit eines § 18-Ausschusses ein?",
+              "en": "Does the committee encroach on a § 18(2) nr. 5 specialist committee?"
+            },
+            "gmbl_regeln_und_vermutungswirkung": {
+              "de": "Greift die gesetzliche Erfüllungsvermutung zugunsten des regeltreuen Arbeitgebers?",
+              "en": "Does the presumption of compliance apply in favor of the rule-compliant employer?"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "norm_id": "s26",
+      "enbez": "§ 26",
+      "unit_slug": "s26_strafvorschriften_arbschg",
+      "citation": "ArbSchG § 26",
+      "norm_tier": "tier2_penumbra",
+      "byte_start": 64869,
+      "byte_end": 65356,
+      "scope": {
+        "mode": "full_norm",
+        "covered_absaetze": [],
+        "omitted_absaetze": [],
+        "verdict_polarity": "positive_consequence",
+        "consequence_de": "Die Strafbarkeit wegen beharrlicher Wiederholung oder vorsätzlicher Lebens- bzw. Gesundheitsgefährdung Beschäftigter nach § 26 ArbSchG ist gegeben (Freiheitsstrafe bis zu einem Jahr oder Geldstrafe).",
+        "consequence_en": "Criminal liability under § 26 ArbSchG attaches (imprisonment up to one year or fine) for persistent repetition or intentional endangerment of employee life or health."
+      },
+      "elements": [
+        {
+          "id": "beharrliche_wiederholung_s25_nr2a",
+          "kind": "BOOL",
+          "label_de": "Beharrliche Wiederholung einer in § 25 Abs. 1 Nr. 2 lit. a bezeichneten Zuwiderhandlung gegen vollziehbare Anordnung (§ 26 Nr. 1)",
+          "label_en": "Persistent repetition of a § 25(1) nr. 2 lit. a violation against an enforceable order (§ 26 nr. 1)",
+          "xml_anchor": "eine in § 25 Abs. 1 Nr. 2 Buchstabe a bezeichnete Handlung beharrlich wiederholt",
+          "epistemic": "tier1_fact"
+        },
+        {
+          "id": "vorsaetzliche_gefaehrdung_leben_gesundheit",
+          "kind": "BOOL",
+          "label_de": "Vorsätzliche Handlung nach § 25 Abs. 1 Nr. 1 oder Nr. 2 lit. a gefährdet Leben oder Gesundheit eines Beschäftigten (§ 26 Nr. 2)",
+          "label_en": "Intentional act under § 25(1) nr. 1 or nr. 2 lit. a endangers life or health of an employee (§ 26 nr. 2)",
+          "xml_anchor": "Leben oder Gesundheit eines Beschäftigten gefährdet",
+          "epistemic": "tier2_penumbra"
+        },
+        {
+          "id": "verhaengte_freiheitsstrafe_jahre",
+          "kind": "YEARS",
+          "label_de": "Verhängte Freiheitsstrafe in Jahren (gesetzliche Obergrenze 1 Jahr, § 26)",
+          "label_en": "Imposed imprisonment term in years (statutory ceiling 1 year, § 26)",
+          "xml_anchor": "Mit Freiheitsstrafe bis zu einem Jahr oder mit Geldstrafe wird bestraft",
+          "min": 0,
+          "max": 3,
+          "epistemic": "tier1_fact"
+        }
+      ],
+      "trigger": {
+        "any": [
+          {
+            "var": "beharrliche_wiederholung_s25_nr2a"
+          },
+          {
+            "var": "vorsaetzliche_gefaehrdung_leben_gesundheit"
+          }
+        ]
+      },
+      "holds": {
+        "all": [
+          {
+            "any": [
+              {
+                "var": "beharrliche_wiederholung_s25_nr2a"
+              },
+              {
+                "var": "vorsaetzliche_gefaehrdung_leben_gesundheit"
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "var": "verhaengte_freiheitsstrafe_jahre"
+              },
+              {
+                "int": 1
+              }
+            ]
+          }
+        ]
+      },
+      "remedies": [
+        {
+          "id": "hoechstfreiheitsstrafe_s26_jahre",
+          "kind": "YEARS",
+          "label_de": "Gesetzliches Höchstmaß der Freiheitsstrafe bei ArbSchG-Straftaten (§ 26)",
+          "label_en": "Statutory maximum imprisonment term for ArbSchG criminal offenses (§ 26)",
+          "xml_anchor": "bis zu einem Jahr",
+          "when_holds": {
+            "int": 1
+          }
+        }
+      ],
+      "norm_refs": [
+        {
+          "target_law_slug": "arbschg",
+          "target_norm_id": "s25",
+          "relation": "requires",
+          "xml_anchor": "in § 25 Abs. 1 Nr. 2 Buchstabe a"
+        }
+      ],
+      "defeater_note": "Elevates § 25(1) regulatory breaches to criminal offenses upon persistent repetition (§ 26 nr. 1) or intentional endangerment of employee life/health (§ 26 nr. 2), capped at 1 year imprisonment.",
+      "seats": [
+        {
+          "party_id": "staatsanwaltschaft_s26",
+          "role_de": "Staatsanwaltschaft",
+          "role_en": "Public Prosecutor's Office",
+          "questions": {
+            "beharrliche_wiederholung_s25_nr2a": {
+              "de": "Wurde eine Zuwiderhandlung gegen eine vollziehbare Anordnung nach § 25 Abs. 1 Nr. 2a beharrlich wiederholt?",
+              "en": "Was a § 25(1) nr. 2 lit. a enforceable-order breach persistently repeated?"
+            },
+            "vorsaetzliche_gefaehrdung_leben_gesundheit": {
+              "de": "Wurden Leben oder Gesundheit Beschäftigter durch vorsätzliche Pflichtverletzung konkret gefährdet?",
+              "en": "Were employee life or health concretely endangered by an intentional breach?"
+            },
+            "verhaengte_freiheitsstrafe_jahre": {
+              "de": "Bewegt sich die Strafzumessung innerhalb der Obergrenze von einem Jahr Freiheitsstrafe?",
+              "en": "Does the sentence stay within the one-year imprisonment ceiling?"
+            }
+          }
+        },
+        {
+          "party_id": "beschuldigter_arbeitgeber_s26",
+          "role_de": "Beschuldigter Arbeitgeber / Verteidigung",
+          "role_en": "Accused Employer / Defense",
+          "questions": {
+            "beharrliche_wiederholung_s25_nr2a": {
+              "de": "Fehlt es an einer wirksamen vollziehbaren Anordnung oder an beharrlicher Wiederholung?",
+              "en": "Is an enforceable order or persistent repetition missing?"
+            },
+            "vorsaetzliche_gefaehrdung_leben_gesundheit": {
+              "de": "Liegt mangels Vorsatzes oder konkreter Gefahr höchstens eine Ordnungswidrigkeit vor?",
+              "en": "Does absence of intent or concrete danger leave at most a § 25 fine?"
+            },
+            "verhaengte_freiheitsstrafe_jahre": {
+              "de": "Überschreitet die beantragte Strafe das gesetzliche Höchstmaß von einem Jahr?",
+              "en": "Does the sought sentence exceed the one-year statutory ceiling?"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
